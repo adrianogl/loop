@@ -21,6 +21,17 @@ import Testing
         #expect(link("https://training.aglv.dev") == nil)
     }
 
+    @Test func trainerLinksOpenWorkoutsWithTheRoute() {
+        #expect(link(DeepLinkConstants.trainerStrength)?.section == .workouts)
+        #expect(link(DeepLinkConstants.trainerStrength)?.trainerPath == [.strength])
+        #expect(link(DeepLink.trainerDayURL("2026-11-25"))?.trainerPath == [.day("2026-11-25")])
+        #expect(link("training://treinador") == .section(.trainer))
+        #expect(link("training://treinador")?.section == .workouts)
+        #expect(link("training://treinador")?.trainerPath == [])
+        #expect(link("training://treinos")?.trainerPath == nil)
+        #expect(link(DeepLink.workoutURL(5))?.trainerPath == [.workout(5)])
+    }
+
     @Test func centerKeepsTheLinkUntilTheScreenTakesIt() {
         let center = DeepLinkCenter()
         center.open(URL(string: DeepLink.workoutURL(7))!)

@@ -2,18 +2,25 @@ import SwiftUI
 
 struct WorkoutsHubView: View {
     @Binding var trainerPath: [TrainerRoute]
-    @AppStorage(WorkoutCalendarConstants.modeKey) private var modeRaw = WorkoutListMode.list.rawValue
+    @Environment(AppModel.self) private var app
+    @AppStorage(WorkoutCalendarConstants.modeKey) private var modeRaw = WorkoutListMode.week.rawValue
 
-    private var mode: WorkoutListMode { WorkoutListMode(rawValue: modeRaw) ?? .list }
+    private var screen: WorkoutsScreen {
+        WorkoutsHubModel.screen(modeRaw: modeRaw, hasPlan: app.trainer.plan != nil, hasTrainerRoute: !trainerPath.isEmpty)
+    }
 
     var body: some View {
-        if mode == .week {
+        if screen == .week {
             NavigationStack(path: $trainerPath) {
-                TrainerView(part: .week, header: AnyView(WorkoutsHeader(modeRaw: $modeRaw, onPlan: openPlan)))
+                TrainerView(part: .week, header: AnyView(WorkoutsHeader(showsMonth: false, onToggleMonth: toggleMonth, onPlan: openPlan)))
             }
         } else {
-            WorkoutListView(onPlan: openPlan)
+            WorkoutListView(showsCalendar: screen == .month, onToggleCalendar: toggleMonth, onPlan: openPlan)
         }
+    }
+
+    private func toggleMonth() {
+        modeRaw = WorkoutsHubModel.toggledMode(from: screen).rawValue
     }
 
     private func openPlan() {

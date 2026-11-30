@@ -93,6 +93,7 @@ struct TrainerWeekGroup: Identifiable, Equatable {
     let title: String
     let caption: String
     let rows: [TrainerDayRow]
+    var plannedKilometers: Double?
     var isCurrent = false
     var isPast = false
 

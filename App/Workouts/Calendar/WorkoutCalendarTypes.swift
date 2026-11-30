@@ -1,9 +1,7 @@
 import Foundation
 
-enum WorkoutListMode: String, CaseIterable, Identifiable {
-    case list, week, calendar
-
-    var id: String { rawValue }
+enum WorkoutListMode: String {
+    case week, calendar
 }
 
 struct WorkoutCalendarDay: Equatable {

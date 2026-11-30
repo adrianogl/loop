@@ -105,8 +105,7 @@ struct RootView: View {
         case .today: TodayView(path: $todayPath) { open(.settings) }
         case .evolution: EvolutionView()
         case .races: RaceListView()
-        case .trainer: NavigationStack(path: $trainerPath) { TrainerView() }
-        case .workouts: WorkoutsHubView(trainerPath: $trainerPath)
+        case .workouts, .trainer: WorkoutsHubView(trainerPath: $trainerPath)
         case .settings: SettingsView()
         }
     }
@@ -158,13 +157,13 @@ struct RootView: View {
             todayPath = [.readiness]
         case .section(.today):
             todayPath = []
-        case .trainer(let route):
-            UserDefaults.standard.set(WorkoutListMode.week.rawValue, forKey: WorkoutCalendarConstants.modeKey)
-            trainerPath = [route]
-        case .workout, .section, .trainerSend:
+        case .trainer, .workout, .section, .trainerSend:
             break
         }
-        if case .workout = link { return }
+        if link == .section(.trainer) {
+            UserDefaults.standard.set(WorkoutListMode.week.rawValue, forKey: WorkoutCalendarConstants.modeKey)
+        }
+        if let routes = link.trainerPath { trainerPath = routes }
         _ = DeepLinkCenter.shared.take()
     }
 

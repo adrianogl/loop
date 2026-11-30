@@ -23,10 +23,20 @@ enum DeepLink: Equatable {
 
     var section: AppSection {
         switch self {
+        case .section(.trainer): .workouts
         case .section(let section): section
         case .readiness: .today
         case .workout: .workouts
         case .trainer, .trainerSend: .workouts
+        }
+    }
+
+    var trainerPath: [TrainerRoute]? {
+        switch self {
+        case .trainer(let route): [route]
+        case .section(.trainer): []
+        case .workout(let id): [.workout(id)]
+        case .section, .readiness, .trainerSend: nil
         }
     }
 

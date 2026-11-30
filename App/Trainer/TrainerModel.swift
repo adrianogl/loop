@@ -199,6 +199,7 @@ import TrainingCore
                 title: TrainerText.weekTitle(index: week?.index, start: start),
                 caption: TrainerText.weekCaption(plannedMeters: week?.plannedMeters),
                 rows: (grouped[start] ?? []).map(row),
+                plannedKilometers: week.map { $0.plannedMeters / WorkoutConstants.metersPerKilometer },
                 isCurrent: start == now.weekStart,
                 isPast: start < now.weekStart
             )

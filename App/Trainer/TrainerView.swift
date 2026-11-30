@@ -330,11 +330,18 @@ struct TrainerView: View {
         let open = isOpen(group)
         return VStack(alignment: .leading, spacing: 6) {
             Button { setOpen(group, !open) } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(group.title).font(.caption.weight(.medium)).tracking(1).textCase(.uppercase).foregroundStyle(BrandColors.dim)
-                    Spacer()
-                    Text(group.caption).font(.caption).foregroundStyle(BrandColors.dim)
-                    CardDisclosure(expanded: open)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(group.title).font(.caption.weight(.medium)).tracking(1).textCase(.uppercase).foregroundStyle(BrandColors.dim)
+                        Spacer()
+                        if part != .week {
+                            Text(group.caption).font(.caption).foregroundStyle(BrandColors.dim)
+                        }
+                        CardDisclosure(expanded: open)
+                    }
+                    if part == .week {
+                        TrainerWeekSummary(group: group)
+                    }
                 }
                 .padding(.horizontal, 2)
                 .contentShape(Rectangle())

@@ -227,4 +227,19 @@ import WorkoutAnalysis
         #expect(WorkoutListModel.weekSummary(weeks[1]) == "10,0 km · 1 corrida")
         #expect(WorkoutListModel.weekSummary(WorkoutWeek(start: weeks[0].start, kilometers: 0, rows: [], runCount: 0, strengthCount: 2)) == "2 de força")
     }
+
+    @Test func trainerWeekSummaryCoversDoneAndFutureWeeks() throws {
+        let container = try TrainingSchema.container(inMemory: true)
+        let records = try records(in: container)
+        let start = Day(iso: "2026-11-09")!
+
+        let done = try #require(WorkoutListModel.week(start: start, records: records, plannedKilometers: 40))
+        #expect(WorkoutListModel.weekSummary(done) == "33,0 de 40,0 km · 3 corridas · 1 de força")
+
+        let future = try #require(WorkoutListModel.week(start: Day(iso: "2026-12-07")!, records: [], plannedKilometers: 54))
+        #expect(WorkoutListModel.weekSummary(future) == "0,0 de 54,0 km")
+        #expect(future.plannedProgress == 0)
+
+        #expect(WorkoutListModel.week(start: Day(iso: "2026-12-07")!, records: [], plannedKilometers: nil) == nil)
+    }
 }
