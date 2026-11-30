@@ -1,11 +1,17 @@
 {
-  "versao": "1.62.0",
-  "build": 106,
-  "versao_app": "1.62.0",
+  "versao": "1.63.0",
+  "build": 107,
+  "versao_app": "1.63.0",
   "notas": [
-    "Manda o resumo da semana dia a dia, com análise e treinos detalhados"
+    "Junta os pedidos de mudança do plano na sheet Ajustar plano"
   ],
   "historico": [
+    {
+      "versao": "1.63.0",
+      "notas": [
+        "Junta os pedidos de mudança do plano na sheet Ajustar plano"
+      ]
+    },
     {
       "versao": "1.62.0",
       "notas": [
@@ -62,12 +68,6 @@
       "versao": "1.58.1",
       "notas": [
         "Mostra o efeito do calor em s/km no aviso e conta tudo que falta sincronizar"
-      ]
-    },
-    {
-      "versao": "1.58.0",
-      "notas": [
-        "Mostra quanto o calor de cada hora tira do ritmo no melhor horário"
       ]
     }
   ]
