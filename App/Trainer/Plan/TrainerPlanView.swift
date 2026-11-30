@@ -27,12 +27,11 @@ struct TrainerPlanView: View {
                     .id(watchRevision)
                 TrainerPlanHistoryCard()
                 if model.plan != nil {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Button { sheet = .request } label: { TrainerPlanRow(title: TrainerText.askButton, value: nil, showsChevron: true, showsDivider: false) }
-                            .buttonStyle(.plain)
+                    Button { sheet = .adjust(TrainerAdjustEntry()) } label: {
+                        TrainerPlanRow(title: TrainerAdjustText.title, value: nil, showsChevron: true, showsDivider: false)
                     }
+                    .buttonStyle(.plain)
                     .brandCard()
-                    AskIntelligenceButton(title: TrainerChatConstants.ask, secondary: true) { sheet = .chat }
                 }
             }
             .padding(.horizontal, BrandConstants.screenPadding)
@@ -86,9 +85,7 @@ struct TrainerPlanView: View {
         case .zones: TrainerPlanZonesSheet()
         case .lightWeeks: TrainerPlanLightWeeksSheet()
         case .send: TrainerSendSheet()
-        case .request: TrainerRequestView()
-        case .chat: TrainerChatSheet()
-        case .pain: TrainerPainSheet()
+        case .adjust(let entry): TrainerAdjustView(entry: entry)
         case .strengthForm(let request):
             StrengthPlanFormView(draft: model.strengthPlanDraft(for: request), today: model.currentDay, onSave: { plan in
                 Task { await model.saveStrengthPlan(model.resolvedStrengthPlan(plan)) }

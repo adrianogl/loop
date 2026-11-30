@@ -3,8 +3,10 @@ import SwiftUI
 
 struct TrainerChatSheet: View {
     @Environment(AppModel.self) private var app
-    @State private var swap: TrainerChatSwap?
-    @State private var request: TrainerRequestPrefill?
+    @Environment(\.dismiss) private var dismiss
+    var autoQuestion: String?
+    let onSwap: (TrainerChatSwap) -> Void
+    let onRequest: (TrainerRequestPrefill) -> Void
 
     var body: some View {
         if let plan = app.trainer.plan {
@@ -12,10 +14,9 @@ struct TrainerChatSheet: View {
                 activityId: TrainerChatConstants.key,
                 context: TrainerChatContextBuilder.context(plan: plan, history: app.trainer.history, today: app.trainer.currentDay),
                 store: .trainer,
+                autoQuestion: autoQuestion,
                 accessory: { question, answer in AnyView(actions(question: question, answer: answer, plan: plan)) }
             )
-            .sheet(item: $swap) { TrainerEditWorkoutView(iso: $0.first.iso, initialSwap: $0.second) }
-            .sheet(item: $request) { TrainerRequestView(prefill: $0) }
         }
     }
 
@@ -24,9 +25,17 @@ struct TrainerChatSheet: View {
             ForEach(TrainerChatActions.detect(question: question, answer: answer.text, plan: plan, today: app.trainer.currentDay), id: \.self) { action in
                 switch action {
                 case .swap(let value):
-                    Button(TrainerChatActions.label(for: value)) { swap = value }.buttonStyle(.ds(.secondary))
+                    Button(TrainerChatActions.label(for: value)) {
+                        dismiss()
+                        onSwap(value)
+                    }
+                    .buttonStyle(.ds(.secondary))
                 case .request(let value):
-                    Button(TrainerChatConstants.requestLabel) { request = value }.buttonStyle(.ds(.secondary))
+                    Button(TrainerChatConstants.requestLabel) {
+                        dismiss()
+                        onRequest(value)
+                    }
+                    .buttonStyle(.ds(.secondary))
                 }
             }
         }

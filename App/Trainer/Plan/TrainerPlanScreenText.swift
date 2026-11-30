@@ -4,7 +4,7 @@ import TrainingCore
 import WorkoutAnalysis
 
 enum TrainerPlanScreenText {
-    static let subtitle = "O que o treinador usa para montar a semana."
+    static let subtitle = "O que o treinador usa para montar a semana. Para mudar algo pontual, use Ajustar plano."
     static let runLabel = "Corrida"
     static let runSource = "Treinador"
     static let runDays = "Dias de corrida"

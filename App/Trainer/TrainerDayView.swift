@@ -12,8 +12,7 @@ struct TrainerDayView: View {
     @State private var heatRuns: [UsualHourRun] = []
     @State private var hotSessions = 0
     @State private var selectedHour: Int?
-    @State private var showsEdit = false
-    @State private var showsChat = false
+    @State private var adjust: TrainerAdjustEntry?
 
     var body: some View {
         ScrollView {
@@ -29,13 +28,7 @@ struct TrainerDayView: View {
         .background(BrandBackground())
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(Day(iso: iso).map(TrainerText.longDate) ?? "")
-        .toolbar {
-            if let row = app.trainer.row(for: iso), app.trainer.canEdit(row) {
-                ToolbarItem(placement: .primaryAction) { Button(TrainerText.editWorkoutButton) { showsEdit = true } }
-            }
-        }
-        .sheet(isPresented: $showsEdit) { TrainerEditWorkoutView(iso: iso) }
-        .sheet(isPresented: $showsChat) { TrainerChatSheet() }
+        .sheet(item: $adjust) { TrainerAdjustView(entry: $0) }
         .task(id: iso) {
             guard let day = Day(iso: iso), day == app.trainer.currentDay, app.trainer.row(for: iso)?.run == nil else { return }
             todayForecast = await app.trainer.forecast(for: day)
@@ -110,7 +103,14 @@ struct TrainerDayView: View {
             section(TrainerText.doneTitle)
             runCard(run)
         }
-        AskIntelligenceButton(title: TrainerChatConstants.ask) { showsChat = true }
+        if app.trainer.canEdit(row) {
+            Button { adjust = TrainerAdjustEntry(day: row.workout.day) } label: {
+                TrainerPlanRow(title: TrainerAdjustText.dayButton, value: nil, showsChevron: true, showsDivider: false)
+            }
+            .buttonStyle(.plain)
+            .brandCard()
+            .padding(.top, DSSpacing.s2)
+        }
     }
 
     private func watchPanel(_ watch: DayAdjustWatch) -> some View {
