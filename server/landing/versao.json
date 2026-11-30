@@ -1,11 +1,17 @@
 {
-  "versao": "1.63.0",
-  "build": 107,
-  "versao_app": "1.63.0",
+  "versao": "1.64.0",
+  "build": 108,
+  "versao_app": "1.64.0",
   "notas": [
-    "Junta os pedidos de mudança do plano na sheet Ajustar plano"
+    "Permite adiar o longão de sábado para domingo só naquela semana"
   ],
   "historico": [
+    {
+      "versao": "1.64.0",
+      "notas": [
+        "Permite adiar o longão de sábado para domingo só naquela semana"
+      ]
+    },
     {
       "versao": "1.63.0",
       "notas": [
@@ -62,12 +68,6 @@
       "versao": "1.59.0",
       "notas": [
         "Envia o treino do dia com o clima da hora escolhida"
-      ]
-    },
-    {
-      "versao": "1.58.1",
-      "notas": [
-        "Mostra o efeito do calor em s/km no aviso e conta tudo que falta sincronizar"
       ]
     }
   ]
