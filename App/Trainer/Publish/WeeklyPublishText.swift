@@ -8,6 +8,7 @@ enum WeeklyPublishText {
     static let emailDone = "Resumo no seu e-mail."
     static let nextPublishTitle = "Próxima publicação"
     static let nextPublish = "após o longão de sáb\nou às 20h"
+    static let nextPublishPostponed = "após o longão de domingo\nou às 20h de domingo"
     static let emailToggle = "E-mail com a semana"
     static let confirmEmail = "Confirme seu e-mail para receber"
     static let weekNote = "Só a semana atual fica no relógio, de segunda a sábado (domingo entra se tiver treino). A semana anterior sai da Garmin quando a nova é publicada."

@@ -46,7 +46,7 @@ struct TrainerPlannedDoneCard: View {
                     .frame(width: TrainerConstants.dayBarWidth)
                     .frame(maxHeight: .infinity)
                 VStack(alignment: .leading, spacing: 2) {
-                    TrainerDayLineView(line: TrainerText.dayLine(workout, longStage: row.longStage, estimate: row.estimate), titleFont: .subheadline)
+                    TrainerDayLineView(line: TrainerText.dayLine(workout, longStage: row.longStage, estimate: row.estimate, postponed: row.postponed), titleFont: .subheadline)
                 }
                 Spacer(minLength: 6)
                 CardLinkBadge()

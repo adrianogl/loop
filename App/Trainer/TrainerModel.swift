@@ -757,6 +757,14 @@ import TrainingCore
         markSeen()
     }
 
+    func saveLongPostpone(_ postpone: TrainerLongPostpone, restore: Bool) {
+        guard let current = plan else { return }
+        let next = restore ? TrainerEngine.restoreLong(current, postpone, now: .now) : TrainerEngine.postponeLong(current, postpone, now: .now)
+        guard next != current else { return }
+        persist(next)
+        markSeen()
+    }
+
     func revertWorkout(_ day: Day) async {
         guard let current = plan else { return }
         isWorking = true
@@ -953,8 +961,16 @@ import TrainingCore
         }
         return TrainerDayRow(
             workout: workout, status: result.status, run: result.run, isChanged: changedDays.contains(workout.day), strength: lines,
-            longStage: workout.day == nextLongDay ? plan?.longStage : nil, estimate: timeEstimate(workout, run: result.run)
+            longStage: workout.day == nextLongDay ? plan?.longStage : nil, estimate: timeEstimate(workout, run: result.run),
+            postponed: postponeRole(workout.day)
         )
+    }
+
+    private func postponeRole(_ day: Day) -> TrainerLongPostponeRole? {
+        guard let postpone = plan.flatMap({ TrainerEngine.longPostpone($0, week: day) }) else { return nil }
+        if day == postpone.from { return .freed(postpone) }
+        if day == postpone.to { return .moved(postpone) }
+        return nil
     }
 
     private var nextLongDay: Day? {

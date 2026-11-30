@@ -104,6 +104,11 @@ import TrainingCore
         #expect(summary.note == "Só a semana atual fica no relógio, de segunda a sábado (domingo entra se tiver treino). A semana anterior sai da Garmin quando a nova é publicada.")
     }
 
+    @Test func watchNextPublishFollowsThePostponedLong() {
+        let summary = TrainerPlanSummary.watch(records: [:], weekStart: monday, weekIndex: 3, isApple: false, sending: false, longPostponed: true)
+        #expect(summary.nextPublish == "após o longão de domingo\nou às 20h de domingo")
+    }
+
     @Test func watchShowsSundayOnlyWhenItHasAWorkout() {
         let summary = TrainerPlanSummary.watch(
             records: ["a": record(monday.adding(days: 6))], weekStart: monday, weekIndex: nil, isApple: false, sending: true

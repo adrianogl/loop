@@ -34,6 +34,7 @@ import TrainingCore
         #expect(route(.swapDay) == .editDay(day))
         #expect(route(.littleTime) == .editDay(day))
         #expect(route(.lighterWeek) == .lightWeek(Self.today))
+        #expect(route(.postponeLong) == .postponeLong(Self.today))
         #expect(route(.pain) == .request(.pain))
         #expect(route(.paces) == .planForm)
         #expect(route(.goal) == .planForm)

@@ -5,13 +5,15 @@ import TrainingCore
 enum WeeklyPublishRule {
     private typealias C = WeeklyPublishConstants
 
-    static func decide(today: Day, hour: Int, published: Day?, longDone: (Day) -> Bool) -> WeeklyPublishDecision? {
-        if let decision = weekly(today: today, hour: hour, published: published, longDone: longDone) { return decision }
+    static func decide(
+        today: Day, hour: Int, published: Day?, longDone: (Day) -> Bool, longPostponed: (Day) -> Bool = { _ in false }
+    ) -> WeeklyPublishDecision? {
+        if let decision = weekly(today: today, hour: hour, published: published, longDone: longDone, longPostponed: longPostponed) { return decision }
         guard published == nil else { return nil }
         return WeeklyPublishDecision(closedStart: today.weekStart.adding(days: -C.daysPerWeek), nextStart: today.weekStart, trigger: .time)
     }
 
-    private static func weekly(today: Day, hour: Int, published: Day?, longDone: (Day) -> Bool) -> WeeklyPublishDecision? {
+    private static func weekly(today: Day, hour: Int, published: Day?, longDone: (Day) -> Bool, longPostponed: (Day) -> Bool) -> WeeklyPublishDecision? {
         let offset = today.weekStart.days(until: today)
         let closed: Day
         switch offset {
@@ -21,10 +23,12 @@ enum WeeklyPublishRule {
         }
         let next = closed.adding(days: C.daysPerWeek)
         if let published, published >= next { return nil }
-        if longDone(closed.adding(days: C.saturdayOffset)) {
+        let longOffset = longPostponed(closed) ? C.sundayOffset : C.saturdayOffset
+        guard offset == C.mondayOffset || offset >= longOffset else { return nil }
+        if longDone(closed.adding(days: longOffset)) {
             return WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .long)
         }
-        guard offset != C.saturdayOffset || hour >= C.publishHour else { return nil }
+        guard offset != longOffset || hour >= C.publishHour else { return nil }
         return WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .time)
     }
 

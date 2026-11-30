@@ -7,6 +7,8 @@ enum TrainerAdjustConstants {
     static let categoryHints: [TrainerAdjustChip: TrainerRequestCategory] = [.pain: .pain, .lighterWeek: .fatigue, .goal: .goalChanged]
     static let excludedCategories: [TrainerAdjustChip: Set<TrainerRequestCategory>] = [.littleTime: [.moreTime]]
     static let dayWindow = 14
+    static let weekendIndex = 5
+    static let daysPerWeek = 7
     static let rowLimit = 8
     static let questionMark: Character = "?"
     static let dayColumnWidth: CGFloat = 52

@@ -42,11 +42,57 @@ extension TrainerModel {
         )
     }
 
+    var doneDays: Set<Day> {
+        Set(history.runs.map(\.day))
+    }
+
+    func postponableLong(on day: Day) -> TrainerLongPostpone? {
+        guard let plan, let postpone = TrainerEngine.postponableLong(plan, week: day, today: currentDay, doneDays: doneDays),
+              postpone.from == day else { return nil }
+        return postpone
+    }
+
+    func restorableLong(week: Day) -> TrainerLongPostpone? {
+        plan.flatMap { TrainerEngine.restorableLong($0, week: week, today: currentDay, doneDays: doneDays) }
+    }
+
+    func longPostponeProposal(week: Day) -> TrainerAdjustProposal? {
+        guard let plan else { return nil }
+        if let postpone = restorableLong(week: week) {
+            let after = TrainerEngine.restoreLong(plan, postpone, now: .now)
+            guard after != plan else { return nil }
+            let base = TrainerAdjustRouter.proposal(
+                action: .restoreLong(postpone), before: plan, after: after, today: currentDay, fallback: TrainerAdjustText.restoreSummary(postpone)
+            )
+            return TrainerAdjustProposal(
+                action: base.action, summary: TrainerAdjustText.restoreSummary(postpone), scope: base.scope, rows: base.rows,
+                hiddenRows: base.hiddenRows, warning: nil
+            )
+        }
+        guard let postpone = TrainerEngine.postponableLong(plan, week: week, today: currentDay, doneDays: doneDays) else { return nil }
+        let after = TrainerEngine.postponeLong(plan, postpone, now: .now)
+        guard after != plan else { return nil }
+        let freed = plan.workouts.first { $0.day == postpone.to }?.kind == .off
+        let strength = !(row(for: postpone.from.iso)?.strength.isEmpty ?? true)
+        let summary = TrainerAdjustText.postponeSummary(postpone, freesDay: freed, keepsStrength: strength)
+        let base = TrainerAdjustRouter.proposal(
+            action: .postponeLong(postpone), before: plan, after: after, today: currentDay, fallback: summary,
+            warning: TrainerEngine.postponeWarning(plan: plan, postpone: postpone, candidates: swapCandidates(for: postpone.from))
+        )
+        let nextIndex = plan.weeks.first { $0.start == postpone.from.weekStart.adding(days: TrainerAdjustConstants.daysPerWeek) }?.index
+        return TrainerAdjustProposal(
+            action: base.action, summary: summary, scope: base.scope, rows: base.rows, hiddenRows: base.hiddenRows, warning: base.warning,
+            note: TrainerAdjustRouter.postponeNote(postpone, nextIndex: nextIndex, published: WeeklyPublishStore(defaults: defaults).publishedWeek())
+        )
+    }
+
     func apply(_ proposal: TrainerAdjustProposal) async {
         switch proposal.action {
         case .request(let request): await self.request(request)
         case .lightWeek(let start): await toggleLightWeek(start)
         case .swap(let swap): saveWorkoutEdit(day: swap.first, edited: nil, swapWith: swap.second)
+        case .postponeLong(let postpone): saveLongPostpone(postpone, restore: false)
+        case .restoreLong(let postpone): saveLongPostpone(postpone, restore: true)
         }
     }
 }

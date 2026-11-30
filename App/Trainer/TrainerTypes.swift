@@ -54,13 +54,20 @@ struct TrainerDayRow: Identifiable, Equatable {
     var strength: [TrainerStrengthLine] = []
     var longStage: Int?
     var estimate: RunTimeRange?
+    var postponed: TrainerLongPostponeRole?
 
     var id: String { workout.id }
+}
+
+enum TrainerLongPostponeRole: Equatable {
+    case freed(TrainerLongPostpone)
+    case moved(TrainerLongPostpone)
 }
 
 enum TrainerDayTagStyle: Equatable {
     case plain
     case strength
+    case attention
 }
 
 struct TrainerDayTag: Identifiable, Equatable {

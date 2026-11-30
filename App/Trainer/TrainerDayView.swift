@@ -53,7 +53,7 @@ struct TrainerDayView: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(workout.title).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
                 if workout.edited && workout.kind != .off {
-                    Text(TrainerText.editedStatus).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.attention)
+                    Text(isMoved(row) ? TrainerText.postponedTag : TrainerText.editedStatus).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.attention)
                 }
             }
             Text(subtitle(workout)).font(.caption).foregroundStyle(BrandColors.dim)
@@ -103,6 +103,12 @@ struct TrainerDayView: View {
             section(TrainerText.doneTitle)
             runCard(run)
         }
+        if row.run == nil, let postpone = app.trainer.postponableLong(on: row.workout.day) {
+            TrainerLongPostponeCard(postpone: postpone) {
+                adjust = TrainerAdjustEntry(day: postpone.from, chip: .postponeLong)
+            }
+            .padding(.top, DSSpacing.s2)
+        }
         if app.trainer.canEdit(row) {
             Button { adjust = TrainerAdjustEntry(day: row.workout.day) } label: {
                 TrainerPlanRow(title: TrainerAdjustText.dayButton, value: nil, showsChevron: true, showsDivider: false)
@@ -111,6 +117,11 @@ struct TrainerDayView: View {
             .brandCard()
             .padding(.top, DSSpacing.s2)
         }
+    }
+
+    private func isMoved(_ row: TrainerDayRow) -> Bool {
+        if case .moved = row.postponed { return true }
+        return false
     }
 
     private func watchPanel(_ watch: DayAdjustWatch) -> some View {

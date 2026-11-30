@@ -24,13 +24,18 @@ struct TrainerWeekRows: View {
         ForEach(TrainerWeekItems.items(rows: group.rows, done: WorkoutListModel.rows(records: records, timeline: recordTimeline.timeline(records: history)))) { item in
             switch item {
             case .planned(let row):
-                NavigationLink(value: TrainerRoute.day(row.id)) {
-                    TrainerDayRowView(
-                        row: row, isToday: row.workout.day == currentDay,
-                        adjusted: row.run == nil ? app.trainer.dayAdjusted(row.workout)?.workout : nil
-                    )
+                VStack(spacing: DSSpacing.s1) {
+                    NavigationLink(value: TrainerRoute.day(row.id)) {
+                        TrainerDayRowView(
+                            row: row, isToday: row.workout.day == currentDay,
+                            adjusted: row.run == nil ? app.trainer.dayAdjusted(row.workout)?.workout : nil
+                        )
+                    }
+                    .buttonStyle(.cardLink)
+                    if case .moved = row.postponed, let postpone = app.trainer.restorableLong(week: row.workout.day) {
+                        TrainerLongRestoreButton(postpone: postpone)
+                    }
                 }
-                .buttonStyle(.cardLink)
             case .plannedDone(let row, let done):
                 TrainerPlannedDoneCard(row: row, done: done, newIds: app.newActivityIds)
             case .done(let row):

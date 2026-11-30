@@ -19,7 +19,8 @@ extension AppModel {
         let today = Day.today(now: now)
         let decision = WeeklyPublishRule.decide(
             today: today, hour: Calendar.current.component(.hour, from: now), published: store.publishedWeek(),
-            longDone: { [self] in longDone(on: $0) }
+            longDone: { [self] in longDone(on: $0) },
+            longPostponed: { [self] week in activePlan.flatMap { TrainerEngine.longPostpone($0, week: week) } != nil }
         )
         var report: WeeklyReport?
         if let decision {
@@ -170,11 +171,11 @@ extension AppModel {
         )
     }
 
-    private func longDone(on saturday: Day) -> Bool {
+    private func longDone(on day: Day) -> Bool {
         let plan = activePlan
         return WeeklyPublishRule.longDone(
-            planned: plan?.workouts.first { $0.day == saturday }?.kind, hasRunPlan: plan != nil,
-            runMeters: Self.runMeters(container: container, day: saturday)
+            planned: plan?.workouts.first { $0.day == day }?.kind, hasRunPlan: plan != nil,
+            runMeters: Self.runMeters(container: container, day: day)
         )
     }
 

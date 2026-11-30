@@ -71,7 +71,10 @@ struct TrainerAdjustView: View {
         .onChange(of: from) { _, _ in refreshRequest() }
         .onChange(of: hasUntil) { _, _ in refreshRequest() }
         .onChange(of: until) { _, _ in refreshRequest() }
-        .onChange(of: selectedDay) { _, _ in refreshLightWeek() }
+        .onChange(of: selectedDay) { _, _ in
+            refreshLightWeek()
+            refreshPostpone()
+        }
         .sheet(item: $sheet, onDismiss: closeIfChanged) { content(for: $0) }
     }
 
@@ -211,6 +214,8 @@ struct TrainerAdjustView: View {
             notice = T.noDay
         case .lightWeek(let start):
             proposeLightWeek(start)
+        case .postponeLong(let start):
+            proposePostpone(start)
         case .request(let category):
             if text.isEmpty { text = TrainerConstants.shortcuts.first { $0.category == category }?.prefix ?? "" }
             focused = true
@@ -269,6 +274,17 @@ struct TrainerAdjustView: View {
     private func refreshRequest() {
         guard !applying, case .request(let request) = proposal?.action else { return }
         propose(request.category, text: request.text, keepsCurrent: true)
+    }
+
+    private func proposePostpone(_ start: Day) {
+        previewTask?.cancel()
+        proposal = model.longPostponeProposal(week: start)
+        notice = proposal == nil ? T.noPostpone : nil
+    }
+
+    private func refreshPostpone() {
+        guard !applying, chip == .postponeLong, let selectedDay else { return }
+        proposePostpone(selectedDay.weekStart)
     }
 
     private func refreshLightWeek() {

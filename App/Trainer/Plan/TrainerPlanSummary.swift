@@ -57,7 +57,9 @@ enum TrainerPlanSummary {
         Set(sessions.map(\.weekday)).sorted().map { TrainerText.weekdayName($0 - 1) }.joined(separator: ", ")
     }
 
-    static func watch(records: [String: TrainerSentRecord], weekStart: Day, weekIndex: Int?, isApple: Bool, sending: Bool) -> TrainerPlanWatchSummary {
+    static func watch(
+        records: [String: TrainerSentRecord], weekStart: Day, weekIndex: Int?, isApple: Bool, sending: Bool, longPostponed: Bool = false
+    ) -> TrainerPlanWatchSummary {
         let sunday = weekStart.adding(days: TrainerSendConstants.weekLastOffset)
         let days = records.values.compactMap { Day(iso: $0.day) }.filter { $0 >= weekStart && $0 <= sunday }
         var support = [
@@ -67,7 +69,7 @@ enum TrainerPlanSummary {
         if sending { support.append(T.sending) }
         return TrainerPlanWatchSummary(
             device: isApple ? T.appleWatch : T.garmin, title: WeeklyPublishText.onWatchTitle(index: weekIndex, first: weekStart),
-            support: support.joined(separator: " · "), nextPublish: WeeklyPublishText.nextPublish,
+            support: support.joined(separator: " · "), nextPublish: longPostponed ? WeeklyPublishText.nextPublishPostponed : WeeklyPublishText.nextPublish,
             note: isApple ? T.appleNote : WeeklyPublishText.weekNote
         )
     }

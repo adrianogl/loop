@@ -10,7 +10,7 @@ enum TrainerAdjustText {
     static let placeholder = "Ex.: viajo quinta, só consigo correr sexta"
     static let send = "Enviar"
     static let weekButton = "Ajustar plano"
-    static let weekHint = "Trocar dia, semana leve, dor, pouco tempo ou perguntar"
+    static let weekHint = "Trocar dia, adiar longão, semana leve, dor, pouco tempo ou perguntar"
     static let dayButton = "Ajustar este dia"
     static let dayLabel = "Dia"
     static let proposal = "Proposta"
@@ -30,10 +30,12 @@ enum TrainerAdjustText {
     static let untilToggle = "Tem data para acabar"
     static let until = "Até"
     static let thisWeek = "só esta semana"
+    static let noPostpone = "O longão desta semana não pode ser adiado: já passou, já foi feito ou não há dia seguinte na mesma semana."
 
     static func chip(_ chip: TrainerAdjustChip) -> String {
         switch chip {
         case .swapDay: "Trocar dia"
+        case .postponeLong: "Adiar longão"
         case .lighterWeek: "Semana mais leve"
         case .pain: "Estou com dor"
         case .littleTime: "Pouco tempo"
@@ -53,6 +55,49 @@ enum TrainerAdjustText {
 
     static func until(_ day: Day) -> String {
         "até \(TrainerText.dayMonth(day))"
+    }
+
+    static func postponeQuestion(_ postpone: TrainerLongPostpone) -> String {
+        "Não dá \(preposition(postpone.from)) \(weekdayName(postpone.from))?"
+    }
+
+    static func postponeButton(_ postpone: TrainerLongPostpone) -> String {
+        "Fazer \(preposition(postpone.to)) \(weekdayName(postpone.to))"
+    }
+
+    static func postponeOnlyThisWeek(_ postpone: TrainerLongPostpone) -> String {
+        "Só nesta semana. O longão continua \(preposition(postpone.from)) \(weekdayName(postpone.from)) nas próximas."
+    }
+
+    static func postponeSummary(_ postpone: TrainerLongPostpone, freesDay: Bool, keepsStrength: Bool) -> String {
+        let from = weekdayName(postpone.from)
+        let to = weekdayName(postpone.to)
+        var text = "O longão de \(from) passa para \(to)."
+        text += freesDay ? " \(from.capitalized) fica de folga" : " O treino de \(to) vai para \(from)"
+        text += keepsStrength ? "; a força de \(from) fica onde está." : "."
+        return text
+    }
+
+    static func restoreSummary(_ postpone: TrainerLongPostpone) -> String {
+        "O longão volta de \(weekdayName(postpone.to)) para \(weekdayName(postpone.from)), como no plano."
+    }
+
+    static func postponePublishNote(_ postpone: TrainerLongPostpone, nextIndex: Int?) -> String {
+        let week = nextIndex.map { "A semana \($0)" } ?? "A semana seguinte"
+        let to = weekdayName(postpone.to)
+        return "\(week) sai depois do longão de \(to) ou às 20h de \(to)."
+    }
+
+    static func restoreButton(_ postpone: TrainerLongPostpone) -> String {
+        "Voltar para \(weekdayName(postpone.from))"
+    }
+
+    static func weekdayName(_ day: Day) -> String {
+        TrainerConstants.weekdayFull[TrainerText.weekday(day)]
+    }
+
+    private static func preposition(_ day: Day) -> String {
+        TrainerText.weekday(day) >= TrainerAdjustConstants.weekendIndex ? "no" : "na"
     }
 
     static func hiddenRows(_ count: Int) -> String {
