@@ -1,0 +1,86 @@
+import Foundation
+import Insights
+import TrainingCore
+
+enum TrainerAdjustRouter {
+    private typealias C = TrainerAdjustConstants
+
+    static func flow(for chip: TrainerAdjustChip, selectedDay: Day?, focusDay: Day?, today: Day) -> TrainerAdjustFlow {
+        switch chip {
+        case .swapDay, .littleTime: selectedDay.map(TrainerAdjustFlow.editDay) ?? .noDay
+        case .lighterWeek: .lightWeek((focusDay ?? today).weekStart)
+        case .pain: .request(.pain)
+        case .paces, .goal: .planForm
+        case .ask: .chat
+        }
+    }
+
+    static func preselectedDay(requested: Day?, adjustable: [Day], today: Day) -> Day? {
+        guard let requested else { return adjustable.first { $0 >= today } }
+        return adjustable.contains(requested) ? requested : nil
+    }
+
+    static func submit(text: String, chip: TrainerAdjustChip?, plan: TrainerPlan, today: Day) -> TrainerAdjustSubmit {
+        let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if chip == .ask { return .chat(body) }
+        if chip != .pain, case .swap(let swap)? = TrainerChatActions.detect(question: body, answer: "", plan: plan, today: today).first {
+            return .swap(swap)
+        }
+        let category = category(text: body, chip: chip)
+        if category == .other, body.last == C.questionMark { return .chat(body) }
+        return .request(category)
+    }
+
+    static func category(text: String, chip: TrainerAdjustChip?) -> TrainerRequestCategory {
+        let classified = TrainerEngine.classify(requestText: text)
+        let hint = chip.flatMap { C.categoryHints[$0] }
+        if let chip, C.excludedCategories[chip]?.contains(classified) == true { return hint ?? .other }
+        if chip == .pain { return .pain }
+        return classified == .other ? hint ?? .other : classified
+    }
+
+    static func request(category: TrainerRequestCategory, text: String, from: Day, until: Day?) -> TrainerRequest {
+        TrainerRequest(category: category, text: text.trimmingCharacters(in: .whitespacesAndNewlines), from: from, until: until.map { max($0, from) })
+    }
+
+    static func requestFrom(selectedDay: Day?, today: Day) -> Day {
+        max(selectedDay ?? today, today)
+    }
+
+    static func proposal(
+        action: TrainerAdjustAction, before: TrainerPlan, after: TrainerPlan, today: Day, fallback: String, warning: TrainerSwapWarning? = nil
+    ) -> TrainerAdjustProposal {
+        let all = rows(before: before.workouts, after: after.workouts, from: today)
+        let created = after.versions.count > before.versions.count ? after.versions.last?.summary : nil
+        return TrainerAdjustProposal(
+            action: action,
+            summary: all.isEmpty ? TrainerAdjustText.noChange : created ?? fallback,
+            scope: scope(all, today: today),
+            rows: Array(all.prefix(C.rowLimit)),
+            hiddenRows: max(0, all.count - C.rowLimit),
+            warning: warning
+        )
+    }
+
+    static func rows(before: [TrainerWorkout], after: [TrainerWorkout], from: Day) -> [TrainerAdjustRow] {
+        let days = Set((before + after).map(\.day)).filter { $0 >= from }.sorted()
+        return days.compactMap { day in
+            let old = cell(before.first { $0.day == day })
+            let new = cell(after.first { $0.day == day })
+            guard old != new else { return nil }
+            return TrainerAdjustRow(day: day, label: TrainerAdjustText.rowLabel(day), before: old, after: new)
+        }
+    }
+
+    static func scope(_ rows: [TrainerAdjustRow], today: Day) -> String? {
+        guard let last = rows.last?.day else { return nil }
+        if last.weekStart == today.weekStart { return TrainerAdjustText.thisWeek }
+        return TrainerAdjustText.until(last)
+    }
+
+    private static func cell(_ workout: TrainerWorkout?) -> TrainerAdjustCell {
+        guard let workout else { return TrainerAdjustCell(title: TrainerText.restTitle, detail: "") }
+        let line = TrainerText.dayLine(workout)
+        return TrainerAdjustCell(title: line.title, detail: line.detail)
+    }
+}

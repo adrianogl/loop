@@ -36,7 +36,7 @@ struct TrainerPlanStrengthCard: View {
                 .padding(.bottom, TrainerPlanScreenConstants.rowsTop)
             NavigationLink(value: TrainerRoute.strength) { TrainerPlanRow(title: T.strengthDetail, value: nil, showsChevron: true) }
                 .buttonStyle(.plain)
-            Button { onOpen(.pain) } label: { TrainerPlanRow(title: TrainerStrengthText.painButton, value: nil, showsChevron: true) }
+            Button { onOpen(.adjust(TrainerAdjustEntry(chip: .pain))) } label: { TrainerPlanRow(title: TrainerStrengthText.painButton, value: nil, showsChevron: true) }
                 .buttonStyle(.plain)
             Button { onOpen(.strengthForm(formRequest(plan, ended: ended))) } label: { CardLinkFooter(title: footerTitle(plan, ended: ended)) }
                 .buttonStyle(.cardLink)

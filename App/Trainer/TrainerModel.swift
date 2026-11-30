@@ -691,6 +691,14 @@ import TrainingCore
         return adjusted.versions.last
     }
 
+    func previewAdjust(_ trigger: TrainerTrigger) async -> (before: TrainerPlan, after: TrainerPlan)? {
+        guard let plan else { return nil }
+        isWorking = true
+        defer { isWorking = false }
+        history = await loadHistory()
+        return (plan, TrainerEngine.adjust(plan, history: history, today: currentDay, now: .now, trigger: trigger))
+    }
+
     func editVolumes() -> (start: Int, peak: Int)? {
         guard let plan else { return nil }
         let volumes = TrainerEngine.volumes(of: plan, history: history, today: currentDay)

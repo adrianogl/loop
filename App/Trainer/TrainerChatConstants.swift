@@ -14,7 +14,7 @@ enum TrainerChatConstants {
     static let swapVerbPattern = #"\b(troc|invert|mov|mud|pass|transfer)\w*"#
     static let weekdayStems = ["segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo"]
     static let swapLabelFormat = "Trocar %@ e %@"
-    static let requestLabel = "Pedir readequação"
+    static let requestLabel = "Ver proposta de ajuste"
     static let upcomingDays = 7
     static let recentRuns = 5
     static let recentVersions = 3

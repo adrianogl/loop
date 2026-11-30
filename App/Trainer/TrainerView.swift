@@ -8,6 +8,7 @@ struct TrainerView: View {
     @State private var showsNewPlan = false
     @State private var toggledWeeks: Set<String> = []
     @State private var highlightedWeek: String?
+    @State private var adjust: TrainerAdjustEntry?
     @AppStorage(TrainerMFITConstants.keptDefaultsKey, store: AccountScope.current.defaults) private var keptSwaps = ""
 
     private var model: TrainerModel { app.trainer }
@@ -39,6 +40,7 @@ struct TrainerView: View {
         .navigationBarTitleDisplayMode(.inline)
         .trainerDestinations()
         .sheet(isPresented: $showsNewPlan) { TrainerNewPlanView() }
+        .sheet(item: $adjust) { TrainerAdjustView(entry: $0) }
         .task(id: autoSendKey) {
             let client = app.garminAccount.client
             Task { await model.autoSend(client: client) }
@@ -116,7 +118,7 @@ struct TrainerView: View {
         TrainerPlanHeaderCard(
             plan: plan, boards: model.scoreboards, cells: model.weekCells, weeksToTarget: model.weeksToTarget,
             weekProgress: TrainerText.weekProgress(index: model.currentWeekIndex, total: plan.weeks.count),
-            onToggleLight: { start in Task { await model.toggleLightWeek(start) } },
+            onToggleLight: { start in adjust = TrainerAdjustEntry(day: start, chip: .lighterWeek) },
             onSelect: { start in select(start, proxy: proxy) },
             cycle: ended ? model.cycleReview : nil
         )
@@ -159,6 +161,19 @@ struct TrainerView: View {
         if model.saveFailed {
             DSNotice(tone: .error, text: TrainerText.saveError)
         }
+        adjustButton
+    }
+
+    private var adjustButton: some View {
+        VStack(spacing: DSSpacing.s2) {
+            Button { adjust = TrainerAdjustEntry() } label: {
+                Label(TrainerAdjustText.weekButton, systemImage: TrainerAdjustConstants.buttonSymbol)
+            }
+            .buttonStyle(.ds(.primary))
+            Text(TrainerAdjustText.weekHint).font(.footnote).foregroundStyle(BrandColors.dim).multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, DSSpacing.s2)
     }
 
     private func select(_ start: Day, proxy: ScrollViewProxy) {
@@ -206,7 +221,7 @@ struct TrainerView: View {
             .buttonStyle(.plain)
             .contextMenu {
                 Button(model.isLightWeek(group.start) ? TrainerText.unmarkLight : TrainerText.markLight) {
-                    Task { await model.toggleLightWeek(group.start) }
+                    adjust = TrainerAdjustEntry(day: group.start, chip: .lighterWeek)
                 }
             }
             if open {

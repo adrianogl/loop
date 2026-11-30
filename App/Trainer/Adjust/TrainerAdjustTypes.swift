@@ -1,0 +1,89 @@
+import Foundation
+import Insights
+import TrainingCore
+
+enum TrainerAdjustChip: String, CaseIterable, Identifiable {
+    case swapDay
+    case lighterWeek
+    case pain
+    case littleTime
+    case paces
+    case goal
+    case ask
+
+    var id: String { rawValue }
+}
+
+struct TrainerAdjustEntry: Identifiable, Equatable {
+    var day: Day?
+    var chip: TrainerAdjustChip?
+
+    var id: String { [day?.iso ?? "", chip?.rawValue ?? ""].joined(separator: "|") }
+}
+
+enum TrainerAdjustFlow: Equatable {
+    case editDay(Day)
+    case noDay
+    case lightWeek(Day)
+    case request(TrainerRequestCategory)
+    case planForm
+    case chat
+}
+
+enum TrainerAdjustSubmit: Equatable {
+    case chat(String)
+    case swap(TrainerChatSwap)
+    case request(TrainerRequestCategory)
+}
+
+enum TrainerAdjustAction: Equatable {
+    case request(TrainerRequest)
+    case lightWeek(Day)
+    case swap(TrainerChatSwap)
+}
+
+struct TrainerAdjustCell: Equatable {
+    let title: String
+    let detail: String
+}
+
+struct TrainerAdjustRow: Equatable, Identifiable {
+    let day: Day
+    let label: String
+    let before: TrainerAdjustCell
+    let after: TrainerAdjustCell
+
+    var id: String { day.iso }
+}
+
+struct TrainerAdjustProposal: Equatable {
+    let action: TrainerAdjustAction
+    let summary: String
+    let scope: String?
+    let rows: [TrainerAdjustRow]
+    let hiddenRows: Int
+    let warning: TrainerSwapWarning?
+}
+
+struct TrainerAdjustEditTarget: Identifiable, Equatable {
+    let day: Day
+    let swap: Day?
+
+    var id: String { day.iso + (swap?.iso ?? "") }
+}
+
+enum TrainerAdjustSheet: Identifiable, Equatable {
+    case edit(TrainerAdjustEditTarget)
+    case planForm
+    case chat(String?)
+    case pain
+
+    var id: String {
+        switch self {
+        case .edit(let target): "edit-\(target.id)"
+        case .planForm: "planForm"
+        case .chat(let question): "chat-\(question ?? "")"
+        case .pain: "pain"
+        }
+    }
+}
