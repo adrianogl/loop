@@ -1,0 +1,56 @@
+import Foundation
+
+struct TrainerPlanRunSummary: Equatable {
+    let title: String
+    let support: String?
+    let days: String
+    let long: String
+    let zones: String
+    let lightWeeks: String
+}
+
+struct TrainerPlanStrengthSummary: Equatable {
+    let validity: String?
+    let title: String
+    let support: String?
+    let trainer: String?
+    let mfit: String?
+}
+
+struct TrainerPlanWatchSummary: Equatable {
+    let device: String
+    let title: String
+    let support: String
+    let note: String
+}
+
+struct TrainerPlanHistorySummary: Equatable {
+    let changes: String?
+    let hasCycleAnalysis: Bool
+    let previousCycles: Int
+}
+
+struct TrainerWatchToggles: Equatable {
+    var run: Bool
+    var strength: Bool
+}
+
+enum TrainerPlanSheet: Identifiable {
+    case newPlan, editPlan, longMode, zones, lightWeeks, send, request, chat, pain
+    case strengthForm(StrengthPlanFormRequest)
+
+    var id: String {
+        switch self {
+        case .newPlan: "newPlan"
+        case .editPlan: "editPlan"
+        case .longMode: "longMode"
+        case .zones: "zones"
+        case .lightWeeks: "lightWeeks"
+        case .send: "send"
+        case .request: "request"
+        case .chat: "chat"
+        case .pain: "pain"
+        case .strengthForm(let request): "strength-\(request.id)"
+        }
+    }
+}

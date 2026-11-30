@@ -1,19 +1,12 @@
-import GarminAPI
 import Insights
 import SwiftUI
 import TrainingCore
-import UIKit
 
 struct TrainerStrengthView: View {
     @Environment(AppModel.self) private var app
     @State private var formRequest: StrengthPlanFormRequest?
     @State private var offersClaude = false
-    @State private var showsPain = false
-    @State private var showsSend = false
     @State private var showsClaudeRequest = false
-    @State private var claudeImport: ClaudeImportState?
-    @State private var inbox: ClaudeInbox?
-    @State private var inboxPreview: ClaudeImportState?
 
     private var model: TrainerModel { app.trainer }
     private var sessions: [TrainerStrengthSession] { model.strengthSessions.sorted { $0.weekday < $1.weekday } }
@@ -58,27 +51,16 @@ struct TrainerStrengthView: View {
                 if !model.isStrengthPlanEnded, model.suggestedStrength() != sessions, sessions.contains(where: { $0.source == .trainer }) {
                     suggestionCard
                 }
-                if let inbox, let preview = inboxPreview {
-                    inboxCard(inbox, preview: preview)
-                }
                 if sessions.contains(where: { $0.source == .trainer }) {
                     section(ClaudeText.source)
-                    claudeCard
                 }
-                Button { showsPain = true } label: {
-                    Label(TrainerStrengthText.painButton, systemImage: TrainerStrengthConstants.painSymbol)
-                }
-                .buttonStyle(.ds(.secondary))
+                TrainerClaudeStrengthPanel(showsActions: sessions.contains(where: { $0.source == .trainer }))
                 if sessions.contains(where: { $0.source == .mfit }) {
                     Text(TrainerStrengthText.mfitReadOnly).font(.footnote).foregroundStyle(BrandColors.dim).padding(.horizontal, 2)
                 }
                 if model.plan == nil {
                     section(TrainerStrengthText.upcomingTitle)
                     upcomingCard
-                    Button { showsSend = true } label: {
-                        Label(app.watchKind == .appleWatch ? TrainerSendText.appleOpenButton : TrainerSendText.openButton, systemImage: "applewatch")
-                    }
-                    .buttonStyle(.ds(.primary))
                     Text(TrainerStrengthText.noPlanNote).font(.footnote).foregroundStyle(BrandColors.dim).padding(.horizontal, 2)
                 }
             }
@@ -91,7 +73,7 @@ struct TrainerStrengthView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(TrainerText.strengthTitle)
         .sheet(item: $formRequest) { request in
-            StrengthPlanFormView(draft: draft(for: request), today: model.currentDay, onSave: { plan in
+            StrengthPlanFormView(draft: model.strengthPlanDraft(for: request), today: model.currentDay, onSave: { plan in
                 Task {
                     await model.saveStrengthPlan(model.resolvedStrengthPlan(plan))
                     offersClaude = plan.builder == .claude
@@ -100,89 +82,7 @@ struct TrainerStrengthView: View {
                 Task { await model.endStrengthPlan() }
             })
         }
-        .sheet(isPresented: $showsPain) { TrainerPainSheet() }
-        .sheet(isPresented: $showsSend) { TrainerSendSheet() }
-        .sheet(isPresented: $showsClaudeRequest) { ClaudeRequestSheet(race: raceTarget) }
-        .sheet(item: $claudeImport) { state in
-            ClaudeImportSheet(summary: state.summary, results: state.results, failure: state.failure, planNotice: model.planNotice(for: state)) {
-                model.applyClaudeImport(state)
-                unscheduleReplacedMFIT(state.results)
-                if let inbox, state.id == inboxPreview?.id {
-                    ClaudeMailbox().markSeen(inbox)
-                    self.inbox = nil
-                }
-            }
-        }
-        .task(id: app.remoteSync.lastSync) { refreshClaude() }
-        .onChange(of: sessions) { refreshClaude() }
-    }
-
-    private var raceTarget: ClaudeRaceTarget? {
-        if let plan = model.plan, plan.target.kind == .race, let date = plan.target.date, date > model.currentDay {
-            return ClaudeRaceTarget(name: plan.target.name, day: date)
-        }
-        guard let race = try? targetRace(in: app.container.mainContext, today: model.currentDay), let day = Day(iso: race.day) else { return nil }
-        return ClaudeRaceTarget(name: race.name, day: day)
-    }
-
-    private func unscheduleReplacedMFIT(_ results: [ClaudeDayResult]) {
-        let days = results.filter { $0.isValid && $0.replacesMFIT }.compactMap(\.day)
-        guard !days.isEmpty, let client = app.garminAccount.client else { return }
-        let created = Set(TrainerSendStore().records().values.map(\.workoutId))
-        Task {
-            for day in days {
-                _ = try? await GarminPlannedUpload.unscheduleStrength(client: client, on: day, keeping: created)
-            }
-        }
-    }
-
-    private func refreshClaude() {
-        if model.publishClaudeContext(race: raceTarget) {
-            app.remoteSync.scheduleSync()
-        }
-        inbox = ClaudeMailbox().unseen()
-        inboxPreview = inbox.map { model.claudeInboxResults($0, race: raceTarget) }
-    }
-
-    private func inboxCard(_ inbox: ClaudeInbox, preview: ClaudeImportState) -> some View {
-        let valid = preview.results.filter(\.isValid).count
-        let shape = RoundedRectangle(cornerRadius: TrainerStrengthConstants.bannerCorner, style: .continuous)
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(ClaudeText.inboxTitle).font(.subheadline.weight(.bold)).foregroundStyle(ClaudeConstants.color)
-                Spacer()
-                Text(inbox.savedAt.formatted(.relative(presentation: .named))).font(.caption).foregroundStyle(BrandColors.dim)
-            }
-            if let summary = preview.summary {
-                Text("\"\(summary)\"").font(.footnote).foregroundStyle(BrandColors.text)
-            }
-            Text(ClaudeText.inboxCount(total: preview.results.count, valid: valid))
-                .font(.caption).foregroundStyle(BrandColors.dim)
-            Button(ClaudeText.review) { claudeImport = preview }
-                .buttonStyle(.ds(.primary))
-            Button(ClaudeText.discard) {
-                ClaudeMailbox().markSeen(inbox)
-                self.inbox = nil
-            }
-            .buttonStyle(.ds(.secondary))
-        }
-        .padding(TrainerStrengthConstants.bannerPadding)
-        .background(ClaudeConstants.color.opacity(TrainerStrengthConstants.bannerTint), in: shape)
-        .overlay(shape.strokeBorder(ClaudeConstants.color, lineWidth: TrainerStrengthConstants.bannerBorder))
-    }
-
-    private var claudeCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button(ClaudeText.askButton) { showsClaudeRequest = true }
-                .buttonStyle(.ds(.secondary))
-            Button(ClaudeText.pasteButton) { pasteFromClaude() }
-                .buttonStyle(.ds(.secondary))
-        }
-        .brandCard()
-    }
-
-    private func pasteFromClaude() {
-        claudeImport = model.claudeImportState(parsing: UIPasteboard.general.string ?? "", race: raceTarget)
+        .sheet(isPresented: $showsClaudeRequest) { ClaudeRequestSheet(race: model.claudeRaceTarget) }
     }
 
     private var upcomingCard: some View {
@@ -271,21 +171,6 @@ struct TrainerStrengthView: View {
     private func mfitCard(ended: Bool) -> some View {
         if let summary = StrengthPlanDraftLogic.mfitSummary(model.mfitStrengthSessions, ended: ended) {
             StrengthMFITCard(summary: summary)
-        }
-    }
-
-    private func draft(for request: StrengthPlanFormRequest) -> StrengthPlanDraft {
-        let today = model.currentDay
-        let target = model.strengthTargetRace()
-        switch request {
-        case .new(let objective):
-            return StrengthPlanDraftLogic.empty(objective: objective, today: today, race: target)
-        case .edit:
-            guard let plan = model.strengthPlan else { return StrengthPlanDraftLogic.empty(objective: .mobility, today: today, race: target) }
-            let resolved = model.resolvedStrengthPlan(plan)
-            var race: TrainerRaceOption?
-            if case .untilRace(let raceId, _) = resolved.validity { race = model.raceOption(id: raceId) }
-            return StrengthPlanDraftLogic.draft(from: resolved, race: race, targetRace: target)
         }
     }
 }

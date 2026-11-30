@@ -69,7 +69,6 @@ enum TrainerText {
     static let turnTailTitle = "Volta leve"
     static let outTitle = "Ida"
     static let backTitle = "Volta"
-    static let editPlanMenu = "Editar plano"
     static let editPlanTitle = "Editar plano"
     static let save = "Salvar"
     static let saveEditButton = "Salvar e refazer daqui pra frente"

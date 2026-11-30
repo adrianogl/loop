@@ -16,7 +16,6 @@ struct RootView: View {
     @State private var layout: RootLayout?
     @State private var swappingLayout = false
     @State private var latestSizeClass: UserInterfaceSizeClass?
-    @State private var showsTrainerSend = false
 
     var body: some View {
         Group {
@@ -57,7 +56,6 @@ struct RootView: View {
             DeepLinkCenter.shared.open(url)
         }
         .onChange(of: DeepLinkCenter.shared.pending, initial: true) { _, _ in follow() }
-        .sheet(isPresented: $showsTrainerSend) { TrainerSendSheet() }
     }
 
     private var targetLayout: RootLayout {
@@ -146,18 +144,13 @@ struct RootView: View {
         guard !swappingLayout else { return }
         applyRestoration()
         guard let link = DeepLinkCenter.shared.pending else { return }
-        if link == .trainerSend {
-            showsTrainerSend = true
-            _ = DeepLinkCenter.shared.take()
-            return
-        }
         open(link.section)
         switch link {
         case .readiness:
             todayPath = [.readiness]
         case .section(.today):
             todayPath = []
-        case .trainer, .workout, .section, .trainerSend:
+        case .trainer, .workout, .section:
             break
         }
         if link == .section(.trainer) {

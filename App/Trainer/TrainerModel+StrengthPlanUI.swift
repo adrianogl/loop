@@ -62,3 +62,26 @@ extension TrainerModel {
         )
     }
 }
+
+extension TrainerModel {
+    func strengthPlanDraft(for request: StrengthPlanFormRequest) -> StrengthPlanDraft {
+        let today = currentDay
+        let target = strengthTargetRace()
+        switch request {
+        case .new(let objective):
+            return StrengthPlanDraftLogic.empty(objective: objective, today: today, race: target)
+        case .edit:
+            guard let plan = strengthPlan else { return StrengthPlanDraftLogic.empty(objective: .mobility, today: today, race: target) }
+            let resolved = resolvedStrengthPlan(plan)
+            var race: TrainerRaceOption?
+            if case .untilRace(let raceId, _) = resolved.validity { race = raceOption(id: raceId) }
+            return StrengthPlanDraftLogic.draft(from: resolved, race: race, targetRace: target)
+        }
+    }
+
+    func setStrengthBuilder(_ builder: StrengthPlanBuilder) async {
+        guard var updated = strengthPlan, updated.builder != builder else { return }
+        updated.builder = builder
+        await saveStrengthPlan(resolvedStrengthPlan(updated))
+    }
+}

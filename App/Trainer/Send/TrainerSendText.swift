@@ -3,7 +3,6 @@ import GarminAPI
 import TrainingCore
 
 enum TrainerSendText {
-    static let openButton = "Enviar ao Garmin…"
     static let title = "Enviar ao Garmin"
     static let windowLabel = "Próximos 7 dias"
 
@@ -60,7 +59,6 @@ enum TrainerSendText {
         return mfitEnd.map { "\(first) e MFIT até \(TrainerText.dayMonth($0))" } ?? first
     }
     static let appleTitle = "Enviar ao Apple Watch"
-    static let appleOpenButton = "Enviar ao Apple Watch…"
     static let appleOnlyApp = "Os treinos aparecem no app Exercício, em Treinos personalizados, no dia certo. A força vai com a duração; os exercícios ficam no iPhone."
     static let appleStatusCurrent = "no relógio"
     static let appleUpToDate = "Tudo já está no relógio"

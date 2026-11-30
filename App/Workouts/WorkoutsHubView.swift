@@ -12,7 +12,7 @@ struct WorkoutsHubView: View {
     var body: some View {
         if screen == .week {
             NavigationStack(path: $trainerPath) {
-                TrainerView(part: .week, header: AnyView(WorkoutsHeader(showsMonth: false, onToggleMonth: toggleMonth, onPlan: openPlan)))
+                TrainerView(header: AnyView(WorkoutsHeader(showsMonth: false, onToggleMonth: toggleMonth, onPlan: openPlan)))
             }
         } else {
             WorkoutListView(showsCalendar: screen == .month, onToggleCalendar: toggleMonth, onPlan: openPlan)

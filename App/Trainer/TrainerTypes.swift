@@ -2,10 +2,6 @@ import Foundation
 import Insights
 import TrainingCore
 
-enum TrainerViewPart: Hashable {
-    case all, week, plan
-}
-
 enum TrainerWeekItem: Identifiable {
     case planned(TrainerDayRow)
     case done(WorkoutRowData)
