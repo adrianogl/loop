@@ -168,7 +168,7 @@ struct WeeklyEmailPayload: Encodable, Equatable {
 }
 
 enum WeeklyEmailOutcome: Equatable {
-    case done, retry, drop, unverified, unauthorized
+    case done, retry, drop, unverified, disabled, unauthorized
 }
 
 struct WeeklyEmailResponse: Decodable {

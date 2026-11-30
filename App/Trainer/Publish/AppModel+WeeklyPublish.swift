@@ -24,6 +24,11 @@ extension AppModel {
             report = await publish(decision, now: now, store: store)
             guard !Task.isCancelled else { return }
         }
+        if let requeued = WeeklyPublishStore.requeued(
+            published: store.publishedWeek(), pending: store.pendingEmail(), sent: store.emailSentWeek(), today: today, now: now
+        ) {
+            store.savePending(requeued)
+        }
         await sendPendingWeeklyEmail(store: store, today: today, report: report)
     }
 
@@ -64,10 +69,11 @@ extension AppModel {
 
     private func sendPendingWeeklyEmail(store: WeeklyPublishStore, today: Day, report: WeeklyReport?) async {
         guard var pending = store.pendingEmail() else { return }
-        guard WeeklyPublishStore.keepsPending(pending, today: today), WeeklyEmailPreference(defaults: trainer.defaults).isEnabled else {
+        guard WeeklyPublishStore.keepsPending(pending, today: today) else {
             store.clearPending()
             return
         }
+        guard WeeklyEmailPreference(defaults: trainer.defaults).isEnabled else { return }
         guard let token = account.token, !store.isEmailPaused(token: token) else { return }
         if pending.body == nil {
             guard let body = await emailBody(pending, report: report) else { return }
@@ -84,9 +90,14 @@ extension AppModel {
             store.pauseEmail(token: token)
         case .drop:
             store.clearPending()
-        case .done, .unverified:
+        case .done:
             store.clearPending()
-            store.setEmailUnverified(outcome == .unverified)
+            store.setEmailUnverified(false)
+            if let week = Day(iso: pending.week) { store.markEmailSent(week) }
+        case .unverified:
+            store.setEmailUnverified(true)
+        case .disabled:
+            return
         }
     }
 

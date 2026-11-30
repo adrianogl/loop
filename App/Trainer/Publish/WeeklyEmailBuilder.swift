@@ -96,7 +96,11 @@ enum WeeklyEmailBuilder {
         if status == C.unauthorizedStatus { return .unauthorized }
         if status == 200 {
             let response = body.flatMap { try? JSONDecoder().decode(WeeklyEmailResponse.self, from: $0) }
-            return response?.reason == C.unverifiedReason ? .unverified : .done
+            switch response?.reason {
+            case C.unverifiedReason: return .unverified
+            case C.disabledReason: return .disabled
+            default: return .done
+            }
         }
         return C.droppedStatuses.contains(status) ? .drop : .retry
     }
