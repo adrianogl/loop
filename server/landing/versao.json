@@ -1,11 +1,17 @@
 {
-  "versao": "1.61.2",
-  "build": 105,
-  "versao_app": "1.61.2",
+  "versao": "1.62.0",
+  "build": 106,
+  "versao_app": "1.62.0",
   "notas": [
-    "Tenta de novo o e-mail da semana depois de confirmar ou ligar o envio"
+    "Manda o resumo da semana dia a dia, com análise e treinos detalhados"
   ],
   "historico": [
+    {
+      "versao": "1.62.0",
+      "notas": [
+        "Manda o resumo da semana dia a dia, com análise e treinos detalhados"
+      ]
+    },
     {
       "versao": "1.61.2",
       "notas": [
@@ -62,12 +68,6 @@
       "versao": "1.58.0",
       "notas": [
         "Mostra quanto o calor de cada hora tira do ritmo no melhor horário"
-      ]
-    },
-    {
-      "versao": "1.57.0",
-      "notas": [
-        "Manda ao relógio o pace do dia e usa o mesmo na análise"
       ]
     }
   ]
