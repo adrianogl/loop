@@ -42,7 +42,7 @@ struct TrainerWeekRows: View {
         }
     }
 
-    private static func date(_ day: Day) -> Date {
+    static func date(_ day: Day) -> Date {
         Calendar.current.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) ?? .distantPast
     }
 }

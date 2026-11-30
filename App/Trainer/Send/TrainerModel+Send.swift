@@ -5,10 +5,21 @@ import MFIT
 import TrainingCore
 
 extension TrainerModel {
+    var sendWeekStart: Day {
+        TrainerSendWindow.weekStart(today: currentDay, published: WeeklyPublishStore(defaults: defaults).publishedWeek())
+    }
+
     var sendLastDay: Day {
-        let window = currentDay.adding(days: TrainerSendConstants.windowDays - 1)
-        guard let plan, plan.endedOn == nil, let last = plan.workouts.map(\.day).max() else { return window }
-        return max(window, last)
+        sendWeekStart.adding(days: TrainerSendConstants.weekLastOffset)
+    }
+
+    var protectedSendAfter: Day? {
+        StrengthPlanEndNotifier.runsOnPhone ? nil : currentDay.weekStart.adding(days: TrainerSendConstants.weekLastOffset)
+    }
+
+    var sentPlanKilometers: [Day: Double] {
+        guard let plan, plan.endedOn == nil, TrainerSendStore(defaults: defaults).settings().runFromTrainer else { return [:] }
+        return Dictionary(plan.weeks.map { ($0.start, $0.plannedMeters / TrainerSendConstants.metersPerKilometer) }, uniquingKeysWith: { first, _ in first })
     }
 
     func sendItems(_ filter: TrainerSendFilter, settings: TrainerSendSettings) -> [TrainerSendItem] {
@@ -36,7 +47,7 @@ extension TrainerModel {
             }
         }
         if filter.kinds.contains(.strength), settings.sendsMFIT, let program = cache.program {
-            let last = MFITSendBuilder.end(program, today: currentDay)
+            let last = TrainerSendWindow.mfitLast(programEnd: MFITSendBuilder.end(program, today: currentDay), windowLast: sendLastDay)
             if last >= currentDay {
                 let workouts = StrengthSchedule().workouts(program, from: currentDay, through: last)
                 items += MFITSendBuilder.items(workouts: workouts, replaced: replacesMFIT, catalogId: MFITSendBuilder.catalogId)
@@ -45,19 +56,16 @@ extension TrainerModel {
         return items.enumerated().sorted { ($0.element.day, $0.offset) < ($1.element.day, $1.offset) }.map(\.element)
     }
 
-    private func staleLastDay(_ records: [String: TrainerSentRecord]) -> Day {
-        let window = sendLastDay
-        let mfitDays = records.filter { $0.key.hasPrefix(TrainerSendConstants.mfitKeyPrefix) }.compactMap { Day(iso: $0.value.day) }
-        return ([window] + mfitDays).max() ?? window
-    }
-
     func staleSends(_ filter: TrainerSendFilter, items: [TrainerSendItem], store: TrainerSendStore) -> [(key: String, record: TrainerSentRecord)] {
         let records = store.records()
         let stale = TrainerSendBuilder.stale(
             records: records, current: Set(items.map(\.key)), kinds: filter.kinds,
-            from: currentDay, through: staleLastDay(records)
+            from: currentDay, through: TrainerSendWindow.staleLast(windowLast: sendLastDay, recordDays: records.values.compactMap { Day(iso: $0.day) })
         )
-        return records.filter { _, record in stale.contains(record) }.map { (key: $0.key, record: $0.value) }.sorted { $0.record.day < $1.record.day }
+        let protected = protectedSendAfter
+        return records
+            .filter { _, record in stale.contains(record) && (Day(iso: record.day).map { TrainerSendWindow.deletable($0, protectedAfter: protected) } ?? true) }
+            .map { (key: $0.key, record: $0.value) }.sorted { $0.record.day < $1.record.day }
     }
 
     func sendToGarmin(_ items: [TrainerSendItem], stale: [(key: String, record: TrainerSentRecord)], client: GarminAccountClient) async -> TrainerSendResult? {
@@ -67,6 +75,7 @@ extension TrainerModel {
         let store = TrainerSendStore()
         await cleanGarmin(client: client, store: store)
         let result = await TrainerSender.send(items, stale: stale, client: client, store: store)
+        store.saveLastResult(result)
         await refreshChangeWatch()
         await checkWatchPending()
         return result
@@ -149,13 +158,25 @@ extension TrainerModel {
         await watchPendingNotifier.update(tomorrow: tomorrow, items: items, records: store.records(), enabled: enabled)
     }
 
+    private func outsideSends(_ store: TrainerSendStore) -> [(key: String, record: TrainerSentRecord)] {
+        TrainerSendWindow.outside(
+            store.records(), before: TrainerSendWindow.keptFrom(today: currentDay, weekStart: sendWeekStart), last: sendLastDay,
+            protectedAfter: protectedSendAfter
+        )
+    }
+
     func autoSend(client: GarminAccountClient?) async {
         let store = TrainerSendStore()
         let settings = store.settings()
-        guard let client, let filter = settings.auto, !isSendingToGarmin else { return }
+        guard let client, !isSendingToGarmin else { return }
+        guard let filter = settings.auto else {
+            let outside = outsideSends(store)
+            if !outside.isEmpty { _ = await sendToGarmin([], stale: outside, client: client) }
+            return
+        }
         await forgetDeletedOnGarmin(client: client, store: store)
         let items = sendItems(filter, settings: settings)
-        let stale = staleSends(filter, items: items, store: store)
+        let stale = TrainerSendWindow.union(staleSends(filter, items: items, store: store), outsideSends(store))
         let records = store.records()
         guard !stale.isEmpty || items.contains(where: { TrainerSendBuilder.status($0, records: records) != .current }) else { return }
         _ = await sendToGarmin(items, stale: stale, client: client)

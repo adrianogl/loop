@@ -41,6 +41,13 @@ enum WorkoutListModel {
         }
     }
 
+    static func week(start: Day, records: [ActivityRecord], plannedKilometers: Double?) -> WorkoutWeek? {
+        let planned = plannedKilometers.map { [start: $0] } ?? [:]
+        if let week = weeks(records: records, plannedKilometers: planned).first(where: { $0.start == start }) { return week }
+        guard let plannedKilometers, plannedKilometers > 0 else { return nil }
+        return WorkoutWeek(start: start, kilometers: 0, rows: [], runCount: 0, plannedKilometers: plannedKilometers)
+    }
+
     static func filtered(_ weeks: [WorkoutWeek], by filter: WorkoutKindFilter) -> [WorkoutWeek] {
         guard filter != .all else { return weeks }
         return weeks.compactMap { week in
@@ -120,7 +127,7 @@ enum WorkoutListModel {
     }
 
     static func weekSummary(_ week: WorkoutWeek) -> String {
-        guard week.runCount > 0 else { return String(format: WorkoutConstants.weekStrengthOnlyFormat, week.strengthCount) }
+        guard week.runCount > 0 || week.plannedProgress != nil else { return String(format: WorkoutConstants.weekStrengthOnlyFormat, week.strengthCount) }
         let runs = runSummary(week)
         return week.strengthCount > 0 ? String(format: WorkoutConstants.weekStrengthFormat, runs, week.strengthCount) : runs
     }
@@ -129,6 +136,7 @@ enum WorkoutListModel {
         let km = TodayText.decimal(week.kilometers, fractionDigits: 1)
         if week.plannedProgress != nil, let planned = week.plannedKilometers {
             let plannedText = TodayText.decimal(planned, fractionDigits: 1)
+            if week.runCount == 0 { return String(format: WorkoutConstants.weekPlannedOnlyFormat, km, plannedText) }
             return week.runCount == 1
                 ? String(format: WorkoutConstants.weekPlannedSingular, km, plannedText)
                 : String(format: WorkoutConstants.weekPlannedFormat, km, plannedText, week.runCount)

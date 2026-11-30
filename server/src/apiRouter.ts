@@ -34,6 +34,7 @@ import {
   putMcpTokenRoute,
   putWatchTokenRoute,
 } from './routes.js'
+import { weeklyEmailRoute } from './weeklyEmailRoutes.js'
 
 type Handler = (request: Request, sql: Sql) => Promise<Response>
 
@@ -74,6 +75,7 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   'admin/invite-requests/action': { POST: (request, sql) => inviteRequestActionRoute(request, sql) },
   'admin/users': { DELETE: (request, sql) => adminDeleteUserRoute(request, sql) },
   'invites/preview': { GET: (request, sql) => invitePreviewRoute(request, sql) },
+  'weekly-email': { POST: (request, sql) => weeklyEmailRoute(request, sql) },
 }
 
 export function routeKey(request: Request): string {

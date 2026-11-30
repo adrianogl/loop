@@ -16,7 +16,6 @@ struct RootView: View {
     @State private var layout: RootLayout?
     @State private var swappingLayout = false
     @State private var latestSizeClass: UserInterfaceSizeClass?
-    @State private var showsTrainerSend = false
 
     var body: some View {
         Group {
@@ -57,7 +56,6 @@ struct RootView: View {
             DeepLinkCenter.shared.open(url)
         }
         .onChange(of: DeepLinkCenter.shared.pending, initial: true) { _, _ in follow() }
-        .sheet(isPresented: $showsTrainerSend) { TrainerSendSheet() }
     }
 
     private var targetLayout: RootLayout {
@@ -105,8 +103,7 @@ struct RootView: View {
         case .today: TodayView(path: $todayPath) { open(.settings) }
         case .evolution: EvolutionView()
         case .races: RaceListView()
-        case .trainer: NavigationStack(path: $trainerPath) { TrainerView() }
-        case .workouts: WorkoutsHubView(trainerPath: $trainerPath)
+        case .workouts, .trainer: WorkoutsHubView(trainerPath: $trainerPath)
         case .settings: SettingsView()
         }
     }
@@ -147,24 +144,19 @@ struct RootView: View {
         guard !swappingLayout else { return }
         applyRestoration()
         guard let link = DeepLinkCenter.shared.pending else { return }
-        if link == .trainerSend {
-            showsTrainerSend = true
-            _ = DeepLinkCenter.shared.take()
-            return
-        }
         open(link.section)
         switch link {
         case .readiness:
             todayPath = [.readiness]
         case .section(.today):
             todayPath = []
-        case .trainer(let route):
-            UserDefaults.standard.set(WorkoutListMode.week.rawValue, forKey: WorkoutCalendarConstants.modeKey)
-            trainerPath = [route]
-        case .workout, .section, .trainerSend:
+        case .trainer, .workout, .section:
             break
         }
-        if case .workout = link { return }
+        if link == .section(.trainer) {
+            UserDefaults.standard.set(WorkoutListMode.week.rawValue, forKey: WorkoutCalendarConstants.modeKey)
+        }
+        if let routes = link.trainerPath { trainerPath = routes }
         _ = DeepLinkCenter.shared.take()
     }
 

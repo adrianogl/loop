@@ -8,6 +8,8 @@ import WorkoutAnalysis
 import TrainingCore
 
 struct WorkoutListView: View {
+    var showsCalendar = false
+    var onToggleCalendar: () -> Void = {}
     var onPlan: () -> Void = {}
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -28,11 +30,8 @@ struct WorkoutListView: View {
     @State private var weeksCache = WorkoutWeeksCache()
     @State private var activeGoals: [GoalSnapshot] = []
     @State private var trainerPlanned: [TrainerPlannedStrength] = []
-    @AppStorage(WorkoutCalendarConstants.modeKey) private var modeRaw = WorkoutListMode.list.rawValue
     @State private var calendarMonth = WorkoutCalendarModel.monthStart(Day.today())
     @State private var calendarDay = Day.today()
-
-    private var mode: WorkoutListMode { WorkoutListMode(rawValue: modeRaw) ?? .list }
 
     @State private var path: [WorkoutSelection] = []
     @State private var selection: WorkoutSelection?
@@ -82,7 +81,6 @@ struct WorkoutListView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
         .onAppear(perform: applyRestoration)
-        .onChange(of: DeepLinkCenter.shared.pending, initial: true) { _, _ in openLinkedWorkout() }
         .onChange(of: path) { _, value in pathData = NavigationRestoration.encode(value) }
         .onChange(of: selection) { _, value in selectionData = value.map { NavigationRestoration.encode($0) } ?? Data() }
         .task {
@@ -153,13 +151,6 @@ struct WorkoutListView: View {
         selection = debugPath.first
     }
 
-    private func openLinkedWorkout() {
-        guard case .workout(let id) = DeepLinkCenter.shared.take({ if case .workout = $0 { true } else { false } }) else { return }
-        applyRestoration()
-        path = [.activity(id)]
-        selection = .activity(id)
-    }
-
     private func applyStrength(_ cache: StrengthProgramCache, today: Day) {
         strengthProgram = cache.program
         let end = WorkoutListModel.plannedEnd(today: today, mfitEnd: cache.program?.end, planEnd: model.trainer.strengthPlan?.end)
@@ -215,11 +206,11 @@ struct WorkoutListView: View {
         return ScrollViewReader { proxy in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
-                WorkoutsHeader(modeRaw: $modeRaw, onPlan: onPlan)
+                WorkoutsHeader(showsMonth: showsCalendar, onToggleMonth: onToggleCalendar, onPlan: onPlan)
                 if hasRuns {
                     WorkoutKindFilterBar(selection: $kindFilter)
                 }
-                if mode == .calendar {
+                if showsCalendar {
                     calendarSection(weeks: weeks, plannedItems: plannedItems, visibility: visibility, selected: selected, today: today)
                 } else {
                     if kindFilter == .strength, let program = strengthProgram {

@@ -199,6 +199,7 @@ import TrainingCore
                 title: TrainerText.weekTitle(index: week?.index, start: start),
                 caption: TrainerText.weekCaption(plannedMeters: week?.plannedMeters),
                 rows: (grouped[start] ?? []).map(row),
+                plannedKilometers: week.map { $0.plannedMeters / WorkoutConstants.metersPerKilometer },
                 isCurrent: start == now.weekStart,
                 isPast: start < now.weekStart
             )
@@ -585,6 +586,20 @@ import TrainingCore
         if !created.isEmpty { await notifyChanges(from: before, versions: created) }
         await checkStrengthPlanEnd()
         await refreshNotices(force: true)
+        return created
+    }
+
+    func closeWeek(_ start: Day) async -> TrainerVersion? {
+        reloadFromStore()
+        guard let current = plan, current.endedOn == nil, let week = current.weeks.first(where: { $0.start == start }) else { return nil }
+        if let closed = current.versions.last(where: { $0.trigger == .weekEnded(week.index) }) { return closed }
+        let loaded = await loadHistory()
+        guard !Task.isCancelled, plan == current else { return nil }
+        history = loaded
+        persist(TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: .weekEnded(week.index)))
+        guard let created = plan?.versions.last, created.trigger == .weekEnded(week.index) else { return nil }
+        await notifySignals([created])
+        await notifyChanges(from: current, versions: [created])
         return created
     }
 

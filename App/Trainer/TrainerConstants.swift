@@ -6,7 +6,6 @@ import SwiftUI
 enum TrainerConstants {
     static let tagSpacing: CGFloat = 6
     static let detailSpacing: CGFloat = 10
-    static let actionIconSize: CGFloat = 30
     static let strengthDone = "feita"
     static let strengthTitle = "Força"
     static let nestedStepInset: CGFloat = 18
@@ -79,7 +78,6 @@ enum TrainerConstants {
     ]
     static let longModes: [TrainerLongMode] = [.continuous, .blocks]
     static let strengthGroups: [TrainerStrengthGroup] = [.upper, .lower, .fullBody, .core, .mobility]
-    static let adjustmentsAnchor = "trainerAdjustmentsAnchor"
     static let locale = Locale(identifier: "pt_BR")
 
     static let shortcuts: [TrainerRequestShortcut] = [

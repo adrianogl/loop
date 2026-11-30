@@ -1,0 +1,92 @@
+import Foundation
+import Insights
+import TrainingCore
+
+enum WeeklyPublishText {
+    private typealias C = WeeklyPublishConstants
+
+    static let mfitTag = "MFIT"
+    static let emailDone = "Resumo no seu e-mail."
+    static let nextPublishTitle = "Próxima publicação"
+    static let nextPublish = "após o longão de sáb\nou às 20h"
+    static let emailToggle = "E-mail com a semana"
+    static let confirmEmail = "Confirme seu e-mail para receber"
+    static let weekNote = "Só a semana atual fica no relógio, de segunda a sábado (domingo entra se tiver treino). A semana anterior sai da Garmin quando a nova é publicada."
+    static let sendFailedTitle = "O último envio ao relógio falhou"
+    static let sendFailedHint = "Abra o Plano para enviar de novo."
+
+    static func sendFailed(_ failure: TrainerSendFailure) -> String {
+        let count = failure.failed == 1 ? "1 treino não foi" : "\(failure.failed) treinos não foram"
+        let reason = failure.reason.map { ": \($0)" } ?? ""
+        return "\(count) para o relógio\(reason). \(sendFailedHint)"
+    }
+
+    static func km(_ value: Double) -> String {
+        let rounded = (value * 10).rounded() / 10
+        if rounded == rounded.rounded() { return String(Int(rounded)) }
+        return String(format: "%.1f", rounded).replacingOccurrences(of: ".", with: ",")
+    }
+
+    static func range(_ first: Day, _ last: Day) -> String {
+        first.month == last.month ? "\(first.day) a \(last.day)/\(last.month)" : "\(first.day)/\(first.month) a \(last.day)/\(last.month)"
+    }
+
+    static func weekLabel(index: Int?, first: Day, last: Day) -> String {
+        guard let index else { return "Semana \(range(first, last))" }
+        return "Semana \(index) · \(range(first, last))"
+    }
+
+    static func weekday(_ day: Day) -> String {
+        let short = TrainerText.weekdayShort(day)
+        return short.prefix(1).uppercased() + short.dropFirst() + " \(day.day)"
+    }
+
+    static func shortDay(_ day: Day) -> String {
+        "\(TrainerText.weekdayShort(day)) \(day.day)/\(day.month)"
+    }
+
+    static func cardRange(_ first: Day, _ last: Day) -> String {
+        "\(shortDay(first)) a \(shortDay(last))"
+    }
+
+    static func workouts(_ count: Int) -> String {
+        switch count {
+        case 0: "nenhum treino"
+        case 1: "1 treino"
+        default: "\(count) treinos"
+        }
+    }
+
+    static func onWatchTitle(index: Int?, first: Day) -> String {
+        guard let index else { return "Semana de \(first.day)/\(first.month) no relógio" }
+        return "Semana \(index) no relógio"
+    }
+
+    static func noticeTitle(index: Int?, count: Int) -> String {
+        let week = index.map { "Semana \($0)" } ?? "Semana nova"
+        return count > 0 ? "\(week) no relógio" : "\(week) publicada"
+    }
+
+    static func noticeBody(count: Int, sunday: Bool, closedIndex: Int?, doneKm: Double, plannedKm: Double?, email: Bool) -> String {
+        var parts: [String] = []
+        if count > 0 {
+            let days = sunday ? "de seg a dom" : "de seg a sáb"
+            parts.append("\(workouts(count).prefix(1).uppercased())\(workouts(count).dropFirst()) \(days).")
+        }
+        let week = closedIndex.map { "A semana \($0)" } ?? "A semana passada"
+        let total = plannedKm.map { "\(km(doneKm)) de \(km($0)) km" } ?? "\(km(doneKm)) km"
+        parts.append("\(week) fechou com \(total).")
+        if email { parts.append(emailDone) }
+        return parts.joined(separator: " ")
+    }
+
+    static func runLine(_ workout: TrainerWorkout) -> String? {
+        guard workout.kind != .off else { return nil }
+        guard let pace = TrainerText.paceRange(low: workout.paceLow, high: workout.paceHigh) else { return workout.title }
+        return "\(workout.title) · \(pace)"
+    }
+
+    static func phaseName(_ phase: TrainerPhase) -> String? {
+        TrainerText.phases.first { $0.0 == phase }?.1
+    }
+}

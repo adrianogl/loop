@@ -1,0 +1,8 @@
+create table weekly_emails (
+  user_id text not null references users(id) on delete cascade,
+  week_start date not null,
+  sent_at timestamptz not null default now(),
+  primary key (user_id, week_start)
+);
+
+create index weekly_emails_user_sent on weekly_emails (user_id, sent_at);

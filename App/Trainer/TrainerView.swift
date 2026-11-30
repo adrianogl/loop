@@ -4,18 +4,10 @@ import TrainingCore
 
 struct TrainerView: View {
     @Environment(AppModel.self) private var app
-    var part: TrainerViewPart = .all
     var header: AnyView?
     @State private var showsNewPlan = false
-    @State private var showsRequest = false
-    @State private var showsEdit = false
-    @State private var showsChat = false
-    @State private var confirmsDelete = false
-    @State private var confirmsEnd = false
     @State private var toggledWeeks: Set<String> = []
     @State private var highlightedWeek: String?
-    @State private var showsSend = false
-    @State private var zoneTrend: TrainerZoneTrend?
     @AppStorage(TrainerMFITConstants.keptDefaultsKey, store: AccountScope.current.defaults) private var keptSwaps = ""
 
     private var model: TrainerModel { app.trainer }
@@ -24,13 +16,15 @@ struct TrainerView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    if let header { header } else { DSScreenHeader(title: part == .plan ? TrainerText.planTitle : TrainerText.title) }
-                    if let plan = model.plan {
-                        if part != .week {
-                            shortcuts(proxy)
-                            planLinks
+                    if let header { header } else { DSScreenHeader(title: TrainerText.title) }
+                    if !model.isSendingToGarmin, let failure = TrainerSendStore().lastFailure() {
+                        NavigationLink(value: TrainerRoute.plan) {
+                            DSNotice(tone: .error, title: WeeklyPublishText.sendFailedTitle, text: WeeklyPublishText.sendFailed(failure))
                         }
-                        planContent(plan, proxy: proxy)
+                        .buttonStyle(.plain)
+                    }
+                    if let plan = model.plan {
+                        weekContent(plan, proxy: proxy)
                     } else if model.isLoaded {
                         noPlanStrength
                         emptyState
@@ -43,47 +37,13 @@ struct TrainerView: View {
         }
         .background(BrandBackground())
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if model.plan != nil, part != .week {
-                ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        Button(TrainerText.editPlanMenu) { showsEdit = true }
-                        if !model.cycleEnded {
-                            Button(TrainerCycleText.endMenu) { confirmsEnd = true }
-                        }
-                        Button(TrainerText.deleteMenu, role: .destructive) { confirmsDelete = true }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                    }
-                }
-            }
-        }
-        .confirmationDialog(TrainerText.deleteTitle, isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button(TrainerText.deleteConfirm, role: .destructive) {
-                Task { await model.deletePlanAndSentWorkouts(client: app.garminAccount.client, appleWatch: app.watchKind == .appleWatch) }
-            }
-            Button(TrainerText.cancel, role: .cancel) {}
-        } message: {
-            Text(TrainerText.deleteMessage)
-        }
-        .confirmationDialog(TrainerCycleText.endTitle, isPresented: $confirmsEnd, titleVisibility: .visible) {
-            Button(TrainerCycleText.endConfirm, role: .destructive) { Task { await model.endCycle() } }
-            Button(TrainerText.cancel, role: .cancel) {}
-        } message: {
-            Text(TrainerCycleText.endMessage(weeks: model.finishedWeekCount))
-        }
-        .trainerDestinations(enabled: part != .plan)
+        .trainerDestinations()
         .sheet(isPresented: $showsNewPlan) { TrainerNewPlanView() }
-        .sheet(isPresented: $showsRequest) { TrainerRequestView() }
-        .sheet(isPresented: $showsChat) { TrainerChatSheet() }
-        .sheet(isPresented: $showsEdit) { TrainerNewPlanView(isEditing: true) }
-        .sheet(isPresented: $showsSend) { TrainerSendSheet() }
         .task(id: autoSendKey) {
-            guard part != .plan else { return }
             let client = app.garminAccount.client
             Task { await model.autoSend(client: client) }
         }
-        .task { if part != .plan { await model.load() } }
+        .task { await model.load() }
         .task(id: app.garminAccount.isSignedIn) {
             await model.loadExternal(client: app.garminAccount.client)
         }
@@ -137,69 +97,6 @@ struct TrainerView: View {
         .brandCard()
     }
 
-    private func shortcuts(_ proxy: ScrollViewProxy) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            NavigationLink(value: TrainerRoute.strength) { actionRow(TrainerStrengthText.shortcutStrength, symbol: "dumbbell") }
-                .buttonStyle(.plain)
-            Divider().overlay(BrandColors.line)
-            Button { showsSend = true } label: { actionRow(TrainerStrengthText.shortcutSend, symbol: "applewatch") }
-                .buttonStyle(.plain)
-            if part != .plan {
-                Divider().overlay(BrandColors.line)
-                Button {
-                    withAnimation { proxy.scrollTo(TrainerConstants.adjustmentsAnchor, anchor: .top) }
-                } label: { actionRow(TrainerStrengthText.shortcutAdjustments, symbol: "slider.horizontal.3") }
-                    .buttonStyle(.plain)
-            }
-        }
-        .brandCard()
-    }
-
-    @ViewBuilder
-    private var planLinks: some View {
-        if part == .plan {
-            VStack(alignment: .leading, spacing: 0) {
-                NavigationLink(value: TrainerRoute.changes) { actionRow(TrainerText.changesShortcut, symbol: "clock.arrow.circlepath") }
-                    .buttonStyle(.plain)
-                if model.cycleReview != nil {
-                    Divider().overlay(BrandColors.line)
-                    NavigationLink(value: TrainerRoute.cycle) { actionRow(TrainerCycleText.openAnalysis, symbol: "chart.bar.xaxis") }
-                        .buttonStyle(.plain)
-                }
-            }
-            .brandCard()
-        }
-    }
-
-    private func actionRow(_ title: String, symbol: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(BrandColors.accent)
-                .frame(width: TrainerConstants.actionIconSize, height: TrainerConstants.actionIconSize)
-                .background(BrandColors.accentFill.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-            Spacer(minLength: 8)
-            CardLinkChevron()
-        }
-        .padding(.vertical, 10)
-        .contentShape(Rectangle())
-    }
-
-    @ViewBuilder
-    private func planContent(_ plan: TrainerPlan, proxy: ScrollViewProxy) -> some View {
-        if part != .plan {
-            weekContent(plan, proxy: proxy)
-        }
-        if part == .plan {
-            adjustments(plan)
-            AskIntelligenceButton(title: TrainerChatConstants.ask) { showsChat = true }
-        }
-        if part != .week {
-            previousCycles
-        }
-    }
-
     @ViewBuilder
     private func weekContent(_ plan: TrainerPlan, proxy: ScrollViewProxy) -> some View {
         if let swap = model.legSwapSuggestion(kept: Set(keptSwaps.split(separator: ",").map(String.init))) {
@@ -241,14 +138,6 @@ struct TrainerView: View {
             .buttonStyle(.ds(.secondary))
     }
 
-    @ViewBuilder
-    private var previousCycles: some View {
-        if !model.cycleSummaries.isEmpty {
-            DSSectionTitle(TrainerCycleText.previousTitle).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-            ForEach(model.cycleSummaries) { TrainerCycleSummaryRow(summary: $0) }
-        }
-    }
-
     private func cycleBanner(_ review: TrainerCycleReview, dated: Bool) -> some View {
         NavigationLink(value: TrainerRoute.cycle) { TrainerCycleBanner(review: review, dated: dated) }
             .buttonStyle(.cardLink)
@@ -267,36 +156,9 @@ struct TrainerView: View {
         ForEach(model.weekGroups) { group in
             weekSection(group)
         }
-        if part == .all {
-            adjustments(plan)
-            AskIntelligenceButton(title: TrainerChatConstants.ask) { showsChat = true }
-        }
         if model.saveFailed {
             DSNotice(tone: .error, text: TrainerText.saveError)
         }
-    }
-
-    @ViewBuilder
-    private func adjustments(_ plan: TrainerPlan) -> some View {
-        DSSectionTitle(TrainerText.adjustmentsTitle)
-            .padding(.top, DSSpacing.sectionTop)
-            .padding(.bottom, DSSpacing.sectionBottom)
-            .id(TrainerConstants.adjustmentsAnchor)
-        TrainerLongModeCard(mode: plan.longMode, suggestion: model.longSuggestion) { mode in
-            Task { await model.setLongMode(mode) }
-        }
-        TrainerZoneGuideCard(
-            trend: zoneTrend, hasHeartRate: model.planZones.bands.contains { $0.heartRateLow != nil || $0.heartRateHigh != nil }
-        )
-        .task(id: model.zoneTrendKey) { zoneTrend = await model.zoneTrend() }
-        VStack(alignment: .leading, spacing: 0) {
-            Button { showsEdit = true } label: { actionRow(TrainerText.editPacesButton, symbol: "pencil") }
-                .buttonStyle(.plain)
-            Divider().overlay(BrandColors.line)
-            Button { showsRequest = true } label: { actionRow(TrainerText.askButton, symbol: "square.and.pencil") }
-                .buttonStyle(.plain)
-        }
-        .brandCard()
     }
 
     private func select(_ start: Day, proxy: ScrollViewProxy) {
@@ -330,11 +192,13 @@ struct TrainerView: View {
         let open = isOpen(group)
         return VStack(alignment: .leading, spacing: 6) {
             Button { setOpen(group, !open) } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(group.title).font(.caption.weight(.medium)).tracking(1).textCase(.uppercase).foregroundStyle(BrandColors.dim)
-                    Spacer()
-                    Text(group.caption).font(.caption).foregroundStyle(BrandColors.dim)
-                    CardDisclosure(expanded: open)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(group.title).font(.caption.weight(.medium)).tracking(1).textCase(.uppercase).foregroundStyle(BrandColors.dim)
+                        Spacer()
+                        CardDisclosure(expanded: open)
+                    }
+                    TrainerWeekSummary(group: group)
                 }
                 .padding(.horizontal, 2)
                 .contentShape(Rectangle())
@@ -346,19 +210,7 @@ struct TrainerView: View {
                 }
             }
             if open {
-                if part == .week {
-                    TrainerWeekRows(group: group, currentDay: model.currentDay)
-                } else {
-                    ForEach(group.rows) { row in
-                        NavigationLink(value: TrainerRoute.day(row.id)) {
-                            TrainerDayRowView(
-                        row: row, isToday: row.workout.day == model.currentDay,
-                        adjusted: row.run == nil ? app.trainer.dayAdjusted(row.workout)?.workout : nil
-                    )
-                        }
-                        .buttonStyle(.cardLink)
-                    }
-                }
+                TrainerWeekRows(group: group, currentDay: model.currentDay)
             }
         }
         .padding(TrainerConstants.weekGroupPadding)
@@ -368,31 +220,24 @@ struct TrainerView: View {
     }
 }
 
-
 struct TrainerDestinations: ViewModifier {
-    let enabled: Bool
-
     func body(content: Content) -> some View {
-        if enabled {
-            content.navigationDestination(for: TrainerRoute.self) { route in
-                switch route {
-                case .plan: TrainerView(part: .plan)
-                case .workout(let id): WorkoutDetailView(activityId: id)
-                case .day(let iso): TrainerDayView(iso: iso)
-                case .changes: TrainerChangesView()
-                case .strength: TrainerStrengthView()
-                case .cycle: TrainerCycleView()
-                case .strengthDay(let iso, let id): TrainerStrengthWorkoutView(iso: iso, sessionId: id)
-                }
+        content.navigationDestination(for: TrainerRoute.self) { route in
+            switch route {
+            case .plan: TrainerPlanView()
+            case .workout(let id): TrainerWorkoutDestination(activityId: id)
+            case .day(let iso): TrainerDayScreen(iso: iso)
+            case .changes: TrainerChangesView()
+            case .strength: TrainerStrengthView()
+            case .cycle: TrainerCycleView()
+            case .strengthDay(let iso, let id): TrainerStrengthWorkoutView(iso: iso, sessionId: id)
             }
-        } else {
-            content
         }
     }
 }
 
 extension View {
-    func trainerDestinations(enabled: Bool) -> some View {
-        modifier(TrainerDestinations(enabled: enabled))
+    func trainerDestinations() -> some View {
+        modifier(TrainerDestinations())
     }
 }

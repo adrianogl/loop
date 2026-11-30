@@ -1,0 +1,80 @@
+import CryptoKit
+import Foundation
+import TrainingCore
+
+struct WeeklyPublishStore {
+    var defaults: UserDefaults = AccountScope.current.defaults
+
+    private typealias C = WeeklyPublishConstants
+
+    func publishedWeek() -> Day? {
+        defaults.string(forKey: C.publishedWeekKey).flatMap(Day.init(iso:))
+    }
+
+    func markPublished(_ week: Day) {
+        defaults.set(week.iso, forKey: C.publishedWeekKey)
+    }
+
+    func pendingEmail() -> WeeklyPendingEmail? {
+        defaults.data(forKey: C.pendingEmailKey).flatMap { try? JSONDecoder().decode(WeeklyPendingEmail.self, from: $0) }
+    }
+
+    func savePending(_ email: WeeklyPendingEmail) {
+        defaults.set(try? JSONEncoder().encode(email), forKey: C.pendingEmailKey)
+    }
+
+    func clearPending() {
+        defaults.removeObject(forKey: C.pendingEmailKey)
+    }
+
+    func pauseEmail(token: String) {
+        defaults.set(Self.digest(token), forKey: C.emailPausedTokenKey)
+    }
+
+    func isEmailPaused(token: String) -> Bool {
+        defaults.string(forKey: C.emailPausedTokenKey) == Self.digest(token)
+    }
+
+    func cachePlanned(week: Day, km: Double) {
+        var cache = (defaults.dictionary(forKey: AppConstants.plannedWeeksDefaultsKey) as? [String: Double]) ?? [:]
+        cache[week.iso] = km
+        defaults.set(cache, forKey: AppConstants.plannedWeeksDefaultsKey)
+    }
+
+    private static func digest(_ token: String) -> String {
+        SHA256.hash(data: Data(token.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    var emailUnverified: Bool {
+        defaults.bool(forKey: C.emailUnverifiedKey)
+    }
+
+    func setEmailUnverified(_ value: Bool) {
+        defaults.set(value, forKey: C.emailUnverifiedKey)
+    }
+
+    static func keepsPending(_ email: WeeklyPendingEmail, today: Day) -> Bool {
+        guard let week = Day(iso: email.week) else { return false }
+        return today.weekStart <= week
+    }
+}
+
+struct WeeklyEmailPreference {
+    var defaults: UserDefaults = AccountScope.current.defaults
+    var now: () -> Date = { .now }
+
+    private typealias C = WeeklyPublishConstants
+
+    var isEnabled: Bool {
+        defaults.object(forKey: C.emailKey) as? Bool ?? true
+    }
+
+    var updatedAt: Date? {
+        defaults.object(forKey: C.emailStampKey) as? Date
+    }
+
+    func set(_ enabled: Bool) {
+        defaults.set(enabled, forKey: C.emailKey)
+        defaults.set(now(), forKey: C.emailStampKey)
+    }
+}

@@ -8,6 +8,10 @@
       "destination": "/api/mcp"
     },
     {
+      "source": "/api/weekly-email",
+      "destination": "/api/router?route=weekly-email"
+    },
+    {
       "source": "/api/v1/:route*",
       "destination": "/api/router?route=:route*"
     },

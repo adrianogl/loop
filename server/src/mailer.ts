@@ -6,7 +6,11 @@ export function resendMailer(apiKey: string, from: string, fetcher: typeof fetch
     async send(mail: Mail) {
       const response = await fetcher(RESEND_URL, {
         method: 'POST',
-        headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+        headers: {
+          authorization: `Bearer ${apiKey}`,
+          'content-type': 'application/json',
+          ...(mail.idempotencyKey === undefined ? {} : { 'idempotency-key': mail.idempotencyKey }),
+        },
         body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html }),
       })
       if (!response.ok) {

@@ -88,6 +88,19 @@ struct TrainerSendStore {
         defaults.set(data, forKey: C.settingsKey)
     }
 
+    func lastFailure() -> TrainerSendFailure? {
+        defaults.data(forKey: C.lastFailureKey).flatMap { try? JSONDecoder().decode(TrainerSendFailure.self, from: $0) }
+    }
+
+    func saveLastResult(_ result: TrainerSendResult) {
+        guard result.failed > 0 else {
+            defaults.removeObject(forKey: C.lastFailureKey)
+            return
+        }
+        let failure = TrainerSendFailure(at: now(), failed: result.failed, reason: result.firstError)
+        defaults.set(try? JSONEncoder().encode(failure), forKey: C.lastFailureKey)
+    }
+
     private func update(_ change: (inout TrainerSendLedger) -> Void) {
         var current = ledger()
         change(&current)

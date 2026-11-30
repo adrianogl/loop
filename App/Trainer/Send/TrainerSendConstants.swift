@@ -15,6 +15,10 @@ enum TrainerSendConstants {
     static let legacyNamePrefix = "trAIning · "
     static let legacyCleanupDays = 180
     static let windowDays = 7
+    static let weekLastOffset = 6
+    static let saturdayOffset = 5
+    static let metersPerKilometer = 1_000.0
+    static let lastFailureKey = "trainerSendLastFailure"
     static let perSideSuffix = " - cada lado"
     static let skippedKinds: Set<TrainerDayKind> = [.off, .race]
     static let runKeyPrefix = "run|"

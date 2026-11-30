@@ -10,6 +10,7 @@ enum WorkoutConstants {
     static let weekSummaryFormat = "%@ km · %d corridas"
     static let weekSummarySingular = "%@ km · 1 corrida"
     static let weekPlannedFormat = "%@ de %@ km · %d corridas"
+    static let weekPlannedOnlyFormat = "%@ de %@ km"
     static let weekPlannedSingular = "%@ de %@ km · 1 corrida"
     static let weekStrengthFormat = "%@ · %d de força"
     static let weekStrengthOnlyFormat = "%d de força"

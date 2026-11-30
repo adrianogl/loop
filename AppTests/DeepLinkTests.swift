@@ -16,9 +16,22 @@ import Testing
         #expect(link("training://treinos") == .section(.workouts))
         #expect(link(DeepLinkConstants.trainerStrength) == .trainer(.strength))
         #expect(link(DeepLinkConstants.trainerChanges) == .trainer(.changes))
-        #expect(link(DeepLinkConstants.trainerSend) == .trainerSend)
+        #expect(link(DeepLinkConstants.trainerSend) == .trainer(.plan))
         #expect(link(DeepLink.trainerDayURL("2026-11-25")) == .trainer(.day("2026-11-25")))
         #expect(link("https://training.aglv.dev") == nil)
+    }
+
+    @Test func trainerLinksOpenWorkoutsWithTheRoute() {
+        #expect(link(DeepLinkConstants.trainerStrength)?.section == .workouts)
+        #expect(link(DeepLinkConstants.trainerStrength)?.trainerPath == [.strength])
+        #expect(link(DeepLinkConstants.trainerSend)?.section == .workouts)
+        #expect(link(DeepLinkConstants.trainerSend)?.trainerPath == [.plan])
+        #expect(link(DeepLink.trainerDayURL("2026-11-25"))?.trainerPath == [.day("2026-11-25")])
+        #expect(link("training://treinador") == .section(.trainer))
+        #expect(link("training://treinador")?.section == .workouts)
+        #expect(link("training://treinador")?.trainerPath == [])
+        #expect(link("training://treinos")?.trainerPath == nil)
+        #expect(link(DeepLink.workoutURL(5))?.trainerPath == [.workout(5)])
     }
 
     @Test func centerKeepsTheLinkUntilTheScreenTakesIt() {

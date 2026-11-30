@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Insights
 import TrainingCore
 
@@ -69,6 +70,14 @@ extension TrainerModel {
 }
 
 extension TrainerModel {
+    var claudeRaceTarget: ClaudeRaceTarget? {
+        if let plan, plan.target.kind == .race, let date = plan.target.date, date > currentDay {
+            return ClaudeRaceTarget(name: plan.target.name, day: date)
+        }
+        guard let race = try? targetRace(in: container.mainContext, today: currentDay), let day = Day(iso: race.day) else { return nil }
+        return ClaudeRaceTarget(name: race.name, day: day)
+    }
+
     @discardableResult
     func publishClaudeContext(race: ClaudeRaceTarget?) -> Bool {
         let input = claudeContextInput(.untilRace, race: race)
