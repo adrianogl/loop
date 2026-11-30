@@ -9,7 +9,7 @@ API da sincronização entre aparelhos do trAIning: Vercel Functions (Node 22) c
 | `DATABASE_URL` | Connection string do Neon. Usada pelas funções e pelo `npm run migrate`. |
 | `ADMIN_EMAILS` | E-mails das contas de administrador, separados por vírgula. Eles podem criar conta sem convite e veem Ajustes › Convites no app. |
 | `MAX_ACCOUNTS` | Limite total de contas (padrão 3; em produção, 20). Acima dele, `POST /api/v1/account` responde 429 `rate_limited`. |
-| `RESEND_API_KEY` | Chave do Resend para os e-mails de confirmação e recuperação de senha. Sem ela, confirmar e recuperar respondem 503 `mail_unavailable`. |
+| `RESEND_API_KEY` | Chave do Resend para os e-mails de confirmação e recuperação de senha. Sem ela, confirmar, recuperar e o e-mail da semana respondem 503 `mail_unavailable`. |
 | `MAIL_FROM` | Remetente dos e-mails, de um domínio verificado no Resend. |
 | `APP_URL` | Base dos links dos e-mails (`/convite`, `/confirmar`, `/redefinir-senha`). Esses caminhos abrem `landing/link.html`, que leva ao app pelo esquema `training://`. |
 | `DATA_KEY` | Chave de 32 bytes em base64url que cifra a sessão da Garmin (e os dados de saúde, nos próximos módulos). Gerar com `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Sem ela, as rotas da Garmin respondem 503. Trocar a chave invalida o que já foi cifrado. |
@@ -117,6 +117,18 @@ O cadastro é só por convite. Criam conta sem convite apenas os e-mails de `ADM
 | `GET /api/v1/invites/preview?c=` | Nome, e-mail e quem convidou, para a tela de convite do app; 404 `invalid_invite` |
 
 O convite vale 7 dias e uma conta. `POST /api/v1/auth/signup` aceita `inviteToken`; sem ele, responde 403 `invite_required`.
+
+## E-mail da semana
+
+No sábado, quando o app fecha a semana e publica a próxima, ele pede o e-mail com o resultado. Toda regra e todo texto de análise vêm prontos do app; o servidor só valida, monta o HTML e o texto puro e envia pelo Resend.
+
+| Rota | Resposta |
+| --- | --- |
+| `POST /api/v1/weekly-email` (também `/api/weekly-email`) | Exige sessão de usuário (`Authorization: Bearer <token da sessão>`); a chave antiga de sync responde 401. Corpo `{"version":1,"weekStart","publishedAt","trigger":"long"\|"time","closed","analysis","next","watch"}`, até 32 KB. 200 `{"sent":true}` ou `{"sent":false,"reason":"already_sent"\|"disabled"\|"unverified"}`; 400 `invalid_json`, `invalid_version`, `invalid_week_start` (segunda-feira), `invalid_published_at` (ISO com fuso), `invalid_trigger`, `invalid_closed`, `invalid_analysis`, `invalid_next` (até 8 dias), `invalid_watch`; 413 `body_too_large`; 429 `rate_limited` com mais de 3 envios em 24 h; 502 `mail_failed`; 503 `mail_unavailable` sem `RESEND_API_KEY`/`MAIL_FROM` |
+
+O destinatário é o e-mail do usuário da sessão, e só se estiver confirmado: sem confirmação, responde `unverified` sem gravar nada. O botão abre sempre `training://treinos`; o campo `appUrl` do corpo é aceito e ignorado. `closed.label` e `next.label` não aceitam quebra de linha. A chamada ao Resend leva `Idempotency-Key: weekly-<userId>-<weekStart>`. A tabela `weekly_emails` guarda `(user_id, week_start)`: o mesmo usuário recebe no máximo um e-mail por semana fechada, e o registro sai quando o Resend falha, para o app tentar de novo. Campo opcional ausente conta como `null`.
+
+Para desligar, o app sincroniza a preferência `weeklyEmail` (registro `kind: "preference"`, `format: "plain"`) com `false` ou `0`; o servidor responde `disabled` e não envia. Sem a preferência, ou sem `DATA_KEY` para ler, envia.
 
 ## MCP
 
