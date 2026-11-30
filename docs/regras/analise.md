@@ -364,6 +364,19 @@ Arquivos: `Insights/Strength*.swift`. Testes: `InsightsTests/StrengthTests.swift
 - Dia de pernas: pelo menos 50% das séries em pernas.
 - Aviso quando limiar, VO2 ou longão cai no dia seguinte a um dia de pernas.
 
+## Análise da semana no e-mail
+
+Arquivos: `Insights/WeeklyReview*.swift`, montado em `App/Trainer/Publish/WeeklyEmailClosedBuilder.swift`. Testes: `InsightsTests/WeeklyReviewTests.swift` e `AppTests/WeeklyEmailTests.swift`.
+
+O e-mail da semana leva a análise da semana fechada em até quatro seções, montadas por regra, sem Foundation Models. Seção sem nenhuma frase sai do e-mail.
+
+- **Status do dia:** o mesmo do card Semana do Hoje (`WeeklyReportBuilder`). Feito (≥ 90% do km planejado do dia), parcial (abaixo disso), faltou (planejado sem corrida antes do dia da publicação), a fazer (`upcoming`: planejado sem corrida no dia da publicação ou depois, como o domingo quando a semana fecha no sábado), folga e extra (corrida em dia sem planejado). Dia a fazer não aparece em "O que não fechou" e o km dele sai do planejado na conta do volume (90% e "Faltaram X km").
+- **Força da semana fechada:** cada atividade de força casa com no máximo uma sessão planejada. Primeiro com uma sessão do mesmo dia; a que sobra casa com a sessão pendente mais próxima da semana, e o feito mostra o dia em que foi ("qui · 40 min · FC 98"). Sessão sem atividade no dia da publicação ou depois fica a fazer (`upcoming`) e não conta como não feita. O resumo, a análise e o `closed.strength` usam essa mesma contagem.
+- **O que foi bem:** volume com ≥ 90% do planejado ("Corrida quase completa: 66,6 de 68 km", ou "Volume completo" a partir de 100%), com "e as N corridas feitas" quando o número de corridas alcança o planejado; sem plano, o total e o número de corridas. Limiar e VO2 com status feito ficam "no alvo". Longão feito. Melhor nota da semana com o tipo e o dia. Força completa quando todas as sessões planejadas tiveram atividade de força no dia.
+- **O que não fechou:** "Nenhuma corrida na semana" sem corrida. Dias que faltaram, pelo tipo e dia. Longão parcial ("parou no km X") e outro dia parcial com feito e planejado. Calor: o dia parcial ou de longão com maior custo de calor, quando o custo passa de `RunWeatherConstants.minimumHeatSeconds`. O custo é o mesmo do ajuste do dia (`WeatherAdjustment.effect` da corrida, com aclimatação, aplicado ao pace médio por `DayAdjust.heatOffset`). Volume abaixo de 90% do planejado só aparece quando nenhum dia faltou. Força: quantas sessões planejadas ficaram sem atividade.
+- **Carga e recuperação:** prontidão média dos dias da semana, HRV média da semana contra a faixa equilibrada do Garmin (`hrvBalancedLow`–`hrvBalancedUpper` do último dia que tem a faixa), sono médio das noites com sono registrado. Carga aguda: soma da carga de treino (`activityTrainingLoad`) da semana contra a da semana anterior; variação abaixo de 3% é "estável". O ACWR no domingo (`acuteChronicRatio`) fica "dentro do limite" até 1,3, o mesmo limite de `signalLoadRatio` da semana leve por sinais. Dado que falta tira só a frase dele.
+- **O que muda na semana N de T:** (T = semanas do plano) o resumo da versão do plano criada no fechamento, quando ela mudou treinos; o volume da semana nova contra o planejado da fechada ("sobe para", "desce para", ou "se mantém em" com diferença abaixo de 0,5 km); e o longão quando o título muda.
+
 ## Apple Watch e métricas por relógio
 
 Arquivos: `HealthImport/*`, `App/Health/HealthKitReader.swift`, `App/Device/*`. Testes: `HealthImportTests/*`.

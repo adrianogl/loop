@@ -36,7 +36,7 @@ export interface WeeklyWatch {
   to: string
 }
 
-export interface WeeklyEmailInput {
+export interface WeeklyEmailV1 {
   version: 1
   weekStart: string
   publishedAt: string
@@ -47,11 +47,99 @@ export interface WeeklyEmailInput {
   watch: WeeklyWatch | null
 }
 
+export type WeeklyDayStatus = 'done' | 'partial' | 'missed' | 'off' | 'extra' | 'upcoming'
+
+export type WeeklyStrengthSource = 'MFIT' | 'Treinador'
+
+export interface WeeklyEntry {
+  title: string
+  detail: string | null
+}
+
+export interface WeeklyClosedDay {
+  day: string
+  weekday: string
+  planned: WeeklyEntry | null
+  done: WeeklyEntry | null
+  score: number | null
+  status: WeeklyDayStatus
+}
+
+export interface WeeklyClosedStrength {
+  day: string
+  weekday: string
+  source: WeeklyStrengthSource
+  title: string
+  done: string | null
+  upcoming: boolean
+}
+
+export interface WeeklyClosedV2 extends WeeklyClosed {
+  days: WeeklyClosedDay[]
+  strengthDays: WeeklyClosedStrength[]
+  strengthSummary: string | null
+}
+
+export interface WeeklySection {
+  title: string
+  text: string
+}
+
+export interface WeeklyStep {
+  text: string
+  zone: string | null
+}
+
+export interface WeeklyRun {
+  day: string
+  weekday: string
+  title: string
+  steps: WeeklyStep[]
+}
+
+export interface WeeklyStrengthSession {
+  day: string
+  weekday: string
+  title: string
+  source: WeeklyStrengthSource
+  minutes: number | null
+  exercises: string[]
+}
+
+export interface WeeklyNextV2 {
+  label: string
+  totalKm: number | null
+  phase: string | null
+  reason: string | null
+  runs: WeeklyRun[]
+  restDays: string | null
+  strength: WeeklyStrengthSession[]
+}
+
+export interface WeeklyWatchV2 extends WeeklyWatch {
+  runs: number
+  strength: number
+}
+
+export interface WeeklyEmailV2 {
+  version: 2
+  weekStart: string
+  publishedAt: string
+  trigger: WeeklyTrigger
+  closed: WeeklyClosedV2
+  analysis: WeeklySection[]
+  next: WeeklyNextV2
+  watch: WeeklyWatchV2 | null
+}
+
+export type WeeklyEmailInput = WeeklyEmailV1 | WeeklyEmailV2
+
 export type WeeklyEmailParse = { ok: true; value: WeeklyEmailInput } | { ok: false; error: string }
 
 export interface WeeklyEmailEnv {
   mailer: Mailer | undefined
   dataKey: Buffer | undefined
+  siteUrl: string
   now: () => Date
 }
 

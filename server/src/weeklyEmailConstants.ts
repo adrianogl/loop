@@ -1,7 +1,11 @@
+import { MAIL_SITE_HOST } from './mailConstants.js'
+
 export const WEEKLY_EMAIL = {
   route: 'weekly-email',
   version: 1,
+  versionDetailed: 2,
   maxBodyBytes: 32 * 1024,
+  maxBodyBytesDetailed: 48 * 1024,
   preferenceId: 'weeklyEmail',
   disabledValues: ['false', '0'],
   maxPerDay: 3,
@@ -29,25 +33,76 @@ export const WEEKLY_EMAIL = {
     strength: 50,
     watchCount: 100,
   },
+  limitsDetailed: {
+    closedDays: 8,
+    entryTitle: 80,
+    entryDetail: 120,
+    strengthDays: 14,
+    strengthTitle: 60,
+    strengthDone: 80,
+    summary: 200,
+    sectionsMin: 1,
+    sectionsMax: 4,
+    sectionTitle: 40,
+    sectionText: 1200,
+    runs: 7,
+    runTitle: 80,
+    steps: 16,
+    stepText: 120,
+    zone: 30,
+    restDays: 200,
+    sessions: 14,
+    minutes: 600,
+    exercises: 15,
+    exercise: 80,
+  },
+  dayStatuses: ['done', 'partial', 'missed', 'off', 'extra', 'upcoming'],
+  lowScore: 85,
+  zonePattern: /^Z([1-5])/,
+  warnStatuses: ['partial', 'missed'],
+  strengthSources: ['MFIT', 'Treinador'],
 } as const
 
 export const WEEKLY_EMAIL_COLORS = {
   page: '#F3F4F0',
   box: '#FFFFFF',
-  boxLine: '#E1E4DC',
-  line: '#EAECE6',
+  boxLine: 'rgba(20,24,28,.09)',
+  line: 'rgba(20,24,28,.09)',
   text: '#14181C',
   muted: '#5C636C',
   bar: '#9CC421',
   barTrack: '#EAECE6',
   tag: '#EEF4DA',
   tagText: '#3C5214',
-  logo: '#0B0E12',
-  button: '#0D1014',
+  accent: '#4E6A00',
+  warn: '#B4540F',
+  stepText: '#2A3036',
+  score: '#9CC421',
+  scoreLow: '#FBE7C6',
+  scoreLowText: '#8A4A08',
+  okText: '#4E6A00',
+  button: '#14181C',
   buttonText: '#C8F05A',
 } as const
 
-export const WEEKLY_EMAIL_FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,sans-serif"
+export const WEEKLY_EMAIL_FONT = "-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Inter,Arial,sans-serif"
+export const WEEKLY_EMAIL_SITE_URL = `https://${MAIL_SITE_HOST}`
+export const WEEKLY_EMAIL_LOGO = { path: '/email-logo.png', size: 56, alt: 'trAIning' } as const
+export const WEEKLY_EMAIL_TAGLINE = 'Inteligência do pulso à linha de chegada.'
+
+export const WEEKLY_EMAIL_ZONE_COLORS: Record<string, { background: string; text: string }> = {
+  '1': { background: '#E4E9EF', text: '#4A5868' },
+  '2': { background: '#DDF3E8', text: '#1F7A4D' },
+  '3': { background: '#FBEBC8', text: '#8A5A06' },
+  '4': { background: '#FBE0D2', text: '#A8461A' },
+  '5': { background: '#F9D6D6', text: '#A12A2A' },
+}
+export const WEEKLY_EMAIL_ZONE_NEUTRAL = { background: '#EAECE6', text: '#5C636C' } as const
+
+export const WEEKLY_EMAIL_SOURCE_COLORS = {
+  MFIT: { background: '#E1EAFB', text: '#2D5BB8' },
+  Treinador: { background: '#EEF4DA', text: '#3C5214' },
+} as const
 export const WEEKLY_EMAIL_MAX_WIDTH = 640
 
 export const WEEKLY_EMAIL_WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'] as const
@@ -67,4 +122,26 @@ export const WEEKLY_EMAIL_COPY = {
   watchRemoved: 'saíram da biblioteca da Garmin.',
   button: 'Abrir a semana no app',
   footer: 'Você recebe este e-mail toda vez que a semana é publicada. Para desligar: Treinos › Plano › Relógio no app.',
+} as const
+
+export const WEEKLY_EMAIL_COPY_DETAILED = {
+  onWatch: 'no relógio.',
+  published: 'publicada.',
+  closedSection: 'A semana que fechou',
+  nextSection: 'A semana que começa',
+  scoreboard: 'Placar',
+  analysisMark: '✦',
+  upcoming: 'a fazer',
+  runsTable: 'Corrida · planejado × feito',
+  strengthTable: 'Força',
+  day: 'Dia',
+  planned: 'Planejado',
+  done: 'Feito',
+  score: 'Nota',
+  off: 'Folga',
+  empty: '—',
+  notDone: 'não feito',
+  runsPrefix: 'Corrida',
+  strengthPrefix: 'Força',
+  watchRemoved: 'A semana anterior saiu da Garmin.',
 } as const

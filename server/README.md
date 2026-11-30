@@ -124,9 +124,52 @@ No sábado, quando o app fecha a semana e publica a próxima, ele pede o e-mail 
 
 | Rota | Resposta |
 | --- | --- |
-| `POST /api/v1/weekly-email` (também `/api/weekly-email`) | Exige sessão de usuário (`Authorization: Bearer <token da sessão>`); a chave antiga de sync responde 401. Corpo `{"version":1,"weekStart","publishedAt","trigger":"long"\|"time","closed","analysis","next","watch"}`, até 32 KB. 200 `{"sent":true}` ou `{"sent":false,"reason":"already_sent"\|"disabled"\|"unverified"}`; 400 `invalid_json`, `invalid_version`, `invalid_week_start` (segunda-feira), `invalid_published_at` (ISO com fuso), `invalid_trigger`, `invalid_closed`, `invalid_analysis`, `invalid_next` (até 8 dias), `invalid_watch`; 413 `body_too_large`; 429 `rate_limited` com mais de 3 envios em 24 h; 502 `mail_failed`; 503 `mail_unavailable` sem `RESEND_API_KEY`/`MAIL_FROM` |
+| `POST /api/v1/weekly-email` (também `/api/weekly-email`) | Exige sessão de usuário (`Authorization: Bearer <token da sessão>`); a chave antiga de sync responde 401. Corpo `{"version":1\|2,"weekStart","publishedAt","trigger":"long"\|"time","closed","analysis","next","watch"}`, até 32 KB na versão 1 e 48 KB na versão 2. 200 `{"sent":true}` ou `{"sent":false,"reason":"already_sent"\|"disabled"\|"unverified"}`; 400 `invalid_json`, `invalid_version`, `invalid_week_start` (segunda-feira), `invalid_published_at` (ISO com fuso), `invalid_trigger`, `invalid_closed`, `invalid_analysis`, `invalid_next` (até 8 dias), `invalid_watch`; 413 `body_too_large`; 429 `rate_limited` com mais de 3 envios em 24 h; 502 `mail_failed`; 503 `mail_unavailable` sem `RESEND_API_KEY`/`MAIL_FROM` |
 
 O destinatário é o e-mail do usuário da sessão, e só se estiver confirmado: sem confirmação, responde `unverified` sem gravar nada. O botão abre sempre `training://treinos`; o campo `appUrl` do corpo é aceito e ignorado. `closed.label` e `next.label` não aceitam quebra de linha. A chamada ao Resend leva `Idempotency-Key: weekly-<userId>-<weekStart>`. A tabela `weekly_emails` guarda `(user_id, week_start)`: o mesmo usuário recebe no máximo um e-mail por semana fechada, e o registro sai quando o Resend falha, para o app tentar de novo. Campo opcional ausente conta como `null`.
+
+A versão 2 é o e-mail detalhado: "1 · A semana que fechou" com planejado × feito por dia e força, análise em seções, e "2 · A semana que começa" com os passos de cada corrida e os exercícios de cada sessão de força. O app manda os textos prontos; o servidor valida os limites, escapa e monta o HTML e o texto puro. Campos que mudam em relação à versão 1:
+
+```json
+{
+  "version": 2,
+  "closed": {
+    "label": "…", "doneKm": 66.6, "plannedKm": 68, "percent": 98, "runs": 6, "plannedRuns": 6,
+    "quality": { "done": 2, "planned": 2 }, "long": null, "bestScore": 95, "strength": 1,
+    "days": [{ "day": "2026-11-23", "weekday": "Seg 23",
+               "planned": { "title": "Rodagem 12 km", "detail": "4:50–5:04" },
+               "done": { "title": "12,3 km · 5:08", "detail": "FC 155" },
+               "score": 95, "status": "done" }],
+    "strengthDays": [{ "day": "2026-11-23", "weekday": "Seg 23", "source": "MFIT", "title": "Superiores", "done": "49 min · FC 95" }],
+    "strengthSummary": "1 de 5 sessões de força."
+  },
+  "analysis": [{ "title": "O que foi bem", "text": "…" }],
+  "next": {
+    "label": "…", "totalKm": 70, "phase": "base", "reason": null,
+    "runs": [{ "day": "2026-12-01", "weekday": "Ter 1", "title": "Limiar 11 km",
+               "steps": [{ "text": "8 × 1 km · 4:00–4:06/km", "zone": "Z4 · 164–175" }] }],
+    "restDays": "Domingo 6: folga.",
+    "strength": [{ "day": "2026-11-30", "weekday": "Seg 30", "title": "Superiores", "source": "MFIT", "minutes": null,
+                   "exercises": ["Supino reto 4 × 10"] }]
+  },
+  "watch": { "count": 11, "runs": 6, "strength": 5, "from": "2026-11-30", "to": "2026-12-05" }
+}
+```
+
+| Campo | Regra |
+| --- | --- |
+| `closed.days` | até 8; `status` é `done`, `partial`, `missed`, `off`, `extra` ou `upcoming`. `partial` e `missed` saem em laranja; `upcoming` sem `done` mostra "a fazer" em cinza; `off` mostra "Folga"; nota abaixo de 85, ou em dia `partial`/`missed`, sai em âmbar; `planned`, `done` e `score` (0–100) podem ser `null`. `title` até 80, `detail` até 120 |
+| `closed.strengthDays` | até 14; `source` é `MFIT` ou `Treinador`, `title` até 60, `done` até 80 ou `null` ("não feito" em laranja); `upcoming: true` opcional troca o "não feito" por "a fazer" em cinza |
+| `closed.strengthSummary` | até 200 ou `null` |
+| `analysis` | de 1 a 4 seções; `title` até 40, `text` até 1200 |
+| `next.runs` | até 7; `title` até 80; `steps` até 16, `text` até 120, `zone` até 30 ou `null`. A cor do chip vem do `Z1`–`Z5` no início de `zone`; sem isso, chip neutro |
+| `next.restDays` | até 200 ou `null` |
+| `next.strength` | até 14 sessões; `title` até 60, `minutes` inteiro ou `null`, `exercises` até 15 de até 80 |
+| `watch` | `runs` e `strength` obrigatórios, além dos campos da versão 1 |
+
+Na versão 2, `next.days` é ignorado. Listas ausentes contam como vazias. Nenhum campo de linha única (`weekday`, títulos, passos, zonas, exercícios, resumos) aceita quebra de linha; só o `text` das seções da análise aceita. Os códigos de erro são os mesmos da versão 1. O assunto é o mesmo; o título usa o trecho antes do primeiro `·` de cada label: "Semana 2 de 14 fechada. Semana 3 de 14 no relógio." (ou "publicada." sem `watch`).
+
+As duas versões usam o mesmo cabeçalho, sempre em tema claro: o logo vem de `<APP_URL>/email-logo.png` (`landing/email-logo.png`, 144 px, gerado do `AppIcon.png` com `sips -Z 144`), com `https://training.aglv.dev` quando `APP_URL` não está definida.
 
 Para desligar, o app sincroniza a preferência `weeklyEmail` (registro `kind: "preference"`, `format: "plain"`) com `false` ou `0`; o servidor responde `disabled` e não envia. Sem a preferência, ou sem `DATA_KEY` para ler, envia.
 

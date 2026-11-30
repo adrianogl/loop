@@ -146,69 +146,6 @@ import TrainingCore
         #expect(!WeeklyPublishRule.longDone(planned: nil, hasRunPlan: false, runMeters: []))
     }
 
-    private func report() -> WeeklyReport {
-        let runs = [
-            ReportRun(title: "Limiar", kilometers: 12.3, score: 81, day: closed.adding(days: 1).iso, kind: .threshold),
-            ReportRun(title: "Rodagem", kilometers: 38.5, score: 70, day: closed.adding(days: 3).iso, kind: .easy),
-            ReportRun(title: "Longão", kilometers: 15.8, score: nil, day: closed.adding(days: 5).iso, kind: .long),
-        ]
-        let sessions = [
-            PlannedSession(day: closed.adding(days: 1), title: "Limiar", kilometers: 12, kind: .threshold),
-            PlannedSession(day: closed.adding(days: 3), title: "Rodagem", kilometers: 36, kind: .easy),
-            PlannedSession(day: closed.adding(days: 5), title: "Longão", kilometers: 20, kind: .long),
-        ]
-        return WeeklyReportBuilder.report(start: closed, isCurrent: true, runs: runs, plannedKm: 68, race: nil, sessions: sessions, today: closed.adding(days: 6))
-    }
-
-    private func input(watch: WeeklyPublishWatch?) -> WeeklyPublishInput {
-        let workout = TrainerWorkout(
-            day: next, kind: .easy, title: "Rodagem 8 km", totalMeters: 8_000, steps: [], paceLow: 290, paceHigh: 304, rationale: ""
-        )
-        var parts = DateComponents(year: 2026, month: 11, day: 28, hour: 18, minute: 42)
-        parts.timeZone = TimeZone(identifier: "America/Sao_Paulo")
-        return WeeklyPublishInput(
-            closedStart: closed, nextStart: next, trigger: .long, publishedAt: Calendar(identifier: .gregorian).date(from: parts)!,
-            report: report(), closedIndex: 2, strengthDone: 1,
-            nextWeek: TrainerWeekInfo(index: 3, totalKm: 70.04, phase: "construção"), reason: nil,
-            runs: WeeklyEmailBuilder.runs([workout], from: next), strength: [next: ["MFIT"]], watch: watch
-        )
-    }
-
-    @Test func payloadFollowsTheContract() throws {
-        let payload = WeeklyEmailBuilder.payload(
-            input(watch: WeeklyPublishWatch(count: 9, from: next, to: next.adding(days: 5))), timeZone: TimeZone(identifier: "America/Sao_Paulo")!
-        )
-        #expect(payload.weekStart == "2026-11-23")
-        #expect(payload.publishedAt == "2026-11-28T18:42:00-03:00")
-        #expect(payload.closed.label == "Semana 2 · 23 a 29/11")
-        #expect(payload.closed.doneKm == 66.6)
-        #expect(payload.closed.plannedKm == 68)
-        #expect(payload.closed.percent == 98)
-        #expect(payload.closed.runs == 3)
-        #expect(payload.closed.plannedRuns == 3)
-        #expect(payload.closed.long == WeeklyEmailLong(doneKm: 15.8, plannedKm: 20))
-        #expect(payload.closed.bestScore == 81)
-        #expect(payload.analysis == report().notification)
-        #expect(payload.next.label == "Semana 3 · 30/11 a 5/12")
-        #expect(payload.next.totalKm == 70)
-        #expect(payload.next.days.count == 6)
-        #expect(payload.next.days[0] == WeeklyEmailDay(day: "2026-11-30", weekday: "Seg 30", run: "Rodagem 8 km · 4:50–5:04/km", strength: ["MFIT"]))
-        #expect(payload.next.days[1].run == nil)
-        #expect(payload.watch == WeeklyEmailWatch(count: 9, from: "2026-11-30", to: "2026-12-05"))
-        #expect(payload.appUrl == "training://treinos")
-        let json = try #require(WeeklyEmailBuilder.encode(payload).flatMap { String(data: $0, encoding: .utf8) })
-        #expect(json.contains(#""doneKm":66.6"#))
-        #expect(json.contains(#""reason":null"#))
-        #expect(json.contains(#""trigger":"long""#))
-        #expect(json.contains(#""version":1"#))
-    }
-
-    @Test func payloadWithoutWatchSendsNull() throws {
-        let payload = WeeklyEmailBuilder.payload(input(watch: nil))
-        let json = try #require(WeeklyEmailBuilder.encode(payload).flatMap { String(data: $0, encoding: .utf8) })
-        #expect(json.contains(#""watch":null"#))
-    }
-
     @Test func reasonOnlyWhenTheWeekChanged() {
         let unchanged = TrainerVersion(
             number: 4, createdAt: .now, trigger: .weekEnded(2), summary: "Semana 2 fechada.",
