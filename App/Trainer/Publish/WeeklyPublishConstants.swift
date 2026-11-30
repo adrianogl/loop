@@ -15,6 +15,8 @@ enum WeeklyPublishConstants {
     static let unauthorizedStatus = 401
     static let emailUnverifiedKey = "weeklyEmailUnverified"
     static let unverifiedReason = "unverified"
+    static let disabledReason = "disabled"
+    static let emailSentWeekKey = "weeklyEmailSentWeek"
     static let emailBlobId = "weeklyEmail"
     static let emailPath = "api/v1/weekly-email"
     static let emailVersion = 1

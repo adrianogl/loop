@@ -247,6 +247,7 @@ import TrainingCore
         #expect(WeeklyEmailBuilder.outcome(status: 200, body: Data(#"{"sent":false,"reason":"unverified"}"#.utf8)) == .unverified)
         #expect(WeeklyEmailBuilder.outcome(status: 200, body: Data(#"{"sent":false,"reason":"already_sent"}"#.utf8)) == .done)
         #expect(WeeklyEmailBuilder.outcome(status: 401) == .unauthorized)
+        #expect(WeeklyEmailBuilder.outcome(status: 200, body: Data(#"{"sent":false,"reason":"disabled"}"#.utf8)) == .disabled)
         let pending = WeeklyPendingEmail(week: next.iso, closed: closed.iso, trigger: .time, publishedAt: .now)
         #expect(WeeklyPublishStore.keepsPending(pending, today: next.adding(days: 3)))
         #expect(!WeeklyPublishStore.keepsPending(pending, today: next.adding(days: 7)))
@@ -302,5 +303,17 @@ import TrainingCore
         #expect(weeks == [previous: 55, closed: 68])
         #expect(TodayModel.plannedWeeks(starts: [], current: closed, garminCurrent: 20, cache: [closed.iso: 60], plan: [:]) == [closed: 60])
         #expect(TodayModel.plannedWeeks(starts: [], current: closed, garminCurrent: 20, cache: [:], plan: [:]) == [closed: 20])
+    }
+
+    @Test func emailOfThePublishedWeekComesBackUntilItIsSent() {
+        let now = Date(timeIntervalSince1970: 0)
+        let wednesday = next.adding(days: 2)
+        let requeued = WeeklyPublishStore.requeued(published: next, pending: nil, sent: nil, today: wednesday, now: now)
+        #expect(requeued?.week == next.iso)
+        #expect(requeued?.closed == closed.iso)
+        #expect(WeeklyPublishStore.requeued(published: next, pending: nil, sent: next, today: wednesday, now: now) == nil)
+        #expect(WeeklyPublishStore.requeued(published: next, pending: requeued, sent: nil, today: wednesday, now: now) == nil)
+        #expect(WeeklyPublishStore.requeued(published: next, pending: nil, sent: nil, today: next.adding(days: 7), now: now) == nil)
+        #expect(WeeklyPublishStore.requeued(published: nil, pending: nil, sent: nil, today: wednesday, now: now) == nil)
     }
 }
