@@ -1,11 +1,17 @@
 {
-  "versao": "1.61.1",
-  "build": 104,
-  "versao_app": "1.61.1",
+  "versao": "1.61.2",
+  "build": 105,
+  "versao_app": "1.61.2",
   "notas": [
-    "Deixa só o iPhone mandar treinos ao Garmin no envio automático"
+    "Tenta de novo o e-mail da semana depois de confirmar ou ligar o envio"
   ],
   "historico": [
+    {
+      "versao": "1.61.2",
+      "notas": [
+        "Tenta de novo o e-mail da semana depois de confirmar ou ligar o envio"
+      ]
+    },
     {
       "versao": "1.61.1",
       "notas": [
@@ -62,12 +68,6 @@
       "versao": "1.57.0",
       "notas": [
         "Manda ao relógio o pace do dia e usa o mesmo na análise"
-      ]
-    },
-    {
-      "versao": "1.56.0",
-      "notas": [
-        "Mostra a nota só com o treino e o clima completos"
       ]
     }
   ]
