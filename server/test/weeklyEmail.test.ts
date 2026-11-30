@@ -4,6 +4,7 @@ import { dispatch } from '../src/apiRouter.js'
 import type { Sql } from '../src/db.js'
 import { writeBlob } from '../src/mcp/mcpStore.js'
 import type { Mail } from '../src/types.js'
+import { escapeHtml } from '../src/mailTemplates.js'
 import { createSession, createUser, markVerified } from '../src/users.js'
 import { resendMailer } from '../src/mailer.js'
 import { formatKm, weeklyEmailMail, weeklyEmailSubject } from '../src/weeklyEmailMail.js'
@@ -54,6 +55,95 @@ function input(overrides: Record<string, unknown> = {}): WeeklyEmailInput {
   return parsed.value
 }
 
+function payloadV2(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  const { days: _days, ...nextV1 } = payload().next as Record<string, unknown>
+  return {
+    ...payload(),
+    version: 2,
+    publishedAt: '2026-11-30T15:32:00-03:00',
+    trigger: 'time',
+    closed: {
+      ...(payload().closed as object),
+      label: 'Semana 2 de 14 · 23 a 29/11',
+      percent: 98,
+      quality: { done: 2, planned: 2 },
+      days: [
+        { day: '2026-11-23', weekday: 'Seg 23', planned: { title: 'Rodagem 12 km', detail: '4:50–5:04' }, done: { title: '12,3 km · 5:08', detail: 'FC 155' }, score: 95, status: 'done' },
+        { day: '2026-11-24', weekday: 'Ter 24', planned: { title: 'Tempo 9 km', detail: 'bloco 4:16–4:22' }, done: { title: '9,0 km · 4:33', detail: 'FC 158' }, score: 88, status: 'done' },
+        { day: '2026-11-25', weekday: 'Qua 25', planned: { title: 'Rodagem 10 km', detail: '4:50–5:04' }, done: { title: '10,0 km · 5:01', detail: 'FC 148' }, score: 90, status: 'done' },
+        { day: '2026-11-26', weekday: 'Qui 26', planned: { title: 'VO2 9 km', detail: '5 × 1 km 3:50–3:56' }, done: { title: '9,4 km · tiros 3:53', detail: 'FC máx 186' }, score: 86, status: 'done' },
+        { day: '2026-11-27', weekday: 'Sex 27', planned: { title: 'Rodagem 10 km', detail: '4:50–5:04' }, done: { title: '10,1 km · 4:58', detail: 'FC 152' }, score: 89, status: 'done' },
+        { day: '2026-11-28', weekday: 'Sáb 28', planned: { title: 'Longão 20 km', detail: '5 × 4 km 4:28–4:42' }, done: { title: '15,8 km · 5:01', detail: 'parou no km 15,8 · 25 °C' }, score: 81, status: 'partial' },
+        { day: '2026-11-29', weekday: 'Dom 29', planned: null, done: null, score: null, status: 'off' },
+      ],
+      strengthDays: [
+        { day: '2026-11-23', weekday: 'Seg 23', source: 'MFIT', title: 'Superiores', done: '49 min · FC 95' },
+        { day: '2026-11-24', weekday: 'Ter 24', source: 'Treinador', title: 'Mobilidade 20 min', done: null },
+        { day: '2026-11-25', weekday: 'Qua 25', source: 'MFIT', title: 'MMII', done: null },
+        { day: '2026-11-26', weekday: 'Qui 26', source: 'Treinador', title: 'Mobilidade 20 min', done: null },
+        { day: '2026-11-27', weekday: 'Sex 27', source: 'MFIT', title: 'Full Body', done: null },
+      ],
+      strengthSummary: '1 de 5 sessões de força.',
+    },
+    analysis: [
+      { title: 'O que foi bem', text: 'Corrida quase completa: 66,6 de 68 km e as 6 corridas feitas. O tempo de terça e o VO2 de quinta ficaram no alvo. A rodagem de segunda teve a melhor nota da semana (95), com FC estável.' },
+      { title: 'O que não fechou', text: 'O longão em blocos parou no km 15,8, com 12 pausas e queda de pace no 4º bloco. O calor (25 °C, orvalho 21 °C) custou cerca de 7 s/km. Na força, só a sessão de segunda foi feita; as duas de pernas e as duas de mobilidade ficaram de fora.' },
+      { title: 'Carga e recuperação', text: 'Prontidão média 72, HRV dentro da faixa e sono de 6h50 em média. A carga aguda subiu 6% sobre a semana anterior, dentro do limite.' },
+      { title: 'O que muda na semana 3', text: 'O longão repete a etapa 1 (5 × 4 km), porque o de sábado não fechou. Volume sobe para 70 km. O limiar passa a 8 × 1 km com 1 min parado.' },
+    ],
+    next: {
+      ...nextV1,
+      label: 'Semana 3 de 14 · 30/11 a 5/12',
+      phase: 'base',
+      reason: null,
+      runs: [
+        { day: '2026-11-30', weekday: 'Seg 30', title: 'Rodagem 9 km', steps: [{ text: '9 km contínuo · 4:50–5:04/km', zone: 'Z2 · 147–155' }] },
+        { day: '2026-12-01', weekday: 'Ter 1', title: 'Limiar 11 km', steps: [{ text: 'Aquecimento 3 km · 4:50–5:04/km', zone: 'Z2 · 147–155' }, { text: '8 × 1 km · 4:00–4:06/km', zone: 'Z4 · 164–175' }, { text: 'entre os tiros: 1:00 parado', zone: null }] },
+        { day: '2026-12-02', weekday: 'Qua 2', title: 'Rodagem 9 km', steps: [{ text: '9 km contínuo · 4:50–5:04/km', zone: 'Z2 · 147–155' }] },
+        { day: '2026-12-03', weekday: 'Qui 3', title: 'Pace-alvo 12 km', steps: [{ text: 'Aquecimento 3 km · 4:50–5:04/km', zone: 'Z2' }, { text: '8 km no pace da meia · 4:10–4:16/km', zone: 'Z3–Z4' }, { text: 'Desaquecimento 1 km · livre', zone: 'Z1' }] },
+        { day: '2026-12-04', weekday: 'Sex 4', title: 'Rodagem 9 km', steps: [{ text: '9 km contínuo · 4:50–5:04/km', zone: 'Z2 · 147–155' }] },
+        { day: '2026-12-05', weekday: 'Sáb 5', title: 'Longão 20 km', steps: [{ text: '5 × 4 km · 4:43–4:57/km', zone: 'Z2 alta' }, { text: 'entre os blocos: 1:00 parado · água e gel', zone: null }] },
+      ],
+      restDays: 'Domingo 6: folga.',
+      strength: [
+        { day: '2026-11-30', weekday: 'Seg 30', title: 'Superiores', source: 'MFIT', minutes: null, exercises: ['Supino reto 4 × 10', 'Remada curvada 4 × 10', 'Desenvolvimento 3 × 12', 'Rosca direta 3 × 12'] },
+        { day: '2026-12-01', weekday: 'Ter 1', title: 'Mobilidade', source: 'Treinador', minutes: 20, exercises: ['Quadril 90/90', 'Tornozelo na parede', 'Ponte de glúteo', 'Prancha lateral'] },
+        { day: '2026-12-02', weekday: 'Qua 2', title: 'MMII', source: 'MFIT', minutes: null, exercises: ['Agachamento 4 × 8', 'Leg press 3 × 12', 'Stiff 3 × 10', 'Panturrilha 4 × 15'] },
+        { day: '2026-12-03', weekday: 'Qui 3', title: 'Mobilidade', source: 'Treinador', minutes: 20, exercises: ['Torácica no rolo', 'Isquiotibiais', 'Dead bug', 'Clamshell'] },
+        { day: '2026-12-04', weekday: 'Sex 4', title: 'Full Body', source: 'MFIT', minutes: null, exercises: ['Levantamento terra 3 × 8', 'Puxada 3 × 10', 'Afundo 3 × 10', 'Prancha 3 × 40 s'] },
+      ],
+    },
+    watch: { count: 11, runs: 6, strength: 5, from: '2026-11-30', to: '2026-12-05' },
+    ...overrides,
+  }
+}
+
+function inputV2(overrides: Record<string, unknown> = {}): WeeklyEmailInput {
+  const parsed = parseWeeklyEmail(JSON.stringify(payloadV2(overrides)))
+  if (!parsed.ok) throw new Error(parsed.error)
+  return parsed.value
+}
+
+function withClosed(fields: Record<string, unknown>): Record<string, unknown> {
+  return { closed: { ...(payloadV2().closed as object), ...fields } }
+}
+
+function withNext(fields: Record<string, unknown>): Record<string, unknown> {
+  return { next: { ...(payloadV2().next as object), ...fields } }
+}
+
+function closedDay(fields: Record<string, unknown>): Record<string, unknown> {
+  return { day: '2026-11-23', weekday: 'Seg 23', planned: { title: 'Rodagem 12 km', detail: null }, done: null, score: null, status: 'missed', ...fields }
+}
+
+function run(fields: Record<string, unknown>): Record<string, unknown> {
+  return { day: '2026-11-30', weekday: 'Seg 30', title: 'Rodagem 9 km', steps: [], ...fields }
+}
+
+function session(fields: Record<string, unknown>): Record<string, unknown> {
+  return { day: '2026-11-30', weekday: 'Seg 30', title: 'Superiores', source: 'MFIT', minutes: null, exercises: [], ...fields }
+}
+
 describe('validação do payload', () => {
   it('ignora appUrl e usa o link fixo do app', () => {
     const mail = weeklyEmailMail(input({ appUrl: 'javascript:alert(1)' }))
@@ -77,7 +167,7 @@ describe('validação do payload', () => {
 
   it.each([
     ['json quebrado', '{', 'invalid_json'],
-    ['versão', JSON.stringify(payload({ version: 2 })), 'invalid_version'],
+    ['versão', JSON.stringify(payload({ version: 3 })), 'invalid_version'],
     ['weekStart fora de segunda', JSON.stringify(payload({ weekStart: '2026-11-24' })), 'invalid_week_start'],
     ['weekStart inexistente', JSON.stringify(payload({ weekStart: '2026-02-30' })), 'invalid_week_start'],
     ['publishedAt sem fuso', JSON.stringify(payload({ publishedAt: '2026-11-28T18:42:00' })), 'invalid_published_at'],
@@ -146,6 +236,192 @@ describe('texto do e-mail', () => {
   })
 })
 
+describe('validação da versão 2', () => {
+  it('aceita o payload do mock e trata ausentes como null ou lista vazia', () => {
+    const { days: _d, strengthDays: _s, strengthSummary: _ss, ...closed } = payloadV2().closed as Record<string, unknown>
+    const { runs: _r, restDays: _rd, strength: _st, ...next } = payloadV2().next as Record<string, unknown>
+    const { watch: _w, ...rest } = payloadV2()
+    const minimal = parseWeeklyEmail(JSON.stringify({ ...rest, closed, next }))
+
+    expect(parseWeeklyEmail(JSON.stringify(payloadV2())).ok).toBe(true)
+    expect(minimal.ok).toBe(true)
+    if (minimal.ok && minimal.value.version === 2) {
+      expect(minimal.value.closed.days).toEqual([])
+      expect(minimal.value.closed.strengthSummary).toBeNull()
+      expect(minimal.value.next.runs).toEqual([])
+      expect(minimal.value.next.restDays).toBeNull()
+      expect(minimal.value.watch).toBeNull()
+    }
+  })
+
+  it.each([
+    ['análise em texto', { analysis: 'texto' }, 'invalid_analysis'],
+    ['análise sem seções', { analysis: [] }, 'invalid_analysis'],
+    ['mais de 4 seções', { analysis: Array(5).fill({ title: 'a', text: 'b' }) }, 'invalid_analysis'],
+    ['título de seção longo', { analysis: [{ title: 'x'.repeat(41), text: 'b' }] }, 'invalid_analysis'],
+    ['título de seção com quebra', { analysis: [{ title: 'a\nb', text: 'b' }] }, 'invalid_analysis'],
+    ['texto de seção longo', { analysis: [{ title: 'a', text: 'b'.repeat(1201) }] }, 'invalid_analysis'],
+    ['mais de 8 dias fechados', withClosed({ days: Array(9).fill(closedDay({})) }), 'invalid_closed'],
+    ['status desconhecido', withClosed({ days: [closedDay({ status: 'skipped' })] }), 'invalid_closed'],
+    ['nota acima de 100 no dia', withClosed({ days: [closedDay({ score: 101 })] }), 'invalid_closed'],
+    ['planejado sem título', withClosed({ days: [closedDay({ planned: { detail: 'x' } })] }), 'invalid_closed'],
+    ['título do feito com quebra', withClosed({ days: [closedDay({ done: { title: 'a\rb', detail: null } })] }), 'invalid_closed'],
+    ['dia inexistente', withClosed({ days: [closedDay({ day: '2026-02-30' })] }), 'invalid_closed'],
+    ['fonte de força desconhecida', withClosed({ strengthDays: [{ day: '2026-11-23', weekday: 'Seg 23', source: 'Outro', title: 'A', done: null }] }), 'invalid_closed'],
+    ['mais de 14 dias de força', withClosed({ strengthDays: Array(15).fill({ day: '2026-11-23', weekday: 'Seg 23', source: 'MFIT', title: 'A', done: null }) }), 'invalid_closed'],
+    ['mais de 7 corridas', withNext({ runs: Array(8).fill(run({})) }), 'invalid_next'],
+    ['mais de 16 passos', withNext({ runs: [run({ steps: Array(17).fill({ text: 'a', zone: null }) })] }), 'invalid_next'],
+    ['passo longo', withNext({ runs: [run({ steps: [{ text: 'a'.repeat(121), zone: null }] })] }), 'invalid_next'],
+    ['zona longa', withNext({ runs: [run({ steps: [{ text: 'a', zone: 'z'.repeat(31) }] })] }), 'invalid_next'],
+    ['título da corrida com quebra', withNext({ runs: [run({ title: 'Rodagem\n9 km' })] }), 'invalid_next'],
+    ['mais de 14 sessões', withNext({ strength: Array(15).fill(session({})) }), 'invalid_next'],
+    ['mais de 15 exercícios', withNext({ strength: [session({ exercises: Array(16).fill('a') })] }), 'invalid_next'],
+    ['exercício longo', withNext({ strength: [session({ exercises: ['a'.repeat(81)] })] }), 'invalid_next'],
+    ['minutos negativos', withNext({ strength: [session({ minutes: -1 })] }), 'invalid_next'],
+    ['upcoming que não é booleano', withClosed({ strengthDays: [{ day: '2026-11-23', weekday: 'Seg 23', source: 'MFIT', title: 'A', done: null, upcoming: 'sim' }] }), 'invalid_closed'],
+    ['watch sem contagem por tipo', { watch: { count: 11, from: '2026-11-30', to: '2026-12-05' } }, 'invalid_watch'],
+  ])('recusa %s', (_name, overrides, error) => {
+    expect(parseWeeklyEmail(JSON.stringify(payloadV2(overrides)))).toEqual({ ok: false, error })
+  })
+})
+
+describe('texto do e-mail versão 2', () => {
+  it('html e texto trazem as partes do mock', () => {
+    const mail = weeklyEmailMail(inputV2())
+
+    expect(mail.subject).toBe('Semana 2 de 14 fechada: 66,6 de 68 km · semana 3 de 14 no relógio')
+    expect(mail.text).toContain('Semana 2 de 14 fechada. Semana 3 de 14 no relógio.')
+    expect(mail.html).toContain('Semana 2 de 14 fechada.<br><span style="color:#4E6A00">Semana 3 de 14 no relógio.</span>')
+    expect(mail.html).toContain('<img src="https://training.aglv.dev/email-logo.png" width="56" height="56" alt="trAIning"')
+    expect(mail.html).toContain('TR<span style="color:#4E6A00">AI</span>NING')
+    expect(mail.html).toContain('Inteligência do pulso à linha de chegada.')
+    expect(mail.html).not.toContain('prefers-color-scheme')
+    for (const part of [
+      'Publicado segunda, 30/11, às 15:32, no horário de fechamento da semana.',
+      'A semana que fechou',
+      'Placar · Semana 2 de 14',
+      '23 a 29/11',
+      '98% do planejado',
+      '6/6',
+      'fortes no alvo',
+      'Corrida · planejado × feito',
+      'Rodagem 12 km',
+      '12,3 km · 5:08',
+      'FC 155',
+      'Folga',
+      '1 de 5 sessões de força.',
+      'O que foi bem',
+      'Carga e recuperação',
+      'A semana que começa',
+      'Corrida · Semana 3 de 14',
+      '70 km · base',
+      'Ter 1 · Limiar 11 km',
+      '8 × 1 km · 4:00–4:06/km',
+      'Z4 · 164–175',
+      'Domingo 6: folga.',
+      'Força · Semana 3 de 14',
+      '5 sessões',
+      'Ter 1 · Mobilidade · 20 min',
+      'Supino reto 4 × 10 · Remada curvada 4 × 10',
+      'No relógio: 11 treinos',
+      '6 corridas e 5 de força, seg 30/11 a sáb 5/12. A semana anterior saiu da Garmin.',
+      'Abrir a semana no app',
+      'Para desligar: Treinos › Plano › Relógio no app.',
+    ]) {
+      expect(mail.text).toContain(part)
+      expect(mail.html).toContain(escapeHtml(part))
+    }
+    expect(mail.html).toContain('#9CC421')
+    expect(mail.html).toContain('width="98%"')
+    expect(mail.html).toContain('href="training://treinos"')
+    expect(mail.text).toContain('- Seg 23: Rodagem 12 km (4:50–5:04) | Feito: 12,3 km · 5:08 (FC 155) | Nota 95')
+    expect(mail.text).toContain('- Ter 24: Mobilidade 20 min [Treinador] | Feito: não feito')
+    expect(mail.html).toContain('background:#E1EAFB;color:#2D5BB8">MFIT')
+    expect(mail.html).toContain('background:#EEF4DA;color:#3C5214">Treinador')
+    expect(mail.html).toContain('background:#FBE0D2;color:#A8461A">Z4 · 164–175')
+    expect(mail.html).toContain('background:#DDF3E8;color:#1F7A4D">Z2 · 147–155')
+    expect(mail.html).toContain('background:#E4E9EF;color:#4A5868">Z1')
+    expect(mail.html).toContain('border-radius:26px')
+    expect(mail.html).toContain('✦')
+    expect(mail.text).toContain('  - 8 × 1 km · 4:00–4:06/km (Z4 · 164–175)')
+    expect(mail.text).toContain('Seg 30 · Superiores [MFIT]')
+  })
+
+  it('pinta de laranja o feito parcial e o não feito', () => {
+    const days = [
+      closedDay({ weekday: 'Seg 23', status: 'partial', done: { title: 'PARCIAL', detail: null } }),
+      closedDay({ weekday: 'Ter 24', status: 'missed', done: null }),
+      closedDay({ weekday: 'Qua 25', status: 'done', done: { title: 'COMPLETO', detail: null } }),
+    ]
+    const mail = weeklyEmailMail(inputV2(withClosed({ days, strengthDays: [{ day: '2026-11-23', weekday: 'Seg 23', source: 'MFIT', title: 'Superiores', done: null }] })))
+    const cells = mail.html.match(/<td[^>]*>[^<]*(?:PARCIAL|COMPLETO|não feito)[^<]*/g) ?? []
+
+    expect(cells.filter((cell) => cell.includes('#B4540F'))).toHaveLength(3)
+    expect(cells.find((cell) => cell.includes('COMPLETO'))).not.toContain('#B4540F')
+    expect(mail.text).toContain('- Ter 24: Rodagem 12 km | Feito: não feito')
+  })
+
+  it('mostra a fazer em cinza para dia e força que ainda não chegaram', () => {
+    const days = [closedDay({ weekday: 'Dom 29', status: 'upcoming', done: null })]
+    const strengthDays = [{ day: '2026-11-29', weekday: 'Dom 29', source: 'MFIT', title: 'Superiores', done: null, upcoming: true }]
+    const mail = weeklyEmailMail(inputV2(withClosed({ days, strengthDays })))
+    const cells = mail.html.match(/<td[^>]*>a fazer/g) ?? []
+
+    expect(cells).toHaveLength(2)
+    expect(cells.every((cell) => cell.includes('color:#5C636C') && !cell.includes('#B4540F'))).toBe(true)
+    expect(mail.html).not.toContain('não feito')
+    expect(mail.text).toContain('- Dom 29: Rodagem 12 km | Feito: a fazer')
+    expect(mail.text).toContain('- Dom 29: Superiores [MFIT] | Feito: a fazer')
+  })
+
+  it('nota abaixo de 85 ou em dia parcial sai em âmbar', () => {
+    const days = [
+      closedDay({ weekday: 'Seg 23', status: 'done', done: { title: 'a', detail: null }, score: 95 }),
+      closedDay({ weekday: 'Ter 24', status: 'done', done: { title: 'b', detail: null }, score: 84 }),
+      closedDay({ weekday: 'Qua 25', status: 'partial', done: { title: 'c', detail: null }, score: 90 }),
+    ]
+    const html = weeklyEmailMail(inputV2(withClosed({ days }))).html
+
+    expect(html).toContain('background:#9CC421;color:#14181C">95')
+    expect(html).toContain('background:#FBE7C6;color:#8A4A08">84')
+    expect(html).toContain('background:#FBE7C6;color:#8A4A08">90')
+  })
+
+  it('zona sem Z conhecido usa chip neutro', () => {
+    const html = weeklyEmailMail(inputV2(withNext({ runs: [run({ steps: [{ text: 'a', zone: 'livre' }] })] }))).html
+
+    expect(html).toContain('background:#EAECE6;color:#5C636C">livre')
+  })
+
+  it('sem relógio, sem força e sem análise extra', () => {
+    const mail = weeklyEmailMail(inputV2({ watch: null, ...withNext({ strength: [] }) }))
+
+    expect(mail.text).toContain('Semana 2 de 14 fechada. Semana 3 de 14 publicada.')
+    expect(mail.subject).toBe('Semana 2 de 14 fechada: 66,6 de 68 km · semana 3 de 14 publicada')
+    expect(mail.html).not.toContain('No relógio:')
+    expect(mail.html).not.toContain('Força · Semana 3')
+  })
+
+  it('escapa todo texto vindo do app', () => {
+    const xss = '<b>x</b>'
+    const mail = weeklyEmailMail(
+      inputV2({
+        analysis: [{ title: xss, text: xss }],
+        closed: {
+          ...(payloadV2().closed as object),
+          days: [closedDay({ weekday: xss, planned: { title: xss, detail: xss }, done: { title: xss, detail: xss } })],
+          strengthDays: [{ day: '2026-11-23', weekday: xss, source: 'MFIT', title: xss, done: xss }],
+          strengthSummary: xss,
+        },
+        next: { ...(payloadV2().next as object), runs: [run({ weekday: xss, title: xss, steps: [{ text: xss, zone: xss }] })], restDays: xss, strength: [session({ title: xss, exercises: [xss] })] },
+      }),
+    )
+
+    expect(mail.html).not.toContain('<b>')
+    expect(mail.html).toContain('&lt;b&gt;x&lt;/b&gt;')
+  })
+})
+
 describe('resendMailer com idempotência', () => {
   it('manda Idempotency-Key só quando o e-mail tem chave', async () => {
     const fetcher = vi.fn(async () => new Response('{}', { status: 200 }))
@@ -178,7 +454,7 @@ describe('POST /api/v1/weekly-email', () => {
   beforeEach(async () => {
     sql = await migratedSql()
     sent = []
-    env = { mailer: { send: async (mail) => void sent.push(mail) }, dataKey, now: () => now }
+    env = { mailer: { send: async (mail) => void sent.push(mail) }, dataKey, siteUrl: 'https://exemplo.dev', now: () => now }
     const created = await createUser(sql, { name: 'Atleta', email: 'atleta@exemplo.com', passwordHash: 'x', legacyAccountId: undefined, role: 'member' }, 10)
     if (created.status !== 'created') throw new Error(created.status)
     accountId = created.user.accountId
@@ -286,6 +562,47 @@ describe('POST /api/v1/weekly-email', () => {
     expect(invalid.status).toBe(400)
     expect(await invalid.json()).toEqual({ error: 'invalid_trigger' })
     expect(large.status).toBe(413)
+    expect(sent).toHaveLength(0)
+  })
+
+  it('envia a versão 2 e continua aceitando a versão 1', async () => {
+    const v2 = await post(payloadV2())
+    const v1 = await post(payload({ weekStart: '2026-11-30' }))
+
+    expect(await v2.json()).toEqual({ sent: true })
+    expect(await v1.json()).toEqual({ sent: true })
+    expect(sent[0]?.html).toContain('A semana que fechou')
+    expect(sent[1]?.html).not.toContain('A semana que fechou')
+    expect(sent[0]?.html).toContain('src="https://exemplo.dev/email-logo.png"')
+    expect(sent[1]?.html).toContain('src="https://exemplo.dev/email-logo.png"')
+    expect(sent[0]?.idempotencyKey).toBe(`weekly-${userId}-2026-11-23`)
+  })
+
+  it('aceita até 48 KB só na versão 2', async () => {
+    const filler = {
+      runs: Array(7).fill(run({ title: 'r'.repeat(80), steps: Array(16).fill({ text: 's'.repeat(120), zone: 'z'.repeat(30) }) })),
+      strength: Array(14).fill(session({ title: 't'.repeat(60), exercises: Array(15).fill('e'.repeat(80)) })),
+    }
+    const largest = payloadV2({ ...withNext(filler), analysis: Array(4).fill({ title: 'a'.repeat(40), text: 'b'.repeat(1200) }) })
+    const v2 = await post(largest)
+    const v2TooLarge = await post({ ...payloadV2(), padding: 'p'.repeat(49 * 1024) })
+    const v1Large = await post({ ...payload(), padding: 'p'.repeat(33 * 1024) })
+
+    expect(Buffer.byteLength(JSON.stringify(largest))).toBeGreaterThan(32 * 1024)
+    expect(v2.status).toBe(200)
+    expect(v2TooLarge.status).toBe(413)
+    expect(v1Large.status).toBe(413)
+  })
+
+  it('versão 2 respeita opt-out e e-mail sem confirmação', async () => {
+    await sql('update users set email_verified_at = null where id = $1', [userId])
+    const unverified = await post(payloadV2())
+    await markVerified(sql, userId, now)
+    await writeBlob(sql, dataKey, accountId, 'weeklyEmail', 'false', now)
+    const disabled = await post(payloadV2())
+
+    expect(await unverified.json()).toEqual({ sent: false, reason: 'unverified' })
+    expect(await disabled.json()).toEqual({ sent: false, reason: 'disabled' })
     expect(sent).toHaveLength(0)
   })
 

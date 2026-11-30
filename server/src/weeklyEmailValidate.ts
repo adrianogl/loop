@@ -1,8 +1,28 @@
 import { DAY_PATTERN } from './constants.js'
 import { WEEKLY_EMAIL } from './weeklyEmailConstants.js'
-import type { WeeklyClosed, WeeklyDay, WeeklyEmailParse, WeeklyNext, WeeklyTrigger, WeeklyWatch } from './weeklyEmail.types.js'
+import type {
+  WeeklyClosed,
+  WeeklyClosedDay,
+  WeeklyClosedStrength,
+  WeeklyClosedV2,
+  WeeklyDay,
+  WeeklyDayStatus,
+  WeeklyEmailParse,
+  WeeklyEntry,
+  WeeklyNext,
+  WeeklyNextV2,
+  WeeklyRun,
+  WeeklySection,
+  WeeklyStep,
+  WeeklyStrengthSession,
+  WeeklyStrengthSource,
+  WeeklyTrigger,
+  WeeklyWatch,
+  WeeklyWatchV2,
+} from './weeklyEmail.types.js'
 
 const L = WEEKLY_EMAIL.limits
+const D = WEEKLY_EMAIL.limitsDetailed
 
 type Fields = Record<string, unknown>
 
@@ -14,8 +34,12 @@ function isText(value: unknown, max: number): value is string {
   return typeof value === 'string' && value.trim().length > 0 && [...value].length <= max
 }
 
+function isLine(value: unknown, max: number): value is string {
+  return isText(value, max) && !WEEKLY_EMAIL.lineBreakPattern.test(value)
+}
+
 function isLabel(value: unknown): value is string {
-  return isText(value, L.label) && !WEEKLY_EMAIL.lineBreakPattern.test(value)
+  return isLine(value, L.label)
 }
 
 function isNumber(value: unknown, max: number): value is number {
@@ -106,6 +130,139 @@ function parseNext(value: unknown): WeeklyNext | undefined {
   return { label: next.label.trim(), totalKm, phase, reason, days: days as WeeklyDay[] }
 }
 
+function isStatus(value: unknown): value is WeeklyDayStatus {
+  return WEEKLY_EMAIL.dayStatuses.some((status) => status === value)
+}
+
+function isSource(value: unknown): value is WeeklyStrengthSource {
+  return WEEKLY_EMAIL.strengthSources.some((source) => source === value)
+}
+
+function optionalLine(value: unknown, max: number): string | null | undefined {
+  return nullable(value, (item) => (isLine(item, max) ? item.trim() : undefined))
+}
+
+function list<T>(value: unknown, max: number, parse: (item: unknown) => T | undefined): T[] | undefined {
+  const items = isNull(value) ? [] : value
+  if (!Array.isArray(items) || items.length > max) return undefined
+  const parsed = items.map(parse)
+  return parsed.some((item) => item === undefined) ? undefined : (parsed as T[])
+}
+
+function dayFields(value: unknown): { object: Fields; day: string; weekday: string } | undefined {
+  const object = asObject(value)
+  if (object === undefined || !isDay(object.day) || !isLine(object.weekday, L.weekday)) return undefined
+  return { object, day: object.day, weekday: object.weekday.trim() }
+}
+
+function parseEntry(value: unknown): WeeklyEntry | null | undefined {
+  return nullable(value, (item) => {
+    const entry = asObject(item)
+    const detail = entry === undefined ? undefined : optionalLine(entry.detail, D.entryDetail)
+    return entry !== undefined && isLine(entry.title, D.entryTitle) && detail !== undefined ? { title: entry.title.trim(), detail } : undefined
+  })
+}
+
+function parseClosedDay(value: unknown): WeeklyClosedDay | undefined {
+  const fields = dayFields(value)
+  if (fields === undefined) return undefined
+  const { object } = fields
+  const planned = parseEntry(object.planned)
+  const done = parseEntry(object.done)
+  const score = nullable(object.score, (item) => (isCount(item, L.score) ? item : undefined))
+  if (planned === undefined || done === undefined || score === undefined || !isStatus(object.status)) return undefined
+  return { day: fields.day, weekday: fields.weekday, planned, done, score, status: object.status }
+}
+
+function parseClosedStrength(value: unknown): WeeklyClosedStrength | undefined {
+  const fields = dayFields(value)
+  if (fields === undefined) return undefined
+  const { object } = fields
+  const done = optionalLine(object.done, D.strengthDone)
+  const upcoming = isNull(object.upcoming) ? false : object.upcoming
+  if (!isSource(object.source) || !isLine(object.title, D.strengthTitle) || done === undefined || typeof upcoming !== 'boolean') return undefined
+  return { day: fields.day, weekday: fields.weekday, source: object.source, title: object.title.trim(), done, upcoming }
+}
+
+function parseClosedV2(value: unknown): WeeklyClosedV2 | undefined {
+  const base = parseClosed(value)
+  const closed = asObject(value)
+  if (base === undefined || closed === undefined) return undefined
+  const days = list(closed.days, D.closedDays, parseClosedDay)
+  const strengthDays = list(closed.strengthDays, D.strengthDays, parseClosedStrength)
+  const strengthSummary = optionalLine(closed.strengthSummary, D.summary)
+  if (days === undefined || strengthDays === undefined || strengthSummary === undefined) return undefined
+  return { ...base, days, strengthDays, strengthSummary }
+}
+
+function parseSection(value: unknown): WeeklySection | undefined {
+  const section = asObject(value)
+  return section !== undefined && isLine(section.title, D.sectionTitle) && isText(section.text, D.sectionText)
+    ? { title: section.title.trim(), text: section.text.trim() }
+    : undefined
+}
+
+function parseAnalysisV2(value: unknown): WeeklySection[] | undefined {
+  if (!Array.isArray(value) || value.length < D.sectionsMin) return undefined
+  return list(value, D.sectionsMax, parseSection)
+}
+
+function parseStep(value: unknown): WeeklyStep | undefined {
+  const step = asObject(value)
+  const zone = step === undefined ? undefined : optionalLine(step.zone, D.zone)
+  return step !== undefined && isLine(step.text, D.stepText) && zone !== undefined ? { text: step.text.trim(), zone } : undefined
+}
+
+function parseRun(value: unknown): WeeklyRun | undefined {
+  const fields = dayFields(value)
+  if (fields === undefined) return undefined
+  const steps = list(fields.object.steps, D.steps, parseStep)
+  if (!isLine(fields.object.title, D.runTitle) || steps === undefined) return undefined
+  return { day: fields.day, weekday: fields.weekday, title: fields.object.title.trim(), steps }
+}
+
+function parseSession(value: unknown): WeeklyStrengthSession | undefined {
+  const fields = dayFields(value)
+  if (fields === undefined) return undefined
+  const { object } = fields
+  const minutes = nullable(object.minutes, (item) => (isCount(item, D.minutes) ? item : undefined))
+  const exercises = list(object.exercises, D.exercises, (item) => (isLine(item, D.exercise) ? item.trim() : undefined))
+  if (!isLine(object.title, D.strengthTitle) || !isSource(object.source) || minutes === undefined || exercises === undefined) return undefined
+  return { day: fields.day, weekday: fields.weekday, title: object.title.trim(), source: object.source, minutes, exercises }
+}
+
+function parseNextV2(value: unknown): WeeklyNextV2 | undefined {
+  const next = asObject(value)
+  if (next === undefined || !isLabel(next.label)) return undefined
+  const totalKm = nullable(next.totalKm, (item) => (isNumber(item, L.km) ? item : undefined))
+  const phase = nullable(next.phase, (item) => (isText(item, L.phase) ? item.trim() : undefined))
+  const reason = nullable(next.reason, (item) => (isText(item, L.reason) ? item.trim() : undefined))
+  const runs = list(next.runs, D.runs, parseRun)
+  const restDays = optionalLine(next.restDays, D.restDays)
+  const strength = list(next.strength, D.sessions, parseSession)
+  if (totalKm === undefined || phase === undefined || reason === undefined || runs === undefined || restDays === undefined || strength === undefined) {
+    return undefined
+  }
+  return { label: next.label.trim(), totalKm, phase, reason, runs, restDays, strength }
+}
+
+function parseWatchV2(value: unknown): WeeklyWatchV2 | null | undefined {
+  const base = parseWatch(value)
+  if (base === null || base === undefined) return base
+  const watch = asObject(value)
+  return watch !== undefined && isCount(watch.runs, L.watchCount) && isCount(watch.strength, L.watchCount)
+    ? { ...base, runs: watch.runs, strength: watch.strength }
+    : undefined
+}
+
+export function payloadVersion(text: string): unknown {
+  try {
+    return asObject(JSON.parse(text))?.version
+  } catch {
+    return undefined
+  }
+}
+
 function parseWatch(value: unknown): WeeklyWatch | null | undefined {
   return nullable(value, (item) => {
     const watch = asObject(item)
@@ -124,10 +281,22 @@ export function parseWeeklyEmail(text: string): WeeklyEmailParse {
   }
   const body = asObject(raw)
   if (body === undefined) return { ok: false, error: 'invalid_json' }
-  if (body.version !== WEEKLY_EMAIL.version) return { ok: false, error: 'invalid_version' }
+  if (body.version !== WEEKLY_EMAIL.version && body.version !== WEEKLY_EMAIL.versionDetailed) return { ok: false, error: 'invalid_version' }
   if (!isDay(body.weekStart) || !isMonday(body.weekStart)) return { ok: false, error: 'invalid_week_start' }
   if (!isPublishedAt(body.publishedAt)) return { ok: false, error: 'invalid_published_at' }
   if (!WEEKLY_EMAIL.triggers.some((trigger) => trigger === body.trigger)) return { ok: false, error: 'invalid_trigger' }
+  const header = { weekStart: body.weekStart, publishedAt: body.publishedAt, trigger: body.trigger as WeeklyTrigger }
+  if (body.version === WEEKLY_EMAIL.versionDetailed) {
+    const closed = parseClosedV2(body.closed)
+    if (closed === undefined) return { ok: false, error: 'invalid_closed' }
+    const analysis = parseAnalysisV2(body.analysis)
+    if (analysis === undefined) return { ok: false, error: 'invalid_analysis' }
+    const next = parseNextV2(body.next)
+    if (next === undefined) return { ok: false, error: 'invalid_next' }
+    const watch = parseWatchV2(body.watch)
+    if (watch === undefined) return { ok: false, error: 'invalid_watch' }
+    return { ok: true, value: { version: WEEKLY_EMAIL.versionDetailed, ...header, closed, analysis, next, watch } }
+  }
   const closed = parseClosed(body.closed)
   if (closed === undefined) return { ok: false, error: 'invalid_closed' }
   if (!isText(body.analysis, L.analysis)) return { ok: false, error: 'invalid_analysis' }
@@ -139,9 +308,7 @@ export function parseWeeklyEmail(text: string): WeeklyEmailParse {
     ok: true,
     value: {
       version: WEEKLY_EMAIL.version,
-      weekStart: body.weekStart,
-      publishedAt: body.publishedAt,
-      trigger: body.trigger as WeeklyTrigger,
+      ...header,
       closed,
       analysis: body.analysis.trim(),
       next,

@@ -3,9 +3,9 @@ import { dataKeyFromEnv } from './cipher.js'
 import type { Sql } from './db.js'
 import { mailerFromEnv } from './mailer.js'
 import { findSession, userById } from './users.js'
-import { WEEKLY_EMAIL } from './weeklyEmailConstants.js'
+import { WEEKLY_EMAIL, WEEKLY_EMAIL_SITE_URL } from './weeklyEmailConstants.js'
 import { weeklyEmailMail } from './weeklyEmailMail.js'
-import { parseWeeklyEmail } from './weeklyEmailValidate.js'
+import { parseWeeklyEmail, payloadVersion } from './weeklyEmailValidate.js'
 import { claimWeeklyEmail, releaseWeeklyEmail, weeklyEmailEnabled } from './weeklyEmails.js'
 import type { WeeklyEmailEnv } from './weeklyEmail.types.js'
 
@@ -18,14 +18,16 @@ function failure(status: number, error: string): Response {
 }
 
 export function weeklyEmailEnvFromProcess(): WeeklyEmailEnv {
-  return { mailer: mailerFromEnv(process.env), dataKey: dataKeyFromEnv(process.env), now: () => new Date() }
+  return { mailer: mailerFromEnv(process.env), dataKey: dataKeyFromEnv(process.env), siteUrl: process.env.APP_URL || WEEKLY_EMAIL_SITE_URL, now: () => new Date() }
 }
 
 async function readBody(request: Request): Promise<string | undefined> {
   const declared = Number(request.headers.get('content-length') ?? 0)
-  if (declared > WEEKLY_EMAIL.maxBodyBytes) return undefined
+  if (declared > WEEKLY_EMAIL.maxBodyBytesDetailed) return undefined
   const text = await request.text()
-  return Buffer.byteLength(text) > WEEKLY_EMAIL.maxBodyBytes ? undefined : text
+  const bytes = Buffer.byteLength(text)
+  if (bytes > WEEKLY_EMAIL.maxBodyBytesDetailed) return undefined
+  return bytes > WEEKLY_EMAIL.maxBodyBytes && payloadVersion(text) !== WEEKLY_EMAIL.versionDetailed ? undefined : text
 }
 
 export async function weeklyEmailRoute(request: Request, sql: Sql, env: WeeklyEmailEnv = weeklyEmailEnvFromProcess()): Promise<Response> {
@@ -47,7 +49,7 @@ export async function weeklyEmailRoute(request: Request, sql: Sql, env: WeeklyEm
     try {
       await env.mailer.send({
         to: found.user.email,
-        ...weeklyEmailMail(parsed.value),
+        ...weeklyEmailMail(parsed.value, env.siteUrl),
         idempotencyKey: `${WEEKLY_EMAIL.idempotencyPrefix}-${found.user.id}-${parsed.value.weekStart}`,
       })
     } catch (error) {
