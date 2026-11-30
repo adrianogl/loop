@@ -34,6 +34,9 @@ struct TrainerAdjustProposalCard: View {
             if let warning = proposal.warning {
                 DSNotice(tone: .attention, title: warning.title, text: warning.text)
             }
+            if let note = proposal.note {
+                Text(note).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+            }
             if showsWatchNote {
                 Text(T.watchNote).font(.footnote).foregroundStyle(BrandColors.dim)
             }

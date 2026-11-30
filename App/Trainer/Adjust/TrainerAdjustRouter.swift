@@ -9,6 +9,7 @@ enum TrainerAdjustRouter {
         switch chip {
         case .swapDay, .littleTime: selectedDay.map(TrainerAdjustFlow.editDay) ?? .noDay
         case .lighterWeek: .lightWeek((focusDay ?? today).weekStart)
+        case .postponeLong: .postponeLong((focusDay ?? today).weekStart)
         case .pain: .request(.pain)
         case .paces, .goal: .planForm
         case .ask: .chat
@@ -60,6 +61,12 @@ enum TrainerAdjustRouter {
             hiddenRows: max(0, all.count - C.rowLimit),
             warning: warning
         )
+    }
+
+    static func postponeNote(_ postpone: TrainerLongPostpone, nextIndex: Int?, published: Day?) -> String? {
+        let next = postpone.from.weekStart.adding(days: C.daysPerWeek)
+        if let published, published >= next { return nil }
+        return TrainerAdjustText.postponePublishNote(postpone, nextIndex: nextIndex)
     }
 
     static func rows(before: [TrainerWorkout], after: [TrainerWorkout], from: Day) -> [TrainerAdjustRow] {

@@ -6,7 +6,15 @@ struct TrainerDayTagView: View {
     let tag: TrainerDayTag
 
     var body: some View {
-        DSChip(text: tag.text, tone: tag.style == .strength ? .strength : .neutral)
+        DSChip(text: tag.text, tone: tone)
+    }
+
+    private var tone: DSTone {
+        switch tag.style {
+        case .plain: .neutral
+        case .strength: .strength
+        case .attention: .attention
+        }
     }
 }
 
@@ -75,7 +83,7 @@ struct TrainerDayRowView: View {
             .frame(width: TrainerConstants.dayDateWidth, alignment: .leading)
             kindBar(workout.kind)
             VStack(alignment: .leading, spacing: 2) {
-                TrainerDayLineView(line: TrainerText.dayLine(adjusted ?? workout, longStage: row.longStage, estimate: row.estimate), titleFont: .subheadline)
+                TrainerDayLineView(line: TrainerText.dayLine(adjusted ?? workout, longStage: row.longStage, estimate: row.estimate, postponed: row.postponed), titleFont: .subheadline)
             }
             Spacer(minLength: 6)
             if let status = TrainerText.status(for: row) {

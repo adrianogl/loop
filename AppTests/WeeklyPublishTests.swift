@@ -122,6 +122,31 @@ import TrainingCore
         #expect(TrainerSendWindow.weekStart(today: next, published: next) == next)
     }
 
+    @Test func postponedLongMovesTheTriggerToSunday() {
+        let saturday = closed.adding(days: 5)
+        let sunday = closed.adding(days: 6)
+        let postponed = { (week: Day) in week == closed }
+        let decide = { (today: Day, hour: Int, done: Set<Day>) in
+            WeeklyPublishRule.decide(today: today, hour: hour, published: closed, longDone: { done.contains($0) }, longPostponed: postponed)
+        }
+
+        #expect(decide(saturday, 9, [saturday]) == nil)
+        #expect(decide(saturday, 21, []) == nil)
+        #expect(decide(sunday, 9, []) == nil)
+        #expect(decide(sunday, 9, [sunday]) == WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .long))
+        #expect(decide(sunday, 20, []) == WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .time))
+        #expect(decide(next, 7, []) == WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .time))
+    }
+
+    @Test func postponeInAnotherWeekKeepsSaturday() {
+        let saturday = closed.adding(days: 5)
+        let otherWeek = { (week: Day) in week == next }
+
+        #expect(WeeklyPublishRule.decide(today: saturday, hour: 9, published: closed, longDone: { $0 == saturday }, longPostponed: otherWeek)
+            == WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .long))
+        #expect(WeeklyPublishRule.decide(today: saturday, hour: 20, published: closed, longDone: { _ in false }, longPostponed: otherWeek)?.trigger == .time)
+    }
+
     @Test func midweekNeverPublishesAfterTheFirstTime() {
         for offset in 1...4 {
             #expect(WeeklyPublishRule.decide(today: next.adding(days: offset), hour: 21, published: next, longDone: { _ in true }) == nil)

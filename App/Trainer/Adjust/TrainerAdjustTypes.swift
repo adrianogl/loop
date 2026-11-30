@@ -4,6 +4,7 @@ import TrainingCore
 
 enum TrainerAdjustChip: String, CaseIterable, Identifiable {
     case swapDay
+    case postponeLong
     case lighterWeek
     case pain
     case littleTime
@@ -25,6 +26,7 @@ enum TrainerAdjustFlow: Equatable {
     case editDay(Day)
     case noDay
     case lightWeek(Day)
+    case postponeLong(Day)
     case request(TrainerRequestCategory)
     case planForm
     case chat
@@ -40,6 +42,8 @@ enum TrainerAdjustAction: Equatable {
     case request(TrainerRequest)
     case lightWeek(Day)
     case swap(TrainerChatSwap)
+    case postponeLong(TrainerLongPostpone)
+    case restoreLong(TrainerLongPostpone)
 }
 
 struct TrainerAdjustCell: Equatable {
@@ -63,6 +67,7 @@ struct TrainerAdjustProposal: Equatable {
     let rows: [TrainerAdjustRow]
     let hiddenRows: Int
     let warning: TrainerSwapWarning?
+    var note: String? = nil
 }
 
 struct TrainerAdjustEditTarget: Identifiable, Equatable {

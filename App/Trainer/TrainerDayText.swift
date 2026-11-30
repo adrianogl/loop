@@ -7,15 +7,27 @@ extension TrainerText {
     static let mediumLongName = "Média-longa"
     static let fartlekName = "Fartlek"
     static let blockSeparator = " + "
+    static let postponedTag = "adiado"
 
-    static func dayLine(_ workout: TrainerWorkout, strength: [TrainerStrengthLine] = [], longStage: Int? = nil, estimate: RunTimeRange? = nil) -> TrainerDayLine {
-        guard workout.kind != .off else { return TrainerDayLine(title: restTitle, detail: "", tags: tags(workout, strength: strength, stage: nil)) }
+    static func dayLine(
+        _ workout: TrainerWorkout, strength: [TrainerStrengthLine] = [], longStage: Int? = nil, estimate: RunTimeRange? = nil,
+        postponed: TrainerLongPostponeRole? = nil
+    ) -> TrainerDayLine {
+        guard workout.kind != .off else {
+            let detail = if case .freed(let postpone) = postponed { postponedTo(postpone) } else { "" }
+            return TrainerDayLine(title: restTitle, detail: detail, tags: tags(workout, strength: strength, stage: nil, moved: false))
+        }
         let pauses = TrainerEngine.plannedPauses(of: workout) > 0
+        let moved = if case .moved = postponed { true } else { false }
         return TrainerDayLine(
             title: ["\(dayName(workout))", distance(workout.totalMeters), estimate.map(RunTimeText.range)].compactMap { $0 }.joined(separator: " · "),
             detail: dayDetail(workout, pauses: pauses),
-            tags: tags(workout, strength: strength, stage: pauses ? longStage : nil)
+            tags: tags(workout, strength: strength, stage: pauses ? longStage : nil, moved: moved)
         )
+    }
+
+    static func postponedTo(_ postpone: TrainerLongPostpone) -> String {
+        "Longão adiado para \(TrainerAdjustText.weekdayName(postpone.to))"
     }
 
     static func dayName(_ workout: TrainerWorkout) -> String {
@@ -87,14 +99,18 @@ extension TrainerText {
         return groups
     }
 
-    private static func tags(_ workout: TrainerWorkout, strength: [TrainerStrengthLine], stage: Int?) -> [TrainerDayTag] {
+    private static func tags(_ workout: TrainerWorkout, strength: [TrainerStrengthLine], stage: Int?, moved: Bool) -> [TrainerDayTag] {
         var result: [TrainerDayTag] = []
         if workout.kind == .optionalEasy { result.append(TrainerDayTag(text: optionalTag, style: .plain)) }
         if let closing = workout.steps.first(where: { $0.method == .repetition }) {
             result.append(TrainerDayTag(text: "+ \(closing.repeats) × \(distance(closing.meters))", style: .plain))
         }
         if let stage { result.append(TrainerDayTag(text: "etapa \(stage) de \(TrainerEngine.longStageCount)", style: .plain)) }
-        if workout.edited, workout.kind != .off { result.append(TrainerDayTag(text: editedStatus, style: .plain)) }
+        if moved {
+            result.append(TrainerDayTag(text: postponedTag, style: .attention))
+        } else if workout.edited, workout.kind != .off {
+            result.append(TrainerDayTag(text: editedStatus, style: .plain))
+        }
         result.append(contentsOf: strength.map { TrainerDayTag(text: strengthTag($0), style: .strength) })
         return result
     }
