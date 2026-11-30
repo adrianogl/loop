@@ -168,7 +168,7 @@ extension TrainerModel {
     func autoSend(client: GarminAccountClient?) async {
         let store = TrainerSendStore()
         let settings = store.settings()
-        guard let client, !isSendingToGarmin else { return }
+        guard let client, !isSendingToGarmin, StrengthPlanEndNotifier.runsOnPhone else { return }
         guard let filter = settings.auto else {
             let outside = outsideSends(store)
             if !outside.isEmpty { _ = await sendToGarmin([], stale: outside, client: client) }
