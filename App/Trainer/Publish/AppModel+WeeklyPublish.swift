@@ -1,6 +1,8 @@
 import Foundation
 import Insights
+import Metrics
 import MFIT
+import Reports
 import Storage
 import SwiftData
 import TrainingCore
@@ -111,13 +113,38 @@ extension AppModel {
         }
         guard !Task.isCancelled else { return nil }
         let plan = activePlan
+        let workouts = plan?.workouts ?? []
         let closedIndex = plan?.weeks.first { $0.start == closed }?.index
+        let nextWeek = plan?.weeks.first { $0.start == next }
         let version = closedIndex.flatMap { index in plan?.versions.last { $0.trigger == .weekEnded(index) } }
+        let reason = WeeklyEmailBuilder.reason(version)
+        let records = Self.activities(container: container, from: closed.adding(days: -C.loadDays), days: C.loadDays + C.daysPerWeek + 1)
+        let closedRuns = Self.closedRuns(records, start: closed)
+        let publishedOn = Day.today(now: pending.publishedAt)
+        let strengthDays = WeeklyEmailClosedBuilder.strengthDays(
+            planned: plannedStrength(closed), done: Self.strengthActivities(records, start: closed), publishedOn: publishedOn
+        )
+        let runs = WeeklyEmailNextBuilder.runs(
+            workouts, from: next, thresholdHeartRate: trainer.thresholdHeartRate, maxHeartRate: trainer.maxHeartRate
+        )
+        let strength = WeeklyEmailNextBuilder.sessions(nextStrength(next))
+        let review = WeeklyReviewInput(
+            doneKm: weekReport.doneKm, plannedKm: weekReport.plannedKm, runs: weekReport.runs, plannedRuns: weekReport.runCount?.planned,
+            days: WeeklyEmailClosedBuilder.reviewDays(weekReport, runs: closedRuns, publishedOn: publishedOn), strength: WeeklyEmailClosedBuilder.strengthCount(strengthDays),
+            recovery: Self.recovery(container: container, records: records, start: closed),
+            next: WeeklyReviewNext(
+                index: nextWeek?.index, total: plan?.weeks.count, reason: reason, plannedKm: nextWeek.map { $0.plannedMeters / C.metersPerKilometer },
+                longBefore: Self.longTitle(workouts, start: closed), longAfter: Self.longTitle(workouts, start: next)
+            )
+        )
         let input = WeeklyPublishInput(
             closedStart: closed, nextStart: next, trigger: pending.trigger, publishedAt: pending.publishedAt,
-            report: weekReport, closedIndex: closedIndex, strengthDone: Self.strengthCount(container: container, start: closed),
-            nextWeek: WeeklyEmailBuilder.weekInfo(plan?.weeks.first { $0.start == next }), reason: WeeklyEmailBuilder.reason(version),
-            runs: WeeklyEmailBuilder.runs(plan?.workouts ?? [], from: next), strength: nextStrength(next), watch: watchSummary(next: next)
+            report: weekReport, closedIndex: closedIndex, planWeeks: plan?.weeks.count,
+            closedDays: WeeklyEmailClosedBuilder.days(weekReport, workouts: workouts.filter { $0.day.weekStart == closed }, runs: closedRuns, publishedOn: publishedOn),
+            strengthDays: strengthDays, analysis: WeeklyReview.sections(review),
+            nextWeek: WeeklyEmailBuilder.weekInfo(nextWeek), reason: reason,
+            runs: runs, restDays: WeeklyEmailNextBuilder.restDays(from: next, runs: runs, strength: strength), strength: strength,
+            watch: watchSummary(next: next)
         )
         return WeeklyEmailBuilder.encode(WeeklyEmailBuilder.payload(input))
     }
@@ -133,8 +160,14 @@ extension AppModel {
     private func watchSummary(next: Day) -> WeeklyPublishWatch? {
         guard sendsGarmin else { return nil }
         let end = next.adding(days: C.sundayOffset)
-        let days = TrainerSendStore(defaults: trainer.defaults).records().values.compactMap { Day(iso: $0.day) }.filter { $0 >= next && $0 <= end }
-        return WeeklyPublishWatch(count: days.count, from: next, to: TrainerSendWindow.shownLast(weekStart: next, days: days))
+        let records = TrainerSendStore(defaults: trainer.defaults).records().values.filter { record in
+            Day(iso: record.day).map { $0 >= next && $0 <= end } ?? false
+        }
+        let days = records.compactMap { Day(iso: $0.day) }
+        let runs = records.filter { $0.kind == .run }.count
+        return WeeklyPublishWatch(
+            count: records.count, runs: runs, strength: records.count - runs, from: next, to: TrainerSendWindow.shownLast(weekStart: next, days: days)
+        )
     }
 
     private func longDone(on saturday: Day) -> Bool {
@@ -153,18 +186,99 @@ extension AppModel {
         return model.currentWeekReport(trainer: trainer.activeWorkouts)
     }
 
-    private func nextStrength(_ start: Day) -> [Day: [String]] {
+    private func nextStrength(_ start: Day) -> [WeeklyNextSession] {
         let program = StrengthProgramStore().load().program
-        var result: [Day: [String]] = [:]
+        var result: [WeeklyNextSession] = []
         for offset in 0...C.sundayOffset {
             let day = start.adding(days: offset)
-            var tags = trainer.trainerSessions(on: day).map { TrainerStrengthText.focusName($0.group) }
-            if !trainer.replacesMFIT(on: day), !StrengthSchedule().workouts(program, from: day, through: day).isEmpty {
-                tags.append(WeeklyPublishText.mfitTag)
+            for session in trainer.trainerSessions(on: day) {
+                let workout = trainer.strengthWorkout(sessionId: session.id, day: day)
+                result.append(WeeklyNextSession(
+                    day: day, source: .trainer, title: TrainerStrengthText.focusName(session.group), minutes: workout?.minutes ?? session.minutes,
+                    exercises: WeeklyEmailNextBuilder.trainerExercises(workout?.exercises ?? [])
+                ))
             }
-            if !tags.isEmpty { result[day] = tags }
+            guard !trainer.replacesMFIT(on: day) else { continue }
+            for workout in StrengthSchedule().workouts(program, from: day, through: day) {
+                result.append(WeeklyNextSession(
+                    day: day, source: .mfit, title: workout.title, minutes: nil, exercises: WeeklyEmailNextBuilder.mfitExercises(workout.blocks)
+                ))
+            }
         }
         return result
+    }
+
+    private func plannedStrength(_ start: Day) -> [WeeklyStrengthPlanned] {
+        let program = StrengthProgramStore().load().program
+        var result: [WeeklyStrengthPlanned] = []
+        for offset in 0...C.sundayOffset {
+            let day = start.adding(days: offset)
+            result += trainer.trainerSessions(on: day).map { WeeklyStrengthPlanned(day: day, source: .trainer, title: WeeklyEmailText.trainerTitle($0)) }
+            guard !trainer.replacesMFIT(on: day) else { continue }
+            result += StrengthSchedule().workouts(program, from: day, through: day).map { WeeklyStrengthPlanned(day: day, source: .mfit, title: $0.title) }
+        }
+        return result
+    }
+
+    private static func longTitle(_ workouts: [TrainerWorkout], start: Day) -> String? {
+        workouts.first { $0.kind == .long && $0.day.weekStart == start }?.title
+    }
+
+    nonisolated private static func localDay(_ record: ActivityRecord) -> Day? {
+        Day(iso: record.localDay ?? Day.today(now: record.start).iso)
+    }
+
+    nonisolated private static func inWeek(_ record: ActivityRecord, start: Day) -> Day? {
+        guard let day = localDay(record), day >= start, day <= start.adding(days: C.sundayOffset) else { return nil }
+        return day
+    }
+
+    nonisolated private static func closedRuns(_ records: [ActivityRecord], start: Day) -> [WeeklyClosedRun] {
+        let runs = records.filter { ActivityTypeKey.isRun($0.typeKey) }
+        return runs.compactMap { record in
+            guard let day = inWeek(record, start: start) else { return nil }
+            let pace = LastRunBuilder.paceSeconds(record)
+            var heat: WeeklyReviewHeat?
+            if let effect = record.weatherEffect(among: runs), effect.stress == .heat, let pace {
+                let seconds = DayAdjust.heatOffset(pace, share: effect.paceFactor)
+                if seconds > 0 { heat = WeeklyReviewHeat(temperature: effect.weather.temperature, dewPoint: effect.weather.dewPoint, seconds: seconds) }
+            }
+            return WeeklyClosedRun(
+                day: day, kilometers: (record.distance ?? 0) / C.metersPerKilometer, paceSeconds: pace,
+                heartRate: record.averageHR.map { Int($0.rounded()) }, score: record.scoreValue, heat: heat
+            )
+        }
+    }
+
+    nonisolated private static func strengthActivities(_ records: [ActivityRecord], start: Day) -> [WeeklyStrengthActivity] {
+        records.filter { ActivityTypeKey.isStrength($0.typeKey) }.compactMap { record in
+            inWeek(record, start: start).map {
+                WeeklyStrengthActivity(day: $0, seconds: record.duration ?? record.movingDuration, heartRate: record.averageHR.map { Int($0.rounded()) })
+            }
+        }
+    }
+
+    private static func recovery(container: ModelContainer, records: [ActivityRecord], start: Day) -> WeeklyReviewRecovery {
+        let context = ModelContext(container)
+        let first = start.iso
+        let last = start.adding(days: C.sundayOffset).iso
+        let descriptor = FetchDescriptor<DailyRecord>(predicate: #Predicate { $0.day >= first && $0.day <= last }, sortBy: [SortDescriptor(\.day)])
+        let daily = (try? context.fetch(descriptor)) ?? []
+        let range = daily.last { $0.hrvBalancedLow != nil && $0.hrvBalancedUpper != nil }.flatMap { record -> ClosedRange<Double>? in
+            guard let low = record.hrvBalancedLow, let high = record.hrvBalancedUpper, low <= high else { return nil }
+            return low...high
+        }
+        let sunday = start.adding(days: C.sundayOffset)
+        let load = ReportBuilder(context: context, today: sunday).dailyLoad(records)
+        func sum(_ first: Day) -> Double? {
+            let total = (0...C.sundayOffset).reduce(0.0) { $0 + (load[first.adding(days: $1)] ?? 0) }
+            return total > 0 ? total : nil
+        }
+        return WeeklyReviewRecovery(
+            readiness: daily.compactMap(\.readinessScore), hrv: daily.compactMap(\.hrvLastNight), hrvRange: range,
+            sleepSeconds: daily.compactMap(\.sleepSeconds), load: sum(start), previousLoad: sum(start.adding(days: -C.daysPerWeek)),
+            acuteChronic: acuteChronicRatio(dailyLoad: load, on: sunday)
+        )
     }
 
     nonisolated private static func activities(container: ModelContainer, from first: Day, days: Int) -> [ActivityRecord] {
@@ -178,13 +292,5 @@ extension AppModel {
         activities(container: container, from: day.adding(days: -1), days: 3)
             .filter { ActivityTypeKey.isRun($0.typeKey) && ($0.localDay ?? Day.today(now: $0.start).iso) == day.iso }
             .map { $0.distance ?? 0 }
-    }
-
-    nonisolated private static func strengthCount(container: ModelContainer, start: Day) -> Int {
-        let last = start.adding(days: C.sundayOffset)
-        return activities(container: container, from: start.adding(days: -1), days: C.daysPerWeek + 2).filter { record in
-            guard ActivityTypeKey.isStrength(record.typeKey), let day = Day(iso: record.localDay ?? Day.today(now: record.start).iso) else { return false }
-            return day >= start && day <= last
-        }.count
     }
 }

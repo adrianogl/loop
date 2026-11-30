@@ -12,17 +12,20 @@ enum WeeklyEmailBuilder {
             weekStart: input.closedStart.iso,
             publishedAt: timestamp(input.publishedAt, timeZone: timeZone),
             trigger: input.trigger,
-            closed: closed(input.report, index: input.closedIndex, strength: input.strengthDone),
-            analysis: String(input.report.notification.prefix(C.analysisLimit)),
+            closed: closed(input),
+            analysis: analysis(input.analysis),
             next: next(input),
-            watch: input.watch.map { WeeklyEmailWatch(count: $0.count, from: $0.from.iso, to: $0.to.iso) },
-            appUrl: C.appUrl
+            watch: input.watch.map {
+                WeeklyEmailWatch(count: $0.count, runs: $0.runs, strength: $0.strength, from: $0.from.iso, to: $0.to.iso)
+            }
         )
     }
 
-    static func closed(_ report: WeeklyReport, index: Int?, strength: Int) -> WeeklyEmailClosed {
-        WeeklyEmailClosed(
-            label: T.weekLabel(index: index, first: report.start, last: report.start.adding(days: C.sundayOffset)),
+    static func closed(_ input: WeeklyPublishInput) -> WeeklyEmailClosed {
+        let report = input.report
+        let count = WeeklyEmailClosedBuilder.strengthCount(input.strengthDays)
+        return WeeklyEmailClosed(
+            label: clip(T.weekLabel(index: input.closedIndex, total: input.planWeeks, first: report.start, last: report.start.adding(days: C.sundayOffset)), C.labelLimit),
             doneKm: decimal(report.doneKm),
             plannedKm: report.plannedKm.map(decimal),
             percent: report.percent,
@@ -31,37 +34,33 @@ enum WeeklyEmailBuilder {
             quality: report.quality.map { WeeklyEmailCount(done: $0.done, planned: $0.planned) },
             long: report.long.map { WeeklyEmailLong(doneKm: decimal($0.doneKm), plannedKm: decimal($0.plannedKm)) },
             bestScore: report.best?.score,
-            strength: strength
+            strength: count?.done ?? 0,
+            days: Array(input.closedDays.prefix(C.closedDaysLimit)),
+            strengthDays: Array(input.strengthDays.prefix(C.strengthDaysLimit)),
+            strengthSummary: count.map { clip(WeeklyEmailText.strengthSummary(done: $0.done, planned: $0.planned), C.summaryLimit) }
         )
+    }
+
+    static func analysis(_ sections: [WeeklyReviewSection]) -> [WeeklyEmailSection] {
+        sections.prefix(C.sectionsLimit).map {
+            WeeklyEmailSection(title: clip($0.title, C.sectionTitleLimit), text: clip($0.text, C.sectionTextLimit, keepsLines: true))
+        }
     }
 
     static func next(_ input: WeeklyPublishInput) -> WeeklyEmailNext {
         let start = input.nextStart
         let sunday = start.adding(days: C.sundayOffset)
-        let hasSunday = input.runs[sunday] != nil || !(input.strength[sunday] ?? []).isEmpty
-        let last = hasSunday ? sunday : start.adding(days: C.saturdayOffset)
-        let days = (0...start.days(until: last)).map { start.adding(days: $0) }.map { day in
-            WeeklyEmailDay(
-                day: day.iso, weekday: T.weekday(day), run: input.runs[day].map { String($0.prefix(C.runLimit)) },
-                strength: (input.strength[day] ?? []).prefix(C.tagsPerDay).map { String($0.prefix(C.tagLimit)) }
-            )
-        }
+        let busy = Set(input.runs.map(\.day) + input.strength.map(\.day))
+        let last = busy.contains(sunday.iso) ? sunday : start.adding(days: C.saturdayOffset)
         return WeeklyEmailNext(
-            label: T.weekLabel(index: input.nextWeek?.index, first: start, last: last),
+            label: clip(T.weekLabel(index: input.nextWeek?.index, total: input.planWeeks, first: start, last: last), C.labelLimit),
             totalKm: input.nextWeek.map { decimal($0.totalKm) },
-            phase: input.nextWeek?.phase,
-            reason: input.reason.map { String($0.prefix(C.reasonLimit)) },
-            days: days
+            phase: input.nextWeek?.phase.map { clip($0, C.phaseLimit) },
+            reason: input.reason.map { clip($0, C.reasonLimit) },
+            runs: Array(input.runs.prefix(C.runsLimit)),
+            restDays: input.restDays.map { clip($0, C.restDaysLimit) },
+            strength: Array(input.strength.prefix(C.sessionsLimit))
         )
-    }
-
-    static func runs(_ workouts: [TrainerWorkout], from start: Day) -> [Day: String] {
-        let end = start.adding(days: C.sundayOffset)
-        var result: [Day: String] = [:]
-        for workout in workouts where workout.day >= start && workout.day <= end {
-            if let line = T.runLine(workout) { result[workout.day] = line }
-        }
-        return result
     }
 
     static func weekInfo(_ week: TrainerWeek?) -> TrainerWeekInfo? {
@@ -72,6 +71,19 @@ enum WeeklyEmailBuilder {
         guard let version, version.changes.contains(where: { $0.kind != .unchanged }) else { return nil }
         let summary = version.summary.trimmingCharacters(in: .whitespaces)
         return summary.isEmpty ? nil : summary
+    }
+
+    static func clip(_ text: String, _ limit: Int, keepsLines: Bool = false) -> String {
+        let flat = keepsLines ? text : text.components(separatedBy: .newlines).joined(separator: " ")
+        let trimmed = flat.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.unicodeScalars.count > limit else { return trimmed }
+        var result = ""
+        for character in trimmed {
+            let candidate = result + String(character)
+            guard candidate.unicodeScalars.count + C.ellipsis.unicodeScalars.count <= limit else { break }
+            result = candidate
+        }
+        return result.trimmingCharacters(in: .whitespaces) + C.ellipsis
     }
 
     static func decimal(_ value: Double) -> Double {

@@ -5,7 +5,6 @@ import TrainingCore
 enum WeeklyPublishText {
     private typealias C = WeeklyPublishConstants
 
-    static let mfitTag = "MFIT"
     static let emailDone = "Resumo no seu e-mail."
     static let nextPublishTitle = "Próxima publicação"
     static let nextPublish = "após o longão de sáb\nou às 20h"
@@ -31,9 +30,10 @@ enum WeeklyPublishText {
         first.month == last.month ? "\(first.day) a \(last.day)/\(last.month)" : "\(first.day)/\(first.month) a \(last.day)/\(last.month)"
     }
 
-    static func weekLabel(index: Int?, first: Day, last: Day) -> String {
+    static func weekLabel(index: Int?, total: Int? = nil, first: Day, last: Day) -> String {
         guard let index else { return "Semana \(range(first, last))" }
-        return "Semana \(index) · \(range(first, last))"
+        guard let total else { return "Semana \(index) · \(range(first, last))" }
+        return "Semana \(index) de \(total) · \(range(first, last))"
     }
 
     static func weekday(_ day: Day) -> String {
@@ -78,12 +78,6 @@ enum WeeklyPublishText {
         parts.append("\(week) fechou com \(total).")
         if email { parts.append(emailDone) }
         return parts.joined(separator: " ")
-    }
-
-    static func runLine(_ workout: TrainerWorkout) -> String? {
-        guard workout.kind != .off else { return nil }
-        guard let pace = TrainerText.paceRange(low: workout.paceLow, high: workout.paceHigh) else { return workout.title }
-        return "\(workout.title) · \(pace)"
     }
 
     static func phaseName(_ phase: TrainerPhase) -> String? {
