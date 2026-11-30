@@ -1,13 +1,17 @@
 {
-  "versao": "1.61.0",
-  "build": 103,
-  "versao_app": "1.61.0",
+  "versao": "1.61.1",
+  "build": 104,
+  "versao_app": "1.61.1",
   "notas": [
-    "Publica só a semana atual no Garmin e manda o resumo por e-mail",
-    "Transforma o plano em configuração com corrida, força, relógio e histórico",
-    "Junta o dia do plano e o treino feito numa tela com Planejado e Feito"
+    "Deixa só o iPhone mandar treinos ao Garmin no envio automático"
   ],
   "historico": [
+    {
+      "versao": "1.61.1",
+      "notas": [
+        "Deixa só o iPhone mandar treinos ao Garmin no envio automático"
+      ]
+    },
     {
       "versao": "1.61.0",
       "notas": [
@@ -64,12 +68,6 @@
       "versao": "1.56.0",
       "notas": [
         "Mostra a nota só com o treino e o clima completos"
-      ]
-    },
-    {
-      "versao": "1.55.5",
-      "notas": [
-        "Envia todo passo ao Garmin por pace com a FC como segundo alvo"
       ]
     }
   ]
