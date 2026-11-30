@@ -589,6 +589,20 @@ import TrainingCore
         return created
     }
 
+    func closeWeek(_ start: Day) async -> TrainerVersion? {
+        reloadFromStore()
+        guard let current = plan, current.endedOn == nil, let week = current.weeks.first(where: { $0.start == start }) else { return nil }
+        if let closed = current.versions.last(where: { $0.trigger == .weekEnded(week.index) }) { return closed }
+        let loaded = await loadHistory()
+        guard !Task.isCancelled, plan == current else { return nil }
+        history = loaded
+        persist(TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: .weekEnded(week.index)))
+        guard let created = plan?.versions.last, created.trigger == .weekEnded(week.index) else { return nil }
+        await notifySignals([created])
+        await notifyChanges(from: current, versions: [created])
+        return created
+    }
+
     func isLightWeek(_ start: Day) -> Bool { plan.map { Self.isLight(start, in: $0) } == true }
 
     private static func isLight(_ start: Day, in plan: TrainerPlan) -> Bool {

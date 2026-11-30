@@ -98,10 +98,6 @@ enum WeeklyReportBuilder {
         ReportRace(name: name, days: days, day: today.adding(days: days), prediction: predictionSeconds.map { TodayText.goalClock($0) })
     }
 
-    static func nextSunday(after now: Date, calendar: Calendar = .current) -> Date? {
-        calendar.nextDate(after: now, matching: DateComponents(hour: C.notificationHour, minute: 0, weekday: C.sunday), matchingPolicy: .nextTime)
-    }
-
     private static func column(_ day: Day, runs: [ReportRun], sessions: [PlannedSession], today: Day) -> WeeklyDay {
         let dayRuns = runs.filter { $0.day == day.iso }
         let done = dayRuns.reduce(0) { $0 + $1.kilometers }
@@ -183,13 +179,5 @@ enum WeeklyReportBuilder {
 
     private static func km(_ value: Double) -> String {
         TodayText.decimal(value, fractionDigits: value.rounded() == value ? 0 : 1)
-    }
-
-    static func notification(_ report: WeeklyReport, strength: String?) -> String {
-        guard let strength else { return report.notification }
-        guard let race = report.race else { return report.notification + " " + strength }
-        let raceText = String(format: C.raceFormat, race.name, race.days)
-        guard let range = report.notification.range(of: raceText, options: .backwards) else { return report.notification + " " + strength }
-        return report.notification.replacingCharacters(in: range, with: " " + strength + raceText)
     }
 }

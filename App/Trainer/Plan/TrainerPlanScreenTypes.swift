@@ -21,6 +21,7 @@ struct TrainerPlanWatchSummary: Equatable {
     let device: String
     let title: String
     let support: String
+    let nextPublish: String
     let note: String
 }
 

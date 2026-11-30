@@ -119,11 +119,10 @@ import TrainingCore
         #expect(taken.map(\.record.workoutId) == [2, 3])
     }
 
-    @Test func labelsTheWholePlanAndTheMFITEnd() {
-        let end = Day(iso: "2027-02-14")!
-        #expect(TrainerSendText.windowLabel(planEnd: end, mfitEnd: nil) == "Plano até 14 fev")
-        #expect(TrainerSendText.windowLabel(planEnd: end, mfitEnd: Day(iso: "2026-12-18")!) == "Plano até 14 fev e MFIT até 18 dez")
-        #expect(TrainerSendText.windowLabel(planEnd: nil, mfitEnd: nil) == "Próximos 7 dias")
+    @Test func labelsThePublishedWeek() {
+        let monday = Day(iso: "2026-11-30")!
+        #expect(TrainerSendText.windowLabel(first: monday, last: monday.adding(days: 5)) == "Semana no relógio: seg 30/11 a sáb 5/12")
+        #expect(TrainerSendText.mfitCaption(count: 2) == "Na semana publicada: 2 treinos")
     }
 
     @Test func statusComparesSignatures() {

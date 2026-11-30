@@ -1,7 +1,6 @@
 enum WeeklyReportConstants {
     static let strengthShort = "força"
     static let notificationId = "weekly-report"
-    static let notificationHour = 20
     static let sunday = 1
     static let monday = 2
     static let tuesday = 3

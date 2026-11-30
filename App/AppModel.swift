@@ -60,7 +60,8 @@ import WorkoutAnalysis
     @ObservationIgnored let scoreRefresher: ScoreRefresher
 
     @ObservationIgnored private let keyStore: any APIKeyStore
-    @ObservationIgnored private let transport: any HTTPTransport
+    @ObservationIgnored let transport: any HTTPTransport
+    @ObservationIgnored let remoteBaseURL: URL
     @ObservationIgnored private let makeNarrator: @MainActor () -> any Narrator
     @ObservationIgnored private var clients: [Bool: (key: String, client: GarminClient)] = [:]
     @ObservationIgnored private var syncTask: Task<Void, Never>?
@@ -113,6 +114,7 @@ import WorkoutAnalysis
         self.storeError = storeError
         self.keyStore = keyStore
         self.transport = transport
+        self.remoteBaseURL = remoteBaseURL
         self.autoSyncEnabled = autoSyncEnabled
         self.makeNarrator = makeNarrator
         self.hasKey = ((try? keyStore.read()) ?? nil)?.isEmpty == false
@@ -148,6 +150,7 @@ import WorkoutAnalysis
                 TrainerSendSyncStore(defaults: remoteDefaults),
                 ClaudeContextSyncStore(defaults: remoteDefaults),
                 ClaudeInboxSyncStore(defaults: remoteDefaults),
+                WeeklyEmailSyncStore(defaults: remoteDefaults),
                 CredentialSyncStore(id: DeviceSyncConstants.watchTokenId, tokenStore: watchTokenStore, defaults: remoteDefaults),
                 CredentialSyncStore(id: DeviceSyncConstants.mfitTokenId, tokenStore: mfitTokenStore, defaults: remoteDefaults),
                 CredentialSyncStore(id: DeviceSyncConstants.garminKeyId, tokenStore: keyStore, defaults: remoteDefaults),
@@ -321,7 +324,8 @@ import WorkoutAnalysis
                 workouts.start(model: self)
             }
         }
-        if syncs { await syncNow(.launch) }
+        await cancelSundayReport()
+        if syncs { await syncNow(.launch) } else { await publishWeekIfDue() }
         await workouts.deliverReady(model: self)
     }
 
@@ -462,6 +466,7 @@ import WorkoutAnalysis
             finishedSummary = nil
             await publishWatchReadiness(summary: finished.summary, day: finished.day)
         }
+        if !Task.isCancelled { await publishWeekIfDue() }
         WorkoutSender.send(trainer: trainer, today: today())
         StrengthLiveModel.shared.uploadPending()
         if syncStatus.isFinished { await garminZones.sync(container: container, client: garminAccount.client) }

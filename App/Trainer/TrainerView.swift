@@ -17,6 +17,12 @@ struct TrainerView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     if let header { header } else { DSScreenHeader(title: TrainerText.title) }
+                    if !model.isSendingToGarmin, let failure = TrainerSendStore().lastFailure() {
+                        NavigationLink(value: TrainerRoute.plan) {
+                            DSNotice(tone: .error, title: WeeklyPublishText.sendFailedTitle, text: WeeklyPublishText.sendFailed(failure))
+                        }
+                        .buttonStyle(.plain)
+                    }
                     if let plan = model.plan {
                         weekContent(plan, proxy: proxy)
                     } else if model.isLoaded {

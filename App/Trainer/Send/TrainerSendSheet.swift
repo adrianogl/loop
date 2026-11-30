@@ -25,7 +25,7 @@ struct TrainerSendSheet: View {
         let isApple = app.watchKind == .appleWatch
         let effective = TrainerSendSettings(runFromTrainer: isApple || settings.runFromTrainer, auto: settings.auto, includesMFIT: !isApple && settings.sendsMFIT)
         let program = StrengthProgramStore().load().program
-        let mfitEnd = effective.sendsMFIT && filter != .run ? program.map { MFITSendBuilder.end($0, today: app.trainer.currentDay) } : nil
+        let weekStart = app.trainer.sendWeekStart
         let items = app.trainer.sendItems(filter, settings: effective)
         let records = store.records()
         let stale = app.trainer.staleSends(filter, items: items, store: store)
@@ -40,7 +40,7 @@ struct TrainerSendSheet: View {
                     if filter != .strength, !effective.runFromTrainer {
                         Text(TrainerSendText.runFromAdvisory).font(.footnote).foregroundStyle(BrandColors.dim)
                     }
-                    section(TrainerSendText.windowLabel(planEnd: app.trainer.plan == nil ? nil : app.trainer.sendLastDay, mfitEnd: mfitEnd))
+                    section(TrainerSendText.windowLabel(first: app.trainer.currentDay, last: TrainerSendWindow.shownLast(weekStart: weekStart, days: items.map(\.day))))
                     VStack(alignment: .leading, spacing: 0) {
                         if items.isEmpty {
                             Text(TrainerSendText.empty).font(.footnote).foregroundStyle(BrandColors.dim).padding(.vertical, 8)
@@ -69,7 +69,7 @@ struct TrainerSendSheet: View {
                         runCard
                         if program != nil {
                             section(TrainerSendText.mfitSection)
-                            mfitCard(end: program.map { MFITSendBuilder.end($0, today: app.trainer.currentDay) }, count: items.filter(\.isMFIT).count)
+                            mfitCard(count: items.filter(\.isMFIT).count)
                         }
                         section(TrainerSendText.autoLabel)
                         autoCard
@@ -144,7 +144,7 @@ struct TrainerSendSheet: View {
         .brandCard()
     }
 
-    private func mfitCard(end: Day?, count: Int) -> some View {
+    private func mfitCard(count: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle(isOn: Binding(get: { settings.sendsMFIT }, set: { value in
                 settings.includesMFIT = value
@@ -153,7 +153,7 @@ struct TrainerSendSheet: View {
             })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(TrainerSendText.mfitToggle)
-                    Text(settings.sendsMFIT ? end.map { TrainerSendText.mfitCaption(end: $0, count: count) } ?? TrainerSendText.mfitOffCaption : TrainerSendText.mfitOffCaption)
+                    Text(settings.sendsMFIT ? TrainerSendText.mfitCaption(count: count) : TrainerSendText.mfitOffCaption)
                         .font(.caption).foregroundStyle(BrandColors.dim)
                 }
             }

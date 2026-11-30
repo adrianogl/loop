@@ -29,15 +29,9 @@ enum TrainerPlanScreenText {
     static let watchLabel = "Relógio"
     static let garmin = "Garmin"
     static let appleWatch = "Apple Watch"
-    static let noWorkouts = "Nenhum treino no relógio"
-    static let oneWorkout = "1 treino no relógio"
-    static let workoutsFormat = "%d treinos no relógio"
-    static let today = "hoje"
     static let sending = "enviando…"
     static let runToggle = "Enviar corrida"
     static let strengthToggle = "Enviar força"
-    static let advisoryNote = "Corrida desligada enquanto você segue a assessoria."
-    static let onlyApp = "Só mexe nos treinos que o app criou."
     static let appleNote = "Os treinos vão para o app Exercício do Apple Watch."
     static let sendDetail = "Ver o que vai para o relógio"
     static let cycleAnalysis = "Análise do ciclo"
@@ -57,27 +51,4 @@ enum TrainerPlanScreenText {
     static func lightWeek(_ index: Int) -> String { "S\(index)" }
     static func minutes(_ low: Int, _ high: Int) -> String { low == high ? "\(low) min" : "\(low)–\(high) min" }
     static func changesThisWeek(_ count: Int) -> String { "\(count) nesta semana" }
-
-    static func watchTitle(_ count: Int) -> String {
-        switch count {
-        case 0: noWorkouts
-        case 1: oneWorkout
-        default: String(format: workoutsFormat, count)
-        }
-    }
-
-    static func period(first: Day, last: Day) -> String {
-        guard last > first else { return today }
-        return "até \(TrainerText.weekdayShort(last)), \(last.day)/\(last.month)"
-    }
-
-    static func updated(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
-        let parts = calendar.dateComponents([.hour, .minute, .day, .month], from: date)
-        let time = String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
-        if calendar.isDate(date, inSameDayAs: now) { return "atualizado hoje às \(time)" }
-        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
-            return "atualizado ontem às \(time)"
-        }
-        return "atualizado em \(parts.day ?? 0)/\(parts.month ?? 0) às \(time)"
-    }
 }

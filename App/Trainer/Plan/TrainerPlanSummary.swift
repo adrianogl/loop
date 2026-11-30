@@ -57,27 +57,18 @@ enum TrainerPlanSummary {
         Set(sessions.map(\.weekday)).sorted().map { TrainerText.weekdayName($0 - 1) }.joined(separator: ", ")
     }
 
-    static func lastSendDay(planLast: Day, mfitEnd: Day?) -> Day {
-        mfitEnd.map { max($0, planLast) } ?? planLast
-    }
-
-    static func watch(
-        records: [String: TrainerSentRecord], updatedAt: Date?, first: Day, last: Day, isApple: Bool, runFromTrainer: Bool,
-        sending: Bool, now: Date, calendar: Calendar = .current
-    ) -> TrainerPlanWatchSummary {
-        let count = records.values.filter { record in
-            Day(iso: record.day).map { $0 >= first && $0 <= last } ?? false
-        }.count
-        var support = [T.period(first: first, last: last)]
-        if sending {
-            support.append(T.sending)
-        } else if let updatedAt {
-            support.append(T.updated(updatedAt, now: now, calendar: calendar))
-        }
-        let note = isApple ? T.appleNote : runFromTrainer ? T.onlyApp : "\(T.advisoryNote) \(T.onlyApp)"
+    static func watch(records: [String: TrainerSentRecord], weekStart: Day, weekIndex: Int?, isApple: Bool, sending: Bool) -> TrainerPlanWatchSummary {
+        let sunday = weekStart.adding(days: TrainerSendConstants.weekLastOffset)
+        let days = records.values.compactMap { Day(iso: $0.day) }.filter { $0 >= weekStart && $0 <= sunday }
+        var support = [
+            WeeklyPublishText.workouts(days.count),
+            WeeklyPublishText.cardRange(weekStart, TrainerSendWindow.shownLast(weekStart: weekStart, days: days)),
+        ]
+        if sending { support.append(T.sending) }
         return TrainerPlanWatchSummary(
-            device: isApple ? T.appleWatch : T.garmin, title: T.watchTitle(count),
-            support: support.joined(separator: " · "), note: note
+            device: isApple ? T.appleWatch : T.garmin, title: WeeklyPublishText.onWatchTitle(index: weekIndex, first: weekStart),
+            support: support.joined(separator: " · "), nextPublish: WeeklyPublishText.nextPublish,
+            note: isApple ? T.appleNote : WeeklyPublishText.weekNote
         )
     }
 

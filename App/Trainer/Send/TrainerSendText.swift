@@ -4,15 +4,12 @@ import TrainingCore
 
 enum TrainerSendText {
     static let title = "Enviar ao Garmin"
-    static let windowLabel = "Próximos 7 dias"
-
-    static func planLabel(_ last: Day) -> String { "Plano até \(TrainerText.dayMonth(last))" }
     static let empty = "Nada para enviar nesses dias."
     static let runFromAdvisory = "A corrida vem da assessoria. Ligue \"Corrida do treinador\" quando passar a seguir o treinador."
     static let runToggle = "Enviar as corridas do plano"
     static let runIgnoresAdvisory = "Ligado, as corridas da assessoria (Treinus) saem do Hoje, de Treinos e do mostrador. No Garmin elas continuam até você desconectar a Treinus."
     static let autoLabel = "Envio automático"
-    static let autoHint = "Ligado, o app manda sozinho quando o plano mudar: o plano até o fim e, com o MFIT ligado, os treinos do professor até o fim da prescrição."
+    static let autoHint = "Ligado, o app manda sozinho quando o plano mudar. Só a semana publicada fica no relógio: a próxima entra depois do longão de sábado ou às 20h."
     static let onlyApp = "Só treinos criados pelo app são trocados ou apagados no Garmin."
     static let needsLogin = "Entre na conta Garmin em Ajustes para enviar."
     static let statusNew = "novo"
@@ -46,17 +43,16 @@ enum TrainerSendText {
     static let close = "Fechar"
     static let mfitSection = "MFIT"
     static let mfitToggle = "Enviar os treinos do MFIT"
-    static let mfitOffCaption = "Manda os treinos do professor até o fim da prescrição."
+    static let mfitOffCaption = "Manda os treinos do professor da semana publicada."
     static let mfitHint = "Exercício do professor sem par no catálogo da Garmin vai com o nome dele, como exercício livre. Se o professor mudar o programa, os treinos já enviados são trocados."
     static let mfitChip = "MFIT"
 
-    static func mfitCaption(end: Day, count: Int) -> String {
-        "Até o fim da prescrição: \(TrainerText.dayMonth(end)) · \(count == 1 ? "1 treino" : "\(count) treinos")"
+    static func mfitCaption(count: Int) -> String {
+        "Na semana publicada: \(count == 1 ? "1 treino" : "\(count) treinos")"
     }
 
-    static func windowLabel(planEnd: Day?, mfitEnd: Day?) -> String {
-        let first = planEnd.map(planLabel) ?? windowLabel
-        return mfitEnd.map { "\(first) e MFIT até \(TrainerText.dayMonth($0))" } ?? first
+    static func windowLabel(first: Day, last: Day) -> String {
+        "Semana no relógio: \(WeeklyPublishText.cardRange(first, last))"
     }
     static let appleTitle = "Enviar ao Apple Watch"
     static let appleOnlyApp = "Os treinos aparecem no app Exercício, em Treinos personalizados, no dia certo. A força vai com a duração; os exercícios ficam no iPhone."

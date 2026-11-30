@@ -77,3 +77,9 @@ struct TrainerSendItem: Identifiable, Equatable {
         SHA256.hash(data: payload).map { String(format: "%02x", $0) }.joined()
     }
 }
+
+struct TrainerSendFailure: Codable, Equatable {
+    let at: Date
+    let failed: Int
+    let reason: String?
+}

@@ -99,8 +99,7 @@ struct TodayView: View {
             model = loaded
             await loaded.loadGarminReadiness(client: app.garminAccount.client)
             await loaded.loadPlanned(client: app.garminAccount.client)
-            await loaded.loadPlannedHistory(client: app.garminAccount.client)
-            await scheduleWeeklyReport()
+            await loaded.loadPlannedHistory(client: app.garminAccount.client, plan: app.trainer.sentPlanKilometers)
             writeWidgetSnapshot()
             await loaded.refreshSentence()
             writeWidgetSnapshot()
@@ -111,7 +110,6 @@ struct TodayView: View {
                 await app.trainer.loadExternal(client: app.garminAccount.client)
             }
             await strength.load(container: app.container, client: app.mfitAccount.client, plan: app.trainer.plan, garmin: app.garminAccount.client)
-            await scheduleWeeklyReport()
             writeWidgetSnapshot()
             if app.mfitAccount.isSignedIn {
                 await app.trainer.syncStrength(TrainerMFITStrength.sessions(program: strength.program, schedule: StrengthSchedule()))
@@ -124,7 +122,7 @@ struct TodayView: View {
             guard let model, app.garminAccount.isSignedIn else { return }
             await model.loadGarminReadiness(client: app.garminAccount.client)
             await model.loadPlanned(client: app.garminAccount.client)
-            await model.loadPlannedHistory(client: app.garminAccount.client)
+            await model.loadPlannedHistory(client: app.garminAccount.client, plan: app.trainer.sentPlanKilometers)
         }
     }
 
@@ -152,13 +150,6 @@ struct TodayView: View {
             weekText: report.plannedKm.map { "Semana: \(TodayText.decimal(report.doneKm, fractionDigits: 0)) de \(TodayText.decimal($0, fractionDigits: 0)) km" },
             updatedAt: .now
         ))
-    }
-
-    private func scheduleWeeklyReport() async {
-        guard let model, model.isLoaded, let sunday = WeeklyReportBuilder.nextSunday(after: .now) else { return }
-        let report = model.currentWeekReport(trainer: app.trainer.activeWorkouts)
-        let text = WeeklyReportBuilder.notification(report, strength: strength.weekSummary(start: report.start).map(StrengthText.reportNotification))
-        await NoticeInboxScheduler.standard.schedule(id: WeeklyReportConstants.notificationId, text: text, at: sunday)
     }
 
     private var twoColumns: Bool {

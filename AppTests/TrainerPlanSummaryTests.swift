@@ -90,45 +90,33 @@ import TrainingCore
         #expect(summary.trainer == "ter · 20 min · academia")
     }
 
-    @Test func watchCountsOnlyWorkoutsInsideThePeriod() {
+    @Test func watchCountsTheWorkoutsOfThePublishedWeek() {
         let saturday = monday.adding(days: 5)
         let records = [
             "a": record(monday), "b": record(monday.adding(days: 2)), "c": record(saturday),
-            "d": record(monday.adding(days: -1)), "e": record(saturday.adding(days: 1)),
+            "d": record(monday.adding(days: -1)), "e": record(monday.adding(days: 7)),
         ]
-        let summary = TrainerPlanSummary.watch(
-            records: records, updatedAt: date(monday, hour: 10, minute: 12), first: monday, last: saturday,
-            isApple: false, runFromTrainer: false, sending: false, now: date(monday, hour: 18, minute: 0)
-        )
+        let summary = TrainerPlanSummary.watch(records: records, weekStart: monday, weekIndex: 3, isApple: false, sending: false)
         #expect(summary.device == "Garmin")
-        #expect(summary.title == "3 treinos no relógio")
-        #expect(summary.support == "até sáb, 5/12 · atualizado hoje às 10:12")
-        #expect(summary.note == "Corrida desligada enquanto você segue a assessoria. Só mexe nos treinos que o app criou.")
+        #expect(summary.title == "Semana 3 no relógio")
+        #expect(summary.support == "3 treinos · seg 30/11 a sáb 5/12")
+        #expect(summary.nextPublish == "após o longão de sáb\nou às 20h")
+        #expect(summary.note == "Só a semana atual fica no relógio, de segunda a sábado (domingo entra se tiver treino). A semana anterior sai da Garmin quando a nova é publicada.")
     }
 
-    @Test func watchSummaryWithoutWorkoutsWhileSending() {
+    @Test func watchShowsSundayOnlyWhenItHasAWorkout() {
         let summary = TrainerPlanSummary.watch(
-            records: [:], updatedAt: nil, first: monday, last: monday, isApple: false, runFromTrainer: true, sending: true, now: .now
+            records: ["a": record(monday.adding(days: 6))], weekStart: monday, weekIndex: nil, isApple: false, sending: true
         )
-        #expect(summary.title == "Nenhum treino no relógio")
-        #expect(summary.support == "hoje · enviando…")
-        #expect(summary.note == "Só mexe nos treinos que o app criou.")
+        #expect(summary.title == "Semana de 30/11 no relógio")
+        #expect(summary.support == "1 treino · seg 30/11 a dom 6/12 · enviando…")
     }
 
-    @Test func periodUsesTheLastSentDayIncludingMFIT() {
-        let planLast = monday.adding(days: 6)
-        let mfitEnd = Day(year: 2026, month: 12, day: 19)
-        #expect(TrainerPlanSummary.lastSendDay(planLast: planLast, mfitEnd: nil) == planLast)
-        #expect(TrainerPlanSummary.lastSendDay(planLast: planLast, mfitEnd: mfitEnd) == mfitEnd)
-        #expect(TrainerPlanSummary.lastSendDay(planLast: planLast, mfitEnd: monday) == planLast)
-        #expect(TrainerPlanScreenText.period(first: monday, last: planLast) == "até dom, 6/12")
-        #expect(TrainerPlanScreenText.period(first: monday, last: monday) == "hoje")
-    }
-
-    @Test func updatedTextSaysYesterdayAndOlderDays() {
-        let now = date(monday, hour: 9, minute: 0)
-        #expect(TrainerPlanScreenText.updated(date(monday.adding(days: -1), hour: 21, minute: 5), now: now) == "atualizado ontem às 21:05")
-        #expect(TrainerPlanScreenText.updated(date(monday.adding(days: -3), hour: 7, minute: 30), now: now) == "atualizado em 27/11 às 07:30")
+    @Test func watchWithoutWorkoutsOnAppleWatch() {
+        let summary = TrainerPlanSummary.watch(records: [:], weekStart: monday, weekIndex: 2, isApple: true, sending: false)
+        #expect(summary.device == "Apple Watch")
+        #expect(summary.support == "nenhum treino · seg 30/11 a sáb 5/12")
+        #expect(summary.note == "Os treinos vão para o app Exercício do Apple Watch.")
     }
 
     @Test func togglesReadTheSendSettings() {
