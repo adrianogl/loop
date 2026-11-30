@@ -6,6 +6,7 @@ import TrainingCore
 struct TrainerDayView: View {
     @Environment(AppModel.self) private var app
     let iso: String
+    var onShowDone: ((Int64) -> Void)? = nil
     @State private var weather: [HourlyWeather] = []
     @State private var todayForecast: [HourlyWeather] = []
     @State private var heatRuns: [UsualHourRun] = []
@@ -198,10 +199,20 @@ struct TrainerDayView: View {
                     Text(item.1).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.text).monospacedDigit()
                 }
             }
-            NavigationLink { WorkoutDetailView(activityId: run.activityId) } label: { CardLinkFooter(title: CardLinkConstants.workout) }
-                .buttonStyle(.cardLink)
+            workoutLink(run.activityId)
                 .padding(.top, 4)
         }
         .brandCard()
+    }
+
+    @ViewBuilder
+    private func workoutLink(_ activityId: Int64) -> some View {
+        if let onShowDone {
+            Button { onShowDone(activityId) } label: { CardLinkFooter(title: CardLinkConstants.workout) }
+                .buttonStyle(.cardLink)
+        } else {
+            NavigationLink { WorkoutDetailView(activityId: activityId) } label: { CardLinkFooter(title: CardLinkConstants.workout) }
+                .buttonStyle(.cardLink)
+        }
     }
 }

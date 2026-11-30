@@ -4,6 +4,7 @@ import SwiftUI
 struct WorkoutPrescriptionCard: View {
     let prescription: WorkoutPrescription
     let bands: [TrainerZoneBand]
+    var onShowDay: (() -> Void)? = nil
 
     var body: some View {
         let workout = prescription.workout
@@ -18,12 +19,22 @@ struct WorkoutPrescriptionCard: View {
                 Divider().overlay(BrandColors.line)
                 why(rationale)
             }
+            dayLink
+        }
+        .brandCard()
+    }
+
+    @ViewBuilder
+    private var dayLink: some View {
+        if let onShowDay {
+            Button(action: onShowDay) { CardLinkFooter(title: WorkoutPrescriptionText.dayLink) }
+                .buttonStyle(.cardLink)
+        } else {
             NavigationLink { TrainerDayView(iso: prescription.iso) } label: {
                 CardLinkFooter(title: WorkoutPrescriptionText.dayLink)
             }
             .buttonStyle(.cardLink)
         }
-        .brandCard()
     }
 
     private var numbers: some View {

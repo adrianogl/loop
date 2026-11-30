@@ -384,8 +384,8 @@ struct TrainerDestinations: ViewModifier {
             content.navigationDestination(for: TrainerRoute.self) { route in
                 switch route {
                 case .plan: TrainerView(part: .plan)
-                case .workout(let id): WorkoutDetailView(activityId: id)
-                case .day(let iso): TrainerDayView(iso: iso)
+                case .workout(let id): TrainerWorkoutDestination(activityId: id)
+                case .day(let iso): TrainerDayScreen(iso: iso)
                 case .changes: TrainerChangesView()
                 case .strength: TrainerStrengthView()
                 case .cycle: TrainerCycleView()

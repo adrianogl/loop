@@ -5,6 +5,7 @@ import TrainingCore
 
 struct WorkoutDetailView: View {
     let activityId: Int64
+    var onShowPlanned: (() -> Void)? = nil
     @Environment(\.modelContext) private var context
     @State private var model: WorkoutDetailModel?
     @State private var showsShare = false
@@ -92,7 +93,7 @@ struct WorkoutDetailView: View {
             howItWent(model)
             if let prescription = WorkoutPrescriptionBuilder.prescription(row: model.localDay.flatMap(app.trainer.row(for:)), activityId: activityId, isRun: model.isRun, doneMeters: model.meters) {
                 section(WorkoutPrescriptionText.sectionTitle)
-                WorkoutPrescriptionCard(prescription: prescription, bands: app.trainer.planZones.bands)
+                WorkoutPrescriptionCard(prescription: prescription, bands: app.trainer.planZones.bands, onShowDay: onShowPlanned)
             }
             if !model.recordHits.isEmpty {
                 section(RecordText.section(model.recordHits.count))
