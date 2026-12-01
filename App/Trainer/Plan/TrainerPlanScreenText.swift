@@ -4,7 +4,7 @@ import TrainingCore
 import WorkoutAnalysis
 
 enum TrainerPlanScreenText {
-    static let subtitle = "O que o treinador usa para montar a semana. Para mudar algo pontual, use Ajustar plano."
+    static let subtitle = "O que o treinador usa para montar a semana. Para mudar algo pontual, use Ajustar plano na aba Treinos."
     static let runLabel = "Corrida"
     static let runSource = "Treinador"
     static let runDays = "Dias de corrida"
@@ -26,7 +26,6 @@ enum TrainerPlanScreenText {
     static let editStrength = "Editar plano de força"
     static let newStrength = "Criar plano de força"
     static let strengthDetail = "Treinos de força"
-    static let watchLabel = "Relógio"
     static let garmin = "Garmin"
     static let appleWatch = "Apple Watch"
     static let sending = "enviando…"
@@ -45,6 +44,7 @@ enum TrainerPlanScreenText {
         return marking ? "Marcar \(week) como semana leve?" : "Desmarcar \(week) como semana leve?"
     }
 
+    static func publishLabel(_ device: String) -> String { "Publicação \(device)" }
     static func until(_ day: Day) -> String { "até \(StrengthPlanText.shortDate(day))" }
     static func ended(_ day: Day) -> String { "terminou \(StrengthPlanText.shortDate(day))" }
     static func threshold(_ pace: Double) -> String { "limiar \(WorkoutFormat.clock(pace))/km" }

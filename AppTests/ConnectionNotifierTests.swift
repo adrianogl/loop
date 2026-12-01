@@ -17,7 +17,7 @@ import Testing
         await notifier.lost(.garmin)
         #expect(await scheduler.delivered == ["connection-lost-garmin"])
         #expect(await scheduler.headers["connection-lost-garmin"]?.title == "Garmin desconectado")
-        #expect(await scheduler.headers["connection-lost-garmin"]?.link == "training://ajustes")
+        #expect(await scheduler.headers["connection-lost-garmin"]?.link == "training://mais")
         await notifier.restored(.garmin)
         await notifier.lost(.garmin)
         #expect(await scheduler.delivered.count == 2)
@@ -42,5 +42,17 @@ import Testing
         await notifier(scheduler, hour: 23).lost(.strava)
         #expect(await scheduler.scheduled["connection-lost-strava"]?.at != nil)
         #expect(await scheduler.delivered.isEmpty)
+    }
+
+    @Test func disabledNoticeDoesNotMarkTheEpisode() async {
+        let scheduler = FakeNotificationScheduler()
+        let defaults = UserDefaults(suiteName: "connection-\(UUID())")!
+        let notifier = ConnectionNotifier(scheduler: scheduler, defaults: defaults)
+        NotificationPreferences(defaults: defaults).set(.connection, false)
+        await notifier.lost(.garmin)
+        #expect(await scheduler.scheduled.isEmpty)
+        NotificationPreferences(defaults: defaults).set(.connection, true)
+        await notifier.lost(.garmin)
+        #expect(await scheduler.scheduled["connection-lost-garmin"] != nil)
     }
 }

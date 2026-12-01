@@ -5,6 +5,7 @@ enum DeepLink: Equatable {
     case readiness
     case workout(Int64)
     case trainer(TrainerRoute)
+    case more(MoreItem)
 
     init?(url: URL) {
         guard let section = AppSection(url: url) else { return nil }
@@ -14,8 +15,10 @@ enum DeepLink: Equatable {
         case (.workouts, let id?): self = Int64(id).map { .workout($0) } ?? .section(section)
         case (.trainer, DeepLinkConstants.strengthPath): self = .trainer(.strength)
         case (.trainer, DeepLinkConstants.changesPath): self = .trainer(.changes)
-        case (.trainer, DeepLinkConstants.sendPath): self = .trainer(.plan)
+        case (.trainer, DeepLinkConstants.sendPath): self = .more(.watch)
         case (.trainer, DeepLinkConstants.dayPath) where parts.count > 1: self = .trainer(.day(parts[1]))
+        case (.more, DeepLinkConstants.watchPath): self = .more(.watch)
+        case (.more, DeepLinkConstants.aboutPath): self = .more(.about)
         default: self = .section(section)
         }
     }
@@ -27,6 +30,7 @@ enum DeepLink: Equatable {
         case .readiness: .today
         case .workout: .workouts
         case .trainer: .workouts
+        case .more: .more
         }
     }
 
@@ -35,8 +39,13 @@ enum DeepLink: Equatable {
         case .trainer(let route): [route]
         case .section(.trainer): []
         case .workout(let id): [.workout(id)]
-        case .section, .readiness: nil
+        case .section, .readiness, .more: nil
         }
+    }
+
+    var moreItem: MoreItem? {
+        if case .more(let item) = self { return item }
+        return nil
     }
 
     static func workoutURL(_ activityId: Int64) -> String {

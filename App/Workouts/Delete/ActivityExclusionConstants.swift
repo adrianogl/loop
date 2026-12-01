@@ -12,5 +12,5 @@ enum ActivityExclusionConstants {
     static let confirmGarmin = "Este treino foi gravado pelo Training. Ele sai do app nos seus aparelhos e também é apagado no Garmin Connect. Não dá para desfazer."
     static let cancel = "Cancelar"
     static let garminFailed = "Não consegui apagar no Garmin Connect. Nada foi excluído; tente de novo."
-    static let noGarmin = "Entre na conta Garmin em Ajustes para apagar este treino no Garmin Connect."
+    static let noGarmin = "Entre na conta Garmin em Mais › Garmin para apagar este treino no Garmin Connect."
 }

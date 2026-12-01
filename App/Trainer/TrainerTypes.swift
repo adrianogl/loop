@@ -18,7 +18,6 @@ enum TrainerWeekItem: Identifiable {
 }
 
 enum TrainerRoute: Hashable, Codable {
-    case plan
     case workout(Int64)
     case day(String)
     case changes

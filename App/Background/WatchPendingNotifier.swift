@@ -8,15 +8,17 @@ import UserNotifications
 
     private let scheduler: any NotificationScheduling
     private let inbox: NoticeInboxStore
+    private let preferences: NotificationPreferences
     private let calendar: Calendar
     private let now: () -> Date
 
     init(
         scheduler: any NotificationScheduling = NoticeInboxScheduler.standard, inbox: NoticeInboxStore = NoticeInboxStore(),
-        calendar: Calendar = .current, now: @escaping () -> Date = { .now }
+        preferences: NotificationPreferences = NotificationPreferences(), calendar: Calendar = .current, now: @escaping () -> Date = { .now }
     ) {
         self.scheduler = scheduler
         self.inbox = inbox
+        self.preferences = preferences
         self.calendar = calendar
         self.now = now
     }
@@ -32,7 +34,7 @@ import UserNotifications
 
     func update(tomorrow day: Day, items: [TrainerSendItem], records: [String: TrainerSentRecord], enabled: Bool) async {
         let id = C.idPrefix + day.iso
-        let pending = enabled ? items.filter { $0.day == day && TrainerSendBuilder.status($0, records: records) != .current } : []
+        let pending = enabled && preferences.isEnabled(.watchPending) ? items.filter { $0.day == day && TrainerSendBuilder.status($0, records: records) != .current } : []
         guard !pending.isEmpty else {
             await scheduler.cancel(id: id)
             inbox.remove(id: id)

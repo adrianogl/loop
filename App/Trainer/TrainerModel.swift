@@ -51,6 +51,8 @@ import TrainingCore
     @ObservationIgnored private var noticeTask: Task<Void, Never>?
     @ObservationIgnored private var heatChecked: (day: Day, workout: TrainerWorkout?)?
     @ObservationIgnored var onChange: @MainActor () -> Void = {}
+    @ObservationIgnored var onPlanChangeEmail: @MainActor () -> Void = {}
+    @ObservationIgnored let planChangeEmails: PlanChangeEmailStore?
 
     init(
         container: ModelContainer, store: TrainerStore = TrainerStore(), today: @escaping @Sendable () -> Day = { Day.today() },
@@ -60,8 +62,9 @@ import TrainingCore
         strengthPlanStore: StrengthPlanStore = StrengthPlanStore(), courseLibraryStore: CourseLibraryStore = CourseLibraryStore(),
         claudeStore: ClaudeStrengthStore = ClaudeStrengthStore(),
         planEndScheduler: any NotificationScheduling = NoticeInboxScheduler.standard,
-        canNotifyPlanEnd: Bool = StrengthPlanEndNotifier.runsOnPhone
+        canNotifyPlanEnd: Bool = StrengthPlanEndNotifier.runsOnPhone, planChangeEmails: PlanChangeEmailStore?? = nil
     ) {
+        self.planChangeEmails = planChangeEmails ?? (StrengthPlanEndNotifier.runsOnPhone ? PlanChangeEmailStore(defaults: defaults) : nil)
         self.canNotifyPlanEnd = canNotifyPlanEnd
         self.planEndScheduler = planEndScheduler
         self.strengthPlanStore = strengthPlanStore
@@ -266,6 +269,7 @@ import TrainingCore
         history = await loadHistory()
         let trigger = TrainerTrigger.readiness(day: suggestion.day, score: suggestion.score)
         persist(TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: trigger))
+        recordPlanChange(from: current, kind: .dayAdjust)
         markSeen()
     }
 
@@ -413,7 +417,7 @@ import TrainingCore
         plan.flatMap { $0.endedOn == nil ? Self.runningPlanEnd($0) : nil }
     }
 
-    private func applyStrength(_ sessions: [TrainerStrengthSession]) async {
+    private func applyStrength(_ sessions: [TrainerStrengthSession], announces: Bool = true) async {
         guard var current = plan else {
             standaloneStrength = sessions.sorted { $0.weekday < $1.weekday }
             TrainerStrengthStandaloneStore().save(standaloneStrength)
@@ -425,6 +429,7 @@ import TrainingCore
         current.strength = sessions
         let adjusted = TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: .strengthChanged)
         persist(adjusted)
+        if announces { recordPlanChange(from: current, kind: .manualEdit) }
         store.markStrengthMigrated()
         markSeen()
     }
@@ -433,7 +438,7 @@ import TrainingCore
         let current = strengthSessions
         guard !sessions.isEmpty, !StrengthSessions.sameMFIT(sessions, current) else { return }
         let trainer = strengthPlan?.sessions.filter { $0.source == .trainer } ?? legacyStrengthSessions.filter { $0.source == .trainer }
-        await applyStrength(StrengthSessions.merge(mfit: sessions, into: []) + trainer)
+        await applyStrength(StrengthSessions.merge(mfit: sessions, into: []) + trainer, announces: false)
     }
 
     func legSwapSuggestion(kept: Set<String>) -> TrainerLegSwap? {
@@ -444,6 +449,7 @@ import TrainingCore
     func applyLegSwap(_ swap: TrainerLegSwap) {
         guard let plan else { return }
         persist(TrainerLegSwapFinder.apply(swap, to: plan, now: .now))
+        recordPlanChange(from: plan, kind: .eve)
         markSeen()
     }
 
@@ -496,9 +502,17 @@ import TrainingCore
         let stamp = store.updatedAt()
         guard stamp != loadedStamp else { return }
         loadedStamp = stamp
+        let before = plan
         plan = store.load()
         strengthPlan = strengthPlanStore.current()
         seenVersion = store.seenVersion
+        if isLoaded, let after = plan {
+            if after.versions.first?.createdAt != before?.versions.first?.createdAt {
+                recordPlanChange(from: before, kind: .newPlan)
+            } else if (after.versions.last?.number ?? 0) > (before?.versions.last?.number ?? 0) {
+                recordPlanChange(from: before)
+            }
+        }
         fillMissingWeeks()
         retitleWorkouts()
     }
@@ -518,7 +532,10 @@ import TrainingCore
         let before = plan
         let created = applyPending()
         await notifySignals(created)
-        if !created.isEmpty { await notifyChanges(from: before, versions: created) }
+        if !created.isEmpty {
+            recordPlanChange(from: before)
+            await notifyChanges(from: before, versions: created)
+        }
         await checkStrengthPlanEnd()
         await refreshNotices(force: true)
     }
@@ -532,7 +549,7 @@ import TrainingCore
                   structure: current.structure, longMode: current.longMode, paceOverrides: current.paceOverrides,
                   dayPreference: current.dayPreference, outAndBack: false
               ) else { return }
-        await saveEdit(edit)
+        await saveEdit(edit, announces: false)
     }
 
     func scheduleAutoAdjust() {
@@ -588,7 +605,10 @@ import TrainingCore
         let before = plan
         let created = applyPending()
         await notifySignals(created)
-        if !created.isEmpty { await notifyChanges(from: before, versions: created) }
+        if !created.isEmpty {
+            recordPlanChange(from: before)
+            await notifyChanges(from: before, versions: created)
+        }
         await checkStrengthPlanEnd()
         await refreshNotices(force: true)
         return created
@@ -603,6 +623,7 @@ import TrainingCore
         history = loaded
         persist(TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: .weekEnded(week.index)))
         guard let created = plan?.versions.last, created.trigger == .weekEnded(week.index) else { return nil }
+        recordPlanChange(from: current)
         await notifySignals([created])
         await notifyChanges(from: current, versions: [created])
         return created
@@ -620,6 +641,7 @@ import TrainingCore
         defer { isWorking = false }
         history = await loadHistory()
         persist(TrainerEngine.adjust(plan, history: history, today: currentDay, now: .now, trigger: .lightWeek(start)))
+        recordPlanChange(from: plan, kind: .adjustPlan)
         markSeen()
     }
 
@@ -633,6 +655,7 @@ import TrainingCore
         defer { isWorking = false }
         history = await loadHistory()
         persist(TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: .longModeChanged))
+        recordPlanChange(from: current, kind: .manualEdit)
         markSeen()
     }
 
@@ -667,6 +690,7 @@ import TrainingCore
         )
         archiveCycle(previous, review: review, afterPeakMeters: TrainerEngine.volumes(of: created, history: history, today: currentDay).peak)
         persist(created)
+        recordPlanChange(from: previous, kind: .newPlan)
         cycleHistory = history
         store.markStrengthMigrated()
         markSeen()
@@ -690,6 +714,7 @@ import TrainingCore
         history = await loadHistory()
         let adjusted = TrainerEngine.adjust(plan, history: history, today: currentDay, now: .now, trigger: .request(request))
         persist(adjusted)
+        recordPlanChange(from: plan, kind: .adjustPlan)
         markSeen()
         let created = adjusted.versions.filter { $0.number > plan.versions.last?.number ?? 0 }
         await notifyChanges(from: plan, versions: created)
@@ -730,12 +755,13 @@ import TrainingCore
         return TrainerEngine.previewEdit(plan, edit: edit, history: history, today: currentDay, now: .now)
     }
 
-    func saveEdit(_ edit: TrainerEdit) async {
+    func saveEdit(_ edit: TrainerEdit, announces: Bool = true) async {
         guard let current = plan else { return }
         isWorking = true
         defer { isWorking = false }
         history = await loadHistory()
         persist(TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: .edited(edit)))
+        if announces { recordPlanChange(from: current, kind: .manualEdit) }
         markSeen()
     }
 
@@ -753,12 +779,14 @@ import TrainingCore
             .sorted()
     }
 
-    func saveWorkoutEdit(day: Day, edited: TrainerWorkout?, swapWith other: Day?) {
+    func saveWorkoutEdit(day: Day, edited: TrainerWorkout?, swapWith other: Day?, kind: PlanChangeKind = .manualEdit) {
         guard var current = plan else { return }
+        let before = current
         if let edited { current = TrainerEngine.editWorkout(current, edited, now: .now) }
         if let other { current = TrainerEngine.swapWorkouts(current, day, other, now: .now) }
         guard current != plan else { return }
         persist(current)
+        recordPlanChange(from: before, kind: kind)
         markSeen()
     }
 
@@ -767,6 +795,7 @@ import TrainingCore
         let next = restore ? TrainerEngine.restoreLong(current, postpone, now: .now) : TrainerEngine.postponeLong(current, postpone, now: .now)
         guard next != current else { return }
         persist(next)
+        recordPlanChange(from: current, kind: .postponeLong)
         markSeen()
     }
 
@@ -787,6 +816,7 @@ import TrainingCore
         defer { isWorking = false }
         history = await loadHistory()
         persist(TrainerEngine.revertWorkout(current, day: day, history: history, today: currentDay, now: .now))
+        recordPlanChange(from: current, kind: .manualEdit)
         markSeen()
     }
 

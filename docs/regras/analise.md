@@ -20,7 +20,7 @@ A análise roda só no app, no pacote `Packages/TrainingKit` (módulos `WorkoutA
 
 | Sem dados de hoje | usa a nota de ontem, avisando "de ontem", e não manda essa nota ao relógio nem ao treinador | `todaySummary` |
 | Noite sem dados | já tem dado do dia (Body Battery ou estresse), passou das 10h e não veio HRV nem sono: o Hoje mostra "Sem dados desta noite", o relógio mostra "SEM DADOS", e o treinador e o aviso da manhã não usam a prontidão. A nota do Garmin, que conta o sono como zero, também não entra | `InsightsConstants.missingNightHour` |
-| A noite não chegou | com o aviso da manhã ligado, notificação "A noite não chegou" às 10h quando a prontidão de hoje ainda não tem HRV nem sono, pedindo para abrir o app ou o Garmin Connect. Fica agendada desde o dia anterior e é cancelada quando os dados da noite chegam num sync; desligar o aviso da manhã cancela. Abre Hoje › Prontidão | `MissingNightNotifier` |
+| A noite não chegou | com o aviso da manhã e o toggle "A noite não chegou" (Mais › Avisos) ligados, notificação "A noite não chegou" às 10h quando a prontidão de hoje ainda não tem HRV nem sono, pedindo para abrir o app ou o Garmin Connect. Fica agendada desde o dia anterior e é cancelada quando os dados da noite chegam num sync; desligar qualquer um dos dois cancela. Abre Hoje › Prontidão | `MissingNightNotifier` |
 
 Testes: `MetricsTests/ReadinessTests.swift`, `ReadinessBreakdownTests.swift`, `InsightsTests/MissingNightTests.swift`.
 

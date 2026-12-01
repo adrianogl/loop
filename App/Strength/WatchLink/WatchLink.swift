@@ -211,7 +211,7 @@ final class WatchLink: NSObject {
         entry.delaySeconds = [receivedAt.timeIntervalSince(startedAt)]
         append(entry)
         StrengthLiveModel.shared.started(at: startedAt, version: version, watchPlan: watchPlan)
-        guard UIApplication.shared.applicationState != .active,
+        guard UIApplication.shared.applicationState != .active, NotificationPreferences().isEnabled(.strengthLive),
               receivedAt.timeIntervalSince(startedAt) < WatchLinkConstants.startedMaxAge else { return }
         Task {
             await NoticeInboxScheduler.standard.schedule(

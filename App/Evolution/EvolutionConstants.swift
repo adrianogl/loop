@@ -17,6 +17,11 @@ enum EvolutionConstants {
     static let endAnchor = "evolucao-fim"
     static let metricsAnchor = "evolucao-metricas"
     static let groupStorageKey = "evolucao-grupo"
+    static let tabStorageKey = "evolucao-aba"
+    static let periodMenuHeight: Double = 34
+    static let periodMenuPadding: Double = 12
+    static let periodMenuSpacing: Double = 4
+    static let periodMenuIcon = "chevron.down"
     static let gridMinimumWidth: Double = 160
     static let featuredChartHeight: Double = 120
     static let compactPointLimit = 90
@@ -31,14 +36,11 @@ enum EvolutionConstants {
     static let defaultPeriod = MetricPeriod.oneYear
     static let minusSign = "\u{2212}"
 
-    static let summaryTitle = "Resumo do período"
     static let overallWindow = "vs. 3 meses atrás"
-    static let historyTitle = "Histórico"
     static let indicatorValueWidth: Double = 76
     static let indicatorDeltaWidth: Double = 58
     static let indicatorGoalWidth: Double = 60
     static let lowerIsBetterIndicators: Set<IndicatorKind> = [.racePrediction, .zone2Pace, .thresholdPace]
-    static let metricsTitle = "Métricas"
     static let sparklineHeight: Double = 24
     static let monthlyBarHeight: Double = 56
     static let predictionsGroupTitle = "Previsões"
@@ -72,7 +74,6 @@ enum EvolutionConstants {
     ]
     static let periodDays: [MetricPeriod: Int] = [.sixMonths: 182, .oneYear: 365, .twoYears: 730]
     static let periodLabel = "Período"
-    static let periodPickerWidth: Double = 320
 
     static let cardKinds: [MetricKind] = [
         .vo2max, .zone2Pace, .fitness, .monthlyVolume, .loadFocus, .thresholdPace, .thresholdHeartRate,

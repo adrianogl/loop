@@ -36,12 +36,12 @@ private final class NoticeClock: Sendable {
 
     @Test func recordsAndUpdatesTheSameId() {
         let (store, _) = makeStore(at: date(day: 24, hour: 9))
-        store.record(id: "a", title: "Garmin desconectado", text: "Entre de novo", link: DeepLinkConstants.settings, at: nil)
-        store.record(id: "a", title: "Garmin desconectado", text: "Entre de novo em Ajustes", link: DeepLinkConstants.settings, at: nil)
+        store.record(id: "a", title: "Garmin desconectado", text: "Entre de novo", link: DeepLinkConstants.more, at: nil)
+        store.record(id: "a", title: "Garmin desconectado", text: "Entre de novo em Ajustes", link: DeepLinkConstants.more, at: nil)
         let entries = store.entries()
         #expect(entries.count == 1)
         #expect(entries.first?.text == "Entre de novo em Ajustes")
-        #expect(entries.first?.link == DeepLinkConstants.settings)
+        #expect(entries.first?.link == DeepLinkConstants.more)
         #expect(entries.first?.isRead == false)
     }
 
@@ -121,7 +121,7 @@ private final class NoticeClock: Sendable {
         let (store, clock) = makeStore(at: date(day: 24, hour: 9))
         let base = FakeNotificationScheduler()
         let scheduler = NoticeInboxScheduler(base: base, inbox: store)
-        await scheduler.schedule(id: "connection-garmin", title: "Garmin desconectado", text: "Entre de novo", link: DeepLinkConstants.settings, at: nil)
+        await scheduler.schedule(id: "connection-garmin", title: "Garmin desconectado", text: "Entre de novo", link: DeepLinkConstants.more, at: nil)
         clock.set(date(day: 24, hour: 9, minute: 5))
         await scheduler.schedule(id: "morning-readiness-2026-11-24", text: "Prontidão 74", at: nil)
         await scheduler.schedule(id: "race", title: "Véspera", text: "Amanhã", link: RaceNoticeConstants.link, at: date(day: 25, hour: 19))

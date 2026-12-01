@@ -33,6 +33,7 @@ extension AppModel {
             store.savePending(requeued)
         }
         await sendPendingWeeklyEmail(store: store, today: today, report: report)
+        await sendPendingPlanChangeEmails()
     }
 
     func cancelSundayReport() async {
@@ -57,6 +58,7 @@ extension AppModel {
         let watch = watchSummary(next: decision.nextStart)
         let count = watch?.count ?? 0
         let nextIndex = activePlan?.weeks.first { $0.start == decision.nextStart }?.index
+        guard NotificationPreferences(defaults: trainer.defaults).isEnabled(.weekOnWatch) else { return report }
         await NoticeInboxScheduler.standard.schedule(
             id: C.noticeIdPrefix + decision.nextStart.iso,
             title: WeeklyPublishText.noticeTitle(index: nextIndex, count: count),

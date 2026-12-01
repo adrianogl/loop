@@ -15,7 +15,7 @@ extension TrainerModel {
         let store = strengthPlanStore
         let updated = await StrengthPlanEndNotifier.check(
             plan: store.current(), history: history, now: now, calendar: .current, scheduler: planEndScheduler,
-            canNotify: canNotifyPlanEnd, save: { try store.save($0) }
+            canNotify: canNotifyPlanEnd && NotificationPreferences(defaults: defaults).isEnabled(.strengthPlanEnd), save: { try store.save($0) }
         )
         if updated != nil { reloadStrengthPlan() }
     }

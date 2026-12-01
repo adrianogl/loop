@@ -3,7 +3,7 @@ import Insights
 import TrainingCore
 
 enum TrainerMFITText {
-    static let note = "Os treinos e os dias vêm do programa do MFIT. Para trocar o dia de um treino, use Ajustes → MFIT. O treinador encaixa as corridas em volta e evita tiro ou longão no dia seguinte à perna pesada."
+    static let note = "Os treinos e os dias vêm do programa do MFIT. Para trocar o dia de um treino, use Mais › MFIT. O treinador encaixa as corridas em volta e evita tiro ou longão no dia seguinte à perna pesada."
 
     static func dayName(_ day: Day) -> String {
         MFITAccountConstants.weekdayNames[day.weekStart.days(until: day)]

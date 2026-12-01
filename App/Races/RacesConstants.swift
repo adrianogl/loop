@@ -195,7 +195,7 @@ enum RacesConstants {
     static let courseImport = "Importar percurso do Garmin"
     static let courseTitle = "Percursos do Garmin"
     static let courseEmpty = "Nenhum percurso no Garmin Connect. Crie um em Treinos e planejamento > Percursos."
-    static let courseFailed = "Não carregou os percursos. Confira a conta Garmin em Ajustes."
+    static let courseFailed = "Não carregou os percursos. Confira a conta Garmin em Mais › Garmin."
     static let courseDetailFormat = "%@ km · +%d m"
     static let gpxReplace = "Trocar GPX"
     static let gpxRemove = "Remover GPX"

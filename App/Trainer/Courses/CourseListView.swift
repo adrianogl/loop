@@ -7,7 +7,7 @@ struct CourseListView: View {
     private var library: CourseLibrary { model.courseLibrary }
 
     var body: some View {
-        TrainerPlanSheetFrame(title: CourseText.title) {
+        TrainerPlanPageFrame(title: CourseText.title) {
             Text(library.courses.isEmpty ? CourseText.empty : CourseText.intro).font(.footnote).foregroundStyle(BrandColors.dim)
             ForEach(library.courses) { course in
                 NavigationLink { CourseDetailView(courseId: course.id) } label: {

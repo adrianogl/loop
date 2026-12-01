@@ -26,7 +26,7 @@ enum SyncFailure: Equatable {
 
     var message: String {
         switch self {
-        case .missingKey: "Cole a chave da Personal API em Ajustes."
+        case .missingKey: "Cole a chave da Personal API em Mais › Garmin."
         case .invalidKey: "O Garmin recusou a chave. Ela pode ter expirado."
         case .rateLimited: "O Garmin limitou as requisições. Tente de novo em alguns minutos."
         case .offline: "Sem conexão com o Garmin."

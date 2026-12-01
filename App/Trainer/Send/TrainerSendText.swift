@@ -11,7 +11,7 @@ enum TrainerSendText {
     static let autoLabel = "Envio automático"
     static let autoHint = "Ligado, o app manda sozinho quando o plano mudar. Só a semana publicada fica no relógio: a próxima entra depois do longão de sábado ou às 20h."
     static let onlyApp = "Só treinos criados pelo app são trocados ou apagados no Garmin."
-    static let needsLogin = "Entre na conta Garmin em Ajustes para enviar."
+    static let needsLogin = "Entre na conta Garmin em Mais › Garmin para enviar."
     static let statusNew = "novo"
     static let statusChanged = "mudou"
     static let statusCurrent = "no Garmin"
@@ -29,7 +29,7 @@ enum TrainerSendText {
     static func errorReason(_ error: Error) -> String {
         switch error {
         case GarminAccountError.sessionExpired, GarminAccountError.invalidCredentials, GarminAccountError.exchangeFailed:
-            "a sessão do Garmin venceu, conecte de novo em Ajustes"
+            "a sessão do Garmin venceu, conecte de novo em Mais › Garmin"
         case GarminAccountError.rateLimited:
             "o Garmin limitou os envios, tente de novo em alguns minutos"
         case GarminAccountError.unexpectedResponse(let status):

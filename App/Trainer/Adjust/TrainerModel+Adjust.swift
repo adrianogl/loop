@@ -90,7 +90,7 @@ extension TrainerModel {
         switch proposal.action {
         case .request(let request): await self.request(request)
         case .lightWeek(let start): await toggleLightWeek(start)
-        case .swap(let swap): saveWorkoutEdit(day: swap.first, edited: nil, swapWith: swap.second)
+        case .swap(let swap): saveWorkoutEdit(day: swap.first, edited: nil, swapWith: swap.second, kind: .adjustPlan)
         case .postponeLong(let postpone): saveLongPostpone(postpone, restore: false)
         case .restoreLong(let postpone): saveLongPostpone(postpone, restore: true)
         }

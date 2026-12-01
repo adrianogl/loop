@@ -144,3 +144,8 @@ export interface WeeklyEmailEnv {
 }
 
 export type WeeklyEmailClaim = 'claimed' | 'already_sent' | 'rate_limited'
+
+export interface MailCta {
+  button: string
+  footer: string
+}

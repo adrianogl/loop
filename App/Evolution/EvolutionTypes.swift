@@ -132,3 +132,36 @@ struct PredictionRecordComparison: Equatable {
     let text: String
     let beats: Bool
 }
+
+enum EvolutionTab: String, CaseIterable, Identifiable {
+    case summary
+    case running
+    case strength
+    case records
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .summary: EvolutionText.summaryTab
+        case .running: EvolutionText.runningTab
+        case .strength: EvolutionText.strengthTab
+        case .records: EvolutionText.recordsTab
+        }
+    }
+
+    static func available(strengthConnected: Bool) -> [EvolutionTab] {
+        allCases.filter { $0 != .strength || strengthConnected }
+    }
+
+    static func resolved(_ stored: String, strengthConnected: Bool) -> EvolutionTab {
+        guard let tab = EvolutionTab(rawValue: stored), available(strengthConnected: strengthConnected).contains(tab) else {
+            return .summary
+        }
+        return tab
+    }
+
+    static func stored(_ current: String, opening path: [MetricKind]) -> String {
+        path.isEmpty ? current : EvolutionTab.running.rawValue
+    }
+}

@@ -6,6 +6,11 @@ import Narrative
 enum EvolutionText {
     typealias C = EvolutionConstants
 
+    static let summaryTab = "Resumo"
+    static let runningTab = "Corrida"
+    static let strengthTab = "Força"
+    static let recordsTab = "Recordes"
+
     static func value(_ value: Double?, _ format: MetricValueFormat?) -> String {
         guard let value, let format else { return C.emptyValue }
         switch format {

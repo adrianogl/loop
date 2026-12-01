@@ -176,6 +176,7 @@ import TrainingCore
         ]
         let summary = TrainerPlanSummary.history(versions: versions, weekStart: monday, hasCycleAnalysis: true, previousCycles: 2)
         #expect(summary.changes == "2 nesta semana")
+        #expect(summary.changeCount == 2)
         #expect(summary.hasCycleAnalysis)
         #expect(summary.previousCycles == 2)
         #expect(TrainerPlanSummary.history(versions: [], weekStart: monday, hasCycleAnalysis: false, previousCycles: 0).changes == nil)

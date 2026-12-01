@@ -4,7 +4,6 @@ import SwiftUI
 struct TrainerPlanRunCard: View {
     let summary: TrainerPlanRunSummary
     let ended: Bool
-    let courses: String
     let onOpen: (TrainerPlanSheet) -> Void
 
     private typealias T = TrainerPlanScreenText
@@ -17,7 +16,6 @@ struct TrainerPlanRunCard: View {
             row(T.long, summary.long, .longMode)
             row(T.zones, summary.zones, .zones)
             row(T.lightWeeks, summary.lightWeeks, .lightWeeks)
-            row(CourseText.rowTitle, courses, .courses)
             Button { onOpen(ended ? .newPlan : .editPlan) } label: { CardLinkFooter(title: ended ? T.newRun : T.editRun) }
                 .buttonStyle(.cardLink)
                 .padding(.top, TrainerPlanScreenConstants.cardSpacing)

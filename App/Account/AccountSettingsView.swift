@@ -1,7 +1,8 @@
 import SwiftUI
 
-struct AccountSettingsView: View {
+struct AccountSettingsView<Middle: View>: View {
     let model: AccountModel
+    @ViewBuilder var middle: Middle
     @State private var name = ""
     @State private var confirmsDelete = false
 
@@ -46,6 +47,7 @@ struct AccountSettingsView: View {
                     DSSectionTitle(C.sessionsTitle)
                 }
             }
+            middle
             Section {
                 Button(C.signOut) { Task { await model.signOut() } }
                 Button(C.deleteAccount, role: .destructive) { confirmsDelete = true }

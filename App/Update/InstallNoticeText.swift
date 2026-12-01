@@ -11,7 +11,7 @@ enum InstallNoticeText {
     static func body(_ event: InstallEvent, calendar: Calendar) -> String {
         switch event {
         case .updated(_, let notes):
-            notes.isEmpty ? "Toque para ver a versão em Ajustes." : "Novidades: " + notes.map(sentence).joined(separator: " ")
+            notes.isEmpty ? "Toque para ver a versão em Mais › Sobre." : "Novidades: " + notes.map(sentence).joined(separator: " ")
         case .renewed(let expiry):
             "O app vale até \(InstallExpiryText.day(expiry, calendar: calendar)) às \(hour(expiry, calendar: calendar)). Nada a fazer."
         }

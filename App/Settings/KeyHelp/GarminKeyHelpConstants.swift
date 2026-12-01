@@ -17,7 +17,7 @@ enum GarminKeyHelpConstants {
         GarminKeyHelpStep(number: 2, title: "Escolha a validade e toque em Criar", detail: "Em \"A chave expira em\", troque os 30 dias pelo prazo mais longo. Assim você troca menos vezes.", illustration: .chooseExpiry),
         GarminKeyHelpStep(number: 3, title: "Aceite os termos", detail: "O Garmin mostra os Termos Complementares da API pessoal. Toque em Aceitar.", illustration: .acceptTerms),
         GarminKeyHelpStep(number: 4, title: "Copie a chave", detail: "Copie assim que ela aparecer na tela.", illustration: .copyKey),
-        GarminKeyHelpStep(number: 5, title: "Cole aqui e salve", detail: "Volte para Ajustes, cole no campo, toque em Salvar chave e depois em Testar conexão.", illustration: .pasteInApp),
+        GarminKeyHelpStep(number: 5, title: "Cole aqui e salve", detail: "Volte para Mais › Garmin › Chave da Personal API, cole no campo, toque em Salvar chave e depois em Testar conexão.", illustration: .pasteInApp),
     ]
 
     static let host = "connect.garmin.com"

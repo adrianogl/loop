@@ -1,0 +1,28 @@
+import Foundation
+
+enum NoticeKind: String, CaseIterable, Sendable {
+    case morning
+    case missingNight
+    case longHeat
+    case workoutFinish
+    case watchPending
+    case strengthLive
+    case planSignals
+    case planChanges
+    case weekOnWatch
+    case claudeWorkouts
+    case mfitChange
+    case strengthPlanEnd
+    case strengthRecord
+    case races
+    case connection
+    case stravaRuns
+    case appVersion
+    case installExpiry
+}
+
+enum NoticeGroup: CaseIterable, Sendable {
+    case workoutDay
+    case plan
+    case account
+}

@@ -7,7 +7,6 @@ enum WorkoutCalendarConstants {
     static let showWeek = "Ver semana"
     static let monthSymbol = "calendar"
     static let weekSymbol = "list.bullet.below.rectangle"
-    static let planButton = "Plano"
     static let weekdayLetters = ["D", "S", "T", "Q", "Q", "S", "S"]
     static let monthFormat = "LLLL 'de' yyyy"
     static let dayTitleFormat = "EEEE, d 'de' MMMM"

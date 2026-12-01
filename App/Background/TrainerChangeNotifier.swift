@@ -24,6 +24,7 @@ import TrainingCore
     }
 
     func notify(before: [TrainerWorkout], after: [TrainerWorkout], today: Day, done: Set<Day>, watch: (TrainerWorkout) -> TrainerChangeWatch) async {
+        guard isEnabled else { return await cancelAll(today: today) }
         let current = now()
         let hour = calendar.component(.hour, from: current)
         let quietDelivery = QuietHours.deliveryDate(now: current, calendar: calendar)
@@ -59,6 +60,7 @@ import TrainingCore
     }
 
     func refresh(_ workouts: [TrainerWorkout], today: Day, watch: (TrainerWorkout) -> TrainerChangeWatch) async {
+        guard isEnabled else { return await cancelAll(today: today) }
         let pending = Set(await scheduler.pending())
         var records = pendingChanges()
         records = records.filter { Day(iso: $0.key).map { $0 >= today } ?? false }
@@ -83,6 +85,7 @@ import TrainingCore
     }
 
     func recordLaterChanges(_ versions: [TrainerVersion], plan: TrainerPlan, today: Day) {
+        guard isEnabled else { return }
         let last = today.adding(days: C.daysAhead)
         let created = Int(plan.versions.first?.createdAt.timeIntervalSince1970 ?? 0)
         for version in versions where TrainerText.signalReason(version) == nil && Self.changesAfter(last, version: version, plan: plan) {
@@ -100,7 +103,8 @@ import TrainingCore
     }
 
     static func morningLine(defaults: UserDefaults, day: String, run: String?) -> String? {
-        guard defaults.string(forKey: C.morningDayKey) == day, let summary = defaults.string(forKey: C.morningSummaryKey) else { return run }
+        guard NotificationPreferences(defaults: defaults).isEnabled(.planChanges),
+              defaults.string(forKey: C.morningDayKey) == day, let summary = defaults.string(forKey: C.morningSummaryKey) else { return run }
         return T.morningLine(run: run, summary: summary)
     }
 
@@ -108,6 +112,17 @@ import TrainingCore
         guard let old else { return true }
         return old.kind != new.kind || old.title != new.title || old.totalMeters != new.totalMeters || old.steps != new.steps
             || old.paceLow != new.paceLow || old.paceHigh != new.paceHigh
+    }
+
+    private var isEnabled: Bool {
+        NotificationPreferences(defaults: defaults).isEnabled(.planChanges)
+    }
+
+    private func cancelAll(today: Day) async {
+        let pending = Set(await scheduler.pending())
+        for offset in 0...C.daysAhead {
+            await cancel(today.adding(days: offset), pending: pending)
+        }
     }
 
     private func cancel(_ day: Day, pending: Set<String>) async {

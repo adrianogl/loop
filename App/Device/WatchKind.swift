@@ -19,12 +19,9 @@ enum WatchKind: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    var symbol: String {
-        switch self {
-        case .garmin: "circle.circle"
-        case .appleWatch: "applewatch"
-        }
-    }
+    var symbol: String { "applewatch" }
+
+    var brand: BrandService? { self == .garmin ? .garmin : nil }
 
     var usesGarmin: Bool { self == .garmin }
 

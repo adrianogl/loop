@@ -12,6 +12,8 @@ struct RootView: View {
     @State private var sidebarSelection: AppSection? = .today
     @State private var todayPath: [TodayRoute] = []
     @State private var trainerPath: [TrainerRoute] = []
+    @State private var morePath = NavigationPath()
+    @State private var moreSelection = MoreView.initialItem()
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var layout: RootLayout?
     @State private var swappingLayout = false
@@ -72,6 +74,7 @@ struct RootView: View {
                 Tab(item.title, systemImage: item.systemImage, value: item) {
                     screen(for: item)
                 }
+                .badge(item == .more && model.moreNeedsAttention ? Text(RootConstants.attentionBadge) : nil)
             }
         }
     }
@@ -79,7 +82,17 @@ struct RootView: View {
     private var splitView: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             List(AppSection.sidebarSections, selection: $sidebarSelection) { item in
-                Label(item.title, systemImage: item.systemImage).tag(item)
+                HStack {
+                    Label(item.title, systemImage: item.systemImage)
+                    if item == .more, model.moreNeedsAttention {
+                        Spacer(minLength: 0)
+                        Circle()
+                            .fill(BrandColors.attention)
+                            .frame(width: AppConstants.moreStatusDotSize, height: AppConstants.moreStatusDotSize)
+                            .accessibilityLabel(MoreText.attention)
+                    }
+                }
+                .tag(item)
             }
             .navigationTitle("")
             .safeAreaInset(edge: .top) {
@@ -100,11 +113,11 @@ struct RootView: View {
     @ViewBuilder
     private func screen(for item: AppSection) -> some View {
         switch item {
-        case .today: TodayView(path: $todayPath) { open(.settings) }
+        case .today: TodayView(path: $todayPath) { open(.more) }
         case .evolution: EvolutionView()
         case .races: RaceListView()
         case .workouts, .trainer: WorkoutsHubView(trainerPath: $trainerPath)
-        case .settings: SettingsView()
+        case .more: MoreView(path: $morePath, selection: $moreSelection)
         }
     }
 
@@ -132,6 +145,7 @@ struct RootView: View {
         swappingLayout = true
         todayPath = []
         trainerPath = []
+        morePath = NavigationPath()
         Task { @MainActor in
             layout = targetLayout
             swappingLayout = false
@@ -150,6 +164,9 @@ struct RootView: View {
             todayPath = [.readiness]
         case .section(.today):
             todayPath = []
+        case .more(let item):
+            moreSelection = item
+            morePath = usesSidebar ? NavigationPath() : NavigationPath([item])
         case .trainer, .workout, .section:
             break
         }
