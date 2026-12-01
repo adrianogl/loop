@@ -1,11 +1,17 @@
 {
-  "versao": "1.65.0",
-  "build": 109,
-  "versao_app": "1.65.0",
+  "versao": "1.66.0",
+  "build": 110,
+  "versao_app": "1.66.0",
   "notas": [
-    "Ajusta o ritmo dos treinos à altimetria dos percursos do Garmin"
+    "Troca ajustes pela aba mais com páginas curtas e avisos por tipo"
   ],
   "historico": [
+    {
+      "versao": "1.66.0",
+      "notas": [
+        "Troca ajustes pela aba mais com páginas curtas e avisos por tipo"
+      ]
+    },
     {
       "versao": "1.65.0",
       "notas": [
@@ -62,12 +68,6 @@
         "Evolução por zona no card zonas e ritmos, strides no VO2 e aviso de troca na véspera do longão",
         "Limiar de FC e FC máxima saem das amostras das corridas",
         "Zonas e ritmos saem do limiar contínuo, sem a meta"
-      ]
-    },
-    {
-      "versao": "1.59.1",
-      "notas": [
-        "Volta a mostrar a prescrição depois do treino feito"
       ]
     }
   ]
