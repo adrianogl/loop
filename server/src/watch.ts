@@ -76,7 +76,7 @@ function mergedFace(face: WatchFace | undefined, events: WatchFace['events']): W
 export async function saveReadiness(sql: Sql, key: Buffer, accountId: string, readiness: Readiness): Promise<void> {
   for (let attempt = 0; attempt < READINESS_SAVE_ATTEMPTS; attempt++) {
     const rows = await sql<StoredReadinessRow>(
-      'select sealed, face, updated_at::text as version from readiness where account_id = $1',
+      'select sealed, face from readiness where account_id = $1',
       [accountId],
     )
     const previous = rows[0]
@@ -93,9 +93,9 @@ export async function saveReadiness(sql: Sql, key: Buffer, accountId: string, re
         : await sql(
             `update readiness
              set day = $2::date, sealed = $3, score = null, verdict = null, face = null, updated_at = now()
-             where account_id = $1 and updated_at = $4::timestamptz
+             where account_id = $1 and sealed is not distinct from $4 and face is not distinct from $5::jsonb
              returning 1 as saved`,
-            [accountId, readiness.day, sealed, previous.version],
+            [accountId, readiness.day, sealed, previous.sealed, previous.face === null ? null : JSON.stringify(previous.face)],
           )
     if (saved.length > 0) {
       return

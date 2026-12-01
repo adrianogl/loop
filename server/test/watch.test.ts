@@ -325,7 +325,7 @@ describe('PUT /api/v1/watch/readiness', () => {
       async <T>(text: string, params?: unknown[]) => {
         const rows = await sql<T>(text, params)
         if (text.startsWith('select sealed')) {
-          await sql("update readiness set updated_at = updated_at + interval '1 second'")
+          await sql("update readiness set face = coalesce(face, '{}'::jsonb) || jsonb_build_object('n', random()), updated_at = now()")
         }
         return rows
       },

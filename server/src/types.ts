@@ -89,7 +89,6 @@ export interface ReadinessNote {
 export interface StoredReadinessRow {
   sealed: string | null
   face: WatchFace | null
-  version: string
 }
 
 export interface WatchReadinessRow {
