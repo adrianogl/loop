@@ -343,6 +343,22 @@ Arquivos: `App/Trainer/Send/AppleWorkoutBuilder.swift`. Testes: `AppTests/AppleW
 - **Força:** treino de força com meta de tempo. Tempo = soma de séries × (tempo do exercício ou 4 s por repetição + descanso), arredondado para cima em minutos. Os exercícios ficam no app do iPhone.
 - **Status, substituição e remoção:** os mesmos do Garmin, usando o id do plano agendado. Sem envio automático.
 
+## Plano no relógio (campo Treino)
+
+Arquivos: `Insights/WatchRun*.swift`, `App/Watch/WatchFaceBuilder.swift`, `RemoteSync/RemoteSyncTypes.swift` (`WatchFaceRun`), `server/src/validate.ts`. Testes: `InsightsTests/WatchRunTests.swift`, `AppTests/WatchFaceBuilderTests.swift`, `RemoteSyncTests/WatchFaceTests.swift`, `server/test/watch.test.ts`. Formato completo em `tasks/campo-treino-contrato.md`.
+
+Quando há corrida de hoje no calendário do Garmin, o mostrador leva o campo `run` (versão 1, só inteiros) para o campo de dados Treino. Sem corrida hoje, o `run` não vai.
+
+- **Passos:** saem do treino como está no Garmin, com as repetições expandidas, um por passo que o relógio executa, na mesma ordem. Cada passo leva o tipo (aquecimento, contínuo, tiro, descanso/trote, desaquecimento, stride), metros ou segundos, a faixa de pace do passo (a mesma que foi ao relógio, com o ajuste do dia e o percurso), o segmento do anel, o terreno do percurso, o tiro e o total da série, se o calor se aplica (passos ativos) e a zona de FC.
+- **Zona:** vem do passo do treinador (`TrainerZones.zone`) quando o registro do envio é desse treino do Garmin. Cada passo do Garmin pega a zona do passo do treinador que cobre o meio dele na distância, com o mesmo tipo (aquecimento, ativo, trote, desaquecimento), então os trechos do percurso e as repetições ficam com a zona do bloco de origem. Descanso parado, trote sem zona e treino que não veio do app vão com 0 (desconhecida).
+- **Label:** o tipo do treino em maiúsculas, até 14 caracteres. Com o treino do treinador: longão é LONGÃO (PROGRESSIVO no longão progressivo), rodagem é RODAGEM, opcional é REGENERATIVO, limiar é LIMIAR (RITMO com ritmo de prova, PROGRESSIVO no limiar progressivo), VO2 é VO2 (RITMO com pace-alvo), prova e folga são TREINO. Sem ele, o título do treino no Garmin decide pela mesma regra (progressivo, longão, regenerativo ou opcional, rodagem ou média-longa, ritmo ou pace-alvo, limiar, VO2 ou subidas), e o padrão é TREINO.
+- **Terreno:** vem dos trechos guardados no registro do envio (`courseTargets`), casando pela posição e pelos metros do passo. Treino que não foi enviado pelo app vai sem terreno.
+- **Anel em tiros:** VO2 (ou treino com bloco `intervals`) tem um segmento por tiro, inclusive o fechamento. Aquecimento, descansos, strides e desaquecimento ficam fora. Treino que não veio do app conta como tiros quando tem uma série com descanso ou trote.
+- **Anel por etapas:** nos outros treinos, um segmento por etapa: aquecimento, cada bloco, cada trote por distância e o desaquecimento. Passos contínuos seguidos com a mesma faixa antes do ajuste do percurso são a mesma etapa, então os trechos do percurso ficam num segmento só. Descanso parado e strides ficam fora.
+- **Passo por tempo:** conta no anel e no total com os metros estimados pelo pace médio da faixa (sem faixa, um pace padrão por tipo). Descanso parado não conta metros.
+- **Calor:** uma correção por hora, das 12 horas a partir da hora usada no envio (sem ajuste do dia, a hora atual). Para cada hora da previsão, o calor é o maior `DayAdjust.heatOffset` entre as faixas dos passos ativos (sem strides), limitado ao teto do ajuste do dia menos a parte fixa (prontidão e perna pesada). O delta é esse valor menos o calor que já entrou no envio (`heatShare` do registro), então na hora do envio é 0. Fica entre −60 e 60 s/km.
+- **Limites:** até 80 passos, 40 segmentos e 12 horas; passo até 50 km ou 2 h; pace entre 2:00 e 15:00/km (fora disso, sem faixa). Treino que passa disso vai sem `run`. No servidor, um `run` inválido é descartado sozinho e o resto do mostrador é gravado.
+
 ## Força nos avisos
 
 - **Aviso da manhã:** depois da prontidão, cita a força do dia de qualquer fonte: "Força: MMII." para o MFIT e "Força: mobilidade e core, 25 min." para o treinador. Quando uma regra mudou o treino do treinador (dia de qualidade, recuperação, prova ou prontidão), vira "Força ajustada:". Dia sem força ou nos 3 dias antes da prova não cita nada (`MorningStrengthText`).

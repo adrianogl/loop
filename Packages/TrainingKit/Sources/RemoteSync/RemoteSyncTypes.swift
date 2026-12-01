@@ -1,4 +1,5 @@
 import Foundation
+import TrainingCore
 
 public enum RemoteRecordKind: String, Codable, Sendable {
     case race
@@ -119,6 +120,7 @@ public struct WatchFace: Codable, Equatable, Sendable {
     public var events: [WatchEvent]?
     public var trainingStatus: String?
     public var nextWeek: String?
+    public var run: WatchFaceRun?
 
     public init(
         vo2Delta: Double? = nil,
@@ -133,9 +135,11 @@ public struct WatchFace: Codable, Equatable, Sendable {
         racePrediction: Int? = nil,
         events: [WatchEvent]? = nil,
         trainingStatus: String? = nil,
-        nextWeek: String? = nil
+        nextWeek: String? = nil,
+        run: WatchFaceRun? = nil
     ) {
         typealias C = RemoteSyncConstants
+        self.run = run
         self.trainingStatus = trainingStatus.flatMap(Self.text)
         self.nextWeek = nextWeek.flatMap(Self.text)
         self.vo2Delta = vo2Delta.map { min(max($0, -C.watchFaceVO2DeltaLimit), C.watchFaceVO2DeltaLimit) }
@@ -166,6 +170,43 @@ public struct WatchFace: Codable, Equatable, Sendable {
     private static func text(_ value: String) -> String? {
         let trimmed = String(String.UnicodeScalarView(value.unicodeScalars.prefix(RemoteSyncConstants.watchFaceTextMaxLength)))
         return trimmed.isEmpty ? nil : trimmed
+    }
+}
+
+public struct WatchFaceRun: Codable, Equatable, Sendable {
+    public var v: Int
+    public var day: String
+    public var label: String
+    public var total: Int
+    public var steps: [[Int]]
+    public var ring: [[Int]]
+    public var heat: [[Int]]
+
+    public init?(day: String, label: String, total: Int, steps: [[Int]], ring: [[Int]], heat: [[Int]]) {
+        typealias C = RemoteSyncConstants
+        guard Day(iso: day) != nil, (1...C.watchRunLabelMaxLength).contains(label.count), !label.contains(where: \.isNewline), C.watchRunTotalMeters.contains(total),
+              (1...C.watchRunMaxSteps).contains(steps.count), ring.count <= C.watchRunMaxRing, heat.count <= C.watchRunMaxHeat,
+              steps.allSatisfy({ Self.isStep($0, ringCount: ring.count) }),
+              ring.allSatisfy({ $0.count == C.watchRunPairFields && C.watchRunSegmentKinds.contains($0[0]) && C.watchRunTotalMeters.contains($0[1]) }),
+              heat.allSatisfy({ $0.count == C.watchRunPairFields && (1...C.watchFaceEventStartLimit).contains($0[0]) && C.watchRunDeltaRange.contains($0[1]) })
+        else { return nil }
+        self.v = C.watchRunVersion
+        self.day = day
+        self.label = label
+        self.total = total
+        self.steps = steps
+        self.ring = ring
+        self.heat = heat
+    }
+
+    private static func isStep(_ step: [Int], ringCount: Int) -> Bool {
+        typealias C = RemoteSyncConstants
+        guard step.count == C.watchRunStepFields else { return false }
+        let pace: (Int) -> Bool = { $0 == 0 || C.watchRunPaceRange.contains($0) }
+        return C.watchRunStepKinds.contains(step[0]) && C.watchRunStepMeters.contains(step[1]) && C.watchRunStepSeconds.contains(step[2])
+            && pace(step[3]) && pace(step[4]) && (-1..<ringCount).contains(step[5]) && C.watchRunTerrains.contains(step[6])
+            && (0...C.watchRunMaxSteps).contains(step[7]) && (0...C.watchRunMaxSteps).contains(step[8]) && C.watchRunHeatFlags.contains(step[9])
+            && C.watchRunZoneRange.contains(step[10])
     }
 }
 

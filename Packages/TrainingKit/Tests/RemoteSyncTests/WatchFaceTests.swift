@@ -66,4 +66,43 @@ import Testing
         let encoded = String(data: try JSONEncoder().encode(missing), encoding: .utf8) ?? ""
         #expect(!encoded.contains("events"))
     }
+
+    @Test func runKeepsValidPlanAndEncodesCompactArrays() throws {
+        let steps = [[0, 3_000, 0, 345, 330, 0, 0, 0, 0, 0, 2], [2, 1_000, 0, 246, 240, 1, 2, 1, 5, 1, 5], [3, 0, 150, 0, 0, -1, 0, 0, 0, 0, 0]]
+        let run = try #require(WatchFaceRun(day: "2026-12-02", label: "VO2", total: 4_000, steps: steps, ring: [[0, 3_000], [1, 1_000]], heat: [[1_796_212_800, 0]]))
+
+        let body = try String(decoding: JSONEncoder().encode(WatchFace(run: run)), as: UTF8.self)
+
+        #expect(body.contains("\"v\":1"))
+        #expect(body.contains("\"label\":\"VO2\""))
+        #expect(body.contains("\"heat\":[[1796212800,0]]"))
+    }
+
+    @Test func runOutsideLimitsIsDropped() {
+        let step = [1, 1_000, 0, 300, 290, -1, 0, 0, 0, 1, 4]
+        func run(
+            total: Int = 1_000, steps: [[Int]]? = nil, ring: [[Int]] = [], heat: [[Int]] = [], day: String = "2026-12-02", label: String = "LIMIAR"
+        ) -> WatchFaceRun? {
+            WatchFaceRun(day: day, label: label, total: total, steps: steps ?? [step], ring: ring, heat: heat)
+        }
+
+        #expect(run() != nil)
+        #expect(run(steps: Array(repeating: step, count: 81)) == nil)
+        #expect(run(steps: []) == nil)
+        #expect(run(steps: [[1, 50_001, 0, 0, 0, -1, 0, 0, 0, 1, 0]]) == nil)
+        #expect(run(steps: [[1, 0, 7_201, 0, 0, -1, 0, 0, 0, 1, 0]]) == nil)
+        #expect(run(steps: [[1, 1_000, 0, 119, 100, -1, 0, 0, 0, 1, 0]]) == nil)
+        #expect(run(steps: [[1, 1_000, 0, 300, 290, 0, 0, 0, 0, 1, 0]]) == nil)
+        #expect(run(steps: [[1, 1_000, 0, 300]]) == nil)
+        #expect(run(ring: Array(repeating: [1, 200], count: 41)) == nil)
+        #expect(run(heat: Array(repeating: [1_796_212_800, 0], count: 13)) == nil)
+        #expect(run(heat: [[1_796_212_800, 61]]) == nil)
+        #expect(run(day: "2026-13-01") == nil)
+        #expect(run(steps: [[1, 1_000, 0, 300, 290, -1, 0, 0, 0, 1, 6]]) == nil)
+        #expect(run(steps: [[1, 1_000, 0, 300, 290, -1, 0, 0, 0, 1]]) == nil)
+        #expect(run(label: "REGENERATIVO") != nil)
+        #expect(run(label: String(repeating: "A", count: 15)) == nil)
+        #expect(run(label: "") == nil)
+        #expect(run(label: "LI\nMIAR") == nil)
+    }
 }

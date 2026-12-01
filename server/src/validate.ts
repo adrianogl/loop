@@ -9,6 +9,22 @@ import {
   FACE_MAX_WEEK_KM,
   FACE_MAX_ZONE,
   MAX_ID_LENGTH,
+  RUN_MAX_DELTA,
+  RUN_MAX_HEAT,
+  RUN_MAX_LABEL_LENGTH,
+  RUN_MAX_PACE,
+  RUN_MAX_RING,
+  RUN_MAX_SEGMENT_KIND,
+  RUN_MAX_STEP_KIND,
+  RUN_MAX_STEP_METERS,
+  RUN_MAX_STEP_SECONDS,
+  RUN_MAX_STEPS,
+  RUN_MAX_TERRAIN,
+  RUN_MAX_TOTAL_METERS,
+  RUN_MAX_ZONE,
+  RUN_MIN_PACE,
+  RUN_STEP_FIELDS,
+  RUN_VERSION,
   MAX_PAYLOAD_CHARS,
   MAX_PUSH_RECORDS,
   READINESS_DAY_PATTERN,
@@ -25,7 +41,7 @@ import {
   WATCH_TOKEN_HASH_PATTERN,
 } from './constants.js'
 import { plainPayloadError } from './recordPayload.js'
-import type { BodyParseResult, IncomingRecord, ParseResult, Readiness, RecordFormat, RecordKind, WatchEvent, WatchFace } from './types.js'
+import type { BodyParseResult, IncomingRecord, ParseResult, Readiness, RecordFormat, RecordKind, WatchEvent, WatchFace, WatchRun } from './types.js'
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -209,6 +225,53 @@ function isEvents(value: unknown): value is WatchEvent[] {
       && isText(event.title))
 }
 
+function isPace(value: unknown): boolean {
+  return value === 0 || isIntegerIn(value, RUN_MIN_PACE, RUN_MAX_PACE)
+}
+
+function isRows(value: unknown, max: number, fields: number, check: (row: unknown[]) => boolean): value is number[][] {
+  return Array.isArray(value)
+    && value.length <= max
+    && value.every((row) => Array.isArray(row) && row.length === fields && check(row))
+}
+
+function isLabel(value: unknown): value is string {
+  return typeof value === 'string'
+    && [...value].length > 0
+    && [...value].length <= RUN_MAX_LABEL_LENGTH
+    && !/[\r\n]/.test(value)
+}
+
+function isRun(value: unknown): value is WatchRun {
+  if (!isObject(value) || !Object.keys(value).every((key) => ['v', 'day', 'label', 'total', 'steps', 'ring', 'heat'].includes(key))) {
+    return false
+  }
+  const ring = isRows(value.ring, RUN_MAX_RING, 2, ([kind, meters]) =>
+    isIntegerIn(kind, 0, RUN_MAX_SEGMENT_KIND) && isIntegerIn(meters, 0, RUN_MAX_TOTAL_METERS))
+  const ringCount = ring ? (value.ring as unknown[]).length : 0
+  return value.v === RUN_VERSION
+    && isDay(value.day)
+    && isLabel(value.label)
+    && isIntegerIn(value.total, 0, RUN_MAX_TOTAL_METERS)
+    && ring
+    && Array.isArray(value.steps)
+    && value.steps.length > 0
+    && isRows(value.steps, RUN_MAX_STEPS, RUN_STEP_FIELDS, ([kind, meters, seconds, slow, fast, segment, terrain, rep, reps, heat, zone]) =>
+      isIntegerIn(kind, 0, RUN_MAX_STEP_KIND)
+      && isIntegerIn(meters, 0, RUN_MAX_STEP_METERS)
+      && isIntegerIn(seconds, 0, RUN_MAX_STEP_SECONDS)
+      && isPace(slow)
+      && isPace(fast)
+      && isIntegerIn(segment, -1, ringCount - 1)
+      && isIntegerIn(terrain, 0, RUN_MAX_TERRAIN)
+      && isIntegerIn(rep, 0, RUN_MAX_STEPS)
+      && isIntegerIn(reps, 0, RUN_MAX_STEPS)
+      && isIntegerIn(heat, 0, 1)
+      && isIntegerIn(zone, 0, RUN_MAX_ZONE))
+    && isRows(value.heat, RUN_MAX_HEAT, 2, ([epoch, delta]) =>
+      isIntegerIn(epoch, 1, FACE_MAX_EVENT_START) && isIntegerIn(delta, -RUN_MAX_DELTA, RUN_MAX_DELTA))
+}
+
 function parseFace(value: unknown): WatchFace | undefined {
   if (!isObject(value)) {
     return undefined
@@ -238,6 +301,9 @@ function parseFace(value: unknown): WatchFace | undefined {
       return undefined
     }
     face[key] = field
+  }
+  if (isRun(value.run)) {
+    face.run = value.run
   }
   return face as WatchFace
 }

@@ -44,6 +44,8 @@ Erros voltam como `{"error":"<código>"}`.
 
 A criação de conta roda numa transação com advisory lock global: o limite por IP e o `MAX_ACCOUNTS` são checados e gravados sem corrida.
 
+O `face` do `PUT /api/v1/watch/readiness` pode trazer `run`, o plano do treino de corrida de hoje para o campo de dados Treino: `{"v":1,"day","label","total","steps","ring","heat"}`. `label` é o tipo do treino em maiúsculas, de 1 a 14 caracteres, sem CR nem LF; o resto é só inteiros. `steps` tem de 1 a 80 linhas `[k, m, s, slow, fast, ring, terrain, rep, reps, heat, zone]` (metros até 50000, segundos até 7200, pace 0 ou de 120 a 900 s/km, `ring` de −1 ao último segmento, `zone` de 0 a 5), `ring` até 40 pares `[kind, metros]` e `heat` até 12 pares `[epoch, delta]` com delta de −60 a 60 s/km. Um `run` fora desses limites é descartado sozinho: o resto do `face` é gravado e a resposta continua 204. O `GET` devolve o `run` achatado junto dos outros campos do mostrador. O formato completo está em `docs/regras/prescricao.md` ("Plano no relógio").
+
 O token do relógio tem o mesmo formato da chave de conta e o servidor guarda só o `sha256` dele em `watch_tokens`. A troca roda numa transação com `pg_advisory_xact_lock(hashtext('watch_token:' || account_id))`, então duas trocas simultâneas deixam um token só. O `GET` do relógio, chamado a cada 15 minutos, resolve token, nota e `request_log` numa única query. Apagar a conta apaga token e nota em cascata.
 
 O push roda numa transação que começa com `pg_advisory_xact_lock(hashtext(account_id))`. Pushes da mesma conta ficam em série, então os `seq` de uma conta aparecem na ordem do commit e o pull nunca passa o cursor por cima de um `seq` menor ainda não commitado.

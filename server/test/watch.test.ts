@@ -35,6 +35,21 @@ const face = {
 
 const { events: _events, ...faceWithoutEvents } = face
 
+const run = {
+  v: 1,
+  day: '2026-12-02',
+  label: 'VO2',
+  total: 8000,
+  steps: [
+    [0, 3000, 0, 345, 330, -1, 0, 0, 0, 0, 2],
+    [2, 1000, 0, 246, 240, 0, 2, 1, 2, 1, 5],
+    [3, 0, 150, 0, 0, -1, 0, 0, 0, 0, 0],
+    [2, 1000, 0, 246, 240, 1, 1, 2, 2, 1, 5],
+  ],
+  ring: [[1, 1000], [1, 1000]],
+  heat: [[1_796_212_800, 0], [1_796_216_400, 4]],
+}
+
 function tokenHash(token: string): string {
   return createHash('sha256').update(Buffer.from(token, 'base64url')).digest('hex')
 }
@@ -47,9 +62,9 @@ function putReadiness(body: unknown, key = accountKey, storageKey: Buffer | null
   return putWatchReadinessRoute(makeRequest('PUT', '/api/v1/watch/readiness', { token: key, body: JSON.stringify(body) }), sql, storageKey ?? undefined)
 }
 
-function getReadiness(token?: string, storageKey: Buffer | null = dataKey): Promise<Response> {
+function getReadiness(token?: string, storageKey: Buffer | null = dataKey, path = '/api/v1/watch/readiness'): Promise<Response> {
   return getWatchReadinessRoute(
-    makeRequest('GET', '/api/v1/watch/readiness', token === undefined ? {} : { token }),
+    makeRequest('GET', path, token === undefined ? {} : { token }),
     sql,
     storageKey ?? undefined,
   )
@@ -325,7 +340,7 @@ describe('PUT /api/v1/watch/readiness', () => {
       async <T>(text: string, params?: unknown[]) => {
         const rows = await sql<T>(text, params)
         if (text.startsWith('select sealed')) {
-          await sql("update readiness set updated_at = updated_at + interval '1 second'")
+          await sql("update readiness set face = coalesce(face, '{}'::jsonb) || jsonb_build_object('n', random()), updated_at = now()")
         }
         return rows
       },
@@ -371,6 +386,52 @@ describe('PUT /api/v1/watch/readiness', () => {
     expect(await response.json()).toEqual({ error: 'invalid_face' })
   })
 
+  it('aceita label de 14 caracteres com acento', async () => {
+    const longLabel = { ...run, label: 'REGENERATIVO É' }
+    await putReadiness({ ...readiness, face: { ...face, run: longLabel } })
+
+    expect((await storedNote())?.face?.run).toEqual(longLabel)
+  })
+
+  it('grava o plano do treino junto do mostrador, só cifrado', async () => {
+    await putReadiness({ ...readiness, face: { ...face, run } })
+
+    expect((await storedNote())?.face?.run).toEqual(run)
+    expect(JSON.stringify(await sql('select score, verdict, face, sealed from readiness'))).not.toContain('1796212800')
+  })
+
+  it.each([
+    ['versão 2', { ...run, v: 2 }],
+    ['dia inválido', { ...run, day: '2026-02-30' }],
+    ['sem passos', { ...run, steps: [] }],
+    ['81 passos', { ...run, steps: Array.from({ length: 81 }, () => [1, 100, 0, 0, 0, -1, 0, 0, 0, 1, 0]) }],
+    ['41 segmentos', { ...run, ring: Array.from({ length: 41 }, () => [1, 100]) }],
+    ['13 horas de calor', { ...run, heat: Array.from({ length: 13 }, () => [1_796_212_800, 0]) }],
+    ['passo com 10 campos', { ...run, steps: [[1, 1000, 0, 300, 290, -1, 0, 0, 0, 1]] }],
+    ['passo com 50001 m', { ...run, steps: [[1, 50_001, 0, 0, 0, -1, 0, 0, 0, 1, 0]] }],
+    ['passo com 7201 s', { ...run, steps: [[1, 0, 7201, 0, 0, -1, 0, 0, 0, 1, 0]] }],
+    ['pace abaixo de 120', { ...run, steps: [[1, 1000, 0, 300, 119, -1, 0, 0, 0, 1, 0]] }],
+    ['pace acima de 900', { ...run, steps: [[1, 1000, 0, 901, 300, -1, 0, 0, 0, 1, 0]] }],
+    ['segmento fora do anel', { ...run, steps: [[1, 1000, 0, 300, 290, 2, 0, 0, 0, 1, 0]] }],
+    ['delta de 61', { ...run, heat: [[1_796_212_800, 61]] }],
+    ['metros fracionários', { ...run, steps: [[1, 1000.5, 0, 300, 290, -1, 0, 0, 0, 1, 0]] }],
+    ['zona 6', { ...run, steps: [[1, 1000, 0, 300, 290, -1, 0, 0, 0, 1, 6]] }],
+    ['zona negativa', { ...run, steps: [[1, 1000, 0, 300, 290, -1, 0, 0, 0, 1, -1]] }],
+    ['sem label', { ...run, label: undefined }],
+    ['label vazio', { ...run, label: '' }],
+    ['label com 15', { ...run, label: 'A'.repeat(15) }],
+    ['label com quebra de linha', { ...run, label: 'LI\nMIAR' }],
+    ['label com CR', { ...run, label: 'LIMIAR\r' }],
+    ['label número', { ...run, label: 4 }],
+    ['campo extra', { ...run, extra: 1 }],
+    ['run array', []],
+  ])('descarta só o run inválido: %s', async (_name, invalid) => {
+    const response = await putReadiness({ ...readiness, face: { ...face, run: invalid } })
+
+    expect(response.status).toBe(204)
+    expect((await storedNote())?.face).toEqual(face)
+  })
+
   it('401 com conta inexistente', async () => {
     const response = await putReadiness(readiness, makeToken(9))
 
@@ -407,6 +468,22 @@ describe('GET /api/v1/watch/readiness', () => {
 
   it('200 com os dados do mostrador junto da nota', async () => {
     await putReadiness({ ...readiness, face })
+
+    const response = await getReadiness(watchToken)
+
+    expect(await response.json()).toEqual({ ...readiness, ...face })
+  })
+
+  it('200 com o plano do treino achatado junto do mostrador quando o campo pede run=1', async () => {
+    await putReadiness({ ...readiness, face: { ...face, run } })
+
+    const response = await getReadiness(watchToken, dataKey, '/api/v1/watch/readiness?run=1')
+
+    expect(await response.json()).toEqual({ ...readiness, ...face, run })
+  })
+
+  it('200 sem o plano do treino quando o mostrador não pede, para caber no Background.exit', async () => {
+    await putReadiness({ ...readiness, face: { ...face, run } })
 
     const response = await getReadiness(watchToken)
 

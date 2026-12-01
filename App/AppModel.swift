@@ -518,10 +518,14 @@ import WorkoutAnalysis
         }
         let trainingStatus = status
         let nextWeek = WatchFaceBuilder.nextWeekText(plan: trainer.plan, today: day)
+        let run = WatchFaceBuilder.run(
+            plan: planned.first { $0.day == day.iso }, workout: trainer.plan?.workouts.first { $0.day == day },
+            record: TrainerSendStore().records()[TrainerSendConstants.runKeyPrefix + day.iso], weather: forecast, today: day
+        )
         readiness.face = await Task.detached(priority: .utility) {
             WatchFaceBuilder.face(
                 context: ModelContext(container), summary: summary, today: day, planned: planned, weeklyGoalKm: weeklyGoal,
-                weather: forecast, events: events, trainingStatus: trainingStatus, nextWeek: nextWeek
+                weather: forecast, events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run
             )
         }.value
         guard readiness.score != nil || readiness.face != nil else { return }
