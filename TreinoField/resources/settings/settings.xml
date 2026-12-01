@@ -1,0 +1,5 @@
+<settings>
+    <setting propertyKey="@Properties.watchToken" title="@Strings.WatchTokenTitle" prompt="@Strings.WatchTokenPrompt">
+        <settingConfig type="alphaNumeric"/>
+    </setting>
+</settings>

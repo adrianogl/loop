@@ -57,6 +57,16 @@ export interface WatchEvent {
   title: string
 }
 
+export interface WatchRun {
+  v: number
+  day: string
+  label: string
+  total: number
+  steps: number[][]
+  ring: number[][]
+  heat: number[][]
+}
+
 export interface WatchFace {
   vo2Delta?: number
   weekPlannedKm?: number
@@ -71,6 +81,7 @@ export interface WatchFace {
   raceGoal?: number
   racePrediction?: number
   events?: WatchEvent[]
+  run?: WatchRun
 }
 
 export interface Readiness {

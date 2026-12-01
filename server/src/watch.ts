@@ -111,7 +111,7 @@ function storedNote(key: Buffer | undefined, row: WatchReadinessRow): ReadinessN
   return key === undefined ? {} : (openNote(key, row.account_id, row.sealed) ?? {})
 }
 
-export async function readinessForWatchToken(sql: Sql, tokenHash: string, key: Buffer | undefined): Promise<WatchReadinessLookup> {
+export async function readinessForWatchToken(sql: Sql, tokenHash: string, key: Buffer | undefined, includeRun = false): Promise<WatchReadinessLookup> {
   const rows = await sql<WatchReadinessRow>(
     `with hit as (
        select w.account_id, r.day, r.score, r.verdict, r.face, r.sealed
@@ -145,5 +145,6 @@ export async function readinessForWatchToken(sql: Sql, tokenHash: string, key: B
   }
   const { score, verdict, face } = storedNote(key, row)
   const note = score === undefined || verdict === undefined ? {} : { score, verdict }
-  return { status: 'ok', readiness: { day: row.day, ...note, ...(face ?? {}) } }
+  const { run, ...rest } = face ?? {}
+  return { status: 'ok', readiness: { day: row.day, ...note, ...rest, ...(includeRun && run !== undefined ? { run } : {}) } }
 }

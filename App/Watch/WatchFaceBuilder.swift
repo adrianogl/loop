@@ -9,7 +9,7 @@ import TrainingCore
 enum WatchFaceBuilder {
     private typealias C = WatchFaceConstants
 
-    static func face(context: ModelContext, summary: TodaySummary, today: Day, planned: [PlannedWorkout], weeklyGoalKm: Int, weather: [HourlyWeather] = [], events: [WatchEvent]? = nil, trainingStatus: String? = nil, nextWeek: String? = nil) -> WatchFace? {
+    static func face(context: ModelContext, summary: TodaySummary, today: Day, planned: [PlannedWorkout], weeklyGoalKm: Int, weather: [HourlyWeather] = [], events: [WatchEvent]? = nil, trainingStatus: String? = nil, nextWeek: String? = nil, run: WatchFaceRun? = nil) -> WatchFace? {
         let race = try? targetRace(in: context, today: today)
         let goal = race == nil ? goalLine(goalSnapshots: (try? goalSnapshots(context: context, today: today)) ?? [], today: today) : nil
         let todayPlan = planned.first { $0.day == today.iso }
@@ -31,9 +31,33 @@ enum WatchFaceBuilder {
             racePrediction: race == nil ? goal?.predictionSeconds : summary.race.raceDay.map { Int($0.mid.rounded()) },
             events: events,
             trainingStatus: trainingStatus,
-            nextWeek: nextWeek
+            nextWeek: nextWeek,
+            run: run
         )
         return face == WatchFace() ? nil : face
+    }
+
+    static func run(
+        plan: PlannedWorkout?, workout: TrainerWorkout?, record: TrainerSentRecord?, weather: [HourlyWeather], today: Day,
+        now: Date = .now, timeZone: TimeZone = .current
+    ) -> WatchFaceRun? {
+        guard let plan, plan.day == today.iso else { return nil }
+        let sent = record.flatMap { $0.workoutId == plan.id && $0.kind == .run ? $0 : nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let matched = sent == nil ? nil : workout.flatMap { $0.day == today ? $0 : nil }
+        let input = WatchRunInput(
+            day: today, title: plan.title, workout: matched, steps: plan.steps,
+            intervals: WatchRun.isIntervals(workout: matched, steps: plan.steps),
+            course: sent?.courseTargets,
+            forecast: weather.map { WatchRunHour(hour: $0.hour, temperature: $0.temperature, dewPoint: $0.dewPoint, radiation: $0.radiation) },
+            heat: WatchRun.heatBasis(entries: sent?.dayAdjust, heatShare: sent?.heatShare, hour: calendar.component(.hour, from: now)),
+            timeZone: timeZone
+        )
+        guard let result = WatchRun.plan(input) else { return nil }
+        return WatchFaceRun(
+            day: result.day, label: result.label, total: result.total, steps: result.steps.map(\.row), ring: result.ring.map(\.row), heat: result.heat.map(\.row)
+        )
     }
 
     static func goalLine(goalSnapshots: [GoalSnapshot], today: Day) -> WatchGoalLine? {

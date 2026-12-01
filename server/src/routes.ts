@@ -6,6 +6,7 @@ import {
   MAX_BODY_BYTES,
   UNLOGGED_STATUSES,
   WATCH_READINESS_ROUTE,
+  WATCH_RUN_QUERY,
   WATCH_TOKEN_ROUTE,
   MCP_TOKEN_ROUTE,
 } from './constants.js'
@@ -250,7 +251,7 @@ export async function getWatchReadinessRoute(request: Request, sql: Sql, dataKey
     return uncached(401, { error: 'unauthorized' })
   }
   try {
-    const lookup = await readinessForWatchToken(sql, tokenHash, dataKey)
+    const lookup = await readinessForWatchToken(sql, tokenHash, dataKey, new URL(request.url).searchParams.get(WATCH_RUN_QUERY) === '1')
     if (lookup.status === 'unknown_token') {
       return uncached(401, { error: 'unauthorized' })
     }
