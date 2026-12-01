@@ -12,7 +12,7 @@ API da sincronização entre aparelhos do trAIning: Vercel Functions (Node 22) c
 | `RESEND_API_KEY` | Chave do Resend para os e-mails de confirmação e recuperação de senha. Sem ela, confirmar, recuperar e o e-mail da semana respondem 503 `mail_unavailable`. |
 | `MAIL_FROM` | Remetente dos e-mails, de um domínio verificado no Resend. |
 | `APP_URL` | Base dos links dos e-mails (`/convite`, `/confirmar`, `/redefinir-senha`). Esses caminhos abrem `landing/link.html`, que leva ao app pelo esquema `training://`. |
-| `DATA_KEY` | Chave de 32 bytes em base64url que cifra a sessão da Garmin (e os dados de saúde, nos próximos módulos). Gerar com `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Sem ela, as rotas da Garmin respondem 503. Trocar a chave invalida o que já foi cifrado. |
+| `DATA_KEY` | Chave de 32 bytes em base64url que cifra a sessão da Garmin (e os dados de saúde, nos próximos módulos). Gerar com `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Sem ela, as rotas da Garmin e a nota do relógio respondem 503. Trocar a chave invalida o que já foi cifrado. |
 | `MAX_ACCOUNT_BYTES` | Cota de payload por conta em bytes (padrão 52428800, 50 MB). Push que passa da cota responde 413 `quota_exceeded` e não grava nada. |
 
 ## Comandos
@@ -37,8 +37,8 @@ Todas exigem `Authorization: Bearer <32 bytes em base64url sem padding>`. A cont
 | `POST /api/v1/changes` | `{"cursor":n,"ignored":[{"kind","id"}]}`; até 100 registros, payload até 1 MB, corpo até 4 MB; 413 `quota_exceeded` acima de `MAX_ACCOUNT_BYTES` (push que não aumenta o uso, como tombstone, sempre passa) |
 | `PUT /api/v1/watch/token` | Corpo `{"tokenHash":"<sha256 hex minúsculo dos 32 bytes do token do relógio>"}`. 204; troca o token anterior da conta (um por conta). 400 `invalid_token_hash`, 409 `token_conflict` se o hash já é de outra conta |
 | `DELETE /api/v1/watch/token` | 204, com ou sem token cadastrado |
-| `PUT /api/v1/watch/readiness` | Corpo `{"day":"YYYY-MM-DD","score":63,"verdict":"Moderado"}`. 204; upsert da nota da conta. 400 `invalid_day`, `invalid_score` (inteiro 0–100) ou `invalid_verdict` (1 a 24 caracteres) |
-| `GET /api/v1/watch/readiness` | `Authorization: Bearer <token do relógio>`. 200 `{"day","score","verdict"}`, 404 `no_readiness` sem nota, 401 token desconhecido ou chave de conta. Sempre `Cache-Control: no-store` |
+| `PUT /api/v1/watch/readiness` | Corpo `{"day":"YYYY-MM-DD","score":63,"verdict":"Moderado"}`. 204; upsert da nota da conta. Nota, veredito e dados do mostrador ficam cifrados com `DATA_KEY` numa coluna só (`readiness.sealed`); só o dia fica em claro. 503 `storage_unavailable` sem `DATA_KEY`. 400 `invalid_day`, `invalid_score` (inteiro 0–100) ou `invalid_verdict` (1 a 24 caracteres) |
+| `GET /api/v1/watch/readiness` | `Authorization: Bearer <token do relógio>`. 200 `{"day","score","verdict"}`, 404 `no_readiness` sem nota, 401 token desconhecido ou chave de conta, 503 `storage_unavailable` sem `DATA_KEY` para abrir a nota. Linha gravada antes da cifra é lida das colunas em claro até o próximo envio do app. Sempre `Cache-Control: no-store` |
 
 Erros voltam como `{"error":"<código>"}`.
 

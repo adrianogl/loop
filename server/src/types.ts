@@ -80,11 +80,33 @@ export interface Readiness {
   face?: WatchFace
 }
 
+export interface ReadinessNote {
+  score?: number | undefined
+  verdict?: string | undefined
+  face?: WatchFace | undefined
+}
+
+export interface StoredReadinessRow {
+  sealed: string | null
+  face: WatchFace | null
+  version: string
+}
+
+export interface WatchReadinessRow {
+  account_id: string
+  day: string | null
+  score: number | null
+  verdict: string | null
+  face: WatchFace | null
+  sealed: string | null
+}
+
 export type BodyParseResult<T> = { ok: true; value: T } | { ok: false; error: string }
 
 export type WatchReadinessLookup =
   | { status: 'unknown_token' }
   | { status: 'no_readiness' }
+  | { status: 'storage_unavailable' }
   | { status: 'ok'; readiness: Omit<Readiness, 'face'> & WatchFace }
 
 export interface User {

@@ -1,6 +1,13 @@
-import { LOG_ACCOUNT_PREFIX_LENGTH, REQUEST_LOG_RETENTION_DAYS, WATCH_READINESS_ROUTE } from './constants.js'
+import { open, seal } from './cipher.js'
+import {
+  LOG_ACCOUNT_PREFIX_LENGTH,
+  READINESS_CONTEXT_PREFIX,
+  READINESS_SAVE_ATTEMPTS,
+  REQUEST_LOG_RETENTION_DAYS,
+  WATCH_READINESS_ROUTE,
+} from './constants.js'
 import type { Sql, SqlStatement } from './db.js'
-import type { Readiness, WatchFace, WatchReadinessLookup } from './types.js'
+import type { Readiness, ReadinessNote, StoredReadinessRow, WatchFace, WatchReadinessLookup, WatchReadinessRow } from './types.js'
 
 export function replaceWatchTokenStatements(accountId: string, tokenHash: string): SqlStatement[] {
   return [
@@ -33,23 +40,81 @@ export async function revokeWatchToken(sql: Sql, accountId: string): Promise<voi
   await sql('delete from watch_tokens where account_id = $1', [accountId])
 }
 
-export async function saveReadiness(sql: Sql, accountId: string, readiness: Readiness): Promise<void> {
-  await sql(
-    `insert into readiness (account_id, day, score, verdict, face) values ($1, $2::date, $3, $4, $5::jsonb)
-     on conflict (account_id) do update
-     set day = excluded.day, score = excluded.score, verdict = excluded.verdict, updated_at = now(),
-         face = case
-           when excluded.face is null or excluded.face ? 'events' or readiness.face is null or not (readiness.face ? 'events') then excluded.face
-           else excluded.face || jsonb_build_object('events', readiness.face -> 'events')
-         end`,
-    [accountId, readiness.day, readiness.score ?? null, readiness.verdict ?? null, readiness.face === undefined ? null : JSON.stringify(readiness.face)],
-  )
+function readinessContext(accountId: string): string {
+  return `${READINESS_CONTEXT_PREFIX}:${accountId}`
 }
 
-export async function readinessForWatchToken(sql: Sql, tokenHash: string): Promise<WatchReadinessLookup> {
-  const rows = await sql<{ day: string | null; score: number | null; verdict: string | null; face: WatchFace | null }>(
+function sealNote(key: Buffer, accountId: string, note: ReadinessNote): string {
+  return seal(key, JSON.stringify(note), readinessContext(accountId))
+}
+
+function openNote(key: Buffer, accountId: string, sealed: string): ReadinessNote | undefined {
+  const text = open(key, sealed, readinessContext(accountId))
+  if (text === undefined) {
+    return undefined
+  }
+  try {
+    const value: unknown = JSON.parse(text)
+    return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as ReadinessNote) : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function previousEvents(key: Buffer, accountId: string, row: StoredReadinessRow): WatchFace['events'] {
+  const face = row.sealed === null ? row.face : openNote(key, accountId, row.sealed)?.face
+  return face?.events
+}
+
+function mergedFace(face: WatchFace | undefined, events: WatchFace['events']): WatchFace | undefined {
+  if (face === undefined || face.events !== undefined || events === undefined) {
+    return face
+  }
+  return { ...face, events }
+}
+
+export async function saveReadiness(sql: Sql, key: Buffer, accountId: string, readiness: Readiness): Promise<void> {
+  for (let attempt = 0; attempt < READINESS_SAVE_ATTEMPTS; attempt++) {
+    const rows = await sql<StoredReadinessRow>(
+      'select sealed, face, updated_at::text as version from readiness where account_id = $1',
+      [accountId],
+    )
+    const previous = rows[0]
+    const face = mergedFace(readiness.face, previous === undefined ? undefined : previousEvents(key, accountId, previous))
+    const sealed = sealNote(key, accountId, { score: readiness.score, verdict: readiness.verdict, face })
+    const saved =
+      previous === undefined
+        ? await sql(
+            `insert into readiness (account_id, day, sealed) values ($1, $2::date, $3)
+             on conflict (account_id) do nothing
+             returning 1 as saved`,
+            [accountId, readiness.day, sealed],
+          )
+        : await sql(
+            `update readiness
+             set day = $2::date, sealed = $3, score = null, verdict = null, face = null, updated_at = now()
+             where account_id = $1 and updated_at = $4::timestamptz
+             returning 1 as saved`,
+            [accountId, readiness.day, sealed, previous.version],
+          )
+    if (saved.length > 0) {
+      return
+    }
+  }
+  throw new Error('readiness_conflict')
+}
+
+function storedNote(key: Buffer | undefined, row: WatchReadinessRow): ReadinessNote {
+  if (row.sealed === null) {
+    return { score: row.score ?? undefined, verdict: row.verdict ?? undefined, face: row.face ?? undefined }
+  }
+  return key === undefined ? {} : (openNote(key, row.account_id, row.sealed) ?? {})
+}
+
+export async function readinessForWatchToken(sql: Sql, tokenHash: string, key: Buffer | undefined): Promise<WatchReadinessLookup> {
+  const rows = await sql<WatchReadinessRow>(
     `with hit as (
-       select w.account_id, r.day, r.score, r.verdict, r.face
+       select w.account_id, r.day, r.score, r.verdict, r.face, r.sealed
        from watch_tokens w
        left join readiness r on r.account_id = w.account_id
        where w.token_hash = $1
@@ -60,10 +125,13 @@ export async function readinessForWatchToken(sql: Sql, tokenHash: string): Promi
      ),
      logged as (
        insert into request_log (method, route, status, account_prefix)
-       select 'GET', $4, case when day is null then 404 else 200 end, left(account_id, $2::int) from hit
+       select 'GET', $4,
+              case when day is null then 404 when sealed is not null and not $5::boolean then 503 else 200 end,
+              left(account_id, $2::int)
+       from hit
      )
-     select to_char(day, 'YYYY-MM-DD') as day, score, verdict, face from hit`,
-    [tokenHash, LOG_ACCOUNT_PREFIX_LENGTH, REQUEST_LOG_RETENTION_DAYS, WATCH_READINESS_ROUTE],
+     select account_id, to_char(day, 'YYYY-MM-DD') as day, score, verdict, face, sealed from hit`,
+    [tokenHash, LOG_ACCOUNT_PREFIX_LENGTH, REQUEST_LOG_RETENTION_DAYS, WATCH_READINESS_ROUTE, key !== undefined],
   )
   const row = rows[0]
   if (row === undefined) {
@@ -72,6 +140,10 @@ export async function readinessForWatchToken(sql: Sql, tokenHash: string): Promi
   if (row.day === null) {
     return { status: 'no_readiness' }
   }
-  const note = row.score === null || row.verdict === null ? {} : { score: row.score, verdict: row.verdict }
-  return { status: 'ok', readiness: { day: row.day, ...note, ...(row.face ?? {}) } }
+  if (row.sealed !== null && key === undefined) {
+    return { status: 'storage_unavailable' }
+  }
+  const { score, verdict, face } = storedNote(key, row)
+  const note = score === undefined || verdict === undefined ? {} : { score, verdict }
+  return { status: 'ok', readiness: { day: row.day, ...note, ...(face ?? {}) } }
 }

@@ -223,7 +223,7 @@ export function deleteWatchTokenRoute(request: Request, sql: Sql): Promise<Respo
   })
 }
 
-export function putWatchReadinessRoute(request: Request, sql: Sql): Promise<Response> {
+export function putWatchReadinessRoute(request: Request, sql: Sql, dataKey: Buffer | undefined = dataKeyFromEnv(process.env)): Promise<Response> {
   return handled(WATCH_READINESS_ROUTE, request, sql, async (accountId) => {
     if (!(await accountExists(sql, accountId))) {
       return { response: failure(401, 'unauthorized') }
@@ -236,20 +236,26 @@ export function putWatchReadinessRoute(request: Request, sql: Sql): Promise<Resp
     if (!parsed.ok) {
       return { response: failure(400, parsed.error) }
     }
-    await saveReadiness(sql, accountId, parsed.value)
+    if (dataKey === undefined) {
+      return { response: failure(503, 'storage_unavailable') }
+    }
+    await saveReadiness(sql, dataKey, accountId, parsed.value)
     return { response: noContent() }
   })
 }
 
-export async function getWatchReadinessRoute(request: Request, sql: Sql): Promise<Response> {
+export async function getWatchReadinessRoute(request: Request, sql: Sql, dataKey: Buffer | undefined = dataKeyFromEnv(process.env)): Promise<Response> {
   const tokenHash = accountIdFromAuthorization(request.headers.get('authorization'))
   if (tokenHash === undefined) {
     return uncached(401, { error: 'unauthorized' })
   }
   try {
-    const lookup = await readinessForWatchToken(sql, tokenHash)
+    const lookup = await readinessForWatchToken(sql, tokenHash, dataKey)
     if (lookup.status === 'unknown_token') {
       return uncached(401, { error: 'unauthorized' })
+    }
+    if (lookup.status === 'storage_unavailable') {
+      return uncached(503, { error: 'storage_unavailable' })
     }
     return lookup.status === 'ok' ? uncached(200, lookup.readiness) : uncached(404, { error: 'no_readiness' })
   } catch (error) {
