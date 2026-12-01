@@ -1,11 +1,17 @@
 {
-  "versao": "1.66.1",
-  "build": 111,
-  "versao_app": "1.66.0",
+  "versao": "1.67.0",
+  "build": 112,
+  "versao_app": "1.67.0",
   "notas": [
-    "Troca ajustes pela aba mais com páginas curtas e avisos por tipo"
+    "Adiciona o campo de dados Treino com o plano do dia no relógio"
   ],
   "historico": [
+    {
+      "versao": "1.67.0",
+      "notas": [
+        "Adiciona o campo de dados Treino com o plano do dia no relógio"
+      ]
+    },
     {
       "versao": "1.66.0",
       "notas": [
@@ -60,14 +66,6 @@
       "versao": "1.60.1",
       "notas": [
         "Refaz os treinos de hoje em diante quando mudam as regras de prescrição"
-      ]
-    },
-    {
-      "versao": "1.60.0",
-      "notas": [
-        "Evolução por zona no card zonas e ritmos, strides no VO2 e aviso de troca na véspera do longão",
-        "Limiar de FC e FC máxima saem das amostras das corridas",
-        "Zonas e ritmos saem do limiar contínuo, sem a meta"
       ]
     }
   ]
