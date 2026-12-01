@@ -24,6 +24,10 @@ struct TrainerSendStore {
         ledger().orphans
     }
 
+    func addOrphan(_ workoutId: Int64) {
+        update { $0.orphans = Array(Set($0.orphans + [workoutId])).sorted() }
+    }
+
     func clearOrphan(_ workoutId: Int64) {
         update { $0.orphans.removeAll { $0 == workoutId } }
     }
@@ -42,7 +46,6 @@ struct TrainerSendStore {
         var merged = Self.merged(local: ledger(), remote: remote)
         merged = pruned(merged)
         write(merged)
-        adoptDayAdjust(merged)
         IncludedHeatStore(defaults: defaults).absorb(merged.entries.compactMapValues(\.record))
         CoursedRunStore(defaults: defaults).absorb(merged.entries.compactMapValues(\.record))
         return merged
@@ -68,14 +71,6 @@ struct TrainerSendStore {
         let active = Set(result.entries.values.compactMap { $0.record?.workoutId })
         result.orphans = Array(Set(result.orphans + lost).subtracting(active)).sorted()
         return result
-    }
-
-    private func adoptDayAdjust(_ ledger: TrainerSendLedger) {
-        let today = Day.today(now: now())
-        guard let remote = ledger.entries[C.runKeyPrefix + today.iso]?.record?.dayAdjust, remote.day == today else { return }
-        let local = TrainerDayAdjustStore(defaults: defaults)
-        if let current = local.load(day: today), current.computedAt >= remote.computedAt { return }
-        local.save(remote)
     }
 
     func settings() -> TrainerSendSettings {

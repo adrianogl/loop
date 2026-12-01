@@ -93,24 +93,6 @@ enum TrainerSendBuilder {
         return item
     }
 
-    static func runItem(
-        _ workout: TrainerWorkout, entries: DayAdjustEntries?, thresholdHeartRate: Int? = nil, maxHeartRate: Int? = nil, course: ResolvedCourse? = nil
-    ) -> TrainerSendItem? {
-        guard let plain = runItem(workout, thresholdHeartRate: thresholdHeartRate, maxHeartRate: maxHeartRate, course: course) else { return nil }
-        guard let entries, entries.day == workout.day else { return plain }
-        let result = TrainerDayAdjust.adjust(workout, entries: entries)
-        var item = plain
-        if case let .adjusted(change) = result,
-           let adjusted = runItem(change.workout, thresholdHeartRate: thresholdHeartRate, maxHeartRate: maxHeartRate, course: course) {
-            item = adjusted
-            item.dayAdjustSeconds = change.seconds
-        }
-        item.dayAdjust = entries
-        item.heatShare = TrainerDayAdjust.includedHeatShare(result, entries: entries)
-        item.planSignature = plain.signature
-        return item
-    }
-
     static func strengthItem(_ workout: GeneratedStrengthWorkout, sessionId: UUID, day: Day) -> TrainerSendItem? {
         let title = TrainerStrengthText.focusName(workout.group)
         guard !workout.exercises.isEmpty,

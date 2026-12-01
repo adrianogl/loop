@@ -181,27 +181,40 @@ import TrainingCore
         #expect(TrainerSendText.errorReason(GarminAccountError.unexpectedResponse(status: 400)) == "o Garmin recusou (código 400)")
     }
 
-    @Test func doesNotCreateWhenTheOldVersionCouldNotBeRemoved() async {
+    @Test func keepsTheOldVersionWhenCreatingFails() async {
         let store = TrainerSendStore(defaults: UserDefaults(suiteName: "sender-\(UUID())")!)
         let changed = item("novo")
         let previous = TrainerSentRecord(workoutId: 10, signature: "antigo", day: day.iso, kind: .strength)
         store.record(previous, key: changed.key)
-        var created = 0
-        let result = await TrainerSender.send([changed], stale: [], store: store, create: { _ in created += 1; return 20 }, remove: { _ in throw Failure() })
-        #expect(created == 0)
-        #expect(result.failed == 1)
+        var removed: [Int64] = []
+        let result = await TrainerSender.send([changed], stale: [], store: store, create: { _ in throw Failure() }, remove: { removed.append($0) })
+        #expect(removed.isEmpty)
+        #expect(result.failed == 1 && result.sent == 0)
         #expect(store.records()[changed.key] == previous)
     }
 
-    @Test func replacesTheOldVersionAfterRemovingIt() async {
+    @Test func createsTheNewVersionBeforeRemovingTheOld() async {
         let store = TrainerSendStore(defaults: UserDefaults(suiteName: "sender-\(UUID())")!)
         let changed = item("novo")
         store.record(TrainerSentRecord(workoutId: 10, signature: "antigo", day: day.iso, kind: .strength), key: changed.key)
-        var removed: [Int64] = []
-        let result = await TrainerSender.send([changed], stale: [], store: store, create: { _ in 20 }, remove: { removed.append($0) })
-        #expect(removed == [10])
+        var calls: [String] = []
+        let result = await TrainerSender.send(
+            [changed], stale: [], store: store, create: { _ in calls.append("create"); return 20 }, remove: { calls.append("remove \($0)") }
+        )
+        #expect(calls == ["create", "remove 10"])
         #expect(result == TrainerSendResult(sent: 1, removed: 0, failed: 0))
         #expect(store.records()[changed.key]?.workoutId == 20)
+        #expect(store.orphans().isEmpty)
+    }
+
+    @Test func oldVersionThatFailsToBeRemovedBecomesOrphan() async {
+        let store = TrainerSendStore(defaults: UserDefaults(suiteName: "sender-\(UUID())")!)
+        let changed = item("novo")
+        store.record(TrainerSentRecord(workoutId: 10, signature: "antigo", day: day.iso, kind: .strength), key: changed.key)
+        let result = await TrainerSender.send([changed], stale: [], store: store, create: { _ in 20 }, remove: { _ in throw Failure() })
+        #expect(result == TrainerSendResult(sent: 1, removed: 0, failed: 0))
+        #expect(store.records()[changed.key]?.workoutId == 20)
+        #expect(store.orphans() == [10])
     }
 }
 

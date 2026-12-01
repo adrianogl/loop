@@ -73,17 +73,10 @@ struct TodayLoad: Sendable, Codable {
     let hotSessions: Int
 }
 
-struct DayAdjustNotice: Equatable {
-    let title: String
-    let text: String
-    let chips: [String]
-}
-
-struct DayAdjustDisplay: Equatable {
-    let steps: [PlannedStep]
-    let original: [PlannedStep]?
-    let notice: DayAdjustNotice?
-    let fallback: String?
+struct TodayWorkoutContext: Equatable {
+    let readiness: String?
+    let weatherTitle: String?
+    let weather: String?
 }
 
 struct WeekRun: Identifiable, Equatable, Sendable, Codable {

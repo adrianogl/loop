@@ -24,67 +24,23 @@ A análise roda só no app, no pacote `Packages/TrainingKit` (módulos `WorkoutA
 
 Testes: `MetricsTests/ReadinessTests.swift`, `ReadinessBreakdownTests.swift`, `InsightsTests/MissingNightTests.swift`.
 
-### Ajuste para hoje
+### Treino de hoje
 
-O card "Treino de hoje" recalcula o ritmo de cada passo ativo que tem pace-alvo. Passo de aquecimento, trote e descanso não mudam. A conta sai de três fatores, somados em s/km, em `Insights/DayAdjust.swift`.
+O card "Treino de hoje" mostra o treino prescrito, sem mexer no pace nem na distância. Clima e prontidão não mudam o treino que vai para o relógio: entram só na análise da corrida feita (seção "Nota do treino").
 
-| Fator | Regra | Constante |
-| --- | --- | --- |
-| Prontidão ≥ 70 | sem ajuste | `DayAdjustConstants.readinessSteps` |
-| Prontidão 60 a 69 | + 3 s/km | `readinessSteps` |
-| Prontidão 50 a 59 | + 6 s/km, e encurta o treino (tabela abaixo) | `readinessSteps`, `shortenShare` |
-| Prontidão abaixo de 50 | sem faixa: o card mostra a frase de descanso | `restBelow` |
-| Calor | `WeatherAdjustment.heatShare(temperatura + sol, ponto de orvalho, aclimatação)` × pace médio do bloco, arredondado. O sol vem da radiação prevista para a hora. A aclimatação conta as corridas quentes dos últimos 14 dias (`hotSessions`). Abaixo de 3 s/km no bloco, o calor é ignorado; se nenhum bloco chega a 3 s/km, o calor não entra como motivo | `WeatherAdjustment`, `RunWeatherConstants.minimumHeatSeconds` |
-| Perna pesada no dia anterior | + 3 s/km em qualquer treino | `heavyLegsSeconds` |
-
-A perna pesada vem de `StrengthModel.legDay`, com uma sessão de força feita ontem. Conta quando a sessão casa com um treino conhecido do MFIT com pelo menos 50% das séries em perna, ou quando o treino de força planejado para ontem era de perna pesada: do treinador com foco pernas moderada ou pesada, ou corpo inteiro pesada (`TrainerModel.plannedLegs`), ou o treino do Claude aplicado para ontem com perna pesada (`ClaudeStrengthValidator.isHeavyLegs`).
-
-| Tipo | Encurtamento com prontidão 50 a 59 |
-| --- | --- |
-| Intervalado | uma repetição a menos. Sem grupo de repetição, sai o último bloco ativo e a recuperação antes dele; bloco ativo único não é cortado |
-| Contínuo | 20% mais curto |
-| Longão | último bloco 20% mais curto |
-
-O tipo vem de `PlanText.shape`: intervalado tem repetição ou mais de um bloco ativo; longão não é intervalado e o nome fala em longão ou a distância chega a 14 km (`isLongRun`); contínuo é o resto.
-
-- O ajuste mostrado e o teto de 15 s/km (`maximumSeconds`) usam o bloco mais ajustado. Acima do teto, o card mostra a frase de troca.
-- O horário do clima é a hora habitual daquele treino (`UsualHour`): no longão, a mediana da hora de saída dos longões (15 km ou 75 min) das últimas 8 semanas, se houver pelo menos 3; senão, a mediana das corridas do mesmo tipo de dia (dia útil nos últimos 30 dias, fim de semana nas últimas 8 semanas), com pelo menos 2; senão, a de todas as corridas dos últimos 30 dias; sem corrida, 7h. A mediana é a de baixo com número par. Usa a hora mais próxima com previsão. A notificação da manhã usa a mesma hora.
-- Sem previsão, ou sem ponto de orvalho na hora escolhida, o calor não entra e o motivo aparece como "sem previsão do tempo".
-- O card mostra a faixa nova com "era …", o aviso "Ajuste para hoje · +N s/km nos tiros/no ritmo/no longão" e um chip por motivo. Sem mudança, não há aviso. A sugestão própria do treinador por prontidão tem prioridade.
-- A notificação da manhã acrescenta, antes da linha de força, algo como "Tiros em 4:10–4:18 por calor e prontidão.". Usa o mesmo treino do card: o primeiro treino do dia que ainda não foi feito (`TodayWorkoutPicker.pending`). Só entra quando o aviso é enviado e espera no máximo 5 s pela previsão. Se o app for aberto durante a espera, o aviso não sai.
-- Quando o treinador mudou o treino de hoje entre 22h e 7h, a linha da corrida começa com "Treino de hoje mudou:" e segue com a linha do ajuste ou, sem ela, o treino novo. Nesse caso não sai push separado (`TrainerChangeNotifier.morningLine`, regra em `prescricao.md`).
-
-Frases de troca e de descanso:
-
-- **Troca** (ajuste acima de 15 s/km): "O pace subiria mais de 15 s/km por <motivos>: troque por rodagem leve em Z1–Z2 ou descanse.", com os motivos na mesma ordem da notificação ("por calor e prontidão") e os chips embaixo.
-- **Descanso** (prontidão abaixo de 50), por tipo de treino:
-
-| Prontidão abaixo de 50 | Contínuo | Intervalado | Longão |
-| --- | --- | --- | --- |
-| Frase | encurtar e ficar em Z1–Z2, ou descansar | trocar por rodagem leve em Z1–Z2, ou descansar | trocar o longão por rodagem leve em Z1–Z2, ou descansar |
-
-#### Pace do dia no relógio
-
-Com "Corrida do treinador" ligado e relógio Garmin conectado, o relógio recebe o mesmo ajuste do card. Treino da assessoria e Apple Watch continuam como acima.
-
-- De manhã, no sync em segundo plano, e no fim de cada sync com o app aberto, o app grava as entradas do ajuste de hoje: prontidão, temperatura, orvalho e sol da previsão na hora habitual, corridas quentes, perna pesada, hora e origem (`DayAdjustEntries`, `TrainerDayAdjustStore`). Isso roda antes do envio automático, que troca o treino de hoje no relógio pelo treino ajustado (`TrainerDayAdjust`). Os fatores, o teto de 15 s/km, o descanso abaixo de 50 e o encurtamento com 50 a 59 são os mesmos do card (`DayAdjust.factors`, `DayAdjust.decide`). Passos ativos são blocos e ritmo (`work`, `steady`); aquecimento, trote, desaquecimento e descanso não mudam. No longão o pace muda do mesmo jeito; o "1 km a menos" do card "Calor no longão" fica só na tela.
-- Troca, descanso ou nenhum ajuste: o relógio recebe o plano como está.
-- Regra dos 3 s/km: uma entrada nova da hora habitual só substitui a de hoje quando o total muda 3 s/km ou mais, ou quando muda o encurtamento, a troca ou o descanso. Sem previsão, fica a entrada que já existe. Entrada com origem "agora" não é trocada pelo sync. A sugestão própria do treinador por prontidão apaga a entrada e o plano vai como está.
-- O registro do envio (`TrainerSentRecord`) guarda as entradas usadas, a fração de calor incluída no alvo e o título enviado. Ele sincroniza entre iPhone e iPad pelo ledger do envio e é a fonte das entradas de hoje: uma entrada local só vale no lugar da do registro quando é mais nova e muda o relógio pela regra dos 3 s/km, ou quando veio do "Vou correr agora". Ledger remoto com entradas mais novas substitui as locais. Com os dois aparelhos na mesma versão, os dois montam o mesmo treino e nenhum reenvia.
-- Quando o treino de hoje no Garmin é o que o app enviou com essas entradas, o card mostra o que está no relógio sem ajustar de novo, com "era …" do plano, o aviso e os chips das entradas guardadas e a linha "No relógio desde 6h05 · clima das 7h".
-- Se o ajuste com a previsão da hora atual mudar 3 s/km ou mais (ou mudar encurtamento ou troca) em relação ao do relógio, o card mostra o botão "Vou correr agora · clima das <HH>h". O toque grava as entradas com origem "agora" e envia só o treino de hoje. O botão mostra o ajuste total que vai para o relógio ("· +13 s/km").
-- Treinos › dia de hoje mostra o mesmo bloco (linha do relógio e botão de agora) e, embaixo, "Vai correr mais tarde?": até 3 horas depois da atual e até as 21h, com a hora que está no relógio fixa e o resto pelas de menor ajuste. Cada hora mostra o pace do bloco principal e o ajuste. "Enviar para as <h>h" recalcula com a previsão daquela hora, mantendo prontidão, perna pesada e corridas quentes do envio, grava com origem "agora" (o sync não troca) e envia só o treino de hoje. Com a hora e o ajuste iguais aos do relógio, o botão fica desligado (`DayAdjustWatchRules.laterOptions`, `DayAdjustWatchPanel`).
-- A notificação da manhã usa as mesmas entradas gravadas, então a linha bate com o relógio.
-- Em Treinos, a linha de hoje e o dia de hoje mostram o pace ajustado; o dia mostra "Ajuste do dia · +N s/km · era …". Os outros dias seguem com o pace do plano. Em "Enviar ao Garmin", o treino de hoje que mudou só pelo ajuste mostra "Ajuste do dia: +N s/km".
+- Embaixo do treino, uma caixa mostra "Prontidão" com a nota de hoje e "Clima às <h>h" com temperatura e ponto de orvalho da previsão ("25 °C · orvalho 21°"), seguida de "Calor e prontidão entram na análise do treino." (`TodayWorkoutContextBuilder`). Cada item some sem dado; sem os dois, a caixa some.
+- A hora do clima é a hora habitual daquele treino (`UsualHour`): no longão, a mediana da hora de saída dos longões (15 km ou 75 min) das últimas 8 semanas, se houver pelo menos 3; senão, a mediana das corridas do mesmo tipo de dia (dia útil nos últimos 30 dias, fim de semana nas últimas 8 semanas), com pelo menos 2; senão, a de todas as corridas dos últimos 30 dias; sem corrida, 7h. A mediana é a de baixo com número par. Usa a hora mais próxima com previsão.
+- Prontidão abaixo de 50 não troca o treino nem mostra botão: a caixa só mostra a nota.
+- O aviso da manhã não traz linha de pace. Quando o treinador mudou o treino de hoje entre 22h e 7h, ele traz "Treino de hoje mudou:" com o treino novo (`TrainerChangeNotifier.morningLine`, regra em `prescricao.md`).
 
 ### Melhor horário no detalhe do treino planejado
 
-- Cada hora do card mostra quanto o calor tira do ritmo, pela mesma conta do ajuste do dia: fração de calor da hora (temperatura, orvalho, sol e corridas quentes) × pace de referência, zerada abaixo de 3 s/km (`PlannedHourHeat`, `DayAdjust.heatOffset`). Cor: até 4 s no acento, 5 a 11 s em laranja, 12 s ou mais em vermelho.
+- Cada hora do card mostra quanto o calor tira do ritmo: fração de calor da hora (`WeatherAdjustment.heatShare` com temperatura, orvalho, sol e corridas quentes dos últimos 14 dias) × pace de referência, zerada abaixo de 3 s/km (`PlannedHourHeat`, `HeatPace.offset`). Cor: até 4 s no acento, 5 a 11 s em laranja, 12 s ou mais em vermelho.
 - Pace de referência: o meio do primeiro alvo de pace ativo; sem alvo, a média dos treinos parecidos; sem eles, a faixa leve do treinador. Hora sem ponto de orvalho fica sem número.
 - A comparação é entre o mais fresco e a hora de saída de agora (hoje) ou a hora mais quente da lista (outro dia). Com diferença de 3 s/km ou mais, a nota diz "Sair às 20h em vez das 12h poupa N s/km na mesma FC." e, se o treino tem alvo de pace, aparecem as linhas "Principal às <h>h" com o pace somado. Sem número em nenhuma hora, a nota volta ao "5 a 10 s/km" genérico.
 - O aviso "Calor e umidade" usa a mesma conta na hora quente: "aceite 8 s/km mais lento". Abaixo de 3 s/km diz "menos de 3 s/km"; sem orvalho ou sem pace de referência, "5 a 10 s/km".
 
-Arquivos: `Insights/DayAdjust.swift`, `Insights/TrainerDayAdjust.swift`, `App/Today/DayAdjustText.swift`, `App/Today/TodayConstants.swift`, `App/Trainer/DayAdjust/`, `App/Workouts/Planned/PlannedHourHeat.swift`, `App/Workouts/Planned/PlannedHoursCard.swift`. Testes: `InsightsTests/DayAdjustTests.swift`, `InsightsTests/TrainerDayAdjustTests.swift`, `AppTests/DayAdjustTextTests.swift`, `AppTests/DayAdjustWatchTests.swift`, `AppTests/PlanAdjustTests.swift`.
+Arquivos: `Insights/HeatPace.swift`, `App/Today/TodayWorkoutContextBuilder.swift`, `App/Today/TodayConstants.swift`, `App/Workouts/Planned/PlannedHourHeat.swift`, `App/Workouts/Planned/PlannedHoursCard.swift`. Testes: `InsightsTests/HeatPaceTests.swift`, `AppTests/TodayWorkoutCardSnapshotTests.swift`, `AppTests/IncludedHeatTests.swift`, `AppTests/PlanAdjustTests.swift`.
 
 ## Limiar e FC máxima
 
@@ -188,7 +144,7 @@ Arquivos: `TrainingCore/RunWeather*.swift`, `WorkoutAnalysis/WeatherBlocks.swift
 | Calor | cresce com a temperatura e com o ponto de orvalho, sem ajuste até 20 °C somados e até 10% (veja a tabela abaixo). Internamente a régua é a soma em °F (`heatBands`), interpolada | `RunWeatherConstants.heatBands`, `HEAT.bands` |
 | Frio | só a temperatura, de 5 °C para baixo: 0 °C 0,5%; −5 °C 1%; −10 °C ou menos 2% | `coldBands` |
 | Equivalente em clima ameno | ritmo ÷ (1 + ajuste) | `WeatherAdjustment.mildPace` |
-| Bloco com alvo de ritmo | mais lento que o alvo, mas dentro dele no equivalente em clima ameno, conta como no alvo e gera "Ritmo mais lento pelo calor" (ou "pelo frio") no grupo esperado. Mais rápido continua fora do alvo. Quando o alvo do relógio já tinha o calor do pace do dia, o resgate usa só a diferença: fator medido menos fator incluído, no mínimo zero, e só nos blocos ativos. O fator do bloco para custo e comparação continua o medido inteiro. O calor incluído vale só para a primeira corrida do dia cujo nome de treino bate com o título enviado (`WorkoutTitle.comparisonKey`); outra corrida do dia fica com 0. O valor fica guardado por conta (`IncludedHeatStore`), então a nota não muda quando o ledger apaga o registro | `adjustForWeather(includedHeat:)`, `IncludedHeatStore` |
+| Bloco com alvo de ritmo | mais lento que o alvo, mas dentro dele no equivalente em clima ameno, conta como no alvo e gera "Ritmo mais lento pelo calor" (ou "pelo frio") no grupo esperado. Mais rápido continua fora do alvo. Quando o alvo enviado ao relógio já tinha calor (envios antigos, de quando o app ajustava o pace do dia), o resgate usa só a diferença: fator medido menos fator incluído, no mínimo zero, e só nos blocos ativos. O fator do bloco para custo e comparação continua o medido inteiro. O calor incluído vale só para a primeira corrida do dia cujo nome de treino bate com o título enviado (`WorkoutTitle.comparisonKey`); outra corrida do dia fica com 0. O valor fica guardado por conta (`IncludedHeatStore`), então a nota não muda quando o ledger apaga o registro. Envio novo grava fração 0 | `adjustForWeather(includedHeat:)`, `IncludedHeatStore` |
 | Deriva cardíaca | com calor de pelo menos 2%, sai de atenção e vai para esperado, citando os graus | `driftHeatFactor` |
 | Zona acima | com calor de pelo menos 3%, o limite do aquecimento e do desaquecimento sobe de Z3 para Z4 | `zoneHeatFactor` |
 | Perda de ritmo | com calor de pelo menos 3%, o texto cita o calor | `fadeHeatFactor` |
@@ -393,7 +349,7 @@ O e-mail da semana leva a análise da semana fechada em até quatro seções, mo
 - **Status do dia:** o mesmo do card Semana do Hoje (`WeeklyReportBuilder`). Feito (≥ 90% do km planejado do dia), parcial (abaixo disso), faltou (planejado sem corrida antes do dia da publicação), a fazer (`upcoming`: planejado sem corrida no dia da publicação ou depois, como o domingo quando a semana fecha no sábado), folga e extra (corrida em dia sem planejado). Dia a fazer não aparece em "O que não fechou" e o km dele sai do planejado na conta do volume (90% e "Faltaram X km").
 - **Força da semana fechada:** cada atividade de força casa com no máximo uma sessão planejada. Primeiro com uma sessão do mesmo dia; a que sobra casa com a sessão pendente mais próxima da semana, e o feito mostra o dia em que foi ("qui · 40 min · FC 98"). Sessão sem atividade no dia da publicação ou depois fica a fazer (`upcoming`) e não conta como não feita. O resumo, a análise e o `closed.strength` usam essa mesma contagem.
 - **O que foi bem:** volume com ≥ 90% do planejado ("Corrida quase completa: 66,6 de 68 km", ou "Volume completo" a partir de 100%), com "e as N corridas feitas" quando o número de corridas alcança o planejado; sem plano, o total e o número de corridas. Limiar e VO2 com status feito ficam "no alvo". Longão feito. Melhor nota da semana com o tipo e o dia. Força completa quando todas as sessões planejadas tiveram atividade de força no dia.
-- **O que não fechou:** "Nenhuma corrida na semana" sem corrida. Dias que faltaram, pelo tipo e dia. Longão parcial ("parou no km X") e outro dia parcial com feito e planejado. Calor: o dia parcial ou de longão com maior custo de calor, quando o custo passa de `RunWeatherConstants.minimumHeatSeconds`. O custo é o mesmo do ajuste do dia (`WeatherAdjustment.effect` da corrida, com aclimatação, aplicado ao pace médio por `DayAdjust.heatOffset`). Volume abaixo de 90% do planejado só aparece quando nenhum dia faltou. Força: quantas sessões planejadas ficaram sem atividade.
+- **O que não fechou:** "Nenhuma corrida na semana" sem corrida. Dias que faltaram, pelo tipo e dia. Longão parcial ("parou no km X") e outro dia parcial com feito e planejado. Calor: o dia parcial ou de longão com maior custo de calor, quando o custo passa de `RunWeatherConstants.minimumHeatSeconds`. O custo é `WeatherAdjustment.effect` da corrida, com aclimatação, aplicado ao pace médio por `HeatPace.offset`. Volume abaixo de 90% do planejado só aparece quando nenhum dia faltou. Força: quantas sessões planejadas ficaram sem atividade.
 - **Carga e recuperação:** prontidão média dos dias da semana, HRV média da semana contra a faixa equilibrada do Garmin (`hrvBalancedLow`–`hrvBalancedUpper` do último dia que tem a faixa), sono médio das noites com sono registrado. Carga aguda: soma da carga de treino (`activityTrainingLoad`) da semana contra a da semana anterior; variação abaixo de 3% é "estável". O ACWR no domingo (`acuteChronicRatio`) fica "dentro do limite" até 1,3, o mesmo limite de `signalLoadRatio` da semana leve por sinais. Dado que falta tira só a frase dele.
 - **O que muda na semana N de T:** (T = semanas do plano) o resumo da versão do plano criada no fechamento, quando ela mudou treinos; o volume da semana nova contra o planejado da fechada ("sobe para", "desce para", ou "se mantém em" com diferença abaixo de 0,5 km); e o longão quando o título muda.
 

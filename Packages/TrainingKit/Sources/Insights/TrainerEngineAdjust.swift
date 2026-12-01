@@ -9,7 +9,7 @@ extension TrainerEngine {
         _ plan: TrainerPlan, history: TrainerHistory, today: Day, now: Date, trigger: TrainerTrigger
     ) -> TrainerPlan {
         switch trigger {
-        case .created:
+        case .created, .readiness:
             return plan
         case .request(let request) where request.category == .goalChanged || request.category == .other:
             return recreate(plan, history: history, today: today, now: now, request: request)
@@ -26,8 +26,6 @@ extension TrainerEngine {
             return adjustSkeleton(toggled, history: history, today: today, now: now, trigger: trigger)
         case .edited(let edit):
             return edit.days.isEmpty ? applyEdit(plan, edit: edit, history: history, today: today, now: now) : plan
-        case .readiness(let day, let score):
-            return applyReadiness(plan, day: day, score: score, history: history, today: today, now: now)
         case .longModeChanged:
             var toggled = plan
             toggled.longMode = plan.longMode == .blocks ? .continuous : .blocks
@@ -133,8 +131,7 @@ extension TrainerEngine {
             guard let week = plan.weeks.first(where: { $0.index == index }) else { return plan }
             let days = (0..<C.daysPerWeek).map { week.start.adding(days: $0) }
             found = findings(
-                workouts: plan.workouts.filter { days.contains($0.day) }, plan: plan, history: history, today: today,
-                readinessDays: days, weekly: true
+                workouts: plan.workouts.filter { days.contains($0.day) }, plan: plan, history: history, today: today
             )
             found.signals = signals(plan: plan, history: history, week: week)
             decision = signalDecision(plan: plan, closed: week, signals: found.signals)
@@ -143,8 +140,7 @@ extension TrainerEngine {
             processed += history.runs.filter { days.contains($0.day) }.map(\.activityId)
         case .workout(let id, let day):
             found = findings(
-                workouts: plan.workouts.filter { $0.day == day }, plan: plan, history: history, today: today,
-                readinessDays: [day], weekly: false
+                workouts: plan.workouts.filter { $0.day == day }, plan: plan, history: history, today: today
             )
             longScope = plan.workouts.filter { $0.day == day }
             rebuildFrom = (plan.weeks.first { $0.start == day.weekStart }?.index ?? currentIndex) + 1
@@ -152,7 +148,7 @@ extension TrainerEngine {
             checkedDay = day
         case .request(let value):
             request = value
-            found.lowReadiness = value.category == .fatigue
+            found.fatigue = value.category == .fatigue
         case .strengthChanged, .longModeChanged:
             break
         case .lightWeek(let day):
@@ -173,7 +169,7 @@ extension TrainerEngine {
             adjustment.holdProgression = true
             adjustment.longCap = found.longReduced ? planned - C.longReduceMeters : planned
         }
-        if found.lowReadiness { adjustment.volumeScale = C.readinessScale }
+        if found.fatigue { adjustment.volumeScale = C.fatigueScale }
         let nextStart = plan.weeks.first { $0.index == rebuildFrom }?.start
         switch decision {
         case .early(let kind):
@@ -266,10 +262,9 @@ extension TrainerEngine {
             reasons.volume = text
             sentences.append(text)
         }
-        if found.lowReadiness {
-            let text = found.readiness.map { T.lowReadiness($0) } ?? T.fatigueSummary
-            reasons.volume = text
-            sentences.append(text)
+        if found.fatigue {
+            reasons.volume = T.fatigueSummary
+            sentences.append(T.fatigueSummary)
         }
         if let decision {
             let text = T.signalWeek(found.signals, early: decision != .calm)

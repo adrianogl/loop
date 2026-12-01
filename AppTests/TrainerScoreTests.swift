@@ -50,13 +50,4 @@ import TrainingCore
         #expect(TrainerText.scoreboardLong(board) == "Longão em blocos fechou")
         #expect(TrainerText.scoreboardRow(board) == "S2 · 63/65 km · 3/4 no alvo · −18 s")
     }
-
-    @Test func formatsReadinessSuggestion() {
-        let factor = TrainerReadinessFactor(name: "sono", value: 61)
-        let swap = TrainerReadinessSuggestion(day: monday, score: 42, factor: factor, workoutTitle: "VO2 máx 5 × 1 km", swapDay: monday.adding(days: 1))
-        let keep = TrainerReadinessSuggestion(day: monday, score: 42, factor: nil, workoutTitle: "Longão 20 km", swapDay: nil)
-
-        #expect(TrainerText.readinessSuggestionText(swap) == "Prontidão 42 com sono 61. Sugestão: rodagem leve de 8 km hoje e VO2 máx 5 × 1 km amanhã.")
-        #expect(TrainerText.readinessSuggestionText(keep) == "Prontidão 42. Sugestão: rodagem leve de 8 km hoje e manter o resto da semana.")
-    }
 }

@@ -246,10 +246,6 @@ enum TrainerEngineText {
         "O \(kindName(miss.kind).lowercased()) de \(date(miss.day)) ficou fora do alvo em \(miss.total - miss.onTarget) de \(miss.total) trechos. O próximo desce uma etapa e a recuperação sobe 200 m."
     }
 
-    static func lowReadiness(_ value: Double) -> String {
-        "A prontidão no dia do treino foi \(Int(value.rounded())). O volume da próxima semana cai 10%."
-    }
-
     static func weekClosed(_ index: Int) -> String {
         "A semana \(index) fechou dentro do planejado. O plano segue o esqueleto."
     }
@@ -554,20 +550,6 @@ extension TrainerEngineText {
 
     static func longContinuousRule(_ meters: Double) -> String {
         "Etapa \(TrainerEngineConstants.longStageCount) de \(TrainerEngineConstants.longStageCount): contínuo, \(kilometers(meters))."
-    }
-}
-
-extension TrainerEngineText {
-    static func readinessReason(_ score: Int) -> String { "Trocado pela prontidão (\(score))." }
-
-    static func readinessEasyRationale(_ score: Int) -> String {
-        "Prontidão \(score) hoje: rodagem leve no lugar do treino forte."
-    }
-
-    static func readinessSummary(_ score: Int, swapped: Bool) -> String {
-        swapped
-            ? "Prontidão \(score): rodagem leve hoje e o treino forte amanhã."
-            : "Prontidão \(score): rodagem leve hoje, o resto da semana fica como está."
     }
 }
 

@@ -270,7 +270,7 @@ import WorkoutAnalysis
             currentRuns: reportRuns(context: context, start: today.weekStart),
             signals: signals(context: context, today: today),
             goals: (try? goalSnapshots(context: context, today: today)) ?? [],
-            recentRuns: DayAdjustText.usualRuns(recent),
+            recentRuns: UsualHourText.usualRuns(recent),
             hotSessions: ActivityRecord.hotSessions(before: .now, among: recent)
         )
     }

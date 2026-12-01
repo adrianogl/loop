@@ -36,24 +36,27 @@ enum TrainerSender {
         }
         let records = store.records()
         for item in items where TrainerSendBuilder.status(item, records: records) != .current {
+            let id: Int64
             do {
-                if let previous = records[item.key] {
-                    try await remove(previous.workoutId)
-                    store.remove(key: item.key)
-                }
-                let id = try await create(item)
-                store.record(
-                    TrainerSentRecord(
-                        workoutId: id, signature: item.signature, day: item.day.iso, kind: item.kind,
-                        dayAdjust: item.dayAdjust, heatShare: item.heatShare, title: item.kind == .run ? item.title : nil,
-                        courseId: item.courseId, courseTargets: item.courseTargets
-                    ),
-                    key: item.key
-                )
-                result.sent += 1
+                id = try await create(item)
             } catch {
                 result.failed += 1
                 if result.firstError == nil { result.firstError = TrainerSendText.errorReason(error) }
+                continue
+            }
+            let isRun = item.kind == .run
+            store.record(
+                TrainerSentRecord(
+                    workoutId: id, signature: item.signature, day: item.day.iso, kind: item.kind, heatShare: isRun ? 0 : nil,
+                    title: isRun ? item.title : nil, courseId: item.courseId, courseTargets: item.courseTargets
+                ),
+                key: item.key
+            )
+            result.sent += 1
+            guard let previous = records[item.key]?.workoutId, previous != id else { continue }
+            store.addOrphan(previous)
+            if (try? await remove(previous)) != nil {
+                store.clearOrphan(previous)
             }
         }
         IncludedHeatStore(defaults: store.defaults).absorb(store.records())

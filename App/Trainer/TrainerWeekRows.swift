@@ -26,10 +26,7 @@ struct TrainerWeekRows: View {
             case .planned(let row):
                 VStack(spacing: DSSpacing.s1) {
                     NavigationLink(value: TrainerRoute.day(row.id)) {
-                        TrainerDayRowView(
-                            row: row, isToday: row.workout.day == currentDay,
-                            adjusted: row.run == nil ? app.trainer.dayAdjusted(row.workout)?.workout : nil
-                        )
+                        TrainerDayRowView(row: row, isToday: row.workout.day == currentDay)
                     }
                     .buttonStyle(.cardLink)
                     if case .moved = row.postponed, let postpone = app.trainer.restorableLong(week: row.workout.day) {

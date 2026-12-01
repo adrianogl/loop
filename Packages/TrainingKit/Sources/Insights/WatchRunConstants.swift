@@ -4,11 +4,9 @@ public enum WatchRunConstants {
     public static let version = 1
     public static let maximumSteps = 80
     public static let maximumRing = 40
-    public static let maximumHeatHours = 12
     public static let maximumStepMeters = 50_000
     public static let maximumStepSeconds = 7_200
     public static let paceRange = 120...900
-    public static let deltaLimit = 60
     public static let zoneRange = 0...5
     public static let labelMaxLength = 14
     static let longLabel = "LONGÃO"

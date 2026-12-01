@@ -32,7 +32,6 @@ struct TrainerSentRecord: Codable, Equatable {
     let signature: String
     let day: String
     let kind: TrainerSendKind
-    var dayAdjust: DayAdjustEntries?
     var heatShare: Double?
     var title: String?
     var courseId: String?
@@ -69,10 +68,6 @@ struct TrainerSendItem: Identifiable, Equatable {
     var runSteps: [PlannedRunStep] = []
     var strengthSeconds: Double?
     var isMFIT = false
-    var dayAdjust: DayAdjustEntries?
-    var dayAdjustSeconds: Int?
-    var heatShare: Double?
-    var planSignature: String?
     var courseId: String?
     var courseTargets: CourseAdjustment?
 
@@ -81,6 +76,11 @@ struct TrainerSendItem: Identifiable, Equatable {
     var signature: String {
         SHA256.hash(data: payload + Data((courseId ?? "").utf8)).map { String(format: "%02x", $0) }.joined()
     }
+}
+
+struct IncludedHeat: Codable, Equatable {
+    let share: Double
+    let title: String
 }
 
 struct TrainerSendFailure: Codable, Equatable {

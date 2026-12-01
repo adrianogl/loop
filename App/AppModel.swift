@@ -184,7 +184,6 @@ import WorkoutAnalysis
                 Task { await self.trainer.reloadRemoteStrengthPlan() }
                 self.trainer.reloadCourseLibrary()
                 Task { await self.claudeInbox.check() }
-                self.trainer.reloadKeptReadiness()
                 self.mfitAccount.reloadFromStore()
                 self.hasKey = self.currentKey() != nil
             }
@@ -520,7 +519,7 @@ import WorkoutAnalysis
         let nextWeek = WatchFaceBuilder.nextWeekText(plan: trainer.plan, today: day)
         let run = WatchFaceBuilder.run(
             plan: planned.first { $0.day == day.iso }, workout: trainer.plan?.workouts.first { $0.day == day },
-            record: TrainerSendStore().records()[TrainerSendConstants.runKeyPrefix + day.iso], weather: forecast, today: day
+            record: TrainerSendStore().records()[TrainerSendConstants.runKeyPrefix + day.iso], today: day
         )
         readiness.face = await Task.detached(priority: .utility) {
             WatchFaceBuilder.face(
@@ -650,36 +649,6 @@ import WorkoutAnalysis
         return MorningStrengthText.line(mfitTitle: mfit, trainer: generated)
     }
 
-    private func morningRunLine(_ summary: TodaySummary) async -> String? {
-        guard watchKind != .appleWatch, garminAccount.client != nil else { return nil }
-        return await MorningRunRace.run(timeout: TodayConstants.morningRunTimeout) { @MainActor [self] in
-            await buildMorningRunLine(summary)
-        }
-    }
-
-    private func buildMorningRunLine(_ summary: TodaySummary) async -> String? {
-        guard let client = garminAccount.client else { return nil }
-        let day = Day.today()
-        guard let plans = try? await PlannedWorkouts.fetch(client: client, from: day, through: day, ignoring: TrainerSendStore().settings().ignoredProviders),
-              !Task.isCancelled else { return nil }
-        let recent = TodayModel.recentRuns(context: container.mainContext)
-        guard let plan = DayAdjustText.pendingRun(plans, recent: recent, day: day) else { return nil }
-        if let workout = trainer.sentRun(planId: plan.id) {
-            await trainer.refreshDayAdjust(summary: summary)
-            guard !Task.isCancelled, let entries = trainer.todayEntries(for: workout) else { return nil }
-            return DayAdjustText.trainerMorning(TrainerDayAdjust.adjust(workout, entries: entries), plan: plan)
-        }
-        let forecast = await trainer.forecast(for: day)
-        guard !Task.isCancelled else { return nil }
-        let planned = trainer.plannedLegs(on: day.adding(days: -1))
-        let heavyLegs = StrengthModel.legDay(in: container.mainContext, planned: planned, before: day) != nil
-        let score = summary.readinessFromYesterday ? nil : summary.readiness?.score ?? nil
-        let suggestion = trainer.readinessSuggestion(score: score, factor: TrainerModel.lowestFactor(summary.readiness))
-        return DayAdjustText.morningLine(
-            plan: plan, score: score, forecast: forecast, recent: recent, heavyLegs: heavyLegs, showsAdvice: suggestion == nil
-        )
-    }
-
     private func handleMorningNotice(_ summary: TodaySummary, trigger: SyncTrigger) async {
         readinessComplete = MorningNotifier.hasNightData(summary)
         readinessDay = today()
@@ -687,13 +656,9 @@ import WorkoutAnalysis
         guard trigger != .workoutFinished else { return }
         guard trigger == .background else {
             await notifier.foregroundSyncFinished(summary: summary, now: .now)
-            if await trainer.refreshDayAdjust(summary: summary), watchKind == .garmin {
-                await trainer.autoSend(client: garminAccount.client)
-            }
             return
         }
-        await notifier.evaluate(summary: summary, now: .now, lastAppOpen: notifier.lastAppOpen, settings: notifier.settings, strengthLine: morningStrengthLine(), runLine: { await self.morningRunLine(summary) })
-        await trainer.refreshDayAdjust(summary: summary)
+        await notifier.evaluate(summary: summary, now: .now, lastAppOpen: notifier.lastAppOpen, settings: notifier.settings, strengthLine: morningStrengthLine())
     }
 
     private func updateProgress(_ fraction: Double) {

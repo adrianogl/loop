@@ -11,8 +11,6 @@ extension TrainerText {
     static let betaLabel = "Beta"
     static let noWorkoutLabel = "folga"
     static let scoreboardWeeks = "Semanas"
-    static let acceptReadiness = "Aceitar"
-    static let keepReadiness = "Manter"
     static let todayRestDay = "Folga hoje"
     static let todayDone = "feito ✓"
     static let minus = "−"
@@ -96,12 +94,5 @@ extension TrainerText {
         case nil: break
         }
         return text
-    }
-
-    static func readinessSuggestionText(_ suggestion: TrainerReadinessSuggestion) -> String {
-        let head = suggestion.factor.map { "Prontidão \(suggestion.score) com \($0.name) \($0.value)." } ?? "Prontidão \(suggestion.score)."
-        let light = "rodagem leve de \(TrainerConstants.readinessEasyKilometers) km hoje"
-        if suggestion.swaps { return "\(head) Sugestão: \(light) e \(suggestion.workoutTitle) amanhã." }
-        return "\(head) Sugestão: \(light) e manter o resto da semana."
     }
 }

@@ -74,7 +74,7 @@ struct NoticeInboxView: View {
 
     @ViewBuilder
     private var garminStatus: some View {
-        if let app, app.trainer.sendsToGarmin {
+        if let app, app.trainer.sendsToGarmin, StrengthPlanEndNotifier.runsOnPhone {
             NoticeGarminRow(pending: app.trainer.pendingGarminSends(), sending: app.trainer.isSendingToGarmin) {
                 Task { await app.sendPendingToGarmin() }
             }

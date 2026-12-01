@@ -82,31 +82,3 @@ public struct TrainerScoreboard: Sendable, Equatable, Identifiable {
         self.predictionMeters = predictionMeters
     }
 }
-
-public struct TrainerReadinessFactor: Sendable, Equatable {
-    public var name: String
-    public var value: Int
-
-    public init(name: String, value: Int) {
-        self.name = name
-        self.value = value
-    }
-}
-
-public struct TrainerReadinessSuggestion: Sendable, Equatable {
-    public var day: Day
-    public var score: Int
-    public var factor: TrainerReadinessFactor?
-    public var workoutTitle: String
-    public var swapDay: Day?
-
-    public var swaps: Bool { swapDay != nil }
-
-    public init(day: Day, score: Int, factor: TrainerReadinessFactor?, workoutTitle: String, swapDay: Day?) {
-        self.day = day
-        self.score = score
-        self.factor = factor
-        self.workoutTitle = workoutTitle
-        self.swapDay = swapDay
-    }
-}
