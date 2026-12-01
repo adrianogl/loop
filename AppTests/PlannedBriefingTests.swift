@@ -235,13 +235,13 @@ import WorkoutAnalysis
         #expect(briefing.hourPaces == [BestHourPace(hour: 20, seconds: 277, extra: 5), BestHourPace(hour: 12, seconds: 280, extra: 8)])
     }
 
-    @Test func hourHeatUsesSameOffsetAsDayAdjust() {
+    @Test func hourHeatUsesTheHeatPaceOffset() {
         let hour = HourlyWeather(hour: 18, temperature: 27, dewPoint: 20)
         let share = WeatherAdjustment.heatShare(temperature: 27, dewPoint: 20, hotSessions: 2)
 
         let heat = PlannedHourHeat.seconds([hour], pace: 285, hotSessions: 2)
 
-        #expect(heat[18] == DayAdjust.heatOffset(285, share: share))
+        #expect(heat[18] == HeatPace.offset(285, share: share))
     }
 
     @Test func hourHeatWithoutDewPointKeepsGenericNote() {

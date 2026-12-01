@@ -21,7 +21,6 @@ import TrainingCore
     private(set) var standaloneStrength: [TrainerStrengthSession] = []
     private(set) var strengthPlan: StrengthPlan?
     private(set) var dismissedMigrationPlanId: String?
-    private(set) var keptReadinessDay: String?
     private(set) var seenCycleEnd: Day?
     private(set) var keptDaysCycleEnd: Day?
     private(set) var cycleSummaries: [TrainerCycleSummary]
@@ -80,7 +79,6 @@ import TrainingCore
         self.changeNotifier = changeNotifier ?? TrainerChangeNotifier(defaults: defaults)
         self.heatNotifier = heatNotifier
         self.watchPendingNotifier = watchPendingNotifier
-        self.keptReadinessDay = defaults.string(forKey: TrainerConstants.readinessKeptDefaultsKey)
         self.dismissedMigrationPlanId = defaults.string(forKey: StrengthPlanUIConstants.migrationDismissedKey)
         self.seenVersion = store.seenVersion
         self.seenCycleEnd = store.seenCycleEnd
@@ -238,39 +236,6 @@ import TrainingCore
         let last = first.adding(days: (TrainerConstants.externalWeeksAhead + 1) * TrainerConstants.weekdayCount - 1)
         guard let workouts = try? await PlannedWorkouts.fetch(client: client, from: first, through: last, ignoring: TrainerSendStore().settings().ignoredProviders), !Task.isCancelled else { return }
         externalWorkouts = workouts.compactMap(TrainerExternalMapper.convert)
-    }
-
-    static func lowestFactor(_ breakdown: ReadinessBreakdown?) -> TrainerReadinessFactor? {
-        let scored = (breakdown?.factors ?? []).compactMap { factor in factor.todayScore.map { (factor.component, $0) } }
-        guard let lowest = scored.min(by: { $0.1 < $1.1 }) else { return nil }
-        return TrainerReadinessFactor(name: TrainerConstants.readinessFactorNames[lowest.0] ?? "", value: Int(lowest.1.rounded()))
-    }
-
-    func readinessSuggestion(score: Int?, factor: TrainerReadinessFactor?) -> TrainerReadinessSuggestion? {
-        guard let plan, plan.endedOn == nil, let score, keptReadinessDay != currentDay.iso else { return nil }
-        var seen = history
-        seen.readiness[currentDay] = score
-        return TrainerEngine.readinessSuggestion(plan: plan, history: seen, today: currentDay, factor: factor)
-    }
-
-    func reloadKeptReadiness() {
-        keptReadinessDay = defaults.string(forKey: TrainerConstants.readinessKeptDefaultsKey)
-    }
-
-    func keepReadiness(_ suggestion: TrainerReadinessSuggestion) {
-        defaults.set(suggestion.day.iso, forKey: TrainerConstants.readinessKeptDefaultsKey)
-        keptReadinessDay = suggestion.day.iso
-    }
-
-    func acceptReadiness(_ suggestion: TrainerReadinessSuggestion) async {
-        guard let current = plan else { return }
-        isWorking = true
-        defer { isWorking = false }
-        history = await loadHistory()
-        let trigger = TrainerTrigger.readiness(day: suggestion.day, score: suggestion.score)
-        persist(TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: trigger))
-        recordPlanChange(from: current, kind: .dayAdjust)
-        markSeen()
     }
 
     var weekCells: [TrainerWeekCell] {
@@ -906,7 +871,7 @@ import TrainingCore
         guard !Task.isCancelled else { return }
         let recent = TodayModel.recentRuns(context: container.mainContext)
         let noon = Calendar.current.date(from: DateComponents(year: tomorrow.year, month: tomorrow.month, day: tomorrow.day, hour: 12)) ?? .now
-        let usual = UsualHour.hour(for: noon, long: true, runs: DayAdjustText.usualRuns(recent), now: .now, calendar: .current)
+        let usual = UsualHour.hour(for: noon, long: true, runs: UsualHourText.usualRuns(recent), now: .now, calendar: .current)
         let heat = TrainerHeatDayBuilder.make(
             weather: weather, longPace: plan?.paces.long, usualHour: usual, hotSessions: ActivityRecord.hotSessions(before: .now, among: recent)
         )

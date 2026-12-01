@@ -12,7 +12,7 @@ extension AppModel {
     }
 
     func sendPendingToGarmin() async {
-        guard watchKind == .garmin, let client = garminAccount.client else { return }
+        guard watchKind == .garmin, StrengthPlanEndNotifier.runsOnPhone, let client = garminAccount.client else { return }
         await trainer.sendPendingToGarmin(client: client)
     }
 

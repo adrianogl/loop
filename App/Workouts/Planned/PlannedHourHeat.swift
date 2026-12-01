@@ -20,7 +20,7 @@ enum PlannedHourHeat {
             let share = WeatherAdjustment.heatShare(
                 temperature: hour.temperature, dewPoint: dewPoint, radiation: hour.radiation, hotSessions: hotSessions
             )
-            return (hour.hour, DayAdjust.heatOffset(pace, share: share))
+            return (hour.hour, HeatPace.offset(pace, share: share))
         }
         return Dictionary(pairs, uniquingKeysWith: { first, _ in first })
     }

@@ -34,8 +34,7 @@ extension TrainerEngine {
             let short = run.meters < workout.totalMeters * C.longFailShare
             let paused = (run.pauses ?? 0) > plannedPauses(of: workout)
             let closesLong = plan.longMode == .blocks && workout.kind == .long
-            let lowReadiness = history.readiness[run.day].map { $0 < C.readinessTrigger } ?? false
-            if short || result.status == .offTarget || paused || closesLong || lowReadiness {
+            if short || result.status == .offTarget || paused || closesLong {
                 triggers.append(.workout(activityId: run.activityId, day: run.day))
             }
         }
@@ -43,7 +42,7 @@ extension TrainerEngine {
     }
 
     static func findings(
-        workouts: [TrainerWorkout], plan: TrainerPlan, history: TrainerHistory, today: Day, readinessDays: [Day], weekly: Bool
+        workouts: [TrainerWorkout], plan: TrainerPlan, history: TrainerHistory, today: Day
     ) -> TrainerFindings {
         var result = TrainerFindings()
         for workout in workouts where workout.day <= today {
@@ -67,11 +66,6 @@ extension TrainerEngine {
             default:
                 break
             }
-        }
-        let values = readinessDays.compactMap { history.readiness[$0] }.map(Double.init)
-        result.readiness = values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
-        if let value = result.readiness, !weekly {
-            result.lowReadiness = value < Double(C.readinessTrigger)
         }
         return result
     }

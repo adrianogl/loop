@@ -8,7 +8,6 @@ struct TrainerDayView: View {
     let iso: String
     var onShowDone: ((Int64) -> Void)? = nil
     @State private var weather: [HourlyWeather] = []
-    @State private var todayForecast: [HourlyWeather] = []
     @State private var heatRuns: [UsualHourRun] = []
     @State private var hotSessions = 0
     @State private var selectedHour: Int?
@@ -36,13 +35,9 @@ struct TrainerDayView: View {
             }
         }
         .task(id: iso) {
-            guard let day = Day(iso: iso), day == app.trainer.currentDay, app.trainer.row(for: iso)?.run == nil else { return }
-            todayForecast = await app.trainer.forecast(for: day)
-        }
-        .task(id: iso) {
             guard let day = Day(iso: iso), app.trainer.row(for: iso)?.workout.kind == .long else { return }
             let recent = TodayModel.recentRuns(context: app.container.mainContext)
-            heatRuns = DayAdjustText.usualRuns(recent)
+            heatRuns = UsualHourText.usualRuns(recent)
             hotSessions = ActivityRecord.hotSessions(before: .now, among: recent)
             weather = await app.trainer.forecast(for: day)
         }
@@ -53,10 +48,9 @@ struct TrainerDayView: View {
         let heatDay = row.workout.kind == .long && row.run == nil ? TrainerHeatDayBuilder.make(
             weather: weather, longPace: app.trainer.plan?.paces.long, usualHour: longHour, hotSessions: hotSessions
         ) : nil
-        let dayAdjust = row.run == nil ? app.trainer.dayAdjusted(row.workout) : nil
         let course = row.run == nil ? app.trainer.resolvedCourse(for: row.workout) : nil
         let workout = CourseResolver.coursed(
-            dayAdjust?.workout ?? displayed(row.workout, heat: heatDay.flatMap { $0.hour(selectedHour ?? $0.usualHour) }?.heat), course
+            displayed(row.workout, heat: heatDay.flatMap { $0.hour(selectedHour ?? $0.usualHour) }?.heat), course
         )
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -69,12 +63,6 @@ struct TrainerDayView: View {
             if workout.kind != .off {
                 numbers(workout, estimate: app.trainer.timeEstimate(workout, run: row.run), course: course)
                     .padding(.top, 8)
-                if let dayAdjust, let line = TrainerText.dayAdjustLine(dayAdjust) {
-                    Text(line).font(.caption).foregroundStyle(BrandColors.attention).monospacedDigit()
-                }
-                if row.run == nil, row.workout.day == app.trainer.currentDay, let watch = app.trainer.todayWatch {
-                    watchPanel(watch)
-                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -144,23 +132,6 @@ struct TrainerDayView: View {
     private func isMoved(_ row: TrainerDayRow) -> Bool {
         if case .moved = row.postponed { return true }
         return false
-    }
-
-    private func watchPanel(_ watch: DayAdjustWatch) -> some View {
-        let now = Date.now
-        let hour = Calendar.current.component(.hour, from: now)
-        let nowEntries = todayForecast.isEmpty ? nil : DayAdjustWatchRules.retimed(watch.entries, forecast: todayForecast, hour: hour, now: now)
-        return VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            Divider().overlay(BrandColors.line)
-            DayAdjustWatchPanel(
-                watch: watch, nowEntries: nowEntries,
-                later: DayAdjustWatchRules.laterOptions(watch, forecast: todayForecast, currentHour: hour, now: now),
-                isBusy: app.trainer.isSendingToGarmin
-            ) { entries in
-                await app.trainer.sendNowDayAdjust(entries, client: app.garminAccount.client)?.firstError
-            }
-        }
-        .padding(.top, DSSpacing.s2)
     }
 
     private func section(_ title: String) -> some View {

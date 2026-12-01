@@ -244,11 +244,9 @@ private final class TrainerClock: @unchecked Sendable {
         await Self.createHalf(model)
         clock.day = Self.mondayPlusWeeks(6).adding(days: 1)
         #expect(model.todayRow(for: clock.day) != nil)
-        #expect(model.readinessSuggestion(score: 20, factor: nil) != nil)
         await model.endCycle()
         #expect(model.todayRow(for: clock.day) == nil)
         #expect(model.todayRow(for: clock.day.adding(days: 1)) == nil)
-        #expect(model.readinessSuggestion(score: 20, factor: nil) == nil)
         #expect(model.row(for: clock.day.iso) != nil)
     }
 

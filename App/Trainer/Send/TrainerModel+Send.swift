@@ -28,13 +28,11 @@ extension TrainerModel {
         let prefs = TrainerStrengthPrefsStore().load()
         let threshold = thresholdHeartRate
         let maxHeartRate = maxHeartRate
-        let today = currentDay
         let cache = StrengthProgramStore().load()
         for day in days {
             if filter.kinds.contains(.run), settings.runFromTrainer, let workout = plan?.workouts.first(where: { $0.day == day }),
                let item = TrainerSendBuilder.runItem(
-                   workout, entries: day == today ? todayEntries(for: workout) : nil, thresholdHeartRate: threshold, maxHeartRate: maxHeartRate,
-                   course: resolvedCourse(for: workout)
+                   workout, thresholdHeartRate: threshold, maxHeartRate: maxHeartRate, course: resolvedCourse(for: workout)
                ) {
                 items.append(item)
             }
@@ -69,8 +67,12 @@ extension TrainerModel {
             .map { (key: $0.key, record: $0.value) }.sorted { $0.record.day < $1.record.day }
     }
 
+    func runSendItem(_ workout: TrainerWorkout) -> TrainerSendItem? {
+        TrainerSendBuilder.runItem(workout, thresholdHeartRate: thresholdHeartRate, maxHeartRate: maxHeartRate, course: resolvedCourse(for: workout))
+    }
+
     func sendToGarmin(_ items: [TrainerSendItem], stale: [(key: String, record: TrainerSentRecord)], client: GarminAccountClient) async -> TrainerSendResult? {
-        guard !isSendingToGarmin else { return nil }
+        guard !isSendingToGarmin, StrengthPlanEndNotifier.runsOnPhone || items.isEmpty else { return nil }
         isSendingToGarmin = true
         defer { isSendingToGarmin = false }
         let store = TrainerSendStore()
@@ -144,6 +146,7 @@ extension TrainerModel {
 
     @discardableResult
     func sendPendingToGarmin(client: GarminAccountClient) async -> TrainerSendResult? {
+        guard StrengthPlanEndNotifier.runsOnPhone else { return nil }
         let (filter, settings) = pendingFilter
         let store = TrainerSendStore(defaults: defaults)
         await forgetDeletedOnGarmin(client: client, store: store)
@@ -154,7 +157,7 @@ extension TrainerModel {
     func checkWatchPending() async {
         let tomorrow = currentDay.adding(days: 1)
         let store = TrainerSendStore(defaults: defaults)
-        let enabled = sendsToGarmin
+        let enabled = sendsToGarmin && StrengthPlanEndNotifier.runsOnPhone
         let items = enabled ? sendItems(pendingFilter.filter, settings: store.settings()).filter { $0.day == tomorrow } : []
         await watchPendingNotifier.update(tomorrow: tomorrow, items: items, records: store.records(), enabled: enabled)
     }

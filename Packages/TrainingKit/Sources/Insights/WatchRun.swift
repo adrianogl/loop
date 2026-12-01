@@ -31,8 +31,7 @@ public enum WatchRun {
         guard ring.count <= C.maximumRing else { return nil }
         let total = Int(estimates.reduce(0, +).rounded())
         return WatchRunPlan(
-            version: C.version, day: input.day.iso, label: label(workout: input.workout, title: input.title), total: total, steps: steps, ring: ring,
-            heat: heatTable(steps: steps, input: input)
+            version: C.version, day: input.day.iso, label: label(workout: input.workout, title: input.title), total: total, steps: steps, ring: ring
         )
     }
 
@@ -44,17 +43,6 @@ public enum WatchRun {
             step.repeats > 1 && !step.isStrides && step.children.contains { $0.kind == .active }
                 && step.children.contains { $0.kind == .recovery || $0.kind == .rest }
         }
-    }
-
-    public static func heatBasis(entries: DayAdjustEntries?, heatShare: Double?, hour: Int) -> WatchRunHeatBasis {
-        guard let entries else { return WatchRunHeatBasis(hour: hour) }
-        let factors = DayAdjust.factors(
-            score: entries.score, temperature: entries.temperature, dewPoint: entries.dewPoint, radiation: entries.radiation,
-            hotSessions: entries.hotSessions, heavyLegs: entries.heavyLegs
-        )
-        return WatchRunHeatBasis(
-            hour: entries.hour, appliedShare: heatShare ?? 0, fixedSeconds: factors?.fixedSeconds ?? 0, hotSessions: entries.hotSessions
-        )
     }
 
     public static func label(workout: TrainerWorkout?, title: String) -> String {
@@ -150,7 +138,7 @@ public enum WatchRun {
         let inSeries = active && item.reps > 1
         return WatchRunStep(
             kind: kind, meters: meters, seconds: seconds, slow: pace?.slow ?? 0, fast: pace?.fast ?? 0, ring: -1, terrain: .none,
-            rep: inSeries ? item.rep : 0, reps: inSeries ? item.reps : 0, heat: active, zone: 0
+            rep: inSeries ? item.rep : 0, reps: inSeries ? item.reps : 0, zone: 0
         )
     }
 
@@ -224,30 +212,6 @@ public enum WatchRun {
         case (nil, nil): true
         case let (left?, right?): abs(left.slow - right.slow) <= C.sameBandSeconds && abs(left.fast - right.fast) <= C.sameBandSeconds
         default: false
-        }
-    }
-
-    private static func heatTable(steps: [WatchRunStep], input: WatchRunInput) -> [WatchRunHeat] {
-        let paces = steps.filter { $0.heat && $0.kind != .stride && $0.slow > 0 }.map { Double($0.slow + $0.fast) / 2 }
-        guard !paces.isEmpty else { return [] }
-        let basis = input.heat
-        let cap = max(DayAdjustConstants.maximumSeconds - basis.fixedSeconds, 0)
-        func seconds(_ share: Double) -> Int {
-            min(paces.map { DayAdjust.heatOffset($0, share: share) }.max() ?? 0, cap)
-        }
-        let applied = seconds(basis.appliedShare)
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = input.timeZone
-        let hours = basis.hour..<(basis.hour + C.maximumHeatHours)
-        return input.forecast.filter { hours.contains($0.hour) }.sorted { $0.hour < $1.hour }.compactMap { hour in
-            guard let dewPoint = hour.dewPoint,
-                  let start = calendar.date(from: DateComponents(year: input.day.year, month: input.day.month, day: input.day.day, hour: hour.hour))
-            else { return nil }
-            let share = WeatherAdjustment.heatShare(
-                temperature: hour.temperature, dewPoint: dewPoint, radiation: hour.radiation, hotSessions: basis.hotSessions
-            )
-            let delta = min(max(seconds(share) - applied, -C.deltaLimit), C.deltaLimit)
-            return WatchRunHeat(epoch: Int(start.timeIntervalSince1970), delta: delta)
         }
     }
 }

@@ -12,6 +12,7 @@ enum TrainerSendConstants {
     static let ledgerSyncedStampKey = "trainerSendLedgerSyncedStamp"
     static let ledgerDocumentStampKey = "trainerSendLedgerDocumentStamp"
     static let ledgerKeepDays = 45
+    static let includedHeatKey = "trainerIncludedHeat"
     static let legacyNamePrefix = "trAIning · "
     static let legacyCleanupDays = 180
     static let windowDays = 7

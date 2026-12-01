@@ -66,8 +66,7 @@ struct TrainerFindings {
     var longReduced = false
     var longPaused = false
     var misses: [TrainerQualityMiss] = []
-    var readiness: Double?
-    var lowReadiness = false
+    var fatigue = false
     var signals: [TrainerSignal] = []
 }
 

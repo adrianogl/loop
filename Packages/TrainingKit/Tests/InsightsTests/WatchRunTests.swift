@@ -7,13 +7,11 @@ import WorkoutAnalysis
 
 @Suite struct WatchRunTests {
     private let day = Day(year: 2026, month: 12, day: 2)
-    private let zone = TimeZone(identifier: "America/Sao_Paulo")!
 
     private func input(
-        _ steps: [PlannedStep], intervals: Bool, course: CourseAdjustment? = nil, forecast: [WatchRunHour] = [],
-        heat: WatchRunHeatBasis = WatchRunHeatBasis(hour: 7), title: String = "", workout: TrainerWorkout? = nil
+        _ steps: [PlannedStep], intervals: Bool, course: CourseAdjustment? = nil, title: String = "", workout: TrainerWorkout? = nil
     ) -> WatchRunInput {
-        WatchRunInput(day: day, title: title, workout: workout, steps: steps, intervals: intervals, course: course, forecast: forecast, heat: heat, timeZone: zone)
+        WatchRunInput(day: day, title: title, workout: workout, steps: steps, intervals: intervals, course: course)
     }
 
     private func warmup() -> PlannedStep {
@@ -43,8 +41,7 @@ import WorkoutAnalysis
         #expect(plan.steps.map(\.terrain) == [.flat, .climb, .flat, .descent])
         #expect(plan.steps.map(\.ring) == [0, 1, 1, 1])
         #expect(plan.ring == [WatchRunSegment(kind: .stage, meters: 3_000), WatchRunSegment(kind: .stage, meters: 12_000)])
-        #expect(plan.steps[1].row == [1, 4_000, 0, 320, 310, 1, 1, 0, 0, 1, 0])
-        #expect(plan.steps[0].heat == false)
+        #expect(plan.steps[1].row == [1, 4_000, 0, 320, 310, 1, 1, 0, 0, 0, 0])
     }
 
     @Test func thresholdBlocksWithJogsAreStages() throws {
@@ -156,45 +153,13 @@ import WorkoutAnalysis
         #expect(plan.total == 2_000)
     }
 
-    @Test func heatIsZeroAtAppliedHourAndGrowsLaterInTheHeat() throws {
+    @Test func stepsCarryNoHeatCorrection() throws {
         let steps = [warmup(), PlannedStep(kind: .active, meters: 8_000, target: .pace(fastest: 295, slowest: 305))]
-        let forecast = (5..<22).map { hour in
-            WatchRunHour(hour: hour, temperature: 16 + Double(max(hour - 7, 0)) * 2, dewPoint: 14)
-        }
-        let morning = try #require(forecast.first { $0.hour == 7 })
-        let applied = WeatherAdjustment.heatShare(temperature: morning.temperature, dewPoint: 14)
 
-        let plan = try #require(WatchRun.plan(input(steps, intervals: false, forecast: forecast, heat: WatchRunHeatBasis(hour: 7, appliedShare: applied))))
+        let plan = try #require(WatchRun.plan(input(steps, intervals: false)))
 
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = zone
-        let seven = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 7)))
-        #expect(plan.heat.count == 12)
-        #expect(plan.heat.first == WatchRunHeat(epoch: Int(seven.timeIntervalSince1970), delta: 0))
-        #expect(plan.heat.map(\.epoch) == (0..<12).map { Int(seven.timeIntervalSince1970) + $0 * 3_600 })
-        #expect(try #require(plan.heat.first { $0.epoch == Int(seven.timeIntervalSince1970) + 6 * 3_600 }).delta > 0)
-        #expect(plan.heat.allSatisfy { (-60...60).contains($0.delta) })
-        #expect(plan.heat.map(\.delta).max() ?? 0 <= DayAdjustConstants.maximumSeconds)
-    }
-
-    @Test func heatBasisComesFromSentEntries() {
-        let entries = DayAdjustEntries(
-            day: day, hour: 6, origin: .usual, score: 55, temperature: 22, dewPoint: 18, radiation: nil, hotSessions: 2, heavyLegs: true,
-            computedAt: .now
-        )
-
-        let basis = WatchRun.heatBasis(entries: entries, heatShare: 0.02, hour: 9)
-
-        #expect(basis == WatchRunHeatBasis(hour: 6, appliedShare: 0.02, fixedSeconds: 9, hotSessions: 2))
-        #expect(WatchRun.heatBasis(entries: nil, heatShare: nil, hour: 9) == WatchRunHeatBasis(hour: 9))
-    }
-
-    @Test func noPacedStepMeansNoHeatTable() throws {
-        let forecast = [WatchRunHour(hour: 7, temperature: 30, dewPoint: 22)]
-
-        let plan = try #require(WatchRun.plan(input([PlannedStep(kind: .active, meters: 5_000)], intervals: false, forecast: forecast)))
-
-        #expect(plan.heat.isEmpty)
+        #expect(plan.steps.allSatisfy { $0.row[9] == 0 })
+        #expect(plan.steps[1].row == [1, 8_000, 0, 305, 295, 1, 0, 0, 0, 0, 0])
     }
 
     @Test func zonesComeFromTrainerStepsByPosition() throws {

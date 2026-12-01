@@ -243,7 +243,7 @@ extension AppModel {
             let pace = LastRunBuilder.paceSeconds(record)
             var heat: WeeklyReviewHeat?
             if let effect = record.weatherEffect(among: runs), effect.stress == .heat, let pace {
-                let seconds = DayAdjust.heatOffset(pace, share: effect.paceFactor)
+                let seconds = HeatPace.offset(pace, share: effect.paceFactor)
                 if seconds > 0 { heat = WeeklyReviewHeat(temperature: effect.weather.temperature, dewPoint: effect.weather.dewPoint, seconds: seconds) }
             }
             return WeeklyClosedRun(

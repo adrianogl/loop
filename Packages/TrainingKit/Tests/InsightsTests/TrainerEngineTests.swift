@@ -422,6 +422,29 @@ import WorkoutAnalysis
         #expect(try workout(later, raceDay.adding(days: 1)).kind == .off)
     }
 
+    @Test func runWithLowReadinessKeepsTheNextWeeks() throws {
+        let plan = createPlan(startMeters: 70_000)
+        let easy = try #require(plan.workouts.first { $0.kind == .easy && $0.day >= monday })
+        let history = baseHistory(
+            extra: [run(98, easy.day, km: easy.totalMeters / 1_000, pace: 340, kind: .easy)], readiness: [easy.day: 40]
+        )
+
+        #expect(TrainerEngine.pendingTriggers(plan, history: history, today: easy.day).isEmpty)
+        let adjusted = TrainerEngine.adjust(
+            plan, history: history, today: easy.day, now: now, trigger: .workout(activityId: 98, day: easy.day)
+        )
+        #expect(adjusted.weeks.map(\.targetMeters) == plan.weeks.map(\.targetMeters))
+    }
+
+    @Test func fatigueRequestStillCutsNextWeekVolume() throws {
+        let plan = createPlan(startMeters: 70_000)
+        let request = TrainerRequest(category: .fatigue, text: "cansaço", from: monday)
+
+        let adjusted = TrainerEngine.adjust(plan, history: baseHistory(), today: monday, now: now, trigger: .request(request))
+
+        #expect(adjusted.weeks[1].targetMeters < plan.weeks[1].targetMeters)
+    }
+
     @Test func longRunBelowEightyFivePercentDelaysTheSkeleton() throws {
         let plan = createPlan(startMeters: 70_000)
         let saturday = monday.adding(days: 5)

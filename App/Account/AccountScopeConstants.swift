@@ -54,7 +54,6 @@ enum AccountScopeConstants {
         TrainerConstants.syncUpdatedAtDefaultsKey,
         TrainerConstants.syncDeletedDefaultsKey,
         TrainerConstants.syncNeedsPushDefaultsKey,
-        TrainerConstants.readinessKeptDefaultsKey,
         ShareStudioConstants.formatDefaultsKey,
         ShareStudioConstants.aspectDefaultsKey,
         ShareStudioConstants.coloringDefaultsKey,

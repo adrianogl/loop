@@ -16,7 +16,7 @@ enum TrainerHeatDayBuilder {
                     )
                 )
             }
-        guard let index = DayAdjust.closestIndex(to: usualHour, in: hours.map(\.hour)) else { return nil }
+        guard let index = HeatPace.closestIndex(to: usualHour, in: hours.map(\.hour)) else { return nil }
         let usual = hours[index]
         let best = hours
             .filter { C.heatSuggestionHours.contains($0.hour) }

@@ -75,7 +75,6 @@ import WorkoutAnalysis
         #expect(WatchFaceBuilder.nextWeekText(plan: nil, today: Self.today) == nil)
     }
 
-    private static let zone = TimeZone(identifier: "America/Sao_Paulo")!
 
     private static func vo2Steps() -> [PlannedStep] {
         [
@@ -95,25 +94,14 @@ import WorkoutAnalysis
         )
     }
 
-    private static func entries(hour: Int) -> DayAdjustEntries {
-        DayAdjustEntries(
-            day: today, hour: hour, origin: .usual, score: 80, temperature: 18, dewPoint: 14, radiation: nil, hotSessions: 0, heavyLegs: false,
-            computedAt: .now
-        )
-    }
-
-    @Test func runUsesSentRecordForCourseAndAppliedHour() throws {
+    @Test func runUsesSentRecordForCourseWithoutHeat() throws {
         let plan = Self.plan(Self.today, meters: 8_000, steps: Self.vo2Steps())
-        var record = TrainerSentRecord(workoutId: plan.id, signature: "x", day: Self.today.iso, kind: .run, dayAdjust: Self.entries(hour: 7))
-        record.heatShare = WeatherAdjustment.heatShare(temperature: 18, dewPoint: 14)
+        var record = TrainerSentRecord(workoutId: plan.id, signature: "x", day: Self.today.iso, kind: .run, heatShare: 0)
         record.courseTargets = CourseAdjustment(targets: [
             CourseTarget(startMeters: 3_000, meters: 1_000, terrain: .climb, grade: 0.03, lap: 1, paceShift: 8),
         ])
-        let weather = (5..<22).map { HourlyWeather(hour: $0, temperature: $0 <= 7 ? 18 : 30, dewPoint: 14) }
 
-        let run = try #require(WatchFaceBuilder.run(
-            plan: plan, workout: Self.vo2Workout(), record: record, weather: weather, today: Self.today, timeZone: Self.zone
-        ))
+        let run = try #require(WatchFaceBuilder.run(plan: plan, workout: Self.vo2Workout(), record: record, today: Self.today))
 
         #expect(run.v == 1)
         #expect(run.day == Self.today.iso)
@@ -121,38 +109,31 @@ import WorkoutAnalysis
         #expect(run.steps.count == 11)
         #expect(run.label == "VO2")
         #expect(run.steps[0][10] == 2)
-        #expect(run.steps[1] == [2, 1_000, 0, 246, 240, 0, 1, 1, 5, 1, 5])
+        #expect(run.steps[1] == [2, 1_000, 0, 246, 240, 0, 1, 1, 5, 0, 5])
         #expect(run.steps[2][10] == 0)
+        #expect(run.steps.allSatisfy { $0[9] == 0 })
         #expect(run.ring == Array(repeating: [1, 1_000], count: 5))
-        #expect(run.heat.first?[1] == 0)
-        #expect((run.heat.last?[1] ?? 0) > 0)
+        #expect(run.heat.isEmpty)
     }
 
     @Test func runWithoutSentRecordFallsBackToGarminStructure() throws {
         let plan = Self.plan(Self.today, meters: 8_000, steps: Self.vo2Steps())
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = Self.zone
-        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 13, hour: 9)))
         let other = TrainerSentRecord(workoutId: plan.id + 1, signature: "x", day: Self.today.iso, kind: .run, courseTargets: CourseAdjustment(targets: [
             CourseTarget(startMeters: 3_000, meters: 1_000, terrain: .climb, grade: 0.03, lap: 1, paceShift: 8),
         ]))
-        let weather = (5..<22).map { HourlyWeather(hour: $0, temperature: 20, dewPoint: 14) }
 
-        let run = try #require(WatchFaceBuilder.run(
-            plan: plan, workout: Self.vo2Workout(), record: other, weather: weather, today: Self.today, now: now, timeZone: Self.zone
-        ))
+        let run = try #require(WatchFaceBuilder.run(plan: plan, workout: Self.vo2Workout(), record: other, today: Self.today))
 
         #expect(run.ring.count == 5)
         #expect(run.label == "TREINO")
         #expect(run.steps.allSatisfy { $0[6] == 0 && $0[10] == 0 })
-        let nine = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 13, hour: 9)))
-        #expect(run.heat.first?[0] == Int(nine.timeIntervalSince1970))
+        #expect(run.heat.isEmpty)
     }
 
     @Test func runIsLeftOutWithoutRunToday() {
         let tomorrow = Self.plan(Self.today.adding(days: 1), meters: 8_000, steps: Self.vo2Steps())
 
-        #expect(WatchFaceBuilder.run(plan: nil, workout: nil, record: nil, weather: [], today: Self.today) == nil)
-        #expect(WatchFaceBuilder.run(plan: tomorrow, workout: nil, record: nil, weather: [], today: Self.today) == nil)
+        #expect(WatchFaceBuilder.run(plan: nil, workout: nil, record: nil, today: Self.today) == nil)
+        #expect(WatchFaceBuilder.run(plan: tomorrow, workout: nil, record: nil, today: Self.today) == nil)
     }
 }

@@ -148,9 +148,8 @@ enum TrainerEngineConstants {
     static let longFailShare = 0.85
     static let longReduceShare = 0.7
     static let longReduceMeters = 2_000.0
-    static let readinessTrigger = 50
     static let readinessWeek = 55.0
-    static let readinessScale = 0.9
+    static let fatigueScale = 0.9
     static let painScale = 0.7
     static let painMinimumMeters = 3_000.0
     static let painQualityMeters = 6_000.0
@@ -182,8 +181,6 @@ enum TrainerEngineConstants {
     static let externalTempoMarginSeconds = 8.0
     static let sameDistanceShare = 0.15
     static let closerTieShare = 0.02
-    static let readinessEasyMeters = 8_000.0
-    static let readinessStrongKinds: [TrainerDayKind] = [.threshold, .vo2max, .long]
     static let thresholdNameWords = ["limiar", "threshold", "tempo", "cruise"]
     static let vo2NameWords = ["vo2", "tiro", "intervalad"]
     static let longNameWords = ["longao", "long"]

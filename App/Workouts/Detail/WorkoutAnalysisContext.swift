@@ -54,7 +54,7 @@ struct WorkoutAnalysisContext: Codable, Sendable {
         _ records: [ActivityRecord], send: TrainerSendStore = TrainerSendStore(), store: IncludedHeatStore = IncludedHeatStore()
     ) -> [Int64: Double] {
         store.absorb(send.records())
-        return DayAdjustWatchRules.includedHeatByActivity(records, heat: store.all())
+        return IncludedHeatStore.byActivity(records, heat: store.all())
     }
 
     nonisolated static func coursedRuns(

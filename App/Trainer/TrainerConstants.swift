@@ -15,13 +15,11 @@ enum TrainerConstants {
     static let syncUpdatedAtDefaultsKey = "trainerSyncUpdatedAt"
     static let syncDeletedDefaultsKey = "trainerSyncDeleted"
     static let syncNeedsPushDefaultsKey = "trainerSyncNeedsPush"
-    static let readinessKeptDefaultsKey = "trainerReadinessKeptDay"
     static let cycleSummariesDefaultsKey = "trainerCycleSummaries"
     static let seenCycleEndDefaultsKey = "trainerSeenCycleEnd"
     static let keptDaysCycleEndDefaultsKey = "trainerKeptDaysCycleEnd"
     static let intervalPairCount = 2
     static let scoreboardWeeks = 12
-    static let readinessEasyKilometers = 8
     static let externalWeeksAhead = 2
     static let historyDays = 120
     static let deepAnalysisDays = 28
@@ -98,10 +96,6 @@ enum TrainerConstants {
         case .race: BrandColors.accentFill
         }
     }
-
-    static let readinessFactorNames: [ReadinessComponent: String] = [
-        .hrv: "HRV", .sleep: "sono", .bodyBattery: "Body Battery", .load: "carga",
-    ]
 
     static func defaultLoad(for group: TrainerStrengthGroup) -> TrainerStrengthLoad {
         group == .lower ? .heavy : .light

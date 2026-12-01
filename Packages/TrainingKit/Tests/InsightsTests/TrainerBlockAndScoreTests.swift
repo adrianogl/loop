@@ -227,80 +227,15 @@ import WorkoutAnalysis
         TrainerHistory(runs: runs, readiness: [day: score])
     }
 
-    @Test func readinessSuggestsSwapWhenTomorrowIsEasy() throws {
+    @Test func readinessTriggerNoLongerSwapsTheStrongWorkout() throws {
         let base = weekOnePlan()
         let strong = try workout(base, .threshold)
-        let suggestion = try #require(TrainerEngine.readinessSuggestion(
-            plan: base, history: readinessHistory(strong.day, score: 42), today: strong.day,
-            factor: TrainerReadinessFactor(name: "sono", value: 61)
-        ))
-
-        #expect(suggestion.score == 42)
-        #expect(suggestion.swapDay == strong.day.adding(days: 1))
-        #expect(suggestion.factor?.name == "sono")
-    }
-
-    @Test func readinessKeepsRestWhenTomorrowIsNotEasy() throws {
-        let base = weekOnePlan()
-        let long = try workout(base, .long)
-        let suggestion = try #require(TrainerEngine.readinessSuggestion(plan: base, history: readinessHistory(long.day, score: 40), today: long.day))
-
-        #expect(suggestion.swapDay == nil)
-    }
-
-    @Test func readinessIgnoredWhenNotApplicable() throws {
-        let base = weekOnePlan()
-        let strong = try workout(base, .threshold)
-        let easy = try workout(base, .easy)
-        let done = [TrainerRun(activityId: 1, day: strong.day, meters: 5_000, seconds: 1_500, kind: .tempo)]
-        var edited = base
-        edited.workouts = base.workouts.map { item in
-            var copy = item
-            if item.day == strong.day { copy.edited = true }
-            return copy
-        }
-
-        #expect(TrainerEngine.readinessSuggestion(plan: base, history: readinessHistory(strong.day, score: 50), today: strong.day) == nil)
-        #expect(TrainerEngine.readinessSuggestion(plan: base, history: readinessHistory(strong.day.adding(days: -1), score: 30), today: strong.day) == nil)
-        #expect(TrainerEngine.readinessSuggestion(plan: base, history: readinessHistory(easy.day, score: 30), today: easy.day) == nil)
-        #expect(TrainerEngine.readinessSuggestion(plan: base, history: readinessHistory(strong.day, score: 30, runs: done), today: strong.day) == nil)
-        #expect(TrainerEngine.readinessSuggestion(plan: edited, history: readinessHistory(strong.day, score: 30), today: strong.day) == nil)
-    }
-
-    @Test func acceptingReadinessSwapMovesStrongWorkoutToTomorrow() throws {
-        let base = weekOnePlan()
-        let strong = try workout(base, .threshold)
-        let tomorrow = strong.day.adding(days: 1)
         let result = TrainerEngine.adjust(
             base, history: readinessHistory(strong.day, score: 42), today: strong.day, now: now,
             trigger: .readiness(day: strong.day, score: 42)
         )
-        let today = try #require(result.workouts.first { $0.day == strong.day })
-        let moved = try #require(result.workouts.first { $0.day == tomorrow })
-        let version = try #require(result.versions.last)
 
-        #expect(today.kind == .easy)
-        #expect(today.totalMeters == 8_000)
-        #expect(!today.edited)
-        #expect(moved.kind == .threshold)
-        #expect(moved.title == strong.title)
-        #expect(!moved.edited)
-        #expect(version.number == base.versions.count + 1)
-        #expect(version.trigger == .readiness(day: strong.day, score: 42))
-        #expect(version.changes.allSatisfy { $0.reason == "Trocado pela prontidão (42)." })
-        #expect(version.changes.count == 2)
-    }
-
-    @Test func acceptingReadinessWithoutSwapOnlyLightensToday() throws {
-        let base = weekOnePlan()
-        let long = try workout(base, .long)
-        let result = TrainerEngine.adjust(
-            base, history: readinessHistory(long.day, score: 40), today: long.day, now: now, trigger: .readiness(day: long.day, score: 40)
-        )
-
-        #expect(result.workouts.first { $0.day == long.day }?.totalMeters == 8_000)
-        #expect(result.workouts.first { $0.day == long.day.adding(days: 1) }?.kind == base.workouts.first { $0.day == long.day.adding(days: 1) }?.kind)
-        #expect(result.versions.last?.changes.count == 1)
+        #expect(result == base)
     }
 
     @Test func readinessTriggerIsIgnoredWhenNotApplicable() throws {

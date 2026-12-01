@@ -5,7 +5,7 @@ Campo de dados para a corrida nativa do Forerunner 965. Roda dentro de qualquer 
 ## Como funciona
 
 - Ao abrir a corrida, o campo pede `GET https://training.aglv.dev/api/v1/watch/readiness` com o token do relógio (o mesmo do mostrador) e guarda o `run` do dia em `Application.Storage`. Sem rede, usa o que já está guardado; tenta de novo a cada minuto, até 5 vezes. 401 e 404 encerram as tentativas. O formato do `run` é o mesmo que o `WatchRun` do TrainingKit monta e o servidor valida.
-- O passo atual é contado por `onWorkoutStarted` e `onWorkoutStepComplete`. A faixa vem do passo nativo (`Activity.getCurrentWorkoutStep`, m/s → s/km) e, sem ela, do `run`. A correção de calor do `run.heat` é interpolada pela hora e somada à faixa dos passos marcados.
+- O passo atual é contado por `onWorkoutStarted` e `onWorkoutStepComplete`. A faixa vem do passo nativo (`Activity.getCurrentWorkoutStep`, m/s → s/km) e, sem ela, do `run`. O app manda o `run.heat` vazio e nenhum passo marcado, então a faixa é a prescrita, sem correção de calor.
 - Se a duração do passo nativo não bate com o `run`, ou não há `run` do dia, o campo entra em "sem plano": pace e faixa do passo nativo, sem anel e sem total.
 - Pace grande: média dos últimos 30 s no contínuo; no tiro, média desde o início do tiro.
 - Deriva: FC/velocidade contra o primeiro terço da etapa contínua, só em etapa de 15 min ou mais e só em trecho plano ou sem percurso. Alerta acima de 5% em Z1–Z2 e acima de 8% em Z3 ou mais, pela `zone` do passo; sem zona, pela largura da faixa (12 s ou mais conta como Z1–Z2). O nome da etapa contínua no topo é o `label` do `run` (TREINO quando falta).

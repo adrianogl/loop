@@ -35,11 +35,10 @@ public struct WatchRunStep: Sendable, Equatable {
     public var terrain: WatchRunTerrain
     public var rep: Int
     public var reps: Int
-    public var heat: Bool
     public var zone: Int
 
     public var row: [Int] {
-        [kind.rawValue, meters, seconds, slow, fast, ring, terrain.rawValue, rep, reps, heat ? 1 : 0, zone]
+        [kind.rawValue, meters, seconds, slow, fast, ring, terrain.rawValue, rep, reps, 0, zone]
     }
 }
 
@@ -50,13 +49,6 @@ public struct WatchRunSegment: Sendable, Equatable {
     public var row: [Int] { [kind.rawValue, meters] }
 }
 
-public struct WatchRunHeat: Sendable, Equatable {
-    public var epoch: Int
-    public var delta: Int
-
-    public var row: [Int] { [epoch, delta] }
-}
-
 public struct WatchRunPlan: Sendable, Equatable {
     public var version: Int
     public var day: String
@@ -64,35 +56,6 @@ public struct WatchRunPlan: Sendable, Equatable {
     public var total: Int
     public var steps: [WatchRunStep]
     public var ring: [WatchRunSegment]
-    public var heat: [WatchRunHeat]
-}
-
-public struct WatchRunHour: Sendable, Equatable {
-    public var hour: Int
-    public var temperature: Double
-    public var dewPoint: Double?
-    public var radiation: Double?
-
-    public init(hour: Int, temperature: Double, dewPoint: Double?, radiation: Double? = nil) {
-        self.hour = hour
-        self.temperature = temperature
-        self.dewPoint = dewPoint
-        self.radiation = radiation
-    }
-}
-
-public struct WatchRunHeatBasis: Sendable, Equatable {
-    public var hour: Int
-    public var appliedShare: Double
-    public var fixedSeconds: Int
-    public var hotSessions: Int
-
-    public init(hour: Int, appliedShare: Double = 0, fixedSeconds: Int = 0, hotSessions: Int = 0) {
-        self.hour = hour
-        self.appliedShare = appliedShare
-        self.fixedSeconds = fixedSeconds
-        self.hotSessions = hotSessions
-    }
 }
 
 public struct WatchRunInput: Sendable {
@@ -102,13 +65,9 @@ public struct WatchRunInput: Sendable {
     public var steps: [PlannedStep]
     public var intervals: Bool
     public var course: CourseAdjustment?
-    public var forecast: [WatchRunHour]
-    public var heat: WatchRunHeatBasis
-    public var timeZone: TimeZone
 
     public init(
-        day: Day, title: String = "", workout: TrainerWorkout? = nil, steps: [PlannedStep], intervals: Bool, course: CourseAdjustment? = nil, forecast: [WatchRunHour] = [],
-        heat: WatchRunHeatBasis, timeZone: TimeZone = .current
+        day: Day, title: String = "", workout: TrainerWorkout? = nil, steps: [PlannedStep], intervals: Bool, course: CourseAdjustment? = nil
     ) {
         self.day = day
         self.title = title
@@ -116,9 +75,6 @@ public struct WatchRunInput: Sendable {
         self.steps = steps
         self.intervals = intervals
         self.course = course
-        self.forecast = forecast
-        self.heat = heat
-        self.timeZone = timeZone
     }
 }
 
