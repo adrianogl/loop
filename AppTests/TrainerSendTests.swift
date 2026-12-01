@@ -204,3 +204,69 @@ import TrainingCore
         #expect(store.records()[changed.key]?.workoutId == 20)
     }
 }
+
+@Suite struct TrainerSendCourseTests {
+    private let day = Day(iso: "2026-12-05")!
+
+    private var course: SavedCourse {
+        let points = (0...100).map { index -> CoursePoint in
+            let fraction = Double(index) / 100
+            let altitude = fraction < 0.5 ? 10 + fraction * 300 : 10 + (1 - fraction) * 300
+            return CoursePoint(lat: -23 + fraction * 10_000 / 111_000, lon: -46, alt: altitude)
+        }
+        return SavedCourse(id: "orla", name: "Orla", garminCourseId: 1, origin: .garmin, kind: .loop, meters: 10_000, gain: 150, points: points)
+    }
+
+    private var long: TrainerWorkout {
+        TrainerWorkout(
+            day: day, kind: .long, title: "Longão 20 km", totalMeters: 20_000,
+            steps: [TrainerStep(kind: .steady, meters: 20_000, paceLow: 290, paceHigh: 304)], rationale: ""
+        )
+    }
+
+    private var resolved: ResolvedCourse { ResolvedCourse(course: course, source: .type(.long), laps: 2) }
+
+    @Test func coursedLongGoesAsStepsPerSegmentWithHeartRate() {
+        let item = TrainerSendBuilder.runItem(long, thresholdHeartRate: 172, course: resolved)
+        let intervals = item?.runSteps.compactMap { step -> (Double, Double?, ClosedRange<Int>?)? in
+            if case let .interval(meters, fastest, _, heartRate) = step { return (meters, fastest, heartRate) }
+            return nil
+        } ?? []
+
+        #expect(intervals.count > 2)
+        #expect(abs(intervals.reduce(0) { $0 + $1.0 } - 20_000) < 1)
+        #expect(intervals.contains { ($0.1 ?? 0) > 290 })
+        #expect(intervals.allSatisfy { $0.2 != nil })
+        #expect(item?.courseId == "orla")
+        #expect(item?.courseTargets?.targets.count == intervals.count)
+        #expect(abs((item?.courseTargets?.targets.last?.endMeters ?? 0) - 20_000) < 1)
+        #expect(TrainerSendBuilder.runItem(long)?.courseTargets == nil)
+    }
+
+    @Test func signatureChangesWithTheCourse() {
+        let plain = TrainerSendBuilder.runItem(long)
+        let coursed = TrainerSendBuilder.runItem(long, course: resolved)
+        var renamed = coursed
+        renamed?.courseId = "outro"
+
+        #expect(plain?.courseId == nil)
+        #expect(plain?.signature != coursed?.signature)
+        #expect(coursed?.signature != renamed?.signature)
+    }
+
+    @Test func raceIgnoresTheCourse() {
+        var race = long
+        race.kind = .race
+
+        let item = TrainerSendBuilder.runItem(race, course: resolved)
+
+        #expect(item == nil || item?.courseId == nil)
+    }
+
+    @Test func weeklyEmailStillReadsThePlanSteps() {
+        let runs = WeeklyEmailNextBuilder.runs([long], from: day.weekStart, thresholdHeartRate: 172, maxHeartRate: nil)
+
+        #expect(runs.count == 1)
+        #expect(!runs[0].steps.isEmpty)
+    }
+}

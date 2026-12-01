@@ -26,7 +26,7 @@ struct TodayWorkoutCard: View {
             switch pick.today {
             case .garmin(let plan):
                 garmin(plan, display: display ?? DayAdjustText.display(.none, plan: plan, hour: usualHour), watch: watch, score: score)
-            case .trainer(let row): TrainerDayLineView(line: TrainerText.dayLine(row.workout, strength: row.strength, longStage: row.longStage, estimate: row.estimate), titleFont: .title3)
+            case .trainer(let row): TrainerDayLineView(line: trainer.dayLine(row), titleFont: .title3)
             case nil: rest
             }
             if let suggestion { readiness(suggestion) }
@@ -126,7 +126,7 @@ struct TodayWorkoutCard: View {
                     }
                 }
             case .trainer(let row):
-                let line = TrainerText.dayLine(row.workout, strength: row.strength, longStage: row.longStage, estimate: row.estimate)
+                let line = trainer.dayLine(row)
                 VStack(alignment: .leading, spacing: 2) {
                     TrainerDayLineView(line: TrainerDayLine(title: "\(C.workoutTomorrowPrefix): \(line.title)", detail: line.detail, tags: line.tags), titleFont: .footnote)
                 }

@@ -1,0 +1,147 @@
+import Foundation
+import Insights
+import Metrics
+import TrainingCore
+
+enum CourseText {
+    static let title = "Percursos"
+    static let rowTitle = "Percursos"
+    static let intro = "Cursos do Garmin que você mais usa. O ritmo dos treinos vinculados é ajustado à altimetria. Na prova vale o Pace Pro."
+    static let empty = "Nenhum percurso ainda. Adicione um curso do Garmin para ajustar o ritmo dos treinos à altimetria."
+    static let bindingsLabel = "Vínculos"
+    static let noBinding = "Sem vínculo"
+    static let none = "nenhum"
+    static let noneOption = "Nenhum"
+    static let defaultOption = "Usar o padrão"
+    static let raceNote = "Treino de prova fica fora: usa o Pace Pro do relógio."
+    static let addFromGarmin = "Adicionar curso do Garmin"
+    static let addDayBinding = "Vincular a um dia da semana"
+    static let removeDayBinding = "Remover vínculo do dia"
+    static let appOnly = "Só no app"
+    static let rowValueNone = "nenhum"
+    static let sectionTitle = "Percurso"
+    static let change = "Trocar"
+    static let startHint = "Largue no ponto verde, no sentido da seta."
+    static let chosenForDay = "escolhido para este dia"
+    static let paceInPlan = "Pace no plano"
+    static let mapLabel = "Mapa do percurso com o trajeto colorido por subida, plano e descida"
+    static let chooseTitle = "Escolher percurso"
+    static let chooseDayTitle = "Dia da semana"
+    static let importTitle = "Cursos do Garmin"
+    static let importEmpty = "Todos os cursos do Garmin já estão na lista."
+    static let importNoAccount = "Conecte a conta Garmin em Ajustes para importar cursos."
+    static let importFailed = "Não deu para carregar os cursos do Garmin."
+    static let nicknameLabel = "Apelido"
+    static let typeLabel = "Tipo"
+    static let originLabel = "Origem"
+    static let add = "Adicionar"
+    static let save = "Salvar"
+    static let cancel = "Cancelar"
+    static let delete = "Excluir percurso"
+    static let deleteMessage = "Os vínculos e as trocas que usam este percurso deixam de valer."
+    static let garmin = "Garmin"
+    static let sameTargets = "mesmos alvos"
+    static let separator = " · "
+
+    static func listValue(_ library: CourseLibrary) -> String {
+        switch library.courses.count {
+        case 0: none
+        case 1...2: library.courses.map(\.name).joined(separator: ", ")
+        default: "\(library.courses.count)"
+        }
+    }
+
+    static func typeName(_ type: CourseWorkoutType) -> String {
+        switch type {
+        case .long: "Longão"
+        case .mediumLong: "Média-longa"
+        case .easy: "Rodagem"
+        case .optionalEasy: "Opcional"
+        case .threshold: "Limiar"
+        case .vo2max: "VO2 máx"
+        }
+    }
+
+    static func kindName(_ kind: CourseKind) -> String {
+        switch kind {
+        case .loop: "Volta"
+        case .outAndBack: "Ida"
+        }
+    }
+
+    static func weekdayName(_ weekday: Int) -> String {
+        CourseConstants.weekdayNames[(weekday - 1 + 7) % 7]
+    }
+
+    static func dayBindingTitle(_ binding: CourseDayBinding) -> String {
+        "\(typeName(binding.type)) de \(weekdayName(binding.weekday))"
+    }
+
+    static func dayBindingShort(_ binding: CourseDayBinding) -> String {
+        "\(typeName(binding.type)) · \(weekdayName(binding.weekday))"
+    }
+
+    static func kilometers(_ meters: Double) -> String {
+        String(format: "%.1f km", meters / 1_000).replacingOccurrences(of: ".", with: ",")
+    }
+
+    static func summary(_ course: SavedCourse) -> String {
+        "\(kindName(course.kind)) · \(kilometers(course.meters)) · ↑ \(Int(course.gain.rounded())) m"
+    }
+
+    static func garminSummary(meters: Double?, gain: Double?) -> String {
+        [meters.map(kilometers), gain.map { "↑ \(Int($0.rounded())) m" }].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    static func laps(_ resolved: ResolvedCourse) -> String {
+        switch resolved.course.kind {
+        case .loop: "\(resolved.course.name) · \(resolved.laps) \(resolved.laps == 1 ? "volta" : "voltas")"
+        case .outAndBack:
+            resolved.laps <= 2 ? "\(resolved.course.name) · ida e volta" : "\(resolved.course.name) · \((resolved.laps + 1) / 2) idas e voltas"
+        }
+    }
+
+    static func source(_ source: CourseSource) -> String {
+        switch source {
+        case .override: chosenForDay
+        case .day(let binding): "padrão de \(dayBindingTitle(binding).lowercased())"
+        case .type(let type): "padrão \(type == .mediumLong ? "da" : "do") \(typeName(type).lowercased())"
+        }
+    }
+
+    static func timeOn(_ course: SavedCourse) -> String {
+        "Tempo na \(course.name)"
+    }
+
+    static func altimetry(variation: Double, kind: CourseKind) -> String {
+        "Altimetria · \(Int(variation.rounded())) m de variação · \(kind == .loop ? "por volta" : "na ida")"
+    }
+
+    static func segment(_ course: TrainerStepCourse, meters: Double) -> String {
+        let grade = String(format: "%.1f%%", abs(course.grade) * 100).replacingOccurrences(of: ".", with: ",")
+        let label = switch course.kind {
+        case .flat: "plano"
+        case .climb: "subida \(grade)"
+        case .descent: "descida \(grade)"
+        }
+        return meters > 0 ? "\(kilometers(meters)) · \(label)" : label
+    }
+
+    static func heartRate(_ band: TrainerZoneBand?) -> String? {
+        guard let low = band?.heartRateLow, let high = band?.heartRateHigh else { return nil }
+        return "FC \(low)–\(high)"
+    }
+
+    static func lapHeader(_ lap: Int, of total: Int, kind: CourseKind, steps: Int?) -> String {
+        let name = switch kind {
+        case .loop: "Volta \(lap + 1) de \(total)"
+        case .outAndBack: total <= 2 ? (lap % 2 == 0 ? "Ida" : "Volta") : "\(lap % 2 == 0 ? "Ida" : "Volta") \(lap / 2 + 1) de \((total + 1) / 2)"
+        }
+        guard let steps else { return "\(name) · \(sameTargets)" }
+        return "\(name) · \(steps) \(steps == 1 ? "passo" : "passos")"
+    }
+
+    static func dayPickerRow(_ weekday: Int, type: CourseWorkoutType) -> String {
+        "\(typeName(type)) de \(weekdayName(weekday))"
+    }
+}

@@ -68,6 +68,8 @@ enum NarrativePrompt {
         case .climbSlower, .descentFaster:
             let level = facts[FindingFact.flatPace].map { WorkoutFormat.clock($0) } ?? ""
             return [Format.elevationSegment(facts), "\(level)\(NarrativeConstants.paceUnit) no equivalente no plano"]
+        case .courseDescentFaster:
+            return [TemplateNarrator.courseDescent(facts), "o alvo já estava ajustado à descida", "não pesa na nota"]
         case .hardOnLowReadiness:
             return ["treino forte", "prontidão \(Format.integer(facts[FindingFact.readiness])) de 100"]
         case .highAcuteChronic:

@@ -129,6 +129,7 @@ import WorkoutAnalysis
         self.exerciseNotes = exerciseNotes
         let strengthPlanStore = StrengthPlanStore(url: scope.strengthPlanURL, stamps: SyncDocumentStamp(defaults: remoteDefaults, syncedKey: StrengthPlanStoreConstants.syncedStampKey, documentKey: StrengthPlanStoreConstants.documentStampKey))
         self.strengthPlanStore = strengthPlanStore
+        let courseLibraryStore = CourseLibraryStore(url: scope.courseLibraryURL, stamps: SyncDocumentStamp(defaults: remoteDefaults, syncedKey: CourseLibraryConstants.syncedStampKey, documentKey: CourseLibraryConstants.documentStampKey))
         self.remoteSync = RemoteSyncModel(
             container: container,
             keyStore: remoteKeyStore,
@@ -147,6 +148,7 @@ import WorkoutAnalysis
                 ExerciseNotesSyncStore(store: exerciseNotes, defaults: remoteDefaults),
                 ActivityExclusionSyncStore(store: ActivityExclusionStore(url: scope.activityExclusionsURL), defaults: remoteDefaults),
                 StrengthPlanSyncStore(store: strengthPlanStore, defaults: remoteDefaults),
+                CourseLibrarySyncStore(store: courseLibraryStore, defaults: remoteDefaults),
                 TrainerSendSyncStore(defaults: remoteDefaults),
                 ClaudeContextSyncStore(defaults: remoteDefaults),
                 ClaudeInboxSyncStore(defaults: remoteDefaults),
@@ -166,7 +168,7 @@ import WorkoutAnalysis
         )
         self.account = account ?? AccountModel(transport: transport, baseURL: remoteBaseURL)
         self.strava = StravaModel(container: container, defaults: remoteDefaults)
-        self.trainer = TrainerModel(container: container, store: trainerStore, defaults: remoteDefaults, strengthPlanStore: strengthPlanStore)
+        self.trainer = TrainerModel(container: container, store: trainerStore, defaults: remoteDefaults, strengthPlanStore: strengthPlanStore, courseLibraryStore: courseLibraryStore)
         self.garminZones = GarminZonesModel(defaults: remoteDefaults)
         self.snapshots = snapshots
         remoteSync.accountToken = { [weak self] in self?.account.token }
@@ -180,6 +182,7 @@ import WorkoutAnalysis
             if kinds.contains(.chat) { Task { await self.scope.chats.reload() } }
             if kinds.contains(.preference) {
                 Task { await self.trainer.reloadRemoteStrengthPlan() }
+                self.trainer.reloadCourseLibrary()
                 Task { await self.claudeInbox.check() }
                 self.trainer.reloadKeptReadiness()
                 self.mfitAccount.reloadFromStore()

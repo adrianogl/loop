@@ -15,7 +15,8 @@ enum ScoreStore {
         version: Int = AnalysisConstants.scoreVersion,
         hotSessions: [Int64: Int] = [:],
         race: RaceTarget? = nil,
-        includedHeatByActivity: [Int64: Double] = [:]
+        includedHeatByActivity: [Int64: Double] = [:],
+        coursedByActivity: [Int64: CoursedRun] = [:]
     ) -> String {
         let zones = { (run: ActivityRecord) in zoneSource(run, thresholdByDay: thresholdByDay, watchZones: watchZones) }
         return [
@@ -27,6 +28,7 @@ enum ScoreStore {
                 .joined(separator: WorkoutConstants.scoreKeyIdSeparator),
         ].joined(separator: WorkoutConstants.scoreKeySeparator) + (race.map { WorkoutConstants.scoreKeySeparator + raceToken($0) } ?? "")
             + includedHeatToken([record] + previous, byActivity: includedHeatByActivity)
+            + (coursedByActivity[record.activityId].map { WorkoutConstants.scoreKeySeparator + WorkoutConstants.scoreKeyCoursePrefix + $0.courseId } ?? "")
     }
 
     static func includedHeatToken(_ records: [ActivityRecord], byActivity: [Int64: Double]) -> String {
@@ -85,6 +87,7 @@ enum ScoreStore {
         let hotSessions = ActivityRecord.hotSessionCounts(runs)
         let races = WorkoutAnalysisContext.races(in: context, paceProStore: paceProStore)
         let includedHeat = WorkoutAnalysisContext.includedHeat(runs)
+        let coursed = WorkoutAnalysisContext.coursedRuns(runs)
         var inputs: WorkoutAnalysisInputs?
         var changed = false
         let now = Date.now
@@ -108,7 +111,8 @@ enum ScoreStore {
                 watchZones: watchZones,
                 hotSessions: hotSessions,
                 race: race,
-                includedHeatByActivity: includedHeat
+                includedHeatByActivity: includedHeat,
+                coursedByActivity: coursed
             )
             guard record.scoreKey != key else { continue }
             let resolved = inputs ?? WorkoutAnalysisContext.inputs(records: records, in: context, races: races)

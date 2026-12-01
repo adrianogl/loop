@@ -44,6 +44,7 @@ struct TrainerSendStore {
         write(merged)
         adoptDayAdjust(merged)
         IncludedHeatStore(defaults: defaults).absorb(merged.entries.compactMapValues(\.record))
+        CoursedRunStore(defaults: defaults).absorb(merged.entries.compactMapValues(\.record))
         return merged
     }
 

@@ -142,6 +142,7 @@ struct WorkoutAnalysisInputs {
     var races = RaceIndex()
     var includedHeatByActivity: [Int64: Double] = [:]
     var maxHeartRate: Int?
+    var coursedByActivity: [Int64: CoursedRun] = [:]
 }
 
 struct ZoneBar: Equatable, Sendable {
@@ -178,4 +179,10 @@ struct KilometerElevation: Equatable {
     let climb: Int
     let descent: Int
     let flatPace: String
+}
+
+struct SavedCourseMatchKey: Equatable {
+    let activityId: Int64
+    let trackPoints: Int
+    let library: CourseLibrary
 }

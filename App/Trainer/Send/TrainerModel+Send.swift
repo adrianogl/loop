@@ -33,7 +33,8 @@ extension TrainerModel {
         for day in days {
             if filter.kinds.contains(.run), settings.runFromTrainer, let workout = plan?.workouts.first(where: { $0.day == day }),
                let item = TrainerSendBuilder.runItem(
-                   workout, entries: day == today ? todayEntries(for: workout) : nil, thresholdHeartRate: threshold, maxHeartRate: maxHeartRate
+                   workout, entries: day == today ? todayEntries(for: workout) : nil, thresholdHeartRate: threshold, maxHeartRate: maxHeartRate,
+                   course: resolvedCourse(for: workout)
                ) {
                 items.append(item)
             }

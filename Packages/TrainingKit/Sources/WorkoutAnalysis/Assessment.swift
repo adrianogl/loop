@@ -2,14 +2,15 @@ import FITReader
 import TrainingCore
 
 public func assess(_ blocks: [WorkoutBlock], context: AssessmentContext) -> WorkoutAssessment {
+    let forgiven = courseForgiven(blocks, adjustment: context.course)
     let findings = blockInTarget(blocks)
         + steadyPace(blocks, kilometers: context.kilometers)
         + lowerHeartRateThanBefore(blocks, previous: context.previous)
         + goodRecovery(blocks)
-        + blockOffTarget(blocks, day: dayFacts(context.day))
+        + blockOffTarget(blocks, day: dayFacts(context.day)).filter { !forgiven.contains($0.blockOrdinal ?? -1) }
         + stepIncomplete(blocks, context: context)
         + paceFade(blocks, kilometers: context.kilometers, weather: context.weather, day: dayFacts(context.day))
-        + elevationPace(blocks, kilometers: context.kilometers)
+        + (context.course == nil ? elevationPace(blocks, kilometers: context.kilometers) : courseDescentFaster(blocks, adjustment: context.course))
         + weatherSlower(blocks, weather: context.weather)
         + windAgainst(blocks, kilometers: context.kilometers, weather: context.weather)
         + cardiacDrift(blocks, kilometers: context.kilometers, weather: context.weather, day: dayFacts(context.day))

@@ -25,6 +25,7 @@ import TrainingCore
     private(set) var seenCycleEnd: Day?
     private(set) var keptDaysCycleEnd: Day?
     private(set) var cycleSummaries: [TrainerCycleSummary]
+    private(set) var courseLibrary: CourseLibrary
 
     @ObservationIgnored let container: ModelContainer
     @ObservationIgnored var planZonesCache: (key: PlanZonesKey, value: PlanZones)?
@@ -38,6 +39,7 @@ import TrainingCore
     @ObservationIgnored let watchPendingNotifier: WatchPendingNotifier
     @ObservationIgnored var hasGarminAccount: @MainActor () -> Bool = { false }
     @ObservationIgnored let strengthPlanStore: StrengthPlanStore
+    @ObservationIgnored let courseLibraryStore: CourseLibraryStore
     @ObservationIgnored let planEndScheduler: any NotificationScheduling
     @ObservationIgnored let canNotifyPlanEnd: Bool
     @ObservationIgnored let claudeStore: ClaudeStrengthStore
@@ -55,7 +57,8 @@ import TrainingCore
         defaults: UserDefaults = AccountScope.current.defaults, signalNotifier: TrainerSignalNotifier? = nil,
         changeNotifier: TrainerChangeNotifier? = nil, heatNotifier: LongHeatNotifier = LongHeatNotifier(),
         watchPendingNotifier: WatchPendingNotifier = WatchPendingNotifier(),
-        strengthPlanStore: StrengthPlanStore = StrengthPlanStore(), claudeStore: ClaudeStrengthStore = ClaudeStrengthStore(),
+        strengthPlanStore: StrengthPlanStore = StrengthPlanStore(), courseLibraryStore: CourseLibraryStore = CourseLibraryStore(),
+        claudeStore: ClaudeStrengthStore = ClaudeStrengthStore(),
         planEndScheduler: any NotificationScheduling = NoticeInboxScheduler.standard,
         canNotifyPlanEnd: Bool = StrengthPlanEndNotifier.runsOnPhone
     ) {
@@ -64,6 +67,8 @@ import TrainingCore
         self.strengthPlanStore = strengthPlanStore
         self.claudeStore = claudeStore
         self.strengthPlan = strengthPlanStore.current()
+        self.courseLibraryStore = courseLibraryStore
+        self.courseLibrary = courseLibraryStore.library()
         self.container = container
         self.store = store
         self.today = today
@@ -763,6 +768,17 @@ import TrainingCore
         guard next != current else { return }
         persist(next)
         markSeen()
+    }
+
+    func setCourseLibrary(_ library: CourseLibrary) {
+        courseLibrary = library
+    }
+
+    func setCourseChoice(_ choice: CourseChoice?, on day: Day) {
+        guard var next = plan else { return }
+        next.courseOverrides[day] = choice
+        guard next != plan else { return }
+        persist(next)
     }
 
     func revertWorkout(_ day: Day) async {

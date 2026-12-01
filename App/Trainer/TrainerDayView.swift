@@ -13,6 +13,7 @@ struct TrainerDayView: View {
     @State private var hotSessions = 0
     @State private var selectedHour: Int?
     @State private var adjust: TrainerAdjustEntry?
+    @State private var choosingCourse = false
 
     var body: some View {
         ScrollView {
@@ -29,6 +30,11 @@ struct TrainerDayView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(Day(iso: iso).map(TrainerText.longDate) ?? "")
         .sheet(item: $adjust) { TrainerAdjustView(entry: $0) }
+        .sheet(isPresented: $choosingCourse) {
+            if let day = Day(iso: iso), let row = app.trainer.row(for: iso) {
+                CourseDayPickerSheet(day: day, resolvedId: app.trainer.resolvedCourse(for: row.workout)?.course.id)
+            }
+        }
         .task(id: iso) {
             guard let day = Day(iso: iso), day == app.trainer.currentDay, app.trainer.row(for: iso)?.run == nil else { return }
             todayForecast = await app.trainer.forecast(for: day)
@@ -48,7 +54,10 @@ struct TrainerDayView: View {
             weather: weather, longPace: app.trainer.plan?.paces.long, usualHour: longHour, hotSessions: hotSessions
         ) : nil
         let dayAdjust = row.run == nil ? app.trainer.dayAdjusted(row.workout) : nil
-        let workout = dayAdjust?.workout ?? displayed(row.workout, heat: heatDay.flatMap { $0.hour(selectedHour ?? $0.usualHour) }?.heat)
+        let course = row.run == nil ? app.trainer.resolvedCourse(for: row.workout) : nil
+        let workout = CourseResolver.coursed(
+            dayAdjust?.workout ?? displayed(row.workout, heat: heatDay.flatMap { $0.hour(selectedHour ?? $0.usualHour) }?.heat), course
+        )
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(workout.title).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
@@ -58,7 +67,7 @@ struct TrainerDayView: View {
             }
             Text(subtitle(workout)).font(.caption).foregroundStyle(BrandColors.dim)
             if workout.kind != .off {
-                numbers(workout, estimate: app.trainer.timeEstimate(workout, run: row.run))
+                numbers(workout, estimate: app.trainer.timeEstimate(workout, run: row.run), course: course)
                     .padding(.top, 8)
                 if let dayAdjust, let line = TrainerText.dayAdjustLine(dayAdjust) {
                     Text(line).font(.caption).foregroundStyle(BrandColors.attention).monospacedDigit()
@@ -70,11 +79,24 @@ struct TrainerDayView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard()
+        if let course {
+            section(CourseText.sectionTitle)
+            CourseDayCard(resolved: course) { choosingCourse = true }
+        } else if row.run == nil, CourseResolver.type(of: row.workout) != nil, !app.trainer.courseLibrary.courses.isEmpty {
+            Button { choosingCourse = true } label: {
+                TrainerPlanRow(title: CourseText.sectionTitle, value: CourseText.rowValueNone, showsChevron: true, showsDivider: false)
+            }
+            .buttonStyle(.plain)
+            .brandCard()
+        }
         if !workout.steps.isEmpty {
             section(TrainerText.structureTitle)
             VStack(alignment: .leading, spacing: 10) {
-                TrainerShapeChart(bars: TrainerText.shapeBars(workout.steps))
-                TrainerStepList(rows: TrainerText.stepRows(workout), bands: app.trainer.planZones.bands)
+                TrainerShapeChart(bars: course == nil ? TrainerText.shapeBars(workout.steps) : CourseStructure.bars(workout.steps))
+                TrainerStepList(
+                    rows: course.map { CourseStructure.rows(workout, kind: $0.course.kind, bands: app.trainer.planZones.bands) } ?? TrainerText.stepRows(workout),
+                    bands: app.trainer.planZones.bands
+                )
                 if workout.steps.contains(where: \.isStrides) {
                     Text(TodayConstants.stridesNote).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
                 }
@@ -177,12 +199,12 @@ struct TrainerDayView: View {
         return heat.apply(to: workout, longPace: pace)
     }
 
-    private func numbers(_ workout: TrainerWorkout, estimate: RunTimeRange?) -> some View {
+    private func numbers(_ workout: TrainerWorkout, estimate: RunTimeRange?, course: ResolvedCourse?) -> some View {
         var items = [(TrainerText.distance(workout.totalMeters), TrainerText.plannedLabel)]
         if let range = TrainerText.paceRange(low: workout.paceLow, high: workout.paceHigh) {
-            items.append((range, TrainerText.paceLabel))
+            items.append((course == nil ? range : range.replacingOccurrences(of: CourseConstants.paceSuffix, with: ""), course == nil ? TrainerText.paceLabel : CourseText.paceInPlan))
         }
-        if let estimate { items.append((RunTimeText.range(estimate), RunTimeConstants.label)) }
+        if let estimate { items.append((RunTimeText.range(estimate), course.map { CourseText.timeOn($0.course) } ?? RunTimeConstants.label)) }
         if let note = workout.note, !note.isEmpty { items.append((note, TrainerText.notePrefix)) }
         return HStack(alignment: .top, spacing: 12) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in

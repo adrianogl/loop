@@ -1,4 +1,5 @@
 import Insights
+import Metrics
 import SwiftUI
 import TrainingCore
 
@@ -177,10 +178,10 @@ struct TrainerShapeChart: View {
             HStack(alignment: .bottom, spacing: TrainerConstants.shapeSpacing) {
                 ForEach(bars) { bar in
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(TrainerConstants.color(for: bar.kind))
+                        .fill(color(bar))
                         .frame(
                             width: bar.isRest ? TrainerConstants.shapeRestWidth : max(width * bar.meters / total, TrainerConstants.shapeMinimumWidth),
-                            height: proxy.size.height * TrainerConstants.shapeHeight(for: bar.kind)
+                            height: proxy.size.height * heightFraction(bar)
                         )
                     if bar.turnsAfter {
                         Capsule()
@@ -193,6 +194,16 @@ struct TrainerShapeChart: View {
             .frame(maxHeight: .infinity, alignment: .bottom)
         }
         .frame(height: TrainerConstants.shapeHeight)
+    }
+
+    private func color(_ bar: TrainerShapeBar) -> Color {
+        guard let course = bar.course, !bar.isRest else { return TrainerConstants.color(for: bar.kind) }
+        return CourseConstants.color(for: course)
+    }
+
+    private func heightFraction(_ bar: TrainerShapeBar) -> Double {
+        guard let course = bar.course, !bar.isRest else { return TrainerConstants.shapeHeight(for: bar.kind) }
+        return CourseConstants.shapeHeight(for: course)
     }
 }
 
@@ -234,7 +245,7 @@ struct TrainerStepList: View {
                 Text(row.title).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.text)
             } else {
                 RoundedRectangle(cornerRadius: 3)
-                    .fill(row.zone.map { BrandColors.zone($0) } ?? TrainerConstants.color(for: row.kind))
+                    .fill(row.course.map(CourseConstants.color) ?? row.zone.map { BrandColors.zone($0) } ?? TrainerConstants.color(for: row.kind))
                     .frame(width: 10, height: 10)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.title).font(.footnote).foregroundStyle(BrandColors.text)

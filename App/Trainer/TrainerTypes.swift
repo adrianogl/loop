@@ -1,5 +1,6 @@
 import Foundation
 import Insights
+import Metrics
 import TrainingCore
 
 enum TrainerWeekItem: Identifiable {
@@ -113,6 +114,7 @@ struct TrainerStepRow: Identifiable, Equatable {
     var isTurn = false
     var zone: Int?
     var subtitle: String?
+    var course: CourseSegmentKind?
 }
 
 struct TrainerShapeBar: Identifiable, Equatable {
@@ -121,6 +123,7 @@ struct TrainerShapeBar: Identifiable, Equatable {
     let meters: Double
     var isRest = false
     var turnsAfter = false
+    var course: CourseSegmentKind?
 }
 
 struct TrainerWeekCell: Identifiable, Equatable {

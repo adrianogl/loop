@@ -132,3 +132,17 @@ private let blocks = [
         #expect(TemplateNarrator.text(finding, blocks: Self.longRun) == "O bloco ativo ficou dentro do alvo prescrito.")
     }
 }
+
+@Suite struct CourseDescentNarrativeTests {
+    @Test func fastDescentNamesTheDescentAndTheNextLap() {
+        let finding = Finding(group: .attention, kind: .courseDescentFaster, blockOrdinal: 2, facts: [
+            FindingFact.pace: 279, FindingFact.lap: 1, FindingFact.ordinal: 1, FindingFact.nextLapPace: 291,
+            FindingFact.targetLow: 1_000.0 / 298, FindingFact.targetHigh: 1_000.0 / 284,
+        ])
+
+        let text = TemplateNarrator.text(finding, blocks: [])
+
+        #expect(text == "A primeira descida da volta 1 saiu em 4:39/km, mais rápida que o alvo (4:44–4:58). Na volta 2 você segurou em 4:51/km.")
+        #expect(FindingDetail.evidence(finding, blocks: []) == "4:39 /km · alvo ajustado 4:44–4:58")
+    }
+}

@@ -35,6 +35,11 @@ public enum FindingDetail {
             return "\(C.lastLap) \(raw) (\(climb)) · \(C.onLevel) \(last) · \(C.medianOnLevel) \(middle) \(NarrativeConstants.paceUnit)"
         case .climbSlower, .descentFaster:
             return Format.elevationSegment(facts)
+        case .courseDescentFaster:
+            let pace = clock(facts[FindingFact.pace]).map { "\($0) \(NarrativeConstants.paceUnit)" }
+            let fastest = Format.paceClock(metersPerSecond: facts[FindingFact.targetHigh])
+            let slowest = Format.paceClock(metersPerSecond: facts[FindingFact.targetLow])
+            parts = [pace, fastest.flatMap { low in slowest.map { "\(C.adjustedTarget) \(low)–\($0)" } }]
         case .windAgainst:
             guard let pace = clock(facts[FindingFact.pace]), let calm = clock(facts[FindingFact.mildPace]) else { return nil }
             return String(format: C.windEvidenceFormat, Format.windSpeed(facts[FindingFact.windSpeed]), pace, calm)
@@ -78,6 +83,7 @@ public enum FindingDetail {
             return Format.hasWeather(facts) ? base + String(format: C.whyPaceFadeWeatherFormat, Format.weather(facts)) : base
         case .climbSlower: return String(format: C.whyClimbFormat, clock(facts[FindingFact.flatPace]) ?? "")
         case .descentFaster: return String(format: C.whyDescentFormat, clock(facts[FindingFact.flatPace]) ?? "")
+        case .courseDescentFaster: return C.whyCourseDescent
         case .cardiacDrift:
             return Format.hasWeather(facts) ? String(format: C.whyCardiacDriftWeatherFormat, Format.weather(facts)) : C.whyCardiacDrift
         case .windAgainst:

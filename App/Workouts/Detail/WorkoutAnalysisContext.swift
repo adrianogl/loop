@@ -26,6 +26,7 @@ struct WorkoutAnalysisContext: Codable, Sendable {
     var evolution: EvolutionFacts?
     var score: WorkoutScore?
     var aboveExpected: [AboveExpectedSignal] = []
+    var coursed: CoursedRun?
 
     nonisolated static func build(record: ActivityRecord, records: [ActivityRecord], in context: ModelContext) -> WorkoutAnalysisContext {
         build(record: record, records: records, inputs: inputs(records: records, in: context))
@@ -44,7 +45,8 @@ struct WorkoutAnalysisContext: Codable, Sendable {
             hotSessions: ActivityRecord.hotSessionCounts(records),
             races: races ?? Self.races(in: context),
             includedHeatByActivity: includedHeat(records),
-            maxHeartRate: maxHeartRate
+            maxHeartRate: maxHeartRate,
+            coursedByActivity: coursedRuns(records)
         )
     }
 
@@ -53,6 +55,13 @@ struct WorkoutAnalysisContext: Codable, Sendable {
     ) -> [Int64: Double] {
         store.absorb(send.records())
         return DayAdjustWatchRules.includedHeatByActivity(records, heat: store.all())
+    }
+
+    nonisolated static func coursedRuns(
+        _ records: [ActivityRecord], send: TrainerSendStore = TrainerSendStore(), store: CoursedRunStore = CoursedRunStore()
+    ) -> [Int64: CoursedRun] {
+        store.absorb(send.records())
+        return CoursedRunStore.byActivity(records, runs: store.all())
     }
 
     nonisolated static func races(in context: ModelContext, paceProStore: PaceProStore = PaceProStore()) -> RaceIndex {
@@ -93,10 +102,12 @@ struct WorkoutAnalysisContext: Codable, Sendable {
         }
 
         let previous = previousOccurrences(of: record, in: records, inputs: inputs)
-        if let race = inputs.races.race(for: record) {
+        let race = inputs.races.race(for: record)
+        analysis.coursed = race == nil && analysis.hasPrescription ? inputs.coursedByActivity[record.activityId] : nil
+        if let race {
             analysis.score = scoreRace(raceInput(record, race: race), blocks: blocks, splits: kilometerSplits(recordSamples, zones: nil), previous: previous)
         } else {
-            analysis.score = scoreWorkout(blocks: blocks, zones: zones, previous: previous)
+            analysis.score = scoreWorkout(blocks: blocks, zones: zones, previous: previous, course: analysis.coursed?.targets)
         }
         analysis.assessment = assess(blocks, context: AssessmentContext(
             readinessScore: record.localDay.flatMap { inputs.readinessByDay[$0] },
@@ -108,7 +119,8 @@ struct WorkoutAnalysisContext: Codable, Sendable {
             samples: recordSamples,
             day: DayConditionBuilder.condition(
                 record: record, records: records, daily: record.localDay.flatMap { inputs.dailyByDay[$0] }, legDays: inputs.legDays
-            )
+            ),
+            course: analysis.coursed?.targets
         ))
         analysis.aboveExpected = WorkoutAnalysis.aboveExpected(blocks, previous: previous.map(\.blocks))
         let current = WorkoutOccurrence(activityId: record.activityId, day: day(record), blocks: blocks)

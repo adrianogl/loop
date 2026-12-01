@@ -39,7 +39,7 @@ private final class GPXParserDelegate: NSObject, XMLParserDelegate {
     }
 }
 
-private func haversine(_ a: (latitude: Double, longitude: Double), _ b: (latitude: Double, longitude: Double)) -> Double {
+func haversine(_ a: (latitude: Double, longitude: Double), _ b: (latitude: Double, longitude: Double)) -> Double {
     let toRadians = Double.pi / 180
     let deltaLatitude = (b.latitude - a.latitude) * toRadians
     let deltaLongitude = (b.longitude - a.longitude) * toRadians
