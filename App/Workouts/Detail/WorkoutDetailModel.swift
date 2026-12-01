@@ -1,5 +1,6 @@
 import FITReader
 import Foundation
+import GarminAPI
 import Insights
 import Metrics
 import Narrative
@@ -52,6 +53,8 @@ import WorkoutAnalysis
     private(set) var perfectLine: String?
     private(set) var aboveExpected: [AboveExpectedSignal] = []
     private(set) var trainingEffect: TrainingEffectData?
+    private(set) var courseReview: CourseReview?
+    private(set) var track: [GarminCoursePoint] = []
 
     init(activityId: Int64, context: ModelContext, analysis precomputed: WorkoutAnalysisContext? = nil) {
         self.activityId = activityId
@@ -92,6 +95,11 @@ import WorkoutAnalysis
         bars = scaled.blocks
         kilometerBars = scaled.kilometers
         route = ChartData.routePoints(Self.route(record))
+        track = CourseSave.track(samples.compactMap { sample in
+            guard let lat = sample.lat, let lon = sample.lon else { return nil }
+            return (lat, lon, sample.altitude)
+        })
+        courseReview = analysis.coursed.map { reviewCourse(blocks, adjustment: $0.targets) }.flatMap { $0.rows.isEmpty ? nil : $0 }
         let fullHeartRate = ChartData.heartRateSeries(samples)
         heartRate = ChartData.thinned(fullHeartRate, limit: WorkoutDetailConstants.maxChartPoints) { Double($0.bpm) }
         altitude = ChartData.thinned(ChartData.altitudeSeries(samples), limit: WorkoutDetailConstants.maxChartPoints) { $0.meters }

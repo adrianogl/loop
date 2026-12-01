@@ -175,6 +175,8 @@ Arquivos: `WorkoutAnalysis/Elevation*.swift`. Testes: `WorkoutAnalysisTests/Elev
 
 Equivalente no plano = ritmo ÷ (1 + 3,3 × subida/distância − 1,8 × descida/distância). Ritmo constante, perda de ritmo, causa de bloco incompleto e, na análise detalhada, queda a partir do km X e saída rápida usam o equivalente no plano. A análise detalhada também passa os km com desnível para o texto do treinador. As voltas curtas de tiros não têm o desnível calculado e seguem pelo ritmo real.
 
+Treino ajustado ao percurso (o envio ao Garmin registrou um percurso, ver "Percursos" em `prescricao.md`) não recebe esse desconto: os alvos dos passos já vieram ajustados à altimetria, e cada passo do relógio vira um bloco comparado com o próprio alvo. Os blocos casam com os trechos enviados pela distância prescrita acumulada (`courseTargets`, em `WorkoutAnalysis/CourseReview.swift`). Descida mais rápida que o alvo ajustado vira ponto de atenção ("Descida mais rápida que o alvo ajustado", `courseDescentFaster`), sai dos negativos e cita a mesma descida da volta seguinte quando ela ficou no alvo. Descida mais lenta e subida fora do alvo seguem como bloco fora do alvo. No Feito, a seção "Alvo ajustado ao percurso" mostra quantos trechos ficaram no alvo, a subida com maior ajuste comparada com o alvo plano e a tabela da volta 1 (as outras abrem em "Ver volta N"). Testes: `WorkoutAnalysisTests/CourseReviewTests.swift`.
+
 ## Temperatura
 
 Arquivos: `TrainingCore/RunWeather*.swift`, `WorkoutAnalysis/WeatherBlocks.swift`. Testes: `TrainingCoreTests/RunWeatherTests.swift`, `WorkoutAnalysisTests/WeatherAnalysisTests.swift`.
@@ -299,6 +301,8 @@ Arquivos: `WorkoutAnalysis/PersonalRecords*.swift`, `App/Workouts/Records/*`, `A
 | Execução (feito contra o prescrito) | 50 | `WorkoutAnalysis/WorkoutScore*.swift` |
 | Intenção (zona e ritmo de cada bloco) | 25 | idem |
 | Custo (eficiência contra os treinos iguais) | 25 | idem |
+
+Em treino ajustado ao percurso, o bloco de descida mais rápido que o alvo conta como no alvo na execução: a descida rápida é só ponto de atenção e não tira nota. O desnível não é descontado de novo (ver "Subida e descida").
 
 Comparação com até 4 treinos iguais (`maxComparisons`). Treino planejado é igual a outro quando o nome bate sem o dia da semana e a data: "Corrida fácil seg 16/11" compara com "Corrida fácil qua 11/11". Um dia da semana cortado no fim do nome pelo limite do Garmin também sai (`WorkoutTitle.comparisonKey`).
 

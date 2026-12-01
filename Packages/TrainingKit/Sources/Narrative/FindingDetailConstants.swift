@@ -18,6 +18,7 @@ enum FindingDetailConstants {
     static let and = "e"
     static let rangeTo = "a"
     static let at = "a"
+    static let adjustedTarget = "alvo ajustado"
 
     static let whyAllInTarget = "Os blocos saíram como prescritos, então o estímulo do treino foi o planejado."
     static let whySomeInTarget = "A maior parte dos blocos saiu como prescrita. Os que ficaram fora estão nos negativos."
@@ -42,6 +43,7 @@ enum FindingDetailConstants {
     static let dayRatioFormat = "A carga aguda:crônica do dia era %@."
     static let whyClimbFormat = "Subida custa ritmo com o mesmo esforço. No equivalente no plano, ficou a %@/km."
     static let whyDescentFormat = "A descida ajuda o ritmo sem esforço a mais. No equivalente no plano, ficou a %@/km."
+    static let whyCourseDescent = "O alvo dessa descida já estava ajustado ao percurso. Passar dele aumenta o impacto nas pernas sem ganho de treino. Não pesa na nota."
     static let whySteadyLevel = "Descontado o desnível, o ritmo ficou distribuído por igual: você não saiu forte para pagar no fim do bloco."
     static let whyPaceFadeLevel = "Mesmo descontando o desnível, o ritmo caiu no fim do bloco. Começar alguns segundos por km mais lento ajuda a segurar até o fim."
     static let whyPaceFade = "O cansaço apareceu no fim do bloco. Começar alguns segundos por km mais lento ajuda a segurar o ritmo até o fim."

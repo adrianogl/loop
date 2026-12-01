@@ -94,11 +94,28 @@ public struct TemplateNarrator: Narrator {
             let subject = plural ? "Os \(Format.kilometerRange(facts))" : "O \(Format.kilometerRange(facts))"
             let verb = plural ? "saíram" : "saiu"
             return "\(subject), com \(Format.elevation(facts)), \(verb) a \(pace)\(unit), o equivalente a \(level)\(unit) no plano."
+        case .courseDescentFaster:
+            return courseDescent(facts)
         case .hardOnLowReadiness:
             return "Treino forte num dia de prontidão baixa: \(Format.integer(facts[FindingFact.readiness])) de 100."
         case .highAcuteChronic:
             return "Carga aguda:crônica alta: \(Format.decimal(facts[FindingFact.ratio]))."
         }
+    }
+
+    public static func courseDescent(_ facts: [String: Double]) -> String {
+        typealias C = NarrativeConstants
+        let ordinal = Int(facts[FindingFact.ordinal] ?? 1)
+        let word = C.descentOrdinals.indices.contains(ordinal - 1) ? C.descentOrdinals[ordinal - 1] : String(format: C.descentOrdinalFormat, ordinal)
+        let lap = Int(facts[FindingFact.lap] ?? 1)
+        let next = facts[FindingFact.nextLapPace]
+        let lapText = lap > 1 || next != nil ? String(format: C.courseDescentLapFormat, lap) : ""
+        let pace = facts[FindingFact.pace].map { WorkoutFormat.clock($0) } ?? ""
+        let fastest = NarrativeFormat.paceClock(metersPerSecond: facts[FindingFact.targetHigh])
+        let slowest = NarrativeFormat.paceClock(metersPerSecond: facts[FindingFact.targetLow])
+        let target = fastest.flatMap { low in slowest.map { String(format: C.courseDescentTargetFormat, low, $0) } } ?? ""
+        let held = next.map { String(format: C.courseDescentHeldFormat, lap + 1, WorkoutFormat.clock($0), C.paceUnit) } ?? ""
+        return String(format: C.courseDescentFormat, word, lapText, pace, C.paceUnit, target) + held
     }
 
     static func offTargetDirection(_ status: BlockStatus?) -> String {

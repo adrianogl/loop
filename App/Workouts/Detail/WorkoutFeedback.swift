@@ -109,6 +109,7 @@ enum WorkoutFeedback {
         case .steadyPace: text = "\(subject) \(first.facts[FindingFact.flatAdjusted] == 1 ? C.steadyLevel : C.steady)"
         case .climbSlower: text = C.climbTitle
         case .descentFaster: text = C.descentTitle
+        case .courseDescentFaster: text = C.courseDescentTitle
         case .weatherSlower: text = first.facts[FindingFact.cold] == 1 ? C.coldTitle : C.heatTitle
         case .windAgainst:
             let from = Int((first.facts[FindingFact.fromKilometer] ?? 0).rounded())

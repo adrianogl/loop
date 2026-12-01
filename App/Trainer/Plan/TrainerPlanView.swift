@@ -18,7 +18,7 @@ struct TrainerPlanView: View {
                 DSScreenHeader(title: TrainerText.planTitle)
                 Text(T.subtitle).font(.footnote).foregroundStyle(BrandColors.dim)
                 if let plan = model.plan {
-                    TrainerPlanRunCard(summary: TrainerPlanSummary.run(plan, weekIndex: model.currentWeekIndex), ended: model.cycleEnded) { sheet = $0 }
+                    TrainerPlanRunCard(summary: TrainerPlanSummary.run(plan, weekIndex: model.currentWeekIndex), ended: model.cycleEnded, courses: CourseText.listValue(model.courseLibrary)) { sheet = $0 }
                 } else if model.isLoaded {
                     TrainerPlanEmptyRunCard { sheet = .newPlan }
                 }
@@ -85,6 +85,7 @@ struct TrainerPlanView: View {
         case .zones: TrainerPlanZonesSheet()
         case .lightWeeks: TrainerPlanLightWeeksSheet()
         case .send: TrainerSendSheet()
+        case .courses: CourseListView()
         case .adjust(let entry): TrainerAdjustView(entry: entry)
         case .strengthForm(let request):
             StrengthPlanFormView(draft: model.strengthPlanDraft(for: request), today: model.currentDay, onSave: { plan in

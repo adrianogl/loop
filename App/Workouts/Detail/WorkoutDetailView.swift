@@ -15,6 +15,9 @@ struct WorkoutDetailView: View {
     @State private var stravaSending = false
     @State private var stravaFeedback: String?
     @State private var confirmsDelete = false
+    @State private var savesCourse = false
+    @State private var saveOptions: CourseSaveOptions?
+    @State private var savedCourseName: String?
     @Environment(AppModel.self) private var app
 
     var body: some View {
@@ -58,6 +61,17 @@ struct WorkoutDetailView: View {
             Text(stravaFeedback ?? "")
         }
         .activityDeletion(activityId, isPresented: $confirmsDelete)
+        .sheet(isPresented: $savesCourse) {
+            if let model, let summary = model.summary, let saveOptions {
+                CourseSaveView(
+                    options: saveOptions,
+                    subtitle: CourseSaveText.subtitle(title: summary.title, date: summary.dateText, meters: model.track.last?.distance ?? 0)
+                )
+            }
+        }
+        .task(id: SavedCourseMatchKey(activityId: activityId, trackPoints: model?.track.count ?? 0, library: app.trainer.courseLibrary)) {
+            await refreshSavedCourse()
+        }
         .sheet(isPresented: $showsChat) {
             if let context = model?.chatContext {
                 WorkoutChatSheet(activityId: activityId, context: context, autoQuestion: Self.debugChatQuestion())
@@ -126,7 +140,17 @@ struct WorkoutDetailView: View {
             }
             if !model.route.isEmpty {
                 section(C.sectionRoute).id(WorkoutDetailSection.route)
-                RouteMapView(route: model.route, altitude: model.altitude)
+                RouteMapView(
+                    route: model.route, altitude: model.altitude, savedCourseName: savedCourseName,
+                    onSaveCourse: model.track.count > 1 ? {
+                        saveOptions = CourseSave.options(track: model.track)
+                        savesCourse = true
+                    } : nil
+                )
+            }
+            if let review = model.courseReview {
+                section(CourseReviewText.section)
+                CourseTargetsCard(review: review)
             }
             if model.comparison != nil, !model.comparisonRows.isEmpty {
                 section(C.sectionComparison).id(WorkoutDetailSection.comparison)
@@ -174,6 +198,19 @@ struct WorkoutDetailView: View {
         model = loaded
         goalEntries = WorkoutGoalCheck.entries(activityId: activityId, blocks: loaded.blocks, context: context)
         planCheck = await loadPlanCheck()
+    }
+
+    private func refreshSavedCourse() async {
+        guard let track = model?.track, track.count > 1 else {
+            savedCourseName = nil
+            return
+        }
+        let library = app.trainer.courseLibrary
+        let name = await Task.detached(priority: .userInitiated) {
+            CourseSave.matching(track, library: library)?.name
+        }.value
+        guard !Task.isCancelled else { return }
+        savedCourseName = name
     }
 
     private func section(_ title: String) -> some View {

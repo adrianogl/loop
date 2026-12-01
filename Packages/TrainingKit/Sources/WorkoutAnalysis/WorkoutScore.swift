@@ -1,12 +1,18 @@
 import TrainingCore
 import FITReader
 
-public func scoreWorkout(blocks: [WorkoutBlock], zones: HeartRateZones?, previous: [WorkoutOccurrence]) -> WorkoutScore? {
+public func scoreWorkout(blocks: [WorkoutBlock], zones: HeartRateZones?, previous: [WorkoutOccurrence], course: CourseAdjustment? = nil) -> WorkoutScore? {
     guard !blocks.isEmpty else { return nil }
+    let forgiven = courseForgiven(blocks, adjustment: course)
+    let executed = blocks.enumerated().map { index, block in
+        var block = block
+        if forgiven.contains(index) { block.status = .inTarget }
+        return block
+    }
     let prescribed = blocks.contains { $0.prescribed != nil }
     let hasHeartRate = blocks.contains { $0.avgHeartRate != nil }
     return combinedScore([
-        executionItem(blocks, prescribed: prescribed),
+        executionItem(executed, prescribed: prescribed),
         intentItem(blocks, zones: zones, prescribed: prescribed, hasHeartRate: hasHeartRate),
         costItem(blocks, previous: previous, hasHeartRate: hasHeartRate),
     ])

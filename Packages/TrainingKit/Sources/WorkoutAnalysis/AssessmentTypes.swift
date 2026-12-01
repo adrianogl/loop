@@ -9,7 +9,7 @@ public enum FindingKind: String, Codable, Sendable {
     case blockInTarget, steadyPace, lowerHeartRateThanBefore, goodRecovery
     case blockOffTarget, stepIncomplete, paceFade
     case cardiacDrift, zoneAboveTarget, hardOnLowReadiness, highAcuteChronic
-    case climbSlower, descentFaster
+    case climbSlower, descentFaster, courseDescentFaster
     case weatherSlower, windAgainst, runFormFade
 }
 
@@ -76,6 +76,9 @@ public enum FindingFact {
     public static let previousDay = "previousDay"
     public static let sunny = "sunny"
     public static let hotSessions = "hotSessions"
+    public static let lap = "lap"
+    public static let ordinal = "ordinal"
+    public static let nextLapPace = "nextLapPace"
 }
 
 public struct Finding: Codable, Sendable, Equatable {
@@ -113,6 +116,7 @@ public struct AssessmentContext: Sendable {
     public var weather: WeatherEffect?
     public var samples: [FITSample]
     public var day: DayCondition?
+    public var course: CourseAdjustment?
 
     public init(
         readinessScore: Int? = nil,
@@ -122,7 +126,8 @@ public struct AssessmentContext: Sendable {
         continuity: RunContinuity? = nil,
         weather: WeatherEffect? = nil,
         samples: [FITSample] = [],
-        day: DayCondition? = nil
+        day: DayCondition? = nil,
+        course: CourseAdjustment? = nil
     ) {
         self.readinessScore = readinessScore
         self.acuteChronic = acuteChronic
@@ -132,6 +137,7 @@ public struct AssessmentContext: Sendable {
         self.weather = weather
         self.samples = samples
         self.day = day
+        self.course = course
     }
 }
 

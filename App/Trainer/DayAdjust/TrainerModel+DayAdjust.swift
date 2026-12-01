@@ -42,7 +42,8 @@ extension TrainerModel {
 
     func runSendItem(_ workout: TrainerWorkout) -> TrainerSendItem? {
         TrainerSendBuilder.runItem(
-            workout, entries: todayEntries(for: workout), thresholdHeartRate: thresholdHeartRate, maxHeartRate: maxHeartRate
+            workout, entries: todayEntries(for: workout), thresholdHeartRate: thresholdHeartRate, maxHeartRate: maxHeartRate,
+            course: resolvedCourse(for: workout)
         )
     }
 

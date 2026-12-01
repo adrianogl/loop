@@ -6,12 +6,20 @@ import SwiftUI
 struct RouteMapView: View {
     let route: [Coordinate]
     let altitude: [(t: Double, meters: Double)]
+    var savedCourseName: String?
+    var onSaveCourse: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             map
             if altitude.count > 1 {
                 altitudeChart
+            }
+            if let savedCourseName {
+                Text(CourseSaveText.alreadySaved(savedCourseName)).font(.footnote).foregroundStyle(BrandColors.dim)
+            } else if let onSaveCourse {
+                Button(action: onSaveCourse) { CardLinkFooter(title: CourseSaveText.link) }
+                    .buttonStyle(.plain)
             }
         }
         .brandCard()

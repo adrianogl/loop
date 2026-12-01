@@ -45,7 +45,8 @@ enum TrainerSender {
                 store.record(
                     TrainerSentRecord(
                         workoutId: id, signature: item.signature, day: item.day.iso, kind: item.kind,
-                        dayAdjust: item.dayAdjust, heatShare: item.heatShare, title: item.kind == .run ? item.title : nil
+                        dayAdjust: item.dayAdjust, heatShare: item.heatShare, title: item.kind == .run ? item.title : nil,
+                        courseId: item.courseId, courseTargets: item.courseTargets
                     ),
                     key: item.key
                 )
@@ -56,6 +57,7 @@ enum TrainerSender {
             }
         }
         IncludedHeatStore(defaults: store.defaults).absorb(store.records())
+        CoursedRunStore(defaults: store.defaults).absorb(store.records())
         return result
     }
 }

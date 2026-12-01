@@ -3,6 +3,7 @@ import Foundation
 import GarminAPI
 import Insights
 import TrainingCore
+import WorkoutAnalysis
 
 enum TrainerSendKind: String, Codable, CaseIterable {
     case run, strength
@@ -34,6 +35,8 @@ struct TrainerSentRecord: Codable, Equatable {
     var dayAdjust: DayAdjustEntries?
     var heatShare: Double?
     var title: String?
+    var courseId: String?
+    var courseTargets: CourseAdjustment?
 }
 
 struct TrainerSendLedgerEntry: Codable, Equatable {
@@ -70,11 +73,13 @@ struct TrainerSendItem: Identifiable, Equatable {
     var dayAdjustSeconds: Int?
     var heatShare: Double?
     var planSignature: String?
+    var courseId: String?
+    var courseTargets: CourseAdjustment?
 
     var id: String { key }
 
     var signature: String {
-        SHA256.hash(data: payload).map { String(format: "%02x", $0) }.joined()
+        SHA256.hash(data: payload + Data((courseId ?? "").utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }
 

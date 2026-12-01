@@ -82,22 +82,26 @@ enum TrainerSendBuilder {
         }
     }
 
-    static func runItem(_ workout: TrainerWorkout, thresholdHeartRate: Int? = nil, maxHeartRate: Int? = nil) -> TrainerSendItem? {
-        let steps = runSteps(workout, thresholdHeartRate: thresholdHeartRate, maxHeartRate: maxHeartRate)
+    static func runItem(_ workout: TrainerWorkout, thresholdHeartRate: Int? = nil, maxHeartRate: Int? = nil, course: ResolvedCourse? = nil) -> TrainerSendItem? {
+        let sent = CourseResolver.coursed(workout, course)
+        let steps = runSteps(sent, thresholdHeartRate: thresholdHeartRate, maxHeartRate: maxHeartRate)
         guard !C.skippedKinds.contains(workout.kind),
               let payload = try? GarminPlannedPayload.running(name: workout.title, steps: steps) else { return nil }
-        return TrainerSendItem(key: C.runKeyPrefix + workout.day.iso, day: workout.day, kind: .run, title: workout.title, payload: payload, runSteps: steps)
+        var item = TrainerSendItem(key: C.runKeyPrefix + workout.day.iso, day: workout.day, kind: .run, title: workout.title, payload: payload, runSteps: steps)
+        item.courseId = sent.steps.contains { $0.course != nil } ? course?.course.id : nil
+        item.courseTargets = item.courseId != nil ? TrainerEngine.courseAdjustment(sent) : nil
+        return item
     }
 
     static func runItem(
-        _ workout: TrainerWorkout, entries: DayAdjustEntries?, thresholdHeartRate: Int? = nil, maxHeartRate: Int? = nil
+        _ workout: TrainerWorkout, entries: DayAdjustEntries?, thresholdHeartRate: Int? = nil, maxHeartRate: Int? = nil, course: ResolvedCourse? = nil
     ) -> TrainerSendItem? {
-        guard let plain = runItem(workout, thresholdHeartRate: thresholdHeartRate, maxHeartRate: maxHeartRate) else { return nil }
+        guard let plain = runItem(workout, thresholdHeartRate: thresholdHeartRate, maxHeartRate: maxHeartRate, course: course) else { return nil }
         guard let entries, entries.day == workout.day else { return plain }
         let result = TrainerDayAdjust.adjust(workout, entries: entries)
         var item = plain
         if case let .adjusted(change) = result,
-           let adjusted = runItem(change.workout, thresholdHeartRate: thresholdHeartRate, maxHeartRate: maxHeartRate) {
+           let adjusted = runItem(change.workout, thresholdHeartRate: thresholdHeartRate, maxHeartRate: maxHeartRate, course: course) {
             item = adjusted
             item.dayAdjustSeconds = change.seconds
         }

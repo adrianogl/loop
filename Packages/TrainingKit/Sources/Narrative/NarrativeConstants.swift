@@ -66,11 +66,18 @@ public enum NarrativeConstants {
         .highAcuteChronic: "carga aguda:crônica alta",
         .climbSlower: "ritmo mais lento na subida",
         .descentFaster: "ritmo mais rápido na descida",
+        .courseDescentFaster: "descida mais rápida que o alvo ajustado ao percurso",
         .weatherSlower: "ritmo mais lento pelo clima",
         .windAgainst: "vento contra",
         .runFormFade: "forma caindo no fim",
     ]
     static let mildClimate = "em clima ameno"
+    static let descentOrdinals = ["primeira", "segunda", "terceira", "quarta", "quinta"]
+    static let descentOrdinalFormat = "%dª"
+    static let courseDescentFormat = "A %@ descida%@ saiu em %@%@, mais rápida que o alvo%@."
+    static let courseDescentLapFormat = " da volta %d"
+    static let courseDescentTargetFormat = " (%@–%@)"
+    static let courseDescentHeldFormat = " Na volta %d você segurou em %@%@."
     static let dewPointLabel = "orvalho"
     static let degreeUnit = "°C"
 }
