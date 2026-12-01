@@ -19,7 +19,7 @@ struct TrainerPlanStrengthCard: View {
                 TrainerPlanRow(title: T.trainerRow, value: trainer)
             }
             if let mfit = summary.mfit {
-                TrainerPlanRow(title: T.mfitRow, value: mfit)
+                TrainerPlanRow(title: T.mfitRow, value: mfit, brand: .mfit)
             }
             if let plan, !ended {
                 TrainerPlanRow(title: T.builderRow) {

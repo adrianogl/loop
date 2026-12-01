@@ -6,7 +6,6 @@ struct TrainerPlanWatchCard: View {
     @Environment(AppModel.self) private var app
     let onOpen: (TrainerPlanSheet) -> Void
     @State private var settings = TrainerSendStore().settings()
-    @State private var emailOn = WeeklyEmailPreference().isEnabled
     @State private var revision = 0
 
     private typealias T = TrainerPlanScreenText
@@ -16,7 +15,7 @@ struct TrainerPlanWatchCard: View {
         let isApple = app.watchKind == .appleWatch
         let summary = watchSummary(isApple: isApple)
         VStack(alignment: .leading, spacing: 0) {
-            TrainerPlanCardHeader(label: T.watchLabel, info: summary.device, title: summary.title, support: summary.support)
+            TrainerPlanCardHeader(label: T.publishLabel(summary.device), info: nil, title: summary.title, support: summary.support)
                 .padding(.bottom, TrainerPlanScreenConstants.rowsTop)
             TrainerPlanRow(title: WeeklyPublishText.nextPublishTitle, value: summary.nextPublish)
             if !isApple {
@@ -28,18 +27,6 @@ struct TrainerPlanWatchCard: View {
                 TrainerPlanRow(title: T.strengthToggle) {
                     Toggle(T.strengthToggle, isOn: Binding(get: { toggles.strength }, set: { apply(strength: $0) }))
                         .labelsHidden().tint(BrandColors.accentFill)
-                }
-            }
-            TrainerPlanRow(title: WeeklyPublishText.emailToggle) {
-                Toggle(WeeklyPublishText.emailToggle, isOn: Binding(get: { emailOn }, set: { applyEmail($0) }))
-                    .labelsHidden().tint(BrandColors.accentFill)
-            }
-            if emailOn, WeeklyPublishStore().emailUnverified {
-                HStack(spacing: 8) {
-                    Text(WeeklyPublishText.confirmEmail).font(.caption).foregroundStyle(BrandColors.attention)
-                    Spacer(minLength: 6)
-                    Button(AccountConstants.resend) { Task { await app.account.resendVerification() } }
-                        .font(.caption.weight(.semibold)).buttonStyle(.borderless)
                 }
             }
             Text(app.garminAccount.client == nil && !isApple ? TrainerSendText.needsLogin : summary.note)
@@ -63,12 +50,6 @@ struct TrainerPlanWatchCard: View {
             records: TrainerSendStore().records(), weekStart: start, weekIndex: model.weekIndex(of: start), isApple: isApple,
             sending: model.isSendingToGarmin, longPostponed: model.plan.flatMap { TrainerEngine.longPostpone($0, week: start) } != nil
         )
-    }
-
-    private func applyEmail(_ enabled: Bool) {
-        WeeklyEmailPreference().set(enabled)
-        emailOn = enabled
-        app.remoteSync.scheduleSync()
     }
 
     private func apply(run: Bool? = nil, strength: Bool? = nil) {

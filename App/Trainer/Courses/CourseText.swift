@@ -29,7 +29,7 @@ enum CourseText {
     static let chooseDayTitle = "Dia da semana"
     static let importTitle = "Cursos do Garmin"
     static let importEmpty = "Todos os cursos do Garmin já estão na lista."
-    static let importNoAccount = "Conecte a conta Garmin em Ajustes para importar cursos."
+    static let importNoAccount = "Conecte a conta Garmin em Mais › Garmin para importar cursos."
     static let importFailed = "Não deu para carregar os cursos do Garmin."
     static let nicknameLabel = "Apelido"
     static let typeLabel = "Tipo"

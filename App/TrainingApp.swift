@@ -17,6 +17,7 @@ struct TrainingApp: App {
         reference.session = session
         _session = State(initialValue: session)
         WatchLink.shared.start()
+        UITabBarItem.appearance().badgeColor = UIColor(BrandColors.attention)
     }
 
     var body: some Scene {

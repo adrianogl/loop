@@ -27,6 +27,7 @@ struct TrainerPlanWatchSummary: Equatable {
 
 struct TrainerPlanHistorySummary: Equatable {
     let changes: String?
+    let changeCount: Int
     let hasCycleAnalysis: Bool
     let previousCycles: Int
 }
@@ -37,7 +38,7 @@ struct TrainerWatchToggles: Equatable {
 }
 
 enum TrainerPlanSheet: Identifiable {
-    case newPlan, editPlan, longMode, zones, lightWeeks, send, courses
+    case newPlan, editPlan, longMode, zones, lightWeeks, send
     case adjust(TrainerAdjustEntry)
     case strengthForm(StrengthPlanFormRequest)
 
@@ -49,7 +50,6 @@ enum TrainerPlanSheet: Identifiable {
         case .zones: "zones"
         case .lightWeeks: "lightWeeks"
         case .send: "send"
-        case .courses: "courses"
         case .adjust(let entry): "adjust-\(entry.id)"
         case .strengthForm(let request): "strength-\(request.id)"
         }

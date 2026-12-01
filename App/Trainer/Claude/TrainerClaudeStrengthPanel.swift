@@ -70,7 +70,11 @@ struct TrainerClaudeStrengthPanel: View {
         let shape = RoundedRectangle(cornerRadius: TrainerStrengthConstants.bannerCorner, style: .continuous)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(ClaudeText.inboxTitle).font(.subheadline.weight(.bold)).foregroundStyle(ClaudeConstants.color)
+                Label {
+                    Text(ClaudeText.inboxTitle).font(.subheadline.weight(.bold)).foregroundStyle(ClaudeConstants.color)
+                } icon: {
+                    BrandLogoView(service: .claude, size: ClaudeConstants.logoSize)
+                }
                 Spacer()
                 Text(inbox.savedAt.formatted(.relative(presentation: .named))).font(.caption).foregroundStyle(BrandColors.dim)
             }

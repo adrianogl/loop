@@ -28,12 +28,14 @@ struct TrainerPlanRow<Trailing: View>: View {
     let title: String
     var showsChevron = false
     var showsDivider = true
+    var brand: BrandService?
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
         VStack(spacing: 0) {
             if showsDivider { Rectangle().fill(BrandColors.line).frame(height: 1) }
             HStack(spacing: 10) {
+                if let brand { BrandLogoView(service: brand, size: TrainerPlanScreenConstants.rowLogoSize) }
                 Text(title).font(.subheadline).foregroundStyle(BrandColors.text)
                 Spacer(minLength: 8)
                 trailing
@@ -56,10 +58,27 @@ struct TrainerPlanRowValue: View {
 }
 
 extension TrainerPlanRow where Trailing == TrainerPlanRowValue {
-    init(title: String, value: String?, showsChevron: Bool = false, showsDivider: Bool = true) {
-        self.init(title: title, showsChevron: showsChevron, showsDivider: showsDivider) {
+    init(title: String, value: String?, showsChevron: Bool = false, showsDivider: Bool = true, brand: BrandService? = nil) {
+        self.init(title: title, showsChevron: showsChevron, showsDivider: showsDivider, brand: brand) {
             TrainerPlanRowValue(text: value)
         }
+    }
+}
+
+struct TrainerPlanPageFrame<Content: View>: View {
+    let title: String
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) { content }
+                .padding(.horizontal, BrandConstants.screenPadding)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+        }
+        .background(BrandBackground())
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -70,18 +89,10 @@ struct TrainerPlanSheetFrame<Content: View>: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) { content }
-                    .padding(.horizontal, BrandConstants.screenPadding)
-                    .padding(.top, 8)
-                    .padding(.bottom, 24)
-            }
-            .background(BrandBackground())
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(TrainerPlanScreenText.close) { dismiss() } }
-            }
+            TrainerPlanPageFrame(title: title) { content }
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button(TrainerPlanScreenText.close) { dismiss() } }
+                }
         }
     }
 }

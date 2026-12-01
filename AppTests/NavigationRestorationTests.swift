@@ -46,10 +46,11 @@ import Testing
         #expect(NavigationRestoration.encode(decoded) == NavigationRestoration.encode(path))
     }
 
-    @Test func navigationPathWithSettingsRoundTrip() {
+    @Test func navigationPathWithMoreRoundTrip() {
         var path = NavigationPath()
-        path.append(AppSection.settings)
-        path.append(SettingsGroup.notice)
+        path.append(MoreItem.watch)
+        path.append(MorePage.watchToken)
+        path.append(TrainerRoute.changes)
         let decoded = NavigationRestoration.decodeNavigationPath(NavigationRestoration.encode(path))
         #expect(NavigationRestoration.encode(decoded) == NavigationRestoration.encode(path))
     }
@@ -71,6 +72,20 @@ import Testing
         #expect(NavigationRestoration.section(AppSection.trainer.rawValue, allowed: AppConstants.compactTabs) == .today)
         #expect(NavigationRestoration.section(AppSection.races.rawValue, allowed: AppConstants.compactTabs) == .races)
         #expect(NavigationRestoration.section("forca", allowed: AppConstants.compactTabs) == .today)
+    }
+
+    @Test func savedSettingsTabOpensMore() {
+        #expect(NavigationRestoration.section("settings", allowed: AppConstants.compactTabs) == .more)
+        #expect(NavigationRestoration.section("settings", allowed: AppSection.sidebarSections) == .more)
+        #expect(NavigationRestoration.section(AppSection.more.rawValue, allowed: AppConstants.compactTabs) == .more)
+    }
+
+    @Test func tabsFollowTheNewOrder() {
+        #expect(AppConstants.compactTabs == [.today, .workouts, .evolution, .races, .more])
+        #expect(AppSection.sidebarSections == AppConstants.compactTabs)
+        #expect(AppConstants.compactTabs.map(\.systemImage) == ["gauge.with.needle", "calendar", "chart.line.uptrend.xyaxis", "medal", "ellipsis.circle"])
+        #expect(AppSection(path: "ajustes") == .more)
+        #expect(AppSection(path: "mais") == .more)
     }
 
     @Test func missingRouteTruncatesPath() {

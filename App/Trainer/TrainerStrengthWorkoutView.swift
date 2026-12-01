@@ -62,7 +62,7 @@ struct TrainerStrengthWorkoutView: View {
         .brandCard()
         if let why = stored?.why {
             VStack(alignment: .leading, spacing: 4) {
-                Label(ClaudeText.whyTitle, systemImage: ClaudeConstants.symbol).font(.footnote.weight(.bold)).foregroundStyle(ClaudeConstants.color)
+                Label { Text(ClaudeText.whyTitle) } icon: { BrandLogoView(service: .claude, size: ClaudeConstants.logoSize) }.font(.footnote.weight(.bold)).foregroundStyle(ClaudeConstants.color)
                 Text(why).font(.footnote).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
             }
             .padding(TrainerStrengthConstants.bannerPadding)

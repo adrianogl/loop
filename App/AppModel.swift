@@ -190,6 +190,7 @@ import WorkoutAnalysis
             }
         }
         trainer.onChange = { [weak self] in self?.remoteSync.scheduleSync() }
+        trainer.onPlanChangeEmail = { [weak self] in Task { await self?.sendPendingPlanChangeEmails() } }
         NotificationCenter.default.addObserver(forName: WatchLinkConstants.needPlansNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
                 guard let self else { return }

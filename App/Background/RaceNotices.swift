@@ -7,7 +7,11 @@ import TrainingCore
 @MainActor enum RaceNotices {
     private typealias C = RaceNoticeConstants
 
-    static func refresh(container: ModelContainer, client: GarminAccountClient?, scheduler: any NotificationScheduling = NoticeInboxScheduler.standard, now: Date = .now) async {
+    static func refresh(
+        container: ModelContainer, client: GarminAccountClient?, scheduler: any NotificationScheduling = NoticeInboxScheduler.standard,
+        preferences: NotificationPreferences = NotificationPreferences(), now: Date = .now
+    ) async {
+        let enabled = preferences.isEnabled(.races)
         let today = Day.today(now: now)
         let last = today.adding(days: C.lookAheadDays).iso
         let first = today.iso
@@ -20,7 +24,7 @@ import TrainingCore
             if let client { plan = await store.refresh(race: race.id, distance: race.distance, client: client) ?? plan }
             for notice in RaceNoticeBuilder.notices(id: race.id, name: race.name, day: day, startTime: race.startTime, distance: race.distance, goalSeconds: race.goalSeconds, plan: plan) {
                 await scheduler.cancel(id: notice.id)
-                guard notice.date > now else { continue }
+                guard enabled, notice.date > now else { continue }
                 await scheduler.schedule(id: notice.id, title: notice.title, text: notice.text, link: C.link, at: notice.date)
             }
         }

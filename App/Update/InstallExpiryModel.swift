@@ -7,15 +7,18 @@ import Observation
     let expiry: Date?
 
     @ObservationIgnored private let scheduler: any NotificationScheduling
+    @ObservationIgnored private let isEnabled: @MainActor () -> Bool
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let calendar: Calendar
 
     init(
         expiry: Date? = ProvisioningProfile.expiration(), scheduler: any NotificationScheduling = NoticeInboxScheduler.standard,
+        isEnabled: @escaping @MainActor () -> Bool = { NotificationPreferences().isEnabled(.installExpiry) },
         now: @escaping () -> Date = { .now }, calendar: Calendar = .current
     ) {
         self.expiry = expiry
         self.scheduler = scheduler
+        self.isEnabled = isEnabled
         self.now = now
         self.calendar = calendar
     }
@@ -40,7 +43,7 @@ import Observation
         for daysBefore in 0...C.warningDays {
             await scheduler.cancel(id: C.notificationPrefix + String(daysBefore))
         }
-        guard let expiry else { return }
+        guard let expiry, isEnabled() else { return }
         let current = now()
         for daysBefore in 0...C.warningDays {
             guard let day = calendar.date(byAdding: .day, value: -daysBefore, to: calendar.startOfDay(for: expiry)),

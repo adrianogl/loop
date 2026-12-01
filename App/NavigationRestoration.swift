@@ -38,6 +38,6 @@ enum NavigationRestoration {
     }
 
     static func section(_ raw: String, allowed: [AppSection]) -> AppSection {
-        AppSection(rawValue: raw).flatMap { allowed.contains($0) ? $0 : nil } ?? .today
+        (AppSection(rawValue: raw) ?? AppConstants.legacySectionRawValues[raw]).flatMap { allowed.contains($0) ? $0 : nil } ?? .today
     }
 }

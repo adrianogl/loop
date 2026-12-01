@@ -26,7 +26,7 @@ const D = WEEKLY_EMAIL.limitsDetailed
 
 type Fields = Record<string, unknown>
 
-function asObject(value: unknown): Fields | undefined {
+export function asObject(value: unknown): Fields | undefined {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Fields) : undefined
 }
 
@@ -34,7 +34,7 @@ function isText(value: unknown, max: number): value is string {
   return typeof value === 'string' && value.trim().length > 0 && [...value].length <= max
 }
 
-function isLine(value: unknown, max: number): value is string {
+export function isLine(value: unknown, max: number): value is string {
   return isText(value, max) && !WEEKLY_EMAIL.lineBreakPattern.test(value)
 }
 
@@ -42,7 +42,7 @@ function isLabel(value: unknown): value is string {
   return isLine(value, L.label)
 }
 
-function isNumber(value: unknown, max: number): value is number {
+export function isNumber(value: unknown, max: number): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= max
 }
 
@@ -50,11 +50,11 @@ function isCount(value: unknown, max: number): value is number {
   return isNumber(value, max) && Number.isInteger(value)
 }
 
-function isNull(value: unknown): value is null | undefined {
+export function isNull(value: unknown): value is null | undefined {
   return value === null || value === undefined
 }
 
-function isDay(value: unknown): value is string {
+export function isDay(value: unknown): value is string {
   if (typeof value !== 'string' || !DAY_PATTERN.test(value)) return false
   const date = new Date(`${value}T00:00:00Z`)
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
@@ -64,7 +64,7 @@ function isMonday(value: string): boolean {
   return new Date(`${value}T00:00:00Z`).getUTCDay() === 1
 }
 
-function isPublishedAt(value: unknown): value is string {
+export function isPublishedAt(value: unknown): value is string {
   return typeof value === 'string' && WEEKLY_EMAIL.publishedAtPattern.test(value) && !Number.isNaN(Date.parse(value))
 }
 

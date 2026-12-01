@@ -17,7 +17,7 @@ import TrainingCore
     func update(hasNightData: Bool, now: Date) async {
         let today = calendar.startOfDay(for: now)
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? now
-        guard MorningNoticeSettings(defaults: defaults).enabled else {
+        guard MorningNoticeSettings(defaults: defaults).enabled, NotificationPreferences(defaults: defaults).isEnabled(.missingNight) else {
             await scheduler.cancel(id: id(today))
             await scheduler.cancel(id: id(tomorrow))
             return

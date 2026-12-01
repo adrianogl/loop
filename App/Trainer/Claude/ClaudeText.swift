@@ -46,7 +46,7 @@ enum ClaudeText {
     static let tokenOnce = "O token aparece só agora. Se perder, gere outro."
     static let activeSinceFormat = "Token ativo desde %@."
     static let noToken = "Nenhum token ativo."
-    static let needsSync = "Ative a sincronização com o servidor em Ajustes para usar o Claude."
+    static let needsSync = "Ative a sincronização com o servidor em Mais › Conta para usar o Claude."
     static let inboxTitle = "O Claude enviou treinos"
     static func apply(_ days: Int) -> String {
         days == 1 ? "Aplicar 1 dia" : "Aplicar \(days) dias"

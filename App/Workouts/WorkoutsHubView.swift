@@ -12,19 +12,14 @@ struct WorkoutsHubView: View {
     var body: some View {
         if screen == .week {
             NavigationStack(path: $trainerPath) {
-                TrainerView(header: AnyView(WorkoutsHeader(showsMonth: false, onToggleMonth: toggleMonth, onPlan: openPlan)))
+                TrainerView(header: AnyView(WorkoutsHeader(showsMonth: false, onToggleMonth: toggleMonth)))
             }
         } else {
-            WorkoutListView(showsCalendar: screen == .month, onToggleCalendar: toggleMonth, onPlan: openPlan)
+            WorkoutListView(showsCalendar: screen == .month, onToggleCalendar: toggleMonth)
         }
     }
 
     private func toggleMonth() {
         modeRaw = WorkoutsHubModel.toggledMode(from: screen).rawValue
-    }
-
-    private func openPlan() {
-        modeRaw = WorkoutListMode.week.rawValue
-        trainerPath = [.plan]
     }
 }

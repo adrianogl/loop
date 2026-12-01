@@ -2,7 +2,11 @@ import SwiftUI
 
 struct TrainerPlanHistoryCard: View {
     @Environment(AppModel.self) private var app
-    @State private var showsCycles = false
+    @State private var showsCycles: Bool
+
+    init(startsExpanded: Bool = false) {
+        _showsCycles = State(initialValue: startsExpanded)
+    }
 
     private typealias T = TrainerPlanScreenText
     private var model: TrainerModel { app.trainer }

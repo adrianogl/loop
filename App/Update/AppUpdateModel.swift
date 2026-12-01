@@ -11,6 +11,7 @@ import Observation
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let installed: String
     @ObservationIgnored private let scheduler: any NotificationScheduling
+    @ObservationIgnored private let isEnabled: @MainActor () -> Bool
     @ObservationIgnored private let fetch: @Sendable (URL) async throws -> Data
     @ObservationIgnored private let url: URL
     @ObservationIgnored private let now: () -> Date
@@ -19,6 +20,7 @@ import Observation
     init(
         defaults: UserDefaults = .standard, installed: String = AppBuildInfo().version,
         scheduler: any NotificationScheduling = UserNotificationScheduler(),
+        isEnabled: @escaping @MainActor () -> Bool = { NotificationPreferences().isEnabled(.appVersion) },
         fetch: @escaping @Sendable (URL) async throws -> Data = { try await URLSession.shared.data(from: $0).0 },
         url: URL = AppConstants.remoteSyncBaseURL.appending(path: AppUpdateConstants.filePath),
         now: @escaping () -> Date = { .now }, calendar: Calendar = .current
@@ -26,6 +28,7 @@ import Observation
         self.defaults = defaults
         self.installed = installed
         self.scheduler = scheduler
+        self.isEnabled = isEnabled
         self.fetch = fetch
         self.url = url
         self.now = now
@@ -61,7 +64,7 @@ import Observation
     }
 
     func syncNotification() async {
-        guard let update else {
+        guard let update, isEnabled() else {
             await scheduler.cancel(id: C.notificationId)
             return
         }

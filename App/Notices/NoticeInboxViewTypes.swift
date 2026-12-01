@@ -6,4 +6,5 @@ struct NoticeIcon {
     let linkPrefix: String
     let symbol: String
     let tone: NoticeTone
+    var brand: BrandService?
 }

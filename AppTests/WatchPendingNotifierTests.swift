@@ -43,7 +43,7 @@ import TrainingCore
         #expect(await scheduler.scheduled[id]?.at == date(hour: 20))
         #expect(await scheduler.scheduled[id]?.text == "Toque para enviar.")
         #expect(await scheduler.headers[id]?.title == "Longão 18 km de amanhã não está no Garmin")
-        #expect(await scheduler.headers[id]?.link == "training://treinador/enviar")
+        #expect(await scheduler.headers[id]?.link == "training://mais/relogio")
         #expect(await scheduler.categories[id] == "watch-pending")
     }
 
@@ -66,7 +66,7 @@ import TrainingCore
     @Test func cancelsAndClearsTheListWhenEverythingIsOnTheWatch() async {
         let scheduler = FakeNotificationScheduler()
         let store = inbox(hour: 21)
-        store.record(id: id, title: "Longão 18 km de amanhã não está no Garmin", text: "Toque para enviar.", link: DeepLinkConstants.trainerSend, at: date(hour: 20))
+        store.record(id: id, title: "Longão 18 km de amanhã não está no Garmin", text: "Toque para enviar.", link: DeepLinkConstants.moreWatch, at: date(hour: 20))
         let longRun = item("Longão 18 km")
         await notifier(scheduler, inbox: store, hour: 21).update(tomorrow: tomorrow, items: [longRun], records: record(longRun), enabled: true)
         #expect(await scheduler.scheduled[id] == nil)

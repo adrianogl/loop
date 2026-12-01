@@ -8,7 +8,6 @@ enum NoticeInboxViewConstants {
     static let bellDotInset: CGFloat = 9
     static let bellDotOutline: CGFloat = 1.5
     static let closeSymbol = "xmark"
-    static let garminSymbol = "watch.analog"
     static let dotSize: CGFloat = 8
     static let rowSpacing: CGFloat = 12
     static let rowVerticalPadding: CGFloat = 10
@@ -26,10 +25,11 @@ enum NoticeInboxViewConstants {
         NoticeIcon(linkPrefix: DeepLinkConstants.trainerChanges, symbol: "calendar", tone: .neutral),
         NoticeIcon(linkPrefix: DeepLinkConstants.trainerStrength, symbol: "dumbbell", tone: .neutral),
         NoticeIcon(linkPrefix: BackgroundConstants.readinessDeepLink, symbol: "waveform.path.ecg", tone: .neutral),
-        NoticeIcon(linkPrefix: DeepLinkConstants.settings, symbol: "exclamationmark.triangle", tone: .danger),
+        NoticeIcon(linkPrefix: DeepLinkConstants.more, symbol: "exclamationmark.triangle", tone: .danger),
+        NoticeIcon(linkPrefix: DeepLinkConstants.legacySettings, symbol: "exclamationmark.triangle", tone: .danger),
         NoticeIcon(linkPrefix: DeepLinkConstants.workoutsPrefix, symbol: "star", tone: .record),
         NoticeIcon(linkPrefix: StrengthConstants.recordLink, symbol: "trophy", tone: .record),
-        NoticeIcon(linkPrefix: StravaImportConstants.workoutsLink, symbol: "figure.run", tone: .neutral),
+        NoticeIcon(linkPrefix: StravaImportConstants.workoutsLink, symbol: "figure.run", tone: .neutral, brand: .strava),
         NoticeIcon(linkPrefix: RaceNoticeConstants.link, symbol: "flag", tone: .race),
     ]
 }

@@ -176,7 +176,7 @@ import TrainingCore
     }
 
     @Test func explainsGarminFailures() {
-        #expect(TrainerSendText.errorReason(GarminAccountError.sessionExpired) == "a sessão do Garmin venceu, conecte de novo em Ajustes")
+        #expect(TrainerSendText.errorReason(GarminAccountError.sessionExpired) == "a sessão do Garmin venceu, conecte de novo em Mais › Garmin")
         #expect(TrainerSendText.errorReason(GarminAccountError.rateLimited) == "o Garmin limitou os envios, tente de novo em alguns minutos")
         #expect(TrainerSendText.errorReason(GarminAccountError.unexpectedResponse(status: 400)) == "o Garmin recusou (código 400)")
     }

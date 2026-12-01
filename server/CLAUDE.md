@@ -1,6 +1,6 @@
 # Servidor
 
-Vercel Functions (Node 22, ESM) com Postgres no Neon. Atende só o que o app usa: conta e sessões, sync de registros (`/api/v1/changes`), sessão da Garmin, Strava, nota do relógio, convites e administração, e-mail da semana (`/api/v1/weekly-email`), MCP de força (`/mcp`) e o cron do catálogo da Garmin. Rotas, variáveis de ambiente e protocolo de sync estão em `server/README.md`.
+Vercel Functions (Node 22, ESM) com Postgres no Neon. Atende só o que o app usa: conta e sessões, sync de registros (`/api/v1/changes`), sessão da Garmin, Strava, nota do relógio, convites e administração, e-mail da semana (`/api/v1/weekly-email`), e-mail de mudança no plano (`/api/v1/plan-change-email`), MCP de força (`/mcp`) e o cron do catálogo da Garmin. Rotas, variáveis de ambiente e protocolo de sync estão em `server/README.md`.
 
 Não existe mais versão web. Não adicionar análise, cálculo de treino nem paridade de regra aqui.
 

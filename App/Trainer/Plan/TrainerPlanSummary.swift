@@ -101,7 +101,7 @@ enum TrainerPlanSummary {
     static func history(versions: [TrainerVersion], weekStart: Day, hasCycleAnalysis: Bool, previousCycles: Int) -> TrainerPlanHistorySummary {
         let count = versions.filter { $0.number > 1 && Day.today(now: $0.createdAt) >= weekStart }.count
         return TrainerPlanHistorySummary(
-            changes: count > 0 ? T.changesThisWeek(count) : nil, hasCycleAnalysis: hasCycleAnalysis, previousCycles: previousCycles
+            changes: count > 0 ? T.changesThisWeek(count) : nil, changeCount: count, hasCycleAnalysis: hasCycleAnalysis, previousCycles: previousCycles
         )
     }
 }

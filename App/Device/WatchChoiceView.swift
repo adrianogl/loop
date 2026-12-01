@@ -37,15 +37,24 @@ struct WatchKindPicker: View {
         }
     }
 
+    @ViewBuilder
+    private func kindIcon(_ kind: WatchKind) -> some View {
+        if let brand = kind.brand {
+            BrandLogoView(service: brand, size: WatchKindConstants.iconSize)
+        } else {
+            Image(systemName: kind.symbol)
+                .font(.title3)
+                .foregroundStyle(BrandColors.text)
+                .frame(width: WatchKindConstants.iconSize, height: WatchKindConstants.iconSize)
+                .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.medium, style: .continuous))
+        }
+    }
+
     private func option(_ kind: WatchKind) -> some View {
         let isSelected = selection == kind
         let shape = ConcentricRectangle.dsInner
         return HStack(spacing: DSSpacing.s3) {
-            Image(systemName: kind.symbol)
-                .font(.title3)
-                .foregroundStyle(BrandColors.text)
-                .frame(width: 42, height: 42)
-                .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.medium, style: .continuous))
+            kindIcon(kind)
             VStack(alignment: .leading, spacing: 2) {
                 Text(kind.title).font(.body.weight(.semibold)).foregroundStyle(BrandColors.text)
                 Text(kind.detail).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)

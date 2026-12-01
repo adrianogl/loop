@@ -2,11 +2,11 @@ import Foundation
 
 enum AppSection: String, CaseIterable, Identifiable, Hashable, Codable {
     case today
-    case evolution
     case workouts
+    case evolution
     case races
     case trainer
-    case settings
+    case more
 
     var id: String { rawValue }
 
@@ -17,23 +17,25 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable, Codable {
         case .workouts: "treinos"
         case .races: "provas"
         case .trainer: "treinador"
-        case .settings: "ajustes"
+        case .more: "mais"
         }
     }
 
     static func debugOverride(defaults: UserDefaults = .standard) -> AppSection? {
         #if DEBUG
-        let path = defaults.string(forKey: AppConstants.initialSectionDefaultsKey)
-        return allCases.first { $0.path == path }
+        return defaults.string(forKey: AppConstants.initialSectionDefaultsKey).flatMap(Self.init(path:))
         #else
         return nil
         #endif
     }
 
+    init?(path: String) {
+        guard let section = Self.allCases.first(where: { $0.path == path }) ?? AppConstants.legacySectionPaths[path] else { return nil }
+        self = section
+    }
+
     init?(url: URL) {
-        guard url.scheme == AppConstants.urlScheme,
-              let section = Self.allCases.first(where: { $0.path == url.host() })
-        else { return nil }
+        guard url.scheme == AppConstants.urlScheme, let host = url.host(), let section = Self(path: host) else { return nil }
         self = section
     }
 
@@ -46,18 +48,18 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable, Codable {
         case .workouts: "Treinos"
         case .races: "Provas"
         case .trainer: "Treinador"
-        case .settings: "Ajustes"
+        case .more: "Mais"
         }
     }
 
     var systemImage: String {
         switch self {
-        case .today: "sun.max"
+        case .today: "gauge.with.needle"
         case .evolution: "chart.line.uptrend.xyaxis"
-        case .workouts: "list.bullet.clipboard"
-        case .races: "flag.checkered"
+        case .workouts: "calendar"
+        case .races: "medal"
         case .trainer: "figure.run.square.stack"
-        case .settings: "gearshape"
+        case .more: "ellipsis.circle"
         }
     }
 }

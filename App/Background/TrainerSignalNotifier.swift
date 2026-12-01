@@ -20,7 +20,7 @@ import Insights
     }
 
     func notify(_ versions: [TrainerVersion], plan: TrainerPlan) async {
-        guard plan.endedOn == nil else { return }
+        guard plan.endedOn == nil, NotificationPreferences(defaults: defaults).isEnabled(.planSignals) else { return }
         for version in versions {
             guard let text = TrainerText.signalReason(version) else { continue }
             let key = Self.key(version, plan: plan)

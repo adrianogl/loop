@@ -64,11 +64,13 @@ import TrainingCore
         #expect(GoalsText.status(goal) == nil)
     }
 
-    @Test func settingsHaveThreeSectionsWithoutGoals() {
-        #expect(SettingsSection.allCases.map(\.title) == ["Conta", "Conexões", "App"])
-        #expect(SettingsSection.account.groups == [.account, .invites])
-        #expect(SettingsSection.connections.groups == [.device, .garmin, .mfit, .strava, .watch, .claude])
-        #expect(SettingsSection.app.groups == [.notice, .appearance, .data, .licenses])
-        #expect(SettingsGroup(rawValue: "goals") == nil)
+    @Test func moreHasFourSectionsWithoutGoals() {
+        #expect(MoreSection.allCases.map(\.title) == ["Treino", "Relógio", "Conexões", "Conta e app"])
+        #expect(MoreSection.training.items == [.run, .strength, .courses, .history])
+        #expect(MoreSection.watch.items == [.watch])
+        #expect(MoreSection.connections.items == [.garmin, .strava, .mfit, .claude])
+        #expect(MoreSection.app.items == [.account, .notice, .appearance, .about])
+        #expect(MoreItem.allCases.count == 13)
+        #expect(MoreItem(rawValue: "goals") == nil)
     }
 }

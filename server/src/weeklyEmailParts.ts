@@ -9,7 +9,9 @@ import {
   WEEKLY_EMAIL_TAGLINE,
   WEEKLY_EMAIL_WEEKDAYS,
 } from './weeklyEmailConstants.js'
-import type { WeeklyEmailInput, WeeklyNext, WeeklyNextV2 } from './weeklyEmail.types.js'
+import type { MailCta, WeeklyEmailInput, WeeklyNext, WeeklyNextV2 } from './weeklyEmail.types.js'
+
+const WEEKLY_CTA: MailCta = { button: COPY.button, footer: COPY.footer }
 
 const numberFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
 
@@ -82,7 +84,7 @@ export function progressBar(percent: number): string {
   )
 }
 
-export function htmlDocument(subject: string, headingHtml: string, published: string, body: string, siteUrl: string): string {
+export function htmlDocument(subject: string, headingHtml: string, published: string, body: string, siteUrl: string, cta: MailCta = WEEKLY_CTA): string {
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -100,14 +102,14 @@ ${table(`max-width:${WEEKLY_EMAIL_MAX_WIDTH}px;margin:0 auto`, `<tr><td style="p
 <h1 style="margin:24px 0 0;font-size:30px;font-weight:800;line-height:1.15;letter-spacing:-.5px;color:${C.text}">${headingHtml}</h1>
 <div style="${dimStyle};margin-top:8px">${escapeHtml(published)}</div>
 ${body}
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:20px 0 0 0"><tr><td align="center" bgcolor="${C.button}" style="border-radius:999px;background:${C.button}"><a href="${WEEKLY_EMAIL.appUrl}" style="display:block;padding:16px 22px;border-radius:999px;font-weight:800;font-size:16px;line-height:20px;color:${C.buttonText};text-decoration:none;text-align:center">${COPY.button}</a></td></tr></table>
-<div style="${dimStyle};font-size:12px;text-align:center;margin-top:16px">${COPY.footer}</div>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:20px 0 0 0"><tr><td align="center" bgcolor="${C.button}" style="border-radius:999px;background:${C.button}"><a href="${WEEKLY_EMAIL.appUrl}" style="display:block;padding:16px 22px;border-radius:999px;font-weight:800;font-size:16px;line-height:20px;color:${C.buttonText};text-decoration:none;text-align:center">${escapeHtml(cta.button)}</a></td></tr></table>
+<div style="${dimStyle};font-size:12px;text-align:center;margin-top:16px">${escapeHtml(cta.footer)}</div>
 </td></tr>`)}
 </td></tr></table>
 </body>
 </html>`
 }
 
-export function textFooter(): string[] {
-  return ['', `${COPY.button}: ${WEEKLY_EMAIL.appUrl}`, '', COPY.footer]
+export function textFooter(cta: MailCta = WEEKLY_CTA): string[] {
+  return ['', `${cta.button}: ${WEEKLY_EMAIL.appUrl}`, '', cta.footer]
 }

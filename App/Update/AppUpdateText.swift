@@ -13,6 +13,6 @@ enum AppUpdateText {
             : "Este aparelho está na \(update.installed). Instale pelo Mac para receber as novidades:"
     }
 
-    static let openSettings = "Ver em Ajustes"
+    static let openSettings = "Ver em Mais › Sobre"
     static let dismiss = "Agora não"
 }

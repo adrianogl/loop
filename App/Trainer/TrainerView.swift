@@ -19,7 +19,7 @@ struct TrainerView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     if let header { header } else { DSScreenHeader(title: TrainerText.title) }
                     if !model.isSendingToGarmin, let failure = TrainerSendStore().lastFailure() {
-                        NavigationLink(value: TrainerRoute.plan) {
+                        Button { DeepLinkCenter.shared.open(DeepLinkConstants.moreWatchURL) } label: {
                             DSNotice(tone: .error, title: WeeklyPublishText.sendFailedTitle, text: WeeklyPublishText.sendFailed(failure))
                         }
                         .buttonStyle(.plain)
@@ -239,7 +239,6 @@ struct TrainerDestinations: ViewModifier {
     func body(content: Content) -> some View {
         content.navigationDestination(for: TrainerRoute.self) { route in
             switch route {
-            case .plan: TrainerPlanView()
             case .workout(let id): TrainerWorkoutDestination(activityId: id)
             case .day(let iso): TrainerDayScreen(iso: iso)
             case .changes: TrainerChangesView()

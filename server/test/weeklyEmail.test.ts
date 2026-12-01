@@ -207,7 +207,7 @@ describe('texto do e-mail', () => {
   it('html e texto trazem as mesmas partes do mock', () => {
     const mail = weeklyEmailMail(input())
 
-    for (const part of ['Semana 2 fechada. A semana 3 já está no relógio.', 'Publicado sábado, 28/11, às 18:42, depois que o longão sincronizou.', '97% do planejado', 'Análise', 'Descanso', 'Por que mudou:', 'No relógio: 9 treinos de seg a sáb', 'Abrir a semana no app', 'Para desligar: Treinos › Plano › Relógio no app.']) {
+    for (const part of ['Semana 2 fechada. A semana 3 já está no relógio.', 'Publicado sábado, 28/11, às 18:42, depois que o longão sincronizou.', '97% do planejado', 'Análise', 'Descanso', 'Por que mudou:', 'No relógio: 9 treinos de seg a sáb', 'Abrir a semana no app', 'Para desligar: Mais › Avisos no app.']) {
       expect(mail.text).toContain(part)
       expect(mail.html).toContain(part)
     }
@@ -326,7 +326,7 @@ describe('texto do e-mail versão 2', () => {
       'No relógio: 11 treinos',
       '6 corridas e 5 de força, seg 30/11 a sáb 5/12. A semana anterior saiu da Garmin.',
       'Abrir a semana no app',
-      'Para desligar: Treinos › Plano › Relógio no app.',
+      'Para desligar: Mais › Avisos no app.',
     ]) {
       expect(mail.text).toContain(part)
       expect(mail.html).toContain(escapeHtml(part))

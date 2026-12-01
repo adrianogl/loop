@@ -33,7 +33,7 @@ enum TrainerChangeNotifierText {
         workout.kind == .off ? TrainerText.restTitle : workout.title
     }
 
-    private static func detail(_ workout: TrainerWorkout) -> String? {
+    static func detail(_ workout: TrainerWorkout) -> String? {
         guard workout.kind != .off else { return nil }
         let main = workout.steps.filter(\.isMainWork)
         guard workout.kind == .threshold || workout.kind == .vo2max, !main.isEmpty else {

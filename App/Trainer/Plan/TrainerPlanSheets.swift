@@ -2,77 +2,13 @@ import Insights
 import TrainingCore
 import SwiftUI
 
-struct TrainerPlanView: View {
+struct TrainerPlanSheetContent: View {
     @Environment(AppModel.self) private var app
-    @State private var sheet: TrainerPlanSheet?
-    @State private var confirmsDelete = false
-    @State private var confirmsEnd = false
-    @State private var watchRevision = 0
+    let sheet: TrainerPlanSheet
 
-    private typealias T = TrainerPlanScreenText
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                DSScreenHeader(title: TrainerText.planTitle)
-                Text(T.subtitle).font(.footnote).foregroundStyle(BrandColors.dim)
-                if let plan = model.plan {
-                    TrainerPlanRunCard(summary: TrainerPlanSummary.run(plan, weekIndex: model.currentWeekIndex), ended: model.cycleEnded, courses: CourseText.listValue(model.courseLibrary)) { sheet = $0 }
-                } else if model.isLoaded {
-                    TrainerPlanEmptyRunCard { sheet = .newPlan }
-                }
-                TrainerPlanStrengthCard { sheet = $0 }
-                TrainerPlanWatchCard { sheet = $0 }
-                    .id(watchRevision)
-                TrainerPlanHistoryCard()
-                if model.plan != nil {
-                    Button { sheet = .adjust(TrainerAdjustEntry()) } label: {
-                        TrainerPlanRow(title: TrainerAdjustText.title, value: nil, showsChevron: true, showsDivider: false)
-                    }
-                    .buttonStyle(.plain)
-                    .brandCard()
-                }
-            }
-            .padding(.horizontal, BrandConstants.screenPadding)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
-        }
-        .background(BrandBackground())
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if model.plan != nil {
-                ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        if !model.cycleEnded {
-                            Button(TrainerCycleText.endMenu) { confirmsEnd = true }
-                        }
-                        Button(TrainerText.deleteMenu, role: .destructive) { confirmsDelete = true }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                    }
-                }
-            }
-        }
-        .confirmationDialog(TrainerText.deleteTitle, isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button(TrainerText.deleteConfirm, role: .destructive) {
-                Task { await model.deletePlanAndSentWorkouts(client: app.garminAccount.client, appleWatch: app.watchKind == .appleWatch) }
-            }
-            Button(TrainerText.cancel, role: .cancel) {}
-        } message: {
-            Text(TrainerText.deleteMessage)
-        }
-        .confirmationDialog(TrainerCycleText.endTitle, isPresented: $confirmsEnd, titleVisibility: .visible) {
-            Button(TrainerCycleText.endConfirm, role: .destructive) { Task { await model.endCycle() } }
-            Button(TrainerText.cancel, role: .cancel) {}
-        } message: {
-            Text(TrainerCycleText.endMessage(weeks: model.finishedWeekCount))
-        }
-        .sheet(item: $sheet, onDismiss: { watchRevision += 1 }) { content(for: $0) }
-    }
-
-    @ViewBuilder
-    private func content(for sheet: TrainerPlanSheet) -> some View {
         switch sheet {
         case .newPlan: TrainerNewPlanView()
         case .editPlan: TrainerNewPlanView(isEditing: true)
@@ -85,7 +21,6 @@ struct TrainerPlanView: View {
         case .zones: TrainerPlanZonesSheet()
         case .lightWeeks: TrainerPlanLightWeeksSheet()
         case .send: TrainerSendSheet()
-        case .courses: CourseListView()
         case .adjust(let entry): TrainerAdjustView(entry: entry)
         case .strengthForm(let request):
             StrengthPlanFormView(draft: model.strengthPlanDraft(for: request), today: model.currentDay, onSave: { plan in

@@ -11,6 +11,7 @@ struct EvolutionView: View {
     @State private var appliedRestoration = false
     @State private var showsChat = false
     @SceneStorage(EvolutionConstants.groupStorageKey) private var selectedGroupTitle = EvolutionConstants.metricGroups.first?.title ?? ""
+    @SceneStorage(EvolutionConstants.tabStorageKey) private var storedTab = EvolutionTab.summary.rawValue
 
     @State private var path: [MetricKind] = []
     @State private var strength = StrengthModel()
@@ -24,8 +25,8 @@ struct EvolutionView: View {
                             SyncStatusPill()
                             if model?.isStale == true { RefreshingLabel() }
                         } trailing: {
-                            if sizeClass == .regular, let model, model.isLoaded {
-                                periodPicker(model).frame(maxWidth: EvolutionConstants.periodPickerWidth)
+                            if let model, model.isLoaded {
+                                periodMenu(model)
                             }
                         }
                         .padding(.bottom, DSSpacing.s2)
@@ -44,7 +45,10 @@ struct EvolutionView: View {
                 .brandRefreshable { await app.syncNow(.pull) }
                 .onChange(of: model?.isLoaded) { _, loaded in
                     guard loaded == true, let anchor = Self.debugScrollAnchor() else { return }
-                    if anchor == EvolutionConstants.metricsAnchor { selectedGroupTitle = EvolutionConstants.predictionsGroupTitle }
+                    if anchor == EvolutionConstants.metricsAnchor {
+                        selectedGroupTitle = EvolutionConstants.predictionsGroupTitle
+                        storedTab = EvolutionTab.running.rawValue
+                    }
                     Task {
                         try? await Task.sleep(for: .milliseconds(600))
                         proxy.scrollTo(anchor, anchor: .top)
@@ -71,6 +75,7 @@ struct EvolutionView: View {
             path = NavigationRestoration.decodePath(pathData)
             let debugPath = Self.initialPath()
             if !debugPath.isEmpty { path = debugPath }
+            storedTab = EvolutionTab.stored(storedTab, opening: path)
         }
         .onChange(of: path) { _, value in pathData = NavigationRestoration.encode(value) }
         .task(id: app.mfitAccount.revision) {
@@ -94,35 +99,63 @@ struct EvolutionView: View {
         }
     }
 
+    private var selectedTab: EvolutionTab {
+        EvolutionTab.resolved(storedTab, strengthConnected: app.mfitAccount.isSignedIn)
+    }
+
     @ViewBuilder
     private func content(_ model: EvolutionModel) -> some View {
         VStack(alignment: .leading, spacing: TodayConstants.rowSpacing) {
-            if sizeClass != .regular {
-                periodPicker(model)
-            }
-            DSSectionTitle(EvolutionConstants.summaryTitle).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-            OverallStateCard(title: model.verdictTitle, sentence: model.overallSentence, indicators: model.indicators) { showsChat = true }
-                .syncSkeleton(app.isRefreshing, height: SkeletonConstants.overallHeight)
-            DSSectionTitle(EvolutionConstants.metricsTitle).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom).id(EvolutionConstants.metricsAnchor)
-            groupChips(model)
-            groups(model)
-                .syncSkeleton(app.isRefreshing, height: SkeletonConstants.metricsHeight)
-            DSSectionTitle(EvolutionConstants.historyTitle).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-            row(weights: [1, 1]) {
-                RecordsCard(records: model.records, now: .now)
+            tabPicker
+            switch selectedTab {
+            case .summary:
+                OverallStateCard(title: model.verdictTitle, sentence: model.overallSentence, indicators: model.indicators) { showsChat = true }
+                    .syncSkeleton(app.isRefreshing, height: SkeletonConstants.overallHeight)
+                HeatmapCard(columns: model.heatmapColumns)
+            case .running:
+                groupChips(model).id(EvolutionConstants.metricsAnchor)
+                groups(model)
+                    .syncSkeleton(app.isRefreshing, height: SkeletonConstants.metricsHeight)
                 ZoneWeeksCard(weeks: model.zoneWeeks)
-            }
-            HeatmapCard(columns: model.heatmapColumns)
-            if app.mfitAccount.isSignedIn {
-                DSSectionTitle(StrengthText.section).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
+            case .strength:
                 row(weights: [1, 1]) {
                     StrengthLoadsCard(model: strength, showsHeader: true)
                     EvolutionStrengthGroupsCard(model: strength)
                 }
                 EvolutionStrengthFrequencyCard(model: strength)
+            case .records:
+                RecordsCard(records: model.records, now: .now)
             }
             Color.clear.frame(height: 1).id(EvolutionConstants.endAnchor)
         }
+    }
+
+    private var tabPicker: some View {
+        let C = TrainerDayScreenConstants.self
+        return HStack(spacing: C.segmentSpacing) {
+            ForEach(EvolutionTab.available(strengthConnected: app.mfitAccount.isSignedIn)) { tab in
+                tabSegment(tab)
+            }
+        }
+        .padding(C.trackPadding)
+        .background(BrandColors.card, in: RoundedRectangle(cornerRadius: C.trackRadius, style: .continuous))
+    }
+
+    private func tabSegment(_ tab: EvolutionTab) -> some View {
+        let C = TrainerDayScreenConstants.self
+        let selected = selectedTab == tab
+        return Button { storedTab = tab.rawValue } label: {
+            Text(tab.title)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .foregroundStyle(selected ? BrandColors.onAccent : BrandColors.text)
+                .frame(maxWidth: .infinity, minHeight: C.segmentHeight)
+                .background(selected ? BrandColors.accentFill : Color.clear, in: RoundedRectangle(cornerRadius: C.segmentRadius, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func chatContext(_ model: EvolutionModel) -> WorkoutChatContext {
@@ -134,14 +167,29 @@ struct EvolutionView: View {
         )
     }
 
-    private func periodPicker(_ model: EvolutionModel) -> some View {
-        Picker(EvolutionConstants.periodLabel, selection: Binding(
-            get: { model.period },
-            set: { period in Task { await model.select(period: period) } }
-        )) {
-            ForEach(MetricPeriodOption.all, id: \.period) { Text($0.title).tag($0.period) }
+    private func periodMenu(_ model: EvolutionModel) -> some View {
+        let C = EvolutionConstants.self
+        return Menu {
+            Picker(C.periodLabel, selection: Binding(
+                get: { model.period },
+                set: { period in Task { await model.select(period: period) } }
+            )) {
+                ForEach(MetricPeriodOption.all, id: \.period) { Text($0.title).tag($0.period) }
+            }
+        } label: {
+            HStack(spacing: C.periodMenuSpacing) {
+                Text(C.periodTitles[model.period] ?? "")
+                Image(systemName: C.periodMenuIcon).font(.caption.weight(.semibold))
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(BrandColors.text)
+            .padding(.horizontal, C.periodMenuPadding)
+            .frame(minHeight: C.periodMenuHeight)
+            .background(BrandColors.card, in: Capsule())
+            .overlay(Capsule().strokeBorder(BrandColors.cardBorder))
         }
-        .pickerStyle(.segmented)
+        .accessibilityLabel(C.periodLabel)
+        .accessibilityValue(C.periodTitles[model.period] ?? "")
     }
 
     @ViewBuilder

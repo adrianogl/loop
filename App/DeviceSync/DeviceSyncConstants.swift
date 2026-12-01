@@ -38,7 +38,7 @@ enum DeviceSyncConstants {
         ShareConstants.fieldsDefaultsKey,
         GarminZonesConstants.enabledDefaultsKey,
         WeeklyPublishConstants.publishedWeekKey,
-    ]
+    ] + NotificationPreferencesConstants.syncedKeys
     static let unionKeys: Set<String> = [
         WorkoutNoticeConstants.notifiedKey,
         StrengthConstants.recordNotifiedKey,

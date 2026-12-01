@@ -13,7 +13,7 @@ enum WeeklyPublishText {
     static let confirmEmail = "Confirme seu e-mail para receber"
     static let weekNote = "Só a semana atual fica no relógio, de segunda a sábado (domingo entra se tiver treino). A semana anterior sai da Garmin quando a nova é publicada."
     static let sendFailedTitle = "O último envio ao relógio falhou"
-    static let sendFailedHint = "Abra o Plano para enviar de novo."
+    static let sendFailedHint = "Abra Mais › Relógio para enviar de novo."
 
     static func sendFailed(_ failure: TrainerSendFailure) -> String {
         let count = failure.failed == 1 ? "1 treino não foi" : "\(failure.failed) treinos não foram"

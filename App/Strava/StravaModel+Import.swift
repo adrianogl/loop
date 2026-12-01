@@ -72,6 +72,10 @@ extension StravaModel {
         let notified = Set(ids(I.notifiedKey))
         let fresh = runs.filter { !notified.contains($0.id) }.prefix(I.recentNotifyLimit)
         guard !fresh.isEmpty else { return }
+        guard NotificationPreferences(defaults: defaults).isEnabled(.stravaRuns) else {
+            remember(fresh.map(\.id), key: I.notifiedKey)
+            return
+        }
         registerCategory()
         for run in fresh {
             let content = UNMutableNotificationContent()

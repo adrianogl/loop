@@ -7,21 +7,23 @@ import MFIT
 
     private let scheduler: any NotificationScheduling
     private let schedule: StrengthSchedule
+    private let preferences: NotificationPreferences
     private let calendar: Calendar
     private let now: () -> Date
 
     init(
         scheduler: any NotificationScheduling = NoticeInboxScheduler.standard, schedule: StrengthSchedule = StrengthSchedule(),
-        calendar: Calendar = .current, now: @escaping () -> Date = { .now }
+        preferences: NotificationPreferences = NotificationPreferences(), calendar: Calendar = .current, now: @escaping () -> Date = { .now }
     ) {
         self.scheduler = scheduler
         self.schedule = schedule
+        self.preferences = preferences
         self.calendar = calendar
         self.now = now
     }
 
     func notify(_ changes: [MFITProgramChange], program: MFITProgram, teacher: String?, watch: TrainerChangeWatch, onlyPending: Bool = false) async {
-        guard !changes.isEmpty else { return }
+        guard !changes.isEmpty, preferences.isEnabled(.mfitChange) else { return }
         let id = C.idPrefix + Self.version(program)
         if onlyPending, !(await scheduler.pending()).contains(id) { return }
         let text = MFITChangeNotifierText.body(changes, teacher: teacher, weekday: { schedule.weekday(for: $0.workout) }, watch: watch)

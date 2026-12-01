@@ -9,12 +9,7 @@ struct NoticeGarminRow: View {
 
     var body: some View {
         HStack(spacing: DSSpacing.s3) {
-            Image(systemName: C.garminSymbol)
-                .font(.system(size: C.iconSymbolSize, weight: .semibold))
-                .foregroundStyle(BrandColors.text)
-                .frame(width: C.iconSize, height: C.iconSize)
-                .background(BrandColors.iconTile, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
-                .accessibilityHidden(true)
+            BrandLogoView(service: .garmin, size: C.iconSize)
             VStack(alignment: .leading, spacing: 1) {
                 Text(NoticeInboxText.garmin).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.text)
                 Text(pending > 0 ? NoticeInboxText.garminPending(pending) : NoticeInboxText.garminCurrent)

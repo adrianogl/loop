@@ -12,7 +12,7 @@ import UIKit
         store.record(id: "workout", title: "Rodagem 12 km · nota 95", text: "12,3 km a 4:52 /km", link: DeepLink.workoutURL(1), at: now.addingTimeInterval(-6 * 86_400))
         store.markAllRead()
         store.record(id: "claude", title: "2 treinos de força do Claude", text: "Prontos para revisar e aplicar no Treinador.", link: DeepLinkConstants.trainerStrength, at: now.addingTimeInterval(-3_600))
-        store.record(id: "strava", title: "Strava desconectado", text: "Entre de novo em Ajustes para continuar enviando as corridas.", link: DeepLinkConstants.settings, at: now.addingTimeInterval(-1_800))
+        store.record(id: "strava", title: "Strava desconectado", text: "Entre de novo em Ajustes para continuar enviando as corridas.", link: DeepLinkConstants.more, at: now.addingTimeInterval(-1_800))
         store.record(id: "plan", title: "Plano atualizado", text: "Semana leve antecipada: HRV, FC de repouso e sono fora do seu normal.", link: DeepLinkConstants.trainerChanges, at: now.addingTimeInterval(-600))
         return NoticeInboxModel(store: store)
     }

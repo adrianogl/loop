@@ -1,5 +1,7 @@
 enum LicensesConstants {
+    static let title = "Licenças"
     static let summary = "Código aberto usado no app"
+    static let mit = "MIT"
     static let bodyMapTitle = "Mapa de músculos"
     static let bodyMapSource = "react-native-body-highlighter"
     static let bodyMapLicense = """

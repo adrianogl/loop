@@ -173,6 +173,39 @@ As duas versões usam o mesmo cabeçalho, sempre em tema claro: o logo vem de `<
 
 Para desligar, o app sincroniza a preferência `weeklyEmail` (registro `kind: "preference"`, `format: "plain"`) com `false` ou `0`; o servidor responde `disabled` e não envia. Sem a preferência, ou sem `DATA_KEY` para ler, envia.
 
+## E-mail de mudança no plano
+
+A cada mudança no plano (automática ou do usuário), o app manda um evento e o servidor envia um e-mail com o motivo e o antes × depois de cada treino alterado. O app só chama com "E-mail a cada mudança no plano" ligado (Mais › Avisos); o servidor também respeita a preferência `planChangeEmail` (registro `kind: "preference"`, `format: "plain"`) com `false` ou `0`.
+
+| Rota | Resposta |
+| --- | --- |
+| `POST /api/v1/plan-change-email` | Exige sessão de usuário. Corpo `{"eventId","occurredAt","kind","reason","planLabel","changes"}`, até 32 KB. 200 `{"sent":true}` ou `{"sent":false,"reason":"already_sent"\|"disabled"\|"unverified"}`; 400 `invalid_json`, `invalid_event_id` (UUID), `invalid_occurred_at` (ISO com fuso), `invalid_kind`, `invalid_reason`, `invalid_plan_label`, `invalid_changes`; 413 `body_too_large`; 429 `rate_limited` com mais de 12 envios em 24 h; 502 `mail_failed`; 503 `mail_unavailable` |
+
+```json
+{
+  "eventId": "6f1c2b0a-8d4e-4c1a-9b2f-3e5d7a9c1b20",
+  "occurredAt": "2026-12-01T07:12:00-03:00",
+  "kind": "signals",
+  "reason": "HRV baixo três dias seguidos",
+  "planLabel": "semana 3 de 14",
+  "changes": [
+    { "day": "2026-12-05",
+      "before": { "title": "Longão 20 km", "summary": "5 × 4 km em blocos", "km": 20, "pace": "4:28–4:42/km" },
+      "after": { "title": "Longão 16 km", "summary": "contínuo", "km": 16, "pace": "4:50–5:04/km" } },
+    { "day": "2026-12-03", "before": { "title": "VO2 9 km" }, "after": null }
+  ]
+}
+```
+
+| Campo | Regra |
+| --- | --- |
+| `kind` | `signals` (sinais/semana leve), `dayAdjust` (ajuste do dia), `eve` (troca na véspera), `postponeLong` (adiar longão), `adjustPlan` (Ajustar plano), `manualEdit` (edição manual) ou `newPlan` (plano novo ou refeito) |
+| `reason` | até 120, sem quebra de linha; vai no assunto "Plano atualizado: <reason>" |
+| `planLabel` | até 60 ou `null` |
+| `changes` | de 1 a 30, ordenadas por dia no e-mail; `day` é `YYYY-MM-DD`; `before` ou `after` `null` mostra "criado" ou "removido", os dois `null` é inválido. `title` até 80, `summary` até 160 ou `null`, `km` de 0 a 200 ou `null`, `pace` até 30 ou `null`, nenhum com quebra de linha |
+
+O destinatário é o e-mail confirmado da sessão; sem confirmação, responde `unverified` sem gravar nada. A tabela `plan_change_emails` guarda `(user_id, event_id)`: cada evento gera no máximo um e-mail, e o registro sai quando o Resend falha. A chamada ao Resend leva `Idempotency-Key: plan-change-<userId>-<eventId>`. O botão abre sempre `training://treinos`. O visual é o do e-mail da semana versão 2.
+
 ## MCP
 
 O endpoint `/mcp` serve o Claude Desktop e o Claude Code com o token gerado em Ajustes › Claude. As ferramentas de força são `contexto_forca`, `validar_treinos` e `salvar_treinos`. Só para contas administradoras, `avaliacoes_imagens` lista as avaliações "Não corresponde" das imagens dos exercícios e `resolver_avaliacao` registra a resolução, com a nota do que mudou.

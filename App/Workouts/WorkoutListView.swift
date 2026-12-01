@@ -10,7 +10,6 @@ import TrainingCore
 struct WorkoutListView: View {
     var showsCalendar = false
     var onToggleCalendar: () -> Void = {}
-    var onPlan: () -> Void = {}
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var availableWidth: CGFloat = 0
@@ -206,7 +205,7 @@ struct WorkoutListView: View {
         return ScrollViewReader { proxy in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
-                WorkoutsHeader(showsMonth: showsCalendar, onToggleMonth: onToggleCalendar, onPlan: onPlan)
+                WorkoutsHeader(showsMonth: showsCalendar, onToggleMonth: onToggleCalendar)
                 if hasRuns {
                     WorkoutKindFilterBar(selection: $kindFilter)
                 }

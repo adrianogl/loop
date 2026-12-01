@@ -23,7 +23,7 @@ enum AppConstants {
     static let openRaceDefaultsKey = "openRace"
     static let raceScrollDefaultsKey = "raceScroll"
     static let settingsScrollDefaultsKey = "settingsScroll"
-    static let openSettingsGroupDefaultsKey = "openSettingsGroup"
+    static let openMoreItemDefaultsKey = "openSettingsGroup"
     static let openShareDefaultsKey = "openShare"
     static let samplePlannedDefaultsKey = "samplePlanned"
     static let openPlannedDefaultsKey = "openPlanned"
@@ -35,10 +35,12 @@ enum AppConstants {
     static let garminReadinessDefaultsKey = "garminReadiness"
     static let weeklyGoalRange = 0...200
     static let weeklyGoalStep = 5
-    static let settingsListWidth: Double = 320
-    static let settingsStatusDotSize: Double = 8
-    static let settingsIconSize: Double = 30
-    static let compactTabs: [AppSection] = [.today, .evolution, .workouts, .races, .settings]
+    static let moreListWidth: Double = 320
+    static let moreStatusDotSize: Double = 8
+    static let moreIconSize: Double = 30
+    static let compactTabs: [AppSection] = [.today, .workouts, .evolution, .races, .more]
+    static let legacySectionPaths: [String: AppSection] = ["ajustes": .more]
+    static let legacySectionRawValues: [String: AppSection] = ["settings": .more]
     static let introDuration = Duration.milliseconds(2000)
     static let introReducedMotionDuration = Duration.milliseconds(500)
     static let introFadeSeconds = 0.35

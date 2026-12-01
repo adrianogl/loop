@@ -12,6 +12,7 @@ import UIKit
     @ObservationIgnored private let expiry: Date?
     @ObservationIgnored private let bundled: AppRelease?
     @ObservationIgnored private let scheduler: any NotificationScheduling
+    @ObservationIgnored private let isEnabled: @MainActor (NoticeKind) -> Bool
     @ObservationIgnored private let isActive: @MainActor () -> Bool
     @ObservationIgnored private let settle: @Sendable () async -> Void
     @ObservationIgnored private let now: () -> Date
@@ -21,6 +22,7 @@ import UIKit
         defaults: UserDefaults = .standard, version: String = AppBuildInfo().version, expiry: Date? = ProvisioningProfile.expiration(),
         bundled: AppRelease? = AppVersion.bundledRelease(),
         scheduler: any NotificationScheduling = UserNotificationScheduler(),
+        isEnabled: @escaping @MainActor (NoticeKind) -> Bool = { NotificationPreferences().isEnabled($0) },
         isActive: @escaping @MainActor () -> Bool = { UIApplication.shared.applicationState == .active },
         settle: @escaping @Sendable () async -> Void = { try? await Task.sleep(for: InstallNoticeConstants.settleDelay) },
         now: @escaping () -> Date = { .now }, calendar: Calendar = .current
@@ -30,6 +32,7 @@ import UIKit
         self.expiry = expiry
         self.bundled = bundled
         self.scheduler = scheduler
+        self.isEnabled = isEnabled
         self.isActive = isActive
         self.settle = settle
         self.now = now
@@ -53,6 +56,7 @@ import UIKit
         guard let event else { return nil }
         if !isActive() { await settle() }
         if !isActive() {
+            guard isEnabled(Self.kind(event)) else { return event }
             await scheduler.schedule(
                 id: C.notificationId, title: InstallNoticeText.title(event), text: InstallNoticeText.body(event, calendar: calendar),
                 link: Self.link(event), at: nil
@@ -83,9 +87,16 @@ import UIKit
         return Array(AppVersion.notes(in: release, after: previous, upTo: version).prefix(InstallNoticeConstants.maxNotes))
     }
 
+    nonisolated static func kind(_ event: InstallEvent) -> NoticeKind {
+        switch event {
+        case .updated: .appVersion
+        case .renewed: .installExpiry
+        }
+    }
+
     nonisolated static func link(_ event: InstallEvent) -> String {
         switch event {
-        case .updated: DeepLinkConstants.settings
+        case .updated: DeepLinkConstants.moreAbout
         case .renewed: DeepLinkConstants.today
         }
     }

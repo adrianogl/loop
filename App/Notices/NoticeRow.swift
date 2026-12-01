@@ -27,9 +27,18 @@ struct NoticeRow: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    @ViewBuilder
     private var icon: some View {
         let style = C.icons.first { entry.link.hasPrefix($0.linkPrefix) } ?? C.defaultIcon
-        return Image(systemName: style.symbol)
+        if let brand = style.brand {
+            BrandLogoView(service: brand, size: C.iconSize)
+        } else {
+            symbolIcon(style)
+        }
+    }
+
+    private func symbolIcon(_ style: NoticeIcon) -> some View {
+        Image(systemName: style.symbol)
             .font(.system(size: C.iconSymbolSize, weight: .semibold))
             .foregroundStyle(foreground(style.tone))
             .frame(width: C.iconSize, height: C.iconSize)

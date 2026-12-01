@@ -1,9 +1,10 @@
 import SwiftUI
+import CoreGraphics
 
 enum ClaudeConstants {
     static let storeKey = "claudeStrengthWorkouts"
     static let color = Color(hex: 0xD97757)
-    static let symbol = "sparkles"
+    static let logoSize: CGFloat = 18
     static let readinessDays = 7
     static let fallbackWeeks = 12
     static let contextBlobId = "strengthContext"

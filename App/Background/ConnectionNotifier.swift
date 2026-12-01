@@ -22,11 +22,11 @@ import Foundation
 
     func lost(_ source: ConnectionSource) async {
         let key = C.notifiedKeyPrefix + source.rawValue
-        guard !defaults.bool(forKey: key) else { return }
+        guard !defaults.bool(forKey: key), NotificationPreferences(defaults: defaults).isEnabled(.connection) else { return }
         defaults.set(true, forKey: key)
         await scheduler.schedule(
             id: C.idPrefix + source.rawValue, title: ConnectionNotifierText.title(source), text: ConnectionNotifierText.body(source),
-            link: DeepLinkConstants.settings, at: QuietHours.deliveryDate(now: now(), calendar: calendar)
+            link: DeepLinkConstants.more, at: QuietHours.deliveryDate(now: now(), calendar: calendar)
         )
     }
 
