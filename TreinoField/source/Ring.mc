@@ -2,7 +2,7 @@ import Toybox.Graphics;
 
 module Ring {
     const WIDTH = 12;
-    const INSET = 8;
+    const INSET = 1;
     const GAP_DEGREES = 6;
 
     function radius(dc) {
