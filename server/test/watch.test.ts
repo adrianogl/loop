@@ -1,5 +1,6 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { open, seal } from '../src/cipher.js'
 import type { Sql } from '../src/db.js'
 import {
   createAccountRoute,
@@ -10,10 +11,13 @@ import {
   putWatchReadinessRoute,
   putWatchTokenRoute,
 } from '../src/routes.js'
+import type { ReadinessNote } from '../src/types.js'
+import { saveReadiness } from '../src/watch.js'
 import { makeRequest, makeToken, migratedSql } from './helpers.js'
 
 const accountKey = makeToken(1)
 const watchToken = makeToken(101)
+const dataKey = randomBytes(32)
 const readiness = { day: '2026-11-12', score: 63, verdict: 'Moderado' }
 const face = {
   vo2Delta: 1.2,
@@ -29,6 +33,8 @@ const face = {
   events: [{ start: 1_794_908_700, title: 'Daily MEF' }],
 }
 
+const { events: _events, ...faceWithoutEvents } = face
+
 function tokenHash(token: string): string {
   return createHash('sha256').update(Buffer.from(token, 'base64url')).digest('hex')
 }
@@ -37,15 +43,26 @@ function putToken(body: unknown, key = accountKey): Promise<Response> {
   return putWatchTokenRoute(makeRequest('PUT', '/api/v1/watch/token', { token: key, body: JSON.stringify(body) }), sql)
 }
 
-function putReadiness(body: unknown, key = accountKey): Promise<Response> {
-  return putWatchReadinessRoute(makeRequest('PUT', '/api/v1/watch/readiness', { token: key, body: JSON.stringify(body) }), sql)
+function putReadiness(body: unknown, key = accountKey, storageKey: Buffer | null = dataKey): Promise<Response> {
+  return putWatchReadinessRoute(makeRequest('PUT', '/api/v1/watch/readiness', { token: key, body: JSON.stringify(body) }), sql, storageKey ?? undefined)
 }
 
-function getReadiness(token?: string): Promise<Response> {
+function getReadiness(token?: string, storageKey: Buffer | null = dataKey): Promise<Response> {
   return getWatchReadinessRoute(
     makeRequest('GET', '/api/v1/watch/readiness', token === undefined ? {} : { token }),
     sql,
+    storageKey ?? undefined,
   )
+}
+
+function readinessContext(key = accountKey): string {
+  return `readiness:${tokenHash(key)}`
+}
+
+async function storedNote(): Promise<ReadinessNote | undefined> {
+  const rows = await sql<{ sealed: string }>('select sealed from readiness')
+  const text = rows[0] === undefined ? undefined : open(dataKey, rows[0].sealed, readinessContext())
+  return text === undefined ? undefined : (JSON.parse(text) as ReadinessNote)
 }
 
 let sql: Sql
@@ -167,10 +184,9 @@ describe('PUT /api/v1/watch/readiness', () => {
 
     expect(first.status).toBe(204)
     expect(second.status).toBe(204)
-    const rows = await sql<{ day: string; score: number; verdict: string }>(
-      "select to_char(day, 'YYYY-MM-DD') as day, score, verdict from readiness",
-    )
-    expect(rows).toEqual([{ day: '2026-11-13', score: 80, verdict: 'Pronto' }])
+    const rows = await sql("select to_char(day, 'YYYY-MM-DD') as day, score, verdict, face from readiness")
+    expect(rows).toEqual([{ day: '2026-11-13', score: null, verdict: null, face: null }])
+    expect(await storedNote()).toEqual({ score: 80, verdict: 'Pronto' })
   })
 
   it('aceita os dados do mostrador sem nota e apaga a nota anterior', async () => {
@@ -178,9 +194,8 @@ describe('PUT /api/v1/watch/readiness', () => {
     const response = await putReadiness({ day: '2026-11-14', face })
 
     expect(response.status).toBe(204)
-    expect(await sql("select to_char(day, 'YYYY-MM-DD') as day, score, verdict, face from readiness")).toEqual([
-      { day: '2026-11-14', score: null, verdict: null, face },
-    ])
+    expect(await sql("select to_char(day, 'YYYY-MM-DD') as day from readiness")).toEqual([{ day: '2026-11-14' }])
+    expect(await storedNote()).toEqual({ face })
   })
 
   it.each([0, 100])('aceita nota %i', async (score) => {
@@ -217,31 +232,116 @@ describe('PUT /api/v1/watch/readiness', () => {
 
   it('grava os dados do mostrador e troca por null quando não vêm', async () => {
     await putReadiness({ ...readiness, face: { ...face, extra: 'ignorado' } })
-    const withFace = await sql<{ face: unknown }>('select face from readiness')
+    const withFace = await storedNote()
     await putReadiness(readiness)
-    const withoutFace = await sql<{ face: unknown }>('select face from readiness')
+    const withoutFace = await storedNote()
 
-    expect(withFace).toEqual([{ face }])
-    expect(withoutFace).toEqual([{ face: null }])
+    expect(withFace?.face).toEqual(face)
+    expect(withoutFace?.face).toBeUndefined()
   })
 
   it('grava o status de treino e a próxima semana do mostrador', async () => {
     await putReadiness({ ...readiness, face: { ...face, trainingStatus: 'MAINTAINING', nextWeek: 'Construção · 58 km' } })
-    const stored = await sql<{ face: { trainingStatus?: string; nextWeek?: string } }>('select face from readiness')
+    const stored = await storedNote()
 
-    expect(stored[0]?.face).toMatchObject({ trainingStatus: 'MAINTAINING', nextWeek: 'Construção · 58 km' })
+    expect(stored?.face).toMatchObject({ trainingStatus: 'MAINTAINING', nextWeek: 'Construção · 58 km' })
   })
 
   it('mantém a agenda anterior quando o aparelho não manda eventos e limpa com lista vazia', async () => {
     await putReadiness({ ...readiness, face })
     await putReadiness({ ...readiness, face: { ...face, events: undefined, vo2Delta: 2.5 } })
-    const kept = await sql<{ face: { events?: unknown; vo2Delta?: number } }>('select face from readiness')
+    const kept = await storedNote()
     await putReadiness({ ...readiness, face: { ...face, events: [] } })
-    const cleared = await sql<{ face: { events?: unknown } }>('select face from readiness')
+    const cleared = await storedNote()
 
-    expect(kept[0]?.face.events).toEqual(face.events)
-    expect(kept[0]?.face.vo2Delta).toBe(2.5)
-    expect(cleared[0]?.face.events).toEqual([])
+    expect(kept?.face?.events).toEqual(face.events)
+    expect(kept?.face?.vo2Delta).toBe(2.5)
+    expect(cleared?.face?.events).toEqual([])
+  })
+
+  it('guarda nota, veredito e mostrador só cifrados', async () => {
+    await putReadiness({ ...readiness, face })
+
+    const rows = await sql<{ score: unknown; verdict: unknown; face: unknown; sealed: string }>('select score, verdict, face, sealed from readiness')
+    const dump = JSON.stringify(rows)
+
+    expect(rows).toEqual([{ score: null, verdict: null, face: null, sealed: expect.stringMatching(/^v1\./) }])
+    expect(dump).not.toContain('Moderado')
+    expect(dump).not.toContain('Daily MEF')
+    expect(dump).not.toContain('Intervalado')
+    expect(open(dataKey, rows[0]?.sealed ?? '', readinessContext(makeToken(2)))).toBeUndefined()
+  })
+
+  it('cifra a linha antiga em claro no próximo envio e mantém a agenda dela', async () => {
+    await sql(
+      "insert into readiness (account_id, day, score, verdict, face) values ($1, '2026-11-12', 63, 'Moderado', $2::jsonb)",
+      [tokenHash(accountKey), JSON.stringify(face)],
+    )
+
+    const response = await putReadiness({ ...readiness, face: { ...face, events: undefined, vo2Delta: 2.5 } })
+
+    expect(response.status).toBe(204)
+    expect(await sql('select score, verdict, face from readiness')).toEqual([{ score: null, verdict: null, face: null }])
+    expect(await storedNote()).toEqual({ score: 63, verdict: 'Moderado', face: { ...face, vo2Delta: 2.5 } })
+  })
+
+  it('substitui blob que não abre sem levar agenda dele', async () => {
+    await sql("insert into readiness (account_id, day, sealed) values ($1, '2026-11-12', 'lixo')", [tokenHash(accountKey)])
+
+    const response = await putReadiness({ ...readiness, face: { ...face, events: undefined } })
+
+    expect(response.status).toBe(204)
+    expect((await storedNote())?.face?.events).toBeUndefined()
+  })
+
+  it('refaz a leitura quando outra escrita entra no meio e mantém a agenda dela', async () => {
+    const accountId = tokenHash(accountKey)
+    await putReadiness({ ...readiness, face: { ...face, events: [] } })
+    const concurrentEvents = [{ start: 1_794_912_300, title: 'Planning' }]
+    let interfered = false
+    const racing = Object.assign(
+      async <T>(text: string, params?: unknown[]) => {
+        const rows = await sql<T>(text, params)
+        if (!interfered && text.startsWith('select sealed')) {
+          interfered = true
+          await saveReadiness(sql, dataKey, accountId, { ...readiness, face: { ...face, events: concurrentEvents } })
+        }
+        return rows
+      },
+      { transaction: sql.transaction },
+    ) as Sql
+
+    await saveReadiness(racing, dataKey, accountId, { ...readiness, face: { ...faceWithoutEvents, vo2Delta: 2.5 } })
+
+    const stored = await storedNote()
+    expect(stored?.face?.events).toEqual(concurrentEvents)
+    expect(stored?.face?.vo2Delta).toBe(2.5)
+  })
+
+  it('desiste depois de várias escritas concorrentes seguidas', async () => {
+    const accountId = tokenHash(accountKey)
+    await putReadiness(readiness)
+    const racing = Object.assign(
+      async <T>(text: string, params?: unknown[]) => {
+        const rows = await sql<T>(text, params)
+        if (text.startsWith('select sealed')) {
+          await sql("update readiness set updated_at = updated_at + interval '1 second'")
+        }
+        return rows
+      },
+      { transaction: sql.transaction },
+    ) as Sql
+
+    await expect(saveReadiness(racing, dataKey, accountId, { ...readiness, score: 90 })).rejects.toThrow('readiness_conflict')
+    expect((await storedNote())?.score).toBe(63)
+  })
+
+  it('503 storage_unavailable sem DATA_KEY, sem gravar', async () => {
+    const response = await putReadiness({ ...readiness, face }, accountKey, null)
+
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({ error: 'storage_unavailable' })
+    expect(await sql('select * from readiness')).toEqual([])
   })
 
   it.each([
@@ -322,6 +422,46 @@ describe('GET /api/v1/watch/readiness', () => {
     expect(await response.json()).toEqual({ day: '2026-11-14', ...face })
   })
 
+  it('lê a linha antiga em claro, mesmo sem DATA_KEY', async () => {
+    await sql(
+      "insert into readiness (account_id, day, score, verdict, face) values ($1, '2026-11-12', 63, 'Moderado', $2::jsonb)",
+      [tokenHash(accountKey), JSON.stringify(face)],
+    )
+
+    const withKey = await getReadiness(watchToken)
+    const withoutKey = await getReadiness(watchToken, null)
+
+    expect(await withKey.json()).toEqual({ ...readiness, ...face })
+    expect(await withoutKey.json()).toEqual({ ...readiness, ...face })
+  })
+
+  it.each([
+    ['blob corrompido', () => 'v1.abc.def.ghi'],
+    ['texto que não é blob', () => 'lixo'],
+    ['context de outra conta', () => seal(dataKey, JSON.stringify({ ...readiness, face }), readinessContext(makeToken(2)))],
+    ['outra chave', () => seal(randomBytes(32), JSON.stringify({ ...readiness, face }), readinessContext())],
+    ['JSON que não é objeto', () => seal(dataKey, '[1]', readinessContext())],
+  ])('200 só com o dia quando o blob não abre: %s', async (_name, sealed) => {
+    await sql("insert into readiness (account_id, day, sealed) values ($1, '2026-11-12', $2)", [tokenHash(accountKey), sealed()])
+
+    const response = await getReadiness(watchToken)
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ day: '2026-11-12' })
+  })
+
+  it('503 storage_unavailable sem DATA_KEY com linha cifrada', async () => {
+    await putReadiness({ ...readiness, face })
+
+    const response = await getReadiness(watchToken, null)
+
+    expect(response.status).toBe(503)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(await response.json()).toEqual({ error: 'storage_unavailable' })
+    const logged = await sql<{ status: number }>("select status from request_log where method = 'GET' and route = 'watch/readiness'")
+    expect(logged).toEqual([{ status: 503 }])
+  })
+
   it('404 no_readiness sem nota', async () => {
     const response = await getReadiness(watchToken)
 
@@ -367,6 +507,7 @@ describe('GET /api/v1/watch/readiness', () => {
     const response = await getWatchReadinessRoute(
       makeRequest('GET', '/api/v1/watch/readiness', { token: watchToken }),
       counting,
+      dataKey,
     )
 
     expect(response.status).toBe(200)
