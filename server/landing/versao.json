@@ -1,11 +1,17 @@
 {
-  "versao": "1.64.0",
-  "build": 108,
-  "versao_app": "1.64.0",
+  "versao": "1.65.0",
+  "build": 109,
+  "versao_app": "1.65.0",
   "notas": [
-    "Permite adiar o longão de sábado para domingo só naquela semana"
+    "Ajusta o ritmo dos treinos à altimetria dos percursos do Garmin"
   ],
   "historico": [
+    {
+      "versao": "1.65.0",
+      "notas": [
+        "Ajusta o ritmo dos treinos à altimetria dos percursos do Garmin"
+      ]
+    },
     {
       "versao": "1.64.0",
       "notas": [
@@ -62,12 +68,6 @@
       "versao": "1.59.1",
       "notas": [
         "Volta a mostrar a prescrição depois do treino feito"
-      ]
-    },
-    {
-      "versao": "1.59.0",
-      "notas": [
-        "Envia o treino do dia com o clima da hora escolhida"
       ]
     }
   ]
