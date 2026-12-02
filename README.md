@@ -53,7 +53,7 @@ Versão atual: `1.72.0` (ver [Versão](#versão)).
 | `server/` | API na Vercel (Node 22 + Neon Postgres) e a landing em `server/landing/` ([README](server/README.md)) |
 | `docs/regras/` | Regras de análise ([`analise.md`](docs/regras/analise.md)) e de prescrição ([`prescricao.md`](docs/regras/prescricao.md)) |
 | `docs/superpowers/` | Specs e planos de design das primeiras versões |
-| `scripts/` | `dev-run.sh` (simulador), `release.sh` (versão e `versao.json`), `auto_install.py` (reinstalação automática), `garmin-catalog.py` (catálogo de força a partir da lista da Garmin) e `exercise-media.py` (imagens e passos dos exercícios de força em `App/Strength/Media`) |
+| `scripts/` | `dev-run.sh` (simulador), `release.sh` (versão e `versao.json`), `auto_install.py` (reinstalação automática), `gerar-ipa.sh` (`.ipa` sem assinatura para sideload), `garmin-catalog.py` (catálogo de força a partir da lista da Garmin) e `exercise-media.py` (imagens e passos dos exercícios de força em `App/Strength/Media`) |
 | `project.yml` | Projeto do Xcode, gerado pelo XcodeGen. O `.xcodeproj` não fica no git |
 | `CLAUDE.md` | Comandos, convenções e cuidados para agentes, na raiz e em `App/`, `Packages/TrainingKit/`, `server/`, `Watchface/`, `ForcaApp/` e `TreinoField/` |
 
@@ -158,6 +158,17 @@ python3 scripts/auto_install.py --test-notify                  # notificação e
 Os aparelhos precisam estar desbloqueados na mesma rede do Mac, ou ligados por cabo. Se a instalação ainda falhar às 12h do 6º dia, o Mac mostra uma notificação e manda um iMessage para o número da configuração. O log fica em `~/.config/training-sync/auto-install.log`.
 
 Depois de cada instalação, o script abre o app em segundo plano (`xcrun devicectl device process launch --no-activate --device <UDID> dev.aglv.training`), sem trazer para a tela. Faça o mesmo ao instalar à mão: é isso que faz o aparelho avisar na hora.
+
+### Instalar em iPhone de outra pessoa (sideload)
+
+Sem conta paga de desenvolvedor, a outra pessoa instala o `.ipa` pelo Sideloadly, assinando com a Apple ID dela. A validade é a mesma: 7 dias, e o aviso de vencimento do app funciona igual. O passo a passo para quem instala está em [training.aglv.dev/instalar](https://training.aglv.dev/instalar).
+
+```bash
+scripts/gerar-ipa.sh                 # compila Release sem assinatura e grava ~/.config/training-sync/ipa/trAIning.ipa
+npm --prefix server run deploy       # copia o .ipa para a landing (/trAIning.ipa) e publica
+```
+
+O `.ipa` não entra no git. Gere de novo a cada release, antes do deploy.
 
 ### Simulador
 

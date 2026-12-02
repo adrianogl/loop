@@ -24,6 +24,10 @@
       "destination": "/link.html"
     },
     {
+      "source": "/instalar",
+      "destination": "/instalar.html"
+    },
+    {
       "source": "/app/:path*",
       "destination": "/index.html"
     }
