@@ -102,6 +102,7 @@ footer .footer-note { flex-basis: 100%; font-size: 12px; }
 .have { margin-top: 28px; padding: 18px; border-radius: 16px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
 .have b { font-weight: 600; }
 .have span { color: var(--dim); font-size: 14px; }
+.have a { color: var(--lime); font-weight: 600; }
 .have .btn { align-self: flex-start; height: 42px; }
 .ask-form { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 14px; }
 .ask-form h3 { margin: 0; font-family: var(--display); font-stretch: 112%; font-size: 24px; }
@@ -1228,8 +1229,8 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
       <div>
         <p class="eyebrow">Acesso por convite</p>
         <h2 id="final-title" class="display" style="font-size: clamp(38px, 5vw, 68px); margin-top: 14px">Quer testar? Peça um convite.</h2>
-        <p class="lede">Eu leio cada pedido. Se houver vaga, o convite chega no seu e-mail com o link para criar a conta.</p>
-        <div class="have"><b>Recebeu um convite?</b><span>Abra o link do e-mail no iPhone ou iPad com o trAIning instalado.</span></div>
+        <p class="lede">Eu leio cada pedido. Se houver vaga, o convite chega no seu e-mail com o código para instalar o app e o link para criar a conta.</p>
+        <div class="have"><b>Recebeu um convite?</b><span>Use o código do e-mail em <a href="/instalar">training.aglv.dev/instalar</a> para baixar o app. Depois, abra o link de criar conta no iPhone.</span></div>
       </div>
       <form class="ask-form" id="ask-form" novalidate>
         <div id="ask-body" class="ask-body">
@@ -1246,6 +1247,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
               <option value="none">Não uso relógio</option>
             </select>
           </label>
+          <p class="ask-hint" style="margin:0">O app é só para iPhone. Não há versão para Android.</p>
           <div class="ask-warn" id="ask-warn" hidden><b>Por enquanto funciona com Garmin e Apple Watch.</b> Pode pedir mesmo assim, e o pedido fica guardado para quando houver outros relógios.</div>
           <label>Como você corre hoje? (opcional)<textarea id="ask-message" name="message" maxlength="500" placeholder="Ex.: treino para a primeira meia, 4 vezes por semana"></textarea></label>
           <label class="trap" aria-hidden="true">Site<input id="ask-website" name="website" tabindex="-1" autocomplete="off"></label>

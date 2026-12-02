@@ -145,8 +145,11 @@ export const CLIENT_HEADER = 'x-training-client'
 export const APP_CLIENT = 'app'
 export const ACTIVE_WINDOW_DAYS = 7
 export const MAIL_INVITE_SUBJECT = 'Convite para o trAIning'
-export const INVITE_MESSAGE = (name: string, inviter: string, link: string) =>
-  `Oi, ${name}! ${inviter} te convidou para o trAIning, que lê os dados da sua Garmin e mostra a prontidão do dia, a análise dos treinos e a previsão das provas.\n\nCrie sua conta por este link (vale 7 dias):\n${link}`
+export const MAIL_INSTALL_SUBJECT = 'Seu código de instalação do trAIning'
+export const INVITE_MESSAGE = (name: string, inviter: string, link: string, installCode: string, installLink: string) =>
+  `Oi, ${name}! ${inviter} te convidou para o trAIning, que lê os dados da sua Garmin e mostra a prontidão do dia, a análise dos treinos e a previsão das provas. O app é só para iPhone.\n\n1. Instale o app pelo computador. Seu código de instalação: ${installCode}\n${installLink}\n\n2. Depois, crie sua conta no iPhone por este link (vale 7 dias):\n${link}`
+export const INSTALL_MESSAGE = (name: string, installCode: string, installLink: string) =>
+  `Oi, ${name}! Seu código de instalação do trAIning é ${installCode}. Ele libera o download, inclusive das versões novas:\n${installLink}`
 
 export const GOALS = {
   kinds: ['time', 'continuousLong'],
@@ -195,3 +198,16 @@ export const STRAVA_GARMIN_MARK = 'garmin'
 export const STRAVA_STREAM_KEYS = ['time', 'distance', 'latlng', 'altitude', 'heartrate', 'cadence', 'velocity_smooth'] as const
 
 export const WATCH_RUN_QUERY = 'run'
+
+export const INSTALL = {
+  path: '/instalar',
+  query: 'codigo',
+  prefix: 'TRN',
+  alphabet: '23456789ABCDEFGHJKMNPQRSTUVWXYZ',
+  length: 6,
+  groupAt: 4,
+  maxFailuresPerHour: 10,
+  urlMinutes: 5,
+  blobPrefix: 'ipa/',
+  filePattern: /trAIning-(\d+\.\d+\.\d+)\.ipa$/,
+} as const

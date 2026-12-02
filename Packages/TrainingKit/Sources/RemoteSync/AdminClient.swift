@@ -22,6 +22,10 @@ public struct AdminClient: Sendable {
         try client.decode(try await action(C.inviteActionPath, id: id, action: C.renewAction))
     }
 
+    public func sendInstallCode(id: String) async throws -> InviteDelivery {
+        try client.decode(try await action(C.inviteActionPath, id: id, action: C.installAction))
+    }
+
     public func cancelInvite(id: String) async throws {
         _ = try await action(C.inviteActionPath, id: id, action: C.cancelAction)
     }

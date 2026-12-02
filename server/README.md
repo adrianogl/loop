@@ -13,6 +13,7 @@ API da sincronização entre aparelhos do trAIning: Vercel Functions (Node 22) c
 | `MAIL_FROM` | Remetente dos e-mails, de um domínio verificado no Resend. |
 | `APP_URL` | Base dos links dos e-mails (`/convite`, `/confirmar`, `/redefinir-senha`). Esses caminhos abrem `landing/link.html`, que leva ao app pelo esquema `training://`. |
 | `DATA_KEY` | Chave de 32 bytes em base64url que cifra a sessão da Garmin (e os dados de saúde, nos próximos módulos). Gerar com `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Sem ela, as rotas da Garmin e a nota do relógio respondem 503. Trocar a chave invalida o que já foi cifrado. |
+| `BLOB_READ_WRITE_TOKEN` | Token do store privado do Vercel Blob onde fica o `.ipa` (`ipa/trAIning-X.Y.Z.ipa`). A Vercel cria ao ligar o store ao projeto. Sem ele, `POST /api/v1/install` responde 500. No Mac, o `npm run deploy` lê o mesmo token de `~/.config/training-sync/blob-token` para enviar o arquivo. |
 | `MAX_ACCOUNT_BYTES` | Cota de payload por conta em bytes (padrão 52428800, 50 MB). Push que passa da cota responde 413 `quota_exceeded` e não grava nada. |
 
 ## Comandos
@@ -108,17 +109,18 @@ O login é o mesmo do app (SSO mobile da Garmin, com código por e-mail quando a
 
 ## Convites e administração
 
-O cadastro é só por convite. Criam conta sem convite apenas os e-mails de `ADMIN_EMAILS` e quem envia a chave antiga de sync (`legacyKey`). Quem entra por convite vira `guest` e usa o app normalmente. O app instala só pelo Mac do administrador (conta Apple gratuita), então convite só faz sentido para quem tiver o app no aparelho.
+O cadastro é só por convite. Criam conta sem convite apenas os e-mails de `ADMIN_EMAILS` e quem envia a chave antiga de sync (`legacyKey`). Quem entra por convite vira `guest` e usa o app normalmente. Quem não usa o Mac do administrador instala por sideload: o convite traz um código de instalação (`TRN-XXXX-XX`) que libera o download do `.ipa` na página `/instalar`.
 
 | Rota | Resposta |
 | --- | --- |
 | `GET /api/v1/admin/overview` | Métricas, contas e convites. Só administrador (403 `forbidden` para os outros) |
-| `POST /api/v1/admin/invites` | Corpo `{"name","channel":"email"|"whatsapp"|"link","email"?}`. 200 `{"invite","link","message","mailed"}`; o canal e-mail envia pelo Resend |
-| `POST /api/v1/admin/invites/action` | Corpo `{"id","action":"cancel"|"renew"}` |
+| `POST /api/v1/admin/invites` | Corpo `{"name","channel":"email"|"whatsapp"|"link","email"?}`. 200 `{"invite","link","installCode","installLink","message","mailed"}`; o canal e-mail envia pelo Resend |
+| `POST /api/v1/admin/invites/action` | Corpo `{"id","action":"cancel"|"renew"|"install"}`. `renew` gera link e código novos; `install` gera só um código novo para convite já aceito e manda o e-mail de instalação (409 `not_accepted` se o convite não foi aceito) |
 | `DELETE /api/v1/admin/users?id=` | Remove a conta de um convidado e os dados dela; 409 para administrador |
 | `GET /api/v1/invites/preview?c=` | Nome, e-mail e quem convidou, para a tela de convite do app; 404 `invalid_invite` |
+| `POST /api/v1/install` | Sem sessão. Corpo `{"code","download"?}`. 200 `{"name","version","bytes"}`; com `download: true`, também `url`, um link assinado do Blob que vale 5 minutos, e conta o download no convite. 404 `invalid_code`; 429 `rate_limited` depois de 10 códigos errados do mesmo IP em 1 hora; 503 `ipa_unavailable` sem `.ipa` no Blob |
 
-O convite vale 7 dias e uma conta. `POST /api/v1/auth/signup` aceita `inviteToken`; sem ele, responde 403 `invite_required`.
+O link do convite vale 7 dias e uma conta. O código de instalação vale enquanto o convite não for cancelado e a conta criada por ele existir. `POST /api/v1/auth/signup` aceita `inviteToken`; sem ele, responde 403 `invite_required`.
 
 ## E-mail da semana
 

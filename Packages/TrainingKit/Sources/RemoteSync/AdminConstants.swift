@@ -7,6 +7,7 @@ enum AdminConstants {
     static let userIdQuery = "id"
     static let renewAction = "renew"
     static let cancelAction = "cancel"
+    static let installAction = "install"
     static let inviteAction = "invite"
     static let declineAction = "decline"
 }

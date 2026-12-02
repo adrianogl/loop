@@ -9,268 +9,828 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d1014">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root {
-  --bg: #f3f6ee; --ink: #151a12; --ink-2: #384133; --dim: #616b5a; --line: #d6ddcb;
-  --card: #ffffff; --card-2: #eaf0e0; --lime: #4a7a12; --lime-deep: #e4f1c2; --on-lime: #ffffff;
-  --amber: #a86e00; --sky: #2c68c9; --phone: #151a12; --ios-bg: #f2f2f7; --ios-cell: #ffffff; --ios-ink: #111; --ios-dim: #8a8a8e; --ios-green: #34c759; --ios-blue: #0a84ff;
+  --bg: #0d1014;
+  --ink: #e8ecef;
+  --ink-2: #c9cdd1;
+  --dim: #8a949f;
+  --line: #262e38;
+  --card: #181e26;
+  --card-2: #202833;
+  --lime: #c8f05a;
+  --lime-deep: #1a2410;
+  --amber: #ffc24c;
+  --sky: #7fb2ff;
+  --ember: #ff8a4c;
+  --rose: #e5534b;
   --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0d1014; --ink: #e8ecef; --ink-2: #c9cdd1; --dim: #8a949f; --line: #262e38;
-  --card: #181e26; --card-2: #202833; --lime: #c8f05a; --lime-deep: #1a2410; --on-lime: #0d1014;
-  --amber: #ffc24c; --sky: #7fb2ff; --phone: #000; --ios-bg: #000; --ios-cell: #1c1c1e; --ios-ink: #fff; --ios-dim: #8e8e93; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #0d1014; --ink: #e8ecef; --ink-2: #c9cdd1; --dim: #8a949f; --line: #262e38;
-  --card: #181e26; --card-2: #202833; --lime: #c8f05a; --lime-deep: #1a2410; --on-lime: #0d1014;
-  --amber: #ffc24c; --sky: #7fb2ff; --phone: #000; --ios-bg: #000; --ios-cell: #1c1c1e; --ios-ink: #fff; --ios-dim: #8e8e93; color-scheme: dark }
-* { box-sizing: border-box }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px }
-.wrap { max-width: 980px; margin: 0 auto }
-header.top { padding: 22px 0 }
-.home { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none }
-.logo { width: 30px; height: 30px; border-radius: 9px; background: var(--lime-deep); display: grid; place-items: center }
-.logo i { width: 16px; height: 9px; border: 2px solid var(--lime); border-radius: 5px }
-.brand { font: 800 15px var(--display); font-stretch: 112%; letter-spacing: .12em }
-.brand em { font-style: normal; color: var(--lime) }
-.hero { padding: 36px 0 28px; display: grid; gap: 18px }
-h1 { font: 800 clamp(34px, 6vw, 58px)/1.02 var(--display); font-stretch: 108%; margin: 0; text-wrap: balance; letter-spacing: -.01em }
-h1 em { font-style: normal; color: var(--lime) }
-.lead { font-size: 18px; color: var(--ink-2); max-width: 60ch; margin: 0 }
-.needs { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none }
-.needs li { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--ink-2); background: var(--card) }
-.needs b { color: var(--ink) }
-.time { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--dim) }
-.time::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lime) }
-ol.steps { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 18px; counter-reset: s }
-.step { counter-increment: s; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 26px }
-.step .txt { min-width: 0 }
-.step .num { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; background: var(--lime-deep); color: var(--lime); font: 800 16px var(--display); margin-bottom: 12px }
-.step .num::before { content: counter(s) }
-.step h2 { font: 750 24px/1.15 var(--display); font-stretch: 105%; margin: 0 0 8px; text-wrap: balance }
-.step p { margin: 0 0 10px; color: var(--ink-2); max-width: 54ch }
-.step p:last-child { margin-bottom: 0 }
-.path { font-size: 14px; color: var(--ink); background: var(--card-2); border-radius: 12px; padding: 8px 12px; display: inline-block }
-.path span { color: var(--dim); padding: 0 4px }
-.btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px }
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 14px; font-weight: 650; text-decoration: none; font-size: 15px }
-.btn.pri { background: var(--lime); color: var(--on-lime) }
-.btn.sec { border: 1px solid var(--line); color: var(--ink) }
-.btn small { font-weight: 500; opacity: .75 }
-.warn { margin-top: 12px; padding: 10px 12px; border-left: 3px solid var(--amber); background: var(--card-2); border-radius: 0 12px 12px 0; font-size: 14px; color: var(--ink-2) }
-.vis { display: grid; place-items: center; min-width: 0 }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.55; overflow-x: hidden; }
+a { color: var(--lime); text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 8px; }
+.wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.eyebrow { font-family: var(--display); font-stretch: 112%; font-weight: 700; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--lime); }
+.display { font-family: var(--display); font-stretch: 118%; font-weight: 800; line-height: 0.98; letter-spacing: -0.01em; text-wrap: balance; margin: 0; }
+.lede { color: var(--ink-2); font-size: clamp(17px, 1.5vw, 20px); max-width: 34ch; text-wrap: pretty; }
+.num { font-family: var(--display); font-stretch: 100%; font-variant-numeric: tabular-nums; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.nav { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 15px; }
+.brand .word { letter-spacing: 0.08em; }
+.brand b { color: var(--lime); font-weight: 800; }
+.mark { width: 30px; height: 30px; border-radius: 9px; border: 1px solid #5e7a1e; background: var(--lime-deep); color: var(--lime); display: grid; place-items: center; font-size: 12px; letter-spacing: 0; }
+.nav-cta { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--lime); color: #0b0d0a; font-weight: 700; font-size: 14px; }
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+.free-pill { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px; background: var(--lime); color: #0b0d0a; font-family: var(--display); font-stretch: 112%; font-weight: 800; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+.lanes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.lanes rect, .lanes path, .lanes line { fill: none; stroke: var(--lime); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.lanes .mark { stroke: var(--ink); }
+.has-lanes { overflow: clip; }
+.has-lanes > .wrap, .has-lanes > .stage > .wrap { position: relative; z-index: 1; }
+.social { display: flex; align-items: center; gap: 2px; margin-right: 6px; padding-right: 10px; border-right: 1px solid var(--line); }
+.social a { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--dim); }
+.social a:hover { color: var(--lime); background: var(--card); }
+.social svg { width: 18px; height: 18px; }
+.contact-card.whatsapp { background: var(--lime-deep); border-color: #3c5214; }
+footer .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+footer .footer-links a { color: var(--ink-2); }
+footer .footer-note { flex-basis: 100%; font-size: 12px; }
+.tag { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); font-size: 13px; }
+.tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
+.btn { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 15px; }
+.btn-lime { background: var(--lime); color: #0b0d0a; }
+.btn-ghost { border: 1px solid #3a3f46; color: var(--ink); }
+.dev-screen { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0d1014; }
+.iphone .dev-screen { border-radius: 40px; }
+.fit { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.iphone { position: absolute; right: 6px; top: 150px; width: 232px; height: 484px; border-radius: 48px; background: #050506; padding: 8px; box-shadow: 0 0 0 2px #7a7f87, 0 0 0 3.5px #2e3135, 0 18px 40px -12px rgba(0,0,0,.9); }
+.iphone .btn-l, .iphone .btn-r { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #3d4147, #7a7f87); }
+.iphone .btn-l { left: -6px; } .iphone .btn-r { right: -6px; }
+.iphone .b1 { top: 100px; height: 24px; } .iphone .b2 { top: 144px; height: 44px; } .iphone .b3 { top: 198px; height: 44px; }
+.iphone .b4 { top: 160px; height: 70px; } .iphone .b5 { top: 330px; height: 40px; }
+.fit .island { position: absolute; top: 11px; left: 50%; width: 126px; height: 37px; margin-left: -63px; border-radius: 20px; background: #000; }
+.fit .home-ind { position: absolute; bottom: 8px; left: 50%; width: 140px; height: 5px; margin-left: -70px; border-radius: 3px; background: #E8ECEF; }
+.app { position: absolute; inset: 0; overflow: hidden; color: #E8ECEF; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.2; letter-spacing: -0.01em; background: radial-gradient(380px 380px at 20% 5%, rgba(200,240,90,.10), transparent 70%), radial-gradient(380px 380px at 85% 60%, rgba(255,138,76,.08), transparent 70%), #0d1014; text-align: left; }
+.app-num { font-family: "SF Pro Display", "Roboto Condensed", "Arial Narrow", sans-serif; font-stretch: condensed; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.app-status { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 17px; z-index: 2; }
+.app-phone .app-status { height: 54px; padding: 4px 30px 0 52px; }
+.app-pad .app-status { height: 24px; padding: 0 20px; font-size: 13px; }
+.app-sicons { display: flex; gap: 6px; align-items: center; }
+.app-sicons svg { height: 12px; width: auto; fill: currentColor; }
+.app-pad .app-sicons svg { height: 10px; }
+.app-scroll { position: absolute; inset: 0; padding: 67px 16px 0; display: flex; flex-direction: column; }
+.app-logo { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.app-icon { width: 40px; height: 40px; border-radius: 10.4px; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, rgba(200,240,90,.35), #0B0E12 70%); border: 1px solid rgba(200,240,90,.35); color: #C8F05A; font-weight: 900; font-size: 16.4px; box-shadow: 0 0 14px rgba(200,240,90,.18); flex: none; }
+.app-logo > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.app-word { font-size: 22px; font-weight: 800; letter-spacing: 3px; }
+.app-word em { font-style: normal; color: #C8F05A; }
+.app-logo small { font-size: 12px; color: #8A949F; letter-spacing: 0; }
+.app-date { font-size: 13px; color: #8A949F; }
+.app-large { font-size: 34px; font-weight: 700; letter-spacing: 0.01em; padding: 2px 0 14px; }
+.app-stack { display: flex; flex-direction: column; gap: 12px; }
+.app-sec { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #C8F05A; padding: 6px 2px 0; }
+.app-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.app-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.app-recov { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+.app-bar { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,.07); }
+.app-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #C8F05A; }
+.app-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.app-days span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 0; border-radius: 9px; background: rgba(255,255,255,.06); font-size: 11px; color: #8A949F; }
+.app-days span b { font-size: 13px; color: #E8ECEF; }
+.app-days span.done { background: rgba(200,240,90,.14); }
+.app-days span.today { outline: 1px solid rgba(200,240,90,.6); }
+.app-card { position: relative; padding: 14px; border-radius: 26px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.10); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.app-label { font-size: 12px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: #8A949F; padding: 0 2px; }
+.app-cap { font-size: 12px; color: #8A949F; }
+.app-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.app-hero { display: flex; align-items: center; gap: 18px; }
+.app-gauge { position: relative; flex: none; }
+.app-gauge-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.app-gauge-text b { line-height: 1; }
+.app-gauge-text span { font-size: 11px; color: #8A949F; }
+.app-hero-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.app-title3 { font-size: 20px; font-weight: 600; }
+.app-title3.bold { font-weight: 700; }
+.app-sub { font-size: 15px; color: rgba(237,239,242,.85); line-height: 1.3; }
+.app-drivers { display: flex; flex-direction: column; gap: 8px; }
+.app-drv { display: flex; align-items: center; gap: 10px; }
+.app-drv-name { width: 112px; flex: none; font-size: 13px; color: #8A949F; line-height: 1.2; }
+.app-drv-bar { position: relative; flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.06); }
+.app-drv-bar .mid { position: absolute; left: 50%; top: -3px; width: 1px; height: 14px; background: rgba(255,255,255,.10); }
+.app-drv-bar .fill { position: absolute; top: 0; height: 8px; border-radius: 4px; }
+.app-drv > b { width: 44px; flex: none; text-align: right; font-size: 15px; }
+.app-drv-ends { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 4px; font-size: 11px; color: #8A949F; white-space: nowrap; }
+.app-race { gap: 12px; background: radial-gradient(260px 260px at 0 0, rgba(255,138,76,.08), transparent 100%), rgba(255,255,255,.05); }
+.app-count { display: flex; align-items: baseline; gap: 8px; color: #8A949F; }
+.app-count b { color: #FF8A4C; line-height: 1; }
+.app-headline { font-size: 17px; font-weight: 600; }
+.app-weeks { display: flex; flex-direction: column; gap: 4px; }
+.app-weeks > div { display: flex; gap: 4px; }
+.app-weeks i { flex: 1; height: 6px; border-radius: 3px; }
+.app-bullet { position: relative; height: 76px; }
+.app-bullet > * { position: absolute; }
+.app-bullet .trk { left: 0; right: 0; top: 21px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.06); }
+.app-bullet .rng { top: 21px; height: 10px; border-radius: 5px; background: rgba(255,138,76,.35); }
+.app-bullet .goal { top: 11px; width: 3px; height: 30px; margin-left: -1.5px; border-radius: 2px; background: #C8F05A; }
+.app-bullet .goal-l { top: -4px; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: #C8F05A; white-space: nowrap; }
+.app-bullet .dot-t { top: 20px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #E8ECEF; }
+.app-bullet .dot-r { top: 19px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #FF8A4C; }
+.app-bullet .val { top: 44px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
+.app-bullet .val small { font-size: 11px; color: #8A949F; }
+.app-bullet .val b { font-size: 15px; }
+.app-bullet .val.race { background: none; border: 0; border-radius: 0; padding: 0; }
+.app-bullet .val.race b { color: #FF8A4C; }
+.app-form { display: flex; gap: 6px; align-items: baseline; }
+.app-form b { color: #C8F05A; font-size: 15px; }
+.app-tabs { position: absolute; left: 21px; right: 21px; bottom: 25px; height: 62px; border-radius: 31px; background: rgba(36,38,42,.82); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 10px 30px rgba(0,0,0,.5); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 0 4px; z-index: 2; }
+.app-tabs span { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #E8ECEF; height: 54px; justify-content: center; border-radius: 27px; }
+.app-tabs span.on { color: #C8F05A; background: rgba(255,255,255,.08); }
+.app-tabs svg { width: 25px; height: 25px; }
+.app-tabs small { font-size: 10px; font-weight: 600; }
+.app-side { position: absolute; left: 10px; top: 32px; bottom: 10px; width: 300px; border-radius: 26px; background: rgba(28,30,33,.92); border: 1px solid rgba(255,255,255,.06); display: flex; flex-direction: column; }
+.app-side .app-logo { padding: 8px 20px; }
+.app-list { display: flex; flex-direction: column; gap: 2px; padding: 10px 10px; flex: 1; }
+.app-list span { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 22px; font-size: 17px; }
+.app-list span.on { background: rgba(255,255,255,.10); font-weight: 600; }
+.app-list svg { width: 22px; height: 22px; color: #C8F05A; }
+.app-side-race { margin: 10px; gap: 4px; }
+.app-race-k { font-size: 11px; font-weight: 500; text-transform: uppercase; color: #FF8A4C; }
+.app-side-race b { font-size: 15px; font-weight: 600; }
+.app-detail { position: absolute; left: 320px; right: 0; top: 0; bottom: 0; padding: 32px 16px 0; display: flex; flex-direction: column; }
+.app-shape { height: 40px; display: flex; align-items: flex-end; gap: 1.5px; }
+.app-shape i { border-radius: 2px; }
+.app-ctx { padding: 10px; border-radius: 12px; background: rgba(255,255,255,.06); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.app-ctx small { display: block; font-size: 11px; color: #8A949F; }
+.app-ctx b { font-size: 15px; font-weight: 600; }
+.app-ctx span { grid-column: 1 / -1; font-size: 12px; color: #8A949F; }
+.app-steps { display: flex; flex-direction: column; }
+.app-step { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; }
+.app-step.sep, .app-step + .app-step.sep { border-top: 1px solid rgba(255,255,255,.10); }
+.app-step i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.app-step span { flex: 1; }
+.app-step em { font-style: normal; color: #8A949F; font-variant-numeric: tabular-nums; }
+.app-step em b { color: #E8ECEF; font-weight: 600; }
+.app-step em small { display: block; font-size: 10px; text-align: right; }
+.ew-stage { position: absolute; left: 0; top: 0; width: 1000px; height: 540px; transform: scale(var(--k, 1)); transform-origin: 0 0; }
+.ew-stage .ipad-pro { left: 0; top: 40px; width: 610px; height: 433px; transform: translateX(calc(-50px + var(--p) * 50px)); opacity: clamp(.3, calc(var(--p) * 1.6), 1); }
+.ew-stage .iphone { left: 586px; right: auto; top: 56px; transform: translateY(calc(40px - var(--p) * 40px)); opacity: clamp(.3, calc(var(--p) * 1.6), 1); }
+.ew-watch { position: absolute; left: 822px; top: 150px; width: 178px; transform: translateX(calc(60px - var(--p) * 60px)); opacity: clamp(.3, calc(var(--p) * 1.6), 1); filter: drop-shadow(0 18px 28px rgba(0,0,0,.45)); }
+.ew-watch img { display: block; width: 100%; height: auto; }
+.ew-pad .app-side { width: 236px; }
+.ew-pad .app-detail { left: 256px; right: 14px; }
+.ew-pad .app-cols { grid-template-columns: 1.15fr 1fr; }
+.ew-conn { display: flex; flex-direction: column; gap: 10px; }
+.ew-conn > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.ew-conn b { font-weight: 600; }
+.ew-conn span { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #8A949F; }
+.ew-conn span svg { width: 12px; height: 12px; color: #C8F05A; }
+.ew-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 4px; text-align: center; }
+.ew-cal em { font-style: normal; font-size: 11px; font-weight: 600; color: #8A949F; }
+.ew-cal b { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 40px; padding-top: 6px; border-radius: 12px; font-size: 15px; font-weight: 500; }
+.ew-cal b.f { color: #4b535c; }
+.ew-cal b.sel { background: rgba(200,240,90,.14); outline: 1px solid rgba(200,240,90,.6); }
+.ew-cal b.done { color: #8A949F; }
+.ew-cal i { display: flex; gap: 3px; height: 7px; }
+.ew-cal u, .ew-legend u { display: block; width: 7px; height: 7px; border-radius: 50%; }
+.ew-cal u.r, .ew-legend u.r { background: #C8F05A; }
+.ew-cal u.p, .ew-legend u.p { border: 1.5px solid #C8F05A; box-sizing: border-box; }
+.ew-cal u.m, .ew-legend u.m { background: #7FB2FF; }
+.ew-legend { display: flex; gap: 14px; font-size: 12px; color: #8A949F; }
+.ew-legend span { display: flex; align-items: center; gap: 5px; }
+.ew-item { display: flex; gap: 12px; align-items: flex-start; }
+.ew-item > i { flex: none; width: 4px; align-self: stretch; border-radius: 2px; background: #C8F05A; }
+.ew-item > i.m { background: #7FB2FF; }
+.ew-item > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.ew-item small { font-size: 12px; color: #8A949F; text-transform: uppercase; letter-spacing: 1px; }
+.ew-sent { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 4px; padding: 4px 10px; border-radius: 999px; background: rgba(200,240,90,.12); color: #C8F05A; font-size: 12px; font-weight: 600; }
+.ew-sent svg { width: 12px; height: 12px; }
+.ew-strava { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #8A949F; }
+.ew-strava b { color: #FC6100; font-weight: 700; }
+footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--dim); font-size: 13px; }
+footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f3f6ee; --ink: #151a12; --ink-2: #384133; --dim: #616b5a; --line: #d6ddcb;
+    --card: #ffffff; --card-2: #eaf0e0; --lime: #4a7a12; --lime-deep: #e4f1c2;
+    --amber: #a86e00; --sky: #2c68c9; --ember: #c95a22; --rose: #bf3a32;
+    color-scheme: light;
+  }
+    --bg: #0d1014; --ink: #e8ecef; --ink-2: #c9cdd1; --dim: #8a949f; --line: #262e38;
+    --card: #181e26; --card-2: #202833; --lime: #c8f05a; --lime-deep: #1a2410;
+    --amber: #ffc24c; --sky: #7fb2ff; --ember: #ff8a4c; --rose: #e5534b;
+    color: var(--ink);
+  :root span.mark { border-color: #c4d99a; background: radial-gradient(circle at 50% 42%, #ffffff, #f1f6e4 60%, #dfe8cb); }
+  :root span.mark rect { stroke: #3f6b12; }
+  :root span.mark circle { fill: #c6f05e; stroke: #3f6b12; stroke-width: 3; }
+  :root .brand b { color: #3f6b12; }
+  :root .ipad-pro, :root .iphone { box-shadow: 0 0 0 1.5px #9aa0a8, 0 0 0 3px #c9cdd2, 0 4px 8px -2px rgba(30,40,20,.25); }
+  :root .dev { box-shadow: 0 30px 60px -30px rgba(30,40,20,.5); }
+}
 
-.phone { width: 230px; aspect-ratio: 9/18.5; background: var(--phone); border-radius: 38px; padding: 9px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.5) }
-.scr { width: 100%; height: 100%; background: var(--ios-bg); border-radius: 30px; overflow: hidden; color: var(--ios-ink); font: 12px/1.3 -apple-system, system-ui, sans-serif; padding: 34px 12px 12px; position: relative }
-.scr::before { content: ""; position: absolute; top: 9px; left: 50%; translate: -50% 0; width: 70px; height: 20px; background: #000; border-radius: 12px }
-.nav { color: var(--ios-blue); font-size: 12px; margin-bottom: 4px }
-.ttl { font-weight: 700; font-size: 20px; margin: 0 0 10px }
-.grp { background: var(--ios-cell); border-radius: 10px; overflow: hidden; margin-bottom: 10px }
-.row { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border-bottom: 1px solid rgba(128,128,128,.18) }
-.row:last-child { border-bottom: 0 }
-.row .chev { color: var(--ios-dim) }
-.row.hl { outline: 2px solid var(--lime); outline-offset: -2px; border-radius: 10px }
-.cap { color: var(--ios-dim); font-size: 10.5px; padding: 0 6px 8px }
-.tog { width: 34px; height: 20px; border-radius: 10px; background: var(--ios-green); position: relative }
-.tog::after { content: ""; position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff }
-.alert { position: absolute; inset: auto 18px 120px; background: var(--ios-cell); border-radius: 14px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.35) }
-.alert p { margin: 0; padding: 12px 12px 10px; font-size: 11px }
-.alert p b { display: block; font-size: 12.5px; margin-bottom: 3px }
-.alert .acts { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(128,128,128,.25) }
-.alert .acts span { padding: 9px; color: var(--ios-blue) }
-.alert .acts span + span { border-left: 1px solid rgba(128,128,128,.25); font-weight: 600 }
-.alert .acts .go { outline: 2px solid var(--lime); outline-offset: -3px; border-radius: 0 0 12px 0 }
-.dim-bg { position: absolute; inset: 0; background: rgba(0,0,0,.35) }
+.hero { padding-top: calc(56px + clamp(48px, 7vw, 104px)); padding-bottom: clamp(48px, 6vw, 88px); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 48px; align-items: center; }
+.hero h1 { font-size: clamp(42px, 5.6vw, 80px); margin-top: 16px; }
+.hero h1 em { font-style: normal; color: var(--lime); }
+.hero .lede { margin: 22px 0 0; max-width: 40ch; }
+.gate { margin-top: 30px; max-width: 520px; padding: 20px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); }
+.gate-title { display: block; font-family: var(--display); font-stretch: 112%; font-weight: 800; font-size: 20px; line-height: 1.15; margin: 0; color: var(--ink); }
+.gate-sub { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
+.gate-field { display: flex; gap: 8px; margin-top: 14px; }
+.gate-field input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border-radius: 14px; background: var(--bg); border: 1.5px solid var(--line); color: var(--ink); font: 600 17px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.gate-field input::placeholder { color: var(--dim); font-weight: 500; }
+.gate-field input:focus { outline: none; border-color: var(--lime); }
+.gate.err .gate-field input { border-color: var(--rose); }
+.gate-field .btn { height: 48px; }
+.gate-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.gate-msg { display: flex; gap: 8px; margin: 12px 0 0; font-size: 14px; color: var(--ink-2); }
+.gate-msg svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--lime); }
+.gate-msg.err { color: var(--rose); }
+.gate-msg b { color: var(--ink); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.gate-alt { margin: 12px 0 0; font-size: 14px; color: var(--dim); }
+.gate-alt a, .linkish { color: var(--lime); font-weight: 600; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
+.btn[aria-busy="true"] { opacity: .6; pointer-events: none; }
+@media (max-width: 420px) { .gate { padding: 16px; } .gate-field { flex-direction: column; } .gate-field input { flex: none; } }
+.btn small { font-weight: 500; opacity: .7; margin-left: 6px; }
+.split-time { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); max-width: 520px; }
+.split-time div { display: grid; gap: 2px; }
+.split-time b { font-family: var(--display); font-stretch: 100%; font-variant-numeric: tabular-nums; font-size: 30px; line-height: 1; color: var(--ink); }
+.split-time b em { font-style: normal; font-size: 15px; color: var(--dim); margin-left: 3px; }
+.split-time span { font-size: 13px; color: var(--dim); }
+.hero-phone { position: relative; height: 520px; display: grid; place-items: center; }
+.hero-phone .iphone, .phone-vis .iphone { position: relative; right: auto; top: auto; flex: none; }
+.hero-phone .badge { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 13px; color: var(--ink-2); box-shadow: 0 18px 30px -18px rgba(0,0,0,.6); }
+.hero-phone .badge b { display: block; color: var(--ink); font-size: 14px; }
+.hero-phone .badge svg { width: 22px; height: 22px; color: var(--lime); flex: none; }
+.hero-phone .b-top { top: 6px; left: 0; }
+.hero-phone .b-bot { bottom: 44px; right: 0; }
 
-.win { width: 100%; max-width: 300px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 12.5px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.45) }
-.win .bar { display: flex; gap: 6px; padding: 9px 10px; border-bottom: 1px solid var(--line); align-items: center; color: var(--dim); font-size: 11.5px }
-.win .bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line) }
-.win .bar span { margin-left: 6px }
-.win .body { padding: 12px; display: grid; gap: 10px }
-.drop { border: 2px dashed var(--lime); border-radius: 12px; padding: 16px 10px; text-align: center; color: var(--ink) }
-.drop b { display: block; font-size: 13px }
-.drop small { color: var(--dim) }
-.fld label { display: block; color: var(--dim); font-size: 11px; margin-bottom: 3px }
-.fld div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; color: var(--ink) }
-.fld div.on { outline: 2px solid var(--lime); outline-offset: 1px }
-.start { justify-self: end; background: var(--lime); color: var(--on-lime); font-weight: 700; border-radius: 8px; padding: 7px 16px }
-.ext { display: inline-block; font: 700 9.5px var(--display); letter-spacing: .06em; background: var(--lime-deep); color: var(--lime); border-radius: 5px; padding: 2px 5px; margin-right: 8px; vertical-align: 1px }
-.pin { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--lime); color: var(--on-lime); font: 800 11px var(--display); margin-right: 6px; vertical-align: -3px }
+.need { padding-block: 0 clamp(48px, 6vw, 88px); }
+.need-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+.need-card { display: grid; gap: 4px; align-content: start; padding: 22px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); }
+.need-card svg { width: 30px; height: 30px; color: var(--lime); margin-bottom: 12px; }
+.need-card b { font-family: var(--display); font-stretch: 112%; font-size: 19px; }
+.need-card span { color: var(--dim); font-size: 14px; }
 
-.app { display: grid; gap: 8px; place-items: center; padding-top: 20px }
-.icon { width: 56px; height: 56px; border-radius: 14px; background: #0d1014; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--lime) }
-.icon i { width: 30px; height: 17px; border: 3px solid #c8f05a; border-radius: 9px }
+.route { padding-block: clamp(48px, 6vw, 96px); }
+.route-head { max-width: 720px; }
+.route-head h2, .sec h2 { font-size: clamp(34px, 4.6vw, 64px); margin-top: 14px; }
+.route-head .lede, .sec .lede { margin-top: 18px; max-width: 48ch; }
+.route-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; margin-top: 48px; align-items: start; }
+.legs { list-style: none; margin: 0; padding: 0; position: relative; }
+.legs::before { content: ""; position: absolute; left: 19px; top: 20px; bottom: 20px; border-left: 2px dashed color-mix(in srgb, var(--lime) 35%, transparent); }
+.leg { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 20px; padding-bottom: 44px; }
+.leg:last-child { padding-bottom: 0; }
+.leg .dot { position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border: 1.5px solid #3a3f46; font-family: var(--display); font-weight: 800; color: var(--lime); transition: background .3s, color .3s, border-color .3s; }
+.leg.on .dot { background: var(--lime); color: #0b0d0a; border-color: var(--lime); }
+.leg-body { min-width: 0; padding: 4px 0 0; }
+.leg-time { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-family: var(--display); font-stretch: 112%; font-weight: 700; color: var(--dim); }
+.leg h3 { font-family: var(--display); font-stretch: 112%; font-weight: 800; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.1; margin: 6px 0 10px; text-wrap: balance; }
+.leg p { margin: 0 0 12px; color: var(--ink-2); font-size: 16px; max-width: 52ch; }
+.leg p:last-child { margin-bottom: 0; }
+.leg code { font-size: .92em; background: var(--card-2); border-radius: 6px; padding: 1px 6px; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 12px; padding: 0; list-style: none; font-size: 14px; }
+.crumbs li { padding: 5px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+.crumbs li + li::before { content: "›"; color: var(--dim); margin: 0 6px 0 -2px; }
+.crumbs li:last-child { border-color: var(--lime); color: var(--lime); }
+.note { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); max-width: 52ch; }
+.note svg { width: 18px; height: 18px; color: var(--amber); margin-top: 2px; }
+.note b { color: var(--ink); }
+.trio { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.trio li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; color: var(--ink-2); font-size: 16px; }
+.pin { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--lime); color: #0b0d0a; font: 800 12px var(--display); }
+.leg-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 12px; }
+.leg-actions .btn { height: 44px; padding: 0 18px; font-size: 14px; }
+.leg .inline-vis { margin-top: 22px; }
 
-.renew { margin-top: 26px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px }
-.box { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 24px; min-width: 0 }
-.box h3 { font: 750 20px var(--display); margin: 0 0 8px }
-.box p { margin: 0 0 8px; color: var(--ink-2) }
-.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px }
-.cal span { aspect-ratio: 1; border-radius: 8px; background: var(--card-2); display: grid; place-items: center; font-size: 12px; color: var(--dim) }
-.cal .i { background: var(--lime); color: var(--on-lime); font-weight: 700 }
-.cal .r { background: var(--lime-deep); color: var(--lime); font-weight: 700 }
-.cal .x { outline: 2px solid var(--amber); color: var(--amber) }
-.legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12.5px; color: var(--dim) }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px }
-details { border-top: 1px solid var(--line); padding: 14px 0 }
-details:last-of-type { border-bottom: 1px solid var(--line) }
-summary { cursor: pointer; font-weight: 650; list-style: none }
-summary::after { content: "+"; float: right; color: var(--dim) }
-details[open] summary::after { content: "–" }
-details p { color: var(--ink-2); margin: 8px 0 0; max-width: 70ch }
-h2.sec { font: 800 28px var(--display); font-stretch: 106%; margin: 40px 0 10px }
-@media (max-width: 760px) {
-  .step { grid-template-columns: minmax(0,1fr); padding: 20px; gap: 18px }
-  .renew { grid-template-columns: minmax(0,1fr) }
+.stage-col { position: sticky; top: 96px; height: 560px; }
+.stage-col .vis { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: translateY(14px) scale(.98); transition: opacity .45s, transform .45s; pointer-events: none; }
+.stage-col .vis.on { opacity: 1; transform: none; }
+.stage-col::before { content: ""; position: absolute; inset: 8% 4%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--lime) 12%, transparent), transparent); }
+html.js .inline-vis { display: none; }
+html:not(.js) .stage-col { display: none; }
+html:not(.js) .route-grid { grid-template-columns: minmax(0, 1fr); }
+
+.phone-vis { display: grid; place-items: center; }
+.vis-stack { display: grid; justify-items: center; width: 100%; }
+
+.ios { position: absolute; inset: 0; background: #000; color: #fff; font: 13px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; letter-spacing: -.01em; overflow: hidden; }
+.ios .sb { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 6px 16px 0 26px; font-weight: 600; font-size: 13px; }
+.ios .sb-i { display: flex; gap: 4px; align-items: center; }
+.ios .sb-i svg { height: 9px; width: auto; fill: currentColor; }
+.ios .ios-island { position: absolute; top: 10px; left: 50%; width: 62px; height: 20px; margin-left: -31px; border-radius: 12px; background: #000; box-shadow: 0 0 0 1px #111; }
+.ios .ios-home { position: absolute; bottom: 7px; left: 50%; width: 84px; height: 4px; margin-left: -42px; border-radius: 2px; background: #fff; opacity: .9; }
+.ios .navbar { display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; gap: 6px; padding: 4px 10px 10px; }
+.ios .navbar b { text-align: center; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ios .glass { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); box-shadow: inset 0 0 0 .6px rgba(255,255,255,.28), 0 2px 6px rgba(0,0,0,.4); }
+.ios .glass svg { width: 9px; height: 15px; color: #fff; margin-left: -2px; }
+.ios .glass.ghost { visibility: hidden; }
+.ios .ios-body { position: absolute; inset: 88px 0 0; padding: 0 10px; }
+.ios .hdr { margin: 4px 14px 6px; font-size: 10.5px; color: #8e8e93; text-transform: uppercase; letter-spacing: .02em; }
+.ios .grp { background: #1c1c1e; border-radius: 20px; overflow: hidden; }
+.ios .row { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 12px; font-size: 12.5px; }
+.ios .row > span:not(.ico):not(.tog) { flex: 1; min-width: 0; }
+.ios .row .ico { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none; }
+.ios .row .ico svg { width: 15px; height: 15px; }
+.ios .chev { width: 7px; height: 12px; color: #5a5a5f; flex: none; }
+.ios .row.hot { box-shadow: inset 0 0 0 2px #c8f05a; border-radius: 20px; }
+.ios .foot { margin: 7px 14px 0; font-size: 10.5px; color: #8e8e93; line-height: 1.35; }
+.ios .tog { width: 46px; height: 28px; border-radius: 14px; background: #34c759; position: relative; flex: none; }
+.ios .tog::after { content: ""; position: absolute; right: 2px; top: 2px; width: 24px; height: 24px; border-radius: 12px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.35); }
+.ios .sheet { position: absolute; left: 8px; right: 8px; bottom: 18px; padding: 16px 14px 12px; border-radius: 30px; background: rgba(40,40,44,.96); box-shadow: inset 0 0 0 .6px rgba(255,255,255,.18), 0 10px 30px rgba(0,0,0,.6); text-align: center; }
+.ios .sheet b, .ios .alert b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+.ios .sheet p, .ios .alert p { margin: 5px 0 12px; font-size: 11px; color: #c7c7cc; line-height: 1.35; }
+.ios .caps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ios .caps.col { grid-template-columns: 1fr; }
+.ios .caps span { height: 34px; display: grid; place-items: center; border-radius: 17px; background: rgba(120,120,128,.32); font-size: 13px; font-weight: 600; }
+.ios .caps .pri { background: #0a84ff; }
+.ios .scrim { position: absolute; inset: -88px -10px 0; background: rgba(0,0,0,.5); }
+.ios .alert { position: absolute; left: 14px; right: 14px; top: 34%; padding: 18px 14px 12px; border-radius: 30px; background: rgba(44,44,48,.97); box-shadow: inset 0 0 0 .6px rgba(255,255,255,.2), 0 16px 40px rgba(0,0,0,.6); text-align: center; }
+.ios .tap { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(200,240,90,.35); box-shadow: 0 0 0 2px #c8f05a, 0 0 0 9px rgba(200,240,90,.15); animation: tap 1.8s ease-out infinite; pointer-events: none; }
+@keyframes tap { 0% { transform: scale(.7); opacity: 0 } 25% { transform: scale(1); opacity: 1 } 70% { opacity: 1 } 100% { transform: scale(1.25); opacity: 0 } }
+
+.macbook { width: min(460px, 100%); }
+.macbook .lid { padding: 9px 9px 0; border-radius: 16px 16px 0 0; background: #0b0b0c; box-shadow: 0 0 0 1.5px #3a3d42, 0 30px 60px -30px rgba(0,0,0,.9); }
+.macbook .mscreen { position: relative; aspect-ratio: 16 / 10.3; overflow: hidden; border-radius: 6px 6px 0 0; background: radial-gradient(120% 90% at 15% 110%, #3a5f2a 0%, transparent 55%), radial-gradient(90% 80% at 100% 0%, #2b4a6e 0%, transparent 60%), linear-gradient(160deg, #18242f, #0e1a14); font: 10px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; color: #eee; }
+.macbook .base { position: relative; height: 12px; margin: 0 -26px; border-radius: 2px 2px 12px 12px; background: linear-gradient(180deg, #c9ccd1, #8d9198); }
+.macbook .base i { position: absolute; left: 50%; top: 0; width: 70px; height: 5px; margin-left: -35px; border-radius: 0 0 6px 6px; background: #6e7278; }
+.menubar { display: flex; gap: 11px; align-items: center; height: 18px; padding: 0 10px; background: rgba(20,22,26,.45); backdrop-filter: blur(10px); font-size: 9.5px; }
+.menubar b { font-weight: 700; }
+.menubar .mb-r { margin-left: auto; opacity: .85; }
+.win { position: absolute; left: 7%; right: 7%; top: 30px; bottom: 16px; border-radius: 10px; background: rgba(30,31,34,.96); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.18), 0 18px 40px rgba(0,0,0,.55); overflow: hidden; display: flex; flex-direction: column; }
+.win .tb { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.win .lights { display: flex; gap: 6px; }
+.win .lights i { width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; }
+.win .lights i:nth-child(2) { background: #febc2e; } .win .lights i:nth-child(3) { background: #28c840; }
+.win .tb-t { font-weight: 600; font-size: 10.5px; }
+.win .tb-s { margin-left: auto; opacity: .6; }
+.fbody { flex: 1; display: grid; grid-template-columns: 30% 1fr; min-height: 0; }
+.fbody aside { padding: 8px 6px; background: rgba(255,255,255,.03); display: grid; align-content: start; gap: 2px; }
+.fbody aside small { color: #8e8e93; font-size: 8.5px; font-weight: 600; padding: 2px 6px; }
+.fbody aside span { padding: 4px 7px; border-radius: 5px; font-size: 9.5px; }
+.fbody aside .sel { background: rgba(255,255,255,.12); }
+.flist { padding: 6px 8px; display: grid; align-content: start; gap: 1px; font-size: 9.5px; }
+.flist .fh, .flist .fr { display: grid; grid-template-columns: minmax(0, 1.6fr) .7fr .9fr; gap: 6px; align-items: center; padding: 4px 6px; border-radius: 5px; }
+.flist .fh { color: #8e8e93; font-size: 8.5px; border-bottom: 1px solid rgba(255,255,255,.07); border-radius: 0; }
+.flist .fr span:first-child { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
+.flist .fr span:not(:first-child) { color: #a1a1a6; }
+.flist .fr.hot { background: #0a5fd1; }
+.flist .fr.hot span { color: #fff; }
+.flist .fr.dim { opacity: .55; }
+.doc { width: 14px; height: 17px; border-radius: 2px; background: #e8e8ea; position: relative; flex: none; font-style: normal; font-size: 5px; font-weight: 800; color: #0a5fd1; display: grid; place-items: end center; padding-bottom: 2px; }
+.doc::after { content: ""; position: absolute; right: 0; top: 0; border: 3px solid; border-color: #1e1f22 #1e1f22 #b9b9bd #b9b9bd; }
+.fr.hot .doc::after { border-color: #0a5fd1 #0a5fd1 #b9b9bd #b9b9bd; }
+.doc.dmg { background: linear-gradient(180deg, #f1f1f3, #c9c9cd); border-radius: 3px; }
+.doc.dmg::after { display: none; }
+.slbody { flex: 1; display: grid; grid-template-columns: 30% 1fr; gap: 12px; padding: 12px 14px 8px; align-items: start; position: relative; }
+.ipa-well { position: relative; display: grid; justify-items: center; gap: 5px; padding: 12px 6px 8px; border-radius: 10px; border: 1.5px dashed rgba(200,240,90,.8); background: rgba(200,240,90,.06); }
+.appicon { width: 42px; height: 42px; border-radius: 10px; background: #0d1014; display: grid; place-items: center; box-shadow: 0 0 0 .5px rgba(255,255,255,.2); }
+.appicon svg { width: 34px; height: 34px; }
+.ipa-well small { font-size: 8.5px; color: #c7c7cc; }
+.slf { display: grid; gap: 4px; font-size: 9.5px; }
+.slf label { color: #a1a1a6; font-size: 8.5px; display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+.popup, .tf { height: 21px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; border-radius: 6px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); }
+.popup i { font-style: normal; font-size: 7px; opacity: .7; letter-spacing: -1px; writing-mode: vertical-lr; }
+.tf.hot { box-shadow: 0 0 0 2.5px rgba(10,132,255,.55), inset 0 0 0 .5px #0a84ff; }
+.slf .chk i { width: 10px; height: 10px; border-radius: 3px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.25); }
+.start { position: absolute; right: 14px; bottom: 8px; }
+.pbtn { display: inline-block; padding: 4px 18px; border-radius: 7px; background: linear-gradient(180deg, #2f8cff, #0a6cf0); color: #fff; font-weight: 600; font-size: 10px; box-shadow: 0 0 0 2px rgba(200,240,90,.9); }
+.slog { display: flex; align-items: center; gap: 8px; padding: 6px 14px 8px; border-top: 1px solid rgba(255,255,255,.07); color: #a1a1a6; font-size: 8.5px; }
+.slog .bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.1); overflow: hidden; }
+.slog .bar i { display: block; width: 72%; height: 100%; background: #0a84ff; }
+.pinm { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: #c8f05a; color: #0b0d0a; font: 800 8px var(--display); }
+.ipa-well .pinm { position: absolute; top: -7px; left: -7px; }
+@media (prefers-reduced-motion: reduce) { .ios .tap { animation: none; } }
+.menubar .mb-r { white-space: nowrap; }
+@media (max-width: 520px) {
+  .macbook .mscreen { aspect-ratio: 4 / 3.3; }
+  .macbook .base { margin: 0 -12px; }
+  .menubar span:not(.mb-r):nth-of-type(n+3) { display: none; }
+  .win { left: 4%; right: 4%; }
+}
+
+.sec { padding-block: clamp(48px, 6vw, 96px); }
+.renew-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.cycle { display: grid; place-items: center; position: relative; }
+.cycle svg { width: min(360px, 100%); height: auto; }
+.cycle .seg { fill: none; stroke-width: 22; stroke-linecap: butt; }
+.cycle .center { position: absolute; display: grid; place-items: center; text-align: center; }
+.cycle .center b { font-family: var(--display); font-stretch: 100%; font-size: 64px; line-height: 1; }
+.cycle .center span { color: var(--dim); font-size: 14px; }
+.cycle-legend { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin-top: 18px; font-size: 13px; color: var(--ink-2); }
+.cycle-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
+.renew-steps { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 14px; }
+.renew-steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; color: var(--ink-2); }
+.renew-steps svg { width: 22px; height: 22px; color: var(--lime); margin-top: 2px; }
+.renew-steps b { color: var(--ink); }
+
+.whatsnew { margin-top: 26px; padding: 22px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); }
+.whatsnew .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.whatsnew .top b { font-family: var(--display); font-stretch: 112%; font-size: 20px; }
+.whatsnew .top span { color: var(--lime); font-family: var(--display); font-weight: 700; }
+.whatsnew ul { margin: 12px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 15px; display: grid; gap: 6px; }
+
+.faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: start; }
+.faq-list { display: grid; gap: 10px; }
+.faq details { border-radius: 18px; background: var(--card); border: 1px solid var(--line); padding: 0 20px; transition: border-color .2s; }
+.faq details[open] { border-color: color-mix(in srgb, var(--lime) 50%, var(--line)); }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 600; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-family: var(--display); font-size: 22px; line-height: 1; color: var(--lime); transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: 0 0 18px; color: var(--ink-2); font-size: 15px; }
+
+.final { padding-block: 0 clamp(48px, 6vw, 96px); }
+.final-band { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: center; padding: clamp(28px, 4vw, 48px); border-radius: 28px; background: var(--lime-deep); border: 1px solid #3c5214; }
+.final-band h2 { font-size: clamp(34px, 4.4vw, 60px); color: var(--lime); }
+.final-band p { margin: 12px 0 0; color: var(--ink-2); }
+.final-band .btn { height: 54px; padding: 0 26px; font-size: 16px; }
+
+@media (max-width: 960px) {
+  .hero-grid, .route-grid, .renew-grid, .faq { grid-template-columns: minmax(0, 1fr); }
+  .hero-phone { height: 500px; }
+  .need-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage-col { display: none; }
+  html.js .inline-vis { display: grid; }
+  .final-band { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .need-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-phone .badge { display: none; }
+  .nav .btn-ghost { display: none; }
+  .leg { grid-template-columns: 32px minmax(0, 1fr); gap: 0 14px; }
+  .leg .dot { width: 32px; height: 32px; font-size: 14px; }
+  .legs::before { left: 15px; }
+  .fld { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (prefers-color-scheme: light) {
+  :root .final-band { border-color: #c4dc86; }
+  :root .leg .dot { border-color: #c3cbb7; }
+  :root .leg.on .dot { color: #10160a; background: #c6f05e; border-color: #9cc23a; }
+  :root .mac .go span, :root .pin { background: #c6f05e; color: #10160a; }
+  :root .mac, :root .need-card, :root .faq details, :root .whatsnew { box-shadow: 0 1px 2px rgba(30,40,20,.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-col .vis { transition: none; }
 }
 </style>
 </head>
 <body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="trAIning, página inicial"><span class="mark"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/><circle cx="76" cy="31" r="5" fill="#E8ECEF"/></svg></span><span class="word">TR<b>AI</b>NING</span></a>
+    <div class="nav-actions"><a class="btn btn-ghost" href="/" style="height:36px;padding:0 14px;font-size:14px">Conhecer o app</a><a class="nav-cta" href="#codigo" data-download>Baixar o app</a></div>
+  </div>
+</header>
 
-<div class="wrap">
-
-  <header class="top"><a class="home" href="/"><span class="logo"><i></i></span><span class="brand">TR<em>AI</em>NING</span></a></header>
-
-  <section class="hero">
-    <h1>Instalar o trAIning <em>no iPhone</em></h1>
-    <p class="lead">O app ainda não está na App Store. Enquanto isso, dá para instalar pelo computador, com a sua própria Apple ID. Leva uns 10 minutos na primeira vez.</p>
-    <ul class="needs">
-      <li><b>iPhone</b> com iOS 26</li>
-      <li><b>Mac ou Windows</b></li>
-      <li><b>Cabo</b> USB do iPhone</li>
-      <li><b>Apple ID</b> (pode ser a que você já usa)</li>
-    </ul>
-    <span class="time"><span id="versao">Versão atual</span> · renovar a cada 7 dias</span>
-  </section>
-
-  <ol class="steps">
-    <li class="step">
-      <div class="txt">
-        <span class="num"></span>
-        <h2>Baixe o app e o Sideloadly</h2>
-        <p>O arquivo do trAIning termina em <code>.ipa</code>. O Sideloadly é um programa gratuito para computador que instala esse arquivo no iPhone.</p>
-        <div class="btns">
-          <a class="btn pri" href="/trAIning.ipa" download>Baixar trAIning.ipa <small id="tamanho"></small></a>
-          <a class="btn sec" href="https://sideloadly.io" target="_blank" rel="noopener">Baixar o Sideloadly ↗</a>
+<main>
+  <section class="has-lanes hero" aria-labelledby="hero-title">
+    <svg class="lanes" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><rect x="630" y="-80" width="1100" height="760" rx="380" stroke-opacity="0.280"/><rect x="656" y="-54" width="1048" height="708" rx="354" stroke-opacity="0.238"/><rect x="682" y="-28" width="996" height="656" rx="328" stroke-opacity="0.196"/><rect x="708" y="-2" width="944" height="604" rx="302" stroke-opacity="0.154"/><rect x="734" y="24" width="892" height="552" rx="276" stroke-opacity="0.112"/><rect x="760" y="50" width="840" height="500" rx="250" stroke-opacity="0.070"/></svg>
+    <div class="wrap hero-grid">
+      <div>
+        <div class="tags"><span class="free-pill">Grátis</span><span class="tag"><i></i>Só para iPhone · fora da App Store</span></div>
+        <p class="eyebrow">Instalação no iPhone</p>
+        <h1 id="hero-title" class="display">Da largada ao <em>primeiro treino</em> em 10 minutos.</h1>
+        <p class="lede">O trAIning é só para iPhone e ainda não está na App Store. Enquanto isso, você instala pelo computador, com a sua própria Apple ID, num percurso de cinco passos.</p>
+        <form class="gate" id="codigo" novalidate>
+          <div data-gate="locked">
+            <label class="gate-title" for="install-code">Digite o código do convite</label>
+            <p class="gate-sub">Ele está no e-mail do convite. Sem código, o download não aparece.</p>
+            <div class="gate-field">
+              <input id="install-code" name="code" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="TRN-XXXX-XX" maxlength="16" required>
+              <button class="btn btn-ghost" type="submit">Liberar</button>
+            </div>
+            <p class="gate-msg err" data-gate-error hidden></p>
+            <p class="gate-alt">Ainda não tem convite? <a href="/#pedir">Pedir convite</a></p>
+          </div>
+          <div data-gate="open" hidden>
+            <p class="gate-title">Download liberado<span data-gate-name></span></p>
+            <p class="gate-msg err" data-gate-error-open hidden></p>
+            <div class="gate-actions">
+              <button class="btn btn-lime" type="button" data-download>Baixar trAIning.ipa<small data-size></small></button>
+              <a class="btn btn-ghost" href="#percurso">Ver o percurso</a>
+            </div>
+            <p class="gate-msg ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg><span>Código <b data-gate-code></b> guardado neste navegador. Na próxima versão é só voltar aqui. <button type="button" class="linkish" data-gate-reset>Usar outro código</button></span></p>
+          </div>
+        </form>
+        <div class="split-time" aria-label="Resumo">
+          <div><b>5</b><span>passos</span></div>
+          <div><b>10<em>min</em></b><span>na primeira vez</span></div>
+          <div><b>7<em>dias</em></b><span>até renovar</span></div>
+          <div><b data-version>—</b><span>versão atual</span></div>
         </div>
-        <p class="warn">No Windows, instale também o iTunes do site da Apple (não o da Microsoft Store), senão o Sideloadly não enxerga o iPhone.</p>
       </div>
-      <div class="vis">
-        <div class="win"><div class="bar"><i></i><i></i><i></i><span>Downloads</span></div>
-          <div class="body">
-            <div class="fld"><div><span class="ext">IPA</span>trAIning.ipa</div></div>
-            <div class="fld"><div><span class="ext">APP</span>Sideloadly</div></div>
-          </div></div>
+      <div class="hero-phone" aria-hidden="true">
+        <div class="iphone"><i class="btn-l b1"></i><i class="btn-l b2"></i><i class="btn-l b3"></i><i class="btn-r b4"></i><i class="btn-r b5"></i><div class="dev-screen"><div class="fit" style="width:393px;height:852px;transform:scale(0.54962)"><div class="app app-phone"><div class="app-status"><span>9:41</span><span class="app-sicons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.8"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" opacity=".45"/></svg></span></div><div class="app-scroll"><div class="app-date">quinta-feira, 3 de dezembro</div><div class="app-large">Hoje</div><div class="app-stack"><div class="app-sec">O que faço hoje</div><div class="app-card"><div class="ew-item"><i class=""></i><div><small>Treino de hoje · Garmin</small><b class="app-title3 bold">Limiar 10 km</b><span class="app-cap">4 × 2 km a 4:13/km</span><span class="ew-sent"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>Agendado no relógio</span></div></div></div><div class="app-card"><div class="ew-item"><i class="m"></i><div><small>Força · MFIT</small><b class="app-title3 bold">Treino A</b><span class="app-cap">Superiores · 6 blocos · 19 séries</span><span class="ew-sent"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>Agendado no relógio</span></div></div></div><div class="app-sec">Como estou</div><div class="app-card" style="gap:6px"><div class="app-row"><span class="app-label">Prontidão</span><b class="app-num" style="font-size:26px;color:#FFC24C">62</b></div><span class="app-cap">Treino moderado. HRV na faixa e sono de 7h34.</span></div><div class="app-sec">Ontem</div><div class="app-card" style="gap:8px"><div class="app-row"><b class="app-headline">Rodagem 8 km</b><b class="app-num" style="font-size:22px;color:#C8F05A">92</b></div><div class="ew-strava">Resumo enviado ao <b>Strava</b></div></div></div></div><nav class="app-tabs"><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg><small>Hoje</small></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><small>Treinos</small></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7.5 15l4-4 3 3 5-6"/></svg><small>Evolução</small></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="5"/><path d="M8.5 11.5L6 3h4l2 5 2-5h4l-2.5 8.5"/></svg><small>Provas</small></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16" cy="12" r=".6" fill="currentColor"/></svg><small>Mais</small></span></nav></div><i class="island"></i><i class="home-ind"></i></div></div></div>
+        <div class="badge b-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><div><b>trAIning.ipa</b>instalado pelo computador</div></div>
+        <div class="badge b-bot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Assinado por você</b>com a sua Apple ID</div></div>
       </div>
-    </li>
-
-    <li class="step">
-      <div class="txt">
-        <span class="num"></span>
-        <h2>Ligue o Modo de Desenvolvedor no iPhone</h2>
-        <p>O iPhone só aceita apps instalados pelo computador com essa opção ligada. Ele vai pedir para reiniciar; depois de religar, toque em <b>Ativar</b> e digite o código do iPhone.</p>
-        <p class="path">Ajustes <span>›</span> Privacidade e Segurança <span>›</span> Modo de Desenvolvedor</p>
-        <p class="warn">A opção só aparece depois que o iPhone foi conectado ao computador com o Sideloadly aberto pelo menos uma vez. Se não estiver lá, faça o passo 3 e volte.</p>
-      </div>
-      <div class="vis">
-        <div class="phone"><div class="scr">
-          <div class="nav">‹ Privacidade</div>
-          <p class="ttl">Modo de Desenvolvedor</p>
-          <div class="grp"><div class="row hl">Modo de Desenvolvedor <span class="tog"></span></div></div>
-          <p class="cap">Permite instalar apps de desenvolvimento. Reinicia o iPhone.</p>
-        </div></div>
-      </div>
-    </li>
-
-    <li class="step">
-      <div class="txt">
-        <span class="num"></span>
-        <h2>Conecte o iPhone e instale</h2>
-        <p>Ligue o iPhone no computador pelo cabo, desbloqueie e toque em <b>Confiar</b> se ele perguntar. No Sideloadly:</p>
-        <p><span class="pin">1</span>arraste o <code>trAIning.ipa</code> para o quadrado do app;<br>
-           <span class="pin">2</span>confira se o seu iPhone aparece em <b>iDevice</b>;<br>
-           <span class="pin">3</span>digite a sua Apple ID e clique em <b>Start</b>.</p>
-        <p>Ele pede a senha da Apple ID e, se tiver, o código de dois fatores. A senha vai direto para a Apple, para gerar a assinatura do app no seu nome.</p>
-      </div>
-      <div class="vis">
-        <div class="win"><div class="bar"><i></i><i></i><i></i><span>Sideloadly</span></div>
-          <div class="body">
-            <div class="drop"><span class="pin">1</span><b>trAIning.ipa</b><small>arraste o arquivo aqui</small></div>
-            <div class="fld"><label><span class="pin">2</span>iDevice</label><div>iPhone de Ana</div></div>
-            <div class="fld"><label><span class="pin">3</span>Apple ID</label><div class="on">ana@icloud.com</div></div>
-            <span class="start">Start</span>
-          </div></div>
-      </div>
-    </li>
-
-    <li class="step">
-      <div class="txt">
-        <span class="num"></span>
-        <h2>Confie no app</h2>
-        <p>Na primeira vez, o iPhone bloqueia o app até você dizer que confia na sua própria Apple ID.</p>
-        <p class="path">Ajustes <span>›</span> Geral <span>›</span> VPN e Gerenciamento de Dispositivo <span>›</span> seu e-mail <span>›</span> Confiar</p>
-      </div>
-      <div class="vis">
-        <div class="phone"><div class="scr">
-          <div class="nav">‹ VPN e Gerenciamento</div>
-          <p class="ttl">Apple Development</p>
-          <div class="grp"><div class="row" style="color:var(--ios-blue)">Confiar em "ana@icloud.com"</div></div>
-          <p class="cap">Apps deste desenvolvedor: Training</p>
-          <div class="dim-bg"></div>
-          <div class="alert"><p><b>Confiar em "ana@icloud.com"?</b>Os apps deste desenvolvedor poderão ser usados neste iPhone.</p>
-            <div class="acts"><span>Cancelar</span><span class="go">Confiar</span></div></div>
-        </div></div>
-      </div>
-    </li>
-
-    <li class="step">
-      <div class="txt">
-        <span class="num"></span>
-        <h2>Abra o trAIning e conecte o relógio</h2>
-        <p>Em Ajustes, dentro do app, conecte a sua conta Garmin ou permita o acesso ao Apple Saúde, e ele começa a ler os seus treinos.</p>
-      </div>
-      <div class="vis">
-        <div class="phone"><div class="scr">
-          <div class="app"><span class="icon"><i></i></span><span>Training</span></div>
-        </div></div>
-      </div>
-    </li>
-  </ol>
-
-  <section class="renew">
-    <div class="box">
-      <h3>A cada 7 dias: renovar</h3>
-      <p>Com Apple ID gratuita, a assinatura do app vale 7 dias. Depois disso o app não abre até ser renovado.</p>
-      <p>Para renovar, conecte o iPhone e repita o passo 3 com o arquivo mais recente. <b>Os seus dados continuam no app.</b></p>
-      <div class="cal">
-        <span class="i">1</span><span>2</span><span>3</span><span>4</span><span>5</span><span class="r">6</span><span class="x">7</span>
-        <span class="i">8</span><span>9</span><span>10</span><span>11</span><span>12</span><span class="r">13</span><span class="x">14</span>
-      </div>
-      <div class="legend"><span><i style="background:var(--lime)"></i>instalou</span><span><i style="background:var(--lime-deep);outline:1px solid var(--lime)"></i>renove aqui</span><span><i style="outline:2px solid var(--amber)"></i>vence</span></div>
-    </div>
-    <div class="box">
-      <h3>Versão nova</h3>
-      <p>Quando sair uma versão, o app avisa na tela Hoje. Baixe o <code>.ipa</code> novo nesta página e instale por cima, do mesmo jeito. Instalar a versão nova também renova os 7 dias.</p>
-      <p>No Sideloadly dá para ligar a renovação automática pelo Wi-Fi, com o computador ligado e na mesma rede.</p>
     </div>
   </section>
 
-  <h2 class="sec">Dúvidas</h2>
-  <details><summary>É seguro?</summary><p>O app é assinado com a sua Apple ID e só roda no seu iPhone. O código do trAIning é aberto no GitHub. O Sideloadly é um programa de terceiros, muito usado para isso; se preferir não usar, quem tem Mac pode compilar pelo Xcode.</p></details>
-  <details><summary>Por que não está na App Store?</summary><p>O app está em teste com poucas pessoas. Publicar na App Store exige uma conta paga de desenvolvedor, o que fica para quando ele sair do teste.</p></details>
-  <details><summary>Deu "Unable to verify app" ou o app não abre</summary><p>Faltou o passo 4: confiar na sua Apple ID em Ajustes › Geral › VPN e Gerenciamento de Dispositivo. Se já tinha confiado, a assinatura venceu: renove pelo passo 3.</p></details>
-  <details><summary>Já tenho outros apps instalados assim</summary><p>A Apple ID gratuita aceita até 3 apps instalados pelo computador ao mesmo tempo. O trAIning conta como um.</p></details>
-</div>
+  <section class="need" aria-labelledby="need-title">
+    <div class="wrap">
+      <p class="eyebrow" id="need-title">Antes da largada</p>
+      <div class="need-grid">
+        <div class="need-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 5.5h3"/></svg><b>iPhone</b><span>com iOS 26 ou mais novo. Não há versão para Android.</span></div>
+        <div class="need-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><b>Computador</b><span>Mac ou Windows</span></div>
+        <div class="need-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v5M11 3v5M6 8h6v4a3 3 0 0 1-6 0z"/><path d="M9 15v2a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4V7"/></svg><b>Cabo</b><span>o do carregador do iPhone</span></div>
+        <div class="need-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><b>Apple ID</b><span>a mesma que você já usa serve</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="route has-lanes" id="percurso" aria-labelledby="route-title">
+    <svg class="lanes" viewBox="0 0 1440 900" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><rect x="-290" y="-80" width="1100" height="760" rx="380" stroke-opacity="0.160"/><rect x="-264" y="-54" width="1048" height="708" rx="354" stroke-opacity="0.120"/><rect x="-238" y="-28" width="996" height="656" rx="328" stroke-opacity="0.080"/><rect x="-212" y="-2" width="944" height="604" rx="302" stroke-opacity="0.050"/></svg>
+    <div class="wrap">
+      <div class="route-head">
+        <p class="eyebrow">O percurso</p>
+        <h2 id="route-title" class="display">Cinco passos até a tela Hoje.</h2>
+        <p class="lede">Cada passo mostra a tela que você vai ver. O tempo ao lado é o de quem faz pela primeira vez.</p>
+      </div>
+      <div class="route-grid">
+        <ol class="legs">
+          <li class="leg" data-leg="0">
+            <span class="dot">1</span>
+            <div class="leg-body">
+              <span class="leg-time">≈ 2 min</span>
+              <h3>Baixe o app e o Sideloadly</h3>
+              <p>O app vem num arquivo <code>.ipa</code>. O Sideloadly é um programa gratuito, para Mac e Windows, que instala esse arquivo no iPhone.</p>
+              <div class="leg-actions">
+                <a class="btn btn-lime" href="#codigo" data-download>Baixar trAIning.ipa<small data-size></small></a>
+                <a class="btn btn-ghost" href="https://sideloadly.io" target="_blank" rel="noopener">Sideloadly ↗</a>
+              </div>
+              <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span><b>No Windows</b>, instale também o iTunes baixado do site da Apple, não o da Microsoft Store. Sem ele o Sideloadly não enxerga o iPhone.</span></div>
+              <div class="inline-vis" data-vis="0"></div>
+            </div>
+          </li>
+          <li class="leg" data-leg="1">
+            <span class="dot">2</span>
+            <div class="leg-body">
+              <span class="leg-time">≈ 1 min + reinício</span>
+              <h3>Ligue o Modo de Desenvolvedor</h3>
+              <p>O iPhone só abre apps instalados pelo computador com essa opção ligada. Ele reinicia; depois, toque em <b>Ativar</b> e digite o código.</p>
+              <ol class="crumbs"><li>Ajustes</li><li>Privacidade e Segurança</li><li>Modo de Desenvolvedor</li></ol>
+              <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span><b>Não achou a opção?</b> Ela só aparece depois que o iPhone foi ligado ao computador com o Sideloadly aberto. Faça o passo 3 e volte aqui.</span></div>
+              <div class="inline-vis" data-vis="1"></div>
+            </div>
+          </li>
+          <li class="leg" data-leg="2">
+            <span class="dot">3</span>
+            <div class="leg-body">
+              <span class="leg-time">≈ 3 min</span>
+              <h3>Conecte o cabo e instale</h3>
+              <p>Ligue o iPhone no computador, desbloqueie e toque em <b>Confiar</b> se ele perguntar. No Sideloadly:</p>
+              <ul class="trio">
+                <li><span class="pin">1</span><span>arraste o <code>trAIning.ipa</code> para o quadrado do app;</span></li>
+                <li><span class="pin">2</span><span>confira se o seu iPhone aparece em <b>iDevice</b>;</span></li>
+                <li><span class="pin">3</span><span>digite a sua Apple ID e clique em <b>Start</b>.</span></li>
+              </ul>
+              <p>Ele pede a senha e o código de dois fatores da Apple ID. A senha vai direto para a Apple, que gera a assinatura do app no seu nome.</p>
+              <div class="inline-vis" data-vis="2"></div>
+            </div>
+          </li>
+          <li class="leg" data-leg="3">
+            <span class="dot">4</span>
+            <div class="leg-body">
+              <span class="leg-time">≈ 30 s</span>
+              <h3>Confie no app</h3>
+              <p>Na primeira vez, o iPhone bloqueia o app até você confirmar que confia na sua própria Apple ID.</p>
+              <ol class="crumbs"><li>Ajustes</li><li>Geral</li><li>VPN e Gerenciamento de Dispositivo</li><li>Confiar</li></ol>
+              <div class="inline-vis" data-vis="3"></div>
+            </div>
+          </li>
+          <li class="leg" data-leg="4">
+            <span class="dot">5</span>
+            <div class="leg-body">
+              <span class="leg-time">≈ 2 min</span>
+              <h3>Abra e conecte o relógio</h3>
+              <p>Na aba <b>Mais</b>, conecte a conta Garmin ou permita o acesso ao Apple Saúde. Na manhã seguinte, a prontidão já aparece na tela Hoje.</p>
+              <div class="inline-vis" data-vis="4"></div>
+            </div>
+          </li>
+        </ol>
+        <div class="stage-col" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <template id="visuals">
+<div class="vis-stack"><div class="macbook"><div class="lid"><div class="mscreen"><div class="menubar"><b>Finder</b><span>Arquivo</span><span>Editar</span><span>Visualizar</span><span>Janela</span><span class="mb-r">qua 3 dez  9:41</span></div><div class="win finder"><div class="tb"><span class="lights"><i></i><i></i><i></i></span><span class="tb-t">Downloads</span><span class="tb-s">⌕</span></div><div class="fbody"><aside><small>Favoritos</small><span>AirDrop</span><span>Recentes</span><span>Aplicativos</span><span class="sel">Downloads</span><span>Documentos</span></aside><div class="flist"><div class="fh"><span>Nome</span><span>Tamanho</span><span>Tipo</span></div><div class="fr hot"><span><i class="doc ipa">IPA</i>trAIning.ipa</span><span data-size-short>62 MB</span><span>Arquivo iOS</span></div><div class="fr"><span><i class="doc dmg"></i>Sideloadly.dmg</span><span>48 MB</span><span>Imagem de disco</span></div><div class="fr dim"><span><i class="doc"></i>treino-sabado.fit</span><span>312 KB</span><span>Documento</span></div></div></div></div></div></div><div class="base"><i></i></div></div></div>
+<div class="phone-vis"><div class="iphone"><i class="btn-l b1"></i><i class="btn-l b2"></i><i class="btn-l b3"></i><i class="btn-r b4"></i><i class="btn-r b5"></i><div class="dev-screen"><div class="ios"><div class="sb"><span>9:41</span><span class="sb-i"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 8.9a3.4 3.4 0 0 1 4.8 0zM3.4 6.7a6.6 6.6 0 0 1 9.2 0l-1.1 1.1a5 5 0 0 0-7 0zM1.2 4.5a9.7 9.7 0 0 1 13.6 0l-1.1 1.1a8.1 8.1 0 0 0-11.4 0z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="8" rx="2"/><rect x="24.5" y="4" width="1.8" height="4" rx=".9" opacity=".4"/></svg></span></div><div class="navbar"><span class="glass back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Modo de Desenvolvedor</b><span class="glass ghost"></span></div><div class="ios-body"><div class="grp"><div class="row hot"><span>Modo de Desenvolvedor</span><span class="tog"></span></div></div><p class="foot">Ligar o Modo de Desenvolvedor permite instalar apps que você mesmo assinou. Isso reduz a segurança do iPhone.</p></div><div class="sheet"><b>Reiniciar o iPhone?</b><p>Para ligar o Modo de Desenvolvedor, o iPhone precisa reiniciar.</p><div class="caps"><span>Cancelar</span><span class="pri">Reiniciar</span></div></div><i class="tap" style="left:73%;top:91%"></i><i class="ios-island"></i><i class="ios-home"></i></div></div></div></div>
+<div class="vis-stack"><div class="macbook"><div class="lid"><div class="mscreen"><div class="menubar"><b>Sideloadly</b><span>Arquivo</span><span>Editar</span><span>Visualizar</span><span>Janela</span><span class="mb-r">qua 3 dez  9:41</span></div><div class="win sl"><div class="tb"><span class="lights"><i></i><i></i><i></i></span><span class="tb-t">Sideloadly</span></div><div class="slbody"><div class="ipa-well"><span class="pinm">1</span><i class="appicon"><svg viewBox="0 0 100 100"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="7"/><circle cx="76" cy="31" r="6" fill="#E8ECEF"/></svg></i><small>trAIning.ipa</small></div><div class="slf"><label>iDevice <span class="pinm">2</span></label><div class="popup">iPhone de Ana (iOS 26)<i>‹›</i></div><label>Apple account <span class="pinm">3</span></label><div class="tf hot">ana@icloud.com</div><label class="chk"><i></i>Advanced options</label></div><div class="start"><span class="pbtn">Start</span></div></div><div class="slog"><span class="bar"><i></i></span><span>Installing app… 72%</span></div></div></div></div><div class="base"><i></i></div></div></div>
+<div class="phone-vis"><div class="iphone"><i class="btn-l b1"></i><i class="btn-l b2"></i><i class="btn-l b3"></i><i class="btn-r b4"></i><i class="btn-r b5"></i><div class="dev-screen"><div class="ios"><div class="sb"><span>9:41</span><span class="sb-i"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 8.9a3.4 3.4 0 0 1 4.8 0zM3.4 6.7a6.6 6.6 0 0 1 9.2 0l-1.1 1.1a5 5 0 0 0-7 0zM1.2 4.5a9.7 9.7 0 0 1 13.6 0l-1.1 1.1a8.1 8.1 0 0 0-11.4 0z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="8" rx="2"/><rect x="24.5" y="4" width="1.8" height="4" rx=".9" opacity=".4"/></svg></span></div><div class="navbar"><span class="glass back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>VPN e Gerenciamento</b><span class="glass ghost"></span></div><div class="ios-body"><p class="hdr">App de desenvolvedor</p><div class="grp"><div class="row"><span class="ico" style="background:#8e8e93"><svg viewBox="0 0 20 20"><path d="M10 2.5 3.5 5.5v4.2c0 3.6 2.8 6.6 6.5 7.8 3.7-1.2 6.5-4.2 6.5-7.8V5.5z" fill="#fff"/></svg></span><span>Apple Development: ana@icloud.com</span><svg class="chev" viewBox="0 0 8 14"><path d="m1.5 1.5 5 5.5-5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div><div class="scrim"></div><div class="alert"><b>Confiar em "Apple Development: ana@icloud.com"?</b><p>Os apps deste desenvolvedor poderão ser usados neste iPhone e acessar os seus dados.</p><div class="caps col"><span class="pri">Confiar</span><span>Cancelar</span></div></div><i class="tap" style="left:50%;top:68%"></i><i class="ios-island"></i><i class="ios-home"></i></div></div></div></div>
+<div class="phone-vis"><div class="iphone"><i class="btn-l b1"></i><i class="btn-l b2"></i><i class="btn-l b3"></i><i class="btn-r b4"></i><i class="btn-r b5"></i><div class="dev-screen"><div class="fit" style="width:393px;height:852px;transform:scale(0.54962)"><div class="app app-phone"><div class="app-status"><span>9:41</span><span class="app-sicons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.8"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" opacity=".45"/></svg></span></div><div class="app-scroll"><div class="app-date">quinta-feira, 3 de dezembro</div><div class="app-large">Hoje</div><div class="app-stack"><div class="app-sec">O que faço hoje</div><div class="app-card"><div class="ew-item"><i class=""></i><div><small>Treino de hoje · Garmin</small><b class="app-title3 bold">Limiar 10 km</b><span class="app-cap">4 × 2 km a 4:13/km</span><span class="ew-sent"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>Agendado no relógio</span></div></div></div><div class="app-card"><div class="ew-item"><i class="m"></i><div><small>Força · MFIT</small><b class="app-title3 bold">Treino A</b><span class="app-cap">Superiores · 6 blocos · 19 séries</span><span class="ew-sent"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>Agendado no relógio</span></div></div></div><div class="app-sec">Como estou</div><div class="app-card" style="gap:6px"><div class="app-row"><span class="app-label">Prontidão</span><b class="app-num" style="font-size:26px;color:#FFC24C">62</b></div><span class="app-cap">Treino moderado. HRV na faixa e sono de 7h34.</span></div><div class="app-sec">Ontem</div><div class="app-card" style="gap:8px"><div class="app-row"><b class="app-headline">Rodagem 8 km</b><b class="app-num" style="font-size:22px;color:#C8F05A">92</b></div><div class="ew-strava">Resumo enviado ao <b>Strava</b></div></div></div></div><nav class="app-tabs"><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg><small>Hoje</small></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><small>Treinos</small></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7.5 15l4-4 3 3 5-6"/></svg><small>Evolução</small></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="5"/><path d="M8.5 11.5L6 3h4l2 5 2-5h4l-2.5 8.5"/></svg><small>Provas</small></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16" cy="12" r=".6" fill="currentColor"/></svg><small>Mais</small></span></nav></div><i class="island"></i><i class="home-ind"></i></div></div></div></div>
+</template>
+
+  <section class="sec" aria-labelledby="renew-title">
+    <div class="wrap renew-grid">
+      <div>
+        <p class="eyebrow">Depois da instalação</p>
+        <h2 id="renew-title" class="display">Um ciclo de sete dias.</h2>
+        <p class="lede">Com Apple ID gratuita, a assinatura do app vale 7 dias. Depois disso ele não abre até ser renovado.</p>
+        <ul class="renew-steps">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><span><b>O app avisa.</b> Na véspera e no último dia, a tela Hoje mostra quanto falta.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span><b>Renovar é o passo 3 de novo.</b> Cabo, Sideloadly, Start. Os seus dados continuam no app. Instalar uma versão nova também conta como renovação.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a7 7 0 0 1 14 0M8.5 15.5a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg><span><b>Ou sem cabo.</b> No Sideloadly dá para ligar a renovação automática pelo Wi-Fi, com o computador ligado na mesma rede.</span></li>
+        </ul>
+        <div class="whatsnew" id="novidades" hidden>
+          <div class="top"><b>Última mudança no app</b><span data-app-version></span></div>
+          <ul data-notes></ul>
+        </div>
+      </div>
+      <div class="cycle" aria-hidden="true">
+        <svg viewBox="0 0 300 300" id="cycle"></svg>
+        <div class="center"><b>7</b><span>dias por instalação</span></div>
+        <div class="cycle-legend"><span><i style="background:var(--lime)"></i>instalou</span><span><i style="background:color-mix(in srgb, var(--lime) 30%, transparent)"></i>em uso</span><span><i style="background:var(--amber)"></i>renove</span><span><i style="background:var(--rose)"></i>vence</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="faq-title">
+    <div class="wrap faq">
+      <div>
+        <p class="eyebrow">Se algo travar</p>
+        <h2 id="faq-title" class="display">Dúvidas comuns.</h2>
+      </div>
+      <div class="faq-list">
+        <details><summary>Funciona no Android?</summary><p>Não. O trAIning é só para iPhone, com iOS 26 ou mais novo. O arquivo <code>.ipa</code> não abre em Android.</p></details>
+        <details><summary>Onde está o código do convite?</summary><p>No e-mail do convite, num cartão com o código no formato TRN-XXXX-XX. O botão "Instalar o trAIning" desse e-mail já abre esta página com o código preenchido. Quem não tem convite pode pedir um na <a href="/#pedir">página inicial</a>. Se você já usa o app e perdeu o código, peça um novo para quem te convidou.</p></details>
+        <details><summary>O app não abre ou aparece "Desenvolvedor não confiável"</summary><p>Faltou o passo 4. Vá em Ajustes › Geral › VPN e Gerenciamento de Dispositivo e confie na sua Apple ID. Se você já tinha confiado, a assinatura venceu: refaça o passo 3.</p></details>
+        <details><summary>O Sideloadly não encontra o iPhone</summary><p>Desbloqueie o iPhone e toque em Confiar no aviso que aparece ao ligar o cabo. No Windows, confira se o iTunes instalado é o do site da Apple. Trocar de cabo ou de porta USB também resolve muitas vezes.</p></details>
+        <details><summary>É seguro?</summary><p>O app é assinado com a sua Apple ID e só roda no seu iPhone. O código do trAIning é aberto no GitHub. O Sideloadly é um programa de terceiros muito usado para isso; quem tem Mac também pode compilar pelo Xcode.</p></details>
+        <details><summary>Já tenho outros apps instalados assim</summary><p>A Apple ID gratuita aceita até 3 apps instalados pelo computador ao mesmo tempo. O trAIning conta como um.</p></details>
+        <details><summary>Por que não está na App Store?</summary><p>O app está em teste com poucas pessoas e é um projeto pessoal, sem custo. A App Store exige uma conta paga de desenvolvedor.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="final-title">
+    <div class="wrap">
+      <div class="final-band">
+        <div>
+          <h2 id="final-title" class="display">Pronto para a largada?</h2>
+          <p>Baixe o app, siga os cinco passos e amanhã cedo a sua prontidão já aparece.</p>
+        </div>
+        <a class="btn btn-lime" href="#codigo" data-download>Baixar trAIning.ipa<small data-size></small></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>trAIning · projeto pessoal e gratuito de Adriano Gonçalves</span><span class="footer-links"><a href="/">Conhecer o app</a><a href="https://instagram.com/adriano_gl" target="_blank" rel="noopener">Instagram</a><a href="https://github.com/adrianogl" target="_blank" rel="noopener">GitHub</a></span><span class="footer-note">As telas desta página são ilustrações. Os nomes e menus podem variar um pouco conforme a versão do iOS e do Sideloadly.</span></div>
+</footer>
+
 <script>
-fetch("/versao.json").then(r => r.ok ? r.json() : null).then(v => {
-  if (v && v.versao) document.getElementById("versao").textContent = "Versão " + v.versao;
-}).catch(() => {});
-fetch("/trAIning.ipa", { method: "HEAD" }).then(r => {
-  const n = Number(r.headers.get("content-length"));
-  if (r.ok && n) document.getElementById("tamanho").textContent = "· " + Math.round(n / 1048576) + " MB";
-}).catch(() => {});
+document.documentElement.classList.add("js");
+(() => {
+  const tpl = document.getElementById("visuals").content;
+  const visuals = [...tpl.children];
+  const stage = document.querySelector(".stage-col");
+  visuals.forEach((v, i) => {
+    const s = v.cloneNode(true);
+    s.classList.add("vis");
+    s.dataset.vis = i;
+    stage.appendChild(s);
+    const slot = document.querySelector(`.inline-vis[data-vis="${i}"]`);
+    if (slot) slot.appendChild(v.cloneNode(true));
+  });
+  const legs = [...document.querySelectorAll(".leg")];
+  const show = i => {
+    legs.forEach((l, n) => l.classList.toggle("on", n === i));
+    stage.querySelectorAll(".vis").forEach((v, n) => v.classList.toggle("on", n === i));
+  };
+  show(0);
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) show(Number(e.target.dataset.leg)); });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    legs.forEach(l => io.observe(l));
+  }
+
+  const svg = document.getElementById("cycle");
+  const cx = 150, cy = 150, r = 120, gap = 3;
+  const colors = ["var(--lime)", "", "", "", "", "var(--amber)", "var(--rose)"];
+  const dim = "color-mix(in srgb, var(--lime) 30%, transparent)";
+  for (let d = 0; d < 7; d++) {
+    const a0 = (-90 + d * 360 / 7 + gap / 2) * Math.PI / 180;
+    const a1 = (-90 + (d + 1) * 360 / 7 - gap / 2) * Math.PI / 180;
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", `M${cx + r * Math.cos(a0)} ${cy + r * Math.sin(a0)} A${r} ${r} 0 0 1 ${cx + r * Math.cos(a1)} ${cy + r * Math.sin(a1)}`);
+    p.setAttribute("class", "seg");
+    p.style.stroke = colors[d] || dim;
+    svg.appendChild(p);
+    const am = (-90 + (d + .5) * 360 / 7) * Math.PI / 180;
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t.setAttribute("x", cx + (r - 34) * Math.cos(am));
+    t.setAttribute("y", cy + (r - 34) * Math.sin(am) + 4);
+    t.setAttribute("text-anchor", "middle");
+    t.setAttribute("font-size", "12");
+    t.setAttribute("fill", "var(--dim)");
+    t.setAttribute("font-family", "Archivo, sans-serif");
+    t.textContent = "dia " + (d + 1);
+    svg.appendChild(t);
+  }
+
+  fetch("/versao.json").then(r => r.ok ? r.json() : null).then(v => {
+    if (!v || !v.versao) return;
+    document.querySelectorAll("[data-version]").forEach(el => el.textContent = v.versao);
+    const last = (v.historico && v.historico[0]) || { versao: v.versao, notas: v.notas || [] };
+    const notes = last.notas || [];
+    if (notes.length) {
+      document.querySelector("[data-app-version]").textContent = last.versao;
+      const ul = document.querySelector("[data-notes]");
+      notes.slice(0, 4).forEach(n => { const li = document.createElement("li"); li.textContent = n; ul.appendChild(li); });
+      document.getElementById("novidades").hidden = false;
+    }
+  }).catch(() => {});
+  const gate = document.getElementById("codigo");
+  const input = document.getElementById("install-code");
+  const panes = { locked: gate.querySelector('[data-gate="locked"]'), open: gate.querySelector('[data-gate="open"]') };
+  const errorBox = gate.querySelector("[data-gate-error]");
+  const openError = gate.querySelector("[data-gate-error-open]");
+  const storageKey = "training.installCode";
+  const errors = {
+    invalid_code: "Código não encontrado. Confira as letras no e-mail. Se o convite foi cancelado, peça outro.",
+    rate_limited: "Muitas tentativas erradas. Espere uma hora e tente de novo.",
+    ipa_unavailable: "O arquivo do app está sendo atualizado. Tente de novo em alguns minutos.",
+  };
+  let code = "";
+  const remember = value => { try { value ? localStorage.setItem(storageKey, value) : localStorage.removeItem(storageKey); } catch {} };
+  const recall = () => { try { return localStorage.getItem(storageKey) || ""; } catch { return ""; } };
+  const ask = async (value, download) => {
+    const response = await fetch("/api/v1/install", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: value, download }) });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || "internal_error");
+    return body;
+  };
+  const fail = error => {
+    const box = panes.open.hidden ? errorBox : openError;
+    if (panes.open.hidden) gate.classList.add("err");
+    box.textContent = errors[error] || "Não deu para conferir o código agora. Tente de novo.";
+    box.hidden = false;
+  };
+  const unlock = (value, info) => {
+    code = value;
+    remember(value);
+    gate.classList.remove("err");
+    errorBox.hidden = true;
+    openError.hidden = true;
+    panes.locked.hidden = true;
+    panes.open.hidden = false;
+    gate.querySelector("[data-gate-code]").textContent = value;
+    gate.querySelector("[data-gate-name]").textContent = info.name ? ", " + info.name : "";
+    const mb = Math.round(info.bytes / 1048576) + " MB";
+    document.querySelectorAll("[data-size]").forEach(el => el.textContent = " · " + mb + " · " + info.version);
+    document.querySelectorAll("[data-size-short]").forEach(el => el.textContent = mb);
+  };
+  const lock = () => {
+    code = "";
+    remember("");
+    panes.open.hidden = true;
+    panes.locked.hidden = false;
+    document.querySelectorAll("[data-size]").forEach(el => el.textContent = "");
+    input.value = "";
+  };
+  const check = async value => {
+    const clean = value.trim().toUpperCase();
+    if (!clean) { fail("invalid_code"); return; }
+    try { unlock(clean, await ask(clean, false)); }
+    catch (error) { if (error.message === "invalid_code") remember(""); input.value = clean; fail(error.message); }
+  };
+  gate.addEventListener("submit", event => { event.preventDefault(); check(input.value); });
+  gate.querySelector("[data-gate-reset]").addEventListener("click", () => { lock(); input.focus(); });
+  document.querySelectorAll("[data-download]").forEach(el => el.addEventListener("click", async event => {
+    event.preventDefault();
+    if (!code) {
+      gate.scrollIntoView({ behavior: "smooth", block: "center" });
+      input.focus({ preventScroll: true });
+      return;
+    }
+    openError.hidden = true;
+    el.setAttribute("aria-busy", "true");
+    try { location.href = (await ask(code, true)).url; }
+    catch (error) {
+      if (error.message === "invalid_code") lock();
+      gate.scrollIntoView({ behavior: "smooth", block: "center" });
+      fail(error.message);
+    }
+    finally { el.removeAttribute("aria-busy"); }
+  }));
+  const fromLink = new URLSearchParams(location.search).get("codigo");
+  if (fromLink) history.replaceState(null, "", location.pathname + location.hash);
+  const initial = fromLink || recall();
+  if (initial) { input.value = initial; check(initial); }
+})();
 </script>
 </body>
 </html>

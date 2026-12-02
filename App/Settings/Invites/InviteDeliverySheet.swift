@@ -12,6 +12,13 @@ struct InviteDeliverySheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                if let code = delivery.installCode {
+                    Section {
+                        LabeledContent(C.installCodeLabel) { Text(code).font(.body.monospaced()).textSelection(.enabled) }
+                    } footer: {
+                        Text(C.installCodeHint)
+                    }
+                }
                 if delivery.mailed, let email = delivery.invite.email {
                     Section { Text(String(format: C.mailedFormat, email)) }
                 } else {

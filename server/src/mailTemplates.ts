@@ -3,6 +3,7 @@ import {
   MAIL_COPY,
   MAIL_FONT_BODY,
   MAIL_FONT_DISPLAY,
+  MAIL_FONT_MONO,
   MAIL_FONTS_URL,
   MAIL_LINK_HINT,
   MAIL_MAX_WIDTH,
@@ -11,13 +12,15 @@ import {
 import {
   GARMIN_CATALOG,
   INVITE_REQUEST,
+  INSTALL_MESSAGE,
+  MAIL_INSTALL_SUBJECT,
   MAIL_INVITE_SUBJECT,
   MAIL_RESET_SUBJECT,
   MAIL_RESET_TEXT,
   MAIL_VERIFY_SUBJECT,
   MAIL_VERIFY_TEXT,
 } from './constants.js'
-import type { GarminCatalogMailInput, InviteMailInput, InviteRequestMailInput, MailContent, MailLayout } from './mailTemplates.types.js'
+import type { GarminCatalogMailInput, InstallMailInput, InviteMailInput, InviteRequestMailInput, MailContent, MailLayout } from './mailTemplates.types.js'
 
 export function escapeHtml(value: string): string {
   return value
@@ -77,6 +80,7 @@ ${paragraph(`font-family:${MAIL_FONT_DISPLAY};font-weight:800;font-size:26px;lin
 ${intro}
 ${input.card ?? ''}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 28px 0"><tr><td align="center" bgcolor="${C.accent}" style="border-radius:10px;background:${C.accent}"><a href="${escapeHtml(input.button.href)}" style="display:inline-block;padding:13px 22px;border-radius:10px;font-family:${MAIL_FONT_BODY};font-weight:700;font-size:15px;line-height:1.2;color:${C.accentText};text-decoration:none">${escapeHtml(input.button.label)}</a></td></tr></table>
+${input.after ?? ''}
 ${linkLine}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:26px"><tr><td style="border-top:1px solid ${C.line};padding-top:14px;font-size:12px;line-height:1.5;color:${C.muted}">${escapeHtml(input.footer)}${host}</td></tr></table>
 </td></tr></table>
@@ -125,6 +129,26 @@ export function resetPasswordMail(link: string): MailContent {
   }
 }
 
+function codeCard(code: string): string {
+  const copy = MAIL_COPY.installCode
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0 0 0;background:${C.card};border:1px solid ${C.line};border-radius:14px"><tr><td style="padding:16px">
+${paragraph(`font-family:${MAIL_FONT_DISPLAY};font-weight:700;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:${C.muted}`, escapeHtml(copy.label))}
+${paragraph(`margin:6px 0 4px 0;font-family:${MAIL_FONT_MONO};font-weight:700;font-size:28px;letter-spacing:0.08em;color:${C.accent}`, escapeHtml(code))}
+${paragraph(`font-size:13px;color:${C.muted}`, escapeHtml(copy.hint))}
+</td></tr></table>`
+}
+
+function step(number: number, title: string, text: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:24px 0 0 0"><tr>
+<td width="26" valign="top" style="width:26px;height:26px;border-radius:13px;border:1px solid ${C.tileLine};text-align:center;font-family:${MAIL_FONT_DISPLAY};font-weight:800;font-size:12px;line-height:26px;color:${C.accent}">${number}</td>
+<td style="padding-left:12px">${paragraph(`font-weight:700;color:${C.text}`, escapeHtml(title))}${paragraph(`font-size:14px;color:${C.body}`, escapeHtml(text))}</td>
+</tr></table>`
+}
+
+function secondaryButton(label: string, href: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0 24px 38px"><tr><td align="center" style="border-radius:10px;border:1px solid ${C.tileLine}"><a href="${escapeHtml(href)}" style="display:inline-block;padding:12px 20px;border-radius:10px;font-family:${MAIL_FONT_BODY};font-weight:700;font-size:15px;line-height:1.2;color:${C.text};text-decoration:none">${escapeHtml(label)}</a></td></tr></table>`
+}
+
 export function inviteMail(input: InviteMailInput): MailContent {
   const copy = MAIL_COPY.invite
   return {
@@ -135,9 +159,29 @@ export function inviteMail(input: InviteMailInput): MailContent {
       eyebrow: copy.eyebrow,
       title: escapeHtml(`Oi, ${input.name}! ${input.inviter} te convidou.`),
       intro: copy.body,
-      card: cardRows(copy.rows),
-      button: { label: copy.button, href: input.link },
+      card: codeCard(input.installCode) + step(1, copy.installStep, copy.installText),
+      button: { label: copy.installButton, href: input.installLink },
+      after: step(2, copy.accountStep, copy.accountText) + secondaryButton(copy.button, input.link),
       linkLine: `${copy.linkHint} ${linkSpan(input.link)}`,
+      footer: copy.footer,
+      showHost: true,
+    }),
+  }
+}
+
+export function installMail(input: InstallMailInput): MailContent {
+  const copy = MAIL_COPY.install
+  return {
+    subject: MAIL_INSTALL_SUBJECT,
+    text: INSTALL_MESSAGE(input.name, input.installCode, input.installLink),
+    html: layout({
+      preheader: `Seu código de instalação: ${input.installCode}`,
+      eyebrow: copy.eyebrow,
+      title: escapeHtml(`Oi, ${input.name}! Aqui está o seu código.`),
+      intro: copy.body,
+      card: codeCard(input.installCode),
+      button: { label: copy.button, href: input.installLink },
+      linkLine: `${MAIL_LINK_HINT} ${linkSpan(input.installLink)}`,
       footer: copy.footer,
       showHost: true,
     }),

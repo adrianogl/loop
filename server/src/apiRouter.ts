@@ -1,3 +1,4 @@
+import { installRoute } from './installRoutes.js'
 import { inviteRequestActionRoute, inviteRequestRoute } from './inviteRequestRoutes.js'
 import {
   changePasswordRoute,
@@ -76,6 +77,7 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   'admin/invite-requests/action': { POST: (request, sql) => inviteRequestActionRoute(request, sql) },
   'admin/users': { DELETE: (request, sql) => adminDeleteUserRoute(request, sql) },
   'invites/preview': { GET: (request, sql) => invitePreviewRoute(request, sql) },
+  install: { POST: (request, sql) => installRoute(request, sql) },
   'weekly-email': { POST: (request, sql) => weeklyEmailRoute(request, sql) },
   'plan-change-email': { POST: (request, sql) => planChangeEmailRoute(request, sql) },
 }

@@ -11,6 +11,7 @@ export interface MailLayout {
   intro?: string
   card?: string
   button: { label: string; href: string }
+  after?: string
   linkLine?: string
   footer: string
   showHost: boolean
@@ -20,7 +21,15 @@ export interface InviteMailInput {
   name: string
   inviter: string
   link: string
+  installCode: string
+  installLink: string
   message: string
+}
+
+export interface InstallMailInput {
+  name: string
+  installCode: string
+  installLink: string
 }
 
 export interface GarminCatalogChange {
