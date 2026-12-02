@@ -46,4 +46,4 @@ NOTES=$(git log "$LAST_TAG"..HEAD --no-merges --format='%s' -- "${APP_PATHS[@]}"
 python3 -I scripts/release_version_file.py --version "$VERSION" --build "$BUILD" --app-changed "$APP_CHANGED" --notes "$NOTES" --out server/landing/versao.json
 sed -i '' -E "s/^Versão atual: \`[^\`]*\`/Versão atual: \`$VERSION\`/" README.md
 
-echo "project.yml, README.md e server/landing/versao.json atualizados. Commit: chore(release): v$VERSION · tag: v$VERSION · depois: vercel deploy --prod"
+echo "project.yml, README.md e server/landing/versao.json atualizados. Commit: chore(release): v$VERSION · tag: v$VERSION · depois: npm --prefix server run deploy"
