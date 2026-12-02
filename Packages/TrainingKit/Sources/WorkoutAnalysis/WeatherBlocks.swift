@@ -9,7 +9,7 @@ public func adjustForWeather(_ blocks: [WorkoutBlock], effect: WeatherEffect?, i
         let included = block.kind == .active ? min(max(includedHeat, 0), max(factor, 0)) : 0
         guard block.status == .slower, case let .speed(low, high)? = block.prescribed?.target,
               let speed = block.avgSpeed.map({ WeatherAdjustment.mildSpeed($0, factor: adjusted.conditionsFactor - included) }),
-              speed >= low, high <= 0 || speed <= high else { return adjusted }
+              speedStatus(speed, low: low, high: high) == .inTarget else { return adjusted }
         adjusted.status = .inTarget
         adjusted.weatherRescued = true
         return adjusted

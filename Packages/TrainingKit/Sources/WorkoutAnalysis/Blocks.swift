@@ -48,7 +48,21 @@ public func buildBlocks(_ structure: WorkoutStructure, zones: HeartRateZones?) -
     for remaining in expected[cursor...] {
         blocks.append(block(for: remaining, laps: [], labeler: &labeler, zones: zones))
     }
-    return blocks
+    return relaxTrailingRecovery(blocks, zones: zones)
+}
+
+func isTrailingRecovery(_ blocks: [WorkoutBlock], at position: Int) -> Bool {
+    guard blocks[position].kind == .recovery, blocks[position].prescribed != nil else { return false }
+    return !blocks[(position + 1)...].contains { $0.prescribed != nil && ($0.kind == .active || $0.kind == .cooldown) }
+}
+
+private func relaxTrailingRecovery(_ blocks: [WorkoutBlock], zones: HeartRateZones?) -> [WorkoutBlock] {
+    blocks.indices.map { position in
+        var block = blocks[position]
+        guard block.status == .incomplete, isTrailingRecovery(blocks, at: position), let step = block.prescribed else { return block }
+        block.status = targetStatus(step.target, avgSpeed: block.avgSpeed, avgHeartRate: block.avgHeartRate, zones: zones)
+        return block
+    }
 }
 
 private struct BlockLabeler {
@@ -250,9 +264,7 @@ func targetStatus(_ target: StepTarget, avgSpeed: Double?, avgHeartRate: Int?, z
         return .noTarget
     case let .speed(low, high):
         guard let avgSpeed else { return .noTarget }
-        if high > 0, avgSpeed > high { return .faster }
-        if avgSpeed < low { return .slower }
-        return .inTarget
+        return speedStatus(avgSpeed, low: low, high: high)
     case let .heartRateBpm(low, high):
         return heartRateStatus(avgHeartRate, low: Double(low), high: high > 0 ? Double(high) : nil)
     case let .heartRatePercentMax(low, high):
@@ -263,6 +275,18 @@ func targetStatus(_ target: StepTarget, avgSpeed: Double?, avgHeartRate: Int?, z
         let high = number < floors.count ? Double(floors[number] - 1) : nil
         return heartRateStatus(avgHeartRate, low: Double(floors[number - 1]), high: high)
     }
+}
+
+func speedStatus(_ speed: Double, low: Double, high: Double) -> BlockStatus {
+    guard speed > 0 else { return low > 0 ? .slower : .inTarget }
+    let pace = displayedPace(speed)
+    if high > 0, pace < displayedPace(high) { return .faster }
+    if low > 0, pace > displayedPace(low) { return .slower }
+    return .inTarget
+}
+
+private func displayedPace(_ speed: Double) -> Double {
+    (AnalysisConstants.metersPerKilometer / speed).rounded()
 }
 
 private func heartRateStatus(_ heartRate: Int?, low: Double, high: Double?) -> BlockStatus {
