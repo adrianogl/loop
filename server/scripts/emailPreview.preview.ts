@@ -1,6 +1,6 @@
 import { it } from 'vitest'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { inviteMail, inviteRequestMail, resetPasswordMail, verifyEmailMail } from '../src/mailTemplates.js'
+import { installMail, inviteMail, inviteRequestMail, resetPasswordMail, verifyEmailMail } from '../src/mailTemplates.js'
 
 const OUTPUT_DIR = new URL('../.email-preview/', import.meta.url)
 const BASE = 'https://training.aglv.dev'
@@ -12,8 +12,11 @@ const previews = {
     name: 'Marina',
     inviter: 'Adriano',
     link: `${BASE}/convite?c=exemplo`,
+    installCode: 'TRN-4K7Q-M2',
+    installLink: `${BASE}/instalar?codigo=TRN-4K7Q-M2`,
     message: 'Oi, Marina! Adriano te convidou.',
   }),
+  instalacao: installMail({ name: 'Marina', installCode: 'TRN-4K7Q-M2', installLink: `${BASE}/instalar?codigo=TRN-4K7Q-M2` }),
   'pedido-de-convite': inviteRequestMail({
     name: 'Marina Souza',
     email: 'marina@exemplo.com',

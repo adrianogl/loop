@@ -22,6 +22,15 @@ enum InvitesText {
         }
     }
 
+    static func downloads(_ invite: AdminInvite) -> String? {
+        guard let count = invite.downloads, invite.status != .canceled else { return nil }
+        switch count {
+        case 0: return C.noDownloads
+        case 1: return C.downloadsOne
+        default: return String(format: C.downloadsFormat, count)
+        }
+    }
+
     static func status(_ status: InviteStatus) -> String {
         switch status {
         case .pending: C.pendingStatus

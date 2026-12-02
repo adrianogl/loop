@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+SERVIDOR="$(cd "$(dirname "$0")/.." && pwd)"
+ORIGEM="${TRAINING_IPA:-$HOME/.config/training-sync/ipa/trAIning.ipa}"
+TOKEN_ARQUIVO="${TRAINING_BLOB_TOKEN_FILE:-$HOME/.config/training-sync/blob-token}"
+rm -f "${SERVIDOR:?}/landing/trAIning.ipa"
+if [ ! -f "$ORIGEM" ]; then
+  echo "Sem $ORIGEM. Rode scripts/gerar-ipa.sh para publicar o app novo." >&2
+  exit 0
+fi
+if [ -z "${BLOB_READ_WRITE_TOKEN:-}" ]; then
+  if [ ! -f "$TOKEN_ARQUIVO" ]; then
+    echo "Sem BLOB_READ_WRITE_TOKEN nem $TOKEN_ARQUIVO. O .ipa não foi enviado." >&2
+    exit 1
+  fi
+  BLOB_READ_WRITE_TOKEN="$(cat "$TOKEN_ARQUIVO")"
+  export BLOB_READ_WRITE_TOKEN
+fi
+PLIST="$(mktemp)"
+trap 'rm -f "$PLIST"' EXIT
+unzip -p "$ORIGEM" 'Payload/trAIning.app/Info.plist' > "$PLIST"
+VERSAO="$(plutil -extract CFBundleShortVersionString raw "$PLIST")"
+node "$SERVIDOR/scripts/upload-ipa.mjs" "$ORIGEM" "$VERSAO"

@@ -82,6 +82,6 @@ export function inviteRequestActionRoute(request: Request, sql: Sql, env: AuthEn
     const channel = env.mailer === undefined ? 'link' : 'email'
     const created = await createInvite(sql, { name: found.name, email: found.email, channel }, admin.id, now)
     await handleRequest(sql, id, 'invited', now)
-    return deliver(env, admin, created.invite, created.token)
+    return deliver(env, admin, created)
   })
 }

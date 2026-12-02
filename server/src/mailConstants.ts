@@ -4,6 +4,7 @@ export const MAIL_FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap'
 export const MAIL_FONT_DISPLAY = "Archivo,'Arial Black',Arial,sans-serif"
 export const MAIL_FONT_BODY = 'Inter,Arial,sans-serif'
+export const MAIL_FONT_MONO = "'SF Mono',Menlo,Consolas,'Courier New',monospace"
 export const MAIL_COLORS = {
   page: '#07080a',
   text: '#f2f2f0',
@@ -38,15 +39,25 @@ export const MAIL_COPY = {
   },
   invite: {
     eyebrow: 'Convite',
-    body: 'O trAIning lê os dados da sua Garmin e mostra a prontidão do dia, a análise dos treinos e a previsão das provas.',
-    rows: [
-      ['Prontidão', 'de 0 a 100, toda manhã'],
-      ['Treinos', 'nota e análise de cada corrida'],
-      ['Provas', 'previsão e estratégia km a km'],
-    ],
+    body: 'O trAIning lê os dados da sua Garmin e mostra a prontidão do dia, a análise dos treinos e a previsão das provas. O app é só para iPhone e ainda não está na App Store: você instala pelo computador, com o código abaixo.',
+    installStep: 'Instale o app',
+    installText: 'A página mostra o passo a passo e libera o download com o código.',
+    installButton: 'Instalar o trAIning',
+    accountStep: 'Crie a sua conta',
+    accountText: 'Abra este botão no iPhone, já com o app instalado. Este link vale 7 dias.',
     button: 'Criar minha conta',
-    linkHint: 'O convite vale por 7 dias. Link:',
+    linkHint: 'Link para criar a conta:',
     footer: 'Projeto pessoal, sem vínculo com a Garmin.',
+  },
+  install: {
+    eyebrow: 'Instalação',
+    body: 'Use este código na página de instalação para baixar o trAIning, inclusive as versões novas. O código anterior deixou de valer.',
+    button: 'Instalar o trAIning',
+    footer: 'Projeto pessoal, sem vínculo com a Garmin.',
+  },
+  installCode: {
+    label: 'Seu código de instalação',
+    hint: 'Vale enquanto o convite estiver ativo, também para versões novas.',
   },
   inviteRequest: {
     preheader: 'Alguém pediu um convite para o trAIning.',

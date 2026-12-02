@@ -161,14 +161,14 @@ Depois de cada instalação, o script abre o app em segundo plano (`xcrun device
 
 ### Instalar em iPhone de outra pessoa (sideload)
 
-Sem conta paga de desenvolvedor, a outra pessoa instala o `.ipa` pelo Sideloadly, assinando com a Apple ID dela. A validade é a mesma: 7 dias, e o aviso de vencimento do app funciona igual. O passo a passo para quem instala está em [training.aglv.dev/instalar](https://training.aglv.dev/instalar).
+Sem conta paga de desenvolvedor, a outra pessoa instala o `.ipa` pelo Sideloadly, assinando com a Apple ID dela. O download é só por convite: o e-mail do convite traz um código de instalação, e a página pede esse código antes de liberar o arquivo. A validade é a mesma: 7 dias, e o aviso de vencimento do app funciona igual. O passo a passo para quem instala está em [training.aglv.dev/instalar](https://training.aglv.dev/instalar).
 
 ```bash
 scripts/gerar-ipa.sh                 # compila Release sem assinatura e grava ~/.config/training-sync/ipa/trAIning.ipa
-npm --prefix server run deploy       # copia o .ipa para a landing (/trAIning.ipa) e publica
+npm --prefix server run deploy       # envia o .ipa ao Vercel Blob privado (ipa/trAIning-X.Y.Z.ipa) e publica
 ```
 
-O `.ipa` não entra no git. Gere de novo a cada release, antes do deploy.
+O `.ipa` não entra no git nem na pasta pública. O deploy lê o token do Blob de `~/.config/training-sync/blob-token` e pula o envio se a versão já estiver lá. Gere de novo a cada release, antes do deploy.
 
 ### Simulador
 

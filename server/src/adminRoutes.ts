@@ -1,12 +1,14 @@
 import { adminOverview, adminUsers } from './adminStats.js'
 import { accountIdFromAuthorization } from './auth.js'
 import { authEnvFromProcess, isAdmin } from './authRoutes.js'
-import { inviteMail } from './mailTemplates.js'
-import { EMAIL_MAX_LENGTH, EMAIL_PATTERN, INVITE_CHANNELS, INVITE_MESSAGE, INVITE_PATH, INVITE_QUERY, NAME_MAX_LENGTH } from './constants.js'
+import { installLink } from './installCodes.js'
+import { installMail, inviteMail } from './mailTemplates.js'
+import { EMAIL_MAX_LENGTH, EMAIL_PATTERN, INSTALL_MESSAGE, INVITE_CHANNELS, INVITE_MESSAGE, INVITE_PATH, INVITE_QUERY, NAME_MAX_LENGTH } from './constants.js'
 import { dataKeyFromEnv } from './cipher.js'
 import type { Sql } from './db.js'
 import { pendingRequests } from './inviteRequests.js'
-import { cancelInvite, createInvite, inviteById, listInvites, pendingInvite, renewInvite } from './invites.js'
+import { cancelInvite, createInvite, inviteById, listInvites, pendingInvite, reissueInstallCode, renewInvite } from './invites.js'
+import type { IssuedInvite } from './invites.js'
 import type { AuthEnv, InviteChannel, InviteRow, User } from './types.js'
 import { findSession, userById } from './users.js'
 import { parseObject } from './validate.js'
@@ -46,17 +48,28 @@ function inviteLink(env: AuthEnv, token: string): string {
   return `${env.appUrl}${INVITE_PATH}?${INVITE_QUERY}=${token}`
 }
 
-export async function deliver(env: AuthEnv, admin: User, invite: InviteRow, token: string): Promise<Response> {
-  const link = inviteLink(env, token)
-  const message = INVITE_MESSAGE(invite.name, admin.name, link)
-  if (invite.channel === 'email' && invite.email !== null) {
-    if (env.mailer === undefined) {
-      return json(200, { invite, link, message, mailed: false })
-    }
-    await env.mailer.send({ to: invite.email, ...inviteMail({ name: invite.name, inviter: admin.name, link, message }) })
-    return json(200, { invite, link, message, mailed: true })
+export async function deliver(env: AuthEnv, admin: User, issued: IssuedInvite): Promise<Response> {
+  const { invite, installCode } = issued
+  const link = inviteLink(env, issued.token)
+  const install = installLink(env.appUrl, installCode)
+  const message = INVITE_MESSAGE(invite.name, admin.name, link, installCode, install)
+  const body = { invite, link, installCode, installLink: install, message }
+  if (invite.channel === 'email' && invite.email !== null && env.mailer !== undefined) {
+    await env.mailer.send({ to: invite.email, ...inviteMail({ name: invite.name, inviter: admin.name, link, installCode, installLink: install, message }) })
+    return json(200, { ...body, mailed: true })
   }
-  return json(200, { invite, link, message, mailed: false })
+  return json(200, { ...body, mailed: false })
+}
+
+async function deliverInstall(env: AuthEnv, invite: InviteRow, installCode: string): Promise<Response> {
+  const install = installLink(env.appUrl, installCode)
+  const message = INSTALL_MESSAGE(invite.name, installCode, install)
+  const body = { invite, link: install, installCode, installLink: install, message }
+  if (invite.email !== null && env.mailer !== undefined) {
+    await env.mailer.send({ to: invite.email, ...installMail({ name: invite.name, installCode, installLink: install }) })
+    return json(200, { ...body, mailed: true })
+  }
+  return json(200, { ...body, mailed: false })
 }
 
 export function adminOverviewRoute(request: Request, sql: Sql, env: AuthEnv = authEnvFromProcess(), dataKey: Buffer | undefined = dataKeyFromEnv(process.env)): Promise<Response> {
@@ -93,7 +106,7 @@ export function adminCreateInviteRoute(request: Request, sql: Sql, env: AuthEnv 
       return failure(503, 'mail_unavailable')
     }
     const created = await createInvite(sql, { name, email, channel: channel as InviteChannel }, admin.id, env.now())
-    return deliver(env, admin, created.invite, created.token)
+    return deliver(env, admin, created)
   })
 }
 
@@ -112,7 +125,11 @@ export function adminInviteActionRoute(request: Request, sql: Sql, env: AuthEnv 
     }
     if (action === 'renew') {
       const renewed = await renewInvite(sql, id, now)
-      return renewed === undefined ? failure(409, 'already_accepted') : deliver(env, admin, renewed.invite, renewed.token)
+      return renewed === undefined ? failure(409, 'already_accepted') : deliver(env, admin, renewed)
+    }
+    if (action === 'install') {
+      const reissued = await reissueInstallCode(sql, id, now)
+      return reissued === undefined ? failure(409, 'not_accepted') : deliverInstall(env, reissued.invite, reissued.installCode)
     }
     return failure(400, 'invalid_action')
   })

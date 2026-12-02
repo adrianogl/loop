@@ -104,6 +104,9 @@ struct InvitesView: View {
                     if invite.status != .accepted {
                         Button(C.renewAction) { Task { await model.renew(invite) } }
                     }
+                    if invite.status == .accepted {
+                        Button(C.installCodeAction) { Task { await model.sendInstallCode(invite) } }
+                    }
                     if invite.status == .pending {
                         Button(C.cancelAction, role: .destructive) { Task { await model.cancel(invite) } }
                     }
@@ -111,7 +114,7 @@ struct InvitesView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(invite.name).font(.body.weight(.semibold)).foregroundStyle(BrandColors.text)
-                            Text("\(invite.channel.title) · \(InvitesText.detail(invite))").font(.caption).foregroundStyle(BrandColors.dim)
+                            Text(([invite.channel.title, InvitesText.detail(invite)] + [InvitesText.downloads(invite)].compactMap { $0 }).joined(separator: " · ")).font(.caption).foregroundStyle(BrandColors.dim)
                         }
                         Spacer()
                         Text(InvitesText.status(invite.status))
@@ -119,7 +122,6 @@ struct InvitesView: View {
                             .foregroundStyle(InvitesText.tint(invite.status))
                     }
                 }
-                .disabled(invite.status == .accepted)
             }
         } header: {
             DSSectionTitle(C.invitesTitle)

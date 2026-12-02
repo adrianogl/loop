@@ -27,6 +27,10 @@ import RemoteSync
         _ = await deliver { try await $0.renewInvite(id: invite.id) }
     }
 
+    func sendInstallCode(_ invite: AdminInvite) async {
+        _ = await deliver { try await $0.sendInstallCode(id: invite.id) }
+    }
+
     func invite(_ request: AdminInviteRequest) async {
         _ = await deliver { try await $0.inviteFromRequest(id: request.id) }
     }

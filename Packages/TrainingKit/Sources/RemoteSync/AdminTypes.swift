@@ -49,8 +49,10 @@ public struct AdminInvite: Codable, Equatable, Sendable, Identifiable {
     public var createdAt: Date
     public var expiresAt: Date
     public var acceptedAt: Date?
+    public var downloads: Int?
+    public var lastDownloadAt: Date?
 
-    public init(id: String, name: String, email: String?, channel: InviteChannel, status: InviteStatus, createdAt: Date, expiresAt: Date, acceptedAt: Date?) {
+    public init(id: String, name: String, email: String?, channel: InviteChannel, status: InviteStatus, createdAt: Date, expiresAt: Date, acceptedAt: Date?, downloads: Int? = nil, lastDownloadAt: Date? = nil) {
         self.id = id
         self.name = name
         self.email = email
@@ -59,6 +61,8 @@ public struct AdminInvite: Codable, Equatable, Sendable, Identifiable {
         self.createdAt = createdAt
         self.expiresAt = expiresAt
         self.acceptedAt = acceptedAt
+        self.downloads = downloads
+        self.lastDownloadAt = lastDownloadAt
     }
 }
 
@@ -99,12 +103,14 @@ public struct InviteDelivery: Codable, Equatable, Sendable {
     public var link: String
     public var message: String
     public var mailed: Bool
+    public var installCode: String?
 
-    public init(invite: AdminInvite, link: String, message: String, mailed: Bool) {
+    public init(invite: AdminInvite, link: String, message: String, mailed: Bool, installCode: String? = nil) {
         self.invite = invite
         self.link = link
         self.message = message
         self.mailed = mailed
+        self.installCode = installCode
     }
 }
 

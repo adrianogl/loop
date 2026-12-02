@@ -219,6 +219,19 @@ export interface InviteRow {
   createdAt: string
   expiresAt: string
   acceptedAt: string | null
+  downloads: number
+  lastDownloadAt: string | null
+}
+
+export interface IpaFile {
+  pathname: string
+  version: string
+  bytes: number
+}
+
+export interface IpaStore {
+  latest: () => Promise<IpaFile | undefined>
+  signedUrl: (pathname: string, validUntil: number) => Promise<string>
 }
 
 export interface InviteInput {
