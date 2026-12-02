@@ -15,6 +15,23 @@ enum TrainerWeekItem: Identifiable {
         case .done(let row): "feito-\(row.activityId)"
         }
     }
+
+    var dayIso: String {
+        switch self {
+        case .planned(let row), .plannedDone(let row, _): row.workout.day.iso
+        case .done(let row): row.dayIso
+        }
+    }
+}
+
+struct TrainerUpNext: Equatable {
+    let next: TrainerDayRow
+    let following: TrainerDayRow?
+}
+
+struct TrainerWeekSplit {
+    let past: [TrainerWeekItem]
+    let upcoming: [TrainerWeekItem]
 }
 
 enum TrainerRoute: Hashable, Codable {
@@ -23,6 +40,7 @@ enum TrainerRoute: Hashable, Codable {
     case changes
     case strength
     case cycle
+    case goal
     case strengthDay(String, UUID)
 }
 

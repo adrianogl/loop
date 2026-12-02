@@ -13,48 +13,15 @@ extension TrainerText {
     static let scoreboardWeeks = "Semanas"
     static let todayRestDay = "Folga hoje"
     static let todayDone = "feito ✓"
-    static let minus = "−"
-
-    static func scoreboardTitle(_ week: Int) -> String { "Placar · semana \(week)" }
-
-    static func scoreboardKilometers(_ board: TrainerScoreboard) -> String {
-        "\(kilometersNumber(board.doneMeters))/\(kilometersNumber(board.plannedMeters)) km"
-    }
 
     static func scoreboardQuality(_ board: TrainerScoreboard) -> String? {
         board.qualityTotal > 0 ? "\(board.qualityOnTarget) de \(board.qualityTotal) no alvo" : nil
-    }
-
-    static func scoreboardQualityShort(_ board: TrainerScoreboard) -> String? {
-        board.qualityTotal > 0 ? "\(board.qualityOnTarget)/\(board.qualityTotal) no alvo" : nil
     }
 
     static func scoreboardLong(_ board: TrainerScoreboard) -> String? {
         guard let closed = board.longClosed else { return nil }
         let mode = board.longBlocks ? "em blocos" : "contínuo"
         return "Longão \(mode) \(closed ? "fechou" : "não fechou")"
-    }
-
-    static func predictionDelta(_ seconds: Double) -> String {
-        let rounded = Int(seconds.rounded())
-        let sign = rounded < 0 ? minus : "+"
-        let value = abs(rounded)
-        return value >= 120 ? "\(sign)\(WorkoutFormat.clock(Double(value)))" : "\(sign)\(value) s"
-    }
-
-    static func scoreboardPrediction(_ board: TrainerScoreboard) -> String? {
-        guard let seconds = board.predictionDeltaSeconds, let meters = board.predictionMeters else { return nil }
-        let label = meters >= 10_000 ? "\(Int((meters / TrainerConstants.metersPerKilometer).rounded())) km" : distance(meters)
-        return "\(predictionDelta(seconds)) previsão \(label)"
-    }
-
-    static func scoreboardRow(_ board: TrainerScoreboard) -> String {
-        [
-            "S\(board.weekIndex)", scoreboardKilometers(board), scoreboardQualityShort(board),
-            board.predictionDeltaSeconds.map(predictionDelta),
-        ]
-        .compactMap { $0 }
-        .joined(separator: " · ")
     }
 
     static func compareSummaryKilometers(_ week: TrainerComparisonWeek) -> String {

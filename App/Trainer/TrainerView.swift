@@ -8,6 +8,7 @@ struct TrainerView: View {
     @State private var showsNewPlan = false
     @State private var toggledWeeks: Set<String> = []
     @State private var highlightedWeek: String?
+    @State private var showsPastWeeks = false
     @State private var adjust: TrainerAdjustEntry?
     @AppStorage(TrainerMFITConstants.keptDefaultsKey, store: AccountScope.current.defaults) private var keptSwaps = ""
 
@@ -101,6 +102,9 @@ struct TrainerView: View {
 
     @ViewBuilder
     private func weekContent(_ plan: TrainerPlan, proxy: ScrollViewProxy) -> some View {
+        if let upNext = model.upNext {
+            TrainerUpNextCard(upNext: upNext, today: model.currentDay)
+        }
         if let swap = model.legSwapSuggestion(kept: Set(keptSwaps.split(separator: ",").map(String.init))) {
             TrainerLegSwapCard(swap: swap) {
                 model.applyLegSwap(swap)
@@ -116,7 +120,7 @@ struct TrainerView: View {
         }
         let ended = model.cycleEnded
         TrainerPlanHeaderCard(
-            plan: plan, boards: model.scoreboards, cells: model.weekCells, weeksToTarget: model.weeksToTarget,
+            plan: plan, cells: model.weekCells, weeksToTarget: model.weeksToTarget,
             weekProgress: TrainerText.weekProgress(index: model.currentWeekIndex, total: plan.weeks.count),
             onToggleLight: { start in adjust = TrainerAdjustEntry(day: start, chip: .lighterWeek) },
             onSelect: { start in select(start, proxy: proxy) },
@@ -155,8 +159,15 @@ struct TrainerView: View {
     @ViewBuilder
     private func planBody(_ plan: TrainerPlan) -> some View {
         DSSectionTitle(TrainerText.upcoming).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-        ForEach(model.weekGroups) { group in
-            weekSection(group)
+        let groups = model.weekGroups
+        let upNext = model.upNext
+        let collapse = TrainerUpNextFinder.collapseDay(upNext: upNext, today: model.currentDay)
+        ForEach(groups.filter { !$0.isPast }) { group in
+            weekSection(group, collapseBefore: group.isCurrent ? collapse : nil, nextId: upNext?.next.id)
+        }
+        let past = Array(groups.filter(\.isPast).reversed())
+        if !past.isEmpty {
+            pastWeeks(past, boards: model.scoreboards)
         }
         if model.saveFailed {
             DSNotice(tone: .error, text: TrainerText.saveError)
@@ -194,6 +205,7 @@ struct TrainerView: View {
 
     private func reveal(_ start: Day, proxy: ScrollViewProxy) {
         guard let group = model.weekGroups.first(where: { $0.start == start }) else { return }
+        if group.isPast { showsPastWeeks = true }
         setOpen(group, true)
         withAnimation { proxy.scrollTo(group.id, anchor: .top) }
         highlightedWeek = group.id
@@ -203,7 +215,32 @@ struct TrainerView: View {
         }
     }
 
-    private func weekSection(_ group: TrainerWeekGroup) -> some View {
+    private func pastWeeks(_ groups: [TrainerWeekGroup], boards: [TrainerScoreboard]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Divider().padding(.top, DSSpacing.s2)
+            Button { withAnimation { showsPastWeeks.toggle() } } label: {
+                HStack(spacing: 6) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(TrainerUpNextConstants.pastWeeksTitle).font(.subheadline).foregroundStyle(BrandColors.text)
+                        Text(TrainerUpNextText.pastWeeksCaption(groups.count)).font(.caption).foregroundStyle(BrandColors.dim)
+                    }
+                    Spacer()
+                    CardDisclosure(expanded: showsPastWeeks)
+                }
+                .padding(.horizontal, TrainerConstants.weekGroupPadding + 2)
+                .padding(.vertical, TrainerConstants.weekGroupPadding)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if showsPastWeeks {
+                ForEach(groups) { group in
+                    weekSection(group, board: boards.first { $0.start == group.start })
+                }
+            }
+        }
+    }
+
+    private func weekSection(_ group: TrainerWeekGroup, collapseBefore: Day? = nil, nextId: String? = nil, board: TrainerScoreboard? = nil) -> some View {
         let open = isOpen(group)
         return VStack(alignment: .leading, spacing: 6) {
             Button { setOpen(group, !open) } label: {
@@ -214,6 +251,14 @@ struct TrainerView: View {
                         CardDisclosure(expanded: open)
                     }
                     TrainerWeekSummary(group: group)
+                    if let board {
+                        if let line = TrainerUpNextText.scoreboardLine(board) {
+                            Text(line).font(.caption).foregroundStyle(BrandColors.neutralText)
+                        }
+                        if let long = TrainerText.scoreboardLong(board) {
+                            Text(long).font(.caption).foregroundStyle(board.longClosed == true ? BrandColors.accent : BrandColors.attention)
+                        }
+                    }
                 }
                 .padding(.horizontal, 2)
                 .contentShape(Rectangle())
@@ -225,7 +270,7 @@ struct TrainerView: View {
                 }
             }
             if open {
-                TrainerWeekRows(group: group, currentDay: model.currentDay)
+                TrainerWeekRows(group: group, currentDay: model.currentDay, collapseBefore: collapseBefore, nextId: nextId)
             }
         }
         .padding(TrainerConstants.weekGroupPadding)
@@ -244,6 +289,7 @@ struct TrainerDestinations: ViewModifier {
             case .changes: TrainerChangesView()
             case .strength: TrainerStrengthView()
             case .cycle: TrainerCycleView()
+            case .goal: TrainerGoalView()
             case .strengthDay(let iso, let id): TrainerStrengthWorkoutView(iso: iso, sessionId: id)
             }
         }

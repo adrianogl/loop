@@ -42,9 +42,11 @@ struct TrainerDayLineView: View {
 struct TrainerDayRowView: View {
     let row: TrainerDayRow
     let isToday: Bool
+    var isNext = false
 
     var body: some View {
         let workout = row.workout
+        let highlighted = isToday || isNext
         let shape = RoundedRectangle(cornerRadius: TrainerConstants.dayRowCorner, style: .continuous)
         VStack(alignment: .leading, spacing: 10) {
             summary(row)
@@ -57,12 +59,12 @@ struct TrainerDayRowView: View {
             }
         }
         .padding(BrandConstants.cardPadding)
-        .background(isToday ? BrandColors.accentGlow : BrandColors.card, in: shape)
+        .background(highlighted ? BrandColors.accentGlow : BrandColors.card, in: shape)
         .overlay {
             if row.isChanged {
                 shape.strokeBorder(BrandColors.attention.opacity(0.7), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
             } else {
-                shape.strokeBorder(isToday ? BrandColors.accent.opacity(0.6) : BrandColors.cardBorder, lineWidth: 1)
+                shape.strokeBorder(highlighted ? BrandColors.accent.opacity(0.6) : BrandColors.cardBorder, lineWidth: 1)
             }
         }
         .opacity(workout.kind == .off ? 0.55 : 1)
@@ -86,7 +88,9 @@ struct TrainerDayRowView: View {
                 TrainerDayLineView(line: TrainerText.dayLine(workout, longStage: row.longStage, estimate: row.estimate, postponed: row.postponed), titleFont: .subheadline)
             }
             Spacer(minLength: 6)
-            if let status = TrainerText.status(for: row) {
+            if isNext {
+                TrainerNextPill()
+            } else if let status = TrainerText.status(for: row) {
                 Text(status.text)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(TrainerConstants.color(for: status.tone))
