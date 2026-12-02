@@ -71,6 +71,8 @@ As zonas de corrida do app partem do limiar vigente (ver "Limiar e FC máxima"):
 | Volta cheia | pelo menos 500 m | `fullLapMinimumDistance` |
 | Regras de volta | só em bloco ativo com pelo menos 3 voltas cheias | `minimumFullLaps` |
 | Bloco completo | 95% do prescrito | `completionRatio` |
+| Recuperação final | a recuperação depois do último bloco ativo, sem desaquecimento prescrito depois, não conta como incompleta nem como não feita: o treino já acabou | `isTrailingRecovery` |
+| Alvo de ritmo | compara o pace em s/km arredondado para o segundo inteiro, igual à tela. Um bloco que aparece "4:00" com alvo de 4:00 a 4:06 fica no alvo | `speedStatus` |
 
 Testes: `WorkoutAnalysisTests/BlocksTests.swift`, `KilometersTests.swift`, `ContinuityTests.swift`.
 
@@ -85,7 +87,7 @@ Arquivo: `WorkoutAnalysis/Assessment.swift`. Constantes: `WorkoutAnalysis/Analys
 | FC menor que antes | bom | mesmo bloco do treino anterior, FC 3 bpm menor com velocidade dentro de 2% |
 | Boa recuperação | bom | FC cai pelo menos 25 bpm do pico do bloco até a média da recuperação |
 | Fora do alvo | corrigir | bloco mais rápido, mais lento, acima ou abaixo do alvo |
-| Incompleto | corrigir | bloco abaixo de 95% do prescrito, ou não feito |
+| Incompleto | corrigir | bloco abaixo de 95% do prescrito, ou não feito. A recuperação final fica de fora (ver Blocos) |
 | Perda de ritmo | corrigir | última volta pelo menos 8 s/km mais lenta que a mediana das voltas do bloco, no equivalente no plano; se houve desnível, cita a subida da última volta |
 | Ritmo mais lento nas subidas | esperado | km seguidos em que a subida deixou o ritmo pelo menos 3 s/km mais lento que o equivalente no plano |
 | Ritmo mais lento pelo calor ou pelo frio | esperado | bloco com alvo de ritmo que ficou no alvo pelo equivalente em clima ameno (ver Temperatura) |
@@ -280,7 +282,7 @@ A nota só aparece quando o treino tem tudo o que pode ter (`ScoreReadiness`): o
 
 Quando falta alguma parte (sem prescrição, sem FC, sem zonas ou sem treino igual para comparar), a nota é calculada com as partes que existem e vai no máximo a 95 (`incompleteScoreCap`). Só treino com as três partes chega a 100.
 
-A versão da nota está em `AnalysisConstants.scoreVersion` (4, desde vento, sol e adaptação ao calor). A chave guardada inclui o ajuste do clima de cada treino, então a nota é refeita quando o clima chega. Também inclui o calor que já estava no alvo do relógio, então a nota é refeita quando o registro do envio chega por sync. Testes: `WorkoutScoreTests.swift`, `RaceScoreTests.swift`, `ComparisonTests.swift`, `RaceDetectionTests.swift` (`RaceIndexTests`) e, no app, `ComparisonSelectionTests.swift`.
+A versão da nota está em `AnalysisConstants.scoreVersion` (5, desde o alvo de ritmo pelo segundo arredondado e a recuperação final). A chave guardada inclui o ajuste do clima de cada treino, então a nota é refeita quando o clima chega. Também inclui o calor que já estava no alvo do relógio, então a nota é refeita quando o registro do envio chega por sync. Testes: `WorkoutScoreTests.swift`, `RaceScoreTests.swift`, `ComparisonTests.swift`, `RaceDetectionTests.swift` (`RaceIndexTests`) e, no app, `ComparisonSelectionTests.swift`.
 
 ## Análise detalhada
 

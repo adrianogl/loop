@@ -212,7 +212,7 @@ private func blockOffTarget(_ blocks: [WorkoutBlock], day: [String: Double]) -> 
 
 private func stepIncomplete(_ blocks: [WorkoutBlock], context: AssessmentContext) -> [Finding] {
     blocks.enumerated().compactMap { position, block in
-        guard block.status == .incomplete || block.status == .notExecuted else { return nil }
+        guard block.status == .incomplete || block.status == .notExecuted, !isTrailingRecovery(blocks, at: position) else { return nil }
         var facts = [FindingFact.distance: block.distance, FindingFact.seconds: block.seconds]
         switch block.prescribed?.duration {
         case let .distance(meters): facts[FindingFact.targetDistance] = meters

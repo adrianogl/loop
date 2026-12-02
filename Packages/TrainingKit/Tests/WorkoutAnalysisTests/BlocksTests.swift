@@ -182,11 +182,11 @@ private let zones = HeartRateZones(floors: [100, 120, 140, 160, 175], maxHeartRa
 
 @Test func completionThresholdIsNinetyFivePercent() {
     let prescription = WorkoutPrescription(steps: [
-        PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: 1000), target: .open),
-        PrescribedStep(index: 1, intensity: .recovery, duration: .time(seconds: 100), target: .open),
+        PrescribedStep(index: 0, intensity: .recovery, duration: .time(seconds: 100), target: .open),
+        PrescribedStep(index: 1, intensity: .active, duration: .distance(meters: 1000), target: .open),
     ])
-    let complete = laps([(0, .active, 1, 240, 950), (1, .recovery, 1, 95, 200)])
-    let short = laps([(0, .active, 1, 240, 949), (1, .recovery, 1, 94, 200)])
+    let complete = laps([(0, .recovery, 1, 95, 200), (1, .active, 1, 240, 950)])
+    let short = laps([(0, .recovery, 1, 94, 200), (1, .active, 1, 240, 949)])
     #expect(buildBlocks(WorkoutStructure(prescription: prescription, laps: complete), zones: nil).map(\.status) == [.noTarget, .noTarget])
     #expect(buildBlocks(WorkoutStructure(prescription: prescription, laps: short), zones: nil).map(\.status) == [.incomplete, .incomplete])
 }
@@ -322,4 +322,53 @@ private func singleStepRepeat(lastRepMeters: Double) -> WorkoutStructure {
     #expect(blocks.map(\.label) == ["Tiro 1", "Recuperação 1", "Tiro 2", "Recuperação 2", "Tiro 3", "Recuperação 3"])
     #expect(blocks[1].seconds == 120 && blocks[1].distance == 300)
     #expect(buildBlocks(WorkoutStructure(prescription: prescription, laps: ending), zones: nil).last?.label == "Volta extra 1")
+}
+
+@Test func paceAtTargetEdgeCountsAsInTarget() {
+    let target = StepTarget.speed(low: 1000 / 246.0, high: 4.167)
+    func status(paceSeconds: Double) -> BlockStatus? {
+        buildBlocks(singleStep(target: target, seconds: paceSeconds, meters: 1000), zones: nil).first?.status
+    }
+    #expect(status(paceSeconds: 239.6) == .inTarget)
+    #expect(status(paceSeconds: 246.4) == .inTarget)
+    #expect(status(paceSeconds: 239.4) == .faster)
+    #expect(status(paceSeconds: 246.6) == .slower)
+}
+
+private func repeatsWithTrailingRecovery(cooldown: Bool, lastRecoverySeconds: Double) -> WorkoutStructure {
+    var steps = [
+        PrescribedStep(index: 0, intensity: .warmup, duration: .distance(meters: 3000), target: .open),
+        PrescribedStep(index: 1, intensity: .active, duration: .distance(meters: 1000), target: .speed(low: 4.0, high: 4.2)),
+        PrescribedStep(index: 2, intensity: .recovery, duration: .time(seconds: 120), target: .open),
+        PrescribedStep(index: 3, intensity: .active, duration: .repeatSteps(fromIndex: 1, count: 3), target: .open),
+    ]
+    var plan: [(step: Int?, intensity: StepIntensity?, count: Int, seconds: Double, meters: Double)] = [
+        (0, .warmup, 1, 1000, 3000),
+        (1, .active, 1, 243, 1000), (2, .recovery, 1, 120, 200),
+        (1, .active, 1, 243, 1000), (2, .recovery, 1, 120, 200),
+        (1, .active, 1, 243, 1000), (2, .recovery, 1, lastRecoverySeconds, 40),
+    ]
+    if cooldown {
+        steps.append(PrescribedStep(index: 4, intensity: .cooldown, duration: .distance(meters: 1000), target: .open))
+        plan.append((4, .cooldown, 1, 360, 1000))
+    }
+    return WorkoutStructure(prescription: WorkoutPrescription(steps: steps), laps: laps(plan))
+}
+
+@Test func shortTrailingRecoveryIsNotIncomplete() {
+    let blocks = buildBlocks(repeatsWithTrailingRecovery(cooldown: false, lastRecoverySeconds: 20), zones: nil)
+    #expect(blocks.last?.kind == .recovery)
+    #expect(blocks.last?.status == .noTarget)
+    #expect(!assess(blocks, context: AssessmentContext()).negatives.contains { $0.kind == .stepIncomplete })
+
+    var skipped = repeatsWithTrailingRecovery(cooldown: false, lastRecoverySeconds: 20)
+    skipped.laps.removeLast()
+    let withoutLast = buildBlocks(skipped, zones: nil)
+    #expect(withoutLast.last?.status == .notExecuted)
+    #expect(!assess(withoutLast, context: AssessmentContext()).negatives.contains { $0.kind == .stepIncomplete })
+}
+
+@Test func shortRecoveryBeforeCooldownStaysIncomplete() {
+    let blocks = buildBlocks(repeatsWithTrailingRecovery(cooldown: true, lastRecoverySeconds: 20), zones: nil)
+    #expect(blocks[blocks.count - 2].status == .incomplete)
 }
