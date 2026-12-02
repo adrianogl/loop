@@ -7,10 +7,12 @@ enum EvolutionConstants {
     static let verdictBetter = "Melhor que há 3 meses"
     static let verdictStable = "Estável"
     static let verdictWorse = "Pior que há 3 meses"
-    static let columnToday = "hoje"
-    static let columnDelta = "vs 3 meses"
-    static let columnGoal = "vs meta"
-    static let windowedToday = "hoje (28 dias)"
+    static let windowedSuffix = " · últimos 28 dias"
+    static let tallySpacing: Double = 8
+    static let tallyPadding: Double = 10
+    static let tallyVerticalPadding: Double = 8
+    static let tallyRadius: Double = 12
+    static let tallyFillOpacity: Double = 0.10
     static let predictionPrefix = "Previsão"
     static let emptyValue = "—"
     static let loadingCards = "Calculando as séries…"
@@ -33,17 +35,28 @@ enum EvolutionConstants {
     static let heatmapCellSpacing: Double = 2
     static let heatmapLegend = "km por dia nas últimas 26 semanas"
     static let heatmapMinimumOpacity = 0.25
-    static let defaultPeriod = MetricPeriod.oneYear
+    static let defaultPeriod = MetricPeriod.sixMonths
     static let minusSign = "\u{2212}"
+    static let perKilometerSuffix = "\u{2060}/\u{2060}km"
+    static let nonBreakingSpace = "\u{00A0}"
+    static let secondsPerMinute: Double = 60
+    static let faster = "mais rápido"
+    static let slower = "mais lento"
+    static let fasterFeminine = "mais rápida"
+    static let slowerFeminine = "mais lenta"
+    static let more = "a mais"
+    static let less = "a menos"
+    static let withinMarginFormat = "%@, dentro da margem de %@"
+    static let onGoal = "na meta"
+    static let aboveGoalFormat = "%@ acima da meta"
+    static let belowGoalFormat = "%@ abaixo da meta"
 
     static let overallWindow = "vs. 3 meses atrás"
-    static let indicatorValueWidth: Double = 76
-    static let indicatorDeltaWidth: Double = 58
-    static let indicatorGoalWidth: Double = 60
+    static let indicatorRowPadding: Double = 10
     static let lowerIsBetterIndicators: Set<IndicatorKind> = [.racePrediction, .zone2Pace, .thresholdPace]
     static let sparklineHeight: Double = 24
     static let monthlyBarHeight: Double = 56
-    static let predictionsGroupTitle = "Previsões"
+    static let predictionsGroupTitle = "Previsões e recordes"
     static let recordBeatFormat = "★ %@ abaixo do RP %@"
     static let recordAboveFormat = "%@ acima do RP %@"
     static let recordEqualFormat = "igual ao RP %@"
@@ -64,6 +77,11 @@ enum EvolutionConstants {
     static let heatmapTotalFormat = "%@ km · 26 semanas"
     static let periodSuffix = " no período"
     static let noChange = "sem mudança"
+    static let tallyWords: [DSTrend: (one: String, many: String)] = [
+        .better: ("melhorou", "melhoraram"),
+        .worse: ("piorou", "pioraram"),
+        .same: ("estável", "estáveis"),
+    ]
     static let heatmapLess = "menos"
     static let heatmapMore = "mais"
     static let heatmapScaleSteps = [0.0, 0.3, 0.55, 0.8, 1.0]
@@ -159,14 +177,14 @@ enum EvolutionConstants {
     static let detailAverage = "Média"
     static let detailMinimum = "Mínimo"
     static let detailMaximum = "Máximo"
-    static let detailTrend = "Tendência"
     static let detailRaceDay = "No dia da prova"
     static let detailChartTitle = "Gráfico"
     static let raceLegend = "prova"
     static let raceMarkerFormat = "%@ · %@"
     static let detailMonthly = "Médias mensais"
     static let detailLastYear = "Mesmo período do ano anterior"
-    static let detailLastYearFormat = "média de %@ há 12 meses (%@ de diferença)"
+    static let detailLastYearFormat = "média de %@ há 12 meses, %@ que hoje"
+    static let detailLastYearEqualFormat = "média de %@ há 12 meses, igual a hoje"
     static let detailNoDataTitle = "Sem dados suficientes"
     static let detailNoData = "Ainda não há dados desta métrica no período escolhido."
     static let detailNoDataSymbol = "chart.xyaxis.line"

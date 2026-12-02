@@ -287,7 +287,7 @@ import TrainingCore
         let vo2Now = vo2.last?.1
         let vo2Start = vo2.last { $0.0 <= blockStart }?.1 ?? vo2.first?.1
         let vo2Detail = vo2Now.flatMap { now in
-            vo2Start.map { start in "\(TodayText.decimal(now, fractionDigits: 1)) hoje · \(TodayText.decimal(start, fractionDigits: 1)) no início (\(TodayText.signed(now - start, fractionDigits: 1)))" }
+            vo2Start.map { start in "\(TodayText.decimal(now, fractionDigits: 1)) hoje · \(TodayText.decimal(start, fractionDigits: 1)) no início (\(EvolutionText.changePhrase(now - start, .number(decimals: 1, unit: "")) ?? ""))" }
         }
 
         let longDetail = longest.map { "\(RacesText.km($0 / C.metersPerKm)) km de \(RacesText.km(longTarget / C.metersPerKm)) km" }

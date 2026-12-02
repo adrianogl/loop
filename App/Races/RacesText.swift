@@ -47,7 +47,16 @@ enum RacesText {
     }
 
     static func goalGapText(prediction: Double?, goal: Double?) -> String? {
-        signedClock(prediction, minus: goal).map { String(format: C.goalGapFormat, $0) }
+        gapPhrase(prediction, minus: goal, target: C.goalTarget, equal: C.onGoal)
+    }
+
+    static func gapPhrase(_ value: Double?, minus reference: Double?, target: String, equal: String) -> String? {
+        guard let value, let reference else { return nil }
+        let delta = (value - reference).rounded()
+        guard delta != 0 else { return equal }
+        let seconds = abs(delta)
+        let amount = seconds < C.secondsPerMinute ? "\(Int(seconds)) s" : WorkoutFormat.clock(seconds)
+        return String(format: delta > 0 ? C.aboveFormat : C.belowFormat, amount, target)
     }
 
     static func assessmentSentence(goalSeconds: Double, referenceSeconds: Double, reference: AssessmentReference) -> String? {

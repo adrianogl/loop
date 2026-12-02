@@ -76,11 +76,11 @@ struct MetricDetailView: View {
                 }
             }
             if let change = model.change {
-                HStack(spacing: 6) {
-                    Text(EvolutionConstants.detailTrend).font(.caption).foregroundStyle(BrandColors.dim)
-                    Text(change.text).font(.subheadline.weight(.semibold)).foregroundStyle(EvolutionColors.trend(change.trend))
-                    Text("no período").font(.caption).foregroundStyle(BrandColors.dim)
-                }
+                DSDelta(
+                    text: change.trend == .same ? EvolutionConstants.noChange : change.text + EvolutionConstants.periodSuffix,
+                    trend: change.trend.shown,
+                    font: .subheadline.weight(.semibold)
+                )
             }
             if let raceDay = model.raceDayText {
                 HStack(spacing: 6) {

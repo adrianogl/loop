@@ -35,9 +35,10 @@ struct RaceTargetCard<Footer: View>: View {
             if let weather {
                 weatherBox(weather)
             }
-            Text([target.distanceText, target.gapText].compactMap { $0 }.joined(separator: " · "))
+            (Text(target.distanceText).foregroundStyle(BrandColors.dim)
+                + Text(target.gapText.map { C.captionSeparator + $0 } ?? "")
+                .foregroundStyle(target.gapBehind ? BrandColors.attention : BrandColors.accent))
                 .font(.caption)
-                .foregroundStyle(BrandColors.dim)
             footer.padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

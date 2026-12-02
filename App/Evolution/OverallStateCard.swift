@@ -21,6 +21,21 @@ struct OverallStateCard: View {
             Text(title)
                 .font(.title2.weight(.bold))
                 .foregroundStyle(BrandColors.text)
+            if !tally.isEmpty {
+                HStack(spacing: C.tallySpacing) {
+                    ForEach(tally, id: \.trend) { item in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(item.count)").font(BrandFonts.number(20))
+                            Text(EvolutionText.tallyWords(item.trend, count: item.count)).font(.caption)
+                        }
+                        .foregroundStyle(DSDelta.color(item.trend))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, C.tallyPadding)
+                        .padding(.vertical, C.tallyVerticalPadding)
+                        .background(DSDelta.color(item.trend).opacity(C.tallyFillOpacity), in: RoundedRectangle(cornerRadius: C.tallyRadius))
+                    }
+                }
+            }
             if !sentence.isEmpty {
                 Text(sentence)
                     .font(.subheadline)
@@ -28,17 +43,7 @@ struct OverallStateCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !indicators.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 10) {
-                        Spacer(minLength: 0)
-                        Text(C.columnToday).frame(width: C.indicatorValueWidth, alignment: .trailing)
-                        Text(C.columnDelta).frame(width: C.indicatorDeltaWidth, alignment: .trailing)
-                        if regular { Text(C.columnGoal).frame(width: C.indicatorGoalWidth, alignment: .trailing) }
-                    }
-                    .font(.caption2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundStyle(BrandColors.dim)
+                VStack(alignment: .leading, spacing: 0) {
                     ForEach(indicators) { indicator in
                         Divider().overlay(BrandColors.line)
                         row(indicator, regular: regular)
@@ -52,31 +57,42 @@ struct OverallStateCard: View {
         .brandCard()
     }
 
+    private var tally: [(trend: DSTrend, count: Int)] {
+        [DSTrend.better, .worse, .same].compactMap { trend in
+            let count = indicators.filter { $0.trend.shown == trend }.count
+            return count > 0 ? (trend, count) : nil
+        }
+    }
+
     private func row(_ indicator: IndicatorDumbbellData, regular: Bool) -> some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(indicator.name).font(.footnote).foregroundStyle(BrandColors.text)
-                if indicator.windowed {
-                    Text(C.windowedToday).font(.caption2).foregroundStyle(BrandColors.dim)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                (Text(indicator.name).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
+                    + Text(indicator.windowed ? C.windowedSuffix : "").font(.caption2).foregroundStyle(BrandColors.dim))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let trend = indicator.trend.shown {
+                    DSTrendPill(trend: trend)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Text(indicator.todayText)
-                .font(BrandFonts.number(15))
-                .foregroundStyle(BrandColors.text)
-                .frame(width: C.indicatorValueWidth, alignment: .trailing)
-            Text(indicator.deltaText ?? C.emptyValue)
-                .font(BrandFonts.number(14))
-                .foregroundStyle(EvolutionColors.trend(indicator.trend))
-                .frame(width: C.indicatorDeltaWidth, alignment: .trailing)
-            if regular {
-                Text(indicator.goalText ?? C.emptyValue)
-                    .font(BrandFonts.number(14))
-                    .foregroundStyle(indicator.goalText == nil ? BrandColors.dim : (indicator.goalPending ? BrandColors.attention : BrandColors.accent))
-                    .frame(width: C.indicatorGoalWidth, alignment: .trailing)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(indicator.todayText)
+                    .font(BrandFonts.number(17))
+                    .foregroundStyle(BrandColors.text)
+                if let delta = indicator.deltaText {
+                    Text(delta)
+                        .font(.footnote)
+                        .foregroundStyle(indicator.trend.shown.map(DSDelta.color) ?? BrandColors.dim)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if regular, let goal = indicator.goalText {
+                    Spacer(minLength: 8)
+                    Text(goal)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(indicator.goalPending ? BrandColors.attention : BrandColors.accent)
+                }
             }
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
+        .padding(.vertical, C.indicatorRowPadding)
+        .accessibilityElement(children: .combine)
     }
 }

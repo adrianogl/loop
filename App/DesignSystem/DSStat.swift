@@ -52,21 +52,65 @@ enum DSTrend {
 
 struct DSDelta: View {
     let text: String
-    let trend: DSTrend
+    let trend: DSTrend?
+    var font: Font = .caption.weight(.semibold)
 
     var body: some View {
-        Text(text)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(Self.color(trend))
-            .lineLimit(1)
-            .minimumScaleFactor(0.85)
+        HStack(spacing: DSStatConstants.deltaIconSpacing) {
+            if let trend {
+                Image(systemName: Self.symbol(trend))
+                    .font(font)
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+            }
+            Text(text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+        }
+        .font(font)
+        .foregroundStyle(trend.map(Self.color) ?? BrandColors.dim)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(trend.map { "\(Self.word($0)): \(text)" } ?? text)
     }
 
     static func color(_ trend: DSTrend) -> Color {
         switch trend {
         case .better: BrandColors.accent
         case .worse: BrandColors.attention
-        case .same: BrandColors.dim
+        case .same: BrandColors.neutralText
         }
+    }
+
+    static func symbol(_ trend: DSTrend) -> String {
+        switch trend {
+        case .better: DSStatConstants.betterSymbol
+        case .worse: DSStatConstants.worseSymbol
+        case .same: DSStatConstants.sameSymbol
+        }
+    }
+
+    static func word(_ trend: DSTrend) -> String {
+        switch trend {
+        case .better: DSStatConstants.betterWord
+        case .worse: DSStatConstants.worseWord
+        case .same: DSStatConstants.sameWord
+        }
+    }
+}
+
+struct DSTrendPill: View {
+    let trend: DSTrend
+
+    var body: some View {
+        HStack(spacing: DSStatConstants.deltaIconSpacing) {
+            Image(systemName: DSDelta.symbol(trend)).imageScale(.small).accessibilityHidden(true)
+            Text(DSDelta.word(trend))
+        }
+        .font(.caption.weight(.bold))
+        .foregroundStyle(DSDelta.color(trend))
+        .padding(.horizontal, DSStatConstants.pillHorizontalPadding)
+        .padding(.vertical, DSStatConstants.pillVerticalPadding)
+        .background(DSDelta.color(trend).opacity(DSStatConstants.pillFillOpacity), in: Capsule())
+        .fixedSize()
     }
 }

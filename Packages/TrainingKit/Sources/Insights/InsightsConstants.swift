@@ -107,5 +107,9 @@ enum InsightsConstants {
     static let kmSuffix = " km"
     static let rose = "subiu"
     static let fell = "caiu"
+    static let gotFaster = "ficou mais rápido"
+    static let gotSlower = "ficou mais lento"
+    static let gotFasterFeminine = "ficou mais rápida"
+    static let gotSlowerFeminine = "ficou mais lenta"
     static let steady = "ficou estável"
 }
