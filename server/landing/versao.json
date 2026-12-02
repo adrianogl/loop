@@ -1,11 +1,17 @@
 {
-  "versao": "1.68.1",
-  "build": 114,
-  "versao_app": "1.68.1",
+  "versao": "1.69.0",
+  "build": 115,
+  "versao_app": "1.69.0",
   "notas": [
-    "Compara o pace pelo segundo arredondado e ignora a recuperação final"
+    "Mostra melhorou, piorou e estável em palavras e junta recordes às previsões"
   ],
   "historico": [
+    {
+      "versao": "1.69.0",
+      "notas": [
+        "Mostra melhorou, piorou e estável em palavras e junta recordes às previsões"
+      ]
+    },
     {
       "versao": "1.68.1",
       "notas": [
@@ -58,12 +64,6 @@
       "versao": "1.61.2",
       "notas": [
         "Tenta de novo o e-mail da semana depois de confirmar ou ligar o envio"
-      ]
-    },
-    {
-      "versao": "1.61.1",
-      "notas": [
-        "Deixa só o iPhone mandar treinos ao Garmin no envio automático"
       ]
     }
   ]
