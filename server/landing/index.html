@@ -141,6 +141,9 @@ footer .footer-note { flex-basis: 100%; font-size: 12px; }
 .btn-ghost { border: 1px solid #3a3f46; color: var(--ink); }
 .hero-watch { position: absolute; left: 34px; top: 348px; width: 176px; aspect-ratio: 600 / 900; filter: drop-shadow(0 24px 34px rgba(0,0,0,.65)); }
 .hero-watch > svg { width: 100%; height: 100%; display: block; }
+.hero-watch-photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hero-watch:not(.no-photo) { left: 32px; top: 318px; width: 196px; aspect-ratio: 760 / 1063; filter: drop-shadow(0 12px 14px rgba(0,0,0,.55)); }
+.hero-watch:not(.no-photo) > svg, .hero-watch.no-photo .hero-watch-photo { display: none; }
 .hero-devices { position: relative; width: 100%; max-width: 560px; aspect-ratio: 560 / 650; justify-self: center; overflow: clip; }
 .hd-stage { position: absolute; left: 0; top: 0; width: 560px; height: 650px; transform: scale(var(--k, 1)); transform-origin: 0 0; }
 .ipad-pro { position: absolute; left: 4px; top: 4px; width: 520px; height: 370px; border-radius: 30px; background: #050506; padding: 11px; box-shadow: 0 0 0 1.5px #6b7078, 0 0 0 3px #2a2d31, 0 18px 40px -14px rgba(0,0,0,.9); }
@@ -272,12 +275,26 @@ footer .footer-note { flex-basis: 100%; font-size: 12px; }
 .pulse-art svg { width: 100%; height: 100%; overflow: visible; }
 .hrv-line { stroke-dasharray: 1400; stroke-dashoffset: calc(1400 - 1400 * clamp(0, var(--p) / 0.34, 1)); }
 .factor { transform-box: fill-box; transform-origin: left center; transform: scaleX(clamp(0, (var(--p) - 0.34) / 0.3, 1)); }
+.pa-k { fill: var(--dim); }
+.pa-line { stroke: var(--lime); }
+.pa-base { stroke: var(--line); }
+.pa-names { fill: var(--ink-2); }
+.pa-v { fill: var(--ink); font-weight: 600; }
+.pa-up { fill: var(--lime); }
+.pa-down { fill: var(--amber); }
+.pa-arc { fill: none; stroke: var(--amber); }
+.pa-track { stroke: color-mix(in srgb, var(--amber) 18%, transparent); }
+.pa-score { fill: var(--ink); }
+.pa-label { fill: var(--amber); }
 .converge { opacity: clamp(0, (var(--p) - 0.68) / 0.18, 1); transform: scale(calc(0.8 + clamp(0, (var(--p) - 0.68) / 0.3, 1) * 0.2)); transform-origin: center; transform-box: fill-box; }
 
 /* 3 · Treino de hoje */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
 .split h2 { font-size: clamp(34px, 4.6vw, 64px); margin-top: 14px; }
 .split .lede { margin-top: 18px; }
+.forca-split { align-items: start; }
+.forca-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; margin-top: 48px; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+.forca-points b { display: block; color: var(--ink); font-family: var(--display); font-stretch: 110%; font-size: 18px; margin-bottom: 4px; }
 .workout { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: clamp(20px, 3vw, 32px); }
 .workout .t { font-family: var(--display); font-stretch: 110%; font-weight: 800; font-size: clamp(22px, 2.4vw, 30px); }
 .blocks { display: flex; gap: 4px; height: 44px; margin: 22px 0 16px; }
@@ -294,10 +311,6 @@ footer .footer-note { flex-basis: 100%; font-size: 12px; }
 .watch-wrap { perspective: 1200px; display: flex; justify-content: center; }
 .watch { width: min(380px, 78vw); aspect-ratio: 600 / 900; max-width: 100%; position: relative; filter: drop-shadow(0 40px 60px rgba(0,0,0,.6)); transform: rotateY(calc(-38deg + clamp(0, var(--p) / 0.3, 1) * 38deg)) rotateX(calc(14deg - clamp(0, var(--p) / 0.3, 1) * 14deg)); }
 .watch > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.watch-wrap { position: relative; isolation: isolate; }
-.watch-wrap::before, .watch-wrap::after { content: ""; position: absolute; z-index: -1; top: 50%; left: 50%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; pointer-events: none; }
-.watch-wrap::before { width: min(460px, 110%); background: radial-gradient(closest-side, rgba(200,240,90,.16), transparent 72%); }
-.watch-wrap::after { width: min(380px, 92%); border: 1px solid rgba(200,240,90,.22); }
 .watch-photo { position: absolute; inset: 0; display: grid; place-items: center; }
 .watch-photo img { width: 100%; height: 100%; object-fit: contain; }
 .watch:not(.no-photo) { filter: drop-shadow(0 18px 28px rgba(0,0,0,.4)); }
@@ -388,7 +401,7 @@ footer .footer-note { flex-basis: 100%; font-size: 12px; }
 
 /* Compartilhar */
 .share-card { position: relative; aspect-ratio: 4 / 5; max-width: 380px; border-radius: 26px; overflow: hidden; background: linear-gradient(160deg, #10141a, #0d1014 70%); border: 1px solid var(--line); padding: 24px; display: flex; flex-direction: column; justify-content: space-between; margin-inline: auto; }
-.share-card svg { position: absolute; inset: 12% 8% 26%; width: 84%; height: 62%; }
+.share-card > svg { position: absolute; inset: 12% 8% 26%; width: 84%; height: 62%; }
 .route { stroke-dasharray: 1600; stroke-dashoffset: calc(1600 - 1600 * clamp(0, var(--p) / 0.85, 1)); }
 .share-stats { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .share-stats div { font-size: 11px; color: var(--dim); letter-spacing: .08em; }
@@ -423,51 +436,42 @@ footer .footer-note { flex-basis: 100%; font-size: 12px; }
 .feature span { color: var(--dim); font-size: 14px; line-height: 1.45; }
 
 /* 8 · Em todo lugar */
-.devices { position: relative; height: clamp(320px, 42vw, 520px); margin-top: 56px; overflow-x: clip; overflow-y: visible; }
-.dev { position: absolute; background: #000; border: 1px solid #2c3136; box-shadow: 0 30px 80px -30px rgba(0,0,0,.9); overflow: hidden; }
-.dev .scr { position: absolute; inset: 0; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-.mac { left: 50%; top: 0; width: min(760px, 86%); aspect-ratio: 16 / 10; border-radius: 14px; transform: translateX(-50%) translateY(calc(30px - var(--p) * 30px)); opacity: clamp(0.3, var(--p) * 1.6, 1); }
-.ipad { left: calc(50% - min(330px, 34%) - 24px); bottom: 0; width: min(330px, 34%); aspect-ratio: 3 / 4; border-radius: 22px; border-width: 8px; border-color: #15181b; transform: translateX(calc(-60px + var(--p) * 60px)); opacity: clamp(0.3, var(--p) * 1.6, 1); }
-.iph { left: calc(50% + 24px); bottom: 0; width: min(170px, 20%); aspect-ratio: 9 / 19.2; border-radius: 26px; border-width: 6px; border-color: #15181b; transform: translateX(calc(60px - var(--p) * 60px)); opacity: clamp(0.3, var(--p) * 1.6, 1); }
-.gwatch { left: calc(50% + 24px + min(170px, 20%) + 28px); bottom: 12%; width: min(150px, 16%); aspect-ratio: 1; border-radius: 50%; border-width: 7px; border-color: #2a2f35; transform: translateX(calc(80px - var(--p) * 80px)); opacity: clamp(0.3, var(--p) * 1.6, 1); }
-.ev-cal { padding: 16px 14px; gap: 10px; }
-.ev-cal-h { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--dim); }
-.ev-cal-h b { color: var(--ink); font-weight: 600; }
-.ev-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 2px; text-align: center; font-size: 12px; }
-.ev-grid em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--dim); }
-.ev-grid b { font-weight: 500; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 30px; padding-top: 2px; }
-.ev-grid b.f { color: #4b535c; }
-.ev-grid i, .ev-legend span { display: flex; gap: 3px; align-items: center; }
-.ev-grid u, .ev-legend u { display: block; width: 6px; height: 6px; border-radius: 50%; }
-.ev-grid u.pr, .ev-legend u.pr { border: 1.5px solid var(--lime); box-sizing: border-box; }
-.ev-grid u.s, .ev-legend u.s { background: #b39dff; }
-.ev-grid u.m, .ev-legend u.m { background: var(--sky); }
-.ev-grid b.sel { background: #20272f; border-radius: 8px; }
-.ev-day { display: flex; flex-direction: column; gap: 6px; }
-.ev-day small { font-size: 9.5px; font-weight: 700; letter-spacing: .1em; color: var(--lime); }
-.mini.ev-row { height: auto; padding: 8px 10px; display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
-.ev-row b { color: var(--ink); font-weight: 600; }
-.ev-row span { color: var(--dim); }
-.ev-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: auto; font-size: 10px; color: var(--dim); }
-.ev-today { padding: 12px 8px; gap: 6px; }
-.ev-title { font-family: var(--display); font-stretch: 110%; font-size: 16px; font-weight: 800; color: var(--ink); }
-.mini.ev-card { height: auto; padding: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--ink); }
-.ev-card small { font-size: 9px; color: var(--dim); }
-.ev-num { font-family: var(--display); font-size: 26px; font-weight: 800; color: var(--amber); line-height: 1; }
-.ev-watch { padding: 12px; align-items: center; justify-content: center; text-align: center; gap: 3px; font-family: "Roboto Condensed", "Arial Narrow", sans-serif; }
-.ev-watch small { font-size: 9px; font-weight: 700; color: var(--dim); letter-spacing: .04em; }
-.ev-watch b { font-size: 13px; color: var(--sky); line-height: 1.15; }
-.ev-watch span { font-size: 10px; color: var(--ink); }
-.mini { background: var(--card); border: 1px solid var(--line); border-radius: 10px; height: 100%; }
-.mac .bar { height: 26px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #0d0f11; position: absolute; inset: 0 0 auto; }
-.mac .bar i { width: 9px; height: 9px; border-radius: 50%; background: #3a3f46; }
-.mac .bar span { margin-left: 10px; font-size: 11px; color: var(--dim); }
-.macgrid { position: absolute; inset: 26px 0 0; display: grid; grid-template-columns: 22% 1fr; }
-.macnav { border-right: 1px solid var(--line); padding: 14px 10px; display: grid; align-content: start; gap: 6px; font-size: 11px; color: var(--dim); }
-.macnav b { color: var(--lime); background: #1c2116; padding: 5px 7px; border-radius: 6px; font-weight: 600; }
-.macnav span { padding: 5px 7px; }
-.macmain { padding: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
-.macmain .mini:first-child { grid-column: span 2; }
+.devices { position: relative; width: 100%; max-width: 1000px; aspect-ratio: 1000 / 540; margin: 56px auto 0; overflow-x: clip; }
+.ew-stage { position: absolute; left: 0; top: 0; width: 1000px; height: 540px; transform: scale(var(--k, 1)); transform-origin: 0 0; }
+.ew-stage .ipad-pro { left: 0; top: 40px; width: 610px; height: 433px; transform: translateX(calc(-50px + var(--p) * 50px)); opacity: clamp(.3, calc(var(--p) * 1.6), 1); }
+.ew-stage .iphone { left: 586px; right: auto; top: 56px; transform: translateY(calc(40px - var(--p) * 40px)); opacity: clamp(.3, calc(var(--p) * 1.6), 1); }
+.ew-watch { position: absolute; left: 822px; top: 150px; width: 178px; transform: translateX(calc(60px - var(--p) * 60px)); opacity: clamp(.3, calc(var(--p) * 1.6), 1); filter: drop-shadow(0 18px 28px rgba(0,0,0,.45)); }
+.ew-watch img { display: block; width: 100%; height: auto; }
+.ew-pad .app-side { width: 236px; }
+.ew-pad .app-detail { left: 256px; right: 14px; }
+.ew-pad .app-cols { grid-template-columns: 1.15fr 1fr; }
+.ew-conn { display: flex; flex-direction: column; gap: 10px; }
+.ew-conn > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.ew-conn b { font-weight: 600; }
+.ew-conn span { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #8A949F; }
+.ew-conn span svg { width: 12px; height: 12px; color: #C8F05A; }
+.ew-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 4px; text-align: center; }
+.ew-cal em { font-style: normal; font-size: 11px; font-weight: 600; color: #8A949F; }
+.ew-cal b { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 40px; padding-top: 6px; border-radius: 12px; font-size: 15px; font-weight: 500; }
+.ew-cal b.f { color: #4b535c; }
+.ew-cal b.sel { background: rgba(200,240,90,.14); outline: 1px solid rgba(200,240,90,.6); }
+.ew-cal b.done { color: #8A949F; }
+.ew-cal i { display: flex; gap: 3px; height: 7px; }
+.ew-cal u, .ew-legend u { display: block; width: 7px; height: 7px; border-radius: 50%; }
+.ew-cal u.r, .ew-legend u.r { background: #C8F05A; }
+.ew-cal u.p, .ew-legend u.p { border: 1.5px solid #C8F05A; box-sizing: border-box; }
+.ew-cal u.m, .ew-legend u.m { background: #7FB2FF; }
+.ew-legend { display: flex; gap: 14px; font-size: 12px; color: #8A949F; }
+.ew-legend span { display: flex; align-items: center; gap: 5px; }
+.ew-item { display: flex; gap: 12px; align-items: flex-start; }
+.ew-item > i { flex: none; width: 4px; align-self: stretch; border-radius: 2px; background: #C8F05A; }
+.ew-item > i.m { background: #7FB2FF; }
+.ew-item > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.ew-item small { font-size: 12px; color: #8A949F; text-transform: uppercase; letter-spacing: 1px; }
+.ew-sent { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 4px; padding: 4px 10px; border-radius: 999px; background: rgba(200,240,90,.12); color: #C8F05A; font-size: 12px; font-weight: 600; }
+.ew-sent svg { width: 12px; height: 12px; }
+.ew-strava { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #8A949F; }
+.ew-strava b { color: #FC6100; font-weight: 700; }
 .everywhere-points { display: flex; flex-wrap: wrap; gap: 28px 48px; margin-top: 40px; color: var(--ink-2); }
 .everywhere-points div { max-width: 30ch; }
 .everywhere-points b { display: block; color: var(--ink); font-family: var(--display); font-stretch: 110%; font-size: 18px; margin-bottom: 4px; }
@@ -509,6 +513,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
   .hero-grid { padding-block: 88px 8px; }
   .charts { grid-template-columns: minmax(0, 1fr); }
   .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .forca-points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .methods { grid-template-columns: minmax(0, 1fr); }
   .about, .ask, .ask-form .pair { grid-template-columns: minmax(0, 1fr); }
   .nav-ask { display: none; }
@@ -517,16 +522,12 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
   .social { margin-right: 2px; padding-right: 6px; }
   .social a { width: 44px; height: 44px; }
   .social svg { width: 16px; height: 16px; }
-  .ipad { width: 48%; left: 0; } .iph { width: 26%; left: calc(48% + 10px); } .gwatch { width: 22%; left: auto; right: 0; bottom: 6%; }
   .rec-grid { grid-template-columns: auto 1fr 1fr; gap: 8px 14px; font-size: 13px; } .rec-grid b { font-size: 16px; }
   .rec-grid > span:nth-child(4) { display: none; } .rec-chip { grid-column: 2 / -1; margin-bottom: 6px; font-size: 11px; padding: 4px 8px; white-space: nowrap; }
-  .ev-cal { padding: 8px 6px; gap: 4px; } .ev-cal-h { font-size: 8px; } .ev-grid { font-size: 8px; gap: 1px; } .ev-grid em { font-size: 7px; }
-  .ev-grid b { min-height: 17px; gap: 1px; padding-top: 1px; } .ev-grid u { width: 4px; height: 4px; } .ev-day, .ev-legend { display: none; }
-  .ev-today { padding: 8px 5px; } .ev-title { font-size: 11px; } .ev-num { font-size: 18px; } .mini.ev-card { padding: 5px; font-size: 8px; }
-  .ev-watch { padding: 6px; } .ev-watch small, .ev-watch span { display: none; } .ev-watch b { font-size: 9px; }
 }
 @media (max-width: 520px) {
   .features { grid-template-columns: minmax(0, 1fr); }
+  .forca-points { grid-template-columns: minmax(0, 1fr); }
   .nav-actions .social { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -543,7 +544,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
     --amber: #a86e00; --sky: #2c68c9; --ember: #c95a22; --rose: #bf3a32;
     color-scheme: light;
   }
-  :root :is(.ipad-pro, .iphone, .hero-watch, .watch, .dev, .share-card) {
+  :root :is(.ipad-pro, .iphone, .hero-watch, .watch, .share-card) {
     --bg: #0d1014; --ink: #e8ecef; --ink-2: #c9cdd1; --dim: #8a949f; --line: #262e38;
     --card: #181e26; --card-2: #202833; --lime: #c8f05a; --lime-deep: #1a2410;
     --amber: #ffc24c; --sky: #7fb2ff; --ember: #ff8a4c; --rose: #e5534b;
@@ -553,6 +554,10 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
   :root span.mark { border-color: #c4d99a; background: radial-gradient(circle at 50% 42%, #ffffff, #f1f6e4 60%, #dfe8cb); }
   :root span.mark rect { stroke: #3f6b12; }
   :root span.mark circle { fill: #c6f05e; stroke: #3f6b12; stroke-width: 3; }
+  :root .share-card span.mark { border-color: #5e7a1e; background: #1a2410; }
+  :root .share-card span.mark rect { stroke: #c8f05a; }
+  :root .share-card span.mark circle { fill: #e8ecef; stroke: none; }
+  :root .share-card .brand b { color: #c8f05a; }
   :root .brand b { color: #3f6b12; }
   :root :is(.btn-ghost, .nav-ask, .formats span) { border-color: #c3cbb7; }
   :root .pulse-steps li::before { border-color: #c3cbb7; }
@@ -564,10 +569,10 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
   :root .rep .band { background: rgba(120,170,30,.12); border-color: #9cc23a; }
   :root .bubble mark { border-bottom-color: #9cc23a; }
   :root .hero-watch { filter: drop-shadow(0 4px 8px rgba(30,40,20,.22)); }
+  :root .hero-watch:not(.no-photo) { filter: drop-shadow(0 8px 12px rgba(30,40,20,.22)); }
+  :root .ew-watch { filter: drop-shadow(0 18px 28px rgba(30,40,20,.22)); }
   :root .watch { filter: drop-shadow(0 34px 50px rgba(30,40,20,.3)); }
   :root .watch:not(.no-photo) { filter: drop-shadow(0 18px 28px rgba(30,40,20,.22)); }
-  :root .watch-wrap::before { background: radial-gradient(closest-side, rgba(120,170,30,.16), transparent 72%); }
-  :root .watch-wrap::after { border-color: rgba(74,122,18,.22); }
   :root .ipad-pro, :root .iphone { box-shadow: 0 0 0 1.5px #9aa0a8, 0 0 0 3px #c9cdd2, 0 4px 8px -2px rgba(30,40,20,.25); }
   :root .dev { box-shadow: 0 30px 60px -30px rgba(30,40,20,.5); }
   :root :is(.send-cta, .score-pill) { background: #c6f05e; color: #10160a; box-shadow: inset 0 0 0 1px #9cc23a; }
@@ -602,7 +607,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
         </div>
         <div class="hero-devices" aria-hidden="true">
           <div class="hd-stage">
-            <div class="hero-watch"><svg viewBox="0 0 600 900" aria-hidden="true">
+            <div class="hero-watch"><picture class="hero-watch-photo"><source srcset="relogio/970-marfim.webp" media="(prefers-color-scheme: light)"><img src="relogio/970-cinza.webp" alt="" width="760" height="1063" decoding="async" onerror="this.closest('.hero-watch').classList.add('no-photo')"></picture><svg viewBox="0 0 600 900" aria-hidden="true">
               <defs>
                 <linearGradient id="strapH-hero" x1="0" x2="1"><stop offset="0" stop-color="#08090a"/><stop offset=".08" stop-color="#17181a"/><stop offset=".5" stop-color="#202225"/><stop offset=".92" stop-color="#17181a"/><stop offset="1" stop-color="#08090a"/></linearGradient>
                 <linearGradient id="strapV-hero" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
@@ -721,22 +726,22 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
         <div class="pulse-art" aria-hidden="true">
           <svg viewBox="0 0 560 480">
             <g>
-              <text x="0" y="24" fill="#8a949f" font-size="13" font-family="Inter, sans-serif" letter-spacing="2">HRV DA NOITE · ms</text>
-              <path class="hrv-line" d="M0 160 C 30 150, 40 180, 70 168 S 110 120, 140 140 S 190 190, 220 150 S 270 110, 300 132 S 350 175, 380 140 S 430 100, 460 128 S 520 150, 560 120" fill="none" stroke="#c8f05a" stroke-width="3" stroke-linecap="round"></path>
-              <line x1="0" y1="138" x2="560" y2="138" stroke="#2a3020" stroke-dasharray="4 6"></line>
-              <text x="0" y="270" fill="#8a949f" font-size="13" font-family="Inter, sans-serif" letter-spacing="2">FATORES · PONTOS SOBRE O SEU NORMAL</text>
-              <g font-family="Inter, sans-serif" font-size="14" fill="#c9cdd1">
-                <text x="0" y="306">HRV</text><rect class="factor" x="130" y="294" width="200" height="14" rx="7" fill="#c8f05a"></rect><text x="345" y="306" fill="#e8ecef">+4</text>
-                <text x="0" y="346">Sono</text><rect class="factor" x="130" y="334" width="120" height="14" rx="7" fill="#ffc24c"></rect><text x="265" y="346" fill="#e8ecef">−3</text>
-                <text x="0" y="386">Carga</text><rect class="factor" x="130" y="374" width="140" height="14" rx="7" fill="#c8f05a"></rect><text x="285" y="386" fill="#e8ecef">+2</text>
-                <text x="0" y="426">Body Battery</text><rect class="factor" x="130" y="414" width="70" height="14" rx="7" fill="#c8f05a"></rect><text x="215" y="426" fill="#e8ecef">+1</text>
+              <text class="pa-k" x="0" y="24" font-size="13" font-family="Inter, sans-serif" letter-spacing="2">HRV DA NOITE · ms</text>
+              <path d="M0 160 C 30 150, 40 180, 70 168 S 110 120, 140 140 S 190 190, 220 150 S 270 110, 300 132 S 350 175, 380 140 S 430 100, 460 128 S 520 150, 560 120" fill="none" class="hrv-line pa-line" stroke-width="3" stroke-linecap="round"></path>
+              <line class="pa-base" x1="0" y1="138" x2="560" y2="138" stroke-dasharray="4 6"></line>
+              <text class="pa-k" x="0" y="270" font-size="13" font-family="Inter, sans-serif" letter-spacing="2">FATORES · PONTOS SOBRE O SEU NORMAL</text>
+              <g class="pa-names" font-family="Inter, sans-serif" font-size="14">
+                <text x="0" y="306">HRV</text><rect class="factor pa-up" x="130" y="294" width="200" height="14" rx="7"></rect><text x="345" y="306" class="pa-v">+4</text>
+                <text x="0" y="346">Sono</text><rect class="factor pa-down" x="130" y="334" width="120" height="14" rx="7"></rect><text x="265" y="346" class="pa-v">−3</text>
+                <text x="0" y="386">Carga</text><rect class="factor pa-up" x="130" y="374" width="140" height="14" rx="7"></rect><text x="285" y="386" class="pa-v">+2</text>
+                <text x="0" y="426">Body Battery</text><rect class="factor pa-up" x="130" y="414" width="70" height="14" rx="7"></rect><text x="215" y="426" class="pa-v">+1</text>
               </g>
             </g>
             <g class="converge">
-              <circle cx="470" cy="350" r="72" fill="none" stroke="#33291a" stroke-width="14"></circle>
-              <circle cx="470" cy="350" r="72" fill="none" stroke="#ffc24c" stroke-width="14" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="172" transform="rotate(-90 470 350)"></circle>
-              <text x="470" y="368" text-anchor="middle" fill="#e8ecef" font-family="Archivo, sans-serif" font-weight="900" font-size="50">62</text>
-              <text x="470" y="458" text-anchor="middle" fill="#ffc24c" font-family="Archivo, sans-serif" font-weight="800" font-size="15" letter-spacing="1">TREINO MODERADO</text>
+              <circle class="pa-track" cx="470" cy="350" r="72" fill="none" stroke-width="14"></circle>
+              <circle cx="470" cy="350" r="72" fill="none" class="pa-arc" stroke-width="14" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="172" transform="rotate(-90 470 350)"></circle>
+              <text class="pa-score" x="470" y="368" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="900" font-size="50">62</text>
+              <text class="pa-label" x="470" y="458" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="15" letter-spacing="1">TREINO MODERADO</text>
             </g>
           </svg>
         </div>
@@ -1031,17 +1036,12 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 
   <section class="has-lanes scene flow" data-scene aria-labelledby="forca-title">
     <svg class="lanes" viewBox="0 0 1440 640" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><rect x="760" y="-80" width="1100" height="760" rx="380" stroke-opacity="0.180"/><rect x="786" y="-54" width="1048" height="708" rx="354" stroke-opacity="0.138"/><rect x="812" y="-28" width="996" height="656" rx="328" stroke-opacity="0.096"/><rect x="838" y="-2" width="944" height="604" rx="302" stroke-opacity="0.054"/></svg>
-    <div class="wrap split">
+    <div class="wrap">
+      <div class="split forca-split">
       <div>
         <p class="eyebrow">Força</p>
         <h2 id="forca-title" class="display">Do professor ou do treinador, junto da corrida.</h2>
-        <p class="lede">O app lê direto do MFIT o programa que o professor montou, com o período, os blocos, as séries, o descanso e a carga. Depois da sessão, mostra a duração, a FC, o esforço e quais músculos trabalharam, no mapa do corpo. Se você quiser, os treinos do professor da semana vão para o relógio Garmin.</p>
-        <p class="lede">Nos dias sem professor, o treinador monta a força: você escolhe o foco, a duração e onde vai treinar, e ele ajusta pelo treino de corrida do dia, pela prontidão, pela semana da prova e por qualquer dor que você marcar. Escolhe entre os mais de 1.300 exercícios do catálogo da Garmin, todos com nome em português e reconhecidos pelo relógio, e varia os exercícios a cada 4 semanas para a carga ter tempo de subir. Troca um exercício com um toque e sobe a carga quando você fecha todas as séries.</p>
-        <p class="lede">A força tem plano com validade, como a corrida: objetivo (performance na corrida, força, prevenção, mobilidade para corrida ou manutenção), dias, tempo, local e o equipamento que você tem em casa, com validade até a prova, de 1 a 24 semanas ou até uma data. Os treinos aparecem só entre o início e o fim, e o MFIT continua em paralelo: no dia com os dois, a semana mostra um card de cada. Quando o plano termina, o iPhone avisa quantos treinos você fez e a tela Força deixa montar o próximo ou repetir o mesmo. Mobilidade tem foco próprio, só com exercícios de mobilidade e sem carga. Se o plano for do Claude, ele monta dentro do período e dos dias do plano.</p>
-        <p class="lede">Cada exercício abre com imagens do movimento e o passo a passo em português, e você marca se a imagem corresponde ao exercício. Quando é um exercício com carga que você nunca fez, o app sugere a primeira carga pelo que você já levantou em movimentos parecidos e mostra a conta. As observações que você escreve ficam salvas no exercício, em qualquer treino. Se preferir, peça a força ao Claude: ele monta o treino direto no app, e nada entra antes de você revisar.</p>
-        <p class="lede">No relógio, o app Training roda o treino do dia série a série, no Forerunner 965 e no Venu 3: o alvo grande, o descanso que vibra antes do fim, o ajuste da série que acabou e a fila para pular um aparelho ocupado e voltar depois. Cada série chega ao iPhone em segundos, na tela ao vivo e na tela bloqueada, com a ilha dinâmica. Ao salvar, as séries vão para a atividade no Garmin Connect, com o nome de cada exercício, também os do professor, e o mapa de músculos. A carga real alimenta o próximo treino.</p>
-        <p class="lede">Na semana, os dias de força aparecem ao lado do plano de corrida, com aviso quando um tiro ou longão cai no dia seguinte ao treino de pernas. Na Evolução, a carga de cada exercício vira uma curva, mesmo quando ele aparece em mais de um treino, ao lado das séries por grupo e da frequência.</p>
-        <p class="lede">Recorde de carga gera aviso. E, no dia seguinte ao treino de pernas, a prontidão e o treino do dia levam isso em conta.</p>
+        <p class="lede">O professor monta no MFIT, o treinador completa os outros dias e tudo entra no mesmo plano da corrida. No dia seguinte ao treino de pernas, a prontidão e o treino do dia levam isso em conta.</p>
       </div>
       <div class="workout">
         <div class="t">MMII (quarta)</div>
@@ -1070,6 +1070,15 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
             <div><span class="d">+ 7</span><span>exercícios de mobilidade e core</span></div>
           </div>
         </div>
+      </div>
+      </div>
+      <div class="forca-points">
+        <div><b>Do MFIT</b>O programa do professor com período, blocos, séries, descanso e carga. Depois da sessão, a duração, a FC, o esforço e o mapa dos músculos.</div>
+        <div><b>Do treinador</b>Nos dias sem professor, você escolhe foco, duração e local, e ele ajusta pela corrida do dia, pela prontidão, pela prova e pelas dores que você marcar.</div>
+        <div><b>Plano com validade</b>Objetivo, dias, tempo, local e equipamento, de 1 a 24 semanas ou até a prova. O MFIT continua em paralelo, com um card de cada.</div>
+        <div><b>Exercício e carga</b>Mais de 1.300 exercícios da Garmin, com imagens do movimento e o passo a passo em português. A primeira carga sai do que você já levantou.</div>
+        <div><b>No relógio</b>O app Training roda o treino série a série no Forerunner 965 e no Venu 3, com o descanso que vibra antes do fim. As séries vão para o Garmin Connect.</div>
+        <div><b>Na semana e na Evolução</b>Aviso quando um tiro cai depois do treino de pernas, a curva de carga de cada exercício e o aviso de recorde.</div>
       </div>
     </div>
   </section>
@@ -1128,19 +1137,18 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
       <p class="eyebrow">E mais</p>
       <h2 id="mais-title" class="display" style="font-size: clamp(34px, 4.6vw, 64px); max-width: 18ch">O que um treinador olharia, todo dia.</h2>
       <div class="features">
-        <div class="feature" style="--d:.0"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"></path></svg><b>Avisos</b><span>A prontidão e a força do dia de manhã, a nota do treino logo depois que o relógio sincroniza, o treino de amanhã que mudou ou não chegou ao relógio, o calor no longão, o treino novo do professor e a versão nova do app. Cada um tem o seu botão de ligar e desligar, e cada mudança no plano pode chegar por e-mail com o antes e o depois de cada treino e o motivo. O sino guarda os avisos dos últimos 30 dias.</span></div>
+        <div class="feature" style="--d:.0"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"></path></svg><b>Avisos</b><span>A prontidão de manhã, a nota do treino quando o relógio sincroniza e cada mudança no plano por e-mail, com o antes e o depois.</span></div>
         <div class="feature" style="--d:.05"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><b>Recuperação</b><span>Quando você estará pronto para o próximo treino forte.</span></div>
         <div class="feature" style="--d:.1"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l9 16H3z"></path><path d="M12 10v4M12 17h.01"></path></svg><b>Alerta de sobrecarga</b><span>Avisa quando a carga sobe rápido demais para o seu histórico.</span></div>
         <div class="feature" style="--d:.15"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg><b>Semana e mês</b><span>Feito e planejado lado a lado, por semana ou no calendário do mês, até o fim do plano.</span></div>
         <div class="feature" style="--d:.2"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"></path></svg><b>Relatório da semana</b><span>No sábado, quando a semana fecha, um aviso no iPhone e um e-mail com o que foi bem, o que ajustar e a semana que vem.</span></div>
         <div class="feature" style="--d:.25"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="8" height="8" rx="2"></rect><rect x="13" y="4" width="8" height="8" rx="2"></rect><rect x="3" y="14" width="18" height="6" rx="2"></rect></svg><b>Widgets</b><span>Prontidão, treino do dia e dias para a prova na tela bloqueada e na tela inicial.</span></div>
         <div class="feature" style="--d:.25"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 21V4M5 4h13l-2.5 4L18 12H5"></path></svg><b>Avisos da prova</b><span>Na véspera, a hora de deitar; na manhã, o pace do Pace Pro e os pontos de água.</span></div>
-        <div class="feature" style="--d:.25"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"></path></svg><b>Claude</b><span>Em Mais › Claude, um token liga o Claude Desktop ou o Claude Code ao app para montar os treinos de força. Eles só entram depois que você revisa e aplica.</span></div>
+        <div class="feature" style="--d:.25"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"></path></svg><b>Claude</b><span>Um token em Mais › Claude liga o Claude Desktop ou o Claude Code ao app para montar a força. Só entra depois que você revisa.</span></div>
         <div class="feature" style="--d:.25"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg><b>Zonas de FC</b><span>Tempo em cada zona por treino e por semana, e quanto das últimas 8 semanas foi em Z1–Z2.</span></div>
         <div class="feature" style="--d:.3"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg><b>Metas</b><span>10 km em 40 min ou longão sem pausas. O progresso aparece em Hoje e na análise de cada treino.</span></div>
         <div class="feature" style="--d:.35"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><b>Provas do Garmin</b><span>Sugere as provas do calendário do Garmin Connect e importa o percurso para a estratégia.</span></div>
-        <div class="feature" style="--d:.4"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"></rect><path d="M9 6V3h6v3M9 18v3h6v-3M12 9v4l2 1"></path></svg><b>Envio ao Garmin</b><span>Os treinos do treinador e do MFIT no relógio: só força, só corrida ou os dois, também em segundo plano, sem abrir o app. O app só mexe no que ele mesmo criou.</span></div>
-        <div class="feature" style="--d:.45"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 12l3-3M12 4v2"></path></svg><b>Campo de dados</b><span>Dentro da corrida do Forerunner 965, o pace com a faixa da etapa, o anel com as etapas ou os tiros na cor do resultado, o próximo trecho do percurso e a deriva da FC quando passa do limite. A faixa é a do treino prescrito.</span></div>
+        <div class="feature" style="--d:.4"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f05a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"></rect><path d="M9 6V3h6v3M9 18v3h6v-3M12 9v4l2 1"></path></svg><b>Envio ao Garmin</b><span>Os treinos do treinador e do MFIT vão para o relógio sem abrir o app. No Forerunner 965, o campo de dados mostra o pace na faixa da etapa.</span></div>
       </div>
     </div>
   </section>
@@ -1150,9 +1158,11 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
       <p class="eyebrow">Em todo lugar</p>
       <h2 id="todo-title" class="display" style="font-size: clamp(34px, 4.6vw, 64px); max-width: 18ch">Uma conta. O relógio conectado uma vez.</h2>
       <div class="devices" aria-hidden="true">
-        <div class="dev ipad"><div class="scr ev-cal"><div class="ev-cal-h"><span>‹</span><b>Dezembro de 2026</b><span>›</span></div><div class="ev-grid"><em>D</em><em>S</em><em>T</em><em>Q</em><em>Q</em><em>S</em><em>S</em><b class="f">29<i></i></b><b class="f">30<i></i></b><b class="">1<i><u class=pr></u><u class=m></u></i></b><b class="">2<i></i></b><b class="sel">3<i><u class=pr></u><u class=m></u></i></b><b class="">4<i></i></b><b class="">5<i><u class=pr></u></i></b><b class="">6<i><u class=pr></u></i></b><b class="">7<i><u class=s></u></i></b><b class="">8<i><u class=m></u></i></b><b class="">9<i></i></b><b class="">10<i><u class=m></u></i></b><b class="">11<i></i></b><b class="">12<i></i></b><b class="">13<i></i></b><b class="">14<i><u class=s></u></i></b><b class="">15<i><u class=m></u></i></b><b class="">16<i></i></b><b class="">17<i><u class=m></u></i></b><b class="">18<i></i></b><b class="">19<i></i></b><b class="">20<i></i></b><b class="">21<i></i></b><b class="">22<i></i></b><b class="">23<i></i></b><b class="">24<i></i></b><b class="">25<i></i></b><b class="">26<i></i></b><b class="">27<i></i></b><b class="">28<i></i></b><b class="">29<i></i></b><b class="">30<i></i></b><b class="">31<i></i></b><b class="f">1<i></i></b><b class="f">2<i></i></b></div><div class="ev-day"><small>QUINTA, 3 DE DEZEMBRO</small><div class="mini ev-row"><b>Limiar 10 km</b><span>4 × 2 km · planejado</span></div><div class="mini ev-row"><b>MFIT · Treino A</b><span>Superiores · 6 blocos</span></div></div><div class="ev-legend"><span><u class="pr"></u>corrida planejada</span><span><u class="s"></u>força</span><span><u class="m"></u>MFIT</span></div></div></div>
-        <div class="dev iph"><div class="scr ev-today"><b class="ev-title">Hoje</b><div class="mini ev-card"><small>Prontidão</small><b class="ev-num">62</b><small>Treino moderado</small></div><div class="mini ev-card"><small>Força · MFIT</small><b>Treino A</b><small>Superiores · 6 blocos</small></div></div></div>
-        <div class="dev gwatch"><div class="scr ev-watch"><small>TREINO DE HOJE</small><b>MFIT · Treino A</b><span>6 blocos · 19 séries</span><small>agendado</small></div></div>
+        <div class="ew-stage">
+          <div class="ipad-pro"><i class="cam"></i><div class="dev-screen"><div class="fit" style="width:1024px;height:716px;transform:scale(0.5742)"><div class="app app-pad ew-pad"><div class="app-status"><span>9:41</span><span class="app-sicons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.8"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" opacity=".45"/></svg></span></div><aside class="app-side"><div class="app-logo"><span class="app-icon"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/><circle cx="76" cy="31" r="5" fill="#E8ECEF"/></svg></span><span><b class="app-word">TR<em>AI</em>NING</b><small>Inteligência do pulso à linha de chegada.</small></span></div><div class="app-list"><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>Hoje</span><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Treinos</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7.5 15l4-4 3 3 5-6"/></svg>Evolução</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="5"/><path d="M8.5 11.5L6 3h4l2 5 2-5h4l-2.5 8.5"/></svg>Provas</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16" cy="12" r=".6" fill="currentColor"/></svg>Mais</span></div><div class="app-card app-side-race"><span class="app-race-k">Prova-alvo</span><b>Meia de exemplo</b><span class="app-cap">prova A em 26 dias</span></div></aside><div class="app-detail"><div class="app-date">plano até a Meia de exemplo</div><div class="app-large">Treinos</div><div class="app-cols"><div class="app-col"><div class="app-card" style="gap:10px"><div class="app-row"><b class="app-headline">Dezembro de 2026</b><span class="app-cap">‹ ›</span></div><div class="ew-cal"><em>D</em><em>S</em><em>T</em><em>Q</em><em>Q</em><em>S</em><em>S</em><b class="f">29<i></i></b><b class="f">30<i></i></b><b class="done">1<i><u class="r"></u><u class="m"></u></i></b><b class="done">2<i></i></b><b class="sel">3<i><u class="p"></u><u class="m"></u></i></b><b class="">4<i></i></b><b class="">5<i><u class="p"></u></i></b><b class="">6<i><u class="p"></u></i></b><b class="">7<i><u class="m"></u></i></b><b class="">8<i><u class="p"></u></i></b><b class="">9<i></i></b><b class="">10<i><u class="p"></u><u class="m"></u></i></b><b class="">11<i></i></b><b class="">12<i><u class="p"></u></i></b><b class="">13<i><u class="p"></u></i></b><b class="">14<i><u class="m"></u></i></b><b class="">15<i><u class="p"></u></i></b><b class="">16<i></i></b><b class="">17<i><u class="p"></u><u class="m"></u></i></b><b class="">18<i></i></b><b class="">19<i><u class="p"></u></i></b><b class="">20<i><u class="p"></u></i></b><b class="">21<i></i></b><b class="">22<i></i></b><b class="">23<i></i></b><b class="">24<i></i></b><b class="">25<i></i></b><b class="">26<i></i></b><b class="">27<i></i></b><b class="">28<i></i></b><b class="">29<i></i></b><b class="">30<i></i></b><b class="">31<i></i></b><b class="f">1<i></i></b><b class="f">2<i></i></b></div><div class="ew-legend"><span><u class="r"></u>feito</span><span><u class="p"></u>planejado</span><span><u class="m"></u>força</span></div></div><div class="app-card" style="gap:10px"><div class="app-label">Conectado</div><div class="ew-conn"><div><b>Garmin Connect</b><span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>sincronizado às 6:42</span></div><div><b>MFIT</b><span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>3 treinos importados</span></div><div><b>Strava</b><span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>resumo na atividade</span></div></div></div></div><div class="app-col"><div class="app-sec">Quinta, 3 de dezembro</div><div class="app-card"><div class="ew-item"><i class=""></i><div><small>Corrida · treinador</small><b class="app-title3 bold">Limiar 10 km</b><span class="app-cap">4 × 2 km a 4:13/km, 2 min de trote</span><span class="ew-sent"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>No Garmin</span></div></div><div class="ew-item"><i class="m"></i><div><small>Força · MFIT</small><b class="app-title3 bold">Treino A</b><span class="app-cap">Superiores · 6 blocos · 19 séries</span><span class="ew-sent"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>No Garmin</span></div></div></div><div class="app-card" style="gap:6px"><div class="app-label">Semana</div><div class="app-row"><b class="app-num" style="font-size:28px">34 <span class="app-cap">de 45 km</span></b><span class="app-cap">4 de 6 treinos</span></div><div class="app-bar"><i style="width:76%"></i></div></div></div></div></div></div></div></div></div>
+          <div class="iphone"><i class="btn-l b1"></i><i class="btn-l b2"></i><i class="btn-l b3"></i><i class="btn-r b4"></i><i class="btn-r b5"></i><div class="dev-screen"><div class="fit" style="width:393px;height:852px;transform:scale(0.54962)"><div class="app app-phone"><div class="app-status"><span>9:41</span><span class="app-sicons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.8"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" opacity=".45"/></svg></span></div><div class="app-scroll"><div class="app-date">quinta-feira, 3 de dezembro</div><div class="app-large">Hoje</div><div class="app-stack"><div class="app-sec">O que faço hoje</div><div class="app-card"><div class="ew-item"><i class=""></i><div><small>Treino de hoje · Garmin</small><b class="app-title3 bold">Limiar 10 km</b><span class="app-cap">4 × 2 km a 4:13/km</span><span class="ew-sent"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>Agendado no relógio</span></div></div></div><div class="app-card"><div class="ew-item"><i class="m"></i><div><small>Força · MFIT</small><b class="app-title3 bold">Treino A</b><span class="app-cap">Superiores · 6 blocos · 19 séries</span><span class="ew-sent"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>Agendado no relógio</span></div></div></div><div class="app-sec">Como estou</div><div class="app-card" style="gap:6px"><div class="app-row"><span class="app-label">Prontidão</span><b class="app-num" style="font-size:26px;color:#FFC24C">62</b></div><span class="app-cap">Treino moderado. HRV na faixa e sono de 7h34.</span></div><div class="app-sec">Ontem</div><div class="app-card" style="gap:8px"><div class="app-row"><b class="app-headline">Rodagem 8 km</b><b class="app-num" style="font-size:22px;color:#C8F05A">92</b></div><div class="ew-strava">Resumo enviado ao <b>Strava</b></div></div></div></div><nav class="app-tabs"><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg><small>Hoje</small></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><small>Treinos</small></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7.5 15l4-4 3 3 5-6"/></svg><small>Evolução</small></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="5"/><path d="M8.5 11.5L6 3h4l2 5 2-5h4l-2.5 8.5"/></svg><small>Provas</small></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16" cy="12" r=".6" fill="currentColor"/></svg><small>Mais</small></span></nav></div><i class="island"></i><i class="home-ind"></i></div></div></div>
+          <picture class="ew-watch"><source srcset="relogio/treino-marfim.webp" media="(prefers-color-scheme: light)"><img src="relogio/treino-cinza.webp" alt="" width="760" height="1063" loading="lazy" decoding="async" onerror="this.closest('.ew-watch').hidden=true"></picture>
+        </div>
       </div>
       <div class="everywhere-points">
         <div><b>iPhone e iPad</b>O app completo, com a conversa da Apple Intelligence. O iPhone também funciona na horizontal.</div>
@@ -1259,11 +1269,13 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 
 <script>
 (() => {
-  const devices = document.querySelector('.hero-devices');
-  if (!devices) return;
-  const fit = () => devices.style.setProperty('--k', String(Math.min(1, devices.clientWidth / 560)));
-  fit();
-  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(devices);
+  for (const [selector, width] of [['.hero-devices', 560], ['.devices', 1000]]) {
+    const devices = document.querySelector(selector);
+    if (!devices) continue;
+    const fit = () => devices.style.setProperty('--k', String(Math.min(1, devices.clientWidth / width)));
+    fit();
+    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(devices);
+  }
 })();
 
 (() => {
