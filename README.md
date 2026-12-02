@@ -193,7 +193,7 @@ Vercel Functions (Node 22) com Postgres no Neon. Variáveis de ambiente, rotas e
 cd server
 npm ci
 DATABASE_URL=... npm run migrate
-vercel deploy --prod
+npm run deploy
 ```
 
 O mínimo é `DATABASE_URL`, `DATA_KEY` e `ADMIN_EMAILS`. Os e-mails de convite e senha pedem `RESEND_API_KEY`, `MAIL_FROM` e `APP_URL`; o Strava pede `STRAVA_CLIENT_ID` e `STRAVA_CLIENT_SECRET`; o aviso mensal do catálogo pede `CRON_SECRET`. Depois, aponte `remoteSyncBaseURL` em `App/AppConstants.swift` para o seu domínio.
@@ -210,6 +210,8 @@ cd Packages/TrainingKit && WRITE_FIXTURES=1 swift test --filter StrengthCatalogF
 Revise a classificação dos novos (correções em `scripts/garmin-catalog-overrides.json`), faça o commit e o deploy. Depois do deploy, o aviso para.
 
 O build da Vercel roda as migrations e copia `server/landing/` para `public/`. A landing é HTML e CSS estáticos; `link.html` atende os links de e-mail (`/convite`, `/confirmar`, `/redefinir-senha`) com o botão "Abrir no app".
+
+A seção do relógio usa fotos de produto do Forerunner 970 com o mostrador aplicado: `970-cinza.webp` no tema escuro e `970-marfim.webp` no claro. Como são imagens da Garmin, ficam fora do repositório, em `~/.config/training-sync/landing/`. `npm run deploy` roda `scripts/landing-fotos.sh`, que copia as fotos para `server/landing/relogio/` (ignorada pelo git) antes do `vercel deploy --prod`. Sem a pasta, a landing mostra o desenho do relógio.
 
 ## Mostrador do relógio
 
@@ -234,7 +236,7 @@ scripts/release.sh --dry-run   # mostra a próxima versão e os commits
 scripts/release.sh             # grava a versão no project.yml, no README e em server/landing/versao.json
 ```
 
-Depois: commit `chore(release): vX.Y.Z`, tag `vX.Y.Z`, push com `--tags` e `vercel deploy --prod` (o deploy publica o `versao.json`). O badge de versão lê a última tag do GitHub.
+Depois: commit `chore(release): vX.Y.Z`, tag `vX.Y.Z`, push com `--tags` e `npm --prefix server run deploy` (o deploy publica o `versao.json`). O badge de versão lê a última tag do GitHub.
 
 A capa (`docs/assets/cover.png`, 2560 × 1640) é o topo da landing em tema escuro, com 1440 px de largura. Quando o desenho do topo mudar, gere a capa de novo.
 

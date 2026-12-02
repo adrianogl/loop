@@ -294,6 +294,15 @@ footer .footer-note { flex-basis: 100%; font-size: 12px; }
 .watch-wrap { perspective: 1200px; display: flex; justify-content: center; }
 .watch { width: min(380px, 78vw); aspect-ratio: 600 / 900; max-width: 100%; position: relative; filter: drop-shadow(0 40px 60px rgba(0,0,0,.6)); transform: rotateY(calc(-38deg + clamp(0, var(--p) / 0.3, 1) * 38deg)) rotateX(calc(14deg - clamp(0, var(--p) / 0.3, 1) * 14deg)); }
 .watch > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.watch-wrap { position: relative; isolation: isolate; }
+.watch-wrap::before, .watch-wrap::after { content: ""; position: absolute; z-index: -1; top: 50%; left: 50%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; pointer-events: none; }
+.watch-wrap::before { width: min(460px, 110%); background: radial-gradient(closest-side, rgba(200,240,90,.16), transparent 72%); }
+.watch-wrap::after { width: min(380px, 92%); border: 1px solid rgba(200,240,90,.22); }
+.watch-photo { position: absolute; inset: 0; display: grid; place-items: center; }
+.watch-photo img { width: 100%; height: 100%; object-fit: contain; }
+.watch:not(.no-photo) { filter: drop-shadow(0 18px 28px rgba(0,0,0,.4)); }
+.watch:not(.no-photo) > svg { display: none; }
+.watch.no-photo .watch-photo { display: none; }
 .wf { opacity: clamp(0, calc((var(--p) - var(--d)) * 7), 1); }
 .field-list { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .field-list li { display: flex; gap: 12px; align-items: baseline; color: var(--dim); transition: color .3s; font-size: 16px; }
@@ -556,6 +565,9 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
   :root .bubble mark { border-bottom-color: #9cc23a; }
   :root .hero-watch { filter: drop-shadow(0 4px 8px rgba(30,40,20,.22)); }
   :root .watch { filter: drop-shadow(0 34px 50px rgba(30,40,20,.3)); }
+  :root .watch:not(.no-photo) { filter: drop-shadow(0 18px 28px rgba(30,40,20,.22)); }
+  :root .watch-wrap::before { background: radial-gradient(closest-side, rgba(120,170,30,.16), transparent 72%); }
+  :root .watch-wrap::after { border-color: rgba(74,122,18,.22); }
   :root .ipad-pro, :root .iphone { box-shadow: 0 0 0 1.5px #9aa0a8, 0 0 0 3px #c9cdd2, 0 4px 8px -2px rgba(30,40,20,.25); }
   :root .dev { box-shadow: 0 30px 60px -30px rgba(30,40,20,.5); }
   :root :is(.send-cta, .score-pill) { background: #c6f05e; color: #10160a; box-shadow: inset 0 0 0 1px #9cc23a; }
@@ -796,7 +808,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
         <div>
           <p class="eyebrow">No pulso</p>
           <h2 id="relogio-title" class="display">O dia inteiro num olhar.</h2>
-          <p class="lede">Um mostrador para o Forerunner 965 mostra o que o app calculou, sem você abrir o celular.</p>
+          <p class="lede">Um mostrador para o Forerunner 965 e 970 mostra o que o app calculou, sem você abrir o celular.</p>
           <ul class="field-list">
             <li data-at=".3"><b>Prontidão</b> nota do dia e régua de descanso a forte</li>
             <li data-at=".4"><b>VO2 máx.</b> valor atual e a variação em 3 meses</li>
@@ -806,6 +818,10 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
         </div>
         <div class="watch-wrap" aria-hidden="true">
           <div class="watch">
+            <picture class="watch-photo">
+              <source srcset="relogio/970-marfim.webp" media="(prefers-color-scheme: light)">
+              <img src="relogio/970-cinza.webp" alt="" width="760" height="1063" decoding="async" onerror="this.closest('.watch').classList.add('no-photo')">
+            </picture>
             <svg viewBox="0 0 600 900" role="img" aria-label="Relógio com o mostrador do trAIning">
               <defs>
                 <linearGradient id="strapH" x1="0" x2="1"><stop offset="0" stop-color="#08090a"/><stop offset=".08" stop-color="#17181a"/><stop offset=".5" stop-color="#202225"/><stop offset=".92" stop-color="#17181a"/><stop offset="1" stop-color="#08090a"/></linearGradient>

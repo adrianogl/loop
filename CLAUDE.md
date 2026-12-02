@@ -36,7 +36,7 @@ Rode só a parte que a mudança tocou, filtrada. A suíte inteira do app leva mi
 - **Mock antes de código.** Funcionalidade nova e mudança de layout (app, landing, mostrador) passam por um mock aprovado antes da implementação. Mostre atual × proposta só no trecho que mudou e espere a aprovação do layout antes de propor commit.
 - **README e landing acompanham o código.** Mudança no que o `README.md` descreve (estrutura, integração, script, variável de ambiente, fluxo de dados) vai no mesmo commit. Mudança no que o app faz para quem usa ajusta `server/landing/index.html`.
 - **Sem versão web.** Só app e landing. Não implementar paridade de regra no servidor.
-- **Repositório público.** Nunca commitar dado pessoal, `.FIT`, resposta de API, foto, token, UDID de aparelho ou logo de terceiros. Foto do mostrador, token do relógio e logos ficam em `~/.config/training-sync/` e entram só no build.
+- **Repositório público.** Nunca commitar dado pessoal, `.FIT`, resposta de API, foto, token, UDID de aparelho ou logo de terceiros. Foto do mostrador, token do relógio, logos e as fotos do relógio da landing ficam em `~/.config/training-sync/` e entram só no build ou no deploy.
 
 ## Git e sessões paralelas
 
@@ -55,7 +55,7 @@ Semver pelos commits desde a última tag `v*` (`feat` → minor, `fix`/`perf` �
 1. `git fetch` e trazer `origin/main` para a `main` local. Outra sessão pode ter lançado uma versão.
 2. `scripts/release.sh --dry-run`, mostrar a versão e, com aprovação, `scripts/release.sh`. O script atualiza `project.yml`, a linha "Versão atual" do README e `server/landing/versao.json`.
 3. Commit `chore(release): vX.Y.Z`, tag `vX.Y.Z`, push com `--tags`, sempre com aprovação.
-4. Só depois do push: `cd server && vercel deploy --prod`, que publica o `versao.json` e roda as migrations.
+4. Só depois do push: `npm --prefix server run deploy`, que copia as fotos do relógio para a landing, publica o `versao.json` e roda as migrations.
 5. Compilar e instalar nos aparelhos. A reinstalação automática só age quando o perfil está perto de vencer, então a versão nova não chega sozinha.
 
 Escopos de commit em uso: `treinador`, `treinos`, `forca`, `hoje`, `analise`, `sync`, `provas`, `ajustes`, `relogio`, `mostrador`, `landing`, `mcp`, `servidor`, `app`, `ui`, `release`.
