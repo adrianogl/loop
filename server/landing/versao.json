@@ -1,11 +1,17 @@
 {
-  "versao": "1.73.0",
-  "build": 119,
-  "versao_app": "1.70.0",
+  "versao": "1.74.0",
+  "build": 120,
+  "versao_app": "1.74.0",
   "notas": [
-    "Mostra o próximo treino no topo e começa a lista na semana atual"
+    "Libera o download do app só com código do convite"
   ],
   "historico": [
+    {
+      "versao": "1.74.0",
+      "notas": [
+        "Libera o download do app só com código do convite"
+      ]
+    },
     {
       "versao": "1.70.0",
       "notas": [
@@ -58,12 +64,6 @@
       "versao": "1.63.0",
       "notas": [
         "Junta os pedidos de mudança do plano na sheet Ajustar plano"
-      ]
-    },
-    {
-      "versao": "1.62.0",
-      "notas": [
-        "Manda o resumo da semana dia a dia, com análise e treinos detalhados"
       ]
     }
   ]
