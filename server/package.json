@@ -11,7 +11,8 @@
     "migrate": "node --experimental-strip-types scripts/migrate.ts",
     "email:preview": "vitest run --config vitest.preview.config.ts",
     "test:concurrency": "SYNC_TEST_POSTGRES_IMAGE=postgres:17-alpine vitest run",
-    "build": "npm run migrate && rm -rf public && mkdir -p public && cp -R landing/. public/"
+    "build": "npm run migrate && rm -rf public && mkdir -p public && cp -R landing/. public/",
+    "deploy": "sh scripts/landing-fotos.sh && vercel deploy --prod"
   },
   "dependencies": {
     "@garmin/fitsdk": "21.218.0",

@@ -23,3 +23,4 @@ TreinoField/bin/
 server/web/node_modules/
 __pycache__/
 .claude/worktrees/
+server/landing/relogio/
