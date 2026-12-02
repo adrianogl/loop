@@ -43,11 +43,8 @@ import TrainingCore
             longClosed: true, longBlocks: true, predictionDeltaSeconds: -18, predictionMeters: 21_097.5
         )
 
-        #expect(TrainerText.scoreboardTitle(2) == "Placar · semana 2")
-        #expect(TrainerText.scoreboardKilometers(board) == "63/65 km")
         #expect(TrainerText.scoreboardQuality(board) == "3 de 4 no alvo")
-        #expect(TrainerText.scoreboardPrediction(board) == "−18 s previsão 21 km")
         #expect(TrainerText.scoreboardLong(board) == "Longão em blocos fechou")
-        #expect(TrainerText.scoreboardRow(board) == "S2 · 63/65 km · 3/4 no alvo · −18 s")
+        #expect(TrainerUpNextText.scoreboardLine(board) == "3 de 4 no alvo · previsão 21 km 18\u{00A0}s mais rápida")
     }
 }

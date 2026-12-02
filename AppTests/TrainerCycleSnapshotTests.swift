@@ -104,7 +104,7 @@ import TrainingCore
         let size = try Self.render("trainer-ended", VStack(alignment: .leading, spacing: 10) {
             TrainerCycleBanner(review: review, dated: true)
             TrainerPlanHeaderCard(
-                plan: plan, boards: [], cells: Self.cells(), weeksToTarget: nil, weekProgress: nil,
+                plan: plan, cells: Self.cells(), weeksToTarget: nil, weekProgress: nil,
                 onToggleLight: { _ in }, onSelect: { _ in }, cycle: review
             )
             Button(TrainerCycleText.openAnalysis) {}.buttonStyle(.ds(.primary))

@@ -1,0 +1,64 @@
+import Foundation
+import Insights
+import TrainingCore
+import WorkoutAnalysis
+
+enum TrainerUpNextText {
+    private typealias C = TrainerUpNextConstants
+
+    static func when(_ day: Day, today: Day) -> String {
+        let date = "\(TrainerText.weekdayShort(day)) \(day.day)/\(day.month)"
+        if day == today { return C.today + C.separator + date }
+        if day == today.adding(days: 1) { return C.tomorrow + C.separator + date }
+        return date
+    }
+
+    static func following(_ row: TrainerDayRow) -> String {
+        let day = row.workout.day
+        return C.followingPrefix + "\(TrainerText.weekdayShort(day)) \(day.day)/\(day.month)" + C.separator + TrainerText.dayLine(row.workout).title
+    }
+
+    static func doneSummary(_ items: [TrainerWeekItem]) -> String? {
+        let days = Array(Set(items.map(\.dayIso))).sorted().compactMap(Day.init(iso:))
+        guard let first = days.first, let last = days.last else { return nil }
+        let names = days.count == 1 ? TrainerText.weekdayShort(first)
+            : TrainerText.weekdayShort(first) + (days.count == 2 ? C.pairJoiner : C.rangeJoiner) + TrainerText.weekdayShort(last)
+        let planned = items.filter { if case .planned(let row) = $0 { row.workout.kind != .off } else { false } }.count
+        let done = items.filter { if case .plannedDone = $0 { true } else { false } }.count
+        let meters = items.reduce(0.0) { total, item in
+            switch item {
+            case .plannedDone(_, let runs): total + runs.compactMap(\.kilometers).reduce(0, +) * TrainerConstants.metersPerKilometer
+            case .done(let run) where !run.isStrength: total + (run.kilometers ?? 0) * TrainerConstants.metersPerKilometer
+            default: total
+            }
+        }
+        var parts = [names.prefix(1).uppercased() + names.dropFirst()]
+        let total = planned + done
+        if total > 0 && planned == 0 {
+            parts[0] += " " + (done == 1 ? C.doneSingular : C.donePlural)
+        } else if total > 0 {
+            parts.append(String(format: C.partialFormat, done, total))
+        }
+        if meters > 0 { parts.append(TrainerText.distance(meters)) }
+        return parts.joined(separator: C.separator)
+    }
+
+    static func goalLine(current: Double, needed: Double) -> String {
+        String(format: C.goalLineFormat, WorkoutFormat.clock(current), WorkoutFormat.clock(needed))
+    }
+
+    static func scoreboardLine(_ board: TrainerScoreboard) -> String? {
+        var parts = [TrainerText.scoreboardQuality(board)]
+        if let seconds = board.predictionDeltaSeconds, let meters = board.predictionMeters,
+           let change = EvolutionText.changePhrase(seconds, .duration, feminine: true), change != EvolutionConstants.noChange {
+            let label = meters >= 10_000 ? "\(Int((meters / TrainerConstants.metersPerKilometer).rounded())) km" : TrainerText.distance(meters)
+            parts.append(String(format: C.predictionFormat, label, change))
+        }
+        let line = parts.compactMap { $0 }.joined(separator: C.separator)
+        return line.isEmpty ? nil : line
+    }
+
+    static func pastWeeksCaption(_ count: Int) -> String {
+        "\(count) \(count == 1 ? "semana" : "semanas")"
+    }
+}
