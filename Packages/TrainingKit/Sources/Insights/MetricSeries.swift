@@ -206,7 +206,11 @@ func reading(_ kind: MetricKind, stats: MetricStats) -> String {
     guard let current = stats.current, let name = C.metricNames[kind], let format = C.metricFormats[kind] else { return C.noDataReading }
     var direction = C.steady
     if let change = stats.change, let mean = stats.average, abs(change) >= C.stableFraction * abs(mean) {
-        direction = change > 0 ? C.rose : C.fell
+        switch format {
+        case .pace: direction = change > 0 ? C.gotSlower : C.gotFaster
+        case .duration: direction = change > 0 ? C.gotSlowerFeminine : C.gotFasterFeminine
+        default: direction = change > 0 ? C.rose : C.fell
+        }
     }
     return "\(name): \(formatted(current, format)), \(direction) no período."
 }

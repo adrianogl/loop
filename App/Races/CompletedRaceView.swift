@@ -127,7 +127,7 @@ struct CompletedRaceView: View {
                     raceDayLabel: RacesConstants.resultShort
                 )
             }
-            let parts = [summary.resultVsGoalText.map { "\($0) da meta" }, summary.resultVsEveText.map { "\($0) da previsão da véspera" } ?? summary.eveNote].compactMap { $0 }
+            let parts = [summary.resultVsGoalPhrase, summary.resultVsEvePhrase ?? summary.eveNote].compactMap { $0 }
             if !parts.isEmpty {
                 Text(parts.joined(separator: " · ")).font(.footnote).foregroundStyle(BrandColors.text.opacity(0.85))
             }

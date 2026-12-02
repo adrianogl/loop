@@ -34,7 +34,7 @@ public struct OverallState: Sendable, Equatable, Codable {
     }
 }
 
-struct IndicatorMargin {
-    var value: Double
-    var relative: Bool
+public struct IndicatorMargin: Sendable, Equatable {
+    public var value: Double
+    public var relative: Bool
 }

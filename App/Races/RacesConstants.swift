@@ -12,7 +12,13 @@ enum RacesConstants {
     static let targetClockFontSize: Double = 15
     static let heroClockFontSize: Double = 28
     static let shortDateFormat = "%02d/%02d"
-    static let goalGapFormat = "%@ da meta"
+    static let goalTarget = "da meta"
+    static let eveTarget = "da previsão da véspera"
+    static let onGoal = "na meta"
+    static let onEve = "igual à previsão da véspera"
+    static let aboveFormat = "%@ acima %@"
+    static let belowFormat = "%@ abaixo %@"
+    static let captionSeparator = " · "
     static let readySection = "Estou pronto?"
     static let taperSection = "Semana da prova"
     static let raceDaySection = "No dia"

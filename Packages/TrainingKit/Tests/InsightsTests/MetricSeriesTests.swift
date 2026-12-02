@@ -82,7 +82,7 @@ import TrainingCore
         let series = try metricSeries(.prediction5k, context: context, today: fixtureToday, period: .sixMonths)
 
         #expect(series.points.last?.1 == 1_500)
-        #expect(series.reading.contains("caiu"))
+        #expect(series.reading.contains("ficou mais rápida"))
     }
 
     @Test func shortPredictionsUseTheSameEfforts() throws {

@@ -133,7 +133,7 @@ struct NextRaceView: View {
             }
             let caption = [target.gapText, model.goalSummary?.goalPaceText].compactMap { $0 }.joined(separator: " · ")
             if !caption.isEmpty {
-                Text(caption).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.attention)
+                Text(caption).font(.caption.weight(.semibold)).foregroundStyle(target.gapBehind ? BrandColors.attention : BrandColors.accent)
             }
             Text(model.goalSummary?.sentence ?? (info.goalSeconds == nil ? RacesConstants.noGoal : RacesConstants.noPredictionForGoal))
                 .font(.footnote)

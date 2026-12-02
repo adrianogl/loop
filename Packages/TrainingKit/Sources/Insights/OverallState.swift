@@ -58,6 +58,10 @@ public func overallState(context: ModelContext, today: Day, memo: ReportMemo = R
     )
 }
 
+public func indicatorMargin(_ kind: IndicatorKind) -> IndicatorMargin? {
+    InsightsConstants.margins[kind]
+}
+
 func trend(_ kind: IndicatorKind, delta: Double?, before: Double?) -> IndicatorTrend {
     guard let delta, let before, let margin = InsightsConstants.margins[kind] else { return .unknown }
     let threshold = margin.relative ? margin.value * abs(before) : margin.value

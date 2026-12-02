@@ -21,13 +21,13 @@ import TrainingCore
         #expect(target.dateText == "22/11")
         #expect(target.distanceText == "21,1 km")
         #expect(target.predictionSeconds == 5_343)
-        #expect(target.gapText == "+0:03 da meta")
+        #expect(target.gapText == "3 s acima da meta")
     }
 
     @Test func targetFallsBackToTodayPrediction() {
         let target = RaceTargetBuilder.target(Self.info(goal: 5_400), todayPrediction: 5_380, raceDayPrediction: nil, today: Self.today)
         #expect(target.predictionSeconds == 5_380)
-        #expect(target.gapText == "\(TodayConstants.minusSign)0:20 da meta")
+        #expect(target.gapText == "20 s abaixo da meta")
     }
 
     @Test func targetWithoutGoalHasNoGap() {

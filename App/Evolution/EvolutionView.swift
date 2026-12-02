@@ -116,6 +116,9 @@ struct EvolutionView: View {
                 groupChips(model).id(EvolutionConstants.metricsAnchor)
                 groups(model)
                     .syncSkeleton(app.isRefreshing, height: SkeletonConstants.metricsHeight)
+                if showsRecords(model) {
+                    RecordsCard(records: model.records, now: .now)
+                }
                 ZoneWeeksCard(weeks: model.zoneWeeks)
             case .strength:
                 row(weights: [1, 1]) {
@@ -123,8 +126,6 @@ struct EvolutionView: View {
                     EvolutionStrengthGroupsCard(model: strength)
                 }
                 EvolutionStrengthFrequencyCard(model: strength)
-            case .records:
-                RecordsCard(records: model.records, now: .now)
             }
             Color.clear.frame(height: 1).id(EvolutionConstants.endAnchor)
         }
@@ -203,6 +204,11 @@ struct EvolutionView: View {
                     .opacity(model.isLoadingCards ? 0.5 : 1)
             }
         }
+    }
+
+    private func showsRecords(_ model: EvolutionModel) -> Bool {
+        let available = MetricGroup.available(in: model.cardData, loading: model.isLoadingCards)
+        return MetricGroup.selected(selectedGroupTitle, in: available)?.title == EvolutionConstants.predictionsGroupTitle
     }
 
     private func groupChips(_ model: EvolutionModel) -> some View {

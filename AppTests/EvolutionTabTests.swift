@@ -4,13 +4,13 @@ import Testing
 
 @Suite struct EvolutionTabTests {
     @Test func strengthTabOnlyWithMfitConnected() {
-        #expect(EvolutionTab.available(strengthConnected: true) == [.summary, .running, .strength, .records])
-        #expect(EvolutionTab.available(strengthConnected: false) == [.summary, .running, .records])
+        #expect(EvolutionTab.available(strengthConnected: true) == [.summary, .running, .strength])
+        #expect(EvolutionTab.available(strengthConnected: false) == [.summary, .running])
     }
 
     @Test func restoresStoredTab() {
         #expect(EvolutionTab.resolved("running", strengthConnected: false) == .running)
-        #expect(EvolutionTab.resolved("records", strengthConnected: true) == .records)
+        #expect(EvolutionTab.resolved("records", strengthConnected: true) == .summary)
         #expect(EvolutionTab.resolved("strength", strengthConnected: true) == .strength)
     }
 
@@ -30,6 +30,6 @@ import Testing
     }
 
     @Test func tabTitlesFollowTheMock() {
-        #expect(EvolutionTab.allCases.map(\.title) == ["Resumo", "Corrida", "Força", "Recordes"])
+        #expect(EvolutionTab.allCases.map(\.title) == ["Resumo", "Corrida", "Força"])
     }
 }

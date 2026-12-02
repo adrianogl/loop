@@ -87,8 +87,6 @@ enum ShareStudioConstants {
     static let evolutionSubtitleFormat = "no pace desde %@"
     static let evolutionHeartFormat = ", com FC %d bpm %@"
     static let racePrefix = "prova"
-    static let raceVsGoal = "da meta"
-    static let raceVsEve = "da previsão da véspera"
     static let raceHalvesFormat = "Primeira metade a %@/km, segunda a %@/km."
     static let raceShareTitle = "Compartilhar prova"
     static let lower = "menor"

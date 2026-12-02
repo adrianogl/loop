@@ -47,14 +47,14 @@ struct MetricGroupCard: View {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 DSCardLabel(C.metricNames[kind] ?? "").lineLimit(2)
                 Spacer(minLength: 0)
-                if featured { DSDelta(text: deltaText(change), trend: (change?.trend ?? .unknown).ds) }
+                if featured { DSDelta(text: deltaText(change), trend: change?.trend.shown) }
             }
             Text(EvolutionText.value(card?.stats.current, C.metricFormats[kind]))
                 .font(BrandFonts.number(featured ? 28 : 18))
                 .foregroundStyle(BrandColors.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
-            if !featured { DSDelta(text: deltaText(change), trend: (change?.trend ?? .unknown).ds) }
+            if !featured { DSDelta(text: deltaText(change), trend: change?.trend.shown) }
             if let meters = kind.predictionMeters, let seconds = card?.stats.current, seconds > 0 {
                 Text(WorkoutListModel.paceText(secondsPerKilometer: seconds / (meters / WorkoutConstants.metersPerKilometer)))
                     .font(BrandFonts.number(13))

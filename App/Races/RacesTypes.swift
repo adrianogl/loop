@@ -103,6 +103,9 @@ struct CompletedRaceSummary: Equatable, Sendable, Codable {
     var goalSeconds: Double? { info.goalSeconds }
     var resultVsGoalText: String? { RacesText.signedClock(resultSeconds, minus: goalSeconds) }
     var resultVsEveText: String? { RacesText.signedClock(resultSeconds, minus: eveSeconds) }
+    var resultVsGoalPhrase: String? { RacesText.gapPhrase(resultSeconds, minus: goalSeconds, target: RacesConstants.goalTarget, equal: RacesConstants.onGoal) }
+    var resultVsEvePhrase: String? { RacesText.gapPhrase(resultSeconds, minus: eveSeconds, target: RacesConstants.eveTarget, equal: RacesConstants.onEve) }
+    var beatGoal: Bool? { resultSeconds.flatMap { result in goalSeconds.map { result <= $0 } } }
     var eveNote: String? { eveSeconds == nil ? RacesConstants.noEvePrediction : nil }
 }
 
@@ -163,6 +166,8 @@ struct RaceTargetData: Identifiable, Equatable, Sendable, Codable {
     let predictionSeconds: Double?
     let goalSeconds: Double?
     let gapText: String?
+
+    var gapBehind: Bool { (predictionSeconds ?? 0) > (goalSeconds ?? .infinity) }
 }
 
 struct RaceResultCandidate: Sendable {

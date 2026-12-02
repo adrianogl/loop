@@ -9,7 +9,6 @@ enum EvolutionText {
     static let summaryTab = "Resumo"
     static let runningTab = "Corrida"
     static let strengthTab = "Força"
-    static let recordsTab = "Recordes"
 
     static func value(_ value: Double?, _ format: MetricValueFormat?) -> String {
         guard let value, let format else { return C.emptyValue }
@@ -31,6 +30,48 @@ enum EvolutionText {
         case .number(let decimals, let unit):
             return TodayText.signed(value, fractionDigits: decimals) + unit
         }
+    }
+
+    static func changePhrase(_ value: Double?, _ format: MetricValueFormat?, feminine: Bool = false) -> String? {
+        guard let value, let format else { return nil }
+        switch format {
+        case .pace, .duration:
+            let seconds = abs(value).rounded()
+            guard seconds > 0 else { return C.noChange }
+            var unit = ""
+            if case .pace = format { unit = C.perKilometerSuffix }
+            let amount = (seconds < C.secondsPerMinute ? "\(Int(seconds))\(C.nonBreakingSpace)s" : WorkoutListModel.clockText(seconds)) + unit
+            let faster = feminine ? C.fasterFeminine : C.faster
+            let slower = feminine ? C.slowerFeminine : C.slower
+            return "\(amount) \(value < 0 ? faster : slower)"
+        case .number(let decimals, let unit):
+            let amount = TodayText.decimal(abs(value), fractionDigits: decimals)
+            guard amount != TodayText.decimal(0, fractionDigits: decimals) else { return C.noChange }
+            return "\(amount)\(unit) \(value > 0 ? C.more : C.less)"
+        }
+    }
+
+    static func marginText(_ kind: IndicatorKind) -> String? {
+        guard let margin = indicatorMargin(kind) else { return nil }
+        if margin.relative { return TodayText.decimal(margin.value * 100, fractionDigits: margin.value < 0.01 ? 1 : 0) + "%" }
+        switch C.indicatorFormats[kind] {
+        case .pace: return "\(Int(margin.value))\(C.nonBreakingSpace)s\(C.perKilometerSuffix)"
+        case .number(let decimals, _): return TodayText.decimal(margin.value, fractionDigits: margin.value.rounded() == margin.value ? 0 : max(decimals, 1))
+        default: return nil
+        }
+    }
+
+    static func goalGapPhrase(_ gap: Double?) -> String? {
+        guard let gap else { return nil }
+        let seconds = abs(gap).rounded()
+        guard seconds > 0 else { return C.onGoal }
+        let amount = seconds < C.secondsPerMinute ? "\(Int(seconds))\(C.nonBreakingSpace)s" : WorkoutListModel.clockText(seconds)
+        return String(format: gap > 0 ? C.aboveGoalFormat : C.belowGoalFormat, amount)
+    }
+
+    static func tallyWords(_ trend: DSTrend, count: Int) -> String {
+        guard let words = C.tallyWords[trend] else { return "" }
+        return count == 1 ? words.one : words.many
     }
 
     static func verdictTitle(_ verdict: OverallVerdict) -> String {
@@ -56,12 +97,18 @@ enum EvolutionText {
                 lowerIsBetter: C.lowerIsBetterIndicators.contains(indicator.kind),
                 todayText: value(indicator.today, format),
                 windowed: C.windowedIndicators.contains(indicator.kind),
-                deltaText: delta(indicator.delta, format),
+                deltaText: indicatorChange(indicator, format: format),
                 trend: indicator.trend,
-                goalText: isPrediction ? delta(indicator.goalGap, format) : nil,
+                goalText: isPrediction ? goalGapPhrase(indicator.goalGap) : nil,
                 goalPending: (indicator.goalGap ?? 0) > 0
             )
         }
+    }
+
+    static func indicatorChange(_ indicator: Indicator, format: MetricValueFormat?) -> String? {
+        guard let phrase = changePhrase(indicator.delta, format, feminine: indicator.kind == .racePrediction) else { return nil }
+        guard indicator.trend == .same, phrase != C.noChange, let margin = marginText(indicator.kind) else { return phrase }
+        return String(format: C.withinMarginFormat, phrase, margin)
     }
 
     static func name(_ kind: IndicatorKind, outlook: RaceOutlook) -> String {
@@ -88,8 +135,8 @@ enum EvolutionText {
     }
 
     static func change(kind: MetricKind, stats: MetricStats) -> (text: String, trend: IndicatorTrend)? {
-        guard let change = stats.change, let text = delta(change, C.metricFormats[kind]) else { return nil }
-        guard abs(change) > 0 else { return (text, .same) }
+        guard let change = stats.change, let text = changePhrase(change, C.metricFormats[kind], feminine: kind.predictionMeters != nil) else { return nil }
+        guard text != C.noChange else { return (text, .same) }
         if C.lowerIsBetter.contains(kind) { return (text, change < 0 ? .better : .worse) }
         if C.higherIsBetter.contains(kind) { return (text, change > 0 ? .better : .worse) }
         return (text, .unknown)
@@ -109,7 +156,8 @@ enum EvolutionText {
         guard !lastYear.isEmpty, let average = stats.average else { return nil }
         let previous = lastYear.map(\.value).reduce(0, +) / Double(lastYear.count)
         let format = C.metricFormats[kind]
-        guard let diff = delta(average - previous, format) else { return nil }
+        guard let diff = changePhrase(previous - average, format, feminine: true) else { return nil }
+        guard diff != C.noChange else { return String(format: C.detailLastYearEqualFormat, value(previous, format)) }
         return String(format: C.detailLastYearFormat, value(previous, format), diff)
     }
 }

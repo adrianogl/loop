@@ -278,7 +278,7 @@ import WorkoutAnalysis
                 dateText: RacesText.dateText(day),
                 distanceText: RacesText.distanceText(race.distance),
                 priority: race.priorityLevel.rawValue,
-                detailText: summary?.resultVsGoalText.map { "\($0) \(C.goalLabel)" },
+                detailText: summary?.resultVsGoalPhrase,
                 resultText: summary?.resultSeconds.map(WorkoutFormat.clock) ?? C.noResult,
                 isPR: summary?.isPR ?? false,
                 isUpcoming: false

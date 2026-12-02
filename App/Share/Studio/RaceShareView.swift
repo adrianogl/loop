@@ -39,7 +39,7 @@ struct RaceShareCard: View {
     }
 
     private var comparison: String {
-        [summary.resultVsGoalText.map { "\($0) \(C.raceVsGoal)" }, summary.resultVsEveText.map { "\($0) \(C.raceVsEve)" }]
+        [summary.resultVsGoalPhrase, summary.resultVsEvePhrase]
             .compactMap { $0 }
             .joined(separator: " · ")
     }

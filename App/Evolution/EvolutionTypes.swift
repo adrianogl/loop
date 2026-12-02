@@ -137,7 +137,6 @@ enum EvolutionTab: String, CaseIterable, Identifiable {
     case summary
     case running
     case strength
-    case records
 
     var id: String { rawValue }
 
@@ -146,7 +145,6 @@ enum EvolutionTab: String, CaseIterable, Identifiable {
         case .summary: EvolutionText.summaryTab
         case .running: EvolutionText.runningTab
         case .strength: EvolutionText.strengthTab
-        case .records: EvolutionText.recordsTab
         }
     }
 

@@ -54,11 +54,12 @@ import TrainingCore
     @Test func evolutionPeriodReloadsCards() async throws {
         let model = EvolutionModel(container: try Self.store(), today: Self.today)
         await model.load()
-        let oneYearStart = model.cardData[.restingHeartRate]?.chart.average.first?.date
-        await model.select(period: .sixMonths)
-        let sixMonthsStart = model.cardData[.restingHeartRate]?.chart.average.first?.date
-
         #expect(model.period == .sixMonths)
+        let sixMonthsStart = model.cardData[.restingHeartRate]?.chart.average.first?.date
+        await model.select(period: .oneYear)
+        let oneYearStart = model.cardData[.restingHeartRate]?.chart.average.first?.date
+
+        #expect(model.period == .oneYear)
         #expect(model.isLoadingCards == false)
         #expect(oneYearStart != nil && sixMonthsStart != nil)
         #expect((oneYearStart ?? .distantFuture) < (sixMonthsStart ?? .distantPast))
