@@ -211,7 +211,7 @@ Revise a classificação dos novos (correções em `scripts/garmin-catalog-overr
 
 O build da Vercel roda as migrations e copia `server/landing/` para `public/`. A landing é HTML e CSS estáticos; `link.html` atende os links de e-mail (`/convite`, `/confirmar`, `/redefinir-senha`) com o botão "Abrir no app".
 
-A seção do relógio usa fotos de produto do Forerunner 970 com o mostrador aplicado: `970-cinza.webp` no tema escuro e `970-marfim.webp` no claro. Como são imagens da Garmin, ficam fora do repositório, em `~/.config/training-sync/landing/`. `npm run deploy` roda `scripts/landing-fotos.sh`, que copia as fotos para `server/landing/relogio/` (ignorada pelo git) antes do `vercel deploy --prod`. Sem a pasta, a landing mostra o desenho do relógio.
+O hero, a seção do relógio e "Em todo lugar" usam fotos de produto do Forerunner 970 com a tela do app aplicada, a cinza no tema escuro e a marfim no claro: `970-cinza.webp` e `970-marfim.webp` com o mostrador, `treino-cinza.webp` e `treino-marfim.webp` com o treino de força agendado. Como são imagens da Garmin, ficam fora do repositório, em `~/.config/training-sync/landing/`. `npm run deploy` roda `scripts/landing-fotos.sh`, que copia as fotos para `server/landing/relogio/` (ignorada pelo git) antes do `vercel deploy --prod`. Sem a pasta, o hero e a seção do relógio mostram o desenho do relógio, e "Em todo lugar" fica sem o relógio.
 
 ## Mostrador do relógio
 
