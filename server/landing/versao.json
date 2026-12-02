@@ -1,6 +1,6 @@
 {
-  "versao": "1.71.0",
-  "build": 117,
+  "versao": "1.72.0",
+  "build": 118,
   "versao_app": "1.70.0",
   "notas": [
     "Mostra o próximo treino no topo e começa a lista na semana atual"
