@@ -25,6 +25,7 @@ extension TrainerEngine {
 
     public static func restorableLong(_ plan: TrainerPlan, week: Day, today: Day, doneDays: Set<Day>) -> TrainerLongPostpone? {
         guard let postpone = longPostpone(plan, week: week), postpone.from >= today, !doneDays.contains(postpone.to),
+              move(plan, involving: postpone.from) == nil,
               plan.workouts.contains(where: { $0.day == postpone.from }) else { return nil }
         return postpone
     }

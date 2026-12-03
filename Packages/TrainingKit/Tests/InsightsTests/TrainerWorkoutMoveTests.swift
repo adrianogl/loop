@@ -131,4 +131,19 @@ import TrainingCore
 
         #expect(decoded.movedWorkouts == moved.movedWorkouts)
     }
+
+    @Test func saturdayFreedByThePostponedLongTakesTheMissedWorkout() {
+        let postponed = TrainerEngine.postponeLong(plan(), TrainerLongPostpone(from: saturday, to: sunday), now: now)
+        let targets = TrainerEngine.moveTargets(postponed, from: wednesday, today: thursday, doneDays: [])
+
+        #expect(targets.filter(\.available).map(\.day) == [saturday])
+        #expect(TrainerEngine.restorableLong(postponed, week: monday, today: thursday, doneDays: []) != nil)
+
+        let moved = TrainerEngine.moveWorkout(postponed, from: wednesday, to: saturday, now: now)
+        #expect(kind(moved, saturday) == .easy)
+        #expect(kind(moved, sunday) == .long)
+        #expect(TrainerEngine.longPostpone(moved, week: monday) != nil)
+        #expect(TrainerEngine.move(moved, involving: saturday)?.from == wednesday)
+        #expect(TrainerEngine.restorableLong(moved, week: monday, today: thursday, doneDays: []) == nil)
+    }
 }

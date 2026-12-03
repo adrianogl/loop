@@ -996,12 +996,13 @@ import TrainingCore
     }
 
     private func postponeRole(_ day: Day) -> TrainerLongPostponeRole? {
-        if let postpone = plan.flatMap({ TrainerEngine.longPostpone($0, week: day) }) {
-            if day == postpone.from { return .freed(postpone) }
-            if day == postpone.to { return .moved(postpone) }
+        if let move = plan.flatMap({ TrainerEngine.move($0, involving: day) }) {
+            return day == move.from ? .movedFrom(move) : .movedTo(move)
         }
-        guard let move = plan.flatMap({ TrainerEngine.move($0, involving: day) }) else { return nil }
-        return day == move.from ? .movedFrom(move) : .movedTo(move)
+        guard let postpone = plan.flatMap({ TrainerEngine.longPostpone($0, week: day) }) else { return nil }
+        if day == postpone.from { return .freed(postpone) }
+        if day == postpone.to { return .moved(postpone) }
+        return nil
     }
 
     private var nextLongDay: Day? {

@@ -29,13 +29,12 @@ extension TrainerEngine {
         guard movableWorkout(plan, day: day, today: today, doneDays: doneDays) != nil else { return [] }
         let first = max(today, day.adding(days: 1))
         let blocked = Set(activeMoves(plan).flatMap { [$0.from, $0.to] })
-        let postponed = longPostpone(plan, week: day)
         return plan.workouts
             .filter { $0.day >= first && $0.day.weekStart == day.weekStart }
             .sorted { $0.day < $1.day }
             .map { workout in
                 let available = C.moveTargetKinds.contains(workout.kind) && !doneDays.contains(workout.day)
-                    && !blocked.contains(workout.day) && postponed?.from != workout.day
+                    && !blocked.contains(workout.day)
                 return TrainerMoveTarget(day: workout.day, kind: workout.kind, title: workout.title, available: available)
             }
     }
