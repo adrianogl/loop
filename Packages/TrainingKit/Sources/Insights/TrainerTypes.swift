@@ -605,9 +605,10 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
     public var outAndBack: Bool
     public var rulesVersion: Int?
     public var postponedLongs: [Day]
+    public var movedWorkouts: [TrainerWorkoutMove]
     public var courseOverrides: [Day: CourseChoice]
 
-    public init(target: TrainerTarget, structure: [Int: TrainerDayKind], paces: TrainerPaces, weeks: [TrainerWeek], workouts: [TrainerWorkout], versions: [TrainerVersion], processedActivityIds: [Int64] = [], strength: [TrainerStrengthSession] = [], startMeters: Double? = nil, peakMeters: Double? = nil, lightWeeks: [Day] = [], earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], longMode: TrainerLongMode = .continuous, longStage: Int = 1, longStageStreak: Int = 0, longStageMisses: Int = 0, paceOverrides: [TrainerPaceKind: Double] = [:], dayPreference: TrainerDayPreference? = nil, endedOn: Day? = nil, outAndBack: Bool = false, rulesVersion: Int? = nil, postponedLongs: [Day] = [], courseOverrides: [Day: CourseChoice] = [:]) {
+    public init(target: TrainerTarget, structure: [Int: TrainerDayKind], paces: TrainerPaces, weeks: [TrainerWeek], workouts: [TrainerWorkout], versions: [TrainerVersion], processedActivityIds: [Int64] = [], strength: [TrainerStrengthSession] = [], startMeters: Double? = nil, peakMeters: Double? = nil, lightWeeks: [Day] = [], earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], longMode: TrainerLongMode = .continuous, longStage: Int = 1, longStageStreak: Int = 0, longStageMisses: Int = 0, paceOverrides: [TrainerPaceKind: Double] = [:], dayPreference: TrainerDayPreference? = nil, endedOn: Day? = nil, outAndBack: Bool = false, rulesVersion: Int? = nil, postponedLongs: [Day] = [], movedWorkouts: [TrainerWorkoutMove] = [], courseOverrides: [Day: CourseChoice] = [:]) {
         self.target = target
         self.structure = structure
         self.paces = paces
@@ -631,13 +632,14 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
         self.outAndBack = outAndBack
         self.rulesVersion = rulesVersion
         self.postponedLongs = postponedLongs
+        self.movedWorkouts = movedWorkouts
         self.courseOverrides = courseOverrides
     }
 
     private enum CodingKeys: String, CodingKey {
         case target, structure, paces, weeks, workouts, versions, processedActivityIds, strength, startMeters, peakMeters, weeklyMeters, lightWeeks
         case earlyLightWeeks, calmWeeks, longMode, longStage, longStageStreak, longStageMisses, paceOverrides, dayPreference, endedOn, outAndBack, rulesVersion
-        case postponedLongs, courseOverrides
+        case postponedLongs, movedWorkouts, courseOverrides
     }
 
     public init(from decoder: Decoder) throws {
@@ -671,6 +673,7 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
             outAndBack: try container.decodeIfPresent(Bool.self, forKey: .outAndBack) ?? false,
             rulesVersion: try container.decodeIfPresent(Int.self, forKey: .rulesVersion),
             postponedLongs: try container.decodeIfPresent([Day].self, forKey: .postponedLongs) ?? [],
+            movedWorkouts: try container.decodeIfPresent([TrainerWorkoutMove].self, forKey: .movedWorkouts) ?? [],
             courseOverrides: Dictionary(courses.compactMap { key, choice in Day(iso: key).map { ($0, choice) } }, uniquingKeysWith: { first, _ in first })
         )
     }
@@ -702,6 +705,7 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
         if outAndBack { try container.encode(outAndBack, forKey: .outAndBack) }
         try container.encodeIfPresent(rulesVersion, forKey: .rulesVersion)
         if !postponedLongs.isEmpty { try container.encode(postponedLongs, forKey: .postponedLongs) }
+        if !movedWorkouts.isEmpty { try container.encode(movedWorkouts, forKey: .movedWorkouts) }
         if !courseOverrides.isEmpty {
             try container.encode(Dictionary(uniqueKeysWithValues: courseOverrides.map { ($0.key.iso, $0.value) }), forKey: .courseOverrides)
         }

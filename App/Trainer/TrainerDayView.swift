@@ -118,6 +118,11 @@ struct TrainerDayView: View {
                 adjust = TrainerAdjustEntry(day: postpone.from, chip: .postponeLong)
             }
             .padding(.top, DSSpacing.s2)
+        } else if row.run == nil, app.trainer.movableWorkout(on: row.workout.day) != nil {
+            TrainerMoveCard(day: row.workout.day, today: app.trainer.currentDay) {
+                adjust = TrainerAdjustEntry(day: row.workout.day, chip: .postponeWorkout)
+            }
+            .padding(.top, DSSpacing.s2)
         }
         if app.trainer.canEdit(row) {
             Button { adjust = TrainerAdjustEntry(day: row.workout.day) } label: {
@@ -130,8 +135,7 @@ struct TrainerDayView: View {
     }
 
     private func isMoved(_ row: TrainerDayRow) -> Bool {
-        if case .moved = row.postponed { return true }
-        return false
+        row.postponed?.isMovedHere ?? false
     }
 
     private func section(_ title: String) -> some View {

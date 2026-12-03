@@ -764,6 +764,24 @@ import TrainingCore
         markSeen()
     }
 
+    func saveMove(from: Day, to: Day) {
+        guard let current = plan else { return }
+        let next = TrainerEngine.moveWorkout(current, from: from, to: to, now: .now)
+        guard next != current else { return }
+        persist(next)
+        recordPlanChange(from: current, kind: .adjustPlan)
+        markSeen()
+    }
+
+    func saveUndoMove(_ move: TrainerWorkoutMove) {
+        guard let current = plan else { return }
+        let next = TrainerEngine.undoMove(current, move, now: .now)
+        guard next != current else { return }
+        persist(next)
+        recordPlanChange(from: current, kind: .adjustPlan)
+        markSeen()
+    }
+
     func setCourseLibrary(_ library: CourseLibrary) {
         courseLibrary = library
     }
@@ -978,10 +996,12 @@ import TrainingCore
     }
 
     private func postponeRole(_ day: Day) -> TrainerLongPostponeRole? {
-        guard let postpone = plan.flatMap({ TrainerEngine.longPostpone($0, week: day) }) else { return nil }
-        if day == postpone.from { return .freed(postpone) }
-        if day == postpone.to { return .moved(postpone) }
-        return nil
+        if let postpone = plan.flatMap({ TrainerEngine.longPostpone($0, week: day) }) {
+            if day == postpone.from { return .freed(postpone) }
+            if day == postpone.to { return .moved(postpone) }
+        }
+        guard let move = plan.flatMap({ TrainerEngine.move($0, involving: day) }) else { return nil }
+        return day == move.from ? .movedFrom(move) : .movedTo(move)
     }
 
     private var nextLongDay: Day? {

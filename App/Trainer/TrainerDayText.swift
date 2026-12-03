@@ -14,11 +14,15 @@ extension TrainerText {
         postponed: TrainerLongPostponeRole? = nil
     ) -> TrainerDayLine {
         guard workout.kind != .off else {
-            let detail = if case .freed(let postpone) = postponed { postponedTo(postpone) } else { "" }
+            let detail = switch postponed {
+            case .freed(let postpone): postponedTo(postpone)
+            case .movedFrom(let move): TrainerAdjustText.movedTo(move)
+            default: ""
+            }
             return TrainerDayLine(title: restTitle, detail: detail, tags: tags(workout, strength: strength, stage: nil, moved: false))
         }
         let pauses = TrainerEngine.plannedPauses(of: workout) > 0
-        let moved = if case .moved = postponed { true } else { false }
+        let moved = postponed?.isMovedHere ?? false
         return TrainerDayLine(
             title: ["\(dayName(workout))", distance(workout.totalMeters), estimate.map(RunTimeText.range)].compactMap { $0 }.joined(separator: " · "),
             detail: dayDetail(workout, pauses: pauses),

@@ -4,6 +4,7 @@ import TrainingCore
 
 enum TrainerAdjustChip: String, CaseIterable, Identifiable {
     case swapDay
+    case postponeWorkout
     case postponeLong
     case lighterWeek
     case pain
@@ -27,6 +28,7 @@ enum TrainerAdjustFlow: Equatable {
     case noDay
     case lightWeek(Day)
     case postponeLong(Day)
+    case moveWorkout(Day?)
     case request(TrainerRequestCategory)
     case planForm
     case chat
@@ -44,6 +46,8 @@ enum TrainerAdjustAction: Equatable {
     case swap(TrainerChatSwap)
     case postponeLong(TrainerLongPostpone)
     case restoreLong(TrainerLongPostpone)
+    case moveWorkout(from: Day, to: Day)
+    case undoMove(TrainerWorkoutMove)
 }
 
 struct TrainerAdjustCell: Equatable {

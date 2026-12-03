@@ -10,6 +10,7 @@ enum TrainerAdjustRouter {
         case .swapDay, .littleTime: selectedDay.map(TrainerAdjustFlow.editDay) ?? .noDay
         case .lighterWeek: .lightWeek((focusDay ?? today).weekStart)
         case .postponeLong: .postponeLong((focusDay ?? today).weekStart)
+        case .postponeWorkout: .moveWorkout(focusDay)
         case .pain: .request(.pain)
         case .paces, .goal: .planForm
         case .ask: .chat
@@ -49,9 +50,10 @@ enum TrainerAdjustRouter {
     }
 
     static func proposal(
-        action: TrainerAdjustAction, before: TrainerPlan, after: TrainerPlan, today: Day, fallback: String, warning: TrainerSwapWarning? = nil
+        action: TrainerAdjustAction, before: TrainerPlan, after: TrainerPlan, today: Day, fallback: String, warning: TrainerSwapWarning? = nil,
+        rowsFrom: Day? = nil
     ) -> TrainerAdjustProposal {
-        let all = rows(before: before.workouts, after: after.workouts, from: today)
+        let all = rows(before: before.workouts, after: after.workouts, from: min(rowsFrom ?? today, today))
         let created = after.versions.count > before.versions.count ? after.versions.last?.summary : nil
         return TrainerAdjustProposal(
             action: action,

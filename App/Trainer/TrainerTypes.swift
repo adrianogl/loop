@@ -80,6 +80,15 @@ struct TrainerDayRow: Identifiable, Equatable {
 enum TrainerLongPostponeRole: Equatable {
     case freed(TrainerLongPostpone)
     case moved(TrainerLongPostpone)
+    case movedFrom(TrainerWorkoutMove)
+    case movedTo(TrainerWorkoutMove)
+
+    var isMovedHere: Bool {
+        switch self {
+        case .moved, .movedTo: true
+        case .freed, .movedFrom: false
+        }
+    }
 }
 
 enum TrainerDayTagStyle: Equatable {

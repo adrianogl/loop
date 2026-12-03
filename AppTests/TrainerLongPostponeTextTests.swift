@@ -76,7 +76,8 @@ import TrainingCore
     @Test func chipSitsBetweenSwapAndLighterWeek() {
         let chips = TrainerAdjustConstants.chips
         let index = chips.firstIndex(of: .postponeLong)
-        #expect(index == chips.firstIndex(of: .swapDay).map { $0 + 1 })
+        #expect(chips.firstIndex(of: .postponeWorkout) == chips.firstIndex(of: .swapDay).map { $0 + 1 })
+        #expect(index == chips.firstIndex(of: .postponeWorkout).map { $0 + 1 })
         #expect(chips.firstIndex(of: .lighterWeek) == index.map { $0 + 1 })
     }
 }

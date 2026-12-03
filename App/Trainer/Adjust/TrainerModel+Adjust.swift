@@ -93,6 +93,8 @@ extension TrainerModel {
         case .swap(let swap): saveWorkoutEdit(day: swap.first, edited: nil, swapWith: swap.second, kind: .adjustPlan)
         case .postponeLong(let postpone): saveLongPostpone(postpone, restore: false)
         case .restoreLong(let postpone): saveLongPostpone(postpone, restore: true)
+        case .moveWorkout(let from, let to): saveMove(from: from, to: to)
+        case .undoMove(let move): saveUndoMove(move)
         }
     }
 }

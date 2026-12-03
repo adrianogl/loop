@@ -69,6 +69,9 @@ struct TrainerWeekRows: View {
                 if case .moved = row.postponed, let postpone = app.trainer.restorableLong(week: row.workout.day) {
                     TrainerLongRestoreButton(postpone: postpone)
                 }
+                if case .movedTo = row.postponed, let move = app.trainer.undoableMove(on: row.workout.day) {
+                    TrainerMoveUndoButton(move: move)
+                }
             }
         case .plannedDone(let row, let done):
             TrainerPlannedDoneCard(row: row, done: done, newIds: app.newActivityIds)

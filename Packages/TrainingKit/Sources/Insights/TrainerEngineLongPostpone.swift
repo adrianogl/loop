@@ -18,7 +18,7 @@ extension TrainerEngine {
               long.day.weekStart.days(until: long.day) == C.postponableLongOffset,
               long.day >= today, !doneDays.contains(long.day) else { return nil }
         let next = long.day.adding(days: 1)
-        guard next.weekStart == long.day.weekStart, !doneDays.contains(next),
+        guard next.weekStart == long.day.weekStart, !doneDays.contains(next), move(plan, involving: next) == nil,
               let target = plan.workouts.first(where: { $0.day == next }), target.kind != .race else { return nil }
         return TrainerLongPostpone(from: long.day, to: next)
     }

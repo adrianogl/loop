@@ -35,6 +35,7 @@ enum TrainerAdjustText {
     static func chip(_ chip: TrainerAdjustChip) -> String {
         switch chip {
         case .swapDay: "Trocar dia"
+        case .postponeWorkout: "Adiar treino"
         case .postponeLong: "Adiar longão"
         case .lighterWeek: "Semana mais leve"
         case .pain: "Estou com dor"
@@ -86,6 +87,43 @@ enum TrainerAdjustText {
         let week = nextIndex.map { "A semana \($0)" } ?? "A semana seguinte"
         let to = weekdayName(postpone.to)
         return "\(week) sai depois do longão de \(to) ou às 20h de \(to)."
+    }
+
+    static let moveButton = "Fazer em outro dia"
+    static let moveFootnote = "Vai para um dia de folga até domingo. O treino continua igual."
+    static let moveTargetsNote = "Só dias de folga ou rodagem opcional, de hoje até domingo."
+    static let noMoveTarget = "Nenhum dia livre até domingo. Para trocar com um dia que tem treino, use Trocar dia."
+    static let noMove = "Esse treino não pode ser adiado: já foi feito, já foi adiado, é longão ou prova, ou a semana já fechou."
+    static let undoMove = "Desfazer"
+
+    static func moveQuestion(_ day: Day, today: Day) -> String {
+        day < today ? "Não deu para correr?" : "Não vai dar \(preposition(day)) \(weekdayName(day))?"
+    }
+
+    static func moveTargetsLabel(_ workout: TrainerWorkout) -> String {
+        "\(workout.title) de \(weekdayName(workout.day)) vai para"
+    }
+
+    static func moveTargetChip(_ target: TrainerMoveTarget) -> String {
+        let name = target.kind == .off ? TrainerText.restTitle.lowercased() : target.title
+        return "\(rowLabel(target.day)) · \(name)"
+    }
+
+    static func moveSummary(_ workout: TrainerWorkout, to: Day, freesDay: Bool, keepsStrength: Bool) -> String {
+        let from = weekdayName(workout.day)
+        let name = TrainerText.dayName(workout)
+        var text = "\(name) de \(from) passa para \(weekdayName(to))."
+        if !freesDay { text += " A rodagem opcional de \(weekdayName(to)) vai para \(from)." }
+        if keepsStrength { text += " A força de \(from) fica onde está." }
+        return text
+    }
+
+    static func undoMoveSummary(_ move: TrainerWorkoutMove) -> String {
+        "O treino volta de \(weekdayName(move.to)) para \(weekdayName(move.from)), como no plano."
+    }
+
+    static func movedTo(_ move: TrainerWorkoutMove) -> String {
+        "Adiado para \(weekdayName(move.to))"
     }
 
     static func restoreButton(_ postpone: TrainerLongPostpone) -> String {
