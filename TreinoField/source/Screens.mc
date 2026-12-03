@@ -69,6 +69,25 @@ module Screens {
         return screen == Screen.WAITING || screen == Screen.FREE ? Palette.DIM : Palette.LIME;
     }
 
+    function header(dc, cx, h, color, text) {
+        var parts = Texts.splitTop(text);
+        Draw.fitLine(dc, cx, h * Layout.TITLE_Y, Fonts.STEP, Fonts.SMALL, color, parts[0]);
+        Draw.fitLine(dc, cx, h * Layout.VALUE_Y, Fonts.VALUE, Fonts.LINE, Palette.TXT, parts[1]);
+    }
+
+    function footer(dc, cx, h, bottom) {
+        if (bottom == null) {
+            return;
+        }
+        var parts = Texts.splitBottom(bottom[0]);
+        if (parts[0] == null) {
+            Draw.fitLine(dc, cx, h * Layout.BOTTOM_SINGLE_Y, Fonts.STEP, Fonts.SMALL, bottom[1], parts[1]);
+            return;
+        }
+        Draw.fitLine(dc, cx, h * Layout.BOTTOM_LABEL_Y, Fonts.SMALL, Fonts.LABEL, Palette.DIM, parts[0]);
+        Draw.fitLine(dc, cx, h * Layout.BOTTOM_VALUE_Y, Fonts.LINE, Fonts.STEP, Palette.TXT, parts[1]);
+    }
+
     function full(dc, session) {
         var h = dc.getHeight();
         var cx = dc.getWidth() / 2;
@@ -82,36 +101,33 @@ module Screens {
             rest(dc, session, cx, h);
             return;
         }
-        Draw.text(dc, cx, h * Layout.LABEL_Y, Fonts.LABEL, topColor(screen), Texts.top(session));
+        header(dc, cx, h, topColor(screen), Texts.top(session));
         var big = screen == Screen.WAITING ? Format.km(session.plan.total) + Words.KM : Format.pace(session.displayPace());
-        Draw.fit(dc, cx, h * Layout.BIG_Y, Fonts.BIG, Fonts.HALF, Palette.TXT, big, Layout.BIG_MAX_W);
+        Draw.fit(dc, cx, h * Layout.BIG_Y, Fonts.PACE, Fonts.HALF, Palette.TXT, big, Layout.BIG_MAX_W);
         var band = screen == Screen.FREE ? null : session.currentBand();
         if (band != null) {
             var state = screen == Screen.WAITING ? BandState.WAIT : session.bandState();
-            Draw.range(dc, cx, h * Layout.RANGE_Y, band, session.displayPace(), state, Layout.RANGE_LABEL_DY);
+            Draw.range(dc, cx, h * Layout.RANGE_Y, band, session.displayPace(), state, Layout.RANGE_LABEL_DY, Layout.RANGE_W, Fonts.VALUE, Fonts.WORD);
         } else {
-            Draw.text(dc, cx, h * Layout.CAPTION_Y, Fonts.LABEL, Palette.DIM, Words.PACE);
+            Draw.text(dc, cx, h * Layout.CAPTION_Y, Fonts.SMALL, Palette.DIM, Words.PACE);
         }
-        var bottom = Texts.bottom(session);
-        if (bottom != null) {
-            Draw.text(dc, cx, h * Layout.BOTTOM_Y, Fonts.LABEL, bottom[1], bottom[0]);
-        }
+        footer(dc, cx, h, Texts.bottom(session));
     }
 
     function rest(dc, session, cx, h) {
-        Draw.text(dc, cx, h * Layout.LABEL_Y, Fonts.LABEL, Palette.REST, Texts.top(session));
-        Draw.text(dc, cx, h * Layout.BIG_Y, Fonts.BIG, Palette.REST, Texts.restBig(session));
-        Draw.heartRate(dc, cx, h * Layout.HR_Y, Fonts.BODY, session.heartRate);
-        Draw.text(dc, cx, h * Layout.REST_NEXT_Y, Fonts.LABEL, Palette.SOFT, Texts.restNext(session));
-        Draw.text(dc, cx, h * Layout.REST_LAST_Y, Fonts.LABEL, Palette.DIM, Texts.lastWork(session));
+        header(dc, cx, h, Palette.REST, Texts.top(session));
+        Draw.fit(dc, cx, h * Layout.BIG_Y, Fonts.PACE, Fonts.HALF, Palette.REST, Texts.restBig(session), Layout.BIG_MAX_W);
+        Draw.heartRate(dc, cx, h * Layout.HR_Y, Fonts.HEART, session.heartRate);
+        Draw.fitLine(dc, cx, h * Layout.REST_NEXT_Y, Fonts.LINE, Fonts.STEP, Palette.TXT, Texts.restNextValue(session));
+        Draw.fitLine(dc, cx, h * Layout.REST_LAST_Y, Fonts.STEP, Fonts.SMALL, Palette.DIM, Texts.lastWork(session));
     }
 
     function done(dc, session, cx, h) {
-        Draw.text(dc, cx, h * Layout.LABEL_Y, Fonts.LABEL, Palette.LIME, Texts.top(session));
-        Draw.text(dc, cx, h * Layout.BIG_Y, Fonts.BIG, Palette.TXT, Format.pace(session.averagePace()));
-        Draw.text(dc, cx, h * Layout.CAPTION_Y, Fonts.LABEL, Palette.DIM, Words.AVERAGE_PACE);
-        Draw.text(dc, cx, h * Layout.DONE_LINE_Y, Fonts.BODY, Palette.LIME, Texts.doneLine(session));
-        Draw.text(dc, cx, h * Layout.DONE_DRIFT_Y, Fonts.LABEL, Palette.DIM, Texts.doneDrift(session));
+        header(dc, cx, h, Palette.LIME, Texts.top(session));
+        Draw.fit(dc, cx, h * Layout.BIG_Y, Fonts.PACE, Fonts.HALF, Palette.TXT, Format.pace(session.averagePace()), Layout.BIG_MAX_W);
+        Draw.text(dc, cx, h * Layout.DONE_CAPTION_Y, Fonts.SMALL, Palette.DIM, Words.AVERAGE_PACE);
+        Draw.fitLine(dc, cx, h * Layout.DONE_LINE_Y, Fonts.LINE, Fonts.STEP, Palette.LIME, Texts.doneLine(session));
+        Draw.fitLine(dc, cx, h * Layout.DONE_DRIFT_Y, Fonts.STEP, Fonts.SMALL, Palette.DIM, Texts.doneDrift(session));
     }
 
     function half(dc, session, bottomSlot) {
@@ -141,7 +157,7 @@ module Screens {
         var band = session.currentBand();
         if (band != null) {
             var state = screen == Screen.WAITING ? BandState.WAIT : session.bandState();
-            Draw.range(dc, cx, rangeY, band, session.displayPace(), state, Layout.HALF_RANGE_LABEL_DY);
+            Draw.range(dc, cx, rangeY, band, session.displayPace(), state, Layout.HALF_RANGE_LABEL_DY, Layout.HALF_RANGE_W, Fonts.SMALL, Fonts.LABEL);
         }
     }
 

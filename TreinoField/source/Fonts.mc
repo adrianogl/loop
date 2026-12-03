@@ -5,6 +5,11 @@ module Fonts {
     const LABEL = 22;
     const SMALL = 26;
     const BODY = 30;
+    const STEP = 30;
+    const WORD = 34;
+    const LINE = 36;
+    const VALUE = 40;
+    const HEART = 44;
     const ROW_CURRENT = 36;
     const TITLE = 42;
     const CLOCK = 40;
@@ -13,6 +18,7 @@ module Fonts {
     const HALF = 84;
     const REST_BIG = 104;
     const BIG = 124;
+    const PACE = 132;
     const BOLD_FACES = ["RobotoCondensedBold", "RobotoRegular"];
     const REGULAR_FACES = ["RobotoCondensedRegular", "RobotoRegular"];
 

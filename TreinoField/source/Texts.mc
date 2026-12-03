@@ -287,4 +287,40 @@ module Texts {
         var value = session.driftValue();
         return value == null ? null : Words.DRIFT + Format.round(value).format("%d") + Words.PERCENT;
     }
+
+    function dropPrefix(text, prefix) {
+        return text.substring(prefix.length(), text.length());
+    }
+
+    function splitTop(text) {
+        if (text == null) {
+            return [null, null];
+        }
+        var at = text.find(Words.SEP);
+        if (at == null) {
+            return [text, null];
+        }
+        return [text.substring(0, at), text.substring(at + Words.SEP.length(), text.length())];
+    }
+
+    function splitBottom(text) {
+        if (text == null) {
+            return [null, null];
+        }
+        if (text.find(Words.AFTER) == 0) {
+            return [Words.AFTER_LABEL, dropPrefix(text, Words.AFTER)];
+        }
+        if (text.find(Words.LAST) == 0) {
+            return [Words.LAST_LABEL, dropPrefix(text, Words.LAST)];
+        }
+        return [null, text];
+    }
+
+    function restNextValue(session) {
+        var text = restNext(session);
+        if (text == null || top(session).find(Words.NEXT) == null) {
+            return text;
+        }
+        return dropPrefix(text, Words.NEXT);
+    }
 }

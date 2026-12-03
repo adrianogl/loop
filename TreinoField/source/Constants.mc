@@ -197,16 +197,20 @@ module Layout {
     const FULL_MIN_H = 400;
     const HALF_MIN_W = 440;
     const HALF_MIN_H = 200;
-    const LABEL_Y = 0.22;
-    const BIG_Y = 0.418;
-    const RANGE_Y = 0.577;
-    const BOTTOM_Y = 0.771;
-    const CAPTION_Y = 0.577;
-    const HR_Y = 0.608;
-    const REST_NEXT_Y = 0.727;
-    const REST_LAST_Y = 0.819;
-    const DONE_LINE_Y = 0.683;
-    const DONE_DRIFT_Y = 0.789;
+    const TITLE_Y = 0.167;
+    const VALUE_Y = 0.269;
+    const BIG_Y = 0.467;
+    const RANGE_Y = 0.595;
+    const CAPTION_Y = 0.62;
+    const BOTTOM_LABEL_Y = 0.802;
+    const BOTTOM_VALUE_Y = 0.877;
+    const BOTTOM_SINGLE_Y = 0.837;
+    const HR_Y = 0.643;
+    const REST_NEXT_Y = 0.762;
+    const REST_LAST_Y = 0.863;
+    const DONE_CAPTION_Y = 0.628;
+    const DONE_LINE_Y = 0.749;
+    const DONE_DRIFT_Y = 0.855;
     const HALF_LABEL_Y = 0.273;
     const HALF_BIG_Y = 0.537;
     const HALF_RANGE_Y = 0.731;
@@ -216,7 +220,9 @@ module Layout {
     const COMPACT_BIG_Y = 0.42;
     const COMPACT_WORD_Y = 0.82;
     const BIG_MAX_W = 400;
-    const RANGE_W = 260;
+    const RANGE_W = 320;
+    const HALF_RANGE_W = 260;
+    const EDGE_PAD = 24;
     const RANGE_H = 20;
     const TRACK_TOP = 6;
     const TRACK_H = 8;
@@ -226,7 +232,7 @@ module Layout {
     const BAND_SPAN = 0.70;
     const DOT = 22;
     const DOT_BORDER = 4;
-    const RANGE_LABEL_DY = 44;
+    const RANGE_LABEL_DY = 52;
     const HALF_RANGE_LABEL_DY = 36;
 }
 
@@ -258,7 +264,9 @@ module Words {
     const NEXT = "PRÓXIMO ";
     const IN = " EM ";
     const AFTER = "DEPOIS: ";
+    const AFTER_LABEL = "DEPOIS";
     const LAST = "ÚLTIMO ";
+    const LAST_LABEL = "ÚLTIMO";
     const FREE = "CORRIDA LIVRE";
     const NO_APP_WORKOUT = "SEM TREINO DO APP";
     const NO_PLAN = "SEM PLANO DO APP";
