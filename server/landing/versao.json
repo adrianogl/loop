@@ -1,11 +1,17 @@
 {
-  "versao": "1.74.0",
-  "build": 120,
-  "versao_app": "1.74.0",
+  "versao": "1.75.0",
+  "build": 121,
+  "versao_app": "1.75.0",
   "notas": [
-    "Libera o download do app só com código do convite"
+    "Adia um treino da semana para um dia de folga"
   ],
   "historico": [
+    {
+      "versao": "1.75.0",
+      "notas": [
+        "Adia um treino da semana para um dia de folga"
+      ]
+    },
     {
       "versao": "1.74.0",
       "notas": [
@@ -58,12 +64,6 @@
       "versao": "1.64.0",
       "notas": [
         "Permite adiar o longão de sábado para domingo só naquela semana"
-      ]
-    },
-    {
-      "versao": "1.63.0",
-      "notas": [
-        "Junta os pedidos de mudança do plano na sheet Ajustar plano"
       ]
     }
   ]
