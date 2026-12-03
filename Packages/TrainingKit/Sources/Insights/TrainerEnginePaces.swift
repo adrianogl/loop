@@ -124,6 +124,15 @@ extension TrainerEngine {
         return equivalent / (C.thresholdEquivalenceMeters / C.metersPerKilometer) + C.thresholdFromTenKmOffset
     }
 
+    public static func goalPaceThreshold(target: TrainerTarget) -> Double? {
+        guard target.kind == .paceDistance, let pace = target.goalPace, (target.distanceMeters ?? 0) > 0 else { return nil }
+        return pace + C.goalPaceThresholdGap
+    }
+
+    public static func goalPaceOpen(target: TrainerTarget, paces: TrainerPaces) -> Bool {
+        goalPaceThreshold(target: target).map { paces.threshold <= $0 } ?? false
+    }
+
     public static func goalPaceSummary(target: TrainerTarget, paces: TrainerPaces) -> String? {
         guard let needed = requiredThreshold(target: target), let pace = target.goalPace, let meters = target.distanceMeters else { return nil }
         return T.thresholdNeed(current: paces.threshold, goal: pace, meters: meters, needed: needed)

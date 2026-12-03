@@ -15,6 +15,12 @@ import WorkoutAnalysis
 
     private var goalTarget: TrainerTarget {
         TrainerTarget(
+            kind: .paceDistance, name: "4:22/km até 21 km", date: monday.adding(days: 13 * 7 + 5), distanceMeters: 21_000, goalPace: 262
+        )
+    }
+
+    private var farGoalTarget: TrainerTarget {
+        TrainerTarget(
             kind: .paceDistance, name: "4:00/km até 21 km", date: monday.adding(days: 13 * 7 + 5), distanceMeters: 21_000, goalPace: 240
         )
     }
@@ -386,7 +392,7 @@ import WorkoutAnalysis
     }
 
     @Test func goalPaceLongRunEndsProgressive() throws {
-        let plan = create(goalTarget)
+        let plan = create(farGoalTarget)
         let long = try #require(plan.workouts.first { $0.kind == .long })
         let progressive = long.steps.dropFirst()
 
@@ -401,20 +407,39 @@ import WorkoutAnalysis
 
     @Test func goalPaceWarnsWhenTheDeadlineIsTooShort() throws {
         let short = TrainerTarget(
-            kind: .paceDistance, name: "meta", date: monday.adding(days: 6 * 7 + 5), distanceMeters: 21_000, goalPace: 240
+            kind: .paceDistance, name: "meta", date: monday.adding(days: 6 * 7 + 5), distanceMeters: 21_000, goalPace: 262
         )
         let warned = try thursday(create(short), week: 1)
         #expect(warned.rationale.contains("abaixo dos 21 km da meta"))
 
         let comfortable = TrainerTarget(
-            kind: .paceDistance, name: "meta", date: monday.adding(days: 30 * 7 + 5), distanceMeters: 21_000, goalPace: 240
+            kind: .paceDistance, name: "meta", date: monday.adding(days: 30 * 7 + 5), distanceMeters: 21_000, goalPace: 262
         )
         #expect(!(try thursday(create(comfortable), week: 1)).rationale.contains("abaixo dos"))
     }
 
+    @Test func goalPaceStaysOutWhileTheGoalIsFarFromTheThreshold() throws {
+        let plan = create(farGoalTarget)
+
+        #expect(plan.paces.threshold == 266)
+        #expect(TrainerEngine.goalPaceThreshold(target: farGoalTarget) == 245)
+        #expect(plan.workouts.allSatisfy { $0.method != .goalPace })
+        #expect(try thursday(plan, week: 1).kind == .vo2max)
+        #expect(try thursday(plan, week: 3).kind == .vo2max)
+    }
+
+    @Test func goalPaceOpensWhenTheThresholdReachesTheGoalPlusFiveSeconds() {
+        var paces = create(farGoalTarget).paces
+        paces.threshold = 245
+        #expect(TrainerEngine.goalPaceOpen(target: farGoalTarget, paces: paces))
+        paces.threshold = 246
+        #expect(!TrainerEngine.goalPaceOpen(target: farGoalTarget, paces: paces))
+        #expect(TrainerEngine.goalPaceThreshold(target: target(weeks: 12)) == nil)
+    }
+
     @Test func goalPaceExplainsTheThresholdItAsks() {
-        let plan = create(goalTarget)
-        let summary = TrainerEngine.goalPaceSummary(target: goalTarget, paces: plan.paces)
+        let plan = create(farGoalTarget)
+        let summary = TrainerEngine.goalPaceSummary(target: farGoalTarget, paces: plan.paces)
 
         #expect(summary == "Hoje seu limiar é 4:26; 4:00 por 21 km pede ~3:57.")
         #expect(plan.versions.first?.summary.contains("Hoje seu limiar é 4:26; 4:00 por 21 km pede ~3:57.") == true)

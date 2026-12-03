@@ -79,6 +79,12 @@ struct TrainerPlanGoalRow: View {
                 Text(TrainerText.thresholdGap(current: plan.paces.threshold, needed: needed))
                     .font(.footnote)
                     .foregroundStyle(plan.paces.threshold > needed ? BrandColors.attention : BrandColors.accent)
+                if let entry = TrainerEngine.goalPaceThreshold(target: plan.target),
+                   !TrainerEngine.goalPaceOpen(target: plan.target, paces: plan.paces) {
+                    Text(TrainerText.goalPaceEntry(entry))
+                        .font(.footnote)
+                        .foregroundStyle(BrandColors.dim)
+                }
             }
         }
     }

@@ -58,9 +58,9 @@ extension TrainerEngine {
         weeks.filter { week in !week.isRecovery && week.phase != .taper && week.index <= (index ?? .max) }
     }
 
-    static func goalPaceOrdinal(week: TrainerWeek, weeks: [TrainerWeek], target: TrainerTarget) -> Int? {
+    static func goalPaceOrdinal(week: TrainerWeek, weeks: [TrainerWeek], target: TrainerTarget, paces: TrainerPaces) -> Int? {
         guard target.kind == .paceDistance, target.goalPace != nil, (target.distanceMeters ?? 0) > 0,
-              !week.isRecovery, week.phase != .taper else { return nil }
+              !week.isRecovery, week.phase != .taper, goalPaceOpen(target: target, paces: paces) else { return nil }
         let ordinal = goalPaceWeeks(weeks, upTo: week.index).count - 1
         return ordinal >= 0 && ordinal % C.goalPaceEvery == 0 ? ordinal : nil
     }
@@ -131,16 +131,18 @@ extension TrainerEngine {
     }
 
     static func qualitySession(
-        _ kind: TrainerDayKind, week: TrainerWeek, weeks: [TrainerWeek], target: TrainerTarget, lowered: Bool, goalStep: Int? = nil
+        _ kind: TrainerDayKind, week: TrainerWeek, weeks: [TrainerWeek], target: TrainerTarget, paces: TrainerPaces, lowered: Bool,
+        goalStep: Int? = nil
     ) -> TrainerQualitySession {
-        let session = plainQualitySession(kind, week: week, weeks: weeks, target: target, lowered: lowered, goalStep: goalStep)
+        let session = plainQualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: lowered, goalStep: goalStep)
         return week.outAndBack ? turned(session) : session
     }
 
     private static func plainQualitySession(
-        _ kind: TrainerDayKind, week: TrainerWeek, weeks: [TrainerWeek], target: TrainerTarget, lowered: Bool, goalStep: Int?
+        _ kind: TrainerDayKind, week: TrainerWeek, weeks: [TrainerWeek], target: TrainerTarget, paces: TrainerPaces, lowered: Bool,
+        goalStep: Int?
     ) -> TrainerQualitySession {
-        if kind == .vo2max, let ordinal = goalPaceOrdinal(week: week, weeks: weeks, target: target) {
+        if kind == .vo2max, let ordinal = goalPaceOrdinal(week: week, weeks: weeks, target: target, paces: paces) {
             return goalPaceSession(step: goalStep ?? ordinal / C.goalPaceEvery, week: week, distance: target.distanceMeters ?? 0)
         }
         if kind == .vo2max {
@@ -194,7 +196,7 @@ extension TrainerEngine {
         let kinds = (1...C.daysPerWeek).map { structure[$0] ?? .off }
         let quality = kinds.reduce(0.0) { total, kind in
             guard kind == .threshold || kind == .vo2max else { return total }
-            return total + qualityMeters(qualitySession(kind, week: week, weeks: weeks, target: target, lowered: false))
+            return total + qualityMeters(qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: false))
         }
         let longMeters = kinds.contains(.long) ? week.longMeters : 0
         let easyDays = (1...C.daysPerWeek).filter { kinds[$0 - 1] == .easy }
@@ -441,9 +443,9 @@ extension TrainerEngine {
             case .threshold, .vo2max:
                 let lowered = loweredKinds[kind].map { $0 < day } ?? false
                 if lowered { loweredKinds[kind] = nil }
-                let goalStep = kind != .vo2max || goalPaceOrdinal(week: week, weeks: weeks, target: target) == nil
+                let goalStep = kind != .vo2max || goalPaceOrdinal(week: week, weeks: weeks, target: target, paces: paces) == nil
                     ? nil : goalPaceStep(day: day, today: today, past: past, generated: workouts, history: history)
-                let session = qualitySession(kind, week: week, weeks: weeks, target: target, lowered: lowered && goalStep == nil, goalStep: goalStep)
+                let session = qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: lowered && goalStep == nil, goalStep: goalStep)
                 let restSeconds = restSeconds(
                     session: session, block: session.blocks[0], paces: paces, lowered: lowered
                 )

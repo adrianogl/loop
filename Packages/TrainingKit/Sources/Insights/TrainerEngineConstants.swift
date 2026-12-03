@@ -9,7 +9,7 @@ enum TrainerEngineConstants {
         1: .easy, 2: .threshold, 3: .easy, 4: .vo2max, 5: .optionalEasy, 6: .long, 7: .off,
     ]
     static let metersPerKilometer = 1_000.0
-    static let prescriptionRulesVersion = 1
+    static let prescriptionRulesVersion = 2
     static let daysPerWeek = 7
     static let paceWindowDays = 90
     static let workPaceRuns = 4
@@ -124,6 +124,7 @@ enum TrainerEngineConstants {
     ]
     static let goalPaceExtraMeters = 3_000.0
     static let goalPaceEvery = 2
+    static let goalPaceThresholdGap = 5.0
     static let goalPaceBlockShare = 0.2
     static let goalPaceShortBlockMeters = 3_000.0
     static let goalPaceShortRestSeconds = 90.0

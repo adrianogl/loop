@@ -82,7 +82,7 @@ extension TrainerEngine {
         }
         switch kind {
         case .long: return week.longMeters
-        case .threshold, .vo2max: return qualityMeters(qualitySession(kind, week: week, weeks: weeks, target: target, lowered: false))
+        case .threshold, .vo2max: return qualityMeters(qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: false))
         case .easy:
             return easyMeters(
                 weekday: weekday,

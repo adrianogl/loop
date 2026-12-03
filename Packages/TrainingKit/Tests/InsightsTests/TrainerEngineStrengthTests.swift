@@ -181,7 +181,7 @@ import WorkoutAnalysis
             paces: plan.paces
         )
         func session(_ kind: TrainerDayKind) -> TrainerQualitySession {
-            TrainerEngine.qualitySession(kind, week: week, weeks: plan.weeks, target: plan.target, lowered: false)
+            TrainerEngine.qualitySession(kind, week: week, weeks: plan.weeks, target: plan.target, paces: plan.paces, lowered: false)
         }
         let quality = TrainerEngine.qualityMeters(session(.threshold)) + TrainerEngine.qualityMeters(session(.vo2max))
         #expect(week.plannedMeters == week.longMeters + quality + 2 * share.meters + share.optional)

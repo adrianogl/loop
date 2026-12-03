@@ -161,6 +161,13 @@ Saiu do app: a opção não aparece mais em Dias da semana, e um plano que estav
 - **Ritmo-alvo:** segue a escada `goalPaceLadder`, de 4 × 2 km até 1 × 15 km.
 - **Pace do ritmo de prova e do pace-alvo:** prova de 30 km ou mais usa o pace da meta (sem meta, o de maratona equivalente), nunca mais rápido que o limiar contínuo, em Z3. Prova abaixo de 30 km começa no ritmo equivalente à distância da prova e anda em linha reta até o mais lento entre a meta e o limiar contínuo, da primeira à última semana da fase específica; antes dela fica no equivalente, no polimento fica no fim. Nunca mais rápido que o limiar contínuo, em Z4 (`marathonZoneRaceMeters`, `TrainerEngine.targetPace`). O mesmo vale para os blocos de ritmo de prova dentro do longão.
 
+## Pace-alvo
+
+- **Para quem:** objetivo do tipo pace + distância, com pace de meta.
+- **Onde entra:** no lugar do VO2 de quinta, em semanas normais alternadas (uma sim, uma não). Semana leve e polimento ficam fora da contagem (`goalPaceEvery`, `TrainerEngine.goalPaceOrdinal`).
+- **Só perto da meta:** enquanto o limiar contínuo estiver mais de 5 s/km acima do pace da meta, não há pace-alvo e a quinta fica no VO2 toda semana. Quando o limiar chega a meta + 5 s/km, a alternância volta. Com meta de 4:00, o pace-alvo entra com limiar de 4:05 ou mais rápido (`goalPaceThresholdGap`, `TrainerEngine.goalPaceOpen`). O card da meta mostra o limiar em que o pace-alvo entra.
+- **Blocos:** escada `goalPaceLadder`, de 4 × 2 km até 1 × 15 km, limitada a 20% da semana. O bloco só cresce quando o anterior fechou no alvo.
+
 ## Longão em estágios
 
 O longão de quem quebra no fim é montado em estágios, até ficar contínuo:

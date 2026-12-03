@@ -156,7 +156,7 @@ extension TrainerEngine {
     static func longRoom(week: TrainerWeek, weeks: [TrainerWeek], structure: [Int: TrainerDayKind], target: TrainerTarget, paces: TrainerPaces) -> Double {
         let kinds = weekStructure(structure, week: week).values
         let quality = kinds.filter(C.qualityKinds.contains).reduce(0.0) { total, kind in
-            total + qualityMeters(qualitySession(kind, week: week, weeks: weeks, target: target, lowered: false))
+            total + qualityMeters(qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: false))
         }
         let easyDays = Double(kinds.filter { $0 == .easy }.count)
         let optionalDays = Double(kinds.filter { $0 == .optionalEasy }.count)

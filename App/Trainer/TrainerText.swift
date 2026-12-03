@@ -31,6 +31,7 @@ enum TrainerText {
     static let thresholdNowLabel = "limiar hoje"
     static let thresholdNeededLabel = "limiar que a meta pede"
     static let thresholdGapFormat = "O limiar precisa cair %d s/km até a prova."
+    static let goalPaceEntryFormat = "O pace-alvo entra quando o limiar chegar a %@."
     static let thresholdReady = "Seu limiar já está no ritmo que a meta pede."
     static let raceCell = "prova"
     static let recoveryWeek = "recup."
@@ -352,6 +353,10 @@ enum TrainerText {
     static func thresholdGap(current: Double, needed: Double) -> String {
         let gap = Int(current.rounded()) - Int(needed.rounded())
         return gap > 0 ? String(format: thresholdGapFormat, gap) : thresholdReady
+    }
+
+    static func goalPaceEntry(_ threshold: Double) -> String {
+        String(format: goalPaceEntryFormat, WorkoutFormat.clock(threshold))
     }
 
     static func goalCaption(plan: TrainerPlan, weeks: Int?) -> String {
