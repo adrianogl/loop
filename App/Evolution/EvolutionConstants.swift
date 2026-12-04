@@ -88,8 +88,10 @@ enum EvolutionConstants {
     static let heatmapScaleCell: Double = 10
 
     static let periodTitles: [MetricPeriod: String] = [
-        .sixMonths: "6M", .oneYear: "1 ano", .twoYears: "2 anos", .all: "Tudo",
+        .sixMonths: "6M", .oneYear: "1 ano", .twoYears: "2 anos", .all: "Tudo", .plan: "Plano",
     ]
+    static let fixedPeriods: [MetricPeriod] = [.sixMonths, .oneYear, .twoYears, .all]
+    static let planSinceFormat = "desde %@"
     static let periodDays: [MetricPeriod: Int] = [.sixMonths: 182, .oneYear: 365, .twoYears: 730]
     static let periodLabel = "Período"
 

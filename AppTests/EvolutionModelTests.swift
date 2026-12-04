@@ -65,6 +65,31 @@ import TrainingCore
         #expect((oneYearStart ?? .distantFuture) < (sixMonthsStart ?? .distantPast))
     }
 
+    @Test func planPeriodShowsOnlyWithAnActivePlan() {
+        let start = Self.today.adding(days: -20)
+        #expect(MetricPeriodOption.options(planStart: nil).map(\.period) == [.sixMonths, .oneYear, .twoYears, .all])
+        let options = MetricPeriodOption.options(planStart: start)
+        #expect(options.map(\.period) == [.plan, .sixMonths, .oneYear, .twoYears, .all])
+        #expect(options.first?.title == "Plano")
+        #expect(options.first?.subtitle == "desde " + GoalsChatFacts.shortDay(start))
+    }
+
+    @Test func planPeriodFallsBackWhenThePlanEnds() throws {
+        let model = EvolutionModel(container: try Self.store(), today: Self.today, period: .plan)
+        #expect(model.period == EvolutionConstants.defaultPeriod)
+        let detail = MetricDetailModel(kind: .restingHeartRate, period: .plan, container: try Self.store(), today: Self.today)
+        #expect(detail.period == EvolutionConstants.defaultPeriod)
+    }
+
+    @Test func metricDetailStartsOnThePlanStart() async throws {
+        let start = Self.today.adding(days: -60)
+        let model = MetricDetailModel(kind: .restingHeartRate, period: .plan, planStart: start, container: try Self.store(), today: Self.today)
+        await model.load()
+        let first = try #require(model.series?.points.first?.0)
+        #expect(first >= start)
+        #expect(model.period == .plan)
+    }
+
     @Test func metricDetailSwitchesPeriod() async throws {
         let model = MetricDetailModel(kind: .restingHeartRate, period: .sixMonths, container: try Self.store(), today: Self.today)
         await model.load()

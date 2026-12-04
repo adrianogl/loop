@@ -107,11 +107,30 @@ struct MetricDetailLoad: Sendable {
     let monthly: [MonthlyMean]
 }
 
+struct EvolutionLoadKey: Equatable {
+    let data: SyncDataToken
+    let trainerLoaded: Bool
+    let planStart: Day?
+}
+
 struct MetricPeriodOption {
     let period: MetricPeriod
     let title: String
+    var subtitle: String?
 
-    static let all = MetricPeriod.allCases.map { MetricPeriodOption(period: $0, title: EvolutionConstants.periodTitles[$0] ?? "") }
+    static func options(planStart: Day?) -> [MetricPeriodOption] {
+        let C = EvolutionConstants.self
+        let fixed = C.fixedPeriods.map { MetricPeriodOption(period: $0, title: C.periodTitles[$0] ?? "") }
+        guard let planStart else { return fixed }
+        let plan = MetricPeriodOption(
+            period: .plan, title: C.periodTitles[.plan] ?? "", subtitle: String(format: C.planSinceFormat, GoalsChatFacts.shortDay(planStart))
+        )
+        return [plan] + fixed
+    }
+
+    static func available(_ period: MetricPeriod, planStart: Day?) -> MetricPeriod {
+        period == .plan && planStart == nil ? EvolutionConstants.defaultPeriod : period
+    }
 }
 
 enum MetricChartStyle {

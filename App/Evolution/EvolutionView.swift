@@ -59,7 +59,7 @@ struct EvolutionView: View {
             .toolbarVisibility(.hidden, for: .navigationBar)
             .navigationDestination(for: MetricKind.self) { kind in
                 if let model {
-                    MetricDetailView(model: MetricDetailModel(kind: kind, period: model.period, container: app.container, today: model.today))
+                    MetricDetailView(model: MetricDetailModel(kind: kind, period: model.period, planStart: model.planStart, container: app.container, today: model.today))
                 }
             }
         }
@@ -81,15 +81,18 @@ struct EvolutionView: View {
         .task(id: app.mfitAccount.revision) {
             await strength.load(container: app.container, client: app.mfitAccount.client, plan: app.trainer.plan, garmin: app.garminAccount.client)
         }
-        .task(id: app.dataToken) {
+        .task { if !app.trainer.isLoaded { await app.trainer.load() } }
+        .task(id: EvolutionLoadKey(data: app.dataToken, trainerLoaded: app.trainer.isLoaded, planStart: planStart)) {
             await Task.yield()
+            if !app.trainer.isLoaded { return }
             if model == nil {
-                model = await EvolutionModel.restored(container: app.container, snapshots: app.snapshots)
+                model = await EvolutionModel.restored(container: app.container, snapshots: app.snapshots, planStart: planStart)
             }
             let loaded = EvolutionModel(
                 container: app.container,
                 today: Day.today(),
                 period: model?.period ?? EvolutionConstants.defaultPeriod,
+                planStart: planStart,
                 snapshots: app.snapshots
             )
             await loaded.load()
@@ -159,6 +162,10 @@ struct EvolutionView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
+    private var planStart: Day? {
+        app.trainer.hasActivePlan ? app.trainer.plan?.weeks.first?.start : nil
+    }
+
     private func chatContext(_ model: EvolutionModel) -> WorkoutChatContext {
         EvolutionChatContextBuilder.context(
             verdictTitle: model.verdictTitle, sentence: model.overallSentence, indicators: model.indicators,
@@ -175,7 +182,13 @@ struct EvolutionView: View {
                 get: { model.period },
                 set: { period in Task { await model.select(period: period) } }
             )) {
-                ForEach(MetricPeriodOption.all, id: \.period) { Text($0.title).tag($0.period) }
+                ForEach(MetricPeriodOption.options(planStart: model.planStart), id: \.period) { option in
+                    VStack {
+                        Text(option.title)
+                        if let subtitle = option.subtitle { Text(subtitle) }
+                    }
+                    .tag(option.period)
+                }
             }
         } label: {
             HStack(spacing: C.periodMenuSpacing) {

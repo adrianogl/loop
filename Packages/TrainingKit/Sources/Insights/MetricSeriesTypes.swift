@@ -11,10 +11,16 @@ public enum MetricKind: String, CaseIterable, Sendable, Codable {
 }
 
 public enum MetricPeriod: String, CaseIterable, Sendable, Codable {
-    case sixMonths, oneYear, twoYears, all
+    case sixMonths, oneYear, twoYears, all, plan
 
     var days: Int? {
         InsightsConstants.periodDays[self]
+    }
+
+    public func windowStart(today: Day, planStart: Day?) -> Day? {
+        guard self == .plan else { return days.map { today.adding(days: 1 - $0) } }
+        guard let planStart else { return Self.sixMonths.windowStart(today: today, planStart: nil) }
+        return min(planStart, today)
     }
 }
 

@@ -42,6 +42,23 @@ import TrainingCore
         }
     }
 
+    @Test func planPeriodStartsOnThePlanStart() throws {
+        let models: [any PersistentModel] = (0...120).map { daily(daysAgo: $0, restingHR: 50) }
+        let context = try makeContext(models)
+
+        let series = try metricSeries(.restingHeartRate, context: context, today: fixtureToday, period: .plan, planStart: daysAgo(20))
+
+        #expect(series.points.first?.0 == daysAgo(20))
+        #expect(series.points.count == 21)
+    }
+
+    @Test func planWindowFallsBackToSixMonthsWithoutAPlanAndCapsAtToday() {
+        #expect(MetricPeriod.plan.windowStart(today: fixtureToday, planStart: nil) == MetricPeriod.sixMonths.windowStart(today: fixtureToday, planStart: nil))
+        #expect(MetricPeriod.plan.windowStart(today: fixtureToday, planStart: fixtureToday.adding(days: 3)) == fixtureToday)
+        #expect(MetricPeriod.all.windowStart(today: fixtureToday, planStart: daysAgo(5)) == nil)
+        #expect(MetricPeriod.sixMonths.windowStart(today: fixtureToday, planStart: daysAgo(5)) == fixtureToday.adding(days: -181))
+    }
+
     @Test func movingAverageUsesLastSevenDays() throws {
         let values: [Double] = [10, 20, 30, 40, 50, 60, 70, 80]
         let models: [any PersistentModel] = values.enumerated().map { index, value in

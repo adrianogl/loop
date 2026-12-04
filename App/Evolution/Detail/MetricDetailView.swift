@@ -36,7 +36,7 @@ struct MetricDetailView: View {
             get: { model.period },
             set: { period in Task { await model.select(period: period) } }
         )) {
-            ForEach(MetricPeriodOption.all, id: \.period) { option in
+            ForEach(MetricPeriodOption.options(planStart: model.planStart), id: \.period) { option in
                 Text(option.title).tag(option.period)
             }
         }
