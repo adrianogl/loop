@@ -41,9 +41,6 @@ enum AppConstants {
     static let compactTabs: [AppSection] = [.today, .workouts, .evolution, .races, .more]
     static let legacySectionPaths: [String: AppSection] = ["ajustes": .more]
     static let legacySectionRawValues: [String: AppSection] = ["settings": .more]
-    static let introDuration = Duration.milliseconds(2000)
-    static let introReducedMotionDuration = Duration.milliseconds(500)
-    static let introFadeSeconds = 0.35
     static let introSkipInterval: TimeInterval = 6 * 60 * 60
     static let introLastActiveKey = "intro.lastActive"
     static let remoteSyncKeychainAccount = "remote-sync-key"

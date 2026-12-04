@@ -3,8 +3,8 @@ import SwiftUI
 struct SessionRootView: View {
     let session: AppSession
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsIntro = ProcessInfo.processInfo.environment[AppConstants.testHostEnvironmentVariable] == nil && IntroPolicy.shows()
+    @State private var introSnapshot = IntroSnapshot.load()
 
     var body: some View {
         Group {
@@ -23,7 +23,7 @@ struct SessionRootView: View {
         }
         .overlay {
             if showsIntro {
-                IntroView().transition(.opacity)
+                IntroView(snapshot: introSnapshot, onFinish: finishIntro).transition(.opacity)
             }
         }
         .onOpenURL { url in
@@ -36,10 +36,10 @@ struct SessionRootView: View {
             guard id != nil, scenePhase == .active else { return }
             session.model?.activate(force: true)
         }
-        .task {
-            guard showsIntro else { return }
-            try? await Task.sleep(for: reduceMotion ? AppConstants.introReducedMotionDuration : AppConstants.introDuration)
-            withAnimation(.easeOut(duration: AppConstants.introFadeSeconds)) { showsIntro = false }
-        }
+    }
+
+    private func finishIntro() {
+        guard showsIntro else { return }
+        withAnimation(.easeOut(duration: IntroConstants.finishFadeSeconds)) { showsIntro = false }
     }
 }

@@ -25,13 +25,9 @@ enum AppIconExport {
         return data as Data
     }
 
-    static func launchIconPNG() -> Data? {
-        let side = BrandConstants.launchIconPoints * BrandConstants.launchIconScale
-        let art = BrandIcon(size: side * BrandConstants.launchIconArtRatio, bordered: false)
-            .frame(width: side, height: side)
-            .environment(\.colorScheme, .dark)
-        let renderer = ImageRenderer(content: art)
-        renderer.scale = 1
+    static func launchIconPNG(colorScheme: ColorScheme) -> Data? {
+        let renderer = ImageRenderer(content: IntroMark().environment(\.colorScheme, colorScheme))
+        renderer.scale = IntroConstants.launchScale
         renderer.isOpaque = false
         return renderer.uiImage?.pngData()
     }

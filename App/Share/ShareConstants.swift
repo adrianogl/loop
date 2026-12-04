@@ -10,6 +10,8 @@ enum ShareConstants {
     static let appIconExportEnvironmentVariable = "TRAINING_EXPORT_APP_ICON"
     static let lilacIconExportEnvironmentVariable = "TRAINING_EXPORT_LILAC_ICON"
     static let launchIconExportEnvironmentVariable = "TRAINING_EXPORT_LAUNCH_ICON"
+    static let launchIconLightFileName = "launch-icon@3x.png"
+    static let launchIconDarkFileName = "launch-icon-dark@3x.png"
 
     static let templateDefaultsKey = "shareTemplate"
     static let fieldsDefaultsKey = "shareFields"

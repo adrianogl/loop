@@ -1,5 +1,6 @@
 import FITReader
 import Foundation
+import SwiftUI
 import Testing
 import UIKit
 import WorkoutAnalysis
@@ -54,14 +55,17 @@ import WorkoutAnalysis
         }
     }
 
-    @Test func launchIconHasTransparentCorners() throws {
-        let data = try #require(AppIconExport.launchIconPNG())
+    @Test(arguments: [ColorScheme.light, .dark])
+    func launchIconMatchesIntroMark(colorScheme: ColorScheme) throws {
+        let data = try #require(AppIconExport.launchIconPNG(colorScheme: colorScheme))
         let image = try #require(UIImage(data: data))
-        let side = Int(BrandConstants.launchIconPoints * BrandConstants.launchIconScale)
-        #expect(try #require(image.cgImage).width == side)
+        let cgImage = try #require(image.cgImage)
+        #expect(cgImage.width == Int(IntroConstants.markWidth * IntroConstants.launchScale))
+        #expect(cgImage.height == Int(IntroConstants.markHeight * IntroConstants.launchScale))
         #expect(try cornerAlpha(image) == 0)
-        if let target = ProcessInfo.processInfo.environment[ShareConstants.launchIconExportEnvironmentVariable] {
-            try data.write(to: URL(fileURLWithPath: target))
+        if let folder = ProcessInfo.processInfo.environment[ShareConstants.launchIconExportEnvironmentVariable] {
+            let name = colorScheme == .dark ? ShareConstants.launchIconDarkFileName : ShareConstants.launchIconLightFileName
+            try data.write(to: URL(fileURLWithPath: folder).appending(path: name))
         }
     }
 
