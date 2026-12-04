@@ -1,11 +1,17 @@
 {
-  "versao": "1.75.2",
-  "build": 123,
-  "versao_app": "1.75.1",
+  "versao": "1.76.0",
+  "build": 124,
+  "versao_app": "1.76.0",
   "notas": [
-    "Aceita o sábado livre do longão adiado como destino"
+    "Pace-alvo só quando o limiar estiver perto da meta"
   ],
   "historico": [
+    {
+      "versao": "1.76.0",
+      "notas": [
+        "Pace-alvo só quando o limiar estiver perto da meta"
+      ]
+    },
     {
       "versao": "1.75.1",
       "notas": [
@@ -58,12 +64,6 @@
       "versao": "1.66.0",
       "notas": [
         "Troca ajustes pela aba mais com páginas curtas e avisos por tipo"
-      ]
-    },
-    {
-      "versao": "1.65.0",
-      "notas": [
-        "Ajusta o ritmo dos treinos à altimetria dos percursos do Garmin"
       ]
     }
   ]
