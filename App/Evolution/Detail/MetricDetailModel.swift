@@ -12,14 +12,16 @@ import TrainingCore
     let today: Day
     @ObservationIgnored private let container: ModelContainer
     private(set) var period: MetricPeriod
+    let planStart: Day?
     private(set) var series: MetricSeries?
     private(set) var chart: MetricChartData?
     private(set) var monthly: [MonthlyMean] = []
     private(set) var isLoading = false
 
-    init(kind: MetricKind, period: MetricPeriod, container: ModelContainer, today: Day) {
+    init(kind: MetricKind, period: MetricPeriod, planStart: Day? = nil, container: ModelContainer, today: Day) {
         self.kind = kind
-        self.period = period
+        self.period = MetricPeriodOption.available(period, planStart: planStart)
+        self.planStart = planStart
         self.container = container
         self.today = today
     }
@@ -67,8 +69,9 @@ import TrainingCore
         let container = container
         let today = today
         let kind = kind
+        let planStart = planStart
         let result = await Task.detached(priority: .userInitiated) {
-            Self.compute(container: container, today: today, kind: kind, period: requested)
+            Self.compute(container: container, today: today, kind: kind, period: requested, planStart: planStart)
         }.value
         guard !Task.isCancelled, requested == period else { return }
         series = result?.series
@@ -78,10 +81,10 @@ import TrainingCore
     }
 
     nonisolated private static func compute(
-        container: ModelContainer, today: Day, kind: MetricKind, period: MetricPeriod
+        container: ModelContainer, today: Day, kind: MetricKind, period: MetricPeriod, planStart: Day?
     ) -> MetricDetailLoad? {
         let context = ModelContext(container)
-        guard let series = try? metricSeries(kind, context: context, today: today, period: period) else { return nil }
+        guard let series = try? metricSeries(kind, context: context, today: today, period: period, planStart: planStart) else { return nil }
         let target = (try? targetRace(in: context, today: today)) ?? nil
         let chart = MetricChartData.make(
             series: series,

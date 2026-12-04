@@ -7,9 +7,11 @@ import SwiftData
 import Sync
 import TrainingCore
 
-public func metricSeries(_ kind: MetricKind, context: ModelContext, today: Day, period: MetricPeriod, memo: ReportMemo = ReportMemo()) throws -> MetricSeries {
+public func metricSeries(
+    _ kind: MetricKind, context: ModelContext, today: Day, period: MetricPeriod, planStart: Day? = nil, memo: ReportMemo = ReportMemo()
+) throws -> MetricSeries {
     typealias C = InsightsConstants
-    let windowStart = period.days.map { today.adding(days: 1 - $0) }
+    let windowStart = period.windowStart(today: today, planStart: planStart)
     let lower = windowStart.map { $0.adding(days: -C.yearDays) }
     let raw = try rawMetric(kind, context: context, since: lower, today: today, memo: memo)
     let values = raw.values.filter { point in point.0 <= today && (lower.map { point.0 >= $0 } ?? true) }

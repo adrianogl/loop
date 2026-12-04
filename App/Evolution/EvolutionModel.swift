@@ -23,6 +23,7 @@ import TrainingCore
     private(set) var raceContext = RaceContext()
     private(set) var cardData: [MetricKind: MetricCardData] = [:]
     private(set) var period: MetricPeriod
+    let planStart: Day?
     private(set) var heatmap: [Day: Double] = [:]
     private(set) var zoneWeeks: [ZoneWeek] = []
     private(set) var records: [PersonalRecord] = []
@@ -31,17 +32,22 @@ import TrainingCore
     private(set) var isStale = false
 
     init(
-        container: ModelContainer, today: Day, period: MetricPeriod = C.defaultPeriod, snapshots: ScreenSnapshotStore? = nil
+        container: ModelContainer, today: Day, period: MetricPeriod = C.defaultPeriod, planStart: Day? = nil,
+        snapshots: ScreenSnapshotStore? = nil
     ) {
         self.container = container
         self.today = today
-        self.period = period
+        self.period = MetricPeriodOption.available(period, planStart: planStart)
+        self.planStart = planStart
         self.snapshots = snapshots
     }
 
-    static func restored(container: ModelContainer, snapshots: ScreenSnapshotStore) async -> EvolutionModel? {
-        guard let snapshot = await snapshots.read(EvolutionSnapshot.self, for: .evolution) else { return nil }
-        let model = EvolutionModel(container: container, today: snapshot.today, period: snapshot.period, snapshots: snapshots)
+    static func restored(container: ModelContainer, snapshots: ScreenSnapshotStore, planStart: Day?) async -> EvolutionModel? {
+        guard let snapshot = await snapshots.read(EvolutionSnapshot.self, for: .evolution),
+              MetricPeriodOption.available(snapshot.period, planStart: planStart) == snapshot.period else { return nil }
+        let model = EvolutionModel(
+            container: container, today: snapshot.today, period: snapshot.period, planStart: planStart, snapshots: snapshots
+        )
         model.apply(snapshot.overview)
         model.cardData = snapshot.cards
         model.isStale = true
@@ -113,8 +119,9 @@ import TrainingCore
         let today = today
         let kinds = cards
         let memo = reportMemo
+        let planStart = planStart
         let data = await Task.detached(priority: .userInitiated) {
-            Self.computeCards(container: container, today: today, period: requested, kinds: kinds, memo: memo)
+            Self.computeCards(container: container, today: today, period: requested, planStart: planStart, kinds: kinds, memo: memo)
         }.value
         guard !Task.isCancelled, requested == period else { return }
         cardData = data
@@ -144,14 +151,14 @@ import TrainingCore
     }
 
     nonisolated private static func computeCards(
-        container: ModelContainer, today: Day, period: MetricPeriod, kinds: [MetricKind], memo: ReportMemo
+        container: ModelContainer, today: Day, period: MetricPeriod, planStart: Day?, kinds: [MetricKind], memo: ReportMemo
     ) -> [MetricKind: MetricCardData] {
         let context = ModelContext(container)
         let raceDay = ((try? targetRace(in: context, today: today)) ?? nil).flatMap { Day(iso: $0.day) }
         var result: [MetricKind: MetricCardData] = [:]
         for kind in kinds {
             guard !Task.isCancelled else { break }
-            guard let series = try? metricSeries(kind, context: context, today: today, period: period, memo: memo) else { continue }
+            guard let series = try? metricSeries(kind, context: context, today: today, period: period, planStart: planStart, memo: memo) else { continue }
             result[kind] = MetricCardData(
                 kind: kind,
                 stats: series.stats,

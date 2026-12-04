@@ -121,7 +121,7 @@ private struct SamplePayload: Codable, Equatable {
         let source = EvolutionModel(container: container, today: Self.today, snapshots: store)
         await source.load()
 
-        let restored = try #require(await EvolutionModel.restored(container: container, snapshots: store))
+        let restored = try #require(await EvolutionModel.restored(container: container, snapshots: store, planStart: nil))
 
         #expect(restored.isLoaded)
         #expect(restored.isStale)
