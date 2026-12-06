@@ -13,7 +13,7 @@ extension TrainerEngine {
             .first { swapConflict(plan.workouts, day, $0) == nil }
         let movedIsLong = plan.workouts.first { $0.day == day }?.kind == .long
         let nextDay = conflict.long.day.adding(days: 1)
-        let longMove = !movedIsLong && nextDay.weekStart == conflict.long.day.weekStart
+        let longMove = !movedIsLong && nextDay.isoWeekStart == conflict.long.day.isoWeekStart
             && plan.workouts.contains { $0.day == nextDay && $0.kind != .race }
             ? nextDay : nil
         return T.swapEveOfLong(conflict, alternative: alternative, longMove: longMove)

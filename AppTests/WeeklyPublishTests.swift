@@ -188,11 +188,11 @@ import TrainingCore
     @Test func noticeTexts() {
         #expect(WeeklyPublishText.noticeTitle(index: 3, count: 9) == "Semana 3 no relógio")
         #expect(WeeklyPublishText.noticeTitle(index: nil, count: 0) == "Semana nova publicada")
-        #expect(WeeklyPublishText.noticeBody(count: 9, sunday: false, closedIndex: 2, doneKm: 66.6, plannedKm: 68, email: true)
+        #expect(WeeklyPublishText.noticeBody(count: 9, first: next, last: next.adding(days: 5), closedIndex: 2, doneKm: 66.6, plannedKm: 68, email: true)
             == "9 treinos de seg a sáb. A semana 2 fechou com 66,6 de 68 km. Resumo no seu e-mail.")
-        #expect(WeeklyPublishText.noticeBody(count: 1, sunday: true, closedIndex: nil, doneKm: 40, plannedKm: nil, email: false)
+        #expect(WeeklyPublishText.noticeBody(count: 1, first: next, last: next.adding(days: 6), closedIndex: nil, doneKm: 40, plannedKm: nil, email: false)
             == "1 treino de seg a dom. A semana passada fechou com 40 km.")
-        #expect(WeeklyPublishText.noticeBody(count: 0, sunday: false, closedIndex: 2, doneKm: 12.34, plannedKm: 20, email: false)
+        #expect(WeeklyPublishText.noticeBody(count: 0, first: next, last: next.adding(days: 5), closedIndex: 2, doneKm: 12.34, plannedKm: 20, email: false)
             == "A semana 2 fechou com 12,3 de 20 km.")
     }
 

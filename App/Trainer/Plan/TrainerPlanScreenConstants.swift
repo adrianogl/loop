@@ -7,7 +7,6 @@ enum TrainerPlanScreenConstants {
     static let rowsTop: CGFloat = 6
     static let runningKinds: Set<TrainerDayKind> = [.easy, .threshold, .vo2max, .optionalEasy, .long]
     static let builders: [StrengthPlanBuilder] = [.trainer, .claude]
-    static let weekdayCount = 7
     static let rowLogoSize: CGFloat = 22
     static let menuSymbol = "ellipsis.circle"
 }

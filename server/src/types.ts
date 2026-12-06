@@ -70,6 +70,7 @@ export interface WatchRun {
 export interface WatchFace {
   vo2Delta?: number
   weekPlannedKm?: number
+  weekDoneKm?: number
   weekGoalKm?: number
   trainingStatus?: string
   nextWeek?: string

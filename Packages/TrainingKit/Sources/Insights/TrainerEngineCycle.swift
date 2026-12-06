@@ -118,7 +118,7 @@ extension TrainerEngine {
         let length = C.openHorizonWeeks * C.daysPerWeek
         let wholePlan = (start, lastStart.adding(days: C.daysPerWeek - 1), false)
         if let ended = plan.endedOn {
-            let last = ended.weekStart.adding(days: -1)
+            let last = ended.isoWeekStart.adding(days: -1)
             if let date = plan.target.date {
                 return ended >= date ? wholePlan : (start, last, true)
             }

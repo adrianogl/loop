@@ -5,8 +5,8 @@ enum TrainerSendWindow {
     private typealias C = TrainerSendConstants
 
     static func weekStart(today: Day, published: Day?) -> Day {
-        guard let published, published > today.weekStart else { return today.weekStart }
-        return published
+        guard let published, published.mainISOWeekStart > today.weekStart.mainISOWeekStart else { return today.weekStart }
+        return published.mainISOWeekStart.weekStart
     }
 
     static func lastDay(today: Day, published: Day?) -> Day {
@@ -22,8 +22,9 @@ enum TrainerSendWindow {
     }
 
     static func shownLast(weekStart: Day, days: [Day]) -> Day {
-        let sunday = weekStart.adding(days: C.weekLastOffset)
-        return days.contains(sunday) ? sunday : weekStart.adding(days: C.saturdayOffset)
+        let last = weekStart.adding(days: C.weekLastOffset)
+        guard last.isoWeekday == C.sundayISOWeekday, !days.contains(last) else { return last }
+        return last.adding(days: -1)
     }
 
     static func outside(

@@ -15,14 +15,17 @@ import TrainingCore
         return data
     }
 
-    @Test func gridStartsOnSundayAndCoversTheWholeMonth() {
-        let november = WorkoutCalendarModel.grid(month: Day(year: 2026, month: 11, day: 1))
+    @Test func gridStartsOnTheChosenDayAndCoversTheWholeMonth() {
+        let november = WeekStart.$scoped.withValue(.sunday) { WorkoutCalendarModel.grid(month: Day(year: 2026, month: 11, day: 1)) }
         #expect(november.count % 7 == 0)
         #expect(november.first == Day(iso: "2026-11-01"))
         #expect(november.last == Day(iso: "2026-12-05"))
-        let december = WorkoutCalendarModel.grid(month: Day(year: 2026, month: 12, day: 1))
+        let december = WeekStart.$scoped.withValue(.sunday) { WorkoutCalendarModel.grid(month: Day(year: 2026, month: 12, day: 1)) }
         #expect(december.first == Day(iso: "2026-11-29"))
         #expect(december.last == Day(iso: "2027-01-02"))
+        let mondayDecember = WeekStart.$scoped.withValue(.monday) { WorkoutCalendarModel.grid(month: Day(year: 2026, month: 12, day: 1)) }
+        #expect(mondayDecember.first == Day(iso: "2026-11-30"))
+        #expect(mondayDecember.last == Day(iso: "2027-01-03"))
     }
 
     @Test func daysMarkRunsStrengthPlannedAndMFIT() {

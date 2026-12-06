@@ -198,14 +198,16 @@ import TrainingCore
         guard let plan else { return [] }
         let now = currentDay
         let grouped = Dictionary(grouping: plan.workouts.sorted { $0.day < $1.day }) { $0.day.weekStart }
+        let planned = plan.plannedMetersByWeek()
         return grouped.keys.sorted().map { start in
-            let week = plan.weeks.first { $0.start == start }
+            let week = plan.week(displayedFrom: start)
+            let meters = week == nil ? nil : planned[start]
             return TrainerWeekGroup(
                 start: start,
                 title: TrainerText.weekTitle(index: week?.index, start: start),
-                caption: TrainerText.weekCaption(plannedMeters: week?.plannedMeters),
+                caption: TrainerText.weekCaption(plannedMeters: meters),
                 rows: (grouped[start] ?? []).map(row),
-                plannedKilometers: week.map { $0.plannedMeters / WorkoutConstants.metersPerKilometer },
+                plannedKilometers: meters.map { $0 / WorkoutConstants.metersPerKilometer },
                 isCurrent: start == now.weekStart,
                 isPast: start < now.weekStart
             )
@@ -220,10 +222,10 @@ import TrainingCore
     var compareWeeks: [TrainerComparisonWeek] {
         guard let plan else { return [] }
         let now = currentDay
-        let first = now.weekStart.adding(days: -TrainerConstants.weekdayCount)
+        let first = now.isoWeekStart.adding(days: -TrainerConstants.weekdayCount)
         return (0...TrainerConstants.externalWeeksAhead)
             .map { first.adding(days: $0 * TrainerConstants.weekdayCount) }
-            .filter { start in externalWorkouts.contains { $0.day.weekStart == start } }
+            .filter { start in externalWorkouts.contains { $0.day.isoWeekStart == start } }
             .map { TrainerEngine.compare(plan: plan, external: externalWorkouts, history: history, week: $0, today: now) }
     }
 
@@ -292,7 +294,7 @@ import TrainingCore
     }
 
     func weekIndex(of day: Day) -> Int? {
-        plan?.weeks.first { $0.start == day.weekStart }?.index
+        plan?.week(displayedFrom: day.weekStart)?.index
     }
 
     func raceOptions() -> [TrainerRaceOption] {
@@ -581,7 +583,7 @@ import TrainingCore
 
     func closeWeek(_ start: Day) async -> TrainerVersion? {
         reloadFromStore()
-        guard let current = plan, current.endedOn == nil, let week = current.weeks.first(where: { $0.start == start }) else { return nil }
+        guard let current = plan, current.endedOn == nil, let week = current.week(displayedFrom: start) else { return nil }
         if let closed = current.versions.last(where: { $0.trigger == .weekEnded(week.index) }) { return closed }
         let loaded = await loadHistory()
         guard !Task.isCancelled, plan == current else { return nil }
@@ -631,7 +633,7 @@ import TrainingCore
     }
 
     func previewLightWeekStarts() -> [Day] {
-        let first = currentDay.weekStart
+        let first = currentDay.isoWeekStart
         return (0..<TrainerConstants.lightWeekChoices).map { first.adding(days: $0 * TrainerConstants.weekdayCount) }
     }
 
@@ -738,7 +740,7 @@ import TrainingCore
         guard let plan else { return [] }
         let now = currentDay
         return plan.workouts
-            .filter { $0.day.weekStart == day.weekStart && $0.day != day && $0.day >= now && $0.kind != .race }
+            .filter { $0.day.isoWeekStart == day.isoWeekStart && $0.day != day && $0.day >= now && $0.kind != .race }
             .filter { workout in !history.runs.contains { $0.day == workout.day } }
             .map(\.day)
             .sorted()

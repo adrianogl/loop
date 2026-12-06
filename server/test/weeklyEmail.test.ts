@@ -9,7 +9,7 @@ import { createSession, createUser, markVerified } from '../src/users.js'
 import { resendMailer } from '../src/mailer.js'
 import { formatKm, weeklyEmailMail, weeklyEmailSubject } from '../src/weeklyEmailMail.js'
 import { weeklyEmailRoute } from '../src/weeklyEmailRoutes.js'
-import { parseWeeklyEmail } from '../src/weeklyEmailValidate.js'
+import { parseWeeklyEmail, planWeekStart } from '../src/weeklyEmailValidate.js'
 import type { WeeklyEmailEnv, WeeklyEmailInput } from '../src/weeklyEmail.types.js'
 import { makeRequest, makeToken, migratedSql } from './helpers.js'
 
@@ -154,6 +154,17 @@ describe('validação do payload', () => {
     expect(parseWeeklyEmail(JSON.stringify(rest)).ok).toBe(true)
   })
 
+  it('aceita semana começando na segunda ou no domingo', () => {
+    expect(parseWeeklyEmail(JSON.stringify(payload({ weekStart: '2026-11-23' }))).ok).toBe(true)
+    expect(parseWeeklyEmail(JSON.stringify(payload({ weekStart: '2026-11-22' }))).ok).toBe(true)
+  })
+
+  it('domingo conta como a semana do plano que começa na segunda seguinte', () => {
+    expect(planWeekStart('2026-11-22')).toBe('2026-11-23')
+    expect(planWeekStart('2026-11-23')).toBe('2026-11-23')
+    expect(planWeekStart('2026-12-27')).toBe('2026-12-28')
+  })
+
   it('aceita o contrato e trata campo ausente como null', () => {
     const { watch: _watch, ...rest } = payload()
     const parsed = parseWeeklyEmail(JSON.stringify({ ...rest, closed: { label: 'Semana 2', doneKm: 10, runs: 2, strength: 0 } }))
@@ -168,7 +179,7 @@ describe('validação do payload', () => {
   it.each([
     ['json quebrado', '{', 'invalid_json'],
     ['versão', JSON.stringify(payload({ version: 3 })), 'invalid_version'],
-    ['weekStart fora de segunda', JSON.stringify(payload({ weekStart: '2026-11-24' })), 'invalid_week_start'],
+    ['weekStart fora de segunda e domingo', JSON.stringify(payload({ weekStart: '2026-11-24' })), 'invalid_week_start'],
     ['weekStart inexistente', JSON.stringify(payload({ weekStart: '2026-02-30' })), 'invalid_week_start'],
     ['publishedAt sem fuso', JSON.stringify(payload({ publishedAt: '2026-11-28T18:42:00' })), 'invalid_published_at'],
     ['trigger', JSON.stringify(payload({ trigger: 'manual' })), 'invalid_trigger'],
@@ -503,6 +514,16 @@ describe('POST /api/v1/weekly-email', () => {
     expect(await again.json()).toEqual({ sent: false, reason: 'already_sent' })
     expect(await otherWeek.json()).toEqual({ sent: true })
     expect(sent).toHaveLength(2)
+  })
+
+  it('a mesma semana do plano começando no domingo ou na segunda manda um e-mail só', async () => {
+    const sunday = await post(payload({ weekStart: '2026-11-22' }))
+    const monday = await post(payload({ weekStart: '2026-11-23' }))
+
+    expect(await sunday.json()).toEqual({ sent: true })
+    expect(await monday.json()).toEqual({ sent: false, reason: 'already_sent' })
+    expect(sent).toHaveLength(1)
+    expect(sent[0]?.idempotencyKey).toMatch(/-2026-11-23$/)
   })
 
   it('pedidos simultâneos da mesma semana mandam um e-mail só', async () => {

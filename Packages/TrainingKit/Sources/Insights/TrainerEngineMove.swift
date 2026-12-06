@@ -17,11 +17,11 @@ extension TrainerEngine {
     }
 
     public static func movableWorkout(_ plan: TrainerPlan, day: Day, today: Day, doneDays: Set<Day>) -> TrainerWorkout? {
-        guard day.weekStart == today.weekStart, !doneDays.contains(day), move(plan, involving: day) == nil,
+        guard day.isoWeekStart == today.isoWeekStart, !doneDays.contains(day), move(plan, involving: day) == nil,
               longPostpone(plan, week: day)?.to != day,
               let workout = plan.workouts.first(where: { $0.day == day }),
               C.movableKinds.contains(workout.kind),
-              day.adding(days: 1).weekStart == day.weekStart else { return nil }
+              day.adding(days: 1).isoWeekStart == day.isoWeekStart else { return nil }
         return workout
     }
 
@@ -30,7 +30,7 @@ extension TrainerEngine {
         let first = max(today, day.adding(days: 1))
         let blocked = Set(activeMoves(plan).flatMap { [$0.from, $0.to] })
         return plan.workouts
-            .filter { $0.day >= first && $0.day.weekStart == day.weekStart }
+            .filter { $0.day >= first && $0.day.isoWeekStart == day.isoWeekStart }
             .sorted { $0.day < $1.day }
             .map { workout in
                 let available = C.moveTargetKinds.contains(workout.kind) && !doneDays.contains(workout.day)

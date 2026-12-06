@@ -19,7 +19,7 @@ struct WorkoutCalendarView: View {
                 navButton(C.nextSymbol, label: C.nextMonth) { month = WorkoutCalendarModel.shift(month, by: 1) }
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: C.cellSpacing), count: 7), spacing: C.cellSpacing) {
-                ForEach(Array(C.weekdayLetters.enumerated()), id: \.offset) { _, letter in
+                ForEach(Array(WeekStart.current.ordered(C.weekdayLetters).enumerated()), id: \.offset) { _, letter in
                     Text(letter).font(.caption2.weight(.semibold)).foregroundStyle(BrandColors.dim)
                 }
                 ForEach(WorkoutCalendarModel.grid(month: month), id: \.iso) { day in cell(day) }

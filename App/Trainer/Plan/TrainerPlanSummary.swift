@@ -15,7 +15,7 @@ enum TrainerPlanSummary {
         if let seconds = plan.target.goalSeconds {
             support.append(String(format: TrainerText.goalFormat, WorkoutFormat.clock(seconds)))
         }
-        let days = (1...C.weekdayCount)
+        let days = WeekStart.current.isoWeekdays
             .filter { plan.structure[$0].map(C.runningKinds.contains) ?? false }
             .map { TrainerText.weekdayName($0 - 1) }
         var long = [TrainerText.longModeName(plan.longMode).lowercased()]
@@ -54,7 +54,7 @@ enum TrainerPlanSummary {
     }
 
     private static func weekdays(_ sessions: [TrainerStrengthSession]) -> String {
-        Set(sessions.map(\.weekday)).sorted().map { TrainerText.weekdayName($0 - 1) }.joined(separator: ", ")
+        WeekStart.current.sorted(Set(sessions.map(\.weekday))).map { TrainerText.weekdayName($0 - 1) }.joined(separator: ", ")
     }
 
     static func watch(
@@ -70,7 +70,7 @@ enum TrainerPlanSummary {
         return TrainerPlanWatchSummary(
             device: isApple ? T.appleWatch : T.garmin, title: WeeklyPublishText.onWatchTitle(index: weekIndex, first: weekStart),
             support: support.joined(separator: " · "), nextPublish: longPostponed ? WeeklyPublishText.nextPublishPostponed : WeeklyPublishText.nextPublish,
-            note: isApple ? T.appleNote : WeeklyPublishText.weekNote
+            note: isApple ? T.appleNote : WeeklyPublishText.weekNote()
         )
     }
 

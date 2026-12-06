@@ -392,12 +392,12 @@ extension TrainerEngine {
         let span = max(0, today.days(until: lastDay) + 1)
         for offset in 0..<span {
             let day = today.adding(days: offset)
-            guard let week = weeks.first(where: { $0.start == day.weekStart }) else { continue }
+            guard let week = weeks.first(where: { $0.start == day.isoWeekStart }) else { continue }
             let weekday = week.start.days(until: day) + 1
             let plannedKinds = weekStructure(structure, index: week.index)
             let weekStructure = weekStructure(structure, week: week)
             var kind = weekStructure[weekday] ?? .off
-            let isRaceWeek = target.date.map { $0.weekStart == week.start } ?? false
+            let isRaceWeek = target.date.map { $0.isoWeekStart == week.start } ?? false
             if isRaceWeek, let raceDay = target.date {
                 if day == raceDay { kind = .race } else if day > raceDay { kind = .off } else if kind != .off {
                     workouts.append(raceWeekWorkout(day: day, kind: kind, paces: paces, unit: runUnit(week)))
@@ -504,7 +504,7 @@ extension TrainerEngine {
         }
         let result = applying(requests, to: workouts, paces: paces, today: today)
         let turning = Set(weeks.filter(\.outAndBack).map(\.start))
-        return turning.isEmpty ? result : result.map { turning.contains($0.day.weekStart) ? withTurn($0) : $0 }
+        return turning.isEmpty ? result : result.map { turning.contains($0.day.isoWeekStart) ? withTurn($0) : $0 }
     }
 
     static func formatReason(kind: TrainerDayKind, session: TrainerQualitySession, week: TrainerWeek, weeks: [TrainerWeek]) -> String? {

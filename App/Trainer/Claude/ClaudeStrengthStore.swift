@@ -42,7 +42,7 @@ struct ClaudeStrengthStore {
         guard !weekdays.isEmpty else { return }
         let stored = load(today: today).filter { key, workout in
             guard let day = Day(iso: key) else { return false }
-            return !(weekdays.contains(day.weekStart.days(until: day) + 1) && matching(workout))
+            return !(weekdays.contains(day.isoWeekday) && matching(workout))
         }
         write(stored)
     }

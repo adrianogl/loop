@@ -15,6 +15,7 @@ enum DeviceSyncConstants {
     static let trainerTag = "trainer"
     static let trackedKeys = [
         AppConstants.weeklyGoalDefaultsKey,
+        WeekStartConstants.defaultsKey,
         StrengthConstants.weekdaysDefaultsKey,
         TrainerConstants.cycleSummariesDefaultsKey,
         TrainerMFITConstants.keptDefaultsKey,

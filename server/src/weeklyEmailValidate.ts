@@ -60,8 +60,14 @@ export function isDay(value: unknown): value is string {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
 }
 
-function isMonday(value: string): boolean {
-  return new Date(`${value}T00:00:00Z`).getUTCDay() === 1
+export function planWeekStart(weekStart: string): string {
+  const date = new Date(`${weekStart}T00:00:00Z`)
+  if (date.getUTCDay() !== WEEKLY_EMAIL.sundayDay) return weekStart
+  return new Date(date.getTime() + WEEKLY_EMAIL.dayMs).toISOString().slice(0, 10)
+}
+
+function isWeekStartDay(value: string): boolean {
+  return WEEKLY_EMAIL.weekStartDays.includes(new Date(`${value}T00:00:00Z`).getUTCDay())
 }
 
 export function isPublishedAt(value: unknown): value is string {
@@ -282,7 +288,7 @@ export function parseWeeklyEmail(text: string): WeeklyEmailParse {
   const body = asObject(raw)
   if (body === undefined) return { ok: false, error: 'invalid_json' }
   if (body.version !== WEEKLY_EMAIL.version && body.version !== WEEKLY_EMAIL.versionDetailed) return { ok: false, error: 'invalid_version' }
-  if (!isDay(body.weekStart) || !isMonday(body.weekStart)) return { ok: false, error: 'invalid_week_start' }
+  if (!isDay(body.weekStart) || !isWeekStartDay(body.weekStart)) return { ok: false, error: 'invalid_week_start' }
   if (!isPublishedAt(body.publishedAt)) return { ok: false, error: 'invalid_published_at' }
   if (!WEEKLY_EMAIL.triggers.some((trigger) => trigger === body.trigger)) return { ok: false, error: 'invalid_trigger' }
   const header = { weekStart: body.weekStart, publishedAt: body.publishedAt, trigger: body.trigger as WeeklyTrigger }

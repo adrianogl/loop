@@ -9,13 +9,14 @@ import TrainingCore
 enum WatchFaceBuilder {
     private typealias C = WatchFaceConstants
 
-    static func face(context: ModelContext, summary: TodaySummary, today: Day, planned: [PlannedWorkout], weeklyGoalKm: Int, weather: [HourlyWeather] = [], events: [WatchEvent]? = nil, trainingStatus: String? = nil, nextWeek: String? = nil, run: WatchFaceRun? = nil) -> WatchFace? {
+    static func face(context: ModelContext, summary: TodaySummary, today: Day, planned: [PlannedWorkout], weeklyGoalKm: Int, weather: [HourlyWeather] = [], events: [WatchEvent]? = nil, trainingStatus: String? = nil, nextWeek: String? = nil, run: WatchFaceRun? = nil, sendsDoneKm: Bool = true) -> WatchFace? {
         let race = try? targetRace(in: context, today: today)
         let goal = race == nil ? goalLine(goalSnapshots: (try? goalSnapshots(context: context, today: today)) ?? [], today: today) : nil
         let todayPlan = planned.first { $0.day == today.iso }
         let face = WatchFace(
             vo2Delta: vo2Delta(context: context, today: today),
             weekPlannedKm: weekPlannedKm(planned, today: today),
+            weekDoneKm: sendsDoneKm ? weekDoneKm(context: context, today: today) : nil,
             weekGoalKm: weeklyGoalKm > 0 ? Double(weeklyGoalKm) : nil,
             workout: todayPlan?.title,
             workoutShape: todayPlan.flatMap { shape($0.steps) },
@@ -34,7 +35,9 @@ enum WatchFaceBuilder {
             nextWeek: nextWeek,
             run: run
         )
-        return face == WatchFace() ? nil : face
+        var withoutDone = face
+        withoutDone.weekDoneKm = nil
+        return withoutDone == WatchFace() ? nil : face
     }
 
     static func run(
@@ -91,6 +94,12 @@ enum WatchFaceBuilder {
         return (meters.reduce(0, +) / C.metersPerKm * C.weekKmPrecision).rounded() / C.weekKmPrecision
     }
 
+    static func weekDoneKm(context: ModelContext, today: Day) -> Double {
+        let runs = ((try? context.fetch(FetchDescriptor<ActivityRecord>())) ?? []).filter { ActivityTypeKey.isRun($0.typeKey) && $0.hasStart }
+        let kilometers = PlannedBriefingLoader.done(runs, from: today.weekStart, through: today)
+        return (kilometers * C.weekKmPrecision).rounded() / C.weekKmPrecision
+    }
+
     static func shape(_ steps: [PlannedStep]) -> [[Int]]? {
         var parts = steps.flatMap(\.flattened).map { (weight: PlanText.weight($0), zone: PlanText.level($0)) }
         while parts.count > C.shapeMaxSteps {
@@ -113,7 +122,7 @@ enum WatchFaceBuilder {
 
     static func nextWeekText(plan: TrainerPlan?, today: Day) -> String? {
         let start = today.weekStart.adding(days: C.daysPerWeek)
-        guard let week = plan?.weeks.first(where: { $0.start == start }), plan?.endedOn == nil else { return nil }
+        guard let week = plan?.week(displayedFrom: start), plan?.endedOn == nil else { return nil }
         let name = week.isRecovery ? C.lightWeek : C.phaseNames[week.phase] ?? ""
         let kilometers = Int((week.plannedMeters / WorkoutConstants.metersPerKilometer).rounded())
         return String(format: C.nextWeekFormat, name, kilometers)

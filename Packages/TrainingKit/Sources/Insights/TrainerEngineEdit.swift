@@ -279,7 +279,7 @@ extension TrainerEngine {
 
     private static func weeks(of plan: TrainerPlan, adding meters: Double, on day: Day) -> [TrainerWeek] {
         plan.weeks.map { week in
-            guard week.start == day.weekStart else { return week }
+            guard week.start == day.isoWeekStart else { return week }
             var shifted = week
             shifted.plannedMeters += meters
             return shifted
@@ -309,7 +309,7 @@ extension TrainerEngine {
     }
 
     public static func swapWorkouts(_ plan: TrainerPlan, _ first: Day, _ second: Day, now: Date) -> TrainerPlan {
-        guard first != second, first.weekStart == second.weekStart,
+        guard first != second, first.isoWeekStart == second.isoWeekStart,
               let firstIndex = plan.workouts.firstIndex(where: { $0.day == first }),
               let secondIndex = plan.workouts.firstIndex(where: { $0.day == second }) else { return plan }
         var workouts = plan.workouts

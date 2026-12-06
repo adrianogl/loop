@@ -11,7 +11,12 @@ enum WeeklyPublishText {
     static let nextPublishPostponed = "após o longão de domingo\nou às 20h de domingo"
     static let emailToggle = "E-mail com a semana"
     static let confirmEmail = "Confirme seu e-mail para receber"
-    static let weekNote = "Só a semana atual fica no relógio, de segunda a sábado (domingo entra se tiver treino). A semana anterior sai da Garmin quando a nova é publicada."
+    static let mondayWeekNote = "Só a semana atual fica no relógio, de segunda a sábado (domingo entra se tiver treino). A semana anterior sai da Garmin quando a nova é publicada."
+    static let sundayWeekNote = "Só a semana atual fica no relógio, de domingo a sábado. A semana anterior sai da Garmin quando a nova é publicada."
+
+    static func weekNote(_ start: WeekStart = .current) -> String {
+        start == .monday ? mondayWeekNote : sundayWeekNote
+    }
     static let sendFailedTitle = "O último envio ao relógio falhou"
     static let sendFailedHint = "Abra Mais › Relógio para enviar de novo."
 
@@ -68,10 +73,10 @@ enum WeeklyPublishText {
         return count > 0 ? "\(week) no relógio" : "\(week) publicada"
     }
 
-    static func noticeBody(count: Int, sunday: Bool, closedIndex: Int?, doneKm: Double, plannedKm: Double?, email: Bool) -> String {
+    static func noticeBody(count: Int, first: Day, last: Day, closedIndex: Int?, doneKm: Double, plannedKm: Double?, email: Bool) -> String {
         var parts: [String] = []
         if count > 0 {
-            let days = sunday ? "de seg a dom" : "de seg a sáb"
+            let days = "de \(TrainerText.weekdayShort(first)) a \(TrainerText.weekdayShort(last))"
             parts.append("\(workouts(count).prefix(1).uppercased())\(workouts(count).dropFirst()) \(days).")
         }
         let week = closedIndex.map { "A semana \($0)" } ?? "A semana passada"

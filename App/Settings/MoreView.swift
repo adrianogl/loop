@@ -87,11 +87,17 @@ struct MoreView: View {
     private func itemRow(_ item: MoreItem) -> some View {
         HStack(spacing: 12) {
             itemIcon(item)
-            VStack(alignment: .leading, spacing: 2) {
+            if item == .week {
                 Text(item.title).font(.body.weight(.semibold)).foregroundStyle(BrandColors.text)
-                Text(status(item)).font(.caption).foregroundStyle(BrandColors.dim).lineLimit(1)
+                Spacer(minLength: 0)
+                Text(status(item)).font(.subheadline).foregroundStyle(BrandColors.dim).lineLimit(1)
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.title).font(.body.weight(.semibold)).foregroundStyle(BrandColors.text)
+                    Text(status(item)).font(.caption).foregroundStyle(BrandColors.dim).lineLimit(1)
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
             if let color = dotColor(item) {
                 Circle()
                     .fill(color)
@@ -138,6 +144,7 @@ struct MoreView: View {
         case .account: model.account.user.map { "\($0.name) · \($0.email)" } ?? AccountConstants.accountTitle
         case .notice: noticeStatus
         case .appearance: [AppearanceOption(rawValue: appearance)?.title ?? "", AccentTheme.stored(accentTheme).title].joined(separator: T.separator)
+        case .week: WeekStartText.option(model.week.start)
         case .about: MoreStatus.about(version: model.appUpdate.summary.installed, build: AppBuildInfo().build)
         }
     }

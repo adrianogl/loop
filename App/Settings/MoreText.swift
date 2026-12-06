@@ -15,6 +15,7 @@ enum MoreText {
     static let account = "Conta"
     static let notice = "Avisos"
     static let appearance = "Aparência"
+    static let week = WeekStartText.title
     static let about = "Sobre"
     static let separator = " · "
     static let attention = "Conexão precisa de atenção"

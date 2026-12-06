@@ -40,6 +40,7 @@ import WorkoutAnalysis
     let strava: StravaModel
     let trainer: TrainerModel
     let garminZones: GarminZonesModel
+    let week: WeekStartModel
     let exerciseFeedback: ExerciseFeedbackStore
     let exerciseNotes: ExerciseNotesStore
     let strengthPlanStore: StrengthPlanStore
@@ -170,6 +171,7 @@ import WorkoutAnalysis
         self.strava = StravaModel(container: container, defaults: remoteDefaults)
         self.trainer = TrainerModel(container: container, store: trainerStore, defaults: remoteDefaults, strengthPlanStore: strengthPlanStore, courseLibraryStore: courseLibraryStore)
         self.garminZones = GarminZonesModel(defaults: remoteDefaults)
+        self.week = WeekStartModel(defaults: remoteDefaults)
         self.snapshots = snapshots
         remoteSync.accountToken = { [weak self] in self?.account.token }
         remoteSync.readinessProvider = { [weak self] in self?.todayWatchReadiness() }
@@ -184,11 +186,19 @@ import WorkoutAnalysis
                 Task { await self.trainer.reloadRemoteStrengthPlan() }
                 self.trainer.reloadCourseLibrary()
                 Task { await self.claudeInbox.check() }
+                Task { await self.week.reloadFromDefaults() }
                 self.mfitAccount.reloadFromStore()
                 self.hasKey = self.currentKey() != nil
             }
         }
         trainer.onChange = { [weak self] in self?.remoteSync.scheduleSync() }
+        week.client = { [weak self] in self?.garminAccount.client }
+        week.onChange = { [weak self] in
+            guard let self else { return }
+            self.remoteSync.scheduleSync()
+            self.trainer.scheduleNoticeRefresh()
+            Task { await self.republishWatchReadiness() }
+        }
         trainer.onPlanChangeEmail = { [weak self] in Task { await self?.sendPendingPlanChangeEmails() } }
         NotificationCenter.default.addObserver(forName: WatchLinkConstants.needPlansNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
@@ -472,7 +482,12 @@ import WorkoutAnalysis
         if !Task.isCancelled { await publishWeekIfDue() }
         WorkoutSender.send(trainer: trainer, today: today())
         StrengthLiveModel.shared.uploadPending()
-        if syncStatus.isFinished { await garminZones.sync(container: container, client: garminAccount.client) }
+        if syncStatus.isFinished {
+            await garminZones.sync(container: container, client: garminAccount.client)
+            let sentDoneKm = week.watchNeedsWeekDoneKm
+            await week.checkGarmin()
+            if sentDoneKm != week.watchNeedsWeekDoneKm { await republishWatchReadiness() }
+        }
         return syncStatus.isFinished
     }
 
@@ -495,6 +510,13 @@ import WorkoutAnalysis
             return WatchReadiness(day: day.iso, score: garmin.score, verdict: phrase)
         }
         return WatchReadiness(day: day.iso, score: nil, verdict: nil)
+    }
+
+    func republishWatchReadiness() async {
+        let container = container
+        let day = today()
+        let summary = await Task.detached(priority: .utility) { try? todaySummary(context: ModelContext(container), today: day) }.value
+        await publishWatchReadiness(summary: summary, day: day)
     }
 
     func publishWatchReadiness(summary: TodaySummary?, day: Day) async {
@@ -521,10 +543,11 @@ import WorkoutAnalysis
             plan: planned.first { $0.day == day.iso }, workout: trainer.plan?.workouts.first { $0.day == day },
             record: TrainerSendStore().records()[TrainerSendConstants.runKeyPrefix + day.iso], today: day
         )
+        let sendsDoneKm = week.watchNeedsWeekDoneKm
         readiness.face = await Task.detached(priority: .utility) {
             WatchFaceBuilder.face(
                 context: ModelContext(container), summary: summary, today: day, planned: planned, weeklyGoalKm: weeklyGoal,
-                weather: forecast, events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run
+                weather: forecast, events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run, sendsDoneKm: sendsDoneKm
             )
         }.value
         guard readiness.score != nil || readiness.face != nil else { return }

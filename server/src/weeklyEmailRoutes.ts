@@ -5,7 +5,7 @@ import { mailerFromEnv } from './mailer.js'
 import { findSession, userById } from './users.js'
 import { WEEKLY_EMAIL, WEEKLY_EMAIL_SITE_URL } from './weeklyEmailConstants.js'
 import { weeklyEmailMail } from './weeklyEmailMail.js'
-import { parseWeeklyEmail, payloadVersion } from './weeklyEmailValidate.js'
+import { parseWeeklyEmail, payloadVersion, planWeekStart } from './weeklyEmailValidate.js'
 import { claimWeeklyEmail, releaseWeeklyEmail, weeklyEmailEnabled } from './weeklyEmails.js'
 import type { WeeklyEmailEnv } from './weeklyEmail.types.js'
 
@@ -43,17 +43,18 @@ export async function weeklyEmailRoute(request: Request, sql: Sql, env: WeeklyEm
     if (!found.user.emailVerified) return json(200, { sent: false, reason: 'unverified' })
     if (!(await weeklyEmailEnabled(sql, env.dataKey, session.accountId))) return json(200, { sent: false, reason: 'disabled' })
     if (env.mailer === undefined) return failure(503, 'mail_unavailable')
-    const claim = await claimWeeklyEmail(sql, found.user.id, parsed.value.weekStart, env.now())
+    const week = planWeekStart(parsed.value.weekStart)
+    const claim = await claimWeeklyEmail(sql, found.user.id, week, env.now())
     if (claim === 'already_sent') return json(200, { sent: false, reason: 'already_sent' })
     if (claim === 'rate_limited') return failure(429, 'rate_limited')
     try {
       await env.mailer.send({
         to: found.user.email,
         ...weeklyEmailMail(parsed.value, env.siteUrl),
-        idempotencyKey: `${WEEKLY_EMAIL.idempotencyPrefix}-${found.user.id}-${parsed.value.weekStart}`,
+        idempotencyKey: `${WEEKLY_EMAIL.idempotencyPrefix}-${found.user.id}-${week}`,
       })
     } catch (error) {
-      await releaseWeeklyEmail(sql, found.user.id, parsed.value.weekStart)
+      await releaseWeeklyEmail(sql, found.user.id, week)
       console.error(JSON.stringify({ route: WEEKLY_EMAIL.route, error: error instanceof Error ? error.message : 'unknown' }))
       return failure(502, 'mail_failed')
     }

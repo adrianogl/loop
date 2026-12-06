@@ -69,8 +69,8 @@ import TrainingCore
         #expect(MoreSection.training.items == [.run, .strength, .courses, .history])
         #expect(MoreSection.watch.items == [.watch])
         #expect(MoreSection.connections.items == [.garmin, .strava, .mfit, .claude])
-        #expect(MoreSection.app.items == [.account, .notice, .appearance, .about])
-        #expect(MoreItem.allCases.count == 13)
+        #expect(MoreSection.app.items == [.account, .notice, .appearance, .week, .about])
+        #expect(MoreItem.allCases.count == 14)
         #expect(MoreItem(rawValue: "goals") == nil)
     }
 }

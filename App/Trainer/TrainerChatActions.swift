@@ -23,11 +23,11 @@ enum TrainerChatActions {
         }
         guard mentioned.count >= 2, mentioned[0] != mentioned[1] else { return nil }
         let days = mentioned.prefix(2).map { index -> Day in
-            let day = today.weekStart.adding(days: index)
+            let day = today.weekStart.firstDay(onISOWeekday: index + 1)
             return day < today ? day.adding(days: TrainerConstants.weekdayCount) : day
         }
         let workouts = days.compactMap { day in plan.workouts.first { $0.day == day } }
-        guard workouts.count == 2, days[0].weekStart == days[1].weekStart, workouts.allSatisfy({ $0.kind != .race }) else { return nil }
+        guard workouts.count == 2, days[0].isoWeekStart == days[1].isoWeekStart, workouts.allSatisfy({ $0.kind != .race }) else { return nil }
         return TrainerChatSwap(first: days[0], second: days[1])
     }
 

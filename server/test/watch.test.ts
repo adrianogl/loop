@@ -22,6 +22,7 @@ const readiness = { day: '2026-11-12', score: 63, verdict: 'Moderado' }
 const face = {
   vo2Delta: 1.2,
   weekPlannedKm: 51.8,
+  weekDoneKm: 12.4,
   weekGoalKm: 45,
   workout: 'Intervalado 5×1000 m',
   workoutShape: [[30, 2], [9, 4], [5, 1], [20, 2]],
@@ -364,6 +365,8 @@ describe('PUT /api/v1/watch/readiness', () => {
     ['vo2Delta texto', { vo2Delta: '1' }],
     ['vo2Delta fora da faixa', { vo2Delta: 25 }],
     ['km negativo', { weekPlannedKm: -1 }],
+    ['km feito negativo', { weekDoneKm: -1 }],
+    ['km feito acima do limite', { weekDoneKm: 1001 }],
     ['meta acima do limite', { weekGoalKm: 1001 }],
     ['treino vazio', { workout: '' }],
     ['treino com 41', { workout: 'a'.repeat(41) }],

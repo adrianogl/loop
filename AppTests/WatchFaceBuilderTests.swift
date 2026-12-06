@@ -1,6 +1,8 @@
 import Foundation
 import Insights
 import GarminAPI
+import Storage
+import SwiftData
 import Testing
 import TrainingCore
 import RemoteSync
@@ -25,6 +27,37 @@ import WorkoutAnalysis
 
         #expect(WatchFaceBuilder.weekPlannedKm(planned, today: Self.today) == 31.2)
         #expect(WatchFaceBuilder.weekPlannedKm([], today: Self.today) == nil)
+    }
+
+    @Test func weekDoneKmCountsRunsSinceTheChosenFirstDay() throws {
+        let container = try TrainingSchema.container(inMemory: true)
+        let context = ModelContext(container)
+        let saturday = Day(iso: "2026-11-21")!
+        for (id, day, meters) in [(1, "2026-11-15", 10_000.0), (2, "2026-11-16", 6_400.0), (3, "2026-11-21", 21_000.0), (4, "2026-11-22", 5_000.0)] {
+            let run = ActivityRecord(activityId: Int64(id), typeKey: "running", name: "Corrida", start: .now, distance: meters, duration: 3_000, movingDuration: 3_000)
+            run.localDay = day
+            context.insert(run)
+        }
+        let ride = ActivityRecord(activityId: 9, typeKey: "cycling", name: "Pedal", start: .now, distance: 30_000, duration: 3_000, movingDuration: 3_000)
+        ride.localDay = "2026-11-18"
+        context.insert(ride)
+        try context.save()
+
+        let monday = WeekStart.$scoped.withValue(.monday) { WatchFaceBuilder.weekDoneKm(context: context, today: saturday) }
+        let sunday = WeekStart.$scoped.withValue(.sunday) { WatchFaceBuilder.weekDoneKm(context: context, today: saturday) }
+
+        #expect(monday == 27.4)
+        #expect(sunday == 37.4)
+    }
+
+    @Test func faceWithOnlyTheDoneKmIsNotSent() throws {
+        let context = ModelContext(try TrainingSchema.container(inMemory: true))
+
+        #expect(WatchFaceBuilder.face(context: context, summary: .empty, today: Self.today, planned: [], weeklyGoalKm: 0) == nil)
+        #expect(WatchFaceBuilder.face(context: context, summary: .empty, today: Self.today, planned: [], weeklyGoalKm: 40)?.weekDoneKm == 0)
+        let aligned = WatchFaceBuilder.face(context: context, summary: .empty, today: Self.today, planned: [], weeklyGoalKm: 40, sendsDoneKm: false)
+        #expect(aligned?.weekDoneKm == nil)
+        #expect(aligned?.weekGoalKm == 40)
     }
 
     @Test func shapeNormalizesWeightsAndKeepsZones() {

@@ -79,7 +79,7 @@ extension TrainerModel {
             action: .postponeLong(postpone), before: plan, after: after, today: currentDay, fallback: summary,
             warning: TrainerEngine.postponeWarning(plan: plan, postpone: postpone, candidates: swapCandidates(for: postpone.from))
         )
-        let nextIndex = plan.weeks.first { $0.start == postpone.from.weekStart.adding(days: TrainerAdjustConstants.daysPerWeek) }?.index
+        let nextIndex = plan.weeks.first { $0.start == postpone.from.isoWeekStart.adding(days: TrainerAdjustConstants.daysPerWeek) }?.index
         return TrainerAdjustProposal(
             action: base.action, summary: summary, scope: base.scope, rows: base.rows, hiddenRows: base.hiddenRows, warning: base.warning,
             note: TrainerAdjustRouter.postponeNote(postpone, nextIndex: nextIndex, published: WeeklyPublishStore(defaults: defaults).publishedWeek())

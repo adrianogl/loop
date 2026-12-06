@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum MoreItem: String, CaseIterable, Identifiable, Hashable, Codable {
-    case run, strength, courses, history, watch, garmin, strava, mfit, claude, account, notice, appearance, about
+    case run, strength, courses, history, watch, garmin, strava, mfit, claude, account, notice, appearance, week, about
 
     var id: String { rawValue }
 
@@ -10,7 +10,7 @@ enum MoreItem: String, CaseIterable, Identifiable, Hashable, Codable {
         case .run, .strength, .courses, .history: .training
         case .watch: .watch
         case .garmin, .strava, .mfit, .claude: .connections
-        case .account, .notice, .appearance, .about: .app
+        case .account, .notice, .appearance, .week, .about: .app
         }
     }
 
@@ -28,6 +28,7 @@ enum MoreItem: String, CaseIterable, Identifiable, Hashable, Codable {
         case .account: MoreText.account
         case .notice: MoreText.notice
         case .appearance: MoreText.appearance
+        case .week: MoreText.week
         case .about: MoreText.about
         }
     }
@@ -43,6 +44,7 @@ enum MoreItem: String, CaseIterable, Identifiable, Hashable, Codable {
         case .account: "person.crop.circle.fill"
         case .notice: "bell.fill"
         case .appearance: "circle.lefthalf.filled"
+        case .week: "calendar"
         case .about: "info.circle.fill"
         }
     }

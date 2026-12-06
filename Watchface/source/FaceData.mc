@@ -15,6 +15,7 @@ class FaceData {
     var vo2Delta = null;
     var weeklyRunMeters = null;
     var weekPlannedKm = null;
+    var weekDoneKm = null;
     var weekGoalKm = null;
     var readiness = null;
     var missingNight = false;
@@ -30,8 +31,10 @@ class FaceData {
         readWeather();
         battery = System.getSystemStats().battery;
         vo2max = complicationValue(Complications.COMPLICATION_TYPE_VO2MAX_RUN);
-        weeklyRunMeters = complicationValue(Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE);
         readBridge();
+        weeklyRunMeters = weekDoneKm != null
+            ? weekDoneKm.toFloat() * 1000
+            : complicationValue(Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE);
     }
 
     private function readWeather() {
@@ -53,6 +56,7 @@ class FaceData {
         nextWeek = null;
         vo2Delta = null;
         weekPlannedKm = null;
+        weekDoneKm = null;
         var today = Format.isoDate(Gregorian.info(Time.now(), Time.FORMAT_SHORT));
         var day = Application.Storage.getValue(StorageKeys.READINESS_DAY);
         var isToday = day instanceof String && day.equals(today);
@@ -73,6 +77,7 @@ class FaceData {
         nextWeek = week instanceof String ? week : null;
         if (isToday) {
             weekPlannedKm = number(face[ReadinessBridge.WEEK_PLANNED_KM]);
+            weekDoneKm = number(face[ReadinessBridge.WEEK_DONE_KM]);
         }
         readNextEvent(face[ReadinessBridge.EVENTS]);
     }

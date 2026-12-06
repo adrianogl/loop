@@ -30,7 +30,7 @@ public enum ClaudeStrengthValidator {
             result.errors.append(.invalidDate)
             return result
         }
-        let weekday = day.weekStart.days(until: day) + 1
+        let weekday = day.isoWeekday
         let session = context.trainerSessions.first { $0.source == .trainer && $0.weekday == weekday }
         if day <= context.today {
             result.errors.append(.pastDay)

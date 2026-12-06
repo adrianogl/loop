@@ -279,6 +279,7 @@ function parseFace(value: unknown): WatchFace | undefined {
   const checks: [keyof WatchFace, (field: unknown) => boolean][] = [
     ['vo2Delta', (field) => isNumberIn(field, -FACE_MAX_VO2_DELTA, FACE_MAX_VO2_DELTA)],
     ['weekPlannedKm', (field) => isNumberIn(field, 0, FACE_MAX_WEEK_KM)],
+    ['weekDoneKm', (field) => isNumberIn(field, 0, FACE_MAX_WEEK_KM)],
     ['weekGoalKm', (field) => isNumberIn(field, 0, FACE_MAX_WEEK_KM)],
     ['trainingStatus', isText],
     ['nextWeek', isText],

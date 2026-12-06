@@ -5,7 +5,7 @@ extension TrainerEngine {
     public static func fillMissingWeeks(_ plan: TrainerPlan, history: TrainerHistory, today: Day) -> TrainerPlan? {
         let covered = Set(plan.workouts.map(\.day))
         let missing = Set(plan.weeks.map(\.start).filter { start in
-            start >= today.weekStart && (0..<TrainerEngineConstants.daysPerWeek).contains { offset in
+            start >= today.isoWeekStart && (0..<TrainerEngineConstants.daysPerWeek).contains { offset in
                 let day = start.adding(days: offset)
                 return day >= today && !covered.contains(day)
             }
@@ -19,7 +19,7 @@ extension TrainerEngine {
             weeks: plan.weeks, structure: plan.structure, paces: paces, history: history, target: plan.target, today: today,
             past: plan.workouts.filter { $0.day <= today }, requests: activeRequests(of: plan, today: today),
             peakVolume: volumes.peak, long: long
-        ).filter { missing.contains($0.day.weekStart) && !covered.contains($0.day) }
+        ).filter { missing.contains($0.day.isoWeekStart) && !covered.contains($0.day) }
         guard !generated.isEmpty else { return nil }
         let merged = (plan.workouts + generated).sorted { $0.day < $1.day }
         let weeks = withPlannedMeters(

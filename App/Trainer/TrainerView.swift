@@ -265,8 +265,8 @@ struct TrainerView: View {
             }
             .buttonStyle(.plain)
             .contextMenu {
-                Button(model.isLightWeek(group.start) ? TrainerText.unmarkLight : TrainerText.markLight) {
-                    adjust = TrainerAdjustEntry(day: group.start, chip: .lighterWeek)
+                Button(model.isLightWeek(group.start.mainISOWeekStart) ? TrainerText.unmarkLight : TrainerText.markLight) {
+                    adjust = TrainerAdjustEntry(day: group.start.mainISOWeekStart, chip: .lighterWeek)
                 }
             }
             if open {

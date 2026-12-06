@@ -97,7 +97,7 @@ extension TrainerEngine {
         let limit = today.adding(days: C.detailDays)
         let grouped = Dictionary(grouping: changes.filter { change in
             change.day.map { $0 >= limit } == true && change.kind != .unchanged
-        }) { $0.day?.weekStart ?? limit }
+        }) { $0.day?.isoWeekStart ?? limit }
         guard !grouped.isEmpty else { return changes }
         let near = changes.filter { change in change.day.map { $0 < limit } ?? true }
         let summaries = grouped.keys.sorted().compactMap { start -> TrainerChange? in
@@ -129,7 +129,7 @@ extension TrainerEngine {
         oldEnd: Day?, new: [TrainerWorkout], weeks: [TrainerWeek]
     ) -> [TrainerChange] {
         let added = new.filter { workout in oldEnd.map { workout.day > $0 } ?? true }
-        let grouped = Dictionary(grouping: added) { $0.day.weekStart }
+        let grouped = Dictionary(grouping: added) { $0.day.isoWeekStart }
         return grouped.keys.sorted().compactMap { start in
             guard let week = weeks.first(where: { $0.start == start }), let items = grouped[start] else { return nil }
             let meters = items.reduce(0.0) { $0 + $1.totalMeters }

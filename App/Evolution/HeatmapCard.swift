@@ -1,4 +1,5 @@
 import SwiftUI
+import TrainingCore
 
 struct HeatmapCard: View {
     let columns: [[HeatmapCell]]
@@ -16,7 +17,7 @@ struct HeatmapCard: View {
             HStack(alignment: .top, spacing: 6) {
                 VStack(spacing: C.heatmapCellSpacing) {
                     Color.clear.frame(height: 12)
-                    ForEach(Array(C.heatmapWeekdayLabels.enumerated()), id: \.offset) { _, label in
+                    ForEach(Array(WeekStart.current.ordered(C.heatmapWeekdayLabels).enumerated()), id: \.offset) { _, label in
                         Text(label)
                             .font(.system(size: C.heatmapWeekdayFontSize))
                             .foregroundStyle(BrandColors.dim)

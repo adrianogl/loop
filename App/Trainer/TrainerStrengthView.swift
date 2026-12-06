@@ -95,7 +95,7 @@ struct TrainerStrengthView: View {
             ForEach(entries, id: \.session.id) { entry in
                 NavigationLink(value: TrainerRoute.strengthDay(entry.day.iso, entry.session.id)) {
                     HStack(spacing: 10) {
-                        Text(TrainerText.weekdayName(entry.day.weekStart.days(until: entry.day)))
+                        Text(TrainerText.weekdayName(entry.day.isoWeekday - 1))
                             .font(.caption.weight(.bold)).foregroundStyle(BrandColors.text)
                             .frame(width: TrainerConstants.dayDateWidth, alignment: .leading)
                         if let workout = model.strengthWorkout(sessionId: entry.session.id, day: entry.day) {

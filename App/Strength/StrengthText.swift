@@ -88,7 +88,7 @@ enum StrengthText {
     }
 
     static func weekday(_ day: Day) -> String {
-        weekdays[day.weekStart.days(until: day)]
+        weekdays[day.isoWeekday - 1]
     }
 
     static func exerciseName(_ name: String) -> String {
@@ -125,7 +125,7 @@ enum StrengthText {
     }
 
     static func missedLabel(_ title: String, day: Day) -> String {
-        "Faltou o \(shortTitle(title)) de \(MFITAccountConstants.weekdayNames[day.weekStart.days(until: day)])"
+        "Faltou o \(shortTitle(title)) de \(MFITAccountConstants.weekdayNames[day.isoWeekday - 1])"
     }
 
     static func reportSessions(_ summary: WeeklyStrengthSummary) -> String {

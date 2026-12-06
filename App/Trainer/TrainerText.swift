@@ -303,7 +303,7 @@ enum TrainerText {
     }
 
     static func weekday(_ day: Day) -> Int {
-        day.weekStart.days(until: day)
+        day.isoWeekday - 1
     }
 
     static func weekdayShort(_ day: Day) -> String {
@@ -753,7 +753,7 @@ enum TrainerText {
     }
 
     static func strengthSummary(_ sessions: [TrainerStrengthSession]) -> String {
-        sessions.sorted { $0.weekday < $1.weekday }
+        sessions.sorted { WeekStart.current.position(ofISOWeekday: $0.weekday) < WeekStart.current.position(ofISOWeekday: $1.weekday) }
             .map { "\(C.weekdayShort[$0.weekday - 1].capitalized) \($0.name)" }
             .joined(separator: " · ")
     }

@@ -308,7 +308,7 @@ struct TrainerAdjustView: View {
 
     private func refreshPostpone() {
         guard !applying, chip == .postponeLong, let selectedDay else { return }
-        proposePostpone(selectedDay.weekStart)
+        proposePostpone(selectedDay.isoWeekStart)
     }
 
     private func startMove(_ focus: Day?) {
@@ -357,7 +357,7 @@ struct TrainerAdjustView: View {
     private func refreshLightWeek() {
         guard !applying, chip == .lighterWeek, let selectedDay else { return }
         proposal = nil
-        proposeLightWeek(selectedDay.weekStart)
+        proposeLightWeek(selectedDay.isoWeekStart)
     }
 
     private func discard() {

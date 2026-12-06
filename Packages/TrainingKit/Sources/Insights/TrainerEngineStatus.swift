@@ -23,7 +23,7 @@ extension TrainerEngine {
 
     public static func pendingTriggers(_ plan: TrainerPlan, history: TrainerHistory, today: Day) -> [TrainerTrigger] {
         var triggers: [TrainerTrigger] = []
-        let previousStart = today.weekStart.adding(days: -C.daysPerWeek)
+        let previousStart = today.isoWeekStart.adding(days: -C.daysPerWeek)
         if let week = plan.weeks.first(where: { $0.start == previousStart }),
            !plan.versions.contains(where: { $0.trigger == .weekEnded(week.index) }) {
             triggers.append(.weekEnded(week.index))

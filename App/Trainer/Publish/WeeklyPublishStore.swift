@@ -62,7 +62,7 @@ struct WeeklyPublishStore {
     }
 
     static func requeued(published: Day?, pending: WeeklyPendingEmail?, sent: Day?, today: Day, now: Date) -> WeeklyPendingEmail? {
-        guard pending == nil, let published, sent != published, today.weekStart <= published else { return nil }
+        guard pending == nil, let published, sent != published, today.weekStart.mainISOWeekStart <= published.mainISOWeekStart else { return nil }
         return WeeklyPendingEmail(
             week: published.iso, closed: published.adding(days: -C.daysPerWeek).iso, trigger: .time, publishedAt: now
         )
@@ -70,7 +70,7 @@ struct WeeklyPublishStore {
 
     static func keepsPending(_ email: WeeklyPendingEmail, today: Day) -> Bool {
         guard let week = Day(iso: email.week) else { return false }
-        return today.weekStart <= week
+        return today.weekStart.mainISOWeekStart <= week.mainISOWeekStart
     }
 }
 

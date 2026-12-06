@@ -7,6 +7,7 @@ import Testing
         let face = WatchFace(
             vo2Delta: 30,
             weekPlannedKm: -2,
+            weekDoneKm: 5_000,
             workout: String(repeating: "a", count: 50),
             workoutShape: [[0, 9], [150, 0]] + Array(repeating: [1, 1], count: 30),
             raceName: "",
@@ -16,6 +17,7 @@ import Testing
 
         #expect(face.vo2Delta == 20)
         #expect(face.weekPlannedKm == 0)
+        #expect(face.weekDoneKm == RemoteSyncConstants.watchFaceWeekKmLimit)
         #expect(face.workout?.count == 40)
         #expect(face.workoutShape?.count == 24)
         #expect(face.workoutShape?.prefix(2).map { $0 } == [[1, 5], [100, 1]])
@@ -40,6 +42,14 @@ import Testing
         #expect(face.events?.first?.title.count == 40)
         #expect(face.events?.last?.title == "Refinamento")
         #expect(WatchFace(events: nil).events == nil)
+    }
+
+    @Test func weekDoneKmIsLeftOutWhenMissing() throws {
+        let missing = String(decoding: try JSONEncoder().encode(WatchFace(weekPlannedKm: 50)), as: UTF8.self)
+        let sent = String(decoding: try JSONEncoder().encode(WatchFace(weekPlannedKm: 50, weekDoneKm: 12.4)), as: UTF8.self)
+
+        #expect(!missing.contains("weekDoneKm"))
+        #expect(sent.contains("\"weekDoneKm\":12.4"))
     }
 
     @Test func readinessWithoutFaceOmitsKey() throws {

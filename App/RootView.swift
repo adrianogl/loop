@@ -28,6 +28,7 @@ struct RootView: View {
             }
         }
         .environment(\.planZones, model.trainer.planZones)
+        .environment(\.calendar, model.week.start.calendar)
         .onAppear {
             latestSizeClass = sizeClass
             layout = layout ?? targetLayout
@@ -113,10 +114,10 @@ struct RootView: View {
     @ViewBuilder
     private func screen(for item: AppSection) -> some View {
         switch item {
-        case .today: TodayView(path: $todayPath) { open(.more) }
-        case .evolution: EvolutionView()
-        case .races: RaceListView()
-        case .workouts, .trainer: WorkoutsHubView(trainerPath: $trainerPath)
+        case .today: TodayView(path: $todayPath) { open(.more) }.id(model.week.start)
+        case .evolution: EvolutionView().id(model.week.start)
+        case .races: RaceListView().id(model.week.start)
+        case .workouts, .trainer: WorkoutsHubView(trainerPath: $trainerPath).id(model.week.start)
         case .more: MoreView(path: $morePath, selection: $moreSelection)
         }
     }

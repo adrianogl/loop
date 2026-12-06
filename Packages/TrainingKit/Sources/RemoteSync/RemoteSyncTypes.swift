@@ -109,6 +109,7 @@ public struct WatchEvent: Codable, Equatable, Sendable {
 public struct WatchFace: Codable, Equatable, Sendable {
     public var vo2Delta: Double?
     public var weekPlannedKm: Double?
+    public var weekDoneKm: Double?
     public var weekGoalKm: Double?
     public var workout: String?
     public var workoutShape: [[Int]]?
@@ -125,6 +126,7 @@ public struct WatchFace: Codable, Equatable, Sendable {
     public init(
         vo2Delta: Double? = nil,
         weekPlannedKm: Double? = nil,
+        weekDoneKm: Double? = nil,
         weekGoalKm: Double? = nil,
         workout: String? = nil,
         workoutShape: [[Int]]? = nil,
@@ -144,6 +146,7 @@ public struct WatchFace: Codable, Equatable, Sendable {
         self.nextWeek = nextWeek.flatMap(Self.text)
         self.vo2Delta = vo2Delta.map { min(max($0, -C.watchFaceVO2DeltaLimit), C.watchFaceVO2DeltaLimit) }
         self.weekPlannedKm = weekPlannedKm.map { min(max($0, 0), C.watchFaceWeekKmLimit) }
+        self.weekDoneKm = weekDoneKm.map { min(max($0, 0), C.watchFaceWeekKmLimit) }
         self.weekGoalKm = weekGoalKm.flatMap { $0 > 0 ? min($0, C.watchFaceWeekKmLimit) : nil }
         self.workout = workout.flatMap(Self.text)
         self.workoutShape = workoutShape.flatMap { shape in

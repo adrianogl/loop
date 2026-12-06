@@ -30,7 +30,7 @@ struct StrengthSchedule {
     func workouts(_ program: MFITProgram?, from first: Day, through last: Day) -> [StrengthWorkout] {
         guard let program else { return [] }
         var result: [StrengthWorkout] = []
-        var day = first.weekStart
+        var day = first.isoWeekStart
         while day <= last {
             for workout in program.workouts {
                 guard let weekday = weekday(for: workout) else { continue }

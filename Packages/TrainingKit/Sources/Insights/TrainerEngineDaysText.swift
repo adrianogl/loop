@@ -66,6 +66,6 @@ extension TrainerEngineText {
     }
 
     static func weekdayPreposition(_ day: Day) -> String {
-        day.weekStart.days(until: day) >= TrainerEngineConstants.weekendStartIndex ? "no" : "na"
+        day.isoWeekday - 1 >= TrainerEngineConstants.weekendStartIndex ? "no" : "na"
     }
 }

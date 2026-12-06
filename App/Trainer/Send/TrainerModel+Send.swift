@@ -19,7 +19,7 @@ extension TrainerModel {
 
     var sentPlanKilometers: [Day: Double] {
         guard let plan, plan.endedOn == nil, TrainerSendStore(defaults: defaults).settings().runFromTrainer else { return [:] }
-        return Dictionary(plan.weeks.map { ($0.start, $0.plannedMeters / TrainerSendConstants.metersPerKilometer) }, uniquingKeysWith: { first, _ in first })
+        return plan.plannedMetersByWeek().mapValues { $0 / TrainerSendConstants.metersPerKilometer }
     }
 
     func sendItems(_ filter: TrainerSendFilter, settings: TrainerSendSettings) -> [TrainerSendItem] {

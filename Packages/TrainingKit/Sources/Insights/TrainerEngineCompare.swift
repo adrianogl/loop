@@ -16,7 +16,7 @@ extension TrainerEngine {
         let work = external.steps.filter { $0.kind == .work }
         if isQualityShape(work, paces: plan.paces) { return qualityKind(of: work, paces: plan.paces) }
         if named(C.easyNameWords) { return .easy }
-        let longMeters = plan.weeks.first { $0.start == external.day.weekStart }.map { $0.longMeters * C.externalLongShare }
+        let longMeters = plan.weeks.first { $0.start == external.day.isoWeekStart }.map { $0.longMeters * C.externalLongShare }
         return external.totalMeters >= (longMeters ?? C.externalLongFallbackMeters) ? .long : .easy
     }
 

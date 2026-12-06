@@ -17,8 +17,8 @@ extension TrainerModel {
 
     func firstMovableDay() -> Day? {
         guard let plan else { return nil }
-        let week = currentDay.weekStart
-        return plan.workouts.map(\.day).filter { $0.weekStart == week }.sorted().first { movableWorkout(on: $0) != nil }
+        let week = currentDay.isoWeekStart
+        return plan.workouts.map(\.day).filter { $0.isoWeekStart == week }.sorted().first { movableWorkout(on: $0) != nil }
     }
 
     func moveProposal(from: Day, to: Day) -> TrainerAdjustProposal? {

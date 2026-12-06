@@ -8,7 +8,7 @@ enum WeeklyEmailNextBuilder {
     private typealias E = WeeklyEmailText
 
     static func runs(_ workouts: [TrainerWorkout], from start: Day, thresholdHeartRate: Int?, maxHeartRate: Int?) -> [WeeklyEmailRun] {
-        let end = start.adding(days: C.sundayOffset)
+        let end = start.adding(days: C.lastDayOffset)
         let bands = TrainerZones.bands(thresholdHeartRate: thresholdHeartRate, paces: nil, maxHeartRate: maxHeartRate)
         return workouts
             .filter { $0.day >= start && $0.day <= end && !TrainerSendConstants.skippedKinds.contains($0.kind) }
@@ -97,7 +97,7 @@ enum WeeklyEmailNextBuilder {
 
     static func restDays(from start: Day, runs: [WeeklyEmailRun], strength: [WeeklyEmailSession]) -> String? {
         let busy = Set(runs.map(\.day) + strength.map(\.day))
-        let free = (0...C.sundayOffset).map { start.adding(days: $0) }.filter { !busy.contains($0.iso) }
+        let free = (0...C.lastDayOffset).map { start.adding(days: $0) }.filter { !busy.contains($0.iso) }
         return E.restDays(free).map { WeeklyEmailBuilder.clip($0, C.restDaysLimit) }
     }
 }

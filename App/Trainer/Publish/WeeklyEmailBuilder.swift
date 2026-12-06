@@ -25,7 +25,7 @@ enum WeeklyEmailBuilder {
         let report = input.report
         let count = WeeklyEmailClosedBuilder.strengthCount(input.strengthDays)
         return WeeklyEmailClosed(
-            label: clip(T.weekLabel(index: input.closedIndex, total: input.planWeeks, first: report.start, last: report.start.adding(days: C.sundayOffset)), C.labelLimit),
+            label: clip(T.weekLabel(index: input.closedIndex, total: input.planWeeks, first: report.start, last: report.start.adding(days: C.lastDayOffset)), C.labelLimit),
             doneKm: decimal(report.doneKm),
             plannedKm: report.plannedKm.map(decimal),
             percent: report.percent,
@@ -49,9 +49,8 @@ enum WeeklyEmailBuilder {
 
     static func next(_ input: WeeklyPublishInput) -> WeeklyEmailNext {
         let start = input.nextStart
-        let sunday = start.adding(days: C.sundayOffset)
-        let busy = Set(input.runs.map(\.day) + input.strength.map(\.day))
-        let last = busy.contains(sunday.iso) ? sunday : start.adding(days: C.saturdayOffset)
+        let busy = (input.runs.map(\.day) + input.strength.map(\.day)).compactMap(Day.init(iso:))
+        let last = TrainerSendWindow.shownLast(weekStart: start, days: busy)
         return WeeklyEmailNext(
             label: clip(T.weekLabel(index: input.nextWeek?.index, total: input.planWeeks, first: start, last: last), C.labelLimit),
             totalKm: input.nextWeek.map { decimal($0.totalKm) },

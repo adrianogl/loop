@@ -23,7 +23,7 @@ enum CourseResolver {
     }
 
     static func weekday(_ day: Day) -> Int {
-        day.weekStart.days(until: day) + 1
+        day.isoWeekday
     }
 
     static func resolve(_ workout: TrainerWorkout, library: CourseLibrary, overrides: [Day: CourseChoice]) -> ResolvedCourse? {

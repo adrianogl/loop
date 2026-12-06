@@ -1,4 +1,5 @@
 import SwiftUI
+import TrainingCore
 
 struct StrengthDayPicker: View {
     @Binding var weekday: Int
@@ -10,7 +11,7 @@ struct StrengthDayPicker: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(TrainerText.strengthDayLabel).font(.caption.weight(.bold)).foregroundStyle(BrandColors.dim)
             HStack(spacing: C.dayButtonSpacing) {
-                ForEach(1...TrainerConstants.weekdayCount, id: \.self) { day in
+                ForEach(WeekStart.current.isoWeekdays, id: \.self) { day in
                     let selected = day == weekday
                     let isBlocked = blocked.contains(day)
                     Button { weekday = day } label: {

@@ -19,7 +19,7 @@ public enum ExternalDayKind {
 
     public static func structure(_ workouts: [TrainerExternalWorkout], week: Day) -> [Int: TrainerDayKind] {
         Dictionary(
-            workouts.filter { $0.day.weekStart == week }.map { ($0.day.weekStart.days(until: $0.day) + 1, kind($0)) },
+            workouts.filter { $0.day.isoWeekStart == week }.map { ($0.day.isoWeekday, kind($0)) },
             uniquingKeysWith: { first, _ in first }
         )
     }

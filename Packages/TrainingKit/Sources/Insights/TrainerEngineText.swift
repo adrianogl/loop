@@ -74,11 +74,11 @@ enum TrainerEngineText {
     }
 
     static func weekday(_ day: Day) -> String {
-        weekdayShort[day.weekStart.days(until: day)]
+        weekdayShort[day.isoWeekday - 1]
     }
 
     static func weekdayName(_ day: Day) -> String {
-        weekdayNames[day.weekStart.days(until: day)]
+        weekdayNames[day.isoWeekday - 1]
     }
 
     static func dayLabel(_ day: Day) -> String {

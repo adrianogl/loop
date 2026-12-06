@@ -2,9 +2,8 @@ import Foundation
 
 enum WeeklyPublishConstants {
     static let publishHour = 20
-    static let saturdayOffset = 5
-    static let sundayOffset = 6
-    static let mondayOffset = 0
+    static let lastDayOffset = 6
+    static let saturdayISOWeekday = 6
     static let daysPerWeek = 7
     static let loadDays = 28
     static let publishedWeekKey = "weeklyPublishedWeek"

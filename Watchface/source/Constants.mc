@@ -81,6 +81,7 @@ module ReadinessBridge {
     const MISSING_NIGHT = "Noite sem dados";
     const VO2_DELTA = "vo2Delta";
     const WEEK_PLANNED_KM = "weekPlannedKm";
+    const WEEK_DONE_KM = "weekDoneKm";
     const WEEK_GOAL_KM = "weekGoalKm";
     const TRAINING_STATUS = "trainingStatus";
     const NEXT_WEEK = "nextWeek";

@@ -48,7 +48,7 @@ struct TrainerPlanWatchCard: View {
         let start = model.sendWeekStart
         return TrainerPlanSummary.watch(
             records: TrainerSendStore().records(), weekStart: start, weekIndex: model.weekIndex(of: start), isApple: isApple,
-            sending: model.isSendingToGarmin, longPostponed: model.plan.flatMap { TrainerEngine.longPostpone($0, week: start) } != nil
+            sending: model.isSendingToGarmin, longPostponed: model.plan.flatMap { TrainerEngine.longPostpone($0, week: start.mainISOWeekStart) } != nil
         )
     }
 

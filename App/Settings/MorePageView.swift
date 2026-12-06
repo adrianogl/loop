@@ -14,6 +14,7 @@ struct MorePageView: View {
         case .garmin: GarminSettingsPage()
         case .notice: MoreNoticePage()
         case .appearance: MoreAppearancePage()
+        case .week: MoreWeekPage()
         case .about: MoreAboutPage()
         case .account:
             MoreForm(title: item.title) {

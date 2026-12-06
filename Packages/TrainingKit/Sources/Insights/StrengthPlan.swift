@@ -53,7 +53,7 @@ public struct StrengthPlan: Codable, Sendable, Equatable, Identifiable {
         let span = start.days(until: end)
         guard span >= 0 else { return [] }
         return (0...span).map { start.adding(days: $0) }.filter { day in
-            weekdays.contains(day.weekStart.days(until: day) + 1)
+            weekdays.contains(day.isoWeekday)
         }
     }
 }

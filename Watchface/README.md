@@ -8,7 +8,8 @@ Mostrador Connect IQ com a identidade do app: foto de fundo em escala de cinza b
 | --- | --- |
 | Temperatura e umidade | `Weather.getCurrentConditions()` |
 | Bateria | `System.getSystemStats().battery` |
-| VO2max e km feitos na semana | complications do sistema (`Toybox.Complications`) |
+| VO2max | complication do sistema (`Toybox.Complications`) |
+| km feitos na semana | complication `WEEKLY_RUN_DISTANCE`, que segue a conta Garmin. Quando a conta começa a semana em outro dia que o de Mais › Semana (ou o app não sabe), o app manda `weekDoneKm`, contado a partir do dia escolhido, e o mostrador usa ele |
 | Prontidão, variação do VO2 em 3 meses, km planejados e meta da semana, próximos eventos da agenda | servidor de sync do app loop, buscado em background a cada 15 min e guardado em `Application.Storage` |
 | Meta semanal sem o app | configurações do mostrador no Garmin Connect |
 

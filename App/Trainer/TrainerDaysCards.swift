@@ -1,5 +1,6 @@
 import Insights
 import SwiftUI
+import TrainingCore
 
 struct TrainerDaysCards: View {
     @Binding var preference: TrainerDayPreference
@@ -13,7 +14,7 @@ struct TrainerDaysCards: View {
     var volumeRows: [TrainerVolumeRangeRow] = []
     var suggestedRuns: Int?
 
-    private var weekdays: ClosedRange<Int> { 1...TrainerConstants.weekdayCount }
+    private var weekdays: [Int] { WeekStart.current.isoWeekdays }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {

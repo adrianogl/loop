@@ -63,9 +63,27 @@ public struct Day: Hashable, Comparable, Codable, Sendable {
     }
 
     public var weekStart: Day {
-        let weekday = Day.calendar.component(.weekday, from: startDate)
-        let offsetFromMonday = (weekday + 5) % 7
-        return adding(days: -offsetFromMonday)
+        weekStart(startingOn: .current)
+    }
+
+    public func weekStart(startingOn start: WeekStart) -> Day {
+        adding(days: -start.position(ofISOWeekday: isoWeekday))
+    }
+
+    public var isoWeekStart: Day {
+        weekStart(startingOn: .monday)
+    }
+
+    public var mainISOWeekStart: Day {
+        adding(days: 3).isoWeekStart
+    }
+
+    public func firstDay(onISOWeekday weekday: Int) -> Day {
+        adding(days: (weekday - isoWeekday + 7) % 7)
+    }
+
+    public var isoWeekday: Int {
+        (Day.calendar.component(.weekday, from: startDate) + 5) % 7 + 1
     }
 
     public static func < (lhs: Day, rhs: Day) -> Bool {

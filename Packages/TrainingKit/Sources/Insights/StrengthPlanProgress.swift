@@ -39,6 +39,6 @@ extension StrengthPlan {
     }
 
     static func weekday(of day: Day) -> Int {
-        day.weekStart.days(until: day) + 1
+        day.isoWeekday
     }
 }

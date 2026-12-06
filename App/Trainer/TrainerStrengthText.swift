@@ -160,7 +160,7 @@ enum TrainerStrengthText {
     static func dayCaption(selected: Int, blocked: Set<Int>) -> String {
         let name = TrainerConstants.weekdayFull[selected - 1].capitalized
         guard !blocked.isEmpty else { return name }
-        let taken = StrengthPlanText.join(blocked.sorted().map { TrainerConstants.weekdayFull[$0 - 1] })
+        let taken = StrengthPlanText.join(WeekStart.current.sorted(blocked).map { TrainerConstants.weekdayFull[$0 - 1] })
         return "\(name) · \(taken) \(blocked.count == 1 ? "já tem" : "já têm") treino no plano"
     }
 }

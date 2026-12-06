@@ -20,7 +20,7 @@ extension AppModel {
         let decision = WeeklyPublishRule.decide(
             today: today, hour: Calendar.current.component(.hour, from: now), published: store.publishedWeek(),
             longDone: { [self] in longDone(on: $0) },
-            longPostponed: { [self] week in activePlan.flatMap { TrainerEngine.longPostpone($0, week: week) } != nil }
+            longPostponed: { [self] week in activePlan.flatMap { TrainerEngine.longPostpone($0, week: week.mainISOWeekStart) } != nil }
         )
         var report: WeeklyReport?
         if let decision {
@@ -57,14 +57,14 @@ extension AppModel {
         if sendsGarmin { await trainer.autoSend(client: garminAccount.client) }
         let watch = watchSummary(next: decision.nextStart)
         let count = watch?.count ?? 0
-        let nextIndex = activePlan?.weeks.first { $0.start == decision.nextStart }?.index
+        let nextIndex = activePlan?.week(displayedFrom: decision.nextStart)?.index
         guard NotificationPreferences(defaults: trainer.defaults).isEnabled(.weekOnWatch) else { return report }
         await NoticeInboxScheduler.standard.schedule(
             id: C.noticeIdPrefix + decision.nextStart.iso,
             title: WeeklyPublishText.noticeTitle(index: nextIndex, count: count),
             text: WeeklyPublishText.noticeBody(
-                count: count, sunday: watch.map { $0.to == decision.nextStart.adding(days: C.sundayOffset) } ?? false,
-                closedIndex: activePlan?.weeks.first { $0.start == decision.closedStart }?.index,
+                count: count, first: decision.nextStart, last: watch?.to ?? decision.nextStart.adding(days: C.lastDayOffset),
+                closedIndex: activePlan?.week(displayedFrom: decision.closedStart)?.index,
                 doneKm: report.doneKm, plannedKm: report.plannedKm, email: store.pendingEmail() != nil && account.token != nil
             ),
             link: C.noticeLink, at: QuietHours.deliveryDate(now: now, calendar: .current)
@@ -117,8 +117,8 @@ extension AppModel {
         guard !Task.isCancelled else { return nil }
         let plan = activePlan
         let workouts = plan?.workouts ?? []
-        let closedIndex = plan?.weeks.first { $0.start == closed }?.index
-        let nextWeek = plan?.weeks.first { $0.start == next }
+        let closedIndex = plan?.week(displayedFrom: closed)?.index
+        let nextWeek = plan?.week(displayedFrom: next)
         let version = closedIndex.flatMap { index in plan?.versions.last { $0.trigger == .weekEnded(index) } }
         let reason = WeeklyEmailBuilder.reason(version)
         let records = Self.activities(container: container, from: closed.adding(days: -C.loadDays), days: C.loadDays + C.daysPerWeek + 1)
@@ -162,7 +162,7 @@ extension AppModel {
 
     private func watchSummary(next: Day) -> WeeklyPublishWatch? {
         guard sendsGarmin else { return nil }
-        let end = next.adding(days: C.sundayOffset)
+        let end = next.adding(days: C.lastDayOffset)
         let records = TrainerSendStore(defaults: trainer.defaults).records().values.filter { record in
             Day(iso: record.day).map { $0 >= next && $0 <= end } ?? false
         }
@@ -182,7 +182,7 @@ extension AppModel {
     }
 
     private func closedReport(_ start: Day) async -> WeeklyReport {
-        let model = TodayModel(container: container, today: start.adding(days: C.sundayOffset))
+        let model = TodayModel(container: container, today: start.adding(days: C.lastDayOffset))
         await model.load()
         await model.loadPlanned(client: garminAccount.client)
         await model.loadPlannedHistory(client: garminAccount.client, plan: trainer.sentPlanKilometers, defaults: trainer.defaults)
@@ -192,7 +192,7 @@ extension AppModel {
     private func nextStrength(_ start: Day) -> [WeeklyNextSession] {
         let program = StrengthProgramStore().load().program
         var result: [WeeklyNextSession] = []
-        for offset in 0...C.sundayOffset {
+        for offset in 0...C.lastDayOffset {
             let day = start.adding(days: offset)
             for session in trainer.trainerSessions(on: day) {
                 let workout = trainer.strengthWorkout(sessionId: session.id, day: day)
@@ -214,7 +214,7 @@ extension AppModel {
     private func plannedStrength(_ start: Day) -> [WeeklyStrengthPlanned] {
         let program = StrengthProgramStore().load().program
         var result: [WeeklyStrengthPlanned] = []
-        for offset in 0...C.sundayOffset {
+        for offset in 0...C.lastDayOffset {
             let day = start.adding(days: offset)
             result += trainer.trainerSessions(on: day).map { WeeklyStrengthPlanned(day: day, source: .trainer, title: WeeklyEmailText.trainerTitle($0)) }
             guard !trainer.replacesMFIT(on: day) else { continue }
@@ -232,7 +232,7 @@ extension AppModel {
     }
 
     nonisolated private static func inWeek(_ record: ActivityRecord, start: Day) -> Day? {
-        guard let day = localDay(record), day >= start, day <= start.adding(days: C.sundayOffset) else { return nil }
+        guard let day = localDay(record), day >= start, day <= start.adding(days: C.lastDayOffset) else { return nil }
         return day
     }
 
@@ -264,17 +264,17 @@ extension AppModel {
     private static func recovery(container: ModelContainer, records: [ActivityRecord], start: Day) -> WeeklyReviewRecovery {
         let context = ModelContext(container)
         let first = start.iso
-        let last = start.adding(days: C.sundayOffset).iso
+        let last = start.adding(days: C.lastDayOffset).iso
         let descriptor = FetchDescriptor<DailyRecord>(predicate: #Predicate { $0.day >= first && $0.day <= last }, sortBy: [SortDescriptor(\.day)])
         let daily = (try? context.fetch(descriptor)) ?? []
         let range = daily.last { $0.hrvBalancedLow != nil && $0.hrvBalancedUpper != nil }.flatMap { record -> ClosedRange<Double>? in
             guard let low = record.hrvBalancedLow, let high = record.hrvBalancedUpper, low <= high else { return nil }
             return low...high
         }
-        let sunday = start.adding(days: C.sundayOffset)
+        let sunday = start.adding(days: C.lastDayOffset)
         let load = ReportBuilder(context: context, today: sunday).dailyLoad(records)
         func sum(_ first: Day) -> Double? {
-            let total = (0...C.sundayOffset).reduce(0.0) { $0 + (load[first.adding(days: $1)] ?? 0) }
+            let total = (0...C.lastDayOffset).reduce(0.0) { $0 + (load[first.adding(days: $1)] ?? 0) }
             return total > 0 ? total : nil
         }
         return WeeklyReviewRecovery(

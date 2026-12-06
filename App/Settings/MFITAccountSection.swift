@@ -1,5 +1,6 @@
 import MFIT
 import SwiftUI
+import TrainingCore
 
 struct MFITAccountSection: View {
     let model: MFITAccountModel
@@ -57,7 +58,7 @@ struct MFITAccountSection: View {
                 ForEach(program.workouts) { workout in
                     Picker(workout.title, selection: dayBinding(workout)) {
                         Text(C.noDay).tag(StrengthConstants.noWeekday)
-                        ForEach(C.weekdayNames.indices, id: \.self) { index in
+                        ForEach(WeekStart.current.isoWeekdays.map { $0 - 1 }, id: \.self) { index in
                             Text(C.weekdayNames[index]).tag(index)
                         }
                     }

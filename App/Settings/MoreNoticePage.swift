@@ -12,6 +12,15 @@ struct MoreNoticePage: View {
 
     var body: some View {
         MoreForm(title: MoreText.notice) {
+            if let notice = WeekStartText.notice(model.week.garmin) {
+                Section {
+                    DSNotice(tone: .attention, title: notice.title, text: notice.text) {
+                        Button(WeekStartText.action(model.week.garmin, start: model.week.start)) { Task { await model.week.resolveGarmin() } }
+                            .buttonStyle(DSButtonStyle(role: .text))
+                    }
+                    .dsCardRow()
+                }
+            }
             ForEach(NoticeGroup.allCases, id: \.self) { group in
                 Section {
                     ForEach(NotificationPreferences.kinds(in: group), id: \.self) { kind in
@@ -30,6 +39,7 @@ struct MoreNoticePage: View {
             emailSection
         }
         .onAppear(perform: load)
+        .task { await model.week.checkGarmin() }
     }
 
     private func toggle(_ kind: NoticeKind) -> some View {

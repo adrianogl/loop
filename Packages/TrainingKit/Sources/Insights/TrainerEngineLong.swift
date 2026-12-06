@@ -148,7 +148,7 @@ extension TrainerEngine {
     }
 
     static func currentLongMeters(_ weeks: [TrainerWeek], today: Day) -> Double {
-        weeks.first { $0.start >= today.weekStart && !$0.isRecovery }?.longMeters ?? weeks.last?.longMeters ?? C.minimumLongMeters
+        weeks.first { $0.start >= today.isoWeekStart && !$0.isRecovery }?.longMeters ?? weeks.last?.longMeters ?? C.minimumLongMeters
     }
 
     static func closeLongBlocks(
@@ -160,7 +160,7 @@ extension TrainerEngine {
         for workout in workouts.sorted(by: { $0.day < $1.day }) where workout.kind == .long {
             guard let run = history.runs.filter({ $0.day == workout.day }).max(by: { $0.meters < $1.meters }),
                   !plan.processedActivityIds.contains(run.activityId),
-                  let week = plan.weeks.first(where: { $0.start == workout.day.weekStart }),
+                  let week = plan.weeks.first(where: { $0.start == workout.day.isoWeekStart }),
                   !week.isRecovery, week.phase != .taper else { continue }
             var reasons: [String] = []
             if run.meters < workout.totalMeters * C.doneShare { reasons.append(T.longMissShort) }

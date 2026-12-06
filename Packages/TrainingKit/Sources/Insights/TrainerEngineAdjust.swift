@@ -14,7 +14,7 @@ extension TrainerEngine {
         case .request(let request) where request.category == .goalChanged || request.category == .other:
             return recreate(plan, history: history, today: today, now: now, request: request)
         case .lightWeek(let day):
-            guard day >= today.weekStart, plan.weeks.contains(where: { $0.start == day }) else { return plan }
+            guard day >= today.isoWeekStart, plan.weeks.contains(where: { $0.start == day }) else { return plan }
             var toggled = plan
             if toggled.earlyLightWeeks[day] != nil {
                 toggled.earlyLightWeeks[day] = nil
@@ -61,7 +61,7 @@ extension TrainerEngine {
         _ plan: TrainerPlan, from source: TrainerPlan, history: TrainerHistory, today: Day, now: Date, trigger: TrainerTrigger,
         summary: String, reasons: TrainerChangeReasons, leading: [TrainerChange], notify: ((Day) -> Bool)?
     ) -> TrainerPlan {
-        let keptWeeks = source.weeks.filter { $0.start < today.weekStart }
+        let keptWeeks = source.weeks.filter { $0.start < today.isoWeekStart }
         let volumes = chosenVolumes(source, history: history, today: today)
         let fresh = build(
             target: source.target, structure: source.structure, strength: source.strength, history: history, today: today,
@@ -118,7 +118,7 @@ extension TrainerEngine {
         _ plan: TrainerPlan, history: TrainerHistory, today: Day, now: Date, trigger: TrainerTrigger
     ) -> TrainerPlan {
         let paces = resolvedPaces(history: history, today: today, target: plan.target, overrides: plan.paceOverrides)
-        let currentIndex = plan.weeks.first { $0.start == today.weekStart }?.index ?? plan.weeks.last?.index ?? 0
+        let currentIndex = plan.weeks.first { $0.start == today.isoWeekStart }?.index ?? plan.weeks.last?.index ?? 0
         var found = TrainerFindings()
         var rebuildFrom = currentIndex + 1
         var processed = plan.processedActivityIds
@@ -143,7 +143,7 @@ extension TrainerEngine {
                 workouts: plan.workouts.filter { $0.day == day }, plan: plan, history: history, today: today
             )
             longScope = plan.workouts.filter { $0.day == day }
-            rebuildFrom = (plan.weeks.first { $0.start == day.weekStart }?.index ?? currentIndex) + 1
+            rebuildFrom = (plan.weeks.first { $0.start == day.isoWeekStart }?.index ?? currentIndex) + 1
             processed.append(id)
             checkedDay = day
         case .request(let value):
@@ -188,7 +188,7 @@ extension TrainerEngine {
             peakVolume: volumes.peak, paces: paces, lightWeeks: plan.lightWeeks, earlyLightWeeks: working.earlyLightWeeks,
             calmWeeks: working.calmWeeks, outAndBack: plan.outAndBack
         )
-        let firstStart = plan.weeks.first { $0.index == rebuildFrom }?.start ?? kept.last?.start.adding(days: C.daysPerWeek) ?? today.weekStart
+        let firstStart = plan.weeks.first { $0.index == rebuildFrom }?.start ?? kept.last?.start.adding(days: C.daysPerWeek) ?? today.isoWeekStart
         let state = derivedState(from: kept) ?? initialState(history: history, today: today, longCap: context.longCap(at: volumes.start), volume: volumes.start)
         let sized = sizedWeeks(
             buildWeeks(context: context, firstIndex: rebuildFrom, firstStart: firstStart, state: state, adjustment: adjustment), paces: paces

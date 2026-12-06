@@ -30,7 +30,7 @@ extension TrainerEngine {
     }
 
     static func weekdayNumber(_ day: Day) -> Int {
-        day.weekStart.days(until: day) + 1
+        day.isoWeekday
     }
 
     static func classifyStrength(name: String) -> TrainerStrengthKind {
@@ -55,7 +55,7 @@ extension TrainerEngine {
         history: TrainerHistory, today: Day, paces: TrainerPaces
     ) -> [TrainerWeek] {
         weeks.map { week in
-            guard week.start >= today.weekStart else { return week }
+            guard week.start >= today.isoWeekStart else { return week }
             var result = week
             result.plannedMeters = (1...C.daysPerWeek).reduce(0.0) { total, weekday in
                 let day = week.start.adding(days: weekday - 1)
@@ -76,7 +76,7 @@ extension TrainerEngine {
         history: TrainerHistory, today: Day, paces: TrainerPaces
     ) -> Double {
         let kind = structure[weekday] ?? .off
-        if let raceDay = target.date, raceDay.weekStart == week.start {
+        if let raceDay = target.date, raceDay.isoWeekStart == week.start {
             if day == raceDay { return target.distanceMeters ?? 0 }
             return day > raceDay || kind == .off || kind == .optionalEasy ? 0 : C.raceWeekEasyMeters
         }

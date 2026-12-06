@@ -170,7 +170,7 @@ enum StrengthPlanText {
     }
 
     private static func weekdays(_ set: Set<Int>) -> [Int] {
-        set.sorted()
+        WeekStart.current.sorted(set)
     }
 
     static func join(_ items: [String]) -> String {

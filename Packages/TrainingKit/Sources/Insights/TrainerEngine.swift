@@ -56,7 +56,7 @@ public enum TrainerEngine {
         let peak = max(volume, peakMeters ?? defaultPeak(from: volume))
         let paces = resolvedPaces(history: history, today: today, target: target, overrides: paceOverrides)
         let datedWeeks = target.date.flatMap { date -> Int? in
-            date >= today ? today.weekStart.days(until: date.weekStart) / C.daysPerWeek + 1 : nil
+            date >= today ? today.isoWeekStart.days(until: date.isoWeekStart) / C.daysPerWeek + 1 : nil
         }
         let context = skeletonContext(
             target: target, datedWeeks: datedWeeks.map { $0 + offset }, openTotal: offset + C.openHorizonWeeks,
@@ -66,7 +66,7 @@ public enum TrainerEngine {
         var state = initialState(history: history, today: today, longCap: context.longCap(at: volume), volume: volume)
         state.lastRecovery = lastRecovery
         let sized = sizedWeeks(buildWeeks(
-            context: context, firstIndex: offset + 1, firstStart: today.weekStart, state: state, adjustment: TrainerSkeletonAdjustment()
+            context: context, firstIndex: offset + 1, firstStart: today.isoWeekStart, state: state, adjustment: TrainerSkeletonAdjustment()
         ), paces: paces)
         let weeks = labeledVo2(evenLongs(longestLongs(
             wavedLongs(sized, from: offset + 1, structure: structure, target: target, paces: paces, mode: longMode),

@@ -119,7 +119,7 @@ extension TrainerModel {
 
     var planCourseDays: [(weekday: Int, type: CourseWorkoutType)] {
         guard let plan else { return [] }
-        return (1...7).compactMap { weekday in
+        return WeekStart.current.isoWeekdays.compactMap { weekday in
             guard let kind = plan.structure[weekday] else { return nil }
             let workout = plan.workouts.first { $0.kind == kind && CourseResolver.weekday($0.day) == weekday }
             let type = workout.flatMap(CourseResolver.type(of:)) ?? CourseResolver.type(kind: kind, variant: nil)

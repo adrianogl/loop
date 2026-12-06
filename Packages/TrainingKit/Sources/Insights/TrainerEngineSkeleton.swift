@@ -78,7 +78,7 @@ extension TrainerEngine {
 
     public static func averageWeeklyMeters(history: TrainerHistory, today: Day) -> Double {
         let weekly = history.runs
-            .filter { $0.day >= today.weekStart.adding(days: -C.volumeWindowDays) && $0.day < today.weekStart }
+            .filter { $0.day >= today.isoWeekStart.adding(days: -C.volumeWindowDays) && $0.day < today.isoWeekStart }
             .reduce(0.0) { $0 + $1.meters } / C.volumeWindowWeeks
         return weekly > 0 ? roundKilometers(weekly) : C.fallbackWeeklyMeters
     }

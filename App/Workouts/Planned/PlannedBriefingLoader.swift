@@ -98,7 +98,7 @@ enum PlannedBriefingLoader {
         return (try? context.fetch(descriptor))?.first?.readinessScore
     }
 
-    private static func done(_ runs: [ActivityRecord], from start: Day, through end: Day) -> Double {
+    static func done(_ runs: [ActivityRecord], from start: Day, through end: Day) -> Double {
         runs.filter { run in
             guard let day = run.localDay.flatMap(Day.init(iso:)) else { return false }
             return start <= day && day <= end

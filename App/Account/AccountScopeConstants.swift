@@ -35,6 +35,9 @@ enum AccountScopeConstants {
 
     static let scopedDefaultsKeys: Set<String> = [
         AppConstants.weeklyGoalDefaultsKey,
+        WeekStartConstants.defaultsKey,
+        WeekStartConstants.garminSeenDefaultsKey,
+        WeekStartConstants.garminFailedDefaultsKey,
         AppConstants.plannedWeeksDefaultsKey,
         AppConstants.garminReadinessDefaultsKey,
         AppConstants.watchReadinessDefaultsKey,

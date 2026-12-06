@@ -9,7 +9,7 @@ enum TrainerStrengthContextBuilder {
         day: Day, plan: TrainerPlan?, externalKind: TrainerDayKind? = nil, readiness: Int?, prefs: TrainerStrengthPrefs,
         cache: StrengthProgramCache, schedule: StrengthSchedule
     ) -> StrengthContext {
-        let week = plan?.weeks.first { $0.start == day.weekStart }
+        let week = plan?.weeks.first { $0.start == day.isoWeekStart }
         let raceDays: Int? = plan.flatMap { plan in plan.target.kind == .race ? plan.target.date.map { day.days(until: $0) } : nil }
         return StrengthContext(
             runKind: plan?.workouts.first { $0.day == day }?.kind ?? externalKind,
@@ -17,7 +17,7 @@ enum TrainerStrengthContextBuilder {
             daysToRace: raceDays,
             readiness: readiness,
             pain: prefs.pain,
-            coveredPatterns: covered(program: cache.program, schedule: schedule, week: day.weekStart),
+            coveredPatterns: covered(program: cache.program, schedule: schedule, week: day.isoWeekStart),
             loads: loads(cache.loads),
             swaps: prefs.swaps[day.iso] ?? [:],
             keepOriginal: prefs.keptOriginal.contains(day.iso),
@@ -38,7 +38,7 @@ enum TrainerStrengthContextBuilder {
         for workout in workouts {
             guard let day = Day(iso: workout.day) else { continue }
             let patterns = Set(workout.blocks.flatMap { $0.exercises.compactMap(\.category) }.compactMap(StrengthCatalog.pattern(garminCategory:)))
-            result[day.weekStart.days(until: day) + 1, default: []].append(contentsOf: patterns)
+            result[day.isoWeekday, default: []].append(contentsOf: patterns)
         }
         return result.mapValues { Array(Set($0)).sorted { $0.rawValue < $1.rawValue } }
     }

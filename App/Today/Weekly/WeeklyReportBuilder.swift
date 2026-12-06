@@ -5,16 +5,16 @@ import WorkoutAnalysis
 enum WeeklyReportBuilder {
     private typealias C = WeeklyReportConstants
 
-    static func reportWeek(today: Day, calendar: Calendar = .current) -> (start: Day, isCurrent: Bool)? {
-        switch calendar.component(.weekday, from: today.chartDate) {
-        case C.sunday: (today.weekStart, true)
-        case C.monday, C.tuesday: (today.weekStart.adding(days: -7), false)
+    static func reportWeek(today: Day) -> (start: Day, isCurrent: Bool)? {
+        switch today.weekStart.days(until: today) {
+        case C.lastDayOffset: (today.weekStart, true)
+        case C.firstDayOffset, C.secondDayOffset: (today.weekStart.adding(days: -7), false)
         default: nil
         }
     }
 
-    static func shownWeek(today: Day, calendar: Calendar = .current) -> ShownWeek {
-        guard let week = reportWeek(today: today, calendar: calendar) else {
+    static func shownWeek(today: Day) -> ShownWeek {
+        guard let week = reportWeek(today: today) else {
             return ShownWeek(start: today.weekStart, isCurrent: true, isClosed: false)
         }
         return ShownWeek(start: week.start, isCurrent: week.isCurrent, isClosed: true)

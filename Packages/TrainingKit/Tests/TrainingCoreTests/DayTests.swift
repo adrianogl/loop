@@ -44,3 +44,50 @@ import Testing
     #expect(Day.today(in: TimeZone(identifier: "America/Sao_Paulo")!, now: instant).iso == "2026-11-09")
     #expect(Day.today(in: TimeZone(identifier: "Asia/Tokyo")!, now: instant).iso == "2026-11-10")
 }
+
+@Test func weekStartsOnSundayWhenChosen() {
+    #expect(Day(iso: "2026-11-07")!.weekStart(startingOn: .sunday).iso == "2026-11-01")
+    #expect(Day(iso: "2026-11-08")!.weekStart(startingOn: .sunday).iso == "2026-11-08")
+    #expect(Day(iso: "2026-11-08")!.weekStart(startingOn: .monday).iso == "2026-11-02")
+    #expect(Day(iso: "2026-11-09")!.weekStart(startingOn: .sunday).iso == "2026-11-08")
+}
+
+@Test func weekStartFollowsTheScopedChoice() {
+    WeekStart.$scoped.withValue(.sunday) {
+        #expect(Day(iso: "2026-11-08")!.weekStart.iso == "2026-11-08")
+        #expect(Day(iso: "2026-11-08")!.isoWeekStart.iso == "2026-11-02")
+    }
+    #expect(Day(iso: "2026-11-08")!.weekStart.iso == "2026-11-02")
+}
+
+@Test func isoWeekdayCountsFromMonday() {
+    #expect(Day(iso: "2026-11-02")!.isoWeekday == 1)
+    #expect(Day(iso: "2026-11-07")!.isoWeekday == 6)
+    #expect(Day(iso: "2026-11-08")!.isoWeekday == 7)
+}
+
+@Test func weekdayOrderRotatesWithTheChoice() {
+    #expect(WeekStart.monday.isoWeekdays == [1, 2, 3, 4, 5, 6, 7])
+    #expect(WeekStart.sunday.isoWeekdays == [7, 1, 2, 3, 4, 5, 6])
+    #expect(WeekStart.sunday.ordered(["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]).first == "dom")
+    #expect(WeekStart.sunday.lastISOWeekday == 6)
+    #expect(WeekStart.monday.lastISOWeekday == 7)
+    #expect(WeekStart.sunday.calendar.firstWeekday == 1)
+    #expect(WeekStart.monday.calendar.firstWeekday == 2)
+    #expect(WeekStart.stored("sunday") == .sunday)
+    #expect(WeekStart.stored(nil) == .monday)
+    #expect(WeekStart.sunday.sorted([1, 3, 7]) == [7, 1, 3])
+    #expect(WeekStart.monday.sorted([7, 3, 1]) == [1, 3, 7])
+}
+
+@Test func firstDayOnWeekdayStaysInsideTheWeek() {
+    let sunday = Day(iso: "2026-11-08")!
+    #expect(sunday.firstDay(onISOWeekday: 3).iso == "2026-11-11")
+    #expect(sunday.firstDay(onISOWeekday: 7) == sunday)
+    #expect(Day(iso: "2026-11-09")!.firstDay(onISOWeekday: 7).iso == "2026-11-15")
+}
+
+@Test func mainISOWeekIsTheOneSharingMostDays() {
+    #expect(Day(iso: "2026-11-09")!.mainISOWeekStart.iso == "2026-11-09")
+    #expect(Day(iso: "2026-11-08")!.mainISOWeekStart.iso == "2026-11-09")
+}

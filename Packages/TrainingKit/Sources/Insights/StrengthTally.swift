@@ -17,7 +17,7 @@ public enum StrengthTally {
         TrainerStrengthSource.allCases.compactMap { source in
             let planned = sessions.filter { $0.source == source }
             guard !planned.isEmpty else { return nil }
-            let done = planned.filter { doneDays.contains(start.adding(days: $0.weekday - 1)) }.count
+            let done = planned.filter { doneDays.contains(start.firstDay(onISOWeekday: $0.weekday)) }.count
             return StrengthSourceTally(source: source, done: done, planned: planned.count)
         }
     }

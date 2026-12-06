@@ -41,7 +41,7 @@ public enum StrengthGenerator {
     }
 
     public static func block(for day: Day) -> Int {
-        let days = C.rotationEpoch.days(until: day.weekStart)
+        let days = C.rotationEpoch.days(until: day.isoWeekStart)
         return days >= 0 ? days / C.rotationDays : (days + 1) / C.rotationDays - 1
     }
 

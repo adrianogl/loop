@@ -105,7 +105,7 @@ struct TrainerSendSheet: View {
                     .foregroundStyle(included ? color : BrandColors.dim)
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
-                        Text("\(TrainerText.weekdayName(item.day.weekStart.days(until: item.day))) · \(item.title)")
+                        Text("\(TrainerText.weekdayName(item.day.isoWeekday - 1)) · \(item.title)")
                             .font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
                         if item.isMFIT { DSChip(text: TrainerSendText.mfitChip, tone: .fitness) }
                     }
