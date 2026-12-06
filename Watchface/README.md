@@ -13,6 +13,20 @@ Mostrador Connect IQ com a identidade do app: foto de fundo em escala de cinza b
 | Prontidão, variação do VO2 em 3 meses, km planejados e meta da semana, próximos eventos da agenda | servidor de sync do app loop, buscado em background a cada 15 min e guardado em `Application.Storage` |
 | Meta semanal sem o app | configurações do mostrador no Garmin Connect |
 
+## Escolhas do app
+
+Mais › Relógio › Mostrador, no app, manda o `layout` junto com a face. Sem o campo (app antigo ou escolha padrão), o mostrador fica como sempre foi.
+
+| Escolha | Opções | O que muda |
+| --- | --- | --- |
+| Coluna do meio | VO2 máx (padrão), Prova, Treino | Prova: dias até a prova em lima (HOJE no dia) e, embaixo, o nome da prova com a meta (ou a previsão, sem meta) em h:mm. Treino: a parte do título do treino de hoje que começa no primeiro número ("9 km", "5×1000 m") e o tipo embaixo; sem treino, "--" e TREINO |
+| Rodapé | Agenda (padrão), Treino, Prova | Treino: uma linha com TREINO em lima e o título do treino de hoje. Prova: uma linha com os dias até a prova e o nome com a meta |
+| Próxima semana no fim de semana | ligado (padrão) | No sábado e no domingo, o rodapé mostra a próxima semana. Na agenda, perde para evento de hoje; no Treino, para treino de hoje; na Prova, para o dia da prova |
+| Segundos | ligado (padrão) | Desligado, a hora fica sem os segundos na tela ativa |
+| Clima e bateria | ligado (padrão) | Desligado, some a linha de temperatura, umidade e bateria |
+
+Os dados da prova (`raceName`, `raceDay`, `raceGoal`, `racePrediction`) e o `workout` já vinham na face; o mostrador passa a lê-los. Prova que já passou mostra "--". O modo sempre ligado segue o mesmo rodapé.
+
 A prontidão ocupa o primeiro número, com o selo AI, e a cor segue a faixa: abaixo de 40 descanso, de 40 a 69 moderado, a partir de 70 forte. Os km planejados só aparecem se a nota for do dia.
 
 O app lê o Calendário do iPhone (Ajustes › Mostrador › Mostrar a agenda no relógio) e manda até 3 eventos dos próximos 7 dias, sem os de dia inteiro e os cancelados. O mostrador mostra o primeiro que ainda não começou: HOJE com quanto falta, AMANHÃ ou o dia da semana. O título desce de fonte e, se ainda não couber, é cortado na última palavra com reticências.

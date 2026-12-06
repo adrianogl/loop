@@ -125,9 +125,9 @@ import TrainingCore
     @Test func postponedLongMovesTheTriggerToSunday() {
         let saturday = closed.adding(days: 5)
         let sunday = closed.adding(days: 6)
-        let postponed = { (week: Day) in week == closed }
+        let postponed = { (week: Day) in week == closed ? WeeklyPublishLong(day: week.firstDay(onISOWeekday: WeeklyPublishConstants.saturdayISOWeekday).adding(days: 1), postponed: true) : WeeklyPublishRule.long(plan: nil, closed: week) }
         let decide = { (today: Day, hour: Int, done: Set<Day>) in
-            WeeklyPublishRule.decide(today: today, hour: hour, published: closed, longDone: { done.contains($0) }, longPostponed: postponed)
+            WeeklyPublishRule.decide(today: today, hour: hour, published: closed, longDone: { done.contains($0) }, long: postponed)
         }
 
         #expect(decide(saturday, 9, [saturday]) == nil)
@@ -140,11 +140,11 @@ import TrainingCore
 
     @Test func postponeInAnotherWeekKeepsSaturday() {
         let saturday = closed.adding(days: 5)
-        let otherWeek = { (week: Day) in week == next }
+        let otherWeek = { (week: Day) in week == next ? WeeklyPublishLong(day: week.firstDay(onISOWeekday: WeeklyPublishConstants.saturdayISOWeekday).adding(days: 1), postponed: true) : WeeklyPublishRule.long(plan: nil, closed: week) }
 
-        #expect(WeeklyPublishRule.decide(today: saturday, hour: 9, published: closed, longDone: { $0 == saturday }, longPostponed: otherWeek)
+        #expect(WeeklyPublishRule.decide(today: saturday, hour: 9, published: closed, longDone: { $0 == saturday }, long: otherWeek)
             == WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .long))
-        #expect(WeeklyPublishRule.decide(today: saturday, hour: 20, published: closed, longDone: { _ in false }, longPostponed: otherWeek)?.trigger == .time)
+        #expect(WeeklyPublishRule.decide(today: saturday, hour: 20, published: closed, longDone: { _ in false }, long: otherWeek)?.trigger == .time)
     }
 
     @Test func midweekNeverPublishesAfterTheFirstTime() {

@@ -66,8 +66,9 @@ enum TrainerAdjustText {
         "Fazer \(preposition(postpone.to)) \(weekdayName(postpone.to))"
     }
 
-    static func postponeOnlyThisWeek(_ postpone: TrainerLongPostpone) -> String {
-        "Só nesta semana. O longão continua \(preposition(postpone.from)) \(weekdayName(postpone.from)) nas próximas."
+    static func postponeOnlyThisWeek(longDay: Int) -> String {
+        let index = longDay - 1
+        return "Só nesta semana. O longão continua \(preposition(index: index)) \(TrainerConstants.weekdayFull[index]) nas próximas."
     }
 
     static func postponeSummary(_ postpone: TrainerLongPostpone, freesDay: Bool, keepsStrength: Bool) -> String {
@@ -135,7 +136,11 @@ enum TrainerAdjustText {
     }
 
     private static func preposition(_ day: Day) -> String {
-        TrainerText.weekday(day) >= TrainerAdjustConstants.weekendIndex ? "no" : "na"
+        preposition(index: TrainerText.weekday(day))
+    }
+
+    private static func preposition(index: Int) -> String {
+        index >= TrainerAdjustConstants.weekendIndex ? "no" : "na"
     }
 
     static func hiddenRows(_ count: Int) -> String {

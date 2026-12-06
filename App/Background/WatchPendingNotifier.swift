@@ -41,7 +41,7 @@ import UserNotifications
             return
         }
         let current = now()
-        guard let date = calendar.date(bySettingHour: C.hour, minute: 0, second: 0, of: current), current < date else { return }
+        guard let date = preferences.eveDate(on: current, calendar: calendar), current < date else { return }
         await scheduler.schedule(
             id: id, title: T.title(pending), text: T.body(pending, records: records), link: C.deepLink, at: date, category: C.category
         )

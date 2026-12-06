@@ -61,6 +61,17 @@ module Texts {
     const HOURS = "H";
     const SEPARATOR = " · ";
     const ELLIPSIS = "…";
+    const RACE = "PROVA";
+    const WORKOUT = "TREINO";
+    const DAYS = "d";
+    const SPACE = " ";
+}
+
+module FaceLayout {
+    const MIDDLE_RACE = "race";
+    const MIDDLE_WORKOUT = "workout";
+    const FOOTER_WORKOUT = "workout";
+    const FOOTER_RACE = "race";
 }
 
 (:background)
@@ -88,6 +99,17 @@ module ReadinessBridge {
     const EVENTS = "events";
     const EVENT_START = "start";
     const EVENT_TITLE = "title";
+    const WORKOUT = "workout";
+    const RACE_NAME = "raceName";
+    const RACE_DAY = "raceDay";
+    const RACE_GOAL = "raceGoal";
+    const RACE_PREDICTION = "racePrediction";
+    const LAYOUT = "layout";
+    const LAYOUT_MIDDLE = "middle";
+    const LAYOUT_FOOTER = "footer";
+    const LAYOUT_NEXT_WEEK = "nextWeek";
+    const LAYOUT_SECONDS = "seconds";
+    const LAYOUT_WEATHER = "weather";
     const UNAUTHORIZED = 401;
     const NOT_FOUND = 404;
 }
@@ -162,6 +184,9 @@ module Layout {
     const EVENT_LABEL_BASELINE = 389;
     const EVENT_TITLE_BASELINE = 418;
     const EVENT_TITLE_MAX = 233;
+    const MIDDLE_COLUMN = 227;
+    const MIDDLE_TEXT_MAX = 104;
+    const FOOTER_GAP = 8;
     const AOD_LOGO_TOP = 58;
     const AOD_LOGO_WIDTH = 22;
     const AOD_LOGO_HEIGHT = 15;

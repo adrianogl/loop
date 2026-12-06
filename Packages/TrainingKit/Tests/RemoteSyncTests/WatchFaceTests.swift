@@ -52,6 +52,21 @@ import Testing
         #expect(sent.contains("\"weekDoneKm\":12.4"))
     }
 
+    @Test func standardLayoutIsLeftOutAndChosenLayoutIsSent() throws {
+        let standard = String(decoding: try JSONEncoder().encode(WatchFace(weekPlannedKm: 50, layout: .standard)), as: UTF8.self)
+        let chosen = WatchFaceLayout(middle: .race, footer: .workout, nextWeek: false, seconds: false, weather: true)
+        let face = WatchFace(weekPlannedKm: 50, layout: chosen)
+        let sent = try JSONEncoder().encode(face)
+
+        #expect(!standard.contains("layout"))
+        #expect(try JSONDecoder().decode(WatchFace.self, from: sent).layout == chosen)
+        let object = try #require(JSONSerialization.jsonObject(with: sent) as? [String: Any])
+        let layout = try #require(object["layout"] as? [String: Any])
+        #expect(layout["middle"] as? String == "race")
+        #expect(layout["footer"] as? String == "workout")
+        #expect(layout["nextWeek"] as? Bool == false)
+    }
+
     @Test func readinessWithoutFaceOmitsKey() throws {
         let body = try String(decoding: JSONEncoder().encode(WatchReadiness(day: "2026-11-13", score: 62, verdict: "Moderado")), as: UTF8.self)
 

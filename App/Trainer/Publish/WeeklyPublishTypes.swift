@@ -12,6 +12,17 @@ struct WeeklyPublishDecision: Equatable {
     let trigger: WeeklyPublishTrigger
 }
 
+struct WeeklyPublishLong: Equatable {
+    let day: Day
+    let postponed: Bool
+}
+
+struct WeeklyPublishAnchor: Equatable {
+    let day: Day
+    let isLong: Bool
+    let postponed: Bool
+}
+
 struct WeeklyPendingEmail: Codable, Equatable {
     let week: String
     let closed: String

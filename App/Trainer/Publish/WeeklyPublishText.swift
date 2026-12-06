@@ -7,8 +7,28 @@ enum WeeklyPublishText {
 
     static let emailDone = "Resumo no seu e-mail."
     static let nextPublishTitle = "Próxima publicação"
-    static let nextPublish = "após o longão de sáb\nou às 20h"
-    static let nextPublishPostponed = "após o longão de domingo\nou às 20h de domingo"
+
+    static func nextPublish(_ anchor: WeeklyPublishAnchor, minutes: Int) -> String {
+        let full = weekdayFull(anchor.day.isoWeekday)
+        guard anchor.isLong else { return "\(full) às \(time(minutes))" }
+        if anchor.postponed { return "após o longão de \(full)\nou às \(time(minutes)) de \(full)" }
+        return "após o longão de \(TrainerConstants.weekdayShort[anchor.day.isoWeekday - 1])\nou às \(time(minutes))"
+    }
+
+    static func onAnchorDay(_ weekday: Int) -> String {
+        let article = weekday >= C.saturdayISOWeekday ? "No" : "Na"
+        return "\(article) \(weekdayFull(weekday))"
+    }
+
+    static func weekdayFull(_ weekday: Int) -> String {
+        TrainerConstants.weekdayFull[weekday - 1]
+    }
+
+    static func time(_ minutes: Int) -> String {
+        let hour = minutes / C.minutesPerHour
+        let minute = minutes % C.minutesPerHour
+        return minute == 0 ? "\(hour)h" : String(format: "%dh%02d", hour, minute)
+    }
     static let emailToggle = "E-mail com a semana"
     static let confirmEmail = "Confirme seu e-mail para receber"
     static let mondayWeekNote = "Só a semana atual fica no relógio, de segunda a sábado (domingo entra se tiver treino). A semana anterior sai da Garmin quando a nova é publicada."

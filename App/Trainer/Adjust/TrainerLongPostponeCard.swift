@@ -3,6 +3,7 @@ import SwiftUI
 
 struct TrainerLongPostponeCard: View {
     let postpone: TrainerLongPostpone
+    let longDay: Int
     let onPostpone: () -> Void
 
     private typealias T = TrainerAdjustText
@@ -12,7 +13,7 @@ struct TrainerLongPostponeCard: View {
             Text(T.postponeQuestion(postpone)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
             Button(T.postponeButton(postpone), action: onPostpone)
                 .buttonStyle(.ds(.secondary))
-            Text(T.postponeOnlyThisWeek(postpone)).font(.footnote).foregroundStyle(BrandColors.dim)
+            Text(T.postponeOnlyThisWeek(longDay: longDay)).font(.footnote).foregroundStyle(BrandColors.dim)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

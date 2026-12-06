@@ -104,13 +104,121 @@ class TrainingFaceView extends WatchUi.WatchFace {
     private function drawActive(dc, clock, showSeconds) {
         var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         drawLogoAndDate(dc, 0, 0, today, Layout.LOGO_TOP, Layout.LOGO_WIDTH, Layout.LOGO_HEIGHT, Layout.DATE_BASELINE, font(:date), Theme.DIM, false);
-        drawWeatherAndBattery(dc, s(Layout.WEATHER_BASELINE));
-        drawOutlineClock(dc, s(Layout.CLOCK_BASELINE), clock, showSeconds);
+        if (_data.showsWeather) {
+            drawWeatherAndBattery(dc, s(Layout.WEATHER_BASELINE));
+        }
+        drawOutlineClock(dc, s(Layout.CLOCK_BASELINE), clock, showSeconds && _data.showsSeconds);
         drawDividers(dc);
         drawReadiness(dc);
-        drawVo2(dc);
+        drawMiddle(dc, today);
         drawWeeklyVolume(dc);
-        drawEvent(dc, 0, 0, today, Layout.EVENT_LABEL_BASELINE, Layout.EVENT_TITLE_BASELINE, Layout.EVENT_TITLE_MAX, false);
+        drawFooter(dc, 0, 0, today, Layout.EVENT_LABEL_BASELINE, Layout.EVENT_TITLE_BASELINE, Layout.EVENT_TITLE_MAX, false);
+    }
+
+    private function drawMiddle(dc, today) {
+        if (FaceLayout.MIDDLE_RACE.equals(_data.middle)) {
+            drawRaceColumn(dc, today);
+        } else if (FaceLayout.MIDDLE_WORKOUT.equals(_data.middle)) {
+            drawWorkoutColumn(dc);
+        } else {
+            drawVo2(dc);
+        }
+    }
+
+    private function raceDays(today) {
+        var day = _data.raceDay;
+        if (day == null) {
+            return null;
+        }
+        var days = CivilDate.daysFromCivil(day[:year], day[:month], day[:day]) - CivilDate.daysFromCivil(today.year, today.month, today.day);
+        return days < 0 ? null : days;
+    }
+
+    private function drawRaceColumn(dc, today) {
+        var days = raceDays(today);
+        var value = Texts.NO_VALUE;
+        if (days != null) {
+            value = days == 0 ? Texts.TODAY : days + Texts.DAYS;
+        }
+        drawAt(dc, Layout.MIDDLE_COLUMN, Layout.STAT_BASELINE, font(:statValue), value, Theme.LIME, Graphics.TEXT_JUSTIFY_CENTER);
+        var label = raceLine(dc, font(:label), s(Layout.MIDDLE_TEXT_MAX));
+        drawAt(dc, Layout.MIDDLE_COLUMN, Layout.LABEL_BASELINE, font(:label), label, Theme.DIM, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function raceLine(dc, lineFont, maxWidth) {
+        var name = _data.raceName == null ? Texts.RACE : _data.raceName.toUpper();
+        if (_data.raceSeconds == null) {
+            return fitLine(dc, name, [lineFont], maxWidth)[0];
+        }
+        var time = Texts.SEPARATOR + Format.raceTime(_data.raceSeconds);
+        var room = maxWidth - dc.getTextWidthInPixels(time, lineFont);
+        return fitLine(dc, name, [lineFont], room)[0] + time;
+    }
+
+    private function drawWorkoutColumn(dc) {
+        var title = _data.workout;
+        var value = Texts.NO_VALUE;
+        var label = Texts.WORKOUT;
+        if (title != null) {
+            var split = firstNumber(title);
+            if (split > 0) {
+                label = title.substring(0, split - 1).toUpper();
+                value = title.substring(split, title.length());
+            } else {
+                value = title;
+            }
+        }
+        var maxWidth = s(Layout.MIDDLE_TEXT_MAX);
+        var fitted = fitLine(dc, value, [font(:statValue), font(:statGoal)], maxWidth);
+        drawAt(dc, Layout.MIDDLE_COLUMN, Layout.STAT_BASELINE, fitted[1], fitted[0], Theme.LIME, Graphics.TEXT_JUSTIFY_CENTER);
+        drawAt(dc, Layout.MIDDLE_COLUMN, Layout.LABEL_BASELINE, font(:label), fitLine(dc, label, [font(:label)], maxWidth)[0], Theme.DIM, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function firstNumber(text) {
+        var chars = text.toCharArray();
+        for (var i = 1; i < chars.size(); i++) {
+            if (chars[i - 1] == ' ' && chars[i] >= '0' && chars[i] <= '9') {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private function drawFooter(dc, dx, dy, today, labelBaseline, titleBaseline, titleMax, alwaysOn) {
+        var weekend = _data.showsNextWeek && _data.nextWeek != null && (today.day_of_week == 1 || today.day_of_week == 7);
+        if (FaceLayout.FOOTER_WORKOUT.equals(_data.footer)) {
+            if (_data.workout != null) {
+                drawFooterLine(dc, dx, dy, titleBaseline, titleMax, Texts.WORKOUT, _data.workout, alwaysOn);
+            } else if (weekend) {
+                drawNextWeek(dc, dx, dy, labelBaseline, titleBaseline, titleMax, alwaysOn);
+            }
+            return;
+        }
+        if (FaceLayout.FOOTER_RACE.equals(_data.footer)) {
+            var days = raceDays(today);
+            if (weekend && days != 0) {
+                drawNextWeek(dc, dx, dy, labelBaseline, titleBaseline, titleMax, alwaysOn);
+            } else if (days != null) {
+                var lead = days == 0 ? Texts.TODAY : days + Texts.DAYS;
+                drawFooterLine(dc, dx, dy, titleBaseline, titleMax, lead, raceLine(dc, alwaysOn ? font(:aodEventTitle) : font(:eventTitleSmall), s(titleMax)), alwaysOn);
+            }
+            return;
+        }
+        drawEvent(dc, dx, dy, today, labelBaseline, titleBaseline, titleMax, alwaysOn);
+    }
+
+    private function drawFooterLine(dc, dx, dy, titleBaseline, titleMax, lead, text, alwaysOn) {
+        var leadFont = font(:eventLabel);
+        var leadColor = alwaysOn ? Theme.AOD_DIM : Theme.LIME;
+        var leadText = lead + Texts.SPACE;
+        var leadWidth = dc.getTextWidthInPixels(leadText, leadFont);
+        var fonts = alwaysOn ? [font(:aodEventTitle)] : [font(:eventTitle), font(:eventTitleSmall)];
+        var fitted = fitLine(dc, text, fonts, s(titleMax) - leadWidth - s(Layout.FOOTER_GAP));
+        var total = leadWidth + dc.getTextWidthInPixels(fitted[0], fitted[1]);
+        var left = _cx + dx - total / 2;
+        var baseline = s(titleBaseline) + dy;
+        drawPx(dc, left, baseline, leadFont, leadText, leadColor, Graphics.TEXT_JUSTIFY_LEFT);
+        drawPx(dc, left + leadWidth, baseline, fitted[1], fitted[0], alwaysOn ? Theme.DIM : Theme.TXT, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     private function drawAlwaysOn(dc, clock) {
@@ -120,7 +228,7 @@ class TrainingFaceView extends WatchUi.WatchFace {
         var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         drawLogoAndDate(dc, dx, dy, today, Layout.AOD_LOGO_TOP, Layout.AOD_LOGO_WIDTH, Layout.AOD_LOGO_HEIGHT, Layout.AOD_DATE_BASELINE, font(:aodDate), Theme.AOD_DIM, true);
         drawAlwaysOnClock(dc, s(Layout.AOD_CLOCK_BASELINE) + dy, clock, dx);
-        drawEvent(dc, dx, dy, today, Layout.AOD_EVENT_LABEL_BASELINE, Layout.AOD_EVENT_TITLE_BASELINE, Layout.AOD_EVENT_TITLE_MAX, true);
+        drawFooter(dc, dx, dy, today, Layout.AOD_EVENT_LABEL_BASELINE, Layout.AOD_EVENT_TITLE_BASELINE, Layout.AOD_EVENT_TITLE_MAX, true);
     }
 
     private function drawLogoAndDate(dc, dx, dy, today, logoTop, logoWidth, logoHeight, dateBaseline, dateFont, dateColor, alwaysOn) {
@@ -459,7 +567,7 @@ class TrainingFaceView extends WatchUi.WatchFace {
         if (start != null && title != null && start > nowSeconds) {
             day = Format.eventDay(Gregorian.info(new Time.Moment(start), Time.FORMAT_SHORT), today);
         }
-        var weekend = today.day_of_week == 1 || today.day_of_week == 7;
+        var weekend = _data.showsNextWeek && (today.day_of_week == 1 || today.day_of_week == 7);
         if (weekend && _data.nextWeek != null && (day == null || !day.equals(Texts.TODAY))) {
             drawNextWeek(dc, dx, dy, labelBaseline, titleBaseline, titleMax, alwaysOn);
             return;

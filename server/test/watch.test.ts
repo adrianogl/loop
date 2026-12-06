@@ -36,6 +36,8 @@ const face = {
 
 const { events: _events, ...faceWithoutEvents } = face
 
+const layout = { middle: 'race', footer: 'workout', nextWeek: false, seconds: false, weather: true }
+
 const run = {
   v: 1,
   day: '2026-12-02',
@@ -256,6 +258,21 @@ describe('PUT /api/v1/watch/readiness', () => {
     expect(withoutFace?.face).toBeUndefined()
   })
 
+  it('grava as escolhas do mostrador e devolve ao relógio', async () => {
+    await putReadiness({ ...readiness, face: { ...face, layout } })
+    const stored = await storedNote()
+
+    expect(stored?.face?.layout).toEqual(layout)
+  })
+
+  it('ignora chave desconhecida no layout do mostrador', async () => {
+    const response = await putReadiness({ ...readiness, face: { ...face, layout: { ...layout, cor: 'lima' } } })
+    const stored = await storedNote()
+
+    expect(response.status).toBe(204)
+    expect(stored?.face?.layout).toEqual(layout)
+  })
+
   it('grava o status de treino e a próxima semana do mostrador', async () => {
     await putReadiness({ ...readiness, face: { ...face, trainingStatus: 'MAINTAINING', nextWeek: 'Construção · 58 km' } })
     const stored = await storedNote()
@@ -382,6 +399,10 @@ describe('PUT /api/v1/watch/readiness', () => {
     ['título com 41', { events: [{ start: 1_794_908_700, title: 'a'.repeat(41) }] }],
     ['início fracionário', { events: [{ start: 1.5, title: 'Daily' }] }],
     ['campo extra no evento', { events: [{ start: 1_794_908_700, title: 'Daily', local: 'Teams' }] }],
+    ['coluna do meio desconhecida', { layout: { ...layout, middle: 'pace' } }],
+    ['rodapé desconhecido', { layout: { ...layout, footer: 'clima' } }],
+    ['segundos como número', { layout: { ...layout, seconds: 1 } }],
+    ['layout sem clima', { layout: { middle: 'race', footer: 'agenda', nextWeek: true, seconds: false } }],
   ])('400 invalid_face: %s', async (_name, invalid) => {
     const response = await putReadiness({ ...readiness, face: invalid })
 

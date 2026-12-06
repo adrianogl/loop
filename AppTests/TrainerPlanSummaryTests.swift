@@ -105,7 +105,10 @@ import TrainingCore
     }
 
     @Test func watchNextPublishFollowsThePostponedLong() {
-        let summary = TrainerPlanSummary.watch(records: [:], weekStart: monday, weekIndex: 3, isApple: false, sending: false, longPostponed: true)
+        let summary = TrainerPlanSummary.watch(
+            records: [:], weekStart: monday, weekIndex: 3, isApple: false, sending: false,
+            long: WeeklyPublishLong(day: monday.adding(days: 6), postponed: true)
+        )
         #expect(summary.nextPublish == "após o longão de domingo\nou às 20h de domingo")
     }
 

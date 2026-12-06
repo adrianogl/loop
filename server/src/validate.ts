@@ -1,4 +1,6 @@
 import {
+  FACE_LAYOUT_FOOTERS,
+  FACE_LAYOUT_MIDDLES,
   FACE_MAX_EVENT_START,
   FACE_MAX_EVENTS,
   FACE_MAX_RACE_SECONDS,
@@ -41,7 +43,7 @@ import {
   WATCH_TOKEN_HASH_PATTERN,
 } from './constants.js'
 import { plainPayloadError } from './recordPayload.js'
-import type { BodyParseResult, IncomingRecord, ParseResult, Readiness, RecordFormat, RecordKind, WatchEvent, WatchFace, WatchRun } from './types.js'
+import type { BodyParseResult, IncomingRecord, ParseResult, Readiness, RecordFormat, RecordKind, WatchEvent, WatchFace, WatchFaceLayout, WatchRun } from './types.js'
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -272,6 +274,20 @@ function isRun(value: unknown): value is WatchRun {
       isIntegerIn(epoch, 1, FACE_MAX_EVENT_START) && isIntegerIn(delta, -RUN_MAX_DELTA, RUN_MAX_DELTA))
 }
 
+function isLayout(value: unknown): value is WatchFaceLayout {
+  return isObject(value)
+    && typeof value.middle === 'string' && FACE_LAYOUT_MIDDLES.includes(value.middle)
+    && typeof value.footer === 'string' && FACE_LAYOUT_FOOTERS.includes(value.footer)
+    && typeof value.nextWeek === 'boolean'
+    && typeof value.seconds === 'boolean'
+    && typeof value.weather === 'boolean'
+}
+
+function knownLayout(layout: WatchFaceLayout): WatchFaceLayout {
+  const { middle, footer, nextWeek, seconds, weather } = layout
+  return { middle, footer, nextWeek, seconds, weather }
+}
+
 function parseFace(value: unknown): WatchFace | undefined {
   if (!isObject(value)) {
     return undefined
@@ -291,6 +307,7 @@ function parseFace(value: unknown): WatchFace | undefined {
     ['raceGoal', (field) => isIntegerIn(field, 1, FACE_MAX_RACE_SECONDS)],
     ['racePrediction', (field) => isIntegerIn(field, 1, FACE_MAX_RACE_SECONDS)],
     ['events', isEvents],
+    ['layout', isLayout],
   ]
   const face: Record<string, unknown> = {}
   for (const [key, check] of checks) {
@@ -301,7 +318,7 @@ function parseFace(value: unknown): WatchFace | undefined {
     if (!check(field)) {
       return undefined
     }
-    face[key] = field
+    face[key] = key === 'layout' && isLayout(field) ? knownLayout(field) : field
   }
   if (isRun(value.run)) {
     face.run = value.run

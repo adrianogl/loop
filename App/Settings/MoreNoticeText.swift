@@ -1,7 +1,18 @@
 enum MoreNoticeText {
-    static let minimumTime = "Horário mínimo"
+    static let timesSection = "Horários"
+    static let minimumTime = "Prontidão, não antes de"
+    static let eveTime = "Avisos da véspera"
+    static let timesFooter = "Véspera: calor no longão e treino ainda não enviado ao relógio."
+    static let silenceSection = "Silêncio noturno"
+    static let silenceToggle = "Sem avisos à noite"
+    static let silenceFrom = "De"
+    static let silenceUntil = "Até"
+    static let silenceFooter = "Aviso que cair no silêncio espera o fim dele. Treino finalizado, força ao vivo, prova e avisos da véspera não esperam."
     static let workoutDayFooter = "O iOS decide quando o app acorda, então em alguns dias o aviso de manhã não sai."
-    static let weeklyEmailDetail = "No sábado: a semana fechada e a próxima."
+
+    static func weeklyEmailDetail(weekday: Int) -> String {
+        "\(WeeklyPublishText.onAnchorDay(weekday)): a semana fechada e a próxima."
+    }
     static let planEmailToggle = "E-mail a cada mudança no plano"
     static let planEmailDetail = "Antes e depois de cada treino alterado, com o motivo."
     static let accountEmails = "E-mails da conta"

@@ -7,6 +7,8 @@ struct MoreNoticePage: View {
     @State private var enabled: [NoticeKind: Bool] = [:]
     @State private var emailOn = WeeklyEmailPreference().isEnabled
     @State private var planEmailOn = NotificationPreferences().planChangeEmail
+    @State private var eveMinutes = NotificationPreferences().eveMinutes
+    @State private var silence = NotificationPreferences().nightSilence
 
     private typealias T = MoreNoticeText
 
@@ -21,14 +23,12 @@ struct MoreNoticePage: View {
                     .dsCardRow()
                 }
             }
+            timesSection
+            silenceSection
             ForEach(NoticeGroup.allCases, id: \.self) { group in
                 Section {
                     ForEach(NotificationPreferences.kinds(in: group), id: \.self) { kind in
                         toggle(kind)
-                        if kind == .morning {
-                            DatePicker(T.minimumTime, selection: noticeMinimumTime, displayedComponents: .hourAndMinute)
-                                .disabled(!isOn(.morning))
-                        }
                     }
                 } header: {
                     DSSectionTitle(T.groupTitle(group))
@@ -55,10 +55,37 @@ struct MoreNoticePage: View {
         }
     }
 
+    private var timesSection: some View {
+        Section {
+            DatePicker(T.minimumTime, selection: minutesBinding(noticeMinimumMinutes) { noticeMinimumMinutes = $0 }, displayedComponents: .hourAndMinute)
+                .disabled(!isOn(.morning))
+            DatePicker(T.eveTime, selection: minutesBinding(eveMinutes) { applyEve($0) }, displayedComponents: .hourAndMinute)
+                .disabled(!isOn(.longHeat) && !isOn(.watchPending))
+        } header: {
+            DSSectionTitle(T.timesSection)
+        } footer: {
+            Text(T.timesFooter)
+        }
+    }
+
+    private var silenceSection: some View {
+        Section {
+            Toggle(T.silenceToggle, isOn: Binding(get: { silence.enabled }, set: { applySilence(enabled: $0) }))
+            DatePicker(T.silenceFrom, selection: minutesBinding(silence.start) { applySilence(start: $0) }, displayedComponents: .hourAndMinute)
+                .disabled(!silence.enabled)
+            DatePicker(T.silenceUntil, selection: minutesBinding(silence.end) { applySilence(end: $0) }, displayedComponents: .hourAndMinute)
+                .disabled(!silence.enabled)
+        } header: {
+            DSSectionTitle(T.silenceSection)
+        } footer: {
+            Text(T.silenceFooter)
+        }
+    }
+
     private var emailSection: some View {
         Section {
             Toggle(isOn: Binding(get: { emailOn }, set: { applyEmail($0) })) {
-                label(WeeklyPublishText.emailToggle, detail: T.weeklyEmailDetail)
+                label(WeeklyPublishText.emailToggle, detail: T.weeklyEmailDetail(weekday: publishWeekday))
             }
             if emailOn || planEmailOn, WeeklyPublishStore().emailUnverified {
                 HStack(spacing: 8) {
@@ -77,13 +104,36 @@ struct MoreNoticePage: View {
         }
     }
 
-    private var noticeMinimumTime: Binding<Date> {
+    private var publishWeekday: Int {
+        let week = model.trainer.currentDay.weekStart
+        return WeeklyPublishRule.anchor(closed: week, long: model.trainer.publishLong(closed: week)).day.isoWeekday
+    }
+
+    private func minutesBinding(_ minutes: Int, set: @escaping (Int) -> Void) -> Binding<Date> {
         Binding {
-            Calendar.current.date(byAdding: .minute, value: noticeMinimumMinutes, to: Calendar.current.startOfDay(for: .now)) ?? .now
+            Calendar.current.date(byAdding: .minute, value: minutes, to: Calendar.current.startOfDay(for: .now)) ?? .now
         } set: { date in
             let components = Calendar.current.dateComponents([.hour, .minute], from: date)
-            noticeMinimumMinutes = (components.hour ?? 0) * BackgroundConstants.minutesPerHour + (components.minute ?? 0)
+            set((components.hour ?? 0) * BackgroundConstants.minutesPerHour + (components.minute ?? 0))
         }
+    }
+
+    private func applyEve(_ minutes: Int) {
+        NotificationPreferences().setEveMinutes(minutes)
+        eveMinutes = minutes
+        model.trainer.scheduleNoticeRefresh()
+        model.remoteSync.scheduleSync()
+    }
+
+    private func applySilence(enabled: Bool? = nil, start: Int? = nil, end: Int? = nil) {
+        var next = silence
+        if let enabled { next.enabled = enabled }
+        if let start { next.start = start }
+        if let end { next.end = end }
+        NotificationPreferences().setNightSilence(next)
+        silence = next
+        model.trainer.scheduleNoticeRefresh()
+        model.remoteSync.scheduleSync()
     }
 
     private func isOn(_ kind: NoticeKind) -> Bool {
@@ -95,6 +145,8 @@ struct MoreNoticePage: View {
         enabled = Dictionary(uniqueKeysWithValues: NoticeKind.allCases.map { ($0, preferences.isEnabled($0)) })
         emailOn = WeeklyEmailPreference().isEnabled
         planEmailOn = preferences.planChangeEmail
+        eveMinutes = preferences.eveMinutes
+        silence = preferences.nightSilence
     }
 
     private func apply(_ kind: NoticeKind, _ on: Bool) {

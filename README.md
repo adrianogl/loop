@@ -127,7 +127,8 @@ Conecte o iPhone ou o iPad por cabo, escolha o aparelho como destino e rode. Na 
 | Mais › Relógio › Token do mostrador | Token do mostrador Garmin e a agenda no relógio |
 | Mais › Percursos | Lista curta de percursos frequentes, vindos dos cursos do Garmin Connect ou de um treino feito, com vínculo por tipo de treino ou dia da semana e troca pontual no Dia. O treino vinculado vai ao relógio com o pace de cada trecho ajustado à altimetria (subida, plano, descida) e a FC da zona como segundo alvo, e o Feito compara cada trecho com o alvo ajustado. "Salvar como percurso", no Feito, detecta as voltas e cria o curso no Garmin (`POST /course-service/course`); se o Garmin recusar, o percurso fica só no app e a tela exporta o GPX para importar no Garmin Connect. Prova fica de fora: lá vale o Pace Pro |
 | Mais › Semana | Primeiro dia da semana, segunda (padrão) ou domingo. Vale para o plano, o placar, os gráficos, a publicação no Garmin, o e-mail da semana e o km da semana no mostrador, e segue para os outros aparelhos da conta. O plano do treinador não muda: as semanas dele continuam de segunda a domingo e cada treino fica no mesmo dia. Ao trocar, o app grava o mesmo dia na conta Garmin (`/userprofile-service/userprofile/settings`); fora disso só lê. Se a conta começa em outro dia ou a gravação falhou, a página e Mais › Avisos mostram o aviso com o botão para usar o dia escolhido e o caminho manual no Garmin Connect |
-| Mais › Relógio | Escolhe Garmin ou Apple Watch e manda os treinos do treinador e, se ligado, os do MFIT para o relógio: só força, só corrida ou os dois. Os blocos de corrida levam o alvo de pace e a faixa de FC da zona; os strides do VO2 vão sem FC, com volta andando de 100 m. O app só mexe nos treinos que ele mesmo criou |
+| Mais › Relógio | Escolhe Garmin ou Apple Watch e manda os treinos do treinador e, se ligado, os do MFIT para o relógio: só força, só corrida ou os dois. Os blocos de corrida levam o alvo de pace e a faixa de FC da zona; os strides do VO2 vão sem FC, com volta andando de 100 m. O app só mexe nos treinos que ele mesmo criou. A seção Mostrador escolhe a coluna do meio (VO2 máx, Prova ou Treino), o rodapé (Agenda, Treino ou Prova) e liga ou desliga a próxima semana no fim de semana, os segundos e o clima com a bateria |
+| Mais › Corrida | Plano de corrida, os dias do plano (corrida, longão e folga) com "Mudar dias", que vale da próxima semana em diante, e o horário a partir do qual a semana é publicada no Garmin (padrão 20:00) |
 
 ### Conta gratuita: reinstalar a cada 7 dias
 
@@ -227,7 +228,7 @@ O hero, a seção do relógio e "Em todo lugar" usam fotos de produto do Forerun
 
 ## Mostrador do relógio
 
-Connect IQ para o Forerunner 965: prontidão, VO2max, km da semana e o próximo compromisso da agenda. O km planejado da semana vem do app (`weekPlannedKm`). O km feito vem da complication da Garmin; só quando a conta Garmin começa a semana em outro dia que o de Mais › Semana (ou o app não sabe), o app manda `weekDoneKm`, contado a partir do dia escolhido, e o mostrador usa esse valor. Quando há corrida hoje no calendário do Garmin, o mostrador também leva o `run`, o plano do dia que o campo Treino lê. Compilar, instalar e trocar a foto de fundo: [`Watchface/README.md`](Watchface/README.md).
+Connect IQ para o Forerunner 965: prontidão, VO2max, km da semana e o próximo compromisso da agenda. A coluna do meio e o rodapé seguem Mais › Relógio › Mostrador, enviados no campo `layout` da face; sem o campo, fica VO2max e agenda. O km planejado da semana vem do app (`weekPlannedKm`). O km feito vem da complication da Garmin; só quando a conta Garmin começa a semana em outro dia que o de Mais › Semana (ou o app não sabe), o app manda `weekDoneKm`, contado a partir do dia escolhido, e o mostrador usa esse valor. Quando há corrida hoje no calendário do Garmin, o mostrador também leva o `run`, o plano do dia que o campo Treino lê. Compilar, instalar e trocar a foto de fundo: [`Watchface/README.md`](Watchface/README.md).
 
 ## App de força no relógio
 
@@ -287,6 +288,8 @@ Toda notificação abre a tela da ação relacionada:
 E-mails da conta (confirmação, troca de senha e convites) sempre saem.
 
 Cada notificação da tabela tem um toggle em Mais › Avisos, em três grupos (Treino do dia, Plano, Conta e app), todos ligados por padrão. Desligar cancela o que já estava agendado, e o notifier confere a preferência antes de agendar (`NotificationPreferences`). As preferências ficam na conta e seguem entre os aparelhos pelo sync de preferências.
+
+Mais › Avisos também guarda os horários: "Prontidão, não antes de" (o mínimo do aviso da manhã) e "Avisos da véspera" (padrão 20:00), que vale para o calor no longão e para o treino que não chegou ao relógio. "Silêncio noturno" vem ligado, das 22:00 às 06:00: aviso agendado ou imediato que cair na faixa sai no fim dela (`NotificationPreferences.delivery`, aplicado no `UserNotificationScheduler`). Treino finalizado, força ao vivo, prova e avisos da véspera não esperam. Os avisos que já esperavam até 7h (Garmin e Strava desconectados, treinos do Claude, MFIT, mudança no plano) continuam com essa regra própria.
 
 ### E-mail a cada mudança no plano
 

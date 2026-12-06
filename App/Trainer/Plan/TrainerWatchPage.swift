@@ -21,6 +21,12 @@ struct TrainerWatchPage: View {
                 }
                 .buttonStyle(.plain)
                 .brandCard()
+                DSSectionTitle(WatchFaceLayoutText.section)
+                    .padding(.top, DSSpacing.sectionTop - 10)
+                    .padding(.horizontal, DSSpacing.s1)
+                WatchFaceLayoutCard()
+                Text(WatchFaceLayoutText.note).font(.footnote).foregroundStyle(BrandColors.dim)
+                    .padding(.horizontal, DSSpacing.s1)
             }
         }
         .sheet(item: $sheet, onDismiss: { revision += 1 }) { TrainerPlanSheetContent(sheet: $0) }

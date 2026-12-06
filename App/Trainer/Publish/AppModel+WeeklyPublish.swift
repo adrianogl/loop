@@ -17,10 +17,11 @@ extension AppModel {
         defer { Self.isPublishingWeek = false }
         let store = WeeklyPublishStore(defaults: trainer.defaults)
         let today = Day.today(now: now)
+        let clock = Calendar.current.dateComponents([.hour, .minute], from: now)
         let decision = WeeklyPublishRule.decide(
-            today: today, hour: Calendar.current.component(.hour, from: now), published: store.publishedWeek(),
+            today: today, hour: clock.hour ?? 0, minute: clock.minute ?? 0, published: store.publishedWeek(),
             longDone: { [self] in longDone(on: $0) },
-            longPostponed: { [self] week in activePlan.flatMap { TrainerEngine.longPostpone($0, week: week.mainISOWeekStart) } != nil }
+            long: { [self] in WeeklyPublishRule.long(plan: activePlan, closed: $0) }, publishMinutes: store.publishMinutes
         )
         var report: WeeklyReport?
         if let decision {

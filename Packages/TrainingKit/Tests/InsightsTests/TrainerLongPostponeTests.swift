@@ -57,8 +57,16 @@ import TrainingCore
         #expect(TrainerEngine.postponableLong(sundayLong, week: monday, today: monday, doneDays: []) == nil)
     }
 
-    @Test func onlySaturdayLongCanBePostponed() {
+    @Test func longThisWeekKeepsThePostponeAfterTheDayChangesForNextWeek() {
+        var changed = plan()
+        changed.dayPreference.longDay = 5
+
+        #expect(TrainerEngine.postponableLong(changed, week: monday, today: monday, doneDays: []) == postpone)
+    }
+
+    @Test func longOnTheChosenDayFollowsThePlan() {
         var fridayLong = plan()
+        fridayLong.dayPreference.longDay = 5
         fridayLong.workouts = fridayLong.workouts.map { item in
             var copy = item
             if item.day == monday.adding(days: 4) { copy.kind = .long }
@@ -66,7 +74,21 @@ import TrainingCore
             return copy
         }
 
-        #expect(TrainerEngine.postponableLong(fridayLong, week: monday, today: monday, doneDays: []) == nil)
+        #expect(TrainerEngine.postponableLong(fridayLong, week: monday, today: monday, doneDays: [])
+            == TrainerLongPostpone(from: monday.adding(days: 4), to: saturday))
+    }
+
+    @Test func longOnSundayChosenInThePlanHasNoPostpone() {
+        var sundayLong = plan()
+        sundayLong.dayPreference.longDay = 7
+        sundayLong.workouts = sundayLong.workouts.map { item in
+            var copy = item
+            if item.day == saturday { copy.kind = .off }
+            if item.day == sunday { copy.kind = .long }
+            return copy
+        }
+
+        #expect(TrainerEngine.postponableLong(sundayLong, week: monday, today: monday, doneDays: []) == nil)
     }
 
     @Test func markWithoutTheLongOnSundayIsIgnored() {

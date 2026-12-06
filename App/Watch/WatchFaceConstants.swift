@@ -19,4 +19,5 @@ enum WatchFaceConstants {
     static let goalNameMaxLength = 14
     static let goalWholeTolerance = 0.05
     static let goalWholeFrom = 20.0
+    static let layoutDefaultsKey = "watchFaceLayout"
 }

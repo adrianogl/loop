@@ -23,6 +23,15 @@ class FaceData {
     var nextWeek = null;
     var eventStart = null;
     var eventTitle = null;
+    var workout = null;
+    var raceName = null;
+    var raceDay = null;
+    var raceSeconds = null;
+    var middle = null;
+    var footer = null;
+    var showsNextWeek = true;
+    var showsSeconds = true;
+    var showsWeather = true;
 
     function initialize() {
     }
@@ -80,6 +89,58 @@ class FaceData {
             weekDoneKm = number(face[ReadinessBridge.WEEK_DONE_KM]);
         }
         readNextEvent(face[ReadinessBridge.EVENTS]);
+        readTraining(face, isToday);
+        readLayout(face[ReadinessBridge.LAYOUT]);
+    }
+
+    private function readTraining(face, isToday) {
+        workout = isToday ? text(face[ReadinessBridge.WORKOUT]) : null;
+        raceName = text(face[ReadinessBridge.RACE_NAME]);
+        raceDay = civilDay(face[ReadinessBridge.RACE_DAY]);
+        raceSeconds = number(face[ReadinessBridge.RACE_GOAL]);
+        if (raceSeconds == null) {
+            raceSeconds = number(face[ReadinessBridge.RACE_PREDICTION]);
+        }
+    }
+
+    private function readLayout(layout) {
+        middle = null;
+        footer = null;
+        showsNextWeek = true;
+        showsSeconds = true;
+        showsWeather = true;
+        if (!(layout instanceof Dictionary)) {
+            return;
+        }
+        middle = text(layout[ReadinessBridge.LAYOUT_MIDDLE]);
+        footer = text(layout[ReadinessBridge.LAYOUT_FOOTER]);
+        showsNextWeek = flag(layout[ReadinessBridge.LAYOUT_NEXT_WEEK]);
+        showsSeconds = flag(layout[ReadinessBridge.LAYOUT_SECONDS]);
+        showsWeather = flag(layout[ReadinessBridge.LAYOUT_WEATHER]);
+    }
+
+    private function civilDay(value) {
+        if (!(value instanceof String) || value.length() != 10) {
+            return null;
+        }
+        var year = value.substring(0, 4).toNumber();
+        var month = value.substring(5, 7).toNumber();
+        var day = value.substring(8, 10).toNumber();
+        if (year == null || month == null || day == null) {
+            return null;
+        }
+        return { :year => year, :month => month, :day => day };
+    }
+
+    private function text(value) {
+        if (value instanceof String && value.length() > 0) {
+            return value;
+        }
+        return null;
+    }
+
+    private function flag(value) {
+        return !(value instanceof Boolean) || value;
     }
 
     private function readNextEvent(events) {

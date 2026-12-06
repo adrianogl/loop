@@ -26,3 +26,9 @@ enum NoticeGroup: CaseIterable, Sendable {
     case plan
     case account
 }
+
+struct NightSilence: Equatable, Sendable {
+    var enabled: Bool
+    var start: Int
+    var end: Int
+}

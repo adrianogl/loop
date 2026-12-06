@@ -27,7 +27,8 @@ struct UserNotificationScheduler: NotificationScheduling {
         content.body = text
         content.sound = .default
         content.userInfo = [C.deepLinkUserInfoKey: link]
-        let trigger = date.map {
+        let delivery = NotificationPreferences().delivery(id: id, at: date, now: .now, calendar: .current)
+        let trigger = delivery.map {
             UNCalendarNotificationTrigger(
                 dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: $0),
                 repeats: false

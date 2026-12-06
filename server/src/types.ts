@@ -67,6 +67,17 @@ export interface WatchRun {
   heat: number[][]
 }
 
+export type WatchFaceMiddle = 'vo2' | 'race' | 'workout'
+export type WatchFaceFooter = 'agenda' | 'workout' | 'race'
+
+export interface WatchFaceLayout {
+  middle: WatchFaceMiddle
+  footer: WatchFaceFooter
+  nextWeek: boolean
+  seconds: boolean
+  weather: boolean
+}
+
 export interface WatchFace {
   vo2Delta?: number
   weekPlannedKm?: number
@@ -83,6 +94,7 @@ export interface WatchFace {
   racePrediction?: number
   events?: WatchEvent[]
   run?: WatchRun
+  layout?: WatchFaceLayout
 }
 
 export interface Readiness {

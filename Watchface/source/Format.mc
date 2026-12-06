@@ -30,6 +30,16 @@ module Format {
         return value.toNumber() + "%";
     }
 
+    function raceTime(seconds) {
+        var total = seconds.toNumber();
+        var hours = total / 3600;
+        var minutes = (total % 3600) / 60;
+        if (hours > 0) {
+            return hours + ":" + minutes.format("%02d");
+        }
+        return minutes + ":" + (total % 60).format("%02d");
+    }
+
     function isoDate(info) {
         return info.year.format("%04d") + "-" + info.month.format("%02d") + "-" + info.day.format("%02d");
     }

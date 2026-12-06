@@ -38,7 +38,7 @@ struct TrainerWatchToggles: Equatable {
 }
 
 enum TrainerPlanSheet: Identifiable {
-    case newPlan, editPlan, longMode, zones, lightWeeks, send
+    case newPlan, editPlan, longMode, zones, lightWeeks, send, days
     case adjust(TrainerAdjustEntry)
     case strengthForm(StrengthPlanFormRequest)
 
@@ -50,6 +50,7 @@ enum TrainerPlanSheet: Identifiable {
         case .zones: "zones"
         case .lightWeeks: "lightWeeks"
         case .send: "send"
+        case .days: "days"
         case .adjust(let entry): "adjust-\(entry.id)"
         case .strengthForm(let request): "strength-\(request.id)"
         }

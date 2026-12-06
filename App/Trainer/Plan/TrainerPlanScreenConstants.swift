@@ -9,4 +9,9 @@ enum TrainerPlanScreenConstants {
     static let builders: [StrengthPlanBuilder] = [.trainer, .claude]
     static let rowLogoSize: CGFloat = 22
     static let menuSymbol = "ellipsis.circle"
+    static let weekdayInitials = ["S", "T", "Q", "Q", "S", "S", "D"]
+    static let dayCircle: CGFloat = 34
+    static let daySpacing: CGFloat = 6
+    static let offDash: [CGFloat] = [3, 3]
+    static let offLineWidth: CGFloat = 1.5
 }

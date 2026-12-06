@@ -15,7 +15,6 @@ extension TrainerEngine {
     public static func postponableLong(_ plan: TrainerPlan, week: Day, today: Day, doneDays: Set<Day>) -> TrainerLongPostpone? {
         guard longPostpone(plan, week: week) == nil,
               let long = plan.workouts.first(where: { $0.day.isoWeekStart == week.isoWeekStart && $0.kind == .long }),
-              long.day.isoWeekday - 1 == C.postponableLongOffset,
               long.day >= today, !doneDays.contains(long.day) else { return nil }
         let next = long.day.adding(days: 1)
         guard next.isoWeekStart == long.day.isoWeekStart, !doneDays.contains(next), move(plan, involving: next) == nil,

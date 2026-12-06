@@ -4,6 +4,15 @@ enum NotificationPreferencesConstants {
     static let keyPrefix = "notice."
     static let planChangeEmailKey = "planChangeEmail"
     static let defaultEnabled = true
+    static let eveMinutesKey = "eveNoticeMinutes"
+    static let silenceEnabledKey = "nightSilenceEnabled"
+    static let silenceStartKey = "nightSilenceStartMinutes"
+    static let silenceEndKey = "nightSilenceEndMinutes"
+    static let minutesPerHour = 60
+    static let minutesPerDay = 24 * 60
+    static let defaultEveMinutes = 20 * 60
+    static let defaultSilence = NightSilence(enabled: true, start: 22 * 60, end: 6 * 60)
+    static let silenceExempt: [NoticeKind] = [.workoutFinish, .strengthLive, .races, .longHeat, .watchPending]
 
     static let groups: [NoticeGroup: [NoticeKind]] = [
         .workoutDay: [.morning, .missingNight, .longHeat, .workoutFinish, .watchPending, .strengthLive],
@@ -33,6 +42,6 @@ enum NotificationPreferencesConstants {
     ]
 
     static var syncedKeys: [String] {
-        NoticeKind.allCases.map(NotificationPreferences.key).filter { $0.hasPrefix(keyPrefix) } + [planChangeEmailKey]
+        NoticeKind.allCases.map(NotificationPreferences.key).filter { $0.hasPrefix(keyPrefix) } + [planChangeEmailKey, eveMinutesKey, silenceEnabledKey, silenceStartKey, silenceEndKey]
     }
 }

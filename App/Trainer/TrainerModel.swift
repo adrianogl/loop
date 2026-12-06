@@ -732,6 +732,22 @@ import TrainingCore
         markSeen()
     }
 
+    func saveDays(preference: TrainerDayPreference, structure: [Int: TrainerDayKind]) async {
+        guard let current = plan else { return }
+        isWorking = true
+        defer { isWorking = false }
+        history = await loadHistory()
+        let next = TrainerEngine.changeDays(current, preference: preference, structure: structure, history: history, today: currentDay, now: .now)
+        guard next != current else { return }
+        persist(next)
+        recordPlanChange(from: current, kind: .manualEdit)
+        markSeen()
+    }
+
+    func publishLong(closed: Day) -> WeeklyPublishLong {
+        WeeklyPublishRule.long(plan: plan?.endedOn == nil ? plan : nil, closed: closed)
+    }
+
     func canEdit(_ row: TrainerDayRow) -> Bool {
         (row.status == .planned || row.status == .today) && row.workout.day >= currentDay && TrainerEngine.isEditable(row.workout)
     }

@@ -114,7 +114,7 @@ struct TrainerDayView: View {
             runCard(run)
         }
         if row.run == nil, let postpone = app.trainer.postponableLong(on: row.workout.day) {
-            TrainerLongPostponeCard(postpone: postpone) {
+            TrainerLongPostponeCard(postpone: postpone, longDay: app.trainer.plan?.dayPreference.longDay ?? postpone.from.isoWeekday) {
                 adjust = TrainerAdjustEntry(day: postpone.from, chip: .postponeLong)
             }
             .padding(.top, DSSpacing.s2)

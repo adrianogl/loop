@@ -544,10 +544,11 @@ import WorkoutAnalysis
             record: TrainerSendStore().records()[TrainerSendConstants.runKeyPrefix + day.iso], today: day
         )
         let sendsDoneKm = week.watchNeedsWeekDoneKm
+        let layout = WatchFaceLayoutStore(defaults: scope.defaults).layout()
         readiness.face = await Task.detached(priority: .utility) {
             WatchFaceBuilder.face(
                 context: ModelContext(container), summary: summary, today: day, planned: planned, weeklyGoalKm: weeklyGoal,
-                weather: forecast, events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run, sendsDoneKm: sendsDoneKm
+                weather: forecast, events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run, sendsDoneKm: sendsDoneKm, layout: layout
             )
         }.value
         guard readiness.score != nil || readiness.face != nil else { return }

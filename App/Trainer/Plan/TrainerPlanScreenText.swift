@@ -6,6 +6,13 @@ import WorkoutAnalysis
 enum TrainerPlanScreenText {
     static let subtitle = "O que o treinador usa para montar a semana. Para mudar algo pontual, use Ajustar plano na aba Treinos."
     static let runLabel = "Corrida"
+    static let daysSection = "Dias do plano"
+    static let daysLegend = "Corrida · longão · folga"
+    static let changeDays = "Mudar dias"
+    static let daysFooter = "Abre os mesmos cartões de dias do plano: corridas por semana, folgas e dia do longão. Vale da próxima semana em diante."
+    static let publishSection = "Publicação no Garmin"
+    static let publishFrom = "Publicar a semana a partir de"
+    static let publishFooter = "Com o longão no fim da semana, publica assim que ele sincroniza ou a partir deste horário. Com o longão no meio da semana, publica no último dia, a partir deste horário."
     static let runSource = "Treinador"
     static let runDays = "Dias de corrida"
     static let long = "Longão"

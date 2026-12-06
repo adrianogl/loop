@@ -205,7 +205,8 @@ private final class GarminSettingsTransport: HTTPTransport, @unchecked Sendable 
         let closed = closed
         return WeekStart.$scoped.withValue(.sunday) {
             WeeklyPublishRule.decide(
-                today: today, hour: hour, published: published, longDone: { done.contains($0) }, longPostponed: { postponed && $0 == closed }
+                today: today, hour: hour, published: published, longDone: { done.contains($0) },
+                long: { week in postponed && week == closed ? WeeklyPublishLong(day: week.firstDay(onISOWeekday: WeeklyPublishConstants.saturdayISOWeekday).adding(days: 1), postponed: true) : WeeklyPublishRule.long(plan: nil, closed: week) }
             )
         }
     }

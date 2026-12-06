@@ -15,6 +15,14 @@ struct WeeklyPublishStore {
         defaults.set(week.iso, forKey: C.publishedWeekKey)
     }
 
+    var publishMinutes: Int {
+        defaults.object(forKey: C.publishMinutesKey) as? Int ?? C.defaultPublishMinutes
+    }
+
+    func setPublishMinutes(_ minutes: Int) {
+        defaults.set(minutes, forKey: C.publishMinutesKey)
+    }
+
     func pendingEmail() -> WeeklyPendingEmail? {
         defaults.data(forKey: C.pendingEmailKey).flatMap { try? JSONDecoder().decode(WeeklyPendingEmail.self, from: $0) }
     }

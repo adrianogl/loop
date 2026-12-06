@@ -122,6 +122,7 @@ public struct WatchFace: Codable, Equatable, Sendable {
     public var trainingStatus: String?
     public var nextWeek: String?
     public var run: WatchFaceRun?
+    public var layout: WatchFaceLayout?
 
     public init(
         vo2Delta: Double? = nil,
@@ -138,10 +139,12 @@ public struct WatchFace: Codable, Equatable, Sendable {
         events: [WatchEvent]? = nil,
         trainingStatus: String? = nil,
         nextWeek: String? = nil,
-        run: WatchFaceRun? = nil
+        run: WatchFaceRun? = nil,
+        layout: WatchFaceLayout? = nil
     ) {
         typealias C = RemoteSyncConstants
         self.run = run
+        self.layout = layout == .standard ? nil : layout
         self.trainingStatus = trainingStatus.flatMap(Self.text)
         self.nextWeek = nextWeek.flatMap(Self.text)
         self.vo2Delta = vo2Delta.map { min(max($0, -C.watchFaceVO2DeltaLimit), C.watchFaceVO2DeltaLimit) }
@@ -173,6 +176,32 @@ public struct WatchFace: Codable, Equatable, Sendable {
     private static func text(_ value: String) -> String? {
         let trimmed = String(String.UnicodeScalarView(value.unicodeScalars.prefix(RemoteSyncConstants.watchFaceTextMaxLength)))
         return trimmed.isEmpty ? nil : trimmed
+    }
+}
+
+public enum WatchFaceMiddle: String, Codable, Equatable, Sendable, CaseIterable {
+    case vo2, race, workout
+}
+
+public enum WatchFaceFooter: String, Codable, Equatable, Sendable, CaseIterable {
+    case agenda, workout, race
+}
+
+public struct WatchFaceLayout: Codable, Equatable, Sendable {
+    public var middle: WatchFaceMiddle
+    public var footer: WatchFaceFooter
+    public var nextWeek: Bool
+    public var seconds: Bool
+    public var weather: Bool
+
+    public static let standard = WatchFaceLayout(middle: .vo2, footer: .agenda, nextWeek: true, seconds: true, weather: true)
+
+    public init(middle: WatchFaceMiddle, footer: WatchFaceFooter, nextWeek: Bool, seconds: Bool, weather: Bool) {
+        self.middle = middle
+        self.footer = footer
+        self.nextWeek = nextWeek
+        self.seconds = seconds
+        self.weather = weather
     }
 }
 
