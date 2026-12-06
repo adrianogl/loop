@@ -1,11 +1,17 @@
 {
-  "versao": "1.78.0",
-  "build": 126,
-  "versao_app": "1.78.0",
+  "versao": "1.78.1",
+  "build": 127,
+  "versao_app": "1.78.1",
   "notas": [
-    "Troca o nome visível para loop com a abertura da pista virando nome"
+    "Nome legível no tema claro e abertura sempre que o app abre do zero"
   ],
   "historico": [
+    {
+      "versao": "1.78.1",
+      "notas": [
+        "Nome legível no tema claro e abertura sempre que o app abre do zero"
+      ]
+    },
     {
       "versao": "1.78.0",
       "notas": [
@@ -59,12 +65,6 @@
       "versao": "1.68.1",
       "notas": [
         "Compara o pace pelo segundo arredondado e ignora a recuperação final"
-      ]
-    },
-    {
-      "versao": "1.68.0",
-      "notas": [
-        "Envia sempre o treino prescrito ao relógio"
       ]
     }
   ]
