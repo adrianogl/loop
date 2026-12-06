@@ -185,6 +185,10 @@ class TrainingFaceView extends WatchUi.WatchFace {
     }
 
     private function drawFooter(dc, dx, dy, today, labelBaseline, titleBaseline, titleMax, alwaysOn) {
+        if (_data.badgeTitle != null) {
+            drawBadge(dc, dx, dy, labelBaseline, titleBaseline, titleMax, alwaysOn);
+            return;
+        }
         var weekend = _data.showsNextWeek && _data.nextWeek != null && (today.day_of_week == 1 || today.day_of_week == 7);
         if (FaceLayout.FOOTER_WORKOUT.equals(_data.footer)) {
             if (_data.workout != null) {
@@ -616,6 +620,38 @@ class TrainingFaceView extends WatchUi.WatchFace {
         var fonts = alwaysOn ? [font(:aodEventTitle)] : [font(:eventTitle), font(:eventTitleSmall)];
         var fitted = fitLine(dc, _data.nextWeek, fonts, s(titleMax));
         drawPx(dc, _cx + dx, s(titleBaseline) + dy, fitted[1], fitted[0], alwaysOn ? Theme.DIM : Theme.TXT, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function drawBadge(dc, dx, dy, labelBaseline, titleBaseline, titleMax, alwaysOn) {
+        var labelFont = font(:eventLabel);
+        var lead = Texts.NEW_BADGE;
+        var streak = badgeStreakText(dc, labelFont, s(titleMax) - dc.getTextWidthInPixels(lead, labelFont));
+        var leadWidth = dc.getTextWidthInPixels(lead, labelFont);
+        var left = _cx + dx - (leadWidth + dc.getTextWidthInPixels(streak, labelFont)) / 2;
+        var baseline = s(labelBaseline) + dy;
+        drawPx(dc, left, baseline, labelFont, lead, alwaysOn ? Theme.AOD_DIM : Theme.LIME, Graphics.TEXT_JUSTIFY_LEFT);
+        if (streak.length() > 0) {
+            drawPx(dc, left + leadWidth, baseline, labelFont, streak, alwaysOn ? Theme.AOD_DIM : Theme.DIM, Graphics.TEXT_JUSTIFY_LEFT);
+        }
+        var fonts = alwaysOn ? [font(:aodEventTitle)] : [font(:eventTitle), font(:eventTitleSmall)];
+        var fitted = fitLine(dc, _data.badgeTitle, fonts, s(titleMax));
+        drawPx(dc, _cx + dx, s(titleBaseline) + dy, fitted[1], fitted[0], alwaysOn ? Theme.DIM : Theme.TXT, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function badgeStreakText(dc, labelFont, room) {
+        var weeks = _data.badgeStreak;
+        if (weeks == null) {
+            return "";
+        }
+        var one = weeks == 1;
+        var candidates = [one ? Texts.WEEK_IN_PLAN : Texts.WEEKS_IN_PLAN, one ? Texts.WEEK : Texts.WEEKS];
+        for (var i = 0; i < candidates.size(); i++) {
+            var text = Texts.SEPARATOR + weeks + Texts.SPACE + candidates[i];
+            if (dc.getTextWidthInPixels(text, labelFont) <= room) {
+                return text;
+            }
+        }
+        return "";
     }
 
     private function fitLine(dc, text, fonts, maxWidth) {

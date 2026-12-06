@@ -38,6 +38,8 @@ const { events: _events, ...faceWithoutEvents } = face
 
 const layout = { middle: 'race', footer: 'workout', nextWeek: false, seconds: false, weather: true }
 
+const badge = { title: 'Longão 20 km', day: '2026-11-12', streak: 7 }
+
 const run = {
   v: 1,
   day: '2026-12-02',
@@ -273,6 +275,39 @@ describe('PUT /api/v1/watch/readiness', () => {
     expect(stored?.face?.layout).toEqual(layout)
   })
 
+  it('grava o selo novo do mostrador', async () => {
+    const response = await putReadiness({ ...readiness, face: { ...face, badge } })
+
+    expect(response.status).toBe(204)
+    expect((await storedNote())?.face?.badge).toEqual(badge)
+  })
+
+  it('aceita selo sem sequência e ignora chave desconhecida', async () => {
+    const { streak: _streak, ...withoutStreak } = badge
+    await putReadiness({ ...readiness, face: { ...face, badge: { ...withoutStreak, cor: 'lima' } } })
+
+    expect((await storedNote())?.face?.badge).toEqual(withoutStreak)
+  })
+
+  it.each([
+    ['sem título', { ...badge, title: undefined }],
+    ['título vazio', { ...badge, title: '' }],
+    ['título com 33', { ...badge, title: 'a'.repeat(33) }],
+    ['título com quebra de linha', { ...badge, title: 'Longão\n20 km' }],
+    ['dia inválido', { ...badge, day: '2026-02-30' }],
+    ['sem dia', { ...badge, day: undefined }],
+    ['sequência zero', { ...badge, streak: 0 }],
+    ['sequência fracionária', { ...badge, streak: 1.5 }],
+    ['sequência acima do limite', { ...badge, streak: 521 }],
+    ['selo como texto', 'Longão 20 km'],
+    ['selo array', []],
+  ])('descarta só o selo inválido: %s', async (_name, invalid) => {
+    const response = await putReadiness({ ...readiness, face: { ...face, badge: invalid } })
+
+    expect(response.status).toBe(204)
+    expect((await storedNote())?.face).toEqual(face)
+  })
+
   it('grava o status de treino e a próxima semana do mostrador', async () => {
     await putReadiness({ ...readiness, face: { ...face, trainingStatus: 'MAINTAINING', nextWeek: 'Construção · 58 km' } })
     const stored = await storedNote()
@@ -478,6 +513,15 @@ describe('PUT /api/v1/watch/readiness', () => {
 describe('GET /api/v1/watch/readiness', () => {
   beforeEach(async () => {
     await putToken({ tokenHash: tokenHash(watchToken) })
+  })
+
+  it('devolve o selo novo ao relógio', async () => {
+    await putReadiness({ ...readiness, face: { ...face, badge } })
+
+    const response = await getReadiness(watchToken)
+
+    expect(response.status).toBe(200)
+    expect((await response.json()).badge).toEqual(badge)
   })
 
   it('200 com a nota e no-store', async () => {

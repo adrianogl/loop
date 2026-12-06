@@ -406,6 +406,18 @@ Sub-aba Conquistas na Evolução, com os selos do bloco (plano ativo ou o últim
 
 "Próxima" é o selo aberto com mais progresso (empate: o que tem o próximo treino mais cedo). Selos ganhos ficam salvos por conta (`gamification.badges`, sincronizado por união) e continuam ganhos mesmo se o histórico mudar. Selo novo dispara aviso local ("Selos do bloco", grupo Plano em Mais › Avisos) só quando é dos últimos 3 dias, para não avisar selos antigos na primeira abertura.
 
+#### Comemoração no relógio
+
+No dia em que um selo é ganho, o rodapé do mostrador comemora no lugar do rodapé escolhido (Agenda, Treino ou Prova) e volta ao normal no dia seguinte.
+
+| Regra | Valor | Constante |
+| --- | --- | --- |
+| Selo enviado | ganho hoje (`day` do selo igual ao dia do app), entre os selos salvos da conta; com vários no dia, o de maior `activityId`, e no empate o último salvo | `WatchFaceBuilder.badge` |
+| Título | o nome do selo, até 32 caracteres | `watchFaceBadgeTitleMaxLength`, `FACE_MAX_BADGE_TITLE_LENGTH` |
+| Sequência | semanas no plano seguidas (`PlanStreak.summary`); 0 não vai | `watchFaceBadgeStreakLimit` |
+| Republicação | a face é republicada quando a gamificação registra um selo de hoje | `GamificationModel.onBadgeToday` |
+| Relógio | mostra só quando o `day` do selo é hoje no relógio: SELO NOVO em lima, a sequência e o nome do selo, cortado se não couber | `FaceData.readBadge` |
+
 ### Desafio da fase
 
 Um por vez, só com plano ativo, e sempre sobre treinos que já estão no plano: nunca pede treino extra.

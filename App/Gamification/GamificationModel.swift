@@ -8,6 +8,7 @@ import WorkoutAnalysis
 
 @MainActor @Observable final class GamificationModel {
     private(set) var snapshot: GamificationSnapshot?
+    @ObservationIgnored var onBadgeToday: (() -> Void)?
     @ObservationIgnored private let store: GamificationStore
     @ObservationIgnored private let notifier: GamificationNotifier
 
@@ -39,6 +40,7 @@ import WorkoutAnalysis
         let fresh = result.snapshot.board.map { PlanBadges.newlyEarned($0, stored: storedBadges) } ?? []
         store.addBadges(fresh)
         snapshot = result.snapshot
+        if fresh.contains(where: { $0.day == input.today }) { onBadgeToday?() }
         await notifier.notify(fresh, streak: result.snapshot.streak.current, today: input.today, defaults: store.defaults)
     }
 

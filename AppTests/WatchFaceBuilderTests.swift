@@ -169,4 +169,33 @@ import WorkoutAnalysis
         #expect(WatchFaceBuilder.run(plan: nil, workout: nil, record: nil, today: Self.today) == nil)
         #expect(WatchFaceBuilder.run(plan: tomorrow, workout: nil, record: nil, today: Self.today) == nil)
     }
+
+    private static func earned(_ id: String, title: String, day: Day, activityId: Int64?) -> PlanBadgeEarned {
+        PlanBadgeEarned(id: id, block: "2026-09-07", kind: .long, title: title, day: day, activityId: activityId)
+    }
+
+    @Test func badgeKeepsOnlyTheLatestEarnedToday() throws {
+        let earned = [
+            Self.earned("long-15", title: "Longão 15 km", day: Self.today.adding(days: -1), activityId: 30),
+            Self.earned("long-20", title: "Longão 20 km", day: Self.today, activityId: 40),
+            Self.earned("record-21097", title: "Recorde da meia", day: Self.today, activityId: 41),
+            Self.earned("strength-4", title: "4 semanas de força", day: Self.today, activityId: nil),
+        ]
+
+        let badge = try #require(WatchFaceBuilder.badge(earned: earned, streak: 7, today: Self.today))
+
+        #expect(badge == WatchFaceBadge(title: "Recorde da meia", day: Self.today.iso, streak: 7))
+        #expect(WatchFaceBuilder.badge(earned: earned, streak: 0, today: Self.today)?.streak == nil)
+        #expect(WatchFaceBuilder.badge(earned: earned, streak: 7, today: Self.today.adding(days: 1)) == nil)
+        #expect(WatchFaceBuilder.badge(earned: [], streak: 7, today: Self.today) == nil)
+    }
+
+    @Test func faceWithOnlyTheBadgeIsSent() throws {
+        let context = ModelContext(try TrainingSchema.container(inMemory: true))
+        let badge = WatchFaceBadge(title: "Longão 20 km", day: Self.today.iso, streak: 3)
+
+        let face = WatchFaceBuilder.face(context: context, summary: .empty, today: Self.today, planned: [], weeklyGoalKm: 0, badge: badge)
+
+        #expect(face?.badge == badge)
+    }
 }

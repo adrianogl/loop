@@ -32,6 +32,8 @@ class FaceData {
     var showsNextWeek = true;
     var showsSeconds = true;
     var showsWeather = true;
+    var badgeTitle = null;
+    var badgeStreak = null;
 
     function initialize() {
     }
@@ -91,6 +93,22 @@ class FaceData {
         readNextEvent(face[ReadinessBridge.EVENTS]);
         readTraining(face, isToday);
         readLayout(face[ReadinessBridge.LAYOUT]);
+        readBadge(face[ReadinessBridge.BADGE], today);
+    }
+
+    private function readBadge(badge, today) {
+        badgeTitle = null;
+        badgeStreak = null;
+        if (!(badge instanceof Dictionary)) {
+            return;
+        }
+        var day = badge[ReadinessBridge.BADGE_DAY];
+        if (!(day instanceof String) || !day.equals(today)) {
+            return;
+        }
+        badgeTitle = text(badge[ReadinessBridge.BADGE_TITLE]);
+        var streak = number(badge[ReadinessBridge.BADGE_STREAK]);
+        badgeStreak = streak != null && streak > 0 ? streak.toNumber() : null;
     }
 
     private function readTraining(face, isToday) {

@@ -27,6 +27,8 @@ Mais › Relógio › Mostrador, no app, manda o `layout` junto com a face. Sem 
 
 Os dados da prova (`raceName`, `raceDay`, `raceGoal`, `racePrediction`) e o `workout` já vinham na face; o mostrador passa a lê-los. Prova que já passou mostra "--". O modo sempre ligado segue o mesmo rodapé.
 
+No dia em que a pessoa ganha um selo do bloco, o app manda o `badge` na face (`title`, `day` e `streak`, a sequência de semanas no plano) e republica o mostrador assim que a gamificação registra o selo. Quando o `day` do selo é hoje no relógio, o rodapé troca a escolha (Agenda, Treino ou Prova) pela comemoração: SELO NOVO em lima seguido de "· N SEMANAS NO PLANO" (ou "· N SEMANAS", ou nada, se não couber) e, embaixo, o nome do selo, cortado com reticências se passar da largura do rodapé. No dia seguinte o rodapé volta ao normal. O modo sempre ligado mostra o mesmo rodapé, com as cores apagadas. Sem o campo, nada muda.
+
 A prontidão ocupa o primeiro número, com o selo AI, e a cor segue a faixa: abaixo de 40 descanso, de 40 a 69 moderado, a partir de 70 forte. Os km planejados só aparecem se a nota for do dia.
 
 O app lê o Calendário do iPhone (Ajustes › Mostrador › Mostrar a agenda no relógio) e manda até 3 eventos dos próximos 7 dias, sem os de dia inteiro e os cancelados. O mostrador mostra o primeiro que ainda não começou: HOJE com quanto falta, AMANHÃ ou o dia da semana. O título desce de fonte e, se ainda não couber, é cortado na última palavra com reticências.

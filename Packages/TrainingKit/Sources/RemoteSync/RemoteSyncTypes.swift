@@ -123,6 +123,7 @@ public struct WatchFace: Codable, Equatable, Sendable {
     public var nextWeek: String?
     public var run: WatchFaceRun?
     public var layout: WatchFaceLayout?
+    public var badge: WatchFaceBadge?
 
     public init(
         vo2Delta: Double? = nil,
@@ -140,10 +141,12 @@ public struct WatchFace: Codable, Equatable, Sendable {
         trainingStatus: String? = nil,
         nextWeek: String? = nil,
         run: WatchFaceRun? = nil,
-        layout: WatchFaceLayout? = nil
+        layout: WatchFaceLayout? = nil,
+        badge: WatchFaceBadge? = nil
     ) {
         typealias C = RemoteSyncConstants
         self.run = run
+        self.badge = badge
         self.layout = layout == .standard ? nil : layout
         self.trainingStatus = trainingStatus.flatMap(Self.text)
         self.nextWeek = nextWeek.flatMap(Self.text)
@@ -202,6 +205,21 @@ public struct WatchFaceLayout: Codable, Equatable, Sendable {
         self.nextWeek = nextWeek
         self.seconds = seconds
         self.weather = weather
+    }
+}
+
+public struct WatchFaceBadge: Codable, Equatable, Sendable {
+    public var title: String
+    public var day: String
+    public var streak: Int?
+
+    public init?(title: String, day: String, streak: Int?) {
+        typealias C = RemoteSyncConstants
+        let trimmed = String(String.UnicodeScalarView(title.unicodeScalars.prefix(C.watchFaceBadgeTitleMaxLength)))
+        guard Day(iso: day) != nil, !trimmed.isEmpty, !trimmed.contains(where: \.isNewline) else { return nil }
+        self.title = trimmed
+        self.day = day
+        self.streak = streak.flatMap { $0 > 0 ? min($0, C.watchFaceBadgeStreakLimit) : nil }
     }
 }
 

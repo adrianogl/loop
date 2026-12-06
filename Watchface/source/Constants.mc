@@ -65,6 +65,11 @@ module Texts {
     const WORKOUT = "TREINO";
     const DAYS = "d";
     const SPACE = " ";
+    const NEW_BADGE = "SELO NOVO";
+    const WEEK_IN_PLAN = "SEMANA NO PLANO";
+    const WEEKS_IN_PLAN = "SEMANAS NO PLANO";
+    const WEEK = "SEMANA";
+    const WEEKS = "SEMANAS";
 }
 
 module FaceLayout {
@@ -110,6 +115,10 @@ module ReadinessBridge {
     const LAYOUT_NEXT_WEEK = "nextWeek";
     const LAYOUT_SECONDS = "seconds";
     const LAYOUT_WEATHER = "weather";
+    const BADGE = "badge";
+    const BADGE_TITLE = "title";
+    const BADGE_DAY = "day";
+    const BADGE_STREAK = "streak";
     const UNAUTHORIZED = 401;
     const NOT_FOUND = 404;
 }

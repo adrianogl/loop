@@ -9,7 +9,7 @@ import TrainingCore
 enum WatchFaceBuilder {
     private typealias C = WatchFaceConstants
 
-    static func face(context: ModelContext, summary: TodaySummary, today: Day, planned: [PlannedWorkout], weeklyGoalKm: Int, weather: [HourlyWeather] = [], events: [WatchEvent]? = nil, trainingStatus: String? = nil, nextWeek: String? = nil, run: WatchFaceRun? = nil, sendsDoneKm: Bool = true, layout: WatchFaceLayout = .standard) -> WatchFace? {
+    static func face(context: ModelContext, summary: TodaySummary, today: Day, planned: [PlannedWorkout], weeklyGoalKm: Int, weather: [HourlyWeather] = [], events: [WatchEvent]? = nil, trainingStatus: String? = nil, nextWeek: String? = nil, run: WatchFaceRun? = nil, sendsDoneKm: Bool = true, layout: WatchFaceLayout = .standard, badge: WatchFaceBadge? = nil) -> WatchFace? {
         let race = try? targetRace(in: context, today: today)
         let goal = race == nil ? goalLine(goalSnapshots: (try? goalSnapshots(context: context, today: today)) ?? [], today: today) : nil
         let todayPlan = planned.first { $0.day == today.iso }
@@ -34,7 +34,8 @@ enum WatchFaceBuilder {
             trainingStatus: trainingStatus,
             nextWeek: nextWeek,
             run: run,
-            layout: layout
+            layout: layout,
+            badge: badge
         )
         var withoutDone = face
         withoutDone.weekDoneKm = nil
@@ -57,6 +58,12 @@ enum WatchFaceBuilder {
         return WatchFaceRun(
             day: result.day, label: result.label, total: result.total, steps: result.steps.map(\.row), ring: result.ring.map(\.row), heat: []
         )
+    }
+
+    static func badge(earned: [PlanBadgeEarned], streak: Int, today: Day) -> WatchFaceBadge? {
+        let todays = earned.filter { $0.day == today }.enumerated()
+        guard let latest = todays.max(by: { ($0.element.activityId ?? 0, $0.offset) < ($1.element.activityId ?? 0, $1.offset) })?.element else { return nil }
+        return WatchFaceBadge(title: latest.title, day: today.iso, streak: streak)
     }
 
     static func goalLine(goalSnapshots: [GoalSnapshot], today: Day) -> WatchGoalLine? {

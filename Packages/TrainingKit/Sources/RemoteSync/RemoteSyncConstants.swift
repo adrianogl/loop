@@ -22,6 +22,8 @@ enum RemoteSyncConstants {
     static let watchFaceRaceSecondsLimit = 2 * 24 * 60 * 60
     static let watchFaceMaxEvents = 3
     static let watchFaceEventStartLimit = 4_102_444_800
+    static let watchFaceBadgeTitleMaxLength = 32
+    static let watchFaceBadgeStreakLimit = 520
     static let watchRunVersion = 1
     static let watchRunMaxSteps = 80
     static let watchRunMaxRing = 40

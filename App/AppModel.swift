@@ -201,6 +201,7 @@ import WorkoutAnalysis
             self.trainer.scheduleNoticeRefresh()
             Task { await self.republishWatchReadiness() }
         }
+        gamification.onBadgeToday = { [weak self] in Task { await self?.republishWatchReadiness() } }
         trainer.onPlanChangeEmail = { [weak self] in Task { await self?.sendPendingPlanChangeEmails() } }
         NotificationCenter.default.addObserver(forName: WatchLinkConstants.needPlansNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
@@ -547,10 +548,12 @@ import WorkoutAnalysis
         )
         let sendsDoneKm = week.watchNeedsWeekDoneKm
         let layout = WatchFaceLayoutStore(defaults: scope.defaults).layout()
+        let gamification = GamificationStore(defaults: scope.defaults)
+        let badge = WatchFaceBuilder.badge(earned: gamification.badges(), streak: PlanStreak.summary(gamification.weeks()).current, today: day)
         readiness.face = await Task.detached(priority: .utility) {
             WatchFaceBuilder.face(
                 context: ModelContext(container), summary: summary, today: day, planned: planned, weeklyGoalKm: weeklyGoal,
-                weather: forecast, events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run, sendsDoneKm: sendsDoneKm, layout: layout
+                weather: forecast, events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run, sendsDoneKm: sendsDoneKm, layout: layout, badge: badge
             )
         }.value
         guard readiness.score != nil || readiness.face != nil else { return }

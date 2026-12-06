@@ -1,5 +1,7 @@
 import {
   FACE_LAYOUT_FOOTERS,
+  FACE_MAX_BADGE_STREAK,
+  FACE_MAX_BADGE_TITLE_LENGTH,
   FACE_LAYOUT_MIDDLES,
   FACE_MAX_EVENT_START,
   FACE_MAX_EVENTS,
@@ -43,7 +45,7 @@ import {
   WATCH_TOKEN_HASH_PATTERN,
 } from './constants.js'
 import { plainPayloadError } from './recordPayload.js'
-import type { BodyParseResult, IncomingRecord, ParseResult, Readiness, RecordFormat, RecordKind, WatchEvent, WatchFace, WatchFaceLayout, WatchRun } from './types.js'
+import type { BodyParseResult, IncomingRecord, ParseResult, Readiness, RecordFormat, RecordKind, WatchEvent, WatchFace, WatchFaceBadge, WatchFaceLayout, WatchRun } from './types.js'
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -238,9 +240,13 @@ function isRows(value: unknown, max: number, fields: number, check: (row: unknow
 }
 
 function isLabel(value: unknown): value is string {
+  return isLabelOf(value, RUN_MAX_LABEL_LENGTH)
+}
+
+function isLabelOf(value: unknown, max: number): value is string {
   return typeof value === 'string'
     && [...value].length > 0
-    && [...value].length <= RUN_MAX_LABEL_LENGTH
+    && [...value].length <= max
     && !/[\r\n]/.test(value)
 }
 
@@ -288,6 +294,16 @@ function knownLayout(layout: WatchFaceLayout): WatchFaceLayout {
   return { middle, footer, nextWeek, seconds, weather }
 }
 
+function parseBadge(value: unknown): WatchFaceBadge | undefined {
+  if (!isObject(value) || !isDay(value.day) || !isLabelOf(value.title, FACE_MAX_BADGE_TITLE_LENGTH)) {
+    return undefined
+  }
+  if (value.streak !== undefined && !isIntegerIn(value.streak, 1, FACE_MAX_BADGE_STREAK)) {
+    return undefined
+  }
+  return { title: value.title, day: value.day, ...(value.streak === undefined ? {} : { streak: value.streak }) }
+}
+
 function parseFace(value: unknown): WatchFace | undefined {
   if (!isObject(value)) {
     return undefined
@@ -322,6 +338,10 @@ function parseFace(value: unknown): WatchFace | undefined {
   }
   if (isRun(value.run)) {
     face.run = value.run
+  }
+  const badge = parseBadge(value.badge)
+  if (badge !== undefined) {
+    face.badge = badge
   }
   return face as WatchFace
 }

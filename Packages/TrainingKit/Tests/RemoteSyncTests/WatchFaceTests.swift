@@ -67,6 +67,29 @@ import Testing
         #expect(layout["nextWeek"] as? Bool == false)
     }
 
+    @Test func badgeIsSentWithTitleDayAndStreak() throws {
+        let badge = try #require(WatchFaceBadge(title: "Longão 20 km", day: "2026-12-06", streak: 7))
+        let sent = try JSONEncoder().encode(WatchFace(badge: badge))
+        let object = try #require(JSONSerialization.jsonObject(with: sent) as? [String: Any])
+        let body = try #require(object["badge"] as? [String: Any])
+
+        #expect(body["title"] as? String == "Longão 20 km")
+        #expect(body["day"] as? String == "2026-12-06")
+        #expect(body["streak"] as? Int == 7)
+        #expect(!String(decoding: try JSONEncoder().encode(WatchFace(weekPlannedKm: 50)), as: UTF8.self).contains("badge"))
+    }
+
+    @Test func badgeClampsToServerLimits() {
+        let long = WatchFaceBadge(title: String(repeating: "é", count: 40), day: "2026-12-06", streak: 900)
+
+        #expect(long?.title.unicodeScalars.count == 32)
+        #expect(long?.streak == 520)
+        #expect(WatchFaceBadge(title: "Longão", day: "2026-12-06", streak: 0)?.streak == nil)
+        #expect(WatchFaceBadge(title: "", day: "2026-12-06", streak: 3) == nil)
+        #expect(WatchFaceBadge(title: "Longão\n20 km", day: "2026-12-06", streak: 3) == nil)
+        #expect(WatchFaceBadge(title: "Longão", day: "2026-02-30", streak: 3) == nil)
+    }
+
     @Test func readinessWithoutFaceOmitsKey() throws {
         let body = try String(decoding: JSONEncoder().encode(WatchReadiness(day: "2026-11-13", score: 62, verdict: "Moderado")), as: UTF8.self)
 

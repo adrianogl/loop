@@ -49,6 +49,8 @@ O `face` do `PUT /api/v1/watch/readiness` aceita `weekDoneKm` e `weekPlannedKm` 
 
 O `face` aceita também `layout`, as escolhas de Mais › Relógio › Mostrador: `{"middle":"vo2"|"race"|"workout","footer":"agenda"|"workout"|"race","nextWeek":bool,"seconds":bool,"weather":bool}`, com as cinco chaves obrigatórias. Chave a mais é ignorada e não é gravada; valor fora disso responde 400 `invalid_face`. O app só manda `layout` quando a escolha não é o padrão (VO2, agenda, tudo ligado), e o `GET` devolve o campo como veio.
 
+O `face` aceita também `badge`, o selo do bloco ganho no dia, para o rodapé do mostrador comemorar: `{"title","day","streak"}`. `title` tem de 1 a 32 caracteres, sem CR nem LF; `day` é `yyyy-MM-dd`; `streak` é opcional, inteiro de 1 a 520, a sequência de semanas no plano. Chave a mais é ignorada. Um `badge` fora desses limites é descartado sozinho, como o `run`: o resto do `face` é gravado e a resposta continua 204. O `GET` devolve o campo como veio, e o relógio só mostra o selo quando `day` é hoje.
+
 O token do relógio tem o mesmo formato da chave de conta e o servidor guarda só o `sha256` dele em `watch_tokens`. A troca roda numa transação com `pg_advisory_xact_lock(hashtext('watch_token:' || account_id))`, então duas trocas simultâneas deixam um token só. O `GET` do relógio, chamado a cada 15 minutos, resolve token, nota e `request_log` numa única query. Apagar a conta apaga token e nota em cascata.
 
 O push roda numa transação que começa com `pg_advisory_xact_lock(hashtext(account_id))`. Pushes da mesma conta ficam em série, então os `seq` de uma conta aparecem na ordem do commit e o pull nunca passa o cursor por cima de um `seq` menor ainda não commitado.

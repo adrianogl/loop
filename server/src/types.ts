@@ -78,6 +78,12 @@ export interface WatchFaceLayout {
   weather: boolean
 }
 
+export interface WatchFaceBadge {
+  title: string
+  day: string
+  streak?: number
+}
+
 export interface WatchFace {
   vo2Delta?: number
   weekPlannedKm?: number
@@ -95,6 +101,7 @@ export interface WatchFace {
   events?: WatchEvent[]
   run?: WatchRun
   layout?: WatchFaceLayout
+  badge?: WatchFaceBadge
 }
 
 export interface Readiness {
