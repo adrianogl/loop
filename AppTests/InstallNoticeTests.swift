@@ -28,7 +28,7 @@ import Testing
         #expect(event == .updated(version: "1.26.0", notes: ["Avisa quando instala", "Abre a prontidão pela notificação", "Três"]))
         #expect(await scheduler.delivered == [InstallNoticeConstants.notificationId])
         let header = await scheduler.headers[InstallNoticeConstants.notificationId]
-        #expect(header?.title == "trAIning 1.26.0 instalado")
+        #expect(header?.title == "loop 1.26.0 instalado")
         #expect(header?.link == "training://mais/sobre")
         #expect(await scheduler.scheduled[InstallNoticeConstants.notificationId]?.text == "Novidades: Avisa quando instala. Abre a prontidão pela notificação. Três.")
     }

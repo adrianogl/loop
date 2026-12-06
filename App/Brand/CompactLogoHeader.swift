@@ -7,7 +7,7 @@ struct CompactLogoHeader: View {
     var body: some View {
         if sizeClass != .regular {
             HStack(alignment: .center, spacing: DSSpacing.s2) {
-                Logo(showsTagline: true, showsIconPlaceholder: refresh?.hidesLogo ?? false)
+                Logo(showsTagline: true, showsIconPlaceholder: refresh?.hidesLogo ?? false, isIntroLanding: true)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(BrandRefreshConstants.space)) } action: { frame in
                         refresh?.recordHeader(frame)
                     }

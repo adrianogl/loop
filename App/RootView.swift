@@ -97,7 +97,7 @@ struct RootView: View {
             .navigationTitle("")
             .safeAreaInset(edge: .top) {
                 HStack(alignment: .center, spacing: DSSpacing.s2) {
-                    Logo(showsTagline: true)
+                    Logo(showsTagline: true, isIntroLanding: true)
                     Spacer(minLength: 0)
                     NoticeBellButton()
                 }

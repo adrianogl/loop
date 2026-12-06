@@ -1,5 +1,5 @@
 <strings>
-    <string id="AppName">trAIning</string>
+    <string id="AppName">loop</string>
     <string id="WatchTokenTitle">Token do relógio</string>
-    <string id="WatchTokenPrompt">Gere no app trAIning em Ajustes › Sincronização › Relógio e cole aqui</string>
+    <string id="WatchTokenPrompt">Gere no app loop em Ajustes › Sincronização › Relógio e cole aqui</string>
 </strings>

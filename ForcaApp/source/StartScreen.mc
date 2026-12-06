@@ -21,6 +21,6 @@ module StartScreen {
         var cx = dc.getWidth() / 2;
         var h = dc.getHeight();
         Draw.text(dc, cx, h * 0.40, Fonts.BODY, Palette.TXT, "Sem treino salvo");
-        Draw.text(dc, cx, h * 0.55, Fonts.LABEL, Palette.DIM, "abra o trAIning no iPhone");
+        Draw.text(dc, cx, h * 0.55, Fonts.LABEL, Palette.DIM, "abra o loop no iPhone");
     }
 }

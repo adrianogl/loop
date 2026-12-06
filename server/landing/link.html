@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>trAIning</title>
+<title>loop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap">
@@ -24,8 +24,9 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.55; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
 main { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 18px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 15px; text-decoration: none; letter-spacing: 0.08em; }
-.brand svg { width: 34px; height: 34px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 15px; text-decoration: none; }
+.brand > svg { width: 34px; height: 34px; }
+.word .o { height: .54em; width: auto; vertical-align: baseline; margin: 0 .02em; }
 .brand b { color: var(--lime); }
 h1 { font-family: var(--display); font-stretch: 118%; font-weight: 800; font-size: 34px; line-height: 1.02; margin: 12px 0 0; text-wrap: balance; }
 p { margin: 0; color: var(--dim); }
@@ -35,18 +36,18 @@ p { margin: 0; color: var(--dim); }
 </head>
 <body>
 <main>
-  <a class="brand" href="/"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/><circle cx="76" cy="31" r="5" fill="#E8ECEF"/></svg><span>TR<b>AI</b>NING</span></a>
+  <a class="brand" href="/"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/><circle cx="76" cy="31" r="5" fill="#E8ECEF"/></svg><span class="word">l<svg class="o" viewBox="12 23 76 54" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/></svg>op</span></a>
   <h1 id="title">Seu convite está aqui</h1>
-  <p id="text">Toque no botão para criar a conta no app trAIning deste aparelho.</p>
+  <p id="text">Toque no botão para criar a conta no app loop deste aparelho.</p>
   <a class="open" id="open" href="training://">Abrir no app</a>
-  <p class="note">No computador ou sem o app? Abra este e-mail no iPhone ou iPad que tem o trAIning instalado.</p>
+  <p class="note">No computador ou sem o app? Abra este e-mail no iPhone ou iPad que tem o loop instalado.</p>
 </main>
 <script>
 (function () {
   var pages = {
-    convite: ['Seu convite está aqui', 'Toque no botão para criar a conta no app trAIning deste aparelho.'],
-    confirmar: ['Confirme seu e-mail', 'Toque no botão para confirmar o e-mail no app trAIning.'],
-    'redefinir-senha': ['Crie uma nova senha', 'Toque no botão para escolher a nova senha no app trAIning. O link vale por 30 minutos.'],
+    convite: ['Seu convite está aqui', 'Toque no botão para criar a conta no app loop deste aparelho.'],
+    confirmar: ['Confirme seu e-mail', 'Toque no botão para confirmar o e-mail no app loop.'],
+    'redefinir-senha': ['Crie uma nova senha', 'Toque no botão para escolher a nova senha no app loop. O link vale por 30 minutos.'],
     convites: ['Pedidos de convite', 'Toque no botão para abrir os Ajustes do app. Os pedidos ficam em Convites.']
   };
   var targets = { convites: 'ajustes' };

@@ -4,7 +4,6 @@ struct SessionRootView: View {
     let session: AppSession
     @Environment(\.scenePhase) private var scenePhase
     @State private var showsIntro = ProcessInfo.processInfo.environment[AppConstants.testHostEnvironmentVariable] == nil && IntroPolicy.shows()
-    @State private var introSnapshot = IntroSnapshot.load()
 
     var body: some View {
         Group {
@@ -23,7 +22,7 @@ struct SessionRootView: View {
         }
         .overlay {
             if showsIntro {
-                IntroView(snapshot: introSnapshot, onFinish: finishIntro).transition(.opacity)
+                IntroView(onFinish: finishIntro).transition(.opacity)
             }
         }
         .onOpenURL { url in

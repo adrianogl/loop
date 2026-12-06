@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>trAIning · app de corrida para Garmin e Apple Watch</title>
+<title>loop · app de corrida para Garmin e Apple Watch</title>
 <meta name="description" content="App de corrida para iPhone e iPad. Lê sono, HRV e treinos do Garmin ou do Apple Watch e calcula a prontidão do dia, um plano até a prova com força e a previsão de prova. Gratuito, por convite.">
 <meta name="theme-color" content="#0d1014">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://training.aglv.dev/">
-<meta property="og:title" content="trAIning · app de corrida para Garmin e Apple Watch">
+<meta property="og:title" content="loop · app de corrida para Garmin e Apple Watch">
 <meta property="og:description" content="Prontidão do dia, plano até a prova com força, análise de cada treino e previsão de prova. Gratuito, por convite.">
 <meta property="og:image" content="https://training.aglv.dev/og.png">
 <meta property="og:locale" content="pt_BR">
@@ -52,7 +52,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .nav { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 15px; }
-.brand .word { letter-spacing: 0.08em; }
+.brand .word { letter-spacing: 0; }
+.word .o { height: .54em; width: auto; vertical-align: baseline; margin: 0 .02em; }
 .brand b { color: var(--lime); font-weight: 800; }
 .mark { width: 30px; height: 30px; border-radius: 9px; border: 1px solid #5e7a1e; background: var(--lime-deep); color: var(--lime); display: grid; place-items: center; font-size: 12px; letter-spacing: 0; }
 .nav-cta { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--lime); color: #0b0d0a; font-weight: 700; font-size: 14px; }
@@ -587,8 +588,8 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 <body>
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#topo" aria-label="trAIning, início"><span class="mark"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/><circle cx="76" cy="31" r="5" fill="#E8ECEF"/></svg></span><span class="word">TR<b>AI</b>NING</span></a>
-    <div class="nav-actions"><nav class="social" aria-label="Contato"><a href="https://wa.me/5531994950997?text=Oi%2C%20Adriano!%20Vi%20o%20trAIning%20e%20queria%20saber%20mais." target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path><path d="M9.5 9.5c0 2.5 2.5 5 5 5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"></path></svg></a><a href="https://instagram.com/adriano_gl" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"></rect><circle cx="12" cy="12" r="3.5"></circle><circle cx="17" cy="7" r="0.6" fill="currentColor"></circle></svg></a><a href="https://www.linkedin.com/in/adrianogl" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M8 11v5M8 8v.01M12 16v-5M12 13c0-1.5 1-2 2-2s2 .5 2 2v3"></path></svg></a><a href="https://github.com/adrianogl" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg></a></nav><a class="nav-cta" href="#pedir">Pedir convite</a></div>
+    <a class="brand" href="#topo" aria-label="loop, início"><span class="mark"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/><circle cx="76" cy="31" r="5" fill="#E8ECEF"/></svg></span><span class="word">l<svg class="o" viewBox="12 23 76 54" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/></svg>op</span></a>
+    <div class="nav-actions"><nav class="social" aria-label="Contato"><a href="https://wa.me/5531994950997?text=Oi%2C%20Adriano!%20Vi%20o%20loop%20e%20queria%20saber%20mais." target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path><path d="M9.5 9.5c0 2.5 2.5 5 5 5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"></path></svg></a><a href="https://instagram.com/adriano_gl" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"></rect><circle cx="12" cy="12" r="3.5"></circle><circle cx="17" cy="7" r="0.6" fill="currentColor"></circle></svg></a><a href="https://www.linkedin.com/in/adrianogl" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M8 11v5M8 8v.01M12 16v-5M12 13c0-1.5 1-2 2-2s2 .5 2 2v3"></path></svg></a><a href="https://github.com/adrianogl" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg></a></nav><a class="nav-cta" href="#pedir">Pedir convite</a></div>
   </div>
 </header>
 
@@ -600,8 +601,8 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
         <div>
           <div class="tags"><span class="free-pill">100% gratuito</span><span class="tag"><i></i>Projeto pessoal · acesso por convite</span></div>
           <p class="eyebrow">Garmin · Apple Watch · iPhone · iPad</p>
-          <h1 id="hero-title" class="display">Inteligência do pulso à <em>linha de chegada</em>.</h1>
-          <p class="lede">O trAIning lê o seu sono, o HRV e cada treino do Garmin ou do Apple Watch e diz o que fazer hoje, como a prova vai sair e se você está evoluindo.</p>
+          <h1 id="hero-title" class="display">Treina. Analisa. <em>Ajusta.</em></h1>
+          <p class="lede">O loop lê o seu sono, o HRV e cada treino do Garmin ou do Apple Watch e diz o que fazer hoje, como a prova vai sair e se você está evoluindo.</p>
           <div class="hero-actions">
             <a class="btn btn-lime" href="#pedir">Pedir convite</a>
           </div>
@@ -828,7 +829,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
               <source srcset="relogio/970-marfim.webp" media="(prefers-color-scheme: light)">
               <img src="relogio/970-cinza.webp" alt="" width="760" height="1063" decoding="async" onerror="this.closest('.watch').classList.add('no-photo')">
             </picture>
-            <svg viewBox="0 0 600 900" role="img" aria-label="Relógio com o mostrador do trAIning">
+            <svg viewBox="0 0 600 900" role="img" aria-label="Relógio com o mostrador do loop">
               <defs>
                 <linearGradient id="strapH" x1="0" x2="1"><stop offset="0" stop-color="#08090a"/><stop offset=".08" stop-color="#17181a"/><stop offset=".5" stop-color="#202225"/><stop offset=".92" stop-color="#17181a"/><stop offset="1" stop-color="#08090a"/></linearGradient>
                 <linearGradient id="strapV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
@@ -1126,7 +1127,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
         <div class="formats"><span>Rota animada</span><span>Série de tiros</span><span>Evolução</span><span>Recorde</span><span>Cartão</span><span>GIF e MP4</span></div>
       </div>
       <div class="share-card" aria-hidden="true">
-        <div class="brand" style="position: relative; font-size: 12px"><span class="mark" style="width: 24px; height: 24px"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/><circle cx="76" cy="31" r="5" fill="#E8ECEF"/></svg></span><span class="word">TR<b>AI</b>NING</span></div>
+        <div class="brand" style="position: relative; font-size: 12px"><span class="mark" style="width: 24px; height: 24px"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/><circle cx="76" cy="31" r="5" fill="#E8ECEF"/></svg></span><span class="word">l<svg class="o" viewBox="12 23 76 54" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/></svg>op</span></div>
         <svg viewBox="0 0 300 300"><defs><linearGradient id="pace" x1="0" x2="1"><stop offset="0" stop-color="#7fb2ff"></stop><stop offset=".5" stop-color="#c8f05a"></stop><stop offset="1" stop-color="#ff8a4c"></stop></linearGradient></defs><path class="route" d="M40 250 C 20 200, 60 170, 50 130 S 70 50, 130 40 S 230 30, 250 80 S 230 160, 270 190 S 240 270, 170 260 S 90 280, 40 250" fill="none" stroke="url(#pace)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
         <div class="share-stats"><div>DISTÂNCIA<b>16,0 km</b></div><div>PACE<b>5:21</b></div><div>TEMPO<b>1:25:36</b></div></div>
       </div>
@@ -1195,7 +1196,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
       <div>
         <p class="eyebrow">Sobre o projeto</p>
         <h2 id="about-title" class="display">Feito para o meu treino. Aberto a alguns amigos.</h2>
-        <p class="lede">O trAIning começou como a ferramenta que eu queria para correr com a Garmin. Hoje uso todo dia e abro para poucas pessoas, por convite.</p>
+        <p class="lede">O loop começou como a ferramenta que eu queria para correr com a Garmin. Hoje uso todo dia e abro para poucas pessoas, por convite.</p>
       </div>
       <ul class="facts">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l4 4 10-10"></path></svg><span><b>Não é um produto comercial.</b> Sem plano pago, sem anúncio e sem cobrança.</span></li>
@@ -1215,7 +1216,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
         <h2 id="contact-title" class="display">Dúvida, ideia ou só quer trocar sobre corrida?</h2>
       </div>
       <div class="contact-grid">
-        <a class="contact-card whatsapp" href="https://wa.me/5531994950997?text=Oi%2C%20Adriano!%20Vi%20o%20trAIning%20e%20queria%20saber%20mais." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path><path d="M9.5 9.5c0 2.5 2.5 5 5 5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"></path></svg><b>WhatsApp</b><span>(31) 99495-0997</span><em>Respondo por mensagem</em></a>
+        <a class="contact-card whatsapp" href="https://wa.me/5531994950997?text=Oi%2C%20Adriano!%20Vi%20o%20loop%20e%20queria%20saber%20mais." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path><path d="M9.5 9.5c0 2.5 2.5 5 5 5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"></path></svg><b>WhatsApp</b><span>(31) 99495-0997</span><em>Respondo por mensagem</em></a>
         <a class="contact-card" href="https://instagram.com/adriano_gl" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"></rect><circle cx="12" cy="12" r="3.5"></circle><circle cx="17" cy="7" r="0.6" fill="currentColor"></circle></svg><b>Instagram</b><span>@adriano_gl</span><em>Treinos e provas</em></a>
         <a class="contact-card" href="https://www.linkedin.com/in/adrianogl" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M8 11v5M8 8v.01M12 16v-5M12 13c0-1.5 1-2 2-2s2 .5 2 2v3"></path></svg><b>LinkedIn</b><span>/in/adrianogl</span><em>Trabalho e projetos</em></a>
         <a class="contact-card" href="https://github.com/adrianogl" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg><b>GitHub</b><span>adrianogl</span><em>Código e outros projetos</em></a>
@@ -1266,7 +1267,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 </main>
 
 <footer>
-  <div class="wrap"><span>trAIning · projeto pessoal e gratuito de Adriano Gonçalves</span><span class="footer-links"><a href="https://wa.me/5531994950997?text=Oi%2C%20Adriano!%20Vi%20o%20trAIning%20e%20queria%20saber%20mais." target="_blank" rel="noopener">WhatsApp</a><a href="https://instagram.com/adriano_gl" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/in/adrianogl" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/adrianogl" target="_blank" rel="noopener">GitHub</a></span><span class="footer-note">Os números nas telas desta página são exemplos.</span></div>
+  <div class="wrap"><span>loop · projeto pessoal e gratuito de Adriano Gonçalves</span><span class="footer-links"><a href="https://wa.me/5531994950997?text=Oi%2C%20Adriano!%20Vi%20o%20loop%20e%20queria%20saber%20mais." target="_blank" rel="noopener">WhatsApp</a><a href="https://instagram.com/adriano_gl" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/in/adrianogl" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/adrianogl" target="_blank" rel="noopener">GitHub</a></span><span class="footer-note">Os números nas telas desta página são exemplos.</span></div>
 </footer>
 
 <script>

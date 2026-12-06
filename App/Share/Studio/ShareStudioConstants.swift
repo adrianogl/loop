@@ -33,9 +33,9 @@ enum ShareStudioConstants {
     static let gifScale: CGFloat = 1.5
     static let videoScale: CGFloat = 3
     static let imageScale: CGFloat = 3
-    static let gifFileName = "trAIning.gif"
-    static let videoFileName = "trAIning.mp4"
-    static let imageFileName = "trAIning.png"
+    static let gifFileName = "loop.gif"
+    static let videoFileName = "loop.mp4"
+    static let imageFileName = "loop.png"
 
     static let formatTitles: [ShareFormat: String] = [
         .animatedRoute: "Percurso animado",

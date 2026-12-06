@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">
-    <img alt="trAIning — Inteligência do pulso à linha de chegada." src="docs/assets/logo-dark.svg" width="480">
+    <img alt="loop — Treina. Analisa. Ajusta." src="docs/assets/logo-dark.svg" width="480">
   </picture>
 </p>
 
@@ -36,7 +36,7 @@
   <img alt="Hoje no iPad e no iPhone e o mostrador no Garmin, com números de exemplo" src="docs/assets/cover.png" width="100%">
 </p>
 
-App nativo de iPhone e iPad para corrida. Lê sono, HRV e treinos do Garmin ou do Apple Watch e calcula no aparelho a prontidão do dia, a análise de cada treino, a evolução, a previsão de prova e um plano com corrida e força. O que o app faz para quem usa está na landing, em [training.aglv.dev](https://training.aglv.dev). Este README é para quem vai rodar ou mexer no código.
+O loop é um app nativo de iPhone e iPad para corrida. Lê sono, HRV e treinos do Garmin ou do Apple Watch e calcula no aparelho a prontidão do dia, a análise de cada treino, a evolução, a previsão de prova e um plano com corrida e força. O que o app faz para quem usa está na landing, em [training.aglv.dev](https://training.aglv.dev). Este README é para quem vai rodar ou mexer no código.
 
 Versão atual: `1.77.0` (ver [Versão](#versão)).
 
@@ -257,7 +257,7 @@ O app lê `versao.json` do servidor ao abrir (no máximo a cada 6 horas) e no re
 
 ### Aviso de versão instalada
 
-Ao abrir, inclusive em segundo plano logo depois da instalação, o app compara a versão com a última que rodou no aparelho. Versão nova gera a notificação "trAIning X instalado" com as notas e abre Mais › Sobre. As notas vêm do `versao.json` embutido no build, então aparecem mesmo que o app ainda não tenha baixado o arquivo do servidor. Mesma versão com perfil de validade mais longa gera "Instalação renovada". Na mesma passada, o app cancela o aviso de versão disponível e recalcula os avisos de validade, que antes continuavam chegando depois da instalação. Se o app só perceber a troca quando for aberto na tela, o Hoje mostra um cartão verde com as novidades até o fim do dia.
+Ao abrir, inclusive em segundo plano logo depois da instalação, o app compara a versão com a última que rodou no aparelho. Versão nova gera a notificação "loop X instalado" com as notas e abre Mais › Sobre. As notas vêm do `versao.json` embutido no build, então aparecem mesmo que o app ainda não tenha baixado o arquivo do servidor. Mesma versão com perfil de validade mais longa gera "Instalação renovada". Na mesma passada, o app cancela o aviso de versão disponível e recalcula os avisos de validade, que antes continuavam chegando depois da instalação. Se o app só perceber a troca quando for aberto na tela, o Hoje mostra um cartão verde com as novidades até o fim do dia.
 
 ### Notificações
 

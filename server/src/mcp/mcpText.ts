@@ -1,6 +1,6 @@
 export const MCP_TEXT = {
   instructions:
-    'Servidor de força do trAIning. Para montar treinos: chame contexto_forca, monte o JSON no formato pedido, chame validar_treinos até não haver erros e então salvar_treinos. Os treinos só entram no app depois que o atleta revisa e aplica.',
+    'Servidor de força do loop. Para montar treinos: chame contexto_forca, monte o JSON no formato pedido, chame validar_treinos até não haver erros e então salvar_treinos. Os treinos só entram no app depois que o atleta revisa e aplica.',
   contextDescription: 'Lê o contexto de força do atleta (dias de força, MFIT, corrida, prontidão, dor, cargas, catálogo, regras) e o formato da resposta.',
   validateDescription: 'Valida um JSON de treinos de força com as regras do app. Devolve, por dia, erros (bloqueiam o dia) e avisos.',
   saveDescription: 'Valida e salva o JSON de treinos de força para o atleta revisar e aplicar no app. Substitui o que foi salvo antes e ainda não aplicado.',

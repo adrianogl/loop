@@ -33,10 +33,10 @@ enum StravaConstants {
     static let formatName = "B · resumo curto"
     static let exampleTitle = "Exemplo"
     static let example = "VO2 máx | 5 × 1 km @ 3:48/km · nota 88\nMelhor VO2 das últimas 6 semanas: 5 s/km mais rápido que em 15/10.\nvia https://training.aglv.dev"
-    static let footer = "O trAIning acrescenta o resumo ao fim da descrição da corrida no Strava, depois que a nota fica pronta. Se você editar o texto dele no Strava, ele não mexe mais."
+    static let footer = "O loop acrescenta o resumo ao fim da descrição da corrida no Strava, depois que a nota fica pronta. Se você editar o texto dele no Strava, ele não mexe mais."
     static let unavailable = "O Strava ainda não está configurado no servidor."
     static let connectFailed = "Não conectou ao Strava. Tente de novo."
-    static let connectDenied = "Você não autorizou o acesso. O trAIning precisa ler e escrever nas suas atividades."
+    static let connectDenied = "Você não autorizou o acesso. O loop precisa ler e escrever nas suas atividades."
     static let connectScope = "Marque as duas permissões na tela do Strava para conectar."
     static let statusFailed = "Não consegui consultar o Strava agora."
 

@@ -34,7 +34,7 @@ enum ClaudeText {
     static let mcpGenerateFailed = "Não deu para gerar o token. Confira a conexão e tente de novo."
     static let mcpRevokeFailed = "Não deu para revogar o token. Confira a conexão e tente de novo."
     static let settingsTitle = "Claude"
-    static let settingsIntro = "Deixa o Claude Desktop ou o Claude Code montarem seus treinos de força direto no trAIning. Você revisa e aplica no app."
+    static let settingsIntro = "Deixa o Claude Desktop ou o Claude Code montarem seus treinos de força direto no loop. Você revisa e aplica no app."
     static let generateToken = "Gerar token"
     static let regenerateToken = "Gerar outro token"
     static let revokeToken = "Revogar"

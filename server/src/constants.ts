@@ -92,10 +92,10 @@ export const GARMIN_CATALOG = {
 } as const
 export const VERIFY_PATH = '/confirmar'
 export const RESET_PATH = '/redefinir-senha'
-export const MAIL_VERIFY_SUBJECT = 'Confirme seu e-mail no trAIning'
-export const MAIL_RESET_SUBJECT = 'Redefinir a senha do trAIning'
-export const MAIL_VERIFY_TEXT = 'Para confirmar o e-mail da sua conta no trAIning, abra o link abaixo. Ele vale por 24 horas.'
-export const MAIL_RESET_TEXT = 'Para criar uma nova senha no trAIning, abra o link abaixo. Ele vale por 30 minutos. Se não foi você, ignore este e-mail.'
+export const MAIL_VERIFY_SUBJECT = 'Confirme seu e-mail no loop'
+export const MAIL_RESET_SUBJECT = 'Redefinir a senha do loop'
+export const MAIL_VERIFY_TEXT = 'Para confirmar o e-mail da sua conta no loop, abra o link abaixo. Ele vale por 24 horas.'
+export const MAIL_RESET_TEXT = 'Para criar uma nova senha no loop, abra o link abaixo. Ele vale por 30 minutos. Se não foi você, ignore este e-mail.'
 export const DATA_KEY_BYTES = 32
 export const CIPHER_ALGORITHM = 'aes-256-gcm'
 export const CIPHER_IV_BYTES = 12
@@ -144,12 +144,12 @@ export const INVITE_CHANNELS = ['email', 'whatsapp', 'link'] as const
 export const CLIENT_HEADER = 'x-training-client'
 export const APP_CLIENT = 'app'
 export const ACTIVE_WINDOW_DAYS = 7
-export const MAIL_INVITE_SUBJECT = 'Convite para o trAIning'
-export const MAIL_INSTALL_SUBJECT = 'Seu código de instalação do trAIning'
+export const MAIL_INVITE_SUBJECT = 'Convite para o loop'
+export const MAIL_INSTALL_SUBJECT = 'Seu código de instalação do loop'
 export const INVITE_MESSAGE = (name: string, inviter: string, link: string, installCode: string, installLink: string) =>
-  `Oi, ${name}! ${inviter} te convidou para o trAIning, que lê os dados da sua Garmin e mostra a prontidão do dia, a análise dos treinos e a previsão das provas. O app é só para iPhone.\n\n1. Instale o app pelo computador. Seu código de instalação: ${installCode}\n${installLink}\n\n2. Depois, crie sua conta no iPhone por este link (vale 7 dias):\n${link}`
+  `Oi, ${name}! ${inviter} te convidou para o loop, que lê os dados da sua Garmin e mostra a prontidão do dia, a análise dos treinos e a previsão das provas. O app é só para iPhone.\n\n1. Instale o app pelo computador. Seu código de instalação: ${installCode}\n${installLink}\n\n2. Depois, crie sua conta no iPhone por este link (vale 7 dias):\n${link}`
 export const INSTALL_MESSAGE = (name: string, installCode: string, installLink: string) =>
-  `Oi, ${name}! Seu código de instalação do trAIning é ${installCode}. Ele libera o download, inclusive das versões novas:\n${installLink}`
+  `Oi, ${name}! Seu código de instalação do loop é ${installCode}. Ele libera o download, inclusive das versões novas:\n${installLink}`
 
 export const GOALS = {
   kinds: ['time', 'continuousLong'],
@@ -167,7 +167,7 @@ export const INVITE_REQUEST = {
   maxPerIpPerHour: 3,
   maxPending: 100,
   honeypotField: 'website',
-  mailSubject: 'Novo pedido de convite no trAIning',
+  mailSubject: 'Novo pedido de convite no loop',
   watchNames: { garmin: 'Garmin', apple: 'Apple Watch', other: 'Outro relógio', none: 'Não usa relógio' } as Record<string, string>,
   adminPath: '/convites',
 } as const

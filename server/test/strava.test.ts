@@ -224,7 +224,7 @@ describe('escrever o resumo', () => {
     expect(fake.description).toBe(blockOne)
   })
 
-  it('substitui só o bloco do trAIning quando ninguém editou', async () => {
+  it('substitui só o bloco do loop quando ninguém editou', async () => {
     const { fake, fetcher } = stravaFake()
     fake.description = 'Treino leve'
     await connect(fetcher)

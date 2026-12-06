@@ -36,7 +36,6 @@ struct ReadinessHeroCard: View {
             } else if let breakdown = model.summary.readiness {
                 HStack(alignment: .center, spacing: 18) {
                     ScoreGauge(score: breakdown.score, size: sizeClass == .regular ? C.heroGaugeSize : C.compactGaugeSize)
-                        .introLandingTarget()
                     VStack(alignment: .leading, spacing: 6) {
                         Text(model.summary.verdict.flatMap { C.verdictPhrases[$0] } ?? "")
                             .font(.title3.weight(.semibold))
@@ -55,7 +54,6 @@ struct ReadinessHeroCard: View {
             } else if let score = model.fallbackScore {
                 HStack(alignment: .center, spacing: 18) {
                     ScoreGauge(score: score, size: sizeClass == .regular ? C.heroGaugeSize : C.compactGaugeSize)
-                        .introLandingTarget()
                     VStack(alignment: .leading, spacing: 6) {
                         Text(C.verdictPhrases[readinessVerdict(score: score)] ?? "")
                             .font(.title3.weight(.semibold))

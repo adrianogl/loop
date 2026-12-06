@@ -43,7 +43,7 @@ describe('pedido de convite', () => {
     expect(response.status).toBe(202)
     expect(stored[0]?.data_enc).not.toContain('marina')
     expect(sent).toHaveLength(1)
-    expect(sent[0]).toMatchObject({ to: 'admin@exemplo.com', subject: 'Novo pedido de convite no trAIning' })
+    expect(sent[0]).toMatchObject({ to: 'admin@exemplo.com', subject: 'Novo pedido de convite no loop' })
     expect(sent[0]?.text).toContain('Marina (marina@exemplo.com) pediu um convite.')
     expect(sent[0]?.text).toContain('Relógio: Garmin')
     expect(list.requests).toEqual([expect.objectContaining({ name: 'Marina', email: 'marina@exemplo.com', watch: 'garmin', message: 'Treino para a primeira meia' })])

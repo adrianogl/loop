@@ -1,4 +1,4 @@
-# Mostrador trAIning (Forerunner 965)
+# Mostrador loop (Forerunner 965)
 
 Mostrador Connect IQ com a identidade do app: foto de fundo em escala de cinza bem escura, logo e data, temperatura e umidade, bateria, hora em Archivo sólida e os segundos ao lado, prontidão com régua (descanso, moderado, forte), VO2max com a variação de 3 meses, km da semana com barra feito/planejado/meta e o próximo compromisso da agenda. No modo sempre ligado ficam só a data, a hora e o próximo compromisso, sem a foto.
 
@@ -9,7 +9,7 @@ Mostrador Connect IQ com a identidade do app: foto de fundo em escala de cinza b
 | Temperatura e umidade | `Weather.getCurrentConditions()` |
 | Bateria | `System.getSystemStats().battery` |
 | VO2max e km feitos na semana | complications do sistema (`Toybox.Complications`) |
-| Prontidão, variação do VO2 em 3 meses, km planejados e meta da semana, próximos eventos da agenda | servidor de sync do app trAIning, buscado em background a cada 15 min e guardado em `Application.Storage` |
+| Prontidão, variação do VO2 em 3 meses, km planejados e meta da semana, próximos eventos da agenda | servidor de sync do app loop, buscado em background a cada 15 min e guardado em `Application.Storage` |
 | Meta semanal sem o app | configurações do mostrador no Garmin Connect |
 
 A prontidão ocupa o primeiro número, com o selo AI, e a cor segue a faixa: abaixo de 40 descanso, de 40 a 69 moderado, a partir de 70 forte. Os km planejados só aparecem se a nota for do dia.
@@ -20,7 +20,7 @@ A hora usa a Archivo (OFL), só com os dígitos e os dois pontos. Na tela ativa,
 
 ## Prontidão do app
 
-1. No app trAIning do iPhone, gerar o token em Ajustes › Mostrador.
+1. No app loop do iPhone, gerar o token em Ajustes › Mostrador.
 2. No Garmin Connect do celular, abrir o mostrador e colar o token em Configurações › Token do relógio.
 
 O mostrador busca a nota e os dados do mostrador em `GET /api/v1/watch/readiness` a cada 15 minutos, em background, pelo celular (Bluetooth) ou Wi-Fi. A nota só aparece se for do dia de hoje no relógio; depois da meia-noite volta "--" até chegar a nova. Quando a Garmin não registra o sono, o app manda a prontidão da própria Garmin; se nem ela existir, manda só a semana e a agenda, e a nota fica "--". Sem token, com token revogado (401) ou sem nota no servidor (404), aparece "--". Sem rede, fica a última nota recebida, se for de hoje.

@@ -25,10 +25,7 @@ struct AccentThemeCard: View {
     var body: some View {
         let shape = ConcentricRectangle.dsInner
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            (Text(BrandConstants.logoPrefix) + Text(BrandConstants.logoHighlight).foregroundStyle(BrandColors.accent) + Text(BrandConstants.logoSuffix))
-                .font(BrandFonts.display(C.previewLogoSize))
-                .tracking(1.5)
-                .foregroundStyle(BrandColors.text)
+            LoopWordmark(size: C.previewLogoSize)
             DSProgressBar(value: C.previewShare)
             DSChip(text: C.sampleChip, tone: .accent, style: .solid)
             Text(C.sampleButton)

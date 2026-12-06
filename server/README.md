@@ -1,6 +1,6 @@
 # Servidor de sincronização
 
-API da sincronização entre aparelhos do trAIning: Vercel Functions (Node 22) com Postgres no Neon. Guarda só `id`, `updatedAt`, a marca de apagado e o payload cifrado no aparelho. Spec: `tasks/sync-servidor-spec.md`.
+API da sincronização entre aparelhos do loop: Vercel Functions (Node 22) com Postgres no Neon. Guarda só `id`, `updatedAt`, a marca de apagado e o payload cifrado no aparelho. Spec: `tasks/sync-servidor-spec.md`.
 
 ## Variáveis de ambiente
 

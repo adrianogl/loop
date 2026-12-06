@@ -1,6 +1,6 @@
-# trAIning
+# loop
 
-App de corrida para iPhone e iPad (SwiftUI + SwiftData), com a lógica no pacote `Packages/TrainingKit`, um servidor na Vercel (`server/`) e um mostrador Connect IQ (`Watchface/`). O `README.md` explica o produto, o fluxo de dados e como rodar cada parte. Este arquivo guarda só o que um agente precisa para trabalhar aqui sem redescobrir o projeto.
+App de corrida para iPhone e iPad (SwiftUI + SwiftData), com a lógica no pacote `Packages/TrainingKit`, um servidor na Vercel (`server/`) e um mostrador Connect IQ (`Watchface/`). O `README.md` explica o produto, o fluxo de dados e como rodar cada parte. O nome do app é loop, sempre em minúsculas; target, scheme, módulo e bundle id do Xcode ainda se chamam `trAIning`/`dev.aglv.training` até a PR de identidade. Este arquivo guarda só o que um agente precisa para trabalhar aqui sem redescobrir o projeto.
 
 Cada pasta tem o seu `CLAUDE.md` com as regras locais: `App/`, `Packages/TrainingKit/`, `server/`, `Watchface/`, `ForcaApp/` e `TreinoField/`.
 

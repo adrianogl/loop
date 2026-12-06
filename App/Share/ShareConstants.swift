@@ -16,8 +16,8 @@ enum ShareConstants {
     static let templateDefaultsKey = "shareTemplate"
     static let fieldsDefaultsKey = "shareFields"
     static let exportFolder = "share-export"
-    static let fileName = "trAIning.png"
-    static let previewTitle = "Treino no trAIning"
+    static let fileName = "loop.png"
+    static let previewTitle = "Treino no loop"
 
     static let storyPadding: CGFloat = 26
     static let blocksPadding: CGFloat = 22

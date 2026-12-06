@@ -37,8 +37,8 @@ function paragraph(style: string, content: string): string {
 
 function brand(): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 26px 0"><tr>
-<td width="30" height="30" align="center" valign="middle" style="width:30px;height:30px;border-radius:8px;background:${C.tile};border:1px solid ${C.tileLine};font-family:${MAIL_FONT_DISPLAY};font-weight:800;font-size:12px;line-height:30px;color:${C.accent}">AI</td>
-<td style="padding-left:10px;font-family:${MAIL_FONT_DISPLAY};font-weight:800;font-size:14px;letter-spacing:0.12em;color:${C.text}">TR<span style="color:${C.accent}">AI</span>NING</td>
+<td width="30" height="30" align="center" valign="middle" style="width:30px;height:30px;border-radius:8px;background:${C.tile};border:1px solid ${C.tileLine};font-family:${MAIL_FONT_DISPLAY};font-weight:800;font-size:12px;line-height:30px;color:${C.accent}"><div style="width:16px;height:10px;border:2px solid ${C.accent};border-radius:7px;margin:0 auto"></div></td>
+<td style="padding-left:10px;font-family:${MAIL_FONT_DISPLAY};font-weight:800;font-size:16px;color:${C.text}">l<span style="color:${C.accent}">o</span>op</td>
 </tr></table>`
 }
 
@@ -155,7 +155,7 @@ export function inviteMail(input: InviteMailInput): MailContent {
     subject: MAIL_INVITE_SUBJECT,
     text: input.message,
     html: layout({
-      preheader: `${input.inviter} te convidou para o trAIning.`,
+      preheader: `${input.inviter} te convidou para o loop.`,
       eyebrow: copy.eyebrow,
       title: escapeHtml(`Oi, ${input.name}! ${input.inviter} te convidou.`),
       intro: copy.body,

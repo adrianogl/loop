@@ -4,18 +4,38 @@ struct IntroGeometry: Equatable {
     var size: CGSize
 
     private typealias C = IntroConstants
+    private typealias W = LoopWordmarkConstants
 
     var unit: CGFloat { C.trackSide / TrackGlyphConstants.canvas }
     var markOrigin: CGPoint { CGPoint(x: (size.width - C.markWidth) / 2, y: (size.height - C.markHeight) / 2) }
     var outer: CGRect { place(TrackGlyphConstants.outer) }
     var inner: CGRect { place(TrackGlyphConstants.inner) }
-    var gaugeCenter: CGPoint { CGPoint(x: outer.midX, y: outer.midY - C.gaugeLift) }
-    var gaugeRect: CGRect { CGRect.centered(at: gaugeCenter, side: C.gaugeSize) }
-    var wordmarkCenter: CGPoint { CGPoint(x: size.width / 2, y: markOrigin.y + C.wordmarkCenterY) }
-    var chipCenter: CGPoint { CGPoint(x: size.width / 2, y: size.height / 2 + C.chipOffset) }
 
-    func landingRect(_ landing: CGRect?) -> CGRect {
-        landing ?? CGRect.centered(at: gaugeCenter, side: C.gaugeSize * C.fallbackLandingScale)
+    func word(_ metrics: IntroWordMetrics) -> IntroWordLayout {
+        let height = C.wordmarkSize * W.trackHeightRatio
+        let gap = C.wordmarkSize * W.trackSpacingRatio
+        let probe = WordmarkTrackLanes(origin: .zero, height: height)
+        let origin = CGPoint(x: outer.midX - probe.outer.midX, y: outer.midY - probe.outer.midY)
+        let lanes = WordmarkTrackLanes(origin: origin, height: height)
+        let baseline = origin.y + height
+        let leadX = origin.x - gap - metrics.leadWidth
+        let trailX = origin.x + lanes.glyphWidth + gap
+        let top = baseline - metrics.baseline
+        return IntroWordLayout(
+            leadOrigin: CGPoint(x: leadX, y: top),
+            trailOrigin: CGPoint(x: trailX, y: top),
+            lanes: lanes,
+            frame: CGRect(x: leadX, y: top, width: trailX + metrics.trailWidth - leadX, height: metrics.textHeight)
+        )
+    }
+
+    static func flight(from word: CGRect, to target: CGRect, progress: Double) -> CGAffineTransform {
+        guard word.width > 0 else { return .identity }
+        let amount = CGFloat(progress)
+        let scale = target.width / word.width
+        let shift = CGPoint(x: target.minX - scale * word.minX, y: target.midY - scale * word.midY)
+        let current = 1 + (scale - 1) * amount
+        return CGAffineTransform(a: current, b: 0, c: 0, d: current, tx: shift.x * amount, ty: shift.y * amount)
     }
 
     static func interpolate(_ from: CGRect, _ to: CGRect, _ progress: Double) -> CGRect {

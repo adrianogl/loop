@@ -17,7 +17,7 @@ BUNDLE_ID = BUNDLE_PREFIX
 REINSTALL_DAYS = 2
 NOTIFY_DAYS = 1
 NOTIFY_HOUR = 12
-TITLE = "trAIning · instalação"
+TITLE = "loop · instalação"
 IMESSAGE_SCRIPT = """on run argv
   tell application "Messages"
     set target to participant (item 2 of argv) of (1st account whose service type = iMessage)
@@ -51,7 +51,7 @@ def should_notify(entry, now):
 
 def failure_text(name, expiry):
     local = expiry.astimezone()
-    return f"{name} sem instalar. As tentativas de reinstalar o trAIning falharam (aparelho bloqueado ou fora da rede). Vence em {local:%d/%m} às {local:%H:%M}."
+    return f"{name} sem instalar. As tentativas de reinstalar o loop falharam (aparelho bloqueado ou fora da rede). Vence em {local:%d/%m} às {local:%H:%M}."
 
 
 def parse(value):
@@ -138,7 +138,7 @@ def wake(device):
 def notify(config, text, name):
     subprocess.run(["osascript", "-e", NOTIFICATION_SCRIPT, text, TITLE, name])
     if config.get("imessage"):
-        subprocess.run(["osascript", "-e", IMESSAGE_SCRIPT, f"trAIning: {text}", config["imessage"]])
+        subprocess.run(["osascript", "-e", IMESSAGE_SCRIPT, f"loop: {text}", config["imessage"]])
 
 
 def load(path, default):

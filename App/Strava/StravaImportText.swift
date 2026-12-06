@@ -21,7 +21,7 @@ enum StravaImportText {
     }
 
     static func notificationBody(_ run: StravaRunCandidate) -> String {
-        "\(day(run)) · \(distance(run)) · \(WorkoutFormat.clock(run.movingSeconds)). Importar para o trAIning?"
+        "\(day(run)) · \(distance(run)) · \(WorkoutFormat.clock(run.movingSeconds)). Importar para o loop?"
     }
 
     static func day(_ run: StravaRunCandidate) -> String {

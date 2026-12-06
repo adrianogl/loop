@@ -29,11 +29,11 @@ PROPER_NOUN_PATTERN = re.compile(
 PROPER_NOUN_BY_KEY = {raw.lower(): fixed for raw, fixed in PROPER_NOUNS}
 
 
-BRAND = "trAIning"
+BRAND = "loop"
 
 
 def format_note(text):
-    fixed = PROPER_NOUN_PATTERN.sub(lambda match: match.group(1) if match.group(1) == BRAND else PROPER_NOUN_BY_KEY[match.group(1).lower()], text)
+    fixed = PROPER_NOUN_PATTERN.sub(lambda match: PROPER_NOUN_BY_KEY[match.group(1).lower()], text)
     if not fixed or fixed.startswith(BRAND):
         return fixed
     return fixed[0].upper() + fixed[1:]

@@ -3,7 +3,7 @@ import Foundation
 enum InstallNoticeText {
     static func title(_ event: InstallEvent) -> String {
         switch event {
-        case .updated(let version, _): "trAIning \(version) instalado"
+        case .updated(let version, _): "loop \(version) instalado"
         case .renewed: "Instalação renovada"
         }
     }

@@ -39,7 +39,7 @@ class AutoInstallTests(unittest.TestCase):
     def test_failure_text_uses_local_time(self):
         self.assertEqual(
             auto.failure_text("iPhone da Thaís", auto.parse(EXPIRY)),
-            "iPhone da Thaís sem instalar. As tentativas de reinstalar o trAIning falharam (aparelho bloqueado ou fora da rede). Vence em 26/11 às 13:21.",
+            "iPhone da Thaís sem instalar. As tentativas de reinstalar o loop falharam (aparelho bloqueado ou fora da rede). Vence em 26/11 às 13:21.",
         )
 
 

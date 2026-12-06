@@ -5,6 +5,7 @@ struct Logo: View {
     var showsIcon = true
     var showsIconPlaceholder = false
     var fontSize = BrandConstants.logoFontSize
+    var isIntroLanding = false
 
     var body: some View {
         HStack(spacing: showsIcon && !showsIconPlaceholder ? 12 : 0) {
@@ -15,7 +16,11 @@ struct Logo: View {
                     .clipShape(Rectangle().inset(by: showsIconPlaceholder ? 0 : -BrandConstants.iconGlowRadius * 2))
             }
             VStack(alignment: .leading, spacing: 2) {
-                wordmark
+                if isIntroLanding {
+                    LoopWordmark(size: fontSize).introLandingTarget()
+                } else {
+                    LoopWordmark(size: fontSize)
+                }
                 if showsTagline {
                     Text(BrandConstants.tagline)
                         .font(.system(size: BrandConstants.taglineFontSize))
@@ -25,14 +30,6 @@ struct Logo: View {
         }
         .animation(.smooth(duration: BrandRefreshConstants.slideSeconds), value: showsIconPlaceholder)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("trAIning")
-    }
-
-    private var wordmark: some View {
-        let highlight = Text(BrandConstants.logoHighlight).foregroundStyle(BrandColors.accent)
-        return Text("\(BrandConstants.logoPrefix)\(highlight)\(BrandConstants.logoSuffix)")
-            .font(BrandFonts.display(fontSize))
-            .tracking(fontSize * BrandConstants.logoTracking / BrandConstants.logoFontSize)
-            .foregroundStyle(BrandColors.text)
+        .accessibilityLabel(LoopWordmarkConstants.name)
     }
 }

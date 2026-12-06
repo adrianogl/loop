@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>Instalar o trAIning no iPhone</title>
-<meta name="description" content="Passo a passo para instalar o trAIning no iPhone pelo computador, com a sua Apple ID, enquanto o app não está na App Store.">
+<title>Instalar o loop no iPhone</title>
+<meta name="description" content="Passo a passo para instalar o loop no iPhone pelo computador, com a sua Apple ID, enquanto o app não está na App Store.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d1014">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,7 +44,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .nav { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 15px; }
-.brand .word { letter-spacing: 0.08em; }
+.brand .word { letter-spacing: 0; }
+.word .o { height: .54em; width: auto; vertical-align: baseline; margin: 0 .02em; }
 .brand b { color: var(--lime); font-weight: 800; }
 .mark { width: 30px; height: 30px; border-radius: 9px; border: 1px solid #5e7a1e; background: var(--lime-deep); color: var(--lime); display: grid; place-items: center; font-size: 12px; letter-spacing: 0; }
 .nav-cta { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--lime); color: #0b0d0a; font-weight: 700; font-size: 14px; }
@@ -486,7 +487,7 @@ html:not(.js) .route-grid { grid-template-columns: minmax(0, 1fr); }
 <body>
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="trAIning, página inicial"><span class="mark"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/><circle cx="76" cy="31" r="5" fill="#E8ECEF"/></svg></span><span class="word">TR<b>AI</b>NING</span></a>
+    <a class="brand" href="/" aria-label="loop, página inicial"><span class="mark"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/><circle cx="76" cy="31" r="5" fill="#E8ECEF"/></svg></span><span class="word">l<svg class="o" viewBox="12 23 76 54" aria-hidden="true"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity=".35" stroke-width="2.5"/></svg>op</span></a>
     <div class="nav-actions"><a class="btn btn-ghost" href="/" style="height:36px;padding:0 14px;font-size:14px">Conhecer o app</a><a class="nav-cta" href="#codigo" data-download>Baixar o app</a></div>
   </div>
 </header>
@@ -499,7 +500,7 @@ html:not(.js) .route-grid { grid-template-columns: minmax(0, 1fr); }
         <div class="tags"><span class="free-pill">Grátis</span><span class="tag"><i></i>Só para iPhone · fora da App Store</span></div>
         <p class="eyebrow">Instalação no iPhone</p>
         <h1 id="hero-title" class="display">Da largada ao <em>primeiro treino</em> em 10 minutos.</h1>
-        <p class="lede">O trAIning é só para iPhone e ainda não está na App Store. Enquanto isso, você instala pelo computador, com a sua própria Apple ID, num percurso de cinco passos.</p>
+        <p class="lede">O loop é só para iPhone e ainda não está na App Store. Enquanto isso, você instala pelo computador, com a sua própria Apple ID, num percurso de cinco passos.</p>
         <form class="gate" id="codigo" novalidate>
           <div data-gate="locked">
             <label class="gate-title" for="install-code">Digite o código do convite</label>
@@ -662,12 +663,12 @@ html:not(.js) .route-grid { grid-template-columns: minmax(0, 1fr); }
         <h2 id="faq-title" class="display">Dúvidas comuns.</h2>
       </div>
       <div class="faq-list">
-        <details><summary>Funciona no Android?</summary><p>Não. O trAIning é só para iPhone, com iOS 26 ou mais novo. O arquivo <code>.ipa</code> não abre em Android.</p></details>
-        <details><summary>Onde está o código do convite?</summary><p>No e-mail do convite, num cartão com o código no formato TRN-XXXX-XX. O botão "Instalar o trAIning" desse e-mail já abre esta página com o código preenchido. Quem não tem convite pode pedir um na <a href="/#pedir">página inicial</a>. Se você já usa o app e perdeu o código, peça um novo para quem te convidou.</p></details>
+        <details><summary>Funciona no Android?</summary><p>Não. O loop é só para iPhone, com iOS 26 ou mais novo. O arquivo <code>.ipa</code> não abre em Android.</p></details>
+        <details><summary>Onde está o código do convite?</summary><p>No e-mail do convite, num cartão com o código no formato TRN-XXXX-XX. O botão "Instalar o loop" desse e-mail já abre esta página com o código preenchido. Quem não tem convite pode pedir um na <a href="/#pedir">página inicial</a>. Se você já usa o app e perdeu o código, peça um novo para quem te convidou.</p></details>
         <details><summary>O app não abre ou aparece "Desenvolvedor não confiável"</summary><p>Faltou o passo 4. Vá em Ajustes › Geral › VPN e Gerenciamento de Dispositivo e confie na sua Apple ID. Se você já tinha confiado, a assinatura venceu: refaça o passo 3.</p></details>
         <details><summary>O Sideloadly não encontra o iPhone</summary><p>Desbloqueie o iPhone e toque em Confiar no aviso que aparece ao ligar o cabo. No Windows, confira se o iTunes instalado é o do site da Apple. Trocar de cabo ou de porta USB também resolve muitas vezes.</p></details>
-        <details><summary>É seguro?</summary><p>O app é assinado com a sua Apple ID e só roda no seu iPhone. O código do trAIning é aberto no GitHub. O Sideloadly é um programa de terceiros muito usado para isso; quem tem Mac também pode compilar pelo Xcode.</p></details>
-        <details><summary>Já tenho outros apps instalados assim</summary><p>A Apple ID gratuita aceita até 3 apps instalados pelo computador ao mesmo tempo. O trAIning conta como um.</p></details>
+        <details><summary>É seguro?</summary><p>O app é assinado com a sua Apple ID e só roda no seu iPhone. O código do loop é aberto no GitHub. O Sideloadly é um programa de terceiros muito usado para isso; quem tem Mac também pode compilar pelo Xcode.</p></details>
+        <details><summary>Já tenho outros apps instalados assim</summary><p>A Apple ID gratuita aceita até 3 apps instalados pelo computador ao mesmo tempo. O loop conta como um.</p></details>
         <details><summary>Por que não está na App Store?</summary><p>O app está em teste com poucas pessoas e é um projeto pessoal, sem custo. A App Store exige uma conta paga de desenvolvedor.</p></details>
       </div>
     </div>
@@ -687,7 +688,7 @@ html:not(.js) .route-grid { grid-template-columns: minmax(0, 1fr); }
 </main>
 
 <footer>
-  <div class="wrap"><span>trAIning · projeto pessoal e gratuito de Adriano Gonçalves</span><span class="footer-links"><a href="/">Conhecer o app</a><a href="https://instagram.com/adriano_gl" target="_blank" rel="noopener">Instagram</a><a href="https://github.com/adrianogl" target="_blank" rel="noopener">GitHub</a></span><span class="footer-note">As telas desta página são ilustrações. Os nomes e menus podem variar um pouco conforme a versão do iOS e do Sideloadly.</span></div>
+  <div class="wrap"><span>loop · projeto pessoal e gratuito de Adriano Gonçalves</span><span class="footer-links"><a href="/">Conhecer o app</a><a href="https://instagram.com/adriano_gl" target="_blank" rel="noopener">Instagram</a><a href="https://github.com/adrianogl" target="_blank" rel="noopener">GitHub</a></span><span class="footer-note">As telas desta página são ilustrações. Os nomes e menus podem variar um pouco conforme a versão do iOS e do Sideloadly.</span></div>
 </footer>
 
 <script>

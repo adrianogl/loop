@@ -19,14 +19,14 @@ describe('e-mail com código de instalação', () => {
     const mail = inviteMail(invite)
     expect(mail.html).toContain('TRN-4K7Q-M2')
     expect(mail.html).toContain(`href="${installLink}"`)
-    expect(mail.html.indexOf('>Instalar o trAIning</a>')).toBeLessThan(mail.html.indexOf('>Criar minha conta</a>'))
+    expect(mail.html.indexOf('>Instalar o loop</a>')).toBeLessThan(mail.html.indexOf('>Criar minha conta</a>'))
   })
 
   it('o reenvio do código leva só à instalação', () => {
     const mail = installMail({ name: 'Marina', installCode: 'TRN-4K7Q-M2', installLink })
     expect(mail.text).toContain('TRN-4K7Q-M2')
     expect(mail.text).toContain(installLink)
-    expect(mail.html).toContain('>Instalar o trAIning</a>')
+    expect(mail.html).toContain('>Instalar o loop</a>')
     expect(mail.html).not.toContain('Criar minha conta')
   })
 })

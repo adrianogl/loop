@@ -165,7 +165,7 @@ describe('reenvio do código para quem já tem conta', () => {
     const body = (await response.json()) as Delivery
 
     expect(body.mailed).toBe(true)
-    expect(sent[0]?.subject).toBe('Seu código de instalação do trAIning')
+    expect(sent[0]?.subject).toBe('Seu código de instalação do loop')
     expect(sent[0]?.text).toContain(body.installCode)
     expect((await install(created.installCode)).status).toBe(404)
     expect((await install(body.installCode)).status).toBe(200)

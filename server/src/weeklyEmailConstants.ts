@@ -87,8 +87,8 @@ export const WEEKLY_EMAIL_COLORS = {
 
 export const WEEKLY_EMAIL_FONT = "-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Inter,Arial,sans-serif"
 export const WEEKLY_EMAIL_SITE_URL = `https://${MAIL_SITE_HOST}`
-export const WEEKLY_EMAIL_LOGO = { path: '/email-logo.png', size: 56, alt: 'trAIning' } as const
-export const WEEKLY_EMAIL_TAGLINE = 'Inteligência do pulso à linha de chegada.'
+export const WEEKLY_EMAIL_LOGO = { path: '/email-logo.png', size: 56, alt: 'loop' } as const
+export const WEEKLY_EMAIL_TAGLINE = 'Treina. Analisa. Ajusta.'
 
 export const WEEKLY_EMAIL_ZONE_COLORS: Record<string, { background: string; text: string }> = {
   '1': { background: '#E4E9EF', text: '#4A5868' },

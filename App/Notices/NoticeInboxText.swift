@@ -12,7 +12,7 @@ enum NoticeInboxText {
     static let planSource = "Treinador"
     static let planLink = "Ver o que mudou"
     static let unread = "não lido"
-    static let fallbackTitle = "trAIning"
+    static let fallbackTitle = "loop"
     static let yesterday = "ontem"
     static let garmin = "Garmin"
     static let garminCurrent = "No Garmin"

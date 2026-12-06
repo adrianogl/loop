@@ -22,15 +22,15 @@ export const MAIL_LINK_HINT = 'Se o botão não abrir, copie este link:'
 
 export const MAIL_COPY = {
   verify: {
-    preheader: 'Confirme o e-mail da sua conta no trAIning.',
+    preheader: 'Confirme o e-mail da sua conta no loop.',
     eyebrow: 'Sua conta',
     title: 'Confirme seu e-mail',
-    body: 'Toque no botão para confirmar o e-mail da sua conta no trAIning. O link vale por 24 horas.',
+    body: 'Toque no botão para confirmar o e-mail da sua conta no loop. O link vale por 24 horas.',
     button: 'Confirmar e-mail',
-    footer: 'Você recebeu este e-mail porque criou uma conta no trAIning.',
+    footer: 'Você recebeu este e-mail porque criou uma conta no loop.',
   },
   reset: {
-    preheader: 'Crie uma senha nova para a sua conta no trAIning.',
+    preheader: 'Crie uma senha nova para a sua conta no loop.',
     eyebrow: 'Sua conta',
     title: 'Crie uma senha nova',
     body: 'Toque no botão para criar uma senha nova. O link vale por 30 minutos.',
@@ -39,10 +39,10 @@ export const MAIL_COPY = {
   },
   invite: {
     eyebrow: 'Convite',
-    body: 'O trAIning lê os dados da sua Garmin e mostra a prontidão do dia, a análise dos treinos e a previsão das provas. O app é só para iPhone e ainda não está na App Store: você instala pelo computador, com o código abaixo.',
+    body: 'O loop lê os dados da sua Garmin e mostra a prontidão do dia, a análise dos treinos e a previsão das provas. O app é só para iPhone e ainda não está na App Store: você instala pelo computador, com o código abaixo.',
     installStep: 'Instale o app',
     installText: 'A página mostra o passo a passo e libera o download com o código.',
-    installButton: 'Instalar o trAIning',
+    installButton: 'Instalar o loop',
     accountStep: 'Crie a sua conta',
     accountText: 'Abra este botão no iPhone, já com o app instalado. Este link vale 7 dias.',
     button: 'Criar minha conta',
@@ -51,8 +51,8 @@ export const MAIL_COPY = {
   },
   install: {
     eyebrow: 'Instalação',
-    body: 'Use este código na página de instalação para baixar o trAIning, inclusive as versões novas. O código anterior deixou de valer.',
-    button: 'Instalar o trAIning',
+    body: 'Use este código na página de instalação para baixar o loop, inclusive as versões novas. O código anterior deixou de valer.',
+    button: 'Instalar o loop',
     footer: 'Projeto pessoal, sem vínculo com a Garmin.',
   },
   installCode: {
@@ -60,13 +60,13 @@ export const MAIL_COPY = {
     hint: 'Vale enquanto o convite estiver ativo, também para versões novas.',
   },
   inviteRequest: {
-    preheader: 'Alguém pediu um convite para o trAIning.',
+    preheader: 'Alguém pediu um convite para o loop.',
     eyebrow: 'Admin',
     title: 'Novo pedido de convite',
     labels: { name: 'Nome', email: 'E-mail', watch: 'Relógio' },
     noMessage: 'Sem mensagem.',
     button: 'Ver no app',
-    footer: 'Aviso automático do admin do trAIning.',
+    footer: 'Aviso automático do admin do loop.',
   },
   garminCatalog: {
     preheader: 'A lista de exercícios de força da Garmin mudou.',
@@ -78,6 +78,6 @@ export const MAIL_COPY = {
     referenced: 'Está no mapa de ids antigos: precisa de um novo destino.',
     noName: 'sem nome em pt-BR',
     button: 'Abrir o repositório',
-    footer: 'Aviso automático do admin do trAIning. Verificação mensal, dia 1.',
+    footer: 'Aviso automático do admin do loop. Verificação mensal, dia 1.',
   },
 } as const

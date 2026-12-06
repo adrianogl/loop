@@ -1,24 +1,23 @@
 import Foundation
 
 struct IntroTimeline: Equatable {
-    var hasGauge: Bool
+    var hasLanding: Bool
 
     private typealias C = IntroConstants
 
     var lapStart: Double { C.holdSeconds }
-    var morphStart: Double { lapStart + C.lapSeconds }
-    var drainStart: Double { morphStart + C.morphSeconds }
-    var settleTime: Double { drainStart + C.drainSeconds }
-    var flyStart: Double { settleTime + C.readSeconds }
+    var shrinkStart: Double { lapStart + C.lapSeconds }
+    var lettersStart: Double { shrinkStart + C.lettersDelay }
+    var flyStart: Double { lettersStart + C.lettersSeconds + C.flyDelay }
     var landTime: Double { flyStart + C.flySeconds }
-    var revealStart: Double { hasGauge ? landTime : morphStart + C.revealDelayWithoutGauge }
+    var revealStart: Double { hasLanding ? landTime - C.revealLead : flyStart }
     var end: Double { revealStart + C.revealSeconds }
 
-    func trackDim(_ time: Double) -> Double { Self.progress(time, start: lapStart, duration: C.trackDimSeconds) }
     func lap(_ time: Double) -> Double { Self.smooth(Self.progress(time, start: lapStart, duration: C.lapSeconds)) }
-    func morph(_ time: Double) -> Double { hasGauge ? Self.smooth(Self.progress(time, start: morphStart, duration: C.morphSeconds)) : 0 }
-    func drain(_ time: Double) -> Double { hasGauge ? Self.smooth(Self.progress(time, start: drainStart, duration: C.drainSeconds)) : 0 }
-    func fly(_ time: Double) -> Double { hasGauge ? Self.smooth(Self.progress(time, start: flyStart, duration: C.flySeconds)) : 0 }
+    func shrink(_ time: Double) -> Double { Self.smooth(Self.progress(time, start: shrinkStart, duration: C.shrinkSeconds)) }
+    func letters(_ time: Double) -> Double { Self.smooth(Self.progress(time, start: lettersStart, duration: C.lettersSeconds)) }
+    func fly(_ time: Double) -> Double { hasLanding ? Self.smooth(Self.progress(time, start: flyStart, duration: C.flySeconds)) : 0 }
+    func runner(_ time: Double) -> Double { 1 - Self.progress(time, start: flyStart, duration: C.runnerFadeSeconds) }
     func reveal(_ time: Double) -> Double { Self.smooth(Self.progress(time, start: revealStart, duration: C.revealSeconds)) }
 
     static func progress(_ time: Double, start: Double, duration: Double) -> Double {
