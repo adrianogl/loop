@@ -8,7 +8,7 @@ import { escapeHtml } from '../src/mailTemplates.js'
 import { createSession, createUser, markVerified } from '../src/users.js'
 import { resendMailer } from '../src/mailer.js'
 import { formatKm, weeklyEmailMail, weeklyEmailSubject } from '../src/weeklyEmailMail.js'
-import { weeklyEmailRoute } from '../src/weeklyEmailRoutes.js'
+import { siteOrigin, weeklyEmailRoute } from '../src/weeklyEmailRoutes.js'
 import { parseWeeklyEmail, planWeekStart } from '../src/weeklyEmailValidate.js'
 import type { WeeklyEmailEnv, WeeklyEmailInput } from '../src/weeklyEmail.types.js'
 import { makeRequest, makeToken, migratedSql } from './helpers.js'
@@ -149,7 +149,7 @@ describe('validação do payload', () => {
     const mail = weeklyEmailMail(input({ appUrl: 'javascript:alert(1)' }))
     const { appUrl: _appUrl, ...rest } = payload()
 
-    expect(mail.html).toContain('href="training://treinos"')
+    expect(mail.html).toContain('href="https://loop.aglv.dev/app/treinos"')
     expect(mail.html).not.toContain('javascript:')
     expect(parseWeeklyEmail(JSON.stringify(rest)).ok).toBe(true)
   })
@@ -222,7 +222,7 @@ describe('texto do e-mail', () => {
       expect(mail.text).toContain(part)
       expect(mail.html).toContain(part)
     }
-    expect(mail.html).toContain('href="training://treinos"')
+    expect(mail.html).toContain('href="https://loop.aglv.dev/app/treinos"')
     expect(mail.html).toContain('#9CC421')
     expect(mail.html).toContain('width="97%"')
     expect(mail.text).toContain('- 1 de 2 treinos fortes no alvo')
@@ -349,7 +349,7 @@ describe('texto do e-mail versão 2', () => {
     expect(mail.subject).toBe('Semana 2 de 14 fechada: 66,6 de 68 km · semana 3 de 14 no relógio')
     expect(mail.text).toContain('Semana 2 de 14 fechada. Semana 3 de 14 no relógio.')
     expect(mail.html).toContain('Semana 2 de 14 fechada.<br><span style="color:#4E6A00">Semana 3 de 14 no relógio.</span>')
-    expect(mail.html).toContain('<img src="https://training.aglv.dev/email-logo.png" width="56" height="56" alt="loop"')
+    expect(mail.html).toContain('<img src="https://loop.aglv.dev/email-logo.png" width="56" height="56" alt="loop"')
     expect(mail.html).toContain('l<span style="color:#4E6A00">o</span>op')
     expect(mail.html).toContain('Treina. Analisa. Ajusta.')
     expect(mail.html).not.toContain('prefers-color-scheme')
@@ -390,7 +390,7 @@ describe('texto do e-mail versão 2', () => {
     }
     expect(mail.html).toContain('#9CC421')
     expect(mail.html).toContain('width="98%"')
-    expect(mail.html).toContain('href="training://treinos"')
+    expect(mail.html).toContain('href="https://loop.aglv.dev/app/treinos"')
     expect(mail.text).toContain('- Seg 23: Rodagem 12 km (4:50–5:04) | Feito: 12,3 km · 5:08 (FC 155) | Nota 95')
     expect(mail.text).toContain('- Ter 24: Mobilidade 20 min [Treinador] | Feito: não feito')
     expect(mail.html).toContain('background:#E1EAFB;color:#2D5BB8">MFIT')
@@ -679,5 +679,24 @@ describe('POST /api/v1/weekly-email', () => {
 
     expect(anonymous.status).toBe(401)
     expect(legacyKey.status).toBe(401)
+  })
+})
+
+describe('endereço do site no e-mail', () => {
+  it('usa só a origem do APP_URL, para a logo não cair em /app', () => {
+    expect(siteOrigin('https://loop.aglv.dev/app')).toBe('https://loop.aglv.dev')
+    expect(siteOrigin('https://training.aglv.dev/app/')).toBe('https://training.aglv.dev')
+  })
+
+  it('volta para o site padrão sem APP_URL válido', () => {
+    expect(siteOrigin(undefined)).toBe('https://loop.aglv.dev')
+    expect(siteOrigin('')).toBe('https://loop.aglv.dev')
+    expect(siteOrigin('não é url')).toBe('https://loop.aglv.dev')
+  })
+
+  it('a logo do e-mail aponta para a raiz do site', () => {
+    const mail = weeklyEmailMail(inputV2(), siteOrigin('https://loop.aglv.dev/app'))
+    expect(mail.html).toContain('<img src="https://loop.aglv.dev/email-logo.png"')
+    expect(mail.html).not.toContain('/app/email-logo.png')
   })
 })

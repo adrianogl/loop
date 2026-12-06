@@ -17,8 +17,13 @@ function failure(status: number, error: string): Response {
   return json(status, { error })
 }
 
+export function siteOrigin(appUrl: string | undefined): string {
+  if (appUrl === undefined || appUrl === '') return WEEKLY_EMAIL_SITE_URL
+  return URL.canParse(appUrl) ? new URL(appUrl).origin : WEEKLY_EMAIL_SITE_URL
+}
+
 export function weeklyEmailEnvFromProcess(): WeeklyEmailEnv {
-  return { mailer: mailerFromEnv(process.env), dataKey: dataKeyFromEnv(process.env), siteUrl: process.env.APP_URL || WEEKLY_EMAIL_SITE_URL, now: () => new Date() }
+  return { mailer: mailerFromEnv(process.env), dataKey: dataKeyFromEnv(process.env), siteUrl: siteOrigin(process.env.APP_URL), now: () => new Date() }
 }
 
 async function readBody(request: Request): Promise<string | undefined> {

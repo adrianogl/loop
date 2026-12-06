@@ -1,5 +1,5 @@
 export const MAIL_MAX_WIDTH = 560
-export const MAIL_SITE_HOST = 'training.aglv.dev'
+export const MAIL_SITE_HOST = 'loop.aglv.dev'
 export const MAIL_FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap'
 export const MAIL_FONT_DISPLAY = "Archivo,'Arial Black',Arial,sans-serif"

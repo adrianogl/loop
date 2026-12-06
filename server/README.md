@@ -61,6 +61,8 @@ Cada request autenticado das rotas v1 grava uma linha em `request_log` (401 e 42
 
 `.vercelignore` envia só `api/`, `src/`, `public/`, `landing/`, `migrations/`, `scripts/`, `package.json`, `package-lock.json`, `tsconfig.json` e `vercel.json`. O `vercel.json` fixa `framework: null` e `outputDirectory: "public"`, que recebe a landing (`landing/`) no build, incluindo `link.html` para os links dos e-mails. Sem isso, o preset "Other" serve a raiz do projeto como arquivo estático.
 
+O projeto responde em `loop.aglv.dev`, `training.aglv.dev` e `training-sync-ashy.vercel.app`. Em `training.aglv.dev`, toda página redireciona com 308 para o mesmo caminho e query em `loop.aglv.dev`; `/api/*` e `/mcp` respondem direto, porque um redirect para outra origem descarta o `Authorization` e pode trocar POST por GET. O `vercel.app` continua servindo tudo para os apps e o mostrador já instalados.
+
 Depois de cada deploy de preview:
 
 ```
@@ -133,7 +135,7 @@ No sábado, quando o app fecha a semana e publica a próxima, ele pede o e-mail 
 | --- | --- |
 | `POST /api/v1/weekly-email` (também `/api/weekly-email`) | Exige sessão de usuário (`Authorization: Bearer <token da sessão>`); a chave antiga de sync responde 401. Corpo `{"version":1\|2,"weekStart","publishedAt","trigger":"long"\|"time","closed","analysis","next","watch"}`, até 32 KB na versão 1 e 48 KB na versão 2. 200 `{"sent":true}` ou `{"sent":false,"reason":"already_sent"\|"disabled"\|"unverified"}`; 400 `invalid_json`, `invalid_version`, `invalid_week_start` (segunda ou domingo, conforme o primeiro dia da semana escolhido no app), `invalid_published_at` (ISO com fuso), `invalid_trigger`, `invalid_closed`, `invalid_analysis`, `invalid_next` (até 8 dias), `invalid_watch`; 413 `body_too_large`; 429 `rate_limited` com mais de 3 envios em 24 h; 502 `mail_failed`; 503 `mail_unavailable` sem `RESEND_API_KEY`/`MAIL_FROM` |
 
-O destinatário é o e-mail do usuário da sessão, e só se estiver confirmado: sem confirmação, responde `unverified` sem gravar nada. O botão abre sempre `training://treinos`; o campo `appUrl` do corpo é aceito e ignorado. `closed.label` e `next.label` não aceitam quebra de linha. A chamada ao Resend leva `Idempotency-Key: weekly-<userId>-<weekStart>`. A tabela `weekly_emails` guarda `(user_id, week_start)`, com `week_start` sempre na segunda da semana do plano (domingo vira a segunda seguinte), o mesmo valor da `Idempotency-Key`: o mesmo usuário recebe no máximo um e-mail por semana fechada, e o registro sai quando o Resend falha, para o app tentar de novo. Campo opcional ausente conta como `null`.
+O destinatário é o e-mail do usuário da sessão, e só se estiver confirmado: sem confirmação, responde `unverified` sem gravar nada. O botão abre sempre `https://loop.aglv.dev/app/treinos`, que abre a aba Treinos no app; o campo `appUrl` do corpo é aceito e ignorado. `closed.label` e `next.label` não aceitam quebra de linha. A chamada ao Resend leva `Idempotency-Key: weekly-<userId>-<weekStart>`. A tabela `weekly_emails` guarda `(user_id, week_start)`, com `week_start` sempre na segunda da semana do plano (domingo vira a segunda seguinte), o mesmo valor da `Idempotency-Key`: o mesmo usuário recebe no máximo um e-mail por semana fechada, e o registro sai quando o Resend falha, para o app tentar de novo. Campo opcional ausente conta como `null`.
 
 A versão 2 é o e-mail detalhado: "1 · A semana que fechou" com planejado × feito por dia e força, análise em seções, e "2 · A semana que começa" com os passos de cada corrida e os exercícios de cada sessão de força. O app manda os textos prontos; o servidor valida os limites, escapa e monta o HTML e o texto puro. Campos que mudam em relação à versão 1:
 
@@ -180,7 +182,7 @@ A versão 2 é o e-mail detalhado: "1 · A semana que fechou" com planejado × f
 
 Na versão 2, `next.days` é ignorado. Listas ausentes contam como vazias. Nenhum campo de linha única (`weekday`, títulos, passos, zonas, exercícios, resumos) aceita quebra de linha; só o `text` das seções da análise aceita. Os códigos de erro são os mesmos da versão 1. O assunto é o mesmo; o título usa o trecho antes do primeiro `·` de cada label: "Semana 2 de 14 fechada. Semana 3 de 14 no relógio." (ou "publicada." sem `watch`).
 
-As duas versões usam o mesmo cabeçalho, sempre em tema claro: o logo vem de `<APP_URL>/email-logo.png` (`landing/email-logo.png`, 144 px, gerado do `AppIcon.png` com `sips -Z 144`), com `https://training.aglv.dev` quando `APP_URL` não está definida.
+As duas versões usam o mesmo cabeçalho, sempre em tema claro: o logo vem de `/email-logo.png` na origem do `APP_URL` (sem o caminho `/app`) (`landing/email-logo.png`, 144 px, gerado do `AppIcon.png` com `sips -Z 144`), com `https://loop.aglv.dev` quando `APP_URL` não está definida.
 
 Para desligar, o app sincroniza a preferência `weeklyEmail` (registro `kind: "preference"`, `format: "plain"`) com `false` ou `0`; o servidor responde `disabled` e não envia. Sem a preferência, ou sem `DATA_KEY` para ler, envia.
 

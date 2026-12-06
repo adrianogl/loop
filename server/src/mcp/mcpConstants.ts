@@ -1,7 +1,7 @@
 export const MCP = {
   route: 'mcp',
   protocolVersion: '2025-06-18',
-  serverName: 'trAIning',
+  serverName: 'loop',
   serverVersion: '1.0.0',
   maxBodyBytes: 256 * 1024,
   callsPerMinute: 60,

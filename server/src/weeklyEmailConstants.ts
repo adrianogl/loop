@@ -13,7 +13,7 @@ export const WEEKLY_EMAIL = {
   weekStartDays: [1, 0] as readonly number[],
   sundayDay: 0,
   dayMs: 24 * 60 * 60 * 1000,
-  appUrl: 'training://treinos',
+  appUrl: `https://${MAIL_SITE_HOST}/app/treinos`,
   idempotencyPrefix: 'weekly',
   lineBreakPattern: /[\r\n]/,
   publishedAtPattern: /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})$/,

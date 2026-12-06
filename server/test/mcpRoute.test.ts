@@ -67,7 +67,7 @@ describe('MCP de força', () => {
 
   it('responde initialize, ping, tools/list e aceita notificação', async () => {
     const init = await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } })
-    expect(init.body.result.serverInfo.name).toBe('trAIning')
+    expect(init.body.result.serverInfo.name).toBe('loop')
     expect(init.body.result.capabilities).toEqual({ tools: {} })
     expect((await rpc({ jsonrpc: '2.0', id: 2, method: 'ping' })).body.result).toEqual({})
     const tools = await rpc({ jsonrpc: '2.0', id: 3, method: 'tools/list' })

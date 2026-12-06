@@ -2,6 +2,19 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/((?!api/|mcp).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "training.aglv.dev"
+        }
+      ],
+      "destination": "https://loop.aglv.dev/$1",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/mcp",
@@ -20,7 +33,7 @@
       "destination": "/link.html"
     },
     {
-      "source": "/app/(convite|confirmar|redefinir-senha)",
+      "source": "/app/(convite|confirmar|redefinir-senha|treinos)",
       "destination": "/link.html"
     },
     {

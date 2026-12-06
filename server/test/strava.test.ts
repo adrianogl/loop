@@ -113,7 +113,7 @@ describe('conectar ao Strava', () => {
 
     expect(url.origin + url.pathname).toBe('https://www.strava.com/oauth/authorize')
     expect(url.searchParams.get('scope')).toBe('activity:read_all,activity:write')
-    expect(url.searchParams.get('redirect_uri')).toBe('https://training.aglv.dev/api/v1/strava/callback')
+    expect(url.searchParams.get('redirect_uri')).toBe('https://loop.aglv.dev/api/v1/strava/callback')
     expect(url.searchParams.get('approval_prompt')).toBe('auto')
     expect(url.searchParams.get('state')).toContain('.')
   })

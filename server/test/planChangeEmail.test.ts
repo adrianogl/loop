@@ -115,7 +115,7 @@ describe('texto do e-mail de mudança', () => {
     expect(mail.subject).toBe('Plano atualizado: HRV baixo três dias seguidos')
     expect(mail.html).toContain('Mudou terça, 1/12, às 07:12 · Sinais do corpo · semana 3 de 14')
     expect(mail.html).toContain('src="https://exemplo.dev/email-logo.png"')
-    expect(mail.html).toContain('href="training://treinos"')
+    expect(mail.html).toContain('href="https://loop.aglv.dev/app/treinos"')
     expect(mail.html).toContain('Mais › Avisos')
   })
 
@@ -136,7 +136,7 @@ describe('texto do e-mail de mudança', () => {
     expect(mail.text).toContain('- Sáb 5/12: Longão 20 km (5 × 4 km em blocos · 20 km · 4:28–4:42/km) → Longão 16 km (contínuo · 16 km · 4:50–5:04/km)')
     expect(mail.text).toContain('- Qui 3/12: removido: VO2 9 km (5 × 1 km · 9 km)')
     expect(mail.text).toContain('- Sex 4/12: criado: Rodagem 6 km (6,5 km)')
-    expect(mail.text).toContain('Abrir os treinos no app: training://treinos')
+    expect(mail.text).toContain('Abrir os treinos no app: https://loop.aglv.dev/app/treinos')
   })
 
   it('escapa HTML dos campos do app', () => {

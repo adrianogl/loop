@@ -164,7 +164,7 @@ Depois de cada instalação, o script abre o app em segundo plano (`xcrun device
 
 ### Instalar em iPhone de outra pessoa (sideload)
 
-Sem conta paga de desenvolvedor, a outra pessoa instala o `.ipa` pelo Sideloadly, assinando com a Apple ID dela. O download é só por convite: o e-mail do convite traz um código de instalação, e a página pede esse código antes de liberar o arquivo. A validade é a mesma: 7 dias, e o aviso de vencimento do app funciona igual. O passo a passo para quem instala está em [training.aglv.dev/instalar](https://training.aglv.dev/instalar).
+Sem conta paga de desenvolvedor, a outra pessoa instala o `.ipa` pelo Sideloadly, assinando com a Apple ID dela. O download é só por convite: o e-mail do convite traz um código de instalação, e a página pede esse código antes de liberar o arquivo. A validade é a mesma: 7 dias, e o aviso de vencimento do app funciona igual. O passo a passo para quem instala está em [loop.aglv.dev/instalar](https://loop.aglv.dev/instalar).
 
 ```bash
 scripts/gerar-ipa.sh                 # compila Release sem assinatura e grava ~/.config/training-sync/ipa/trAIning.ipa
