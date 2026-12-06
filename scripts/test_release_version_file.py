@@ -42,6 +42,16 @@ class ReleaseVersionFileTests(unittest.TestCase):
         self.assertEqual(data["historico"][0], {"versao": "1.21.0", "notas": ["Nova"]})
         self.assertEqual(data["historico"][-1]["versao"], "1.12.0")
 
+    def test_release_keeps_the_loop_field(self):
+        loop = {"disponivel": True, "instalar": "https://loop.aglv.dev/instalar"}
+        for app_changed in (True, False):
+            data = release.version_file({"versao_app": "1.9.0", "notas": [], "loop": loop}, "1.10.0", 15, app_changed, "fix: nova")
+            self.assertEqual(data["loop"], loop)
+
+    def test_release_without_loop_field_does_not_add_it(self):
+        data = release.version_file({"versao_app": "1.9.0", "notas": []}, "1.10.0", 15, True, "fix: nova")
+        self.assertNotIn("loop", data)
+
 
 if __name__ == "__main__":
     unittest.main()

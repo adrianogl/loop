@@ -46,6 +46,7 @@ enum MoreNoticeText {
         case .connection: "Conexão caiu"
         case .stravaRuns: "Corridas sem o relógio"
         case .appVersion: "Versão nova"
+        case .loopApp: "App novo"
         case .installExpiry: "Validade da instalação"
         }
     }
@@ -70,6 +71,7 @@ enum MoreNoticeText {
         case .connection: "Garmin desconectado ou Strava desconectado."
         case .stravaRuns: "Corrida no Strava sem o relógio, com Importar e Ignorar."
         case .appVersion: "Versão nova instalada, com as novidades, ou disponível para instalar pelo Mac."
+        case .loopApp: "Uma vez, às 8h, quando o loop estiver disponível para baixar."
         case .installExpiry: "O app para de abrir amanhã. Deixe o aparelho perto do Mac."
         }
     }

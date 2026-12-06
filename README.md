@@ -258,6 +258,21 @@ A capa (`docs/assets/cover.png`, 2560 × 1640) é o topo da landing em tema escu
 
 O app lê `versao.json` do servidor ao abrir (no máximo a cada 6 horas) e no refresh em background. O arquivo guarda a última versão, a última versão que mudou o app (`versao_app`), até 3 notas tiradas dos commits `feat` e `fix` que mexeram em `App/`, `Packages/`, `Widgets/` ou `Shared/` e o `historico` com as notas das últimas 10 versões que mudaram o app. Quem pulou versões vê as notas de todas elas, da mais nova para a mais antiga, até 3. Quando a versão instalada é anterior a `versao_app`, o Hoje mostra um aviso com as notas, a seção Versão de Mais › Sobre mostra a versão disponível e o app agenda uma notificação diária às 8h, cancelada quando a versão nova é instalada. Release só de servidor, landing ou docs não gera aviso. O release corrige os nomes próprios das notas (MFIT, Garmin Connect…) e põe a primeira letra maiúscula. Mais › Sobre mostra a versão e o build na seção Versão e, no rodapé, o commit e o horário do build.
 
+### Aviso de troca para o loop
+
+O app antigo (`dev.aglv.training`) avisa quem ainda usa ele que o app passou a se chamar loop. O aviso só liga quando o `versao.json` traz o campo `loop` com `disponivel: true` e o link de instalação:
+
+```json
+"loop": {"disponivel": true, "instalar": "https://loop.aglv.dev/instalar"}
+```
+
+Sem o campo, com `disponivel: false` ou sem `instalar`, nada muda. O `scripts/release.sh` mantém o campo como estiver ao reescrever o arquivo; para ligar, edite o `versao.json` e faça o deploy. Com o campo ligado:
+
+- o Hoje mostra no topo um card com os passos da troca, "Baixar o loop", que abre o link, e "Agora não", que esconde o card por 3 dias;
+- Mais ganha uma linha fixa "Baixar o loop" no topo, sem opção de dispensar;
+- sai uma notificação só, às 8h do dia seguinte ao primeiro dia em que o app viu o campo ligado, e tocar nela abre o Hoje. Ela segue o tipo "App novo" em Mais › Avisos, ligado por padrão;
+- o aviso de versão nova some (card, notificação diária e versão disponível em Mais › Sobre), porque o app antigo não recebe mais versões.
+
 ### Aviso de versão instalada
 
 Ao abrir, inclusive em segundo plano logo depois da instalação, o app compara a versão com a última que rodou no aparelho. Versão nova gera a notificação "loop X instalado" com as notas e abre Mais › Sobre. As notas vêm do `versao.json` embutido no build, então aparecem mesmo que o app ainda não tenha baixado o arquivo do servidor. Mesma versão com perfil de validade mais longa gera "Instalação renovada". Na mesma passada, o app cancela o aviso de versão disponível e recalcula os avisos de validade, que antes continuavam chegando depois da instalação. Se o app só perceber a troca quando for aberto na tela, o Hoje mostra um cartão verde com as novidades até o fim do dia.

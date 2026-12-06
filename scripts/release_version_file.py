@@ -59,6 +59,8 @@ def history_from(current):
 def version_file(current, version, build, app_changed, subjects):
     data = {"versao": version, "build": build, "versao_app": current.get("versao_app", version), "notas": current.get("notas", []),
             "historico": history_from(current)}
+    if "loop" in current:
+        data["loop"] = current["loop"]
     if app_changed:
         data["versao_app"] = version
         data["notas"] = notes_from(subjects)

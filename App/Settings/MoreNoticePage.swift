@@ -183,6 +183,8 @@ struct MoreNoticePage: View {
             model.trainer.scheduleNoticeRefresh()
         case .appVersion:
             await model.appUpdate.syncNotification()
+        case .loopApp:
+            await model.loopNotice.syncNotification(available: model.appUpdate.loopURL != nil)
         case .installExpiry:
             await model.installExpiry.refresh()
         default:

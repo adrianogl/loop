@@ -7,9 +7,11 @@ import Observation
     private(set) var update: AppUpdate?
     private(set) var summary: AppVersionSummary
     private(set) var dismissedDay: String?
+    private(set) var loopURL: URL?
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let installed: String
+    @ObservationIgnored private let bundleId: String?
     @ObservationIgnored private let scheduler: any NotificationScheduling
     @ObservationIgnored private let isEnabled: @MainActor () -> Bool
     @ObservationIgnored private let fetch: @Sendable (URL) async throws -> Data
@@ -18,7 +20,7 @@ import Observation
     @ObservationIgnored private let calendar: Calendar
 
     init(
-        defaults: UserDefaults = .standard, installed: String = AppBuildInfo().version,
+        defaults: UserDefaults = .standard, installed: String = AppBuildInfo().version, bundleId: String? = Bundle.main.bundleIdentifier,
         scheduler: any NotificationScheduling = UserNotificationScheduler(),
         isEnabled: @escaping @MainActor () -> Bool = { NotificationPreferences().isEnabled(.appVersion) },
         fetch: @escaping @Sendable (URL) async throws -> Data = { try await URLSession.shared.data(from: $0).0 },
@@ -27,6 +29,7 @@ import Observation
     ) {
         self.defaults = defaults
         self.installed = installed
+        self.bundleId = bundleId
         self.scheduler = scheduler
         self.isEnabled = isEnabled
         self.fetch = fetch
@@ -35,8 +38,10 @@ import Observation
         self.calendar = calendar
         dismissedDay = defaults.string(forKey: C.dismissedDayDefaultsKey)
         let cached = Self.cachedRelease(defaults)
-        update = cached.flatMap { AppVersion.update(for: $0, installed: installed) }
-        summary = AppVersion.summary(release: Self.newest(cached, AppVersion.bundledRelease()), installed: installed)
+        let cachedLoop = cached?.loopURL(bundleId: bundleId)
+        loopURL = cachedLoop
+        update = cached.flatMap { AppVersion.update(for: $0, installed: installed, bundleId: bundleId) }
+        summary = AppVersion.summary(release: Self.newest(cached, AppVersion.bundledRelease()), installed: installed, hidesUpdate: cachedLoop != nil)
     }
 
     var showsNotice: Bool {
@@ -52,8 +57,9 @@ import Observation
         guard let data = try? await fetch(url), let release = try? JSONDecoder().decode(AppRelease.self, from: data) else { return }
         defaults.set(data, forKey: C.releaseDefaultsKey)
         defaults.set(current, forKey: C.lastCheckDefaultsKey)
-        update = AppVersion.update(for: release, installed: installed)
-        summary = AppVersion.summary(release: Self.newest(release, AppVersion.bundledRelease()), installed: installed)
+        loopURL = release.loopURL(bundleId: bundleId)
+        update = AppVersion.update(for: release, installed: installed, bundleId: bundleId)
+        summary = AppVersion.summary(release: Self.newest(release, AppVersion.bundledRelease()), installed: installed, hidesUpdate: loopURL != nil)
         await syncNotification()
     }
 

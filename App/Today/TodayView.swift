@@ -37,6 +37,10 @@ struct TodayView: View {
                         InstalledNotice(card: card, dismiss: app.installNotice.dismiss)
                             .padding(.bottom, DSSpacing.s3)
                     }
+                    if let url = app.appUpdate.loopURL, app.loopNotice.showsCard {
+                        LoopNoticeCard(url: url, dismiss: app.loopNotice.dismiss)
+                            .padding(.bottom, DSSpacing.s3)
+                    }
                     if app.appUpdate.showsNotice, let update = app.appUpdate.update {
                         AppUpdateNotice(update: update, openSettings: openSettings, dismiss: app.appUpdate.dismiss)
                             .padding(.bottom, DSSpacing.s3)

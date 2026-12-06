@@ -41,6 +41,14 @@ struct MoreView: View {
 
     private var itemList: some View {
         List {
+            if let url = model.appUpdate.loopURL {
+                Section {
+                    LoopMoreRow(url: url)
+                        .listRowBackground(BrandColors.card)
+                } header: {
+                    sectionHeader(LoopNoticeText.label, first: true)
+                }
+            }
             ForEach(MoreSection.allCases) { section in
                 Section {
                     ForEach(section.items.filter(isVisible)) { item in
@@ -54,17 +62,7 @@ struct MoreView: View {
                         }
                     }
                 } header: {
-                    if sizeClass != .regular, section == MoreSection.allCases.first {
-                        VStack(alignment: .leading, spacing: DSSpacing.sectionTop) {
-                            DSScreenHeader(title: AppSection.more.title)
-                                .textCase(nil)
-                            DSSectionTitle(section.title)
-                                .padding(.leading, MoreConstants.sectionHeaderInset)
-                        }
-                        .listRowInsets(EdgeInsets())
-                    } else {
-                        DSSectionTitle(section.title)
-                    }
+                    sectionHeader(section.title, first: model.appUpdate.loopURL == nil && section == MoreSection.allCases.first)
                 }
             }
         }
@@ -78,6 +76,21 @@ struct MoreView: View {
         .toolbarTitleDisplayMode(.inline)
         .toolbar(removing: .title)
         .toolbarVisibility(sizeClass == .regular ? .automatic : .hidden, for: .navigationBar)
+    }
+
+    @ViewBuilder
+    private func sectionHeader(_ title: String, first: Bool) -> some View {
+        if sizeClass != .regular, first {
+            VStack(alignment: .leading, spacing: DSSpacing.sectionTop) {
+                DSScreenHeader(title: AppSection.more.title)
+                    .textCase(nil)
+                DSSectionTitle(title)
+                    .padding(.leading, MoreConstants.sectionHeaderInset)
+            }
+            .listRowInsets(EdgeInsets())
+        } else {
+            DSSectionTitle(title)
+        }
     }
 
     private func isVisible(_ item: MoreItem) -> Bool {

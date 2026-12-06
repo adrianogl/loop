@@ -19,6 +19,7 @@ enum NoticeKind: String, CaseIterable, Sendable {
     case connection
     case stravaRuns
     case appVersion
+    case loopApp
     case installExpiry
 }
 

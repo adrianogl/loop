@@ -17,8 +17,8 @@ enum AppVersion {
         return false
     }
 
-    static func update(for release: AppRelease, installed: String) -> AppUpdate? {
-        guard isNewer(release.versao_app, than: installed) else { return nil }
+    static func update(for release: AppRelease, installed: String, bundleId: String? = Bundle.main.bundleIdentifier) -> AppUpdate? {
+        guard release.loopURL(bundleId: bundleId) == nil, isNewer(release.versao_app, than: installed) else { return nil }
         let notes = notes(in: release, after: installed, upTo: release.versao_app)
         return AppUpdate(latest: release.versao, installed: installed, notes: Array(notes.prefix(AppUpdateConstants.maxNotes)))
     }
@@ -34,11 +34,11 @@ enum AppVersion {
         }
     }
 
-    static func summary(release: AppRelease?, installed: String) -> AppVersionSummary {
+    static func summary(release: AppRelease?, installed: String, hidesUpdate: Bool = false) -> AppVersionSummary {
         guard let release else {
             return AppVersionSummary(installed: installed, latest: nil, hasUpdate: false, notesVersion: nil, notes: [])
         }
-        let hasUpdate = isNewer(release.versao_app, than: installed)
+        let hasUpdate = !hidesUpdate && isNewer(release.versao_app, than: installed)
         let ceiling = hasUpdate ? release.versao_app : installed
         let entries = release.historico ?? [AppReleaseNotes(versao: release.versao_app, notas: release.notas)]
         let entry = entries

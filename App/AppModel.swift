@@ -48,6 +48,7 @@ import WorkoutAnalysis
     let snapshots: ScreenSnapshotStore
     let appUpdate = AppUpdateModel(scheduler: UserNotificationScheduler())
     let installExpiry = InstallExpiryModel()
+    let loopNotice = LoopNoticeModel()
     let installNotice = InstallNoticeModel(scheduler: UserNotificationScheduler())
     let notices: NoticeInboxModel
     @ObservationIgnored let notifier: MorningNotifier
@@ -348,6 +349,7 @@ import WorkoutAnalysis
     func refreshInstallState() async {
         await installNotice.check()
         await appUpdate.refresh()
+        await loopNotice.syncNotification(available: appUpdate.loopURL != nil)
         await installExpiry.refresh()
     }
 
