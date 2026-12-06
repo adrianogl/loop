@@ -1,11 +1,17 @@
 {
-  "versao": "1.80.0",
-  "build": 129,
-  "versao_app": "1.80.0",
+  "versao": "1.81.0",
+  "build": 130,
+  "versao_app": "1.81.0",
   "notas": [
-    "Adiciona opção de primeiro dia da semana"
+    "Adiciona dias do plano, horário da publicação, silêncio noturno e escolhas do mostrador"
   ],
   "historico": [
+    {
+      "versao": "1.81.0",
+      "notas": [
+        "Adiciona dias do plano, horário da publicação, silêncio noturno e escolhas do mostrador"
+      ]
+    },
     {
       "versao": "1.80.0",
       "notas": [
@@ -59,12 +65,6 @@
       "versao": "1.74.0",
       "notas": [
         "Libera o download do app só com código do convite"
-      ]
-    },
-    {
-      "versao": "1.70.0",
-      "notas": [
-        "Mostra o próximo treino no topo e começa a lista na semana atual"
       ]
     }
   ]
