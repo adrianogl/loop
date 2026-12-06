@@ -1,12 +1,17 @@
 {
-  "versao": "1.77.0",
-  "build": 125,
-  "versao_app": "1.77.0",
+  "versao": "1.78.0",
+  "build": 126,
+  "versao_app": "1.78.0",
   "notas": [
-    "Abertura com volta na pista que vira o anel de prontidão",
-    "Período \"Plano\" na Evolução quando há plano ativo"
+    "Troca o nome visível para loop com a abertura da pista virando nome"
   ],
   "historico": [
+    {
+      "versao": "1.78.0",
+      "notas": [
+        "Troca o nome visível para loop com a abertura da pista virando nome"
+      ]
+    },
     {
       "versao": "1.77.0",
       "notas": [
@@ -60,12 +65,6 @@
       "versao": "1.68.0",
       "notas": [
         "Envia sempre o treino prescrito ao relógio"
-      ]
-    },
-    {
-      "versao": "1.67.0",
-      "notas": [
-        "Adiciona o campo de dados Treino com o plano do dia no relógio"
       ]
     }
   ]
