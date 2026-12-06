@@ -16,7 +16,7 @@ enum NotificationPreferencesConstants {
 
     static let groups: [NoticeGroup: [NoticeKind]] = [
         .workoutDay: [.morning, .missingNight, .longHeat, .workoutFinish, .watchPending, .strengthLive],
-        .plan: [.planSignals, .planChanges, .weekOnWatch, .claudeWorkouts, .mfitChange, .strengthPlanEnd, .strengthRecord, .races],
+        .plan: [.planSignals, .planChanges, .weekOnWatch, .claudeWorkouts, .mfitChange, .strengthPlanEnd, .strengthRecord, .planBadges, .races],
         .account: [.connection, .stravaRuns, .appVersion, .installExpiry],
     ]
 
@@ -34,6 +34,7 @@ enum NotificationPreferencesConstants {
         .mfitChange: [MFITChangeNotifierConstants.idPrefix],
         .strengthPlanEnd: [StrengthPlanEndConstants.notificationId],
         .strengthRecord: [StrengthConstants.recordIdPrefix],
+        .planBadges: [GamificationConstants.noticeIdPrefix],
         .races: [RaceNoticeConstants.eveIdPrefix, RaceNoticeConstants.morningIdPrefix],
         .connection: [ConnectionNotifierConstants.idPrefix],
         .stravaRuns: [StravaImportConstants.notificationPrefix],

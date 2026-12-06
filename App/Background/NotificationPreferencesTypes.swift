@@ -14,6 +14,7 @@ enum NoticeKind: String, CaseIterable, Sendable {
     case mfitChange
     case strengthPlanEnd
     case strengthRecord
+    case planBadges
     case races
     case connection
     case stravaRuns

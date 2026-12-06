@@ -50,6 +50,8 @@ enum WeeklyPublishConstants {
     static let exercisesLimit = 15
     static let exerciseLimit = 80
     static let minutesLimit = 600
+    static let headlineLimit = 80
+    static let percentLimit = 999
     static let ellipsis = "…"
     static let secondsPerMinute = 60.0
     static let droppedStatuses: Set<Int> = [400, 413, 422]

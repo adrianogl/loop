@@ -36,6 +36,7 @@ import type {
   WeeklyStrengthSession,
   WeeklyStrengthSource,
   WeeklyWatchV2,
+  WeeklyWeekScore,
 } from './weeklyEmail.types.js'
 
 const rowLine = `border-top:1px solid ${C.line}`
@@ -153,6 +154,47 @@ function scoreboardBox(closed: WeeklyClosedV2): string {
   )
 }
 
+function sleepText(minutes: number): string {
+  return `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}`
+}
+
+function weekScoreParts(score: WeeklyWeekScore): string[] {
+  return [
+    score.execution === null ? '' : `${COPY2.execution} ${score.execution}`,
+    score.volume === null ? '' : `${COPY2.volume} ${score.volume}%`,
+    score.strength === null ? '' : `${COPY2.strength} ${score.strength.done}/${score.strength.planned}`,
+    score.sleepMinutes === null ? '' : `${COPY2.sleep} ${sleepText(score.sleepMinutes)}`,
+  ].filter((part) => part !== '')
+}
+
+function weekScoreHistory(score: WeeklyWeekScore): string {
+  return score.history.length < 2 ? '' : `${COPY2.scoreHistory}: ${score.history.join(' · ')}`
+}
+
+export function weekScoreBox(score: WeeklyWeekScore): string {
+  const color = score.aboveExpected ? C.aboveExpected : C.text
+  const tag = score.aboveExpected ? `<div style="${dimStyle};color:${C.aboveExpected};font-weight:700">${COPY2.aboveExpected}</div>` : ''
+  const history = weekScoreHistory(score)
+  return box(
+    table(
+      '',
+      `<tr><td width="72" valign="middle" style="width:72px;font-size:36px;font-weight:800;letter-spacing:-1px;color:${color}">${score.score}</td><td valign="middle"><div style="${labelStyle}">${COPY2.weekScore}</div><div style="font-size:15px;font-weight:700;color:${C.text}">${escapeHtml(score.headline)}</div>${tag}</td></tr>`,
+    ) +
+      `<div style="${dimStyle};margin-top:10px">${escapeHtml(weekScoreParts(score).join(' · '))}</div>` +
+      (history === '' ? '' : `<div style="${dimStyle};margin-top:4px">${escapeHtml(history)}</div>`),
+  )
+}
+
+function weekScoreLines(score: WeeklyWeekScore): string[] {
+  const history = weekScoreHistory(score)
+  return [
+    `${COPY2.weekScore}: ${score.score} · ${score.headline}${score.aboveExpected ? ` (${COPY2.aboveExpected})` : ''}`,
+    ...(weekScoreParts(score).length === 0 ? [] : [`- ${weekScoreParts(score).join(' · ')}`]),
+    ...(history === '' ? [] : [`- ${history}`]),
+    '',
+  ]
+}
+
 function doneCell(day: WeeklyClosedDay): string {
   if (day.done !== null) return `<td style="${cellStyle}${isWarn(day) ? `;${warnStyle}` : ''}">${entryHtml(day.done)}</td>`
   if (isWarn(day)) return `<td style="${cellStyle};${warnStyle}">${COPY2.notDone}</td>`
@@ -266,6 +308,7 @@ function html(input: WeeklyEmailV2, subject: string, siteUrl: string): string {
     publishedLine(input),
     [
       sectionTitle(COPY2.closedSection),
+      closed.weekScore === null ? '' : weekScoreBox(closed.weekScore),
       scoreboardBox(closed),
       runsBox(closed),
       closedStrengthBox(closed),
@@ -307,6 +350,7 @@ function text(input: WeeklyEmailV2): string {
     '',
     COPY2.closedSection,
     '',
+    ...(closed.weekScore === null ? [] : weekScoreLines(closed.weekScore)),
     `${COPY2.scoreboard} · ${shortLabel(closed.label)}${rest === '' ? '' : ` (${rest})`}`,
     ...closedStats(closed).map((item) => `- ${item.value}${item.unit} ${item.caption}`),
     ...(closed.days.length === 0 ? [] : ['', `${COPY2.runsTable}:`, ...closed.days.map(runDayLine)]),

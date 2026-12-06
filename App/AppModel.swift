@@ -39,6 +39,7 @@ import WorkoutAnalysis
     let account: AccountModel
     let strava: StravaModel
     let trainer: TrainerModel
+    let gamification: GamificationModel
     let garminZones: GarminZonesModel
     let week: WeekStartModel
     let exerciseFeedback: ExerciseFeedbackStore
@@ -103,6 +104,7 @@ import WorkoutAnalysis
         self.container = container
         self.scope = scope
         self.notices = NoticeInboxModel(store: NoticeInboxStore(defaults: scope.defaults))
+        self.gamification = GamificationModel(defaults: scope.defaults)
         self.missingNight = MissingNightNotifier(defaults: scope.defaults)
         self.hasLocalData = Self.storeHasData(container: container)
         self.scoreRefresher = ScoreRefresher {

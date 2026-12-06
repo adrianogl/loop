@@ -726,8 +726,9 @@ public struct TrainerRun: Sendable, Equatable {
     public var activeTotal: Int?
     public var workPaceSeconds: Double?
     public var workFractioned: Bool
+    public var score: Int?
 
-    public init(activityId: Int64, day: Day, meters: Double, seconds: Double, kind: RunKind, averageHeartRate: Double? = nil, fadeKm: Int? = nil, pauses: Int? = nil, firstPauseKm: Int? = nil, activeOnTarget: Int? = nil, activeTotal: Int? = nil, workPaceSeconds: Double? = nil, workFractioned: Bool = false) {
+    public init(activityId: Int64, day: Day, meters: Double, seconds: Double, kind: RunKind, averageHeartRate: Double? = nil, fadeKm: Int? = nil, pauses: Int? = nil, firstPauseKm: Int? = nil, activeOnTarget: Int? = nil, activeTotal: Int? = nil, workPaceSeconds: Double? = nil, workFractioned: Bool = false, score: Int? = nil) {
         self.activityId = activityId
         self.day = day
         self.meters = meters
@@ -741,6 +742,7 @@ public struct TrainerRun: Sendable, Equatable {
         self.activeTotal = activeTotal
         self.workPaceSeconds = workPaceSeconds
         self.workFractioned = workFractioned
+        self.score = score
     }
 }
 

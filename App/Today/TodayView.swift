@@ -81,6 +81,8 @@ struct TodayView: View {
                     if let model, let lastRun = model.lastRun {
                         LastRunDetailView(lastRun: lastRun, plannedKm: model.lastRunPlannedKm(trainer: trainerWorkouts))
                     }
+                case .challenge:
+                    if let challenge = app.gamification.snapshot?.challenge { ChallengeDetailView(challenge: challenge) }
                 case .planned(let id):
                     if let model, let plan = model.planned.values.joined().first(where: { $0.id == id }) {
                         PlannedWorkoutDetailView(plan: plan, week: model.planned.values.joined().sorted { $0.day < $1.day })
@@ -109,6 +111,7 @@ struct TodayView: View {
             if app.trainer.plan == nil {
                 await app.trainer.loadExternal(client: app.garminAccount.client)
             }
+            await app.gamification.refresh(trainer: app.trainer, container: app.container)
             await strength.load(container: app.container, client: app.mfitAccount.client, plan: app.trainer.plan, garmin: app.garminAccount.client)
             writeWidgetSnapshot()
             if app.mfitAccount.isSignedIn {
@@ -191,6 +194,12 @@ struct TodayView: View {
         blockLabel(TodayConstants.blockNow, first: true)
         ReadinessHeroCard(model: model, overload: model.overload, recovery: model.recoveryEstimate(trainer: trainerWorkouts), legDay: legDay(model))
             .syncSkeleton(app.isRefreshing && model.summary.readinessFromYesterday && model.summary.readinessMissingNight != true, height: SkeletonConstants.readinessHeight)
+        if let snapshot = app.gamification.snapshot, snapshot.isActive {
+            StreakCard(streak: snapshot.streak, week: snapshot.currentWeek)
+            if let challenge = snapshot.challenge {
+                ChallengeCard(challenge: challenge)
+            }
+        }
     }
 
     @ViewBuilder

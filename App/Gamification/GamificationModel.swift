@@ -1,0 +1,92 @@
+import Foundation
+import Insights
+import Observation
+import Storage
+import SwiftData
+import TrainingCore
+import WorkoutAnalysis
+
+@MainActor @Observable final class GamificationModel {
+    private(set) var snapshot: GamificationSnapshot?
+    @ObservationIgnored private let store: GamificationStore
+    @ObservationIgnored private let notifier: GamificationNotifier
+
+    init(defaults: UserDefaults = AccountScope.current.defaults, notifier: GamificationNotifier = GamificationNotifier()) {
+        self.store = GamificationStore(defaults: defaults)
+        self.notifier = notifier
+    }
+
+    func refresh(trainer: TrainerModel, container: ModelContainer) async {
+        guard let plan = trainer.plan else {
+            snapshot = nil
+            return
+        }
+        let input = GamificationInput(
+            plan: plan, isActive: trainer.hasActivePlan, history: Self.merged(trainer.cycleHistory, trainer.history),
+            strength: PlanStrengthSchedule(mfit: trainer.strengthSessions.filter { $0.source == .mfit }, plan: trainer.strengthPlan), heartRateCeiling: trainer.zoneBands.first { $0.zone == 2 }?.heartRateHigh, today: trainer.currentDay
+        )
+        let since = plan.weeks.map(\.start).min() ?? input.today
+        let records = await Task.detached(priority: .utility) { Self.records(container: container, since: since) }.value
+        let storedWeeks = store.weeks()
+        let storedBadges = store.badges()
+        let storedChallenges = store.challenges()
+        let result = await Task.detached(priority: .utility) {
+            Self.compute(input, records: records, weeks: storedWeeks, badges: storedBadges, challenges: storedChallenges)
+        }.value
+        guard !Task.isCancelled else { return }
+        store.saveWeeks(result.snapshot.ledger)
+        store.saveChallenges(result.challenges)
+        let fresh = result.snapshot.board.map { PlanBadges.newlyEarned($0, stored: storedBadges) } ?? []
+        store.addBadges(fresh)
+        snapshot = result.snapshot
+        await notifier.notify(fresh, streak: result.snapshot.streak.current, today: input.today, defaults: store.defaults)
+    }
+
+    func weekScore(displayedFrom start: Day) -> WeekScoreDisplay? {
+        guard let snapshot, let week = snapshot.week(displayedFrom: start), let score = week.score else { return nil }
+        let bars = PlanStreak.scoreBars(snapshot.ledger, shown: week.start, score: score.value)
+        return WeekScoreDisplay(
+            score: score, headline: GamificationText.headline(week), bars: bars,
+            isAboveExpected: bars.last { $0.isShown }?.isAboveExpected ?? false
+        )
+    }
+
+    nonisolated static func compute(
+        _ input: GamificationInput, records: [PlanBadgeRecord], weeks: [PlanStreakWeek], badges: [PlanBadgeEarned], challenges: Set<String>
+    ) -> (snapshot: GamificationSnapshot, challenges: Set<String>) {
+        let results = PlanStreak.weeks(plan: input.plan, history: input.history, strength: input.strength, today: input.today)
+        let ledger = PlanStreak.merged(weeks, with: results)
+        let board = PlanBadges.board(plan: input.plan, history: input.history, strength: input.strength, records: records, stored: badges, today: input.today)
+        let challenge = input.isActive
+            ? PhaseChallenges.state(plan: input.plan, history: input.history, today: input.today, heartRateCeiling: input.heartRateCeiling, completed: challenges)
+            : nil
+        let snapshot = GamificationSnapshot(
+            today: input.today, isActive: input.isActive, streak: PlanStreak.summary(ledger), weeks: results, ledger: ledger,
+            board: board, challenge: challenge?.current
+        )
+        return (snapshot, challenge?.completed ?? challenges)
+    }
+
+    nonisolated static func merged(_ cycle: TrainerHistory, _ recent: TrainerHistory) -> TrainerHistory {
+        let recentIds = Set(recent.runs.map(\.activityId))
+        var merged = recent
+        merged.runs = cycle.runs.filter { !recentIds.contains($0.activityId) } + recent.runs
+        let strengthIds = Set(recent.strength.map(\.activityId))
+        merged.strength = cycle.strength.filter { !strengthIds.contains($0.activityId) } + recent.strength
+        merged.sleepSeconds = cycle.sleepSeconds.merging(recent.sleepSeconds) { _, new in new }
+        return merged
+    }
+
+    nonisolated static func records(container: ModelContainer, since: Day) -> [PlanBadgeRecord] {
+        let context = ModelContext(container)
+        let runs = ((try? context.fetch(FetchDescriptor<ActivityRecord>())) ?? []).filter { $0.hasStart && ActivityTypeKey.isRun($0.typeKey) }
+        let days = Dictionary(runs.map { ($0.activityId, $0.localDay.flatMap(Day.init(iso:)) ?? Day.today(now: $0.start)) }, uniquingKeysWith: { first, _ in first })
+        let timeline = PersonalRecords.timeline(PersonalRecords.runEfforts(runs))
+        return timeline.flatMap { id, records -> [PlanBadgeRecord] in
+            guard let day = days[id], day >= since else { return [] }
+            return records.records.map {
+                PlanBadgeRecord(meters: $0.effort.meters, seconds: $0.effort.seconds, activityId: id, day: day, improved: !$0.isFirst)
+            }
+        }
+    }
+}

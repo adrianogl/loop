@@ -37,7 +37,23 @@ enum WeeklyEmailBuilder {
             strength: count?.done ?? 0,
             days: Array(input.closedDays.prefix(C.closedDaysLimit)),
             strengthDays: Array(input.strengthDays.prefix(C.strengthDaysLimit)),
-            strengthSummary: count.map { clip(WeeklyEmailText.strengthSummary(done: $0.done, planned: $0.planned), C.summaryLimit) }
+            strengthSummary: count.map { clip(WeeklyEmailText.strengthSummary(done: $0.done, planned: $0.planned), C.summaryLimit) },
+            weekScore: input.weekScore
+        )
+    }
+
+    static func weekScore(_ display: WeekScoreDisplay?) -> WeeklyEmailWeekScore? {
+        guard let display else { return nil }
+        let score = display.score
+        return WeeklyEmailWeekScore(
+            score: score.value,
+            headline: clip(display.headline, C.headlineLimit),
+            aboveExpected: display.isAboveExpected,
+            execution: score.execution,
+            volume: score.volumePercent.map { min($0, C.percentLimit) },
+            strength: score.strengthPlanned > 0 ? WeeklyEmailCount(done: score.strengthDone, planned: score.strengthPlanned) : nil,
+            sleepMinutes: score.sleepSeconds.map { Int(($0 / C.secondsPerMinute).rounded()) },
+            history: display.bars.map(\.value)
         )
     }
 

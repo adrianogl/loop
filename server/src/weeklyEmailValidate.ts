@@ -19,6 +19,7 @@ import type {
   WeeklyTrigger,
   WeeklyWatch,
   WeeklyWatchV2,
+  WeeklyWeekScore,
 } from './weeklyEmail.types.js'
 
 const L = WEEKLY_EMAIL.limits
@@ -190,6 +191,44 @@ function parseClosedStrength(value: unknown): WeeklyClosedStrength | undefined {
   return { day: fields.day, weekday: fields.weekday, source: object.source, title: object.title.trim(), done, upcoming }
 }
 
+function parseWeekScore(value: unknown): WeeklyWeekScore | undefined {
+  const score = asObject(value)
+  if (score === undefined) return undefined
+  const count = (item: unknown, max: number) => (isCount(item, max) ? item : undefined)
+  const execution = nullable(score.execution, (item) => count(item, L.score))
+  const volume = nullable(score.volume, (item) => count(item, L.percent))
+  const sleepMinutes = nullable(score.sleepMinutes, (item) => count(item, D.sleepMinutes))
+  const strength = nullable(score.strength, (item) => {
+    const object = asObject(item)
+    return object !== undefined && isCount(object.done, L.strength) && isCount(object.planned, L.strength)
+      ? { done: object.done, planned: object.planned }
+      : undefined
+  })
+  const history = list(score.history, D.scoreHistory, (item) => count(item, L.score))
+  if (
+    !isCount(score.score, L.score) ||
+    !isLine(score.headline, D.headline) ||
+    typeof score.aboveExpected !== 'boolean' ||
+    execution === undefined ||
+    volume === undefined ||
+    sleepMinutes === undefined ||
+    strength === undefined ||
+    history === undefined
+  ) {
+    return undefined
+  }
+  return {
+    score: score.score,
+    headline: score.headline.trim(),
+    aboveExpected: score.aboveExpected,
+    execution,
+    volume,
+    strength,
+    sleepMinutes,
+    history,
+  }
+}
+
 function parseClosedV2(value: unknown): WeeklyClosedV2 | undefined {
   const base = parseClosed(value)
   const closed = asObject(value)
@@ -197,8 +236,9 @@ function parseClosedV2(value: unknown): WeeklyClosedV2 | undefined {
   const days = list(closed.days, D.closedDays, parseClosedDay)
   const strengthDays = list(closed.strengthDays, D.strengthDays, parseClosedStrength)
   const strengthSummary = optionalLine(closed.strengthSummary, D.summary)
-  if (days === undefined || strengthDays === undefined || strengthSummary === undefined) return undefined
-  return { ...base, days, strengthDays, strengthSummary }
+  const weekScore = nullable(closed.weekScore, parseWeekScore)
+  if (days === undefined || strengthDays === undefined || strengthSummary === undefined || weekScore === undefined) return undefined
+  return { ...base, days, strengthDays, strengthSummary, weekScore }
 }
 
 function parseSection(value: unknown): WeeklySection | undefined {

@@ -148,7 +148,10 @@ A versão 2 é o e-mail detalhado: "1 · A semana que fechou" com planejado × f
                "done": { "title": "12,3 km · 5:08", "detail": "FC 155" },
                "score": 95, "status": "done" }],
     "strengthDays": [{ "day": "2026-11-23", "weekday": "Seg 23", "source": "MFIT", "title": "Superiores", "done": "49 min · FC 95" }],
-    "strengthSummary": "1 de 5 sessões de força."
+    "strengthSummary": "1 de 5 sessões de força.",
+    "weekScore": { "score": 84, "headline": "Boa semana, longão encurtado", "aboveExpected": false,
+                   "execution": 92, "volume": 93, "strength": { "done": 0, "planned": 6 }, "sleepMinutes": 405,
+                   "history": [55, 70, 96, 62, 84] }
   },
   "analysis": [{ "title": "O que foi bem", "text": "…" }],
   "next": {
@@ -168,6 +171,7 @@ A versão 2 é o e-mail detalhado: "1 · A semana que fechou" com planejado × f
 | `closed.days` | até 8; `status` é `done`, `partial`, `missed`, `off`, `extra` ou `upcoming`. `partial` e `missed` saem em laranja; `upcoming` sem `done` mostra "a fazer" em cinza; `off` mostra "Folga"; nota abaixo de 85, ou em dia `partial`/`missed`, sai em âmbar; `planned`, `done` e `score` (0–100) podem ser `null`. `title` até 80, `detail` até 120 |
 | `closed.strengthDays` | até 14; `source` é `MFIT` ou `Treinador`, `title` até 60, `done` até 80 ou `null` ("não feito" em laranja); `upcoming: true` opcional troca o "não feito" por "a fazer" em cinza |
 | `closed.strengthSummary` | até 200 ou `null` |
+| `closed.weekScore` | opcional ou `null`. Nota da semana calculada no app: `score` 0–100, `headline` até 80 sem quebra, `aboveExpected` booleano (a nota sai em azul com "acima do esperado"), `execution` 0–100, `volume` 0–999 (%), `strength` `{done, planned}` e `sleepMinutes` até 1440, cada um podendo ser `null`; `history` com até 5 notas (0–100) das últimas semanas. Vai num card no topo de "A semana que fechou", antes do placar |
 | `analysis` | de 1 a 4 seções; `title` até 40, `text` até 1200 |
 | `next.runs` | até 7; `title` até 80; `steps` até 16, `text` até 120, `zone` até 30 ou `null`. A cor do chip vem do `Z1`–`Z5` no início de `zone`; sem isso, chip neutro |
 | `next.restDays` | até 200 ou `null` |

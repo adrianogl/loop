@@ -9,6 +9,7 @@ enum EvolutionText {
     static let summaryTab = "Resumo"
     static let runningTab = "Corrida"
     static let strengthTab = "Força"
+    static let achievementsTab = GamificationText.achievementsTab
 
     static func value(_ value: Double?, _ format: MetricValueFormat?) -> String {
         guard let value, let format else { return C.emptyValue }

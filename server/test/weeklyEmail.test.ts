@@ -296,6 +296,52 @@ describe('validação da versão 2', () => {
   })
 })
 
+const weekScore = {
+  score: 84,
+  headline: 'Boa semana, longão encurtado',
+  aboveExpected: true,
+  execution: 92,
+  volume: 93,
+  strength: { done: 1, planned: 5 },
+  sleepMinutes: 405,
+  history: [55, 70, 96, 62, 84],
+}
+
+describe('nota da semana no e-mail versão 2', () => {
+  it('aceita a nota opcional e trata ausente como null', () => {
+    const parsed = parseWeeklyEmail(JSON.stringify(payloadV2(withClosed({ weekScore }))))
+    const absent = parseWeeklyEmail(JSON.stringify(payloadV2()))
+
+    expect(parsed.ok && parsed.value.version === 2 && parsed.value.closed.weekScore).toEqual(weekScore)
+    expect(absent.ok && absent.value.version === 2 && absent.value.closed.weekScore).toBeNull()
+  })
+
+  it.each([
+    ['nota acima de 100', { ...weekScore, score: 101 }],
+    ['título com quebra', { ...weekScore, headline: 'Boa\nsemana' }],
+    ['título longo', { ...weekScore, headline: 'a'.repeat(81) }],
+    ['acima do esperado sem booleano', { ...weekScore, aboveExpected: 'sim' }],
+    ['mais de 5 semanas', { ...weekScore, history: [1, 2, 3, 4, 5, 6] }],
+    ['sono acima de um dia', { ...weekScore, sleepMinutes: 1441 }],
+    ['força sem planejado', { ...weekScore, strength: { done: 1 } }],
+  ])('recusa %s', (_name, value) => {
+    expect(parseWeeklyEmail(JSON.stringify(payloadV2(withClosed({ weekScore: value }))))).toEqual({ ok: false, error: 'invalid_closed' })
+  })
+
+  it('mostra a nota no topo do placar, em azul quando acima do esperado', () => {
+    const mail = weeklyEmailMail(inputV2(withClosed({ weekScore })))
+    const plain = weeklyEmailMail(inputV2())
+
+    for (const part of ['Nota da semana', 'Boa semana, longão encurtado', 'acima do esperado', 'execução 92 · volume 93% · força 1/5 · sono médio 6h45', 'últimas semanas: 55 · 70 · 96 · 62 · 84']) {
+      expect(mail.text).toContain(part)
+      expect(mail.html).toContain(escapeHtml(part))
+    }
+    expect(mail.html).toContain('color:#2F6FD6">84')
+    expect(mail.html.indexOf('Nota da semana')).toBeLessThan(mail.html.indexOf('Placar · Semana 2 de 14'))
+    expect(plain.text).not.toContain('Nota da semana')
+  })
+})
+
 describe('texto do e-mail versão 2', () => {
   it('html e texto trazem as partes do mock', () => {
     const mail = weeklyEmailMail(inputV2())

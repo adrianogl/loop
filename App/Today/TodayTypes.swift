@@ -10,6 +10,7 @@ enum TodayRoute: Hashable, Codable {
     case week
     case lastRun
     case planned(Int64)
+    case challenge
 }
 
 enum TodayWorkoutSource: Equatable {

@@ -74,10 +74,22 @@ export interface WeeklyClosedStrength {
   upcoming: boolean
 }
 
+export interface WeeklyWeekScore {
+  score: number
+  headline: string
+  aboveExpected: boolean
+  execution: number | null
+  volume: number | null
+  strength: { done: number; planned: number } | null
+  sleepMinutes: number | null
+  history: number[]
+}
+
 export interface WeeklyClosedV2 extends WeeklyClosed {
   days: WeeklyClosedDay[]
   strengthDays: WeeklyClosedStrength[]
   strengthSummary: string | null
+  weekScore: WeeklyWeekScore | null
 }
 
 export interface WeeklySection {

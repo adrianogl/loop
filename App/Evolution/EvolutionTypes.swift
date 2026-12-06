@@ -155,6 +155,7 @@ struct PredictionRecordComparison: Equatable {
 enum EvolutionTab: String, CaseIterable, Identifiable {
     case summary
     case running
+    case achievements
     case strength
 
     var id: String { rawValue }
@@ -163,6 +164,7 @@ enum EvolutionTab: String, CaseIterable, Identifiable {
         switch self {
         case .summary: EvolutionText.summaryTab
         case .running: EvolutionText.runningTab
+        case .achievements: EvolutionText.achievementsTab
         case .strength: EvolutionText.strengthTab
         }
     }

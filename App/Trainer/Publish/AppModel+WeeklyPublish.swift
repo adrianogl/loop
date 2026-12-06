@@ -148,9 +148,15 @@ extension AppModel {
             strengthDays: strengthDays, analysis: WeeklyReview.sections(review),
             nextWeek: WeeklyEmailBuilder.weekInfo(nextWeek), reason: reason,
             runs: runs, restDays: WeeklyEmailNextBuilder.restDays(from: next, runs: runs, strength: strength), strength: strength,
-            watch: watchSummary(next: next)
+            watch: watchSummary(next: next),
+            weekScore: await closedWeekScore(closed)
         )
         return WeeklyEmailBuilder.encode(WeeklyEmailBuilder.payload(input))
+    }
+
+    private func closedWeekScore(_ start: Day) async -> WeeklyEmailWeekScore? {
+        await gamification.refresh(trainer: trainer, container: container)
+        return WeeklyEmailBuilder.weekScore(gamification.weekScore(displayedFrom: start))
     }
 
     private var sendsGarmin: Bool {

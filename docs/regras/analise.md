@@ -355,6 +355,69 @@ O e-mail da semana leva a análise da semana fechada em até quatro seções, mo
 - **Carga e recuperação:** prontidão média dos dias da semana, HRV média da semana contra a faixa equilibrada do Garmin (`hrvBalancedLow`–`hrvBalancedUpper` do último dia que tem a faixa), sono médio das noites com sono registrado. Carga aguda: soma da carga de treino (`activityTrainingLoad`) da semana contra a da semana anterior; variação abaixo de 3% é "estável". O ACWR no domingo (`acuteChronicRatio`) fica "dentro do limite" até 1,3, o mesmo limite de `signalLoadRatio` da semana leve por sinais. Dado que falta tira só a frase dele.
 - **O que muda na semana N de T:** (T = semanas do plano) o resumo da versão do plano criada no fechamento, quando ela mudou treinos; o volume da semana nova contra o planejado da fechada ("sobe para", "desce para", ou "se mantém em" com diferença abaixo de 0,5 km); e o longão quando o título muda.
 
+## Gamificação: sequência, nota da semana, conquistas e desafio
+
+Premia seguir o plano. Km além do planejado, dias seguidos correndo e ritmo absoluto não contam em nada. Tudo é calculado no pacote; o app só monta as telas.
+
+Arquivos: `Insights/PlanStreak*.swift`, `Insights/PlanBadges*.swift`, `Insights/PhaseChallenge*.swift` e `Insights/PhaseChallenges.swift`. Telas em `App/Gamification/`. Testes: `InsightsTests/PlanStreakTests.swift`, `InsightsTests/PlanBadgesTests.swift`, `InsightsTests/PhaseChallengesTests.swift`.
+
+A semana aqui é a do plano (segunda a domingo, `TrainerWeek.start`), a mesma do motor. Na tela da semana, que segue a opção de primeiro dia em Ajustes, a nota mostrada é a da semana do plano que contém a semana exibida (`week(displayedFrom:)`).
+
+### Semana no plano e sequência
+
+| Regra | Valor | Constante |
+| --- | --- | --- |
+| Volume | corrida da semana ≥ 80% do planejado (soma dos treinos da semana, ou `plannedMeters` sem treinos) | `PlanStreakConstants.volumeShare` |
+| Treinos fortes | todos no alvo: limiar e VO2 (inclui pace-alvo e ritmo de prova, que são desses tipos) com status feito, como no placar de "fortes no alvo"; longão fechado (`longClosed`: ≥ 90% sem pausa além das planejadas e, em blocos, sem queda) | `TrainerEngine.status`, `TrainerEngine.longClosed` |
+| Força | atividades de força em dias distintos da semana ≥ metade das sessões planejadas (arredondado para cima). Sessão do MFIT conta sempre; sessão do treinador só nos dias em que o plano de força está ativo (`StrengthPlan.isActive(on:)`). Vale também para a parte de força da nota, o selo de força e o "falta força" | `PlanStreakConstants.strengthShare`, `PlanStrengthSchedule` |
+| Semana leve e folga | contam igual, cada uma contra o próprio planejado | — |
+| Sem plano ativo | a semana não entra no histórico: pausa a sequência, não zera nem soma | — |
+| Plano encerrado no meio da semana | a semana avalia só os dias até o encerramento (`endedOn`, ou a data da prova), como `activeWorkouts`, e fecha no dia seguinte. Sem treino nesses dias, a semana não entra no histórico | `PlanStreak.lastActiveDay` |
+
+Só semanas fechadas entram na sequência. Sequência atual: semanas no plano seguidas a partir da última fechada; uma semana do plano que não conta zera. Recorde: a maior sequência do histórico. A semana em andamento aparece como volta aberta no card do Hoje, com o que falta para fechar: longão, treinos fortes pendentes, sessões de força até a metade e km que os treinos restantes não cobrem.
+
+O histórico de semanas fica salvo por conta (`gamification.weeks`, sincronizado entre aparelhos pela união das preferências). Quando a mesma semana tem dois resultados, vale o melhor: conta se algum contou, e a nota maior.
+
+### Nota da semana
+
+| Parte | Peso | Como |
+| --- | --- | --- |
+| Execução | 40% | média das notas dos treinos da semana |
+| Volume | 25% | feito ÷ planejado, limitado a 100% |
+| Força | 20% | sessões feitas ÷ planejadas, limitado a 100% |
+| Sono | 15% | média das noites da semana (mínimo 3) contra a média dos 60 dias anteriores (mínimo 14), a mesma referência do sinal de sono da semana leve. Sem déficit, 100; cada 45 min abaixo tira 50 pontos |
+
+De 0 a 100. Parte sem dado sai e os pesos das outras são redistribuídos. O título da nota é "Ótima semana" (≥ 85), "Boa semana" (≥ 70), "Semana regular" (≥ 50) ou "Semana abaixo do plano", seguido do primeiro problema: longão encurtado, treino forte fora do alvo, força atrasada ou volume abaixo do plano.
+
+Histórico das últimas 5 semanas em barras. **Acima do esperado** (azul, a cor do grupo "Acima do esperado" do treino): nota pelo menos 10 pontos acima da média das até 4 semanas anteriores, com pelo menos 2 para comparar (`aboveExpectedMargin`, `aboveExpectedMinimumWeeks`), a mesma lógica de comparação do treino. A nota fica no topo da tela Semana e vai no e-mail da semana (`closed.weekScore`).
+
+### Conquistas
+
+Sub-aba Conquistas na Evolução, com os selos do bloco (plano ativo ou o último plano). O bloco é identificado pela segunda-feira da primeira semana do plano: Ajustar plano, edição e semana leve refazem só as semanas de hoje em diante e mantêm as anteriores, então a chave só muda com plano novo. Cada selo ganho tem data e abre o treino que o gerou; os não ganhos ficam cinza.
+
+| Selo | Ganha quando | Constante |
+| --- | --- | --- |
+| Longão X km | primeira corrida do bloco em dia de longão (ou classificada como longão) com ≥ 98% de X. X são os múltiplos de 5 km a partir de 10 entre o menor e o maior longão planejado | `longFirstKm`, `longStepKm`, `longReachShare` |
+| Limiares/VO2 no alvo na fase | todos os limiares (ou VO2) da fase com status feito. Um fora do alvo fecha o selo daquela fase | — |
+| N semanas de força | N semanas fechadas com todas as sessões de força feitas (4, 8, 12, até o tamanho do plano) | `strengthMilestones` |
+| Semana leve | semana leve fechada que contou como semana no plano sem passar de 110% do planejado | `lightCeilingShare` |
+| Meta da prova | um esforço do bloco na distância da meta (±1%) no tempo da meta ou abaixo | `goalDistanceTolerance` |
+| Recorde | recorde pessoal (não a primeira vez) no bloco em 1, 5, 10 e 15 km, meia ou maratona | `recordDistances` |
+
+"Próxima" é o selo aberto com mais progresso (empate: o que tem o próximo treino mais cedo). Selos ganhos ficam salvos por conta (`gamification.badges`, sincronizado por união) e continuam ganhos mesmo se o histórico mudar. Selo novo dispara aviso local ("Selos do bloco", grupo Plano em Mais › Avisos) só quando é dos últimos 3 dias, para não avisar selos antigos na primeira abertura.
+
+### Desafio da fase
+
+Um por vez, só com plano ativo, e sempre sobre treinos que já estão no plano: nunca pede treino extra.
+
+| Desafio | Erro contado nas 4 semanas antes da fase | Marca da semana |
+| --- | --- | --- |
+| Rodagens em Z2 | rodagens com FC média acima do teto da Z2 (precisa das zonas por limiar) | cada rodagem planejada com FC média até o teto |
+| Tiros no alvo | treinos com blocos ativos fora da faixa de pace | cada limiar e VO2 com status feito |
+| Longão inteiro | longões do plano que não fecharam (curtos ou com pausa) | o longão da semana fechado |
+
+Escolha: o erro com mais ocorrências (empate: maior proporção) entre os tipos que têm treino planejado na fase. Sem erro, sem desafio. A semana fecha no domingo e não acumula. Quando uma semana fechada tem todas as marcas, o desafio está cumprido e o próximo é escolhido com as 4 semanas antes da semana seguinte, sem repetir os cumpridos na fase. Ao mudar de fase, recomeça. Os cumpridos ficam salvos por conta (`gamification.challenges`). O desafio da fase atual sai sempre do histórico, refazendo as semanas fechadas da fase a cada abertura; a lista salva não entra nessa conta, então todos os aparelhos chegam ao mesmo desafio.
+
 ## Apple Watch e métricas por relógio
 
 Arquivos: `HealthImport/*`, `App/Health/HealthKitReader.swift`, `App/Device/*`. Testes: `HealthImportTests/*`.

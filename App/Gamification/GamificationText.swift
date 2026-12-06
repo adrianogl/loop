@@ -1,0 +1,175 @@
+import Foundation
+import Insights
+import TrainingCore
+
+enum GamificationText {
+    private typealias C = GamificationConstants
+
+    static let streakLabel = "Sequência"
+    static let weekScoreLabel = "Nota da semana"
+    static let execution = "Execução"
+    static let volume = "Volume"
+    static let strength = "Força"
+    static let sleep = "Sono médio"
+    static let missing = "—"
+    static let barsCaption = "Últimas 5 semanas. Azul: acima do esperado."
+    static let achievementsTab = "Conquistas"
+    static let nextLabel = "Próxima"
+    static let emptyBoardTitle = "Sem bloco ativo"
+    static let emptyBoard = "Crie um plano de corrida para ganhar selos do bloco: longões, treinos fortes no alvo, força em dia e semana leve respeitada."
+    static let whyLabel = "Por que este"
+    static let thisWeekLabel = "Esta semana"
+    static let badgeNoticeTitle = "Selo novo"
+
+    static func streakTitle(_ weeks: Int) -> String {
+        weeks == 1 ? "1 semana no plano" : "\(weeks) semanas no plano"
+    }
+
+    static func streakDetail(record: Int, week: PlanWeekResult?) -> String {
+        var parts = ["Recorde: \(record)."]
+        if let week {
+            let end = WeeklyReportBuilder.weekdayName(week.start.adding(days: 6))
+            if !week.canStillCount {
+                parts.append("Esta semana saiu do plano; a sequência recomeça na próxima.")
+            } else if week.gaps.isEmpty {
+                parts.append(week.counts ? "Esta semana já está no plano." : "Esta semana fecha no \(end).")
+            } else {
+                parts.append("Esta semana fecha no \(end); faltam \(list(week.gaps.map(gap))).")
+            }
+        }
+        return parts.joined(separator: " ")
+    }
+
+    static func gap(_ gap: PlanWeekGap) -> String {
+        switch gap {
+        case .long: "o longão"
+        case .quality(let count): count == 1 ? "1 treino forte" : "\(count) treinos fortes"
+        case .strength(let count): count == 1 ? "1 força" : "\(count) forças"
+        case .kilometers(let km): "\(TodayText.decimal(km, fractionDigits: km < 10 ? 1 : 0)) km"
+        }
+    }
+
+    static func list(_ items: [String]) -> String {
+        guard items.count > 1, let last = items.last else { return items.first ?? "" }
+        return items.dropLast().joined(separator: ", ") + " e " + last
+    }
+
+    static func phaseOf(_ phase: TrainerPhase) -> String {
+        switch phase {
+        case .general: "da base geral"
+        case .base: "da base"
+        case .build: "da construção"
+        case .specific: "do específico"
+        case .taper: "do polimento"
+        }
+    }
+
+    static func phaseName(_ phase: TrainerPhase) -> String {
+        switch phase {
+        case .general: "base geral"
+        case .base: "base"
+        case .build: "construção"
+        case .specific: "específico"
+        case .taper: "polimento"
+        }
+    }
+
+    static func challengeTitle(_ phase: TrainerPhase) -> String {
+        "Desafio \(phaseOf(phase))"
+    }
+
+    static func challengeLabel(_ challenge: PhaseChallenge) -> String {
+        let days = challenge.daysLeft == 1 ? "1 dia" : "\(challenge.daysLeft) dias"
+        return "\(challengeTitle(challenge.phase)) · \(days)"
+    }
+
+    static func challengeGoal(_ challenge: PhaseChallenge) -> String {
+        let count = challenge.ticks.count
+        switch challenge.kind {
+        case .easyHeartRate:
+            let ceiling = challenge.heartRateCeiling.map { " sem passar de \($0) bpm" } ?? ""
+            return (count == 1 ? "1 rodagem em Z2" : "\(count) rodagens em Z2") + ceiling
+        case .qualityOnTarget:
+            return count == 1 ? "Treino forte com todos os tiros no alvo" : "\(count) treinos fortes com todos os tiros no alvo"
+        case .longComplete:
+            return "Longão inteiro, sem encurtar nem parar fora do plano"
+        }
+    }
+
+    static func challengeWhy(_ challenge: PhaseChallenge) -> String {
+        let evidence = challenge.evidence
+        let fact = switch challenge.kind {
+        case .easyHeartRate: "\(evidence.flagged) de \(evidence.total) rodagens passaram da Z2"
+        case .qualityOnTarget: "\(evidence.flagged) de \(evidence.total) treinos fortes tiveram tiros fora do pace"
+        case .longComplete: "\(evidence.flagged) de \(evidence.total) longões ficaram curtos ou com pausa"
+        }
+        return "Nas últimas 4 semanas, \(fact). O treinador escolheu este desafio para a fase de \(phaseName(challenge.phase))."
+    }
+
+    static func challengeRule(_ kind: PhaseChallengeKind) -> String {
+        let rule = switch kind {
+        case .easyHeartRate: "Vale a FC média de cada rodagem planejada."
+        case .qualityOnTarget: "Vale cada tiro dentro da faixa de pace prescrita."
+        case .longComplete: "Vale fechar ao menos 90% do longão sem pausas além das planejadas."
+        }
+        return rule + " Termina no domingo; não acumula para a semana seguinte. Não pede treino a mais: só os que já estão no plano."
+    }
+
+    static func tick(_ tick: PhaseChallengeTick, kind: PhaseChallengeKind) -> String {
+        let day = TrainerText.weekdayShort(tick.day)
+        guard kind == .easyHeartRate, let heartRate = tick.heartRate else { return day }
+        return "\(day) \(heartRate)"
+    }
+
+    static func headline(_ week: PlanWeekResult) -> String {
+        let value = week.score?.value ?? 0
+        let mood = value >= C.greatScore ? "Ótima semana" : value >= C.goodScore ? "Boa semana" : value >= C.fairScore ? "Semana regular" : "Semana abaixo do plano"
+        guard let issue = issue(week) else { return mood }
+        return "\(mood), \(issue)"
+    }
+
+    private static func issue(_ week: PlanWeekResult) -> String? {
+        let needed = Int((Double(week.strengthPlanned) * C.strengthShare).rounded(.up))
+        if week.longClosed == false { return "longão encurtado" }
+        if week.strongMissed > 0 { return "treino forte fora do alvo" }
+        if week.isClosed, week.strengthDone < needed { return "força atrasada" }
+        if week.isClosed, week.plannedMeters > 0, week.doneMeters < week.plannedMeters * C.volumeShare { return "volume abaixo do plano" }
+        return nil
+    }
+
+    static func percent(_ value: Int?) -> String {
+        value.map { "\($0)%" } ?? missing
+    }
+
+    static func strengthCount(_ score: PlanWeekScore) -> String {
+        score.strengthPlanned > 0 ? "\(score.strengthDone)/\(score.strengthPlanned)" : missing
+    }
+
+    static func sleepAverage(_ seconds: Double?) -> String {
+        guard let seconds else { return missing }
+        let minutes = Int((seconds / Double(C.secondsPerMinute)).rounded())
+        return String(format: "%dh%02d", minutes / C.secondsPerMinute, minutes % C.secondsPerMinute)
+    }
+
+    static func blockLabel(_ board: PlanBadgeBoard) -> String {
+        "Bloco \(board.name) · \(board.earnedCount) de \(board.badges.count)"
+    }
+
+    static func shortDate(_ day: Day) -> String {
+        "\(day.day)/\(day.month)"
+    }
+
+    static func nextDetail(_ badge: PlanBadge) -> String {
+        guard let progress = badge.progress else { return "" }
+        let next = progress.nextDay.map { " O próximo é \(WeeklyReportBuilder.weekdayName($0)) \(shortDate($0))." } ?? ""
+        switch badge.kind {
+        case .long: return "Maior até agora: \(progress.done) de \(progress.total) km." + next
+        case .strength: return "\(progress.done) de \(progress.total) semanas com a força em dia."
+        default: return "\(progress.done) de \(progress.total)." + next
+        }
+    }
+
+    static func badgeNotice(_ badge: PlanBadgeEarned, streak: Int) -> String {
+        streak > 0 ? "\(badge.title). \(streakTitle(streak).prefix(1).uppercased() + streakTitle(streak).dropFirst())." : "\(badge.title)."
+    }
+}

@@ -98,7 +98,8 @@ enum TrainerHistoryLoader {
             activeOnTarget: onTarget,
             activeTotal: total,
             workPaceSeconds: work?.pace,
-            workFractioned: work?.fractioned ?? false
+            workFractioned: work?.fractioned ?? false,
+            score: record.scoreValue
         )
     }
 

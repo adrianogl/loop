@@ -61,6 +61,7 @@ struct WeeklyPublishInput {
     let restDays: String?
     let strength: [WeeklyEmailSession]
     let watch: WeeklyPublishWatch?
+    var weekScore: WeeklyEmailWeekScore? = nil
 }
 
 struct WeeklyClosedRun: Equatable {
@@ -103,6 +104,33 @@ struct WeeklyEmailCount: Encodable, Equatable {
     let planned: Int
 }
 
+struct WeeklyEmailWeekScore: Encodable, Equatable {
+    let score: Int
+    let headline: String
+    let aboveExpected: Bool
+    let execution: Int?
+    let volume: Int?
+    let strength: WeeklyEmailCount?
+    let sleepMinutes: Int?
+    let history: [Int]
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(score, forKey: .score)
+        try c.encode(headline, forKey: .headline)
+        try c.encode(aboveExpected, forKey: .aboveExpected)
+        try c.encode(execution, forKey: .execution)
+        try c.encode(volume, forKey: .volume)
+        try c.encode(strength, forKey: .strength)
+        try c.encode(sleepMinutes, forKey: .sleepMinutes)
+        try c.encode(history, forKey: .history)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case score, headline, aboveExpected, execution, volume, strength, sleepMinutes, history
+    }
+}
+
 struct WeeklyEmailLong: Encodable, Equatable {
     let doneKm: Double
     let plannedKm: Double
@@ -122,6 +150,7 @@ struct WeeklyEmailClosed: Encodable, Equatable {
     let days: [WeeklyEmailClosedDay]
     let strengthDays: [WeeklyEmailStrengthDay]
     let strengthSummary: String?
+    var weekScore: WeeklyEmailWeekScore? = nil
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -138,10 +167,11 @@ struct WeeklyEmailClosed: Encodable, Equatable {
         try c.encode(days, forKey: .days)
         try c.encode(strengthDays, forKey: .strengthDays)
         try c.encode(strengthSummary, forKey: .strengthSummary)
+        try c.encodeIfPresent(weekScore, forKey: .weekScore)
     }
 
     private enum CodingKeys: String, CodingKey {
-        case label, doneKm, plannedKm, percent, runs, plannedRuns, quality, long, bestScore, strength, days, strengthDays, strengthSummary
+        case label, doneKm, plannedKm, percent, runs, plannedRuns, quality, long, bestScore, strength, days, strengthDays, strengthSummary, weekScore
     }
 }
 

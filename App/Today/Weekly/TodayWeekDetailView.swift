@@ -12,6 +12,9 @@ struct TodayWeekDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: TodayConstants.rowSpacing) {
                 let shown = model.shownWeekReport(trainer: trainer)
+                if let display = app.gamification.weekScore(displayedFrom: shown.start) {
+                    WeekScoreCard(display: display)
+                }
                 WeeklyReportCard(report: shown, strength: strength?.weekSummary(start: shown.start), sources: app.trainer.strengthTally(weekStart: shown.start))
                 if !model.shownWeek.isCurrent {
                     let current = model.currentWeekReport(trainer: trainer)
