@@ -1,11 +1,17 @@
 {
-  "versao": "1.83.0",
-  "build": 132,
-  "versao_app": "1.83.0",
+  "versao": "1.84.0",
+  "build": 133,
+  "versao_app": "1.84.0",
   "notas": [
-    "Comemora selo novo no rodapé do relógio"
+    "Avisa no app antigo para baixar o loop"
   ],
   "historico": [
+    {
+      "versao": "1.84.0",
+      "notas": [
+        "Avisa no app antigo para baixar o loop"
+      ]
+    },
     {
       "versao": "1.83.0",
       "notas": [
@@ -59,12 +65,6 @@
       "versao": "1.76.0",
       "notas": [
         "Pace-alvo só quando o limiar estiver perto da meta"
-      ]
-    },
-    {
-      "versao": "1.75.1",
-      "notas": [
-        "Aceita o sábado livre do longão adiado como destino"
       ]
     }
   ]
