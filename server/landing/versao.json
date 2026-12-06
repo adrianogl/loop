@@ -1,11 +1,17 @@
 {
-  "versao": "1.78.1",
-  "build": 127,
-  "versao_app": "1.78.1",
+  "versao": "1.79.0",
+  "build": 128,
+  "versao_app": "1.79.0",
   "notas": [
-    "Nome legível no tema claro e abertura sempre que o app abre do zero"
+    "Permite excluir convite pendente, cancelado ou vencido"
   ],
   "historico": [
+    {
+      "versao": "1.79.0",
+      "notas": [
+        "Permite excluir convite pendente, cancelado ou vencido"
+      ]
+    },
     {
       "versao": "1.78.1",
       "notas": [
@@ -59,12 +65,6 @@
       "versao": "1.69.0",
       "notas": [
         "Mostra melhorou, piorou e estável em palavras e junta recordes às previsões"
-      ]
-    },
-    {
-      "versao": "1.68.1",
-      "notas": [
-        "Compara o pace pelo segundo arredondado e ignora a recuperação final"
       ]
     }
   ]
