@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { adminCreateInviteRoute, adminDeleteUserRoute, adminInviteActionRoute, adminOverviewRoute, invitePreviewRoute } from '../src/adminRoutes.js'
+import { adminCreateInviteRoute, adminDeleteInviteRoute, adminDeleteUserRoute, adminInviteActionRoute, adminOverviewRoute, invitePreviewRoute } from '../src/adminRoutes.js'
+import { inviteByInstallCode } from '../src/invites.js'
 import { loginRoute, signupRoute } from '../src/authRoutes.js'
 import type { Sql } from '../src/db.js'
 import type { AuthEnv, Mail } from '../src/types.js'
@@ -121,6 +122,50 @@ describe('administração', () => {
     const accepted = await guestSignup(tokenFrom(renewed.link), 'bruno@exemplo.com')
 
     expect([canceled.status, accepted.status]).toEqual([400, 201])
+  })
+
+  it('exclui convite pendente, cancelado e vencido e o link deixa de funcionar', async () => {
+    const pending = await invite({ name: 'Ana', channel: 'link' })
+    const canceled = await invite({ name: 'Bia', channel: 'link' })
+    await adminInviteActionRoute(req('POST', '/api/v1/admin/invites/action', { id: canceled.invite.id, action: 'cancel' }, adminToken), sql, env)
+    const expired = await invite({ name: 'Caio', channel: 'link' })
+    await sql('update invites set expires_at = $2 where id = $1', [expired.invite.id, new Date(now.getTime() - 1000).toISOString()])
+
+    const statuses: number[] = []
+    for (const created of [pending, canceled, expired]) {
+      statuses.push((await adminDeleteInviteRoute(req('DELETE', `/api/v1/admin/invites?id=${created.invite.id}`, undefined, adminToken), sql, env)).status)
+    }
+    const signup = await guestSignup(tokenFrom(pending.link), 'ana@exemplo.com')
+    const overview = (await (await adminOverviewRoute(req('GET', '/api/v1/admin/overview', undefined, adminToken), sql, env)).json()) as { invites: unknown[] }
+
+    expect(statuses).toEqual([204, 204, 204])
+    expect(signup.status).toBe(400)
+    expect(overview.invites).toEqual([])
+  })
+
+  it('recusa excluir convite aceito, inexistente ou sem ser administrador', async () => {
+    const created = await invite({ name: 'Marina', channel: 'link' })
+    const guest = ((await (await guestSignup(tokenFrom(created.link))).json()) as { token: string }).token
+    const other = await invite({ name: 'Ana', channel: 'link' })
+
+    const accepted = await adminDeleteInviteRoute(req('DELETE', `/api/v1/admin/invites?id=${created.invite.id}`, undefined, adminToken), sql, env)
+    const missing = await adminDeleteInviteRoute(req('DELETE', '/api/v1/admin/invites?id=nao-existe', undefined, adminToken), sql, env)
+    const forbidden = await adminDeleteInviteRoute(req('DELETE', `/api/v1/admin/invites?id=${other.invite.id}`, undefined, guest), sql, env)
+
+    expect([accepted.status, missing.status, forbidden.status]).toEqual([409, 404, 403])
+    expect(await accepted.json()).toEqual({ error: 'already_accepted' })
+    expect(await sql('select id from invites where id = $1', [other.invite.id])).toHaveLength(1)
+  })
+
+  it('o código de instalação de convite excluído deixa de valer', async () => {
+    const created = await invite({ name: 'Ana', channel: 'link' })
+    const code = ((await (await adminInviteActionRoute(req('POST', '/api/v1/admin/invites/action', { id: created.invite.id, action: 'renew' }, adminToken), sql, env)).json()) as { installCode: string }).installCode
+
+    const before = await inviteByInstallCode(sql, code)
+    await adminDeleteInviteRoute(req('DELETE', `/api/v1/admin/invites?id=${created.invite.id}`, undefined, adminToken), sql, env)
+
+    expect(before?.id).toBe(created.invite.id)
+    expect(await inviteByInstallCode(sql, code)).toBeUndefined()
   })
 
   it('o painel traz métricas, contas e convites', async () => {

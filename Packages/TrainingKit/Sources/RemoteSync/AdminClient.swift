@@ -30,6 +30,10 @@ public struct AdminClient: Sendable {
         _ = try await action(C.inviteActionPath, id: id, action: C.cancelAction)
     }
 
+    public func deleteInvite(id: String) async throws {
+        _ = try await client.send("DELETE", C.invitesPath, query: [URLQueryItem(name: C.inviteIdQuery, value: id)], accepted: [204])
+    }
+
     public func inviteFromRequest(id: String) async throws -> InviteDelivery {
         try client.decode(try await action(C.requestActionPath, id: id, action: C.inviteAction))
     }

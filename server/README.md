@@ -116,6 +116,7 @@ O cadastro é só por convite. Criam conta sem convite apenas os e-mails de `ADM
 | `GET /api/v1/admin/overview` | Métricas, contas e convites. Só administrador (403 `forbidden` para os outros) |
 | `POST /api/v1/admin/invites` | Corpo `{"name","channel":"email"|"whatsapp"|"link","email"?}`. 200 `{"invite","link","installCode","installLink","message","mailed"}`; o canal e-mail envia pelo Resend |
 | `POST /api/v1/admin/invites/action` | Corpo `{"id","action":"cancel"|"renew"|"install"}`. `renew` gera link e código novos; `install` gera só um código novo para convite já aceito e manda o e-mail de instalação (409 `not_accepted` se o convite não foi aceito) |
+| `DELETE /api/v1/admin/invites?id=` | Exclui o registro de um convite pendente, cancelado ou vencido; o link e o código de instalação deixam de valer. 204; 404 `not_found`; 409 `already_accepted` para convite aceito |
 | `DELETE /api/v1/admin/users?id=` | Remove a conta de um convidado e os dados dela; 409 para administrador |
 | `GET /api/v1/invites/preview?c=` | Nome, e-mail e quem convidou, para a tela de convite do app; 404 `invalid_invite` |
 | `POST /api/v1/install` | Sem sessão. Corpo `{"code","download"?}`. 200 `{"name","version","bytes"}`; com `download: true`, também `url`, um link assinado do Blob que vale 5 minutos, e conta o download no convite. 404 `invalid_code`; 429 `rate_limited` depois de 10 códigos errados do mesmo IP em 1 hora; 503 `ipa_unavailable` sem `.ipa` no Blob |

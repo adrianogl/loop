@@ -49,6 +49,16 @@ import Testing
         #expect(delivery.invite.lastDownloadAt != nil)
     }
 
+    @Test func deleteInviteSendsDeleteWithIdQuery() async throws {
+        let transport = ScriptedTransport([.json(204, "")])
+
+        try await AdminClient(baseURL: Self.baseURL, token: "sessao", transport: transport).deleteInvite(id: "i1")
+
+        #expect(transport.requests.first?.httpMethod == "DELETE")
+        #expect(transport.requests.first?.url?.path == "/api/v1/admin/invites")
+        #expect(transport.requests.first?.url?.query == "id=i1")
+    }
+
     @Test func actionsSendIdAndAction() async throws {
         let transport = ScriptedTransport([.json(200, #"{"invite":\#(Self.inviteJSON)}"#), .json(200, #"{"id":"r1","status":"declined"}"#), .json(204, "")])
         let client = AdminClient(baseURL: Self.baseURL, token: "sessao", transport: transport)

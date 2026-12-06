@@ -5,6 +5,7 @@ enum AdminConstants {
     static let requestActionPath = "api/v1/admin/invite-requests/action"
     static let usersPath = "api/v1/admin/users"
     static let userIdQuery = "id"
+    static let inviteIdQuery = "id"
     static let renewAction = "renew"
     static let cancelAction = "cancel"
     static let installAction = "install"

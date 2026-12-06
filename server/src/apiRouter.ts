@@ -12,7 +12,7 @@ import {
   signupRoute,
   verifyEmailRoute,
 } from './authRoutes.js'
-import { adminCreateInviteRoute, adminDeleteUserRoute, adminInviteActionRoute, adminOverviewRoute, invitePreviewRoute } from './adminRoutes.js'
+import { adminCreateInviteRoute, adminDeleteInviteRoute, adminDeleteUserRoute, adminInviteActionRoute, adminOverviewRoute, invitePreviewRoute } from './adminRoutes.js'
 import { API_PATH_PREFIX, API_ROUTER_QUERY } from './constants.js'
 import type { Sql } from './db.js'
 import {
@@ -71,7 +71,10 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
     DELETE: (request, sql) => stravaStatusRoute(request, sql),
   },
   'admin/overview': { GET: (request, sql) => adminOverviewRoute(request, sql) },
-  'admin/invites': { POST: (request, sql) => adminCreateInviteRoute(request, sql) },
+  'admin/invites': {
+    POST: (request, sql) => adminCreateInviteRoute(request, sql),
+    DELETE: (request, sql) => adminDeleteInviteRoute(request, sql),
+  },
   'admin/invites/action': { POST: (request, sql) => adminInviteActionRoute(request, sql) },
   'invite-requests': { POST: (request, sql) => inviteRequestRoute(request, sql) },
   'admin/invite-requests/action': { POST: (request, sql) => inviteRequestActionRoute(request, sql) },

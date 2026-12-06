@@ -39,6 +39,10 @@ import RemoteSync
         if await run({ try await $0.cancelInvite(id: invite.id) }) { await load() }
     }
 
+    func delete(_ invite: AdminInvite) async {
+        if await run({ try await $0.deleteInvite(id: invite.id) }) { await load() }
+    }
+
     func decline(_ request: AdminInviteRequest) async {
         if await run({ try await $0.declineRequest(id: request.id) }) { await load() }
     }

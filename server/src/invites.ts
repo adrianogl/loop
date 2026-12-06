@@ -115,6 +115,11 @@ export async function cancelInvite(sql: Sql, id: string, now: Date): Promise<voi
   await sql('update invites set canceled_at = $2 where id = $1 and accepted_at is null and canceled_at is null', [id, now.toISOString()])
 }
 
+export async function deleteInvite(sql: Sql, id: string): Promise<boolean> {
+  const rows = await sql('delete from invites where id = $1 and accepted_at is null returning id', [id])
+  return rows.length > 0
+}
+
 export async function renewInvite(sql: Sql, id: string, now: Date): Promise<IssuedInvite | undefined> {
   const token = newToken()
   const installCode = newInstallCode()

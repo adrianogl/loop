@@ -5,6 +5,7 @@ struct InvitesView: View {
     @State private var model: InvitesModel
     @State private var showsNew = false
     @State private var removing: AdminUser?
+    @State private var deleting: AdminInvite?
 
     private typealias C = InvitesConstants
 
@@ -42,6 +43,18 @@ struct InvitesView: View {
             Button(C.keep, role: .cancel) {}
         } message: {
             Text(C.removeText)
+        }
+        .confirmationDialog(
+            String(format: C.deleteTitle, deleting?.name ?? ""),
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button(C.deleteConfirm, role: .destructive) {
+                if let invite = deleting { Task { await model.delete(invite) } }
+            }
+            Button(C.keep, role: .cancel) {}
+        } message: {
+            Text(C.deleteText)
         }
     }
 
@@ -109,6 +122,9 @@ struct InvitesView: View {
                     }
                     if invite.status == .pending {
                         Button(C.cancelAction, role: .destructive) { Task { await model.cancel(invite) } }
+                    }
+                    if invite.status != .accepted {
+                        Button(C.deleteAction, role: .destructive) { deleting = invite }
                     }
                 } label: {
                     HStack {

@@ -7,7 +7,7 @@ import { EMAIL_MAX_LENGTH, EMAIL_PATTERN, INSTALL_MESSAGE, INVITE_CHANNELS, INVI
 import { dataKeyFromEnv } from './cipher.js'
 import type { Sql } from './db.js'
 import { pendingRequests } from './inviteRequests.js'
-import { cancelInvite, createInvite, inviteById, listInvites, pendingInvite, reissueInstallCode, renewInvite } from './invites.js'
+import { cancelInvite, createInvite, deleteInvite, inviteById, listInvites, pendingInvite, reissueInstallCode, renewInvite } from './invites.js'
 import type { IssuedInvite } from './invites.js'
 import type { AuthEnv, InviteChannel, InviteRow, User } from './types.js'
 import { findSession, userById } from './users.js'
@@ -132,6 +132,20 @@ export function adminInviteActionRoute(request: Request, sql: Sql, env: AuthEnv 
       return reissued === undefined ? failure(409, 'not_accepted') : deliverInstall(env, reissued.invite, reissued.installCode)
     }
     return failure(400, 'invalid_action')
+  })
+}
+
+export function adminDeleteInviteRoute(request: Request, sql: Sql, env: AuthEnv = authEnvFromProcess()): Promise<Response> {
+  return withAdmin(request, sql, env, async () => {
+    const id = new URL(request.url).searchParams.get('id') ?? ''
+    const found = await inviteById(sql, id, env.now())
+    if (found === undefined) {
+      return failure(404, 'not_found')
+    }
+    if (!(await deleteInvite(sql, id))) {
+      return failure(409, 'already_accepted')
+    }
+    return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
   })
 }
 
