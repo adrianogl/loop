@@ -3,7 +3,7 @@ import SwiftUI
 struct SessionRootView: View {
     let session: AppSession
     @Environment(\.scenePhase) private var scenePhase
-    @State private var showsIntro = ProcessInfo.processInfo.environment[AppConstants.testHostEnvironmentVariable] == nil && IntroPolicy.shows()
+    @State private var showsIntro = ProcessInfo.processInfo.environment[AppConstants.testHostEnvironmentVariable] == nil
 
     var body: some View {
         Group {

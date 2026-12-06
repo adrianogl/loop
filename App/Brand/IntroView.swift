@@ -3,6 +3,7 @@ import SwiftUI
 struct IntroView: View {
     var onFinish: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var start: Date?
     @State private var hasLanding: Bool?
     @State private var lapClosed = false
@@ -32,7 +33,11 @@ struct IntroView: View {
         .onTapGesture(perform: onFinish)
         .sensoryFeedback(.impact(weight: .light), trigger: lapClosed)
         .sensoryFeedback(.impact(weight: .medium), trigger: landed)
-        .task { await play() }
+        .task(id: scenePhase == .active) {
+            guard scenePhase == .active else { return }
+            guard start == nil else { return onFinish() }
+            await play()
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(LoopWordmarkConstants.name)
     }
@@ -118,15 +123,7 @@ struct IntroFrame: View {
             text.draw(lead, in: CGRect(origin: word.leadOrigin.applying(CGAffineTransform(translationX: slide, y: 0)), size: leadSize))
             text.draw(trail, in: CGRect(origin: word.trailOrigin.applying(CGAffineTransform(translationX: -slide, y: 0)), size: trailSize))
         }
-        let shrink = timeline.shrink(time)
-        let unit = geometry.unit + (word.lanes.unit - geometry.unit) * CGFloat(shrink)
-        IntroTrack.draw(
-            in: &context,
-            outer: IntroGeometry.interpolate(geometry.outer, word.lanes.outer, shrink),
-            inner: IntroGeometry.interpolate(geometry.inner, word.lanes.inner, shrink),
-            unit: unit,
-            lap: timeline.lap(time),
-            runner: timeline.runner(time)
-        )
+        let lanes = IntroTrackLanes.interpolate(IntroTrackLanes(geometry: geometry), IntroTrackLanes(word: word.lanes), timeline.shrink(time))
+        IntroTrack.draw(in: &context, lanes: lanes, lap: timeline.lap(time), runner: timeline.runner(time))
     }
 }

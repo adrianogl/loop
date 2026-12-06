@@ -13,3 +13,38 @@ struct IntroWordLayout: Equatable {
     var lanes: WordmarkTrackLanes
     var frame: CGRect
 }
+
+struct IntroTrackLanes: Equatable {
+    var outer: CGRect
+    var inner: CGRect
+    var outerLineWidth: CGFloat
+    var innerLineWidth: CGFloat
+    var runnerDiameter: CGFloat
+
+    init(geometry: IntroGeometry) {
+        outer = geometry.outer
+        inner = geometry.inner
+        outerLineWidth = TrackGlyphConstants.outerLineWidth * geometry.unit
+        innerLineWidth = TrackGlyphConstants.innerLineWidth * geometry.unit
+        runnerDiameter = TrackGlyphConstants.runner.width * geometry.unit
+    }
+
+    init(word: WordmarkTrackLanes) {
+        outer = word.outer
+        inner = word.inner
+        outerLineWidth = word.outerLineWidth
+        innerLineWidth = word.innerLineWidth
+        runnerDiameter = word.runnerDiameter
+    }
+
+    static func interpolate(_ from: IntroTrackLanes, _ to: IntroTrackLanes, _ progress: Double) -> IntroTrackLanes {
+        let amount = CGFloat(progress)
+        var lanes = from
+        lanes.outer = IntroGeometry.interpolate(from.outer, to.outer, progress)
+        lanes.inner = IntroGeometry.interpolate(from.inner, to.inner, progress)
+        lanes.outerLineWidth += (to.outerLineWidth - from.outerLineWidth) * amount
+        lanes.innerLineWidth += (to.innerLineWidth - from.innerLineWidth) * amount
+        lanes.runnerDiameter += (to.runnerDiameter - from.runnerDiameter) * amount
+        return lanes
+    }
+}

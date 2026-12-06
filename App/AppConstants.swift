@@ -41,8 +41,6 @@ enum AppConstants {
     static let compactTabs: [AppSection] = [.today, .workouts, .evolution, .races, .more]
     static let legacySectionPaths: [String: AppSection] = ["ajustes": .more]
     static let legacySectionRawValues: [String: AppSection] = ["settings": .more]
-    static let introSkipInterval: TimeInterval = 6 * 60 * 60
-    static let introLastActiveKey = "intro.lastActive"
     static let remoteSyncKeychainAccount = "remote-sync-key"
     static let watchTokenKeychainAccount = "watch-token"
     static let garminSessionKeychainAccount = "garmin-account-session"

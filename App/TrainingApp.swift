@@ -31,11 +31,9 @@ struct TrainingApp: App {
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
-                IntroPolicy.markActive()
                 session.model?.activate()
                 StrengthLiveModel.shared.appBecameActive()
             case .background:
-                IntroPolicy.markActive()
                 session.model?.enteredBackground()
             default:
                 break
