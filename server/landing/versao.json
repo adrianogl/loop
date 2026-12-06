@@ -1,11 +1,17 @@
 {
-  "versao": "1.81.0",
-  "build": 130,
-  "versao_app": "1.81.0",
+  "versao": "1.82.0",
+  "build": 131,
+  "versao_app": "1.82.0",
   "notas": [
-    "Adiciona dias do plano, horário da publicação, silêncio noturno e escolhas do mostrador"
+    "Adiciona sequência de semanas no plano, nota da semana, conquistas e desafio da fase"
   ],
   "historico": [
+    {
+      "versao": "1.82.0",
+      "notas": [
+        "Adiciona sequência de semanas no plano, nota da semana, conquistas e desafio da fase"
+      ]
+    },
     {
       "versao": "1.81.0",
       "notas": [
@@ -59,12 +65,6 @@
       "versao": "1.75.0",
       "notas": [
         "Adia um treino da semana para um dia de folga"
-      ]
-    },
-    {
-      "versao": "1.74.0",
-      "notas": [
-        "Libera o download do app só com código do convite"
       ]
     }
   ]
