@@ -9,6 +9,7 @@ struct TrainerView: View {
     @State private var toggledWeeks: Set<String> = []
     @State private var highlightedWeek: String?
     @State private var showsPastWeeks = false
+    @State private var showsUpcomingWeeks = false
     @State private var adjust: TrainerAdjustEntry?
     @AppStorage(TrainerMFITConstants.keptDefaultsKey, store: AccountScope.current.defaults) private var keptSwaps = ""
 
@@ -159,15 +160,18 @@ struct TrainerView: View {
     @ViewBuilder
     private func planBody(_ plan: TrainerPlan) -> some View {
         DSSectionTitle(TrainerText.upcoming).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-        let groups = model.weekGroups
+        let layout = model.weekLayout
         let upNext = model.upNext
         let collapse = TrainerUpNextFinder.collapseDay(upNext: upNext, today: model.currentDay)
-        ForEach(groups.filter { !$0.isPast }) { group in
-            weekSection(group, collapseBefore: group.isCurrent ? collapse : nil, nextId: upNext?.next.id)
+        let boards = model.scoreboards
+        if let focus = layout.focus {
+            weekSection(focus, collapseBefore: focus.isCurrent ? collapse : nil, nextId: upNext?.next.id)
         }
-        let past = Array(groups.filter(\.isPast).reversed())
-        if !past.isEmpty {
-            pastWeeks(past, boards: model.scoreboards)
+        if !layout.upcoming.isEmpty {
+            weekGroupList(layout.upcoming, title: TrainerUpNextConstants.upcomingWeeksTitle, expanded: $showsUpcomingWeeks, nextId: upNext?.next.id)
+        }
+        if !layout.past.isEmpty {
+            weekGroupList(layout.past, title: TrainerUpNextConstants.pastWeeksTitle, expanded: $showsPastWeeks, boards: boards)
         }
         if model.saveFailed {
             DSNotice(tone: .error, text: TrainerText.saveError)
@@ -192,8 +196,7 @@ struct TrainerView: View {
     }
 
     private func isOpen(_ group: TrainerWeekGroup) -> Bool {
-        let nextStart = model.currentDay.weekStart.adding(days: TrainerConstants.weekdayCount * TrainerConstants.expandedFutureWeeks)
-        let byDefault = group.isCurrent || group.start == nextStart
+        let byDefault = group.id == model.weekLayout.focus?.id
         return byDefault != toggledWeeks.contains(group.id)
     }
 
@@ -204,8 +207,10 @@ struct TrainerView: View {
     }
 
     private func reveal(_ start: Day, proxy: ScrollViewProxy) {
+        let layout = model.weekLayout
         guard let group = model.weekGroups.first(where: { $0.start == start }) else { return }
-        if group.isPast { showsPastWeeks = true }
+        if layout.past.contains(where: { $0.id == group.id }) { showsPastWeeks = true }
+        if layout.upcoming.contains(where: { $0.id == group.id }) { showsUpcomingWeeks = true }
         setOpen(group, true)
         withAnimation { proxy.scrollTo(group.id, anchor: .top) }
         highlightedWeek = group.id
@@ -215,26 +220,26 @@ struct TrainerView: View {
         }
     }
 
-    private func pastWeeks(_ groups: [TrainerWeekGroup], boards: [TrainerScoreboard]) -> some View {
+    private func weekGroupList(_ groups: [TrainerWeekGroup], title: String, expanded: Binding<Bool>, boards: [TrainerScoreboard] = [], nextId: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Divider().padding(.top, DSSpacing.s2)
-            Button { withAnimation { showsPastWeeks.toggle() } } label: {
+            Button { withAnimation { expanded.wrappedValue.toggle() } } label: {
                 HStack(spacing: 6) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(TrainerUpNextConstants.pastWeeksTitle).font(.subheadline).foregroundStyle(BrandColors.text)
-                        Text(TrainerUpNextText.pastWeeksCaption(groups.count)).font(.caption).foregroundStyle(BrandColors.dim)
+                        Text(title).font(.subheadline).foregroundStyle(BrandColors.text)
+                        Text(TrainerUpNextText.weekCount(groups.count)).font(.caption).foregroundStyle(BrandColors.dim)
                     }
                     Spacer()
-                    CardDisclosure(expanded: showsPastWeeks)
+                    CardDisclosure(expanded: expanded.wrappedValue)
                 }
                 .padding(.horizontal, TrainerConstants.weekGroupPadding + 2)
                 .padding(.vertical, TrainerConstants.weekGroupPadding)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            if showsPastWeeks {
+            if expanded.wrappedValue {
                 ForEach(groups) { group in
-                    weekSection(group, board: boards.first { $0.start == group.start })
+                    weekSection(group, nextId: nextId, board: boards.first { $0.start == group.start })
                 }
             }
         }

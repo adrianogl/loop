@@ -202,16 +202,31 @@ import TrainingCore
         return grouped.keys.sorted().map { start in
             let week = plan.week(displayedFrom: start)
             let meters = week == nil ? nil : planned[start]
+            let rows = (grouped[start] ?? []).map(row)
             return TrainerWeekGroup(
                 start: start,
                 title: TrainerText.weekTitle(index: week?.index, start: start),
                 caption: TrainerText.weekCaption(plannedMeters: meters),
-                rows: (grouped[start] ?? []).map(row),
+                rows: rows,
                 plannedKilometers: meters.map { $0 / WorkoutConstants.metersPerKilometer },
                 isCurrent: start == now.weekStart,
-                isPast: start < now.weekStart
+                isPast: start < now.weekStart,
+                isClosed: TrainerEngine.isWeekClosed(rows.map { ($0.workout.kind, $0.status) })
             )
         }
+    }
+
+    var weekLayout: TrainerWeekLayout {
+        let groups = weekGroups
+        let closed = Set(groups.filter(\.isClosed).map(\.start))
+        guard let focus = TrainerEngine.focusWeek(starts: groups.map(\.start), current: currentDay.weekStart, closed: closed) else {
+            return TrainerWeekLayout()
+        }
+        return TrainerWeekLayout(
+            focus: groups.first { $0.start == focus },
+            upcoming: groups.filter { $0.start > focus },
+            past: groups.filter { $0.start < focus }.reversed()
+        )
     }
 
     var scoreboards: [TrainerScoreboard] {

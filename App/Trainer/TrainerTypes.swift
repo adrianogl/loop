@@ -126,8 +126,15 @@ struct TrainerWeekGroup: Identifiable, Equatable {
     var plannedKilometers: Double?
     var isCurrent = false
     var isPast = false
+    var isClosed = false
 
     var id: String { start.iso }
+}
+
+struct TrainerWeekLayout: Equatable {
+    var focus: TrainerWeekGroup?
+    var upcoming: [TrainerWeekGroup] = []
+    var past: [TrainerWeekGroup] = []
 }
 
 struct TrainerStepRow: Identifiable, Equatable {

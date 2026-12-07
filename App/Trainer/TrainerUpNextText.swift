@@ -58,7 +58,7 @@ enum TrainerUpNextText {
         return line.isEmpty ? nil : line
     }
 
-    static func pastWeeksCaption(_ count: Int) -> String {
+    static func weekCount(_ count: Int) -> String {
         "\(count) \(count == 1 ? "semana" : "semanas")"
     }
 }

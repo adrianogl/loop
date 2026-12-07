@@ -15,6 +15,7 @@ enum TrainerUpNextConstants {
     static let rangeJoiner = " a "
     static let partialFormat = "%d de %d feitos"
     static let pastWeeksTitle = "Semanas anteriores"
+    static let upcomingWeeksTitle = "Próximas semanas"
     static let goalTitle = "Objetivo"
     static let goalLineFormat = "Limiar %@, a meta pede ~%@"
     static let predictionFormat = "previsão %@ %@"
