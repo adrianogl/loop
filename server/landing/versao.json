@@ -1,11 +1,25 @@
 {
-  "versao": "1.86.0",
-  "build": 135,
-  "versao_app": "1.86.0",
+  "versao": "1.87.0",
+  "build": 136,
+  "versao_app": "1.87.0",
   "notas": [
-    "Mostra só a semana em foco e recolhe as próximas"
+    "Detalha as novidades no aviso de versão"
   ],
   "historico": [
+    {
+      "versao": "1.87.0",
+      "notas": [
+        "Detalha as novidades no aviso de versão"
+      ],
+      "novidades": [
+        {
+          "titulo": "Aviso de versão explica cada novidade",
+          "detalhe": "O cartão da versão instalada mostra o que mudou, por que importa e um botão para abrir a tela. Mais › Sobre lista as últimas versões com os detalhes.",
+          "onde": "mais/sobre"
+        }
+      ],
+      "data": "2026-12-07"
+    },
     {
       "versao": "1.86.0",
       "notas": [
@@ -59,16 +73,17 @@
       "notas": [
         "Nome legível no tema claro e abertura sempre que o app abre do zero"
       ]
-    },
-    {
-      "versao": "1.78.0",
-      "notas": [
-        "Troca o nome visível para loop com a abertura da pista virando nome"
-      ]
     }
   ],
   "loop": {
     "disponivel": true,
     "instalar": "https://loop.aglv.dev/instalar"
-  }
+  },
+  "novidades": [
+    {
+      "titulo": "Aviso de versão explica cada novidade",
+      "detalhe": "O cartão da versão instalada mostra o que mudou, por que importa e um botão para abrir a tela. Mais › Sobre lista as últimas versões com os detalhes.",
+      "onde": "mais/sobre"
+    }
+  ]
 }
