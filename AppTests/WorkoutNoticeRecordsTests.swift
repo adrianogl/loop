@@ -3,7 +3,7 @@ import Insights
 import Storage
 import Testing
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 @Suite struct WorkoutNoticeRecordsTests {
     private static let october3 = DateComponents(calendar: .current, year: 2026, month: 10, day: 3, hour: 7).date!

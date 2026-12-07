@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct LongHeatNotifierTests {
     private let tomorrow = Day(iso: "2026-11-21")!
@@ -37,7 +37,7 @@ import TrainingCore
         let id = "long-heat-2026-11-21"
         #expect(await scheduler.scheduled[id]?.at == date(hour: 20))
         #expect(await scheduler.headers[id]?.title == "Calor no longão de amanhã")
-        #expect(await scheduler.headers[id]?.link == "training://treinador/dia/2026-11-21")
+        #expect(await scheduler.headers[id]?.link == "loop://treinador/dia/2026-11-21")
         let text = try #require(await scheduler.scheduled[id]?.text)
         #expect(day.suggestedHour == 6)
         #expect(text == "No seu horário, 8h, 27 °C com orvalho de 22 °C: o pace sobe \(usual.heat.paceOffset) s/km. Saindo às 6h, só 3 s/km.")

@@ -1,7 +1,7 @@
 import Insights
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct VolumeSeriesTests {
     private static let first = Day(iso: "2026-10-26")!

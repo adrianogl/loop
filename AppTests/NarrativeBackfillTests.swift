@@ -4,7 +4,7 @@ import Storage
 import SwiftData
 import Testing
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 private actor CallLog {
     private(set) var count = 0

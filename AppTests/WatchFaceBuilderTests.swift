@@ -7,7 +7,7 @@ import Testing
 import TrainingCore
 import RemoteSync
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 @Suite struct WatchFaceBuilderTests {
     private static let today = Day(iso: "2026-11-13")!

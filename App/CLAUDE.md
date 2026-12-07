@@ -19,16 +19,16 @@ Rode só a suíte que a mudança tocou:
 
 ```bash
 xcodegen generate
-xcodebuild test -project trAIning.xcodeproj -scheme trAIning \
-  -destination 'platform=iOS Simulator,name=trAIning testes' \
+xcodebuild test -project loop.xcodeproj -scheme loop \
+  -destination 'platform=iOS Simulator,name=loop testes' \
   -derivedDataPath DerivedData \
   -only-testing:AppTests/TodayModelTests
 ```
 
-- Rode a suíte num simulador limpo. Os simuladores "trAIning iPhone 16 Pro Max" e "iPad Air 13-inch (M4)" têm dados e login do app, e o sync em segundo plano quebra os testes de sync. Crie um temporário (`xcrun simctl create "trAIning testes" com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-27-0`) e apague no fim.
+- Rode a suíte num simulador limpo. Os simuladores "trAIning iPhone 16 Pro Max" e "iPad Air 13-inch (M4)" têm dados e login do app, e o sync em segundo plano quebra os testes de sync. Crie um temporário (`xcrun simctl create "loop testes" com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-27-0`) e apague no fim.
 - `scripts/dev-run.sh --test` roda a suíte inteira. Use só antes do merge.
 - Testes de imagem (`*SnapshotTests`) renderizam com `ImageRenderer` e gravam PNG quando `SNAPSHOT_DIR` existe. Pelo `xcodebuild`, passe `TEST_RUNNER_SNAPSHOT_DIR=<pasta>` no ambiente.
-- O esquema define `TRAINING_TEST_HOST=1` e o app não inicia sync quando roda como host de teste (`AppConstants.testHostEnvironmentVariable`).
+- O esquema define `LOOP_TEST_HOST=1` e o app não inicia sync quando roda como host de teste (`AppConstants.testHostEnvironmentVariable`).
 
 ## Layout
 

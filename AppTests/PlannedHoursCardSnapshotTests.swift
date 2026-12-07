@@ -3,7 +3,7 @@ import GarminAPI
 import SwiftUI
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @MainActor
 @Suite struct PlannedHoursCardSnapshotTests {

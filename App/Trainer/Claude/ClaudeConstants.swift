@@ -17,5 +17,5 @@ enum ClaudeConstants {
     static let inboxNotificationId = "claude-inbox"
     static let mcpTokenCreatedKey = "claudeMcpTokenCreated"
     static let overrideIdPrefix = "00000000-0000-4000-9000-0000"
-    static let mcpURL = "https://training.aglv.dev/mcp"
+    static let mcpURL = "https://loop.aglv.dev/mcp"
 }

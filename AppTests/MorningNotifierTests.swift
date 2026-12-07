@@ -4,7 +4,7 @@ import Metrics
 import Narrative
 import Sync
 import Testing
-@testable import trAIning
+@testable import loop
 
 actor FakeNotificationScheduler: NotificationScheduling {
     private(set) var scheduled: [String: (text: String, at: Date?)] = [:]

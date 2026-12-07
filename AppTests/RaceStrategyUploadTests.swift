@@ -1,7 +1,7 @@
 import GarminAPI
 import Metrics
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct RaceStrategyUploadTests {
     @Test func oneStepPerKmWithPartialLastAndBand() {

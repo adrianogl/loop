@@ -1,5 +1,5 @@
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct WorkoutsHubModelTests {
     @Test func planShowsTheWeek() {

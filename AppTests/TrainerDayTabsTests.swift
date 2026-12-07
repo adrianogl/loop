@@ -1,6 +1,6 @@
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 struct TrainerDayTabsTests {
     private func run(_ id: Int64, km: Double) -> TrainerDayRun {

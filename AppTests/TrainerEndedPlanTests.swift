@@ -3,7 +3,7 @@ import Insights
 import Storage
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 private final class EndedClock: @unchecked Sendable {
     var day: Day

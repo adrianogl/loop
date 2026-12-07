@@ -4,7 +4,7 @@ import Insights
 import Metrics
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct CourseLibraryTests {
     private let saturday = Day(iso: "2026-12-05")!

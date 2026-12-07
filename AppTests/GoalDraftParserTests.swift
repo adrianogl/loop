@@ -2,7 +2,7 @@ import Foundation
 import Storage
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct GoalDraftParserTests {
     private let today = Day(iso: "2026-11-14")!

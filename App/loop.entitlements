@@ -10,7 +10,7 @@
 	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.dev.aglv.training</string>
+		<string>group.dev.aglv.loop</string>
 	</array>
 </dict>
 </plist>

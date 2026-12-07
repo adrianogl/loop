@@ -2,17 +2,20 @@ import Foundation
 
 enum AppConstants {
     static let storeFileName = "store.sqlite"
-    static let keychainService = "dev.aglv.training"
+    static let keychainService = "dev.aglv.loop"
     static let keychainAccount = "garmin-personal-api-key"
-    static let apiKeyEnvironmentVariable = "TRAINING_API_KEY"
-    static let testHostEnvironmentVariable = "TRAINING_TEST_HOST"
+    static let apiKeyEnvironmentVariable = "LOOP_API_KEY"
+    static let legacyAPIKeyEnvironmentVariable = "TRAINING_API_KEY"
+    static let testHostEnvironmentVariable = "LOOP_TEST_HOST"
     static let launchFITLimit = 25
     static let launchDeferredFITDays = 7
     static let autoSyncMinimumInterval: TimeInterval = 15 * 60
     static let newBadgeDuration = Duration.seconds(6)
     static let narrativeBackfillLimit = 10
     static let narrativeScanLimit = 30
-    static let urlScheme = "training"
+    static let urlScheme = "loop"
+    static let legacyURLScheme = "training"
+    static let urlSchemes: Set<String> = [urlScheme, legacyURLScheme]
     static let initialSectionDefaultsKey = "initialSection"
     static let openTodayDefaultsKey = "openToday"
     static let todayScrollDefaultsKey = "todayScroll"
@@ -46,8 +49,9 @@ enum AppConstants {
     static let garminSessionKeychainAccount = "garmin-account-session"
     static let mfitTokenKeychainAccount = "mfit-token"
     static let watchReadinessDefaultsKey = "watchReadinessLastSent"
-    static let remoteSyncBaseURL = URL(string: "https://training-sync-ashy.vercel.app")!
-    static let remoteSyncURLEnvironmentVariable = "TRAINING_SYNC_URL"
+    static let remoteSyncBaseURL = URL(string: "https://loop.aglv.dev")!
+    static let remoteSyncURLEnvironmentVariable = "LOOP_SYNC_URL"
+    static let legacyRemoteSyncURLEnvironmentVariable = "TRAINING_SYNC_URL"
     static let remoteSyncDebounce = Duration.seconds(2)
     static let createKeyURL = URL(string: "https://connect.garmin.com/app/settings/personalApiToken")!
 }

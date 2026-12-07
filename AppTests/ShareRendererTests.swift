@@ -4,7 +4,7 @@ import SwiftUI
 import Testing
 import UIKit
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct ShareRendererTests {
     private let content = ShareContent(

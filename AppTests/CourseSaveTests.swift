@@ -4,7 +4,7 @@ import Metrics
 import Testing
 import TrainingCore
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 private struct CreateFailed: Error {}
 

@@ -1,7 +1,7 @@
 import Foundation
 import GarminAPI
 import Synchronization
-@testable import trAIning
+@testable import loop
 
 final class MemoryKeyStore: APIKeyStore {
     private let value: Mutex<String?>

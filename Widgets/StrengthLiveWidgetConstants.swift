@@ -10,7 +10,7 @@ enum StrengthLiveWidgetConstants {
     static let soft = Color(red: 0.79, green: 0.80, blue: 0.82)
     static let text = Color(red: 0.91, green: 0.93, blue: 0.94)
     static let background = Color(red: 0.05, green: 0.06, blue: 0.08).opacity(0.80)
-    static let deepLink = URL(string: "training://treinador/forca")!
+    static let deepLink = URL(string: "loop://treinador/forca")!
 
     static let doingLabel = "FAZENDO · SÉRIE %d DE %d"
     static let restLabel = "DESCANSO"

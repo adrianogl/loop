@@ -3,7 +3,7 @@ import Insights
 import RemoteSync
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct WeeklyPublishTests {
     private let closed = Day(iso: "2026-11-23")!

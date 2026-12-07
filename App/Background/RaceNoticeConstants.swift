@@ -3,7 +3,7 @@ import Foundation
 enum RaceNoticeConstants {
     static let eveIdPrefix = "race-eve-"
     static let morningIdPrefix = "race-morning-"
-    static let link = "training://provas"
+    static let link = "loop://provas"
     static let defaultStart = "07:00"
     static let wakeBeforeStart: TimeInterval = 2 * 3600
     static let sleepHours: TimeInterval = 8 * 3600

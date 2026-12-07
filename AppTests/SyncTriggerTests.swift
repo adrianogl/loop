@@ -1,5 +1,5 @@
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct SyncTriggerTests {
     private static func runs(_ trigger: SyncTrigger, after running: SyncTrigger?) -> Bool {

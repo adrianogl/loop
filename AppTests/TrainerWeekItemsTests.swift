@@ -1,7 +1,7 @@
 import Insights
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 struct TrainerWeekItemsTests {
     private func planned(_ iso: String, kind: TrainerDayKind = .easy) -> TrainerDayRow {

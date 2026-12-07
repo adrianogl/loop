@@ -4,7 +4,7 @@ import RemoteSync
 import Storage
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 struct StrengthPlanStoreTests {
     private let base = Date(timeIntervalSince1970: 1_800_000_000)

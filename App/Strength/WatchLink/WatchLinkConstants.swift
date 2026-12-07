@@ -1,7 +1,7 @@
 import Foundation
 
 enum WatchLinkConstants {
-    static let urlScheme = "training-ciq"
+    static let urlScheme = "loop-ciq"
     static let appId = UUID(uuidString: "15ee2aed-cd4c-457b-a6e0-cb1bc629a995")!
     static let commandHost = "relogio"
     static let pingPath = "ping"
@@ -35,7 +35,7 @@ enum WatchLinkConstants {
     static let averageHeartRateKey = "averageHeartRate"
     static let ackFinishedKey = "ackFinished"
     static let sequenceKey = "sequence"
-    static let restorationId = "dev.aglv.training.connectiq"
+    static let restorationId = "dev.aglv.loop.connectiq"
     static let startedMaxAge: TimeInterval = 30 * 60
     static let startedNotificationId = "forca-ao-vivo-inicio"
     static let startedNotificationTitle = "Treino de força começou"

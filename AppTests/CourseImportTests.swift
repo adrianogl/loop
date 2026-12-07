@@ -2,7 +2,7 @@ import Foundation
 import GarminAPI
 import Metrics
 import Testing
-@testable import trAIning
+@testable import loop
 
 private final class CourseTransport: HTTPTransport {
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {

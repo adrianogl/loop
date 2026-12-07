@@ -1,6 +1,6 @@
 import Insights
 import Testing
-@testable import trAIning
+@testable import loop
 
 private func plain(_ text: String?) -> String? {
     text?.replacingOccurrences(of: "\u{2060}", with: "").replacingOccurrences(of: "\u{00A0}", with: " ")

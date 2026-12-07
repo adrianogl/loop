@@ -2,7 +2,7 @@ import Insights
 import Testing
 import TrainingCore
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 struct WorkoutPrescriptionBuilderTests {
     private func row(kind: TrainerDayKind, rationale: String = "Estimula o limiar.", method: TrainerMethod? = nil, runId: Int64? = 42) -> TrainerDayRow {

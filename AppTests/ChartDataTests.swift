@@ -5,7 +5,7 @@ import Storage
 import SwiftData
 import Testing
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 @Suite struct ChartDataTests {
     @Test func heartRateSeriesSkipsNil() {

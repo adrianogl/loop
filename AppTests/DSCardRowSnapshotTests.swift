@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 import UIKit
-@testable import trAIning
+@testable import loop
 
 @MainActor
 @Suite struct DSCardRowSnapshotTests {

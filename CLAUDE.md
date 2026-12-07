@@ -1,6 +1,6 @@
 # loop
 
-App de corrida para iPhone e iPad (SwiftUI + SwiftData), com a lógica no pacote `Packages/TrainingKit`, um servidor na Vercel (`server/`) e um mostrador Connect IQ (`Watchface/`). O `README.md` explica o produto, o fluxo de dados e como rodar cada parte. O nome do app é loop, sempre em minúsculas; target, scheme, módulo e bundle id do Xcode ainda se chamam `trAIning`/`dev.aglv.training` até a PR de identidade. Este arquivo guarda só o que um agente precisa para trabalhar aqui sem redescobrir o projeto.
+App de corrida para iPhone e iPad (SwiftUI + SwiftData), com a lógica no pacote `Packages/TrainingKit`, um servidor na Vercel (`server/`) e um mostrador Connect IQ (`Watchface/`). O `README.md` explica o produto, o fluxo de dados e como rodar cada parte. O nome do app é loop, sempre em minúsculas, e é também o nome do target, do scheme, do módulo e do produto do Xcode, com bundle id `dev.aglv.loop`. O esquema de URL é `loop://`; o app ainda aceita `training://` dos links antigos. Este arquivo guarda só o que um agente precisa para trabalhar aqui sem redescobrir o projeto.
 
 Cada pasta tem o seu `CLAUDE.md` com as regras locais: `App/`, `Packages/TrainingKit/`, `server/`, `Watchface/`, `ForcaApp/` e `TreinoField/`.
 
@@ -64,8 +64,8 @@ Escopos de commit em uso: `treinador`, `treinos`, `forca`, `hoje`, `analise`, `s
 
 Instalação é só por cabo ou mesma rede (conta Apple gratuita, perfil vence 7 dias depois de criado).
 
-- Build para aparelho: `xcodebuild -project trAIning.xcodeproj -scheme trAIning -destination generic/platform=iOS -derivedDataPath DerivedData -allowProvisioningUpdates build`. Apague `DerivedData/Build/Products/Debug-iphoneos` antes e confira `BUILD SUCCEEDED`. Sem isso, o `devicectl` instala um build antigo sem avisar.
-- Depois de instalar: `xcrun devicectl device process launch --no-activate --device <UDID> dev.aglv.training`, para o app disparar o aviso de versão instalada. Confira o resultado: essa abertura também agenda o sync em segundo plano, que o iOS descarta na atualização. Se falhar (aparelho bloqueado), avise que o aviso da manhã só volta quando o app for aberto.
+- Build para aparelho: `xcodebuild -project loop.xcodeproj -scheme loop -destination generic/platform=iOS -derivedDataPath DerivedData -allowProvisioningUpdates build`. Apague `DerivedData/Build/Products/Debug-iphoneos` antes e confira `BUILD SUCCEEDED`. Sem isso, o `devicectl` instala um build antigo sem avisar.
+- Depois de instalar: `xcrun devicectl device process launch --no-activate --device <UDID> dev.aglv.loop`, para o app disparar o aviso de versão instalada. Confira o resultado: essa abertura também agenda o sync em segundo plano, que o iOS descarta na atualização. Se falhar (aparelho bloqueado), avise que o aviso da manhã só volta quando o app for aberto.
 - Não instale nos aparelhos entre 22h e 7h. Uma instalação de madrugada que não consegue abrir o app deixa a manhã sem o aviso de prontidão; deixe para depois das 7h.
 - Erro 4016 no `devicectl` significa aparelho bloqueado ou fora da rede. Avise qual ficou de fora.
 - Antes de apagar perfis de provisionamento, confira se a Apple ID está no Xcode (`defaults read com.apple.dt.Xcode DVTDeveloperAccountManagerAppleIDLists`). Sem conta, o build para com "No Accounts".

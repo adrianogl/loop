@@ -13,7 +13,7 @@ API da sincronização entre aparelhos do loop: Vercel Functions (Node 22) com P
 | `MAIL_FROM` | Remetente dos e-mails, de um domínio verificado no Resend. |
 | `APP_URL` | Base dos links dos e-mails (`/convite`, `/confirmar`, `/redefinir-senha`). Esses caminhos abrem `landing/link.html`, que leva ao app pelo esquema `training://`. |
 | `DATA_KEY` | Chave de 32 bytes em base64url que cifra a sessão da Garmin (e os dados de saúde, nos próximos módulos). Gerar com `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Sem ela, as rotas da Garmin e a nota do relógio respondem 503. Trocar a chave invalida o que já foi cifrado. |
-| `BLOB_READ_WRITE_TOKEN` | Token do store privado do Vercel Blob onde fica o `.ipa` (`ipa/trAIning-X.Y.Z.ipa`). A Vercel cria ao ligar o store ao projeto. Sem ele, `POST /api/v1/install` responde 500. No Mac, o `npm run deploy` lê o mesmo token de `~/.config/training-sync/blob-token` para enviar o arquivo. |
+| `BLOB_READ_WRITE_TOKEN` | Token do store privado do Vercel Blob onde fica o `.ipa` (`ipa/loop-X.Y.Z.ipa`; os antigos `ipa/trAIning-X.Y.Z.ipa` continuam valendo). A Vercel cria ao ligar o store ao projeto. Sem ele, `POST /api/v1/install` responde 500. No Mac, o `npm run deploy` lê o mesmo token de `~/.config/training-sync/blob-token` para enviar o arquivo. |
 | `MAX_ACCOUNT_BYTES` | Cota de payload por conta em bytes (padrão 52428800, 50 MB). Push que passa da cota responde 413 `quota_exceeded` e não grava nada. |
 
 ## Comandos

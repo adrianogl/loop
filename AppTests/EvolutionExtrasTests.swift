@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import TrainingCore
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 @Suite struct EvolutionExtrasTests {
     private typealias F = WorkoutDetailFixtures

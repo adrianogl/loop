@@ -1,10 +1,10 @@
 import Foundation
 
 enum WidgetSharedConstants {
-    static let appGroup = "group.dev.aglv.training"
+    static let appGroup = "group.dev.aglv.loop"
     static let fileName = "widget-snapshot.json"
     static let kind = "TrainingTodayWidget"
-    static let deepLink = URL(string: "training://hoje")!
+    static let deepLink = URL(string: "loop://hoje")!
 
     static var fileURL: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?.appending(path: fileName)

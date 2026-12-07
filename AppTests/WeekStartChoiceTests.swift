@@ -4,7 +4,7 @@ import Insights
 import MFIT
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct WeekStartModelTests {
     private func defaults() -> UserDefaults {

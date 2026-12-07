@@ -5,7 +5,7 @@ import Storage
 import SwiftData
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct PublishLongDayTests {
     private let monday = Day(iso: "2026-11-23")!

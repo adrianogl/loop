@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct SleepArrivalPolicyTests {
     private let calendar = Calendar.current

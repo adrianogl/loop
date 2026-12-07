@@ -1,5 +1,5 @@
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct StravaSummaryBuilderTests {
     private static func steps(_ sets: [(count: Int, size: String)]) -> [StravaBlockStep] {
@@ -9,7 +9,7 @@ import Testing
     @Test func thresholdWithMixedSets() {
         let input = StravaSummaryInput(kind: .threshold, steps: Self.steps([(6, "1 km"), (3, "1 km")]), workPace: 240, kilometers: 12, paceSeconds: 290, score: 85)
 
-        #expect(StravaSummaryBuilder.text(input) == "Limiar | 6 + 3 × 1 km @ 4:00/km · nota 85\nvia https://training.aglv.dev")
+        #expect(StravaSummaryBuilder.text(input) == "Limiar | 6 + 3 × 1 km @ 4:00/km · nota 85\nvia https://loop.aglv.dev")
     }
 
     @Test func intervalsWithPaceHighlight() {
@@ -28,7 +28,7 @@ import Testing
 
         #expect(
             StravaSummaryBuilder.text(input)
-                == "VO2 máx | 5 × 1 km @ 3:48/km · nota 88\nMelhor VO2 das últimas 6 semanas: 5 s/km mais rápido que em 15/10.\nvia https://training.aglv.dev"
+                == "VO2 máx | 5 × 1 km @ 3:48/km · nota 88\nMelhor VO2 das últimas 6 semanas: 5 s/km mais rápido que em 15/10.\nvia https://loop.aglv.dev"
         )
     }
 
@@ -43,7 +43,7 @@ import Testing
             similar: [StravaSimilar(dateText: "15/10", workPace: 233, kilometers: 9, paceSeconds: 330, heartRate: 160)]
         )
 
-        #expect(StravaSummaryBuilder.text(input) == "VO2 máx | 5 × 1 km @ 4:00/km · nota 70\nvia https://training.aglv.dev")
+        #expect(StravaSummaryBuilder.text(input) == "VO2 máx | 5 × 1 km @ 4:00/km · nota 70\nvia https://loop.aglv.dev")
     }
 
     @Test func longRunWithFade() {
@@ -57,7 +57,7 @@ import Testing
             similar: [StravaSimilar(dateText: "1/11", workPace: nil, kilometers: 24, paceSeconds: 330, heartRate: 150)]
         )
 
-        #expect(StravaSummaryBuilder.text(input) == "Longão | 22,3 km @ 5:35/km · nota 80\nPace caiu a partir do km 17.\nvia https://training.aglv.dev")
+        #expect(StravaSummaryBuilder.text(input) == "Longão | 22,3 km @ 5:35/km · nota 80\nPace caiu a partir do km 17.\nvia https://loop.aglv.dev")
     }
 
     @Test func longestRunHighlight() {
@@ -72,7 +72,7 @@ import Testing
 
         #expect(
             StravaSummaryBuilder.text(input)
-                == "Longão | 24,0 km @ 5:35/km · nota 90\nMaior longão das últimas 6 semanas: 24,0 km, 2,5 km a mais que em 1/11.\nvia https://training.aglv.dev"
+                == "Longão | 24,0 km @ 5:35/km · nota 90\nMaior longão das últimas 6 semanas: 24,0 km, 2,5 km a mais que em 1/11.\nvia https://loop.aglv.dev"
         )
     }
 
@@ -86,7 +86,7 @@ import Testing
             similar: [StravaSimilar(dateText: "10/11", workPace: nil, kilometers: 10, paceSeconds: 330, heartRate: 150)]
         )
 
-        #expect(StravaSummaryBuilder.text(input) == "Rodagem | 12,7 km @ 4:35/km · nota 82\nvia https://training.aglv.dev")
+        #expect(StravaSummaryBuilder.text(input) == "Rodagem | 12,7 km @ 4:35/km · nota 82\nvia https://loop.aglv.dev")
     }
 
     @Test func easyRunWithLowerHeartRateAtSamePace() {
@@ -98,25 +98,25 @@ import Testing
             similar: [StravaSimilar(dateText: "10/11", workPace: nil, kilometers: 8, paceSeconds: 332, heartRate: 150)]
         )
 
-        #expect(StravaSummaryBuilder.text(input) == "Rodagem | 8,0 km @ 5:30/km\nFC 8 bpm mais baixa que em 10/11, no mesmo pace.\nvia https://training.aglv.dev")
+        #expect(StravaSummaryBuilder.text(input) == "Rodagem | 8,0 km @ 5:30/km\nFC 8 bpm mais baixa que em 10/11, no mesmo pace.\nvia https://loop.aglv.dev")
     }
 
     @Test func missingScoreDropsTheNote() {
         let input = StravaSummaryInput(kind: .easy, kilometers: 5, paceSeconds: 300)
 
-        #expect(StravaSummaryBuilder.text(input) == "Rodagem | 5,0 km @ 5:00/km\nvia https://training.aglv.dev")
+        #expect(StravaSummaryBuilder.text(input) == "Rodagem | 5,0 km @ 5:00/km\nvia https://loop.aglv.dev")
     }
 
     @Test func raceUsesDistanceAndNoSecondLine() {
         let input = StravaSummaryInput(kind: .race, kilometers: 10, paceSeconds: 255, score: 91, similar: [StravaSimilar(dateText: "1/10", workPace: nil, kilometers: 10, paceSeconds: 258, heartRate: 170)])
 
-        #expect(StravaSummaryBuilder.text(input) == "Prova | 10,0 km @ 4:15/km · nota 91\nvia https://training.aglv.dev")
+        #expect(StravaSummaryBuilder.text(input) == "Prova | 10,0 km @ 4:15/km · nota 91\nvia https://loop.aglv.dev")
     }
 
     @Test func goalPaceKeepsItsOwnTitleAndBlocks() {
         let input = StravaSummaryInput(kind: .threshold, goalPace: true, steps: Self.steps([(3, "2 km")]), workPace: 255, kilometers: 9, paceSeconds: 300, score: 86)
 
-        #expect(StravaSummaryBuilder.text(input) == "Pace-alvo | 3 × 2 km @ 4:15/km · nota 86\nvia https://training.aglv.dev")
+        #expect(StravaSummaryBuilder.text(input) == "Pace-alvo | 3 × 2 km @ 4:15/km · nota 86\nvia https://loop.aglv.dev")
     }
 
     @Test func structureNamesDifferentSizesAndSingleBlocks() {

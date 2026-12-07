@@ -1,7 +1,7 @@
 import Foundation
 import RemoteSync
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct WatchCalendarTests {
     private static let now = Date(timeIntervalSince1970: 1_794_864_600)

@@ -3,7 +3,7 @@ import GarminAPI
 import Testing
 import TrainingCore
 import WorkoutKit
-@testable import trAIning
+@testable import loop
 
 @Suite struct AppleWorkoutBuilderTests {
     private let day = Day(iso: "2026-11-25")!

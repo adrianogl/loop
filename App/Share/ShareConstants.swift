@@ -7,9 +7,9 @@ enum ShareConstants {
     static let blocksHeight: CGFloat = 360
     static let exportScale: CGFloat = 3
     static let appIconPixels: CGFloat = 1024
-    static let appIconExportEnvironmentVariable = "TRAINING_EXPORT_APP_ICON"
-    static let lilacIconExportEnvironmentVariable = "TRAINING_EXPORT_LILAC_ICON"
-    static let launchIconExportEnvironmentVariable = "TRAINING_EXPORT_LAUNCH_ICON"
+    static let appIconExportEnvironmentVariable = "LOOP_EXPORT_APP_ICON"
+    static let lilacIconExportEnvironmentVariable = "LOOP_EXPORT_LILAC_ICON"
+    static let launchIconExportEnvironmentVariable = "LOOP_EXPORT_LAUNCH_ICON"
     static let launchIconLightFileName = "launch-icon@3x.png"
     static let launchIconDarkFileName = "launch-icon-dark@3x.png"
 

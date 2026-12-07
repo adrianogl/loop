@@ -2,7 +2,7 @@ import Foundation
 import os
 
 enum RemoteSyncSettingsConstants {
-    static let logger = Logger(subsystem: "trAIning", category: "RemoteSync")
+    static let logger = Logger(subsystem: "loop", category: "RemoteSync")
     static let sectionTitle = "Sincronização"
     static let accountNote = "Tudo o que você cadastra aparece nos aparelhos em que você entrar com esta conta."
     static let synced = "Sincronizado"

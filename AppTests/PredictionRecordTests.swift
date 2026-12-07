@@ -2,7 +2,7 @@ import Foundation
 import Insights
 import SwiftUI
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct PredictionRecordTests {
     private func record(_ meters: Double, _ seconds: Double) -> PersonalRecord {

@@ -3,7 +3,7 @@ import Insights
 import Storage
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct IncludedHeatTests {
     private let day = Day(iso: "2026-11-24")!

@@ -3,7 +3,7 @@ import Foundation
 import Storage
 import Testing
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 @Suite struct WorkoutGoalCheckTests {
     private let speed = 1_000 / 285.0

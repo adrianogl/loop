@@ -20,7 +20,7 @@ Watchface/build-local.sh
 
 O 965 conecta por MTP e não aparece em `/Volumes`. `mtp-sendfile` e `mtp-connect --sendfile` falham com "Error sending file". Não insista pela linha de comando: peça para arrastar `Watchface/bin/TrainingFace.prg` para `GARMIN/Apps` pelo OpenMTP.
 
-Se a nota sumir do relógio depois de trocar o token no app, salve o token novo em `~/.config/training-sync/watch-token`, rode `build-local.sh` de novo e reinstale. Para conferir o servidor: `GET https://training.aglv.dev/api/v1/watch/readiness` com o token como Bearer.
+Se a nota sumir do relógio depois de trocar o token no app, salve o token novo em `~/.config/training-sync/watch-token`, rode `build-local.sh` de novo e reinstale. Para conferir o servidor: `GET https://loop.aglv.dev/api/v1/watch/readiness` com o token como Bearer.
 
 ## Regras
 

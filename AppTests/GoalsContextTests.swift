@@ -5,7 +5,7 @@ import Storage
 import SwiftData
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct GoalsContextTests {
     private static let today = Day(iso: "2026-11-13")!

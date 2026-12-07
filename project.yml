@@ -1,4 +1,4 @@
-name: trAIning
+name: loop
 options:
   bundleIdPrefix: dev.aglv
   deploymentTarget:
@@ -16,7 +16,7 @@ settings:
     SWIFT_VERSION: "6.0"
     DEVELOPMENT_TEAM: "3RLPE9T639"
 targets:
-  trAIning:
+  loop:
     type: application
     platform: iOS
     sources:
@@ -55,13 +55,13 @@ targets:
       - package: ConnectIQ
     settings:
       base:
-        PRODUCT_NAME: trAIning
-        PRODUCT_BUNDLE_IDENTIFIER: dev.aglv.training
+        PRODUCT_NAME: loop
+        PRODUCT_BUNDLE_IDENTIFIER: dev.aglv.loop
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: App/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: loop
         INFOPLIST_KEY_NSHealthShareUsageDescription: "O app lê do Apple Saúde os treinos, rotas, frequência cardíaca, HRV, FC de repouso e sono para analisar os treinos e calcular a prontidão. Os dados ficam neste iPhone."
-        CODE_SIGN_ENTITLEMENTS: App/trAIning.entitlements
+        CODE_SIGN_ENTITLEMENTS: App/loop.entitlements
         INFOPLIST_KEY_NSFaceIDUsageDescription: "O app pede o Face ID para mostrar ou copiar a chave de sincronização entre aparelhos."
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
@@ -113,7 +113,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.aglv.training.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: dev.aglv.loop.widgets
         CODE_SIGN_ENTITLEMENTS: Widgets/TrainingWidgets.entitlements
         CODE_SIGN_STYLE: Automatic
         MARKETING_VERSION: "1.84.0"
@@ -126,18 +126,18 @@ targets:
     sources:
       - AppTests
     dependencies:
-      - target: trAIning
+      - target: loop
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: dev.aglv.training.tests
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/trAIning.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/trAIning"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.aglv.loop.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/loop.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/loop"
         BUNDLE_LOADER: "$(TEST_HOST)"
 schemes:
-  trAIning:
+  loop:
     build:
       targets:
-        trAIning: all
+        loop: all
         AppTests: [test]
     run:
       config: Debug
@@ -146,4 +146,4 @@ schemes:
       targets:
         - AppTests
       environmentVariables:
-        TRAINING_TEST_HOST: "1"
+        LOOP_TEST_HOST: "1"

@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 SERVIDOR="$(cd "$(dirname "$0")/.." && pwd)"
-ORIGEM="${TRAINING_IPA:-$HOME/.config/training-sync/ipa/trAIning.ipa}"
-TOKEN_ARQUIVO="${TRAINING_BLOB_TOKEN_FILE:-$HOME/.config/training-sync/blob-token}"
+ORIGEM="${LOOP_IPA:-${TRAINING_IPA:-$HOME/.config/training-sync/ipa/loop.ipa}}"
+TOKEN_ARQUIVO="${LOOP_BLOB_TOKEN_FILE:-${TRAINING_BLOB_TOKEN_FILE:-$HOME/.config/training-sync/blob-token}}"
 rm -f "${SERVIDOR:?}/landing/trAIning.ipa"
 if [ ! -f "$ORIGEM" ]; then
   echo "Sem $ORIGEM. Rode scripts/gerar-ipa.sh para publicar o app novo." >&2
@@ -18,6 +18,6 @@ if [ -z "${BLOB_READ_WRITE_TOKEN:-}" ]; then
 fi
 PLIST="$(mktemp)"
 trap 'rm -f "$PLIST"' EXIT
-unzip -p "$ORIGEM" 'Payload/trAIning.app/Info.plist' > "$PLIST"
+unzip -p "$ORIGEM" 'Payload/loop.app/Info.plist' > "$PLIST"
 VERSAO="$(plutil -extract CFBundleShortVersionString raw "$PLIST")"
 node "$SERVIDOR/scripts/upload-ipa.mjs" "$ORIGEM" "$VERSAO"

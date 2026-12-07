@@ -1,12 +1,12 @@
 import Foundation
 
 enum BackgroundConstants {
-    static let refreshTaskId = "dev.aglv.training.refresh"
+    static let refreshTaskId = "dev.aglv.loop.refresh"
     static let refreshHour = 4
     static let retryInterval: TimeInterval = 15 * 60
     static let retryCeilingHour = 11
     static let notificationIdPrefix = "morning-readiness-"
-    static let readinessDeepLink = "training://hoje/prontidao"
+    static let readinessDeepLink = "loop://hoje/prontidao"
     static let deepLinkUserInfoKey = "url"
     static let noticeEnabledDefaultsKey = "morningNoticeEnabled"
     static let noticeMinimumMinutesDefaultsKey = "morningNoticeMinimumMinutes"

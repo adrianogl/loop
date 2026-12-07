@@ -406,7 +406,7 @@ Arquivos: `Insights/ClaudeStrength*.swift`, `App/Trainer/Claude/*`. Testes: `Ins
 
 Arquivos: `server/src/mcp/*`, `server/src/mcpTokens.ts`, `App/Trainer/Claude/ClaudeSync*.swift`, `App/Trainer/Claude/ClaudeSettingsSection.swift`. Testes: `server/test/mcpRoute.test.ts`, `server/test/mcpStrengthValidator.test.ts`, `server/test/mcpTokens.test.ts`, `AppTests/ClaudeSyncTests.swift`.
 
-- **Conexão:** Ajustes › Claude gera um token só do MCP (32 bytes, o servidor guarda só o hash). Gerar outro invalida o anterior; revogar apaga. Endpoint `https://training.aglv.dev/mcp`, JSON-RPC por HTTP, `Authorization: Bearer <token>`.
+- **Conexão:** Ajustes › Claude gera um token só do MCP (32 bytes, o servidor guarda só o hash). Gerar outro invalida o anterior; revogar apaga. Endpoint `https://loop.aglv.dev/mcp`, JSON-RPC por HTTP, `Authorization: Bearer <token>`.
 - **Ferramentas:** `contexto_forca` (pacote do app), `validar_treinos` (mesmas regras do app, com o catálogo do próprio contexto) e `salvar_treinos` (grava para o app revisar).
 - **Sincronização:** o app sobe o contexto como preferência `strengthContext` ao abrir a Força e quando os dias de força mudam, só se o conteúdo mudou. O servidor grava a resposta como preferência `strengthClaude`. O app mostra "O Claude enviou treinos", valida de novo em Swift e só aplica quando o atleta confirma.
 - **Limite:** 60 chamadas por minuto por token; corpo até 256 KB.

@@ -1,6 +1,6 @@
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct OverloadDetectorTests {
     private static let today = Day(iso: "2026-11-13")!

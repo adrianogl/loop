@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct InstallNoticeTests {
     private let release = AppRelease(versao: "1.26.0", build: 35, versao_app: "1.26.0", notas: ["Avisa quando instala", "Abre a prontidão pela notificação", "Três", "Quatro"])
@@ -29,7 +29,7 @@ import Testing
         #expect(await scheduler.delivered == [InstallNoticeConstants.notificationId])
         let header = await scheduler.headers[InstallNoticeConstants.notificationId]
         #expect(header?.title == "loop 1.26.0 instalado")
-        #expect(header?.link == "training://mais/sobre")
+        #expect(header?.link == "loop://mais/sobre")
         #expect(await scheduler.scheduled[InstallNoticeConstants.notificationId]?.text == "Novidades: Avisa quando instala. Abre a prontidão pela notificação. Três.")
     }
 
@@ -91,7 +91,7 @@ import Testing
         #expect(event == .renewed(expiry: renewed))
         let header = await scheduler.headers[InstallNoticeConstants.notificationId]
         #expect(header?.title == "Instalação renovada")
-        #expect(header?.link == "training://hoje")
+        #expect(header?.link == "loop://hoje")
     }
 
     @Test func sameInstallStaysQuiet() async {

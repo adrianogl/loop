@@ -2,7 +2,7 @@ import Foundation
 
 enum AccountScopeConstants {
     static let accountsFolderName = "Accounts"
-    static let suitePrefix = "dev.aglv.training.account."
+    static let suitePrefix = "dev.aglv.loop.account."
     static let testHostId = "test-host"
     static let signedOutId = "signed-out"
     static let idByteCount = 16

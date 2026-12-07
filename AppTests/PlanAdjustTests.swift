@@ -1,7 +1,7 @@
 import GarminAPI
 import Metrics
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct PlanAdjustTests {
     private func plan(_ title: String, meters: Double, steps: [PlannedStep]) -> PlannedWorkout {

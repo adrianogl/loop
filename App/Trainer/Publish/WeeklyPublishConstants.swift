@@ -23,7 +23,7 @@ enum WeeklyPublishConstants {
     static let emailBlobId = "weeklyEmail"
     static let emailPath = "api/v1/weekly-email"
     static let emailVersion = 2
-    static let noticeLink = "training://treinador"
+    static let noticeLink = "loop://treinador"
     static let noticeIdPrefix = "weekly-publish-"
     static let metersPerKilometer = 1_000.0
     static let reasonLimit = 500

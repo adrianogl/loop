@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 @Suite struct RecordDistanceTextTests {
     private func hit(_ meters: Double, previous: Double? = 300) -> RecordHit {

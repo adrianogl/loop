@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct StrengthDayPickerTests {
     @Test func captionNamesTheDayAndTheTakenDays() {

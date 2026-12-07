@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 import Testing
-@testable import trAIning
+@testable import loop
 
 private final class NoticeClock: Sendable {
     private let value: Mutex<Date>

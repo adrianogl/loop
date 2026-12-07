@@ -36,7 +36,7 @@
   <img alt="Hoje no iPad e no iPhone e o mostrador no Garmin, com números de exemplo" src="docs/assets/cover.png" width="100%">
 </p>
 
-O loop é um app nativo de iPhone e iPad para corrida. Lê sono, HRV e treinos do Garmin ou do Apple Watch e calcula no aparelho a prontidão do dia, a análise de cada treino, a evolução, a previsão de prova e um plano com corrida e força. O que o app faz para quem usa está na landing, em [training.aglv.dev](https://training.aglv.dev). Este README é para quem vai rodar ou mexer no código.
+O loop é um app nativo de iPhone e iPad para corrida. Lê sono, HRV e treinos do Garmin ou do Apple Watch e calcula no aparelho a prontidão do dia, a análise de cada treino, a evolução, a previsão de prova e um plano com corrida e força. O que o app faz para quem usa está na landing, em [loop.aglv.dev](https://loop.aglv.dev). Este README é para quem vai rodar ou mexer no código.
 
 Versão atual: `1.84.0` (ver [Versão](#versão)).
 
@@ -103,16 +103,16 @@ As fórmulas e os limites estão em `docs/regras/`. Mudança de regra atualiza e
 git clone https://github.com/adrianogl/training.git
 cd training
 xcodegen generate
-open trAIning.xcodeproj
+open loop.xcodeproj
 ```
 
-No Xcode, em Signing & Capabilities dos targets `trAIning` e `TrainingWidgets`, escolha o seu time (com a conta gratuita aparece como "Personal Team"). Se o bundle id `dev.aglv.training` já estiver em uso por outra conta, troque o prefixo em `project.yml` e gere o projeto de novo.
+No Xcode, em Signing & Capabilities dos targets `loop` e `TrainingWidgets`, escolha o seu time (com a conta gratuita aparece como "Personal Team"). Se o bundle id `dev.aglv.loop` já estiver em uso por outra conta, troque o prefixo em `project.yml` e gere o projeto de novo.
 
 Conecte o iPhone ou o iPad por cabo, escolha o aparelho como destino e rode. Na primeira vez, o iOS pede para confiar no desenvolvedor em Ajustes › Geral › VPN e Gerenciamento de Dispositivos e para ligar o Modo de Desenvolvedor.
 
 ### Primeiro uso
 
-1. **Conta.** O app abre no login. O cadastro é só por convite: o link do e-mail abre `training://convite?c=…` no aparelho com o app instalado. Os e-mails em `ADMIN_EMAILS` do servidor criam conta sem convite e veem Mais › Conta › Convites.
+1. **Conta.** O app abre no login. O cadastro é só por convite: o link do e-mail abre `loop://convite?c=…` no aparelho com o app instalado. O app também abre os links antigos em `training://`. Os e-mails em `ADMIN_EMAILS` do servidor criam conta sem convite e veem Mais › Conta › Convites.
 2. **Relógio.** Escolha Garmin ou Apple Watch. Dá para trocar depois em Mais › Relógio.
    - Garmin: e-mail e senha da Garmin e, se pedir, o código que chega por e-mail.
    - Apple Watch: autorize a leitura do Apple Saúde e a escrita de treinos agendados.
@@ -124,7 +124,7 @@ Conecte o iPhone ou o iPad por cabo, escolha o aparelho como destino e rode. Na 
 | --- | --- |
 | Mais › Strava | Escreve o resumo do treino na descrição da atividade e importa, com aprovação, as corridas do Strava sem par no Garmin dos últimos 12 meses (Corridas sem o relógio); avisa quando aparece uma nova |
 | Mais › MFIT | Lê o programa de força que o professor montou no MFIT Personal. Com "Enviar os treinos do MFIT" ligado, manda ao Garmin os treinos da semana publicada |
-| Mais › Claude | Gera um token para o Claude Desktop ou o Claude Code montarem treinos de força pelo MCP em `https://training.aglv.dev/mcp`. O app mostra o comando pronto; os treinos só entram depois que você revisa e aplica. Para administradores, o MCP também expõe `avaliacoes_imagens` e `resolver_avaliacao`, que listam e resolvem as avaliações de imagem dos exercícios |
+| Mais › Claude | Gera um token para o Claude Desktop ou o Claude Code montarem treinos de força pelo MCP em `https://loop.aglv.dev/mcp`. O app mostra o comando pronto; os treinos só entram depois que você revisa e aplica. Para administradores, o MCP também expõe `avaliacoes_imagens` e `resolver_avaliacao`, que listam e resolvem as avaliações de imagem dos exercícios |
 | Mais › Relógio › Token do mostrador | Token do mostrador Garmin e a agenda no relógio |
 | Mais › Percursos | Lista curta de percursos frequentes, vindos dos cursos do Garmin Connect ou de um treino feito, com vínculo por tipo de treino ou dia da semana e troca pontual no Dia. O treino vinculado vai ao relógio com o pace de cada trecho ajustado à altimetria (subida, plano, descida) e a FC da zona como segundo alvo, e o Feito compara cada trecho com o alvo ajustado. "Salvar como percurso", no Feito, detecta as voltas e cria o curso no Garmin (`POST /course-service/course`); se o Garmin recusar, o percurso fica só no app e a tela exporta o GPX para importar no Garmin Connect. Prova fica de fora: lá vale o Pace Pro |
 | Mais › Semana | Primeiro dia da semana, segunda (padrão) ou domingo. Vale para o plano, o placar, os gráficos, a publicação no Garmin, o e-mail da semana e o km da semana no mostrador, e segue para os outros aparelhos da conta. O plano do treinador não muda: as semanas dele continuam de segunda a domingo e cada treino fica no mesmo dia. Ao trocar, o app grava o mesmo dia na conta Garmin (`/userprofile-service/userprofile/settings`); fora disso só lê. Se a conta começa em outro dia ou a gravação falhou, a página e Mais › Avisos mostram o aviso com o botão para usar o dia escolhido e o caminho manual no Garmin Connect |
@@ -160,22 +160,22 @@ python3 scripts/auto_install.py --test-notify                  # notificação e
 
 Os aparelhos precisam estar desbloqueados na mesma rede do Mac, ou ligados por cabo. Se a instalação ainda falhar às 12h do 6º dia, o Mac mostra uma notificação e manda um iMessage para o número da configuração. O log fica em `~/.config/training-sync/auto-install.log`.
 
-Depois de cada instalação, o script abre o app em segundo plano (`xcrun devicectl device process launch --no-activate --device <UDID> dev.aglv.training`), sem trazer para a tela. Faça o mesmo ao instalar à mão: é isso que faz o aparelho avisar na hora.
+Depois de cada instalação, o script abre o app em segundo plano (`xcrun devicectl device process launch --no-activate --device <UDID> dev.aglv.loop`), sem trazer para a tela. Faça o mesmo ao instalar à mão: é isso que faz o aparelho avisar na hora.
 
 ### Instalar em iPhone de outra pessoa (sideload)
 
 Sem conta paga de desenvolvedor, a outra pessoa instala o `.ipa` pelo Sideloadly, assinando com a Apple ID dela. O download é só por convite: o e-mail do convite traz um código de instalação, e a página pede esse código antes de liberar o arquivo. A validade é a mesma: 7 dias, e o aviso de vencimento do app funciona igual. O passo a passo para quem instala está em [loop.aglv.dev/instalar](https://loop.aglv.dev/instalar).
 
 ```bash
-scripts/gerar-ipa.sh                 # compila Release sem assinatura e grava ~/.config/training-sync/ipa/trAIning.ipa
-npm --prefix server run deploy       # envia o .ipa ao Vercel Blob privado (ipa/trAIning-X.Y.Z.ipa) e publica
+scripts/gerar-ipa.sh                 # compila Release sem assinatura e grava ~/.config/training-sync/ipa/loop.ipa
+npm --prefix server run deploy       # envia o .ipa ao Vercel Blob privado (ipa/loop-X.Y.Z.ipa) e publica
 ```
 
 O `.ipa` não entra no git nem na pasta pública. O deploy lê o token do Blob de `~/.config/training-sync/blob-token` e pula o envio se a versão já estiver lá. Gere de novo a cada release, antes do deploy.
 
 ### Simulador
 
-`scripts/dev-run.sh` gera o projeto, cria um simulador, compila, instala e abre o app. O script copia um banco de `garmin-data/snapshot/` (pasta fora do git) para o simulador; sem ele, use `--snapshot <pasta>` com um `store.sqlite` seu. Se existir `~/.config/garmin/connect-personal-api-key`, a chave vai para o app pela variável `TRAINING_API_KEY`.
+`scripts/dev-run.sh` gera o projeto, cria um simulador, compila, instala e abre o app. O script copia um banco de `garmin-data/snapshot/` (pasta fora do git) para o simulador; sem ele, use `--snapshot <pasta>` com um `store.sqlite` seu. Se existir `~/.config/garmin/connect-personal-api-key`, a chave vai para o app pela variável `LOOP_API_KEY`.
 
 ```bash
 scripts/dev-run.sh               # compila e abre no simulador

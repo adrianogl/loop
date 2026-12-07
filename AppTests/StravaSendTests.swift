@@ -6,7 +6,7 @@ import Storage
 import SwiftData
 import Synchronization
 import Testing
-@testable import trAIning
+@testable import loop
 
 private final class StravaTransport: HTTPTransport {
     private let replies: Mutex<[(Int, String)]>
@@ -94,6 +94,14 @@ private struct NoAuth: StravaWebAuthenticating {
         return container
     }
 
+    @Test func handlesTheCallbackInBothSchemes() throws {
+        let strava = model(StravaTransport([]), defaults: UserDefaults(suiteName: "strava-\(UUID().uuidString)")!, container: try container())
+        #expect(strava.handles(URL(string: "training://strava?connected=1")!))
+        #expect(strava.handles(URL(string: "loop://strava?connected=1")!))
+        #expect(!strava.handles(URL(string: "loop://hoje")!))
+        #expect(!strava.handles(URL(string: "https://loop.aglv.dev/strava")!))
+    }
+
     @Test func blockSizesUseKilometersWhenLongEnough() {
         #expect(StravaSummaryLoader.blockSize(.distance(meters: 1_000)) == "1 km")
         #expect(StravaSummaryLoader.blockSize(.distance(meters: 1_500)) == "1,5 km")
@@ -107,7 +115,7 @@ private struct NoAuth: StravaWebAuthenticating {
         let payload = try #require(StravaSummaryLoader.payload(activityId: 1, in: ModelContext(container)))
 
         #expect(payload.text.hasPrefix("VO2 máx | 3 × 1 km @ 4:05/km"))
-        #expect(payload.text.hasSuffix("\nvia https://training.aglv.dev"))
+        #expect(payload.text.hasSuffix("\nvia https://loop.aglv.dev"))
         #expect(payload.distanceMeters == 5_900)
     }
 

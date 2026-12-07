@@ -1,7 +1,7 @@
 import Insights
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 struct TrainerUpNextTests {
     private static let today = Day(iso: "2026-12-01")!

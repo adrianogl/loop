@@ -2,7 +2,7 @@ import Foundation
 import Insights
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct TrainerMoveTextTests {
     private let monday = Day(year: 2026, month: 11, day: 30)

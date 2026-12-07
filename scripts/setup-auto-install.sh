@@ -2,8 +2,10 @@
 set -euo pipefail
 
 CONFIG="$HOME/.config/training-sync/auto-install.json"
-LABEL="dev.aglv.training.autoinstall"
+LABEL="dev.aglv.loop.autoinstall"
+LEGACY_LABEL="dev.aglv.training.autoinstall"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+LEGACY_PLIST="$HOME/Library/LaunchAgents/$LEGACY_LABEL.plist"
 LOG="$HOME/.config/training-sync/auto-install.log"
 
 if [[ ! -f "$CONFIG" ]]; then
@@ -59,6 +61,8 @@ cat > "$PLIST" <<PLISTEOF
 </plist>
 PLISTEOF
 
+launchctl bootout "gui/$(id -u)/$LEGACY_LABEL" 2>/dev/null || true
+rm -f "$LEGACY_PLIST"
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
 echo "Agendado: $LABEL (12h e 21h). Log em $LOG"

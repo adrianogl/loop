@@ -6,7 +6,7 @@ import SwiftData
 import Synchronization
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 private final class ImportTransport: HTTPTransport {
     private let replies: Mutex<[(Int, String)]>

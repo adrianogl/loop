@@ -84,7 +84,8 @@ import SwiftData
 
     static func baseURL(environment: [String: String]) -> URL {
         #if DEBUG
-        if let text = environment[AppConstants.remoteSyncURLEnvironmentVariable], let url = URL(string: text), url.scheme != nil {
+        if let text = environment[AppConstants.remoteSyncURLEnvironmentVariable] ?? environment[AppConstants.legacyRemoteSyncURLEnvironmentVariable],
+           let url = URL(string: text), url.scheme != nil {
             return url
         }
         #endif

@@ -6,7 +6,7 @@ import Metrics
 enum TodayConstants {
     static let appleBaselineTitle = "Primeiras semanas"
     static let appleBaselineText = "O HRV entra na prontidão depois de 14 noites com o Apple Watch. Até lá, a nota usa sono, FC de repouso e carga."
-    static let logger = Logger(subsystem: "trAIning", category: "Today")
+    static let logger = Logger(subsystem: "loop", category: "Today")
     static let moderateThreshold = 40
     static let hardThreshold = 70
     static let fitnessHistoryDays = 60
@@ -70,7 +70,7 @@ enum TodayConstants {
     static let outlookInDaysFormat = "em %d dias"
     static let outlookInOneDay = "amanhã"
     static let outlookSameDistanceMeters = 300.0
-    static let racesDeepLink = "training://provas"
+    static let racesDeepLink = "loop://provas"
     static let lastRunNoComparison = "Sem treinos parecidos para comparar."
     static let lastRunDistance = "distância"
     static let lastRunPace = "pace"

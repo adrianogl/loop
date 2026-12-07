@@ -6,7 +6,7 @@ import RemoteSync
 import Storage
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @MainActor
 @Suite struct WatchBridgeTests {

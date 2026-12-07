@@ -16,7 +16,7 @@ public enum GarminEndpoints {
     public static let retryDelaysSeconds = [1, 2, 4]
     public static let rateLimitDelaysSeconds = [30, 60, 120]
     public static let maxRetryAfterSeconds = 300
-    static let logger = Logger(subsystem: "trAIning", category: "GarminAPI")
+    static let logger = Logger(subsystem: "loop", category: "GarminAPI")
     public static let transientTransportErrors: Set<URLError.Code> = [
         .timedOut, .networkConnectionLost, .notConnectedToInternet, .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed,
     ]

@@ -3,7 +3,7 @@ import GarminAPI
 import Insights
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct WeeklyEmailTests {
     private let closed = Day(iso: "2026-11-23")!

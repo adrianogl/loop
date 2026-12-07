@@ -1,7 +1,7 @@
 import FITReader
 import Testing
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 @Suite struct WorkoutFeedbackTests {
     private static let target = StepTarget.speed(low: 1_000.0 / 224, high: 1_000.0 / 211)

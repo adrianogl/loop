@@ -2,7 +2,7 @@ import Foundation
 import GarminAPI
 import Synchronization
 import Testing
-@testable import trAIning
+@testable import loop
 
 private final class ScriptedTransport: HTTPTransport {
     private let replies: Mutex<[(Int, String)]>

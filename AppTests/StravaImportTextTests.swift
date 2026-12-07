@@ -1,7 +1,7 @@
 import Foundation
 import RemoteSync
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct StravaImportTextTests {
     private func run(heartRate: Double?, gps: Bool) -> StravaRunCandidate {

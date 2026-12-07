@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct DeepLinkTests {
     private func link(_ text: String) -> DeepLink? {
@@ -8,20 +8,33 @@ import Testing
     }
 
     @Test func parsesEveryNotificationLink() {
-        #expect(link("training://hoje/prontidao") == .readiness)
-        #expect(link("training://hoje") == .section(.today))
-        #expect(link("training://ajustes") == .section(.more))
-        #expect(link("training://mais") == .section(.more))
+        #expect(link("loop://hoje/prontidao") == .readiness)
+        #expect(link("loop://hoje") == .section(.today))
+        #expect(link("loop://ajustes") == .section(.more))
+        #expect(link("loop://mais") == .section(.more))
         #expect(link(DeepLinkConstants.moreWatch) == .more(.watch))
         #expect(link(DeepLinkConstants.moreAbout) == .more(.about))
-        #expect(link("training://provas") == .section(.races))
+        #expect(link("loop://provas") == .section(.races))
         #expect(link(DeepLink.workoutURL(123)) == .workout(123))
-        #expect(link("training://treinos") == .section(.workouts))
+        #expect(link("loop://treinos") == .section(.workouts))
         #expect(link(DeepLinkConstants.trainerStrength) == .trainer(.strength))
         #expect(link(DeepLinkConstants.trainerChanges) == .trainer(.changes))
         #expect(link(DeepLinkConstants.trainerSend) == .more(.watch))
         #expect(link(DeepLink.trainerDayURL("2026-11-25")) == .trainer(.day("2026-11-25")))
-        #expect(link("https://training.aglv.dev") == nil)
+        #expect(link("https://loop.aglv.dev") == nil)
+    }
+
+    @Test func legacySchemeOpensTheSameScreen() {
+        for path in ["hoje/prontidao", "hoje", "ajustes", "mais/relogio", "provas", "treinos/123", "treinador/forca", "treinador/dia/2026-11-25"] {
+            #expect(link("training://\(path)") == link("loop://\(path)"))
+            #expect(link("loop://\(path)") != nil)
+        }
+        #expect(link("loop-ciq://hoje") == nil)
+    }
+
+    @Test func generatedLinksUseTheLoopScheme() {
+        #expect(DeepLink.workoutURL(1).hasPrefix("loop://"))
+        #expect(DeepLinkConstants.today == "loop://hoje")
     }
 
     @Test func trainerLinksOpenWorkoutsWithTheRoute() {
@@ -32,10 +45,10 @@ import Testing
         #expect(link(DeepLinkConstants.trainerSend)?.moreItem == .watch)
         #expect(link(DeepLinkConstants.more)?.moreItem == nil)
         #expect(link(DeepLink.trainerDayURL("2026-11-25"))?.trainerPath == [.day("2026-11-25")])
-        #expect(link("training://treinador") == .section(.trainer))
-        #expect(link("training://treinador")?.section == .workouts)
-        #expect(link("training://treinador")?.trainerPath == [])
-        #expect(link("training://treinos")?.trainerPath == nil)
+        #expect(link("loop://treinador") == .section(.trainer))
+        #expect(link("loop://treinador")?.section == .workouts)
+        #expect(link("loop://treinador")?.trainerPath == [])
+        #expect(link("loop://treinos")?.trainerPath == nil)
         #expect(link(DeepLink.workoutURL(5))?.trainerPath == [.workout(5)])
     }
 

@@ -2,7 +2,7 @@ import Foundation
 import Insights
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct TrainerLongPostponeTextTests {
     private let saturday = Day(year: 2026, month: 12, day: 5)

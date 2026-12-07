@@ -9,5 +9,5 @@ enum InstallExpiryConstants {
     static let warningDays = 1
     static let notifyHour = 8
     static let notificationPrefix = "install-expiry-"
-    static let deepLink = "training://hoje"
+    static let deepLink = "loop://hoje"
 }

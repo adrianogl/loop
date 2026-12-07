@@ -2,7 +2,7 @@ import Foundation
 import GarminAPI
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct RecoveryEstimatorTests {
     private static let calendar: Calendar = {

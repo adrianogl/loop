@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct ConnectionNotifierTests {
     private func notifier(_ scheduler: FakeNotificationScheduler, hour: Int = 10) -> ConnectionNotifier {
@@ -17,7 +17,7 @@ import Testing
         await notifier.lost(.garmin)
         #expect(await scheduler.delivered == ["connection-lost-garmin"])
         #expect(await scheduler.headers["connection-lost-garmin"]?.title == "Garmin desconectado")
-        #expect(await scheduler.headers["connection-lost-garmin"]?.link == "training://mais")
+        #expect(await scheduler.headers["connection-lost-garmin"]?.link == "loop://mais")
         await notifier.restored(.garmin)
         await notifier.lost(.garmin)
         #expect(await scheduler.delivered.count == 2)

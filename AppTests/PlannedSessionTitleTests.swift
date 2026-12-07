@@ -1,7 +1,7 @@
 import Insights
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 struct PlannedSessionTitleTests {
     private let day = Day(year: 2026, month: 11, day: 19)

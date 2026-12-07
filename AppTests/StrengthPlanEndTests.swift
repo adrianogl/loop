@@ -5,7 +5,7 @@ import SwiftData
 import Sync
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct StrengthPlanEndTests {
     private let calendar = Calendar.current

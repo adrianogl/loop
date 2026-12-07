@@ -10,7 +10,7 @@
 	</array>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>dev.aglv.training.refresh</string>
+		<string>dev.aglv.loop.refresh</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict>
@@ -34,7 +34,15 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>dev.aglv.training</string>
+			<string>dev.aglv.loop</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>loop</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>dev.aglv.loop.legacy</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>training</string>
@@ -42,10 +50,10 @@
 		</dict>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>dev.aglv.training.connectiq</string>
+			<string>dev.aglv.loop.connectiq</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>training-ciq</string>
+				<string>loop-ciq</string>
 			</array>
 		</dict>
 	</array>

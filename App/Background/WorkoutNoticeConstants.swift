@@ -11,7 +11,7 @@ enum WorkoutNoticeConstants {
     static let expectedKey = "workoutNoticeExpectedRun"
     static let matchedStartKey = "workoutNoticeMatchedRunStart"
     static let pendingKey = "workoutNoticePending"
-    static let logger = Logger(subsystem: "trAIning", category: "WorkoutNotice")
+    static let logger = Logger(subsystem: "loop", category: "WorkoutNotice")
     static let backgroundTaskName = "workout-notice"
     static let retryDelay: TimeInterval = 5 * 60
     static let quickRetryDelay: Duration = .seconds(15)

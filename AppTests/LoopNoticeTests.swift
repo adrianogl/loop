@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct LoopNoticeTests {
     private let calendar = Calendar(identifier: .gregorian)
@@ -114,7 +114,7 @@ import Testing
         #expect(scheduled?.at == date(day: 14, hour: 8))
         #expect(scheduled?.text == "Baixe a versão nova para continuar recebendo atualizações.")
         #expect(await scheduler.headers[LoopNoticeConstants.notificationId]?.title == "O app agora se chama loop")
-        #expect(await scheduler.headers[LoopNoticeConstants.notificationId]?.link == "training://hoje")
+        #expect(await scheduler.headers[LoopNoticeConstants.notificationId]?.link == "loop://hoje")
         now = date(day: 13, hour: 20)
         await model.syncNotification(available: true)
         #expect(await scheduler.scheduled[LoopNoticeConstants.notificationId]?.at == date(day: 14, hour: 8))

@@ -3,7 +3,7 @@ import Insights
 import Storage
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct RacesAndGoalsLayoutTests {
     private static let today = Day(iso: "2026-11-15")!

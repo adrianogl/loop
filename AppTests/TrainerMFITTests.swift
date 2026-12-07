@@ -4,7 +4,7 @@ import Insights
 import MFIT
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct TrainerMFITTests {
     private let monday = Day(iso: "2026-11-16")!

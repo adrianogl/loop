@@ -3,7 +3,7 @@ import Insights
 import Storage
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 private final class PlanChangeClock: @unchecked Sendable {
     var day: Day

@@ -1,6 +1,6 @@
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct RaceTaperTests {
     @Test func planTargetsTwoTaperWeeksFromFourWeekBase() throws {

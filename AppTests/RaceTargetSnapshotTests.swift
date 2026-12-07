@@ -4,7 +4,7 @@ import SwiftUI
 import Testing
 import TrainingCore
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 @MainActor
 @Suite struct RaceTargetSnapshotTests {

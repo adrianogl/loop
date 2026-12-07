@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct WatchPendingNotifierTests {
     private let tomorrow = Day(iso: "2026-11-21")!
@@ -43,7 +43,7 @@ import TrainingCore
         #expect(await scheduler.scheduled[id]?.at == date(hour: 20))
         #expect(await scheduler.scheduled[id]?.text == "Toque para enviar.")
         #expect(await scheduler.headers[id]?.title == "Longão 18 km de amanhã não está no Garmin")
-        #expect(await scheduler.headers[id]?.link == "training://mais/relogio")
+        #expect(await scheduler.headers[id]?.link == "loop://mais/relogio")
         #expect(await scheduler.categories[id] == "watch-pending")
     }
 

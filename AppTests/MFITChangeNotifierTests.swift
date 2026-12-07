@@ -4,7 +4,7 @@ import MFIT
 import Storage
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 private struct NoKeyStore: APIKeyStore {
     func read() throws -> String? { nil }
@@ -80,7 +80,7 @@ private struct NoKeyStore: APIKeyStore {
         let id = "mfit-change-" + MFITChangeNotifier.version(current)
         #expect(await scheduler.delivered == [id])
         #expect(await scheduler.headers[id]?.title == "Treino novo no MFIT")
-        #expect(await scheduler.headers[id]?.link == "training://treinador/forca")
+        #expect(await scheduler.headers[id]?.link == "loop://treinador/forca")
         #expect(await scheduler.scheduled[id]?.text == "Pedro Vargas mudou o treino de sexta: Corpo inteiro B. Falta enviar ao relógio.")
     }
 

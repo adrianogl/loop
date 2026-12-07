@@ -2,7 +2,7 @@ import Foundation
 import Insights
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct TrainerLongBlocksTextTests {
     private func workout(blocks: [Double]) -> TrainerWorkout {

@@ -6,7 +6,7 @@ enum AppUpdateConstants {
     static let checkInterval: TimeInterval = 6 * 60 * 60
     static let notifyHour = 8
     static let notificationId = "app-update"
-    static let deepLink = "training://hoje"
+    static let deepLink = "loop://hoje"
     static let releaseDefaultsKey = "appUpdate.release"
     static let lastCheckDefaultsKey = "appUpdate.lastCheck"
     static let dismissedDayDefaultsKey = "appUpdate.dismissedDay"

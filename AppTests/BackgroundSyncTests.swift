@@ -2,7 +2,7 @@ import Foundation
 import Storage
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 private struct EmptyKeyStore: APIKeyStore {
     func read() throws -> String? { nil }

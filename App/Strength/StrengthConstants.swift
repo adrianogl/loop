@@ -37,7 +37,7 @@ enum StrengthConstants {
     static let watchLoadsWeeks = 8
     static let watchLoadsPerLoad = 8
     static let recordNoticeDays = 2
-    static let recordLink = "training://evolucao"
+    static let recordLink = "loop://evolucao"
     static let recordNotifiedKey = "strengthRecordsNotified"
     static let recordIdPrefix = "strength-record-"
     static let recordGold = Color(hex: 0xF2C94C)

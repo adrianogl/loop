@@ -4,7 +4,7 @@ import Storage
 import SwiftData
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @MainActor
 @Suite struct RaceCandidatesTests {

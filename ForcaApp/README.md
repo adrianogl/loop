@@ -38,4 +38,4 @@ Para instalar, copie o `.prg` do aparelho para `GARMIN/APPS` no relógio. O `.pr
 
 ## iPhone
 
-No iPhone, abra `training://relogio` uma vez para escolher o relógio no Garmin Connect. O app precisa do Garmin Connect instalado e do Bluetooth em segundo plano. O código do iPhone fica em `App/Strength/WatchLink/` (canal e envio do treino) e `App/Strength/Live/` (sessão, tela ao vivo, resumo e envio das séries), e o Live Activity em `Widgets/StrengthLive*.swift`.
+No iPhone, abra `loop://relogio` uma vez para escolher o relógio no Garmin Connect. O app precisa do Garmin Connect instalado e do Bluetooth em segundo plano. O código do iPhone fica em `App/Strength/WatchLink/` (canal e envio do treino) e `App/Strength/Live/` (sessão, tela ao vivo, resumo e envio das séries), e o Live Activity em `Widgets/StrengthLive*.swift`.

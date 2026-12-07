@@ -5,7 +5,7 @@ import Storage
 import SwiftData
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 private final class AutoAdjustClock: @unchecked Sendable {
     var day: Day

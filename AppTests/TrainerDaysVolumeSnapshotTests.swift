@@ -3,7 +3,7 @@ import Insights
 import SwiftUI
 import UIKit
 import Testing
-@testable import trAIning
+@testable import loop
 
 @MainActor
 @Suite struct TrainerDaysVolumeSnapshotTests {

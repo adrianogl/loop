@@ -3,7 +3,7 @@ import GarminAPI
 import MFIT
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct MFITSendTests {
     private let today = Day(iso: "2026-11-21")!

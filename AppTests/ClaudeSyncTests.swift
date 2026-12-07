@@ -3,7 +3,7 @@ import Insights
 import RemoteSync
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct ClaudeSyncTests {
     private func defaults() -> UserDefaults { UserDefaults(suiteName: "claude-sync-\(UUID())")! }

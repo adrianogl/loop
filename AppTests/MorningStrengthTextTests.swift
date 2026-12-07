@@ -1,6 +1,6 @@
 import Insights
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct MorningStrengthTextTests {
     private func workout(adjustments: [StrengthAdjustment] = [], empty: Bool = false) -> GeneratedStrengthWorkout {

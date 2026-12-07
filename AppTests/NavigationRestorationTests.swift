@@ -1,7 +1,7 @@
 import Insights
 import SwiftUI
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct NavigationRestorationTests {
     private func roundTrip<Route: Codable & Equatable>(_ path: [Route]) -> [Route] {

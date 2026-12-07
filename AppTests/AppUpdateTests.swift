@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct AppUpdateTests {
     private let release = AppRelease(versao: "1.11.0", build: 16, versao_app: "1.11.0", notas: ["Avisa quando há versão nova", "Corrige a semana", "Terceira", "Quarta"])
@@ -41,7 +41,7 @@ import Testing
         #expect(daily?.hour == 8)
         #expect(daily?.title == "Versão 1.11.0 disponível")
         #expect(daily?.text == "Este aparelho está na 1.9.0. Instale pelo Mac para receber as novidades.")
-        #expect(daily?.link == "training://hoje")
+        #expect(daily?.link == "loop://hoje")
         #expect(defaults.data(forKey: AppUpdateConstants.releaseDefaultsKey) != nil)
     }
 

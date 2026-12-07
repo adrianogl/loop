@@ -4,7 +4,7 @@ extension AccountLink {
     private typealias C = AccountConstants
 
     init?(url: URL) {
-        guard url.scheme == AppConstants.urlScheme,
+        guard let scheme = url.scheme, AppConstants.urlSchemes.contains(scheme),
               let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
         else { return nil }
         func value(_ name: String) -> String? {

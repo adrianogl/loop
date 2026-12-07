@@ -2,7 +2,7 @@ import Foundation
 import Insights
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct TrainerChangeNotifierTests {
     private let today = Day(iso: "2026-11-20")!
@@ -52,7 +52,7 @@ import TrainingCore
         let id = "trainer-change-2026-11-21"
         #expect(await scheduler.delivered == [id])
         #expect(await scheduler.headers[id]?.title == "Treino de amanhã mudou")
-        #expect(await scheduler.headers[id]?.link == "training://treinador/mudancas")
+        #expect(await scheduler.headers[id]?.link == "loop://treinador/mudancas")
         #expect(await scheduler.scheduled[id]?.text == "Limiar 9 km: 4 × 1 km com recuperação de 600 m. O relógio já tem a versão nova.")
     }
 
@@ -202,7 +202,7 @@ import TrainingCore
         #expect(entries.count == 1)
         #expect(entries.first?.title == "Plano atualizado")
         #expect(entries.first?.text == "Força mudou de dia.")
-        #expect(entries.first?.link == "training://treinador/mudancas")
+        #expect(entries.first?.link == "loop://treinador/mudancas")
         #expect(entries.first?.id.hasSuffix("-2") == true)
         #expect(await scheduler.scheduled.isEmpty)
     }

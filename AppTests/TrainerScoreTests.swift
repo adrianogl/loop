@@ -3,7 +3,7 @@ import GarminAPI
 import Insights
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct TrainerScoreTests {
     private let monday = Day(year: 2026, month: 11, day: 23)

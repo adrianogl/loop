@@ -2,7 +2,7 @@ import Foundation
 import os
 
 enum AccountConstants {
-    static let logger = Logger(subsystem: "trAIning", category: "Account")
+    static let logger = Logger(subsystem: "loop", category: "Account")
     static let keychainAccount = "account-session"
     static let userDefaultsKey = "accountUser"
     static let passwordMinLength = 10

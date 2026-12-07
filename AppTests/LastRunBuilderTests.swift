@@ -1,7 +1,7 @@
 import Foundation
 import Storage
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct LastRunBuilderTests {
     private static let now = Date(timeIntervalSince1970: 1_793_000_000)

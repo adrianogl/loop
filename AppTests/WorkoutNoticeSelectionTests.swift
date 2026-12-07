@@ -2,7 +2,7 @@ import Foundation
 import Storage
 import SwiftData
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct WorkoutNoticeSelectionTests {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)

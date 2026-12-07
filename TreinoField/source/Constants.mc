@@ -173,7 +173,7 @@ module DriftKeys {
 }
 
 module Net {
-    const URL = "https://training.aglv.dev/api/v1/watch/readiness?run=1";
+    const URL = "https://loop.aglv.dev/api/v1/watch/readiness?run=1";
     const OK = 200;
     const UNAUTHORIZED = 401;
     const NOT_FOUND = 404;

@@ -1,7 +1,7 @@
 import Foundation
 import Insights
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct ExerciseMediaCatalogTests {
     private static let catalog = ExerciseMediaCatalog.shared

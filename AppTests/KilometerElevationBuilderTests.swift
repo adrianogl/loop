@@ -1,7 +1,7 @@
 import FITReader
 import Testing
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 @Suite struct KilometerElevationBuilderTests {
     private static func kilometer(pace: Double, climb: Double?, descent: Double?) -> WorkoutBlock {

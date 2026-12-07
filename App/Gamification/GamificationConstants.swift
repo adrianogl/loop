@@ -16,7 +16,7 @@ enum GamificationConstants {
     static let badgesDefaultsKey = "gamification.badges"
     static let challengesDefaultsKey = "gamification.challenges"
     static let noticeIdPrefix = "plan-badge-"
-    static let noticeLink = "training://evolucao"
+    static let noticeLink = "loop://evolucao"
     static let noticeRecentDays = 3
     static let idSeparator = "|"
     static let lapsShown = 8

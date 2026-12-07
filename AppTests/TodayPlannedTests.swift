@@ -4,7 +4,7 @@ import Storage
 import Synchronization
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 private final class RouteTransport: HTTPTransport {
     private let routes: [String: String]

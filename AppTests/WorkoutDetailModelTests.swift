@@ -7,7 +7,7 @@ import SwiftData
 import Sync
 import Testing
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 @MainActor
 @Suite struct WorkoutDetailModelTests {

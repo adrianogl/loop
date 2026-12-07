@@ -5,7 +5,7 @@ import Storage
 import SwiftData
 import Synchronization
 import Testing
-@testable import trAIning
+@testable import loop
 
 private final class FakeKeychain: Sendable {
     private let items = Mutex<[String: String]>([:])

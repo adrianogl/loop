@@ -5,7 +5,7 @@ import ImageIO
 import Testing
 import UIKit
 import WorkoutAnalysis
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct ShareStudioTests {
     private static let route: [Coordinate] = (0...40).map { index in

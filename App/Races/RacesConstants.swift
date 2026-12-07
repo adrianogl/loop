@@ -4,7 +4,7 @@ import Metrics
 import os
 
 enum RacesConstants {
-    static let logger = Logger(subsystem: "trAIning", category: "Races")
+    static let logger = Logger(subsystem: "loop", category: "Races")
     static let title = "Provas e metas"
     static let predictionLabel = "previsão"
     static let goalsTitle = "Metas"

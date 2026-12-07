@@ -5,9 +5,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEVICE_NAME="trAIning iPhone 18 Pro"
 DEVICE_TYPE="com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro"
 RUNTIMES=("com.apple.CoreSimulator.SimRuntime.iOS-27-1" "com.apple.CoreSimulator.SimRuntime.iOS-27-0")
-BUNDLE_ID="dev.aglv.training"
-SCHEME="trAIning"
-PROJECT="$ROOT/trAIning.xcodeproj"
+BUNDLE_ID="dev.aglv.loop"
+SCHEME="loop"
+PROJECT="$ROOT/loop.xcodeproj"
 DERIVED="$ROOT/DerivedData"
 KEY_FILE="$HOME/.config/garmin/connect-personal-api-key"
 MAIN_ROOT="$(git -C "$ROOT" worktree list --porcelain | sed -n 's/^worktree //p' | head -n 1)"
@@ -84,7 +84,7 @@ xcodebuild build -project "$PROJECT" -scheme "$SCHEME" -configuration Debug -des
 
 phase "instalando"
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
-xcrun simctl install "$UDID" "$DERIVED/Build/Products/Debug-iphonesimulator/trAIning.app"
+xcrun simctl install "$UDID" "$DERIVED/Build/Products/Debug-iphonesimulator/loop.app"
 
 DATA="$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data)"
 SUPPORT="$DATA/Library/Application Support"
@@ -102,7 +102,7 @@ fi
 
 phase "abrindo o app"
 if [[ -r "$KEY_FILE" ]]; then
-  SIMCTL_CHILD_TRAINING_API_KEY="$(tr -d '[:space:]' <"$KEY_FILE")" \
+  SIMCTL_CHILD_LOOP_API_KEY="$(tr -d '[:space:]' <"$KEY_FILE")" \
     xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" >/dev/null
 else
   xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" >/dev/null

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct ClaudeInboxNotifierTests {
     @Test func notifiesOncePerBatchAndOpensStrength() async {
@@ -15,7 +15,7 @@ import Testing
         await notifier.check()
         await notifier.check()
         #expect(await scheduler.delivered == [ClaudeConstants.inboxNotificationId])
-        #expect(await scheduler.headers[ClaudeConstants.inboxNotificationId]?.link == "training://treinador/forca")
+        #expect(await scheduler.headers[ClaudeConstants.inboxNotificationId]?.link == "loop://treinador/forca")
         mailbox.receive(ClaudeInbox(json: "{}", savedAt: Date(timeIntervalSince1970: 2)))
         await notifier.check()
         #expect(await scheduler.delivered.count == 2)

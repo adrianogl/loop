@@ -2,7 +2,7 @@ import Foundation
 import Insights
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct TrainerZoneGuideTextTests {
     private let start = Day(iso: "2026-09-07")!

@@ -1,6 +1,6 @@
 import Insights
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct TrainerPlanTextTests {
     @Test func formatsWeekProgressOnlyInsideThePlan() {

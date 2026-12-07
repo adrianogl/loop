@@ -4,7 +4,7 @@ import Storage
 import SwiftData
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 private struct SamplePayload: Codable, Equatable {
     let name: String

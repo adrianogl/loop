@@ -1,5 +1,5 @@
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct TrainingLoadTextTests {
     private let others: [Double] = [40, 60, 80, 100, 120, 140, 160, 180, 200, 220]

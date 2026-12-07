@@ -2,7 +2,7 @@ import Foundation
 import GarminAPI
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct PlannedUntilEndTests {
     private let today = Day(iso: "2026-11-21")!

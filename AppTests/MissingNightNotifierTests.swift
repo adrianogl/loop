@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import trAIning
+@testable import loop
 
 @MainActor @Suite struct MissingNightNotifierTests {
     private var calendar: Calendar {
@@ -26,7 +26,7 @@ import Testing
         let id = "missing-night-2026-11-20"
         #expect(await scheduler.scheduled[id]?.at == date(hour: 10))
         #expect(await scheduler.headers[id]?.title == "A noite não chegou")
-        #expect(await scheduler.headers[id]?.link == "training://hoje/prontidao")
+        #expect(await scheduler.headers[id]?.link == "loop://hoje/prontidao")
         #expect(await scheduler.scheduled[id]?.text == "O relógio ainda não mandou HRV e sono, por isso a prontidão não saiu. Abra o app ou o Garmin Connect para sincronizar.")
     }
 

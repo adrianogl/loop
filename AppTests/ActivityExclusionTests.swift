@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import trAIning
+@testable import loop
 
 @Suite struct ActivityExclusionTests {
     private func store() -> ActivityExclusionStore {

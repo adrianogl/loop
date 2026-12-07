@@ -10,5 +10,5 @@ enum StravaImportConstants {
     static let runIdKey = "stravaRunId"
     static let notificationPrefix = "strava-run-"
     static let recentNotifyLimit = 3
-    static let workoutsLink = "training://workouts"
+    static let workoutsLink = "loop://workouts"
 }

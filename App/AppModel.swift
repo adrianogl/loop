@@ -251,7 +251,7 @@ import WorkoutAnalysis
         let isTestHost = environment[AppConstants.testHostEnvironmentVariable] != nil
         let keyStore = scope.keyStore(AppConstants.keychainAccount)
         #if DEBUG
-        if !isTestHost, let injected = environment[AppConstants.apiKeyEnvironmentVariable], !injected.isEmpty,
+        if !isTestHost, let injected = environment[AppConstants.apiKeyEnvironmentVariable] ?? environment[AppConstants.legacyAPIKeyEnvironmentVariable], !injected.isEmpty,
            ((try? keyStore.read()) ?? nil) == nil {
             try? keyStore.save(injected)
         }

@@ -3,7 +3,7 @@ import SwiftUI
 import GarminAPI
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 @Suite struct WorkoutCalendarTests {
     private func row(_ id: Int64, _ day: String, km: Double?, strength: Bool = false) -> WorkoutRowData {

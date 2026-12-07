@@ -4,7 +4,7 @@ import Storage
 import SwiftData
 import Testing
 import TrainingCore
-@testable import trAIning
+@testable import loop
 
 private final class SignalClock: @unchecked Sendable {
     var day: Day
@@ -87,7 +87,7 @@ private final class SignalClock: @unchecked Sendable {
         #expect(scheduled[id]?.at == nil)
         let headers = await setup.scheduler.headers
         #expect(headers[id]?.title == "Plano atualizado")
-        #expect(headers[id]?.link == "training://treinador/mudancas")
+        #expect(headers[id]?.link == "loop://treinador/mudancas")
     }
 
     @Test func secondAdjustOnTheSameDayDoesNotNotifyAgain() async throws {
