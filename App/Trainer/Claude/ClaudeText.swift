@@ -66,12 +66,12 @@ enum ClaudeText {
     static let discard = "Descartar"
 
     static func codeCommand(token: String) -> String {
-        "claude mcp add --transport http training \(ClaudeConstants.mcpURL) --header \"Authorization: Bearer \(token)\""
+        "claude mcp add --transport http loop \(ClaudeConstants.mcpURL) --header \"Authorization: Bearer \(token)\""
     }
 
     static func desktopConfig(token: String) -> String {
         """
-        "training": {
+        "loop": {
           "command": "npx",
           "args": ["-y", "mcp-remote", "\(ClaudeConstants.mcpURL)", "--header", "Authorization: Bearer \(token)"]
         }

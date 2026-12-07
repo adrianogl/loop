@@ -36,14 +36,14 @@ Rode só a parte que a mudança tocou, filtrada. A suíte inteira do app leva mi
 - **Mock antes de código.** Funcionalidade nova e mudança de layout (app, landing, mostrador) passam por um mock aprovado antes da implementação. Mostre atual × proposta só no trecho que mudou e espere a aprovação do layout antes de propor commit.
 - **README e landing acompanham o código.** Mudança no que o `README.md` descreve (estrutura, integração, script, variável de ambiente, fluxo de dados) vai no mesmo commit. Mudança no que o app faz para quem usa ajusta `server/landing/index.html`.
 - **Sem versão web.** Só app e landing. Não implementar paridade de regra no servidor.
-- **Repositório público.** Nunca commitar dado pessoal, `.FIT`, resposta de API, foto, token, UDID de aparelho ou logo de terceiros. Foto do mostrador, token do relógio, logos e as fotos do relógio da landing ficam em `~/.config/training-sync/` e entram só no build ou no deploy.
+- **Repositório público.** Nunca commitar dado pessoal, `.FIT`, resposta de API, foto, token, UDID de aparelho ou logo de terceiros. Foto do mostrador, token do relógio, logos e as fotos do relógio da landing ficam em `~/.config/loop/` e entram só no build ou no deploy.
 
 ## Git e sessões paralelas
 
 Várias sessões trabalham neste repositório ao mesmo tempo, e o checkout principal pode trocar de branch sem aviso.
 
 - Para mudança que vai virar commit, use um worktree próprio em `.claude/worktrees/<nome>` a partir da `main`. Antes de `git add` e `git commit`, confira `git branch --show-current` e `git status`.
-- Não apague `~/Code/pessoal/training-autoinstall`: o LaunchAgent da reinstalação automática roda de lá.
+- Não apague `~/Code/pessoal/loop-autoinstall`: o LaunchAgent da reinstalação automática roda de lá.
 - Não apague nem reaproveite uma pasta `DerivedData*` que outra sessão esteja usando (`ps -axo command | grep xcodebuild`).
 - Hooks de outras ferramentas às vezes criam `App/**/.omc/`. O XcodeGen inclui essas pastas como recurso e o build para aparelho falha com "Multiple commands produce". Apague antes de compilar.
 - Em script que roda `rm -rf`, `rsync --delete` ou cópia para caminho vindo de variável, use `${X:?}` e confira que o diretório existe. Em 19/11 um container de simulador vazio virou `/`.

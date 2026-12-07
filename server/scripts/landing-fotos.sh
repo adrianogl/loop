@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
-ORIGEM="${LOOP_LANDING_FOTOS:-${TRAINING_LANDING_FOTOS:-$HOME/.config/training-sync/landing}}"
+CONFIG_DIR="$HOME/.config/loop"; [ -d "$CONFIG_DIR" ] || CONFIG_DIR="$HOME/.config/training-sync"
+ORIGEM="${LOOP_LANDING_FOTOS:-${TRAINING_LANDING_FOTOS:-$CONFIG_DIR/landing}}"
 DESTINO="$(cd "$(dirname "$0")/.." && pwd)/landing/relogio"
 if [ ! -d "$ORIGEM" ]; then
   echo "Sem fotos do relógio em $ORIGEM. A landing usa o desenho." >&2

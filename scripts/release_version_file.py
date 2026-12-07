@@ -16,7 +16,6 @@ PROPER_NOUNS = [
     ("mfit", "MFIT"),
     ("garmin", "Garmin"),
     ("strava", "Strava"),
-    ("training", "Training"),
     ("claude", "Claude"),
     ("iphone", "iPhone"),
     ("ipad", "iPad"),

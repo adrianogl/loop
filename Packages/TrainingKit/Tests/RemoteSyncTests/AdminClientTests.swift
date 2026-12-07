@@ -25,7 +25,7 @@ import Testing
     }
 
     @Test func createInviteDropsEmailOutsideTheEmailChannel() async throws {
-        let transport = ScriptedTransport([.json(200, #"{"invite":\#(Self.inviteJSON),"link":"https://training.aglv.dev/convite?c=x","message":"Oi","mailed":false}"#)])
+        let transport = ScriptedTransport([.json(200, #"{"invite":\#(Self.inviteJSON),"link":"https://loop.aglv.dev/convite?c=x","message":"Oi","mailed":false}"#)])
 
         let delivery = try await AdminClient(baseURL: Self.baseURL, token: "sessao", transport: transport)
             .createInvite(name: "Marina", channel: .whatsapp, email: "marina@exemplo.com")
@@ -38,7 +38,7 @@ import Testing
 
     @Test func sendInstallCodeDecodesCodeAndDownloads() async throws {
         let accepted = #"{"id":"i1","name":"Marina","email":"marina@exemplo.com","channel":"email","status":"accepted","createdAt":"2026-11-18T12:00:00.000Z","expiresAt":"2026-11-25T12:00:00.000Z","acceptedAt":"2026-11-19T12:00:00.000Z","downloads":2,"lastDownloadAt":"2026-12-01T12:00:00.000Z"}"#
-        let transport = ScriptedTransport([.json(200, #"{"invite":\#(accepted),"link":"https://training.aglv.dev/instalar?codigo=TRN-4K7Q-M2","installCode":"TRN-4K7Q-M2","installLink":"https://training.aglv.dev/instalar?codigo=TRN-4K7Q-M2","message":"Oi","mailed":true}"#)])
+        let transport = ScriptedTransport([.json(200, #"{"invite":\#(accepted),"link":"https://loop.aglv.dev/instalar?codigo=TRN-4K7Q-M2","installCode":"TRN-4K7Q-M2","installLink":"https://loop.aglv.dev/instalar?codigo=TRN-4K7Q-M2","message":"Oi","mailed":true}"#)])
 
         let delivery = try await AdminClient(baseURL: Self.baseURL, token: "sessao", transport: transport).sendInstallCode(id: "i1")
 

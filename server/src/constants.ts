@@ -90,7 +90,7 @@ export const GARMIN_CATALOG = {
   exercisesUrl: 'https://connect.garmin.com/web-data/exercises/Exercises.json',
   namesUrl: 'https://connect.garmin.com/web-translations/exercise_types/exercise_types_pt_BR.properties',
   namePrefix: 'exercise_type_',
-  repositoryUrl: 'https://github.com/adrianogl/training',
+  repositoryUrl: 'https://github.com/adrianogl/loop',
   command: 'python3 scripts/garmin-catalog.py',
   timeoutMs: 20_000,
 } as const
@@ -145,8 +145,6 @@ export const INVITE_DAYS = 7
 export const INVITE_PATH = '/convite'
 export const INVITE_QUERY = 'c'
 export const INVITE_CHANNELS = ['email', 'whatsapp', 'link'] as const
-export const CLIENT_HEADER = 'x-training-client'
-export const APP_CLIENT = 'app'
 export const ACTIVE_WINDOW_DAYS = 7
 export const MAIL_INVITE_SUBJECT = 'Convite para o loop'
 export const MAIL_INSTALL_SUBJECT = 'Seu código de instalação do loop'

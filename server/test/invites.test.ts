@@ -74,10 +74,10 @@ describe('cadastro só por convite', () => {
     expect((await guestSignup(tokenFrom(created.link))).status).toBe(400)
   })
 
-  it('convidado se cadastra e entra pelo app', async () => {
+  it.each(['x-loop-client', 'x-training-client'])('convidado se cadastra e entra pelo app com %s', async (header) => {
     const created = await invite({ name: 'Marina', channel: 'link' })
-    const signup = await guestSignup(tokenFrom(created.link), 'marina@exemplo.com', { 'x-training-client': 'app' })
-    const login = await loginRoute(req('POST', '/api/v1/auth/login', { email: 'marina@exemplo.com', password, device: 'iPhone' }, undefined, { 'x-training-client': 'app' }), sql, env)
+    const signup = await guestSignup(tokenFrom(created.link), 'marina@exemplo.com', { [header]: 'app' })
+    const login = await loginRoute(req('POST', '/api/v1/auth/login', { email: 'marina@exemplo.com', password, device: 'iPhone' }, undefined, { [header]: 'app' }), sql, env)
 
     expect(signup.status).toBe(201)
     expect(login.status).toBe(200)

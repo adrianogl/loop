@@ -4,7 +4,7 @@ enum GarminKeyHelpConstants {
     static let title = "Chave do Garmin"
     static let done = "OK"
     static let openLink = "Como gerar a chave?"
-    static let intro = "É uma chave pessoal que o Garmin Connect gera para você. Com ela o Training baixa seus treinos, sono, HRV e prontidão. A chave só lê: não muda nada na sua conta e não usa sua senha."
+    static let intro = "É uma chave pessoal que o Garmin Connect gera para você. Com ela o loop baixa seus treinos, sono, HRV e prontidão. A chave só lê: não muda nada na sua conta e não usa sua senha."
     static let openButton = "Abrir no Garmin Connect"
     static let caption = "Desenhos com os nomes que o Garmin Connect usa hoje."
     static let facts = [

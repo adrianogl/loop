@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { resendMailer } from '../src/mailer.js'
 import { installMail, inviteMail, inviteRequestMail, resetPasswordMail, verifyEmailMail } from '../src/mailTemplates.js'
 
-const link = 'https://training.aglv.dev/x?token=abc'
-const installLink = 'https://training.aglv.dev/instalar?codigo=TRN-4K7Q-M2'
+const link = 'https://loop.aglv.dev/x?token=abc'
+const installLink = 'https://loop.aglv.dev/instalar?codigo=TRN-4K7Q-M2'
 const invite = { name: 'Marina', inviter: 'Adriano', link, installCode: 'TRN-4K7Q-M2', installLink, message: `Oi, Marina! Adriano te convidou.\n${link}` }
 const request = { name: 'Marina', email: 'marina@exemplo.com', watch: 'Garmin', message: 'Quero testar', link }
 

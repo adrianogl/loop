@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEVICE_NAME="trAIning iPhone 18 Pro"
+DEVICE_NAME="loop iPhone 18 Pro"
 DEVICE_TYPE="com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro"
 RUNTIMES=("com.apple.CoreSimulator.SimRuntime.iOS-27-1" "com.apple.CoreSimulator.SimRuntime.iOS-27-0")
 BUNDLE_ID="dev.aglv.loop"

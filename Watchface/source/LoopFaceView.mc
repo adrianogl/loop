@@ -6,7 +6,7 @@ import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 
-class TrainingFaceView extends WatchUi.WatchFace {
+class LoopFaceView extends WatchUi.WatchFace {
     private var _data;
     private var _awake = true;
     private var _burnInProtection = false;

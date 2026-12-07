@@ -5,7 +5,7 @@ import Toybox.Time;
 import Toybox.WatchUi;
 
 (:background)
-class TrainingFaceApp extends Application.AppBase {
+class LoopFaceApp extends Application.AppBase {
     private var _view = null;
 
     function initialize() {
@@ -14,7 +14,7 @@ class TrainingFaceApp extends Application.AppBase {
 
     function getInitialView() {
         scheduleReadinessFetch();
-        _view = new TrainingFaceView();
+        _view = new LoopFaceView();
         return [_view];
     }
 

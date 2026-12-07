@@ -2,7 +2,7 @@ import SwiftUI
 import UserNotifications
 
 @main
-struct TrainingApp: App {
+struct LoopApp: App {
     @State private var session: AppSession
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppConstants.appearanceDefaultsKey) private var appearance = AppearanceOption.system.rawValue

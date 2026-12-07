@@ -42,4 +42,4 @@ Arquivos numerados em `migrations/` (`024_<nome>.sql`). O `npm run build` da Ver
 
 ## Deploy
 
-O push não publica. O deploy é `npm run deploy` (copia as fotos do relógio de `~/.config/training-sync/landing/` e roda `vercel deploy --prod`), depois de commit e merge aprovados. Quando o app novo depende do servidor novo, o deploy vem antes de instalar nos aparelhos. Depois de um deploy de preview, confira que `/package.json` e `/src/db.ts` respondem 404.
+O push não publica. O deploy é `npm run deploy` (copia as fotos do relógio de `~/.config/loop/landing/` e roda `vercel deploy --prod`), depois de commit e merge aprovados. Quando o app novo depende do servidor novo, o deploy vem antes de instalar nos aparelhos. Depois de um deploy de preview, confira que `/package.json` e `/src/db.ts` respondem 404.

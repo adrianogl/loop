@@ -89,7 +89,7 @@ module StorageKeys {
 
 (:background)
 module ReadinessBridge {
-    const URL = "https://training-sync-ashy.vercel.app/api/v1/watch/readiness";
+    const URL = "https://loop.aglv.dev/api/v1/watch/readiness";
     const INTERVAL_SECONDS = 15 * 60;
     const DAY = "day";
     const SCORE = "score";

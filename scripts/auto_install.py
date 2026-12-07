@@ -6,7 +6,9 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-CONFIG_DIR = Path.home() / ".config/training-sync"
+CONFIG_DIR = Path.home() / ".config/loop"
+if not CONFIG_DIR.is_dir():
+    CONFIG_DIR = Path.home() / ".config/training-sync"
 CONFIG_FILE = CONFIG_DIR / "auto-install.json"
 STATE_FILE = CONFIG_DIR / "auto-install-state.json"
 LOG_FILE = CONFIG_DIR / "auto-install.log"

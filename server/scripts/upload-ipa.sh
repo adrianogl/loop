@@ -1,8 +1,9 @@
 #!/bin/sh
 set -eu
 SERVIDOR="$(cd "$(dirname "$0")/.." && pwd)"
-ORIGEM="${LOOP_IPA:-${TRAINING_IPA:-$HOME/.config/training-sync/ipa/loop.ipa}}"
-TOKEN_ARQUIVO="${LOOP_BLOB_TOKEN_FILE:-${TRAINING_BLOB_TOKEN_FILE:-$HOME/.config/training-sync/blob-token}}"
+CONFIG_DIR="$HOME/.config/loop"; [ -d "$CONFIG_DIR" ] || CONFIG_DIR="$HOME/.config/training-sync"
+ORIGEM="${LOOP_IPA:-${TRAINING_IPA:-$CONFIG_DIR/ipa/loop.ipa}}"
+TOKEN_ARQUIVO="${LOOP_BLOB_TOKEN_FILE:-${TRAINING_BLOB_TOKEN_FILE:-$CONFIG_DIR/blob-token}}"
 rm -f "${SERVIDOR:?}/landing/trAIning.ipa"
 if [ ! -f "$ORIGEM" ]; then
   echo "Sem $ORIGEM. Rode scripts/gerar-ipa.sh para publicar o app novo." >&2

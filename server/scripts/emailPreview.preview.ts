@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { installMail, inviteMail, inviteRequestMail, resetPasswordMail, verifyEmailMail } from '../src/mailTemplates.js'
 
 const OUTPUT_DIR = new URL('../.email-preview/', import.meta.url)
-const BASE = 'https://training.aglv.dev'
+const BASE = 'https://loop.aglv.dev'
 
 const previews = {
   'confirmar-email': verifyEmailMail(`${BASE}/confirmar?token=exemplo`),

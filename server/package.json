@@ -1,5 +1,5 @@
 {
-  "name": "training-sync-server",
+  "name": "loop-server",
   "private": true,
   "type": "module",
   "engines": {

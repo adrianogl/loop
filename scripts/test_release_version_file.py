@@ -22,7 +22,7 @@ class ReleaseVersionFileTests(unittest.TestCase):
             "fix: mostra vo2 e fc no iphone, ipad e apple watch via mcp\n"
             "fix: lê strava e claude; garmin, connect iq, apple saúde. mfits fica")
         self.assertEqual(notes[0], "Envia o nome do exercício do MFIT ao Garmin Connect")
-        self.assertEqual(notes[1], "Renomeia o app para Training e mantém loop")
+        self.assertEqual(notes[1], "Renomeia o app para training e mantém loop")
         self.assertEqual(notes[2], "Mostra VO2 e FC no iPhone, iPad e Apple Watch via MCP")
 
     def test_format_note_covers_remaining_names(self):

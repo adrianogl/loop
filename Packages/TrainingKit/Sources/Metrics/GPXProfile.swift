@@ -74,7 +74,7 @@ public func reducedGPX(_ data: Data, maxPoints: Int) throws -> Data {
     guard !delegate.points.isEmpty else { throw GPXError.noElevation }
     let kept = RouteSimplifier.simplify(delegate.points.map { Coordinate(lat: $0.latitude, lon: $0.longitude) }, maxPoints: maxPoints)
     var remaining = kept[...]
-    var text = #"<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="trAIning"><trk><trkseg>"#
+    var text = #"<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="loop"><trk><trkseg>"#
     for point in delegate.points {
         guard let next = remaining.first, next.lat == point.latitude, next.lon == point.longitude else { continue }
         remaining = remaining.dropFirst()

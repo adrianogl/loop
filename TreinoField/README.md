@@ -16,7 +16,7 @@ Tela cheia (contínuo, tiro, descanso, esperando GPS, corrida livre, sem plano, 
 
 ## Build e testes
 
-Pré-requisitos: Java 17, Connect IQ SDK com `fr965`, a chave de desenvolvedor do mostrador (`DEVELOPER_KEY`; sem ela, `../Watchface/developer_key.der` e, num worktree, a do checkout principal) e o token do relógio em `~/.config/training-sync/watch-token` (ou `WATCH_TOKEN_FILE`).
+Pré-requisitos: Java 17, Connect IQ SDK com `fr965`, a chave de desenvolvedor do mostrador (`DEVELOPER_KEY`; sem ela, `../Watchface/developer_key.der` e, num worktree, a do checkout principal) e o token do relógio em `~/.config/loop/watch-token` (ou `WATCH_TOKEN_FILE`).
 
 ```bash
 ./build-local.sh           # gera bin/TreinoField.prg (release) com o token embutido

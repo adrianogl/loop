@@ -89,9 +89,10 @@ targets:
       - name: Brand logos
         basedOnDependencyAnalysis: false
         script: |
-          SRC="$HOME/.config/training-sync/brand-logos"
+          CONFIG_DIR="$HOME/.config/loop"; [ -d "$CONFIG_DIR" ] || CONFIG_DIR="$HOME/.config/training-sync"
+          SRC="$CONFIG_DIR/brand-logos"
           DST="${TARGET_BUILD_DIR:?}/${UNLOCALIZED_RESOURCES_FOLDER_PATH:?}/BrandLogos"
-          rm -rf "$DST"
+          rm -rf "${DST:?}"
           if [ -d "$SRC" ]; then
             mkdir -p "$DST"
             cp "$SRC"/*.png "$DST"/ 2>/dev/null || true

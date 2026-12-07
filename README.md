@@ -7,12 +7,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/adrianogl/training/tags"><img alt="Versão" src="https://img.shields.io/github/v/tag/adrianogl/training?sort=semver&label=vers%C3%A3o&color=c8f05a&labelColor=07080a"></a>
+  <a href="https://github.com/adrianogl/loop/tags"><img alt="Versão" src="https://img.shields.io/github/v/tag/adrianogl/loop?sort=semver&label=vers%C3%A3o&color=c8f05a&labelColor=07080a"></a>
   <img alt="iOS e iPadOS 26+" src="https://img.shields.io/badge/iOS%20%7C%20iPadOS-26%2B-000000?logo=apple&logoColor=white">
   <img alt="Swift 6.2" src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white">
   <img alt="SwiftUI" src="https://img.shields.io/badge/SwiftUI-SwiftData-0D96F6?logo=swift&logoColor=white">
   <img alt="Foundation Models" src="https://img.shields.io/badge/IA-Foundation%20Models%20no%20aparelho-6E56CF">
-  <a href="https://github.com/adrianogl/training/commits/main"><img alt="Último commit" src="https://img.shields.io/github/last-commit/adrianogl/training?label=%C3%BAltimo%20commit"></a>
+  <a href="https://github.com/adrianogl/loop/commits/main"><img alt="Último commit" src="https://img.shields.io/github/last-commit/adrianogl/loop?label=%C3%BAltimo%20commit"></a>
 </p>
 
 <p align="center">
@@ -79,10 +79,10 @@ Versão atual: `1.85.0` (ver [Versão](#versão)).
 - **Avaliação das imagens:** em cada imagem, "Corresponde" ou "Não corresponde" grava a avaliação no aparelho na hora e sincroniza. Ao recusar, dá para escolher outra foto do free-exercise-db, buscar na wger, usar o desenho ou descrever o que está diferente. O `scripts/exercise-media.py` monta o `exercise-media.json` e a pasta `Images/` em `App/Strength/Media`. Licenças e autores: [`CREDITS.md`](App/Strength/Media/CREDITS.md) (free-exercise-db em Unlicense, wger em CC-BY-SA).
 - **Plano de força:** o plano de força tem objetivo (Performance na corrida, Força, Prevenção, Mobilidade para corrida ou Manutenção), equipamento disponível em casa, dias, validade (até a prova, de 1 a 24 semanas ou até uma data), início e quem monta (Treinador ou Claude). Os treinos aparecem só entre o início e o fim, e o MFIT segue em paralelo: no dia com os dois, a semana mostra os cards "MFIT" e "Plano". No fim, o iPhone avisa "Plano de <objetivo> terminou" e a tela Força oferece montar o próximo ou repetir o mesmo. Mobilidade é um foco próprio, sem carga. As regras estão em [`docs/regras/prescricao.md`](docs/regras/prescricao.md).
 - **MFIT no relógio:** com "Enviar os treinos do MFIT" ligado no detalhe do envio (Mais › Relógio), os treinos do professor da semana publicada vão para o calendário do Garmin, com o exercício do catálogo da Garmin quando o nome casa e o nome do professor quando não casa. O envio automático leva junto.
-- **Excluir treino:** no detalhe do treino, o menu "…" tem "Excluir treino". O treino sai do app e das contas, e o id vai para uma lista de excluídos que sincroniza entre os aparelhos e que o sync do Garmin pula. Atividade gravada pelo app de força (`Training`) é apagada também no Garmin Connect; as outras continuam lá.
+- **Excluir treino:** no detalhe do treino, o menu "…" tem "Excluir treino". O treino sai do app e das contas, e o id vai para uma lista de excluídos que sincroniza entre os aparelhos e que o sync do Garmin pula. Atividade gravada pelo app de força (`loop`) é apagada também no Garmin Connect; as outras continuam lá.
 - **Aba Treinos:** abre na Semana do treinador. No topo, o card Próximo treino mostra o treino de hoje, se ainda não foi feito, ou o próximo dia com treino, e o que vem depois. Abaixo ficam o objetivo numa linha, que abre a tela com o limiar de hoje e o que a meta pede, e os quadrados das semanas. A lista começa na semana atual: os dias já feitos ficam numa linha que abre ao tocar e o próximo treino leva o selo "Próximo". As semanas passadas ficam no fim, recolhidas em "Semanas anteriores", cada uma com o placar dela (treinos no alvo, previsão e longão). Cada semana mostra os km feitos contra o planejado, as corridas e a força, com barra de progresso. O ícone de calendário alterna para o Mês. Sem plano do treinador, a aba mostra a lista de treinos feitos. Na Semana, o dia já treinado junta, no mesmo card, o planejado e o treino feito, e os outros dias mostram o que o treinador prescreveu. O dia abre numa tela só com o seletor Planejado | Feito, já na aba do que foi tocado: Planejado é o dia do plano e Feito é a análise do treino, com troca entre as corridas quando o dia tem mais de uma. No detalhe de uma corrida feita num dia do plano, a seção Prescrição mostra km e pace planejados, a estrutura, os passos e o porquê do treino, com link para o dia no plano. No fim da Semana, "Ajustar plano" é a porta única para mudar o plano: um campo "O que mudou?" e os atalhos Trocar dia, Adiar treino, Adiar longão, Semana mais leve, Estou com dor, Pouco tempo, Mudar paces, Mudar prova ou meta e Só perguntar. Pedido, semana leve e troca de dias detectada no texto mostram a proposta com o antes × depois de cada dia, e o plano só muda em Aplicar. Trocar dia e Pouco tempo abrem a edição do dia escolhido, Mudar paces e Mudar prova ou meta abrem o formulário do plano e Só perguntar abre a conversa com o treinador. A aba Planejado do dia tem "Ajustar este dia", que abre a mesma tela com o dia já escolhido. No dia do longão, "Não dá no sábado?" leva à proposta de fazer o longão no domingo só naquela semana; na Semana, o domingo mostra o longão "adiado" com "Voltar para sábado". Um treino da semana que passou sem corrida, ou um que ainda vem, tem "Fazer em outro dia": ele vai para um dia de folga ou de rodagem opcional até domingo, o dia de origem mostra "Adiado para <dia>" e o novo dia leva a etiqueta "adiado" com "Desfazer". A configuração do treinador fica na aba Mais, uma página por assunto: Corrida (objetivo, semanas, dias, longão, zonas com a evolução das últimas 12 semanas de pace e FC por zona, paces e semanas leves; o menu ⋯ encerra o ciclo ou apaga o plano), Força (objetivo, validade, dias do treinador e do MFIT e quem monta, Treinador ou Claude), Percursos e Histórico do plano (mudanças do plano, análise do ciclo e ciclos anteriores). O mês tem pontos por tipo (corrida feita, corrida planejada, força e MFIT) e os km de cada dia; tocar num dia mostra os treinos dele e o resumo do mês.
 - **Observações e carga sugerida:** cada exercício guarda observações permanentes, de qualquer origem (treinador, Claude ou MFIT), e elas entram no contexto de força do Claude. As observações das séries do MFIT aparecem só para leitura. Nos treinos do Treinador e do Claude, o exercício com carga que você nunca fez recebe uma carga sugerida pelo histórico do mesmo padrão de movimento ou da mesma categoria da Garmin, e o app mostra a conta. Treino do MFIT mantém a carga do professor, a não ser no app de força no relógio: depois de um treino com todas as séries fechadas, o próximo começa com a carga que subiu, se ela passar a do professor. A regra está em [`docs/regras/prescricao.md`](docs/regras/prescricao.md).
-- **Força ao vivo:** o app `Training` no relógio roda o treino de força do dia, que o iPhone manda depois de cada sync (o de hoje e o de amanhã). Cada série vai ao iPhone pelo Bluetooth (Connect IQ Mobile SDK), em 1 a 3 s, e aparece na tela ao vivo (Treinos › Força e um card na aba Hoje) e num Live Activity com ilha dinâmica. Quando o treino começa e o app não está na tela, o iPhone mostra uma notificação; o Live Activity aparece quando o app abre, porque o iOS só deixa criar com o app na tela. Ao salvar, o iPhone envia as séries para a atividade no Garmin Connect, que só recebe o envio se ainda não tiver nenhuma série, e grava a carga real no histórico. Cada série vai com o exercício do catálogo da Garmin; nos treinos do MFIT, o nome do professor é casado com o catálogo (`StrengthCatalogMatch`) e, sem casamento seguro, vai só a categoria. Nada disso passa pelo servidor.
+- **Força ao vivo:** o app `loop` no relógio roda o treino de força do dia, que o iPhone manda depois de cada sync (o de hoje e o de amanhã). Cada série vai ao iPhone pelo Bluetooth (Connect IQ Mobile SDK), em 1 a 3 s, e aparece na tela ao vivo (Treinos › Força e um card na aba Hoje) e num Live Activity com ilha dinâmica. Quando o treino começa e o app não está na tela, o iPhone mostra uma notificação; o Live Activity aparece quando o app abre, porque o iOS só deixa criar com o app na tela. Ao salvar, o iPhone envia as séries para a atividade no Garmin Connect, que só recebe o envio se ainda não tiver nenhuma série, e grava a carga real no histórico. Cada série vai com o exercício do catálogo da Garmin; nos treinos do MFIT, o nome do professor é casado com o catálogo (`StrengthCatalogMatch`) e, sem casamento seguro, vai só a categoria. Nada disso passa pelo servidor.
 - **Sequência, nota da semana, conquistas e desafio:** premiam seguir o plano, nunca km extra nem dias seguidos. O Hoje mostra, abaixo da prontidão, o card Sequência (semanas no plano em voltas de pista, recorde e o que falta para fechar a semana) e o card do desafio da fase, que abre uma página com o motivo da escolha e as marcas da semana. A tela Semana tem a nota da semana (execução 40%, volume 25%, força 20%, sono 15%) com as últimas 5 semanas, em azul quando acima do esperado, e a nota vai no e-mail da semana. Evolução › Conquistas mostra os selos do bloco, com data e o treino que gerou cada um, e o próximo selo com o progresso. No dia em que um selo é ganho, o rodapé do mostrador comemora com SELO NOVO, o nome do selo e a sequência, e volta ao normal no dia seguinte. Histórico de semanas, selos ganhos e desafios cumpridos ficam na conta e seguem entre os aparelhos pelo sync de preferências. Regras em `docs/regras/analise.md`.
 - **Previsões e recordes:** distâncias fixas (1 km, 3 km, 5 km, 10 km, meia e maratona), recorde casado pela distância em metros e cada previsão comparada ao recorde da mesma distância.
 - **Texto e conversa:** Foundation Models da Apple, no aparelho, a partir de números já calculados. Sem o modelo, o app usa templates com os mesmos números.
@@ -100,8 +100,8 @@ As fórmulas e os limites estão em `docs/regras/`. Mudança de regra atualiza e
 ## Rodar o app
 
 ```bash
-git clone https://github.com/adrianogl/training.git
-cd training
+git clone https://github.com/adrianogl/loop.git
+cd loop
 xcodegen generate
 open loop.xcodeproj
 ```
@@ -139,12 +139,12 @@ O app lê a validade do próprio perfil (`embedded.mobileprovision`). No dia ant
 
 #### Reinstalação automática no Mac
 
-`scripts/auto_install.py` compila a `main` num worktree próprio, gera um perfil novo e instala nos aparelhos que estão no 5º dia da validade. `scripts/setup-auto-install.sh` agenda o script no launchd às 12h e às 21h. A configuração fica fora do repositório, em `~/.config/training-sync/auto-install.json`:
+`scripts/auto_install.py` compila a `main` num worktree próprio, gera um perfil novo e instala nos aparelhos que estão no 5º dia da validade. `scripts/setup-auto-install.sh` agenda o script no launchd às 12h e às 21h. A configuração fica fora do repositório, em `~/.config/loop/auto-install.json`:
 
 ```json
 {
-  "repo": "/caminho/do/training",
-  "worktree": "/caminho/do/training-autoinstall",
+  "repo": "/caminho/do/loop",
+  "worktree": "/caminho/do/loop-autoinstall",
   "team": "SEU_TEAM_ID",
   "imessage": "+55...",
   "devices": [{"id": "UDID", "name": "iPhone"}]
@@ -158,7 +158,7 @@ python3 scripts/auto_install.py --init-expiry 2026-11-26T16:21:07Z   # grava a v
 python3 scripts/auto_install.py --test-notify                  # notificação e iMessage de teste
 ```
 
-Os aparelhos precisam estar desbloqueados na mesma rede do Mac, ou ligados por cabo. Se a instalação ainda falhar às 12h do 6º dia, o Mac mostra uma notificação e manda um iMessage para o número da configuração. O log fica em `~/.config/training-sync/auto-install.log`.
+Os aparelhos precisam estar desbloqueados na mesma rede do Mac, ou ligados por cabo. Se a instalação ainda falhar às 12h do 6º dia, o Mac mostra uma notificação e manda um iMessage para o número da configuração. O log fica em `~/.config/loop/auto-install.log`.
 
 Depois de cada instalação, o script abre o app em segundo plano (`xcrun devicectl device process launch --no-activate --device <UDID> dev.aglv.loop`), sem trazer para a tela. Faça o mesmo ao instalar à mão: é isso que faz o aparelho avisar na hora.
 
@@ -167,11 +167,11 @@ Depois de cada instalação, o script abre o app em segundo plano (`xcrun device
 Sem conta paga de desenvolvedor, a outra pessoa instala o `.ipa` pelo Sideloadly, assinando com a Apple ID dela. O download é só por convite: o e-mail do convite traz um código de instalação, e a página pede esse código antes de liberar o arquivo. A validade é a mesma: 7 dias, e o aviso de vencimento do app funciona igual. O passo a passo para quem instala está em [loop.aglv.dev/instalar](https://loop.aglv.dev/instalar).
 
 ```bash
-scripts/gerar-ipa.sh                 # compila Release sem assinatura e grava ~/.config/training-sync/ipa/loop.ipa
+scripts/gerar-ipa.sh                 # compila Release sem assinatura e grava ~/.config/loop/ipa/loop.ipa
 npm --prefix server run deploy       # envia o .ipa ao Vercel Blob privado (ipa/loop-X.Y.Z.ipa) e publica
 ```
 
-O `.ipa` não entra no git nem na pasta pública. O deploy lê o token do Blob de `~/.config/training-sync/blob-token` e pula o envio se a versão já estiver lá. Gere de novo a cada release, antes do deploy.
+O `.ipa` não entra no git nem na pasta pública. O deploy lê o token do Blob de `~/.config/loop/blob-token` e pula o envio se a versão já estiver lá. Gere de novo a cada release, antes do deploy.
 
 ### Simulador
 
@@ -225,7 +225,7 @@ Revise a classificação dos novos (correções em `scripts/garmin-catalog-overr
 
 O build da Vercel roda as migrations e copia `server/landing/` para `public/`. A landing é HTML e CSS estáticos; `link.html` atende os links de e-mail (`/convite`, `/confirmar`, `/redefinir-senha`) com o botão "Abrir no app".
 
-O hero, a seção do relógio e "Em todo lugar" usam fotos de produto do Forerunner 970 com a tela do app aplicada, a cinza no tema escuro e a marfim no claro: `970-cinza.webp` e `970-marfim.webp` com o mostrador, `treino-cinza.webp` e `treino-marfim.webp` com o treino de força agendado. Como são imagens da Garmin, ficam fora do repositório, em `~/.config/training-sync/landing/`. `npm run deploy` roda `scripts/landing-fotos.sh`, que copia as fotos para `server/landing/relogio/` (ignorada pelo git) antes do `vercel deploy --prod`. Sem a pasta, o hero e a seção do relógio mostram o desenho do relógio, e "Em todo lugar" fica sem o relógio.
+O hero, a seção do relógio e "Em todo lugar" usam fotos de produto do Forerunner 970 com a tela do app aplicada, a cinza no tema escuro e a marfim no claro: `970-cinza.webp` e `970-marfim.webp` com o mostrador, `treino-cinza.webp` e `treino-marfim.webp` com o treino de força agendado. Como são imagens da Garmin, ficam fora do repositório, em `~/.config/loop/landing/`. `npm run deploy` roda `scripts/landing-fotos.sh`, que copia as fotos para `server/landing/relogio/` (ignorada pelo git) antes do `vercel deploy --prod`. Sem a pasta, o hero e a seção do relógio mostram o desenho do relógio, e "Em todo lugar" fica sem o relógio.
 
 ## Mostrador do relógio
 

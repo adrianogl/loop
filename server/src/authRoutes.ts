@@ -1,8 +1,6 @@
 import { accountIdFromAuthorization } from './auth.js'
 import {
-  APP_CLIENT,
   AUTH_ROUTE,
-  CLIENT_HEADER,
   MAX_BODY_BYTES,
   RESET_PATH,
   RESET_TOKEN_MINUTES,

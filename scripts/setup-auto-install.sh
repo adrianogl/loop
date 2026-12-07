@@ -1,19 +1,20 @@
 #!/bin/bash
 set -euo pipefail
 
-CONFIG="$HOME/.config/training-sync/auto-install.json"
+CONFIG_DIR="$HOME/.config/loop"; [[ -d "$CONFIG_DIR" ]] || CONFIG_DIR="$HOME/.config/training-sync"
+CONFIG="$CONFIG_DIR/auto-install.json"
 LABEL="dev.aglv.loop.autoinstall"
 LEGACY_LABEL="dev.aglv.training.autoinstall"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LEGACY_PLIST="$HOME/Library/LaunchAgents/$LEGACY_LABEL.plist"
-LOG="$HOME/.config/training-sync/auto-install.log"
+LOG="$CONFIG_DIR/auto-install.log"
 
 if [[ ! -f "$CONFIG" ]]; then
   cat >&2 <<HELP
 Falta $CONFIG. Exemplo:
 {
   "repo": "$HOME/Code/pessoal/training",
-  "worktree": "$HOME/Code/pessoal/training-autoinstall",
+  "worktree": "$HOME/Code/pessoal/loop-autoinstall",
   "team": "SEU_TEAM_ID",
   "imessage": "+55...",
   "devices": [{"id": "UDID", "name": "iPhone"}]

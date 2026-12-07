@@ -44,7 +44,7 @@ function payload(overrides: Record<string, unknown> = {}): Record<string, unknow
       ],
     },
     watch: { count: 9, from: '2026-11-30', to: '2026-12-05' },
-    appUrl: 'training://treinos',
+    appUrl: 'https://loop.aglv.dev/app/treinos',
     ...overrides,
   }
 }
@@ -685,7 +685,7 @@ describe('POST /api/v1/weekly-email', () => {
 describe('endereço do site no e-mail', () => {
   it('usa só a origem do APP_URL, para a logo não cair em /app', () => {
     expect(siteOrigin('https://loop.aglv.dev/app')).toBe('https://loop.aglv.dev')
-    expect(siteOrigin('https://training.aglv.dev/app/')).toBe('https://training.aglv.dev')
+    expect(siteOrigin('https://site.test/app/')).toBe('https://site.test')
   })
 
   it('volta para o site padrão sem APP_URL válido', () => {

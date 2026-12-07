@@ -2,7 +2,8 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-SAIDA_DIR="${LOOP_IPA_DIR:-${TRAINING_IPA_DIR:-$HOME/.config/training-sync/ipa}}"
+CONFIG_DIR="$HOME/.config/loop"; [[ -d "$CONFIG_DIR" ]] || CONFIG_DIR="$HOME/.config/training-sync"
+SAIDA_DIR="${LOOP_IPA_DIR:-${TRAINING_IPA_DIR:-$CONFIG_DIR/ipa}}"
 DERIVED="${LOOP_DERIVED_DATA:-${TRAINING_DERIVED_DATA:-DerivedData}}"
 PRODUTOS="$DERIVED/Build/Products/Release-iphoneos"
 TMP=$(mktemp -d)
