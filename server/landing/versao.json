@@ -67,5 +67,9 @@
         "Período \"Plano\" na Evolução quando há plano ativo"
       ]
     }
-  ]
+  ],
+  "loop": {
+    "disponivel": true,
+    "instalar": "https://loop.aglv.dev/instalar"
+  }
 }
