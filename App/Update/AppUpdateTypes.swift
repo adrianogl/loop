@@ -5,6 +5,7 @@ struct AppRelease: Codable, Equatable, Sendable {
     let build: Int
     let versao_app: String
     let notas: [String]
+    var novidades: [AppHighlight]? = nil
     var historico: [AppReleaseNotes]? = nil
     var loop: AppLoopRelease? = nil
 
@@ -35,18 +36,53 @@ struct AppLoopRelease: Codable, Equatable, Sendable {
 struct AppReleaseNotes: Codable, Equatable, Sendable {
     let versao: String
     let notas: [String]
+    var novidades: [AppHighlight]? = nil
+    var data: String? = nil
+
+    var highlights: [AppHighlight] {
+        if let novidades, !novidades.isEmpty { return novidades }
+        return notas.map { AppHighlight(title: $0) }
+    }
+}
+
+struct AppHighlight: Codable, Equatable, Hashable, Sendable {
+    let title: String
+    var detail: String? = nil
+    var place: String? = nil
+
+    enum CodingKeys: String, CodingKey {
+        case title = "titulo"
+        case detail = "detalhe"
+        case place = "onde"
+    }
+
+    var section: AppSection? {
+        url.flatMap(AppSection.init(url:))
+    }
+
+    var url: URL? {
+        guard let place, !place.isEmpty, let url = URL(string: AppUpdateConstants.linkScheme + place), url.host() != nil else { return nil }
+        return url
+    }
 }
 
 struct AppUpdate: Equatable, Sendable {
     let latest: String
     let installed: String
-    let notes: [String]
+    let highlights: [AppHighlight]
+}
+
+struct AppVersionEntry: Equatable, Sendable, Identifiable {
+    let version: String
+    let day: String?
+    let highlights: [AppHighlight]
+
+    var id: String { version }
 }
 
 struct AppVersionSummary: Equatable, Sendable {
     let installed: String
     let latest: String?
     let hasUpdate: Bool
-    let notesVersion: String?
-    let notes: [String]
+    let entries: [AppVersionEntry]
 }

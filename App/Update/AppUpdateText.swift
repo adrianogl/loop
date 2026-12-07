@@ -4,13 +4,24 @@ enum AppUpdateText {
     }
 
     static func body(_ update: AppUpdate) -> String {
-        "Este aparelho está na \(update.installed). Instale pelo Mac para receber as novidades."
+        guard let first = update.highlights.first else {
+            return "Este aparelho está na \(update.installed). Instale pelo Mac para receber as novidades."
+        }
+        return "Este aparelho está na \(update.installed). Instale pelo Mac para ter: \(first.title)."
     }
 
     static func noticeText(_ update: AppUpdate) -> String {
-        update.notes.isEmpty
+        update.highlights.isEmpty
             ? body(update)
-            : "Este aparelho está na \(update.installed). Instale pelo Mac para receber as novidades:"
+            : "Este aparelho está na \(update.installed). Instale pelo Mac para ter:"
+    }
+
+    static func open(_ section: AppSection) -> String {
+        "Abrir \(section.title)"
+    }
+
+    static func link(_ section: AppSection) -> String {
+        "\(section.title) ›"
     }
 
     static let openSettings = "Ver em Mais › Sobre"

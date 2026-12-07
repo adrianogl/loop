@@ -34,7 +34,7 @@ struct TodayView: View {
                             .padding(.bottom, DSSpacing.s3)
                     }
                     if app.installNotice.showsCard, let card = app.installNotice.card {
-                        InstalledNotice(card: card, dismiss: app.installNotice.dismiss)
+                        InstalledNotice(card: card, open: { DeepLinkCenter.shared.open($0) }, dismiss: app.installNotice.dismiss)
                             .padding(.bottom, DSSpacing.s3)
                     }
                     if let url = app.appUpdate.loopURL, app.loopNotice.showsCard {

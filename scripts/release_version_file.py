@@ -1,11 +1,15 @@
 import argparse
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 MAX_NOTES = 3
 MAX_HISTORY = 10
 PREFIX = re.compile(r"^(feat|fix)(\([^)]*\))?!?:\s*")
+COMMIT_SEPARATOR = "\x1e"
+FIELDS = {"novidade": "titulo", "detalhe": "detalhe", "onde": "onde"}
+FIELD = re.compile(r"^(Novidade|Detalhe|Onde):\s*(.+)$", re.IGNORECASE)
 
 
 PROPER_NOUNS = [
@@ -47,6 +51,32 @@ def notes_from(subjects):
     return notes[:MAX_NOTES]
 
 
+def highlight_from(commit):
+    lines = commit.strip().splitlines()
+    if not lines or not PREFIX.match(lines[0].strip()):
+        return None
+    highlight = {"titulo": format_note(PREFIX.sub("", lines[0].strip()))}
+    for line in lines[1:]:
+        match = FIELD.match(line.strip())
+        if match:
+            highlight[FIELDS[match.group(1).lower()]] = match.group(2).strip()
+    return highlight if highlight["titulo"] else None
+
+
+def highlights_from(commits):
+    highlights = []
+    for commit in commits.split(COMMIT_SEPARATOR):
+        highlight = highlight_from(commit)
+        if highlight and all(item["titulo"] != highlight["titulo"] for item in highlights):
+            highlights.append(highlight)
+    return highlights[:MAX_NOTES]
+
+
+def subjects_from(commits):
+    subjects = (commit.strip().splitlines()[0].strip() for commit in commits.split(COMMIT_SEPARATOR) if commit.strip())
+    return "\n".join(subject for subject in subjects if PREFIX.match(subject))
+
+
 def history_from(current):
     if "historico" in current:
         return current["historico"]
@@ -55,15 +85,19 @@ def history_from(current):
     return []
 
 
-def version_file(current, version, build, app_changed, subjects):
+def version_file(current, version, build, app_changed, commits, today=None):
     data = {"versao": version, "build": build, "versao_app": current.get("versao_app", version), "notas": current.get("notas", []),
             "historico": history_from(current)}
+    if "novidades" in current:
+        data["novidades"] = current["novidades"]
     if "loop" in current:
         data["loop"] = current["loop"]
     if app_changed:
         data["versao_app"] = version
-        data["notas"] = notes_from(subjects)
-        data["historico"] = ([{"versao": version, "notas": data["notas"]}] + data["historico"])[:MAX_HISTORY]
+        data["notas"] = notes_from(subjects_from(commits))
+        data["novidades"] = highlights_from(commits)
+        entry = {"versao": version, "notas": data["notas"], "novidades": data["novidades"], "data": (today or date.today()).isoformat()}
+        data["historico"] = ([entry] + data["historico"])[:MAX_HISTORY]
     return data
 
 
@@ -72,11 +106,11 @@ def main():
     parser.add_argument("--version", required=True)
     parser.add_argument("--build", type=int, required=True)
     parser.add_argument("--app-changed", choices=["true", "false"], required=True)
-    parser.add_argument("--notes", default="")
+    parser.add_argument("--commits", default="")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     current = json.loads(args.out.read_text("utf-8")) if args.out.exists() else {}
-    data = version_file(current, args.version, args.build, args.app_changed == "true", args.notes)
+    data = version_file(current, args.version, args.build, args.app_changed == "true", args.commits)
     args.out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
 
 

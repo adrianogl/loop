@@ -58,6 +58,8 @@ Semver pelos commits desde a última tag `v*` (`feat` → minor, `fix`/`perf` �
 4. Só depois do push: `npm --prefix server run deploy`, que copia as fotos do relógio para a landing, publica o `versao.json` e roda as migrations.
 5. Compilar e instalar nos aparelhos. A reinstalação automática só age quando o perfil está perto de vencer, então a versão nova não chega sozinha.
 
+Commit `feat` ou `fix` que muda o app leva no corpo o texto do aviso de versão, para quem usa: `Novidade:` (título curto), `Detalhe:` (uma ou duas frases do que muda e por quê) e `Onde:` (caminho do deep link sem `loop://`, como `treinos` ou `treinador/forca`). Sem essas linhas, o aviso mostra o assunto do commit.
+
 Escopos de commit em uso: `treinador`, `treinos`, `forca`, `hoje`, `analise`, `sync`, `provas`, `ajustes`, `relogio`, `mostrador`, `landing`, `mcp`, `servidor`, `app`, `ui`, `release`.
 
 ## Aparelhos

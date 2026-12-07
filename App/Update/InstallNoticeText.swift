@@ -3,23 +3,29 @@ import Foundation
 enum InstallNoticeText {
     static func title(_ event: InstallEvent) -> String {
         switch event {
-        case .updated(let version, _): "loop \(version) instalado"
+        case .updated(let version, let highlights):
+            highlights.count == 1 ? "loop \(version): \(highlights[0].title)" : "loop \(version) instalado"
         case .renewed: "Instalação renovada"
         }
     }
 
     static func body(_ event: InstallEvent, calendar: Calendar) -> String {
         switch event {
-        case .updated(_, let notes):
-            notes.isEmpty ? "Toque para ver a versão em Mais › Sobre." : "Novidades: " + notes.map(sentence).joined(separator: " ")
+        case .updated(_, let highlights):
+            if highlights.isEmpty { return "Toque para ver a versão em Mais › Sobre." }
+            if highlights.count == 1 { return [highlights[0].detail.map(sentence), "Toque para ver."].compactMap { $0 }.joined(separator: " ") }
+            return "Novidades: " + highlights.map(\.title).map(sentence).joined(separator: " ")
         case .renewed(let expiry):
-            "O app vale até \(InstallExpiryText.day(expiry, calendar: calendar)) às \(hour(expiry, calendar: calendar)). Nada a fazer."
+            return "O app vale até \(InstallExpiryText.day(expiry, calendar: calendar)) às \(hour(expiry, calendar: calendar)). Nada a fazer."
         }
     }
 
     static func cardTitle(_ card: InstalledCard) -> String {
-        "Atualizado para a \(card.version)"
+        "Novo na \(card.version)"
     }
+
+    static let installedToday = "instalada hoje"
+    static let noHighlights = "Correções e ajustes internos. Detalhes em Mais › Sobre."
 
     static let dismiss = "Entendi"
 

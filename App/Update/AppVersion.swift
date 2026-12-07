@@ -19,35 +19,36 @@ enum AppVersion {
 
     static func update(for release: AppRelease, installed: String, bundleId: String? = Bundle.main.bundleIdentifier) -> AppUpdate? {
         guard release.loopURL(bundleId: bundleId) == nil, isNewer(release.versao_app, than: installed) else { return nil }
-        let notes = notes(in: release, after: installed, upTo: release.versao_app)
-        return AppUpdate(latest: release.versao, installed: installed, notes: Array(notes.prefix(AppUpdateConstants.maxNotes)))
+        let highlights = highlights(in: release, after: installed, upTo: release.versao_app)
+        return AppUpdate(latest: release.versao, installed: installed, highlights: Array(highlights.prefix(AppUpdateConstants.maxNotes)))
     }
 
-    static func notes(in release: AppRelease, after previous: String, upTo version: String) -> [String] {
-        let entries = release.historico ?? [AppReleaseNotes(versao: release.versao_app, notas: release.notas)]
-        let notes = entries
+    static func highlights(in release: AppRelease, after previous: String, upTo version: String) -> [AppHighlight] {
+        let highlights = entries(release)
             .filter { !isNewer($0.versao, than: version) && (previous.isEmpty || isNewer($0.versao, than: previous)) }
             .sorted { isNewer($0.versao, than: $1.versao) }
-            .flatMap(\.notas)
-        return notes.reduce(into: []) { unique, note in
-            if !unique.contains(note) { unique.append(note) }
+            .flatMap(\.highlights)
+        return highlights.reduce(into: []) { unique, highlight in
+            if !unique.contains(where: { $0.title == highlight.title }) { unique.append(highlight) }
         }
     }
 
     static func summary(release: AppRelease?, installed: String, hidesUpdate: Bool = false) -> AppVersionSummary {
         guard let release else {
-            return AppVersionSummary(installed: installed, latest: nil, hasUpdate: false, notesVersion: nil, notes: [])
+            return AppVersionSummary(installed: installed, latest: nil, hasUpdate: false, entries: [])
         }
         let hasUpdate = !hidesUpdate && isNewer(release.versao_app, than: installed)
         let ceiling = hasUpdate ? release.versao_app : installed
-        let entries = release.historico ?? [AppReleaseNotes(versao: release.versao_app, notas: release.notas)]
-        let entry = entries
-            .filter { !isNewer($0.versao, than: ceiling) && !$0.notas.isEmpty }
-            .max { isNewer($1.versao, than: $0.versao) }
-        return AppVersionSummary(
-            installed: installed, latest: release.versao_app, hasUpdate: hasUpdate,
-            notesVersion: entry?.versao, notes: entry?.notas ?? []
-        )
+        let entries = entries(release)
+            .filter { !isNewer($0.versao, than: ceiling) && !$0.highlights.isEmpty }
+            .sorted { isNewer($0.versao, than: $1.versao) }
+            .prefix(AppUpdateConstants.maxSummaryVersions)
+            .map { AppVersionEntry(version: $0.versao, day: $0.data, highlights: $0.highlights) }
+        return AppVersionSummary(installed: installed, latest: release.versao_app, hasUpdate: hasUpdate, entries: Array(entries))
+    }
+
+    private static func entries(_ release: AppRelease) -> [AppReleaseNotes] {
+        release.historico ?? [AppReleaseNotes(versao: release.versao_app, notas: release.notas, novidades: release.novidades)]
     }
 
     static func bundledRelease(_ bundle: Bundle = .main) -> AppRelease? {

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 enum AppUpdateConstants {
@@ -11,4 +12,11 @@ enum AppUpdateConstants {
     static let lastCheckDefaultsKey = "appUpdate.lastCheck"
     static let dismissedDayDefaultsKey = "appUpdate.dismissedDay"
     static let maxNotes = 3
+    static let maxSummaryVersions = 3
+    static let linkScheme = "loop://"
+    static let iconTileSize: CGFloat = 36
+    static let iconSize: CGFloat = 17
+    static let rowSpacing: CGFloat = 12
+    static let accentStrokeOpacity = 0.45
+    static let defaultSymbol = "sparkles"
 }

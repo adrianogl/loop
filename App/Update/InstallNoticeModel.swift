@@ -61,8 +61,8 @@ import UIKit
                 id: C.notificationId, title: InstallNoticeText.title(event), text: InstallNoticeText.body(event, calendar: calendar),
                 link: Self.link(event), at: nil
             )
-        } else if case .updated(let version, let notes) = event {
-            store(InstalledCard(version: version, notes: notes, day: dayKey(now())))
+        } else if case .updated(let version, let highlights) = event {
+            store(InstalledCard(version: version, highlights: highlights, day: dayKey(now())))
         }
         return event
     }
@@ -76,15 +76,15 @@ import UIKit
     ) -> InstallEvent? {
         let previous = lastVersion ?? (ranBefore ? "" : nil)
         if let previous, previous.isEmpty || AppVersion.isNewer(version, than: previous) {
-            return .updated(version: version, notes: notes(release: release, from: previous, to: version))
+            return .updated(version: version, highlights: highlights(release: release, from: previous, to: version))
         }
         guard let expiry, let lastExpiry, lastVersion == version, expiry > lastExpiry else { return nil }
         return .renewed(expiry: expiry)
     }
 
-    nonisolated static func notes(release: AppRelease?, from previous: String, to version: String) -> [String] {
+    nonisolated static func highlights(release: AppRelease?, from previous: String, to version: String) -> [AppHighlight] {
         guard let release else { return [] }
-        return Array(AppVersion.notes(in: release, after: previous, upTo: version).prefix(InstallNoticeConstants.maxNotes))
+        return Array(AppVersion.highlights(in: release, after: previous, upTo: version).prefix(InstallNoticeConstants.maxNotes))
     }
 
     nonisolated static func kind(_ event: InstallEvent) -> NoticeKind {
@@ -96,7 +96,7 @@ import UIKit
 
     nonisolated static func link(_ event: InstallEvent) -> String {
         switch event {
-        case .updated: DeepLinkConstants.moreAbout
+        case .updated(_, let highlights): highlights.first?.url?.absoluteString ?? DeepLinkConstants.moreAbout
         case .renewed: DeepLinkConstants.today
         }
     }

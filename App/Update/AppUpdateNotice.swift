@@ -7,8 +7,8 @@ struct AppUpdateNotice: View {
 
     var body: some View {
         DSNotice(tone: .attention, title: AppUpdateText.title(update), text: AppUpdateText.noticeText(update)) {
-            if !update.notes.isEmpty {
-                DSBulletList(items: update.notes)
+            ForEach(update.highlights, id: \.self) { highlight in
+                AppHighlightRow(highlight: highlight)
             }
             HStack(spacing: DSSpacing.s4) {
                 Button(AppUpdateText.openSettings, action: openSettings)

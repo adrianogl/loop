@@ -28,19 +28,19 @@ import Testing
         let serverOnly = AppRelease(versao: "1.10.0", build: 15, versao_app: "1.9.0", notas: [])
         #expect(AppVersion.update(for: serverOnly, installed: "1.9.0") == nil)
         #expect(AppVersion.update(for: serverOnly, installed: "1.8.0")?.latest == "1.10.0")
-        #expect(AppVersion.update(for: release, installed: "1.10.0")?.notes.count == 3)
+        #expect(AppVersion.update(for: release, installed: "1.10.0")?.highlights.count == 3)
     }
 
     @Test func refreshFindsTheUpdateAndSchedulesTheDailyNotification() async {
         let scheduler = FakeNotificationScheduler()
         let (model, defaults) = model(installed: "1.9.0", scheduler: scheduler)
         await model.refresh()
-        #expect(model.update == AppUpdate(latest: "1.11.0", installed: "1.9.0", notes: ["Avisa quando há versão nova", "Corrige a semana", "Terceira"]))
+        #expect(model.update == AppUpdate(latest: "1.11.0", installed: "1.9.0", highlights: ["Avisa quando há versão nova", "Corrige a semana", "Terceira"].map { AppHighlight(title: $0) }))
         #expect(model.showsNotice)
         let daily = await scheduler.daily[AppUpdateConstants.notificationId]
         #expect(daily?.hour == 8)
         #expect(daily?.title == "Versão 1.11.0 disponível")
-        #expect(daily?.text == "Este aparelho está na 1.9.0. Instale pelo Mac para receber as novidades.")
+        #expect(daily?.text == "Este aparelho está na 1.9.0. Instale pelo Mac para ter: Avisa quando há versão nova.")
         #expect(daily?.link == "loop://hoje")
         #expect(defaults.data(forKey: AppUpdateConstants.releaseDefaultsKey) != nil)
     }
@@ -79,8 +79,8 @@ import Testing
     }
 
     @Test func noticeTextFollowsTheMock() {
-        let update = AppUpdate(latest: "1.11.0", installed: "1.9.0", notes: ["Nota"])
-        #expect(AppUpdateText.noticeText(update) == "Este aparelho está na 1.9.0. Instale pelo Mac para receber as novidades:")
+        let update = AppUpdate(latest: "1.11.0", installed: "1.9.0", highlights: ["Nota"].map { AppHighlight(title: $0) })
+        #expect(AppUpdateText.noticeText(update) == "Este aparelho está na 1.9.0. Instale pelo Mac para ter:")
     }
 }
 

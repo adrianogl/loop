@@ -25,7 +25,7 @@ import Testing
     @Test func newVersionInBackgroundNotifiesWithNotesAndOpensSettings() async {
         let scheduler = FakeNotificationScheduler()
         let event = await model(defaults(lastVersion: "1.25.0"), background: true, scheduler: scheduler).check()
-        #expect(event == .updated(version: "1.26.0", notes: ["Avisa quando instala", "Abre a prontidão pela notificação", "Três"]))
+        #expect(event == .updated(version: "1.26.0", highlights: ["Avisa quando instala", "Abre a prontidão pela notificação", "Três"].map { AppHighlight(title: $0) }))
         #expect(await scheduler.delivered == [InstallNoticeConstants.notificationId])
         let header = await scheduler.headers[InstallNoticeConstants.notificationId]
         #expect(header?.title == "loop 1.26.0 instalado")
@@ -53,14 +53,14 @@ import Testing
 
     @Test func firstRunAfterUpdatingFromAnOldBuildCountsAsUpdate() {
         let event = InstallNoticeModel.event(lastVersion: nil, lastExpiry: nil, version: "1.26.0", expiry: expiry, ranBefore: true, release: release)
-        #expect(event == .updated(version: "1.26.0", notes: ["Avisa quando instala", "Abre a prontidão pela notificação", "Três"]))
+        #expect(event == .updated(version: "1.26.0", highlights: ["Avisa quando instala", "Abre a prontidão pela notificação", "Três"].map { AppHighlight(title: $0) }))
     }
 
     @Test func notesOnlyWhenTheAppChangedSinceTheLastVersion() {
         let serverOnly = AppRelease(versao: "1.26.1", build: 36, versao_app: "1.26.0", notas: ["Velha"])
-        #expect(InstallNoticeModel.notes(release: serverOnly, from: "1.26.0", to: "1.26.1").isEmpty)
-        #expect(InstallNoticeModel.notes(release: serverOnly, from: "1.25.0", to: "1.26.1") == ["Velha"])
-        #expect(InstallNoticeModel.notes(release: release, from: "1.24.0", to: "1.25.0").isEmpty)
+        #expect(InstallNoticeModel.highlights(release: serverOnly, from: "1.26.0", to: "1.26.1").isEmpty)
+        #expect(InstallNoticeModel.highlights(release: serverOnly, from: "1.25.0", to: "1.26.1").map(\.title) == ["Velha"])
+        #expect(InstallNoticeModel.highlights(release: release, from: "1.24.0", to: "1.25.0").isEmpty)
     }
 
     @Test func notesComeFromTheReleaseBundledInTheInstalledBuild() async {
@@ -69,7 +69,7 @@ import Testing
         let bundled = AppRelease(versao: "1.26.0", build: 35, versao_app: "1.26.0", notas: ["Nova"])
         let model = model(store, bundled: bundled, background: false, scheduler: FakeNotificationScheduler())
         await model.check()
-        #expect(model.card?.notes == ["Nova"])
+        #expect(model.card?.highlights.map(\.title) == ["Nova"])
     }
 
     @Test func skippedVersionsAddTheirNotesNewestFirst() {
@@ -79,9 +79,9 @@ import Testing
             AppReleaseNotes(versao: "1.26.0", notas: ["Padroniza ajustes"]),
             AppReleaseNotes(versao: "1.25.0", notas: ["Já instalada"]),
         ])
-        #expect(InstallNoticeModel.notes(release: history, from: "1.25.0", to: "1.27.1") == ["Alinha o pedido", "Avisa a instalação", "Padroniza ajustes"])
-        #expect(InstallNoticeModel.notes(release: history, from: "1.26.0", to: "1.27.0") == ["Avisa a instalação", "Alinha o pedido"])
-        #expect(AppVersion.update(for: history, installed: "1.26.0")?.notes == ["Alinha o pedido", "Avisa a instalação"])
+        #expect(InstallNoticeModel.highlights(release: history, from: "1.25.0", to: "1.27.1").map(\.title) == ["Alinha o pedido", "Avisa a instalação", "Padroniza ajustes"])
+        #expect(InstallNoticeModel.highlights(release: history, from: "1.26.0", to: "1.27.0").map(\.title) == ["Avisa a instalação", "Alinha o pedido"])
+        #expect(AppVersion.update(for: history, installed: "1.26.0")?.highlights.map(\.title) == ["Alinha o pedido", "Avisa a instalação"])
     }
 
     @Test func sameVersionWithNewProfileIsARenewal() async {

@@ -12,10 +12,12 @@ struct SettingsVersionSection: View {
             if let latest = T.latestValue(summary) {
                 row(T.latest, latest, highlighted: summary.hasUpdate)
             }
-            if let version = summary.notesVersion, !summary.notes.isEmpty {
-                VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    Text(String(format: T.notesFormat, version)).font(.footnote).foregroundStyle(BrandColors.dim)
-                    DSBulletList(items: summary.notes)
+            ForEach(summary.entries) { entry in
+                VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                    Text(T.entryTitle(entry)).font(.footnote).foregroundStyle(BrandColors.dim)
+                    ForEach(entry.highlights, id: \.self) { highlight in
+                        AppHighlightRow(highlight: highlight, showsLink: true) { DeepLinkCenter.shared.open($0) }
+                    }
                 }
                 .padding(.vertical, DSSpacing.s1)
                 .listRowBackground(BrandColors.card)
