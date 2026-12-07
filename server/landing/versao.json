@@ -1,11 +1,17 @@
 {
-  "versao": "1.85.0",
-  "build": 134,
-  "versao_app": "1.85.0",
+  "versao": "1.86.0",
+  "build": 135,
+  "versao_app": "1.86.0",
   "notas": [
-    "Passa o app a se chamar loop com bundle dev.aglv.loop"
+    "Mostra só a semana em foco e recolhe as próximas"
   ],
   "historico": [
+    {
+      "versao": "1.86.0",
+      "notas": [
+        "Mostra só a semana em foco e recolhe as próximas"
+      ]
+    },
     {
       "versao": "1.85.0",
       "notas": [
@@ -58,13 +64,6 @@
       "versao": "1.78.0",
       "notas": [
         "Troca o nome visível para loop com a abertura da pista virando nome"
-      ]
-    },
-    {
-      "versao": "1.77.0",
-      "notas": [
-        "Abertura com volta na pista que vira o anel de prontidão",
-        "Período \"Plano\" na Evolução quando há plano ativo"
       ]
     }
   ],
