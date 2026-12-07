@@ -1,11 +1,17 @@
 {
-  "versao": "1.84.0",
-  "build": 133,
-  "versao_app": "1.84.0",
+  "versao": "1.85.0",
+  "build": 134,
+  "versao_app": "1.85.0",
   "notas": [
-    "Avisa no app antigo para baixar o loop"
+    "Passa o app a se chamar loop com bundle dev.aglv.loop"
   ],
   "historico": [
+    {
+      "versao": "1.85.0",
+      "notas": [
+        "Passa o app a se chamar loop com bundle dev.aglv.loop"
+      ]
+    },
     {
       "versao": "1.84.0",
       "notas": [
@@ -59,12 +65,6 @@
       "notas": [
         "Abertura com volta na pista que vira o anel de prontidão",
         "Período \"Plano\" na Evolução quando há plano ativo"
-      ]
-    },
-    {
-      "versao": "1.76.0",
-      "notas": [
-        "Pace-alvo só quando o limiar estiver perto da meta"
       ]
     }
   ]
