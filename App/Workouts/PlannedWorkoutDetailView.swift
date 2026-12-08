@@ -14,6 +14,7 @@ struct PlannedWorkoutDetailView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage(AppConstants.weeklyGoalDefaultsKey) private var weeklyGoal = 0
     @State private var briefing: PlannedBriefing?
+    @State private var why: PlannedWhy?
     @State private var weather: [HourlyWeather] = []
     @State private var course: CourseSuggestion?
     @State private var packed: Set<String> = []
@@ -60,6 +61,7 @@ struct PlannedWorkoutDetailView: View {
         input.zones = app.trainer.planZones
         let built = PlannedBriefingBuilder.briefing(input)
         briefing = built
+        why = PlannedWhyBuilder.why(plan: plan, records: TrainerSendStore().records(), workout: Day(iso: plan.day).flatMap { app.trainer.todayRow(for: $0)?.workout })
         chatContext = PlannedChatContextBuilder.context(title: plan.title, dateText: dateText, input: input, briefing: built, goals: (try? goalSnapshots(context: context, today: Day.today())) ?? [])
     }
 
@@ -116,6 +118,7 @@ struct PlannedWorkoutDetailView: View {
     private func title(_ card: Card) -> String {
         switch card {
         case .how: C.how
+        case .why: TrainerText.whyTitle
         case .reps: C.reps
         case .expect: C.expect
         case .previous: C.previous
@@ -127,11 +130,12 @@ struct PlannedWorkoutDetailView: View {
     }
 
     private enum Card {
-        case how, reps, expect, previous, attention, planB, carry, race
+        case how, why, reps, expect, previous, attention, planB, carry, race
     }
 
     private func cards(_ briefing: PlannedBriefing) -> [Card] {
         var cards: [Card] = [.how]
+        if why != nil { cards.append(.why) }
         if !briefing.attention.isEmpty { cards.append(.attention) }
         if !briefing.reps.isEmpty { cards.append(.reps) }
         if !briefing.expectations.isEmpty { cards.append(.expect) }
@@ -151,6 +155,7 @@ struct PlannedWorkoutDetailView: View {
     private func cardBody(_ card: Card, _ briefing: PlannedBriefing) -> some View {
         switch card {
         case .how: howCard(briefing)
+        case .why: whyCard
         case .reps: repsCard(briefing)
         case .expect: expectCard(briefing)
         case .previous: previousCard(briefing)
@@ -198,6 +203,20 @@ struct PlannedWorkoutDetailView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .brandCard()
+    }
+
+    @ViewBuilder
+    private var whyCard: some View {
+        if let why {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(why.rationale).font(.footnote).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+                if let method = why.methodLine {
+                    Text(method).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.dim)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .brandCard()
+        }
     }
 
     private func repsCard(_ briefing: PlannedBriefing) -> some View {
