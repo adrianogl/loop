@@ -1,12 +1,25 @@
 {
-  "versao": "1.88.0",
-  "build": 137,
-  "versao_app": "1.88.0",
+  "versao": "1.88.1",
+  "build": 138,
+  "versao_app": "1.88.1",
   "notas": [
-    "Mostra o porquê do treino no detalhe do treino do Garmin",
-    "Ajusta o plano só no fim da semana e congela treinos distantes"
+    "Corrige fechamento da semana e gamificação"
   ],
   "historico": [
+    {
+      "versao": "1.88.1",
+      "notas": [
+        "Corrige fechamento da semana e gamificação"
+      ],
+      "novidades": [
+        {
+          "titulo": "Semana e sequência mais fiéis ao que você fez",
+          "detalhe": "Longão ou treino forte feito em outro dia da semana, ou salvo em duas atividades, passa a contar. O longão pulado segura a progressão só depois do domingo, a sequência de uma semana fechada não muda mais com o tempo e força conta a partir de 10 minutos.",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-08"
+    },
     {
       "versao": "1.88.0",
       "notas": [
@@ -82,23 +95,12 @@
       "notas": [
         "Adiciona opção de primeiro dia da semana"
       ]
-    },
-    {
-      "versao": "1.79.0",
-      "notas": [
-        "Permite excluir convite pendente, cancelado ou vencido"
-      ]
     }
   ],
   "novidades": [
     {
-      "titulo": "Por que este treino no treino do relógio",
-      "detalhe": "O treino do plano que está no Garmin agora mostra, logo depois de Como fazer, o motivo do treinador e o método usado. Treino criado à mão ou vindo do MFIT continua sem esse card.",
-      "onde": "treinos"
-    },
-    {
-      "titulo": "Plano mais estável",
-      "detalhe": "O treinador passa a ajustar o plano só quando a semana fecha e mexe apenas nos próximos 15 dias. Corrida que chega atrasada reavalia a semana dela, e o longão segurado depois de uma falha continua segurado mesmo com uma semana leve no meio.",
+      "titulo": "Semana e sequência mais fiéis ao que você fez",
+      "detalhe": "Longão ou treino forte feito em outro dia da semana, ou salvo em duas atividades, passa a contar. O longão pulado segura a progressão só depois do domingo, a sequência de uma semana fechada não muda mais com o tempo e força conta a partir de 10 minutos.",
       "onde": "treinador"
     }
   ],
