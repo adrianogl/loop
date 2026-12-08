@@ -345,7 +345,7 @@ extension TrainerEngine {
         let suggested = detailWorkouts(
             weeks: plan.weeks, structure: plan.structure, paces: plan.paces, history: history, target: plan.target, today: today,
             past: plan.workouts.filter { $0.day <= today }, requests: activeRequests(of: plan, today: today), peakVolume: volumes.peak,
-            long: long
+            long: long, plan: plan
         ).first { $0.day == day }
         var workouts = plan.workouts
         guard var next = suggested else {

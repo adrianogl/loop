@@ -105,9 +105,11 @@ extension TrainerEngine {
         return T.goalPaceShortfall(reached: goalPaceTotal(step: last, distance: distance), target: distance)
     }
 
-    static func goalPaceStep(day: Day, today: Day, past: [TrainerWorkout], generated: [TrainerWorkout], history: TrainerHistory) -> Int {
+    static func goalPaceStep(
+        day: Day, today: Day, past: [TrainerWorkout], generated: [TrainerWorkout], history: TrainerHistory, plan: TrainerPlan? = nil
+    ) -> Int {
         let closed = past.filter {
-            $0.method == .goalPace && $0.day < day && status(of: $0, history: history, today: today).status == .done
+            $0.method == .goalPace && $0.day < day && status(of: $0, history: history, today: today, plan: plan).status == .done
         }.count
         let planned = generated.filter { item in
             item.method == .goalPace && item.day < day && !past.contains { $0.day == item.day }
@@ -117,11 +119,11 @@ extension TrainerEngine {
 
     static func goalPaceNote(
         step: Int, day: Day, week: TrainerWeek, weeks: [TrainerWeek], target: TrainerTarget, paces: TrainerPaces,
-        past: [TrainerWorkout], history: TrainerHistory, today: Day
+        past: [TrainerWorkout], history: TrainerHistory, today: Day, plan: TrainerPlan? = nil
     ) -> TrainerGoalPaceNote {
         var closed: Bool?
         if let last = past.last(where: { $0.method == .goalPace && $0.day < day }) {
-            let state = status(of: last, history: history, today: today).status
+            let state = status(of: last, history: history, today: today, plan: plan).status
             if state != .planned && state != .today { closed = state == .done }
         }
         return TrainerGoalPaceNote(
@@ -237,10 +239,10 @@ extension TrainerEngine {
     }
 
     static func missedQuality(
-        _ kind: TrainerDayKind, past: [TrainerWorkout], history: TrainerHistory, today: Day
+        _ kind: TrainerDayKind, past: [TrainerWorkout], history: TrainerHistory, today: Day, plan: TrainerPlan? = nil
     ) -> TrainerQualityMiss? {
         guard let last = past.last(where: { $0.kind == kind && $0.day <= today }) else { return nil }
-        let result = status(of: last, history: history, today: today)
+        let result = status(of: last, history: history, today: today, plan: plan)
         guard result.status == .offTarget, let run = result.run,
               let on = run.activeOnTarget, let total = run.activeTotal else { return nil }
         return TrainerQualityMiss(kind: kind, day: last.day, onTarget: on, total: total)
@@ -378,13 +380,13 @@ extension TrainerEngine {
     static func detailWorkouts(
         weeks: [TrainerWeek], structure: [Int: TrainerDayKind], paces: TrainerPaces, history: TrainerHistory,
         target: TrainerTarget, today: Day, past: [TrainerWorkout], requests: [TrainerRequest], peakVolume: Double,
-        long: TrainerLongPlan = TrainerLongPlan()
+        long: TrainerLongPlan = TrainerLongPlan(), plan: TrainerPlan? = nil
     ) -> [TrainerWorkout] {
         let reachedPeak = weeks.filter { !$0.isRecovery && $0.phase != .taper }.map(\.targetMeters).max() ?? 0
         let peakShortfall = target.date != nil && reachedPeak < peakVolume
         var loweredKinds: [TrainerDayKind: Day] = [:]
         for kind in [TrainerDayKind.threshold, .vo2max] {
-            if let miss = missedQuality(kind, past: past, history: history, today: today) { loweredKinds[kind] = miss.day }
+            if let miss = missedQuality(kind, past: past, history: history, today: today, plan: plan) { loweredKinds[kind] = miss.day }
         }
         let roles = long.mode == .continuous ? longRoles(weeks, target: target) : [:]
         var workouts: [TrainerWorkout] = []
@@ -444,21 +446,21 @@ extension TrainerEngine {
                 let lowered = loweredKinds[kind].map { $0 < day } ?? false
                 if lowered { loweredKinds[kind] = nil }
                 let goalStep = kind != .vo2max || goalPaceOrdinal(week: week, weeks: weeks, target: target, paces: paces) == nil
-                    ? nil : goalPaceStep(day: day, today: today, past: past, generated: workouts, history: history)
+                    ? nil : goalPaceStep(day: day, today: today, past: past, generated: workouts, history: history, plan: plan)
                 let session = qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: lowered && goalStep == nil, goalStep: goalStep)
                 let restSeconds = restSeconds(
                     session: session, block: session.blocks[0], paces: paces, lowered: lowered
                 )
                 let previous = offset < C.detailDays ? past.last { $0.kind == kind && $0.day < day } : nil
-                let previousStatus = previous.map { status(of: $0, history: history, today: today).status }
+                let previousStatus = previous.map { status(of: $0, history: history, today: today, plan: plan).status }
                 let basis = kind == .threshold
                     ? T.thresholdBasis(paces, predicted: history.predictions[C.thresholdPredictionMeters])
                     : T.vo2Basis(paces, predicted: history.predictions[C.vo2PredictionMeters])
                 let title = T.structureTitle(kind: kind, session: session)
                 let goalNote = goalStep.map {
-                    goalPaceNote(step: $0, day: day, week: week, weeks: weeks, target: target, paces: paces, past: past, history: history, today: today)
+                    goalPaceNote(step: $0, day: day, week: week, weeks: weeks, target: target, paces: paces, past: past, history: history, today: today, plan: plan)
                 }
-                let miss = lowered && goalStep == nil ? missedQuality(kind, past: past, history: history, today: today) : nil
+                let miss = lowered && goalStep == nil ? missedQuality(kind, past: past, history: history, today: today, plan: plan) : nil
                 let rationale = T.qualityRationale(
                     kind: kind, title: title, session: session, week: week, previousStatus: previousStatus,
                     miss: miss, basis: basis, restSeconds: restSeconds, goal: goalNote,

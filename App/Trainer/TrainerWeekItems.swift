@@ -10,7 +10,7 @@ enum TrainerWeekItems {
             let doneOnDay = done.filter { $0.dayIso == day }
             guard !doneOnDay.isEmpty else { return planned.map(TrainerWeekItem.planned) }
             let runs = doneOnDay.filter { !$0.isStrength }
-            if !runs.isEmpty, let run = planned.first(where: { $0.workout.kind != .off }) {
+            if !runs.isEmpty, let run = planned.first(where: { $0.workout.kind != .off || $0.hosted != nil }) {
                 return [.plannedDone(run, runs)] + doneOnDay.filter(\.isStrength).map(TrainerWeekItem.done)
             }
             if runs.isEmpty, !planned.isEmpty {

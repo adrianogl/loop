@@ -30,6 +30,12 @@ extension TrainerEngine {
         return isStrong(workout.kind) ? moved[workout.day] : nil
     }
 
+    public static func hostedWorkout(on day: Day, plan: TrainerPlan, history: TrainerHistory, today: Day) -> TrainerWorkout? {
+        let moved = movedRuns(plan: plan, week: day.isoWeekStart, history: history, today: today)
+        guard let planned = moved.first(where: { $0.value.day == day })?.key else { return nil }
+        return plan.workouts.first { $0.day == planned }
+    }
+
     static func dayRun(_ runs: [TrainerRun], on day: Day) -> TrainerRun? {
         let sameDay = runs.filter { $0.day == day }
         guard var combined = sameDay.max(by: { $0.meters < $1.meters }) else { return nil }

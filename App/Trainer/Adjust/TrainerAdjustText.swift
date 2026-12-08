@@ -135,7 +135,7 @@ enum TrainerAdjustText {
         TrainerConstants.weekdayFull[TrainerText.weekday(day)]
     }
 
-    private static func preposition(_ day: Day) -> String {
+    static func preposition(_ day: Day) -> String {
         preposition(index: TrainerText.weekday(day))
     }
 

@@ -73,6 +73,7 @@ struct TrainerDayRow: Identifiable, Equatable {
     var longStage: Int?
     var estimate: RunTimeRange?
     var postponed: TrainerLongPostponeRole?
+    var hosted: TrainerWorkout?
 
     var id: String { workout.id }
 }

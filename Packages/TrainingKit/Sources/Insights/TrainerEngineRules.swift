@@ -14,7 +14,7 @@ extension TrainerEngine {
         let generated = detailWorkouts(
             weeks: plan.weeks, structure: plan.structure, paces: paces, history: history, target: plan.target, today: today,
             past: plan.workouts.filter { $0.day <= today }, requests: activeRequests(of: plan, today: today),
-            peakVolume: chosenVolumes(plan, history: history, today: today).peak, long: long
+            peakVolume: chosenVolumes(plan, history: history, today: today).peak, long: long, plan: plan
         ).map { item in
             keptByReadiness.contains(item.day) ? plan.workouts.first { $0.day == item.day } ?? item : item
         }

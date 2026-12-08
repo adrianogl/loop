@@ -18,7 +18,7 @@ extension TrainerEngine {
         let generated = detailWorkouts(
             weeks: plan.weeks, structure: plan.structure, paces: paces, history: history, target: plan.target, today: today,
             past: plan.workouts.filter { $0.day <= today }, requests: activeRequests(of: plan, today: today),
-            peakVolume: volumes.peak, long: long
+            peakVolume: volumes.peak, long: long, plan: plan
         ).filter { missing.contains($0.day.isoWeekStart) && !covered.contains($0.day) }
         guard !generated.isEmpty else { return nil }
         let merged = (plan.workouts + generated).sorted { $0.day < $1.day }

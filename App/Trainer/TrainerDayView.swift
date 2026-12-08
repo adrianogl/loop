@@ -48,7 +48,7 @@ struct TrainerDayView: View {
         let heatDay = row.workout.kind == .long && row.run == nil ? TrainerHeatDayBuilder.make(
             weather: weather, longPace: app.trainer.plan?.paces.long, usualHour: longHour, hotSessions: hotSessions
         ) : nil
-        let course = row.run == nil ? app.trainer.resolvedCourse(for: row.workout) : nil
+        let course = row.run == nil && row.hosted == nil ? app.trainer.resolvedCourse(for: row.workout) : nil
         let workout = CourseResolver.coursed(
             displayed(row.workout, heat: heatDay.flatMap { $0.hour(selectedHour ?? $0.usualHour) }?.heat), course
         )
@@ -60,6 +60,9 @@ struct TrainerDayView: View {
                 }
             }
             Text(subtitle(workout)).font(.caption).foregroundStyle(BrandColors.dim)
+            if let note = TrainerText.otherDayNote(row.workout, run: row.run, hosted: row.hosted) {
+                Text(note).font(.caption).foregroundStyle(BrandColors.dim)
+            }
             if workout.kind != .off {
                 numbers(workout, estimate: app.trainer.timeEstimate(workout, run: row.run), course: course)
                     .padding(.top, 8)
@@ -70,7 +73,7 @@ struct TrainerDayView: View {
         if let course {
             section(CourseText.sectionTitle)
             CourseDayCard(resolved: course) { choosingCourse = true }
-        } else if row.run == nil, CourseResolver.type(of: row.workout) != nil, !app.trainer.courseLibrary.courses.isEmpty {
+        } else if row.run == nil, row.hosted == nil, CourseResolver.type(of: row.workout) != nil, !app.trainer.courseLibrary.courses.isEmpty {
             Button { choosingCourse = true } label: {
                 TrainerPlanRow(title: CourseText.sectionTitle, value: CourseText.rowValueNone, showsChevron: true, showsDivider: false)
             }
@@ -111,7 +114,7 @@ struct TrainerDayView: View {
         }
         if let run = row.run {
             section(TrainerText.doneTitle)
-            runCard(run)
+            runCard(run, sameDay: run.day == row.workout.day)
         }
         if row.run == nil, let postpone = app.trainer.postponableLong(on: row.workout.day) {
             TrainerLongPostponeCard(postpone: postpone, longDay: app.trainer.plan?.dayPreference.longDay ?? postpone.from.isoWeekday) {
@@ -192,7 +195,7 @@ struct TrainerDayView: View {
         }
     }
 
-    private func runCard(_ run: TrainerRun) -> some View {
+    private func runCard(_ run: TrainerRun, sameDay: Bool) -> some View {
         var items = [(TrainerText.runDistance, TrainerText.distance(run.meters))]
         if let pace = TrainerText.runPace(run) { items.append((TrainerText.runPace, pace)) }
         if let heartRate = run.averageHeartRate { items.append((TrainerText.runHeartRate, "\(Int(heartRate.rounded())) bpm")) }
@@ -207,15 +210,15 @@ struct TrainerDayView: View {
                     Text(item.1).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.text).monospacedDigit()
                 }
             }
-            workoutLink(run.activityId)
+            workoutLink(run.activityId, sameDay: sameDay)
                 .padding(.top, 4)
         }
         .brandCard()
     }
 
     @ViewBuilder
-    private func workoutLink(_ activityId: Int64) -> some View {
-        if let onShowDone {
+    private func workoutLink(_ activityId: Int64, sameDay: Bool) -> some View {
+        if let onShowDone, sameDay {
             Button { onShowDone(activityId) } label: { CardLinkFooter(title: CardLinkConstants.workout) }
                 .buttonStyle(.cardLink)
         } else {

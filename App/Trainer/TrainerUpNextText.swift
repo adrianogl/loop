@@ -23,8 +23,14 @@ enum TrainerUpNextText {
         guard let first = days.first, let last = days.last else { return nil }
         let names = days.count == 1 ? TrainerText.weekdayShort(first)
             : TrainerText.weekdayShort(first) + (days.count == 2 ? C.pairJoiner : C.rangeJoiner) + TrainerText.weekdayShort(last)
-        let planned = items.filter { if case .planned(let row) = $0 { row.workout.kind != .off } else { false } }.count
-        let done = items.filter { if case .plannedDone = $0 { true } else { false } }.count
+        let planned = items.filter { if case .planned(let row) = $0 { row.workout.kind != .off && row.run == nil } else { false } }.count
+        let done = items.filter { item in
+            switch item {
+            case .plannedDone(let row, _): row.hosted == nil
+            case .planned(let row): row.workout.kind != .off && row.run != nil
+            case .done: false
+            }
+        }.count
         let meters = items.reduce(0.0) { total, item in
             switch item {
             case .plannedDone(_, let runs): total + runs.compactMap(\.kilometers).reduce(0, +) * TrainerConstants.metersPerKilometer

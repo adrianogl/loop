@@ -8,16 +8,21 @@ extension TrainerText {
     static let fartlekName = "Fartlek"
     static let blockSeparator = " + "
     static let postponedTag = "adiado"
+    static let swappedStatus = "trocado"
+    static let doneMark = " ✓"
+    static let blocksOnTarget = "blocos no alvo"
+    static let otherDaySeparator = " · "
 
     static func dayLine(
         _ workout: TrainerWorkout, strength: [TrainerStrengthLine] = [], longStage: Int? = nil, estimate: RunTimeRange? = nil,
-        postponed: TrainerLongPostponeRole? = nil
+        postponed: TrainerLongPostponeRole? = nil, run: TrainerRun? = nil, hosted: TrainerWorkout? = nil
     ) -> TrainerDayLine {
+        let otherDay = otherDayNote(workout, run: run, hosted: hosted)
         guard workout.kind != .off else {
             let detail = switch postponed {
             case .freed(let postpone): postponedTo(postpone)
             case .movedFrom(let move): TrainerAdjustText.movedTo(move)
-            default: ""
+            default: otherDay ?? ""
             }
             return TrainerDayLine(title: restTitle, detail: detail, tags: tags(workout, strength: strength, stage: nil, moved: false))
         }
@@ -25,9 +30,32 @@ extension TrainerText {
         let moved = postponed?.isMovedHere ?? false
         return TrainerDayLine(
             title: ["\(dayName(workout))", distance(workout.totalMeters), estimate.map(RunTimeText.range)].compactMap { $0 }.joined(separator: " · "),
-            detail: dayDetail(workout, pauses: pauses),
+            detail: otherDay ?? dayDetail(workout, pauses: pauses),
             tags: tags(workout, strength: strength, stage: pauses ? longStage : nil, moved: moved)
         )
+    }
+
+    static func otherDayNote(_ workout: TrainerWorkout, run: TrainerRun?, hosted: TrainerWorkout?) -> String? {
+        if let hosted {
+            return "O \(hostedName(hosted)) de \(TrainerAdjustText.weekdayName(hosted.day)) foi feito aqui"
+        }
+        guard let run, run.day != workout.day else { return nil }
+        var parts = ["Feito \(TrainerAdjustText.preposition(run.day)) \(TrainerAdjustText.weekdayName(run.day))", distance(run.meters)]
+        if let onTarget = run.activeOnTarget, let total = run.activeTotal, total > 0, onTarget == total { parts.append(blocksOnTarget) }
+        return parts.joined(separator: otherDaySeparator)
+    }
+
+    static func otherDayStatus(_ text: String, day: Day) -> String {
+        let short = weekdayShort(day)
+        guard text.hasSuffix(doneMark) else { return "\(text) \(short)" }
+        return "\(text.dropLast(doneMark.count)) \(short)\(doneMark)"
+    }
+
+    private static func hostedName(_ workout: TrainerWorkout) -> String {
+        switch workout.kind {
+        case .vo2max where workout.method != .goalPace: kindName(.vo2max)
+        default: dayName(workout).lowercased()
+        }
     }
 
     static func postponedTo(_ postpone: TrainerLongPostpone) -> String {

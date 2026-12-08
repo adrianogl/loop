@@ -46,9 +46,19 @@ struct TrainerPlannedDoneCard: View {
                     .frame(width: TrainerConstants.dayBarWidth)
                     .frame(maxHeight: .infinity)
                 VStack(alignment: .leading, spacing: 2) {
-                    TrainerDayLineView(line: TrainerText.dayLine(workout, longStage: row.longStage, estimate: row.estimate, postponed: row.postponed), titleFont: .subheadline)
+                    TrainerDayLineView(
+                        line: TrainerText.dayLine(
+                            workout, longStage: row.longStage, estimate: row.estimate, postponed: row.postponed, run: row.run, hosted: row.hosted
+                        ),
+                        titleFont: .subheadline
+                    )
                 }
                 Spacer(minLength: 6)
+                if row.hosted != nil, let status = TrainerText.status(for: row) {
+                    Text(status.text)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(TrainerConstants.color(for: status.tone))
+                }
                 CardLinkBadge()
             }
             .fixedSize(horizontal: false, vertical: true)

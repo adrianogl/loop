@@ -181,6 +181,37 @@ import WorkoutAnalysis
         #expect(TrainerEngine.status(of: vo2, history: withoutVo2, today: sunday, plan: original).run == nil)
     }
 
+    @Test func hostDayPointsToTheWorkoutDoneThere() throws {
+        let original = plan()
+        let start = original.weeks[0].start
+        let threshold = try #require(original.workouts.first { $0.kind == .threshold && $0.day >= start && $0.day < start.adding(days: 7) })
+        let host = threshold.day.adding(days: 1)
+        var runs = weekRuns(original, week: 0, longOffset: 1).filter { $0.day != threshold.day && $0.day != host }
+        runs.append(run(2_001, host, km: threshold.totalMeters / 1_000, pace: 300, kind: .tempo, onTarget: 3, total: 3))
+        let history = baseHistory(extra: runs)
+        let long = try longWorkout(original, week: 0)
+        let sunday = start.adding(days: 6)
+
+        #expect(TrainerEngine.hostedWorkout(on: host, plan: original, history: history, today: sunday)?.day == threshold.day)
+        #expect(TrainerEngine.hostedWorkout(on: sunday, plan: original, history: history, today: sunday)?.day == long.day)
+        #expect(TrainerEngine.hostedWorkout(on: threshold.day, plan: original, history: history, today: sunday) == nil)
+        #expect(TrainerEngine.hostedWorkout(on: start, plan: original, history: history, today: sunday) == nil)
+        #expect(TrainerEngine.status(of: threshold, history: history, today: sunday, plan: original).run?.day == host)
+        let hostWorkout = try #require(original.workouts.first { $0.day == host })
+        #expect(TrainerEngine.status(of: hostWorkout, history: history, today: sunday, plan: original).run == nil)
+    }
+
+    @Test func hostDayWaitsForThePlannedDay() throws {
+        let original = plan()
+        let start = original.weeks[0].start
+        let threshold = try #require(original.workouts.first { $0.kind == .threshold && $0.day >= start && $0.day < start.adding(days: 7) })
+        let host = threshold.day.adding(days: -1)
+        let history = baseHistory(extra: [run(2_002, host, km: threshold.totalMeters / 1_000, pace: 300, kind: .tempo, onTarget: 3, total: 3)])
+
+        #expect(TrainerEngine.hostedWorkout(on: host, plan: original, history: history, today: host) == nil)
+        #expect(TrainerEngine.hostedWorkout(on: host, plan: original, history: history, today: threshold.day)?.day == threshold.day)
+    }
+
     @Test func longSavedInTwoActivitiesIsSummed() throws {
         let original = plan()
         let long = try longWorkout(original, week: 0)

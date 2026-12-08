@@ -115,7 +115,7 @@ import TrainingCore
 
     func todayRow(for day: Day) -> TrainerDayRow? {
         guard isActive else { return nil }
-        return row(for: day.iso)
+        return plan?.workouts.first { $0.id == day.iso }.map { row($0, matchesOtherDays: false) }
     }
 
     var showsCycleBanner: Bool {
@@ -202,7 +202,7 @@ import TrainingCore
         return grouped.keys.sorted().map { start in
             let week = plan.week(displayedFrom: start)
             let meters = week == nil ? nil : planned[start]
-            let rows = (grouped[start] ?? []).map(row)
+            let rows = (grouped[start] ?? []).map { row($0) }
             return TrainerWeekGroup(
                 start: start,
                 title: TrainerText.weekTitle(index: week?.index, start: start),
@@ -305,7 +305,7 @@ import TrainingCore
     }
 
     func row(for iso: String) -> TrainerDayRow? {
-        plan?.workouts.first { $0.id == iso }.map(row)
+        plan?.workouts.first { $0.id == iso }.map { row($0) }
     }
 
     func weekIndex(of day: Day) -> Int? {
@@ -1004,8 +1004,18 @@ import TrainingCore
         }.value
     }
 
-    private func row(_ workout: TrainerWorkout) -> TrainerDayRow {
-        let result = TrainerEngine.status(of: workout, history: history, today: currentDay)
+    static func dayOutcome(
+        _ workout: TrainerWorkout, plan: TrainerPlan?, history: TrainerHistory, today: Day
+    ) -> (status: TrainerDayStatus, run: TrainerRun?, hosted: TrainerWorkout?) {
+        if let plan, let hosted = TrainerEngine.hostedWorkout(on: workout.day, plan: plan, history: history, today: today) {
+            return (.skipped, nil, hosted)
+        }
+        let result = TrainerEngine.status(of: workout, history: history, today: today, plan: plan)
+        return (result.status, result.run, nil)
+    }
+
+    private func row(_ workout: TrainerWorkout, matchesOtherDays: Bool = true) -> TrainerDayRow {
+        let result = Self.dayOutcome(workout, plan: matchesOtherDays ? plan : nil, history: history, today: currentDay)
         var lines = plan.map { plan in
             TrainerEngine.strengthStatus(day: workout.day, plan: plan, history: history).map {
                 TrainerStrengthLine(id: $0.session.id, name: $0.session.name, isDone: $0.done != nil, source: $0.session.source)
@@ -1024,7 +1034,7 @@ import TrainingCore
         return TrainerDayRow(
             workout: workout, status: result.status, run: result.run, isChanged: changedDays.contains(workout.day), strength: lines,
             longStage: workout.day == nextLongDay ? plan?.longStage : nil, estimate: timeEstimate(workout, run: result.run),
-            postponed: postponeRole(workout.day)
+            postponed: postponeRole(workout.day), hosted: result.hosted
         )
     }
 

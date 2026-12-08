@@ -669,6 +669,13 @@ enum TrainerText {
 
     static func status(for row: TrainerDayRow) -> TrainerStatusLabel? {
         guard row.workout.kind != .off else { return nil }
+        if row.hosted != nil { return TrainerStatusLabel(text: swappedStatus, tone: .dim) }
+        guard let label = ownDayStatus(row) else { return nil }
+        guard let run = row.run, run.day != row.workout.day else { return label }
+        return TrainerStatusLabel(text: otherDayStatus(label.text, day: run.day), tone: label.tone)
+    }
+
+    private static func ownDayStatus(_ row: TrainerDayRow) -> TrainerStatusLabel? {
         switch row.status {
         case .done:
             if let onTarget = row.run?.activeOnTarget, let total = row.run?.activeTotal, total > 0, onTarget == total {

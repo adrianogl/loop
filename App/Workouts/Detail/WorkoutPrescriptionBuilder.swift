@@ -24,6 +24,11 @@ enum WorkoutPrescriptionBuilder {
         )
     }
 
+    static func plannedRow(_ dayRow: TrainerDayRow?, row: (String) -> TrainerDayRow?) -> TrainerDayRow? {
+        guard let hosted = dayRow?.hosted else { return dayRow }
+        return row(hosted.day.iso)
+    }
+
     private static func hasReps(_ kind: TrainerDayKind) -> Bool {
         kind == .threshold || kind == .vo2max
     }

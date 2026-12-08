@@ -234,7 +234,7 @@ extension TrainerEngine {
         let past = plan.workouts.filter { $0.day <= today }
         let generatedWindow = detailWorkouts(
             weeks: skeleton, structure: plan.structure, paces: paces, history: history, target: plan.target,
-            today: today, past: past, requests: requests, peakVolume: volumes.peak, long: longDetail
+            today: today, past: past, requests: requests, peakVolume: volumes.peak, long: longDetail, plan: plan
         ).map { generated in
             let done = history.runs.contains { $0.day == generated.day }
             return done ? plan.workouts.first { $0.day == generated.day } ?? generated : generated
@@ -263,7 +263,7 @@ extension TrainerEngine {
             sentences.append(reasons.long ?? "")
         }
         for kind in [TrainerDayKind.threshold, .vo2max] {
-            if let miss = missedQuality(kind, past: past, history: history, today: today) {
+            if let miss = missedQuality(kind, past: past, history: history, today: today, plan: plan) {
                 reasons.quality[kind] = T.qualityMiss(miss)
                 guard found.misses.contains(miss) else { continue }
                 sentences.append(T.qualityMiss(miss))
