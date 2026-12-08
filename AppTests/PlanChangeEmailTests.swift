@@ -49,16 +49,41 @@ private final class PlanChangeClock: @unchecked Sendable {
         #expect(changes[2].after?.pace != nil)
     }
 
-    @Test func capsAtThirtyDays() {
+    @Test func listsOnlyDaysInsideTheDetailWindow() {
         let today = Day(iso: "2026-12-01")!
         let after = (0..<40).map { workout(today.adding(days: $0).iso) }
-        #expect(PlanChangeEmailBuilder.changes(before: [], after: after, from: today).count == 30)
+        let changes = PlanChangeEmailBuilder.changes(before: [], after: after, from: today)
+        #expect(changes.count == TrainerEngine.detailDays)
+        #expect(changes.last?.day == today.adding(days: TrainerEngine.detailDays - 1).iso)
+    }
+
+    @Test func mixedChangeListsOnlyTheNearDays() {
+        let today = Day(iso: "2026-12-07")!
+        let before = [workout("2026-12-10", km: 8), workout("2026-12-26", kind: .long, km: 20), workout("2027-02-06", kind: .long, km: 24)]
+        let after = [workout("2026-12-10", km: 10), workout("2026-12-26", kind: .long, km: 18), workout("2027-02-06", kind: .long, km: 22)]
+        let changes = PlanChangeEmailBuilder.changes(before: before, after: after, from: today)
+        #expect(changes.map(\.day) == ["2026-12-10"])
+    }
+
+    @Test func distantChangeOnlySendsNoEmail() {
+        let today = Day(iso: "2026-12-07")!
+        let plan = TrainerPlan(
+            target: Self.halfMarathon, structure: [:], paces: TrainerPaces(easy: 330, long: 340, threshold: 270, vo2max: 250),
+            weeks: [TrainerWeek(
+                index: 4, start: Day(iso: "2026-12-07")!, phase: .base, isRecovery: false, plannedMeters: 40_000, longMeters: 16_000,
+                thresholdFocus: "", vo2Focus: ""
+            )],
+            workouts: [workout("2026-12-10"), workout("2026-12-26", kind: .long, km: 18), workout("2027-03-01", km: 6)], versions: []
+        )
+        let before = [workout("2026-12-10"), workout("2026-12-26", kind: .long, km: 20)]
+        #expect(PlanChangeEmailBuilder.email(before: before, after: plan, versions: [], kind: .manualEdit, today: today, now: .now) == nil)
     }
 
     @Test func mapsTriggersToKindsAndSkipsInternalRebuilds() {
         #expect(PlanChangeEmailBuilder.kind(version(.created)) == .newPlan)
         #expect(PlanChangeEmailBuilder.kind(version(.readiness(day: Self.monday, score: 30))) == .dayAdjust)
         #expect(PlanChangeEmailBuilder.kind(version(.workout(activityId: 1, day: Self.monday))) == .signals)
+        #expect(PlanChangeEmailBuilder.kind(version(.weekRevisited(3))) == .signals)
         #expect(PlanChangeEmailBuilder.kind(version(.request(TrainerRequest(category: .travel, text: "viagem", from: Self.monday)))) == .adjustPlan)
         #expect(PlanChangeEmailBuilder.kind(version(.request(TrainerRequest(category: .other, text: "", from: Self.monday)))) == nil)
         #expect(PlanChangeEmailBuilder.kind(version(.weekEnded(3), summary: "Semana fechada.")) == nil)

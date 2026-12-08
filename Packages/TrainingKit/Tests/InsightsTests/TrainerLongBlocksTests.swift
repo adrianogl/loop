@@ -146,7 +146,7 @@ import WorkoutAnalysis
         let first = closed(current, weekOffset: 0, id: 901)
         let afterFirst = TrainerEngine.adjust(
             current, history: history(extra: [first]), today: monday.adding(days: 6), now: now,
-            trigger: .workout(activityId: 901, day: first.day)
+            trigger: .weekEnded(1)
         )
         #expect(afterFirst.longStage == 1)
         #expect(afterFirst.longStageStreak == 1)
@@ -154,7 +154,7 @@ import WorkoutAnalysis
         let second = closed(afterFirst, weekOffset: 1, id: 902)
         let afterSecond = TrainerEngine.adjust(
             afterFirst, history: history(extra: [first, second]), today: monday.adding(days: 13), now: now,
-            trigger: .workout(activityId: 902, day: second.day)
+            trigger: .weekEnded(2)
         )
         #expect(afterSecond.longStage == 2)
         #expect(afterSecond.longStageStreak == 0)
@@ -174,14 +174,14 @@ import WorkoutAnalysis
         let first = missed(911, 0, current)
         let afterFirst = TrainerEngine.adjust(
             current, history: history(extra: [first]), today: monday.adding(days: 6), now: now,
-            trigger: .workout(activityId: 911, day: first.day)
+            trigger: .weekEnded(1)
         )
         #expect(afterFirst.longStage == 3)
         #expect(afterFirst.longStageMisses == 1)
         let second = missed(912, 1, afterFirst)
         let afterSecond = TrainerEngine.adjust(
             afterFirst, history: history(extra: [first, second]), today: monday.adding(days: 13), now: now,
-            trigger: .workout(activityId: 912, day: second.day)
+            trigger: .weekEnded(2)
         )
         #expect(afterSecond.longStage == 2)
         #expect(afterSecond.longStageMisses == 0)

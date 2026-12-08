@@ -701,6 +701,7 @@ enum TrainerText {
         switch trigger {
         case .created: "plano criado"
         case .weekEnded(let index): "fim da semana \(index)"
+        case .weekRevisited(let index): "treino atrasado da semana \(index)"
         case .workout(_, let day): "depois do treino de \(C.weekdayFull[weekday(day)])"
         case .request: TrainerEngine.isRulesRefresh(trigger) ? rulesRefreshTrigger : "pedido por você"
         case .strengthChanged: "treinos de força atualizados"

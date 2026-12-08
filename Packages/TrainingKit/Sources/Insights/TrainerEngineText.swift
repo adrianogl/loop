@@ -238,10 +238,6 @@ enum TrainerEngineText {
         return text
     }
 
-    static func workoutChecked(_ day: Day) -> String {
-        "O treino de \(date(day)) foi registrado. O plano segue o esqueleto."
-    }
-
     static func qualityMiss(_ miss: TrainerQualityMiss) -> String {
         "O \(kindName(miss.kind).lowercased()) de \(date(miss.day)) ficou fora do alvo em \(miss.total - miss.onTarget) de \(miss.total) trechos. O próximo desce uma etapa e a recuperação sobe 200 m."
     }

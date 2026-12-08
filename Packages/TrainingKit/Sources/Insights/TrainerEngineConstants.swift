@@ -17,6 +17,7 @@ enum TrainerEngineConstants {
     static let volumeWindowWeeks = 4.0
     static let longWindowDays = 30
     static let detailDays = 15
+    static let revisitWeeksBack = 2
     static let qualityBand = 3.0
     static let easyBand = 7.0
     static let longBelowEasy = 5.0

@@ -6,6 +6,7 @@ private typealias T = TrainerEngineText
 
 public enum TrainerEngine {
     public static let defaultStructure: [Int: TrainerDayKind] = C.defaultStructure
+    public static let detailDays = C.detailDays
 
     public static func create(
         target: TrainerTarget, structure: [Int: TrainerDayKind], strength: [TrainerStrengthSession],

@@ -126,6 +126,7 @@ extension TrainerEngine {
         guard firstIndex <= context.total else { return [] }
         var state = initial
         var holdPending = adjustment.holdProgression
+        var holdCap = adjustment.holdProgression ? adjustment.longCap : nil
         var weeks: [TrainerWeek] = []
         var lastRecovery = initial.lastRecovery ?? (firstIndex - 1) / C.recoveryEvery * C.recoveryEvery
         for index in firstIndex...context.total {
@@ -133,6 +134,10 @@ extension TrainerEngine {
             let phase = phase(of: index, in: context)
             let start = firstStart.adding(days: (index - firstIndex) * C.daysPerWeek)
             let early = phase == .taper ? nil : context.earlyLightWeeks[start]
+            if let held = adjustment.heldLongs[start] {
+                holdPending = true
+                holdCap = min(holdCap ?? held, held)
+            }
             let recovery = phase != .taper && (context.lightWeeks.contains(start) || early != nil || index - lastRecovery >= C.recoveryEvery)
             if recovery { lastRecovery = index }
             var volume: Double
@@ -154,6 +159,7 @@ extension TrainerEngine {
                 if first, let cap = adjustment.longCap { state.long = min(state.long, cap) }
                 state.returning = false
                 holdPending = false
+                holdCap = nil
                 volume = state.volume
                 long = state.long
                 stage = 0
@@ -165,11 +171,14 @@ extension TrainerEngine {
                     state.volume = roundKilometers(state.volume * scale)
                     state.weeksAtStage = min(C.stagesAtLevel, state.weeksAtStage + 1)
                     holdPending = false
+                    holdCap = nil
                     state.returning = false
                 } else if holdPending {
                     state.returning = false
                     state.weeksAtStage = min(C.stagesAtLevel, state.weeksAtStage + 1)
+                    if let holdCap { state.long = min(state.long, holdCap) }
                     holdPending = false
+                    holdCap = nil
                 } else {
                     state.volume = nextVolume(state: state, phase: phase, context: context)
                     state.returning = false

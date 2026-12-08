@@ -168,7 +168,8 @@ import WorkoutAnalysis
             saved, history: history, today: secondMonday, now: now, trigger: .workout(activityId: 777, day: monday.adding(days: 5))
         )
 
-        for result in [weekly, single] {
+        #expect(single == saved)
+        for result in [weekly] {
             let kept = try #require(result.workouts.first { $0.day == edited.day })
             #expect(kept == saved.workouts.first { $0.day == edited.day })
             #expect(kept.edited)

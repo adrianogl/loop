@@ -107,12 +107,10 @@ import WorkoutAnalysis
     @Test func offTargetQualityDoesNotCiteTheStrength() throws {
         let plan = createPlan(strength: [mmii])
         let thursday = monday.adding(days: 3)
-        let friday = monday.adding(days: 4)
+        let saturday = monday.adding(days: 5)
         let history = baseHistory(extra: [run(97, thursday, km: 12.6, pace: 250, kind: .intervals, onTarget: 3, total: 5)])
 
-        let adjusted = TrainerEngine.adjust(
-            plan, history: history, today: friday, now: now, trigger: .workout(activityId: 97, day: thursday)
-        )
+        let adjusted = TrainerEngine.adjust(plan, history: history, today: saturday, now: now, trigger: .weekEnded(1))
 
         let version = try #require(adjusted.versions.last)
         #expect(!version.summary.contains("MMII"))

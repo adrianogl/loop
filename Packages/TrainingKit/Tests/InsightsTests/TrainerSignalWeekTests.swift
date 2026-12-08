@@ -194,7 +194,8 @@ import TrainingCore
     @Test func earlyLightWeekRestartsTheThreeToOneCount() {
         let adjusted = closing(6, [.hrv, .restingHeartRate])
         let recoveries = adjusted.weeks.filter(\.isRecovery).map(\.index)
-        #expect(recoveries == [4, 7, 11])
+        #expect(recoveries == [4, 7])
+        #expect(Array(adjusted.weeks.dropFirst(9)) == Array(plan.weeks.dropFirst(9)))
         let later = TrainerEngine.adjust(
             adjusted, history: makeHistory(), today: week(8).start.adding(days: 7), now: now, trigger: .weekEnded(8)
         )

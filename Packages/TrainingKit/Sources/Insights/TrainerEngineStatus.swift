@@ -28,15 +28,14 @@ extension TrainerEngine {
            !plan.versions.contains(where: { $0.trigger == .weekEnded(week.index) }) {
             triggers.append(.weekEnded(week.index))
         }
-        for workout in plan.workouts.sorted(by: { $0.day < $1.day }) where workout.day <= today && workout.kind != .off {
-            let result = status(of: workout, history: history, today: today)
-            guard let run = result.run, !plan.processedActivityIds.contains(run.activityId) else { continue }
-            let short = run.meters < workout.totalMeters * C.longFailShare
-            let paused = (run.pauses ?? 0) > plannedPauses(of: workout)
-            let closesLong = plan.longMode == .blocks && workout.kind == .long
-            if short || result.status == .offTarget || paused || closesLong {
-                triggers.append(.workout(activityId: run.activityId, day: run.day))
+        let oldest = today.isoWeekStart.adding(days: -C.revisitWeeksBack * C.daysPerWeek)
+        for week in plan.weeks where week.start >= oldest && week.start <= today
+            && plan.versions.contains(where: { $0.trigger == .weekEnded(week.index) }) {
+            let end = week.start.adding(days: C.daysPerWeek)
+            let late = history.runs.contains { run in
+                run.day >= week.start && run.day < end && run.day <= today && !plan.processedActivityIds.contains(run.activityId)
             }
+            if late { triggers.append(.weekRevisited(week.index)) }
         }
         return triggers
     }

@@ -25,7 +25,7 @@ enum PlanChangeEmailBuilder {
         switch version.trigger {
         case .created: .newPlan
         case .weekEnded: TrainerText.signalReason(version) == nil ? nil : .signals
-        case .workout: .signals
+        case .workout, .weekRevisited: .signals
         case .readiness: .dayAdjust
         case .request: TrainerEngine.isRulesRefresh(version.trigger) ? nil : .adjustPlan
         case .lightWeek: .adjustPlan
@@ -65,8 +65,9 @@ enum PlanChangeEmailBuilder {
     }
 
     private static func byDay(_ workouts: [TrainerWorkout], from today: Day) -> [Day: TrainerWorkout] {
-        Dictionary(
-            workouts.filter { $0.day >= today && $0.kind != .off && $0.totalMeters > 0 }.map { ($0.day, $0) },
+        let limit = today.adding(days: TrainerEngine.detailDays)
+        return Dictionary(
+            workouts.filter { $0.day >= today && $0.day < limit && $0.kind != .off && $0.totalMeters > 0 }.map { ($0.day, $0) },
             uniquingKeysWith: { first, _ in first }
         )
     }

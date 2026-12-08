@@ -49,6 +49,7 @@ struct TrainerSkeletonAdjustment {
     var holdProgression = false
     var longCap: Double?
     var volumeScale: Double?
+    var heldLongs: [Day: Double] = [:]
 }
 
 struct TrainerQualityMiss: Equatable {
