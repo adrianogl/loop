@@ -1,11 +1,25 @@
 {
-  "versao": "1.88.1",
-  "build": 138,
-  "versao_app": "1.88.1",
+  "versao": "1.89.0",
+  "build": 139,
+  "versao_app": "1.89.0",
   "notas": [
-    "Corrige fechamento da semana e gamificação"
+    "Mostra na semana o treino feito em outro dia"
   ],
   "historico": [
+    {
+      "versao": "1.89.0",
+      "notas": [
+        "Mostra na semana o treino feito em outro dia"
+      ],
+      "novidades": [
+        {
+          "titulo": "Treino feito em outro dia aparece na semana",
+          "detalhe": "Longão, limiar ou VO2 feito em outro dia da semana aparece no dia planejado com o dia em que foi feito, e o dia em que você correu diz qual treino recebeu. A rodagem desse dia fica como trocada.",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-08"
+    },
     {
       "versao": "1.88.1",
       "notas": [
@@ -89,18 +103,12 @@
       "notas": [
         "Adiciona dias do plano, horário da publicação, silêncio noturno e escolhas do mostrador"
       ]
-    },
-    {
-      "versao": "1.80.0",
-      "notas": [
-        "Adiciona opção de primeiro dia da semana"
-      ]
     }
   ],
   "novidades": [
     {
-      "titulo": "Semana e sequência mais fiéis ao que você fez",
-      "detalhe": "Longão ou treino forte feito em outro dia da semana, ou salvo em duas atividades, passa a contar. O longão pulado segura a progressão só depois do domingo, a sequência de uma semana fechada não muda mais com o tempo e força conta a partir de 10 minutos.",
+      "titulo": "Treino feito em outro dia aparece na semana",
+      "detalhe": "Longão, limiar ou VO2 feito em outro dia da semana aparece no dia planejado com o dia em que foi feito, e o dia em que você correu diz qual treino recebeu. A rodagem desse dia fica como trocada.",
       "onde": "treinador"
     }
   ],
