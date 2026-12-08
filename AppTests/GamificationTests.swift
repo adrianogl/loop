@@ -37,6 +37,21 @@ import WorkoutAnalysis
         ]))
     }
 
+    @Test func storeKeepsRunAnalysesAndCeilingsAsUnionLists() {
+        let store = GamificationStore(defaults: defaults())
+        let run = TrainerRun(activityId: 9, day: monday, meters: 10_000, seconds: 3_000, kind: .tempo, pauses: 0, activeOnTarget: 2, activeTotal: 3)
+
+        let seen = Date(timeIntervalSince1970: 1_800_000_000)
+        store.saveAnalyses([PlanRunAnalysis(run: run, analyzedAt: seen)])
+        store.saveCeilings([monday: PlanHeartRateCeiling(bpm: 152, seenAt: seen)])
+
+        #expect(store.analyses() == [PlanRunAnalysis(run: run, analyzedAt: seen)])
+        #expect(store.ceilings() == [monday: PlanHeartRateCeiling(bpm: 152, seenAt: seen)])
+        #expect(DeviceSyncConstants.unionKeys.isSuperset(of: [GamificationConstants.analysesDefaultsKey, GamificationConstants.ceilingsDefaultsKey]))
+        #expect(DeviceSyncConstants.trackedKeys.contains(GamificationConstants.analysesDefaultsKey))
+        #expect(DeviceSyncConstants.trackedKeys.contains(GamificationConstants.ceilingsDefaultsKey))
+    }
+
     @Test func streakDetailSaysWhatIsMissing() {
         #expect(GamificationText.streakTitle(6) == "6 semanas no plano")
         #expect(GamificationText.streakTitle(1) == "1 semana no plano")

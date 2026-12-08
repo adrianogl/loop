@@ -21,6 +21,15 @@ func makeHistory() -> TrainerHistory {
     return TrainerHistory(runs: runs, readiness: [:], predictions: [10_000: 2_460, 5_000: 1_170])
 }
 
+func withPlannedLongs(_ history: TrainerHistory, _ plan: TrainerPlan, before: Day) -> TrainerHistory {
+    var result = history
+    let longs = plan.workouts.filter { $0.kind == .long && $0.totalMeters > 0 && $0.day < before }
+    result.runs += longs.enumerated().map { offset, workout in
+        TrainerRun(activityId: Int64(7_000 + offset), day: workout.day, meters: workout.totalMeters, seconds: workout.totalMeters / 1_000 * 330, kind: .long, pauses: 0)
+    }
+    return result
+}
+
 func makePlan() -> TrainerPlan {
     let peak = 80_000.0
     return TrainerEngine.create(
@@ -34,7 +43,7 @@ func history(
 ) -> TrainerHistory {
     var runs: [TrainerRun] = []
     if done > 0 {
-        for (offset, workout) in plan.workouts.sorted(by: { $0.day < $1.day }).enumerated() where workout.totalMeters > 0 {
+        for (offset, workout) in plan.workouts.sorted(by: { $0.day < $1.day }).enumerated() where workout.totalMeters > 0 && workout.kind != .optionalEasy {
             let meters = workout.totalMeters * done
             let pace = workout.paceLow ?? plan.paces.easy
             let seconds = workout.kind == .race ? raceSeconds ?? meters / 1_000 * pace : meters / 1_000 * pace

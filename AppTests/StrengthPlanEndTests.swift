@@ -157,11 +157,15 @@ import TrainingCore
         #expect(await scheduler.scheduled[StrengthPlanEndConstants.notificationId]?.text.hasPrefix("Foram 1 de 2") == true)
     }
 
-    @Test func counts_only_plan_weekdays_within_validity() async {
+    @Test func counts_any_day_of_the_plan_week_within_validity() async {
         let scheduler = FakeNotificationScheduler()
-        let outside = [start.adding(days: 1), start.adding(days: -7), start.adding(days: 7)]
+        let outside = [start.adding(days: -7), start.adding(days: 7)]
         _ = await StrengthPlanEndNotifier.check(
-            plan: plan(), history: history(outside + [start]), now: date(start, hour: 9), calendar: calendar, scheduler: scheduler
+            plan: plan(), history: history(outside + [start, start.adding(days: 1)]), now: date(start, hour: 9), calendar: calendar, scheduler: scheduler
+        )
+        #expect(await scheduler.scheduled[StrengthPlanEndConstants.notificationId]?.text.hasPrefix("Foram 2 de 2") == true)
+        _ = await StrengthPlanEndNotifier.check(
+            plan: plan(), history: history(outside + [start.adding(days: 1)]), now: date(start, hour: 9), calendar: calendar, scheduler: scheduler
         )
         #expect(await scheduler.scheduled[StrengthPlanEndConstants.notificationId]?.text.hasPrefix("Foram 1 de 2") == true)
     }

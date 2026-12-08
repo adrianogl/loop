@@ -10,9 +10,9 @@ extension TrainerEngine {
         let end = week.start.adding(days: C.daysPerWeek - 1)
         let workouts = plan.workouts.filter { days.contains($0.day) }
         let doneMeters = history.runs.filter { days.contains($0.day) }.reduce(0.0) { $0 + $1.meters }
-        let plannedMeters = workouts.isEmpty ? week.plannedMeters : workouts.reduce(0.0) { $0 + $1.totalMeters }
+        let plannedMeters = workouts.isEmpty ? week.plannedMeters : workouts.filter { $0.kind != .optionalEasy }.reduce(0.0) { $0 + $1.totalMeters }
         let quality = workouts.filter { $0.kind == .threshold || $0.kind == .vo2max }
-        let onTarget = quality.filter { status(of: $0, history: history, today: end).status == .done }.count
+        let onTarget = quality.filter { status(of: $0, history: history, today: end, plan: plan).status == .done }.count
         let long = workouts.first { $0.kind == .long }
         let prediction = predictionChange(plan: plan, history: history, week: week)
         return TrainerScoreboard(
@@ -32,9 +32,8 @@ extension TrainerEngine {
     }
 
     static func longClosed(_ workout: TrainerWorkout, plan: TrainerPlan, history: TrainerHistory, today: Day) -> Bool {
-        guard let run = status(of: workout, history: history, today: today).run else { return false }
-        guard run.meters >= workout.totalMeters * C.doneShare, (run.pauses ?? 0) <= plannedPauses(of: workout) else { return false }
-        return !(plan.longMode == .blocks && run.fadeKm != nil)
+        guard let run = status(of: workout, history: history, today: today, plan: plan).run else { return false }
+        return longMiss(workout, run: run, plan: plan).closed
     }
 
     private static func predictionChange(plan: TrainerPlan, history: TrainerHistory, week: TrainerWeek) -> (meters: Double, seconds: Double)? {

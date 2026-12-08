@@ -1018,7 +1018,7 @@ import TrainingCore
             return copy
         }
         if let override = claudeOverride(on: workout.day) {
-            let done = history.strength.contains { $0.day == workout.day }
+            let done = history.strength.contains { $0.day == workout.day && $0.counts }
             lines = [TrainerStrengthLine(id: override.id, name: override.name, isDone: done, source: .trainer, isClaude: true)]
         }
         return TrainerDayRow(

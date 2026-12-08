@@ -77,7 +77,8 @@ public enum PlanBadges {
         var milestones = stride(from: C.longFirstKm, through: maxKm, by: C.longStepKm).filter { $0 > minKm }
         if milestones.isEmpty { milestones = [maxKm] }
         let longDays = Set(longs.map(\.day))
-        let candidates = runs.filter { $0.kind == .long || longDays.contains($0.day) }.sorted { $0.day < $1.day }
+        let combined = longDays.compactMap { TrainerEngine.dayRun(runs, on: $0) }
+        let candidates = (runs.filter { $0.kind == .long && !longDays.contains($0.day) } + combined).sorted { $0.day < $1.day }
         let bestKm = Int(((candidates.map(\.meters).max() ?? 0) / C.metersPerKilometer).rounded(.down))
         return milestones.map { km in
             let meters = Double(km) * C.metersPerKilometer * C.longReachShare
@@ -103,7 +104,7 @@ public enum PlanBadges {
                     .filter { $0.kind == dayKind && phaseOf[$0.day.isoWeekStart] == phase }
                     .sorted { $0.day < $1.day }
                 guard let lastWorkout = workouts.last else { continue }
-                let outcomes = workouts.map { TrainerEngine.status(of: $0, history: history, today: today) }
+                let outcomes = workouts.map { TrainerEngine.status(of: $0, history: history, today: today, plan: plan) }
                 let onTarget = outcomes.filter { $0.status == .done }.count
                 let failed = outcomes.contains { ![.done, .planned, .today].contains($0.status) }
                 let badgeId = id(kind, phase.rawValue)
@@ -131,7 +132,7 @@ public enum PlanBadges {
             let title = T.strength(milestone)
             let earned = upToDate.count >= milestone ? upToDate[milestone - 1] : nil
             let activity = earned.flatMap { week in
-                history.strength.filter { $0.day >= week.start && $0.day <= week.start.adding(days: PlanStreakConstants.daysPerWeek - 1) }.max { $0.day < $1.day }
+                history.strength.filter { $0.counts && $0.day >= week.start && $0.day <= week.start.adding(days: PlanStreakConstants.daysPerWeek - 1) }.max { $0.day < $1.day }
             }
             return PlanBadge(
                 id: badgeId, kind: .strength, title: title,

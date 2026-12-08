@@ -274,7 +274,7 @@ import WorkoutAnalysis
     @Test func recalculatingAfterAGoodWeekKeepsTheRotation() {
         let created = plan(peak: 80_000)
         let nextMonday = monday.adding(days: 7)
-        let adjusted = TrainerEngine.adjust(created, history: history(), today: nextMonday, now: now, trigger: .weekEnded(1))
+        let adjusted = TrainerEngine.adjust(created, history: withPlannedLongs(history(), created, before: nextMonday), today: nextMonday, now: now, trigger: .weekEnded(1))
 
         #expect(adjusted.weeks == created.weeks)
         #expect(adjusted.workouts.filter { $0.day >= nextMonday } == created.workouts.filter { $0.day >= nextMonday })

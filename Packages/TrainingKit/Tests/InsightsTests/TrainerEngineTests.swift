@@ -37,6 +37,10 @@ import WorkoutAnalysis
         return TrainerHistory(runs: runs + extra, readiness: readiness, predictions: [10_000: 2_580, 5_000: 1_230])
     }
 
+    private func doneLongs(_ plan: TrainerPlan, before: Day) -> [TrainerRun] {
+        withPlannedLongs(TrainerHistory(runs: []), plan, before: before).runs
+    }
+
     private func createPlan(
         history: TrainerHistory? = nil, strength: [TrainerStrengthSession] = [], target: TrainerTarget? = nil,
         startMeters: Double? = nil, peakMeters: Double? = nil
@@ -738,8 +742,8 @@ import WorkoutAnalysis
     @Test func lowReadinessWeekAloneKeepsTheNextWeekVolume() {
         let plan = createPlan()
         let days = (0..<7).map { monday.adding(days: $0) }
-        let history = baseHistory(readiness: Dictionary(uniqueKeysWithValues: days.map { ($0, 50) }))
         let nextMonday = monday.adding(days: 7)
+        let history = baseHistory(extra: doneLongs(plan, before: nextMonday), readiness: Dictionary(uniqueKeysWithValues: days.map { ($0, 50) }))
 
         let adjusted = TrainerEngine.adjust(plan, history: history, today: nextMonday, now: now, trigger: .weekEnded(1))
 
@@ -751,15 +755,16 @@ import WorkoutAnalysis
         let plan = createPlan()
         let nextMonday = monday.adding(days: 7)
 
-        let triggers = TrainerEngine.pendingTriggers(plan, history: baseHistory(), today: nextMonday)
+        let history = baseHistory(extra: doneLongs(plan, before: nextMonday))
+        let triggers = TrainerEngine.pendingTriggers(plan, history: history, today: nextMonday)
         #expect(triggers == [.weekEnded(1)])
 
-        let adjusted = TrainerEngine.adjust(plan, history: baseHistory(), today: nextMonday, now: now, trigger: .weekEnded(1))
+        let adjusted = TrainerEngine.adjust(plan, history: history, today: nextMonday, now: now, trigger: .weekEnded(1))
 
         #expect(adjusted.weeks == plan.weeks)
         #expect(adjusted.versions.last?.summary.contains("segue o esqueleto") == true)
         #expect(adjusted.versions.last?.changes.contains { $0.kind == .newWeek } == false)
-        #expect(TrainerEngine.pendingTriggers(adjusted, history: baseHistory(), today: nextMonday).isEmpty)
+        #expect(TrainerEngine.pendingTriggers(adjusted, history: history, today: nextMonday).isEmpty)
     }
 
     @Test func travelMovesQualityBeforeAndTurnsTheLongRunIntoAnEasyRun() throws {

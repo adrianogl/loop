@@ -28,7 +28,7 @@ enum StrengthPlanEndNotifier {
             await scheduler.cancel(id: C.notificationId)
             return nil
         }
-        let lastDone = history.strength.contains { $0.day == last }
+        let lastDone = history.strength.contains { $0.day == last && $0.counts }
         let ended = lastDone ? persisted(plan, at: now, save: save) : nil
         if lastDone && ended == nil { return nil }
         await scheduler.schedule(
@@ -40,7 +40,7 @@ enum StrengthPlanEndNotifier {
     }
 
     private static func completed(_ plan: StrengthPlan, history: TrainerHistory) -> Int {
-        plan.doneCount(doneDays: Set(history.strength.map(\.day)))
+        plan.doneCount(doneDays: history.strengthDoneDays)
     }
 
     private static func persisted(_ plan: StrengthPlan, at now: Date, save: @Sendable (StrengthPlan) throws -> Void) -> StrengthPlan? {

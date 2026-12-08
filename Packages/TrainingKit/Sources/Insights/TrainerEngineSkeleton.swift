@@ -155,7 +155,7 @@ extension TrainerEngine {
                 long = roundKilometers(state.long * C.recoveryLongShare)
                 stage = max(0, state.stage - 1)
             } else if phase == .general {
-                if first, let scale = adjustment.volumeScale { state.volume = roundKilometers(state.volume * scale) }
+                if let scale = adjustment.fatigueWeeks[start] { state.volume = roundKilometers(state.volume * scale) }
                 if first, let cap = adjustment.longCap { state.long = min(state.long, cap) }
                 state.returning = false
                 holdPending = false
@@ -167,7 +167,7 @@ extension TrainerEngine {
                 if !state.started {
                     state.started = true
                     state.weeksAtStage = 1
-                } else if first, let scale = adjustment.volumeScale {
+                } else if let scale = adjustment.fatigueWeeks[start] {
                     state.volume = roundKilometers(state.volume * scale)
                     state.weeksAtStage = min(C.stagesAtLevel, state.weeksAtStage + 1)
                     holdPending = false
@@ -198,10 +198,10 @@ extension TrainerEngine {
                 long = state.long
                 stage = state.stage
             }
-            if first && (phase == .taper || recovery) {
-                if early == nil, let scale = adjustment.volumeScale { volume = roundKilometers(volume * scale) }
-                if let cap = adjustment.longCap { long = min(long, cap) }
+            if phase == .taper || recovery, early == nil, let scale = adjustment.fatigueWeeks[start] {
+                volume = roundKilometers(volume * scale)
             }
+            if first && (phase == .taper || recovery), let cap = adjustment.longCap { long = min(long, cap) }
             let calm = !recovery && phase != .taper && context.calmWeeks.contains(start)
             let base = calm ? volume : nil
             if calm { volume = roundKilometers(volume * C.signalCalmScale) }

@@ -48,7 +48,7 @@ struct TrainerSkeletonState {
 struct TrainerSkeletonAdjustment {
     var holdProgression = false
     var longCap: Double?
-    var volumeScale: Double?
+    var fatigueWeeks: [Day: Double] = [:]
     var heldLongs: [Day: Double] = [:]
 }
 
@@ -66,6 +66,9 @@ struct TrainerFindings {
     var longFailed = false
     var longReduced = false
     var longPaused = false
+    var longFaded = false
+    var longSkipped = false
+    var skipResolved: Day?
     var misses: [TrainerQualityMiss] = []
     var fatigue = false
     var signals: [TrainerSignal] = []
@@ -146,6 +149,14 @@ struct TrainerLongPlan: Equatable {
     var stage = 1
     var streak = 0
     var misses = 0
+}
+
+struct TrainerLongMiss: Equatable {
+    var short: Bool
+    var paused: Bool
+    var fadeKm: Int?
+
+    var closed: Bool { !short && !paused && fadeKm == nil }
 }
 
 struct TrainerLongOutcome {

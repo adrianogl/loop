@@ -20,11 +20,11 @@ extension TrainerEngine {
         let review = TrainerCycleReview(
             first: first, last: last, endedEarly: window.endedEarly,
             weeks: weeks.compactMap { cycleWeek($0, plan: plan, history: history) },
-            long: cycleCount(longs, history: history, today: reference),
-            threshold: cycleCount(workouts.filter { $0.kind == .threshold }, history: history, today: reference),
-            vo2: cycleCount(workouts.filter { $0.kind == .vo2max }, history: history, today: reference),
-            mediumLong: cycleCount(workouts.filter { $0.variant == .mediumLong }, history: history, today: reference),
-            longestLongMeters: longs.compactMap { status(of: $0, history: history, today: reference).run?.meters }.max(),
+            long: cycleCount(longs, plan: plan, history: history, today: reference),
+            threshold: cycleCount(workouts.filter { $0.kind == .threshold }, plan: plan, history: history, today: reference),
+            vo2: cycleCount(workouts.filter { $0.kind == .vo2max }, plan: plan, history: history, today: reference),
+            mediumLong: cycleCount(workouts.filter { $0.variant == .mediumLong }, plan: plan, history: history, today: reference),
+            longestLongMeters: longs.compactMap { status(of: $0, history: history, today: reference, plan: plan).run?.meters }.max(),
             longestLongPlannedMeters: longs.map(\.totalMeters).max(),
             readinessFirst: averageReadiness(weeks.prefix(C.cycleReadinessWeeks), history: history),
             readinessLast: averageReadiness(weeks.suffix(C.cycleReadinessWeeks), history: history),
@@ -142,8 +142,8 @@ extension TrainerEngine {
         }
     }
 
-    private static func cycleCount(_ workouts: [TrainerWorkout], history: TrainerHistory, today: Day) -> TrainerCycleCount {
-        let done = workouts.filter { status(of: $0, history: history, today: today).status == .done }.count
+    private static func cycleCount(_ workouts: [TrainerWorkout], plan: TrainerPlan, history: TrainerHistory, today: Day) -> TrainerCycleCount {
+        let done = workouts.filter { status(of: $0, history: history, today: today, plan: plan).status == .done }.count
         return TrainerCycleCount(done: done, total: workouts.count)
     }
 

@@ -158,14 +158,15 @@ extension TrainerEngine {
         var outcome = TrainerLongOutcome(long: long)
         guard long.mode == .blocks else { return outcome }
         for workout in workouts.sorted(by: { $0.day < $1.day }) where workout.kind == .long {
-            guard let run = history.runs.filter({ $0.day == workout.day }).max(by: { $0.meters < $1.meters }),
+            guard let run = matchedRun(for: workout, plan: plan, history: history, today: workout.day.isoWeekStart.adding(days: C.daysPerWeek - 1)),
                   !plan.processedActivityIds.contains(run.activityId),
                   let week = plan.weeks.first(where: { $0.start == workout.day.isoWeekStart }),
                   !week.isRecovery, week.phase != .taper else { continue }
+            let miss = longMiss(workout, run: run, plan: plan)
             var reasons: [String] = []
-            if run.meters < workout.totalMeters * C.doneShare { reasons.append(T.longMissShort) }
-            if (run.pauses ?? 0) > plannedPauses(of: workout) { reasons.append(T.longMissPauses) }
-            if let fade = run.fadeKm { reasons.append(T.longMissFade(fade)) }
+            if miss.short { reasons.append(T.longMissShort) }
+            if miss.paused { reasons.append(T.longMissPauses) }
+            if let fade = miss.fadeKm { reasons.append(T.longMissFade(fade)) }
             let before = long.stage
             if reasons.isEmpty {
                 long.streak = min(long.streak + 1, C.longStageAdvanceStreak)

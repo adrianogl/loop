@@ -1,5 +1,6 @@
 import Foundation
 import Insights
+import TrainingCore
 
 struct GamificationStore: @unchecked Sendable {
     var defaults: UserDefaults = AccountScope.current.defaults
@@ -37,6 +38,26 @@ struct GamificationStore: @unchecked Sendable {
     func saveChallenges(_ keys: Set<String>) {
         guard keys != challenges() else { return }
         defaults.set(keys.sorted(), forKey: C.challengesDefaultsKey)
+    }
+
+    func analyses() -> [PlanRunAnalysis] {
+        PlanRunAnalyses.decoded(strings(C.analysesDefaultsKey))
+    }
+
+    func saveAnalyses(_ items: [PlanRunAnalysis]) {
+        let values = PlanRunAnalyses.encoded(items)
+        guard values != strings(C.analysesDefaultsKey) else { return }
+        defaults.set(values, forKey: C.analysesDefaultsKey)
+    }
+
+    func ceilings() -> [Day: PlanHeartRateCeiling] {
+        PlanRunAnalyses.ceilings(strings(C.ceilingsDefaultsKey))
+    }
+
+    func saveCeilings(_ ceilings: [Day: PlanHeartRateCeiling]) {
+        let values = PlanRunAnalyses.ceilingEntries(ceilings)
+        guard values != strings(C.ceilingsDefaultsKey) else { return }
+        defaults.set(values, forKey: C.ceilingsDefaultsKey)
     }
 
     private func strings(_ key: String) -> [String] {

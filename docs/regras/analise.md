@@ -367,16 +367,18 @@ A semana aqui é a do plano (segunda a domingo, `TrainerWeek.start`), a mesma do
 
 | Regra | Valor | Constante |
 | --- | --- | --- |
-| Volume | corrida da semana ≥ 80% do planejado (soma dos treinos da semana, ou `plannedMeters` sem treinos) | `PlanStreakConstants.volumeShare` |
-| Treinos fortes | todos no alvo: limiar e VO2 (inclui pace-alvo e ritmo de prova, que são desses tipos) com status feito, como no placar de "fortes no alvo"; longão fechado (`longClosed`: ≥ 90% sem pausa além das planejadas e, em blocos, sem queda) | `TrainerEngine.status`, `TrainerEngine.longClosed` |
-| Força | atividades de força em dias distintos da semana ≥ metade das sessões planejadas (arredondado para cima). Sessão do MFIT conta sempre; sessão do treinador só nos dias em que o plano de força está ativo (`StrengthPlan.isActive(on:)`). Vale também para a parte de força da nota, o selo de força e o "falta força" | `PlanStreakConstants.strengthShare`, `PlanStrengthSchedule` |
+| Volume | corrida da semana ≥ 80% do planejado (soma dos treinos da semana sem a rodagem opcional, que pode ser pulada; ou `plannedMeters` sem treinos) | `PlanStreakConstants.volumeShare` |
+| Treinos fortes | todos no alvo: limiar e VO2 (inclui pace-alvo e ritmo de prova, que são desses tipos) com status feito, como no placar de "fortes no alvo"; longão fechado (`longClosed`: ≥ 90% sem pausa além das planejadas e, em blocos, sem queda, o mesmo critério do motor). A corrida de cada treino é a do motor: atividades do dia somadas e, sem corrida no dia, a do mesmo tipo feita em dia de folga ou rodagem da mesma semana (ver "Corrida do treino" em `prescricao.md`) | `TrainerEngine.status`, `TrainerEngine.longClosed` |
+| Força | atividades de força de pelo menos 10 min em dias distintos da semana ≥ metade das sessões planejadas (arredondado para cima). Sessão do MFIT conta sempre; sessão do treinador só nos dias em que o plano de força está ativo (`StrengthPlan.isActive(on:)`). Vale também para a parte de força da nota, o selo de força e o "falta força" | `PlanStreakConstants.strengthShare`, `PlanStrengthSchedule` |
 | Semana leve e folga | contam igual, cada uma contra o próprio planejado | — |
 | Sem plano ativo | a semana não entra no histórico: pausa a sequência, não zera nem soma | — |
 | Plano encerrado no meio da semana | a semana avalia só os dias até o encerramento (`endedOn`, ou a data da prova), como `activeWorkouts`, e fecha no dia seguinte. Sem treino nesses dias, a semana não entra no histórico | `PlanStreak.lastActiveDay` |
 
-Só semanas fechadas entram na sequência. Sequência atual: semanas no plano seguidas a partir da última fechada; uma semana do plano que não conta zera. Recorde: a maior sequência do histórico. A semana em andamento aparece como volta aberta no card do Hoje, com o que falta para fechar: longão, treinos fortes pendentes, sessões de força até a metade e km que os treinos restantes não cobrem.
+Só semanas fechadas entram na sequência. Sequência atual: semanas no plano seguidas a partir da última fechada; uma semana do plano que não conta zera. Recorde: a maior sequência do histórico. A semana em andamento aparece como volta aberta no card do Hoje, com o que falta para fechar: longão (o de sábado sem corrida continua pendente no domingo, porque pode ser feito no domingo), treinos fortes pendentes, sessões de força até a metade e km que os treinos restantes não cobrem.
 
 O histórico de semanas fica salvo por conta (`gamification.weeks`, sincronizado entre aparelhos pela união das preferências). Quando a mesma semana tem dois resultados, vale o melhor: conta se algum contou, e a nota maior.
+
+O app só analisa a fundo (pausas, queda de pace, blocos no alvo) as corridas dos últimos 28 dias. Para a semana não mudar sozinha depois disso, a gamificação guarda a análise de cada corrida do plano enquanto ela está nessa janela (`gamification.analyses`, por atividade, `PlanRunAnalyses.frozen`) e usa a guardada depois. Corrida que chega atrasada entra na próxima abertura, ainda dentro da janela. Cada análise guarda quando foi feita (`analyzedAt`); a análise nova só substitui a guardada quando o resultado muda e não tem menos campos preenchidos, para um aparelho sem a análise completa não apagar a do outro. O teto da Z2 do desafio também fica guardado por semana (`gamification.ceilings`, com a hora em que foi visto): a semana atual usa o teto de hoje, e a semana que fechou fica com o último teto que viu. Semana sem teto guardado usa o atual. As duas listas sincronizam pela união, como o resto da gamificação, e descartam o que é de antes do plano. Com duas versões da mesma corrida ou da mesma semana vindas de aparelhos diferentes, vale a mais recente, e os dois aparelhos gravam a mesma lista.
 
 ### Nota da semana
 
@@ -426,7 +428,7 @@ Um por vez, só com plano ativo, e sempre sobre treinos que já estão no plano:
 | --- | --- | --- |
 | Rodagens em Z2 | rodagens com FC média acima do teto da Z2 (precisa das zonas por limiar) | cada rodagem planejada com FC média até o teto |
 | Tiros no alvo | treinos com blocos ativos fora da faixa de pace | cada limiar e VO2 com status feito |
-| Longão inteiro | longões do plano que não fecharam (curtos ou com pausa) | o longão da semana fechado |
+| Longão inteiro | longões do plano que não fecharam (abaixo de 90%, com pausa ou, em blocos, com queda) | o longão da semana fechado |
 
 Escolha: o erro com mais ocorrências (empate: maior proporção) entre os tipos que têm treino planejado na fase. Sem erro, sem desafio. A semana fecha no domingo e não acumula. Quando uma semana fechada tem todas as marcas, o desafio está cumprido e o próximo é escolhido com as 4 semanas antes da semana seguinte, sem repetir os cumpridos na fase. Ao mudar de fase, recomeça. Os cumpridos ficam salvos por conta (`gamification.challenges`). O desafio da fase atual sai sempre do histórico, refazendo as semanas fechadas da fase a cada abertura; a lista salva não entra nessa conta, então todos os aparelhos chegam ao mesmo desafio.
 

@@ -55,7 +55,7 @@ extension TrainerEngine {
         let counted = plan.workouts
             .filter { ($0.kind == .threshold || $0.kind == .vo2max) && $0.day >= from && $0.day <= end }
             .sorted { $0.day < $1.day }
-            .map { (day: $0.day, status: status(of: $0, history: history, today: end).status) }
+            .map { (day: $0.day, status: status(of: $0, history: history, today: end, plan: plan).status) }
             .filter { $0.status == .done || $0.status == .offTarget }
         let streak = counted.suffix(C.signalPerformanceQualityStreak)
         guard let latest = streak.last, latest.day >= start else { return false }

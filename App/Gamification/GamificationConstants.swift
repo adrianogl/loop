@@ -15,6 +15,8 @@ enum GamificationConstants {
     static let weeksDefaultsKey = "gamification.weeks"
     static let badgesDefaultsKey = "gamification.badges"
     static let challengesDefaultsKey = "gamification.challenges"
+    static let analysesDefaultsKey = "gamification.analyses"
+    static let ceilingsDefaultsKey = "gamification.ceilings"
     static let noticeIdPrefix = "plan-badge-"
     static let noticeLink = "loop://evolucao"
     static let noticeRecentDays = 3

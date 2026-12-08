@@ -5,8 +5,10 @@ private typealias C = PhaseChallengeConstants
 
 public enum PhaseChallenges {
     public static func state(
-        plan: TrainerPlan, history: TrainerHistory, today: Day, heartRateCeiling: Int?, completed: Set<String>
+        plan: TrainerPlan, history: TrainerHistory, today: Day, heartRateCeiling: Int?, completed: Set<String>,
+        heartRateCeilings: [Day: Int] = [:]
     ) -> PhaseChallengeState {
+        let ceiling = { (start: Day) in heartRateCeilings[start] ?? heartRateCeiling }
         if let last = PlanStreak.lastActiveDay(plan), today > last { return PhaseChallengeState(current: nil, completed: completed) }
         let weeks = plan.weeks.sorted { $0.start < $1.start }
         guard let position = weeks.firstIndex(where: { $0.start == today.isoWeekStart }) else {
@@ -26,25 +28,25 @@ public enum PhaseChallenges {
         var anchor = weeks[first].start
         for closed in weeks[first..<position] {
             let excluded = Set(done.compactMap { key(phaseKey, $0) })
-            guard let kind = pick(available.filter { !excluded.contains($0) }, plan: plan, history: history, anchor: anchor, ceiling: heartRateCeiling) else { continue }
+            guard let kind = pick(available.filter { !excluded.contains($0) }, plan: plan, history: history, anchor: anchor, ceiling: ceiling(anchor)) else { continue }
             let end = closed.start.adding(days: C.daysPerWeek - 1)
-            let marks = ticks(kind, plan: plan, history: history, start: closed.start, statusDay: end, today: end.adding(days: 1), ceiling: heartRateCeiling)
+            let marks = ticks(kind, plan: plan, history: history, start: closed.start, statusDay: end, today: end.adding(days: 1), ceiling: ceiling(closed.start))
             if !marks.isEmpty, marks.allSatisfy({ $0.state == .done }) {
                 done.insert(phaseKey + C.keySeparator + kind.rawValue)
                 anchor = closed.start.adding(days: C.daysPerWeek)
             }
         }
         let excluded = Set(done.compactMap { key(phaseKey, $0) })
-        guard let kind = pick(available.filter { !excluded.contains($0) }, plan: plan, history: history, anchor: anchor, ceiling: heartRateCeiling) else {
+        guard let kind = pick(available.filter { !excluded.contains($0) }, plan: plan, history: history, anchor: anchor, ceiling: ceiling(anchor)) else {
             return PhaseChallengeState(current: nil, completed: completed.union(done))
         }
         let end = week.start.adding(days: C.daysPerWeek - 1)
         let current = PhaseChallenge(
             key: phaseKey + C.keySeparator + kind.rawValue, kind: kind, phase: week.phase,
-            heartRateCeiling: kind == .easyHeartRate ? heartRateCeiling : nil,
-            evidence: evidence(kind, plan: plan, history: history, anchor: anchor, ceiling: heartRateCeiling),
+            heartRateCeiling: kind == .easyHeartRate ? ceiling(week.start) : nil,
+            evidence: evidence(kind, plan: plan, history: history, anchor: anchor, ceiling: ceiling(anchor)),
             weekStart: week.start,
-            ticks: ticks(kind, plan: plan, history: history, start: week.start, statusDay: today, today: today, ceiling: heartRateCeiling),
+            ticks: ticks(kind, plan: plan, history: history, start: week.start, statusDay: today, today: today, ceiling: ceiling(week.start)),
             daysLeft: today.days(until: end) + 1
         )
         return PhaseChallengeState(current: current, completed: completed.union(done))
@@ -80,7 +82,7 @@ public enum PhaseChallenges {
         case .longComplete:
             let statusDay = anchor.adding(days: -1)
             let longs = plan.workouts.filter { $0.kind == .long && $0.day >= from && $0.day < anchor }
-                .filter { workout in history.runs.contains { $0.day == workout.day } }
+                .filter { TrainerEngine.matchedRun(for: $0, plan: plan, history: history, today: statusDay) != nil }
             let flagged = longs.filter { !TrainerEngine.longClosed($0, plan: plan, history: history, today: statusDay) }.count
             return PhaseChallengeEvidence(flagged: flagged, total: longs.count)
         }
@@ -102,7 +104,7 @@ public enum PhaseChallenges {
         _ kind: PhaseChallengeKind, plan: TrainerPlan, history: TrainerHistory, start: Day, statusDay: Day, today: Day, ceiling: Int?
     ) -> [PhaseChallengeTick] {
         workouts(kind, plan: plan, start: start).map { workout in
-            let run = history.runs.filter { $0.day == workout.day }.max { $0.meters < $1.meters }
+            let run = workout.day <= statusDay ? TrainerEngine.matchedRun(for: workout, plan: plan, history: history, today: statusDay) : nil
             let heartRate = run?.averageHeartRate.map { Int($0.rounded()) }
             guard let run, workout.day <= statusDay else {
                 let pending = workout.day > statusDay || workout.day >= today
@@ -111,7 +113,7 @@ public enum PhaseChallenges {
             let ok: Bool
             switch kind {
             case .easyHeartRate: ok = heartRate.map { $0 <= (ceiling ?? 0) } ?? false
-            case .qualityOnTarget: ok = TrainerEngine.status(of: workout, history: history, today: statusDay).status == .done
+            case .qualityOnTarget: ok = TrainerEngine.status(of: workout, history: history, today: statusDay, plan: plan).status == .done
             case .longComplete: ok = TrainerEngine.longClosed(workout, plan: plan, history: history, today: statusDay)
             }
             return PhaseChallengeTick(day: workout.day, state: ok ? .done : .failed, heartRate: heartRate, activityId: run.activityId)

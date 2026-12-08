@@ -12,7 +12,7 @@ extension TrainerModel {
     }
 
     func strengthPlanDone(_ plan: StrengthPlan) -> Int {
-        plan.doneCount(doneDays: Set(history.strength.map(\.day)))
+        plan.doneCount(doneDays: history.strengthDoneDays)
     }
 
     func strengthTargetRace() -> TrainerRaceOption? {

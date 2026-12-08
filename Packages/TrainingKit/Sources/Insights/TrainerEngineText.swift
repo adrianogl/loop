@@ -226,6 +226,10 @@ enum TrainerEngineText {
     static let editFieldPaces = "paces"
     static let editFieldOutAndBack = "ida e volta"
 
+    static func longSkipped(day: Day) -> String {
+        "O longão de \(date(day)) não foi feito. O próximo longão repete a distância, e o esqueleto atrasa uma semana."
+    }
+
     static func longFailure(_ findings: TrainerFindings, day: Day, next: Double?) -> String {
         var text: String
         if findings.longFailed {

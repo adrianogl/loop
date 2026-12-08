@@ -92,6 +92,8 @@ extension TrainerEngine {
         changes += newWeekChanges(oldEnd: oldWindow.map(\.day).max(), new: protected.workouts, weeks: freshWeeks)
         var cleared = source
         cleared.heldLongs = [:]
+        cleared.fatigueWeeks = [:]
+        cleared.skippedLongs = Dictionary(uniqueKeysWithValues: plan.skippedLongs.keys.map { ($0, $0) })
         return finish(
             cleared, weeks: freshWeeks, workouts: merged, paces: fresh.paces, processed: plan.processedActivityIds, trigger: trigger,
             now: now, summary: summary, changes: changes
@@ -131,20 +133,18 @@ extension TrainerEngine {
         case .weekEnded(let index):
             guard let week = plan.weeks.first(where: { $0.index == index }) else { return plan }
             let days = (0..<C.daysPerWeek).map { week.start.adding(days: $0) }
-            found = findings(
-                workouts: plan.workouts.filter { days.contains($0.day) }, plan: plan, history: history, today: today
-            )
-            found.signals = signals(plan: plan, history: history, week: week)
-            decision = signalDecision(plan: plan, closed: week, signals: found.signals)
+            found = findings(workouts: plan.workouts.filter { days.contains($0.day) }, week: week, plan: plan, history: history, today: today)
+            rebuildFrom = max(index + 1, plan.weeks.first { $0.start == today.isoWeekStart }?.index ?? index + 1)
+            if rebuildFrom == index + 1 {
+                found.signals = signals(plan: plan, history: history, week: week)
+                decision = signalDecision(plan: plan, closed: week, signals: found.signals)
+            }
             longScope = plan.workouts.filter { days.contains($0.day) }
-            rebuildFrom = index + 1
             processed += history.runs.filter { days.contains($0.day) }.map(\.activityId)
         case .weekRevisited(let index):
             guard let week = plan.weeks.first(where: { $0.index == index }) else { return plan }
             let days = (0..<C.daysPerWeek).map { week.start.adding(days: $0) }
-            found = findings(
-                workouts: plan.workouts.filter { days.contains($0.day) }, plan: plan, history: history, today: today
-            )
+            found = findings(workouts: plan.workouts.filter { days.contains($0.day) }, week: week, plan: plan, history: history, today: today)
             longScope = plan.workouts.filter { days.contains($0.day) }
             rebuildFrom = max(index + 1, currentIndex)
             processed += history.runs.filter { days.contains($0.day) && !processed.contains($0.activityId) }.map(\.activityId)
@@ -160,23 +160,24 @@ extension TrainerEngine {
         }
 
         let closing = closeLongBlocks(plan: plan, workouts: longScope, history: history)
-        if case .weekRevisited = trigger, !found.longFailed, !found.longPaused, found.misses.isEmpty, closing.sentences.isEmpty {
+        let longHeld = found.longFailed || found.longPaused || found.longFaded || found.longSkipped
+        if case .weekRevisited = trigger, !longHeld, found.skipResolved == nil, found.misses.isEmpty, closing.sentences.isEmpty {
             var marked = plan
             marked.processedActivityIds = processed
             return marked
         }
         var working = plan
         working.apply(closing.long)
+        if let day = found.skipResolved { working.skippedLongs[day] = nil }
         var longDetail = working.longPlan
         if longDetail.mode == .blocks { longDetail.evidence = longEvidence(history: history, plan: plan, today: today) }
 
         var adjustment = TrainerSkeletonAdjustment()
-        if found.longFailed || found.longPaused {
+        if longHeld {
             let planned = found.longPlanned ?? 0
             adjustment.holdProgression = true
             adjustment.longCap = found.longReduced ? planned - C.longReduceMeters : planned
         }
-        if found.fatigue { adjustment.volumeScale = C.fatigueScale }
         let nextStart = plan.weeks.first { $0.index == rebuildFrom }?.start
         switch decision {
         case .early(let kind):
@@ -196,7 +197,11 @@ extension TrainerEngine {
             calmWeeks: working.calmWeeks, outAndBack: plan.outAndBack
         )
         let firstStart = plan.weeks.first { $0.index == rebuildFrom }?.start ?? kept.last?.start.adding(days: C.daysPerWeek) ?? today.isoWeekStart
-        adjustment.heldLongs = plan.heldLongs.filter { $0.key >= firstStart }
+        working.fatigueWeeks = working.fatigueWeeks.filter { $0.key >= today.isoWeekStart }
+        if found.fatigue { working.fatigueWeeks[firstStart] = C.fatigueScale }
+        adjustment.fatigueWeeks = working.fatigueWeeks.filter { $0.key >= firstStart }
+        let skipCaps = skippedCaps(working)
+        adjustment.heldLongs = working.heldLongs.merging(skipCaps) { min($0, $1) }.filter { $0.key >= firstStart }
         let state = derivedState(from: kept) ?? initialState(history: history, today: today, longCap: context.longCap(at: volumes.start), volume: volumes.start)
         let sized = sizedWeeks(
             buildWeeks(context: context, firstIndex: rebuildFrom, firstStart: firstStart, state: state, adjustment: adjustment), paces: paces
@@ -206,9 +211,20 @@ extension TrainerEngine {
         ).dropFirst(kept.count))
         if let cap = adjustment.longCap, !waved.isEmpty { waved[0].longMeters = min(waved[0].longMeters, cap) }
         var rebuilt = evenLongs(longestLongs(waved, structure: plan.structure, target: plan.target, history: history, today: today, paces: paces), paces: paces, firstCap: adjustment.longCap)
-        let untouchedHolds = plan.heldLongs.filter { $0.key < firstStart && $0.key > today.isoWeekStart }
-        working.heldLongs = untouchedHolds.merging(heldLong(in: rebuilt, firstStart: firstStart, adjustment: adjustment)) { min($0, $1) }
-        for (start, cap) in working.heldLongs {
+        let untouchedHolds = working.heldLongs.filter { $0.key < firstStart && $0.key > today.isoWeekStart }
+        var ownHolds = adjustment
+        ownHolds.heldLongs = working.heldLongs.filter { $0.key >= firstStart }
+        ownHolds.holdProgression = adjustment.holdProgression && !found.longSkipped
+        working.heldLongs = untouchedHolds.merging(heldLong(in: rebuilt, firstStart: firstStart, adjustment: ownHolds)) { min($0, $1) }
+        if found.longSkipped, let day = found.longDay {
+            var skipOnly = TrainerSkeletonAdjustment()
+            skipOnly.holdProgression = true
+            skipOnly.longCap = adjustment.longCap
+            working.skippedLongs[day] = heldLong(in: rebuilt, firstStart: firstStart, adjustment: skipOnly).keys.first ?? firstStart
+        }
+        let oldestSkip = today.isoWeekStart.adding(days: -C.revisitWeeksBack * C.daysPerWeek)
+        working.skippedLongs = working.skippedLongs.filter { $0.key >= oldestSkip }
+        for (start, cap) in working.heldLongs.merging(skippedCaps(working), uniquingKeysWith: { min($0, $1) }) {
             if let at = rebuilt.firstIndex(where: { $0.start == start }) { rebuilt[at].longMeters = min(rebuilt[at].longMeters, cap) }
         }
         let skeleton = labeledVo2(kept + rebuilt, from: rebuildFrom)
@@ -238,7 +254,10 @@ extension TrainerEngine {
         var reasons = TrainerChangeReasons()
         reasons.requests = requests.map { $0.from...end(of: $0).adding(days: C.returnSearchDays) }
         var sentences: [String] = []
-        if found.longFailed || found.longPaused, let day = found.longDay {
+        if found.longSkipped, let day = found.longDay {
+            reasons.long = T.longSkipped(day: day)
+            sentences.append(reasons.long ?? "")
+        } else if found.longFailed || found.longPaused, let day = found.longDay {
             let next = rebuilt.first?.longMeters
             reasons.long = T.longFailure(found, day: day, next: next)
             sentences.append(reasons.long ?? "")
@@ -252,7 +271,7 @@ extension TrainerEngine {
         }
         if trigger == .strengthChanged { sentences.append(T.strengthSummary) }
         sentences += closing.sentences
-        if !closing.changes.isEmpty { reasons.long = closing.sentences.last }
+        if !closing.changes.isEmpty || (found.longFaded && reasons.long == nil) { reasons.long = closing.sentences.last }
         var longModeChange: TrainerChange?
         if trigger == .longModeChanged {
             let meters = currentLongMeters(weeks, today: today)
@@ -290,13 +309,13 @@ extension TrainerEngine {
             sentences = [T.requestSummary(request, until: end(of: request))]
         }
         if sentences.isEmpty {
-            sentences = [weekEndedText(trigger) ?? ""]
+            sentences = [weekEndedText(trigger) ?? T.skeletonFallback]
         }
         let summary = sentences.prefix(2).joined(separator: " ")
 
         let oldWindow = plan.workouts.filter { $0.day >= today }
         var changes = groupingDistant(workoutChanges(old: oldWindow, new: window, reasons: reasons), today: today, weeks: weeks)
-        let held = adjustment.holdProgression || adjustment.volumeScale != nil || decision != nil
+        let held = adjustment.holdProgression || found.fatigue || decision != nil
         if let change = skeletonChange(old: plan.weeks, new: weeks, reasons: reasons, held: held) { changes.insert(change, at: 0) }
         changes += closing.changes
         changes += protected.notices
@@ -323,6 +342,15 @@ extension TrainerEngine {
         let kept = workouts.filter { $0.day < cut } + plan.workouts.filter { $0.day >= cut && $0.day < frozenEnd }
             + workouts.filter { $0.day >= frozenEnd }
         return (near + frozen + added, kept)
+    }
+
+    private static func skippedCaps(_ plan: TrainerPlan) -> [Day: Double] {
+        var caps: [Day: Double] = [:]
+        for (day, week) in plan.skippedLongs where week != day {
+            guard let long = plan.workouts.first(where: { $0.day == day && $0.kind == .long }) else { continue }
+            caps[week] = min(caps[week] ?? long.totalMeters, long.totalMeters)
+        }
+        return caps
     }
 
     private static func heldLong(in weeks: [TrainerWeek], firstStart: Day, adjustment: TrainerSkeletonAdjustment) -> [Day: Double] {

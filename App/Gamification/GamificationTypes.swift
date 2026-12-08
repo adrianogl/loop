@@ -31,5 +31,6 @@ struct GamificationInput: Sendable {
     let history: TrainerHistory
     let strength: PlanStrengthSchedule
     let heartRateCeiling: Int?
+    let heartRateCeilings: [Day: Int]
     let today: Day
 }

@@ -94,6 +94,12 @@ import WorkoutAnalysis
         #expect(!history.runs.contains { $0.activityId == 3 })
     }
 
+    @Test func strengthReachesBackToAnOlderPlanStart() throws {
+        let start = Self.today.adding(days: -260)
+        let history = TrainerHistoryLoader.load(container: try Self.container(), today: Self.today, since: start)
+        #expect(history.strength.map(\.activityId) == [7, 6, 5])
+    }
+
     @Test func seriesKeepsTheDefaultWindowWithoutAPlanStart() throws {
         let history = TrainerHistoryLoader.load(container: try Self.containerWithOldEffort(), today: Self.today)
         let oldest = Self.today.weekStart.adding(days: -TrainerConstants.scoreboardWeeks * TrainerConstants.weekdayCount)

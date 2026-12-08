@@ -22,11 +22,19 @@ import WorkoutAnalysis
             snapshot = nil
             return
         }
-        let input = GamificationInput(
-            plan: plan, isActive: trainer.hasActivePlan, history: Self.merged(trainer.cycleHistory, trainer.history),
-            strength: PlanStrengthSchedule(mfit: trainer.strengthSessions.filter { $0.source == .mfit }, plan: trainer.strengthPlan), heartRateCeiling: trainer.zoneBands.first { $0.zone == 2 }?.heartRateHigh, today: trainer.currentDay
+        let today = trainer.currentDay
+        let since = plan.weeks.map(\.start).min() ?? today
+        let frozen = PlanRunAnalyses.frozen(
+            Self.merged(trainer.cycleHistory, trainer.history), stored: store.analyses(),
+            analyzedFrom: today.adding(days: -TrainerConstants.deepAnalysisDays), since: since, now: .now
         )
-        let since = plan.weeks.map(\.start).min() ?? input.today
+        let ceiling = trainer.zoneBands.first { $0.zone == 2 }?.heartRateHigh
+        let ceilings = PlanRunAnalyses.recording(store.ceilings(), current: ceiling, week: today.isoWeekStart, since: since, now: .now)
+        let input = GamificationInput(
+            plan: plan, isActive: trainer.hasActivePlan, history: frozen.history,
+            strength: PlanStrengthSchedule(mfit: trainer.strengthSessions.filter { $0.source == .mfit }, plan: trainer.strengthPlan),
+            heartRateCeiling: ceiling, heartRateCeilings: ceilings.mapValues(\.bpm), today: today
+        )
         let records = await Task.detached(priority: .utility) { Self.records(container: container, since: since) }.value
         let storedWeeks = store.weeks()
         let storedBadges = store.badges()
@@ -36,6 +44,8 @@ import WorkoutAnalysis
         }.value
         guard !Task.isCancelled else { return }
         store.saveWeeks(result.snapshot.ledger)
+        store.saveAnalyses(frozen.stored)
+        store.saveCeilings(ceilings)
         store.saveChallenges(result.challenges)
         let fresh = result.snapshot.board.map { PlanBadges.newlyEarned($0, stored: storedBadges) } ?? []
         store.addBadges(fresh)
@@ -60,7 +70,10 @@ import WorkoutAnalysis
         let ledger = PlanStreak.merged(weeks, with: results)
         let board = PlanBadges.board(plan: input.plan, history: input.history, strength: input.strength, records: records, stored: badges, today: input.today)
         let challenge = input.isActive
-            ? PhaseChallenges.state(plan: input.plan, history: input.history, today: input.today, heartRateCeiling: input.heartRateCeiling, completed: challenges)
+            ? PhaseChallenges.state(
+                plan: input.plan, history: input.history, today: input.today, heartRateCeiling: input.heartRateCeiling, completed: challenges,
+                heartRateCeilings: input.heartRateCeilings
+            )
             : nil
         let snapshot = GamificationSnapshot(
             today: input.today, isActive: input.isActive, streak: PlanStreak.summary(ledger), weeks: results, ledger: ledger,

@@ -226,6 +226,22 @@ import WorkoutAnalysis
         #expect(review.predictions.count == 2)
     }
 
+    @Test func qualityDoneOnTheNextEasyDayCountsInTheReview() throws {
+        let plan = makePlan()
+        var done = history(plan, done: 1.0)
+        let threshold = try #require(plan.workouts.sorted { $0.day < $1.day }.first { workout in
+            workout.kind == .threshold && plan.workouts.contains { $0.day == workout.day.adding(days: 1) && $0.kind == .easy }
+        })
+        let host = threshold.day.adding(days: 1)
+        let moved = try #require(done.runs.first { $0.day == threshold.day })
+        done.runs.removeAll { $0.day == threshold.day || $0.day == host }
+        done.runs.append(TrainerRun(
+            activityId: moved.activityId, day: host, meters: moved.meters, seconds: moved.seconds, kind: .tempo, pauses: 0
+        ))
+        let review = try #require(TrainerEngine.cycleReview(plan: plan, history: done, today: raceDay.adding(days: 1)))
+        #expect(review.threshold.done == review.threshold.total)
+    }
+
     private func halfPredictions(_ plan: TrainerPlan) -> TrainerHistory {
         var result = history(plan, done: 1.0)
         for (offset, week) in plan.weeks.enumerated() {

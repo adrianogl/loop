@@ -20,17 +20,18 @@ public enum PlanStreak {
         let isClosed = end < today
         let statusDay = isClosed ? end : today
         let workouts = activeWorkouts(week, plan: plan, last: last)
-        let planned = workouts.isEmpty && !isCut(week, last: last) ? week.plannedMeters : workouts.reduce(0) { $0 + $1.totalMeters }
+        let required = workouts.filter { $0.kind != .optionalEasy }
+        let planned = workouts.isEmpty && !isCut(week, last: last) ? week.plannedMeters : required.reduce(0) { $0 + $1.totalMeters }
         let runs = history.runs.filter { days.contains($0.day) }
         let done = runs.reduce(0) { $0 + $1.meters }
         let strong = strongOutcome(workouts, plan: plan, history: history, statusDay: statusDay, today: today)
         let strengthPlanned = strengthPlanned(strength, days: days)
-        let strengthDays = Set(history.strength.filter { days.contains($0.day) }.map(\.day))
+        let strengthDays = history.strengthDoneDays.filter { days.contains($0) }
         let strengthDone = min(strengthPlanned, strengthDays.count)
         let strengthNeeded = Int((Double(strengthPlanned) * C.strengthShare).rounded(.up))
         let volumeOK = planned <= 0 || done >= planned * C.volumeShare
         let counts = volumeOK && strong.missed == 0 && strong.pending == 0 && strengthDone >= strengthNeeded
-        let remaining = workouts.filter { workout in workout.day >= today && !runs.contains { $0.day == workout.day } }.reduce(0) { $0 + $1.totalMeters }
+        let remaining = required.filter { workout in workout.day >= today && !runs.contains { $0.day == workout.day } }.reduce(0) { $0 + $1.totalMeters }
         var gaps: [PlanWeekGap] = []
         if !isClosed {
             if strong.longPending { gaps.append(.long) }
@@ -136,15 +137,15 @@ public enum PlanStreak {
     private static func strongOutcome(_ workouts: [TrainerWorkout], plan: TrainerPlan, history: TrainerHistory, statusDay: Day, today: Day) -> StrongOutcome {
         var outcome = StrongOutcome()
         for workout in workouts where workout.kind == .threshold || workout.kind == .vo2max {
-            switch TrainerEngine.status(of: workout, history: history, today: statusDay).status {
+            switch TrainerEngine.status(of: workout, history: history, today: statusDay, plan: plan).status {
             case .done: outcome.onTarget += 1
             case .planned, .today: outcome.qualityPending += 1
             default: outcome.missed += 1
             }
         }
         for workout in workouts where workout.kind == .long {
-            let hasRun = history.runs.contains { $0.day == workout.day }
-            if workout.day > statusDay || (workout.day == today && !hasRun) {
+            let hasRun = TrainerEngine.matchedRun(for: workout, plan: plan, history: history, today: statusDay) != nil
+            if workout.day > statusDay || (statusDay == today && !hasRun) {
                 outcome.longPending = true
                 continue
             }

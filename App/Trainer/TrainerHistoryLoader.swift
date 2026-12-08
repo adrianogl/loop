@@ -26,7 +26,7 @@ enum TrainerHistoryLoader {
             runs: trainerRuns,
             readiness: series(daily) { $0.readinessScore },
             predictions: predictions(context: context, today: today),
-            strength: fetchStrength(context: context, today: today),
+            strength: fetchStrength(context: context, from: lower, today: today),
             predictionSeries: predictionSeries(context: context, today: today, since: since),
             hrv: series(daily) { $0.hrvLastNight },
             restingHeartRate: series(daily) { $0.restingHR },
@@ -49,8 +49,8 @@ enum TrainerHistoryLoader {
         }
     }
 
-    private nonisolated static func fetchStrength(context: ModelContext, today: Day) -> [TrainerStrengthDone] {
-        let lower = date(of: today.adding(days: -C.historyDays))
+    private nonisolated static func fetchStrength(context: ModelContext, from first: Day, today: Day) -> [TrainerStrengthDone] {
+        let lower = date(of: first)
         let upper = date(of: today.adding(days: 1))
         var descriptor = FetchDescriptor<ActivityRecord>(predicate: #Predicate { $0.start >= lower && $0.start < upper })
         descriptor.sortBy = [SortDescriptor(\.start)]

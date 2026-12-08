@@ -22,7 +22,7 @@ import TrainingCore
     }
 
     private func signalHistory(_ closed: TrainerWeek, _ signals: Set<TrainerSignal>) -> TrainerHistory {
-        var history = makeHistory()
+        var history = withPlannedLongs(makeHistory(), plan, before: closed.start.adding(days: 7))
         if signals.contains(.hrv) { history.hrv = series(closed, baseline: { $0 % 2 == 0 ? 50.0 : 70.0 }, week: 30) }
         if signals.contains(.restingHeartRate) { history.restingHeartRate = series(closed, baseline: { _ in 50 }, week: 60) }
         if signals.contains(.sleep) { history.sleepSeconds = series(closed, baseline: { _ in 28_800 }, week: 24_000) }
@@ -59,7 +59,7 @@ import TrainingCore
     }
 
     private func plain(_ index: Int) -> TrainerPlan {
-        TrainerEngine.adjust(plan, history: makeHistory(), today: week(index).start.adding(days: 7), now: now, trigger: .weekEnded(index))
+        TrainerEngine.adjust(plan, history: withPlannedLongs(makeHistory(), plan, before: week(index).start.adding(days: 7)), today: week(index).start.adding(days: 7), now: now, trigger: .weekEnded(index))
     }
 
     private func workouts(_ plan: TrainerPlan, week index: Int) -> [TrainerWorkout] {
@@ -111,13 +111,25 @@ import TrainingCore
         #expect(adjusted.weeks[2].calm == false)
     }
 
+    @Test func olderWeekClosedInBatchSkipsTheSignals() {
+        let closed = week(1)
+        let history = signalHistory(closed, [.sleep, .readiness])
+        let onTime = TrainerEngine.adjust(plan, history: history, today: week(2).start, now: now, trigger: .weekEnded(1))
+        #expect(onTime.calmWeeks == [week(2).start])
+        let late = TrainerEngine.adjust(plan, history: history, today: week(3).start, now: now, trigger: .weekEnded(1))
+        #expect(late.calmWeeks.isEmpty && late.earlyLightWeeks.isEmpty)
+        let text = TrainerEngineText.signalWeek(TrainerEngine.signals(plan: plan, history: history, week: closed), early: false)
+        #expect(onTime.versions.last?.summary.contains(text) == true)
+        #expect(late.versions.last?.summary.contains(text) == false)
+    }
+
     @Test func weekAfterTheCalmWeekKeepsThePlannedProgression() {
         let adjusted = closing(1, [.sleep, .readiness])
         let later = TrainerEngine.adjust(
-            adjusted, history: makeHistory(), today: week(3).start, now: now, trigger: .weekEnded(2)
+            adjusted, history: withPlannedLongs(makeHistory(), adjusted, before: week(3).start), today: week(3).start, now: now, trigger: .weekEnded(2)
         )
         let reference = TrainerEngine.adjust(
-            plain(1), history: makeHistory(), today: week(3).start, now: now, trigger: .weekEnded(2)
+            plain(1), history: withPlannedLongs(makeHistory(), plain(1), before: week(3).start), today: week(3).start, now: now, trigger: .weekEnded(2)
         )
         #expect(later.weeks[1].calm)
         #expect(later.weeks[1].targetMeters == adjusted.weeks[1].targetMeters)

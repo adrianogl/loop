@@ -4,6 +4,14 @@ import TrainingCore
 private typealias C = TrainerEngineConstants
 private typealias T = TrainerEngineText
 
+extension TrainerStrengthDone {
+    public var counts: Bool { seconds >= C.strengthMinimumSeconds }
+}
+
+extension TrainerHistory {
+    public var strengthDoneDays: Set<Day> { Set(strength.filter(\.counts).map(\.day)) }
+}
+
 extension TrainerEngine {
     public static func detectStrength(history: TrainerHistory, today: Day) -> [TrainerStrengthSession] {
         let since = today.adding(days: -C.strengthWindowDays)
@@ -25,7 +33,7 @@ extension TrainerEngine {
         day: Day, plan: TrainerPlan, history: TrainerHistory
     ) -> [(session: TrainerStrengthSession, done: TrainerStrengthDone?)] {
         let weekday = weekdayNumber(day)
-        let done = history.strength.first { $0.day == day }
+        let done = history.strength.first { $0.day == day && $0.counts }
         return plan.strength.filter { $0.weekday == weekday }.map { (session: $0, done: done) }
     }
 

@@ -66,7 +66,7 @@ extension TrainerModel {
     }
 
     func strengthDone(on day: Day) -> Bool {
-        history.strength.contains { $0.day == day }
+        history.strength.contains { $0.day == day && $0.counts }
     }
 
     func replacesMFIT(on day: Day) -> Bool {
@@ -98,7 +98,7 @@ extension TrainerModel {
     }
 
     func strengthTally(weekStart: Day) -> [StrengthSourceTally] {
-        StrengthTally.week(start: weekStart, sessions: strengthSessions, doneDays: Set(history.strength.map(\.day)))
+        StrengthTally.week(start: weekStart, sessions: strengthSessions, doneDays: history.strengthDoneDays)
     }
 
     func suggestedStrength() -> [TrainerStrengthSession] {

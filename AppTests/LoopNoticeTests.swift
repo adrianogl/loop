@@ -49,7 +49,8 @@ import Testing
         #expect(model.update == nil)
         #expect(!model.showsNotice)
         #expect(!model.summary.hasUpdate)
-        #expect(model.summary.latest == "1.84.0")
+        let bundled = AppVersion.bundledRelease().flatMap { AppVersion.isNewer($0.versao, than: "1.84.0") ? $0.versao_app : nil }
+        #expect(model.summary.latest == bundled ?? "1.84.0")
         #expect(await scheduler.daily[AppUpdateConstants.notificationId] == nil)
     }
 

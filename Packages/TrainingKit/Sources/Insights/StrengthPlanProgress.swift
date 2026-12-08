@@ -20,7 +20,12 @@ extension StrengthPlan {
 
     public func doneCount(doneDays: Set<Day>) -> Int {
         let weekdays = weekdays
-        return doneDays.filter { isActive(on: $0) && weekdays.contains(Self.weekday(of: $0)) }.count
+        let byWeek = Dictionary(grouping: doneDays.filter { isActive(on: $0) }) { $0.isoWeekStart }
+        return byWeek.reduce(0) { total, entry in
+            let planned = (0..<StrengthPlanConstants.daysPerWeek).map { entry.key.adding(days: $0) }
+                .filter { isActive(on: $0) && weekdays.contains(Self.weekday(of: $0)) }.count
+            return total + min(planned, entry.value.count)
+        }
     }
 
     public static func firstSessionDay(weekdays: Set<Int>, from day: Day) -> Day? {
