@@ -1,11 +1,32 @@
 {
-  "versao": "1.87.0",
-  "build": 136,
-  "versao_app": "1.87.0",
+  "versao": "1.88.0",
+  "build": 137,
+  "versao_app": "1.88.0",
   "notas": [
-    "Detalha as novidades no aviso de versão"
+    "Mostra o porquê do treino no detalhe do treino do Garmin",
+    "Ajusta o plano só no fim da semana e congela treinos distantes"
   ],
   "historico": [
+    {
+      "versao": "1.88.0",
+      "notas": [
+        "Mostra o porquê do treino no detalhe do treino do Garmin",
+        "Ajusta o plano só no fim da semana e congela treinos distantes"
+      ],
+      "novidades": [
+        {
+          "titulo": "Por que este treino no treino do relógio",
+          "detalhe": "O treino do plano que está no Garmin agora mostra, logo depois de Como fazer, o motivo do treinador e o método usado. Treino criado à mão ou vindo do MFIT continua sem esse card.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Plano mais estável",
+          "detalhe": "O treinador passa a ajustar o plano só quando a semana fecha e mexe apenas nos próximos 15 dias. Corrida que chega atrasada reavalia a semana dela, e o longão segurado depois de uma falha continua segurado mesmo com uma semana leve no meio.",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-08"
+    },
     {
       "versao": "1.87.0",
       "notas": [
@@ -67,23 +88,22 @@
       "notas": [
         "Permite excluir convite pendente, cancelado ou vencido"
       ]
+    }
+  ],
+  "novidades": [
+    {
+      "titulo": "Por que este treino no treino do relógio",
+      "detalhe": "O treino do plano que está no Garmin agora mostra, logo depois de Como fazer, o motivo do treinador e o método usado. Treino criado à mão ou vindo do MFIT continua sem esse card.",
+      "onde": "treinos"
     },
     {
-      "versao": "1.78.1",
-      "notas": [
-        "Nome legível no tema claro e abertura sempre que o app abre do zero"
-      ]
+      "titulo": "Plano mais estável",
+      "detalhe": "O treinador passa a ajustar o plano só quando a semana fecha e mexe apenas nos próximos 15 dias. Corrida que chega atrasada reavalia a semana dela, e o longão segurado depois de uma falha continua segurado mesmo com uma semana leve no meio.",
+      "onde": "treinador"
     }
   ],
   "loop": {
     "disponivel": true,
     "instalar": "https://loop.aglv.dev/instalar"
-  },
-  "novidades": [
-    {
-      "titulo": "Aviso de versão explica cada novidade",
-      "detalhe": "O cartão da versão instalada mostra o que mudou, por que importa e um botão para abrir a tela. Mais › Sobre lista as últimas versões com os detalhes.",
-      "onde": "mais/sobre"
-    }
-  ]
+  }
 }

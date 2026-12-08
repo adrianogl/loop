@@ -66,8 +66,8 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         TARGETED_DEVICE_FAMILY: "1,2"
-        MARKETING_VERSION: "1.87.0"
-        CURRENT_PROJECT_VERSION: "136"
+        MARKETING_VERSION: "1.88.0"
+        CURRENT_PROJECT_VERSION: "137"
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIconLilac AppIconPistaLight AppIconPistaDark AppIconLilacLight AppIconLilacDark"
@@ -117,8 +117,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.aglv.loop.widgets
         CODE_SIGN_ENTITLEMENTS: Widgets/TrainingWidgets.entitlements
         CODE_SIGN_STYLE: Automatic
-        MARKETING_VERSION: "1.87.0"
-        CURRENT_PROJECT_VERSION: "136"
+        MARKETING_VERSION: "1.88.0"
+        CURRENT_PROJECT_VERSION: "137"
         TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES
   AppTests:
