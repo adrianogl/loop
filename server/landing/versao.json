@@ -1,11 +1,25 @@
 {
-  "versao": "1.90.0",
-  "build": 140,
-  "versao_app": "1.90.0",
+  "versao": "1.90.1",
+  "build": 141,
+  "versao_app": "1.90.1",
   "notas": [
-    "Reorganiza os dias da semana atual arrastando os treinos"
+    "Sincroniza entre aparelhos a configuração de envio ao Garmin"
   ],
   "historico": [
+    {
+      "versao": "1.90.1",
+      "notas": [
+        "Sincroniza entre aparelhos a configuração de envio ao Garmin"
+      ],
+      "novidades": [
+        {
+          "titulo": "Envio ao Garmin sincronizado",
+          "detalhe": "As opções Enviar corrida e Enviar força passam a ser salvas na sua conta e voltam numa reinstalação ou num aparelho novo. Se o relógio parou de receber os treinos, ligue as duas de novo em Treinos › Plano.",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-09"
+    },
     {
       "versao": "1.90.0",
       "notas": [
@@ -105,19 +119,13 @@
       "notas": [
         "Comemora selo novo no rodapé do relógio"
       ]
-    },
-    {
-      "versao": "1.82.0",
-      "notas": [
-        "Adiciona sequência de semanas no plano, nota da semana, conquistas e desafio da fase"
-      ]
     }
   ],
   "novidades": [
     {
-      "titulo": "Reorganizar a semana",
-      "detalhe": "Arraste os treinos e a força entre os dias de hoje até domingo, ou tire da semana o que não vai dar para fazer. O app avisa quando dois treinos fortes ficam colados ou quando há qualidade na véspera do longão.",
-      "onde": "treinos"
+      "titulo": "Envio ao Garmin sincronizado",
+      "detalhe": "As opções Enviar corrida e Enviar força passam a ser salvas na sua conta e voltam numa reinstalação ou num aparelho novo. Se o relógio parou de receber os treinos, ligue as duas de novo em Treinos › Plano.",
+      "onde": "treinador"
     }
   ],
   "loop": {
