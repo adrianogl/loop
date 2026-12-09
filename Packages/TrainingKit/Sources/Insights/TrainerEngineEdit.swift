@@ -270,14 +270,14 @@ extension TrainerEngine {
         return blocks
     }
 
-    private static func replace(_ plan: TrainerPlan, with workouts: [TrainerWorkout], weeks: [TrainerWeek]? = nil) -> TrainerPlan {
+    static func replace(_ plan: TrainerPlan, with workouts: [TrainerWorkout], weeks: [TrainerWeek]? = nil) -> TrainerPlan {
         var result = plan
         result.workouts = workouts
         if let weeks { result.weeks = weeks }
         return result
     }
 
-    private static func weeks(of plan: TrainerPlan, adding meters: Double, on day: Day) -> [TrainerWeek] {
+    static func weeks(of plan: TrainerPlan, adding meters: Double, on day: Day) -> [TrainerWeek] {
         plan.weeks.map { week in
             guard week.start == day.isoWeekStart else { return week }
             var shifted = week
@@ -286,7 +286,7 @@ extension TrainerEngine {
         }
     }
 
-    private static func editChange(old: TrainerWorkout, new: TrainerWorkout, reason: String) -> TrainerChange {
+    static func editChange(old: TrainerWorkout, new: TrainerWorkout, reason: String) -> TrainerChange {
         TrainerChange(
             kind: .changed, day: new.day, title: changeTitle(new), before: describe(old), after: describe(new), reason: reason
         )

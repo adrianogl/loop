@@ -806,6 +806,21 @@ import TrainingCore
         markSeen()
     }
 
+    func saveReorder(_ draft: TrainerReorderDraft) async {
+        if let current = plan {
+            let next = TrainerEngine.reorderWeek(current, draft: draft, now: .now)
+            if next != current {
+                persist(next)
+                recordPlanChange(from: current, kind: .adjustPlan)
+                markSeen()
+            }
+        }
+        guard let strengthPlan else { return }
+        let updated = strengthPlan.replacingWeekMoves(draft.week, with: draft.strengthEntries)
+        guard updated != strengthPlan else { return }
+        await saveStrengthPlan(updated)
+    }
+
     func saveUndoMove(_ move: TrainerWorkoutMove) {
         guard let current = plan else { return }
         let next = TrainerEngine.undoMove(current, move, now: .now)

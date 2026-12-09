@@ -11,11 +11,12 @@ public struct StrengthPlan: Codable, Sendable, Equatable, Identifiable {
     public var createdAt: Date
     public var endedNotifiedAt: Date?
     public var migrated: Bool
+    public var weekMoves: [StrengthWeekMove]?
 
     public init(
         id: UUID = UUID(), objective: StrengthObjective, sessions: [TrainerStrengthSession], start: Day,
         validity: StrengthPlanValidity, builder: StrengthPlanBuilder, createdAt: Date = .now,
-        endedNotifiedAt: Date? = nil, migrated: Bool = false
+        endedNotifiedAt: Date? = nil, migrated: Bool = false, weekMoves: [StrengthWeekMove]? = nil
     ) {
         self.id = id
         self.objective = objective
@@ -26,6 +27,7 @@ public struct StrengthPlan: Codable, Sendable, Equatable, Identifiable {
         self.createdAt = createdAt
         self.endedNotifiedAt = endedNotifiedAt
         self.migrated = migrated
+        self.weekMoves = weekMoves
     }
 
     public var end: Day {

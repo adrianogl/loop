@@ -3,6 +3,7 @@ import Insights
 import TrainingCore
 
 enum TrainerAdjustChip: String, CaseIterable, Identifiable {
+    case reorderWeek
     case swapDay
     case postponeWorkout
     case postponeLong
@@ -29,6 +30,7 @@ enum TrainerAdjustFlow: Equatable {
     case lightWeek(Day)
     case postponeLong(Day)
     case moveWorkout(Day?)
+    case reorderWeek
     case request(TrainerRequestCategory)
     case planForm
     case chat
@@ -86,6 +88,7 @@ enum TrainerAdjustSheet: Identifiable, Equatable {
     case planForm
     case chat(String?)
     case pain
+    case reorder
 
     var id: String {
         switch self {
@@ -93,6 +96,7 @@ enum TrainerAdjustSheet: Identifiable, Equatable {
         case .planForm: "planForm"
         case .chat(let question): "chat-\(question ?? "")"
         case .pain: "pain"
+        case .reorder: "reorder"
         }
     }
 }

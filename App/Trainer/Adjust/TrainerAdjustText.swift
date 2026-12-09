@@ -34,6 +34,7 @@ enum TrainerAdjustText {
 
     static func chip(_ chip: TrainerAdjustChip) -> String {
         switch chip {
+        case .reorderWeek: "Reorganizar semana"
         case .swapDay: "Trocar dia"
         case .postponeWorkout: "Adiar treino"
         case .postponeLong: "Adiar longão"

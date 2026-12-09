@@ -198,6 +198,7 @@ struct TrainerAdjustView: View {
         case .edit(let target): TrainerEditWorkoutView(iso: target.day.iso, initialSwap: target.swap)
         case .planForm: TrainerNewPlanView(isEditing: true)
         case .pain: TrainerPainSheet()
+        case .reorder: TrainerReorderView()
         case .chat(let question):
             TrainerChatSheet(autoQuestion: question, onSwap: showSwap, onRequest: { prefill in
                 text = prefill.text
@@ -240,6 +241,9 @@ struct TrainerAdjustView: View {
             proposePostpone(start)
         case .moveWorkout(let day):
             startMove(day)
+        case .reorderWeek:
+            closesOnChange = true
+            sheet = .reorder
         case .request(let category):
             if text.isEmpty { text = TrainerConstants.shortcuts.first { $0.category == category }?.prefix ?? "" }
             focused = true

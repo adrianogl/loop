@@ -124,6 +124,8 @@ struct TrainerDayView: View {
         } else if row.run == nil, app.trainer.movableWorkout(on: row.workout.day) != nil {
             TrainerMoveCard(day: row.workout.day, today: app.trainer.currentDay) {
                 adjust = TrainerAdjustEntry(day: row.workout.day, chip: .postponeWorkout)
+            } onReorder: {
+                adjust = TrainerAdjustEntry(day: row.workout.day, chip: .reorderWeek)
             }
             .padding(.top, DSSpacing.s2)
         }

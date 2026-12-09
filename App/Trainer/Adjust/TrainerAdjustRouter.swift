@@ -11,6 +11,7 @@ enum TrainerAdjustRouter {
         case .lighterWeek: .lightWeek((focusDay ?? today).isoWeekStart)
         case .postponeLong: .postponeLong((focusDay ?? today).isoWeekStart)
         case .postponeWorkout: .moveWorkout(focusDay)
+        case .reorderWeek: .reorderWeek
         case .pain: .request(.pain)
         case .paces, .goal: .planForm
         case .ask: .chat

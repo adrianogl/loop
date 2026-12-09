@@ -99,10 +99,7 @@ public enum PlanStreak {
     static func strengthPlanned(_ schedule: PlanStrengthSchedule, days: [Day]) -> Int {
         let mfit = schedule.mfit.filter { session in days.contains { $0.isoWeekday == session.weekday } }.count
         guard let plan = schedule.plan else { return mfit }
-        let trainer = plan.sessions.filter { session in
-            session.source == .trainer && days.contains { $0.isoWeekday == session.weekday && plan.isActive(on: $0) }
-        }
-        return mfit + trainer.count
+        return mfit + days.reduce(0) { $0 + plan.sessions(on: $1).count }
     }
 
     private static func activeDays(_ week: TrainerWeek, last: Day?) -> [Day] {

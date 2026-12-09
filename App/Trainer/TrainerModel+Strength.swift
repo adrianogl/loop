@@ -16,8 +16,7 @@ extension TrainerModel {
     func trainerSessions(on day: Day) -> [TrainerStrengthSession] {
         if let override = claudeOverride(on: day) { return [override] }
         guard isStrengthPlanActive(on: day) else { return [] }
-        let weekday = day.isoWeekday
-        return strengthSessions.filter { $0.source == .trainer && $0.weekday == weekday }
+        return strengthPlan?.sessions(on: day) ?? []
     }
 
     func claudeWorkout(on day: Day) -> ClaudeStoredWorkout? {
@@ -98,7 +97,9 @@ extension TrainerModel {
     }
 
     func strengthTally(weekStart: Day) -> [StrengthSourceTally] {
-        StrengthTally.week(start: weekStart, sessions: strengthSessions, doneDays: history.strengthDoneDays)
+        let mfit = legacyStrengthSessions.filter { $0.source == .mfit }
+        let trainer = strengthPlan?.sessions(inWeekOf: weekStart) ?? []
+        return StrengthTally.week(start: weekStart, sessions: mfit + trainer, doneDays: history.strengthDoneDays)
     }
 
     func suggestedStrength() -> [TrainerStrengthSession] {
