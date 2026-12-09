@@ -1,11 +1,25 @@
 {
-  "versao": "1.89.0",
-  "build": 139,
-  "versao_app": "1.89.0",
+  "versao": "1.90.0",
+  "build": 140,
+  "versao_app": "1.90.0",
   "notas": [
-    "Mostra na semana o treino feito em outro dia"
+    "Reorganiza os dias da semana atual arrastando os treinos"
   ],
   "historico": [
+    {
+      "versao": "1.90.0",
+      "notas": [
+        "Reorganiza os dias da semana atual arrastando os treinos"
+      ],
+      "novidades": [
+        {
+          "titulo": "Reorganizar a semana",
+          "detalhe": "Arraste os treinos e a força entre os dias de hoje até domingo, ou tire da semana o que não vai dar para fazer. O app avisa quando dois treinos fortes ficam colados ou quando há qualidade na véspera do longão.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-09"
+    },
     {
       "versao": "1.89.0",
       "notas": [
@@ -97,19 +111,13 @@
       "notas": [
         "Adiciona sequência de semanas no plano, nota da semana, conquistas e desafio da fase"
       ]
-    },
-    {
-      "versao": "1.81.0",
-      "notas": [
-        "Adiciona dias do plano, horário da publicação, silêncio noturno e escolhas do mostrador"
-      ]
     }
   ],
   "novidades": [
     {
-      "titulo": "Treino feito em outro dia aparece na semana",
-      "detalhe": "Longão, limiar ou VO2 feito em outro dia da semana aparece no dia planejado com o dia em que foi feito, e o dia em que você correu diz qual treino recebeu. A rodagem desse dia fica como trocada.",
-      "onde": "treinador"
+      "titulo": "Reorganizar a semana",
+      "detalhe": "Arraste os treinos e a força entre os dias de hoje até domingo, ou tire da semana o que não vai dar para fazer. O app avisa quando dois treinos fortes ficam colados ou quando há qualidade na véspera do longão.",
+      "onde": "treinos"
     }
   ],
   "loop": {
