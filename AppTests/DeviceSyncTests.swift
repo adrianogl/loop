@@ -53,6 +53,17 @@ import Testing
         ])
     }
 
+    @Test func garminSendSettingsTravelToTheOtherDevice() throws {
+        let source = Self.defaults()
+        let settings = TrainerSendSettings(runFromTrainer: true, auto: .both, includesMFIT: false)
+        TrainerSendStore(defaults: source).save(settings)
+        let blob = try #require(PreferenceSyncStore(defaults: source, now: { Self.stamp }).pendingBlobs().first)
+        let target = Self.defaults()
+
+        #expect(PreferenceSyncStore(defaults: target, now: { Self.stamp }).apply(blob))
+        #expect(TrainerSendStore(defaults: target).settings() == settings)
+    }
+
     @Test func chatsFromTwoDevicesKeepEveryMessage() {
         let first = ChatMessage(role: .user, text: "Como foi o treino?", date: Self.stamp)
         let second = ChatMessage(role: .assistant, text: "Bom.", date: Self.stamp.addingTimeInterval(10))

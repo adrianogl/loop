@@ -37,6 +37,7 @@ enum DeviceSyncConstants {
         ShareConstants.templateDefaultsKey,
         ShareConstants.fieldsDefaultsKey,
         GarminZonesConstants.enabledDefaultsKey,
+        TrainerSendConstants.settingsKey,
         WeeklyPublishConstants.publishedWeekKey,
         WeeklyPublishConstants.publishMinutesKey,
         WatchFaceConstants.layoutDefaultsKey,
