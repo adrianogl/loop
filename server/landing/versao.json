@@ -1,11 +1,15 @@
 {
-  "versao": "1.90.1",
-  "build": 141,
-  "versao_app": "1.90.1",
-  "notas": [
-    "Sincroniza entre aparelhos a configuração de envio ao Garmin"
-  ],
+  "versao": "1.90.2",
+  "build": 142,
+  "versao_app": "1.90.2",
+  "notas": [],
   "historico": [
+    {
+      "versao": "1.90.2",
+      "notas": [],
+      "novidades": [],
+      "data": "2026-12-10"
+    },
     {
       "versao": "1.90.1",
       "notas": [
@@ -113,21 +117,9 @@
       "notas": [
         "Avisa no app antigo para baixar o loop"
       ]
-    },
-    {
-      "versao": "1.83.0",
-      "notas": [
-        "Comemora selo novo no rodapé do relógio"
-      ]
     }
   ],
-  "novidades": [
-    {
-      "titulo": "Envio ao Garmin sincronizado",
-      "detalhe": "As opções Enviar corrida e Enviar força passam a ser salvas na sua conta e voltam numa reinstalação ou num aparelho novo. Se o relógio parou de receber os treinos, ligue as duas de novo em Treinos › Plano.",
-      "onde": "treinador"
-    }
-  ],
+  "novidades": [],
   "loop": {
     "disponivel": true,
     "instalar": "https://loop.aglv.dev/instalar"
