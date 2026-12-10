@@ -1,4 +1,7 @@
 import Foundation
+import Synchronization
+
+private typealias C = DayConstants
 
 public struct Day: Hashable, Comparable, Codable, Sendable {
     public let year: Int
@@ -6,12 +9,23 @@ public struct Day: Hashable, Comparable, Codable, Sendable {
     public let day: Int
 
     public init(year: Int, month: Int, day: Int) {
-        let components = DateComponents(year: year, month: month, day: day)
-        let date = Day.calendar.date(from: components) ?? Date(timeIntervalSince1970: 0)
-        let normalized = Day.calendar.dateComponents([.year, .month, .day], from: date)
-        self.year = normalized.year!
-        self.month = normalized.month!
-        self.day = normalized.day!
+        let monthIndex = month - 1
+        let normalizedYear = year + Day.floorDivide(monthIndex, C.monthsPerYear)
+        let normalizedMonth = monthIndex - Day.floorDivide(monthIndex, C.monthsPerYear) * C.monthsPerYear + 1
+        self.init(dayNumber: Day.dayNumber(year: normalizedYear, month: normalizedMonth, day: 1) + day - 1)
+    }
+
+    private init(dayNumber: Int) {
+        let shifted = dayNumber + C.epochShift
+        let era = Day.floorDivide(shifted, C.daysPerEra)
+        let dayOfEra = shifted - era * C.daysPerEra
+        let yearOfEra = (dayOfEra - dayOfEra / 1460 + dayOfEra / 36524 - dayOfEra / 146_096) / 365
+        let dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
+        let marchMonth = (5 * dayOfYear + 2) / 153
+        let month = marchMonth < 10 ? marchMonth + C.marchBasedMonthOffset : marchMonth - 9
+        self.year = yearOfEra + era * C.yearsPerEra + (month <= 2 ? 1 : 0)
+        self.month = month
+        self.day = dayOfYear - (153 * marchMonth + 2) / 5 + 1
     }
 
     public init?(iso: String) {
@@ -46,20 +60,28 @@ public struct Day: Hashable, Comparable, Codable, Sendable {
     }
 
     public func adding(days: Int) -> Day {
-        let date = Day.calendar.date(byAdding: .day, value: days, to: startDate)!
-        let components = Day.calendar.dateComponents([.year, .month, .day], from: date)
-        return Day(year: components.year!, month: components.month!, day: components.day!)
+        Day(dayNumber: dayNumber + days)
     }
 
     public func days(until other: Day) -> Int {
-        Day.calendar.dateComponents([.day], from: startDate, to: other.startDate).day!
+        other.dayNumber - dayNumber
     }
 
     public static func today(in timeZone: TimeZone = .current, now: Date = .now) -> Day {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
-        let components = calendar.dateComponents([.year, .month, .day], from: now)
+        let components = calendar(in: timeZone).dateComponents([.year, .month, .day], from: now)
         return Day(year: components.year!, month: components.month!, day: components.day!)
+    }
+
+    private static let calendars = Mutex<[TimeZone: Calendar]>([:])
+
+    private static func calendar(in timeZone: TimeZone) -> Calendar {
+        calendars.withLock { cache in
+            if let cached = cache[timeZone] { return cached }
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = timeZone
+            cache[timeZone] = calendar
+            return calendar
+        }
     }
 
     public var weekStart: Day {
@@ -83,20 +105,29 @@ public struct Day: Hashable, Comparable, Codable, Sendable {
     }
 
     public var isoWeekday: Int {
-        (Day.calendar.component(.weekday, from: startDate) + 5) % 7 + 1
+        let offset = dayNumber + C.isoWeekdayOfEpoch - 1
+        return offset - Day.floorDivide(offset, C.daysPerWeek) * C.daysPerWeek + 1
     }
 
     public static func < (lhs: Day, rhs: Day) -> Bool {
         (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
     }
 
-    private var startDate: Date {
-        Day.calendar.date(from: DateComponents(year: year, month: month, day: day))!
+    private var dayNumber: Int {
+        Day.dayNumber(year: year, month: month, day: day)
     }
 
-    private static let calendar: Calendar = {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-        return calendar
-    }()
+    private static func dayNumber(year: Int, month: Int, day: Int) -> Int {
+        let marchYear = month <= 2 ? year - 1 : year
+        let era = floorDivide(marchYear, C.yearsPerEra)
+        let yearOfEra = marchYear - era * C.yearsPerEra
+        let marchMonth = month > 2 ? month - C.marchBasedMonthOffset : month + 9
+        let dayOfYear = (153 * marchMonth + 2) / 5 + day - 1
+        let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
+        return era * C.daysPerEra + dayOfEra - C.epochShift
+    }
+
+    private static func floorDivide(_ value: Int, _ divisor: Int) -> Int {
+        value >= 0 ? value / divisor : -((-value + divisor - 1) / divisor)
+    }
 }

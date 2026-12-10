@@ -13,7 +13,7 @@ CONFIG_FILE = CONFIG_DIR / "auto-install.json"
 STATE_FILE = CONFIG_DIR / "auto-install-state.json"
 LOG_FILE = CONFIG_DIR / "auto-install.log"
 PROFILES_DIR = Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles"
-APP_PATH = "DerivedData/Build/Products/Debug-iphoneos/loop.app"
+APP_PATH = "DerivedData/Build/Products/Release-iphoneos/loop.app"
 BUNDLE_PREFIX = "dev.aglv.loop"
 BUNDLE_ID = BUNDLE_PREFIX
 REINSTALL_DAYS = 2
@@ -115,9 +115,9 @@ def build(config):
     generated = run([config.get("xcodegen", "/opt/homebrew/bin/xcodegen"), "generate", "--spec", "project.yml", "--project", ".", "--quiet"], cwd=worktree)
     if generated.returncode != 0:
         return None, generated.stderr.strip()
-    run(["rm", "-rf", "DerivedData/Build/Products/Debug-iphoneos"], cwd=worktree)
+    run(["rm", "-rf", "DerivedData/Build/Products/Release-iphoneos"], cwd=worktree)
     built = run([
-        "xcodebuild", "-project", "loop.xcodeproj", "-scheme", "loop", "-destination", "generic/platform=iOS",
+        "xcodebuild", "-project", "loop.xcodeproj", "-scheme", "loop", "-configuration", "Release", "-destination", "generic/platform=iOS",
         "-derivedDataPath", "DerivedData", f"DEVELOPMENT_TEAM={config['team']}", "-allowProvisioningUpdates", "build",
     ], cwd=worktree)
     if built.returncode != 0 or "BUILD SUCCEEDED" not in built.stdout:

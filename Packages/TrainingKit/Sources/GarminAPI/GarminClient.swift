@@ -76,7 +76,11 @@ public struct GarminClient: GarminDataSource {
     }
 
     public func fitArchive(activityId: Int64) async throws -> Data {
-        try await get(path: "\(GarminEndpoints.fitDownloadPathPrefix)/\(activityId)", accept: "*/*")
+        try await get(
+            path: "\(GarminEndpoints.fitDownloadPathPrefix)/\(activityId)",
+            accept: "*/*",
+            timeout: GarminEndpoints.fitDownloadTimeoutSeconds
+        )
     }
 
     private func ranged<T>(
@@ -116,7 +120,7 @@ public struct GarminClient: GarminDataSource {
         return values
     }
 
-    private func get(path: String, query: [(String, String)] = [], accept: String = "application/json") async throws -> Data {
+    private func get(path: String, query: [(String, String)] = [], accept: String = "application/json", timeout: TimeInterval? = nil) async throws -> Data {
         var components = URLComponents(url: baseURL.appending(path: path), resolvingAgainstBaseURL: false)!
         if !query.isEmpty {
             components.queryItems = query.map { URLQueryItem(name: $0.0, value: $0.1) }
@@ -127,6 +131,7 @@ public struct GarminClient: GarminDataSource {
         while true {
             var request = URLRequest(url: url)
             request.httpMethod = "GET"
+            if let timeout { request.timeoutInterval = timeout }
             request.setValue(accept, forHTTPHeaderField: "Accept")
             request.setValue("Bearer \(try await tokens.bearer())", forHTTPHeaderField: "Authorization")
             let data: Data

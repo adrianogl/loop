@@ -31,4 +31,26 @@ import Testing
         #expect(StrengthCatalogMatch.exercise(named: "Crucifixo com halteres inclinado")?.id == "FLYE/INCLINE_DUMBBELL_FLYE")
         #expect(StrengthCatalogMatch.exercise(named: "Movimento inventado") == nil)
     }
+
+    @Test func repeatedLookupGivesTheSameExercise() {
+        for name in ["Supino reto com halteres", "Cadeira abdutora", "Crucifixo com halteres inclinado", "Rosca martelo na polia"] {
+            let first = StrengthCatalogMatch.exercise(named: name)
+            #expect(StrengthCatalogMatch.exercise(named: name) == first)
+            #expect(StrengthCatalogMatch.match(name) == first)
+        }
+    }
+
+    @Test(arguments: ["Crucifixo com halteres inclinado", "Agachamento sumo com halter", "Remada alta com barra", "Elevação de quadril unilateral", "Abdominal na bola"])
+    func strictMatchesAFullCatalogScan(name: String) {
+        let plain = StrengthCatalogMatch.normalized(name)
+        let equipment = StrengthCatalogMatch.equipment(in: plain)
+        let target = StrengthCatalogMatch.words(plain)
+        let scanned = StrengthCatalog.all.filter { candidate in
+            let other = StrengthCatalogMatch.normalized(candidate.name)
+            let otherWords = StrengthCatalogMatch.words(other)
+            return target.isSubset(of: otherWords) && equipment.isSubset(of: StrengthCatalogMatch.equipment(in: other))
+                && otherWords.intersection(StrengthCatalogMatchConstants.modifiers).isSubset(of: target)
+        }.min { $0.name.count < $1.name.count }
+        #expect(StrengthCatalogMatch.strict(plain, equipment: equipment) == scanned)
+    }
 }

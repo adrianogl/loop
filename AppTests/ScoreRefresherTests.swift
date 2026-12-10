@@ -45,6 +45,25 @@ private actor RefreshLog {
         #expect(await log.maxRunning == 1)
     }
 
+    @Test func refreshesRequestedWhileOneIsWaitingShareThatRun() async throws {
+        let log = RefreshLog()
+        let counter = Counter()
+        let refresher = ScoreRefresher {
+            let index = await counter.next()
+            await log.start(index)
+            try? await Task.sleep(for: .milliseconds(50))
+            await log.end(index)
+            return true
+        }
+
+        refresher.refresh()
+        refresher.refresh()
+        refresher.refresh()
+        await refresher.refresh().value
+
+        #expect(await log.events == ["start 1", "end 1", "start 2", "end 2"])
+    }
+
     @Test func lastRefreshLeavesKeyOfLatestData() async throws {
         let container = try TrainingSchema.container(inMemory: true)
         let context = ModelContext(container)

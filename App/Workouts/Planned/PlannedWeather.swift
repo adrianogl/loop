@@ -20,9 +20,9 @@ enum PlannedWeather {
 
     static func forecast(day: Day, coordinate: Coordinate, session: URLSession = URLSession(configuration: .ephemeral)) async -> [HourlyWeather] {
         guard let url = url(day: day, coordinate: coordinate),
-              let (data, response) = try? await session.data(from: url),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return [] }
-        return parse(data)
+              let fetched = try? await WeatherHTTP.response(from: url, session: session),
+              fetched.status == WeatherHTTPConstants.okStatus else { return [] }
+        return parse(fetched.data)
     }
 
     static func url(day: Day, coordinate: Coordinate) -> URL? {

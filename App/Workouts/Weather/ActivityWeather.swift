@@ -41,8 +41,8 @@ enum ActivityWeather {
     }
 
     static func answer(url: URL, session: URLSession) async -> WeatherFetch {
-        guard let (data, response) = try? await session.data(from: url) else { return .unreachable }
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard let fetched = try? await WeatherHTTP.response(from: url, session: session) else { return .unreachable }
+        let (data, status) = (fetched.data, fetched.status)
         if status >= ActivityWeatherConstants.serverErrorStatus { return .unreachable }
         guard status == ActivityWeatherConstants.okStatus else { return .answered(nil) }
         return .answered(parse(data))

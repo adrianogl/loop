@@ -150,8 +150,12 @@ import TrainingCore
     @discardableResult
     func load(container: ModelContainer, client: MFITClient?, plan: TrainerPlan?, garmin: GarminAccountClient? = nil) async -> Bool {
         hasMFIT = client != nil
-        let records = Self.records(in: ModelContext(container))
-        sessions = Self.sessions(records: records, known: Array(known.values))
+        let knownBefore = Array(known.values)
+        let (records, firstSessions) = await Task.detached(priority: .userInitiated) {
+            let records = Self.records(in: ModelContext(container))
+            return (records, Self.sessions(records: records, known: knownBefore))
+        }.value
+        sessions = firstSessions
         var fetchedProgram = client == nil
         if let client {
             do {
@@ -167,9 +171,11 @@ import TrainingCore
         } else {
             program = nil
         }
+        let knownAfter = Array(known.values)
+        let refreshedSessions = await Task.detached(priority: .userInitiated) { Self.sessions(records: records, known: knownAfter) }.value
         let start = today().weekStart
         weekWorkouts = schedule.workouts(program, from: start, through: start.adding(days: 6))
-        sessions = Self.sessions(records: records, known: Array(known.values))
+        sessions = refreshedSessions
         weekDays = Self.days(start: start, plan: plan, workouts: weekWorkouts)
         warnings = StrengthWeek.legWarnings(weekDays.map { day in
             let workout = weekWorkouts.first { $0.day == day.day.iso }

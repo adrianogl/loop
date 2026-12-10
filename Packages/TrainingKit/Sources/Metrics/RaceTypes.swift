@@ -4,7 +4,7 @@ public enum EffortKind: String, Codable, Sendable {
     case race, split5k, split1k, threshold, interval
 }
 
-public struct Effort: Codable, Sendable, Equatable {
+public struct Effort: Codable, Sendable, Hashable {
     public var distance: Double
     public var seconds: Double
     public var day: Day

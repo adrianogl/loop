@@ -20,6 +20,7 @@ import UIKit
     @ObservationIgnored private let baseURL: URL
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let device: String
+    @ObservationIgnored private var refreshTask: Task<Void, Never>?
     @ObservationIgnored var legacyKey: (@MainActor () -> String?)?
     @ObservationIgnored var onSignedIn: (@MainActor (AuthUser) -> Void)?
     @ObservationIgnored var onSignedOut: (@MainActor (AccountSignOut) async -> Void)?
@@ -93,6 +94,19 @@ import UIKit
 
     func refresh() async {
         guard isSignedIn else { return }
+        if let refreshTask {
+            await refreshTask.value
+            return
+        }
+        let task = Task {
+            await self.fetchAccount()
+            self.refreshTask = nil
+        }
+        refreshTask = task
+        await task.value
+    }
+
+    private func fetchAccount() async {
         do {
             let client = client()
             let fresh = try await client.me()

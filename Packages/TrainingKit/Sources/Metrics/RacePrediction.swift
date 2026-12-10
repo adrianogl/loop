@@ -29,7 +29,7 @@ public func bestEfforts(_ efforts: [Effort], for distance: Double, on: Day) -> [
     return best.values.map(\.effort).sorted { ($1.day, $0.kind.rawValue) < ($0.day, $1.kind.rawValue) }
 }
 
-private func replaces(_ effort: Effort, predicted: Double, current: Effort, currentPredicted: Double, target: Double) -> Bool {
+func replaces(_ effort: Effort, predicted: Double, current: Effort, currentPredicted: Double, target: Double) -> Bool {
     if effort.kind == .race {
         let gap = distanceGap(effort.distance, target)
         let currentGap = distanceGap(current.distance, target)
@@ -45,7 +45,7 @@ private func distanceGap(_ distance: Double, _ target: Double) -> Double {
     abs(log(distance / target))
 }
 
-private func predictionWeight(_ effort: Effort, on: Day, target: Double) -> Double? {
+func predictionWeight(_ effort: Effort, on: Day, target: Double) -> Double? {
     guard effort.distance > 0, effort.seconds > 0 else { return nil }
     let age = Double(effort.day.days(until: on))
     let window = effort.kind == .race ? RaceConstants.raceEffortWindowDays : RaceConstants.effortWindowDays

@@ -30,7 +30,7 @@ public enum PlannedWorkouts {
         return try await withThrowingTaskGroup(of: (Int, PlannedWorkout).self) { group in
             for (index, run) in runs.enumerated() {
                 group.addTask {
-                    let data = try await client.get(GarminAccountEndpoints.workoutPathPrefix + String(run.id))
+                    let data = try await client.cachedGet(GarminAccountEndpoints.workoutPathPrefix + String(run.id), ttl: GarminReadCacheConstants.workoutDetailTTL)
                     return (index, workout(try JSONDecoder().decode(WorkoutDTO.self, from: data), day: run.day, fallbackTitle: run.title))
                 }
             }
@@ -41,11 +41,11 @@ public enum PlannedWorkouts {
     }
 
     public static func scheduledWorkoutIds(client: GarminAccountClient, from first: Day, through last: Day) async throws -> Set<Int64> {
-        workoutIds(try await calendarItems(client: client, months: months(from: first, through: last)), from: first, through: last)
+        workoutIds(try await calendarItems(client: client, months: months(from: first, through: last), fresh: true), from: first, through: last)
     }
 
     public static func scheduledWorkouts(client: GarminAccountClient, from first: Day, through last: Day) async throws -> [ScheduledWorkoutRef] {
-        scheduled(try await calendarItems(client: client, months: months(from: first, through: last)), from: first, through: last)
+        scheduled(try await calendarItems(client: client, months: months(from: first, through: last), fresh: true), from: first, through: last)
     }
 
     static func scheduled(_ items: [CalendarDTO.Item], from first: Day, through last: Day) -> [ScheduledWorkoutRef] {
@@ -79,11 +79,11 @@ public enum PlannedWorkouts {
         return months
     }
 
-    static func calendarItems(client: GarminAccountClient, months: [(Int, Int)]) async throws -> [CalendarDTO.Item] {
+    static func calendarItems(client: GarminAccountClient, months: [(Int, Int)], fresh: Bool = false) async throws -> [CalendarDTO.Item] {
         var items: [CalendarDTO.Item] = []
         for (year, month) in months {
             let path = String(format: GarminAccountEndpoints.calendarPathFormat, year, month - 1)
-            items += try JSONDecoder().decode(CalendarDTO.self, from: try await client.get(path)).calendarItems
+            items += try JSONDecoder().decode(CalendarDTO.self, from: try await client.cachedGet(path, ttl: GarminReadCacheConstants.calendarTTL, force: fresh)).calendarItems
         }
         return items
     }

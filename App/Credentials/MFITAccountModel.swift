@@ -35,6 +35,7 @@ import TrainingCore
             isSignedIn = true
             AccountScope.current.defaults.removeObject(forKey: C.teacherCheckedKey)
             await adoptTeacherWithProgram()
+            StrengthProgramSync.reset()
             revision += 1
         } catch MFITError.invalidLogin(let text) {
             message = text ?? C.invalidCredentials
@@ -52,6 +53,7 @@ import TrainingCore
 
     func reloadFromStore() {
         isSignedIn = ((try? store.read()) ?? nil)?.isEmpty == false
+        StrengthProgramSync.reset()
         revision += 1
     }
 
@@ -60,6 +62,7 @@ import TrainingCore
         CredentialSyncStore.recordSignOut(id: DeviceSyncConstants.mfitTokenId, defaults: AccountScope.current.defaults)
         isSignedIn = false
         message = nil
+        StrengthProgramSync.reset()
         revision += 1
     }
 }

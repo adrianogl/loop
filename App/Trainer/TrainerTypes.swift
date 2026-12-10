@@ -138,6 +138,33 @@ struct TrainerWeekLayout: Equatable {
     var past: [TrainerWeekGroup] = []
 }
 
+struct TrainerWeekSnapshot {
+    var rows: [String: TrainerDayRow] = [:]
+    var groups: [TrainerWeekGroup] = []
+    var layout = TrainerWeekLayout()
+    var scoreboards: [TrainerScoreboard] = []
+}
+
+struct TrainerWeekSnapshotKey: Equatable {
+    let revision: Int
+    let day: Day
+    let weekStart: WeekStart
+    let claude: Data?
+}
+
+struct TrainerHistoryKey: Hashable {
+    let day: Day
+    let since: Day?
+    let weekStart: WeekStart
+}
+
+struct TrainerRowContext {
+    let today: Day
+    let nextLongDay: Day?
+    let paceBand: PaceBand?
+    let changedDays: Set<Day>
+}
+
 struct TrainerStepRow: Identifiable, Equatable {
     let id: Int
     let kind: TrainerStepKind

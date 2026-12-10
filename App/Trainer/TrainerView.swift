@@ -1,6 +1,9 @@
 import Insights
+import Storage
+import SwiftData
 import SwiftUI
 import TrainingCore
+import WorkoutAnalysis
 
 struct TrainerView: View {
     @Environment(AppModel.self) private var app
@@ -11,6 +14,8 @@ struct TrainerView: View {
     @State private var showsPastWeeks = false
     @State private var showsUpcomingWeeks = false
     @State private var adjust: TrainerAdjustEntry?
+    @Query private var history: [ActivityRecord]
+    @State private var recordTimeline = RecordTimelineCache()
     @AppStorage(TrainerMFITConstants.keptDefaultsKey, store: AccountScope.current.defaults) private var keptSwaps = ""
 
     private var model: TrainerModel { app.trainer }
@@ -164,14 +169,15 @@ struct TrainerView: View {
         let upNext = model.upNext
         let collapse = TrainerUpNextFinder.collapseDay(upNext: upNext, today: model.currentDay)
         let boards = model.scoreboards
+        let timeline = recordTimeline.timeline(records: history)
         if let focus = layout.focus {
-            weekSection(focus, collapseBefore: focus.isCurrent ? collapse : nil, nextId: upNext?.next.id)
+            weekSection(focus, timeline: timeline, collapseBefore: focus.isCurrent ? collapse : nil, nextId: upNext?.next.id)
         }
         if !layout.upcoming.isEmpty {
-            weekGroupList(layout.upcoming, title: TrainerUpNextConstants.upcomingWeeksTitle, expanded: $showsUpcomingWeeks, nextId: upNext?.next.id)
+            weekGroupList(layout.upcoming, title: TrainerUpNextConstants.upcomingWeeksTitle, expanded: $showsUpcomingWeeks, timeline: timeline, nextId: upNext?.next.id)
         }
         if !layout.past.isEmpty {
-            weekGroupList(layout.past, title: TrainerUpNextConstants.pastWeeksTitle, expanded: $showsPastWeeks, boards: boards)
+            weekGroupList(layout.past, title: TrainerUpNextConstants.pastWeeksTitle, expanded: $showsPastWeeks, timeline: timeline, boards: boards)
         }
         if model.saveFailed {
             DSNotice(tone: .error, text: TrainerText.saveError)
@@ -220,7 +226,7 @@ struct TrainerView: View {
         }
     }
 
-    private func weekGroupList(_ groups: [TrainerWeekGroup], title: String, expanded: Binding<Bool>, boards: [TrainerScoreboard] = [], nextId: String? = nil) -> some View {
+    private func weekGroupList(_ groups: [TrainerWeekGroup], title: String, expanded: Binding<Bool>, timeline: [Int64: RunRecords], boards: [TrainerScoreboard] = [], nextId: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Divider().padding(.top, DSSpacing.s2)
             Button { withAnimation { expanded.wrappedValue.toggle() } } label: {
@@ -239,13 +245,13 @@ struct TrainerView: View {
             .buttonStyle(.plain)
             if expanded.wrappedValue {
                 ForEach(groups) { group in
-                    weekSection(group, nextId: nextId, board: boards.first { $0.start == group.start })
+                    weekSection(group, timeline: timeline, nextId: nextId, board: boards.first { $0.start == group.start })
                 }
             }
         }
     }
 
-    private func weekSection(_ group: TrainerWeekGroup, collapseBefore: Day? = nil, nextId: String? = nil, board: TrainerScoreboard? = nil) -> some View {
+    private func weekSection(_ group: TrainerWeekGroup, timeline: [Int64: RunRecords], collapseBefore: Day? = nil, nextId: String? = nil, board: TrainerScoreboard? = nil) -> some View {
         let open = isOpen(group)
         return VStack(alignment: .leading, spacing: 6) {
             Button { setOpen(group, !open) } label: {
@@ -275,7 +281,7 @@ struct TrainerView: View {
                 }
             }
             if open {
-                TrainerWeekRows(group: group, currentDay: model.currentDay, collapseBefore: collapseBefore, nextId: nextId)
+                TrainerWeekRows(group: group, currentDay: model.currentDay, collapseBefore: collapseBefore, nextId: nextId, timeline: timeline)
             }
         }
         .padding(TrainerConstants.weekGroupPadding)

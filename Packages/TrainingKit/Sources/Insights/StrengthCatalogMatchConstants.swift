@@ -16,6 +16,7 @@ enum StrengthCatalogMatchConstants {
         "kettlebell": ["kettlebell", "kettle"],
         "elastico": ["elastico", "faixa", "band", "miniband"],
     ]
+    static let equipmentTerms: Set<String> = Set(equipment.values.flatMap { $0 })
     static let synonyms: [String: String] = [
         "inclinada": "inclinado", "declinada": "declinado", "alternada": "alternado", "sentada": "sentado", "deitada": "deitado",
         "frente": "frontal", "joelhos": "joelho", "pernas": "perna", "bracos": "braco",

@@ -45,6 +45,32 @@ import Testing
     #expect(Day.today(in: TimeZone(identifier: "Asia/Tokyo")!, now: instant).iso == "2026-11-10")
 }
 
+@Test func todayKeepsEachTimeZoneApartOnRepeatedCalls() {
+    let instant = Date(timeIntervalSince1970: 1_794_272_400)
+    let utc = TimeZone(identifier: "UTC")!
+    let saoPaulo = TimeZone(identifier: "America/Sao_Paulo")!
+    for _ in 0..<3 {
+        #expect(Day.today(in: utc, now: instant).iso == "2026-11-10")
+        #expect(Day.today(in: saoPaulo, now: instant).iso == "2026-11-09")
+        #expect(Day.today(in: TimeZone(secondsFromGMT: -3 * 3600)!, now: instant).iso == "2026-11-09")
+        #expect(Day.today(in: TimeZone(secondsFromGMT: 14 * 3600)!, now: instant).iso == "2026-11-10")
+    }
+}
+
+@Test func todayGivesTheSameDayFromConcurrentCalls() async {
+    let instant = Date(timeIntervalSince1970: 1_794_272_400)
+    let zones = ["UTC", "America/Sao_Paulo", "Asia/Tokyo", "Pacific/Honolulu"].map { TimeZone(identifier: $0)! }
+    let expected = ["2026-11-10", "2026-11-09", "2026-11-10", "2026-11-09"]
+    let results = await withTaskGroup(of: (Int, String).self) { group in
+        for index in 0..<200 {
+            group.addTask { (index % zones.count, Day.today(in: zones[index % zones.count], now: instant).iso) }
+        }
+        return await group.reduce(into: [(Int, String)]()) { $0.append($1) }
+    }
+    #expect(results.count == 200)
+    #expect(results.allSatisfy { expected[$0.0] == $0.1 })
+}
+
 @Test func weekStartsOnSundayWhenChosen() {
     #expect(Day(iso: "2026-11-07")!.weekStart(startingOn: .sunday).iso == "2026-11-01")
     #expect(Day(iso: "2026-11-08")!.weekStart(startingOn: .sunday).iso == "2026-11-08")

@@ -8,8 +8,13 @@ import SwiftData
 import TrainingCore
 
 @MainActor @Observable final class TrainerModel {
-    private(set) var plan: TrainerPlan? { didSet { reviewCache = nil } }
-    private(set) var history = TrainerHistory(runs: [])
+    private(set) var plan: TrainerPlan? {
+        didSet {
+            reviewCache = nil
+            weekRevision &+= 1
+        }
+    }
+    private(set) var history = TrainerHistory(runs: []) { didSet { weekRevision &+= 1 } }
     private(set) var cycleHistory = TrainerHistory(runs: []) { didSet { reviewCache = nil } }
     private(set) var seenVersion: Int
     private(set) var isLoaded = false
@@ -19,7 +24,8 @@ import TrainingCore
     private(set) var saveFailed = false
     private(set) var externalWorkouts: [TrainerExternalWorkout] = []
     private(set) var standaloneStrength: [TrainerStrengthSession] = []
-    private(set) var strengthPlan: StrengthPlan?
+    private(set) var strengthPlan: StrengthPlan? { didSet { weekRevision &+= 1 } }
+    private var weekRevision = 0
     private(set) var dismissedMigrationPlanId: String?
     private(set) var seenCycleEnd: Day?
     private(set) var keptDaysCycleEnd: Day?
@@ -47,6 +53,8 @@ import TrainingCore
     @ObservationIgnored private var settleWaiters: [CheckedContinuation<Void, Never>] = []
     @ObservationIgnored private var loadedStamp: Date?
     @ObservationIgnored private var reviewCache: (day: Day, review: TrainerCycleReview?)?
+    @ObservationIgnored private var weekCache: (key: TrainerWeekSnapshotKey, value: TrainerWeekSnapshot)?
+    @ObservationIgnored private let historyCache = TrainerHistoryCache()
     @ObservationIgnored private var noticeTask: Task<Void, Never>?
     @ObservationIgnored private var heatChecked: (day: Day, workout: TrainerWorkout?)?
     @ObservationIgnored var onChange: @MainActor () -> Void = {}
@@ -115,7 +123,9 @@ import TrainingCore
 
     func todayRow(for day: Day) -> TrainerDayRow? {
         guard isActive else { return nil }
-        return plan?.workouts.first { $0.id == day.iso }.map { row($0, matchesOtherDays: false) }
+        guard let workout = plan?.workouts.first(where: { $0.id == day.iso }) else { return nil }
+        let today = currentDay
+        return row(workout, outcome: TrainerEngine.dayOutcome(workout, plan: nil, history: history, today: today), context: rowContext(day: today))
     }
 
     var showsCycleBanner: Bool {
@@ -194,15 +204,43 @@ import TrainingCore
         Set((latestVersion?.changes ?? []).filter { $0.kind != .unchanged }.compactMap(\.weekIndex))
     }
 
-    var weekGroups: [TrainerWeekGroup] {
-        guard let plan else { return [] }
-        let now = currentDay
+    var weekGroups: [TrainerWeekGroup] { weekSnapshot.groups }
+
+    var weekLayout: TrainerWeekLayout { weekSnapshot.layout }
+
+    var scoreboards: [TrainerScoreboard] { weekSnapshot.scoreboards }
+
+    private var weekSnapshot: TrainerWeekSnapshot {
+        let key = TrainerWeekSnapshotKey(revision: weekRevision, day: currentDay, weekStart: .current, claude: claudeStore.storedData())
+        if let cache = weekCache, cache.key == key { return cache.value }
+        let value = makeWeekSnapshot(day: key.day)
+        weekCache = (key, value)
+        return value
+    }
+
+    private func makeWeekSnapshot(day: Day) -> TrainerWeekSnapshot {
+        guard let plan else { return TrainerWeekSnapshot() }
+        let context = rowContext(day: day)
+        let outcomes = TrainerEngine.dayOutcomes(plan: plan, history: history, today: day)
+        var rows: [String: TrainerDayRow] = [:]
+        for workout in plan.workouts where rows[workout.id] == nil {
+            let outcome = outcomes[workout.id] ?? TrainerEngine.dayOutcome(workout, plan: plan, history: history, today: day)
+            rows[workout.id] = row(workout, outcome: outcome, context: context)
+        }
+        let groups = weekGroups(plan: plan, rowsById: rows, day: day)
+        return TrainerWeekSnapshot(
+            rows: rows, groups: groups, layout: Self.weekLayout(groups, day: day),
+            scoreboards: TrainerEngine.scoreboards(plan: plan, history: history, today: day)
+        )
+    }
+
+    private func weekGroups(plan: TrainerPlan, rowsById: [String: TrainerDayRow], day now: Day) -> [TrainerWeekGroup] {
         let grouped = Dictionary(grouping: plan.workouts.sorted { $0.day < $1.day }) { $0.day.weekStart }
         let planned = plan.plannedMetersByWeek()
         return grouped.keys.sorted().map { start in
             let week = plan.week(displayedFrom: start)
             let meters = week == nil ? nil : planned[start]
-            let rows = (grouped[start] ?? []).map { row($0) }
+            let rows = (grouped[start] ?? []).compactMap { rowsById[$0.id] }
             return TrainerWeekGroup(
                 start: start,
                 title: TrainerText.weekTitle(index: week?.index, start: start),
@@ -216,10 +254,9 @@ import TrainingCore
         }
     }
 
-    var weekLayout: TrainerWeekLayout {
-        let groups = weekGroups
+    private static func weekLayout(_ groups: [TrainerWeekGroup], day: Day) -> TrainerWeekLayout {
         let closed = Set(groups.filter(\.isClosed).map(\.start))
-        guard let focus = TrainerEngine.focusWeek(starts: groups.map(\.start), current: currentDay.weekStart, closed: closed) else {
+        guard let focus = TrainerEngine.focusWeek(starts: groups.map(\.start), current: day.weekStart, closed: closed) else {
             return TrainerWeekLayout()
         }
         return TrainerWeekLayout(
@@ -227,11 +264,6 @@ import TrainingCore
             upcoming: groups.filter { $0.start > focus },
             past: groups.filter { $0.start < focus }.reversed()
         )
-    }
-
-    var scoreboards: [TrainerScoreboard] {
-        guard let plan else { return [] }
-        return TrainerEngine.scoreboards(plan: plan, history: history, today: currentDay)
     }
 
     var compareWeeks: [TrainerComparisonWeek] {
@@ -305,7 +337,7 @@ import TrainingCore
     }
 
     func row(for iso: String) -> TrainerDayRow? {
-        plan?.workouts.first { $0.id == iso }.map { row($0) }
+        weekSnapshot.rows[iso]
     }
 
     func weekIndex(of day: Day) -> Int? {
@@ -1014,23 +1046,30 @@ import TrainingCore
     private func loadHistory(since: Day? = nil) async -> TrainerHistory {
         let container = container
         let day = currentDay
-        return await Task.detached(priority: .utility) {
-            TrainerHistoryLoader.load(container: container, today: day, since: since)
-        }.value
+        return await historyCache.history(for: TrainerHistoryKey(day: day, since: since, weekStart: .current)) {
+            await Task.detached(priority: .utility) {
+                TrainerHistoryLoader.load(container: container, today: day, since: since)
+            }.value
+        }
     }
 
     static func dayOutcome(
         _ workout: TrainerWorkout, plan: TrainerPlan?, history: TrainerHistory, today: Day
     ) -> (status: TrainerDayStatus, run: TrainerRun?, hosted: TrainerWorkout?) {
-        if let plan, let hosted = TrainerEngine.hostedWorkout(on: workout.day, plan: plan, history: history, today: today) {
-            return (.skipped, nil, hosted)
-        }
-        let result = TrainerEngine.status(of: workout, history: history, today: today, plan: plan)
-        return (result.status, result.run, nil)
+        let outcome = TrainerEngine.dayOutcome(workout, plan: plan, history: history, today: today)
+        return (outcome.status, outcome.run, outcome.hosted)
     }
 
-    private func row(_ workout: TrainerWorkout, matchesOtherDays: Bool = true) -> TrainerDayRow {
-        let result = Self.dayOutcome(workout, plan: matchesOtherDays ? plan : nil, history: history, today: currentDay)
+    private func rowContext(day: Day) -> TrainerRowContext {
+        TrainerRowContext(
+            today: day,
+            nextLongDay: plan?.workouts.filter { $0.kind == .long && $0.day >= day }.map(\.day).min(),
+            paceBand: TrainerEngine.easyPaceBand(plan: plan, history: history, today: day),
+            changedDays: changedDays
+        )
+    }
+
+    private func row(_ workout: TrainerWorkout, outcome result: TrainerDayOutcome, context: TrainerRowContext) -> TrainerDayRow {
         var lines = plan.map { plan in
             TrainerEngine.strengthStatus(day: workout.day, plan: plan, history: history).map {
                 TrainerStrengthLine(id: $0.session.id, name: $0.session.name, isDone: $0.done != nil, source: $0.session.source)
@@ -1047,8 +1086,9 @@ import TrainingCore
             lines = [TrainerStrengthLine(id: override.id, name: override.name, isDone: done, source: .trainer, isClaude: true)]
         }
         return TrainerDayRow(
-            workout: workout, status: result.status, run: result.run, isChanged: changedDays.contains(workout.day), strength: lines,
-            longStage: workout.day == nextLongDay ? plan?.longStage : nil, estimate: timeEstimate(workout, run: result.run),
+            workout: workout, status: result.status, run: result.run, isChanged: context.changedDays.contains(workout.day), strength: lines,
+            longStage: workout.day == context.nextLongDay ? plan?.longStage : nil,
+            estimate: result.run == nil && workout.day >= context.today ? TrainerEngine.timeEstimate(workout, fallback: context.paceBand) : nil,
             postponed: postponeRole(workout.day), hosted: result.hosted
         )
     }
@@ -1061,9 +1101,5 @@ import TrainingCore
         if day == postpone.from { return .freed(postpone) }
         if day == postpone.to { return .moved(postpone) }
         return nil
-    }
-
-    private var nextLongDay: Day? {
-        plan?.workouts.filter { $0.kind == .long && $0.day >= currentDay }.map(\.day).min()
     }
 }

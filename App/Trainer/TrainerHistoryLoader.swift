@@ -19,15 +19,16 @@ enum TrainerHistoryLoader {
             .map { $0.distance / 1_000 }
         let inputs = WorkoutAnalysisContext.inputs(records: runs, in: context)
         let deepFrom = today.adding(days: -C.deepAnalysisDays)
+        let table = predictionTable(context: context, today: today, since: since)
         let trainerRuns = runs.map { record in
             trainerRun(record, runs: runs, raceKms: raceKms, inputs: inputs, deep: runDay(record) >= deepFrom)
         }
         return TrainerHistory(
             runs: trainerRuns,
             readiness: series(daily) { $0.readinessScore },
-            predictions: predictions(context: context, today: today),
+            predictions: table[today] ?? [:],
             strength: fetchStrength(context: context, from: lower, today: today),
-            predictionSeries: predictionSeries(context: context, today: today, since: since),
+            predictionSeries: table,
             hrv: series(daily) { $0.hrvLastNight },
             restingHeartRate: series(daily) { $0.restingHR },
             sleepSeconds: series(daily) { $0.sleepSeconds },
@@ -114,23 +115,11 @@ enum TrainerHistoryLoader {
         }
     }
 
-    private nonisolated static func predictions(context: ModelContext, today: Day) -> [Double: Double] {
-        guard let efforts = try? raceEfforts(context: context, today: today) else { return [:] }
-        return C.predictionDistances.reduce(into: [:]) { result, distance in
-            if let seconds = predict(distance: distance, efforts: efforts, on: today) { result[distance] = seconds }
-        }
-    }
-
-    private nonisolated static func predictionSeries(context: ModelContext, today: Day, since: Day?) -> [Day: [Double: Double]] {
+    private nonisolated static func predictionTable(context: ModelContext, today: Day, since: Day?) -> [Day: [Double: Double]] {
         guard let efforts = try? raceEfforts(context: context, today: today) else { return [:] }
         let planWeeks = since.map { $0.weekStart.days(until: today.weekStart) / C.weekdayCount } ?? 0
         let starts = (0...max(C.scoreboardWeeks, planWeeks)).map { today.weekStart.adding(days: -$0 * C.weekdayCount) }
-        return (starts + [today]).reduce(into: [:]) { result, day in
-            let values = C.predictionDistances.reduce(into: [Double: Double]()) { values, distance in
-                if let seconds = predict(distance: distance, efforts: efforts, on: day) { values[distance] = seconds }
-            }
-            if !values.isEmpty { result[day] = values }
-        }
+        return Insights.predictionTable(distances: C.predictionDistances, efforts: efforts, days: starts + [today])
     }
 
     private nonisolated static func runDay(_ record: ActivityRecord) -> Day {

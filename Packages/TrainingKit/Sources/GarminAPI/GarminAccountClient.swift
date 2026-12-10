@@ -1,4 +1,5 @@
 import Foundation
+import TrainingCore
 
 public protocol GarminSessionStore: Sendable {
     func load() throws -> GarminAccountSession?
@@ -12,14 +13,17 @@ public actor GarminAccountClient {
     private let store: GarminSessionStore
     private let auth: GarminAccountAuth
     private let now: @Sendable () -> Date
+    private let readCache: AsyncCache<String, Data>
     private let refresher: (@Sendable (GarminAccountSession) async throws -> GarminAccountSession)?
 
     public init(
         transport: HTTPTransport,
         store: GarminSessionStore,
         now: @escaping @Sendable () -> Date = { .now },
+        readCache: AsyncCache<String, Data> = AsyncCache(),
         refresher: (@Sendable (GarminAccountSession) async throws -> GarminAccountSession)? = nil
     ) {
+        self.readCache = readCache
         self.transport = transport
         self.store = store
         self.auth = GarminAccountAuth(transport: transport)
@@ -36,16 +40,33 @@ public actor GarminAccountClient {
         try await send(pathAndQuery, method: "GET", body: nil)
     }
 
+    func cachedGet(_ pathAndQuery: String, ttl: TimeInterval, force: Bool = false) async throws -> Data {
+        try await readCache.value(for: pathAndQuery, ttl: ttl, force: force) { [self] in
+            try await send(pathAndQuery, method: "GET", body: nil)
+        }
+    }
+
     public func post(_ pathAndQuery: String, body: Data) async throws -> Data {
-        try await send(pathAndQuery, method: "POST", body: body)
+        try await mutate(pathAndQuery, method: "POST", body: body)
     }
 
     public func put(_ pathAndQuery: String, body: Data) async throws -> Data {
-        try await send(pathAndQuery, method: "PUT", body: body)
+        try await mutate(pathAndQuery, method: "PUT", body: body)
     }
 
     public func delete(_ pathAndQuery: String) async throws -> Data {
-        try await send(pathAndQuery, method: "DELETE", body: nil)
+        try await mutate(pathAndQuery, method: "DELETE", body: nil)
+    }
+
+    private func mutate(_ pathAndQuery: String, method: String, body: Data?) async throws -> Data {
+        do {
+            let data = try await send(pathAndQuery, method: method, body: body)
+            await readCache.invalidateAll()
+            return data
+        } catch {
+            await readCache.invalidateAll()
+            throw error
+        }
     }
 
     private func send(_ pathAndQuery: String, method: String, body: Data?) async throws -> Data {

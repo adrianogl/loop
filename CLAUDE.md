@@ -66,7 +66,7 @@ Escopos de commit em uso: `treinador`, `treinos`, `forca`, `hoje`, `analise`, `s
 
 Instalação é só por cabo ou mesma rede (conta Apple gratuita, perfil vence 7 dias depois de criado).
 
-- Build para aparelho: `xcodebuild -project loop.xcodeproj -scheme loop -destination generic/platform=iOS -derivedDataPath DerivedData -allowProvisioningUpdates build`. Apague `DerivedData/Build/Products/Debug-iphoneos` antes e confira `BUILD SUCCEEDED`. Sem isso, o `devicectl` instala um build antigo sem avisar.
+- Build para aparelho: `xcodebuild -project loop.xcodeproj -scheme loop -configuration Release -destination generic/platform=iOS -derivedDataPath DerivedData -allowProvisioningUpdates build`. Release porque o Debug roda sem otimização do compilador e deixa o app várias vezes mais lento. Apague `DerivedData/Build/Products/Release-iphoneos` antes e confira `BUILD SUCCEEDED`. Sem isso, o `devicectl` instala um build antigo sem avisar.
 - Depois de instalar: `xcrun devicectl device process launch --no-activate --device <UDID> dev.aglv.loop`, para o app disparar o aviso de versão instalada. Confira o resultado: essa abertura também agenda o sync em segundo plano, que o iOS descarta na atualização. Se falhar (aparelho bloqueado), avise que o aviso da manhã só volta quando o app for aberto.
 - Não instale nos aparelhos entre 22h e 7h. Uma instalação de madrugada que não consegue abrir o app deixa a manhã sem o aviso de prontidão; deixe para depois das 7h.
 - Erro 4016 no `devicectl` significa aparelho bloqueado ou fora da rede. Avise qual ficou de fora.

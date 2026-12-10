@@ -32,7 +32,16 @@ func raceOutlook(race: RaceRecord?, efforts: [Effort], today: Day) -> RaceOutloo
     )
 }
 
+private let raceOutlookCache = MemoCache<RaceOutlookKey, RaceOutlook>(capacity: InsightsConstants.raceOutlookCacheCapacity)
+
 public func raceOutlook(distance raceDistance: Double, raceDay upcoming: Day?, goalSeconds: Double?, efforts: [Effort], today: Day) -> RaceOutlook {
+    let key = RaceOutlookKey(distance: raceDistance, raceDay: upcoming, goalSeconds: goalSeconds, efforts: efforts, today: today)
+    return raceOutlookCache.value(for: key) {
+        computeRaceOutlook(distance: raceDistance, raceDay: upcoming, goalSeconds: goalSeconds, efforts: efforts, today: today)
+    }
+}
+
+func computeRaceOutlook(distance raceDistance: Double, raceDay upcoming: Day?, goalSeconds: Double?, efforts: [Effort], today: Day) -> RaceOutlook {
     typealias C = InsightsConstants
     let raceDay = upcoming.flatMap { $0 >= today ? $0 : nil }
     let distance = raceDistance > 0 ? raceDistance : C.defaultRaceDistance

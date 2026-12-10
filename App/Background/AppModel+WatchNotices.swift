@@ -47,7 +47,7 @@ extension AppModel {
 
     private func refreshMFITInBackground() async -> MFITProgramUpdate? {
         guard let client = mfitAccount.client else { return nil }
-        return try? await StrengthProgramSync.refresh(client: client, today: trainer.currentDay, notifies: false)
+        return try? await StrengthProgramSync.refresh(client: client, today: trainer.currentDay, notifies: false, force: true)
     }
 
     private func teacherName(_ id: Int64?) async -> String? {

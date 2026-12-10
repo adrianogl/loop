@@ -185,7 +185,7 @@ import TrainingCore
         try store.save(ended)
         model.reloadStrengthPlan()
         var longer = ended
-        longer.validity = .weeks(3)
+        longer.validity = .untilDate(Day.today().adding(days: 30))
         await model.saveStrengthPlan(longer)
         #expect(store.current()?.endedNotifiedAt == nil)
         var renamed = longer

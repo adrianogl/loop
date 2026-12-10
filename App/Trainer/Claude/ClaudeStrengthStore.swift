@@ -11,6 +11,10 @@ struct ClaudeStrengthStore {
         return stored.filter { key, _ in Day(iso: key).map { $0 >= today } ?? false }
     }
 
+    func storedData() -> Data? {
+        defaults.data(forKey: ClaudeConstants.storeKey)
+    }
+
     func workout(on day: Day) -> ClaudeStoredWorkout? {
         load()[day.iso]
     }

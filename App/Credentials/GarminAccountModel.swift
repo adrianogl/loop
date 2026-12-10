@@ -2,6 +2,7 @@ import Foundation
 import GarminAPI
 import Observation
 import RemoteSync
+import TrainingCore
 
 @MainActor @Observable final class GarminAccountModel {
     private typealias C = GarminAccountConstants
@@ -14,6 +15,7 @@ import RemoteSync
     @ObservationIgnored private let store: KeychainGarminSessionStore
     @ObservationIgnored private let makeTransport: @Sendable () -> any HTTPTransport
     @ObservationIgnored private var pending: GarminAccountAuth?
+    @ObservationIgnored private var readCache = AsyncCache<String, Data>()
     @ObservationIgnored var link: (@MainActor () -> GarminLinkClient?)?
     @ObservationIgnored var signedInChanged: (@MainActor () -> Void)?
 
@@ -30,8 +32,8 @@ import RemoteSync
 
     var client: GarminAccountClient? {
         guard isSignedIn else { return nil }
-        guard let link = link?() else { return GarminAccountClient(transport: makeTransport(), store: store) }
-        return GarminAccountClient(transport: makeTransport(), store: store, refresher: { _ in try await link.session() })
+        guard let link = link?() else { return GarminAccountClient(transport: makeTransport(), store: store, readCache: readCache) }
+        return GarminAccountClient(transport: makeTransport(), store: store, readCache: readCache, refresher: { _ in try await link.session() })
     }
 
     func adoptAccountSession() async {
@@ -95,6 +97,7 @@ import RemoteSync
     func forgetLocal() {
         try? store.delete()
         isSignedIn = false
+        readCache = AsyncCache()
         phase = .idle
         message = nil
     }
@@ -118,6 +121,7 @@ import RemoteSync
     private func finish(_ session: GarminAccountSession) {
         do {
             try store.save(session)
+            readCache = AsyncCache()
             isSignedIn = true
             message = nil
         } catch {

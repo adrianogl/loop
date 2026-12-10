@@ -9,6 +9,14 @@ public enum GoalCrossing: Sendable, Equatable, Codable {
     case noGoal
 }
 
+struct RaceOutlookKey: Hashable, Sendable {
+    let distance: Double
+    let raceDay: Day?
+    let goalSeconds: Double?
+    let efforts: [Effort]
+    let today: Day
+}
+
 public struct RaceOutlook: Sendable {
     public var distance: Double
     public var label: String

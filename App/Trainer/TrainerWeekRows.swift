@@ -3,30 +3,31 @@ import Storage
 import SwiftData
 import SwiftUI
 import TrainingCore
+import WorkoutAnalysis
 
 struct TrainerWeekRows: View {
     let group: TrainerWeekGroup
     let currentDay: Day
     var collapseBefore: Day?
     var nextId: String?
+    let timeline: [Int64: RunRecords]
     @Environment(AppModel.self) private var app
     @Query private var records: [ActivityRecord]
-    @Query private var history: [ActivityRecord]
-    @State private var recordTimeline = RecordTimelineCache()
     @State private var showsPast = false
 
-    init(group: TrainerWeekGroup, currentDay: Day, collapseBefore: Day? = nil, nextId: String? = nil) {
+    init(group: TrainerWeekGroup, currentDay: Day, collapseBefore: Day? = nil, nextId: String? = nil, timeline: [Int64: RunRecords]) {
         self.group = group
         self.currentDay = currentDay
         self.collapseBefore = collapseBefore
         self.nextId = nextId
+        self.timeline = timeline
         let from = Self.date(group.start)
         let to = Self.date(group.start.adding(days: 7))
         _records = Query(filter: #Predicate<ActivityRecord> { $0.start >= from && $0.start < to }, sort: \.start)
     }
 
     var body: some View {
-        let items = TrainerWeekItems.items(rows: group.rows, done: WorkoutListModel.rows(records: records, timeline: recordTimeline.timeline(records: history)))
+        let items = TrainerWeekItems.items(rows: group.rows, done: WorkoutListModel.rows(records: records, timeline: timeline))
         if let collapseBefore {
             let split = TrainerUpNextFinder.split(items, before: collapseBefore)
             if let summary = TrainerUpNextText.doneSummary(split.past) {

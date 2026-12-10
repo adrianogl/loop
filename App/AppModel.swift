@@ -67,6 +67,7 @@ import WorkoutAnalysis
     @ObservationIgnored let remoteBaseURL: URL
     @ObservationIgnored private let makeNarrator: @MainActor () -> any Narrator
     @ObservationIgnored private var clients: [Bool: (key: String, client: GarminClient)] = [:]
+    @ObservationIgnored private var sharedTokens: (key: String, provider: TokenProvider)?
     @ObservationIgnored private var syncTask: Task<Void, Never>?
     @ObservationIgnored private var runningTrigger: SyncTrigger?
     @ObservationIgnored private var narrativeTask: Task<Void, Never>?
@@ -297,6 +298,7 @@ import WorkoutAnalysis
         guard !key.isEmpty else { return }
         try keyStore.save(key)
         clients = [:]
+        sharedTokens = nil
         hasKey = true
         connectionStatus = .untested
     }
@@ -307,8 +309,9 @@ import WorkoutAnalysis
             return
         }
         connectionStatus = .testing
-        let tokens = TokenProvider(apiKey: key, baseURL: GarminEndpoints.base, transport: transport)
+        let tokens = tokenProvider(for: key)
         do {
+            await tokens.invalidate()
             _ = try await tokens.bearer()
             connectionStatus = .connected(.now)
         } catch {
@@ -632,6 +635,8 @@ import WorkoutAnalysis
     private func startDeferredFIT(engine: SyncEngine) {
         let task = Task(priority: .background) { [weak self] in
             defer { self?.deferredFITTask = nil }
+            try? await Task.sleep(for: AppConstants.deferredFITDelay)
+            guard !Task.isCancelled else { return }
             guard let report = try? await engine.runDeferredFIT(), !report.processedActivityIds.isEmpty, !Task.isCancelled else { return }
             self?.refreshScores()
             self?.deferredFITRevision += 1
@@ -702,11 +707,17 @@ import WorkoutAnalysis
         return key
     }
 
+    private func tokenProvider(for key: String) -> TokenProvider {
+        if let sharedTokens, sharedTokens.key == key { return sharedTokens.provider }
+        let provider = TokenProvider(apiKey: key, baseURL: GarminEndpoints.base, transport: transport)
+        sharedTokens = (key, provider)
+        return provider
+    }
+
     private func client(for key: String, configuration: SyncEngineConfiguration) -> GarminClient {
         let waits = configuration.waitsOnRateLimit
         if let cached = clients[waits], cached.key == key { return cached.client }
-        let tokens = TokenProvider(apiKey: key, baseURL: GarminEndpoints.base, transport: transport)
-        let created = configuration.makeClient(tokens: tokens, transport: transport)
+        let created = configuration.makeClient(tokens: tokenProvider(for: key), transport: transport)
         clients[waits] = (key, created)
         return created
     }

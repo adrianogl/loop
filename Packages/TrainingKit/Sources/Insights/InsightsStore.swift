@@ -96,17 +96,5 @@ func distanceLabel(_ meters: Double) -> String {
 }
 
 func chunkedPredictionSeries(distance: Double, efforts: [Effort], from: Day, to: Day) -> [(Day, Double)] {
-    typealias C = InsightsConstants
-    var series: [(Day, Double)] = []
-    var chunkStart = from
-    while chunkStart <= to {
-        let chunkEnd = min(chunkStart.adding(days: C.predictionChunkDays - 1), to)
-        let earliest = chunkStart.adding(days: -C.raceEffortWindowDays)
-        let relevant = efforts.filter { $0.day >= earliest && $0.day <= chunkEnd }
-        if !relevant.isEmpty {
-            series += predictionSeries(distance: distance, efforts: relevant, from: chunkStart, to: chunkEnd)
-        }
-        chunkStart = chunkEnd.adding(days: 1)
-    }
-    return series
+    predictionSeries(distance: distance, efforts: efforts, from: from, to: to)
 }

@@ -13,6 +13,7 @@ public enum GarminEndpoints {
     public static let activitiesPath = "/activitylist-service/activities/search/activities"
     public static let fitDownloadPathPrefix = "/download-service/files/activity"
 
+    public static let fitDownloadTimeoutSeconds: TimeInterval = 20
     public static let retryDelaysSeconds = [1, 2, 4]
     public static let rateLimitDelaysSeconds = [30, 60, 120]
     public static let maxRetryAfterSeconds = 300

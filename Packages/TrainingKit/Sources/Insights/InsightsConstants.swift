@@ -7,8 +7,9 @@ enum InsightsConstants {
     static let yearDays = 365
     static let effortWindowDays = 150
     static let raceEffortWindowDays = 365
-    static let predictionChunkDays = 30
     static let raceHistoryDays = yearDays + raceEffortWindowDays
+    static let raceOutlookCacheCapacity = 8
+    static let predictionTableCacheCapacity = 4
     static let goalHorizonDays = 365
     static let raceProjectionFallbackDays = 60
     static let metricProjectionDays = 60
