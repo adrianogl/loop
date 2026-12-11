@@ -1,9 +1,25 @@
 {
-  "versao": "1.90.2",
-  "build": 142,
-  "versao_app": "1.90.2",
-  "notas": [],
+  "versao": "1.91.0",
+  "build": 143,
+  "versao_app": "1.91.0",
+  "notas": [
+    "Avalia treino de qualidade pelos blocos, não pelos totais"
+  ],
   "historico": [
+    {
+      "versao": "1.91.0",
+      "notas": [
+        "Avalia treino de qualidade pelos blocos, não pelos totais"
+      ],
+      "novidades": [
+        {
+          "titulo": "Análise pelos blocos",
+          "detalhe": "No treino em blocos, o texto do treinador, o card do treino feito e o resumo da semana usam o pace e a FC de cada bloco, sem misturar aquecimento e recuperação.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-11"
+    },
     {
       "versao": "1.90.2",
       "notas": [],
@@ -111,15 +127,15 @@
       "notas": [
         "Passa o app a se chamar loop com bundle dev.aglv.loop"
       ]
-    },
-    {
-      "versao": "1.84.0",
-      "notas": [
-        "Avisa no app antigo para baixar o loop"
-      ]
     }
   ],
-  "novidades": [],
+  "novidades": [
+    {
+      "titulo": "Análise pelos blocos",
+      "detalhe": "No treino em blocos, o texto do treinador, o card do treino feito e o resumo da semana usam o pace e a FC de cada bloco, sem misturar aquecimento e recuperação.",
+      "onde": "treinos"
+    }
+  ],
   "loop": {
     "disponivel": true,
     "instalar": "https://loop.aglv.dev/instalar"
