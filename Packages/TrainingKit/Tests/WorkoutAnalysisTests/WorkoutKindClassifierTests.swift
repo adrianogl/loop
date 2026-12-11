@@ -27,6 +27,31 @@ import Testing
         #expect(kind(record("Corrida", meters: 9_000, structure: structure)) == .intervals)
     }
 
+    @Test func fractionedThresholdWithRepeatsIsTempo() {
+        let steps = [
+            PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: 2_000), target: .open),
+            PrescribedStep(index: 1, intensity: .rest, duration: .time(seconds: 60), target: .open),
+            PrescribedStep(index: 2, intensity: .other, duration: .repeatSteps(fromIndex: 0, count: 3), target: .open),
+        ]
+        let threshold = WorkoutStructure(prescription: WorkoutPrescription(name: "Limiar qua 09/12", steps: steps))
+        let vo2 = WorkoutStructure(prescription: WorkoutPrescription(name: "VO2 máx qui 10/12", steps: steps))
+
+        #expect(kind(record("Corrida", meters: 10_000, structure: threshold)) == .tempo)
+        #expect(kind(record("Corrida", meters: 9_000, structure: vo2)) == .intervals)
+        #expect(kind(record("Corrida", meters: 9_000, workoutName: "Tiros no ritmo", structure: threshold)) == .intervals)
+    }
+
+    @Test func racePaceWithRepeatsStaysIntervals() {
+        let steps = [
+            PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: 4_000), target: .open),
+            PrescribedStep(index: 1, intensity: .rest, duration: .time(seconds: 90), target: .open),
+            PrescribedStep(index: 2, intensity: .other, duration: .repeatSteps(fromIndex: 0, count: 3), target: .open),
+        ]
+        let racePace = WorkoutStructure(prescription: WorkoutPrescription(name: "Ritmo de prova qua 09/12", steps: steps))
+
+        #expect(kind(record("Corrida", meters: 16_000, structure: racePace)) == .intervals)
+    }
+
     @Test func namesDecideWhenThereIsNoPrescription() {
         #expect(kind(record("Corrida", meters: 8_000, workoutName: "Longão progressivo")) == .long)
         #expect(kind(record("Corrida", meters: 8_000, workoutName: "Ritmo 5k")) == .tempo)

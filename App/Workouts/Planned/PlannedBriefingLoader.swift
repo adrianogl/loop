@@ -6,6 +6,7 @@ import Metrics
 import Storage
 import SwiftData
 import TrainingCore
+import WorkoutAnalysis
 
 enum PlannedBriefingLoader {
     private typealias C = PlannedBriefingLoaderConstants
@@ -64,16 +65,23 @@ enum PlannedBriefingLoader {
     private static func similarRun(_ record: ActivityRecord) -> SimilarRun? {
         guard let meters = record.distance, meters > 0, let day = record.localDay.flatMap(Day.init(iso:)) else { return nil }
         let seconds = record.movingDuration ?? record.duration ?? 0
+        let samples = WorkoutAnalysisContext.samples(record)
+        let work = blockWork(record)
         return SimilarRun(
             day: day,
             kilometers: meters / WorkoutConstants.metersPerKilometer,
-            paceSecondsPerKm: seconds / (meters / WorkoutConstants.metersPerKilometer),
-            averageHeartRate: record.averageHR,
+            paceSecondsPerKm: work?.paceSeconds ?? seconds / (meters / WorkoutConstants.metersPerKilometer),
+            averageHeartRate: work?.heartRate ?? record.averageHR,
             maxHeartRate: record.maxHR,
             aerobicEffect: record.aerobicTrainingEffect,
             load: record.activityTrainingLoad,
-            fadeSecondsPerKm: fade(WorkoutAnalysisContext.samples(record))
+            fadeSecondsPerKm: fade(samples, work: work)
         )
+    }
+
+    static func fade(_ samples: [FITSample], work: BlockWork?) -> Double? {
+        guard let work else { return fade(samples) }
+        return lastBlockFade(work.blocks, samples: samples)
     }
 
     static func fade(_ samples: [FITSample]) -> Double? {
@@ -142,11 +150,13 @@ enum PlannedBriefingLoader {
     private static func completed(_ record: ActivityRecord?) -> CompletedCheck? {
         guard let record, let meters = record.distance, meters > 0 else { return nil }
         let seconds = record.movingDuration ?? record.duration
+        let work = blockWork(record)
         return CompletedCheck(
             kilometers: meters / WorkoutConstants.metersPerKilometer,
-            paceSecondsPerKm: seconds.map { $0 / (meters / WorkoutConstants.metersPerKilometer) },
-            averageHeartRate: record.averageHR,
-            fadeSecondsPerKm: fade(WorkoutAnalysisContext.samples(record))
+            paceSecondsPerKm: work?.paceSeconds ?? seconds.map { $0 / (meters / WorkoutConstants.metersPerKilometer) },
+            averageHeartRate: work?.heartRate ?? record.averageHR,
+            fadeSecondsPerKm: fade(WorkoutAnalysisContext.samples(record), work: work),
+            isBlocks: work != nil
         )
     }
 }

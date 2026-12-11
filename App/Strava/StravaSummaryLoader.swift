@@ -43,6 +43,7 @@ enum StravaSummaryLoader {
             .filter {
                 ActivityTypeKey.isRun($0.typeKey) && $0.activityId != record.activityId
                     && $0.start < record.start && $0.start >= earliest && LastRunBuilder.kind(of: $0) == kind
+                    && LastRunBuilder.sameBase($0, record)
             }
             .sorted { $0.start > $1.start }
             .map(similarRun)
@@ -53,7 +54,7 @@ enum StravaSummaryLoader {
             workPace: WorkoutAnalysis.workPace(blocks: analysis.blocks)?.pace,
             kilometers: (record.distance ?? 0) / WorkoutConstants.metersPerKilometer,
             paceSeconds: LastRunBuilder.paceSeconds(record),
-            heartRate: record.averageHR,
+            heartRate: LastRunBuilder.heartRate(record),
             score: ScoreReadiness.pending(record) != nil ? nil : record.scoreValue ?? analysis.score?.value,
             fadeKm: detailedAnalysis(record: record, history: records, daily: [])?.fadeKm,
             similar: similar
@@ -73,7 +74,7 @@ enum StravaSummaryLoader {
             workPace: WorkoutAnalysis.workPace(record)?.pace,
             kilometers: (record.distance ?? 0) / WorkoutConstants.metersPerKilometer,
             paceSeconds: LastRunBuilder.paceSeconds(record),
-            heartRate: record.averageHR
+            heartRate: LastRunBuilder.heartRate(record)
         )
     }
 

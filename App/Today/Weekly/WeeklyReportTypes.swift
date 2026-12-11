@@ -7,6 +7,8 @@ struct ReportRun: Equatable, Sendable, Codable {
     var day: String? = nil
     var kind: SessionKind? = nil
     var paceSeconds: Double? = nil
+    var activeOnTarget: Int? = nil
+    var activeTotal: Int? = nil
 }
 
 enum WeeklyDayState: Equatable {
@@ -25,6 +27,7 @@ struct WeeklyDay: Equatable, Identifiable {
     let kind: SessionKind?
     let label: String?
     let state: WeeklyDayState
+    var offTarget = false
 
     var id: Day { day }
 }

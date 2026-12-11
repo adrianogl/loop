@@ -17,6 +17,8 @@ struct PreparedRun {
     let startPace: Double?
     let drift: Double?
     let meters: Double
+    let work: BlockWork?
+    let blockFindings: [Finding]
 
     init(_ record: ActivityRecord) {
         self.record = record
@@ -25,9 +27,18 @@ struct PreparedRun {
         splits = detailedSplits(samples)
         continuity = runContinuity(samples)
         plannedMeters = Self.plannedMeters(record)
-        fadeKm = fadeKilometer(splits.map(\.levelPace))
-        startPace = openingPace(splits)
-        drift = decoupling(splits)
+        work = blockWork(record)
+        if let work {
+            fadeKm = nil
+            startPace = nil
+            drift = nil
+            blockFindings = blockLapFindings(work.blocks, samples: samples)
+        } else {
+            fadeKm = fadeKilometer(splits.map(\.levelPace))
+            startPace = openingPace(splits)
+            drift = decoupling(splits)
+            blockFindings = []
+        }
         meters = record.distance ?? continuity?.totalMeters ?? 0
     }
 
@@ -115,7 +126,11 @@ public func detailedAnalysis(
         fadeKm: fadeApplies ? current.fadeKm : nil,
         fadeKmAverage: fadeApplies ? average(similar.compactMap { $0.fadeKm.map(Double.init) }).map(rounded) : nil,
         driftPercent: driftApplies ? current.drift.map(rounded) : nil,
-        driftAverage: driftApplies ? average(similar.compactMap(\.drift)).map(rounded) : nil
+        driftAverage: driftApplies ? average(similar.compactMap(\.drift)).map(rounded) : nil,
+        workPace: current.work.map { rounded($0.paceSeconds) },
+        workPaceAverage: current.work == nil ? nil : average(similar.compactMap { $0.work?.paceSeconds }).map(rounded),
+        workHeartRate: current.work?.heartRate.map(rounded),
+        workHeartRateAverage: current.work == nil ? nil : average(similar.compactMap { $0.work?.heartRate }).map(rounded)
     )
     return DetailedAnalysis(
         kind: kind,
@@ -128,8 +143,18 @@ public func detailedAnalysis(
         windowDays: C.windowDays,
         readinessDays: readiness.keys.compactMap(Day.init(iso:)).filter { $0 >= windowStart && $0 <= current.day }.count,
         findings: findings,
-        recommendations: detailedRecommendations(context)
+        recommendations: detailedRecommendations(context),
+        work: current.work,
+        blockFindings: current.blockFindings
     )
+}
+
+private func blockLapFindings(_ blocks: [WorkoutBlock], samples: [FITSample]) -> [Finding] {
+    let context = AssessmentContext(kilometers: kilometerSplits(of: blocks, samples: samples, zones: nil))
+    let assessment = assess(blocks, context: context)
+    return (assessment.negatives + assessment.attention + assessment.positives)
+        .filter { C.blockLapKinds.contains($0.kind) }
+        .sorted { ($0.blockOrdinal ?? 0) < ($1.blockOrdinal ?? 0) }
 }
 
 private func point(_ run: PreparedRun, percent: Double?) -> DetailedRunPoint {

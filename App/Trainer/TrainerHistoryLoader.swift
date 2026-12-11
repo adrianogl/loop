@@ -86,6 +86,7 @@ enum TrainerHistoryLoader {
             }
         }
         let work = workPace(record)
+        let blocks = blockWork(record)
         return TrainerRun(
             activityId: record.activityId,
             day: runDay(record),
@@ -100,7 +101,9 @@ enum TrainerHistoryLoader {
             activeTotal: total,
             workPaceSeconds: work?.pace,
             workFractioned: work?.fractioned ?? false,
-            score: record.scoreValue
+            score: record.scoreValue,
+            blocksPaceSeconds: blocks?.paceSeconds,
+            blocksHeartRate: blocks?.heartRate
         )
     }
 

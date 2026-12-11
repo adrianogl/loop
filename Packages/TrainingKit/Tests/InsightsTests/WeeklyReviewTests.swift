@@ -33,6 +33,14 @@ import Testing
         ])
     }
 
+    @Test func qualityDayWithBlocksOffTargetIsNotListedAsOnTarget() {
+        var list = days()
+        list[1] = WeeklyReviewDay(weekday: "terça", noun: "o limiar", kind: .quality, plannedKm: 9, doneKm: 9, status: .done, score: 70, offTarget: true)
+        let well = WeeklyReview.well(input(days: list))
+        #expect(well.contains("O VO2 de quinta ficou no alvo."))
+        #expect(!well.contains { $0.contains("limiar") })
+    }
+
     @Test func wellWithoutDataIsEmpty() {
         let empty = WeeklyReviewInput(
             doneKm: 0, plannedKm: nil, runs: 0, plannedRuns: nil, days: [], strength: nil, recovery: WeeklyReviewRecovery(),

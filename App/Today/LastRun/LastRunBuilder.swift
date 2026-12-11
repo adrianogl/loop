@@ -16,16 +16,33 @@ enum LastRunBuilder {
         return records
             .filter {
                 ActivityTypeKey.isRun($0.typeKey) && $0.activityId != record.activityId
-                    && $0.start < record.start && $0.start >= earliest && Self.kind(of: $0) == kind
+                    && $0.start < record.start && $0.start >= earliest && Self.kind(of: $0) == kind && sameBase($0, record)
             }
             .sorted { $0.start > $1.start }
             .prefix(C.maxSimilar)
             .map { $0 }
     }
 
+    static func sameBase(_ first: ActivityRecord, _ second: ActivityRecord) -> Bool {
+        (blockWork(first) != nil) == (blockWork(second) != nil)
+    }
+
     static func paceSeconds(_ record: ActivityRecord) -> Double? {
+        if let work = blockWork(record) { return work.paceSeconds }
         guard let meters = record.distance, meters > 0, let seconds = record.movingDuration ?? record.duration else { return nil }
         return seconds / (meters / WorkoutConstants.metersPerKilometer)
+    }
+
+    static func heartRate(_ record: ActivityRecord) -> Double? {
+        blockWork(record)?.heartRate ?? record.averageHR
+    }
+
+    static func blocksOnTarget(_ record: ActivityRecord) -> (onTarget: Int, total: Int)? {
+        guard let work = blockWork(record) else { return nil }
+        let blocks = WorkoutAnalysisStore.stored(record)?.blocks ?? work.blocks
+        let active = blocks.filter { $0.kind == .active }
+        guard !active.isEmpty else { return nil }
+        return (active.filter { $0.status == .inTarget || $0.status == .faster }.count, active.count)
     }
 
     static func shortDate(_ date: Date) -> String {

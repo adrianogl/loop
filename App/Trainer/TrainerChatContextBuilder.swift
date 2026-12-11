@@ -77,8 +77,14 @@ enum TrainerChatContextBuilder {
         let runs = history.runs.filter { $0.day <= today && $0.meters > 0 }.sorted { $0.day > $1.day }.prefix(C.recentRuns)
         guard !runs.isEmpty else { return [C.runsEmpty] }
         return runs.map { run in
-            var parts = [TrainerText.distance(run.meters), C.runKindName(run.kind), TrainerText.pace(run.seconds / (run.meters / 1_000))]
-            if let heartRate = run.averageHeartRate { parts.append(String(format: C.heartRateFormat, Int(heartRate.rounded()))) }
+            var parts = [TrainerText.distance(run.meters), C.runKindName(run.kind)]
+            if let blocks = run.blocksPaceSeconds {
+                parts.append(String(format: C.blocksPaceFormat, TrainerText.pace(blocks)))
+                if let heartRate = run.blocksHeartRate { parts.append(String(format: C.blocksHeartRateFormat, Int(heartRate.rounded()))) }
+            } else {
+                parts.append(TrainerText.pace(run.seconds / (run.meters / 1_000)))
+                if let heartRate = run.averageHeartRate { parts.append(String(format: C.heartRateFormat, Int(heartRate.rounded()))) }
+            }
             if let onTarget = run.activeOnTarget, let total = run.activeTotal { parts.append(String(format: C.onTargetFormat, onTarget, total)) }
             return "\(TrainerText.dayMonth(run.day)): " + parts.joined(separator: ", ") + "."
         }

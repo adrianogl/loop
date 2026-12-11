@@ -292,7 +292,7 @@ Arquivos: `Insights/DetailedAnalysis*.swift`. Testes: `InsightsTests/DetailedAna
 | --- | --- |
 | Treinos parecidos | até 8, nos últimos 90 dias |
 | Queda a partir do km X | km pelo menos 8 s/km mais lento que a mediana dos km anteriores, confirmado por 4 s/km no resto; só depois do km 3 |
-| Tipos com regra de queda e de deriva | longão, rodagem, tempo e prova |
+| Tipos com regra de queda e de deriva | longão, rodagem, tempo e prova, só sem blocos (ver "Treino em blocos") |
 | Deriva normal | até 5%, medida a partir do km 4, ignorando o km 1 |
 | Saída rápida | primeiros 5 km, com margem de 4 s/km contra os parecidos que não quebraram |
 | Queda cedo | antes do km 10 |
@@ -302,6 +302,26 @@ Arquivos: `Insights/DetailedAnalysis*.swift`. Testes: `InsightsTests/DetailedAna
 | FC no mesmo ritmo | longão e rodagem, com pelo menos 3 treinos |
 | Limites da tela | até 5 itens e 3 recomendações |
 | Recomendação de gel | só em treino de pelo menos 15 km, feitos ou planejados, quando houve queda; o gel vai 1 km antes da queda |
+
+### Treino em blocos
+
+Treino de qualidade com blocos é julgado pelos blocos. Da corrida inteira, só a distância total e a carga entram. Corrida contínua (rodagem, longão, prova) continua por km.
+
+| Regra | Valor | Onde |
+| --- | --- | --- |
+| Treino em blocos | prescrição com passo ativo, classificada como tempo ou tiros, e nome sem longão, rodagem, regenerativo ou leve. Longão com blocos de ritmo de prova e rodagem com strides continuam por km | `WorkoutAnalysis/BlockWork.swift` (`blockWork`, `isBlockWorkout`) |
+| Limiar fracionado | prescrição com repetição é tempo quando o nome cita limiar, tempo ou progressivo ("ritmo" fica de fora para o ritmo de prova continuar tiros e não entrar no pace de limiar), ou o passo ativo tem alvo na Z4, e o nome não cita tiro nem intervalado. O resto com repetição continua tiros | `classifyRun` |
+| Pace dos blocos | pace de trabalho (`WorkPace`): voltas dos blocos ativos de 200 m ou mais | `workPace(blocks:)` |
+| FC dos blocos | média dos blocos ativos ponderada pelo tempo de cada bloco | `BlockWork.heartRate` |
+| Texto do treinador | por bloco: distância, pace, faixa-alvo e status, FC média e máxima; queda de FC em cada recuperação (pico do bloco até a média da recuperação); aquecimento e desaquecimento separados; km de trabalho feitos contra os prescritos | `DetailedCoach.blockFacts` |
+| Perda de ritmo e deriva | dentro de cada bloco, com os critérios de "Perda de ritmo" e "Deriva cardíaca" da análise do treino (3 voltas cheias ou mais) | `blockLapFindings` |
+| Fora do texto | pace médio de todos os km, faixa por km, FC do primeiro ao último km, queda e deriva da corrida inteira. `fadeKm` e a deriva ficam vazios, e o card do treinador não mostra queda | `PreparedRun` |
+| Treinos parecidos | compara pace e FC dos blocos, só com parecidos que também têm blocos. No Hoje e no resumo do Strava, treino com blocos só se compara com treino com blocos, e corrida sem blocos só com corrida sem blocos | `DetailedKPIs.workPace`, `workHeartRate`, `LastRunBuilder.sameBase` |
+| Fim do treino | no Planejado × feito, fim contra começo do último bloco ativo (terço final contra o primeiro terço das amostras do bloco). Sem blocos, os últimos 20% contra o meio da corrida | `lastBlockFade` |
+| Pace e FC na tela | card Feito do treinador ("Pace nos blocos", "FC nos blocos"), comparação do Treinador × beta, contexto do chat, Planejado × feito, último treino do Hoje e comparação com os parecidos, clima do texto do treino, e-mail e card da semana, "FC menor" do resumo no Strava. O cabeçalho do treino, a lista e o aviso pós-treino continuam com o total | `TrainerRun.blocksPaceSeconds`, `LastRunBuilder.paceSeconds`, `LastRunBuilder.heartRate` |
+| No alvo na semana | limiar e VO2 contam no alvo no card e no e-mail da semana com 90% do km e todos os blocos ativos no alvo (no alvo ou mais rápido, a mesma conta do status do treinador). Dia de qualidade com bloco fora do alvo não entra em "O que foi bem" | `WeeklyReportBuilder.blocksOffTarget`, `WeeklyReviewDay.offTarget` |
+
+Testes: `WorkoutAnalysisTests/BlockWorkTests.swift`, `WorkoutKindClassifierTests.swift`, `InsightsTests/DetailedBlocksTests.swift`, `WeeklyReviewTests.swift`, `AppTests/BlocksAnalysisTests.swift`, `TrainerChatTests.swift`, `PlannedBriefingTests.swift`.
 
 ### Deriva ao vivo (campo Treino)
 

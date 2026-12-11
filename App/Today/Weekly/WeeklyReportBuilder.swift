@@ -119,16 +119,24 @@ enum WeeklyReportBuilder {
             doneKm: done > 0 ? done : nil,
             kind: kind,
             label: kind.flatMap { C.kindLabels[$0] } ?? (state == .off ? C.dayOff : nil),
-            state: state
+            state: state,
+            offTarget: daySessions.contains { $0.kind.isQuality } && blocksOffTarget(dayRuns)
         )
+    }
+
+    static func blocksOffTarget(_ runs: [ReportRun]) -> Bool {
+        let measured = runs.filter { $0.activeTotal != nil }
+        guard !measured.isEmpty else { return false }
+        return measured.reduce(0) { $0 + ($1.activeOnTarget ?? 0) } < measured.reduce(0) { $0 + ($1.activeTotal ?? 0) }
     }
 
     private static func quality(runs: [ReportRun], sessions: [PlannedSession]) -> ReportCount? {
         let planned = sessions.filter { $0.kind.isQuality }
         guard !planned.isEmpty else { return nil }
         let onTarget = planned.filter { session in
-            let km = runs.filter { $0.day == session.day.iso }.reduce(0) { $0 + $1.kilometers }
-            return km >= session.kilometers * C.completeShare
+            let dayRuns = runs.filter { $0.day == session.day.iso }
+            let km = dayRuns.reduce(0) { $0 + $1.kilometers }
+            return km >= session.kilometers * C.completeShare && !blocksOffTarget(dayRuns)
         }
         return ReportCount(done: onTarget.count, planned: planned.count)
     }

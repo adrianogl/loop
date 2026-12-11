@@ -30,6 +30,7 @@ enum DetailedAnalysisConstants {
     static let hrAtPaceKinds: [RunKind] = [.long, .easy]
     static let hrAtPaceMinimumRuns = 3
     static let minimumReps = 2
+    static let blockLapKinds: [FindingKind] = [.paceFade, .cardiacDrift]
 }
 
 enum DetailedEvidenceKey {

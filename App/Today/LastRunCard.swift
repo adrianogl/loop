@@ -114,8 +114,8 @@ struct LastRunCard: View {
     private var stats: some View {
         HStack(alignment: .top, spacing: 8) {
             stat(lastRun.kilometers.map { TodayText.decimal($0, fractionDigits: 1) }, L.kmLabel)
-            stat(lastRun.paceSeconds.map { WorkoutFormat.clock($0) }, L.paceLabel)
-            stat(lastRun.averageHeartRate.map { "\($0)" }, L.heartRateLabel, color: lastRun.heartRateHigh == true ? BrandColors.attention : BrandColors.text)
+            stat(lastRun.paceSeconds.map { WorkoutFormat.clock($0) }, lastRun.isBlocks == true ? L.blocksPaceLabel : L.paceLabel)
+            stat(lastRun.averageHeartRate.map { "\($0)" }, lastRun.isBlocks == true ? L.blocksHeartRateLabel : L.heartRateLabel, color: lastRun.heartRateHigh == true ? BrandColors.attention : BrandColors.text)
             stat(lastRun.elevationGain.map { String(format: L.climbFormat, Int($0.rounded())) }, L.climbLabel)
         }
     }

@@ -340,13 +340,16 @@ import WorkoutAnalysis
         let upper = start.adding(days: 7).chartDate
         let descriptor = FetchDescriptor<ActivityRecord>(predicate: #Predicate { $0.start >= lower && $0.start < upper })
         return ((try? context.fetch(descriptor)) ?? []).filter { ActivityTypeKey.isRun($0.typeKey) }.map { record in
-            ReportRun(
+            let target = LastRunBuilder.blocksOnTarget(record)
+            return ReportRun(
                 title: record.displayTitle,
                 kilometers: (record.distance ?? 0) / WorkoutConstants.metersPerKilometer,
                 score: record.scoreValue,
                 day: record.localDay ?? Day.today(now: record.start).iso,
                 kind: LastRunBuilder.kind(of: record),
-                paceSeconds: LastRunBuilder.paceSeconds(record)
+                paceSeconds: LastRunBuilder.paceSeconds(record),
+                activeOnTarget: target?.onTarget,
+                activeTotal: target?.total
             )
         }
     }
@@ -419,6 +422,7 @@ import WorkoutAnalysis
         let readiness = readinessScore(context: context, day: dayIso)
         let kind = LastRunBuilder.kind(of: record)
         let paceSeconds = LastRunBuilder.paceSeconds(record)
+        let heartRate = LastRunBuilder.heartRate(record).map { Int($0.rounded()) }
         let zoneTotal = record.zoneSeconds.reduce(0, +)
         let scorePending = ScoreReadiness.pending(record) != nil
         var summary = LastRunSummary(
@@ -427,7 +431,7 @@ import WorkoutAnalysis
             dateText: WorkoutListModel.dateText(record.start),
             kilometers: kilometers,
             paceSeconds: paceSeconds,
-            averageHeartRate: record.averageHR.map { Int($0.rounded()) },
+            averageHeartRate: heartRate,
             evolution: reading?.evolution,
             evolutionOnDevice: reading?.evolutionOnDevice ?? false,
             notice: hasComparison ? analysis.comparisonNotice : nil,
@@ -440,20 +444,21 @@ import WorkoutAnalysis
             splits: detailed?.splits.map { LastRunSplit(km: $0.km, paceSeconds: $0.paceSeconds, heartRate: $0.heartRate) },
             fadeKm: detailed?.fadeKm,
             zoneShares: zoneTotal > 0 ? record.zoneSeconds.map { $0 / zoneTotal } : nil,
-            heartRateHigh: LastRunBuilder.isHeartRateHigh(current: record.averageHR, similar: similar.compactMap(\.averageHR)),
+            heartRateHigh: LastRunBuilder.isHeartRateHigh(current: LastRunBuilder.heartRate(record), similar: similar.compactMap(LastRunBuilder.heartRate)),
             similar: similar.map(similarRun),
             reading: LastRunBuilder.reading(
                 kind: kind,
                 paceSeconds: paceSeconds,
-                averageHeartRate: record.averageHR.map { Int($0.rounded()) },
+                averageHeartRate: heartRate,
                 fadeKm: detailed?.fadeKm,
                 readiness: readiness,
                 reference: similar.first.map {
-                    LastRunReference(dateText: LastRunBuilder.shortDate($0.start), paceSeconds: LastRunBuilder.paceSeconds($0), averageHeartRate: $0.averageHR.map { Int($0.rounded()) })
+                    LastRunReference(dateText: LastRunBuilder.shortDate($0.start), paceSeconds: LastRunBuilder.paceSeconds($0), averageHeartRate: LastRunBuilder.heartRate($0).map { Int($0.rounded()) })
                 }
             )
         )
         summary.scorePending = scorePending
+        summary.isBlocks = blockWork(record) != nil
         return summary
     }
 
@@ -464,7 +469,7 @@ import WorkoutAnalysis
             kilometers: (record.distance ?? 0) / WorkoutConstants.metersPerKilometer,
             elevationGain: record.elevationGain,
             paceSeconds: LastRunBuilder.paceSeconds(record),
-            averageHeartRate: record.averageHR.map { Int($0.rounded()) }
+            averageHeartRate: LastRunBuilder.heartRate(record).map { Int($0.rounded()) }
         )
     }
 

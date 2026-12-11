@@ -7,9 +7,12 @@ private typealias C = WorkoutKindConstants
 public func classifyRun(_ record: ActivityRecord, longGoalKm: Double?, raceGoalKms: [Double]) -> RunKind {
     let structure = record.structureData.flatMap { try? JSONDecoder().decode(WorkoutStructure.self, from: $0) }
     let steps = structure?.prescription?.steps ?? []
-    if steps.contains(where: { isRepeat($0.duration) }) { return .intervals }
-    let names = [record.workoutName, structure?.prescription?.name, record.name].compactMap { $0 }.joined(separator: " ")
+    let names = workoutNames(record, structure: structure)
     let text = normalized(names)
+    if steps.contains(where: { isRepeat($0.duration) }) {
+        let threshold = mentions(text, C.thresholdRepeatWords) || steps.contains { $0.intensity == .active && isThresholdZone($0.target) }
+        return threshold && !mentions(text, C.intervalWords) ? .tempo : .intervals
+    }
     if mentions(text, C.raceWords) { return .race }
     if mentions(text, C.intervalWords) { return .intervals }
     if mentions(text, C.longWords) { return .long }
@@ -21,6 +24,14 @@ public func classifyRun(_ record: ActivityRecord, longGoalKm: Double?, raceGoalK
     if hasRepeatedActiveLaps(structure?.laps ?? []) { return .intervals }
     if isLongRun(name: names, distanceMeters: meters, goalKm: longGoalKm) { return .long }
     return .easy
+}
+
+func isContinuousByName(_ record: ActivityRecord, structure: WorkoutStructure) -> Bool {
+    mentions(normalized(workoutNames(record, structure: structure)), C.longWords + C.easyWords)
+}
+
+private func workoutNames(_ record: ActivityRecord, structure: WorkoutStructure?) -> String {
+    [record.workoutName, structure?.prescription?.name, record.name].compactMap { $0 }.joined(separator: " ")
 }
 
 public func isLongRun(name: String, distanceMeters: Double, goalKm: Double?) -> Bool {
@@ -46,6 +57,11 @@ private func isRepeat(_ duration: StepDuration) -> Bool {
 
 private func isHardZone(_ target: StepTarget) -> Bool {
     if case .heartRateZone(let zone) = target { return zone >= C.tempoZone }
+    return false
+}
+
+private func isThresholdZone(_ target: StepTarget) -> Bool {
+    if case .heartRateZone(let zone) = target { return zone == C.tempoZone }
     return false
 }
 

@@ -51,6 +51,8 @@ enum TrainerChatConstants {
     static let rationalePrefix = "Por que: "
     static let runsEmpty = "Sem treinos recentes."
     static let heartRateFormat = "FC média %d bpm"
+    static let blocksPaceFormat = "blocos a %@"
+    static let blocksHeartRateFormat = "FC média %d bpm nos blocos"
     static let onTargetFormat = "%d de %d tiros no alvo"
     static let versionFormat = "v%d (%@): %@"
     static let rules = """

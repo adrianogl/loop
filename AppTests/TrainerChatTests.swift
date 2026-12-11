@@ -55,6 +55,16 @@ import TrainingCore
         #expect(context.similarLines[0].hasPrefix("15 nov: 10 km, leve, 5:00/km, FC média 140 bpm"))
     }
 
+    @Test func contextListsBlockPaceForQualityRuns() {
+        let run = TrainerRun(
+            activityId: 1, day: Self.today.adding(days: -2), meters: 9_240, seconds: 2_680, kind: .tempo, averageHeartRate: 155,
+            blocksPaceSeconds: 247, blocksHeartRate: 168
+        )
+        let context = TrainerChatContextBuilder.context(plan: Self.weekPlan, history: TrainerHistory(runs: [run]), today: Self.today)
+
+        #expect(context.similarLines.first?.hasPrefix("14 nov: 9,2 km, tempo, blocos a 4:07/km, FC média 168 bpm nos blocos") == true)
+    }
+
     @Test func contextWithoutRunsSaysSo() {
         let context = TrainerChatContextBuilder.context(plan: Self.weekPlan, history: TrainerHistory(runs: []), today: Self.today)
 
