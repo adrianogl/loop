@@ -154,6 +154,7 @@ O app lê a validade do próprio perfil (`embedded.mobileprovision`). No dia ant
 ```bash
 scripts/setup-auto-install.sh                                  # agenda no launchd
 python3 scripts/auto_install.py --dry-run                      # mostra o que faria agora
+python3 scripts/auto_install.py --force                        # reinstala em todos os aparelhos agora
 python3 scripts/auto_install.py --init-expiry 2026-11-26T16:21:07Z   # grava a validade atual dos aparelhos
 python3 scripts/auto_install.py --test-notify                  # notificação e iMessage de teste
 ```

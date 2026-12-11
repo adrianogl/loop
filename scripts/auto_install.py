@@ -44,6 +44,10 @@ def due_devices(devices, state, now):
     return due
 
 
+def devices_to_install(devices, state, now, force):
+    return list(devices) if force else due_devices(devices, state, now)
+
+
 def should_notify(entry, now):
     expiry = parse(entry.get("expires"))
     if expiry is None or entry.get("notified_for") == entry.get("expires"):
@@ -150,6 +154,7 @@ def load(path, default):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--force", action="store_true", help="reinstala em todos os aparelhos, sem olhar a validade")
     parser.add_argument("--init-expiry", help="grava esta validade (ISO) para todos os aparelhos e sai")
     parser.add_argument("--test-notify", action="store_true", help="manda uma notificação e um iMessage de teste e sai")
     args = parser.parse_args()
@@ -168,7 +173,7 @@ def main():
     if args.test_notify:
         notify(config, "teste do aviso de reinstalação. Nada a fazer.", "teste")
         return 0
-    due = due_devices(config["devices"], state, now)
+    due = devices_to_install(config["devices"], state, now, args.force)
     if not due:
         log("nada a reinstalar", now)
         return 0

@@ -43,5 +43,14 @@ class AutoInstallTests(unittest.TestCase):
         )
 
 
+class ForceTests(unittest.TestCase):
+    def test_force_installs_every_device_even_when_none_is_due(self):
+        devices = [{"id": "a", "name": "A"}, {"id": "b", "name": "B"}]
+        state = {"a": {"expires": "2026-12-30T12:00:00Z"}, "b": {"expires": "2026-12-30T12:00:00Z"}}
+        now = datetime(2026, 12, 20, 12, tzinfo=timezone.utc)
+        self.assertEqual(auto.devices_to_install(devices, state, now, False), [])
+        self.assertEqual(auto.devices_to_install(devices, state, now, True), devices)
+
+
 if __name__ == "__main__":
     unittest.main()
