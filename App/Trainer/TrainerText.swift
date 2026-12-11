@@ -133,7 +133,9 @@ enum TrainerText {
     static let notePrefix = "Observação"
     static let runDistance = "Distância"
     static let runPace = "Pace médio"
+    static let runBlocksPace = "Pace nos blocos"
     static let runHeartRate = "FC média"
+    static let runBlocksHeartRate = "FC nos blocos"
     static let runOnTarget = "Blocos no alvo"
     static let runPauses = "Pausas"
     static let runFade = "Queda no km"
@@ -698,6 +700,7 @@ enum TrainerText {
     }
 
     static func runPace(_ run: TrainerRun) -> String? {
+        if let blocks = run.blocksPaceSeconds, blocks > 0 { return pace(blocks) }
         guard run.meters > 0, run.seconds > 0 else { return nil }
         return pace(run.seconds / (run.meters / 1_000))
     }

@@ -82,7 +82,21 @@ import WorkoutAnalysis
                 isWorse: kpis.completionAverage.map { percent < $0 } ?? false
             ))
         }
-        if analysis.kind != .intervals, !analysis.splits.isEmpty {
+        if let pace = kpis.workPace {
+            tiles.append(DetailedKPITile(
+                id: 3, value: WorkoutFormat.clock(pace), caption: C.kpiWorkPace,
+                average: kpis.workPaceAverage.map(WorkoutFormat.clock),
+                isWorse: kpis.workPaceAverage.map { pace > $0 } ?? false
+            ))
+        }
+        if let heartRate = kpis.workHeartRate {
+            tiles.append(DetailedKPITile(
+                id: 4, value: "\(Int(heartRate.rounded()))", caption: C.kpiWorkHeartRate,
+                average: kpis.workHeartRateAverage.map { "\(Int($0.rounded()))" },
+                isWorse: kpis.workHeartRateAverage.map { heartRate > $0 } ?? false
+            ))
+        }
+        if analysis.work == nil, analysis.kind != .intervals, !analysis.splits.isEmpty {
             tiles.append(DetailedKPITile(
                 id: 1, value: kpis.fadeKm.map { String(format: C.kmFormat, $0) } ?? "—",
                 caption: kpis.fadeKm == nil ? C.kpiNoFade : C.kpiFade,

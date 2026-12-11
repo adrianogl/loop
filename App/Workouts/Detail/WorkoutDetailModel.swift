@@ -132,11 +132,13 @@ import WorkoutAnalysis
         if let meters = record.distance, meters > 0 {
             let kilometers = meters / WorkoutConstants.metersPerKilometer
             let average = (record.movingDuration ?? record.duration).map { $0 / kilometers }
+            let work = blockWork(record)
             completedCheck = CompletedCheck(
                 kilometers: kilometers,
-                paceSecondsPerKm: (hasPrescription ? shareInput?.activePaceSecondsPerKm : nil) ?? average,
-                averageHeartRate: record.averageHR,
-                fadeSecondsPerKm: PlannedBriefingLoader.fade(samples)
+                paceSecondsPerKm: work?.paceSeconds ?? (hasPrescription ? shareInput?.activePaceSecondsPerKm : nil) ?? average,
+                averageHeartRate: work?.heartRate ?? record.averageHR,
+                fadeSecondsPerKm: PlannedBriefingLoader.fade(samples, work: work),
+                isBlocks: work != nil
             )
         }
         if let summary {

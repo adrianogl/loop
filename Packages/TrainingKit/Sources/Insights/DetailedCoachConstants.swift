@@ -1,4 +1,5 @@
 import Narrative
+import WorkoutAnalysis
 
 enum DetailedCoachConstants {
     static let elevationEffectSeconds = 3.0
@@ -58,4 +59,24 @@ enum DetailedCoachText {
     static let fadeVersus = "O pace começou a cair no km %d; nos parecidos, a média foi o km %d."
     static let driftVersus = "A deriva da FC foi de %d%%; nos parecidos, a média foi %d%%."
     static let recommendation = "%@. %@"
+    static let workDone = "Você fez %@ de %@ km de trabalho nos blocos."
+    static let easyBlock = "%@: %@ km"
+    static let blockPace = " a %@/km"
+    static let blockTarget = ", alvo de %@ a %@/km"
+    static let blockHeartRate = ", FC média de %d bpm"
+    static let blockHeartRateRange = ", FC média de %d e máxima de %d bpm"
+    static let recoveryDrop = "Na %@, a FC caiu de %d para %d bpm, %d bpm a menos."
+    static let blockFade = "No %@, a última volta saiu a %@/km, %d s/km mais lenta que a mediana das voltas do bloco (%@/km)."
+    static let blockDrift = "No %@, a FC subiu de %d para %d bpm do primeiro ao último terço, no mesmo ritmo."
+    static let workPaceVersus = "O pace nos blocos foi de %@/km; nos parecidos, a média foi %@/km."
+    static let workHeartRateVersus = "A FC média nos blocos foi de %d bpm; nos parecidos, a média foi %d bpm."
+    static let blockStatus: [BlockStatus: String] = [
+        .inTarget: "no alvo",
+        .faster: "mais rápido que o alvo",
+        .slower: "mais lento que o alvo",
+        .aboveTarget: "FC acima do alvo",
+        .belowTarget: "FC abaixo do alvo",
+        .incomplete: "incompleto",
+        .notExecuted: "não feito",
+    ]
 }

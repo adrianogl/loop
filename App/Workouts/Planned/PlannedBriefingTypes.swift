@@ -42,6 +42,7 @@ struct CompletedCheck: Equatable {
     let paceSecondsPerKm: Double?
     let averageHeartRate: Double?
     let fadeSecondsPerKm: Double?
+    var isBlocks = false
 }
 
 struct PlannedRaceContext: Equatable {

@@ -34,7 +34,7 @@ public enum WeeklyReview {
         } else if input.runs > 0 {
             result.append(String(format: input.runs == 1 ? C.noPlanVolumeSingularFormat : C.noPlanVolumeFormat, km(input.doneKm), input.runs))
         }
-        let quality = input.days.filter { $0.kind == .quality && $0.status == .done && $0.plannedKm != nil }
+        let quality = input.days.filter { $0.kind == .quality && $0.status == .done && $0.plannedKm != nil && !$0.offTarget }
         if !quality.isEmpty {
             let names = list(quality.map(label))
             result.append(capitalized(String(format: quality.count == 1 ? C.qualitySingularFormat : C.qualityPluralFormat, names)))

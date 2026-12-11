@@ -29,10 +29,11 @@ public struct WeeklyReviewDay: Sendable, Equatable {
     public let status: WeeklyReviewStatus
     public let score: Int?
     public let heat: WeeklyReviewHeat?
+    public let offTarget: Bool
 
     public init(
         weekday: String, noun: String?, kind: WeeklyReviewKind?, plannedKm: Double?, doneKm: Double?, status: WeeklyReviewStatus,
-        score: Int? = nil, heat: WeeklyReviewHeat? = nil
+        score: Int? = nil, heat: WeeklyReviewHeat? = nil, offTarget: Bool = false
     ) {
         self.weekday = weekday
         self.noun = noun
@@ -42,6 +43,7 @@ public struct WeeklyReviewDay: Sendable, Equatable {
         self.status = status
         self.score = score
         self.heat = heat
+        self.offTarget = offTarget
     }
 }
 

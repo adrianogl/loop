@@ -47,6 +47,7 @@ struct LastRunSummary: Equatable, Sendable, Codable {
     var similar: [LastRunSimilar]? = nil
     var reading: String? = nil
     var scorePending = false
+    var isBlocks: Bool? = nil
 }
 
 struct TodayGoalStatus: Equatable {

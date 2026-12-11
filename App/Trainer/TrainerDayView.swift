@@ -199,8 +199,11 @@ struct TrainerDayView: View {
 
     private func runCard(_ run: TrainerRun, sameDay: Bool) -> some View {
         var items = [(TrainerText.runDistance, TrainerText.distance(run.meters))]
-        if let pace = TrainerText.runPace(run) { items.append((TrainerText.runPace, pace)) }
-        if let heartRate = run.averageHeartRate { items.append((TrainerText.runHeartRate, "\(Int(heartRate.rounded())) bpm")) }
+        let blocks = run.blocksPaceSeconds != nil
+        if let pace = TrainerText.runPace(run) { items.append((blocks ? TrainerText.runBlocksPace : TrainerText.runPace, pace)) }
+        if let heartRate = blocks ? run.blocksHeartRate : run.averageHeartRate {
+            items.append((blocks ? TrainerText.runBlocksHeartRate : TrainerText.runHeartRate, "\(Int(heartRate.rounded())) bpm"))
+        }
         if let onTarget = run.activeOnTarget, let total = run.activeTotal { items.append((TrainerText.runOnTarget, "\(onTarget) de \(total)")) }
         if let pauses = run.pauses { items.append((TrainerText.runPauses, "\(pauses)")) }
         if let fade = run.fadeKm { items.append((TrainerText.runFade, "\(fade)")) }

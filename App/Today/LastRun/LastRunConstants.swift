@@ -30,6 +30,8 @@ enum LastRunConstants {
     static let kmLabel = "km"
     static let paceLabel = "pace /km"
     static let heartRateLabel = "FC média"
+    static let blocksPaceLabel = "pace blocos"
+    static let blocksHeartRateLabel = "FC blocos"
     static let climbLabel = "subida"
     static let climbFormat = "%d m"
     static let chartLegendPace = "pace por km"

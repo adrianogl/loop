@@ -91,11 +91,17 @@ public struct DetailedKPIs: Sendable, Equatable {
     public var fadeKmAverage: Double?
     public var driftPercent: Double?
     public var driftAverage: Double?
+    public var workPace: Double?
+    public var workPaceAverage: Double?
+    public var workHeartRate: Double?
+    public var workHeartRateAverage: Double?
 
     public init(
         completionPercent: Double? = nil, completionAverage: Double? = nil,
         fadeKm: Int? = nil, fadeKmAverage: Double? = nil,
-        driftPercent: Double? = nil, driftAverage: Double? = nil
+        driftPercent: Double? = nil, driftAverage: Double? = nil,
+        workPace: Double? = nil, workPaceAverage: Double? = nil,
+        workHeartRate: Double? = nil, workHeartRateAverage: Double? = nil
     ) {
         self.completionPercent = completionPercent
         self.completionAverage = completionAverage
@@ -103,6 +109,10 @@ public struct DetailedKPIs: Sendable, Equatable {
         self.fadeKmAverage = fadeKmAverage
         self.driftPercent = driftPercent
         self.driftAverage = driftAverage
+        self.workPace = workPace
+        self.workPaceAverage = workPaceAverage
+        self.workHeartRate = workHeartRate
+        self.workHeartRateAverage = workHeartRateAverage
     }
 }
 
@@ -152,6 +162,8 @@ public struct DetailedAnalysis: Sendable, Equatable {
     public var readinessDays: Int
     public var findings: [DetailedFinding]
     public var recommendations: [DetailedRecommendation]
+    public var work: BlockWork? = nil
+    public var blockFindings: [Finding] = []
 
     public func finding(_ kind: DetailedFindingKind) -> DetailedFinding? {
         findings.first { $0.kind == kind }

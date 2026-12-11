@@ -383,13 +383,13 @@ enum PlannedBriefingBuilder {
             rows.append(BriefingComparison(label: C.compareDistance, planned: "\(km(planned)) km", done: "\(km(done.kilometers)) km", ok: done.kilometers >= planned * 0.9))
         }
         if let target, let pace = done.paceSecondsPerKm {
-            rows.append(BriefingComparison(label: C.comparePace, planned: "\(clock(target.fast))–\(clock(target.slow))", done: clock(pace), ok: pace >= target.fast - 3 && pace <= target.slow + 3))
+            rows.append(BriefingComparison(label: done.isBlocks ? C.compareBlocksPace : C.comparePace, planned: "\(clock(target.fast))–\(clock(target.slow))", done: clock(pace), ok: pace >= target.fast - 3 && pace <= target.slow + 3))
         }
         if let heart, let average = done.averageHeartRate {
-            rows.append(BriefingComparison(label: C.compareHeart, planned: "\(Int(heart.low.rounded()))–\(Int(heart.high.rounded()))", done: "\(Int(average.rounded()))", ok: average <= heart.high + 3))
+            rows.append(BriefingComparison(label: done.isBlocks ? C.compareBlocksHeart : C.compareHeart, planned: "\(Int(heart.low.rounded()))–\(Int(heart.high.rounded()))", done: "\(Int(average.rounded()))", ok: average <= heart.high + 3))
         }
         if let fade = done.fadeSecondsPerKm {
-            rows.append(BriefingComparison(label: C.compareFade, planned: C.compareSteady, done: String(format: C.compareFadeFormat, Int(max(0, fade).rounded())), ok: fade < C.fadeSignificant))
+            rows.append(BriefingComparison(label: done.isBlocks ? C.compareBlocksFade : C.compareFade, planned: C.compareSteady, done: String(format: C.compareFadeFormat, Int(max(0, fade).rounded())), ok: fade < C.fadeSignificant))
         }
         return rows
     }

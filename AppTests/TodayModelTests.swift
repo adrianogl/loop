@@ -110,7 +110,9 @@ import TrainingCore
         #expect(!expected.comparisonRows.isEmpty)
         #expect(lastRun.evolution != nil)
         #expect(lastRun.kilometers == record.distance.map { $0 / 1_000 })
-        #expect(lastRun.averageHeartRate == record.averageHR.map { Int($0.rounded()) })
+        #expect(lastRun.averageHeartRate == LastRunBuilder.heartRate(record).map { Int($0.rounded()) })
+        #expect(lastRun.averageHeartRate != record.averageHR.map { Int($0.rounded()) })
+        #expect(lastRun.isBlocks == true)
         #expect(lastRun.title == "Tiros 3 x 1 km")
         #expect(lastRun.activityId == id)
     }

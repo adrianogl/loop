@@ -255,7 +255,7 @@ extension AppModel {
             }
             return WeeklyClosedRun(
                 day: day, kilometers: (record.distance ?? 0) / C.metersPerKilometer, paceSeconds: pace,
-                heartRate: record.averageHR.map { Int($0.rounded()) }, score: record.scoreValue, heat: heat
+                heartRate: LastRunBuilder.heartRate(record).map { Int($0.rounded()) }, score: record.scoreValue, heat: heat
             )
         }
     }

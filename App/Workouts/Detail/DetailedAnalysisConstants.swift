@@ -39,6 +39,8 @@ enum DetailedScreenConstants {
     static let kpiFade = "início da queda de pace"
     static let kpiNoFade = "sem queda de pace"
     static let kpiDrift = "deriva da FC"
+    static let kpiWorkPace = "pace nos blocos"
+    static let kpiWorkHeartRate = "FC média nos blocos"
     static let averageFormat = "média %@"
     static let kmFormat = "km %d"
     static let chartHeight: CGFloat = 130

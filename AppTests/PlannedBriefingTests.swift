@@ -192,6 +192,16 @@ import WorkoutAnalysis
         #expect(briefing.comparisonNote == "Parte do plano ficou fora do alvo.")
     }
 
+    @Test func comparisonNamesTheBlocksForBlockWorkouts() {
+        let done = CompletedCheck(kilometers: 9.2, paceSecondsPerKm: 247, averageHeartRate: 168, fadeSecondsPerKm: 2, isBlocks: true)
+
+        let labels = PlannedBriefingBuilder.briefing(Self.input(Self.intervals, completed: done)).comparison.map(\.label)
+
+        #expect(labels.contains("Pace nos blocos"))
+        #expect(labels.contains("Fim do último bloco"))
+        #expect(!labels.contains("Fim do treino"))
+    }
+
     @Test func courseFinderPrefersFewerLaps() {
         let courses = [
             GarminCourseSummary(id: 1, name: "Lagoa", meters: 9_900, elevationGain: 42),
