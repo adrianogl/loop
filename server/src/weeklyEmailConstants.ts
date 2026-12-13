@@ -77,7 +77,7 @@ export const WEEKLY_EMAIL_COLORS = {
   text: '#14181C',
   muted: '#5C636C',
   bar: '#9CC421',
-  barTrack: '#EAECE6',
+  barTrack: '#EAEBE6',
   tag: '#EEF4DA',
   tagText: '#3C5214',
   accent: '#4E6A00',
@@ -87,8 +87,8 @@ export const WEEKLY_EMAIL_COLORS = {
   scoreLow: '#FBE7C6',
   scoreLowText: '#8A4A08',
   okText: '#4E6A00',
-  aboveExpected: '#2F6FD6',
-  scoreTrack: '#EAECE6',
+  aboveExpected: '#2069C5',
+  scoreTrack: '#EAEBE6',
   button: '#14181C',
   buttonText: '#C8F05A',
 } as const
@@ -99,13 +99,13 @@ export const WEEKLY_EMAIL_LOGO = { path: '/email-logo.png', size: 56, alt: 'loop
 export const WEEKLY_EMAIL_TAGLINE = 'Treina. Analisa. Ajusta.'
 
 export const WEEKLY_EMAIL_ZONE_COLORS: Record<string, { background: string; text: string }> = {
-  '1': { background: '#E4E9EF', text: '#4A5868' },
-  '2': { background: '#DDF3E8', text: '#1F7A4D' },
+  '1': { background: '#DAE6F6', text: '#295FA3' },
+  '2': { background: '#DAF6DE', text: '#1F7A2C' },
   '3': { background: '#FBEBC8', text: '#8A5A06' },
   '4': { background: '#FBE0D2', text: '#A8461A' },
-  '5': { background: '#F9D6D6', text: '#A12A2A' },
+  '5': { background: '#F6DADE', text: '#A3293B' },
 }
-export const WEEKLY_EMAIL_ZONE_NEUTRAL = { background: '#EAECE6', text: '#5C636C' } as const
+export const WEEKLY_EMAIL_ZONE_NEUTRAL = { background: '#EAEBE6', text: '#5C636C' } as const
 
 export const WEEKLY_EMAIL_SOURCE_COLORS = {
   MFIT: { background: '#E1EAFB', text: '#2D5BB8' },

@@ -342,7 +342,7 @@ describe('nota da semana no e-mail versão 2', () => {
       expect(mail.text).toContain(part)
       expect(mail.html).toContain(escapeHtml(part))
     }
-    expect(mail.html).toContain('color:#2F6FD6">84')
+    expect(mail.html).toContain('color:#2069C5">84')
     expect(mail.html.indexOf('Nota da semana')).toBeLessThan(mail.html.indexOf('Placar · Semana 2 de 14'))
     expect(plain.text).not.toContain('Nota da semana')
   })
@@ -402,8 +402,8 @@ describe('texto do e-mail versão 2', () => {
     expect(mail.html).toContain('background:#E1EAFB;color:#2D5BB8">MFIT')
     expect(mail.html).toContain('background:#EEF4DA;color:#3C5214">Treinador')
     expect(mail.html).toContain('background:#FBE0D2;color:#A8461A">Z4 · 164–175')
-    expect(mail.html).toContain('background:#DDF3E8;color:#1F7A4D">Z2 · 147–155')
-    expect(mail.html).toContain('background:#E4E9EF;color:#4A5868">Z1')
+    expect(mail.html).toContain('background:#DAF6DE;color:#1F7A2C">Z2 · 147–155')
+    expect(mail.html).toContain('background:#DAE6F6;color:#295FA3">Z1')
     expect(mail.html).toContain('border-radius:26px')
     expect(mail.html).toContain('✦')
     expect(mail.text).toContain('  - 8 × 1 km · 4:00–4:06/km (Z4 · 164–175)')
@@ -453,7 +453,7 @@ describe('texto do e-mail versão 2', () => {
   it('zona sem Z conhecido usa chip neutro', () => {
     const html = weeklyEmailMail(inputV2(withNext({ runs: [run({ steps: [{ text: 'a', zone: 'livre' }] })] }))).html
 
-    expect(html).toContain('background:#EAECE6;color:#5C636C">livre')
+    expect(html).toContain('background:#EAEBE6;color:#5C636C">livre')
   })
 
   it('sem relógio, sem força e sem análise extra', () => {

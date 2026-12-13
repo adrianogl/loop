@@ -10,20 +10,20 @@ module Theme {
     const LIME = 0xC8F05A;
     const LIME_LANE = 0x50601F;
     const RUNNER = 0xEDEFF2;
-    const BLUE = 0x7FB2FF;
+    const BLUE = 0x5C9DF0;
     const YELLOW = 0xFFC24C;
     const RED_LIGHT = 0xFF8080;
-    const RED = 0xE5534B;
+    const RED = 0xF05C72;
     const AOD_TIME = 0x8A949F;
     const AOD_DIM = 0x5C6168;
     const AOD_LOGO = 0x5E7A2A;
-    const REST = 0xE5534B;
+    const REST = 0xF05C72;
     const MODERATE = 0xFFC24C;
     const HARD = 0xC8F05A;
     const REST_TRACK = 0x501D1A;
     const MODERATE_TRACK = 0x59441A;
     const HARD_TRACK = 0x2F3A16;
-    const PLAN = 0x7FB2FF;
+    const PLAN = 0x5C9DF0;
 }
 
 module TrainingStatusStyle {
@@ -32,11 +32,11 @@ module TrainingStatusStyle {
         if (key.equals("PRODUCTIVE")) { return ["PRODUTIVO", 0x4CC35A, :arrow, -45]; }
         if (key.equals("MAINTAINING")) { return ["MANUTENÇÃO", 0xFFC24C, :arrow, 0]; }
         if (key.equals("PEAKING")) { return ["PICO", 0xB57CFF, :peak, 0]; }
-        if (key.equals("RECOVERY")) { return ["RECUPERAÇÃO", 0x7FB2FF, :ring, 0]; }
+        if (key.equals("RECOVERY")) { return ["RECUPERAÇÃO", 0x5C9DF0, :ring, 0]; }
         if (key.equals("UNPRODUCTIVE")) { return ["IMPRODUTIVO", 0xFF9A3C, :arrow, 45]; }
         if (key.equals("DETRAINING")) { return ["DESTREINANDO", 0x8A949F, :arrow, 90]; }
-        if (key.equals("OVERREACHING")) { return ["EXCESSO", 0xE5534B, :alert, 0]; }
-        if (key.equals("STRAINED")) { return ["ESFORÇADO", 0xE5534B, :alert, 0]; }
+        if (key.equals("OVERREACHING")) { return ["EXCESSO", 0xF05C72, :alert, 0]; }
+        if (key.equals("STRAINED")) { return ["ESFORÇADO", 0xF05C72, :alert, 0]; }
         return null;
     }
 }

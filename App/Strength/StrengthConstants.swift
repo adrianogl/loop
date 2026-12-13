@@ -44,7 +44,7 @@ enum StrengthConstants {
     static let sparkWidth: CGFloat = 84
     static let sparkLineHeight: CGFloat = 26
     static let loadChartHeight: CGFloat = 200
-    static let workoutColors: [Color] = [Color(light: 0x7B5CD6, dark: 0xB59CFF), Color(light: 0x1E9E90, dark: 0x5FD3C6), Color(light: 0xC27A12, dark: 0xF2B04A), Color(light: 0x4E6A00, dark: 0xC8F05A)]
+    static let workoutColors: [Color] = [Color(light: 0x6820C5, dark: 0xB586F4), Color(light: 0x1E9E90, dark: 0x5FD3C6), Color(light: 0xC27A12, dark: 0xF2B04A), Color(light: 0x4E6A00, dark: 0xC8F05A)]
     static let syntheticIdFactor: Int64 = 100_000
     static let syntheticEpoch = Day(year: 2000, month: 1, day: 1)
 }

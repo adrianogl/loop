@@ -1,0 +1,27 @@
+# Cores
+
+Vale para o app, os widgets, a landing, o e-mail semanal e os apps do relógio. As cores ficam em `App/Brand/BrandColors.swift`; landing, e-mail e Monkey C repetem os mesmos hex.
+
+## Regra
+
+As cores de estado partem do verde do accent (matiz 76°) e giram pelo ângulo áureo (137,5°). Assim, cada cor nova cai no maior vão de matiz que sobrou e não fica parecida com as anteriores.
+
+| Passo | Matiz | Cor | Escuro | Claro |
+| --- | --- | --- | --- | --- |
+| 0 | 76° | accent (tema pista) | `#C8F05A` | `#4E6A00` |
+| 1 | 213° | fitness, Z1 | `#5C9DF0` | `#2069C5` |
+| 2 | 351° | perigo, descanso, Z5 | `#F05C72` | `#C52039` |
+| 3 | 128° | Z2 | `#5CF071` | `#20C538` |
+| 4 | 266° | força (tema pista) | `#B586F4` | `#6820C5` |
+
+No tema escuro, a saturação é 83% e a luminosidade 65%, menos na força, que sobe para 74% porque o texto dela fica sobre o próprio fundo tingido (`strengthGlow`) e precisa manter 4,5:1. No tema claro, as cores usadas em texto descem a luminosidade até o contraste de 4,5:1 com o fundo branco.
+
+Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0D1014`), sidebar (`#151A20`), card (`#181E26`) e tile de ícone (`#222A34`).
+
+## Exceções
+
+- **Atenção** continua âmbar (`#FFC24C`, 40°) e não segue o passo 5. O passo 5 (43°) ficaria colado no dourado do recorde.
+- **Recorde** é dourado com matiz 50° e luminosidade 1/φ (61,8%), mais amarelo que a atenção (ver `docs/regras/analise.md`).
+- **Tema lilás** troca só o accent e a força (verde-água). As demais cores são as mesmas do tema pista.
+
+Cor nova de estado usa o próximo passo livre da sequência. Para mudar uma cor existente, troque o hex em todos os lugares: `BrandColors`, `server/landing`, `server/src/weeklyEmailConstants.ts` e `Constants.mc` do Watchface, ForcaApp e TreinoField.

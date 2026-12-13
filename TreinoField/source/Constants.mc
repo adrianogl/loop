@@ -8,16 +8,16 @@ module Palette {
     const GRAY = 0x5C6168;
     const FAINT = 0x3A4048;
     const LINE = 0x262E38;
-    const LILAC = 0xB59CFF;
+    const LILAC = 0xB586F4;
     const LILAC_DIM = 0x4B4470;
     const RING_OFF = 0x22262D;
     const LIME = 0xC8F05A;
     const LIME_BG = 0x1A2210;
     const LIME_DIM = 0x3D4A1A;
-    const REST = 0x7FB2FF;
+    const REST = 0x5C9DF0;
     const REST_DIM = 0x1C2A3D;
     const YELLOW = 0xFFC24C;
-    const HR = 0xE5534B;
+    const HR = 0xF05C72;
 }
 
 module RunKeys {

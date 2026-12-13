@@ -25,5 +25,5 @@ enum RacePlanConstants {
     static let finishTolerance = 3.0
     static let waterAllowance = 3.0
     static let waterTag = "água"
-    static let waterColor = Color(light: 0x2F6FD6, dark: 0x7FB2FF)
+    static let waterColor = Color(light: 0x2069C5, dark: 0x5C9DF0)
 }
