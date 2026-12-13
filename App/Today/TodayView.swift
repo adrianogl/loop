@@ -229,7 +229,7 @@ struct TodayView: View {
         let isCurrentWeek = report.start == Day.today().weekStart
         TodayWeekCard(
             report: report,
-            isClosed: model.shownWeek.isClosed,
+            isClosed: WeeklyReportBuilder.shownWeek(today: model.today, report: report).isClosed,
             series: model.volumeSeries,
             strength: isCurrentWeek ? strength.weekTitles : [:],
             warnings: isCurrentWeek ? strength.warnings : []

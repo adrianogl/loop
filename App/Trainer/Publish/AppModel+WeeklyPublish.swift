@@ -20,8 +20,8 @@ extension AppModel {
         let clock = Calendar.current.dateComponents([.hour, .minute], from: now)
         let decision = WeeklyPublishRule.decide(
             today: today, hour: clock.hour ?? 0, minute: clock.minute ?? 0, published: store.publishedWeek(),
-            longDone: { [self] in longDone(on: $0) },
-            long: { [self] in WeeklyPublishRule.long(plan: activePlan, closed: $0) }, publishMinutes: store.publishMinutes
+            runDone: { [self] in runDone(on: $0) },
+            lastRun: { [self] in WeeklyPublishRule.lastRun(plan: activePlan, closed: $0) }, publishMinutes: store.publishMinutes
         )
         var report: WeeklyReport?
         if let decision {
@@ -180,9 +180,9 @@ extension AppModel {
         )
     }
 
-    private func longDone(on day: Day) -> Bool {
+    private func runDone(on day: Day) -> Bool {
         let plan = activePlan
-        return WeeklyPublishRule.longDone(
+        return WeeklyPublishRule.runDone(
             planned: plan?.workouts.first { $0.day == day }?.kind, hasRunPlan: plan != nil,
             runMeters: Self.runMeters(container: container, day: day)
         )

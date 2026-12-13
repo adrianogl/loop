@@ -3,7 +3,7 @@ import Insights
 import TrainingCore
 
 enum WeeklyPublishTrigger: String, Codable, Equatable {
-    case long, time
+    case long, run, time
 }
 
 struct WeeklyPublishDecision: Equatable {
@@ -12,13 +12,15 @@ struct WeeklyPublishDecision: Equatable {
     let trigger: WeeklyPublishTrigger
 }
 
-struct WeeklyPublishLong: Equatable {
+struct WeeklyPublishLastRun: Equatable {
     let day: Day
+    let isLong: Bool
     let postponed: Bool
 }
 
 struct WeeklyPublishAnchor: Equatable {
     let day: Day
+    let isRun: Bool
     let isLong: Bool
     let postponed: Bool
 }

@@ -27,6 +27,23 @@ import TrainingCore
         #expect(friday == ShownWeek(start: Day(iso: "2026-11-09")!, isCurrent: true, isClosed: false))
     }
 
+    @Test func lastDayStaysOpenWhileItsRunIsPending() {
+        let start = Day(iso: "2026-11-09")!
+        let sunday = Day(iso: "2026-11-15")!
+        let sessions = [
+            PlannedSession(day: start.adding(days: 5), title: "Longão", kilometers: 18, kind: .long),
+            PlannedSession(day: sunday, title: "Rodagem", kilometers: 6, kind: .easy),
+        ]
+        let long = ReportRun(title: "Longão", kilometers: 18, day: start.adding(days: 5).iso)
+        let pending = WeeklyReportBuilder.report(start: start, isCurrent: true, runs: [long], plannedKm: nil, race: nil, sessions: sessions, today: sunday)
+        #expect(!WeeklyReportBuilder.shownWeek(today: sunday, report: pending).isClosed)
+        let easy = ReportRun(title: "Rodagem", kilometers: 6, day: sunday.iso)
+        let done = WeeklyReportBuilder.report(start: start, isCurrent: true, runs: [long, easy], plannedKm: nil, race: nil, sessions: sessions, today: sunday)
+        #expect(WeeklyReportBuilder.shownWeek(today: sunday, report: done).isClosed)
+        let restDay = WeeklyReportBuilder.report(start: start, isCurrent: true, runs: [long], plannedKm: nil, race: nil, sessions: [sessions[0]], today: sunday)
+        #expect(WeeklyReportBuilder.shownWeek(today: sunday, report: restDay).isClosed)
+    }
+
     @Test func doneGarminPlansLeaveToday() {
         let plans = [Self.plan("Limiar"), Self.plan("Regenerativo")]
         #expect(TodayWorkoutPicker.pending(plans, doneTitles: []).map(\.title) == ["Limiar", "Regenerativo"])

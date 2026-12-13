@@ -237,6 +237,12 @@ describe('texto do e-mail', () => {
     expect(mail.html).not.toContain('No relógio:')
   })
 
+  it('publicado depois do último treino da semana', () => {
+    const mail = weeklyEmailMail(input({ trigger: 'run', publishedAt: '2026-11-29T09:15:00-03:00' }))
+
+    expect(mail.text).toContain('Publicado domingo, 29/11, às 09:15, depois que o último treino da semana sincronizou.')
+  })
+
   it('escapa todo texto vindo do app', () => {
     const xss = '<script>x</script>'
     const next = { ...(payload().next as object), label: xss, phase: xss, reason: xss, days: [{ day: '2026-11-30', weekday: xss.slice(0, 12), run: xss, strength: [xss] }] }

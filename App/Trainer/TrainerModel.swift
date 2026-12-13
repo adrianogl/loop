@@ -791,8 +791,8 @@ import TrainingCore
         markSeen()
     }
 
-    func publishLong(closed: Day) -> WeeklyPublishLong {
-        WeeklyPublishRule.long(plan: plan?.endedOn == nil ? plan : nil, closed: closed)
+    func publishLastRun(closed: Day) -> WeeklyPublishLastRun {
+        WeeklyPublishRule.lastRun(plan: plan?.endedOn == nil ? plan : nil, closed: closed)
     }
 
     func canEdit(_ row: TrainerDayRow) -> Bool {

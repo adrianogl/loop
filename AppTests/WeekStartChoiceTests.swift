@@ -205,8 +205,8 @@ private final class GarminSettingsTransport: HTTPTransport, @unchecked Sendable 
         let closed = closed
         return WeekStart.$scoped.withValue(.sunday) {
             WeeklyPublishRule.decide(
-                today: today, hour: hour, published: published, longDone: { done.contains($0) },
-                long: { week in postponed && week == closed ? WeeklyPublishLong(day: week.firstDay(onISOWeekday: WeeklyPublishConstants.saturdayISOWeekday).adding(days: 1), postponed: true) : WeeklyPublishRule.long(plan: nil, closed: week) }
+                today: today, hour: hour, published: published, runDone: { done.contains($0) },
+                lastRun: { week in postponed && week == closed ? WeeklyPublishLastRun(day: week.firstDay(onISOWeekday: WeeklyPublishConstants.saturdayISOWeekday).adding(days: 1), isLong: true, postponed: true) : WeeklyPublishRule.lastRun(plan: nil, closed: week) }
             )
         }
     }
@@ -237,7 +237,7 @@ private final class GarminSettingsTransport: HTTPTransport, @unchecked Sendable 
         for (day, hours) in [(next, [7, 9, 20, 23]), (next.adding(days: 1), [7, 20]), (next.adding(days: 2), [9])] {
             for hour in hours {
                 let decision = WeekStart.$scoped.withValue(.monday) {
-                    WeeklyPublishRule.decide(today: day, hour: hour, published: publishedOnSaturday, longDone: { _ in true })
+                    WeeklyPublishRule.decide(today: day, hour: hour, published: publishedOnSaturday, runDone: { _ in true })
                 }
                 #expect(decision == nil, "\(day.iso) \(hour)h")
             }
@@ -254,9 +254,9 @@ private final class GarminSettingsTransport: HTTPTransport, @unchecked Sendable 
     @Test func mondayModeKeepsItsPublication() {
         let monday = Day(iso: "2026-11-30")!
         WeekStart.$scoped.withValue(.monday) {
-            #expect(WeeklyPublishRule.decide(today: monday.adding(days: 5), hour: 20, published: monday, longDone: { _ in false })
+            #expect(WeeklyPublishRule.decide(today: monday.adding(days: 5), hour: 20, published: monday, runDone: { _ in false })
                 == WeeklyPublishDecision(closedStart: monday, nextStart: monday.adding(days: 7), trigger: .time))
-            #expect(WeeklyPublishRule.decide(today: monday.adding(days: 6), hour: 9, published: monday.adding(days: 7), longDone: { _ in false }) == nil)
+            #expect(WeeklyPublishRule.decide(today: monday.adding(days: 6), hour: 9, published: monday.adding(days: 7), runDone: { _ in false }) == nil)
         }
     }
 

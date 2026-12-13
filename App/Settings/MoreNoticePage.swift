@@ -106,7 +106,7 @@ struct MoreNoticePage: View {
 
     private var publishWeekday: Int {
         let week = model.trainer.currentDay.weekStart
-        return WeeklyPublishRule.anchor(closed: week, long: model.trainer.publishLong(closed: week)).day.isoWeekday
+        return WeeklyPublishRule.anchor(closed: week, lastRun: model.trainer.publishLastRun(closed: week)).day.isoWeekday
     }
 
     private func minutesBinding(_ minutes: Int, set: @escaping (Int) -> Void) -> Binding<Date> {

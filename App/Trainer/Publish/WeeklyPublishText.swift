@@ -10,9 +10,10 @@ enum WeeklyPublishText {
 
     static func nextPublish(_ anchor: WeeklyPublishAnchor, minutes: Int) -> String {
         let full = weekdayFull(anchor.day.isoWeekday)
-        guard anchor.isLong else { return "\(full) às \(time(minutes))" }
-        if anchor.postponed { return "após o longão de \(full)\nou às \(time(minutes)) de \(full)" }
-        return "após o longão de \(TrainerConstants.weekdayShort[anchor.day.isoWeekday - 1])\nou às \(time(minutes))"
+        guard anchor.isRun else { return "\(full) às \(time(minutes))" }
+        let workout = anchor.isLong ? C.longWorkout : C.lastWorkout
+        if anchor.postponed { return "após \(workout) de \(full)\nou às \(time(minutes)) de \(full)" }
+        return "após \(workout) de \(TrainerConstants.weekdayShort[anchor.day.isoWeekday - 1])\nou às \(time(minutes))"
     }
 
     static func onAnchorDay(_ weekday: Int) -> String {

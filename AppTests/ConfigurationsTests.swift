@@ -16,8 +16,8 @@ import TrainingCore
     ) -> WeeklyPublishDecision? {
         WeekStart.$scoped.withValue(start) {
             WeeklyPublishRule.decide(
-                today: today, hour: hour, minute: minute, published: published, longDone: { done.contains($0) },
-                long: { WeeklyPublishLong(day: $0.firstDay(onISOWeekday: long), postponed: false) }, publishMinutes: publishMinutes
+                today: today, hour: hour, minute: minute, published: published, runDone: { done.contains($0) },
+                lastRun: { WeeklyPublishLastRun(day: $0.firstDay(onISOWeekday: long), isLong: true, postponed: false) }, publishMinutes: publishMinutes
             )
         }
     }
@@ -25,18 +25,18 @@ import TrainingCore
     private func decide(_ today: Day, hour: Int, published: Day?, done: Set<Day> = [], plan: TrainerPlan) -> WeeklyPublishDecision? {
         WeekStart.$scoped.withValue(.monday) {
             WeeklyPublishRule.decide(
-                today: today, hour: hour, published: published, longDone: { done.contains($0) },
-                long: { WeeklyPublishRule.long(plan: plan, closed: $0) }
+                today: today, hour: hour, published: published, runDone: { done.contains($0) },
+                lastRun: { WeeklyPublishRule.lastRun(plan: plan, closed: $0) }
             )
         }
     }
 
-    private func plan(longs: [Int], longDay: Int, postponed: [Day] = []) -> TrainerPlan {
+    private func plan(longs: [Int], longDay: Int, postponed: [Day] = [], sunday: TrainerDayKind = .off, days: Range<Int> = 0..<14) -> TrainerPlan {
         var plan = TrainerPlan(
             target: TrainerTarget(kind: .text, name: "Aberto"), structure: TrainerEngine.defaultStructure,
             paces: TrainerPaces(easy: 300, long: 300, threshold: 250, vo2max: 230), weeks: [],
-            workouts: (0..<14).map { offset in
-                let kind: TrainerDayKind = longs.contains(offset) ? .long : .easy
+            workouts: days.map { offset in
+                let kind: TrainerDayKind = longs.contains(offset) ? .long : offset % 7 == 6 ? sunday : .easy
                 return TrainerWorkout(day: monday.adding(days: offset), kind: kind, title: kind.rawValue, totalMeters: 8_000, steps: [], rationale: "")
             },
             versions: []
@@ -132,27 +132,47 @@ import TrainingCore
         let saturday = monday.adding(days: 5)
         let sunday = monday.adding(days: 6)
         let postponed = plan(longs: [6, 12], longDay: 6, postponed: [saturday])
-        #expect(WeeklyPublishRule.long(plan: postponed, closed: monday) == WeeklyPublishLong(day: sunday, postponed: true))
+        #expect(WeeklyPublishRule.lastRun(plan: postponed, closed: monday) == WeeklyPublishLastRun(day: sunday, isLong: true, postponed: true))
+        #expect(decide(saturday, hour: 9, published: monday, done: [saturday], plan: postponed) == nil)
         #expect(decide(saturday, hour: 21, published: monday, plan: postponed) == nil)
         #expect(decide(sunday, hour: 9, published: monday, done: [sunday], plan: postponed)
             == WeeklyPublishDecision(closedStart: monday, nextStart: monday.adding(days: 7), trigger: .long))
     }
 
-    @Test func longDayFallsBackToThePreferenceThenSaturday() {
-        let withoutLong = plan(longs: [], longDay: 5)
-        #expect(WeeklyPublishRule.long(plan: withoutLong, closed: monday) == WeeklyPublishLong(day: monday.adding(days: 4), postponed: false))
-        #expect(WeeklyPublishRule.long(plan: nil, closed: monday) == WeeklyPublishLong(day: monday.adding(days: 5), postponed: false))
+    @Test func runAfterTheLongMovesThePublicationToThatDay() {
+        let saturday = monday.adding(days: 5)
+        let sunday = monday.adding(days: 6)
+        let next = monday.adding(days: 7)
+        for kind in [TrainerDayKind.easy, .optionalEasy] {
+            let withSunday = plan(longs: [5, 12], longDay: 6, sunday: kind)
+            #expect(WeeklyPublishRule.lastRun(plan: withSunday, closed: monday) == WeeklyPublishLastRun(day: sunday, isLong: false, postponed: false))
+            #expect(decide(saturday, hour: 9, published: monday, done: [saturday], plan: withSunday) == nil)
+            #expect(decide(saturday, hour: 21, published: monday, done: [saturday], plan: withSunday) == nil)
+            #expect(decide(sunday, hour: 9, published: monday, done: [saturday], plan: withSunday) == nil)
+            #expect(decide(sunday, hour: 9, published: monday, done: [sunday], plan: withSunday)
+                == WeeklyPublishDecision(closedStart: monday, nextStart: next, trigger: .run))
+            #expect(decide(sunday, hour: 20, published: monday, plan: withSunday)?.trigger == .time)
+            #expect(decide(next, hour: 7, published: monday, plan: withSunday)?.trigger == .time)
+        }
+    }
+
+    @Test func lastRunFallsBackToThePreferenceThenSaturday() {
+        let withoutRuns = plan(longs: [], longDay: 5, days: 7..<14)
+        #expect(WeeklyPublishRule.lastRun(plan: withoutRuns, closed: monday) == WeeklyPublishLastRun(day: monday.adding(days: 4), isLong: true, postponed: false))
+        #expect(WeeklyPublishRule.lastRun(plan: nil, closed: monday) == WeeklyPublishLastRun(day: monday.adding(days: 5), isLong: true, postponed: false))
     }
 
     @Test func nextPublishTextUsesTheRealDay() {
-        let sunday = WeeklyPublishRule.anchor(closed: monday, long: WeeklyPublishLong(day: monday.adding(days: 6), postponed: false))
-        let postponed = WeeklyPublishRule.anchor(closed: monday, long: WeeklyPublishLong(day: monday.adding(days: 5), postponed: true))
-        let midweek = WeeklyPublishRule.anchor(closed: monday, long: WeeklyPublishLong(day: monday.adding(days: 2), postponed: false))
+        let sunday = WeeklyPublishRule.anchor(closed: monday, lastRun: WeeklyPublishLastRun(day: monday.adding(days: 6), isLong: true, postponed: false))
+        let postponed = WeeklyPublishRule.anchor(closed: monday, lastRun: WeeklyPublishLastRun(day: monday.adding(days: 5), isLong: true, postponed: true))
+        let midweek = WeeklyPublishRule.anchor(closed: monday, lastRun: WeeklyPublishLastRun(day: monday.adding(days: 2), isLong: true, postponed: false))
         let sundayStart = Day(iso: "2026-11-22")!
-        let firstDay = WeekStart.$scoped.withValue(.sunday) { WeeklyPublishRule.anchor(closed: sundayStart, long: WeeklyPublishLong(day: sundayStart, postponed: false)) }
+        let firstDay = WeekStart.$scoped.withValue(.sunday) { WeeklyPublishRule.anchor(closed: sundayStart, lastRun: WeeklyPublishLastRun(day: sundayStart, isLong: true, postponed: false)) }
         #expect(WeeklyPublishText.nextPublish(sunday, minutes: 20 * 60) == "após o longão de dom\nou às 20h")
         #expect(WeeklyPublishText.nextPublish(postponed, minutes: 19 * 60 + 30) == "após o longão de sábado\nou às 19h30 de sábado")
         #expect(WeeklyPublishText.nextPublish(midweek, minutes: 20 * 60) == "domingo às 20h")
+        let sundayRun = WeeklyPublishRule.anchor(closed: monday, lastRun: WeeklyPublishLastRun(day: monday.adding(days: 6), isLong: false, postponed: false))
+        #expect(WeeklyPublishText.nextPublish(sundayRun, minutes: 20 * 60) == "após o treino de dom\nou às 20h")
         #expect(WeeklyPublishText.nextPublish(firstDay, minutes: 20 * 60) == "sábado às 20h")
         #expect(MoreNoticeText.weeklyEmailDetail(weekday: 7) == "No domingo: a semana fechada e a próxima.")
         #expect(MoreNoticeText.weeklyEmailDetail(weekday: 5) == "Na sexta: a semana fechada e a próxima.")

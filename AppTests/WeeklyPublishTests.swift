@@ -96,28 +96,28 @@ import TrainingCore
 
     @Test func saturdayPublishesWhenTheLongIsSynced() {
         let saturday = closed.adding(days: 5)
-        let decision = WeeklyPublishRule.decide(today: saturday, hour: 9, published: nil, longDone: { $0 == saturday })
+        let decision = WeeklyPublishRule.decide(today: saturday, hour: 9, published: nil, runDone: { $0 == saturday })
         #expect(decision == WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .long))
     }
 
     @Test func saturdayWaitsUntilEightPM() {
         let saturday = closed.adding(days: 5)
-        #expect(WeeklyPublishRule.decide(today: saturday, hour: 19, published: closed, longDone: { _ in false }) == nil)
-        #expect(WeeklyPublishRule.decide(today: saturday, hour: 20, published: closed, longDone: { _ in false })?.trigger == .time)
+        #expect(WeeklyPublishRule.decide(today: saturday, hour: 19, published: closed, runDone: { _ in false }) == nil)
+        #expect(WeeklyPublishRule.decide(today: saturday, hour: 20, published: closed, runDone: { _ in false })?.trigger == .time)
     }
 
     @Test func alreadyPublishedWeekDoesNotPublishAgain() {
         let saturday = closed.adding(days: 5)
-        #expect(WeeklyPublishRule.decide(today: saturday, hour: 21, published: next, longDone: { _ in true }) == nil)
-        #expect(WeeklyPublishRule.decide(today: saturday.adding(days: 1), hour: 9, published: next, longDone: { _ in true }) == nil)
-        #expect(WeeklyPublishRule.decide(today: next, hour: 9, published: next, longDone: { _ in true }) == nil)
+        #expect(WeeklyPublishRule.decide(today: saturday, hour: 21, published: next, runDone: { _ in true }) == nil)
+        #expect(WeeklyPublishRule.decide(today: saturday.adding(days: 1), hour: 9, published: next, runDone: { _ in true }) == nil)
+        #expect(WeeklyPublishRule.decide(today: next, hour: 9, published: next, runDone: { _ in true }) == nil)
     }
 
     @Test func lateRunOnSundayOrMondayStillPublishes() {
         let sunday = closed.adding(days: 6)
-        #expect(WeeklyPublishRule.decide(today: sunday, hour: 8, published: nil, longDone: { _ in false })
+        #expect(WeeklyPublishRule.decide(today: sunday, hour: 8, published: nil, runDone: { _ in false })
             == WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .time))
-        #expect(WeeklyPublishRule.decide(today: next, hour: 7, published: closed, longDone: { _ in true })
+        #expect(WeeklyPublishRule.decide(today: next, hour: 7, published: closed, runDone: { _ in true })
             == WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .long))
         #expect(TrainerSendWindow.weekStart(today: next, published: next) == next)
     }
@@ -125,9 +125,9 @@ import TrainingCore
     @Test func postponedLongMovesTheTriggerToSunday() {
         let saturday = closed.adding(days: 5)
         let sunday = closed.adding(days: 6)
-        let postponed = { (week: Day) in week == closed ? WeeklyPublishLong(day: week.firstDay(onISOWeekday: WeeklyPublishConstants.saturdayISOWeekday).adding(days: 1), postponed: true) : WeeklyPublishRule.long(plan: nil, closed: week) }
+        let postponed = { (week: Day) in week == closed ? WeeklyPublishLastRun(day: week.firstDay(onISOWeekday: WeeklyPublishConstants.saturdayISOWeekday).adding(days: 1), isLong: true, postponed: true) : WeeklyPublishRule.lastRun(plan: nil, closed: week) }
         let decide = { (today: Day, hour: Int, done: Set<Day>) in
-            WeeklyPublishRule.decide(today: today, hour: hour, published: closed, longDone: { done.contains($0) }, long: postponed)
+            WeeklyPublishRule.decide(today: today, hour: hour, published: closed, runDone: { done.contains($0) }, lastRun: postponed)
         }
 
         #expect(decide(saturday, 9, [saturday]) == nil)
@@ -140,35 +140,38 @@ import TrainingCore
 
     @Test func postponeInAnotherWeekKeepsSaturday() {
         let saturday = closed.adding(days: 5)
-        let otherWeek = { (week: Day) in week == next ? WeeklyPublishLong(day: week.firstDay(onISOWeekday: WeeklyPublishConstants.saturdayISOWeekday).adding(days: 1), postponed: true) : WeeklyPublishRule.long(plan: nil, closed: week) }
+        let otherWeek = { (week: Day) in week == next ? WeeklyPublishLastRun(day: week.firstDay(onISOWeekday: WeeklyPublishConstants.saturdayISOWeekday).adding(days: 1), isLong: true, postponed: true) : WeeklyPublishRule.lastRun(plan: nil, closed: week) }
 
-        #expect(WeeklyPublishRule.decide(today: saturday, hour: 9, published: closed, longDone: { $0 == saturday }, long: otherWeek)
+        #expect(WeeklyPublishRule.decide(today: saturday, hour: 9, published: closed, runDone: { $0 == saturday }, lastRun: otherWeek)
             == WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .long))
-        #expect(WeeklyPublishRule.decide(today: saturday, hour: 20, published: closed, longDone: { _ in false }, long: otherWeek)?.trigger == .time)
+        #expect(WeeklyPublishRule.decide(today: saturday, hour: 20, published: closed, runDone: { _ in false }, lastRun: otherWeek)?.trigger == .time)
     }
 
     @Test func midweekNeverPublishesAfterTheFirstTime() {
         for offset in 1...4 {
-            #expect(WeeklyPublishRule.decide(today: next.adding(days: offset), hour: 21, published: next, longDone: { _ in true }) == nil)
+            #expect(WeeklyPublishRule.decide(today: next.adding(days: offset), hour: 21, published: next, runDone: { _ in true }) == nil)
         }
     }
 
     @Test func firstRunPublishesTheCurrentWeekOnAnyDay() {
         for offset in 0...4 {
-            #expect(WeeklyPublishRule.decide(today: next.adding(days: offset), hour: 10, published: nil, longDone: { _ in false })
+            #expect(WeeklyPublishRule.decide(today: next.adding(days: offset), hour: 10, published: nil, runDone: { _ in false })
                 == WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .time))
         }
-        #expect(WeeklyPublishRule.decide(today: next.adding(days: 5), hour: 10, published: nil, longDone: { _ in false })
+        #expect(WeeklyPublishRule.decide(today: next.adding(days: 5), hour: 10, published: nil, runDone: { _ in false })
             == WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .time))
-        #expect(WeeklyPublishRule.decide(today: next.adding(days: 5), hour: 20, published: nil, longDone: { _ in false })?.nextStart == next.adding(days: 7))
+        #expect(WeeklyPublishRule.decide(today: next.adding(days: 5), hour: 20, published: nil, runDone: { _ in false })?.nextStart == next.adding(days: 7))
     }
 
-    @Test func longCountsOnlyWhenThePlanSaysLongOrThereIsNoPlan() {
-        #expect(WeeklyPublishRule.longDone(planned: .long, hasRunPlan: true, runMeters: [15_800]))
-        #expect(!WeeklyPublishRule.longDone(planned: .easy, hasRunPlan: true, runMeters: [8_000]))
-        #expect(!WeeklyPublishRule.longDone(planned: .long, hasRunPlan: true, runMeters: []))
-        #expect(WeeklyPublishRule.longDone(planned: nil, hasRunPlan: false, runMeters: [5_000, 18_000]))
-        #expect(!WeeklyPublishRule.longDone(planned: nil, hasRunPlan: false, runMeters: []))
+    @Test func runCountsOnlyOnAPlannedRunDayOrWithoutPlan() {
+        #expect(WeeklyPublishRule.runDone(planned: .long, hasRunPlan: true, runMeters: [15_800]))
+        #expect(WeeklyPublishRule.runDone(planned: .easy, hasRunPlan: true, runMeters: [8_000]))
+        #expect(WeeklyPublishRule.runDone(planned: .optionalEasy, hasRunPlan: true, runMeters: [5_000]))
+        #expect(!WeeklyPublishRule.runDone(planned: .off, hasRunPlan: true, runMeters: [8_000]))
+        #expect(!WeeklyPublishRule.runDone(planned: nil, hasRunPlan: true, runMeters: [8_000]))
+        #expect(!WeeklyPublishRule.runDone(planned: .long, hasRunPlan: true, runMeters: []))
+        #expect(WeeklyPublishRule.runDone(planned: nil, hasRunPlan: false, runMeters: [5_000, 18_000]))
+        #expect(!WeeklyPublishRule.runDone(planned: nil, hasRunPlan: false, runMeters: []))
     }
 
     @Test func reasonOnlyWhenTheWeekChanged() {

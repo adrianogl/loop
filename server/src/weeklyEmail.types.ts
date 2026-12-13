@@ -1,6 +1,6 @@
 import type { Mailer } from './types.js'
 
-export type WeeklyTrigger = 'long' | 'time'
+export type WeeklyTrigger = 'long' | 'run' | 'time'
 
 export interface WeeklyClosed {
   label: string

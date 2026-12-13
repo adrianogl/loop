@@ -13,11 +13,12 @@ enum WeeklyReportBuilder {
         }
     }
 
-    static func shownWeek(today: Day) -> ShownWeek {
+    static func shownWeek(today: Day, report: WeeklyReport? = nil) -> ShownWeek {
         guard let week = reportWeek(today: today) else {
             return ShownWeek(start: today.weekStart, isCurrent: true, isClosed: false)
         }
-        return ShownWeek(start: week.start, isCurrent: week.isCurrent, isClosed: true)
+        let runPending = report?.days.contains { $0.day == today && $0.state == .pending } ?? false
+        return ShownWeek(start: week.start, isCurrent: week.isCurrent, isClosed: !(week.isCurrent && runPending))
     }
 
     static func report(
