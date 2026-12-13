@@ -1,13 +1,32 @@
 {
-  "versao": "1.92.0",
-  "build": 144,
-  "versao_app": "1.92.0",
+  "versao": "1.93.0",
+  "build": 145,
+  "versao_app": "1.93.0",
   "notas": [
-    "Reconhece paradas em semáforo e cruzamento no longão",
-    "Refaz o fechamento da semana e ignora paradas planejadas do longão",
-    "Fecha a semana depois da última corrida, não do longão"
+    "Reorganiza a tela Ajustar plano por dia e por grupo de ação",
+    "Dourado do recorde mais vivo e separado do âmbar de atenção"
   ],
   "historico": [
+    {
+      "versao": "1.93.0",
+      "notas": [
+        "Reorganiza a tela Ajustar plano por dia e por grupo de ação",
+        "Dourado do recorde mais vivo e separado do âmbar de atenção"
+      ],
+      "novidades": [
+        {
+          "titulo": "Ajustar plano mais claro",
+          "detalhe": "A tela começa pelo dia, numa faixa da semana, e as ações ficam em três grupos com uma frase do que cada uma faz. O texto livre e as perguntas ao treinador vão para o campo do fim, e no iPad a folha encolhe até o conteúdo.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Recorde mais dourado",
+          "detalhe": "O dourado do recorde ficou mais amarelo e mais vivo, para não se confundir com o âmbar dos avisos de atenção.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-13"
+    },
     {
       "versao": "1.92.0",
       "notas": [
@@ -143,29 +162,18 @@
         }
       ],
       "data": "2026-12-07"
-    },
-    {
-      "versao": "1.86.0",
-      "notas": [
-        "Mostra só a semana em foco e recolhe as próximas"
-      ]
     }
   ],
   "novidades": [
     {
-      "titulo": "Semáforo não conta como pausa",
-      "detalhe": "Paradas em semáforo e cruzamento só contam como pausa do longão acima de 2 min. O dia do treinador mostra quantas paradas foram em cruzamento.",
-      "onde": "treinador"
+      "titulo": "Ajustar plano mais claro",
+      "detalhe": "A tela começa pelo dia, numa faixa da semana, e as ações ficam em três grupos com uma frase do que cada uma faz. O texto livre e as perguntas ao treinador vão para o campo do fim, e no iPad a folha encolhe até o conteúdo.",
+      "onde": "treinos"
     },
     {
-      "titulo": "Refazer fechamento da semana",
-      "detalhe": "Quando uma corrida chega depois do fechamento, o Ajustar plano analisa a semana inteira de novo e replaneja a próxima. Paradas nos descansos planejados do longão não contam mais como pausa.",
-      "onde": "treinador"
-    },
-    {
-      "titulo": "Semana fecha depois do último treino",
-      "detalhe": "Com corrida no domingo depois do longão de sábado, a semana nova só vai ao relógio depois dessa corrida ou às 20h de domingo.",
-      "onde": "treinador"
+      "titulo": "Recorde mais dourado",
+      "detalhe": "O dourado do recorde ficou mais amarelo e mais vivo, para não se confundir com o âmbar dos avisos de atenção.",
+      "onde": "treinos"
     }
   ],
   "loop": {
