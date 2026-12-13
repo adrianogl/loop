@@ -251,6 +251,7 @@ Arquivos: `GarminAPI/GarminRaceEvents*.swift`, `App/Races/Garmin/`. Testes: `Gar
 - **Detalhe:** card de recordes com o tempo, a diferença e os recordes anteriores na distância em barras; com vários, uma linha por recorde.
 - **Compartilhar:** item "Recorde e meta" em Mostrar, ligado quando há recorde. O tempo do recorde fica dourado com "RP". O formato "Recorde" só aparece com recorde.
 - **Evolução:** recorde dos últimos 7 dias fica dourado com "novo", e tocar na linha abre o treino.
+- **Cor:** o dourado do recorde (`BrandColors.record`) tem matiz 50° e luminosidade 1/φ (61,8%) no tema escuro, mais amarelo que o âmbar de atenção (40°), para os dois não se confundirem.
 
 Arquivos: `WorkoutAnalysis/PersonalRecords*.swift`, `App/Workouts/Records/*`, `App/Background/WorkoutNotice*.swift`. Testes: `WorkoutAnalysisTests/PersonalRecordsTests.swift`, `AppTests/WorkoutNoticeRecordsTests.swift`, `AppTests/RecordSnapshotTests.swift`.
 
