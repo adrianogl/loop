@@ -1,12 +1,25 @@
 {
-  "versao": "1.93.0",
-  "build": 145,
-  "versao_app": "1.93.0",
+  "versao": "1.94.0",
+  "build": 146,
+  "versao_app": "1.94.0",
   "notas": [
-    "Reorganiza a tela Ajustar plano por dia e por grupo de ação",
-    "Dourado do recorde mais vivo e separado do âmbar de atenção"
+    "Aplica a paleta pela proporção áurea"
   ],
   "historico": [
+    {
+      "versao": "1.94.0",
+      "notas": [
+        "Aplica a paleta pela proporção áurea"
+      ],
+      "novidades": [
+        {
+          "titulo": "Cores novas",
+          "detalhe": "Azul, vermelho, verde das zonas e roxo da força seguem a mesma sequência de cores, mais fáceis de diferenciar entre si. O âmbar de atenção e o dourado do recorde continuam iguais.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-13"
+    },
     {
       "versao": "1.93.0",
       "notas": [
@@ -148,32 +161,13 @@
         }
       ],
       "data": "2026-12-08"
-    },
-    {
-      "versao": "1.87.0",
-      "notas": [
-        "Detalha as novidades no aviso de versão"
-      ],
-      "novidades": [
-        {
-          "titulo": "Aviso de versão explica cada novidade",
-          "detalhe": "O cartão da versão instalada mostra o que mudou, por que importa e um botão para abrir a tela. Mais › Sobre lista as últimas versões com os detalhes.",
-          "onde": "mais/sobre"
-        }
-      ],
-      "data": "2026-12-07"
     }
   ],
   "novidades": [
     {
-      "titulo": "Ajustar plano mais claro",
-      "detalhe": "A tela começa pelo dia, numa faixa da semana, e as ações ficam em três grupos com uma frase do que cada uma faz. O texto livre e as perguntas ao treinador vão para o campo do fim, e no iPad a folha encolhe até o conteúdo.",
-      "onde": "treinos"
-    },
-    {
-      "titulo": "Recorde mais dourado",
-      "detalhe": "O dourado do recorde ficou mais amarelo e mais vivo, para não se confundir com o âmbar dos avisos de atenção.",
-      "onde": "treinos"
+      "titulo": "Cores novas",
+      "detalhe": "Azul, vermelho, verde das zonas e roxo da força seguem a mesma sequência de cores, mais fáceis de diferenciar entre si. O âmbar de atenção e o dourado do recorde continuam iguais.",
+      "onde": "hoje"
     }
   ],
   "loop": {
