@@ -1,11 +1,39 @@
 {
-  "versao": "1.91.0",
-  "build": 143,
-  "versao_app": "1.91.0",
+  "versao": "1.92.0",
+  "build": 144,
+  "versao_app": "1.92.0",
   "notas": [
-    "Avalia treino de qualidade pelos blocos, não pelos totais"
+    "Reconhece paradas em semáforo e cruzamento no longão",
+    "Refaz o fechamento da semana e ignora paradas planejadas do longão",
+    "Fecha a semana depois da última corrida, não do longão"
   ],
   "historico": [
+    {
+      "versao": "1.92.0",
+      "notas": [
+        "Reconhece paradas em semáforo e cruzamento no longão",
+        "Refaz o fechamento da semana e ignora paradas planejadas do longão",
+        "Fecha a semana depois da última corrida, não do longão"
+      ],
+      "novidades": [
+        {
+          "titulo": "Semáforo não conta como pausa",
+          "detalhe": "Paradas em semáforo e cruzamento só contam como pausa do longão acima de 2 min. O dia do treinador mostra quantas paradas foram em cruzamento.",
+          "onde": "treinador"
+        },
+        {
+          "titulo": "Refazer fechamento da semana",
+          "detalhe": "Quando uma corrida chega depois do fechamento, o Ajustar plano analisa a semana inteira de novo e replaneja a próxima. Paradas nos descansos planejados do longão não contam mais como pausa.",
+          "onde": "treinador"
+        },
+        {
+          "titulo": "Semana fecha depois do último treino",
+          "detalhe": "Com corrida no domingo depois do longão de sábado, a semana nova só vai ao relógio depois dessa corrida ou às 20h de domingo.",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-13"
+    },
     {
       "versao": "1.91.0",
       "notas": [
@@ -121,19 +149,23 @@
       "notas": [
         "Mostra só a semana em foco e recolhe as próximas"
       ]
-    },
-    {
-      "versao": "1.85.0",
-      "notas": [
-        "Passa o app a se chamar loop com bundle dev.aglv.loop"
-      ]
     }
   ],
   "novidades": [
     {
-      "titulo": "Análise pelos blocos",
-      "detalhe": "No treino em blocos, o texto do treinador, o card do treino feito e o resumo da semana usam o pace e a FC de cada bloco, sem misturar aquecimento e recuperação.",
-      "onde": "treinos"
+      "titulo": "Semáforo não conta como pausa",
+      "detalhe": "Paradas em semáforo e cruzamento só contam como pausa do longão acima de 2 min. O dia do treinador mostra quantas paradas foram em cruzamento.",
+      "onde": "treinador"
+    },
+    {
+      "titulo": "Refazer fechamento da semana",
+      "detalhe": "Quando uma corrida chega depois do fechamento, o Ajustar plano analisa a semana inteira de novo e replaneja a próxima. Paradas nos descansos planejados do longão não contam mais como pausa.",
+      "onde": "treinador"
+    },
+    {
+      "titulo": "Semana fecha depois do último treino",
+      "detalhe": "Com corrida no domingo depois do longão de sábado, a semana nova só vai ao relógio depois dessa corrida ou às 20h de domingo.",
+      "onde": "treinador"
     }
   ],
   "loop": {
