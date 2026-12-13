@@ -95,6 +95,7 @@ extension TrainerModel {
         case .restoreLong(let postpone): saveLongPostpone(postpone, restore: true)
         case .moveWorkout(let from, let to): saveMove(from: from, to: to)
         case .undoMove(let move): saveUndoMove(move)
+        case .reclose: await saveReclose()
         }
     }
 }

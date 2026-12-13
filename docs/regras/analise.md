@@ -67,6 +67,7 @@ As zonas de corrida do app partem do limiar vigente (ver "Limiar e FC máxima"):
 | Regra | Valor | Onde |
 | --- | --- | --- |
 | Pausa | intervalo de mais de 10 s andando a menos de 0,5 m/s | `AnalysisConstants.pauseGapSeconds`, `pauseMaximumSpeed` |
+| Pausa fora do planejado (treinador) | pausa que não começa numa volta de descanso ou recuperação da estrutura do relógio (15 s de folga) e passa de 60 s. Corrida sem estrutura do relógio conta todas as pausas. É a contagem que o treinador usa para o longão com pausas | `PlannedStops.unplanned` |
 | Bloco dividido por km | bloco de pelo menos 3 km ou 15 min | `splitBlockMinimumDistance`, `splitBlockMinimumSeconds` |
 | Volta cheia | pelo menos 500 m | `fullLapMinimumDistance` |
 | Regras de volta | só em bloco ativo com pelo menos 3 voltas cheias | `minimumFullLaps` |

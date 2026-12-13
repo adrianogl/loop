@@ -30,6 +30,13 @@ enum TrainerAdjustText {
     static let untilToggle = "Tem data para acabar"
     static let until = "Até"
     static let thisWeek = "só esta semana"
+    static let recloseButton = "Refazer fechamento"
+    static let noReclose = "O fechamento refeito não muda nenhum treino."
+
+    static func recloseNotice(_ index: Int) -> String {
+        "A semana \(index) fechou antes da última corrida. Refazer o fechamento analisa a semana inteira de novo e replaneja a próxima."
+    }
+
     static let noPostpone = "O longão desta semana não pode ser adiado: já passou, já foi feito ou não há dia seguinte na mesma semana."
 
     static func chip(_ chip: TrainerAdjustChip) -> String {

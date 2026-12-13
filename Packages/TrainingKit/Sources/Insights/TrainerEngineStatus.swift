@@ -43,6 +43,7 @@ extension TrainerEngine {
         combined.meters = sameDay.reduce(0) { $0 + $1.meters }
         combined.seconds = sameDay.reduce(0) { $0 + $1.seconds }
         combined.pauses = summed(sameDay.map(\.pauses))
+        combined.pausesExcludeRests = sameDay.allSatisfy(\.pausesExcludeRests)
         combined.activeOnTarget = summed(sameDay.map(\.activeOnTarget))
         combined.activeTotal = summed(sameDay.map(\.activeTotal))
         return combined
@@ -51,7 +52,7 @@ extension TrainerEngine {
     static func longMiss(_ workout: TrainerWorkout, run: TrainerRun, plan: TrainerPlan) -> TrainerLongMiss {
         TrainerLongMiss(
             short: run.meters < workout.totalMeters * C.longDoneShare,
-            paused: (run.pauses ?? 0) > plannedPauses(of: workout),
+            paused: extraPauses(run, planned: plannedPauses(of: workout)) > 0,
             fadeKm: plan.longMode == .blocks ? run.fadeKm : nil
         )
     }

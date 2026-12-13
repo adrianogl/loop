@@ -1,3 +1,4 @@
+import FITReader
 import Foundation
 import Insights
 import Metrics
@@ -70,13 +71,17 @@ enum TrainerHistoryLoader {
         var fadeKm: Int?
         var pauses: Int?
         var firstPauseKm: Int?
+        var pausesExcludeRests = false
         var onTarget: Int?
         var total: Int?
         if deep {
             if let analysis = detailedAnalysis(record: record, history: runs, daily: [], longGoalKm: nil, raceGoalKms: raceKms) {
                 fadeKm = analysis.fadeKm
-                pauses = analysis.pauseKilometers.count
-                firstPauseKm = analysis.pauseKilometers.first.map { Int($0.rounded(.down)) + 1 }
+                let structure = record.structureData.flatMap { try? JSONDecoder().decode(WorkoutStructure.self, from: $0) }
+                let unplanned = PlannedStops.unplanned(runContinuity(SampleStore.samples(record))?.pauses ?? [], structure: structure)
+                pauses = unplanned.count
+                firstPauseKm = unplanned.first.map { Int(($0.startMeters / TrainerHistoryLoaderConstants.metersPerKilometer).rounded(.down)) + 1 }
+                pausesExcludeRests = structure != nil
             }
             let analysis = WorkoutAnalysisStore.stored(record) ?? WorkoutAnalysisContext.build(record: record, records: runs, inputs: inputs)
             let active = analysis.blocks.filter { $0.kind == .active }
@@ -97,6 +102,7 @@ enum TrainerHistoryLoader {
             fadeKm: fadeKm,
             pauses: pauses,
             firstPauseKm: firstPauseKm,
+            pausesExcludeRests: pausesExcludeRests,
             activeOnTarget: onTarget,
             activeTotal: total,
             workPaceSeconds: work?.pace,

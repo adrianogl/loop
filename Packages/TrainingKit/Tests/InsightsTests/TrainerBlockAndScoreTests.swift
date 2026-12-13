@@ -118,6 +118,19 @@ import WorkoutAnalysis
         #expect(TrainerEngine.scoreboard(plan: base, history: TrainerHistory(runs: []), week: 1)?.longClosed == false)
     }
 
+    @Test func longWithOnlyRestLapStopsIsNotPaused() throws {
+        let base = weekOnePlan()
+        let long = try workout(base, .long)
+        let clean = TrainerRun(activityId: 3, day: long.day, meters: long.totalMeters, seconds: 6_000, kind: .long, pauses: 0, pausesExcludeRests: true)
+        var stopped = clean
+        stopped.pauses = 1
+
+        #expect(TrainerEngine.scoreboard(plan: base, history: TrainerHistory(runs: [clean]), week: 1)?.longClosed == true)
+        #expect(TrainerEngine.scoreboard(plan: base, history: TrainerHistory(runs: [stopped]), week: 1)?.longClosed == false)
+        #expect(!TrainerEngine.longMiss(long, run: clean, plan: base).paused)
+        #expect(TrainerEngine.longMiss(long, run: stopped, plan: base).paused)
+    }
+
     @Test func scoreboardPredictionDeltaUsesSeries() throws {
         let base = weekOnePlan()
         let series: [Day: [Double: Double]] = [monday: [21_097.5: 5_700, 10_000: 2_600], monday.adding(days: 7): [21_097.5: 5_682, 10_000: 2_590]]

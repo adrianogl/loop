@@ -14,7 +14,7 @@ public func runContinuity(_ samples: [FITSample]) -> RunContinuity? {
     func closeSlow() {
         guard let start = slowStart else { return }
         if slowSeconds >= AnalysisConstants.pauseGapSeconds {
-            pauses.append(RunPause(startMeters: start.distance - first.distance, seconds: slowSeconds))
+            pauses.append(RunPause(startMeters: start.distance - first.distance, seconds: slowSeconds, startSeconds: start.t))
             longest = max(longest, start.distance - segmentStart)
             segmentStart = previous.distance
         } else {

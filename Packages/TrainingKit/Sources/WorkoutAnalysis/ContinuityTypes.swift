@@ -1,10 +1,12 @@
 public struct RunPause: Sendable, Equatable, Codable {
     public var startMeters: Double
     public var seconds: Double
+    public var startSeconds: Double?
 
-    public init(startMeters: Double, seconds: Double) {
+    public init(startMeters: Double, seconds: Double, startSeconds: Double? = nil) {
         self.startMeters = startMeters
         self.seconds = seconds
+        self.startSeconds = startSeconds
     }
 }
 

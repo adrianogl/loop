@@ -50,6 +50,7 @@ enum TrainerAdjustAction: Equatable {
     case restoreLong(TrainerLongPostpone)
     case moveWorkout(from: Day, to: Day)
     case undoMove(TrainerWorkoutMove)
+    case reclose(Int)
 }
 
 struct TrainerAdjustCell: Equatable {

@@ -246,6 +246,10 @@ enum TrainerEngineText {
         "O \(kindName(miss.kind).lowercased()) de \(date(miss.day)) ficou fora do alvo em \(miss.total - miss.onTarget) de \(miss.total) trechos. O próximo desce uma etapa e a recuperação sobe 200 m."
     }
 
+    static func weekReclosed(_ index: Int) -> String {
+        "Fechamento da semana \(index) refeito."
+    }
+
     static func weekClosed(_ index: Int) -> String {
         "A semana \(index) fechou dentro do planejado. O plano segue o esqueleto."
     }

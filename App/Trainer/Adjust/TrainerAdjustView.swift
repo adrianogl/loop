@@ -33,6 +33,7 @@ struct TrainerAdjustView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
                 header
+                if proposal == nil, !applying, let week = model.reclosableWeek() { recloseNotice(week) }
                 field
                 DSFlowLayout(spacing: DSSpacing.s2) {
                     ForEach(C.chips) { item in
@@ -90,6 +91,27 @@ struct TrainerAdjustView: View {
                 Button(T.close) { dismiss() }.buttonStyle(.ds(.text)).fixedSize()
             }
             Text(T.support).font(.footnote).foregroundStyle(BrandColors.dim)
+        }
+    }
+
+    private func recloseNotice(_ week: TrainerWeek) -> some View {
+        DSNotice(tone: .attention, text: T.recloseNotice(week.index)) {
+            Button(T.recloseButton) { proposeReclose() }
+                .buttonStyle(.ds(.secondary))
+                .disabled(model.isWorking)
+        }
+    }
+
+    private func proposeReclose() {
+        chip = nil
+        notice = nil
+        proposal = nil
+        previewTask?.cancel()
+        previewTask = Task {
+            let result = await model.recloseProposal()
+            guard !Task.isCancelled else { return }
+            proposal = result
+            notice = result == nil ? T.noReclose : nil
         }
     }
 

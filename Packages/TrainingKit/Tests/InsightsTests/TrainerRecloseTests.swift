@@ -1,0 +1,115 @@
+import Foundation
+import Testing
+import TrainingCore
+import WorkoutAnalysis
+@testable import Insights
+
+@Suite struct TrainerRecloseTests {
+    private let monday = Day(year: 2026, month: 11, day: 9)
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func run(_ id: Int64, _ day: Day, km: Double, pace: Double = 335, kind: RunKind, pauses: Int? = 0, excludeRests: Bool = false) -> TrainerRun {
+        TrainerRun(activityId: id, day: day, meters: km * 1_000, seconds: km * pace, kind: kind, pauses: pauses, pausesExcludeRests: excludeRests)
+    }
+
+    private func baseRuns() -> [TrainerRun] {
+        (1...4).flatMap { week -> [TrainerRun] in
+            let start = monday.adding(days: -7 * week)
+            let base = Int64(week * 10)
+            return [
+                run(base + 1, start, km: 8, pace: 340, kind: .easy),
+                run(base + 3, start.adding(days: 2), km: 8, pace: 340, kind: .easy),
+                run(base + 4, start.adding(days: 5), km: Double(18 - week), kind: .long),
+            ]
+        }
+    }
+
+    private func plan() -> TrainerPlan {
+        let target = TrainerTarget(kind: .race, name: "Meia", date: monday.adding(days: 12 * 7 + 5), distanceMeters: 21_097.5, goalSeconds: 5_700)
+        return TrainerEngine.create(
+            target: target, structure: TrainerEngine.defaultStructure, strength: [],
+            history: TrainerHistory(runs: baseRuns(), readiness: [:], predictions: [10_000: 2_580]), today: monday, now: now, startMeters: 70_000
+        )
+    }
+
+    private func history(_ plan: TrainerPlan, longPauses: Int, excludeRests: Bool) -> TrainerHistory {
+        let runs = plan.workouts
+            .filter { $0.day >= monday && $0.day < monday.adding(days: 7) && $0.totalMeters > 0 && $0.kind != .optionalEasy }
+            .enumerated()
+            .map { offset, workout in
+                run(Int64(1_000 + offset), workout.day, km: workout.totalMeters / 1_000, pace: 300,
+                    kind: workout.kind == .long ? .long : .easy, pauses: workout.kind == .long ? longPauses : 0, excludeRests: excludeRests)
+            }
+        return TrainerHistory(runs: baseRuns() + runs, readiness: [:], predictions: [10_000: 2_580])
+    }
+
+    @Test func recloseUndoesTheHoldOfAWrongPauseAndKeepsTheSnapshot() throws {
+        let original = plan()
+        let sunday = monday.adding(days: 6)
+        let closed = TrainerEngine.adjust(original, history: history(original, longPauses: 2, excludeRests: true), today: sunday, now: now, trigger: .weekEnded(1))
+        #expect(closed.heldLongs[original.weeks[1].start] != nil)
+        #expect(closed.versions.last?.closing == TrainerClosingState(original))
+
+        let fixed = history(original, longPauses: 0, excludeRests: true)
+        let week = try #require(TrainerEngine.reclosableWeek(closed, today: sunday))
+        #expect(week.index == 1)
+        let reclosed = try #require(TrainerEngine.reclose(closed, history: fixed, today: sunday, now: now))
+
+        #expect(reclosed.heldLongs.isEmpty)
+        #expect(reclosed.versions.count == closed.versions.count + 1)
+        #expect(reclosed.versions.last?.trigger == .weekEnded(1))
+        #expect(reclosed.versions.last?.summary.hasPrefix("Fechamento da semana 1 refeito.") == true)
+        #expect(reclosed.versions.last?.closing == TrainerClosingState(original))
+    }
+
+    @Test func recloseWithoutSnapshotDropsTheHoldOfTheNextWeek() throws {
+        let original = plan()
+        let sunday = monday.adding(days: 6)
+        var closed = TrainerEngine.adjust(original, history: history(original, longPauses: 2, excludeRests: true), today: sunday, now: now, trigger: .weekEnded(1))
+        closed.versions[closed.versions.count - 1].closing = nil
+        #expect(closed.heldLongs[original.weeks[1].start] != nil)
+
+        let reclosed = try #require(TrainerEngine.reclose(closed, history: history(original, longPauses: 0, excludeRests: true), today: sunday, now: now))
+
+        #expect(reclosed.heldLongs.isEmpty)
+    }
+
+    @Test func onlyTheLastClosedWeekUntilTheEndOfTheNextWeek() {
+        let original = plan()
+        #expect(TrainerEngine.reclosableWeek(original, today: monday) == nil)
+        let closed = TrainerEngine.adjust(original, history: history(original, longPauses: 0, excludeRests: true), today: monday.adding(days: 6), now: now, trigger: .weekEnded(1))
+        #expect(TrainerEngine.reclosableWeek(closed, today: monday.adding(days: 13))?.index == 1)
+        #expect(TrainerEngine.reclosableWeek(closed, today: monday.adding(days: 14)) == nil)
+        var ended = closed
+        ended.endedOn = monday.adding(days: 8)
+        #expect(TrainerEngine.reclosableWeek(ended, today: monday.adding(days: 8)) == nil)
+    }
+
+    @Test func anotherChangeAfterTheCloseBlocksTheReclose() {
+        let original = plan()
+        let sunday = monday.adding(days: 6)
+        let closed = TrainerEngine.adjust(original, history: history(original, longPauses: 0, excludeRests: true), today: sunday, now: now, trigger: .weekEnded(1))
+        let fatigue = TrainerEngine.adjust(
+            closed, history: history(original, longPauses: 0, excludeRests: true), today: sunday.adding(days: 2), now: now,
+            trigger: .request(TrainerRequest(category: .fatigue, text: "cansado", from: sunday.adding(days: 2)))
+        )
+        #expect(TrainerEngine.reclosableWeek(fatigue, today: sunday.adding(days: 2)) == nil)
+        var revisited = closed
+        revisited.versions.append(TrainerVersion(number: 99, createdAt: now, trigger: .weekRevisited(1), summary: "", changes: []))
+        revisited.versions.append(TrainerVersion(number: 100, createdAt: now, trigger: .strengthChanged, summary: "", changes: []))
+        #expect(TrainerEngine.reclosableWeek(revisited, today: sunday.adding(days: 2))?.index == 1)
+    }
+
+    @Test func closingStateSurvivesTheVersionJson() throws {
+        var original = plan()
+        original.heldLongs = [monday.adding(days: 7): 15_000]
+        original.calmWeeks = [monday.adding(days: 14)]
+        let version = TrainerVersion(number: 2, createdAt: now, trigger: .weekEnded(1), summary: "", changes: [], closing: TrainerClosingState(original))
+        let decoded = try JSONDecoder().decode(TrainerVersion.self, from: JSONEncoder().encode(version))
+        #expect(decoded == version)
+        let legacy = try JSONDecoder().decode(
+            TrainerVersion.self, from: JSONEncoder().encode(TrainerVersion(number: 1, createdAt: now, trigger: .created, summary: "", changes: []))
+        )
+        #expect(legacy.closing == nil)
+    }
+}

@@ -572,13 +572,15 @@ public struct TrainerVersion: Codable, Sendable, Equatable {
     public var trigger: TrainerTrigger
     public var summary: String
     public var changes: [TrainerChange]
+    public var closing: TrainerClosingState?
 
-    public init(number: Int, createdAt: Date, trigger: TrainerTrigger, summary: String, changes: [TrainerChange]) {
+    public init(number: Int, createdAt: Date, trigger: TrainerTrigger, summary: String, changes: [TrainerChange], closing: TrainerClosingState? = nil) {
         self.number = number
         self.createdAt = createdAt
         self.trigger = trigger
         self.summary = summary
         self.changes = changes
+        self.closing = closing
     }
 }
 
@@ -753,8 +755,9 @@ public struct TrainerRun: Sendable, Equatable {
     public var score: Int?
     public var blocksPaceSeconds: Double?
     public var blocksHeartRate: Double?
+    public var pausesExcludeRests: Bool
 
-    public init(activityId: Int64, day: Day, meters: Double, seconds: Double, kind: RunKind, averageHeartRate: Double? = nil, fadeKm: Int? = nil, pauses: Int? = nil, firstPauseKm: Int? = nil, activeOnTarget: Int? = nil, activeTotal: Int? = nil, workPaceSeconds: Double? = nil, workFractioned: Bool = false, score: Int? = nil, blocksPaceSeconds: Double? = nil, blocksHeartRate: Double? = nil) {
+    public init(activityId: Int64, day: Day, meters: Double, seconds: Double, kind: RunKind, averageHeartRate: Double? = nil, fadeKm: Int? = nil, pauses: Int? = nil, firstPauseKm: Int? = nil, pausesExcludeRests: Bool = false, activeOnTarget: Int? = nil, activeTotal: Int? = nil, workPaceSeconds: Double? = nil, workFractioned: Bool = false, score: Int? = nil, blocksPaceSeconds: Double? = nil, blocksHeartRate: Double? = nil) {
         self.activityId = activityId
         self.day = day
         self.meters = meters
@@ -764,6 +767,7 @@ public struct TrainerRun: Sendable, Equatable {
         self.fadeKm = fadeKm
         self.pauses = pauses
         self.firstPauseKm = firstPauseKm
+        self.pausesExcludeRests = pausesExcludeRests
         self.activeOnTarget = activeOnTarget
         self.activeTotal = activeTotal
         self.workPaceSeconds = workPaceSeconds

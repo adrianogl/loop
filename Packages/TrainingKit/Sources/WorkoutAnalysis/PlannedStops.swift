@@ -1,0 +1,22 @@
+import FITReader
+
+public enum PlannedStops {
+    private typealias C = PlannedStopsConstants
+
+    public static func unplanned(_ pauses: [RunPause], structure: WorkoutStructure?) -> [RunPause] {
+        guard structure != nil else { return pauses }
+        let windows = restWindows(structure)
+        return pauses.filter { pause in
+            guard pause.seconds > C.toleratedSeconds else { return false }
+            guard let start = pause.startSeconds else { return true }
+            return !windows.contains { $0.contains(start) }
+        }
+    }
+
+
+    private static func restWindows(_ structure: WorkoutStructure?) -> [ClosedRange<Double>] {
+        (structure?.laps ?? [])
+            .filter { $0.intensity == .rest || $0.intensity == .recovery }
+            .map { ($0.startOffset - C.windowMarginSeconds)...($0.startOffset + $0.timerSeconds + C.windowMarginSeconds) }
+    }
+}

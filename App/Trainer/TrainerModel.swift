@@ -829,6 +829,38 @@ import TrainingCore
         markSeen()
     }
 
+    func reclosableWeek() -> TrainerWeek? {
+        guard let plan, let week = TrainerEngine.reclosableWeek(plan, today: currentDay),
+              let closure = plan.versions.last(where: { $0.trigger == .weekEnded(week.index) }) else { return nil }
+        let closedOn = Day.today(now: closure.createdAt)
+        let weekEnd = week.start.adding(days: TrainerAdjustConstants.daysPerWeek)
+        return history.runs.contains { $0.day > closedOn && $0.day < weekEnd } ? week : nil
+    }
+
+    func recloseProposal() async -> TrainerAdjustProposal? {
+        guard let current = plan, let week = reclosableWeek() else { return nil }
+        isWorking = true
+        defer { isWorking = false }
+        history = await loadHistory()
+        guard plan == current, let after = TrainerEngine.reclose(current, history: history, today: currentDay, now: .now) else { return nil }
+        return TrainerAdjustRouter.proposal(
+            action: .reclose(week.index), before: current, after: after, today: currentDay, fallback: TrainerAdjustText.recloseButton
+        )
+    }
+
+    func saveReclose() async {
+        guard let current = plan else { return }
+        isWorking = true
+        defer { isWorking = false }
+        history = await loadHistory()
+        guard plan == current, let next = TrainerEngine.reclose(current, history: history, today: currentDay, now: .now),
+              let created = next.versions.last else { return }
+        persist(next)
+        recordPlanChange(from: current, kind: .adjustPlan)
+        await notifyChanges(from: current, versions: [created])
+        markSeen()
+    }
+
     func saveMove(from: Day, to: Day) {
         guard let current = plan else { return }
         let next = TrainerEngine.moveWorkout(current, from: from, to: to, now: .now)

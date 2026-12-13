@@ -324,10 +324,12 @@ extension TrainerEngine {
         if changes.isEmpty {
             changes = [TrainerChange(kind: .unchanged, title: T.unchangedTitle, reason: sentences.joined(separator: " "))]
         }
-        return finish(
+        var result = finish(
             working, weeks: weeks, workouts: merged, paces: paces, processed: processed,
             trigger: trigger, now: now, summary: summary, changes: changes
         )
+        if case .weekEnded = trigger, let last = result.versions.indices.last { result.versions[last].closing = TrainerClosingState(plan) }
+        return result
     }
 
     private static func freezingDistant(

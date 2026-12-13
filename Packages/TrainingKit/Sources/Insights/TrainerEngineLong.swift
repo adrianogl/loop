@@ -113,7 +113,12 @@ extension TrainerEngine {
 
     static func unplannedPauses(_ run: TrainerRun, plan: TrainerPlan?) -> Int {
         let planned = plan?.workouts.first { $0.day == run.day && $0.kind == .long }.map(plannedPauses) ?? 0
-        return max(0, (run.pauses ?? 0) - planned)
+        return extraPauses(run, planned: planned)
+    }
+
+    static func extraPauses(_ run: TrainerRun, planned: Int) -> Int {
+        let pauses = run.pauses ?? 0
+        return run.pausesExcludeRests ? pauses : max(0, pauses - planned)
     }
 
     static func fadeSamples(of run: TrainerRun, plan: TrainerPlan?) -> [Double] {
