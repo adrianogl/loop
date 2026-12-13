@@ -30,47 +30,61 @@ struct TrainerAdjustView: View {
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                header
-                if proposal == nil, !applying, let week = model.reclosableWeek() { recloseNotice(week) }
-                field
-                DSFlowLayout(spacing: DSSpacing.s2) {
-                    ForEach(C.chips) { item in
-                        DSFilterChip(title: T.chip(item), isSelected: chip == item) { select(item) }
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                    header
+                    if proposal == nil, !applying, let week = model.reclosableWeek() { recloseNotice(week) }
+                    dayStrip
+                    VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                        DSCardLabel(T.actionsLabel)
+                        TrainerAdjustActionGroups(selected: chip, workout: moveOrigin.flatMap(model.movableWorkout(on:)), onSelect: select)
                     }
-                }
-                dayPicker
-                if chip == .postponeWorkout { moveTargets }
-                if chip == .pain {
-                    Button { sheet = .pain } label: {
-                        TrainerPlanRow(title: T.painRegions, value: nil, showsChevron: true, showsDivider: false)
+                    VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                        if chip == .postponeWorkout { moveTargets }
+                        if chip == .pain {
+                            Button { sheet = .pain } label: {
+                                TrainerPlanRow(title: T.painRegions, value: nil, showsChevron: true, showsDivider: false)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        if let notice {
+                            DSNotice(tone: .attention, text: notice)
+                        }
+                        if model.isWorking && proposal == nil {
+                            HStack(spacing: DSSpacing.s2) {
+                                BrandLoader(size: .mini)
+                                Text(T.thinking).font(.footnote).foregroundStyle(BrandColors.dim)
+                            }
+                        }
+                        if let proposal {
+                            TrainerAdjustProposalCard(proposal: proposal, showsWatchNote: showsWatchNote)
+                            if case .request = proposal.action { period }
+                        }
                     }
-                    .buttonStyle(.plain)
+                    .id(C.resultAnchor)
+                    field
                 }
-                if let notice {
-                    DSNotice(tone: .attention, text: notice)
-                }
-                if model.isWorking && proposal == nil {
-                    HStack(spacing: DSSpacing.s2) {
-                        BrandLoader(size: .mini)
-                        Text(T.thinking).font(.footnote).foregroundStyle(BrandColors.dim)
-                    }
-                }
-                if let proposal {
-                    TrainerAdjustProposalCard(proposal: proposal, showsWatchNote: showsWatchNote)
-                    if case .request = proposal.action { period }
-                }
+                .padding(.horizontal, BrandConstants.screenPadding)
+                .padding(.top, DSSpacing.s5)
+                .padding(.bottom, DSSpacing.s6)
             }
-            .padding(.horizontal, BrandConstants.screenPadding)
-            .padding(.top, DSSpacing.s5)
-            .padding(.bottom, DSSpacing.s6)
-        }
-        .background(BrandBackground())
-        .safeAreaInset(edge: .bottom) {
-            if let proposal { actions(proposal) }
+            .background(BrandBackground())
+            .safeAreaInset(edge: .bottom) {
+                if let proposal { actions(proposal) }
+            }
+            .onChange(of: proposal) { _, value in
+                if value != nil { withAnimation { proxy.scrollTo(C.resultAnchor, anchor: .bottom) } }
+            }
+            .onChange(of: moveFrom) { _, value in
+                if value != nil { withAnimation { proxy.scrollTo(C.resultAnchor, anchor: .bottom) } }
+            }
+            .onChange(of: notice) { _, value in
+                if value != nil { withAnimation { proxy.scrollTo(C.resultAnchor, anchor: .bottom) } }
+            }
         }
         .presentationDragIndicator(.visible)
+        .presentationSizing(.page.fitted(horizontal: false, vertical: true))
         .task { start() }
         .onChange(of: from) { _, _ in refreshRequest() }
         .onChange(of: hasUntil) { _, _ in refreshRequest() }
@@ -84,13 +98,10 @@ struct TrainerAdjustView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            HStack {
-                Text(T.title).font(.title2.weight(.heavy)).foregroundStyle(BrandColors.text)
-                Spacer()
-                Button(T.close) { dismiss() }.buttonStyle(.ds(.text)).fixedSize()
-            }
-            Text(T.support).font(.footnote).foregroundStyle(BrandColors.dim)
+        HStack {
+            Text(T.title).font(.title2.weight(.heavy)).foregroundStyle(BrandColors.text)
+            Spacer()
+            Button(T.close) { dismiss() }.buttonStyle(.ds(.text)).fixedSize()
         }
     }
 
@@ -117,7 +128,7 @@ struct TrainerAdjustView: View {
 
     private var field: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DSCardLabel(T.fieldLabel)
+            DSCardLabel(T.otherLabel)
             HStack(spacing: DSSpacing.s2) {
                 TextField(T.placeholder, text: $text, axis: .vertical)
                     .lineLimit(1...4)
@@ -145,22 +156,13 @@ struct TrainerAdjustView: View {
     }
 
     @ViewBuilder
-    private var dayPicker: some View {
-        let days = model.adjustableDays()
-        if !days.isEmpty {
-            Menu {
-                ForEach(days, id: \.iso) { day in
-                    Button(T.dayChoice(day)) { selectedDay = day }
-                }
-            } label: {
-                TrainerPlanRow(title: T.dayLabel, showsChevron: false, showsDivider: false) {
-                    HStack(spacing: DSSpacing.s1) {
-                        Text(selectedDay.map(T.dayChoice) ?? "").font(.subheadline).foregroundStyle(BrandColors.dim)
-                        Image(systemName: C.menuSymbol).font(.caption).foregroundStyle(BrandColors.dim)
-                    }
-                }
+    private var dayStrip: some View {
+        let cells = model.adjustDayCells()
+        if cells.contains(where: \.isSelectable) {
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                DSCardLabel(T.dayStripLabel)
+                TrainerAdjustDayStrip(cells: cells, selected: $selectedDay)
             }
-            .buttonStyle(.plain)
         }
     }
 
@@ -235,6 +237,11 @@ struct TrainerAdjustView: View {
     }
 
     private var today: Day { model.currentDay }
+
+    private var moveOrigin: Day? {
+        moveFrom ?? entry.day.flatMap { model.movableWorkout(on: $0) != nil ? $0 : nil } ?? model.firstMovableDay()
+            ?? selectedDay.flatMap { model.movableWorkout(on: $0) != nil ? $0 : nil }
+    }
 
     private func start() {
         guard !started else { return }

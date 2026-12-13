@@ -13,6 +13,10 @@ extension TrainerModel {
             .sorted()
     }
 
+    func adjustDayCells() -> [TrainerAdjustDayCell] {
+        TrainerAdjustRouter.dayCells(workouts: plan?.workouts ?? [], adjustable: adjustableDays(), done: doneDays, today: currentDay)
+    }
+
     func requestProposal(_ request: TrainerRequest) async -> TrainerAdjustProposal? {
         guard let preview = await previewAdjust(.request(request)) else { return nil }
         return TrainerAdjustRouter.proposal(

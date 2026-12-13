@@ -75,11 +75,9 @@ import TrainingCore
         #expect(TrainerAdjustRouter.postponeNote(postpone, nextIndex: 4, published: next) == nil)
     }
 
-    @Test func chipSitsBetweenSwapAndLighterWeek() {
-        let chips = TrainerAdjustConstants.chips
-        let index = chips.firstIndex(of: .postponeLong)
-        #expect(chips.firstIndex(of: .postponeWorkout) == chips.firstIndex(of: .swapDay).map { $0 + 1 })
-        #expect(index == chips.firstIndex(of: .postponeWorkout).map { $0 + 1 })
-        #expect(chips.firstIndex(of: .lighterWeek) == index.map { $0 + 1 })
+    @Test func dayChipsStayTogether() {
+        #expect(TrainerAdjustConstants.groups[.days] == [.postponeWorkout, .swapDay, .postponeLong, .reorderWeek])
+        #expect(TrainerAdjustConstants.groups.values.flatMap { $0 }.contains(.ask) == false)
+        #expect(Set(TrainerAdjustConstants.groups.values.flatMap { $0 }).count == TrainerAdjustChip.allCases.count - 1)
     }
 }

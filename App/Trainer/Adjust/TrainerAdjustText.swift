@@ -4,15 +4,17 @@ import TrainingCore
 
 enum TrainerAdjustText {
     static let title = "Ajustar plano"
-    static let support = "Diga o que mudou. O treinador propõe e você confirma."
     static let close = "Fechar"
-    static let fieldLabel = "O que mudou?"
-    static let placeholder = "Ex.: viajo quinta, só consigo correr sexta"
+    static let dayStripLabel = "Qual dia?"
+    static let actionsLabel = "O que você quer fazer?"
+    static let otherLabel = "Outra coisa?"
+    static let placeholder = "Escreva o que mudou ou pergunte ao treinador"
+    static let today = "hoje"
+    static let done = "feito"
     static let send = "Enviar"
     static let weekButton = "Ajustar plano"
     static let weekHint = "Trocar dia, adiar longão, semana leve, dor, pouco tempo ou perguntar"
     static let dayButton = "Ajustar este dia"
-    static let dayLabel = "Dia"
     static let proposal = "Proposta"
     static let before = "Antes"
     static let after = "Depois"
@@ -52,6 +54,40 @@ enum TrainerAdjustText {
         case .goal: "Mudar prova ou meta"
         case .ask: "Só perguntar"
         }
+    }
+
+    static func groupTitle(_ group: TrainerAdjustGroup) -> String {
+        switch group {
+        case .days: "Mudar dias"
+        case .load: "Ajustar a carga"
+        case .plan: "Mudar o plano"
+        }
+    }
+
+    static func chipDetail(_ chip: TrainerAdjustChip, workout: TrainerWorkout?) -> String {
+        switch chip {
+        case .postponeWorkout: workout.map { "\(TrainerText.dayName($0)) vai para um dia livre" } ?? "O treino vai para um dia livre"
+        case .swapDay: "Troca com outro treino da semana"
+        case .postponeLong: "Passa para outro dia da semana"
+        case .reorderWeek: "Muda os treinos de dia na semana"
+        case .pain: "Alivia corrida e força"
+        case .littleTime: "Encurta o treino do dia"
+        case .lighterWeek: "Menos volume nesta semana"
+        case .paces: "Ritmos de cada zona"
+        case .goal: "Data, distância e tempo-alvo"
+        case .ask: "Pergunta ao treinador"
+        }
+    }
+
+    static func stripWeekday(_ day: Day, today: Day) -> String {
+        let label = "\(TrainerText.weekdayShort(day)) \(day.day)"
+        return day == today ? "\(label) · \(Self.today)" : label
+    }
+
+    static func stripDetail(_ workout: TrainerWorkout?, done: Bool) -> String {
+        if done { return Self.done }
+        guard let workout, workout.totalMeters > 0 else { return "" }
+        return TrainerText.distance(workout.totalMeters)
     }
 
     static func dayChoice(_ day: Day) -> String {

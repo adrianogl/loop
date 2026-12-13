@@ -17,6 +17,26 @@ enum TrainerAdjustChip: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+enum TrainerAdjustGroup: CaseIterable, Identifiable {
+    case days
+    case load
+    case plan
+
+    var id: Self { self }
+}
+
+struct TrainerAdjustDayCell: Equatable, Identifiable {
+    let day: Day
+    let weekday: String
+    let title: String
+    let detail: String
+    let isSelectable: Bool
+    let isToday: Bool
+    let isDone: Bool
+
+    var id: String { day.iso }
+}
+
 struct TrainerAdjustEntry: Identifiable, Equatable {
     var day: Day?
     var chip: TrainerAdjustChip?
