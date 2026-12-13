@@ -3,7 +3,11 @@ import Foundation
 import Insights
 
 enum TrainerAdjustConstants {
-    static let chips = TrainerAdjustChip.allCases
+    static let groups: [TrainerAdjustGroup: [TrainerAdjustChip]] = [
+        .days: [.postponeWorkout, .swapDay, .postponeLong, .reorderWeek],
+        .load: [.pain, .littleTime, .lighterWeek],
+        .plan: [.paces, .goal],
+    ]
     static let categoryHints: [TrainerAdjustChip: TrainerRequestCategory] = [.pain: .pain, .lighterWeek: .fatigue, .goal: .goalChanged]
     static let excludedCategories: [TrainerAdjustChip: Set<TrainerRequestCategory>] = [.littleTime: [.moreTime]]
     static let dayWindow = 14
@@ -17,5 +21,10 @@ enum TrainerAdjustConstants {
     static let proposalBorderOpacity = 0.35
     static let sendSymbol = "arrow.up"
     static let buttonSymbol = "slider.horizontal.3"
-    static let menuSymbol = "chevron.up.chevron.down"
+    static let selectedSymbol = "checkmark.circle.fill"
+    static let dayCellWidth: CGFloat = 108
+    static let dayCellHeight: CGFloat = 66
+    static let groupMinWidth: CGFloat = 200
+    static let unavailableDayOpacity = 0.45
+    static let resultAnchor = "result"
 }

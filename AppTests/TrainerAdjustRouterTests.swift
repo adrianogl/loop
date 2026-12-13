@@ -46,6 +46,27 @@ import TrainingCore
         #expect(TrainerAdjustRouter.flow(for: .lighterWeek, selectedDay: nil, focusDay: nil, today: Self.today.adding(days: 2)) == .lightWeek(Self.today))
     }
 
+    @Test func dayCellsCoverTheWeekAndMarkWhatCanChange() {
+        let wednesday = Self.today.adding(days: 2)
+        let workouts = [Self.workout(0), Self.workout(2, kind: .vo2max), Self.workout(5, kind: .long, meters: 18_000)]
+        let cells = TrainerAdjustRouter.dayCells(workouts: workouts, adjustable: [wednesday, Self.today.adding(days: 5)], done: [Self.today], today: wednesday)
+
+        #expect(cells.count == 7)
+        #expect(cells.first?.day == Self.today)
+        #expect(cells[0].isDone && !cells[0].isSelectable && cells[0].detail == "feito")
+        #expect(cells[1].title == TrainerText.restTitle && !cells[1].isSelectable)
+        #expect(cells[2].isToday && cells[2].isSelectable && cells[2].weekday.hasSuffix("· hoje"))
+        #expect(cells[5].detail == "18 km")
+    }
+
+    @Test func dayCellsReachTheLastAdjustableDay() {
+        let nextTuesday = Self.today.adding(days: 8)
+        let cells = TrainerAdjustRouter.dayCells(workouts: [], adjustable: [nextTuesday], done: [], today: Self.today)
+
+        #expect(cells.last?.day == nextTuesday)
+        #expect(cells.last?.isSelectable == true)
+    }
+
     @Test func preselectsRequestedDayOrNextAdjustable() {
         let adjustable = [2, 3, 5].map { Self.today.adding(days: $0) }
 

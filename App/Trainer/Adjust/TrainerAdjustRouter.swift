@@ -18,6 +18,25 @@ enum TrainerAdjustRouter {
         }
     }
 
+    static func dayCells(workouts: [TrainerWorkout], adjustable: [Day], done: Set<Day>, today: Day) -> [TrainerAdjustDayCell] {
+        let start = today.isoWeekStart
+        let last = max(adjustable.last ?? today, start.adding(days: C.daysPerWeek - 1))
+        return (0...start.days(until: last)).map { offset in
+            let day = start.adding(days: offset)
+            let workout = workouts.first { $0.day == day }
+            let isDone = done.contains(day)
+            return TrainerAdjustDayCell(
+                day: day,
+                weekday: TrainerAdjustText.stripWeekday(day, today: today),
+                title: workout.map(TrainerText.dayName) ?? TrainerText.restTitle,
+                detail: TrainerAdjustText.stripDetail(workout, done: isDone),
+                isSelectable: adjustable.contains(day),
+                isToday: day == today,
+                isDone: isDone
+            )
+        }
+    }
+
     static func preselectedDay(requested: Day?, adjustable: [Day], today: Day) -> Day? {
         guard let requested else { return adjustable.first { $0 >= today } }
         return adjustable.contains(requested) ? requested : nil
