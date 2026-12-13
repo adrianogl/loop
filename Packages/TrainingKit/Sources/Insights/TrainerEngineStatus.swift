@@ -44,6 +44,7 @@ extension TrainerEngine {
         combined.seconds = sameDay.reduce(0) { $0 + $1.seconds }
         combined.pauses = summed(sameDay.map(\.pauses))
         combined.pausesExcludeRests = sameDay.allSatisfy(\.pausesExcludeRests)
+        combined.crossingStops = summed(sameDay.map(\.crossingStops))
         combined.activeOnTarget = summed(sameDay.map(\.activeOnTarget))
         combined.activeTotal = summed(sameDay.map(\.activeTotal))
         return combined

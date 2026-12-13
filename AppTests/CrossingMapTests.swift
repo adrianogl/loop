@@ -1,0 +1,51 @@
+import FITReader
+import Foundation
+import Testing
+import WorkoutAnalysis
+@testable import loop
+
+@Suite struct CrossingMapTests {
+    private let tile = CrossingTile(row: -399, column: -879)
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    @Test func requestSendsOnlyTheTileBox() throws {
+        let request = try #require(CrossingMap.request(tile))
+        let body = try #require(request.httpBody.flatMap { String(data: $0, encoding: .utf8) })
+        #expect(request.httpMethod == "POST")
+        #expect(request.value(forHTTPHeaderField: "User-Agent") == "loop")
+        let query = try #require(body.removingPercentEncoding)
+        #expect(query.contains("traffic_signals|crossing"))
+        #expect(query.contains("(\(tile.south),\(tile.west),\(tile.north),\(tile.east))"))
+    }
+
+    @Test func parseKeepsNodesWithCoordinates() {
+        let json = #"{"elements":[{"type":"node","id":1,"lat":-19.93,"lon":-43.94},{"type":"node","id":2}]}"#
+        #expect(CrossingMap.parse(Data(json.utf8)) == [Coordinate(lat: -19.93, lon: -43.94)])
+        #expect(CrossingMap.parse(Data("erro".utf8)) == nil)
+        #expect(CrossingMap.parse(Data(#"{"elements":[],"remark":"runtime error: Query timed out"}"#.utf8)) == nil)
+    }
+
+    @Test func pendingSkipsFreshTilesAndRecentFailures() {
+        let fresh = CrossingTile(row: 1, column: 1)
+        let old = CrossingTile(row: 1, column: 2)
+        let failed = CrossingTile(row: 1, column: 3)
+        let missing = CrossingTile(row: 1, column: 4)
+        let file = CrossingMapFile(
+            tiles: [
+                fresh.key: CrossingMapTile(fetchedAt: now.addingTimeInterval(-86_400), points: []),
+                old.key: CrossingMapTile(fetchedAt: now.addingTimeInterval(-91 * 86_400), points: []),
+            ],
+            failedAt: [failed.key: now.addingTimeInterval(-3_600)]
+        )
+        #expect(CrossingMap.pending([fresh, old, failed, missing], file: file, now: now) == [old, missing])
+    }
+
+    @Test func fileRoundTrips() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("crossing-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let file = CrossingMapFile(tiles: [tile.key: CrossingMapTile(fetchedAt: now, points: [Coordinate(lat: -19.93, lon: -43.94)])])
+        CrossingMapStore.write(file, to: url)
+        #expect(CrossingMapStore.read(from: url) == file)
+        #expect(CrossingMapStore.points(from: url) == [tile.key: [Coordinate(lat: -19.93, lon: -43.94)]])
+    }
+}

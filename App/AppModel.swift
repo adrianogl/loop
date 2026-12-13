@@ -112,6 +112,7 @@ import WorkoutAnalysis
         self.scoreRefresher = ScoreRefresher {
             let scored = await PerformanceTrace.measure("notas") { await ScoreStore.refresh(container: container, ids: nil) }
             let updated = await PerformanceTrace.measure("clima dos treinos") { await ActivityWeatherStore.refresh(container: container) }
+            CrossingMapStore.refreshInBackground(container: container)
             guard !updated.isEmpty else { return scored }
             let weathered = await PerformanceTrace.measure("notas com clima") { await ScoreStore.refresh(container: container, ids: nil) }
             return scored || weathered

@@ -138,6 +138,7 @@ enum TrainerText {
     static let runBlocksHeartRate = "FC nos blocos"
     static let runOnTarget = "Blocos no alvo"
     static let runPauses = "Pausas"
+    static let runCrossingStops = "Paradas em cruzamento"
     static let runFade = "Queda no km"
     static let changesTitle = "O que mudou"
     static let versionsTitle = "Versões"

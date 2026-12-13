@@ -21,8 +21,13 @@ enum TrainerHistoryLoader {
         let inputs = WorkoutAnalysisContext.inputs(records: runs, in: context)
         let deepFrom = today.adding(days: -C.deepAnalysisDays)
         let table = predictionTable(context: context, today: today, since: since)
+        let pauses = recentPauses(runs, from: deepFrom)
+        let places = pauses.flatMap { StopCrossings.places($0.value, activityId: $0.key) }
+        let map = CrossingMapStore.points()
         let trainerRuns = runs.map { record in
-            trainerRun(record, runs: runs, raceKms: raceKms, inputs: inputs, deep: runDay(record) >= deepFrom)
+            trainerRun(record, runs: runs, raceKms: raceKms, inputs: inputs, pauses: pauses[record.activityId]) { pause in
+                StopCrossings.isRepeated(pause, activityId: record.activityId, places: places) || StopCrossings.isNearMapCrossing(pause, map: map)
+            }
         }
         return TrainerHistory(
             runs: trainerRuns,
@@ -34,6 +39,20 @@ enum TrainerHistoryLoader {
             restingHeartRate: series(daily) { $0.restingHR },
             sleepSeconds: series(daily) { $0.sleepSeconds },
             dailyLoad: dailyLoad(activities)
+        )
+    }
+
+    nonisolated static func pauseTiles(container: ModelContainer, today: Day) -> Set<CrossingTile> {
+        let context = ModelContext(container)
+        let from = today.adding(days: -C.deepAnalysisDays)
+        let runs = fetchActivities(context: context, from: from, today: today).filter { ActivityTypeKey.isRun($0.typeKey) }
+        return Set(recentPauses(runs, from: from).values.joined().flatMap(StopCrossings.tiles(near:)))
+    }
+
+    private nonisolated static func recentPauses(_ runs: [ActivityRecord], from: Day) -> [Int64: [RunPause]] {
+        Dictionary(
+            runs.filter { runDay($0) >= from }.map { ($0.activityId, runContinuity(SampleStore.samples($0))?.pauses ?? []) },
+            uniquingKeysWith: { first, _ in first }
         )
     }
 
@@ -66,22 +85,25 @@ enum TrainerHistoryLoader {
         runs: [ActivityRecord],
         raceKms: [Double],
         inputs: WorkoutAnalysisInputs,
-        deep: Bool
+        pauses runPauses: [RunPause]?,
+        isCrossing: (RunPause) -> Bool
     ) -> TrainerRun {
         var fadeKm: Int?
         var pauses: Int?
         var firstPauseKm: Int?
         var pausesExcludeRests = false
+        var crossingStops: Int?
         var onTarget: Int?
         var total: Int?
-        if deep {
+        if let runPauses {
             if let analysis = detailedAnalysis(record: record, history: runs, daily: [], longGoalKm: nil, raceGoalKms: raceKms) {
                 fadeKm = analysis.fadeKm
                 let structure = record.structureData.flatMap { try? JSONDecoder().decode(WorkoutStructure.self, from: $0) }
-                let unplanned = PlannedStops.unplanned(runContinuity(SampleStore.samples(record))?.pauses ?? [], structure: structure)
+                let unplanned = PlannedStops.unplanned(runPauses, structure: structure, isCrossing: isCrossing)
                 pauses = unplanned.count
                 firstPauseKm = unplanned.first.map { Int(($0.startMeters / TrainerHistoryLoaderConstants.metersPerKilometer).rounded(.down)) + 1 }
                 pausesExcludeRests = structure != nil
+                crossingStops = structure == nil ? nil : PlannedStops.crossings(runPauses, structure: structure, isCrossing: isCrossing).count
             }
             let analysis = WorkoutAnalysisStore.stored(record) ?? WorkoutAnalysisContext.build(record: record, records: runs, inputs: inputs)
             let active = analysis.blocks.filter { $0.kind == .active }
@@ -103,6 +125,7 @@ enum TrainerHistoryLoader {
             pauses: pauses,
             firstPauseKm: firstPauseKm,
             pausesExcludeRests: pausesExcludeRests,
+            crossingStops: crossingStops,
             activeOnTarget: onTarget,
             activeTotal: total,
             workPaceSeconds: work?.pace,

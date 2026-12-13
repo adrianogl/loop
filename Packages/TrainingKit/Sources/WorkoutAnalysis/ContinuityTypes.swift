@@ -2,11 +2,15 @@ public struct RunPause: Sendable, Equatable, Codable {
     public var startMeters: Double
     public var seconds: Double
     public var startSeconds: Double?
+    public var latitude: Double?
+    public var longitude: Double?
 
-    public init(startMeters: Double, seconds: Double, startSeconds: Double? = nil) {
+    public init(startMeters: Double, seconds: Double, startSeconds: Double? = nil, latitude: Double? = nil, longitude: Double? = nil) {
         self.startMeters = startMeters
         self.seconds = seconds
         self.startSeconds = startSeconds
+        self.latitude = latitude
+        self.longitude = longitude
     }
 }
 

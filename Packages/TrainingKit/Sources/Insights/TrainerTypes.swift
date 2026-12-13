@@ -756,8 +756,9 @@ public struct TrainerRun: Sendable, Equatable {
     public var blocksPaceSeconds: Double?
     public var blocksHeartRate: Double?
     public var pausesExcludeRests: Bool
+    public var crossingStops: Int?
 
-    public init(activityId: Int64, day: Day, meters: Double, seconds: Double, kind: RunKind, averageHeartRate: Double? = nil, fadeKm: Int? = nil, pauses: Int? = nil, firstPauseKm: Int? = nil, pausesExcludeRests: Bool = false, activeOnTarget: Int? = nil, activeTotal: Int? = nil, workPaceSeconds: Double? = nil, workFractioned: Bool = false, score: Int? = nil, blocksPaceSeconds: Double? = nil, blocksHeartRate: Double? = nil) {
+    public init(activityId: Int64, day: Day, meters: Double, seconds: Double, kind: RunKind, averageHeartRate: Double? = nil, fadeKm: Int? = nil, pauses: Int? = nil, firstPauseKm: Int? = nil, pausesExcludeRests: Bool = false, crossingStops: Int? = nil, activeOnTarget: Int? = nil, activeTotal: Int? = nil, workPaceSeconds: Double? = nil, workFractioned: Bool = false, score: Int? = nil, blocksPaceSeconds: Double? = nil, blocksHeartRate: Double? = nil) {
         self.activityId = activityId
         self.day = day
         self.meters = meters
@@ -768,6 +769,7 @@ public struct TrainerRun: Sendable, Equatable {
         self.pauses = pauses
         self.firstPauseKm = firstPauseKm
         self.pausesExcludeRests = pausesExcludeRests
+        self.crossingStops = crossingStops
         self.activeOnTarget = activeOnTarget
         self.activeTotal = activeTotal
         self.workPaceSeconds = workPaceSeconds

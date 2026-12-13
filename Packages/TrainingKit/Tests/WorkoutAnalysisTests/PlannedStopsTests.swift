@@ -48,8 +48,36 @@ import Testing
     }
 
     @Test func continuityRecordsWhenEachPauseStarts() throws {
-        let samples = [FITSample(t: 0, distance: 0), FITSample(t: 10, distance: 35), FITSample(t: 40, distance: 36), FITSample(t: 50, distance: 70)]
+        let samples = [
+            FITSample(t: 0, distance: 0), FITSample(t: 10, distance: 35, lat: -19.9, lon: -43.9), FITSample(t: 40, distance: 36),
+            FITSample(t: 50, distance: 70),
+        ]
         let pause = try #require(runContinuity(samples)?.pauses.first)
         #expect(pause.startSeconds == 10)
+        #expect(pause.latitude == -19.9)
+        #expect(pause.longitude == -43.9)
+    }
+
+    @Test func crossingsCountOnlyStopsOutsideRests() {
+        let pauses = [
+            RunPause(startMeters: 1_500, seconds: 110, startSeconds: 450),
+            RunPause(startMeters: 3_010, seconds: 40, startSeconds: 905),
+            RunPause(startMeters: 4_000, seconds: 30, startSeconds: 1_200),
+        ]
+        let crossing: (RunPause) -> Bool = { $0.startMeters < 3_500 }
+        #expect(PlannedStops.crossings(pauses, structure: longWithRests, isCrossing: crossing).map(\.startMeters) == [1_500])
+        #expect(PlannedStops.crossings(pauses, structure: nil, isCrossing: crossing).isEmpty)
+    }
+
+    @Test func crossingStopsAreToleratedUpToTwoMinutes() {
+        let continuous = WorkoutStructure(laps: [lap(.active, at: 0, seconds: 3_600)])
+        let pauses = [
+            RunPause(startMeters: 1_500, seconds: 110, startSeconds: 450),
+            RunPause(startMeters: 3_000, seconds: 121, startSeconds: 900),
+            RunPause(startMeters: 4_000, seconds: 90, startSeconds: 1_200),
+        ]
+        let crossing: (RunPause) -> Bool = { $0.startMeters < 3_500 }
+        #expect(PlannedStops.unplanned(pauses, structure: continuous, isCrossing: crossing).map(\.startMeters) == [3_000, 4_000])
+        #expect(PlannedStops.unplanned(pauses, structure: nil, isCrossing: crossing) == pauses)
     }
 }

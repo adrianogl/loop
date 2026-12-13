@@ -185,6 +185,7 @@ import UIKit
         if synced { defaults.set(Date.now, forKey: C.lastCheckKey) }
         await ActivityWeatherStore.refresh(container: model.container)
         await deliverFromStore(model: model, enabledAt: enabledAt, queue: &queue)
+        CrossingMapStore.refreshInBackground(container: model.container)
     }
 
     private func deliverFromStore(model: AppModel, enabledAt: Date, queue: inout PendingWorkoutQueue) async {
