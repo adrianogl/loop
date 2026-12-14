@@ -1,13 +1,23 @@
 {
-  "versao": "1.98.0",
-  "build": 155,
-  "versao_app": "1.98.0",
+  "versao": "1.98.1",
+  "build": 156,
+  "versao_app": "1.98.1",
   "notas": [
-    "Mostra o tempo de cada etapa no Hoje, no Próximo treino, na Semana e nos e-mails",
-    "Separa Perguntar e Pedir mudança no campo do Ajustar plano",
-    "Completa a paleta pela proporção áurea"
+    "Usa só o esquema loop:// nos links do app e do servidor"
   ],
   "historico": [
+    {
+      "versao": "1.98.1",
+      "notas": [
+        "Usa só o esquema loop:// nos links do app e do servidor"
+      ],
+      "novidades": [
+        {
+          "titulo": "Usa só o esquema loop:// nos links do app e do servidor"
+        }
+      ],
+      "data": "2026-12-14"
+    },
     {
       "versao": "1.98.0",
       "notas": [
@@ -145,37 +155,11 @@
         }
       ],
       "data": "2026-12-13"
-    },
-    {
-      "versao": "1.94.0",
-      "notas": [
-        "Aplica a paleta pela proporção áurea"
-      ],
-      "novidades": [
-        {
-          "titulo": "Cores novas",
-          "detalhe": "Azul, vermelho, verde das zonas e roxo da força seguem a mesma sequência de cores, mais fáceis de diferenciar entre si. O âmbar de atenção e o dourado do recorde continuam iguais.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-13"
     }
   ],
   "novidades": [
     {
-      "titulo": "Tempo de cada etapa nos cards",
-      "detalhe": "O card do Hoje e o Próximo treino listam as etapas com o tempo de cada uma. Na Semana, os treinos com séries ganham uma linha com esses tempos, e os e-mails da semana e de mudança no plano também mostram o tempo de cada etapa.",
-      "onde": "treinos"
-    },
-    {
-      "titulo": "Perguntar ou pedir mudança",
-      "detalhe": "O campo \"Outra coisa?\" tem dois botões. Perguntar abre a conversa com o treinador, com ou sem texto, e Pedir mudança monta a proposta com o antes e o depois, sem depender do ponto de interrogação.",
-      "onde": "treinos"
-    },
-    {
-      "titulo": "Cores mais legíveis",
-      "detalhe": "O texto das zonas 2, 3 e 4 no tema claro ganha mais contraste, e o recorde de força usa o mesmo dourado dos recordes de corrida.",
-      "onde": "hoje"
+      "titulo": "Usa só o esquema loop:// nos links do app e do servidor"
     }
   ],
   "loop": {
