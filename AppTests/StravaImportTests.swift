@@ -28,7 +28,7 @@ private struct NoAuth: StravaWebAuthenticating {
 @MainActor @Suite struct StravaImportTests {
     private let now = Date(timeIntervalSince1970: 1_793_000_000)
     private let runs = #"{"runs":[{"id":11,"name":"Longão","sportType":"Run","startDate":"2026-10-31T10:00:00Z","startDateLocal":"2026-10-31T07:00:00Z","distanceMeters":6000,"movingSeconds":1800,"elapsedSeconds":1800,"elevationGain":null,"averageHeartRate":150,"maxHeartRate":165,"hasGps":true}]}"#
-    private let streams = #"{"streams":{"time":[0,600,1200,1800],"distance":[0,2000,4000,6000],"latlng":[[-19.9,-43.9],[-19.91,-43.9],[-19.92,-43.9],[-19.93,-43.9]],"altitude":[],"heartrate":[140,150,155,160],"cadence":[85,86,87,88],"velocity":[3.3,3.3,3.3,3.3]}}"#
+    private let streams = #"{"streams":{"time":[0,600,1200,1800],"distance":[0,2000,4000,6000],"latlng":[[-22.9,-46.9],[-22.91,-46.9],[-22.92,-46.9],[-22.93,-46.9]],"altitude":[],"heartrate":[140,150,155,160],"cadence":[85,86,87,88],"velocity":[3.3,3.3,3.3,3.3]}}"#
 
     private let status = #"{"connected":true,"athleteName":"A","format":"B","enabled":true}"#
     private let noticeId = StravaImportConstants.notificationPrefix + "11"

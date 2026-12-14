@@ -3,8 +3,8 @@ import Testing
 @testable import WorkoutAnalysis
 
 @Suite struct StopCrossingsTests {
-    private let latitude = -19.9
-    private let longitude = -43.9
+    private let latitude = -22.9
+    private let longitude = -46.9
     private let degreesPerTenMeters = 10 / 111_320.0
 
     private func pause(north meters: Double = 0) -> RunPause {
@@ -50,27 +50,27 @@ import Testing
 
 @Suite struct StopCrossingsMapTests {
     @Test func stopNearAMappedCrossingCountsAcrossTileBorders() {
-        let border = 0.05 * -399
-        let pause = RunPause(startMeters: 1_000, seconds: 90, latitude: border + 5 / 111_320, longitude: -43.94)
-        let below = StopCrossings.tile(latitude: border - 10 / 111_320, longitude: -43.94)
-        #expect(below != StopCrossings.tile(latitude: pause.latitude!, longitude: -43.94))
-        let map = [below.key: [Coordinate(lat: border - 10 / 111_320, lon: -43.94)]]
+        let border = 0.05 * -459
+        let pause = RunPause(startMeters: 1_000, seconds: 90, latitude: border + 5 / 111_320, longitude: -46.94)
+        let below = StopCrossings.tile(latitude: border - 10 / 111_320, longitude: -46.94)
+        #expect(below != StopCrossings.tile(latitude: pause.latitude!, longitude: -46.94))
+        let map = [below.key: [Coordinate(lat: border - 10 / 111_320, lon: -46.94)]]
         #expect(StopCrossings.isNearMapCrossing(pause, map: map))
-        #expect(!StopCrossings.isNearMapCrossing(RunPause(startMeters: 1_000, seconds: 90, latitude: border + 40 / 111_320, longitude: -43.94), map: map))
+        #expect(!StopCrossings.isNearMapCrossing(RunPause(startMeters: 1_000, seconds: 90, latitude: border + 40 / 111_320, longitude: -46.94), map: map))
     }
 
     @Test func stopNearTheBorderAlsoAsksForTheNeighborTile() {
-        let border = 0.05 * -399
-        let near = RunPause(startMeters: 0, seconds: 90, latitude: border + 10 / 111_320, longitude: -43.925)
-        let middle = RunPause(startMeters: 0, seconds: 90, latitude: border + 0.025, longitude: -43.925)
+        let border = 0.05 * -459
+        let near = RunPause(startMeters: 0, seconds: 90, latitude: border + 10 / 111_320, longitude: -46.925)
+        let middle = RunPause(startMeters: 0, seconds: 90, latitude: border + 0.025, longitude: -46.925)
         #expect(StopCrossings.tiles(near: near).count == 2)
         #expect(StopCrossings.tiles(near: middle).count == 1)
         #expect(StopCrossings.tiles(near: RunPause(startMeters: 0, seconds: 90)).isEmpty)
     }
 
     @Test func tileBoxCoversItsPoint() {
-        let tile = StopCrossings.tile(latitude: -19.93, longitude: -43.94)
-        #expect(tile.south <= -19.93 && -19.93 < tile.north)
-        #expect(tile.west <= -43.94 && -43.94 < tile.east)
+        let tile = StopCrossings.tile(latitude: -22.93, longitude: -46.94)
+        #expect(tile.south <= -22.93 && -22.93 < tile.north)
+        #expect(tile.west <= -46.94 && -46.94 < tile.east)
     }
 }

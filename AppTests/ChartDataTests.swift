@@ -120,14 +120,14 @@ import WorkoutAnalysis
 
     @Test func routePointsDropInvalidCoordinates() {
         let route = [
-            Coordinate(lat: -19.85, lon: -43.97),
+            Coordinate(lat: -22.85, lon: -46.97),
             Coordinate(lat: 0, lon: 0),
-            Coordinate(lat: .nan, lon: -43.9),
+            Coordinate(lat: .nan, lon: -46.9),
             Coordinate(lat: 91, lon: 10),
-            Coordinate(lat: -19.86, lon: -43.98),
+            Coordinate(lat: -22.86, lon: -46.98),
         ]
 
-        #expect(ChartData.routePoints(route) == [Coordinate(lat: -19.85, lon: -43.97), Coordinate(lat: -19.86, lon: -43.98)])
+        #expect(ChartData.routePoints(route) == [Coordinate(lat: -22.85, lon: -46.97), Coordinate(lat: -22.86, lon: -46.98)])
     }
 
     @MainActor

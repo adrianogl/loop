@@ -8,7 +8,7 @@ import LoopCore
 @MainActor @Suite struct ChatContextTests {
     private static let info = RaceInfo(
         id: UUID(uuidString: "6B1F2C3D-4E5F-4061-8273-94A5B6C7D8E9")!, name: "Meia de BH", day: Day(iso: "2026-11-08")!,
-        distance: 21_097.5, goalSeconds: 5_700, priority: .a, city: "Belo Horizonte", startTime: "6h"
+        distance: 21_097.5, goalSeconds: 5_700, priority: .a, city: "Curitiba", startTime: "6h"
     )
 
     @Test func raceKeyIsStablePerRace() {

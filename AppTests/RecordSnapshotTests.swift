@@ -42,7 +42,7 @@ import WorkoutAnalysis
 
     private static let route: [Coordinate] = (0...40).map { index in
         let angle = Double(index) / 40 * 2 * .pi
-        return Coordinate(lat: -19.85 + 0.01 * sin(angle), lon: -43.97 + 0.01 * cos(angle))
+        return Coordinate(lat: -22.85 + 0.01 * sin(angle), lon: -46.97 + 0.01 * cos(angle))
     }
 
     private static func source() -> ShareSource {

@@ -63,7 +63,7 @@ private struct FakeReader: HealthReading {
     @Test func summaryResamplesDistanceRouteAndLaps() throws {
         let workout = run()
         let distance = (1...10).map { HealthPoint(date: start.addingTimeInterval(Double($0) * 60), value: 200) }
-        let route = (0...10).map { HealthRoutePoint(date: start.addingTimeInterval(Double($0) * 60), latitude: -19.9 + Double($0) * 0.001, longitude: -43.9, altitude: 850) }
+        let route = (0...10).map { HealthRoutePoint(date: start.addingTimeInterval(Double($0) * 60), latitude: -22.9 + Double($0) * 0.001, longitude: -46.9, altitude: 850) }
         let heart = (0...120).map { HealthPoint(date: start.addingTimeInterval(Double($0) * 5), value: 140 + Double($0 % 10)) }
         let laps = [HealthLap(start: start, end: start.addingTimeInterval(300)), HealthLap(start: start.addingTimeInterval(300), end: start.addingTimeInterval(600))]
         let summary = HealthMapping.summary(workout, series: HealthSeries(heartRate: heart, distance: distance, route: route, laps: laps))

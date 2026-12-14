@@ -49,13 +49,13 @@ import Testing
 
     @Test func continuityRecordsWhenEachPauseStarts() throws {
         let samples = [
-            FITSample(t: 0, distance: 0), FITSample(t: 10, distance: 35, lat: -19.9, lon: -43.9), FITSample(t: 40, distance: 36),
+            FITSample(t: 0, distance: 0), FITSample(t: 10, distance: 35, lat: -22.9, lon: -46.9), FITSample(t: 40, distance: 36),
             FITSample(t: 50, distance: 70),
         ]
         let pause = try #require(runContinuity(samples)?.pauses.first)
         #expect(pause.startSeconds == 10)
-        #expect(pause.latitude == -19.9)
-        #expect(pause.longitude == -43.9)
+        #expect(pause.latitude == -22.9)
+        #expect(pause.longitude == -46.9)
     }
 
     @Test func crossingsCountOnlyStopsOutsideRests() {

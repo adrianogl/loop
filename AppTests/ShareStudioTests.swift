@@ -10,11 +10,11 @@ import WorkoutAnalysis
 @MainActor @Suite struct ShareStudioTests {
     private static let route: [Coordinate] = (0...40).map { index in
         let angle = Double(index) / 40 * 2 * .pi
-        return Coordinate(lat: -19.85 + 0.01 * sin(angle), lon: -43.97 + 0.01 * cos(angle))
+        return Coordinate(lat: -22.85 + 0.01 * sin(angle), lon: -46.97 + 0.01 * cos(angle))
     }
 
     private static let samples: [FITSample] = (0...400).map { index in
-        FITSample(t: Double(index * 10), heartRate: 120 + index % 60, speed: index % 50 < 25 ? 4.4 : 3.0, altitude: 800 + Double(index % 30), distance: Double(index) * 15)
+        FITSample(t: Double(index * 10), heartRate: 120 + index % 50, speed: index % 50 < 25 ? 4.4 : 3.0, altitude: 800 + Double(index % 30), distance: Double(index) * 15)
     }
 
     private static let input = WorkoutShareInput(

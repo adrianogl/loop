@@ -315,10 +315,10 @@ import WorkoutAnalysis
     }
 
     @Test func weatherRequestUsesRoundedCoordinateAndParsesDayHours() throws {
-        let url = try #require(PlannedWeather.url(day: Day(iso: "2026-11-14")!, coordinate: Coordinate(lat: -19.8573, lon: -43.9712)))
+        let url = try #require(PlannedWeather.url(day: Day(iso: "2026-11-14")!, coordinate: Coordinate(lat: -22.8573, lon: -46.9712)))
         let query = url.query ?? ""
-        #expect(query.contains("latitude=-19.9"))
-        #expect(query.contains("longitude=-44.0"))
+        #expect(query.contains("latitude=-22.9"))
+        #expect(query.contains("longitude=-47.0"))
         #expect(query.contains("start_date=2026-11-14"))
 
         let json = """

@@ -55,7 +55,7 @@ function stravaFake(): { fake: Fake; fetcher: typeof fetch } {
       return Response.json({})
     }
     if (url.includes('/streams')) {
-      return Response.json({ time: { data: [0, 5] }, distance: { data: [0, 15] }, latlng: { data: [[-19.9, -43.9], [-19.9001, -43.9]] }, heartrate: { data: [120, 130] } })
+      return Response.json({ time: { data: [0, 5] }, distance: { data: [0, 15] }, latlng: { data: [[-22.9, -46.9], [-22.9001, -46.9]] }, heartrate: { data: [120, 130] } })
     }
     if (url.includes('/athlete/activities')) {
       return Response.json(fake.runs.map((run) => ({ ...run, sport_type: run.type })))
@@ -328,7 +328,7 @@ describe('corridas sem o relógio', () => {
     const { fake, fetcher } = stravaFake()
     await connect(fetcher)
     fake.runs = [
-      { id: 1, distance: 18200, type: 'Run', start_date: '2026-09-12T10:05:00Z', start_date_local: '2026-09-12T07:05:00Z', name: 'Longão', moving_time: 5700, elapsed_time: 5900, total_elevation_gain: 120, average_heartrate: 148, max_heartrate: 165, has_heartrate: true, device_name: 'Strava iPhone App', start_latlng: [-19.9, -43.9] },
+      { id: 1, distance: 18200, type: 'Run', start_date: '2026-09-12T10:05:00Z', start_date_local: '2026-09-12T07:05:00Z', name: 'Longão', moving_time: 5700, elapsed_time: 5900, total_elevation_gain: 120, average_heartrate: 148, max_heartrate: 165, has_heartrate: true, device_name: 'Strava iPhone App', start_latlng: [-22.9, -46.9] },
       { id: 2, distance: 10000, type: 'Run', start_date: '2026-09-14T23:53:00Z', device_name: 'Garmin Forerunner 965', external_id: 'garmin_ping_1' },
       { id: 3, distance: 8000, type: 'Run', start_date: '2026-07-07T22:00:00Z', external_id: 'garmin_push_9' },
       { id: 4, distance: 30000, type: 'Ride', start_date: '2026-08-01T10:00:00Z', device_name: 'Strava iPhone App' },

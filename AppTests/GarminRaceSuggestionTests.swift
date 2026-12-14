@@ -7,12 +7,12 @@ import Testing
 @MainActor
 @Suite struct GarminRaceSuggestionTests {
     private let liveRun = GarminRaceEvent(id: 29_995_077, name: "Live! Run XP", day: "2026-11-22", startTime: "07:00", distanceMeters: 10_000, courseId: 514_884_211, url: nil)
-    private let pampulha = GarminRaceEvent(id: 25_207_054, name: "27 Volta Internacional da Pampulha", day: "2026-12-06", startTime: "06:00", distanceMeters: 18_820, courseId: nil, url: nil)
+    private let lagoa = GarminRaceEvent(id: 1_234_567, name: "Volta da Lagoa", day: "2026-12-06", startTime: "06:00", distanceMeters: 18_820, courseId: nil, url: nil)
 
     @Test func suggestsOnlyRacesThatAreNotInTheApp() {
         let existing = KnownRace(id: UUID(), name: "Live Run", day: "2026-11-22", startTime: nil, distance: 10_000)
-        let state = GarminRaceSuggestionBuilder.build(events: [liveRun, pampulha], races: [existing], links: GarminRaceLinks())
-        #expect(state.suggestions.map(\.id) == [pampulha.id])
+        let state = GarminRaceSuggestionBuilder.build(events: [liveRun, lagoa], races: [existing], links: GarminRaceLinks())
+        #expect(state.suggestions.map(\.id) == [lagoa.id])
 
         let other = KnownRace(id: UUID(), name: "Meia", day: "2026-11-22", startTime: nil, distance: 21_097.5)
         #expect(GarminRaceSuggestionBuilder.build(events: [liveRun], races: [other], links: GarminRaceLinks()).suggestions.count == 1)
@@ -21,9 +21,9 @@ import Testing
     @Test func declinedAndImportedEventsAreNotSuggestedAgain() {
         let raceId = UUID()
         var links = GarminRaceLinks()
-        links.declined = [pampulha.id]
+        links.declined = [lagoa.id]
         links.imported[liveRun.id] = GarminRaceLink(raceId: raceId, event: liveRun)
-        let state = GarminRaceSuggestionBuilder.build(events: [liveRun, pampulha], races: [], links: links)
+        let state = GarminRaceSuggestionBuilder.build(events: [liveRun, lagoa], races: [], links: links)
         #expect(state.isEmpty)
     }
 
@@ -42,15 +42,15 @@ import Testing
         let store = GarminRaceLinkStore(defaults: UserDefaults(suiteName: "garmin-races-\(UUID())")!)
         let raceId = UUID()
         store.recordImport(liveRun, raceId: raceId)
-        store.decline(pampulha.id)
+        store.decline(lagoa.id)
         #expect(store.load().imported[liveRun.id]?.raceId == raceId)
-        #expect(store.load().declined == [pampulha.id])
+        #expect(store.load().declined == [lagoa.id])
     }
 
     @Test func suggestionCardRenders() throws {
         let output = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"].map { URL(filePath: $0, directoryHint: .isDirectory) }
         let card = GarminRaceSuggestionsCard(
-            state: GarminRaceSuggestions(suggestions: [liveRun, pampulha]),
+            state: GarminRaceSuggestions(suggestions: [liveRun, lagoa]),
             onAdd: { _ in }, onIgnore: { _ in }, onApply: { _ in }, onKeep: { _ in }
         )
         for scheme in [ColorScheme.light, .dark] {

@@ -10,7 +10,7 @@ import Testing
 @Suite struct ScoreReadinessTests {
     private typealias F = WorkoutDetailFixtures
 
-    private static let route = try! JSONEncoder().encode([Coordinate(lat: -19.92, lon: -43.94)])
+    private static let route = try! JSONEncoder().encode([Coordinate(lat: -22.92, lon: -46.94)])
 
     private static func outdoor(id: Int64 = 1, daysAgo: Double = 0) -> ActivityRecord {
         let record = F.run(id: id, daysAgo: daysAgo, meters: 9_000, workoutName: "Tempo 9 km", structure: F.intervalStructure())

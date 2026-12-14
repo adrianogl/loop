@@ -23,7 +23,7 @@ import LoopCore
     private let streams = StravaStreams(
         time: Array(stride(from: 0.0, through: 1_820, by: 1)),
         distance: Array(stride(from: 0.0, through: 1_820, by: 1)).map { $0 * 3.3 },
-        latlng: Array(repeating: [-19.9, -43.9], count: 1_821),
+        latlng: Array(repeating: [-22.9, -46.9], count: 1_821),
         heartrate: Array(repeating: 150, count: 1_821),
         cadence: Array(repeating: 85, count: 1_821),
         velocity: Array(repeating: 3.3, count: 1_821)
