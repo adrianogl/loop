@@ -1,11 +1,25 @@
 {
-  "versao": "1.95.0",
-  "build": 149,
-  "versao_app": "1.95.0",
+  "versao": "1.95.1",
+  "build": 150,
+  "versao_app": "1.95.1",
   "notas": [
-    "Motivo e escolha por dia no refazer fechamento"
+    "Explica o motivo de cada dia no refazer fechamento"
   ],
   "historico": [
+    {
+      "versao": "1.95.1",
+      "notas": [
+        "Explica o motivo de cada dia no refazer fechamento"
+      ],
+      "novidades": [
+        {
+          "titulo": "Motivo certo no refazer fechamento",
+          "detalhe": "Quando o refazer tira a trava do longão ou volta o VO2 e o limiar ao formato normal, cada dia diz o motivo, em vez de \"o esqueleto da semana mudou\".",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-13"
+    },
     {
       "versao": "1.95.0",
       "notas": [
@@ -141,26 +155,12 @@
         }
       ],
       "data": "2026-12-09"
-    },
-    {
-      "versao": "1.90.0",
-      "notas": [
-        "Reorganiza os dias da semana atual arrastando os treinos"
-      ],
-      "novidades": [
-        {
-          "titulo": "Reorganizar a semana",
-          "detalhe": "Arraste os treinos e a força entre os dias de hoje até domingo, ou tire da semana o que não vai dar para fazer. O app avisa quando dois treinos fortes ficam colados ou quando há qualidade na véspera do longão.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-09"
     }
   ],
   "novidades": [
     {
-      "titulo": "Refazer fechamento dia a dia",
-      "detalhe": "A proposta mostra o motivo de cada mudança, e você escolhe em cada dia se aceita o treino novo ou mantém o atual. As travas do fechamento valem do mesmo jeito.",
+      "titulo": "Motivo certo no refazer fechamento",
+      "detalhe": "Quando o refazer tira a trava do longão ou volta o VO2 e o limiar ao formato normal, cada dia diz o motivo, em vez de \"o esqueleto da semana mudou\".",
       "onde": "treinador"
     }
   ],
