@@ -49,6 +49,18 @@ enum BrandColors {
         Color(light: 0xE0A21A, dark: 0xFFC24C),
         Color(light: 0xC52039, dark: 0xF05C72),
     ]
+    static let zoneTexts = [
+        Color(light: 0x2069C5, dark: 0x5C9DF0),
+        Color(light: 0x157F24, dark: 0x5CF071),
+        Color(light: 0x5E7614, dark: 0xC8F05A),
+        Color(light: 0x8F6711, dark: 0xFFC24C),
+        Color(light: 0xC52039, dark: 0xF05C72),
+    ]
+
+    static func zoneText(_ number: Int?) -> Color {
+        guard let number, zoneTexts.indices.contains(number - 1) else { return neutralBar }
+        return zoneTexts[number - 1]
+    }
 
     static func zone(_ number: Int?) -> Color {
         guard let number, zones.indices.contains(number - 1) else { return neutralBar }

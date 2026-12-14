@@ -253,7 +253,7 @@ struct TrainerZoneGuideCard: View {
             ForEach(T.rows(trend, week: week)) { row in
                 Divider().overlay(BrandColors.line).gridCellUnsizedAxes(.horizontal)
                 GridRow(alignment: .firstTextBaseline) {
-                    (Text(ZoneText.short(row.zone)).fontWeight(.bold).foregroundStyle(BrandColors.zone(row.zone))
+                    (Text(ZoneText.short(row.zone)).fontWeight(.bold).foregroundStyle(BrandColors.zoneText(row.zone))
                         + Text(" " + (C.names[row.zone] ?? "")).foregroundStyle(BrandColors.dim))
                     Text(row.paceTarget).foregroundStyle(BrandColors.dim)
                     value(row.pace, note: row.paceNote, has: row.hasPace)

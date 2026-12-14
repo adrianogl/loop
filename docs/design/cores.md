@@ -16,12 +16,14 @@ As cores de estado partem do verde do accent (matiz 76°) e giram pelo ângulo �
 
 No tema escuro, a saturação é 83% e a luminosidade 65%, menos na força, que sobe para 74% porque o texto dela fica sobre o próprio fundo tingido (`strengthGlow`) e precisa manter 4,5:1. No tema claro, as cores usadas em texto descem a luminosidade até o contraste de 4,5:1 com o fundo branco.
 
+Zona usada como texto no tema claro usa `BrandColors.zoneText`: Z2 `#157F24`, Z3 `#5E7614`, Z4 `#8F6711`, com o mesmo matiz e luminosidade reduzida até 4,5:1 sobre `#F3F4F0`. Z1 e Z5 já passam e ficam iguais. Barras, chips de fundo e gráficos seguem `BrandColors.zones`.
+
 Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0D1014`), sidebar (`#151A20`), card (`#181E26`) e tile de ícone (`#222A34`).
 
 ## Exceções
 
 - **Atenção** continua âmbar (`#FFC24C`, 40°) e não segue o passo 5. O passo 5 (43°) ficaria colado no dourado do recorde.
-- **Recorde** é dourado com matiz 50° e luminosidade 1/φ (61,8%), mais amarelo que a atenção (ver `docs/regras/analise.md`).
+- **Recorde** (inclusive o de força) é dourado com matiz 50° e luminosidade 1/φ (61,8%), mais amarelo que a atenção (ver `docs/regras/analise.md`).
 - **Tema lilás** troca só o accent e a força (verde-água). As demais cores são as mesmas do tema pista.
 
 Cor nova de estado usa o próximo passo livre da sequência. Para mudar uma cor existente, troque o hex em todos os lugares: `BrandColors`, `server/landing`, `server/src/weeklyEmailConstants.ts` e `Constants.mc` do Watchface, ForcaApp e TreinoField.

@@ -40,7 +40,6 @@ enum StrengthConstants {
     static let recordLink = "loop://evolucao"
     static let recordNotifiedKey = "strengthRecordsNotified"
     static let recordIdPrefix = "strength-record-"
-    static let recordGold = Color(hex: 0xF2C94C)
     static let sparkWidth: CGFloat = 84
     static let sparkLineHeight: CGFloat = 26
     static let loadChartHeight: CGFloat = 200

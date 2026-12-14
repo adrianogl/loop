@@ -156,7 +156,7 @@ struct StrengthLoadDetailContent: View {
                         stat(StrengthText.changeLabel(change), StrengthText.sinceLabel(first.day), color: change < 0 ? BrandColors.attention : change > 0 ? BrandColors.accent : BrandColors.text)
                     }
                     if let record = series.record {
-                        stat(StrengthText.weightLabel(record.top), StrengthText.recordLabel(record.day), color: series.isNewRecord ? StrengthConstants.recordGold : BrandColors.text)
+                        stat(StrengthText.weightLabel(record.top), StrengthText.recordLabel(record.day), color: series.isNewRecord ? BrandColors.record : BrandColors.text)
                     }
                 }
             }
@@ -200,10 +200,10 @@ struct StrengthLoadDetailContent: View {
             if series.isNewRecord && point.id == series.points.last?.id {
                 PointMark(x: .value("Dia", point.day.chartDate), y: .value("Carga", point.top))
                     .symbol(Circle().strokeBorder(lineWidth: 2))
-                    .foregroundStyle(StrengthConstants.recordGold)
+                    .foregroundStyle(BrandColors.recordFill)
                     .symbolSize(320)
                     .annotation(position: .top, alignment: .trailing) {
-                        Text("\(StrengthText.recordBadge) \(StrengthText.weightLabel(point.top))").font(.caption2.weight(.bold)).foregroundStyle(StrengthConstants.recordGold)
+                        Text("\(StrengthText.recordBadge) \(StrengthText.weightLabel(point.top))").font(.caption2.weight(.bold)).foregroundStyle(BrandColors.record)
                     }
             }
         }

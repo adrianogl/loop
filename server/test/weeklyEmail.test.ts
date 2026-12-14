@@ -401,7 +401,7 @@ describe('texto do e-mail versão 2', () => {
     expect(mail.text).toContain('- Ter 24: Mobilidade 20 min [Treinador] | Feito: não feito')
     expect(mail.html).toContain('background:#E1EAFB;color:#2D5BB8">MFIT')
     expect(mail.html).toContain('background:#EEF4DA;color:#3C5214">Treinador')
-    expect(mail.html).toContain('background:#FBE0D2;color:#A8461A">Z4 · 164–175')
+    expect(mail.html).toContain('background:#FBEBC8;color:#8A5A06">Z4 · 164–175')
     expect(mail.html).toContain('background:#DAF6DE;color:#1F7A2C">Z2 · 147–155')
     expect(mail.html).toContain('background:#DAE6F6;color:#295FA3">Z1')
     expect(mail.html).toContain('border-radius:26px')

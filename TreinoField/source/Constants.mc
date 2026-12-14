@@ -9,7 +9,7 @@ module Palette {
     const FAINT = 0x3A4048;
     const LINE = 0x262E38;
     const LILAC = 0xB586F4;
-    const LILAC_DIM = 0x4B4470;
+    const LILAC_DIM = 0x574470;
     const RING_OFF = 0x22262D;
     const LIME = 0xC8F05A;
     const LIME_BG = 0x1A2210;

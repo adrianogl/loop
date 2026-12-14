@@ -20,7 +20,7 @@ module Theme {
     const REST = 0xF05C72;
     const MODERATE = 0xFFC24C;
     const HARD = 0xC8F05A;
-    const REST_TRACK = 0x501D1A;
+    const REST_TRACK = 0x501A22;
     const MODERATE_TRACK = 0x59441A;
     const HARD_TRACK = 0x2F3A16;
     const PLAN = 0x5C9DF0;

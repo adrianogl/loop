@@ -155,7 +155,7 @@ struct BlocksSection: View {
     private func heartRateText(_ block: WorkoutBlock) -> Text {
         guard let heartRate = block.avgHeartRate else { return Text(WorkoutDetailConstants.missingValue) }
         guard let zone = block.dominantZone else { return Text(String(format: WorkoutDetailConstants.heartRateFormat, heartRate)) }
-        return Text("\(heartRate) ") + Text(ZoneText.short(zone)).fontWeight(.bold).foregroundStyle(BrandColors.zone(zone))
+        return Text("\(heartRate) ") + Text(ZoneText.short(zone)).fontWeight(.bold).foregroundStyle(BrandColors.zoneText(zone))
     }
 
     @ViewBuilder

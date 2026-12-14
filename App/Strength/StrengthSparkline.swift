@@ -22,7 +22,7 @@ struct StrengthSparkline: View {
             if let last = points.last {
                 context.fill(Path(ellipseIn: CGRect(x: last.x - 3, y: last.y - 3, width: 6, height: 6)), with: .color(color))
                 if marksRecord {
-                    context.stroke(Path(ellipseIn: CGRect(x: last.x - 6, y: last.y - 6, width: 12, height: 12)), with: .color(StrengthConstants.recordGold), lineWidth: 1.6)
+                    context.stroke(Path(ellipseIn: CGRect(x: last.x - 6, y: last.y - 6, width: 12, height: 12)), with: .color(BrandColors.recordFill), lineWidth: 1.6)
                 }
             }
         }

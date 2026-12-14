@@ -220,14 +220,16 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 @media (prefers-color-scheme: light) {
   :root {
     --bg: #f3f6ee; --ink: #151a12; --ink-2: #384133; --dim: #616b5a; --line: #d6ddcb;
-    --card: #ffffff; --card-2: #eaf0e0; --lime: #4a7a12; --lime-deep: #e4f1c2;
-    --amber: #a86e00; --sky: #2c68c9; --ember: #c95a22; --rose: #bf3a32;
+    --card: #ffffff; --card-2: #eaf0e0; --lime: #4e6a00; --lime-deep: #e4f1c2;
+    --amber: #a86e00; --sky: #2069c5; --ember: #c95a22; --rose: #c52039;
     color-scheme: light;
   }
+  :root :is(.ipad-pro, .iphone) {
     --bg: #0d1014; --ink: #e8ecef; --ink-2: #c9cdd1; --dim: #8a949f; --line: #262e38;
     --card: #181e26; --card-2: #202833; --lime: #c8f05a; --lime-deep: #1a2410;
     --amber: #ffc24c; --sky: #5c9df0; --ember: #ff8a4c; --rose: #f05c72;
     color: var(--ink);
+  }
   :root span.mark { border-color: #c4d99a; background: radial-gradient(circle at 50% 42%, #ffffff, #f1f6e4 60%, #dfe8cb); }
   :root span.mark rect { stroke: #3f6b12; }
   :root span.mark circle { fill: #c6f05e; stroke: #3f6b12; stroke-width: 3; }
