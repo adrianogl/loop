@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 enum StrengthPlanDraftLogic {
     static func empty(objective: StrengthObjective, today: Day, race: TrainerRaceOption?, now: Date = .now) -> StrengthPlanDraft {

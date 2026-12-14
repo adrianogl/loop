@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 struct ClaudeRaceTarget: Equatable {
     let name: String

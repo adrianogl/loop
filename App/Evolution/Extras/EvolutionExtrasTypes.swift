@@ -1,5 +1,5 @@
 import Foundation
-import TrainingCore
+import LoopCore
 
 struct ZoneWeek: Equatable, Sendable, Codable {
     let start: Day

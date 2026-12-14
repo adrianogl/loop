@@ -1,7 +1,7 @@
 import Insights
 import Storage
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct TrainerDayView: View {
     @Environment(AppModel.self) private var app

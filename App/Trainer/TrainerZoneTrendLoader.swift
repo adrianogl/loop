@@ -3,7 +3,7 @@ import Insights
 import Storage
 import Sync
 import SwiftData
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 enum TrainerZoneTrendLoader {

@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 struct GamificationStore: @unchecked Sendable {
     var defaults: UserDefaults = AccountScope.current.defaults

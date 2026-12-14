@@ -12,7 +12,7 @@ Quando um ciclo termina, o atleta escolhe o volume do próximo plano no chute. O
 
 ## O que muda
 
-**TrainingKit (`Insights`)**
+**LoopKit (`Insights`)**
 - `TrainerPlan.endedOn: Day?` guarda o encerramento manual. Decodificado com `decodeIfPresent`, então plano antigo continua abrindo no app e no site.
 - `TrainerEngine.cycleReview(plan:history:today:) -> TrainerCycleReview?` devolve a análise quando o ciclo terminou (prova passou, bloco de 12 semanas fechou ou `endedOn` preenchido) e `nil` caso contrário.
 - `TrainerCycleReview` tem: período e semanas analisadas, volume feito e previsto por semana (reaproveita `scoreboard`), treinos-chave feitos/previstos (longão, limiar, VO2, média-longa), maior longão feito, prontidão média nas 4 primeiras e nas 4 últimas semanas, dias com prontidão abaixo de 60 (`lowReadiness`), semanas leves fora do previsto (`lightWeeks`), longões não fechados, previsão de 10 km e da distância da prova no início e no fim, resultado da prova (corrida `.race` no dia da prova, ou a maior corrida do dia), veredito, volumes sugeridos e motivos.

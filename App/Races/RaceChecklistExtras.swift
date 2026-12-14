@@ -4,7 +4,7 @@ import Metrics
 import Reports
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 enum RaceChecklistExtras {

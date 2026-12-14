@@ -2,7 +2,7 @@ import Foundation
 import GarminAPI
 import Insights
 import Metrics
-import TrainingCore
+import LoopCore
 
 enum TodayRoute: Hashable, Codable {
     case readiness

@@ -1,15 +1,15 @@
 # loop
 
-App de corrida para iPhone e iPad (SwiftUI + SwiftData), com a lógica no pacote `Packages/TrainingKit`, um servidor na Vercel (`server/`) e um mostrador Connect IQ (`Watchface/`). O `README.md` explica o produto, o fluxo de dados e como rodar cada parte. O nome do app é loop, sempre em minúsculas, e é também o nome do target, do scheme, do módulo e do produto do Xcode, com bundle id `dev.aglv.loop`. O esquema de URL é `loop://`; o app ainda aceita `training://` dos links antigos. Este arquivo guarda só o que um agente precisa para trabalhar aqui sem redescobrir o projeto.
+App de corrida para iPhone e iPad (SwiftUI + SwiftData), com a lógica no pacote `Packages/LoopKit`, um servidor na Vercel (`server/`) e um mostrador Connect IQ (`Watchface/`). O `README.md` explica o produto, o fluxo de dados e como rodar cada parte. O nome do app é loop, sempre em minúsculas, e é também o nome do target, do scheme, do módulo e do produto do Xcode, com bundle id `dev.aglv.loop`. O esquema de URL é `loop://`; o app ainda aceita `training://` dos links antigos. Este arquivo guarda só o que um agente precisa para trabalhar aqui sem redescobrir o projeto.
 
-Cada pasta tem o seu `CLAUDE.md` com as regras locais: `App/`, `Packages/TrainingKit/`, `server/`, `Watchface/`, `ForcaApp/` e `TreinoField/`.
+Cada pasta tem o seu `CLAUDE.md` com as regras locais: `App/`, `Packages/LoopKit/`, `server/`, `Watchface/`, `ForcaApp/` e `TreinoField/`.
 
 ## Mapa
 
 | Pasta | O que é | Comando de teste |
 | --- | --- | --- |
 | `App/`, `Widgets/`, `Shared/` | App, widgets e tipos que os dois dividem | `xcodebuild test` (ver `App/CLAUDE.md`) |
-| `Packages/TrainingKit/` | Garmin, FIT, sync, SwiftData e todos os cálculos | `swift test --package-path Packages/TrainingKit --filter <Suite>` |
+| `Packages/LoopKit/` | Garmin, FIT, sync, SwiftData e todos os cálculos | `swift test --package-path Packages/LoopKit --filter <Suite>` |
 | `server/` | API (Node 22, Neon), MCP e landing estática | `npm --prefix server test` |
 | `Watchface/` | Mostrador Monkey C do Forerunner 965 | `Watchface/build-local.sh` |
 | `ForcaApp/` | App Monkey C de força ao vivo (965 e Venu 3) | `ForcaApp/test-local.sh` |
@@ -24,7 +24,7 @@ O `.xcodeproj` é gerado pelo XcodeGen e não entra no git. Depois de criar, mov
 
 Rode só a parte que a mudança tocou, filtrada. A suíte inteira do app leva minutos e compila tudo do zero numa pasta de DerivedData nova.
 
-- Lógica (`Packages/TrainingKit`): `swift test --package-path Packages/TrainingKit --filter TrainerEngineTests`. É o caminho mais rápido, roda no Mac, sem simulador.
+- Lógica (`Packages/LoopKit`): `swift test --package-path Packages/LoopKit --filter TrainerEngineTests`. É o caminho mais rápido, roda no Mac, sem simulador.
 - App: `-only-testing:AppTests/<Suite>` no `xcodebuild` (ver `App/CLAUDE.md`).
 - Servidor: `npm --prefix server test -- test/<arquivo>.test.ts` e `npm --prefix server run typecheck`.
 - Use sempre `-derivedDataPath DerivedData` no `xcodebuild`. Cada pasta nova (`DerivedData-xyz`) refaz o build inteiro e ocupa perto de 1 GB.

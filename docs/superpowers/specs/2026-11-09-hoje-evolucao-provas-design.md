@@ -186,7 +186,7 @@ As do plano 2 continuam:
 - SwiftData compatível com CloudKit, `cloudKitDatabase: .none`.
 - Sem comentários no código; types em `*Types.swift`, constantes em `*Constants.swift`.
 - Testes: Swift Testing no pacote e `xcodebuild test` no app.
-- Lógica nova no pacote `Packages/TrainingKit`; as telas só consomem.
+- Lógica nova no pacote `Packages/LoopKit`; as telas só consomem.
 - Capabilities novas: Background Modes (fetch) e notificações locais. Nada de push remoto.
 
 ## Textos gerados e por template

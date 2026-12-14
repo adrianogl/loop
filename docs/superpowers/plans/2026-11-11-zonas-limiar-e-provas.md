@@ -18,7 +18,7 @@
 - SwiftData compatível com CloudKit (sem `.unique`, tudo opcional ou com padrão, relacionamentos opcionais), `cloudKitDatabase: .none`.
 - Sem comentários no código, salvo workaround não óbvio. Types em `*Types.swift`, constantes em `*Constants.swift`, ao lado do código.
 - Telas computam em `Task.detached` com `ModelContext` próprio e publicam só valores Sendable.
-- Testes do pacote: Swift Testing, `swift test --package-path Packages/TrainingKit`. Testes do app: `scripts/dev-run.sh --test`.
+- Testes do pacote: Swift Testing, `swift test --package-path Packages/LoopKit`. Testes do app: `scripts/dev-run.sh --test`.
 - Nunca ler, imprimir ou commitar `~/.config/garmin/connect-personal-api-key`; só `scripts/dev-run.sh` a lê.
 - Git: branch `feat/zonas-limiar-e-provas`. Commit ao fim de cada tarefa, Conventional Commits PT-BR minúsculo, sem trailer de coautoria nem menção a IA. Sem push, merge ou rebase sem aprovação do Adriano.
 - Depois de cada tarefa que muda a UI, o controlador roda `scripts/dev-run.sh` e o simulador fica aberto no app.
@@ -38,9 +38,9 @@
 ### Task 1: `SchemaV4` com histórico do limiar, decisões de prova e campos da atividade
 
 **Files:**
-- Create: `Packages/TrainingKit/Sources/Storage/SchemaV3Models.swift` (cópia congelada dos modelos atuais como tipos aninhados em `SchemaV3`, como `SchemaV2Models.swift`), `SchemaV4.swift`, `ThresholdHistoryRecord.swift`, `RaceDecisionRecord.swift`, `RaceDecision.swift`
+- Create: `Packages/LoopKit/Sources/Storage/SchemaV3Models.swift` (cópia congelada dos modelos atuais como tipos aninhados em `SchemaV3`, como `SchemaV2Models.swift`), `SchemaV4.swift`, `ThresholdHistoryRecord.swift`, `RaceDecisionRecord.swift`, `RaceDecision.swift`
 - Modify: `SchemaV3.swift` (passa a listar os tipos aninhados), `ActivityRecord.swift`, `TrainingMigrationPlan.swift`, `TrainingSchema.swift`
-- Test: `Packages/TrainingKit/Tests/StorageTests/SchemaV4MigrationTests.swift`
+- Test: `Packages/LoopKit/Tests/StorageTests/SchemaV4MigrationTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -51,7 +51,7 @@
   - `TrainingSchema` aponta para `SchemaV4`; estágio `.lightweight(fromVersion: SchemaV3.self, toVersion: SchemaV4.self)`.
 
 - [ ] **Step 1: Testes que falham:** `v3StoreMigratesToV4` (store V3 sintético em arquivo temporário com uma atividade, uma prova e zonas → abre como V4, dados preservados, campos novos com padrão); `schemaV4ListsSevenModels`.
-- [ ] **Step 2: Rodar** `swift test --package-path Packages/TrainingKit --filter SchemaV4MigrationTests` → FAIL.
+- [ ] **Step 2: Rodar** `swift test --package-path Packages/LoopKit --filter SchemaV4MigrationTests` → FAIL.
 - [ ] **Step 3: Implementar.** Congelar V3 antes de mexer nos modelos vivos.
 - [ ] **Step 4: Rodar** → PASS; suíte completa do pacote → PASS.
 - [ ] **Step 5: Commit** — `feat(storage): schema v4 com histórico do limiar e decisões de prova`
@@ -61,11 +61,11 @@
 ### Task 2: Zonas pelo limiar e tempo por zona em `Metrics`
 
 **Files:**
-- Create: `Packages/TrainingKit/Sources/Metrics/ThresholdZones.swift`, `ThresholdZonesConstants.swift`
-- Test: `Packages/TrainingKit/Tests/MetricsTests/ThresholdZonesTests.swift`
+- Create: `Packages/LoopKit/Sources/Metrics/ThresholdZones.swift`, `ThresholdZonesConstants.swift`
+- Test: `Packages/LoopKit/Tests/MetricsTests/ThresholdZonesTests.swift`
 
 **Interfaces:**
-- Consumes: `HeartRateZones` (`WorkoutAnalysis`/`BlockTypes.swift`) — se `Metrics` não enxerga esse tipo, mover `HeartRateZones` para `TrainingCore` e reexportar, sem mudar o nome.
+- Consumes: `HeartRateZones` (`WorkoutAnalysis`/`BlockTypes.swift`) — se `Metrics` não enxerga esse tipo, mover `HeartRateZones` para `LoopCore` e reexportar, sem mudar o nome.
 - Produces:
   - `public func thresholdZones(thresholdHeartRate: Int) -> HeartRateZones` — `floors = [0, round(0.85·L), round(0.90·L), round(0.95·L), L]`, `maxHeartRate: nil`.
   - `public func zoneSeconds(_ samples: [FITSample], zones: HeartRateZones) -> [Double]?` — 5 posições; tempo de cada amostra é o intervalo até a próxima, limitado por `ThresholdZonesConstants.maxSampleGap` (10 s); `nil` sem nenhuma amostra com FC.
@@ -82,9 +82,9 @@
 ### Task 3: Histórico do limiar e tempo por zona pelo limiar no sync
 
 **Files:**
-- Modify: `Packages/TrainingKit/Sources/Sync/HeartRateZonesSync.swift`, `FITSync.swift` (ou onde o FIT da atividade é processado), `SyncEngine.swift`
-- Create: `Packages/TrainingKit/Sources/Sync/ThresholdHistory.swift`
-- Test: `Packages/TrainingKit/Tests/SyncTests/ThresholdHistoryTests.swift`
+- Modify: `Packages/LoopKit/Sources/Sync/HeartRateZonesSync.swift`, `FITSync.swift` (ou onde o FIT da atividade é processado), `SyncEngine.swift`
+- Create: `Packages/LoopKit/Sources/Sync/ThresholdHistory.swift`
+- Test: `Packages/LoopKit/Tests/SyncTests/ThresholdHistoryTests.swift`
 
 **Interfaces:**
 - Consumes: `ThresholdHistoryRecord`, `ActivityRecord.thresholdZoneSeconds/thresholdUsed` (Task 1), `thresholdZones`, `zoneSeconds` (Task 2).
@@ -104,8 +104,8 @@
 ### Task 4: `Insights` usa as zonas do limiar
 
 **Files:**
-- Modify: `Packages/TrainingKit/Sources/Insights/InsightsStore.swift` (`zone2Range`), `MetricSeries.swift` (`.loadFocus`, minutos por zona), `OverallState.swift`, `TodayBuilder.swift` (se cita Z2)
-- Test: `Packages/TrainingKit/Tests/InsightsTests/ThresholdZonesInsightsTests.swift`
+- Modify: `Packages/LoopKit/Sources/Insights/InsightsStore.swift` (`zone2Range`), `MetricSeries.swift` (`.loadFocus`, minutos por zona), `OverallState.swift`, `TodayBuilder.swift` (se cita Z2)
+- Test: `Packages/LoopKit/Tests/InsightsTests/ThresholdZonesInsightsTests.swift`
 
 **Interfaces:**
 - Consumes: `thresholdHeartRate(on:sport:in:)` (Task 3), `thresholdZones` (Task 2), `ActivityRecord.thresholdZoneSeconds`.
@@ -143,8 +143,8 @@ Layout A1: duas barras na mesma escala de bpm (`WorkoutDetailConstants.rulerRang
 ### Task 6: Provas prováveis, decisões e ligação automática em `Insights`
 
 **Files:**
-- Create: `Packages/TrainingKit/Sources/Insights/RaceDetection.swift`, `RaceDetectionTypes.swift`, `RaceDetectionConstants.swift`
-- Test: `Packages/TrainingKit/Tests/InsightsTests/RaceDetectionTests.swift`
+- Create: `Packages/LoopKit/Sources/Insights/RaceDetection.swift`, `RaceDetectionTypes.swift`, `RaceDetectionConstants.swift`
+- Test: `Packages/LoopKit/Tests/InsightsTests/RaceDetectionTests.swift`
 
 **Interfaces:**
 - Consumes: `RaceDecisionRecord`, `RaceDecision` (Task 1), `thresholdHeartRate(on:sport:in:)` (Task 3), `ReportBuilder.isContinuous`.
@@ -169,8 +169,8 @@ Regra do candidato (constantes em `RaceDetectionConstants`): `fitProcessed == tr
 ### Task 7: Previsão com provas confirmadas
 
 **Files:**
-- Modify: `Packages/TrainingKit/Sources/Reports/ReportBuilder.swift` (`efforts(from:)`), `Sources/Metrics/RacePrediction.swift` (`predictionWeight`), `RaceConstants.swift`, `Sources/Insights/InsightsConstants.swift`
-- Test: `Packages/TrainingKit/Tests/MetricsTests/RaceMetricsTests.swift`, `Tests/InsightsTests/EffortWindowConsistencyTests.swift`
+- Modify: `Packages/LoopKit/Sources/Reports/ReportBuilder.swift` (`efforts(from:)`), `Sources/Metrics/RacePrediction.swift` (`predictionWeight`), `RaceConstants.swift`, `Sources/Insights/InsightsConstants.swift`
+- Test: `Packages/LoopKit/Tests/MetricsTests/RaceMetricsTests.swift`, `Tests/InsightsTests/EffortWindowConsistencyTests.swift`
 
 **Interfaces:**
 - Produces: `RaceConstants.raceEffortWindowDays = 365.0` e `InsightsConstants.raceEffortWindowDays = 365`; `predictionWeight` usa essa janela quando `effort.kind == .race`. Esforço `.race` usa `activity.distance` e `activity.duration` (não mais `race.distance`).
@@ -243,8 +243,8 @@ Seção "Parece prova?" acima das concluídas, uma linha por corrida (data, nome
 ### Task 11: Validador de frases com direção
 
 **Files:**
-- Modify: `Packages/TrainingKit/Sources/Narrative/FoundationModelsInsightNarrator.swift`, `NarrativeCheck.swift`, `InsightNarrativeConstants.swift`
-- Test: `Packages/TrainingKit/Tests/NarrativeTests/InsightDirectionTests.swift`
+- Modify: `Packages/LoopKit/Sources/Narrative/FoundationModelsInsightNarrator.swift`, `NarrativeCheck.swift`, `InsightNarrativeConstants.swift`
+- Test: `Packages/LoopKit/Tests/NarrativeTests/InsightDirectionTests.swift`
 
 **Interfaces:**
 - Produces: `NarrativeCheck.words(_ verdict: ReadinessVerdict) -> [String]`, `NarrativeCheck.words(_ facts: OverallFacts) -> [String]` e `NarrativeCheck.forbidden(_ facts: OverallFacts) -> [String]`. `validated(instructions:template:words:forbidden:)` rejeita frase sem as palavras exigidas ou com uma palavra da direção oposta ("melhor" quando o veredito é `.worse`, "acima" quando a meta está abaixo, e o inverso). Palavras em `InsightNarrativeConstants`.
@@ -280,7 +280,7 @@ Seção "Parece prova?" acima das concluídas, uma linha por corrida (data, nome
 - Modify (se preciso): `Sources/Metrics/RaceConstants.swift`, `Sources/Insights/InsightsConstants.swift`
 
 - [ ] **Step 1:** O controlador roda `scripts/dev-run.sh`; o Adriano confirma ou recusa as provas da seção "Parece prova?" no simulador.
-- [ ] **Step 2:** O controlador roda `trainingctl report` numa cópia do store do simulador e lê previsões e VO2max do Garmin pelo MCP do Garmin (só leitura). Números reais ficam fora do repositório.
+- [ ] **Step 2:** O controlador roda `loopctl report` numa cópia do store do simulador e lê previsões e VO2max do Garmin pelo MCP do Garmin (só leitura). Números reais ficam fora do repositório.
 - [ ] **Step 3:** Fora do alvo (previsões ±3%, VO2max ±1,5): achar a causa antes de mexer em constante; uma constante por vez.
 - [ ] **Step 4:** Suíte inteira → PASS.
 - [ ] **Step 5: Commit** (só se mudou constante) — `fix(metrics): recalibra a previsão com provas confirmadas`
@@ -289,6 +289,6 @@ Seção "Parece prova?" acima das concluídas, uma linha por corrida (data, nome
 
 ### Task 14: Fechamento
 
-- [ ] **Step 1:** `swift test --package-path Packages/TrainingKit` e `scripts/dev-run.sh --test` → PASS.
+- [ ] **Step 1:** `swift test --package-path Packages/LoopKit` e `scripts/dev-run.sh --test` → PASS.
 - [ ] **Step 2:** Atualizar `docs/superpowers/plans/2026-11-11-pendencias-plano-3.md` marcando o que este plano resolveu; registrar pendências novas em `docs/superpowers/plans/2026-11-xx-pendencias-plano-4.md` se o review final apontar algo não bloqueante. Incluir README e landing page como pendência do próximo plano.
 - [ ] **Step 3: Commit** — `docs: registra o estado das pendências ao fim do plano 4`

@@ -2,7 +2,7 @@ import FITReader
 import Foundation
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 enum CrossingMapStore {

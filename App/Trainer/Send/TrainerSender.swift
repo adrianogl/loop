@@ -1,6 +1,6 @@
 import Foundation
 import GarminAPI
-import TrainingCore
+import LoopCore
 
 struct TrainerSendResult: Equatable {
     var sent = 0

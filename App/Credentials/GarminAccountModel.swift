@@ -2,7 +2,7 @@ import Foundation
 import GarminAPI
 import Observation
 import RemoteSync
-import TrainingCore
+import LoopCore
 
 @MainActor @Observable final class GarminAccountModel {
     private typealias C = GarminAccountConstants

@@ -3,7 +3,7 @@ import GarminAPI
 import MFIT
 import Storage
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 private struct NoKeyStore: APIKeyStore {

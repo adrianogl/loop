@@ -5,7 +5,7 @@ import Insights
 import MFIT
 import Observation
 import SwiftUI
-import TrainingCore
+import LoopCore
 import UIKit
 
 @MainActor

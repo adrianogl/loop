@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import GarminAPI
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 @Suite struct WorkoutCalendarTests {

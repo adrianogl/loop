@@ -2,7 +2,7 @@ import Foundation
 import GarminAPI
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 
 @MainActor enum RaceNotices {
     private typealias C = RaceNoticeConstants

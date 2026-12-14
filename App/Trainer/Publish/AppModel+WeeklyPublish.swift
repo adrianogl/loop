@@ -5,7 +5,7 @@ import MFIT
 import Reports
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 
 extension AppModel {
     private typealias C = WeeklyPublishConstants

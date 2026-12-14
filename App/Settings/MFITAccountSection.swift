@@ -1,6 +1,6 @@
 import MFIT
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct MFITAccountSection: View {
     let model: MFITAccountModel

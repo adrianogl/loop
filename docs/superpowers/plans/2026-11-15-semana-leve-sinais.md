@@ -44,7 +44,7 @@
 
 ### Task 1: Séries no histórico e cálculo dos sinais
 
-**Files:** Modify `Packages/TrainingKit/Sources/Insights/TrainerTypes.swift` (`TrainerHistory`); Create `TrainerEngineSignals.swift`, `TrainerEngineSignalsConstants.swift`, `TrainerSignalTypes.swift` em `Sources/Insights`; Test `Tests/InsightsTests/TrainerSignalsTests.swift`.
+**Files:** Modify `Packages/LoopKit/Sources/Insights/TrainerTypes.swift` (`TrainerHistory`); Create `TrainerEngineSignals.swift`, `TrainerEngineSignalsConstants.swift`, `TrainerSignalTypes.swift` em `Sources/Insights`; Test `Tests/InsightsTests/TrainerSignalsTests.swift`.
 
 **Interfaces — Produces:**
 - `TrainerHistory` ganha `hrv: [Day: Double]`, `restingHeartRate: [Day: Int]`, `sleepSeconds: [Day: Int]`, `dailyLoad: [Day: Double]`, todos com default `[:]` no init.

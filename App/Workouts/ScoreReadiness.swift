@@ -1,7 +1,7 @@
 import Foundation
 import Storage
 import Sync
-import TrainingCore
+import LoopCore
 
 enum ScoreReadiness {
     static func pending(_ record: ActivityRecord, now: Date = .now) -> ScorePending? {

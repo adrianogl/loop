@@ -1,6 +1,6 @@
 import Foundation
 import RemoteSync
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 enum StravaImportText {

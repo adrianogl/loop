@@ -1,6 +1,6 @@
 import Foundation
 import Storage
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 enum EvolutionExtras {

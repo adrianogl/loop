@@ -3,7 +3,7 @@ import Foundation
 import Insights
 import Storage
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 @Suite struct BlocksAnalysisTests {

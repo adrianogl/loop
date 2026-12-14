@@ -1,5 +1,5 @@
 import Foundation
-import TrainingCore
+import LoopCore
 
 enum RaceWeatherSource: String, Equatable, Sendable, Codable {
     case forecast, typical

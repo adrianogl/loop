@@ -2,7 +2,7 @@ import Foundation
 import Narrative
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 
 enum NarrativeBackfill {
     static func run(

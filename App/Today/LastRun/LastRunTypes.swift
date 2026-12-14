@@ -1,5 +1,5 @@
 import Foundation
-import TrainingCore
+import LoopCore
 
 struct LastRunSplit: Equatable, Sendable, Codable, Identifiable {
     let km: Int

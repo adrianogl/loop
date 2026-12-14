@@ -6,7 +6,7 @@
 
 **Architecture:** `StrengthPlan` (pacote `Insights`) guarda objetivo, início, validade e as sessões do Treinador. Um store por conta, sincronizado como blob `preference` `strengthPlan`, segue o padrão dos stores da v1.28.0. As sessões do plano continuam alimentando `TrainerEngine` pelo caminho atual (`saveStrength`), mas só geram treino entre `start` e `end`; sessões do MFIT ficam fora do plano e não mudam.
 
-**Tech Stack:** Swift 6 / SwiftUI (iOS 26), Swift Testing, TrainingKit (`Insights`, `RemoteSync`), XcodeGen.
+**Tech Stack:** Swift 6 / SwiftUI (iOS 26), Swift Testing, LoopKit (`Insights`, `RemoteSync`), XcodeGen.
 
 **Spec:** `docs/superpowers/specs/2026-11-20-plano-forca-validade-design.md` · Mock aprovado: https://claude.ai/artifact/BbmYv5kuRfnLuefp1XsFcs
 
@@ -35,10 +35,10 @@
 ### Task 1: Modelo, store, sincronização e migração
 
 **Files:**
-- Create: `Packages/TrainingKit/Sources/Insights/StrengthPlan.swift`, `StrengthPlanTypes.swift`, `StrengthPlanConstants.swift`
+- Create: `Packages/LoopKit/Sources/Insights/StrengthPlan.swift`, `StrengthPlanTypes.swift`, `StrengthPlanConstants.swift`
 - Create: `App/Trainer/StrengthPlan/StrengthPlanStore.swift`, `StrengthPlanStoreTypes.swift`, `App/DeviceSync/StrengthPlanSyncStore.swift`, `App/Trainer/StrengthPlan/StrengthPlanMigration.swift`
 - Modify: `App/AppModel.swift` (uma instância do store, compartilhada com o sync store), `App/Account/AccountScope.swift` (URL)
-- Test: `Packages/TrainingKit/Tests/InsightsTests/StrengthPlanTests.swift`, `AppTests/StrengthPlanStoreTests.swift`
+- Test: `Packages/LoopKit/Tests/InsightsTests/StrengthPlanTests.swift`, `AppTests/StrengthPlanStoreTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -63,14 +63,14 @@ App: `StrengthPlanStore` com `current() -> StrengthPlan?`, `save(_:) throws`, `c
 - [ ] **Step 1:** testes: `weeks_8_from_tue_24_11_ends_mon_18_01_with_16_sessions` (ter e qui, `end == 2027-01-18`, `plannedCount() == 16`, `lastSessionDay() == 2027-01-14`; o mock dizia "qui. 15/01", que não fecha com 8 semanas), `until_date_end_is_the_date`, `until_race_ends_day_before_race`, `inactive_after_end`, `store_saves_before_sync_and_merges_newer` , `migration_with_running_plan_ends_with_it`, `migration_without_running_plan_is_12_weeks`, `migration_keeps_only_trainer_sessions` (sessões `.mfit` ficam fora do plano), `migration_runs_once`.
 - [ ] **Step 2:** rodar → FAIL (RED registrado).
 - [ ] **Step 3:** implementar; migração chamada no `load()` do `TrainerModel` quando não há plano de força e existem sessões `.trainer`; o objetivo deduzido é `mobility` se todas as sessões forem `core`/`mobility`, senão `strength`; `migrated = true` liga o aviso único da Task 6.
-- [ ] **Step 4:** `swift test --package-path Packages/TrainingKit` e `scripts/dev-run.sh --test` → PASS.
+- [ ] **Step 4:** `swift test --package-path Packages/LoopKit` e `scripts/dev-run.sh --test` → PASS.
 - [ ] **Step 5:** commit `feat(forca): adiciona o plano de força com validade`.
 
 ### Task 2: Foco mobilidade no gerador
 
 **Files:**
-- Modify: `Packages/TrainingKit/Sources/Insights/TrainerTypes.swift:241` (`TrainerStrengthGroup.mobility`), `StrengthGenerator.swift`, `StrengthGeneratorConstants.swift`, `App/Trainer/TrainerStrengthText.swift` (`focusName(.mobility) == "Mobilidade"`), `App/Trainer/TrainerStrengthConstants.swift` (`focusOrder` inclui `.mobility`), servidor `server/src/mcp/strengthTypes.ts`/validador se listarem os grupos
-- Test: `Packages/TrainingKit/Tests/InsightsTests/StrengthGeneratorMobilityTests.swift`
+- Modify: `Packages/LoopKit/Sources/Insights/TrainerTypes.swift:241` (`TrainerStrengthGroup.mobility`), `StrengthGenerator.swift`, `StrengthGeneratorConstants.swift`, `App/Trainer/TrainerStrengthText.swift` (`focusName(.mobility) == "Mobilidade"`), `App/Trainer/TrainerStrengthConstants.swift` (`focusOrder` inclui `.mobility`), servidor `server/src/mcp/strengthTypes.ts`/validador se listarem os grupos
+- Test: `Packages/LoopKit/Tests/InsightsTests/StrengthGeneratorMobilityTests.swift`
 
 **Interfaces:** `TrainerStrengthGroup.mobility`; o gerador escolhe só padrões `mobilityHip`, `mobilityAnkle`, `mobilityThoracic` (e `hipStability` se faltar), sem carga, intensidade leve.
 
@@ -126,5 +126,5 @@ Textos do mock: "Novo plano de força", "Objetivo", "Mobilidade/Força/Prevenç�
 ### Task 7: Documentação e suítes
 
 - [ ] `docs/regras/prescricao.md` (plano de força, validade, mobilidade, MFIT em paralelo), README, `server/landing/index.html`.
-- [ ] Todas as suítes: `scripts/dev-run.sh --test`, `swift test --package-path Packages/TrainingKit`, `npm --prefix server test`, `npm --prefix server run typecheck`, scripts Python.
+- [ ] Todas as suítes: `scripts/dev-run.sh --test`, `swift test --package-path Packages/LoopKit`, `npm --prefix server test`, `npm --prefix server run typecheck`, scripts Python.
 - [ ] Commit `docs(forca): documenta o plano de força com validade`.

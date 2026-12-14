@@ -1,5 +1,5 @@
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct TrainerAdjustProposalCard: View {
     let proposal: TrainerAdjustProposal

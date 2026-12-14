@@ -1,7 +1,7 @@
 import GarminAPI
 import SwiftData
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct WorkoutDetailView: View {
     let activityId: Int64

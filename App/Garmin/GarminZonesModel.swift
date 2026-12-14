@@ -4,7 +4,7 @@ import Metrics
 import Observation
 import SwiftData
 import Sync
-import TrainingCore
+import LoopCore
 
 @MainActor @Observable final class GarminZonesModel {
     private typealias C = GarminZonesConstants

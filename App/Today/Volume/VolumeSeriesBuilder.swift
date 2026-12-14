@@ -1,5 +1,5 @@
 import Insights
-import TrainingCore
+import LoopCore
 
 enum VolumeSeriesBuilder {
     static func make(week: WeekVolume, planned: [Day: Double]) -> VolumeSeries {

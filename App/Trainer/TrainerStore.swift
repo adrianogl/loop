@@ -1,7 +1,7 @@
 import Foundation
 import Insights
 import RemoteSync
-import TrainingCore
+import LoopCore
 
 struct TrainerStore: Sendable {
     let url: URL

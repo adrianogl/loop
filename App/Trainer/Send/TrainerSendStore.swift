@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 struct TrainerSendStore {
     var defaults: UserDefaults = AccountScope.current.defaults

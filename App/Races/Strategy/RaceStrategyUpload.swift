@@ -1,7 +1,7 @@
 import GarminAPI
 import Metrics
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 enum RaceStrategyUpload {
     static func steps(_ strategy: [KmPlan], distance: Double) -> [UploadStep] {

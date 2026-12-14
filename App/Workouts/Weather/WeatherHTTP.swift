@@ -1,5 +1,5 @@
 import Foundation
-import TrainingCore
+import LoopCore
 
 enum WeatherHTTP {
     private typealias C = WeatherHTTPConstants

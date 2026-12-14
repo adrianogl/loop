@@ -1,6 +1,6 @@
 # App (SwiftUI)
 
-Telas, modelos de tela e integrações do app de iPhone e iPad. `Widgets/` e `Shared/` seguem as mesmas regras. Cálculo novo vai para `Packages/TrainingKit`, não para cá: o app monta a tela a partir do que o pacote devolve.
+Telas, modelos de tela e integrações do app de iPhone e iPad. `Widgets/` e `Shared/` seguem as mesmas regras. Cálculo novo vai para `Packages/LoopKit`, não para cá: o app monta a tela a partir do que o pacote devolve.
 
 ## Organização
 

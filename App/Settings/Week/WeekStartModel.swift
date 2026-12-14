@@ -1,7 +1,7 @@
 import Foundation
 import GarminAPI
 import Observation
-import TrainingCore
+import LoopCore
 
 @MainActor @Observable final class WeekStartModel {
     private typealias C = WeekStartConstants

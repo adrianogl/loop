@@ -4,7 +4,7 @@ import Insights
 import MFIT
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 
 @MainActor @Observable final class StrengthModel {
     var sessions: [StrengthSession] = []

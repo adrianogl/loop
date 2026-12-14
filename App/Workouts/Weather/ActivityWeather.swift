@@ -1,6 +1,6 @@
 import FITReader
 import Foundation
-import TrainingCore
+import LoopCore
 
 enum ActivityWeather {
     private typealias C = ActivityWeatherConstants

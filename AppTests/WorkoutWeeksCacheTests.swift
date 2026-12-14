@@ -1,7 +1,7 @@
 import Foundation
 import Storage
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 @MainActor

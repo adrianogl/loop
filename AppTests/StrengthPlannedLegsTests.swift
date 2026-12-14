@@ -4,7 +4,7 @@ import Insights
 import MFIT
 import Storage
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 @MainActor @Suite struct StrengthPlannedLegsTests {

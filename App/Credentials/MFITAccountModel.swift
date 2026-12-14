@@ -2,7 +2,7 @@ import Foundation
 import GarminAPI
 import MFIT
 import Observation
-import TrainingCore
+import LoopCore
 
 @MainActor @Observable final class MFITAccountModel {
     private typealias C = MFITAccountConstants

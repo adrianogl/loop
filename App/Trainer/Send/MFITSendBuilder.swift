@@ -2,7 +2,7 @@ import Foundation
 import GarminAPI
 import Insights
 import MFIT
-import TrainingCore
+import LoopCore
 
 enum MFITSendBuilder {
     private typealias C = TrainerSendConstants

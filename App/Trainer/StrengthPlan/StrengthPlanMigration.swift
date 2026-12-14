@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 enum StrengthPlanMigration {
     static func migrate(sessions: [TrainerStrengthSession], runningPlanEnd: Day?, today: Day, now: Date = .now) -> StrengthPlan? {

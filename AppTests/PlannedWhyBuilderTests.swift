@@ -1,7 +1,7 @@
 import GarminAPI
 import Insights
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 struct PlannedWhyBuilderTests {

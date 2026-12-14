@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 @MainActor struct GamificationNotifier {
     var scheduler: any NotificationScheduling = NoticeInboxScheduler.standard

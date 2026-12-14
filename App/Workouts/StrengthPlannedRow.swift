@@ -1,6 +1,6 @@
 import GarminAPI
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct StrengthPlannedRow: View {
     let workout: StrengthWorkout

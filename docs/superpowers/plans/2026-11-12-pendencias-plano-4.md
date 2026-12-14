@@ -85,7 +85,7 @@ Estado ao fim do plano 4. A Task 13 (recalibração com provas confirmadas) rodo
 - `SchemaV4MigrationTests` não insere `SyncState` nem `DailyRecord`.
 - O teste de launch falha por chave ausente, não por rede.
 - `readinessDay` (`AppModel`) tem o mesmo nome de `TodayModel.readinessDay`.
-- Ordem de imports e `MetricsTests` usando `TrainingCore` e `FITReader` de forma transitiva.
+- Ordem de imports e `MetricsTests` usando `LoopCore` e `FITReader` de forma transitiva.
 - Falta teste do ramo "mesmo dia atualiza registro" no histórico do limiar, e `runWithoutHeartRateKeepsEmpty` não confere `thresholdUsed`.
 
 ## Documentação e site

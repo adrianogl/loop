@@ -1,5 +1,5 @@
 import Insights
-import TrainingCore
+import LoopCore
 
 struct RacePredictionContent {
     let race: RaceOutlook

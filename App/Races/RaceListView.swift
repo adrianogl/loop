@@ -3,7 +3,7 @@ import Insights
 import Storage
 import SwiftData
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct RaceListView: View {
     @Environment(AppModel.self) private var app

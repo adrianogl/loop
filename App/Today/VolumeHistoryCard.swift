@@ -1,7 +1,7 @@
 import Charts
 import Insights
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct VolumeHistoryCard: View {
     let week: WeekVolume

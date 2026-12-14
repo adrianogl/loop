@@ -1,7 +1,7 @@
 import Foundation
 import Insights
 import Metrics
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 enum CourseStructure {

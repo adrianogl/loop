@@ -1,4 +1,4 @@
-import TrainingCore
+import LoopCore
 
 struct DailySignal: Equatable, Sendable, Codable {
     let day: Day

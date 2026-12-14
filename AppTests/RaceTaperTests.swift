@@ -1,5 +1,5 @@
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 @Suite struct RaceTaperTests {

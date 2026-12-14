@@ -1,6 +1,6 @@
 import Foundation
 import MFIT
-import TrainingCore
+import LoopCore
 
 @MainActor enum StrengthProgramSync {
     static var changed: (@MainActor (MFITProgramUpdate) async -> Void)?

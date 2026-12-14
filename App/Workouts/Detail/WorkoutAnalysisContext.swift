@@ -7,7 +7,7 @@ import Narrative
 import Storage
 import SwiftData
 import Sync
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 struct WorkoutAnalysisContext: Codable, Sendable {

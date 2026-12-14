@@ -1,6 +1,6 @@
 import CoreTransferable
 import Foundation
-import TrainingCore
+import LoopCore
 import UniformTypeIdentifiers
 
 struct TrainerReorderStrengthRow: Identifiable, Equatable {

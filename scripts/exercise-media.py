@@ -10,8 +10,8 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CATALOG = ROOT / "Packages/TrainingKit/Sources/Insights/GarminStrengthCatalogData.swift"
-CONSTANTS = ROOT / "Packages/TrainingKit/Sources/Insights/StrengthCatalogConstants.swift"
+CATALOG = ROOT / "Packages/LoopKit/Sources/Insights/GarminStrengthCatalogData.swift"
+CONSTANTS = ROOT / "Packages/LoopKit/Sources/Insights/StrengthCatalogConstants.swift"
 CANDIDATES = ROOT / "tasks/exercise-media-candidatos.json"
 REVIEW = ROOT / "scripts/exercise-media-revisao.json"
 STEPS_PT = ROOT / "scripts/exercise-media-passos-pt.json"

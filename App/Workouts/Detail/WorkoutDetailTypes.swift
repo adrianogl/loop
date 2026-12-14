@@ -1,7 +1,7 @@
 import Storage
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 struct WorkoutSummary: Equatable {

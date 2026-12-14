@@ -6,7 +6,7 @@ import RemoteSync
 import Storage
 import Sync
 import SwiftData
-import TrainingCore
+import LoopCore
 import UserNotifications
 
 extension StravaModel {

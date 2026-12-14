@@ -1,5 +1,5 @@
 import Insights
-import TrainingCore
+import LoopCore
 
 extension TrainerText {
     static let stepTimeSeparator = " · "

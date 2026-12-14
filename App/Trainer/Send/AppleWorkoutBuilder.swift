@@ -1,7 +1,7 @@
 import Foundation
 import GarminAPI
 import HealthKit
-import TrainingCore
+import LoopCore
 import WorkoutKit
 
 enum AppleWorkoutBuilder {

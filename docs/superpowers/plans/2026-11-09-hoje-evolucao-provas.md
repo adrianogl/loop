@@ -4,7 +4,7 @@
 
 **Goal:** Telas Hoje (com detalhe da prontidão), Evolução, Detalhe de métrica e Provas, nota do treino, sync em background e aviso de manhã, sobre os dados reais do Adriano no simulador.
 
-**Architecture:** Cálculo novo no pacote `Packages/TrainingKit`: fatores da prontidão, projeção de fitness com polimento, série de previsão, nota do treino e GPX em `Metrics`/`WorkoutAnalysis`; um target novo `Insights` monta, a partir do `ModelContext`, os modelos prontos de cada tela (`TodaySummary`, `OverallState`, `MetricSeries`, `RaceOutlook`). `SchemaV3` congela o V2 e acrescenta campos. O app SwiftUI ganha as abas e só consome `Insights`.
+**Architecture:** Cálculo novo no pacote `Packages/LoopKit`: fatores da prontidão, projeção de fitness com polimento, série de previsão, nota do treino e GPX em `Metrics`/`WorkoutAnalysis`; um target novo `Insights` monta, a partir do `ModelContext`, os modelos prontos de cada tela (`TodaySummary`, `OverallState`, `MetricSeries`, `RaceOutlook`). `SchemaV3` congela o V2 e acrescenta campos. O app SwiftUI ganha as abas e só consome `Insights`.
 
 **Tech Stack:** Swift 6.4, SwiftUI, Swift Charts, SwiftData (`VersionedSchema`), BackgroundTasks (`BGAppRefreshTask`), UserNotifications, FoundationModels, Swift Testing, XcodeGen.
 
@@ -17,7 +17,7 @@
 - Repositório público: nenhum dado real (JSON da API, `.FIT`, store, chave, números da conta) no git. Fixtures sintéticas.
 - SwiftData compatível com CloudKit (sem `.unique`, tudo opcional ou com padrão, relacionamentos opcionais), `cloudKitDatabase: .none`.
 - Sem comentários no código, salvo workaround não óbvio. Types em `*Types.swift`, constantes em `*Constants.swift`, ao lado do código.
-- Testes do pacote: Swift Testing, `swift test --package-path Packages/TrainingKit`. Testes do app: `scripts/dev-run.sh --test`.
+- Testes do pacote: Swift Testing, `swift test --package-path Packages/LoopKit`. Testes do app: `scripts/dev-run.sh --test`.
 - Nunca ler, imprimir ou commitar `~/.config/garmin/connect-personal-api-key`; só `scripts/dev-run.sh` a lê.
 - Git: branch `feat/hoje-evolucao-provas`. Commit ao fim de cada tarefa, Conventional Commits PT-BR minúsculo, sem trailer de coautoria nem menção a IA, com aprovação do Adriano antes de cada commit. Sem push, merge ou rebase.
 - Depois de cada tarefa que muda a UI, o controlador roda `scripts/dev-run.sh` e o simulador fica aberto no app.
@@ -172,7 +172,7 @@
 **Files:**
 - Modify (se preciso): `Sources/Metrics/RaceConstants.swift`, `Sources/Metrics/RunMetricsConstants.swift`
 
-- [ ] **Step 1:** O controlador roda `scripts/dev-run.sh` e o `trainingctl report --store <store do simulador>` e mostra ao Adriano VO2max e previsões 5/10/21,1/42,2.
+- [ ] **Step 1:** O controlador roda `scripts/dev-run.sh` e o `loopctl report --store <store do simulador>` e mostra ao Adriano VO2max e previsões 5/10/21,1/42,2.
 - [ ] **Step 2:** O Adriano informa os valores do Garmin Connect. Alvo: VO2max ±1,5; previsões ±3%.
 - [ ] **Step 3:** Fora do alvo: ajustar constantes (expoente de Riegel, pesos por `EffortKind`, janela de esforços, suavização do VO2max) uma de cada vez, rodando a suíte e o report até entrar no alvo. Números da conta real não vão para arquivo nenhum do repositório.
 - [ ] **Step 4:** Rodar a suíte inteira → PASS (testes que fixam constantes ajustados junto).
@@ -206,7 +206,7 @@
 ### Task 8: Target `Insights` — modelos de Hoje, Evolução, Detalhe de métrica e prova-alvo
 
 **Files:**
-- Create: target `Insights` (depende de `TrainingCore`, `Metrics`, `Projections`, `Storage`, `Reports`, `WorkoutAnalysis`, `Narrative`) com `Sources/Insights/TodayBuilder.swift`, `TodayTypes.swift`, `OverallState.swift`, `OverallStateTypes.swift`, `MetricSeries.swift`, `MetricSeriesTypes.swift`, `RaceOutlook.swift`, `RaceOutlookTypes.swift`, `InsightsConstants.swift`; test target `InsightsTests`
+- Create: target `Insights` (depende de `LoopCore`, `Metrics`, `Projections`, `Storage`, `Reports`, `WorkoutAnalysis`, `Narrative`) com `Sources/Insights/TodayBuilder.swift`, `TodayTypes.swift`, `OverallState.swift`, `OverallStateTypes.swift`, `MetricSeries.swift`, `MetricSeriesTypes.swift`, `RaceOutlook.swift`, `RaceOutlookTypes.swift`, `InsightsConstants.swift`; test target `InsightsTests`
 - Modify: `Package.swift`, `Sources/Reports/ReportBuilder.swift` (expor `public func efforts() throws -> [Effort]` e `dailyLoad`)
 - Test: `Tests/InsightsTests/TodayBuilderTests.swift`, `OverallStateTests.swift`, `RaceOutlookTests.swift`, `MetricSeriesTests.swift`, `InsightsEmptyStoreTests.swift`
 
@@ -273,7 +273,7 @@
 
 **Files:**
 - Create: `App/Races/RaceListView.swift`, `RaceListModel.swift`, `RaceEditorSheet.swift`, `RaceEditorModel.swift`, `NextRaceView.swift`, `NextRaceModel.swift`, `PaceStrategyCard.swift`, `RaceBlockCard.swift`, `RaceChecklistCard.swift`, `CompletedRaceView.swift`, `RacesTypes.swift`, `RacesConstants.swift`; `AppTests/NextRaceModelTests.swift`, `RaceEditorModelTests.swift`
-- Modify: `Packages/TrainingKit/Sources/Insights/RaceOutlook.swift` (função de alvo congelado)
+- Modify: `Packages/LoopKit/Sources/Insights/RaceOutlook.swift` (função de alvo congelado)
 
 **Interfaces:**
 - Consumes: `RaceOutlook`, `targetRace`, `paceStrategy`, `gpxProfile`, `raceBlock`, `assessGoal`, `RacePriority`, `RaceRecord.frozenTargetSeconds/Day` (Tasks 1, 4, 8; plano 2).
@@ -332,6 +332,6 @@
 
 ### Task 14: Fechamento
 
-- [ ] **Step 1:** Rodar `swift test --package-path Packages/TrainingKit` e `scripts/dev-run.sh --test` → PASS.
+- [ ] **Step 1:** Rodar `swift test --package-path Packages/LoopKit` e `scripts/dev-run.sh --test` → PASS.
 - [ ] **Step 2:** Atualizar `docs/superpowers/plans/2026-11-08-pendencias-plano-2.md` ("Estado ao fim do plano 2") marcando o que este plano resolveu; registrar pendências novas num arquivo `docs/superpowers/plans/2026-11-xx-pendencias-plano-3.md` se o review final apontar algo não bloqueante.
 - [ ] **Step 3: Commit** — `docs: registra o estado das pendências ao fim do plano 3`

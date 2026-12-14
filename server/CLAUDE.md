@@ -30,7 +30,7 @@ Arquivos numerados em `migrations/` (`024_<nome>.sql`). O `npm run build` da Ver
 
 ## MCP de força
 
-`src/mcp/` expõe `contexto_forca`, `validar_treinos` e `salvar_treinos`. O validador (`strengthValidator.ts`) confere os exercícios contra o `catalogo` do contexto que o app enviou. Os testes usam `test/fixtures/strength-catalog.json`, gerado pelo `TrainingKit` (ver `Packages/TrainingKit/CLAUDE.md`). Se o catálogo mudar no app, a fixture muda no mesmo commit. As regras ficam em `docs/regras/prescricao.md` (seção "MCP de força").
+`src/mcp/` expõe `contexto_forca`, `validar_treinos` e `salvar_treinos`. O validador (`strengthValidator.ts`) confere os exercícios contra o `catalogo` do contexto que o app enviou. Os testes usam `test/fixtures/strength-catalog.json`, gerado pelo `LoopKit` (ver `Packages/LoopKit/CLAUDE.md`). Se o catálogo mudar no app, a fixture muda no mesmo commit. As regras ficam em `docs/regras/prescricao.md` (seção "MCP de força").
 
 ## Landing
 

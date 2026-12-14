@@ -1,7 +1,7 @@
 import GarminAPI
 import Metrics
 import SwiftUI
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 struct PlannedShape: View {

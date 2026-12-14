@@ -1,7 +1,7 @@
 import Foundation
 import Insights
 import Narrative
-import TrainingCore
+import LoopCore
 
 enum MetricValueFormat: Sendable {
     case pace

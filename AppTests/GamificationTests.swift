@@ -1,7 +1,7 @@
 import Foundation
 import Insights
 import Testing
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 @testable import loop
 

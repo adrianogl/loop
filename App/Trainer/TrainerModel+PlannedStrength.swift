@@ -1,7 +1,7 @@
 import Foundation
 import GarminAPI
 import Insights
-import TrainingCore
+import LoopCore
 
 extension TrainerModel {
     func plannedStrength(from first: Day, days: Int) -> [TrainerPlannedStrength] {

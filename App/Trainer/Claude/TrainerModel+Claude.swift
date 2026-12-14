@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 import Insights
-import TrainingCore
+import LoopCore
 
 extension TrainerModel {
     var claudeBuildingPlan: StrengthPlan? {

@@ -1,6 +1,6 @@
 import Charts
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct TodayWeekCard: View {
     let report: WeeklyReport

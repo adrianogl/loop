@@ -2,7 +2,7 @@ import FITReader
 import Foundation
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 
 struct OpenMeteoResponse: Decodable {
     struct Hourly: Decodable {

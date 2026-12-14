@@ -2,7 +2,7 @@ import Foundation
 import Insights
 import SwiftUI
 import Testing
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 @testable import loop
 

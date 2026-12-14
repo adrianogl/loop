@@ -2,7 +2,7 @@ import CoreLocation
 import Foundation
 import HealthImport
 import HealthKit
-import TrainingCore
+import LoopCore
 
 final class HealthKitReader: HealthReading, @unchecked Sendable {
     private typealias C = HealthKitReaderConstants

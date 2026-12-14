@@ -1,7 +1,7 @@
 import GarminAPI
 import Insights
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct TodayWorkoutCard: View {
     let model: TodayModel

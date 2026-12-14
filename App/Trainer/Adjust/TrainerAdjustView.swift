@@ -1,6 +1,6 @@
 import Insights
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct TrainerAdjustView: View {
     @Environment(AppModel.self) private var app

@@ -1,5 +1,5 @@
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct TrainerAdjustDayStrip: View {
     let cells: [TrainerAdjustDayCell]

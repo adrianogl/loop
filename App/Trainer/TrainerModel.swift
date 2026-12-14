@@ -5,7 +5,7 @@ import Metrics
 import Observation
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 
 @MainActor @Observable final class TrainerModel {
     private(set) var plan: TrainerPlan? {

@@ -1,6 +1,6 @@
 import Foundation
 import GarminAPI
-import TrainingCore
+import LoopCore
 
 enum GarminReadinessCache {
     static func cached(day: Day, defaults: UserDefaults = AccountScope.current.defaults) -> GarminReadinessScore? {

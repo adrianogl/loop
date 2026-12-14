@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 extension TrainerModel {
     var legacyStrengthSessions: [TrainerStrengthSession] { plan?.strength ?? standaloneStrength }

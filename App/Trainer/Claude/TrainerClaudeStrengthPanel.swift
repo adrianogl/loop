@@ -1,7 +1,7 @@
 import GarminAPI
 import Insights
 import SwiftUI
-import TrainingCore
+import LoopCore
 import UIKit
 
 struct TrainerClaudeStrengthPanel: View {

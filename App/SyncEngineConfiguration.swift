@@ -2,7 +2,7 @@ import Foundation
 import GarminAPI
 import Sync
 import SwiftData
-import TrainingCore
+import LoopCore
 
 struct SyncEngineConfiguration: Equatable {
     let fitLimit: Int?

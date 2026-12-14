@@ -2,7 +2,7 @@ import Foundation
 import Insights
 import Metrics
 import Narrative
-import TrainingCore
+import LoopCore
 
 @MainActor final class MorningNotifier {
     private typealias C = BackgroundConstants

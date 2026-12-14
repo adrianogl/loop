@@ -1,7 +1,7 @@
 import Foundation
 import GarminAPI
 import Storage
-import TrainingCore
+import LoopCore
 import SwiftData
 import Testing
 import WorkoutAnalysis

@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import TrainingCore
+import LoopCore
 
 struct WeeklyPublishStore {
     var defaults: UserDefaults = AccountScope.current.defaults

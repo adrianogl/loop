@@ -1,5 +1,5 @@
 import Foundation
-import TrainingCore
+import LoopCore
 
 enum RecoveryEstimator {
     private typealias C = RecoveryConstants

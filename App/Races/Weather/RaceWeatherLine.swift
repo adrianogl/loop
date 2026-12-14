@@ -1,5 +1,5 @@
 import SwiftUI
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 struct RaceWeatherLine: View {

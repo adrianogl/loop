@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 struct TrainerLegSwap: Equatable {
     let quality: TrainerWorkout

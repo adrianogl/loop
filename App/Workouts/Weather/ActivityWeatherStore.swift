@@ -3,7 +3,7 @@ import Foundation
 import Storage
 import SwiftData
 import Sync
-import TrainingCore
+import LoopCore
 
 enum ActivityWeatherStore {
     private typealias C = ActivityWeatherConstants

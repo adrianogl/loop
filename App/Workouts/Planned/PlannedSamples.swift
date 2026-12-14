@@ -1,6 +1,6 @@
 #if DEBUG
 import GarminAPI
-import TrainingCore
+import LoopCore
 
 enum PlannedSamples {
     static func week(from today: Day) -> [PlannedWorkout] {

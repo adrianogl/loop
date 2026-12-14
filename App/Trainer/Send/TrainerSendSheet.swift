@@ -1,7 +1,7 @@
 import GarminAPI
 import MFIT
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct TrainerSendSheet: View {
     @Environment(AppModel.self) private var app

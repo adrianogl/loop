@@ -1,7 +1,7 @@
 import Foundation
 import GarminAPI
 import MFIT
-import TrainingCore
+import LoopCore
 
 struct StrengthSchedule {
     private typealias C = StrengthConstants

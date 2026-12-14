@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 @MainActor final class TrainerChangeNotifier {
     private typealias C = TrainerChangeNotifierConstants

@@ -45,8 +45,8 @@
 ### Task 2: `DayAdjust` no Insights
 
 **Files:**
-- Create: `Packages/TrainingKit/Sources/Insights/DayAdjust.swift`, `DayAdjustTypes.swift`, `DayAdjustConstants.swift`
-- Test: `Packages/TrainingKit/Tests/InsightsTests/DayAdjustTests.swift`
+- Create: `Packages/LoopKit/Sources/Insights/DayAdjust.swift`, `DayAdjustTypes.swift`, `DayAdjustConstants.swift`
+- Test: `Packages/LoopKit/Tests/InsightsTests/DayAdjustTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -77,7 +77,7 @@
 @Test func weatherPicksClosestHour()                       // horas [5, 6, 9], pede 7 → 6
 ```
 
-- [ ] **Step 2:** `swift test --package-path Packages/TrainingKit --filter DayAdjustTests` falha por símbolo ausente.
+- [ ] **Step 2:** `swift test --package-path Packages/LoopKit --filter DayAdjustTests` falha por símbolo ausente.
 - [ ] **Step 3:** implementar. "Uma repetição a menos" reduz `repeats` do primeiro grupo com `repeats > 1` que contém `active`; sem grupo, remove o último `active` e o passo de recuperação ou descanso imediatamente antes. "20% mais curto" multiplica `meters` dos `active` por 0,8, arredondado a 100 m (no longão, só o último `active`).
 - [ ] **Step 4:** a suíte passa.
 - [ ] **Step 5:** commit `feat(hoje): calcula o ajuste do treino por prontidão, calor e perna pesada`.
@@ -85,9 +85,9 @@
 ### Task 3: calor do treinador pela tabela da análise
 
 **Files:**
-- Modify: `Packages/TrainingKit/Sources/Insights/TrainerHeat.swift`, `TrainerEngineConstants.swift` (sai `heatThreshold`, `heatStrong`, `heatPaceOffset`, `heatStrongPaceOffset`; entra `heatBlockFactor = 0.045`)
+- Modify: `Packages/LoopKit/Sources/Insights/TrainerHeat.swift`, `TrainerEngineConstants.swift` (sai `heatThreshold`, `heatStrong`, `heatPaceOffset`, `heatStrongPaceOffset`; entra `heatBlockFactor = 0.045`)
 - Modify: `App/Trainer/TrainerBestTimeBuilder.swift`, `App/Trainer/TrainerText.swift` (`heatWarning`, `heatLater`), `App/Workouts/Planned/PlannedBriefingTypes.swift` se precisar passar orvalho
-- Test: `Packages/TrainingKit/Tests/InsightsTests/TrainerLongBlocksTests.swift` (testes de 24/28 °C trocados)
+- Test: `Packages/LoopKit/Tests/InsightsTests/TrainerLongBlocksTests.swift` (testes de 24/28 °C trocados)
 
 **Interfaces:**
 - Produces: `TrainerHeat.assess(temperature: Double, dewPoint: Double?, pace: Double, hotSessions: Int = 0) -> TrainerHeat`, com `factor: Double`, `paceOffset` (segundos, arredondado) e `blockReduction` (1 000 m quando `factor >= 0.045`, senão 0). `isHot == paceOffset > 0`.
@@ -132,5 +132,5 @@
 **Files:** `docs/regras/analise.md` (seção "Ajuste para hoje" com a tabela de degraus, calor, perna e teto), `docs/regras/prescricao.md` (linha de calor de "Ajustes do plano"), `README.md` (se citar o ajuste), `server/landing/index.html` ("Treino de hoje": "Se a prontidão está baixa, o app diz o que mudar" vira "o app recalcula o pace pela prontidão, pelo calor e pela perna do dia anterior").
 
 - [ ] **Step 1:** atualizar os quatro arquivos.
-- [ ] **Step 2:** suíte inteira: `scripts/dev-run.sh --test` e `swift test --package-path Packages/TrainingKit`.
+- [ ] **Step 2:** suíte inteira: `scripts/dev-run.sh --test` e `swift test --package-path Packages/LoopKit`.
 - [ ] **Step 3:** commit `docs(regras): documenta o ajuste do dia e o calor pelo orvalho`.

@@ -1,6 +1,6 @@
 import Charts
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct StrengthLoadRow: View {
     let series: StrengthLoadSeries

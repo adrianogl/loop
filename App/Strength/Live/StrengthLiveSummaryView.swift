@@ -1,6 +1,6 @@
 import Insights
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 private typealias C = StrengthLiveViewConstants
 private typealias T = StrengthLiveText

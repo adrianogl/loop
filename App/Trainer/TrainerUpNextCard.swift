@@ -1,6 +1,6 @@
 import Insights
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct TrainerUpNextCard: View {
     let upNext: TrainerUpNext

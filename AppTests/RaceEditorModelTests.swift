@@ -4,7 +4,7 @@ import Metrics
 import Storage
 import SwiftData
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 @MainActor

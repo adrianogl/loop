@@ -1,5 +1,5 @@
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct StrengthDayPicker: View {
     @Binding var weekday: Int

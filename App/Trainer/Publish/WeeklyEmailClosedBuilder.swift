@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 enum WeeklyEmailClosedBuilder {
     private typealias C = WeeklyPublishConstants

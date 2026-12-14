@@ -1,7 +1,7 @@
 import Foundation
 import Insights
 import MFIT
-import TrainingCore
+import LoopCore
 
 @MainActor
 enum WorkoutSender {

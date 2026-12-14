@@ -1,5 +1,5 @@
 import Foundation
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 enum WeeklyReportBuilder {

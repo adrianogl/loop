@@ -5,7 +5,7 @@ import Storage
 import SwiftData
 import SwiftUI
 import WorkoutAnalysis
-import TrainingCore
+import LoopCore
 
 struct WorkoutListView: View {
     var showsCalendar = false

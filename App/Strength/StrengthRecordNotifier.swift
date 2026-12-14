@@ -1,5 +1,5 @@
 import Foundation
-import TrainingCore
+import LoopCore
 
 @MainActor enum StrengthRecordNotifier {
     private typealias C = StrengthConstants

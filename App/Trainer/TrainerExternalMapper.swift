@@ -1,6 +1,6 @@
 import GarminAPI
 import Insights
-import TrainingCore
+import LoopCore
 
 enum TrainerExternalMapper {
     private typealias C = TrainerConstants

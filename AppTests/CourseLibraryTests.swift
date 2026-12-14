@@ -3,7 +3,7 @@ import GarminAPI
 import Insights
 import Metrics
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 @Suite struct CourseLibraryTests {

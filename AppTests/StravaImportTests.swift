@@ -5,7 +5,7 @@ import Storage
 import SwiftData
 import Synchronization
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 private final class ImportTransport: HTTPTransport {

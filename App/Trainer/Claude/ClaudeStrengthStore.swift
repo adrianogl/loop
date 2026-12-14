@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 struct ClaudeStrengthStore {
     var defaults: UserDefaults = AccountScope.current.defaults

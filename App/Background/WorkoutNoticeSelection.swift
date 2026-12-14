@@ -1,7 +1,7 @@
 import Foundation
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 
 enum WorkoutNoticeSelection {
     static func due(records: [FinishedRun], enabledAt: Date, now: Date, notified: Set<Int64>, window: TimeInterval) -> [FinishedRun] {

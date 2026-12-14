@@ -1,6 +1,6 @@
 import Foundation
 import GarminAPI
-import TrainingCore
+import LoopCore
 
 struct WorkoutRowData: Identifiable, Hashable {
     let activityId: Int64

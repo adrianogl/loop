@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 @Suite struct WeeklyReportTests {

@@ -1,5 +1,5 @@
 import Foundation
-import TrainingCore
+import LoopCore
 
 @MainActor final class LongHeatNotifier {
     private typealias C = LongHeatNotifierConstants

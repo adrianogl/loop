@@ -1,6 +1,6 @@
 import Foundation
 import GarminAPI
-import TrainingCore
+import LoopCore
 
 enum WorkoutCalendarModel {
     private typealias C = WorkoutCalendarConstants

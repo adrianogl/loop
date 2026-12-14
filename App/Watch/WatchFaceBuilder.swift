@@ -4,7 +4,7 @@ import Insights
 import RemoteSync
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 
 enum WatchFaceBuilder {
     private typealias C = WatchFaceConstants

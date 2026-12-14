@@ -1,4 +1,4 @@
-import TrainingCore
+import LoopCore
 
 struct VolumePoint: Equatable, Identifiable {
     let start: Day

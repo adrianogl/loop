@@ -1,5 +1,5 @@
 import FITReader
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 enum KilometerElevationBuilder {

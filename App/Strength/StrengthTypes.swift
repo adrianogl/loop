@@ -2,7 +2,7 @@ import Foundation
 import GarminAPI
 import Insights
 import MFIT
-import TrainingCore
+import LoopCore
 
 struct BodyMapPart: Sendable {
     let slug: String

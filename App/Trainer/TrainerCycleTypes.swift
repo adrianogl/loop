@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 struct TrainerCycleSummary: Codable, Equatable, Identifiable {
     var title: String

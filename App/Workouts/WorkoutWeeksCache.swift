@@ -1,7 +1,7 @@
 import Foundation
 import Insights
 import Storage
-import TrainingCore
+import LoopCore
 
 final class WorkoutWeeksCache {
     private var signature: Int?

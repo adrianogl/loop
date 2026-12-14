@@ -3,7 +3,7 @@ import Foundation
 import Insights
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 struct StravaPayload: Equatable, Sendable {

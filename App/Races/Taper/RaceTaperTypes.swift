@@ -1,4 +1,4 @@
-import TrainingCore
+import LoopCore
 
 struct TaperWeek: Equatable, Sendable, Codable {
     let start: Day

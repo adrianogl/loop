@@ -4,7 +4,7 @@ import GarminAPI
 import Storage
 import SwiftData
 import Testing
-import TrainingCore
+import LoopCore
 import RemoteSync
 import WorkoutAnalysis
 @testable import loop

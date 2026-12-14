@@ -6,7 +6,7 @@
 
 **Architecture:** um arquivo de correspondência revisado (`exercise-media.json`) liga o `id` do catálogo às imagens embutidas no app; o desenho por `MovementPattern` fecha toda lista. Avaliações e observações são dois documentos JSON por conta, gravados em arquivo local no toque e sincronizados como blobs `preference` (`exerciseFeedback`, `exerciseNotes`), que o servidor já lê em formato `plain`. A carga sugerida é uma função pura no pacote `Insights`, usada pelo gerador do Treinador e pelos treinos do Claude.
 
-**Tech Stack:** Swift 6 / SwiftUI (iOS 26), Swift Testing, pacote `TrainingKit` (`Insights`, `RemoteSync`), servidor Node/TypeScript (Vercel, Postgres, vitest), Python 3 para os scripts.
+**Tech Stack:** Swift 6 / SwiftUI (iOS 26), Swift Testing, pacote `LoopKit` (`Insights`, `RemoteSync`), servidor Node/TypeScript (Vercel, Postgres, vitest), Python 3 para os scripts.
 
 **Spec:** `docs/superpowers/specs/2026-11-20-forca-movimento-design.md` · Mock aprovado: https://claude.ai/artifact/HSTSgs9X4biNo3CUxhKEHh
 
@@ -158,9 +158,9 @@ Textos fixos (mock): "A imagem mostra a execução certa?", "✓ Corresponde", "
 ### Task 7: Carga sugerida
 
 **Files:**
-- Create: `Packages/TrainingKit/Sources/Insights/StrengthLoadSuggestion.swift`, `StrengthLoadSuggestionTypes.swift`, `StrengthLoadSuggestionConstants.swift`
-- Modify: `Packages/TrainingKit/Sources/Insights/StrengthGeneratorTypes.swift` (`StrengthLoadRecord.day: String?`, `GeneratedExercise.suggestedLoad: SuggestedLoad?`), `StrengthGenerator.swift:132`, o caminho que monta os treinos do Claude (`App/Trainer/Claude/TrainerModel+Claude.swift`), `App/Trainer/TrainerStrengthText.swift`, `docs/regras/prescricao.md`
-- Test: `Packages/TrainingKit/Tests/InsightsTests/StrengthLoadSuggestionTests.swift`
+- Create: `Packages/LoopKit/Sources/Insights/StrengthLoadSuggestion.swift`, `StrengthLoadSuggestionTypes.swift`, `StrengthLoadSuggestionConstants.swift`
+- Modify: `Packages/LoopKit/Sources/Insights/StrengthGeneratorTypes.swift` (`StrengthLoadRecord.day: String?`, `GeneratedExercise.suggestedLoad: SuggestedLoad?`), `StrengthGenerator.swift:132`, o caminho que monta os treinos do Claude (`App/Trainer/Claude/TrainerModel+Claude.swift`), `App/Trainer/TrainerStrengthText.swift`, `docs/regras/prescricao.md`
+- Test: `Packages/LoopKit/Tests/InsightsTests/StrengthLoadSuggestionTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -173,7 +173,7 @@ public enum StrengthLoadSuggestion { public static func suggest(for exercise: Ca
 Constantes: `firstTimeShare = 0.8`, `unilateralShare = 0.5`, `perHandShare = 0.5` (barra → halter/kettlebell), incrementos `barbell 2.5, machine 2.5, cable 2.5, dumbbell 1, kettlebell 2, medicineBall 1`. Base: mesmo `pattern`, mesmo `equipment` primeiro, depois só o par barra ↔ halter/kettlebell; registro mais recente (`day`). Outras combinações não sugerem.
 
 - [ ] **Step 1:** testes com valores do spec: `rdl_barbell_40_to_single_leg_dumbbell_is_8` (40 → 20 → 10 → 8), `same_equipment_bilateral_discount_only` (goblet 16 → agachamento frontal com halter 12,8 → 12), `rounds_down_to_increment` (barra 2,5), `bodyweight_never_suggests`, `no_same_pattern_history_returns_nil`, `existing_record_is_not_overridden` (gerador usa `StrengthProgression.next`), `mfit_workouts_untouched`.
-- [ ] **Step 2:** `swift test --package-path Packages/TrainingKit --filter StrengthLoadSuggestion` → FAIL.
+- [ ] **Step 2:** `swift test --package-path Packages/LoopKit --filter StrengthLoadSuggestion` → FAIL.
 - [ ] **Step 3:** implementar; no gerador, `weight = next(loads[id]) ?? suggestion?.weight` e preencher `suggestedLoad`; texto "%@ kg sugerida", base "Base: %@, %@ kg em %@", e "Primeira vez: comece leve e registre a carga" quando `loadedEquipment` e `nil`. Atualizar `docs/regras/prescricao.md` com a regra.
 - [ ] **Step 4:** testes do pacote e do app → PASS.
 - [ ] **Step 5:** commit (com aprovação).
@@ -208,5 +208,5 @@ Constantes: `firstTimeShare = 0.8`, `unilateralShare = 0.5`, `perHandShare = 0.5
 ### Task 10: Fechamento
 
 - [ ] README (funcionalidade, scripts, versão) e `server/landing/index.html` (força com imagens, observações, carga sugerida, horizontal).
-- [ ] Suítes: `scripts/dev-run.sh --test`, `swift test --package-path Packages/TrainingKit`, `npm --prefix server test`, `npm --prefix server run typecheck`, `python3 scripts/test_exercise_media.py`.
+- [ ] Suítes: `scripts/dev-run.sh --test`, `swift test --package-path Packages/LoopKit`, `npm --prefix server test`, `npm --prefix server run typecheck`, `python3 scripts/test_exercise_media.py`.
 - [ ] Revisão do branch inteiro, merge com aprovação, `scripts/release.sh`, deploy, instalar nos 3 aparelhos com `--no-activate`.

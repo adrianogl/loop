@@ -1,6 +1,6 @@
 import GarminAPI
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct PlannedWorkoutRow: View {
     let plan: PlannedWorkout

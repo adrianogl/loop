@@ -33,7 +33,7 @@ Triagem de `2026-11-12-pendencias-plano-4.md`. Entram só os itens que mudam o q
 
 Itens do review da mudança do pull-to-refresh (`dd4b349`):
 
-- `hasOutdatedRuns` (`App/SyncEngineConfiguration.swift`) repete o predicate e o filtro `isRun` de `fitQueue` (`Packages/TrainingKit/Sources/Sync/ReprocessQueue.swift`).
+- `hasOutdatedRuns` (`App/SyncEngineConfiguration.swift`) repete o predicate e o filtro `isRun` de `fitQueue` (`Packages/LoopKit/Sources/Sync/ReprocessQueue.swift`).
 - Corridas com `fitTransientFailures >= maxFitTransientFailures` saem da fila, mas continuam contando como desatualizadas.
 - A consulta roda no `mainContext`.
 
@@ -42,7 +42,7 @@ Itens do review da mudança do pull-to-refresh (`dd4b349`):
 
 ## Validação
 
-- `swift test --package-path Packages/TrainingKit` sem falhas.
+- `swift test --package-path Packages/LoopKit` sem falhas.
 - `scripts/dev-run.sh --test` sem falhas.
 - `scripts/dev-run.sh` e conferir a régua de uma corrida no simulador.
 - Atualizar `2026-11-12-pendencias-plano-4.md`, tirando os itens resolvidos.

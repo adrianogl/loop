@@ -1,5 +1,5 @@
 import Foundation
-import TrainingCore
+import LoopCore
 
 @MainActor final class MissingNightNotifier {
     private typealias C = MissingNightNotifierConstants

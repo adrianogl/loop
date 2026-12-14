@@ -34,10 +34,10 @@
 ### Task 1: Tipos do ciclo e `endedOn` no plano
 
 **Files:**
-- Create: `Packages/TrainingKit/Sources/Insights/TrainerCycleTypes.swift`
-- Modify: `Packages/TrainingKit/Sources/Insights/TrainerTypes.swift` (struct `TrainerPlan`, `init(from:)`, `CodingKeys`, init público)
+- Create: `Packages/LoopKit/Sources/Insights/TrainerCycleTypes.swift`
+- Modify: `Packages/LoopKit/Sources/Insights/TrainerTypes.swift` (struct `TrainerPlan`, `init(from:)`, `CodingKeys`, init público)
 - Modify: `server/web/src/types.ts` (campo opcional `endedOn?: string` no tipo do plano)
-- Test: `Packages/TrainingKit/Tests/InsightsTests/TrainerCycleTests.swift`
+- Test: `Packages/LoopKit/Tests/InsightsTests/TrainerCycleTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -70,7 +70,7 @@
 
 `makePlan()` é um helper privado da suite que chama `TrainerEngine.create` com o mesmo histórico e meta de `TrainerRotationTests` (meia em 12 semanas e 5 dias, pico 80 km).
 
-- [ ] **Step 2: Run** `swift test --filter TrainerCycleTests` em `Packages/TrainingKit`. Expected: FAIL, `endedOn` não existe.
+- [ ] **Step 2: Run** `swift test --filter TrainerCycleTests` em `Packages/LoopKit`. Expected: FAIL, `endedOn` não existe.
 - [ ] **Step 3: Implement** o campo com `decodeIfPresent`, os tipos em `TrainerCycleTypes.swift` e `endedOn?: string` em `types.ts`.
 - [ ] **Step 4: Run** `swift test --filter TrainerCycleTests`. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(treinador): guarda o encerramento do ciclo no plano`
@@ -78,9 +78,9 @@
 ### Task 2: Janela do ciclo e métricas
 
 **Files:**
-- Create: `Packages/TrainingKit/Sources/Insights/TrainerEngineCycle.swift`
-- Create: `Packages/TrainingKit/Sources/Insights/TrainerEngineCycleConstants.swift`
-- Test: `Packages/TrainingKit/Tests/InsightsTests/TrainerCycleTests.swift`
+- Create: `Packages/LoopKit/Sources/Insights/TrainerEngineCycle.swift`
+- Create: `Packages/LoopKit/Sources/Insights/TrainerEngineCycleConstants.swift`
+- Test: `Packages/LoopKit/Tests/InsightsTests/TrainerCycleTests.swift`
 
 **Interfaces:**
 - Consumes: tipos da Task 1; `TrainerEngine.scoreboard(plan:history:week:)`; `TrainerEngine.status(of:history:today:)`; `TrainerEngine.volumes(of:history:today:)`.
@@ -165,9 +165,9 @@ Helpers da suite: `history(done: Double = 0, readiness: Bool = true, readinessDr
 ### Task 3: Veredito e volume sugerido
 
 **Files:**
-- Modify: `Packages/TrainingKit/Sources/Insights/TrainerEngineCycle.swift`
-- Modify: `Packages/TrainingKit/Sources/Insights/TrainerEngineCycleConstants.swift`
-- Test: `Packages/TrainingKit/Tests/InsightsTests/TrainerCycleVerdictTests.swift`
+- Modify: `Packages/LoopKit/Sources/Insights/TrainerEngineCycle.swift`
+- Modify: `Packages/LoopKit/Sources/Insights/TrainerEngineCycleConstants.swift`
+- Test: `Packages/LoopKit/Tests/InsightsTests/TrainerCycleVerdictTests.swift`
 
 **Interfaces:**
 - Produces: `static func cycleVerdict(_ review: TrainerCycleReview) -> (verdict: TrainerCycleVerdict, reasons: [TrainerCycleReason])` e o preenchimento de `suggestedStartMeters`/`suggestedPeakMeters` em `cycleReview`.
@@ -234,7 +234,7 @@ Volumes sugeridos: `floorKilometers(current × fator)`; `.keep` repete os atuais
 }
 ```
 
-Os helpers ficam num arquivo compartilhado `Packages/TrainingKit/Tests/InsightsTests/TrainerCycleFixtures.swift`, usado pelas duas suites.
+Os helpers ficam num arquivo compartilhado `Packages/LoopKit/Tests/InsightsTests/TrainerCycleFixtures.swift`, usado pelas duas suites.
 
 - [ ] **Step 2: Run** `swift test --filter TrainerCycleVerdictTests`. Expected: FAIL.
 - [ ] **Step 3: Implement** `cycleVerdict` e os volumes sugeridos.
@@ -364,7 +364,7 @@ Comportamento:
 
 ### Task 7: Verificação final
 
-- [ ] **Step 1: Run** `swift test` em `Packages/TrainingKit`. Expected: tudo PASS.
+- [ ] **Step 1: Run** `swift test` em `Packages/LoopKit`. Expected: tudo PASS.
 - [ ] **Step 2: Run** `xcodebuild test` do app. Expected: `** TEST SUCCEEDED **`.
 - [ ] **Step 3: Run** `npx vitest run` e `npx tsc --noEmit` em `server/web`. Expected: tudo passa.
 - [ ] **Step 4:** Conferir nos arquivos alterados: nenhum comentário novo, nenhum `TODO`, types e constantes fora das views.

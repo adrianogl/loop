@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 enum ClaudeContextBuilder {
     static let weekdays = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"]

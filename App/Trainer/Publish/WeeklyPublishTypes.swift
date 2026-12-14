@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 enum WeeklyPublishTrigger: String, Codable, Equatable {
     case long, run, time

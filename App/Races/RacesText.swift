@@ -1,6 +1,6 @@
 import Foundation
 import Metrics
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 enum RacesText {

@@ -1,7 +1,7 @@
 import Foundation
 import GarminAPI
 import Testing
-import TrainingCore
+import LoopCore
 import WorkoutKit
 @testable import loop
 

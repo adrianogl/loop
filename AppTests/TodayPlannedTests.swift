@@ -3,7 +3,7 @@ import GarminAPI
 import Storage
 import Synchronization
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 private final class RouteTransport: HTTPTransport {

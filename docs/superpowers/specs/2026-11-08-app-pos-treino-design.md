@@ -93,7 +93,7 @@ Herdada do review do núcleo:
 - Chave da Personal API no Keychain local; tela mínima de Ajustes: colar chave, ver validade, testar conexão, forçar sync, apagar dados.
 - `SyncEngine` cancelável (cancelamento cooperativo entre janelas e páginas, `sleep` que respeita cancelamento).
 - Modelo de zonas de FC persistido.
-- `SchemaV1` = exatamente o schema que o `store.sqlite` do `trainingctl` já tem hoje. Os campos novos deste plano (zonas, `Day` local, versão do processamento, prescrição, blocos e voltas) entram em `SchemaV2` com migração leve (todos opcionais ou com padrão). O store copiado abre como V1 e migra. `cloudKitDatabase` continua `.none`.
+- `SchemaV1` = exatamente o schema que o `store.sqlite` do `loopctl` já tem hoje. Os campos novos deste plano (zonas, `Day` local, versão do processamento, prescrição, blocos e voltas) entram em `SchemaV2` com migração leve (todos opcionais ou com padrão). O store copiado abre como V1 e migra. `cloudKitDatabase` continua `.none`.
 - `Day` local guardado no `ActivityRecord`.
 - `samplesData` e `routeData` com `.externalStorage`.
 
@@ -104,14 +104,14 @@ Os 492 `.FIT` da primeira carga foram processados pela versão atual do `FITRead
 - `ActivityRecord` ganha uma versão do processamento. Atividade com versão menor que a atual entra na fila de reprocessamento.
 - Fila do mais recente para o mais antigo, uma por vez, parando no primeiro 429 e retomando no próximo sync (mesma política de rate limit do núcleo). Os treinos recentes ficam ricos primeiro.
 - Continua sem guardar o `.FIT` bruto (decisão da spec principal).
-- O `trainingctl` ganha um comando `reprocess --store <caminho> [--limit N]` com a mesma fila, para enriquecer o store local antes de copiá-lo para o simulador. Referência de cota: a primeira carga real baixou 492 `.FIT` em 15 min com as esperas de 429, então a fila é viável; o que não couber num run fica para o seguinte.
+- O `loopctl` ganha um comando `reprocess --store <caminho> [--limit N]` com a mesma fila, para enriquecer o store local antes de copiá-lo para o simulador. Referência de cota: a primeira carga real baixou 492 `.FIT` em 15 min com as esperas de 429, então a fila é viável; o que não couber num run fica para o seguinte.
 
 ## Desenvolvimento e simulador
 
-- Projeto Xcode gerado por **XcodeGen** a partir de `project.yml` no repositório; o `.xcodeproj` gerado não entra no git. App em `App/` consumindo o pacote `Packages/TrainingKit`.
+- Projeto Xcode gerado por **XcodeGen** a partir de `project.yml` no repositório; o `.xcodeproj` gerado não entra no git. App em `App/` consumindo o pacote `Packages/LoopKit`.
 - Simulador **iPhone 18 Pro com iOS 27.1** (não existe iPhone criado hoje; criar). Deployment target continua iOS 26.
 - Script de dev (`scripts/dev-run.sh` ou equivalente) que gera o projeto, compila, instala e abre o app no simulador. O controlador roda o script depois de cada tarefa que muda a UI, e o simulador fica aberto.
-- **Dados reais no simulador:** o script copia `garmin-data/store.sqlite` (já sincronizado pelo `trainingctl`) para o container do app no simulador, para não esperar 15 min de primeira carga. O app abre esse store normalmente. A cópia é só de dev; nada de `garmin-data/` entra no git.
+- **Dados reais no simulador:** o script copia `garmin-data/store.sqlite` (já sincronizado pelo `loopctl`) para o container do app no simulador, para não esperar 15 min de primeira carga. O app abre esse store normalmente. A cópia é só de dev; nada de `garmin-data/` entra no git.
 - A chave no simulador é colada pela tela de Ajustes ou injetada pelo script a partir de `~/.config/garmin/connect-personal-api-key`, sem nunca ser impressa nem commitada.
 - `.superpowers/` (mockups) entra no `.gitignore`.
 
@@ -130,7 +130,7 @@ Os 492 `.FIT` da primeira carga foram processados pela versão atual do `FITRead
 - Comparação pelo `wkt_name`, até 4 ocorrências.
 - Reprocessamento dos `.FIT` do mais recente para o mais antigo, sem guardar o bruto.
 - XcodeGen para o projeto; iPhone 18 Pro / iOS 27.1 no simulador.
-- Cópia do store do `trainingctl` para o simulador no dev, enriquecido antes pelo `trainingctl reprocess`.
+- Cópia do store do `loopctl` para o simulador no dev, enriquecido antes pelo `loopctl reprocess`.
 - `SchemaV1` = schema atual do store; campos novos em `SchemaV2` com migração leve.
 - Logo e ícone desenhados em SwiftUI, sem asset de imagem.
 

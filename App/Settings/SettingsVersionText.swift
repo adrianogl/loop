@@ -1,5 +1,5 @@
 import Foundation
-import TrainingCore
+import LoopCore
 
 enum SettingsVersionText {
     static let title = "Versão"

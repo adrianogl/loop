@@ -1,7 +1,7 @@
 import CoreGraphics
 import Insights
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 enum StrengthConstants {
     static let detailRowSpacing: CGFloat = 10

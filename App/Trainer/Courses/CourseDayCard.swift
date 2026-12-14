@@ -1,6 +1,6 @@
 import Insights
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct CourseDayCard: View {
     let resolved: ResolvedCourse

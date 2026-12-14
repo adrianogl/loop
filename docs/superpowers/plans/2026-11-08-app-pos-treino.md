@@ -4,7 +4,7 @@
 
 **Goal:** App iOS que abre no simulador com os dados reais do Adriano e mostra cada corrida pelos blocos da prescrição do Treinus, com positivos/negativos/atenção, comparação com o mesmo treino, compartilhamento como imagem e textos gerados no aparelho.
 
-**Architecture:** Lógica nova no pacote `Packages/TrainingKit` (leitura da prescrição no `FITReader`, novo target `WorkoutAnalysis` com blocos, regras, comparação e conteúdo do compartilhamento, novo target `Narrative`, schema versionado no `Storage`, fila de reprocessamento no `Sync`). App SwiftUI em `App/`, projeto gerado por XcodeGen, consumindo o pacote. As telas só consomem.
+**Architecture:** Lógica nova no pacote `Packages/LoopKit` (leitura da prescrição no `FITReader`, novo target `WorkoutAnalysis` com blocos, regras, comparação e conteúdo do compartilhamento, novo target `Narrative`, schema versionado no `Storage`, fila de reprocessamento no `Sync`). App SwiftUI em `App/`, projeto gerado por XcodeGen, consumindo o pacote. As telas só consomem.
 
 **Tech Stack:** Swift 6.4, SwiftUI, Swift Charts, MapKit, SwiftData (`VersionedSchema`), FoundationModels, Swift Testing, XcodeGen, `garmin/fit-swift-sdk`.
 
@@ -18,7 +18,7 @@
 - Repositório público: nenhum dado real (JSON da API, `.FIT`, store, chave) no git. Fixtures sintéticas, nunca copiadas de treino real.
 - SwiftData compatível com CloudKit (sem `.unique`, tudo opcional ou com padrão, relacionamentos opcionais), `cloudKitDatabase: .none`.
 - Sem comentários no código, salvo workaround não óbvio. Types em `*Types.swift`, constantes em `*Constants.swift`, ao lado do código.
-- Testes do pacote: Swift Testing, `swift test --package-path Packages/TrainingKit`. Testes do app: `xcodebuild test` no simulador de dev.
+- Testes do pacote: Swift Testing, `swift test --package-path Packages/LoopKit`. Testes do app: `xcodebuild test` no simulador de dev.
 - Nunca ler, imprimir ou commitar `~/.config/garmin/connect-personal-api-key`; só o script de dev a lê, direto para o ambiente do processo do app.
 - Git: branch `feat/app-pos-treino`. Commit ao fim de cada tarefa, Conventional Commits PT-BR minúsculo, sem trailer de coautoria nem menção a IA. Sem push, merge ou rebase.
 - Depois de cada tarefa que muda a UI (6 em diante), o controlador roda `scripts/dev-run.sh` e o simulador fica aberto no app.
@@ -48,10 +48,10 @@
   - `TrainingSchema.models` = modelos do V2; `container(inMemory:)` e `container(url:)` passam `migrationPlan: TrainingMigrationPlan.self`.
 
 - [ ] **Step 1: Teste que falha** — `v1StoreMigratesToV2`: cria store em URL temporária com `Schema(versionedSchema: SchemaV1.self)`, insere 2 `ActivityRecord` V1 e 3 `DailyRecord` V1, fecha; abre com `TrainingSchema.container(url:)`; espera 2 atividades com `processingVersion == 0`, `structureData == nil`, mesmo `activityId`, e 3 dias. `zonesRecordRoundTrips`: insere e busca `HeartRateZonesRecord`. O teste de CloudKit existente continua passando com o modelo novo.
-- [ ] **Step 2: Rodar** `swift test --package-path Packages/TrainingKit --filter StorageTests` → FAIL (`SchemaV1` não existe).
-- [ ] **Step 3: Implementar.** `SchemaV1` precisa espelhar exatamente o schema do commit `3fae0c5` (mesmos nomes, tipos e padrões), senão o store do `trainingctl` não casa com a versão 1.
+- [ ] **Step 2: Rodar** `swift test --package-path Packages/LoopKit --filter StorageTests` → FAIL (`SchemaV1` não existe).
+- [ ] **Step 3: Implementar.** `SchemaV1` precisa espelhar exatamente o schema do commit `3fae0c5` (mesmos nomes, tipos e padrões), senão o store do `loopctl` não casa com a versão 1.
 - [ ] **Step 4: Rodar a suíte inteira** → PASS.
-- [ ] **Step 5: Verificar com o store real, sem rede:** copiar `garmin-data/store.sqlite` para um temporário e rodar `swift run --package-path Packages/TrainingKit trainingctl report --store <temporário>`; espera os mesmos totais (1043 dias, 645 atividades). Não commitar nada de `garmin-data/`.
+- [ ] **Step 5: Verificar com o store real, sem rede:** copiar `garmin-data/store.sqlite` para um temporário e rodar `swift run --package-path Packages/LoopKit loopctl report --store <temporário>`; espera os mesmos totais (1043 dias, 645 atividades). Não commitar nada de `garmin-data/`.
 - [ ] **Step 6: Commit** — `feat(storage): schema versionado com zonas e campos da estrutura do treino`
 
 ---
@@ -92,7 +92,7 @@
 ### Task 3: `WorkoutAnalysis` — blocos
 
 **Files:**
-- Create: target `WorkoutAnalysis` (depende de `TrainingCore`, `FITReader`) em `Sources/WorkoutAnalysis/Blocks.swift`, `BlockTypes.swift`, `AnalysisConstants.swift`; test target `WorkoutAnalysisTests`
+- Create: target `WorkoutAnalysis` (depende de `LoopCore`, `FITReader`) em `Sources/WorkoutAnalysis/Blocks.swift`, `BlockTypes.swift`, `AnalysisConstants.swift`; test target `WorkoutAnalysisTests`
 - Modify: `Package.swift`
 - Test: `Tests/WorkoutAnalysisTests/BlocksTests.swift`
 
@@ -162,8 +162,8 @@
 ### Task 5: Sync grava estrutura, zonas e dia local; fila de reprocessamento; cancelamento
 
 **Files:**
-- Create: `Sources/Sync/ReprocessQueue.swift`, `Sources/trainingctl/ReprocessCommand.swift`
-- Modify: `Sources/Sync/FITSync.swift`, `Sources/Sync/SyncEngine.swift`, `Sources/Sync/Upsert.swift`, `Sources/Sync/SyncReport.swift`, `Sources/GarminAPI/GarminClient.swift` (sleep cancelável), `Sources/trainingctl/main.swift`
+- Create: `Sources/Sync/ReprocessQueue.swift`, `Sources/loopctl/ReprocessCommand.swift`
+- Modify: `Sources/Sync/FITSync.swift`, `Sources/Sync/SyncEngine.swift`, `Sources/Sync/Upsert.swift`, `Sources/Sync/SyncReport.swift`, `Sources/GarminAPI/GarminClient.swift` (sleep cancelável), `Sources/loopctl/main.swift`
 - Test: `Tests/SyncTests/StructureSyncTests.swift`, `Tests/SyncTests/CancellationTests.swift`, `Tests/GarminAPITests/` (sleep)
 
 **Interfaces:**
@@ -176,7 +176,7 @@
   - `SyncReport` ganha `reprocessed: Int` e `fitStoppedByRateLimit: Bool`.
   - `SyncEngine.run` respeita cancelamento da task que chamou: `Task.checkCancellation()` entre janelas, páginas e cada `.FIT`; o `sleep` padrão do `GarminClient` relança `CancellationError`; cancelado lança `CancellationError` sem gravar `SyncState` de sucesso.
   - `SyncEngine.init` ganha `fitLimit: Int? = nil` (máximo de `.FIT` baixados por run, novos + reprocessados).
-  - CLI: `trainingctl reprocess --store <caminho> [--limit N]` roda só a fila de reprocessamento e imprime quantos foram reprocessados e se parou por 429.
+  - CLI: `loopctl reprocess --store <caminho> [--limit N]` roda só a fila de reprocessamento e imprime quantos foram reprocessados e se parou por 429.
 
 - [ ] **Step 1: Testes que falham:**
   - `storesStructureAndVersion`: fake devolve zip com prescrição (helper da Task 2 nos testes de Sync) → registro com `processingVersion == 2`, `workoutName` igual ao do fixture, `structureData` decodifica para a mesma `WorkoutStructure`.
@@ -190,7 +190,7 @@
 - [ ] **Step 4: Rodar a suíte inteira** → PASS.
 - [ ] **Step 5: Commit** — `feat(sync): grava estrutura do treino, zonas e reprocessa fit antigos`
 
-O controlador roda, depois do review, `trainingctl reprocess --store garmin-data/store.sqlite --limit 60` (com autorização já dada pelo usuário para a conta real) para enriquecer os treinos recentes antes da Task 6.
+O controlador roda, depois do review, `loopctl reprocess --store garmin-data/store.sqlite --limit 60` (com autorização já dada pelo usuário para a conta real) para enriquecer os treinos recentes antes da Task 6.
 
 ---
 
@@ -203,7 +203,7 @@ O controlador roda, depois do review, `trainingctl reprocess --store garmin-data
 **Interfaces:**
 - Consumes: `TrainingSchema.container(url:)`, `SyncEngine`, `GarminClient`, `TokenProvider`, `ActivityTypeKey.isRun`.
 - Produces:
-  - Target de app `trAIning` (bundle id `dev.aglv.training`), iOS 26, depende dos produtos `Storage`, `Sync`, `GarminAPI`, `TrainingCore`, `WorkoutAnalysis`, `Reports`; test target `AppTests`.
+  - Target de app `trAIning` (bundle id `dev.aglv.training`), iOS 26, depende dos produtos `Storage`, `Sync`, `GarminAPI`, `LoopCore`, `WorkoutAnalysis`, `Reports`; test target `AppTests`.
   - `@MainActor @Observable final class AppModel { container: ModelContainer; syncStatus: SyncStatus; func syncNow() async; func cancelSync() }` — store em `Application Support/store.sqlite`; sync ao abrir o app (cancelado quando o app vai para background).
   - `protocol APIKeyStore: Sendable { func read() throws -> String?; func save(_ key: String) throws; func delete() throws }` com `KeychainKeyStore` (sem `kSecAttrSynchronizable`). Em DEBUG, se a variável de ambiente `TRAINING_API_KEY` existir e o Keychain estiver vazio, salva no Keychain.
   - `struct Logo: View { var showsTagline: Bool }`, `struct AIIcon: View { var size: CGFloat }`.

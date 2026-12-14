@@ -46,7 +46,7 @@ Versão atual: `1.98.0` (ver [Versão](#versão)).
 | --- | --- |
 | `App/` | App SwiftUI (iPhone e iPad): telas, modelos de tela, conta, ajustes e integrações |
 | `Widgets/`, `Shared/` | Widgets da tela inicial e da tela bloqueada, e os tipos que eles dividem com o app |
-| `Packages/TrainingKit/` | Pacote Swift com a lógica, testável sem o app (módulos abaixo) |
+| `Packages/LoopKit/` | Pacote Swift com a lógica, testável sem o app (módulos abaixo) |
 | `Watchface/` | Mostrador Connect IQ para o Forerunner 965 ([README](Watchface/README.md)) |
 | `ForcaApp/` | App Connect IQ de força ao vivo para o Forerunner 965 e o Venu 3 ([README](ForcaApp/README.md)) |
 | `TreinoField/` | Campo de dados Connect IQ "Treino" para a corrida do Forerunner 965 ([README](TreinoField/README.md)) |
@@ -55,17 +55,17 @@ Versão atual: `1.98.0` (ver [Versão](#versão)).
 | `docs/superpowers/` | Specs e planos de design das primeiras versões |
 | `scripts/` | `dev-run.sh` (simulador), `release.sh` (versão e `versao.json`), `auto_install.py` (reinstalação automática), `gerar-ipa.sh` (`.ipa` sem assinatura para sideload), `garmin-catalog.py` (catálogo de força a partir da lista da Garmin) e `exercise-media.py` (imagens e passos dos exercícios de força em `App/Strength/Media`) |
 | `project.yml` | Projeto do Xcode, gerado pelo XcodeGen. O `.xcodeproj` não fica no git |
-| `CLAUDE.md` | Comandos, convenções e cuidados para agentes, na raiz e em `App/`, `Packages/TrainingKit/`, `server/`, `Watchface/`, `ForcaApp/` e `TreinoField/` |
+| `CLAUDE.md` | Comandos, convenções e cuidados para agentes, na raiz e em `App/`, `Packages/LoopKit/`, `server/`, `Watchface/`, `ForcaApp/` e `TreinoField/` |
 
-| Módulo do `TrainingKit` | Papel |
+| Módulo do `LoopKit` | Papel |
 | --- | --- |
 | `GarminAPI`, `FITReader`, `HealthImport` | Leitura do Garmin Connect, dos arquivos `.FIT` e do Apple Saúde |
 | `Sync`, `Storage` | Sync incremental e persistência em SwiftData |
-| `TrainingCore`, `Metrics`, `WorkoutAnalysis`, `Projections` | Prontidão, carga, zonas, nota do treino, previsões e projeções |
+| `LoopCore`, `Metrics`, `WorkoutAnalysis`, `Projections` | Prontidão, carga, zonas, nota do treino, previsões e projeções |
 | `Insights`, `Narrative`, `Reports` | Leituras em texto, relatório da semana e avisos |
 | `MFIT` | Treinos de força do MFIT Personal |
 | `RemoteSync` | Cliente da API do servidor: conta, registros, Garmin e relógio |
-| `trainingctl` | CLI que roda o sync e reprocessa um `store.sqlite` fora do app |
+| `loopctl` | CLI que roda o sync e reprocessa um `store.sqlite` fora do app |
 
 ## Como os dados andam
 
@@ -189,7 +189,7 @@ scripts/dev-run.sh --reset-data  # copia o snapshot de novo
 
 ```bash
 scripts/dev-run.sh --test                       # app, com snapshots das telas
-swift test --package-path Packages/TrainingKit  # TrainingKit
+swift test --package-path Packages/LoopKit  # LoopKit
 npm --prefix server ci
 npm --prefix server test                        # servidor, contra PGlite, sem rede
 npm --prefix server run typecheck
@@ -220,7 +220,7 @@ Um Vercel Cron chama `/api/cron/garmin-catalog` no dia 1 de cada mês, às 9h de
 
 ```bash
 python3 scripts/garmin-catalog.py   # baixa a lista, regenera o catálogo do app e o retrato, e mostra o que mudou
-cd Packages/TrainingKit && WRITE_FIXTURES=1 swift test --filter StrengthCatalogFixtureTests
+cd Packages/LoopKit && WRITE_FIXTURES=1 swift test --filter StrengthCatalogFixtureTests
 ```
 
 Revise a classificação dos novos (correções em `scripts/garmin-catalog-overrides.json`), faça o commit e o deploy. Depois do deploy, o aviso para.

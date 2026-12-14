@@ -1,7 +1,7 @@
 import Foundation
 import Insights
 import Storage
-import TrainingCore
+import LoopCore
 
 struct IncludedHeatStore {
     var defaults: UserDefaults = AccountScope.current.defaults

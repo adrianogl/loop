@@ -33,7 +33,7 @@ Valem para o treino de corrida do Garmin no dia, nos blocos com alvo de pace (`P
 
 ## Onde fica
 
-- Cálculo: `Packages/TrainingKit/Sources/Insights/DayAdjust*.swift` (função pura: treino, prontidão, previsão, hora, perna pesada → blocos ajustados e motivos). Testes em `InsightsTests/DayAdjustTests.swift`.
+- Cálculo: `Packages/LoopKit/Sources/Insights/DayAdjust*.swift` (função pura: treino, prontidão, previsão, hora, perna pesada → blocos ajustados e motivos). Testes em `InsightsTests/DayAdjustTests.swift`.
 - Calor do treinador: `TrainerHeat` passa a chamar `RunWeather.heatFactor`; constantes antigas saem.
 - Tela: `App/Today/TodayWorkoutCard.swift` mostra cada bloco com a faixa nova e "era …", e a linha de motivos.
 - Aviso da manhã: uma linha depois da prontidão, junto do texto de força.
@@ -41,7 +41,7 @@ Valem para o treino de corrida do Garmin no dia, nos blocos com alvo de pace (`P
 
 ## Abordagens consideradas
 
-- **Função no TrainingKit usada pelo card e pelo aviso** (escolhida): uma conta só, testável sem o app.
+- **Função no LoopKit usada pelo card e pelo aviso** (escolhida): uma conta só, testável sem o app.
 - Calcular na tela: contraria `App/CLAUDE.md` e duplicaria a conta no aviso.
 - Reescrever o treino no relógio: o treino é da assessoria; o app só altera o que criou.
 

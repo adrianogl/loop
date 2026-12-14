@@ -4,7 +4,7 @@ import Observation
 import RemoteSync
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 
 @MainActor @Observable final class StravaModel {
     private typealias C = StravaConstants

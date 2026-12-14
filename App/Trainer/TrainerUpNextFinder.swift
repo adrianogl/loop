@@ -1,5 +1,5 @@
 import Insights
-import TrainingCore
+import LoopCore
 
 enum TrainerUpNextFinder {
     static func find(rows: [TrainerDayRow], today: Day) -> TrainerUpNext? {

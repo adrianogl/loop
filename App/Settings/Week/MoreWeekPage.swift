@@ -1,5 +1,5 @@
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct MoreWeekPage: View {
     @Environment(AppModel.self) private var model

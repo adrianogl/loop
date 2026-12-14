@@ -2,7 +2,7 @@ import Insights
 import Storage
 import SwiftData
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct SidebarRaceCard: View {
     @Environment(\.modelContext) private var context

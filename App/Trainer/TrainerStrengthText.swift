@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 enum TrainerStrengthText {
     static let daysTitle = "Dias de força"

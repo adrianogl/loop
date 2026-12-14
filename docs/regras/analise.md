@@ -4,7 +4,7 @@ Como o app lê um treino feito, a prontidão do dia e o texto que mostra sobre e
 
 Toda mudança em uma regra daqui atualiza este arquivo no mesmo commit.
 
-A análise roda só no app, no pacote `Packages/TrainingKit` (módulos `WorkoutAnalysis`, `Insights`, `Narrative`, `Metrics`).
+A análise roda só no app, no pacote `Packages/LoopKit` (módulos `WorkoutAnalysis`, `Insights`, `Narrative`, `Metrics`).
 
 ## Prontidão do dia
 
@@ -139,7 +139,7 @@ Treino ajustado ao percurso (o envio ao Garmin registrou um percurso, ver "Percu
 
 ## Temperatura
 
-Arquivos: `TrainingCore/RunWeather*.swift`, `WorkoutAnalysis/WeatherBlocks.swift`. Testes: `TrainingCoreTests/RunWeatherTests.swift`, `WorkoutAnalysisTests/WeatherAnalysisTests.swift`.
+Arquivos: `LoopCore/RunWeather*.swift`, `WorkoutAnalysis/WeatherBlocks.swift`. Testes: `LoopCoreTests/RunWeatherTests.swift`, `WorkoutAnalysisTests/WeatherAnalysisTests.swift`.
 
 | Regra | Valor | Constante |
 | --- | --- | --- |

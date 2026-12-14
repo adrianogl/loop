@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 struct StrengthPlanStore: Sendable {
     let url: URL

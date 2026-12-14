@@ -1,7 +1,7 @@
 import Foundation
 import Insights
 import Reports
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 enum TodayOutlookText {

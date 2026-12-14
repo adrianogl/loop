@@ -6,8 +6,8 @@ options:
   createIntermediateGroups: true
   developmentLanguage: pt-BR
 packages:
-  TrainingKit:
-    path: Packages/TrainingKit
+  LoopKit:
+    path: Packages/LoopKit
   ConnectIQ:
     url: https://github.com/garmin/connectiq-companion-app-sdk-ios
     exactVersion: 1.8.0
@@ -37,12 +37,12 @@ targets:
     dependencies:
       - target: TrainingWidgets
         embed: true
-      - package: TrainingKit
+      - package: LoopKit
         products:
           - Storage
           - Sync
           - GarminAPI
-          - TrainingCore
+          - LoopCore
           - FITReader
           - Metrics
           - WorkoutAnalysis

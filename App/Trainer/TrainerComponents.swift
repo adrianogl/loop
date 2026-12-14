@@ -1,7 +1,7 @@
 import Insights
 import Metrics
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct TrainerDayTagView: View {
     let tag: TrainerDayTag

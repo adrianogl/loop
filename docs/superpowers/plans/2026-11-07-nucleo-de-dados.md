@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Pacote Swift `TrainingKit` com cliente da Personal API do Garmin, leitura de `.FIT`, métricas, projeções, persistência SwiftData e sync, todos testados com `swift test` no Mac.
+**Goal:** Pacote Swift `LoopKit` com cliente da Personal API do Garmin, leitura de `.FIT`, métricas, projeções, persistência SwiftData e sync, todos testados com `swift test` no Mac.
 
-**Architecture:** Um Swift Package local em `Packages/TrainingKit` com um target por módulo do design (`TrainingCore`, `GarminAPI`, `FITReader`, `Metrics`, `Projections`, `Storage`, `Sync`). Tudo puro e testável sem UI; o app (plano 2) só consome. Rede atrás de um protocolo de transporte para os testes usarem respostas gravadas sintéticas.
+**Architecture:** Um Swift Package local em `Packages/LoopKit` com um target por módulo do design (`LoopCore`, `GarminAPI`, `FITReader`, `Metrics`, `Projections`, `Storage`, `Sync`). Tudo puro e testável sem UI; o app (plano 2) só consome. Rede atrás de um protocolo de transporte para os testes usarem respostas gravadas sintéticas.
 
 **Tech Stack:** Swift 6.4, Swift Testing, SwiftData, `garmin/fit-swift-sdk`, `weichsel/ZIPFoundation`.
 
@@ -23,7 +23,7 @@ Planos seguintes (fora deste): 2) App iOS (telas, Narrative/Foundation Models, a
 - O repositório é público: **nenhum dado real** (JSON da API, `.FIT`, chave) entra no git. Fixtures são sintéticas, escritas à mão ou geradas pelo encoder do FIT SDK nos testes.
 - Sem comentários no código (regra do usuário), salvo workaround não óbvio. Tipos e constantes em arquivos próprios.
 - Git: trabalhar na branch `feat/nucleo-de-dados`. Cada commit é mostrado ao usuário (`git status`, `git diff --staged`, mensagem) e só é feito com aprovação explícita. Conventional Commits em minúsculas, sem trailer de co-autoria nem menção a IA.
-- Testes: `swift test --package-path Packages/TrainingKit`.
+- Testes: `swift test --package-path Packages/LoopKit`.
 
 ## Review Focus
 
@@ -38,9 +38,9 @@ Planos seguintes (fora deste): 2) App iOS (telas, Narrative/Foundation Models, a
 ### Task 1: Pacote, `Day` e janelas de datas
 
 **Files:**
-- Create: `.gitignore`, `Packages/TrainingKit/Package.swift`
-- Create: `Packages/TrainingKit/Sources/TrainingCore/Day.swift`, `DateWindows.swift`
-- Test: `Packages/TrainingKit/Tests/TrainingCoreTests/DayTests.swift`
+- Create: `.gitignore`, `Packages/LoopKit/Package.swift`
+- Create: `Packages/LoopKit/Sources/LoopCore/Day.swift`, `DateWindows.swift`
+- Test: `Packages/LoopKit/Tests/LoopCoreTests/DayTests.swift`
 
 **Interfaces:**
 - Produces: `struct Day: Hashable, Comparable, Codable, Sendable` com `init?(iso: String)`, `init(year: Int, month: Int, day: Int)`, `var iso: String`, `func adding(days: Int) -> Day`, `func days(until other: Day) -> Int`, `static func today(in: TimeZone = .current, now: Date = .now) -> Day`, `var weekStart: Day` (segunda-feira); `func windows(from: Day, to: Day, maxDays: Int) -> [ClosedRange<Day>]`.
@@ -51,7 +51,7 @@ Planos seguintes (fora deste): 2) App iOS (telas, Narrative/Foundation Models, a
 
 - [ ] **Step 2: `Package.swift`**
 
-Targets: `TrainingCore`; `GarminAPI` (→ Core); `FITReader` (→ Core, `FITSwiftSDK`, `ZIPFoundation`); `Metrics` (→ Core, FITReader); `Projections` (→ Core); `Storage` (→ Core); `Sync` (→ todos). Um test target por target. Dependências: `https://github.com/garmin/fit-swift-sdk.git` e `https://github.com/weichsel/ZIPFoundation.git`, ambas na última versão estável (`from:`).
+Targets: `LoopCore`; `GarminAPI` (→ Core); `FITReader` (→ Core, `FITSwiftSDK`, `ZIPFoundation`); `Metrics` (→ Core, FITReader); `Projections` (→ Core); `Storage` (→ Core); `Sync` (→ todos). Um test target por target. Dependências: `https://github.com/garmin/fit-swift-sdk.git` e `https://github.com/weichsel/ZIPFoundation.git`, ambas na última versão estável (`from:`).
 
 - [ ] **Step 3: Testes que falham**
 
@@ -75,10 +75,10 @@ Targets: `TrainingCore`; `GarminAPI` (→ Core); `FITReader` (→ Core, `FITSwif
 }
 ```
 
-- [ ] **Step 4: `swift test --package-path Packages/TrainingKit --filter TrainingCoreTests` → FAIL**
+- [ ] **Step 4: `swift test --package-path Packages/LoopKit --filter LoopCoreTests` → FAIL**
 - [ ] **Step 5: Implementar `Day` (calendário gregoriano, sem fuso no valor) e `windows`**
 - [ ] **Step 6: Rodar de novo → PASS**
-- [ ] **Step 7: Commit (com aprovação)** — `chore: cria pacote TrainingKit e tipo Day`
+- [ ] **Step 7: Commit (com aprovação)** — `chore: cria pacote LoopKit e tipo Day`
 
 ---
 
@@ -479,11 +479,11 @@ let b = HRVBaseline(lowUpper: 38, balancedLow: 41, balancedUpper: 53)
 ### Task 12: Verificação ponta a ponta com a conta real (local, sem commit de dados)
 
 **Files:**
-- Create: `Packages/TrainingKit/Sources/trainingctl/main.swift` (executável de linha de comando, só desenvolvimento)
+- Create: `Packages/LoopKit/Sources/loopctl/main.swift` (executável de linha de comando, só desenvolvimento)
 
 **Interfaces:**
 - Consumes: `GarminClient`, `SyncEngine`, `TrainingSchema`.
-- Produces: `swift run --package-path Packages/TrainingKit trainingctl sync --store <caminho>` e `trainingctl report --store <caminho>`; lê a chave de `~/.config/garmin/connect-personal-api-key`.
+- Produces: `swift run --package-path Packages/LoopKit loopctl sync --store <caminho>` e `loopctl report --store <caminho>`; lê a chave de `~/.config/garmin/connect-personal-api-key`.
 
 - [ ] **Step 1: Implementar o executável.** `report` imprime: total de dias e atividades, prontidão de hoje, VO2max suavizado atual, fitness/fadiga/forma de hoje, A:C, previsões 5/10/21/42, durabilidade e força em subida mais recentes.
 - [ ] **Step 2: Rodar a primeira carga** com `--store ~/Code/pessoal/training/garmin-data/store.sqlite` (pasta coberta pelo `.gitignore`). Esperado: termina sem 400/429 não tratado.

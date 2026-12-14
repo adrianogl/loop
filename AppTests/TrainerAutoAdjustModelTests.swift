@@ -4,7 +4,7 @@ import RemoteSync
 import Storage
 import SwiftData
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 private final class AutoAdjustClock: @unchecked Sendable {

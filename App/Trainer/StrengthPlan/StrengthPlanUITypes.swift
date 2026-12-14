@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 enum StrengthPlanValidityMode: String, CaseIterable, Hashable {
     case untilRace, weeks, untilDate

@@ -3,7 +3,7 @@ import Insights
 import RemoteSync
 import Storage
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 struct StrengthPlanStoreTests {

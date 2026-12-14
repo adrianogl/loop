@@ -1,7 +1,7 @@
 import FITReader
 import Foundation
 import Storage
-import TrainingCore
+import LoopCore
 
 enum WorkoutDetailFixtures {
     static let base = Date(timeIntervalSince1970: 1_793_000_000)

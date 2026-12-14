@@ -1,6 +1,6 @@
 import Insights
 import SwiftUI
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 struct TrainerNewPlanView: View {

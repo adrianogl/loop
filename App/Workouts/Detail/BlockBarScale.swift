@@ -1,4 +1,4 @@
-import TrainingCore
+import LoopCore
 import FITReader
 import Foundation
 import WorkoutAnalysis

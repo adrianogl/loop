@@ -5,7 +5,7 @@ import Observation
 import Reports
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 
 @MainActor @Observable final class NextRaceModel {
     typealias C = RacesConstants

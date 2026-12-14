@@ -2,7 +2,7 @@ import GarminAPI
 import Insights
 import MFIT
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct TodayStrengthCard<Label: View>: View {
     @Environment(AppModel.self) private var app

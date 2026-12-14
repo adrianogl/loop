@@ -1,7 +1,7 @@
 import GarminAPI
 import Storage
 import SwiftUI
-import TrainingCore
+import LoopCore
 import UniformTypeIdentifiers
 
 struct RaceEditorSheet: View {

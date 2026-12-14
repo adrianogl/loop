@@ -7,7 +7,7 @@ import Observation
 import os
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 @MainActor @Observable final class RaceListModel {

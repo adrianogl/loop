@@ -3,7 +3,7 @@ import Insights
 import Observation
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 
 @MainActor @Observable final class MetricDetailModel {
     typealias C = EvolutionConstants

@@ -1,7 +1,7 @@
 import Charts
 import Metrics
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct RaceBlockCard: View {
     let block: [BlockWeek]

@@ -1,5 +1,5 @@
 import Insights
-import TrainingCore
+import LoopCore
 
 extension TrainerModel {
     var upNext: TrainerUpNext? {

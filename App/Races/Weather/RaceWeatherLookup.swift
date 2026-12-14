@@ -2,7 +2,7 @@ import MapKit
 import FITReader
 import Foundation
 import Metrics
-import TrainingCore
+import LoopCore
 
 enum RaceWeatherLookup {
     private typealias C = RaceWeatherConstants

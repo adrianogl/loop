@@ -1,7 +1,7 @@
 import Foundation
 import Insights
 import Metrics
-import TrainingCore
+import LoopCore
 
 enum CourseText {
     static let title = "Percursos"

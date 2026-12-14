@@ -34,7 +34,7 @@ exercise_type_SIDE_PLANK=Prancha lateral
 """)
 
 
-GENERATED = Path(__file__).resolve().parent.parent / "Packages/TrainingKit/Sources/Insights/GarminStrengthCatalogData.swift"
+GENERATED = Path(__file__).resolve().parent.parent / "Packages/LoopKit/Sources/Insights/GarminStrengthCatalogData.swift"
 
 
 class GeneratedCatalogNamesTests(unittest.TestCase):

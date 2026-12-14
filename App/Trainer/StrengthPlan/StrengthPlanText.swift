@@ -1,6 +1,6 @@
 import Foundation
 import Insights
-import TrainingCore
+import LoopCore
 
 enum StrengthPlanText {
     static let newTitle = "Novo plano de força"

@@ -2,7 +2,7 @@ import Foundation
 import GarminAPI
 import Insights
 import Storage
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 enum WorkoutListModel {

@@ -1,5 +1,5 @@
 import Foundation
-import TrainingCore
+import LoopCore
 
 enum RaceTargetBuilder {
     static func prediction(today: Double?, raceDay: Double?) -> Double? {

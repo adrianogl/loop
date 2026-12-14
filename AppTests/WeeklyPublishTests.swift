@@ -2,7 +2,7 @@ import Foundation
 import Insights
 import RemoteSync
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 @Suite struct WeeklyPublishTests {

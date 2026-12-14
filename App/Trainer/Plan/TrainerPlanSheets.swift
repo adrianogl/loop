@@ -1,5 +1,5 @@
 import Insights
-import TrainingCore
+import LoopCore
 import SwiftUI
 
 struct TrainerPlanSheetContent: View {

@@ -2,7 +2,7 @@ import Insights
 import Storage
 import SwiftData
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct TrainerWeekSummary: View {
     let group: TrainerWeekGroup

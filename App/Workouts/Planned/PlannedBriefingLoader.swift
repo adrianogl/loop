@@ -5,7 +5,7 @@ import Insights
 import Metrics
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 enum PlannedBriefingLoader {

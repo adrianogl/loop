@@ -1,6 +1,6 @@
 import Foundation
 import GarminAPI
-import TrainingCore
+import LoopCore
 
 actor GarminRaceEventCache {
     static let shared = GarminRaceEventCache()

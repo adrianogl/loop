@@ -1,7 +1,7 @@
 import Storage
 import SwiftData
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct GoalEditorView: View {
     let goalId: UUID?

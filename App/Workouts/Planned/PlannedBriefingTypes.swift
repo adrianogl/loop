@@ -1,7 +1,7 @@
 import Foundation
 import GarminAPI
 import Insights
-import TrainingCore
+import LoopCore
 
 enum PlannedKind: Equatable {
     case long, intervals, tempo, easy

@@ -4,7 +4,7 @@ O que o treinador beta monta e como ajusta o plano. As regras de leitura dos tre
 
 Toda mudança em uma regra daqui atualiza este arquivo no mesmo commit.
 
-Constantes: `Packages/TrainingKit/Sources/Insights/TrainerEngine*Constants.swift`. Testes: `Packages/TrainingKit/Tests/InsightsTests/Trainer*Tests.swift`.
+Constantes: `Packages/LoopKit/Sources/Insights/TrainerEngine*Constants.swift`. Testes: `Packages/LoopKit/Tests/InsightsTests/Trainer*Tests.swift`.
 
 ## Princípios
 

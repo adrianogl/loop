@@ -3,7 +3,7 @@ import Insights
 import Metrics
 import Storage
 import SwiftData
-import TrainingCore
+import LoopCore
 
 typealias RaceAnswer = (Int64, ModelContext) throws -> Void
 

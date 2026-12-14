@@ -4,7 +4,7 @@ import Insights
 import MFIT
 import SwiftUI
 import Testing
-import TrainingCore
+import LoopCore
 @testable import loop
 
 @Suite struct TrainerStrengthContextTests {

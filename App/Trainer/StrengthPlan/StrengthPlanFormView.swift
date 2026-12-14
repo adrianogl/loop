@@ -1,6 +1,6 @@
 import Insights
 import SwiftUI
-import TrainingCore
+import LoopCore
 
 struct StrengthPlanFormView: View {
     @Environment(\.dismiss) private var dismiss

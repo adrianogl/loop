@@ -10,7 +10,7 @@ import RemoteSync
 import Storage
 import Sync
 import SwiftData
-import TrainingCore
+import LoopCore
 import WorkoutAnalysis
 
 @MainActor @Observable final class AppModel {

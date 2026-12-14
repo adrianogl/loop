@@ -1,6 +1,6 @@
 import Foundation
 import MFIT
-import TrainingCore
+import LoopCore
 
 extension AppModel {
     func installWatchNoticeHandlers() {
