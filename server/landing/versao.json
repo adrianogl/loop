@@ -1,11 +1,39 @@
 {
-  "versao": "1.97.0",
-  "build": 154,
-  "versao_app": "1.97.0",
+  "versao": "1.98.0",
+  "build": 155,
+  "versao_app": "1.98.0",
   "notas": [
-    "Mostra o tempo estimado de cada etapa do treino"
+    "Mostra o tempo de cada etapa no Hoje, no Próximo treino, na Semana e nos e-mails",
+    "Separa Perguntar e Pedir mudança no campo do Ajustar plano",
+    "Completa a paleta pela proporção áurea"
   ],
   "historico": [
+    {
+      "versao": "1.98.0",
+      "notas": [
+        "Mostra o tempo de cada etapa no Hoje, no Próximo treino, na Semana e nos e-mails",
+        "Separa Perguntar e Pedir mudança no campo do Ajustar plano",
+        "Completa a paleta pela proporção áurea"
+      ],
+      "novidades": [
+        {
+          "titulo": "Tempo de cada etapa nos cards",
+          "detalhe": "O card do Hoje e o Próximo treino listam as etapas com o tempo de cada uma. Na Semana, os treinos com séries ganham uma linha com esses tempos, e os e-mails da semana e de mudança no plano também mostram o tempo de cada etapa.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Perguntar ou pedir mudança",
+          "detalhe": "O campo \"Outra coisa?\" tem dois botões. Perguntar abre a conversa com o treinador, com ou sem texto, e Pedir mudança monta a proposta com o antes e o depois, sem depender do ponto de interrogação.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Cores mais legíveis",
+          "detalhe": "O texto das zonas 2, 3 e 4 no tema claro ganha mais contraste, e o recorde de força usa o mesmo dourado dos recordes de corrida.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-14"
+    },
     {
       "versao": "1.97.0",
       "notas": [
@@ -131,33 +159,23 @@
         }
       ],
       "data": "2026-12-13"
-    },
-    {
-      "versao": "1.93.0",
-      "notas": [
-        "Reorganiza a tela Ajustar plano por dia e por grupo de ação",
-        "Dourado do recorde mais vivo e separado do âmbar de atenção"
-      ],
-      "novidades": [
-        {
-          "titulo": "Ajustar plano mais claro",
-          "detalhe": "A tela começa pelo dia, numa faixa da semana, e as ações ficam em três grupos com uma frase do que cada uma faz. O texto livre e as perguntas ao treinador vão para o campo do fim, e no iPad a folha encolhe até o conteúdo.",
-          "onde": "treinos"
-        },
-        {
-          "titulo": "Recorde mais dourado",
-          "detalhe": "O dourado do recorde ficou mais amarelo e mais vivo, para não se confundir com o âmbar dos avisos de atenção.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-13"
     }
   ],
   "novidades": [
     {
-      "titulo": "Tempo de cada etapa",
-      "detalhe": "Cada etapa do treino mostra quanto tempo deve levar, calculado pela distância e pela faixa de pace. Nas séries, o tempo é de cada repetição.",
-      "onde": "treinador"
+      "titulo": "Tempo de cada etapa nos cards",
+      "detalhe": "O card do Hoje e o Próximo treino listam as etapas com o tempo de cada uma. Na Semana, os treinos com séries ganham uma linha com esses tempos, e os e-mails da semana e de mudança no plano também mostram o tempo de cada etapa.",
+      "onde": "treinos"
+    },
+    {
+      "titulo": "Perguntar ou pedir mudança",
+      "detalhe": "O campo \"Outra coisa?\" tem dois botões. Perguntar abre a conversa com o treinador, com ou sem texto, e Pedir mudança monta a proposta com o antes e o depois, sem depender do ponto de interrogação.",
+      "onde": "treinos"
+    },
+    {
+      "titulo": "Cores mais legíveis",
+      "detalhe": "O texto das zonas 2, 3 e 4 no tema claro ganha mais contraste, e o recorde de força usa o mesmo dourado dos recordes de corrida.",
+      "onde": "hoje"
     }
   ],
   "loop": {
