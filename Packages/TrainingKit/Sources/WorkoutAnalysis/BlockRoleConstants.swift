@@ -1,5 +1,5 @@
 enum BlockRoleConstants {
-    static let stridesMaxMeters = 100.0
+    static let shortRepMaxMeters = 200.0
     static let minorShareOfLongest = 0.25
     static let mainOnTargetShare = 0.9
     static let heartRateMinimumSeconds = 90.0

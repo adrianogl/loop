@@ -295,6 +295,38 @@ private func item(_ score: WorkoutScore?, _ part: ScorePart) -> ScoreItem? {
         #expect(blockTarget(blocks)?.total == 1)
         #expect(blockTarget(blocks)?.onTarget == 1)
     }
+
+    private let longEasyStep = PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: 16000), target: .speed(low: 3.0, high: 3.3))
+
+    private func fastFinish(finishStatus: BlockStatus) -> [WorkoutBlock] {
+        let finish = PrescribedStep(index: 1, intensity: .active, duration: .distance(meters: 2000), target: .speed(low: 3.6, high: 3.8))
+        return [
+            block(.active, step: longEasyStep, status: .inTarget, seconds: 5100, distance: 16000, heartRate: 145),
+            block(.active, step: finish, status: finishStatus, seconds: 600, distance: 2000, heartRate: 160),
+        ]
+    }
+
+    @Test func fastFinishCountsInExecution() {
+        let onTarget = scoreWorkout(blocks: fastFinish(finishStatus: .inTarget), zones: zones, previous: [])
+        let offTarget = scoreWorkout(blocks: fastFinish(finishStatus: .slower), zones: zones, previous: [])
+
+        #expect(item(onTarget, .execution)?.points == 50)
+        #expect((item(offTarget, .execution)?.points ?? 50) < 50)
+        #expect(blockTarget(fastFinish(finishStatus: .slower))?.total == 2)
+    }
+
+    @Test func progressiveStepsCountInExecution() {
+        var blocks = [block(.active, step: longEasyStep, status: .inTarget, seconds: 5100, distance: 16000, heartRate: 145)]
+        for index in 1...4 {
+            let high = 3.3 + 0.1 * Double(index)
+            let step = PrescribedStep(index: index, intensity: .active, duration: .distance(meters: 1000), target: .speed(low: high - 0.1, high: high))
+            blocks.append(block(.active, step: step, status: .slower, seconds: 300, distance: 1000, heartRate: 160))
+        }
+        let score = scoreWorkout(blocks: blocks, zones: zones, previous: [])
+
+        #expect(blockTarget(blocks)?.total == 5)
+        #expect((item(score, .execution)?.points ?? 50) < 50)
+    }
 }
 
 @Suite struct BlockRoleTimedTests {

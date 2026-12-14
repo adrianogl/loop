@@ -23,13 +23,20 @@ private func sizeUnknown(_ block: WorkoutBlock) -> Bool {
 
 func minorBlockIndices(_ blocks: [WorkoutBlock]) -> Set<Int> {
     let active = blocks.indices.filter { blocks[$0].kind == .active }
-    let longest = active.map { plannedMeters(blocks[$0]) }.max() ?? 0
+    guard let longestIndex = active.max(by: { plannedMeters(blocks[$0]) < plannedMeters(blocks[$1]) }) else { return [] }
+    let longest = plannedMeters(blocks[longestIndex])
     let minor = active.filter { index in
         if sizeUnknown(blocks[index]) { return false }
         let meters = plannedMeters(blocks[index])
-        return meters <= C.stridesMaxMeters || meters < longest * C.minorShareOfLongest
+        if meters <= C.shortRepMaxMeters { return true }
+        return meters < longest * C.minorShareOfLongest && !isFaster(blocks[index], than: blocks[longestIndex])
     }
     return minor.count == active.count ? [] : Set(minor)
+}
+
+private func isFaster(_ block: WorkoutBlock, than other: WorkoutBlock) -> Bool {
+    guard case let .speed(_, high)? = block.prescribed?.target, case let .speed(_, otherHigh)? = other.prescribed?.target else { return false }
+    return high > otherHigh
 }
 
 public func blockTarget(_ blocks: [WorkoutBlock]) -> BlockTarget? {

@@ -267,7 +267,7 @@ Cada bloco pesa pelo papel que tem no treino (`WorkoutAnalysis/BlockRole.swift`)
 
 | Regra | Valor | Onde |
 | --- | --- | --- |
-| Bloco curto | ativo de até 100 m (strides) ou com menos de 25% da distância do maior bloco ativo (acelerações de 50 m, os 200 m depois de tiros de 1 km; o 1 km de um limiar 3 + 2 + 1 km continua principal). Se todos os blocos são curtos, todos contam como principais | `minorBlockIndices`, `stridesMaxMeters`, `minorShareOfLongest` |
+| Bloco curto | ativo de até 200 m (strides, acelerações, fechamento de 200 m) ou com menos de 25% da distância do maior bloco ativo e alvo de pace não mais rápido que o dele. Bloco mais rápido que o maior é o estímulo do treino e conta como principal: os 2 km finais do longão com final forte, os passos de 1 km do progressivo. O 1 km de um limiar 3 + 2 + 1 km passa de 25% e também é principal. Se todos os blocos são curtos, todos contam como principais | `minorBlockIndices`, `shortRepMaxMeters`, `minorShareOfLongest` |
 | Execução | só os blocos principais, pesados pelo tempo. Bloco curto feito fica de fora; bloco curto não feito conta, para o treino interrompido não sair com nota cheia | `executionItem` |
 | Mais rápido que o alvo | até 3% mais rápido que o limite rápido conta como no alvo. Acima disso, o crédito cai em linha reta até 0 com 10% mais rápido | `fasterCredit`, `fasterTolerance`, `fasterZeroCredit` |
 | Intenção | aquecimento e desaquecimento pesam metade do tempo deles. Bloco ativo com menos de 90 s sai, porque a FC não sobe a tempo; ele é julgado só pelo pace | `easyPartsWeight`, `heartRateMinimumSeconds` |
@@ -294,7 +294,7 @@ A nota só aparece quando o treino tem tudo o que pode ter (`ScoreReadiness`): o
 
 Quando falta alguma parte (sem prescrição, sem FC, sem zonas ou sem treino igual para comparar), a nota é calculada com as partes que existem e vai no máximo a 95 (`incompleteScoreCap`). Só treino com as três partes chega a 100.
 
-A versão da nota está em `AnalysisConstants.scoreVersion` (6, desde o peso dos blocos pelo papel no treino). A chave guardada inclui o ajuste do clima de cada treino, então a nota é refeita quando o clima chega. Também inclui o calor que já estava no alvo do relógio, então a nota é refeita quando o registro do envio chega por sync. Testes: `WorkoutScoreTests.swift`, `RaceScoreTests.swift`, `ComparisonTests.swift`, `RaceDetectionTests.swift` (`RaceIndexTests`) e, no app, `ComparisonSelectionTests.swift`.
+A versão da nota está em `AnalysisConstants.scoreVersion` (7, desde o bloco mais rápido que o maior contar como principal). A chave guardada inclui o ajuste do clima de cada treino, então a nota é refeita quando o clima chega. Também inclui o calor que já estava no alvo do relógio, então a nota é refeita quando o registro do envio chega por sync. Testes: `WorkoutScoreTests.swift`, `RaceScoreTests.swift`, `ComparisonTests.swift`, `RaceDetectionTests.swift` (`RaceIndexTests`) e, no app, `ComparisonSelectionTests.swift`.
 
 ## Análise detalhada
 
