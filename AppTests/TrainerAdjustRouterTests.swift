@@ -124,6 +124,26 @@ import TrainingCore
         #expect(proposal.scope == "até 19 dez")
     }
 
+    @Test func recloseProposalShowsEveryDayWithItsReason() {
+        let before = Self.plan((0..<12).map { Self.workout($0) })
+        let reasoned = Self.today.adding(days: 2)
+        let change = TrainerChange(kind: .changed, day: reasoned, title: "Rodagem", reason: "A semana segura o volume.")
+        let version = TrainerVersion(number: 1, createdAt: .now, trigger: .weekEnded(5), summary: "Fechamento da semana 5 refeito.", changes: [change])
+        let after = Self.plan((0..<12).map { Self.workout($0, meters: 6_000) }, versions: [version])
+
+        let proposal = TrainerAdjustRouter.proposal(
+            action: .reclose(5), before: before, after: after, today: Self.today, fallback: "x", choosesDays: true
+        )
+
+        #expect(proposal.choosesDays)
+        #expect(proposal.rows.count == 12)
+        #expect(proposal.hiddenRows == 0)
+        #expect(proposal.summary == "Fechamento da semana 5 refeito. \(TrainerAdjustText.chooseDays)")
+        #expect(proposal.rows.first { $0.day == reasoned }?.reason == "A semana segura o volume.")
+        #expect(proposal.rows.first { $0.day == Self.today }?.reason == nil)
+        #expect(TrainerAdjustText.applyCount(2, of: 3) == "Aplicar 2 de 3")
+    }
+
     @Test func proposalWithoutChangesSaysSoAndThisWeekScope() {
         let unchanged = TrainerAdjustRouter.proposal(action: .lightWeek(Self.today), before: Self.weekPlan, after: Self.weekPlan, today: Self.today, fallback: "x")
         #expect(unchanged.summary == TrainerAdjustText.noChange)

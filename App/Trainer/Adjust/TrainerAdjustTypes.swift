@@ -83,6 +83,7 @@ struct TrainerAdjustRow: Equatable, Identifiable {
     let label: String
     let before: TrainerAdjustCell
     let after: TrainerAdjustCell
+    var reason: String? = nil
 
     var id: String { day.iso }
 }
@@ -95,6 +96,7 @@ struct TrainerAdjustProposal: Equatable {
     let hiddenRows: Int
     let warning: TrainerSwapWarning?
     var note: String? = nil
+    var choosesDays = false
 }
 
 struct TrainerAdjustEditTarget: Identifiable, Equatable {

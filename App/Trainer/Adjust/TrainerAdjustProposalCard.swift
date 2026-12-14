@@ -1,8 +1,10 @@
 import SwiftUI
+import TrainingCore
 
 struct TrainerAdjustProposalCard: View {
     let proposal: TrainerAdjustProposal
     let showsWatchNote: Bool
+    var keptDays: Binding<Set<Day>>? = nil
 
     private typealias T = TrainerAdjustText
     private typealias C = TrainerAdjustConstants
@@ -18,7 +20,9 @@ struct TrainerAdjustProposalCard: View {
             }
             Text(proposal.summary).font(.subheadline).foregroundStyle(BrandColors.text)
                 .fixedSize(horizontal: false, vertical: true)
-            if !proposal.rows.isEmpty {
+            if proposal.choosesDays, let keptDays {
+                TrainerAdjustDayChoices(rows: proposal.rows, keptDays: keptDays)
+            } else if !proposal.rows.isEmpty {
                 VStack(spacing: 0) {
                     line(label: "", before: Text(T.before), after: Text(T.after), divider: false)
                         .font(.footnote)

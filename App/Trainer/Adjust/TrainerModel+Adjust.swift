@@ -90,7 +90,7 @@ extension TrainerModel {
         )
     }
 
-    func apply(_ proposal: TrainerAdjustProposal) async {
+    func apply(_ proposal: TrainerAdjustProposal, keeping: Set<Day> = []) async {
         switch proposal.action {
         case .request(let request): await self.request(request)
         case .lightWeek(let start): await toggleLightWeek(start)
@@ -99,7 +99,7 @@ extension TrainerModel {
         case .restoreLong(let postpone): saveLongPostpone(postpone, restore: true)
         case .moveWorkout(let from, let to): saveMove(from: from, to: to)
         case .undoMove(let move): saveUndoMove(move)
-        case .reclose: await saveReclose()
+        case .reclose: await saveReclose(keeping: keeping)
         }
     }
 }

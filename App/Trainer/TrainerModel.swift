@@ -844,16 +844,16 @@ import TrainingCore
         history = await loadHistory()
         guard plan == current, let after = TrainerEngine.reclose(current, history: history, today: currentDay, now: .now) else { return nil }
         return TrainerAdjustRouter.proposal(
-            action: .reclose(week.index), before: current, after: after, today: currentDay, fallback: TrainerAdjustText.recloseButton
+            action: .reclose(week.index), before: current, after: after, today: currentDay, fallback: TrainerAdjustText.recloseButton, choosesDays: true
         )
     }
 
-    func saveReclose() async {
+    func saveReclose(keeping: Set<Day>) async {
         guard let current = plan else { return }
         isWorking = true
         defer { isWorking = false }
         history = await loadHistory()
-        guard plan == current, let next = TrainerEngine.reclose(current, history: history, today: currentDay, now: .now),
+        guard plan == current, let next = TrainerEngine.reclose(current, history: history, today: currentDay, now: .now, keeping: keeping),
               let created = next.versions.last else { return }
         persist(next)
         recordPlanChange(from: current, kind: .adjustPlan)

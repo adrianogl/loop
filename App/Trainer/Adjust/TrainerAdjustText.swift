@@ -34,6 +34,13 @@ enum TrainerAdjustText {
     static let thisWeek = "só esta semana"
     static let recloseButton = "Refazer fechamento"
     static let noReclose = "O fechamento refeito não muda nenhum treino."
+    static let chooseDays = "Escolha o que entra em cada dia."
+    static let acceptDay = "Aceitar"
+    static let keepDay = "Manter o atual"
+
+    static func applyCount(_ accepted: Int, of total: Int) -> String {
+        "Aplicar \(accepted) de \(total)"
+    }
 
     static func recloseNotice(_ index: Int) -> String {
         "A semana \(index) fechou antes da última corrida. Refazer o fechamento analisa a semana inteira de novo e replaneja a próxima."

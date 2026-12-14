@@ -27,7 +27,7 @@ extension TrainerEngine {
         }
     }
 
-    public static func reclose(_ plan: TrainerPlan, history: TrainerHistory, today: Day, now: Date) -> TrainerPlan? {
+    public static func reclose(_ plan: TrainerPlan, history: TrainerHistory, today: Day, now: Date, keeping: Set<Day> = []) -> TrainerPlan? {
         guard let week = reclosableWeek(plan, today: today) else { return nil }
         let closure = plan.versions.last { $0.trigger == .weekEnded(week.index) }
         let next = week.start.adding(days: C.daysPerWeek)
@@ -45,6 +45,15 @@ extension TrainerEngine {
         var result = adjust(restored, history: history, today: today, now: now, trigger: .weekEnded(week.index))
         guard result.versions.count > plan.versions.count, let last = result.versions.indices.last else { return nil }
         result.versions[last].summary = [T.weekReclosed(week.index), result.versions[last].summary].joined(separator: " ")
+        for day in keeping {
+            result.workouts.removeAll { $0.day == day }
+            if var kept = plan.workouts.first(where: { $0.day == day }) {
+                kept.edited = true
+                result.workouts.append(kept)
+            }
+            result.versions[last].changes.removeAll { $0.day == day }
+        }
+        result.workouts.sort { $0.day < $1.day }
         return result
     }
 }

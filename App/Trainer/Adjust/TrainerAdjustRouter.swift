@@ -71,17 +71,25 @@ enum TrainerAdjustRouter {
 
     static func proposal(
         action: TrainerAdjustAction, before: TrainerPlan, after: TrainerPlan, today: Day, fallback: String, warning: TrainerSwapWarning? = nil,
-        rowsFrom: Day? = nil
+        rowsFrom: Day? = nil, choosesDays: Bool = false
     ) -> TrainerAdjustProposal {
         let all = rows(before: before.workouts, after: after.workouts, from: min(rowsFrom ?? today, today))
-        let created = after.versions.count > before.versions.count ? after.versions.last?.summary : nil
+        let created = after.versions.count > before.versions.count ? after.versions.last : nil
+        let limit = choosesDays ? all.count : C.rowLimit
+        let summary = all.isEmpty ? TrainerAdjustText.noChange : created?.summary ?? fallback
         return TrainerAdjustProposal(
             action: action,
-            summary: all.isEmpty ? TrainerAdjustText.noChange : created ?? fallback,
+            summary: choosesDays && !all.isEmpty ? "\(summary) \(TrainerAdjustText.chooseDays)" : summary,
             scope: scope(all, today: today),
-            rows: Array(all.prefix(C.rowLimit)),
-            hiddenRows: max(0, all.count - C.rowLimit),
-            warning: warning
+            rows: all.prefix(limit).map { row in
+                guard choosesDays else { return row }
+                var row = row
+                row.reason = created?.changes.first { $0.day == row.day }?.reason
+                return row
+            },
+            hiddenRows: max(0, all.count - limit),
+            warning: warning,
+            choosesDays: choosesDays
         )
     }
 

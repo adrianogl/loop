@@ -23,6 +23,7 @@ struct TrainerAdjustView: View {
     @State private var previewTask: Task<Void, Never>?
     @State private var moveFrom: Day?
     @State private var moveTo: Day?
+    @State private var keptDays: Set<Day> = []
     @FocusState private var focused: Bool
 
     private typealias T = TrainerAdjustText
@@ -58,7 +59,7 @@ struct TrainerAdjustView: View {
                             }
                         }
                         if let proposal {
-                            TrainerAdjustProposalCard(proposal: proposal, showsWatchNote: showsWatchNote)
+                            TrainerAdjustProposalCard(proposal: proposal, showsWatchNote: showsWatchNote, keptDays: $keptDays)
                             if case .request = proposal.action { period }
                         }
                     }
@@ -74,6 +75,7 @@ struct TrainerAdjustView: View {
                 if let proposal { actions(proposal) }
             }
             .onChange(of: proposal) { _, value in
+                keptDays = []
                 if value != nil { withAnimation { proxy.scrollTo(C.resultAnchor, anchor: .bottom) } }
             }
             .onChange(of: moveFrom) { _, value in
@@ -205,7 +207,7 @@ struct TrainerAdjustView: View {
             Button { apply(proposal) } label: {
                 HStack(spacing: DSSpacing.s2) {
                     if applying || model.isWorking { BrandLoader(size: .mini) }
-                    Text(applying ? T.applying : T.apply)
+                    Text(applying ? T.applying : applyTitle(proposal))
                 }
             }
             .buttonStyle(.ds(.primary))
@@ -398,12 +400,18 @@ struct TrainerAdjustView: View {
         proposal = nil
     }
 
+    private func applyTitle(_ proposal: TrainerAdjustProposal) -> String {
+        let kept = proposal.rows.filter { keptDays.contains($0.day) }.count
+        guard proposal.choosesDays, kept > 0 else { return T.apply }
+        return T.applyCount(proposal.rows.count - kept, of: proposal.rows.count)
+    }
+
     private func apply(_ proposal: TrainerAdjustProposal) {
         guard !applying else { return }
         applying = true
         previewTask?.cancel()
         Task {
-            await model.apply(proposal)
+            await model.apply(proposal, keeping: proposal.choosesDays ? keptDays : [])
             dismiss()
         }
     }

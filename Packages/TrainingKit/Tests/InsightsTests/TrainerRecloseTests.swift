@@ -62,6 +62,29 @@ import WorkoutAnalysis
         #expect(reclosed.versions.last?.closing == TrainerClosingState(original))
     }
 
+    @Test func keptDaysStayAsTheyWereAndTheRestOfTheReclosingApplies() throws {
+        let original = plan()
+        let sunday = monday.adding(days: 6)
+        let closed = TrainerEngine.adjust(original, history: history(original, longPauses: 2, excludeRests: true), today: sunday, now: now, trigger: .weekEnded(1))
+        let fixed = history(original, longPauses: 0, excludeRests: true)
+        let full = try #require(TrainerEngine.reclose(closed, history: fixed, today: sunday, now: now))
+        let changedDays = full.workouts.filter { new in closed.workouts.first { $0.day == new.day } != new }.map(\.day)
+        let kept = try #require(changedDays.first)
+
+        let reclosed = try #require(TrainerEngine.reclose(closed, history: fixed, today: sunday, now: now, keeping: [kept]))
+
+        let before = try #require(closed.workouts.first { $0.day == kept })
+        let after = try #require(reclosed.workouts.first { $0.day == kept })
+        #expect(after.title == before.title && after.totalMeters == before.totalMeters && after.edited)
+        #expect(reclosed.workouts.filter { $0.day == kept }.count == 1)
+        #expect(reclosed.workouts.map(\.day) == reclosed.workouts.map(\.day).sorted())
+        #expect(reclosed.versions.last?.changes.contains { $0.day == kept } == false)
+        #expect(reclosed.heldLongs.isEmpty)
+        for day in changedDays.dropFirst() {
+            #expect(reclosed.workouts.first { $0.day == day } == full.workouts.first { $0.day == day })
+        }
+    }
+
     @Test func recloseWithoutSnapshotDropsTheHoldOfTheNextWeek() throws {
         let original = plan()
         let sunday = monday.adding(days: 6)

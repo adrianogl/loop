@@ -22,6 +22,12 @@ enum TrainerAdjustConstants {
     static let sendSymbol = "arrow.up"
     static let buttonSymbol = "slider.horizontal.3"
     static let selectedSymbol = "checkmark.circle.fill"
+    static let unselectedSymbol = "circle"
+    static let changeSymbol = "arrow.right"
+    static let keptCellOpacity = 0.6
+    static let choiceFillOpacity = 0.14
+    static let choiceBorderOpacity = 0.5
+    static let choiceIconSpacing: CGFloat = 4
     static let dayCellWidth: CGFloat = 108
     static let dayCellHeight: CGFloat = 66
     static let groupMinWidth: CGFloat = 200
