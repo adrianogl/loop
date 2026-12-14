@@ -7,11 +7,13 @@ enum WeeklyPublishText {
 
     static let emailDone = "Resumo no seu e-mail."
     static let nextPublishTitle = "Próxima publicação"
+    static let longWorkout = "o longão"
+    static let lastWorkout = "o treino"
 
     static func nextPublish(_ anchor: WeeklyPublishAnchor, minutes: Int) -> String {
         let full = weekdayFull(anchor.day.isoWeekday)
         guard anchor.isRun else { return "\(full) às \(time(minutes))" }
-        let workout = anchor.isLong ? C.longWorkout : C.lastWorkout
+        let workout = anchor.isLong ? longWorkout : lastWorkout
         if anchor.postponed { return "após \(workout) de \(full)\nou às \(time(minutes)) de \(full)" }
         return "após \(workout) de \(TrainerConstants.weekdayShort[anchor.day.isoWeekday - 1])\nou às \(time(minutes))"
     }

@@ -16,7 +16,7 @@ As cores de estado partem do verde do accent (matiz 76°) e giram pelo ângulo �
 
 No tema escuro, a saturação é 83% e a luminosidade 65%, menos na força, que sobe para 74% porque o texto dela fica sobre o próprio fundo tingido (`strengthGlow`) e precisa manter 4,5:1. No tema claro, as cores usadas em texto descem a luminosidade até o contraste de 4,5:1 com o fundo branco.
 
-Zona usada como texto no tema claro usa `BrandColors.zoneText`: Z2 `#157F24`, Z3 `#5E7614`, Z4 `#8F6711`, com o mesmo matiz e luminosidade reduzida até 4,5:1 sobre `#F3F4F0`. Z1 e Z5 já passam e ficam iguais. Barras, chips de fundo e gráficos seguem `BrandColors.zones`.
+Zona usada como texto usa `BrandColors.zoneText`, com o mesmo matiz e luminosidade ajustada até 4,5:1 sobre o fundo do chip da zona (15% da cor sobre `#F3F4F0` no claro e sobre o card `#181E26` no escuro). No claro: Z1 `#1D5EB1`, Z2 `#147622`, Z3 `#596F13`, Z4 `#866010`, Z5 `#B61E35`. No escuro só a Z5 muda, para `#F1687C`; as outras já passam. Barras, chips de fundo e gráficos seguem `BrandColors.zones`.
 
 Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0D1014`), sidebar (`#151A20`), card (`#181E26`) e tile de ícone (`#222A34`).
 

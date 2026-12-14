@@ -7,8 +7,6 @@ enum WeeklyPublishConstants {
     static let lastDayOffset = 6
     static let firstRunAnchorOffset = 4
     static let saturdayISOWeekday = 6
-    static let longWorkout = "o longão"
-    static let lastWorkout = "o treino"
     static let daysPerWeek = 7
     static let loadDays = 28
     static let publishedWeekKey = "weeklyPublishedWeek"

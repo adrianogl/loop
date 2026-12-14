@@ -50,11 +50,11 @@ enum BrandColors {
         Color(light: 0xC52039, dark: 0xF05C72),
     ]
     static let zoneTexts = [
-        Color(light: 0x2069C5, dark: 0x5C9DF0),
-        Color(light: 0x157F24, dark: 0x5CF071),
-        Color(light: 0x5E7614, dark: 0xC8F05A),
-        Color(light: 0x8F6711, dark: 0xFFC24C),
-        Color(light: 0xC52039, dark: 0xF05C72),
+        Color(light: 0x1D5EB1, dark: 0x5C9DF0),
+        Color(light: 0x147622, dark: 0x5CF071),
+        Color(light: 0x596F13, dark: 0xC8F05A),
+        Color(light: 0x866010, dark: 0xFFC24C),
+        Color(light: 0xB61E35, dark: 0xF1687C),
     ]
 
     static func zoneText(_ number: Int?) -> Color {
