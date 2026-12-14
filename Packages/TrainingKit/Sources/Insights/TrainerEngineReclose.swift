@@ -19,6 +19,15 @@ extension TrainerEngine {
         return week
     }
 
+    public static func hasRunsAfterClosing(_ plan: TrainerPlan, week: TrainerWeek, history: TrainerHistory) -> Bool {
+        guard let closure = plan.versions.last(where: { $0.trigger == .weekEnded(week.index) }) else { return false }
+        let end = week.start.adding(days: C.daysPerWeek)
+        let runs = history.runs.filter { $0.day >= week.start && $0.day < end }
+        if let closed = closure.closing?.runs { return runs.contains { !closed.contains($0.activityId) } }
+        let closedOn = Day.today(now: closure.createdAt)
+        return runs.contains { $0.day > closedOn }
+    }
+
     private static func keepsClosingState(_ trigger: TrainerTrigger, week: TrainerWeek) -> Bool {
         switch trigger {
         case .weekRevisited(let revisited): revisited == week.index
@@ -73,6 +82,12 @@ extension TrainerEngine {
             result.versions[last].changes.removeAll { $0.day == day }
         }
         result.workouts.sort { $0.day < $1.day }
+        let keptWeeks = Set(keeping.map(\.isoWeekStart))
+        let recounted = withPlannedMeters(
+            result.weeks, workouts: result.workouts, structure: result.structure, target: result.target, history: history, today: today,
+            paces: result.paces
+        )
+        result.weeks = zip(result.weeks, recounted).map { keptWeeks.contains($0.start) ? $1 : $0 }
         return result
     }
 

@@ -11,8 +11,9 @@ public struct TrainerClosingState: Codable, Sendable, Equatable {
     public var longStageStreak: Int
     public var longStageMisses: Int
     public var cappedLongs: [String: Double]?
+    public var runs: [Int64]?
 
-    public init(_ plan: TrainerPlan) {
+    public init(_ plan: TrainerPlan, runs: [Int64]? = nil) {
         heldLongs = Dictionary(uniqueKeysWithValues: plan.heldLongs.map { ($0.key.iso, $0.value) })
         skippedLongs = Dictionary(uniqueKeysWithValues: plan.skippedLongs.map { ($0.key.iso, $0.value.iso) })
         earlyLightWeeks = Dictionary(uniqueKeysWithValues: plan.earlyLightWeeks.map { ($0.key.iso, $0.value) })
@@ -22,6 +23,7 @@ public struct TrainerClosingState: Codable, Sendable, Equatable {
         longStageStreak = plan.longStageStreak
         longStageMisses = plan.longStageMisses
         cappedLongs = Dictionary(uniqueKeysWithValues: plan.cappedLongs.map { ($0.key.iso, $0.value) })
+        self.runs = runs
     }
 
     func apply(to plan: inout TrainerPlan) {

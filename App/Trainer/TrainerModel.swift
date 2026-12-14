@@ -831,10 +831,8 @@ import TrainingCore
 
     func reclosableWeek() -> TrainerWeek? {
         guard let plan, let week = TrainerEngine.reclosableWeek(plan, today: currentDay),
-              let closure = plan.versions.last(where: { $0.trigger == .weekEnded(week.index) }) else { return nil }
-        let closedOn = Day.today(now: closure.createdAt)
-        let weekEnd = week.start.adding(days: TrainerAdjustConstants.daysPerWeek)
-        return history.runs.contains { $0.day > closedOn && $0.day < weekEnd } ? week : nil
+              TrainerEngine.hasRunsAfterClosing(plan, week: week, history: history) else { return nil }
+        return week
     }
 
     func recloseProposal() async -> TrainerAdjustProposal? {

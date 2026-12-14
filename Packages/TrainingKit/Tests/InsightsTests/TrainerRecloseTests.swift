@@ -65,7 +65,8 @@ import WorkoutAnalysis
         let secondMonday = monday.adding(days: 7)
         #expect(first.heldLongs.isEmpty)
         #expect(closed.heldLongs[first.weeks[2].start] != nil)
-        #expect(closed.versions.last?.closing == TrainerClosingState(first))
+        let secondWeekRuns = weekRuns(first, start: secondMonday, longPauses: 0, excludeRests: true).map(\.activityId)
+        #expect(closed.versions.last?.closing == TrainerClosingState(first, runs: secondWeekRuns))
 
         let fixed = history(first, longPauses: 0, excludeRests: true, start: secondMonday, previous: previous)
         let week = try #require(TrainerEngine.reclosableWeek(closed, today: sunday))
@@ -76,7 +77,7 @@ import WorkoutAnalysis
         #expect(reclosed.versions.count == closed.versions.count + 1)
         #expect(reclosed.versions.last?.trigger == .weekEnded(2))
         #expect(reclosed.versions.last?.summary.hasPrefix("Fechamento da semana 2 refeito.") == true)
-        #expect(reclosed.versions.last?.closing == TrainerClosingState(first))
+        #expect(reclosed.versions.last?.closing == TrainerClosingState(first, runs: secondWeekRuns))
         let reasons = reclosed.versions.last?.changes.map(\.reason) ?? []
         #expect(!reasons.contains(TrainerEngineText.skeletonFallback))
         #expect(reasons.contains { $0.hasPrefix("O longão de 21/11 não teve pausas além das planejadas.") })
@@ -194,6 +195,112 @@ import WorkoutAnalysis
         var closedWeek = closed
         closedWeek.versions.append(TrainerVersion(number: 98, createdAt: now, trigger: .lightWeek(monday), summary: "", changes: []))
         #expect(TrainerEngine.reclosableWeek(closedWeek, today: sunday) == nil)
+    }
+
+    @Test func aRunOfTheClosingDaySyncedAfterTheCloseReleasesTheReclose() throws {
+        let original = plan()
+        let saturday = monday.adding(days: 5)
+        let full = history(original, longPauses: 0, excludeRests: true)
+        let beforeLong = TrainerHistory(runs: full.runs.filter { $0.day != saturday }, readiness: [:], predictions: full.predictions)
+        let closed = TrainerEngine.adjust(original, history: beforeLong, today: saturday, now: now, trigger: .weekEnded(1))
+        let week = try #require(TrainerEngine.reclosableWeek(closed, today: saturday))
+
+        #expect(!TrainerEngine.hasRunsAfterClosing(closed, week: week, history: beforeLong))
+        #expect(TrainerEngine.hasRunsAfterClosing(closed, week: week, history: full))
+        let reclosed = try #require(TrainerEngine.reclose(closed, history: full, today: saturday, now: now))
+        #expect(!TrainerEngine.hasRunsAfterClosing(reclosed, week: week, history: full))
+        #expect(!TrainerEngine.hasRunsAfterClosing(original, week: week, history: full))
+    }
+
+    @Test func aClosureWithoutTheRunListComparesTheDayOfTheRun() throws {
+        let original = plan()
+        let saturday = monday.adding(days: 5)
+        let full = history(original, longPauses: 0, excludeRests: true)
+        var closed = TrainerEngine.adjust(original, history: full, today: saturday, now: now, trigger: .weekEnded(1))
+        let last = closed.versions.count - 1
+        closed.versions[last].closing?.runs = nil
+        closed.versions[last].createdAt = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 13, hour: 20)))
+        let week = try #require(TrainerEngine.reclosableWeek(closed, today: saturday))
+
+        #expect(TrainerEngine.hasRunsAfterClosing(closed, week: week, history: full))
+        closed.versions[last].createdAt = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 14, hour: 20)))
+        #expect(!TrainerEngine.hasRunsAfterClosing(closed, week: week, history: full))
+    }
+
+    @Test func keptDaysCountInThePlannedMetersOfTheirWeek() throws {
+        let (first, closed, previous, sunday) = closedAfterTwoPausedLongs()
+        let fixed = history(first, longPauses: 0, excludeRests: true, start: monday.adding(days: 7), previous: previous)
+        let full = try #require(TrainerEngine.reclose(closed, history: fixed, today: sunday, now: now))
+        let kept = try #require(full.workouts.first { new in
+            new.day > sunday && closed.workouts.first { $0.day == new.day }.map { $0.totalMeters != new.totalMeters } == true
+        })
+
+        let reclosed = try #require(TrainerEngine.reclose(closed, history: fixed, today: sunday, now: now, keeping: [kept.day]))
+
+        let start = kept.day.isoWeekStart
+        let week = try #require(reclosed.weeks.first { $0.start == start })
+        let fullWeek = try #require(full.weeks.first { $0.start == start })
+        let before = try #require(closed.workouts.first { $0.day == kept.day })
+        #expect(week.plannedMeters == fullWeek.plannedMeters - kept.totalMeters + before.totalMeters)
+        let others = reclosed.weeks.filter { $0.start != start }
+        #expect(others == full.weeks.filter { $0.start != start })
+    }
+
+    private let mondayToSaturday: [Int: TrainerDayKind] = [1: .easy, 2: .threshold, 3: .easy, 4: .vo2max, 5: .easy, 6: .long, 7: .off]
+
+    private func mondayToSaturdayPlan() -> TrainerPlan {
+        let target = TrainerTarget(kind: .race, name: "Meia", date: monday.adding(days: 12 * 7 + 5), distanceMeters: 21_097.5, goalSeconds: 5_700)
+        return TrainerEngine.create(
+            target: target, structure: mondayToSaturday, strength: [],
+            history: TrainerHistory(runs: baseRuns(), readiness: [:], predictions: [10_000: 2_580]), today: monday, now: now, startMeters: 70_000
+        )
+    }
+
+    private func expectSameWeekdays(_ reclosed: TrainerPlan, as closed: TrainerPlan, from start: Day) {
+        let kinds = { (plan: TrainerPlan) in plan.workouts.filter { $0.day >= start }.map { "\($0.day.iso) \($0.kind)" } }
+        #expect(kinds(reclosed) == kinds(closed))
+        let normalWeeks = reclosed.weeks.filter { $0.start >= start && !$0.isRecovery && $0.phase != .taper }.map(\.start)
+        for workout in reclosed.workouts where normalWeeks.contains(workout.day.isoWeekStart) {
+            let weekday = workout.day.isoWeekStart.days(until: workout.day) + 1
+            let planned = mondayToSaturday[weekday] ?? .off
+            let quality: Set<TrainerDayKind> = [.threshold, .vo2max]
+            #expect(workout.kind == planned || (quality.contains(planned) && quality.contains(workout.kind)), "\(workout.day.iso) \(workout.kind)")
+            #expect((workout.totalMeters > 0) == (planned != .off), "\(workout.day.iso) \(workout.totalMeters)")
+        }
+    }
+
+    @Test func recloseWithTheLongArrivingLateKeepsTheRunDaysAndTheKindOfEachWeekday() throws {
+        let original = mondayToSaturdayPlan()
+        let saturday = monday.adding(days: 5)
+        let full = history(original, longPauses: 0, excludeRests: true)
+        let beforeLong = TrainerHistory(runs: full.runs.filter { $0.day != saturday }, readiness: [:], predictions: full.predictions)
+        let closed = TrainerEngine.adjust(original, history: beforeLong, today: saturday, now: now, trigger: .weekEnded(1))
+        let revisited = TrainerEngine.adjust(closed, history: full, today: saturday, now: now, trigger: .weekRevisited(1))
+
+        for plan in [closed, revisited] {
+            for today in [saturday, saturday.adding(days: 1), saturday.adding(days: 2), saturday.adding(days: 4)] {
+                let reclosed = try #require(TrainerEngine.reclose(plan, history: full, today: today, now: now))
+                expectSameWeekdays(reclosed, as: closed, from: monday.adding(days: 7))
+            }
+        }
+    }
+
+    @Test func recloseKeepsTheLongPostponedToSundayAndTheNextWeekShape() throws {
+        let original = mondayToSaturdayPlan()
+        let saturday = monday.adding(days: 5)
+        let sunday = monday.adding(days: 6)
+        let postponed = TrainerEngine.postponeLong(original, TrainerLongPostpone(from: saturday, to: sunday), now: now)
+        let runs = history(postponed, longPauses: 0, excludeRests: true).runs
+        let beforeLong = TrainerHistory(runs: runs.filter { $0.day != sunday }, readiness: [:], predictions: [10_000: 2_580])
+        let closed = TrainerEngine.adjust(postponed, history: beforeLong, today: sunday, now: now, trigger: .weekEnded(1))
+        let full = TrainerHistory(runs: runs, readiness: [:], predictions: [10_000: 2_580])
+
+        for today in [sunday, sunday.adding(days: 1)] {
+            let reclosed = try #require(TrainerEngine.reclose(closed, history: full, today: today, now: now))
+            #expect(reclosed.workouts.first { $0.day == sunday }?.kind == .long)
+            #expect(reclosed.workouts.first { $0.day == saturday }?.kind == .off)
+            expectSameWeekdays(reclosed, as: closed, from: monday.adding(days: 7))
+        }
     }
 
     @Test func closingStateSurvivesTheVersionJson() throws {

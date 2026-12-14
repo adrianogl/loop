@@ -348,7 +348,10 @@ extension TrainerEngine {
             working, weeks: weeks, workouts: merged, paces: paces, processed: processed,
             trigger: trigger, now: now, summary: summary, changes: changes
         )
-        if case .weekEnded = trigger, let last = result.versions.indices.last { result.versions[last].closing = TrainerClosingState(plan) }
+        if case .weekEnded = trigger, let last = result.versions.indices.last, let closedWeek {
+            let days = Set((0..<C.daysPerWeek).map { closedWeek.start.adding(days: $0) })
+            result.versions[last].closing = TrainerClosingState(plan, runs: history.runs.filter { days.contains($0.day) }.map(\.activityId))
+        }
         return result
     }
 
