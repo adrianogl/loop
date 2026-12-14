@@ -242,8 +242,20 @@ enum TrainerEngineText {
         return text
     }
 
+    static func qualityMissPrefix(_ kind: TrainerDayKind, day: Day) -> String {
+        "O \(kindName(kind).lowercased()) de \(date(day)) ficou fora do alvo"
+    }
+
     static func qualityMiss(_ miss: TrainerQualityMiss) -> String {
-        "O \(kindName(miss.kind).lowercased()) de \(date(miss.day)) ficou fora do alvo em \(miss.total - miss.onTarget) de \(miss.total) trechos. O próximo desce uma etapa e a recuperação sobe 200 m."
+        "\(qualityMissPrefix(miss.kind, day: miss.day)) em \(miss.total - miss.onTarget) de \(miss.total) trechos. O próximo desce uma etapa e a recuperação sobe 200 m."
+    }
+
+    static func recloseQualityOnTarget(_ kind: TrainerDayKind, day: Day, onTarget: Int, total: Int) -> String {
+        "O \(kindName(kind).lowercased()) de \(date(day)) ficou no alvo em \(onTarget) de \(total) trechos. O próximo volta ao formato do esqueleto, sem descer etapa."
+    }
+
+    static func recloseHoldDropped(_ day: Day) -> String {
+        "O longão de \(date(day)) não teve pausas além das planejadas. A trava do longão sai, e as semanas seguintes voltam ao esqueleto."
     }
 
     static func weekReclosed(_ index: Int) -> String {

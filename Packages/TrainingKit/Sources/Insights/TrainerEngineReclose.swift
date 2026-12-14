@@ -31,20 +31,37 @@ extension TrainerEngine {
         guard let week = reclosableWeek(plan, today: today) else { return nil }
         let closure = plan.versions.last { $0.trigger == .weekEnded(week.index) }
         let next = week.start.adding(days: C.daysPerWeek)
+        let days = Set((0..<C.daysPerWeek).map { week.start.adding(days: $0) })
         var restored = plan
         if let state = closure?.closing {
             state.apply(to: &restored)
-            let days = Set((0..<C.daysPerWeek).map { week.start.adding(days: $0) })
             let weekRuns = Set(history.runs.filter { days.contains($0.day) }.map(\.activityId))
             restored.processedActivityIds.removeAll { weekRuns.contains($0) }
         } else {
             restored.heldLongs = restored.heldLongs.filter { $0.key < next }
             restored.earlyLightWeeks[next] = nil
             restored.calmWeeks.removeAll { $0 == next }
+            let weekEnd = week.start.adding(days: C.daysPerWeek - 1)
+            let longs = plan.workouts.filter { $0.kind == .long && days.contains($0.day) }
+            let longRuns = Set(longs.compactMap { matchedRun(for: $0, plan: plan, history: history, today: weekEnd)?.activityId })
+                .union(history.runs.filter { run in longs.contains { $0.day == run.day } }.map(\.activityId))
+            let otherRuns = Set(history.runs.filter { days.contains($0.day) && !longRuns.contains($0.activityId) }.map(\.activityId))
+            restored.processedActivityIds.removeAll { otherRuns.contains($0) }
         }
         var result = adjust(restored, history: history, today: today, now: now, trigger: .weekEnded(week.index))
         guard result.versions.count > plan.versions.count, let last = result.versions.indices.last else { return nil }
         result.versions[last].summary = [T.weekReclosed(week.index), result.versions[last].summary].joined(separator: " ")
+        let holdDropped = plan.heldLongs.keys.contains { $0 >= next } && !result.heldLongs.keys.contains { $0 >= next }
+        let long = plan.workouts.first { $0.kind == .long && days.contains($0.day) }
+        for index in result.versions[last].changes.indices where result.versions[last].changes[index].reason == T.skeletonFallback {
+            let change = result.versions[last].changes[index]
+            let kind = change.day.flatMap { day in result.workouts.first { $0.day == day }?.kind }
+            if let kind, kind == .threshold || kind == .vo2max, let text = qualityOnTarget(kind, days: days, plan: plan, history: history, today: today) {
+                result.versions[last].changes[index].reason = text
+            } else if holdDropped, let long {
+                result.versions[last].changes[index].reason = T.recloseHoldDropped(long.day)
+            }
+        }
         for day in keeping {
             result.workouts.removeAll { $0.day == day }
             if var kept = plan.workouts.first(where: { $0.day == day }) {
@@ -55,5 +72,14 @@ extension TrainerEngine {
         }
         result.workouts.sort { $0.day < $1.day }
         return result
+    }
+
+    private static func qualityOnTarget(_ kind: TrainerDayKind, days: Set<Day>, plan: TrainerPlan, history: TrainerHistory, today: Day) -> String? {
+        guard let workout = plan.workouts.filter({ $0.kind == kind && days.contains($0.day) }).max(by: { $0.day < $1.day }) else { return nil }
+        let outcome = status(of: workout, history: history, today: today, plan: plan)
+        let missed = T.qualityMissPrefix(kind, day: workout.day)
+        guard plan.versions.contains(where: { $0.changes.contains { $0.reason.hasPrefix(missed) } }),
+              outcome.status == .done, let run = outcome.run, let on = run.activeOnTarget, let total = run.activeTotal else { return nil }
+        return T.recloseQualityOnTarget(kind, day: workout.day, onTarget: on, total: total)
     }
 }

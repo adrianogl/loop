@@ -60,6 +60,9 @@ import WorkoutAnalysis
         #expect(reclosed.versions.last?.trigger == .weekEnded(1))
         #expect(reclosed.versions.last?.summary.hasPrefix("Fechamento da semana 1 refeito.") == true)
         #expect(reclosed.versions.last?.closing == TrainerClosingState(original))
+        let reasons = reclosed.versions.last?.changes.map(\.reason) ?? []
+        #expect(!reasons.contains(TrainerEngineText.skeletonFallback))
+        #expect(reasons.contains { $0.hasPrefix("O longão de 14/11 não teve pausas além das planejadas.") })
     }
 
     @Test func keptDaysStayAsTheyWereAndTheRestOfTheReclosingApplies() throws {
@@ -85,6 +88,29 @@ import WorkoutAnalysis
         }
     }
 
+    @Test func oldReclosingKeepsALongRunOnAnotherDayProcessed() throws {
+        var original = plan()
+        original.longMode = .blocks
+        let sunday = monday.adding(days: 6)
+        let moved = history(original, longPauses: 0, excludeRests: true)
+        let runs = moved.runs.map { run in
+            run.kind == .long && run.day >= monday
+                ? TrainerRun(activityId: run.activityId, day: sunday, meters: run.meters, seconds: run.seconds, kind: .long, pauses: 0, pausesExcludeRests: true)
+                : run
+        }
+        let longOnSunday = TrainerHistory(runs: runs, readiness: [:], predictions: [10_000: 2_580])
+        var closed = TrainerEngine.adjust(original, history: longOnSunday, today: sunday, now: now, trigger: .weekEnded(1))
+        closed.versions[closed.versions.count - 1].closing = nil
+        closed.heldLongs[original.weeks[1].start] = 15_000
+
+        let reclosed = try #require(TrainerEngine.reclose(closed, history: longOnSunday, today: sunday, now: now))
+
+        #expect(closed.longStageStreak > 0)
+        #expect(reclosed.longStage == closed.longStage)
+        #expect(reclosed.longStageStreak == closed.longStageStreak)
+        #expect(reclosed.longStageMisses == closed.longStageMisses)
+    }
+
     @Test func recloseWithoutSnapshotDropsTheHoldOfTheNextWeek() throws {
         let original = plan()
         let sunday = monday.adding(days: 6)
@@ -95,6 +121,7 @@ import WorkoutAnalysis
         let reclosed = try #require(TrainerEngine.reclose(closed, history: history(original, longPauses: 0, excludeRests: true), today: sunday, now: now))
 
         #expect(reclosed.heldLongs.isEmpty)
+        #expect(reclosed.versions.last?.changes.contains { $0.reason == TrainerEngineText.skeletonFallback } == false)
     }
 
     @Test func onlyTheLastClosedWeekUntilTheEndOfTheNextWeek() {
