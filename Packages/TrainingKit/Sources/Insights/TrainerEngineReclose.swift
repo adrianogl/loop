@@ -13,17 +13,18 @@ extension TrainerEngine {
         }
         guard let index = closed.max(), let week = plan.weeks.first(where: { $0.index == index }),
               let closure = plan.versions.lastIndex(where: { $0.trigger == .weekEnded(index) }),
-              plan.versions[(closure + 1)...].allSatisfy({ keepsClosingState($0.trigger, week: index) }) else { return nil }
+              plan.versions[(closure + 1)...].allSatisfy({ keepsClosingState($0.trigger, week: week) }) else { return nil }
         let lastDay = week.start.adding(days: C.daysPerWeek * 2 - 1)
         guard week.start <= today, today <= lastDay else { return nil }
         return week
     }
 
-    private static func keepsClosingState(_ trigger: TrainerTrigger, week index: Int) -> Bool {
+    private static func keepsClosingState(_ trigger: TrainerTrigger, week: TrainerWeek) -> Bool {
         switch trigger {
-        case .weekRevisited(let revisited): revisited == index
+        case .weekRevisited(let revisited): revisited == week.index
         case .strengthChanged: true
-        default: false
+        case .lightWeek(let day): day > week.start.adding(days: C.daysPerWeek)
+        default: isRulesRefresh(trigger)
         }
     }
 

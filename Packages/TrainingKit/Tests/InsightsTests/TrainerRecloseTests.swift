@@ -178,6 +178,24 @@ import WorkoutAnalysis
         #expect(TrainerEngine.reclosableWeek(revisited, today: sunday.adding(days: 2))?.index == 1)
     }
 
+    @Test func aRulesRefreshOrALaterLightWeekKeepsTheReclose() {
+        let original = plan()
+        let sunday = monday.adding(days: 6)
+        let closed = TrainerEngine.adjust(original, history: history(original, longPauses: 0, excludeRests: true), today: sunday, now: now, trigger: .weekEnded(1))
+        var changed = closed
+        changed.versions.append(TrainerVersion(number: 98, createdAt: now, trigger: .lightWeek(monday.adding(days: 14)), summary: "", changes: []))
+        changed.versions.append(TrainerVersion(
+            number: 99, createdAt: now, trigger: .request(TrainerRequest(category: .other, text: "", from: sunday)), summary: "", changes: []
+        ))
+        #expect(TrainerEngine.reclosableWeek(changed, today: sunday.adding(days: 1))?.index == 1)
+        var nextWeek = closed
+        nextWeek.versions.append(TrainerVersion(number: 98, createdAt: now, trigger: .lightWeek(monday.adding(days: 7)), summary: "", changes: []))
+        #expect(TrainerEngine.reclosableWeek(nextWeek, today: sunday.adding(days: 1)) == nil)
+        var closedWeek = closed
+        closedWeek.versions.append(TrainerVersion(number: 98, createdAt: now, trigger: .lightWeek(monday), summary: "", changes: []))
+        #expect(TrainerEngine.reclosableWeek(closedWeek, today: sunday) == nil)
+    }
+
     @Test func closingStateSurvivesTheVersionJson() throws {
         var original = plan()
         original.heldLongs = [monday.adding(days: 7): 15_000]
