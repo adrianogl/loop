@@ -49,6 +49,27 @@ import TrainingCore
         #expect(rows.count == 3)
     }
 
+    @Test func eachStepShowsItsEstimatedTime() {
+        let workout = TrainerWorkout(day: Day(iso: "2026-12-15")!, kind: .threshold, title: "Limiar 9 km", totalMeters: 9_000, steps: [
+            TrainerStep(kind: .warmup, meters: 3_000, paceLow: 290, paceHigh: 304),
+            TrainerStep(kind: .work, repeats: 3, meters: 2_000, paceLow: 245, paceHigh: 251, method: .cruiseIntervals),
+            TrainerStep(kind: .recovery, repeats: 2, meters: 0, restSeconds: 120),
+        ], rationale: "")
+        let rows = TrainerText.stepRows(workout)
+
+        #expect(rows.map(\.subtitle) == ["14–16 min", nil, "8:10–8:22 cada", nil])
+    }
+
+    @Test func outAndBackKeepsTheEstimatedTime() {
+        let workout = TrainerWorkout(day: Day(iso: "2026-12-16")!, kind: .easy, title: "Rodagem 10 km", totalMeters: 10_000, steps: [
+            TrainerStep(kind: .steady, meters: 5_000, paceLow: 290, paceHigh: 304, turnsAfter: true),
+            TrainerStep(kind: .steady, meters: 5_000, paceLow: 290, paceHigh: 304),
+        ], rationale: "")
+        let rows = TrainerText.stepRows(workout).filter { !$0.isTurn }
+
+        #expect(rows.map(\.subtitle) == ["24–26 min", "24–26 min"])
+    }
+
     @Test func formatsDistance() {
         #expect(TrainerText.distance(2_000) == "2 km")
         #expect(TrainerText.distance(400) == "400 m")

@@ -26,6 +26,26 @@ enum RunTimeText {
         return repeated ? text + C.eachSuffix : text
     }
 
+    static func duration(_ range: RunTimeRange, repeated: Bool) -> String {
+        let text: String
+        if range.slowest < C.secondsPerMinute {
+            let low = Int(range.fastest.rounded())
+            let high = max(Int(range.slowest.rounded()), low)
+            text = (low == high ? "\(low)" : "\(low)\(C.separator)\(high)") + C.secondsSuffix
+        } else if range.slowest < C.clockLimitSeconds {
+            return step(range, repeated: repeated)
+        } else {
+            text = Self.range(RunTimeRange(fastest: range.fastest, slowest: range.slowest))
+        }
+        return repeated ? text + C.eachSuffix : text
+    }
+
+    static func duration(meters: Double, paceLow: Double?, paceHigh: Double?, repeated: Bool) -> String? {
+        guard meters > 0, let paceLow, let paceHigh, paceLow > 0, paceHigh > 0 else { return nil }
+        let km = meters / WorkoutConstants.metersPerKilometer
+        return duration(RunTimeRange(fastest: km * min(paceLow, paceHigh), slowest: km * max(paceLow, paceHigh)), repeated: repeated)
+    }
+
     private static func minutes(_ total: Int) -> String {
         total >= 60 ? String(format: C.hoursFormat, total / 60, total % 60) : "\(total)\(C.minutesSuffix)"
     }

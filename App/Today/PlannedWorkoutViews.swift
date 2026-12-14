@@ -38,22 +38,30 @@ struct PlannedStepsList: View {
                 if step.isStrides {
                     stridesRow(step)
                 } else if step.children.isEmpty {
-                    row(step, prefix: nil)
+                    row(step, prefix: nil, repeated: false)
                 } else {
                     ForEach(Array(step.children.enumerated()), id: \.offset) { childIndex, child in
-                        row(child, prefix: childIndex == 0 ? String(format: TodayConstants.planRepeatFormat, step.repeats) : nil)
+                        row(
+                            child, prefix: childIndex == 0 ? String(format: TodayConstants.planRepeatFormat, step.repeats) : nil,
+                            repeated: step.repeats > 1
+                        )
                     }
                 }
             }
         }
     }
 
-    private func row(_ step: PlannedStep, prefix: String?) -> some View {
+    private func row(_ step: PlannedStep, prefix: String?, repeated: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             RoundedRectangle(cornerRadius: 3).fill(BrandColors.zone(PlanText.level(step, zones: zones))).frame(width: 10, height: 10)
-            Text([prefix, TodayConstants.planStepNames[step.kind]].compactMap { $0 }.joined(separator: " "))
-                .font(.footnote)
-                .foregroundStyle(BrandColors.text)
+            VStack(alignment: .leading, spacing: 2) {
+                Text([prefix, TodayConstants.planStepNames[step.kind]].compactMap { $0 }.joined(separator: " "))
+                    .font(.footnote)
+                    .foregroundStyle(BrandColors.text)
+                if let range = PlannedTimeEstimate.single(step) {
+                    Text(RunTimeText.duration(range, repeated: repeated)).font(.caption).foregroundStyle(BrandColors.dim).monospacedDigit()
+                }
+            }
             Spacer()
             Text(PlanText.detail(step)).font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit()
             if let zones, let zone = zones.zone(step) {

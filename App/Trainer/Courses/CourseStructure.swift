@@ -54,9 +54,15 @@ enum CourseStructure {
             title = [TrainerText.stepTitle(step, in: workout), segment].compactMap { $0 }.joined(separator: " · ")
         }
         return TrainerStepRow(
-            id: id, kind: step.kind, title: title, detail: pace(step), subtitle: step.isStrides ? TodayConstants.stridesWalkBack : CourseText.heartRate(band),
+            id: id, kind: step.kind, title: title, detail: pace(step), subtitle: step.isStrides ? TodayConstants.stridesWalkBack : subtitle(step, band: band),
             course: step.course?.kind
         )
+    }
+
+    private static func subtitle(_ step: TrainerStep, band: TrainerZoneBand?) -> String? {
+        let duration = RunTimeText.duration(meters: step.meters, paceLow: step.paceLow, paceHigh: step.paceHigh, repeated: step.repeats > 1)
+        let parts = [CourseText.heartRate(band), duration].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: TodayConstants.planDetailSeparator)
     }
 
     private static func pace(_ step: TrainerStep) -> String {
