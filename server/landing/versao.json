@@ -1,11 +1,25 @@
 {
-  "versao": "1.96.0",
-  "build": 151,
-  "versao_app": "1.96.0",
+  "versao": "1.96.1",
+  "build": 152,
+  "versao_app": "1.96.1",
   "notas": [
-    "Ajusta o plano pela tendência e sobe o ritmo da qualidade"
+    "Registra a troca de blocos e guarda o teto do longão isolado"
   ],
   "historico": [
+    {
+      "versao": "1.96.1",
+      "notas": [
+        "Registra a troca de blocos e guarda o teto do longão isolado"
+      ],
+      "novidades": [
+        {
+          "titulo": "Histórico e longão mais fiéis",
+          "detalhe": "O histórico do plano mostra quando um treino de qualidade muda os blocos com a mesma distância. Depois de um longão com falha isolada, o teto do próximo longão continua valendo mesmo se o plano for refeito antes da semana começar.",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-14"
+    },
     {
       "versao": "1.96.0",
       "notas": [
@@ -149,18 +163,12 @@
         }
       ],
       "data": "2026-12-11"
-    },
-    {
-      "versao": "1.90.2",
-      "notas": [],
-      "novidades": [],
-      "data": "2026-12-10"
     }
   ],
   "novidades": [
     {
-      "titulo": "Plano que reage a tendências",
-      "detalhe": "Um treino ruim sozinho não reduz mais a semana seguinte: o corte vem com duas falhas seguidas ou com sinais de cansaço. Limiar e VO2 ficam 3 s/km mais rápidos depois de duas sessões seguidas na metade rápida da faixa.",
+      "titulo": "Histórico e longão mais fiéis",
+      "detalhe": "O histórico do plano mostra quando um treino de qualidade muda os blocos com a mesma distância. Depois de um longão com falha isolada, o teto do próximo longão continua valendo mesmo se o plano for refeito antes da semana começar.",
       "onde": "treinador"
     }
   ],
