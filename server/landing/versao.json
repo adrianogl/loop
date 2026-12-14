@@ -1,11 +1,25 @@
 {
-  "versao": "1.96.2",
-  "build": 153,
-  "versao_app": "1.96.2",
+  "versao": "1.97.0",
+  "build": 154,
+  "versao_app": "1.97.0",
   "notas": [
-    "Mantém o refazer fechamento depois das regras novas e da semana leve"
+    "Mostra o tempo estimado de cada etapa do treino"
   ],
   "historico": [
+    {
+      "versao": "1.97.0",
+      "notas": [
+        "Mostra o tempo estimado de cada etapa do treino"
+      ],
+      "novidades": [
+        {
+          "titulo": "Tempo de cada etapa",
+          "detalhe": "Cada etapa do treino mostra quanto tempo deve levar, calculado pela distância e pela faixa de pace. Nas séries, o tempo é de cada repetição.",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-14"
+    },
     {
       "versao": "1.96.2",
       "notas": [
@@ -137,38 +151,12 @@
         }
       ],
       "data": "2026-12-13"
-    },
-    {
-      "versao": "1.92.0",
-      "notas": [
-        "Reconhece paradas em semáforo e cruzamento no longão",
-        "Refaz o fechamento da semana e ignora paradas planejadas do longão",
-        "Fecha a semana depois da última corrida, não do longão"
-      ],
-      "novidades": [
-        {
-          "titulo": "Semáforo não conta como pausa",
-          "detalhe": "Paradas em semáforo e cruzamento só contam como pausa do longão acima de 2 min. O dia do treinador mostra quantas paradas foram em cruzamento.",
-          "onde": "treinador"
-        },
-        {
-          "titulo": "Refazer fechamento da semana",
-          "detalhe": "Quando uma corrida chega depois do fechamento, o Ajustar plano analisa a semana inteira de novo e replaneja a próxima. Paradas nos descansos planejados do longão não contam mais como pausa.",
-          "onde": "treinador"
-        },
-        {
-          "titulo": "Semana fecha depois do último treino",
-          "detalhe": "Com corrida no domingo depois do longão de sábado, a semana nova só vai ao relógio depois dessa corrida ou às 20h de domingo.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-13"
     }
   ],
   "novidades": [
     {
-      "titulo": "Refazer fechamento disponível",
-      "detalhe": "Atualizar as regras ou trocar uma semana leve mais adiante não tira mais o botão de refazer o fechamento da semana.",
+      "titulo": "Tempo de cada etapa",
+      "detalhe": "Cada etapa do treino mostra quanto tempo deve levar, calculado pela distância e pela faixa de pace. Nas séries, o tempo é de cada repetição.",
       "onde": "treinador"
     }
   ],
