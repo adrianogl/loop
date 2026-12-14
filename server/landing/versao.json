@@ -1,11 +1,25 @@
 {
-  "versao": "1.94.1",
-  "build": 147,
-  "versao_app": "1.94.1",
+  "versao": "1.94.2",
+  "build": 148,
+  "versao_app": "1.94.2",
   "notas": [
-    "Pesa cada bloco pelo papel no treino"
+    "Mostra os passos de cada bloco do longão"
   ],
   "historico": [
+    {
+      "versao": "1.94.2",
+      "notas": [
+        "Mostra os passos de cada bloco do longão"
+      ],
+      "novidades": [
+        {
+          "titulo": "Longão com os passos certos na tela",
+          "detalhe": "O longão em blocos mostra o 2 km e o 1 km de cada bloco com o ritmo de cada um, como vai ao relógio. O longão com final forte ou progressivo mostra o final na linha do dia.",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-13"
+    },
     {
       "versao": "1.94.1",
       "notas": [
@@ -141,27 +155,13 @@
         }
       ],
       "data": "2026-12-08"
-    },
-    {
-      "versao": "1.88.1",
-      "notas": [
-        "Corrige fechamento da semana e gamificação"
-      ],
-      "novidades": [
-        {
-          "titulo": "Semana e sequência mais fiéis ao que você fez",
-          "detalhe": "Longão ou treino forte feito em outro dia da semana, ou salvo em duas atividades, passa a contar. O longão pulado segura a progressão só depois do domingo, a sequência de uma semana fechada não muda mais com o tempo e força conta a partir de 10 minutos.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-08"
     }
   ],
   "novidades": [
     {
-      "titulo": "Nota mais justa nos treinos em blocos",
-      "detalhe": "Acelerações e strides não deixam mais o limiar ou o VO2 fora do alvo, o aquecimento pesa metade na nota e passar até 3% do ritmo não conta como erro.",
-      "onde": "treinos"
+      "titulo": "Longão com os passos certos na tela",
+      "detalhe": "O longão em blocos mostra o 2 km e o 1 km de cada bloco com o ritmo de cada um, como vai ao relógio. O longão com final forte ou progressivo mostra o final na linha do dia.",
+      "onde": "treinador"
     }
   ],
   "loop": {
