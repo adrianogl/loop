@@ -1,11 +1,25 @@
 {
-  "versao": "1.94.2",
-  "build": 148,
-  "versao_app": "1.94.2",
+  "versao": "1.95.0",
+  "build": 149,
+  "versao_app": "1.95.0",
   "notas": [
-    "Mostra os passos de cada bloco do longão"
+    "Motivo e escolha por dia no refazer fechamento"
   ],
   "historico": [
+    {
+      "versao": "1.95.0",
+      "notas": [
+        "Motivo e escolha por dia no refazer fechamento"
+      ],
+      "novidades": [
+        {
+          "titulo": "Refazer fechamento dia a dia",
+          "detalhe": "A proposta mostra o motivo de cada mudança, e você escolhe em cada dia se aceita o treino novo ou mantém o atual. As travas do fechamento valem do mesmo jeito.",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-13"
+    },
     {
       "versao": "1.94.2",
       "notas": [
@@ -141,26 +155,12 @@
         }
       ],
       "data": "2026-12-09"
-    },
-    {
-      "versao": "1.89.0",
-      "notas": [
-        "Mostra na semana o treino feito em outro dia"
-      ],
-      "novidades": [
-        {
-          "titulo": "Treino feito em outro dia aparece na semana",
-          "detalhe": "Longão, limiar ou VO2 feito em outro dia da semana aparece no dia planejado com o dia em que foi feito, e o dia em que você correu diz qual treino recebeu. A rodagem desse dia fica como trocada.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-08"
     }
   ],
   "novidades": [
     {
-      "titulo": "Longão com os passos certos na tela",
-      "detalhe": "O longão em blocos mostra o 2 km e o 1 km de cada bloco com o ritmo de cada um, como vai ao relógio. O longão com final forte ou progressivo mostra o final na linha do dia.",
+      "titulo": "Refazer fechamento dia a dia",
+      "detalhe": "A proposta mostra o motivo de cada mudança, e você escolhe em cada dia se aceita o treino novo ou mantém o atual. As travas do fechamento valem do mesmo jeito.",
       "onde": "treinador"
     }
   ],
