@@ -78,7 +78,7 @@ public enum PhaseChallenges {
             return PhaseChallengeEvidence(flagged: measured.filter { ($0.averageHeartRate ?? 0).rounded() > Double(ceiling) }.count, total: measured.count)
         case .qualityOnTarget:
             let measured = runs.filter { ($0.activeTotal ?? 0) > 0 }
-            return PhaseChallengeEvidence(flagged: measured.filter { ($0.activeOnTarget ?? 0) < ($0.activeTotal ?? 0) }.count, total: measured.count)
+            return PhaseChallengeEvidence(flagged: measured.filter(\.blocksOffTarget).count, total: measured.count)
         case .longComplete:
             let statusDay = anchor.adding(days: -1)
             let longs = plan.workouts.filter { $0.kind == .long && $0.day >= from && $0.day < anchor }

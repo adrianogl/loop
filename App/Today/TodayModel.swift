@@ -349,7 +349,9 @@ import WorkoutAnalysis
                 kind: LastRunBuilder.kind(of: record),
                 paceSeconds: LastRunBuilder.paceSeconds(record),
                 activeOnTarget: target?.onTarget,
-                activeTotal: target?.total
+                activeTotal: target?.total,
+                activeOnTargetMeters: target?.onTargetMeters,
+                activeMeters: target?.meters
             )
         }
     }

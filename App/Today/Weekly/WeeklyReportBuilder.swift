@@ -128,7 +128,13 @@ enum WeeklyReportBuilder {
     static func blocksOffTarget(_ runs: [ReportRun]) -> Bool {
         let measured = runs.filter { $0.activeTotal != nil }
         guard !measured.isEmpty else { return false }
-        return measured.reduce(0) { $0 + ($1.activeOnTarget ?? 0) } < measured.reduce(0) { $0 + ($1.activeTotal ?? 0) }
+        let metered = measured.allSatisfy { $0.activeMeters != nil }
+        return WorkoutAnalysis.blocksOffTarget(
+            onTarget: measured.reduce(0) { $0 + ($1.activeOnTarget ?? 0) },
+            total: measured.reduce(0) { $0 + ($1.activeTotal ?? 0) },
+            onTargetMeters: metered ? measured.reduce(0) { $0 + ($1.activeOnTargetMeters ?? 0) } : nil,
+            meters: metered ? measured.reduce(0) { $0 + ($1.activeMeters ?? 0) } : nil
+        )
     }
 
     private static func quality(runs: [ReportRun], sessions: [PlannedSession]) -> ReportCount? {

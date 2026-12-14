@@ -37,12 +37,9 @@ enum LastRunBuilder {
         blockWork(record)?.heartRate ?? record.averageHR
     }
 
-    static func blocksOnTarget(_ record: ActivityRecord) -> (onTarget: Int, total: Int)? {
+    static func blocksOnTarget(_ record: ActivityRecord) -> BlockTarget? {
         guard let work = blockWork(record) else { return nil }
-        let blocks = WorkoutAnalysisStore.stored(record)?.blocks ?? work.blocks
-        let active = blocks.filter { $0.kind == .active }
-        guard !active.isEmpty else { return nil }
-        return (active.filter { $0.status == .inTarget || $0.status == .faster }.count, active.count)
+        return blockTarget(WorkoutAnalysisStore.stored(record)?.blocks ?? work.blocks)
     }
 
     static func shortDate(_ date: Date) -> String {

@@ -107,7 +107,7 @@ private func item(_ score: WorkoutScore?, _ part: ScorePart) -> ScoreItem? {
     let score = scoreWorkout(blocks: blocks, zones: zones, previous: [])
 
     #expect(item(score, .intent)?.reason == .hardTooEasy)
-    #expect(abs((item(score, .intent)?.points ?? 0) - 25.0 / 3) < 1e-9)
+    #expect(abs((item(score, .intent)?.points ?? 0) - 25.0 / 5) < 1e-9)
 }
 
 @Test func heartRateTargetMissedLosesIntent() {
@@ -202,4 +202,119 @@ private func item(_ score: WorkoutScore?, _ part: ScorePart) -> ScoreItem? {
     let blocks = [block(.active, step: openStep, status: .noTarget, seconds: 600, distance: 2000, heartRate: 150)]
 
     #expect(scoreWorkout(blocks: blocks, zones: nil, previous: []) == nil)
+}
+
+@Suite struct BlockRoleScoreTests {
+    private let mainStep = PrescribedStep(index: 1, intensity: .active, duration: .distance(meters: 1000), target: .speed(low: 4.0, high: 4.2))
+    private let strideStep = PrescribedStep(index: 3, intensity: .active, duration: .distance(meters: 200), target: .speed(low: 4.8, high: 5.2))
+
+    private func session(mainStatus: BlockStatus = .inTarget, strideStatus: BlockStatus = .inTarget, warmupHeartRate: Int = 130) -> [WorkoutBlock] {
+        var result = [block(.warmup, step: warmupStep, status: .noTarget, seconds: 900, distance: 3000, heartRate: warmupHeartRate)]
+        for _ in 0..<3 {
+            result.append(block(.active, step: mainStep, status: mainStatus, seconds: 245, distance: 1000, heartRate: 170))
+            result.append(block(.recovery, step: recoveryStep, status: .noTarget, seconds: 120, distance: 250, heartRate: 140))
+        }
+        for _ in 0..<3 {
+            result.append(block(.active, step: strideStep, status: strideStatus, seconds: 40, distance: 200, heartRate: 125))
+        }
+        return result
+    }
+
+    @Test func shortBlocksDoNotCountInExecution() {
+        let score = scoreWorkout(blocks: session(strideStatus: .slower), zones: zones, previous: [])
+
+        #expect(item(score, .execution)?.points == 50)
+    }
+
+    @Test func shortBlockNotRunStillCounts() {
+        let score = scoreWorkout(blocks: session(strideStatus: .notExecuted), zones: zones, previous: [])
+
+        #expect((item(score, .execution)?.points ?? 50) < 50)
+        #expect(item(score, .execution)?.reason == .notExecuted)
+    }
+
+    @Test func shortBlocksAreNotJudgedByHeartRate() {
+        let score = scoreWorkout(blocks: session(), zones: zones, previous: [])
+
+        #expect(item(score, .intent)?.points == 25)
+    }
+
+    @Test func warmupWeighsHalfItsTime() {
+        let score = scoreWorkout(blocks: session(warmupHeartRate: 150), zones: zones, previous: [])
+
+        #expect(abs((item(score, .intent)?.points ?? 0) - 25 * 735 / (735 + 450)) < 1e-9)
+    }
+
+    @Test func slightlyFasterKeepsFullCredit() {
+        var blocks = session(mainStatus: .faster)
+        for index in blocks.indices where blocks[index].kind == .active && blocks[index].distance == 1000 {
+            blocks[index].avgSpeed = 4.2 * 1.02
+        }
+        let score = scoreWorkout(blocks: blocks, zones: zones, previous: [])
+
+        #expect(item(score, .execution)?.points == 50)
+    }
+
+    @Test func muchFasterLosesCredit() {
+        var blocks = session(mainStatus: .faster)
+        for index in blocks.indices where blocks[index].kind == .active && blocks[index].distance == 1000 {
+            blocks[index].avgSpeed = 4.2 * 1.065
+        }
+        let score = scoreWorkout(blocks: blocks, zones: zones, previous: [])
+
+        #expect(abs((item(score, .execution)?.points ?? 0) - 25) < 1e-6)
+        #expect(item(score, .execution)?.reason == .blocksOffTarget)
+    }
+
+    @Test func dayIsOnTargetByMainKilometers() {
+        let blocks = session(strideStatus: .slower)
+        let target = blockTarget(blocks)
+
+        #expect(target?.total == 3)
+        #expect(target?.onTarget == 3)
+        #expect(!blocksOffTarget(onTarget: target?.onTarget, total: target?.total, onTargetMeters: target?.onTargetMeters, meters: target?.meters))
+    }
+
+    @Test func dayIsOffTargetBelowNinetyPercentOfMainKilometers() {
+        var blocks = session()
+        blocks[1].status = .slower
+        let target = blockTarget(blocks)
+
+        #expect(target?.onTarget == 2)
+        #expect(blocksOffTarget(onTarget: target?.onTarget, total: target?.total, onTargetMeters: target?.onTargetMeters, meters: target?.meters))
+    }
+
+    @Test func stridesAfterAnEasyRunAreMinor() {
+        let easyStep = PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: 8000), target: .speed(low: 3.2, high: 3.5))
+        let stride = PrescribedStep(index: 1, intensity: .active, duration: .distance(meters: 100), target: .speed(low: 5.5, high: 6.0))
+        let blocks = [
+            block(.active, step: easyStep, status: .inTarget, seconds: 2400, distance: 8000, heartRate: 140),
+            block(.active, step: stride, status: .slower, seconds: 22, distance: 100, heartRate: 140),
+        ]
+
+        #expect(blockTarget(blocks)?.total == 1)
+        #expect(blockTarget(blocks)?.onTarget == 1)
+    }
+}
+
+@Suite struct BlockRoleTimedTests {
+    @Test func timedRepsNotRunKeepTheDayOffTarget() {
+        let timed = PrescribedStep(index: 1, intensity: .active, duration: .time(seconds: 180), target: .speed(low: 4.4, high: 4.6))
+        let done = (0..<3).map { _ in block(.active, step: timed, status: .inTarget, seconds: 180, distance: 810, heartRate: 170) }
+        let missed = (0..<2).map { _ in block(.active, step: timed, status: .notExecuted, seconds: 0, distance: 0, heartRate: nil) }
+        let target = blockTarget(done + missed)
+
+        #expect(target?.total == 5)
+        #expect(blocksOffTarget(onTarget: target?.onTarget, total: target?.total, onTargetMeters: target?.onTargetMeters, meters: target?.meters))
+    }
+
+    @Test func openRepNotRunIsNeverMinor() {
+        let open = PrescribedStep(index: 1, intensity: .active, duration: .time(seconds: 180), target: .heartRateZone(4))
+        let blocks = [
+            block(.active, step: open, status: .inTarget, seconds: 180, distance: 800, heartRate: 165),
+            block(.active, step: open, status: .notExecuted, seconds: 0, distance: 0, heartRate: nil),
+        ]
+
+        #expect(blockTarget(blocks)?.total == 2)
+    }
 }

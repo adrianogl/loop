@@ -9,6 +9,8 @@ struct ReportRun: Equatable, Sendable, Codable {
     var paceSeconds: Double? = nil
     var activeOnTarget: Int? = nil
     var activeTotal: Int? = nil
+    var activeOnTargetMeters: Double? = nil
+    var activeMeters: Double? = nil
 }
 
 enum WeeklyDayState: Equatable {

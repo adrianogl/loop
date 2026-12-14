@@ -18,7 +18,7 @@ extension TrainerEngine {
         guard workout.totalMeters > 0 else { return (.done, run) }
         if run.meters < workout.totalMeters * C.doneShare { return (.partial, run) }
         let isQuality = workout.kind == .threshold || workout.kind == .vo2max
-        if isQuality, let on = run.activeOnTarget, let total = run.activeTotal, on < total { return (.offTarget, run) }
+        if isQuality, run.blocksOffTarget { return (.offTarget, run) }
         return (.done, run)
     }
 
@@ -47,6 +47,10 @@ extension TrainerEngine {
         combined.crossingStops = summed(sameDay.map(\.crossingStops))
         combined.activeOnTarget = summed(sameDay.map(\.activeOnTarget))
         combined.activeTotal = summed(sameDay.map(\.activeTotal))
+        let measured = sameDay.filter { $0.activeTotal != nil }
+        let metered = measured.allSatisfy { $0.activeMeters != nil }
+        combined.activeOnTargetMeters = metered ? summedMeters(measured.map(\.activeOnTargetMeters)) : nil
+        combined.activeMeters = metered ? summedMeters(measured.map(\.activeMeters)) : nil
         return combined
     }
 
@@ -59,6 +63,11 @@ extension TrainerEngine {
     }
 
     private static func summed(_ values: [Int?]) -> Int? {
+        let present = values.compactMap { $0 }
+        return present.isEmpty ? nil : present.reduce(0, +)
+    }
+
+    private static func summedMeters(_ values: [Double?]) -> Double? {
         let present = values.compactMap { $0 }
         return present.isEmpty ? nil : present.reduce(0, +)
     }

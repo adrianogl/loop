@@ -256,7 +256,7 @@ Constantes: `TrainerEngineSignalsConstants.swift`. Testes: `TrainerSignalsTests.
   - FC de repouso dos 7 dias 3 bpm acima;
   - sono dos 7 dias 45 min abaixo;
   - carga dos 7 dias acima de 1,3 × a média semanal de 28 dias;
-  - desempenho: 2 qualidades seguidas fora do alvo, ou FC 5 bpm acima no mesmo ritmo de rodagem;
+  - desempenho: 2 qualidades seguidas fora do alvo (menos de 90% dos metros dos blocos principais no alvo, ver "Dia no alvo" em `analise.md`), ou FC 5 bpm acima no mesmo ritmo de rodagem;
   - prontidão média dos 7 dias abaixo de 55.
 - **Fechamento da semana:**
   - 0 ou 1 sinal: segue;

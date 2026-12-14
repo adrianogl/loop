@@ -9,6 +9,8 @@ public struct PlanRunAnalysis: Codable, Sendable, Equatable {
     public let firstPauseKm: Int?
     public let activeOnTarget: Int?
     public let activeTotal: Int?
+    public let activeOnTargetMeters: Double?
+    public let activeMeters: Double?
     public let analyzedAt: Date?
 
     public init(run: TrainerRun, analyzedAt: Date? = nil) {
@@ -19,6 +21,8 @@ public struct PlanRunAnalysis: Codable, Sendable, Equatable {
         firstPauseKm = run.firstPauseKm
         activeOnTarget = run.activeOnTarget
         activeTotal = run.activeTotal
+        activeOnTargetMeters = run.activeOnTargetMeters
+        activeMeters = run.activeMeters
         self.analyzedAt = analyzedAt
     }
 }

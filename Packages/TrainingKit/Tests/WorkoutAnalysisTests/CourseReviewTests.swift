@@ -98,7 +98,7 @@ private func kilometers(_ blocks: [WorkoutBlock]) -> BlockKilometers {
     }
 
     @Test func fastDescentDoesNotLowerTheScore() {
-        let blocks = coursedBlocks()
+        let blocks = coursedBlocks(firstDescent: 255)
         let clean = coursedBlocks(firstDescent: 291)
 
         let plain = scoreWorkout(blocks: blocks, zones: nil, previous: [])
@@ -111,7 +111,7 @@ private func kilometers(_ blocks: [WorkoutBlock]) -> BlockKilometers {
 
     @Test func fastClimbStillCountsAgainstTheScore() {
         var blocks = coursedBlocks(firstDescent: 291)
-        blocks[1].status = .faster
+        blocks[1] = block(1, meters: 1000, pace: 290, fastest: 306, slowest: 320, status: .faster, climb: 30)
 
         let coursed = scoreWorkout(blocks: blocks, zones: nil, previous: [], course: adjustment)
         let clean = scoreWorkout(blocks: coursedBlocks(firstDescent: 291), zones: nil, previous: [], course: adjustment)

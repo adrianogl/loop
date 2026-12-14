@@ -263,6 +263,15 @@ Arquivos: `WorkoutAnalysis/PersonalRecords*.swift`, `App/Workouts/Records/*`, `A
 | Intenção (zona e ritmo de cada bloco) | 25 | idem |
 | Custo (eficiência contra os treinos iguais) | 25 | idem |
 
+Cada bloco pesa pelo papel que tem no treino (`WorkoutAnalysis/BlockRole.swift`):
+
+| Regra | Valor | Onde |
+| --- | --- | --- |
+| Bloco curto | ativo de até 100 m (strides) ou com menos de 25% da distância do maior bloco ativo (acelerações de 50 m, os 200 m depois de tiros de 1 km; o 1 km de um limiar 3 + 2 + 1 km continua principal). Se todos os blocos são curtos, todos contam como principais | `minorBlockIndices`, `stridesMaxMeters`, `minorShareOfLongest` |
+| Execução | só os blocos principais, pesados pelo tempo. Bloco curto feito fica de fora; bloco curto não feito conta, para o treino interrompido não sair com nota cheia | `executionItem` |
+| Mais rápido que o alvo | até 3% mais rápido que o limite rápido conta como no alvo. Acima disso, o crédito cai em linha reta até 0 com 10% mais rápido | `fasterCredit`, `fasterTolerance`, `fasterZeroCredit` |
+| Intenção | aquecimento e desaquecimento pesam metade do tempo deles. Bloco ativo com menos de 90 s sai, porque a FC não sobe a tempo; ele é julgado só pelo pace | `easyPartsWeight`, `heartRateMinimumSeconds` |
+
 Em treino ajustado ao percurso, o bloco de descida mais rápido que o alvo conta como no alvo na execução: a descida rápida é só ponto de atenção e não tira nota. O desnível não é descontado de novo (ver "Subida e descida").
 
 Comparação com até 4 treinos iguais (`maxComparisons`). Treino planejado é igual a outro quando o nome bate sem o dia da semana e a data: "Corrida fácil seg 16/11" compara com "Corrida fácil qua 11/11". Um dia da semana cortado no fim do nome pelo limite do Garmin também sai (`WorkoutTitle.comparisonKey`).
@@ -285,7 +294,7 @@ A nota só aparece quando o treino tem tudo o que pode ter (`ScoreReadiness`): o
 
 Quando falta alguma parte (sem prescrição, sem FC, sem zonas ou sem treino igual para comparar), a nota é calculada com as partes que existem e vai no máximo a 95 (`incompleteScoreCap`). Só treino com as três partes chega a 100.
 
-A versão da nota está em `AnalysisConstants.scoreVersion` (5, desde o alvo de ritmo pelo segundo arredondado e a recuperação final). A chave guardada inclui o ajuste do clima de cada treino, então a nota é refeita quando o clima chega. Também inclui o calor que já estava no alvo do relógio, então a nota é refeita quando o registro do envio chega por sync. Testes: `WorkoutScoreTests.swift`, `RaceScoreTests.swift`, `ComparisonTests.swift`, `RaceDetectionTests.swift` (`RaceIndexTests`) e, no app, `ComparisonSelectionTests.swift`.
+A versão da nota está em `AnalysisConstants.scoreVersion` (6, desde o peso dos blocos pelo papel no treino). A chave guardada inclui o ajuste do clima de cada treino, então a nota é refeita quando o clima chega. Também inclui o calor que já estava no alvo do relógio, então a nota é refeita quando o registro do envio chega por sync. Testes: `WorkoutScoreTests.swift`, `RaceScoreTests.swift`, `ComparisonTests.swift`, `RaceDetectionTests.swift` (`RaceIndexTests`) e, no app, `ComparisonSelectionTests.swift`.
 
 ## Análise detalhada
 
@@ -322,7 +331,8 @@ Treino de qualidade com blocos é julgado pelos blocos. Da corrida inteira, só 
 | Treinos parecidos | compara pace e FC dos blocos, só com parecidos que também têm blocos. No Hoje e no resumo do Strava, treino com blocos só se compara com treino com blocos, e corrida sem blocos só com corrida sem blocos | `DetailedKPIs.workPace`, `workHeartRate`, `LastRunBuilder.sameBase` |
 | Fim do treino | no Planejado × feito, fim contra começo do último bloco ativo (terço final contra o primeiro terço das amostras do bloco). Sem blocos, os últimos 20% contra o meio da corrida | `lastBlockFade` |
 | Pace e FC na tela | card Feito do treinador ("Pace nos blocos", "FC nos blocos"), comparação do Treinador × beta, contexto do chat, Planejado × feito, último treino do Hoje e comparação com os parecidos, clima do texto do treino, e-mail e card da semana, "FC menor" do resumo no Strava. O cabeçalho do treino, a lista e o aviso pós-treino continuam com o total | `TrainerRun.blocksPaceSeconds`, `LastRunBuilder.paceSeconds`, `LastRunBuilder.heartRate` |
-| No alvo na semana | limiar e VO2 contam no alvo no card e no e-mail da semana com 90% do km e todos os blocos ativos no alvo (no alvo ou mais rápido, a mesma conta do status do treinador). Dia de qualidade com bloco fora do alvo não entra em "O que foi bem" | `WeeklyReportBuilder.blocksOffTarget`, `WeeklyReviewDay.offTarget` |
+| No alvo na semana | limiar e VO2 contam no alvo no card e no e-mail da semana com 90% do km e o dia no alvo pela mesma conta do status do treinador. Dia de qualidade fora do alvo não entra em "O que foi bem" | `WeeklyReportBuilder.blocksOffTarget`, `WeeklyReviewDay.offTarget` |
+| Dia no alvo | limiar e VO2 ficam no alvo com pelo menos 90% dos metros prescritos dos blocos principais no alvo ou mais rápidos. Blocos curtos (ver "Nota do treino") não entram na conta nem nos "X de Y trechos" dos textos. Corrida analisada antes, sem os metros guardados, segue a conta antiga: todos os blocos ativos no alvo | `blockTarget`, `blocksOffTarget`, `TrainerRun.blocksOffTarget`, `mainOnTargetShare` |
 
 Testes: `WorkoutAnalysisTests/BlockWorkTests.swift`, `WorkoutKindClassifierTests.swift`, `InsightsTests/DetailedBlocksTests.swift`, `WeeklyReviewTests.swift`, `AppTests/BlocksAnalysisTests.swift`, `TrainerChatTests.swift`, `PlannedBriefingTests.swift`.
 

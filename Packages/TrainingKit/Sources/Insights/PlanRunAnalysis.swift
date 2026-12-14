@@ -25,6 +25,8 @@ public enum PlanRunAnalyses {
             copy.firstPauseKm = kept.firstPauseKm
             copy.activeOnTarget = kept.activeOnTarget
             copy.activeTotal = kept.activeTotal
+            copy.activeOnTargetMeters = kept.activeOnTargetMeters
+            copy.activeMeters = kept.activeMeters
             return copy
         }
         return (result, byId.values.sorted { ($0.day, $0.activityId) < ($1.day, $1.activityId) })
@@ -74,11 +76,12 @@ public enum PlanRunAnalyses {
 
 private extension PlanRunAnalysis {
     var filledFields: Int {
-        [fadeKm, pauses, firstPauseKm, activeOnTarget, activeTotal].compactMap { $0 }.count
+        [fadeKm, pauses, firstPauseKm, activeOnTarget, activeTotal].compactMap { $0 }.count + [activeOnTargetMeters, activeMeters].compactMap { $0 }.count
     }
 
     func sameResult(as other: PlanRunAnalysis) -> Bool {
         fadeKm == other.fadeKm && pauses == other.pauses && firstPauseKm == other.firstPauseKm
             && activeOnTarget == other.activeOnTarget && activeTotal == other.activeTotal
+            && activeOnTargetMeters == other.activeOnTargetMeters && activeMeters == other.activeMeters
     }
 }

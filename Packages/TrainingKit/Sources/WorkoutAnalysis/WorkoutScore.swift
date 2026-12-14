@@ -37,17 +37,20 @@ private func isExecuted(_ block: WorkoutBlock) -> Bool {
 
 private func executionItem(_ blocks: [WorkoutBlock], prescribed: Bool) -> ScoreItem {
     guard prescribed else { return absent(.execution, .noPrescription) }
-    let targeted = blocks.filter { block in
+    let minor = minorBlockIndices(blocks)
+    let targeted = blocks.indices.filter { index in
+        let block = blocks[index]
         guard block.kind == .active, let step = block.prescribed else { return false }
         if case .open = step.target { return false }
+        if minor.contains(index) && isExecuted(block) { return false }
         return block.status != .noTarget
-    }
+    }.map { blocks[$0] }
     var credit = 0.0
     var total = 0.0
     var reasons: [ScoreReason: Double] = [:]
     for block in targeted {
         guard let step = block.prescribed else { continue }
-        let weight = isExecuted(block) ? block.seconds : notExecutedSeconds(block, step: step, among: targeted)
+        let weight = isExecuted(block) ? block.seconds : notExecutedSeconds(block, step: step, among: blocks.filter { $0.kind == .active && $0.prescribed != nil })
         total += weight
         switch block.status {
         case .inTarget:
@@ -57,6 +60,10 @@ private func executionItem(_ blocks: [WorkoutBlock], prescribed: Bool) -> ScoreI
             reasons[.incompleteStep, default: 0] += weight
         case .notExecuted:
             reasons[.notExecuted, default: 0] += weight
+        case .faster:
+            let share = fasterCredit(block)
+            credit += weight * share
+            if share < 1 { reasons[.blocksOffTarget, default: 0] += weight }
         default:
             reasons[.blocksOffTarget, default: 0] += weight
         }
@@ -106,6 +113,7 @@ private func intentItem(_ blocks: [WorkoutBlock], zones: HeartRateZones?, prescr
     var losses: [ScoreReason: Double] = [:]
     for block in blocks where block.kind != .recovery && isExecuted(block) && block.seconds > 0 {
         guard let heartRate = block.avgHeartRate else { continue }
+        if block.kind == .active && block.seconds < BlockRoleConstants.heartRateMinimumSeconds { continue }
         let verdict: (ok: Bool, reason: ScoreReason)?
         switch block.kind {
         case .warmup, .cooldown:
@@ -116,11 +124,12 @@ private func intentItem(_ blocks: [WorkoutBlock], zones: HeartRateZones?, prescr
             verdict = nil
         }
         guard let verdict else { continue }
-        total += block.seconds
+        let weight = block.kind == .active ? block.seconds : block.seconds * BlockRoleConstants.easyPartsWeight
+        total += weight
         if verdict.ok {
-            inRange += block.seconds
+            inRange += weight
         } else {
-            losses[verdict.reason, default: 0] += block.seconds
+            losses[verdict.reason, default: 0] += weight
         }
     }
     guard total > 0 else { return absent(.intent, .noPrescription) }

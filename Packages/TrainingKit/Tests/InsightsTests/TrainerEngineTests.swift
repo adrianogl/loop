@@ -863,6 +863,37 @@ import WorkoutAnalysis
         #expect(result.run?.activityId == 1)
     }
 
+    @Test func qualityStatusFollowsMainKilometers() throws {
+        let plan = createPlan()
+        let tuesday = monday.adding(days: 1)
+        let threshold = try workout(plan, tuesday)
+        let wednesday = monday.adding(days: 2)
+
+        func status(onTargetMeters: Double) -> TrainerDayStatus {
+            var main = run(1, tuesday, km: 11.8, pace: 270, kind: .tempo, onTarget: 3, total: 4)
+            main.activeOnTargetMeters = onTargetMeters
+            main.activeMeters = 8_000
+            return TrainerEngine.status(of: threshold, history: TrainerHistory(runs: [main]), today: wednesday).status
+        }
+
+        #expect(status(onTargetMeters: 7_600) == .done)
+        #expect(status(onTargetMeters: 7_000) == .offTarget)
+    }
+
+    @Test func sameDayRunsWithoutMetersFallBackToCounts() throws {
+        let plan = createPlan()
+        let tuesday = monday.adding(days: 1)
+        let threshold = try workout(plan, tuesday)
+        var metered = run(1, tuesday, km: 8, pace: 270, kind: .tempo, onTarget: 2, total: 2)
+        metered.activeOnTargetMeters = 6_000
+        metered.activeMeters = 6_000
+        let counted = run(2, tuesday, km: 4, pace: 270, kind: .tempo, onTarget: 0, total: 1)
+
+        let status = TrainerEngine.status(of: threshold, history: TrainerHistory(runs: [metered, counted]), today: monday.adding(days: 2)).status
+
+        #expect(status == .offTarget)
+    }
+
     @Test func classifiesRequestsByKeyword() {
         #expect(TrainerEngine.classify(requestText: "Vou viajar na quinta") == .travel)
         #expect(TrainerEngine.classify(requestText: "Fico no hotel até sábado") == .travel)

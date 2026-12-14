@@ -93,8 +93,7 @@ enum TrainerHistoryLoader {
         var firstPauseKm: Int?
         var pausesExcludeRests = false
         var crossingStops: Int?
-        var onTarget: Int?
-        var total: Int?
+        var target: BlockTarget?
         if let runPauses {
             if let analysis = detailedAnalysis(record: record, history: runs, daily: [], longGoalKm: nil, raceGoalKms: raceKms) {
                 fadeKm = analysis.fadeKm
@@ -106,11 +105,7 @@ enum TrainerHistoryLoader {
                 crossingStops = structure == nil ? nil : PlannedStops.crossings(runPauses, structure: structure, isCrossing: isCrossing).count
             }
             let analysis = WorkoutAnalysisStore.stored(record) ?? WorkoutAnalysisContext.build(record: record, records: runs, inputs: inputs)
-            let active = analysis.blocks.filter { $0.kind == .active }
-            if analysis.hasPrescription, !active.isEmpty {
-                total = active.count
-                onTarget = active.filter { $0.status == .inTarget || $0.status == .faster }.count
-            }
+            if analysis.hasPrescription { target = blockTarget(analysis.blocks) }
         }
         let work = workPace(record)
         let blocks = blockWork(record)
@@ -126,8 +121,10 @@ enum TrainerHistoryLoader {
             firstPauseKm: firstPauseKm,
             pausesExcludeRests: pausesExcludeRests,
             crossingStops: crossingStops,
-            activeOnTarget: onTarget,
-            activeTotal: total,
+            activeOnTarget: target?.onTarget,
+            activeTotal: target?.total,
+            activeOnTargetMeters: target?.onTargetMeters,
+            activeMeters: target?.meters,
             workPaceSeconds: work?.pace,
             workFractioned: work?.fractioned ?? false,
             score: record.scoreValue,
