@@ -8,5 +8,5 @@ RELEASE=(-r)
 [[ "${DEBUG:-0}" == "1" ]] && RELEASE=()
 mkdir -p "$ROOT/bin"
 for device in $DEVICES; do
-    monkeyc -f "$ROOT/monkey.jungle" -d "$device" -o "$ROOT/bin/TrainingForca-$device.prg" -y "$KEY" "${RELEASE[@]+"${RELEASE[@]}"}"
+    monkeyc -f "$ROOT/monkey.jungle" -d "$device" -o "$ROOT/bin/LoopForca-$device.prg" -y "$KEY" "${RELEASE[@]+"${RELEASE[@]}"}"
 done

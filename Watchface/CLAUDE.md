@@ -18,7 +18,7 @@ Watchface/build-local.sh
 
 ## Instalar no relógio
 
-O 965 conecta por MTP e não aparece em `/Volumes`. Feche o OpenMTP, pegue o id de `GARMIN/Apps` com `mtp-folders` e, dentro de `Watchface/bin`, rode `mtp-connect --sendfile LoopFace.prg <id>`; confira com `mtp-files`. Se falhar, peça para arrastar `Watchface/bin/LoopFace.prg` para `GARMIN/Apps` pelo OpenMTP. Apague o `TrainingFace.prg` antigo de `GARMIN/Apps` quando instalar o `LoopFace.prg`: os dois têm o mesmo id.
+O 965 conecta por MTP e não aparece em `/Volumes`. Feche o OpenMTP, pegue o id de `GARMIN/Apps` com `mtp-folders` e, dentro de `Watchface/bin`, rode `mtp-connect --sendfile LoopFace.prg <id>`; confira com `mtp-files`. Se falhar, peça para arrastar `Watchface/bin/LoopFace.prg` para `GARMIN/Apps` pelo OpenMTP.
 
 Se a nota sumir do relógio depois de trocar o token no app, salve o token novo em `~/.config/loop/watch-token`, rode `build-local.sh` de novo e reinstale. Para conferir o servidor: `GET https://loop.aglv.dev/api/v1/watch/readiness` com o token como Bearer.
 

@@ -7,7 +7,7 @@ if [[ -z "${DEVELOPER_KEY:-}" && ! -r "$KEY" ]]; then
     [[ -n "$COMMON" ]] && KEY="$(dirname "$COMMON")/Watchface/developer_key.der"
 fi
 [[ -r "$KEY" ]] || { echo "chave não encontrada: $KEY (defina DEVELOPER_KEY)" >&2; exit 1; }
-CONFIG_DIR="$HOME/.config/loop"; [[ -d "$CONFIG_DIR" ]] || CONFIG_DIR="$HOME/.config/training-sync"
+CONFIG_DIR="$HOME/.config/loop"
 TOKEN_FILE="${WATCH_TOKEN_FILE:-$CONFIG_DIR/watch-token}"
 [[ -r "$TOKEN_FILE" ]] || { echo "token não encontrado: $TOKEN_FILE" >&2; exit 1; }
 TOKEN="$(tr -d '[:space:]' < "$TOKEN_FILE")"
