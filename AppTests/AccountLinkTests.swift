@@ -9,10 +9,8 @@ import Testing
         #expect(AccountLink(url: URL(string: "loop://redefinir-senha?token=t2")!) == .reset("t2"))
     }
 
-    @Test func acceptsTheLegacyScheme() {
-        #expect(AccountLink(url: URL(string: "training://convite?c=abc")!) == .invite("abc"))
-        #expect(AccountLink(url: URL(string: "training://confirmar?token=t1")!) == .verify("t1"))
-        #expect(AccountLink(url: URL(string: "training://redefinir-senha?token=t2")!) == .reset("t2"))
+    @Test func ignoresTheOldScheme() {
+        #expect(AccountLink(url: URL(string: "training://convite?c=abc")!) == nil)
     }
 
     @Test func ignoresOtherLinks() {

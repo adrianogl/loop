@@ -35,7 +35,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable, Codable {
     }
 
     init?(url: URL) {
-        guard let scheme = url.scheme, AppConstants.urlSchemes.contains(scheme), let host = url.host(), let section = Self(path: host) else { return nil }
+        guard url.scheme == AppConstants.urlScheme, let host = url.host(), let section = Self(path: host) else { return nil }
         self = section
     }
 

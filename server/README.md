@@ -11,7 +11,7 @@ API da sincronização entre aparelhos do loop: Vercel Functions (Node 22) com P
 | `MAX_ACCOUNTS` | Limite total de contas (padrão 3; em produção, 20). Acima dele, `POST /api/v1/account` responde 429 `rate_limited`. |
 | `RESEND_API_KEY` | Chave do Resend para os e-mails de confirmação e recuperação de senha. Sem ela, confirmar, recuperar e o e-mail da semana respondem 503 `mail_unavailable`. |
 | `MAIL_FROM` | Remetente dos e-mails, de um domínio verificado no Resend. |
-| `APP_URL` | Base dos links dos e-mails (`/convite`, `/confirmar`, `/redefinir-senha`). Esses caminhos abrem `landing/link.html`, que leva ao app pelo esquema `training://`. |
+| `APP_URL` | Base dos links dos e-mails (`/convite`, `/confirmar`, `/redefinir-senha`). Esses caminhos abrem `landing/link.html`, que leva ao app pelo esquema `loop://`. |
 | `DATA_KEY` | Chave de 32 bytes em base64url que cifra a sessão da Garmin (e os dados de saúde, nos próximos módulos). Gerar com `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Sem ela, as rotas da Garmin e a nota do relógio respondem 503. Trocar a chave invalida o que já foi cifrado. |
 | `BLOB_READ_WRITE_TOKEN` | Token do store privado do Vercel Blob onde fica o `.ipa` (`ipa/loop-X.Y.Z.ipa`; os antigos `ipa/trAIning-X.Y.Z.ipa` continuam valendo). A Vercel cria ao ligar o store ao projeto. Sem ele, `POST /api/v1/install` responde 500. No Mac, o `npm run deploy` lê o mesmo token de `~/.config/loop/blob-token` para enviar o arquivo. |
 | `MAX_ACCOUNT_BYTES` | Cota de payload por conta em bytes (padrão 52428800, 50 MB). Push que passa da cota responde 413 `quota_exceeded` e não grava nada. |
@@ -219,7 +219,7 @@ A cada mudança no plano (automática ou do usuário), o app manda um evento e o
 | `planLabel` | até 60 ou `null` |
 | `changes` | de 1 a 30, ordenadas por dia no e-mail; `day` é `YYYY-MM-DD`; `before` ou `after` `null` mostra "criado" ou "removido", os dois `null` é inválido. `title` até 80, `summary` até 160 ou `null`, `km` de 0 a 200 ou `null`, `pace` até 30 ou `null`, nenhum com quebra de linha |
 
-O destinatário é o e-mail confirmado da sessão; sem confirmação, responde `unverified` sem gravar nada. A tabela `plan_change_emails` guarda `(user_id, event_id)`: cada evento gera no máximo um e-mail, e o registro sai quando o Resend falha. A chamada ao Resend leva `Idempotency-Key: plan-change-<userId>-<eventId>`. O botão abre sempre `training://treinos`. O visual é o do e-mail da semana versão 2.
+O destinatário é o e-mail confirmado da sessão; sem confirmação, responde `unverified` sem gravar nada. A tabela `plan_change_emails` guarda `(user_id, event_id)`: cada evento gera no máximo um e-mail, e o registro sai quando o Resend falha. A chamada ao Resend leva `Idempotency-Key: plan-change-<userId>-<eventId>`. O botão abre sempre `loop://treinos`. O visual é o do e-mail da semana versão 2.
 
 ## MCP
 

@@ -15,8 +15,6 @@ enum AppConstants {
     static let narrativeBackfillLimit = 10
     static let narrativeScanLimit = 30
     static let urlScheme = "loop"
-    static let legacyURLScheme = "training"
-    static let urlSchemes: Set<String> = [urlScheme, legacyURLScheme]
     static let initialSectionDefaultsKey = "initialSection"
     static let openTodayDefaultsKey = "openToday"
     static let todayScrollDefaultsKey = "todayScroll"

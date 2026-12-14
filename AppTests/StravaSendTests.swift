@@ -94,10 +94,10 @@ private struct NoAuth: StravaWebAuthenticating {
         return container
     }
 
-    @Test func handlesTheCallbackInBothSchemes() throws {
+    @Test func handlesTheCallbackInTheLoopScheme() throws {
         let strava = model(StravaTransport([]), defaults: UserDefaults(suiteName: "strava-\(UUID().uuidString)")!, container: try container())
-        #expect(strava.handles(URL(string: "training://strava?connected=1")!))
         #expect(strava.handles(URL(string: "loop://strava?connected=1")!))
+        #expect(!strava.handles(URL(string: "training://strava?connected=1")!))
         #expect(!strava.handles(URL(string: "loop://hoje")!))
         #expect(!strava.handles(URL(string: "https://loop.aglv.dev/strava")!))
     }

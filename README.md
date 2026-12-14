@@ -113,7 +113,7 @@ Conecte o iPhone ou o iPad por cabo, escolha o aparelho como destino e rode. Na 
 
 ### Primeiro uso
 
-1. **Conta.** O app abre no login. O cadastro é só por convite: o link do e-mail abre `loop://convite?c=…` no aparelho com o app instalado. O app também abre os links antigos em `training://`. Os e-mails em `ADMIN_EMAILS` do servidor criam conta sem convite e veem Mais › Conta › Convites.
+1. **Conta.** O app abre no login. O cadastro é só por convite: o link do e-mail abre `loop://convite?c=…` no aparelho com o app instalado. Os e-mails em `ADMIN_EMAILS` do servidor criam conta sem convite e veem Mais › Conta › Convites.
 2. **Relógio.** Escolha Garmin ou Apple Watch. Dá para trocar depois em Mais › Relógio.
    - Garmin: e-mail e senha da Garmin e, se pedir, o código que chega por e-mail.
    - Apple Watch: autorize a leitura do Apple Saúde e a escrita de treinos agendados.

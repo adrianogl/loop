@@ -132,7 +132,7 @@ describe('conectar ao Strava', () => {
     const response = await stravaCallbackRoute(callback(signState(key, accountId, now)), sql, env(fetcher))
     const rows = await sql<{ access_token_enc: string; refresh_token_enc: string; athlete_name: string }>('select * from strava_links')
 
-    expect(response.headers.get('location')).toBe('training://strava?connected=1')
+    expect(response.headers.get('location')).toBe('loop://strava?connected=1')
     expect(fake.calls[0]?.body).toContain('code=abc')
     expect(rows[0]?.athlete_name).toBe('Adriano G')
     expect(rows[0]?.access_token_enc).not.toContain('acesso-1')
@@ -151,10 +151,10 @@ describe('conectar ao Strava', () => {
     const scope = await stravaCallbackRoute(callback(state, 'code=abc&scope=read'), sql, env(fetcher))
     const denied = await stravaCallbackRoute(callback(state, 'error=access_denied'), sql, env(fetcher))
 
-    expect(expired.headers.get('location')).toBe('training://strava?error=invalid_state')
-    expect(forged.headers.get('location')).toBe('training://strava?error=invalid_state')
-    expect(scope.headers.get('location')).toBe('training://strava?error=scope')
-    expect(denied.headers.get('location')).toBe('training://strava?error=access_denied')
+    expect(expired.headers.get('location')).toBe('loop://strava?error=invalid_state')
+    expect(forged.headers.get('location')).toBe('loop://strava?error=invalid_state')
+    expect(scope.headers.get('location')).toBe('loop://strava?error=scope')
+    expect(denied.headers.get('location')).toBe('loop://strava?error=access_denied')
     expect(await sql('select 1 from strava_links')).toEqual([])
   })
 })

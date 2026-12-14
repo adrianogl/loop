@@ -38,7 +38,7 @@ import LoopCore
     var isConnected: Bool { status.connected }
 
     func handles(_ url: URL) -> Bool {
-        url.scheme.map(AppConstants.urlSchemes.contains) == true && url.host() == "strava"
+        url.scheme == AppConstants.urlScheme && url.host() == "strava"
     }
 
     func refreshStatus() async {

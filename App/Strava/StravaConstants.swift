@@ -2,7 +2,7 @@ import Foundation
 
 enum StravaConstants {
     static let signature = "via https://loop.aglv.dev"
-    static let callbackScheme = AppConstants.legacyURLScheme
+    static let callbackScheme = AppConstants.urlScheme
     static let comparisonWindowDays = 42.0
     static let secondsPerDay = 86_400.0
     static let retryWindow: TimeInterval = 24 * 3_600

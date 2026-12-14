@@ -24,10 +24,10 @@ import Testing
         #expect(link("https://loop.aglv.dev") == nil)
     }
 
-    @Test func legacySchemeOpensTheSameScreen() {
+    @Test func onlyTheLoopSchemeOpensScreens() {
         for path in ["hoje/prontidao", "hoje", "ajustes", "mais/relogio", "provas", "treinos/123", "treinador/forca", "treinador/dia/2026-11-25"] {
-            #expect(link("training://\(path)") == link("loop://\(path)"))
             #expect(link("loop://\(path)") != nil)
+            #expect(link("training://\(path)") == nil)
         }
         #expect(link("loop-ciq://hoje") == nil)
     }

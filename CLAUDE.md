@@ -1,6 +1,6 @@
 # loop
 
-App de corrida para iPhone e iPad (SwiftUI + SwiftData), com a lógica no pacote `Packages/LoopKit`, um servidor na Vercel (`server/`) e um mostrador Connect IQ (`Watchface/`). O `README.md` explica o produto, o fluxo de dados e como rodar cada parte. O nome do app é loop, sempre em minúsculas, e é também o nome do target, do scheme, do módulo e do produto do Xcode, com bundle id `dev.aglv.loop`. O esquema de URL é `loop://`; o app ainda aceita `training://` dos links antigos. Este arquivo guarda só o que um agente precisa para trabalhar aqui sem redescobrir o projeto.
+App de corrida para iPhone e iPad (SwiftUI + SwiftData), com a lógica no pacote `Packages/LoopKit`, um servidor na Vercel (`server/`) e um mostrador Connect IQ (`Watchface/`). O `README.md` explica o produto, o fluxo de dados e como rodar cada parte. O nome do app é loop, sempre em minúsculas, e é também o nome do target, do scheme, do módulo e do produto do Xcode, com bundle id `dev.aglv.loop`. O esquema de URL é `loop://`. Este arquivo guarda só o que um agente precisa para trabalhar aqui sem redescobrir o projeto.
 
 Cada pasta tem o seu `CLAUDE.md` com as regras locais: `App/`, `Packages/LoopKit/`, `server/`, `Watchface/`, `ForcaApp/` e `TreinoField/`.
 

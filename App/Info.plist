@@ -42,14 +42,6 @@
 		</dict>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>dev.aglv.loop.legacy</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>training</string>
-			</array>
-		</dict>
-		<dict>
-			<key>CFBundleURLName</key>
 			<string>dev.aglv.loop.connectiq</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
