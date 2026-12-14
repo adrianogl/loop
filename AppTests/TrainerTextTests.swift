@@ -243,7 +243,7 @@ import TrainingCore
         }
         steps.append(TrainerStep(kind: .steady, meters: 5_000, paceLow: 268, paceHigh: 282))
         let line = TrainerText.dayLine(Self.workout(.long, meters: 21_000, steps: steps, low: 268, high: 282, edited: true), longStage: 1)
-        #expect(texts(line) == ["Longão · 21 km", "4 × 4 km + 5 km a 4:28–4:47", "etapa 1 de 6", "editado"])
+        #expect(texts(line) == ["Longão · 21 km", "4 × (2 + 2 km) + 5 km a 4:28–4:47", "etapa 1 de 6", "editado"])
     }
 
     @Test func buildsTheOptionalDayLineWithStrength() {

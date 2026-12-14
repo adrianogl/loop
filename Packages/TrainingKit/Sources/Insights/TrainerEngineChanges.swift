@@ -19,7 +19,9 @@ extension TrainerEngine {
             return "\(label)\(suffix)\(recovery)"
         }
         if plannedPauses(of: workout) > 0, let rest = workout.steps.first(where: { $0.restSeconds != nil })?.restSeconds {
-            return "\(T.longStageLabel(blocks: blockSizes(of: workout), rest: rest))\(suffix)"
+            let steady = workout.steps.filter { $0.kind == .steady }
+            let range = steady.compactMap(\.paceLow).min().flatMap { low in steady.compactMap(\.paceHigh).max().map { T.paceRange(low, $0) } }
+            return "\(blocksSummary(of: workout)), \(T.restSummary(rest))\(range.map { " a \($0)" } ?? suffix)"
         }
         return "\(T.kilometers(workout.totalMeters))\(suffix)"
     }

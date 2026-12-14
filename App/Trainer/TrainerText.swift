@@ -462,6 +462,15 @@ enum TrainerText {
             rows.append(TrainerStepRow(id: rows.count, kind: kind, title: title, detail: detail, isHeader: isHeader, isNested: isNested, zone: zone))
         }
         func appendBlock(_ block: [TrainerStep], isNested: Bool) {
+            let parts = TrainerEngine.blockParts(of: block)
+            if block.allSatisfy({ $0.kind == .steady }), let only = parts.first, parts.count == 1, only.count > 1 {
+                for part in only {
+                    var detail = distance(part.meters)
+                    if let range = paceRange(low: part.paceLow, high: part.paceHigh) { detail += " · \(range)" }
+                    append(.steady, title: kindStepName(.long), detail: detail, isNested: isNested, zone: TrainerZones.zone(part, in: workout))
+                }
+                return
+            }
             let meters = block.reduce(0.0) { $0 + $1.meters * Double($1.repeats) }
             let lows = block.compactMap(\.paceLow)
             let highs = block.compactMap(\.paceHigh)
@@ -642,8 +651,10 @@ enum TrainerText {
 
     static func shapeBars(_ steps: [TrainerStep]) -> [TrainerShapeBar] {
         var bars: [TrainerShapeBar] = []
-        func append(_ kind: TrainerStepKind, _ meters: Double, isRest: Bool = false, turnsAfter: Bool = false) {
-            if kind == .steady, !isRest, let last = bars.last, last.kind == .steady, !last.isRest, !last.turnsAfter {
+        var lastPace: [Double?] = []
+        func append(_ kind: TrainerStepKind, _ meters: Double, isRest: Bool = false, turnsAfter: Bool = false, pace: [Double?] = []) {
+            defer { lastPace = pace }
+            if kind == .steady, !isRest, let last = bars.last, last.kind == .steady, !last.isRest, !last.turnsAfter, pace == lastPace {
                 bars[bars.count - 1] = TrainerShapeBar(id: last.id, kind: kind, meters: last.meters + meters, isRest: false, turnsAfter: turnsAfter)
                 return
             }
@@ -662,7 +673,10 @@ enum TrainerText {
             } else {
                 let count = max(step.repeats, 1)
                 for repeatIndex in 0..<count {
-                    append(step.kind, step.meters, isRest: step.restSeconds != nil, turnsAfter: step.turnsAfter == true && repeatIndex == count - 1)
+                    append(
+                        step.kind, step.meters, isRest: step.restSeconds != nil, turnsAfter: step.turnsAfter == true && repeatIndex == count - 1,
+                        pace: [step.paceLow, step.paceHigh]
+                    )
                 }
                 index += 1
             }

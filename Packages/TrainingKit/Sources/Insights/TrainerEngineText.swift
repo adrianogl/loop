@@ -480,6 +480,22 @@ extension TrainerEngineText {
         return blocks.map(number).joined(separator: " + ") + " km"
     }
 
+    static func blockPartsLabel(_ blocks: [[Double]]) -> String {
+        guard blocks.contains(where: { $0.count > 1 }) else { return blocksLabel(blocks.map { $0.reduce(0, +) }) }
+        var groups: [(count: Int, sizes: [Double])] = []
+        for sizes in blocks {
+            if let last = groups.last, last.sizes == sizes {
+                groups[groups.count - 1].count += 1
+            } else {
+                groups.append((1, sizes))
+            }
+        }
+        return groups.map { group in
+            let sizes = group.sizes.count > 1 ? "(\(group.sizes.map(number).joined(separator: " + ")) km)" : kilometers(group.sizes.first ?? 0)
+            return group.count > 1 ? "\(group.count) × \(sizes)" : sizes
+        }.joined(separator: " + ")
+    }
+
     static func longStageLabel(blocks: [Double], rest: Double?) -> String {
         guard let rest, blocks.count > 1 else { return "contínuo, \(kilometers(blocks.reduce(0, +)))" }
         return "\(blocksLabel(blocks)), \(restSummary(rest))"

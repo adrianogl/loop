@@ -7,6 +7,7 @@ extension TrainerText {
     static let mediumLongName = "Média-longa"
     static let fartlekName = "Fartlek"
     static let blockSeparator = " + "
+    static let progressiveUntil = "progressivo até"
     static let postponedTag = "adiado"
     static let swappedStatus = "trocado"
     static let doneMark = " ✓"
@@ -80,7 +81,10 @@ extension TrainerText {
     private static func dayDetail(_ workout: TrainerWorkout, pauses: Bool) -> String {
         let main = workout.steps.filter(\.isMainWork)
         if pauses {
-            let blocks = pauseBlocks(workout).map { $0.count > 1 ? "\(blockCount($0.count)) \(distance($0.meters))" : distance($0.meters) }.joined(separator: blockSeparator)
+            let split = workout.steps.allSatisfy { $0.kind == .steady || $0.kind == .recovery } && TrainerEngine.blockParts(of: workout).contains { $0.count > 1 }
+            let blocks = split
+                ? TrainerEngine.blocksSummary(of: workout)
+                : pauseBlocks(workout).map { $0.count > 1 ? "\(blockCount($0.count)) \(distance($0.meters))" : distance($0.meters) }.joined(separator: blockSeparator)
             let steady = workout.steps.filter { $0.kind == .steady }
             let pace = barePace(low: steady.compactMap(\.paceLow).min(), high: steady.compactMap(\.paceHigh).max())
             return pace.map { "\(blocks) a \($0)" } ?? blocks
@@ -89,7 +93,18 @@ extension TrainerText {
             let blocks = groupedBlocks(main).map { "\(blockCount($0.count)) \(distance($0.meters))" }.joined(separator: blockSeparator)
             return barePace(low: workout.paceLow, high: workout.paceHigh).map { "\(blocks) a \($0)" } ?? blocks
         }
+        if workout.kind == .long, let finish = longFinishDetail(workout) { return finish }
         return paceRange(low: workout.paceLow, high: workout.paceHigh) ?? ""
+    }
+
+    private static func longFinishDetail(_ workout: TrainerWorkout) -> String? {
+        guard workout.steps.allSatisfy({ $0.kind == .steady }), let parts = TrainerEngine.blockParts(of: workout).first, parts.count > 1,
+              let first = parts.first, let last = parts.last,
+              let easy = barePace(low: first.paceLow, high: first.paceHigh), let fast = barePace(low: last.paceLow, high: last.paceHigh) else { return nil }
+        let finishMeters = parts.dropFirst().reduce(0) { $0 + $1.meters }
+        let target = last.paceLow.flatMap { low in last.paceHigh.map { pace(((low + $0) / 2).rounded()).replacingOccurrences(of: "/km", with: "") } } ?? fast
+        let finish = parts.count > 2 ? "\(distance(finishMeters)) \(progressiveUntil) \(target)" : "\(distance(finishMeters)) a \(fast)"
+        return "\(distance(first.meters)) a \(easy)\(blockSeparator)\(finish)"
     }
 
     private static func groupedBlocks(_ steps: [TrainerStep]) -> [(count: Int, meters: Double)] {

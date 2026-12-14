@@ -201,6 +201,8 @@ O longão de quem quebra no fim é montado em estágios, até ficar contínuo:
 
 O descanso é de 60 s, e de 30 s no último estágio. O longão avança de estágio depois de 2 longões bons e volta um estágio depois de 2 falhas (`longStageShares`, `longStageAdvanceStreak`, `longStageBackMisses`).
 
+Na tela, cada bloco mostra os passos com ritmos diferentes separados, como vão ao relógio. A lista "Como fazer" tem uma linha por passo, as barrinhas uma barra por passo, e a linha do dia, o histórico do plano e o e-mail de mudança escrevem "5 × (2 + 1 km)" com a faixa de pace de todos os passos. Passos seguidos com o mesmo ritmo ficam juntos (`TrainerEngine.blockParts`, `blocksSummary`, `TrainerText.stepRows`, `shapeBars`). No longão contínuo com final forte ou progressivo, a linha do dia mostra o trecho fácil e o final: "15 km a 4:50–5:04 + 3 km a 4:23–4:29" ou "14 km a 4:50–5:04 + 4 km progressivo até 4:26", com o ritmo do último km (`TrainerText.longFinishDetail`).
+
 ## Ajustes do plano
 
 | Situação | Ajuste | Constante |

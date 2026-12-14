@@ -59,6 +59,38 @@ extension TrainerEngine {
         return steps
     }
 
+    public static func blockParts(of workout: TrainerWorkout) -> [[TrainerStep]] {
+        blockParts(of: workout.steps)
+    }
+
+    public static func blockParts(of steps: [TrainerStep]) -> [[TrainerStep]] {
+        var blocks: [[TrainerStep]] = []
+        var current: [TrainerStep] = []
+        for step in steps {
+            if step.kind == .recovery, step.restSeconds != nil {
+                blocks.append(current)
+                current = []
+                continue
+            }
+            let meters = step.meters * Double(max(step.repeats, 1))
+            if let last = current.last, last.kind == step.kind, last.paceLow == step.paceLow, last.paceHigh == step.paceHigh {
+                current[current.count - 1].meters += meters
+            } else {
+                var part = step
+                part.meters = meters
+                part.repeats = 1
+                current.append(part)
+            }
+        }
+        return blocks + [current]
+    }
+
+    public static func blocksSummary(of workout: TrainerWorkout) -> String {
+        let onlySteady = workout.steps.allSatisfy { $0.kind == .steady || $0.kind == .recovery }
+        guard onlySteady else { return T.blocksLabel(blockSizes(of: workout)) }
+        return T.blockPartsLabel(blockParts(of: workout).map { $0.map(\.meters) })
+    }
+
     static func blockSizes(of workout: TrainerWorkout) -> [Double] {
         var sizes: [Double] = []
         var current = 0.0
