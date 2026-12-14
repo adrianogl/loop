@@ -1,11 +1,30 @@
 {
-  "versao": "1.98.1",
-  "build": 156,
-  "versao_app": "1.98.1",
+  "versao": "1.98.2",
+  "build": 157,
+  "versao_app": "1.98.2",
   "notas": [
-    "Usa só o esquema loop:// nos links do app e do servidor"
+    "Ajusta o texto das zonas para 4,5:1 sobre o chip",
+    "Espera o mapa de travessias antes de fechar a semana e limpa o cache antigo"
   ],
   "historico": [
+    {
+      "versao": "1.98.2",
+      "notas": [
+        "Ajusta o texto das zonas para 4,5:1 sobre o chip",
+        "Espera o mapa de travessias antes de fechar a semana e limpa o cache antigo"
+      ],
+      "novidades": [
+        {
+          "titulo": "Ajusta o texto das zonas para 4,5:1 sobre o chip"
+        },
+        {
+          "titulo": "Pausas no fechamento da semana",
+          "detalhe": "Antes de fechar a semana, o app espera até 20 s pelo mapa de semáforos e faixas, para uma parada num cruzamento não contar como pausa no fechamento. O mapa guardado no aparelho fica só com as áreas das corridas recentes.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-14"
+    },
     {
       "versao": "1.98.1",
       "notas": [
@@ -141,25 +160,16 @@
         }
       ],
       "data": "2026-12-13"
-    },
-    {
-      "versao": "1.94.1",
-      "notas": [
-        "Pesa cada bloco pelo papel no treino"
-      ],
-      "novidades": [
-        {
-          "titulo": "Nota mais justa nos treinos em blocos",
-          "detalhe": "Acelerações e strides não deixam mais o limiar ou o VO2 fora do alvo, o aquecimento pesa metade na nota e passar até 3% do ritmo não conta como erro.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-13"
     }
   ],
   "novidades": [
     {
-      "titulo": "Usa só o esquema loop:// nos links do app e do servidor"
+      "titulo": "Ajusta o texto das zonas para 4,5:1 sobre o chip"
+    },
+    {
+      "titulo": "Pausas no fechamento da semana",
+      "detalhe": "Antes de fechar a semana, o app espera até 20 s pelo mapa de semáforos e faixas, para uma parada num cruzamento não contar como pausa no fechamento. O mapa guardado no aparelho fica só com as áreas das corridas recentes.",
+      "onde": "treinos"
     }
   ],
   "loop": {
