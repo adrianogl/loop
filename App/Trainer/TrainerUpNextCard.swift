@@ -35,6 +35,8 @@ struct TrainerUpNextCard: View {
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
+                let steps = TrainerText.stepTimeRows(row.workout)
+                if steps.count > 1 { TrainerStepTimeList(rows: steps) }
                 if let following = upNext.following {
                     Text(TrainerUpNextText.following(following))
                         .font(.footnote)
@@ -45,6 +47,7 @@ struct TrainerUpNextCard: View {
             .padding(BrandConstants.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(BrandColors.accentGlow, in: shape)
+            .containerShape(shape)
             .overlay { shape.strokeBorder(BrandColors.accent.opacity(C.accentStrokeOpacity), lineWidth: 1) }
             .contentShape(shape)
         }

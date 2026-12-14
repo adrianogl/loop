@@ -75,6 +75,8 @@ O card "Zonas e ritmos" mostra a Z4 com as duas faixas juntas (do menor pace do 
 
 Treino de corrida prescrito e ainda não feito mostra o tempo mínimo e o máximo: na semana e no dia do treinador, no card do Hoje, na lista de Treinos e no detalhe do treino do Garmin. Treino feito mostra o tempo real.
 
+O tempo de cada etapa aparece no dia Planejado, no card do Hoje e no Próximo treino (lista de etapas, só quando o treino tem mais de uma) e no e-mail da semana, depois de cada etapa. Treino com séries ou pausas ganha também uma linha curta na Semana e no resumo do e-mail de mudança no plano ("Aquec. 11–12 min · 3× 8:20–8:32 · rec. 2:24–2:36 · desaq. 11–12 min", `TrainerText.stepTimeLine`). Nas séries, a linha curta mostra o tempo de uma repetição sem o "cada".
+
 - Cada trecho é somado à parte: distância vezes o ritmo mais rápido da faixa dá o mínimo; vezes o mais lento, o máximo.
 - Trecho por tempo e descanso entram iguais nos dois lados.
 - Trote de recuperação sem ritmo usa a faixa do aquecimento. A distância do treino que não está em nenhum trecho (desaquecimento) também.

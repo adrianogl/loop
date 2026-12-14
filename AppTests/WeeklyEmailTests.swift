@@ -249,12 +249,14 @@ import TrainingCore
     @Test func runStepsFollowWhatGoesToTheWatch() {
         let runs = WeeklyEmailNextBuilder.runs(nextWorkouts(), from: next, thresholdHeartRate: 172, maxHeartRate: 190)
         #expect(runs.map(\.weekday) == ["Seg 30", "Ter 1", "Sáb 5"])
-        #expect(runs[0].steps.map(\.text) == ["9 km contínuo · 4:50–5:04/km"])
-        #expect(runs[1].steps.map(\.text) == ["Aquecimento 3 km · 4:50–5:04/km", "8 × 1 km · 4:00–4:06/km", "entre os tiros: 1:00 parado"])
+        #expect(runs[0].steps.map(\.text) == ["9 km contínuo · 4:50–5:04/km · 43–46 min"])
+        #expect(runs[1].steps.map(\.text) == [
+            "Aquecimento 3 km · 4:50–5:04/km · 14–16 min", "8 × 1 km · 4:00–4:06/km · 4:00–4:06 cada", "entre os tiros: 1:00 parado",
+        ])
         #expect(runs[1].steps[0].zone?.hasPrefix("Z") == true)
         #expect(runs[1].steps[1].zone?.hasPrefix("Z") == true)
         #expect(runs[1].steps[2].zone == nil)
-        #expect(runs[2].steps.map(\.text) == ["5 × 4 km · 4:43–4:57/km", "entre os blocos: 1:00 parado"])
+        #expect(runs[2].steps.map(\.text) == ["5 × 4 km · 4:43–4:57/km · 18–20 min cada", "entre os blocos: 1:00 parado"])
     }
 
     @Test func zoneLabelMatchesTheBand() throws {
@@ -272,7 +274,7 @@ import TrainingCore
             .repeated(times: 6, steps: [.interval(meters: 400, fastest: 230, slowest: 236), .recovery(meters: 200)]),
         ]
         #expect(WeeklyEmailNextBuilder.lines(steps, long: false, bands: []).map(\.text) == [
-            "Trote 400 m", "1:30 parado", "Desaquecimento 1 km · livre", "6 × 400 m · 3:50–3:56/km", "entre os tiros: 200 m de trote",
+            "Trote 400 m", "1:30 parado", "Desaquecimento 1 km · livre", "6 × 400 m · 3:50–3:56/km · 1:32–1:34 cada", "entre os tiros: 200 m de trote",
         ])
     }
 

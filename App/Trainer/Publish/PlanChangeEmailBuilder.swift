@@ -54,10 +54,15 @@ enum PlanChangeEmailBuilder {
     static func workout(_ workout: TrainerWorkout) -> PlanChangeWorkout {
         PlanChangeWorkout(
             title: clean(workout.title, limit: C.titleLimit) ?? PlanChangeEmailText.fallbackReason(.manualEdit),
-            summary: TrainerChangeNotifierText.detail(workout).flatMap { clean($0, limit: C.summaryLimit) },
+            summary: summary(workout).flatMap { clean($0, limit: C.summaryLimit) },
             km: (workout.totalMeters / C.metersPerKilometer * C.kilometerScale).rounded() / C.kilometerScale,
             pace: TrainerText.paceRange(low: workout.paceLow, high: workout.paceHigh).flatMap { clean($0, limit: C.paceLimit) }
         )
+    }
+
+    static func summary(_ workout: TrainerWorkout) -> String? {
+        let parts = [TrainerChangeNotifierText.detail(workout), TrainerText.stepTimeLine(workout)].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: TrainerText.stepTimeSeparator)
     }
 
     static func encode(_ email: PlanChangeEmail) -> Data? {

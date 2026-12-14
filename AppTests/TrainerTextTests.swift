@@ -70,6 +70,41 @@ import TrainingCore
         #expect(rows.map(\.subtitle) == ["24–26 min", "24–26 min"])
     }
 
+    @Test func stepTimeRowsMergeTheSeriesIntoItsFirstStep() {
+        let workout = TrainerWorkout(day: Day(iso: "2026-12-15")!, kind: .threshold, title: "Limiar 9 km", totalMeters: 9_000, steps: [
+            TrainerStep(kind: .warmup, meters: 3_000, paceLow: 290, paceHigh: 304),
+            TrainerStep(kind: .work, repeats: 3, meters: 2_000, paceLow: 245, paceHigh: 251, method: .cruiseIntervals),
+            TrainerStep(kind: .recovery, repeats: 2, meters: 0, restSeconds: 120),
+        ], rationale: "")
+        let rows = TrainerText.stepTimeRows(workout)
+
+        #expect(rows.map(\.title) == ["Aquecimento · 3 km", "3× 2 km · 4:05–4:11", "Descanso parado · 2:00"])
+        #expect(rows.map(\.subtitle) == ["14–16 min", "8:10–8:22 cada", nil])
+        #expect(TrainerText.stepTimeLine(workout) == "Aquec. 14–16 min · 3× 8:10–8:22 · rec. 2:00")
+    }
+
+    @Test func singleStepHasNoStepTimes() {
+        let workout = TrainerWorkout(day: Day(iso: "2026-12-16")!, kind: .easy, title: "Rodagem 8 km", totalMeters: 8_000, steps: [
+            TrainerStep(kind: .steady, meters: 8_000, paceLow: 330, paceHigh: 350),
+        ], rationale: "")
+
+        #expect(TrainerText.stepTimeRows(workout).map(\.title) == ["8 km · 5:30–5:50"])
+        #expect(TrainerText.stepTimeLine(workout) == nil)
+    }
+
+    @Test func stepTimeRowsKeepEasyStepsWithoutPace() {
+        let workout = TrainerWorkout(day: Day(iso: "2026-12-17")!, kind: .threshold, title: "Limiar 10 km", totalMeters: 10_000, steps: [
+            TrainerStep(kind: .warmup, meters: 2_500, paceLow: 360, paceHigh: 390),
+            TrainerStep(kind: .work, repeats: 3, meters: 2_000, paceLow: 250, paceHigh: 256, method: .cruiseIntervals),
+            TrainerStep(kind: .recovery, repeats: 2, meters: 400, paceLow: 360, paceHigh: 390),
+            TrainerStep(kind: .cooldown, meters: 2_000, paceLow: 360, paceHigh: 390),
+        ], rationale: "")
+
+        #expect(TrainerText.stepTimeRows(workout).map(\.title) == [
+            "Aquecimento · 2,5 km", "3× 2 km · 4:10–4:16", "Recuperação · 400 m", "Desaquecimento · 2 km",
+        ])
+    }
+
     @Test func formatsDistance() {
         #expect(TrainerText.distance(2_000) == "2 km")
         #expect(TrainerText.distance(400) == "400 m")

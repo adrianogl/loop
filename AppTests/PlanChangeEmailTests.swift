@@ -26,6 +26,19 @@ private final class PlanChangeClock: @unchecked Sendable {
         return TrainerWorkout(day: Day(iso: iso)!, kind: kind, title: name, totalMeters: km * 1_000, steps: [], paceLow: 300, paceHigh: 320, rationale: "")
     }
 
+    @Test func summaryEndsWithTheTimeOfEachStep() throws {
+        let threshold = TrainerWorkout(day: Day(iso: "2026-11-18")!, kind: .threshold, title: "Limiar 9 km", totalMeters: 9_000, steps: [
+            TrainerStep(kind: .warmup, meters: 3_000, paceLow: 290, paceHigh: 304),
+            TrainerStep(kind: .work, repeats: 3, meters: 2_000, paceLow: 245, paceHigh: 251, method: .cruiseIntervals),
+            TrainerStep(kind: .recovery, repeats: 2, meters: 0, restSeconds: 120),
+        ], rationale: "")
+        let summary = try #require(PlanChangeEmailBuilder.workout(threshold).summary)
+
+        #expect(summary.hasSuffix(" · Aquec. 14–16 min · 3× 8:10–8:22 · rec. 2:00"))
+        #expect(summary.count <= PlanChangeEmailConstants.summaryLimit)
+        #expect(PlanChangeEmailBuilder.summary(workout("2026-11-19")) == TrainerChangeNotifierText.detail(workout("2026-11-19")))
+    }
+
     private func version(_ trigger: TrainerTrigger, summary: String = "Motivo") -> TrainerVersion {
         TrainerVersion(number: 2, createdAt: Date(timeIntervalSince1970: 0), trigger: trigger, summary: summary, changes: [])
     }

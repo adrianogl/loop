@@ -41,9 +41,13 @@ enum RunTimeText {
     }
 
     static func duration(meters: Double, paceLow: Double?, paceHigh: Double?, repeated: Bool) -> String? {
+        estimate(meters: meters, paceLow: paceLow, paceHigh: paceHigh).map { duration($0, repeated: repeated) }
+    }
+
+    static func estimate(meters: Double, paceLow: Double?, paceHigh: Double?) -> RunTimeRange? {
         guard meters > 0, let paceLow, let paceHigh, paceLow > 0, paceHigh > 0 else { return nil }
         let km = meters / WorkoutConstants.metersPerKilometer
-        return duration(RunTimeRange(fastest: km * min(paceLow, paceHigh), slowest: km * max(paceLow, paceHigh)), repeated: repeated)
+        return RunTimeRange(fastest: km * min(paceLow, paceHigh), slowest: km * max(paceLow, paceHigh))
     }
 
     private static func minutes(_ total: Int) -> String {

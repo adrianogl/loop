@@ -91,6 +91,9 @@ struct TrainerDayRowView: View {
                     ),
                     titleFont: .subheadline
                 )
+                if row.run == nil, let times = TrainerText.stepTimeLine(workout) {
+                    Text(times).font(.caption).foregroundStyle(BrandColors.dim).monospacedDigit()
+                }
             }
             Spacer(minLength: 6)
             if isNext {
@@ -273,6 +276,33 @@ struct TrainerStepList: View {
         if row.id != rows.last?.id && !row.isHeader && !(rows.first { $0.id == row.id + 1 }?.isTurn ?? false) {
             Divider().overlay(BrandColors.line)
         }
+    }
+}
+
+struct TrainerStepTimeList: View {
+    let rows: [TrainerStepRow]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            ForEach(rows) { row in
+                HStack(spacing: DSSpacing.s2) {
+                    RoundedRectangle(cornerRadius: TrainerConstants.stepTimeSquareCorner)
+                        .fill(row.zone.map { BrandColors.zone($0) } ?? TrainerConstants.color(for: row.kind))
+                        .frame(width: TrainerConstants.stepTimeSquare, height: TrainerConstants.stepTimeSquare)
+                    Text(row.title)
+                        .font(.footnote)
+                        .foregroundStyle(BrandColors.text)
+                        .lineLimit(1)
+                    Spacer(minLength: DSSpacing.s2)
+                    if row.time != nil, let subtitle = row.subtitle {
+                        Text(subtitle).font(.caption).foregroundStyle(BrandColors.dim).monospacedDigit()
+                    }
+                }
+            }
+        }
+        .padding(DSSpacing.s3)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColors.track, in: .dsInner)
     }
 }
 

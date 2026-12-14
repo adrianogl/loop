@@ -20,7 +20,11 @@ struct TodayWorkoutCard: View {
             case .garmin(let plan): garmin(plan)
             case .trainer(let row):
                 TrainerDayLineView(line: trainer.dayLine(row), titleFont: .title3)
-                if row.run == nil { contextBox }
+                if row.run == nil {
+                    let steps = TrainerText.stepTimeRows(row.workout)
+                    if steps.count > 1 { TrainerStepTimeList(rows: steps) }
+                    contextBox
+                }
             case nil: rest
             }
             if let advice = StrengthLegAdvice.text(pick.today, leg: legDay) {

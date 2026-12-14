@@ -168,14 +168,15 @@ struct TrainerRowContext {
 struct TrainerStepRow: Identifiable, Equatable {
     let id: Int
     let kind: TrainerStepKind
-    let title: String
-    let detail: String
+    var title: String
+    var detail: String
     var isHeader = false
     var isNested = false
     var isTurn = false
     var zone: Int?
     var subtitle: String?
     var course: CourseSegmentKind?
+    var time: RunTimeRange?
 }
 
 struct TrainerShapeBar: Identifiable, Equatable {

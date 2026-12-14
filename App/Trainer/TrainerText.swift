@@ -430,7 +430,7 @@ enum TrainerText {
             }
             return TrainerStepRow(
                 id: row.id, kind: row.kind, title: title, detail: row.detail, isHeader: row.isHeader, isNested: row.isNested, zone: row.zone,
-                subtitle: row.subtitle, course: row.course
+                subtitle: row.subtitle, course: row.course, time: row.time
             )
         }
     }
@@ -462,9 +462,12 @@ enum TrainerText {
         blocks.append((current, nil))
         var rows: [TrainerStepRow] = []
         func append(
-            _ kind: TrainerStepKind, title: String, detail: String, isHeader: Bool = false, isNested: Bool = false, zone: Int? = nil, subtitle: String? = nil
+            _ kind: TrainerStepKind, title: String, detail: String, isHeader: Bool = false, isNested: Bool = false, zone: Int? = nil, time: RunTimeRange? = nil
         ) {
-            rows.append(TrainerStepRow(id: rows.count, kind: kind, title: title, detail: detail, isHeader: isHeader, isNested: isNested, zone: zone, subtitle: subtitle))
+            rows.append(TrainerStepRow(
+                id: rows.count, kind: kind, title: title, detail: detail, isHeader: isHeader, isNested: isNested, zone: zone,
+                subtitle: time.map { RunTimeText.duration($0, repeated: isNested) }, time: time
+            ))
         }
         func appendBlock(_ block: [TrainerStep], isNested: Bool) {
             let parts = TrainerEngine.blockParts(of: block)
@@ -474,7 +477,7 @@ enum TrainerText {
                     if let range = paceRange(low: part.paceLow, high: part.paceHigh) { detail += " · \(range)" }
                     append(
                         .steady, title: kindStepName(.long), detail: detail, isNested: isNested, zone: TrainerZones.zone(part, in: workout),
-                        subtitle: RunTimeText.duration(meters: part.meters, paceLow: part.paceLow, paceHigh: part.paceHigh, repeated: isNested)
+                        time: RunTimeText.estimate(meters: part.meters, paceLow: part.paceLow, paceHigh: part.paceHigh)
                     )
                 }
                 return
@@ -488,8 +491,8 @@ enum TrainerText {
             let fastest = block.reduce(0.0) { $0 + $1.meters * Double($1.repeats) / 1_000 * ($1.paceLow ?? 0) }
             let slowest = block.reduce(0.0) { $0 + $1.meters * Double($1.repeats) / 1_000 * ($1.paceHigh ?? 0) }
             let timed = block.allSatisfy { $0.paceLow != nil && $0.paceHigh != nil }
-            let subtitle = timed ? RunTimeText.duration(RunTimeRange(fastest: fastest, slowest: slowest), repeated: isNested) : nil
-            append(.steady, title: kindStepName(.long), detail: detail, isNested: isNested, zone: zone, subtitle: subtitle)
+            let time = timed ? RunTimeRange(fastest: fastest, slowest: slowest) : nil
+            append(.steady, title: kindStepName(.long), detail: detail, isNested: isNested, zone: zone, time: time)
         }
         func appendPause(_ rest: Double, isNested: Bool) {
             append(.recovery, title: longBlockPauseTitle, detail: restClock(rest), isNested: isNested)
@@ -545,9 +548,10 @@ enum TrainerText {
         }
         var single = step
         single.repeats = repeats
+        let time = RunTimeText.estimate(meters: step.meters, paceLow: step.paceLow, paceHigh: step.paceHigh)
         return TrainerStepRow(
             id: id, kind: step.kind, title: stepTitle(single, in: workout), detail: detail, isNested: isNested, zone: zone,
-            subtitle: RunTimeText.duration(meters: step.meters, paceLow: step.paceLow, paceHigh: step.paceHigh, repeated: repeats > 1 || isNested)
+            subtitle: time.map { RunTimeText.duration($0, repeated: repeats > 1 || isNested) }, time: time
         )
     }
 

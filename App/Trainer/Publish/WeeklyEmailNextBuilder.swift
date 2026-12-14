@@ -36,12 +36,18 @@ enum WeeklyEmailNextBuilder {
     private static func lines(_ step: PlannedRunStep, single: Bool, long: Bool, bands: [TrainerZoneBand]) -> [WeeklyEmailStep] {
         switch step {
         case let .warmup(meters, fastest, slowest, heartRate):
-            return [line("\(E.warmup) \(E.distance(meters))", pace: E.paceRange(fastest, slowest), heartRate: heartRate, bands: bands)]
+            return [line(
+                "\(E.warmup) \(E.distance(meters))", pace: E.paceRange(fastest, slowest), time: time(meters, fastest, slowest, repeated: false),
+                heartRate: heartRate, bands: bands
+            )]
         case let .cooldown(meters, fastest, slowest, heartRate):
-            return [line("\(E.cooldown) \(E.distance(meters))", pace: E.paceRange(fastest, slowest) ?? E.free, heartRate: heartRate, bands: bands)]
+            return [line(
+                "\(E.cooldown) \(E.distance(meters))", pace: E.paceRange(fastest, slowest) ?? E.free, time: time(meters, fastest, slowest, repeated: false),
+                heartRate: heartRate, bands: bands
+            )]
         case let .interval(meters, fastest, slowest, heartRate):
             let size = single ? "\(E.distance(meters)) \(E.continuous)" : E.distance(meters)
-            return [line(size, pace: E.paceRange(fastest, slowest), heartRate: heartRate, bands: bands)]
+            return [line(size, pace: E.paceRange(fastest, slowest), time: time(meters, fastest, slowest, repeated: false), heartRate: heartRate, bands: bands)]
         case let .recovery(meters):
             return [line("\(E.trot) \(E.distance(meters))", pace: nil, heartRate: nil, bands: bands)]
         case let .rest(seconds):
@@ -50,7 +56,10 @@ enum WeeklyEmailNextBuilder {
             return inner.flatMap { step -> [WeeklyEmailStep] in
                 switch step {
                 case let .interval(meters, fastest, slowest, heartRate):
-                    return [line(E.repeated(times, meters), pace: E.paceRange(fastest, slowest), heartRate: heartRate, bands: bands)]
+                    return [line(
+                        E.repeated(times, meters), pace: E.paceRange(fastest, slowest), time: time(meters, fastest, slowest, repeated: times > 1),
+                        heartRate: heartRate, bands: bands
+                    )]
                 case let .rest(seconds):
                     return [line(E.between(long: long, E.rest(seconds)), pace: nil, heartRate: nil, bands: bands)]
                 case let .recovery(meters):
@@ -62,11 +71,15 @@ enum WeeklyEmailNextBuilder {
         }
     }
 
-    private static func line(_ text: String, pace: String?, heartRate: ClosedRange<Int>?, bands: [TrainerZoneBand]) -> WeeklyEmailStep {
+    private static func line(_ text: String, pace: String?, time: String? = nil, heartRate: ClosedRange<Int>?, bands: [TrainerZoneBand]) -> WeeklyEmailStep {
         WeeklyEmailStep(
-            text: WeeklyEmailBuilder.clip(E.line([text, pace]), C.stepTextLimit),
+            text: WeeklyEmailBuilder.clip(E.line([text, pace, time]), C.stepTextLimit),
             zone: heartRate.map { WeeklyEmailBuilder.clip(zone($0, bands: bands), C.zoneLimit) }
         )
+    }
+
+    private static func time(_ meters: Double, _ fastest: Double?, _ slowest: Double?, repeated: Bool) -> String? {
+        RunTimeText.duration(meters: meters, paceLow: fastest, paceHigh: slowest, repeated: repeated)
     }
 
     static func zone(_ heartRate: ClosedRange<Int>, bands: [TrainerZoneBand]) -> String {
