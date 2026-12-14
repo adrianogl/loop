@@ -14,7 +14,6 @@ enum TrainerAdjustRouter {
         case .reorderWeek: .reorderWeek
         case .pain: .request(.pain)
         case .paces, .goal: .planForm
-        case .ask: .chat
         }
     }
 
@@ -42,15 +41,13 @@ enum TrainerAdjustRouter {
         return adjustable.contains(requested) ? requested : nil
     }
 
-    static func submit(text: String, chip: TrainerAdjustChip?, plan: TrainerPlan, today: Day) -> TrainerAdjustSubmit {
+    static func submit(text: String, chip: TrainerAdjustChip?, intent: TrainerAdjustIntent, plan: TrainerPlan, today: Day) -> TrainerAdjustSubmit {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if chip == .ask { return .chat(body) }
+        if intent == .ask { return .chat(body) }
         if chip != .pain, case .swap(let swap)? = TrainerChatActions.detect(question: body, answer: "", plan: plan, today: today).first {
             return .swap(swap)
         }
-        let category = category(text: body, chip: chip)
-        if category == .other, body.last == C.questionMark { return .chat(body) }
-        return .request(category)
+        return .request(category(text: body, chip: chip))
     }
 
     static func category(text: String, chip: TrainerAdjustChip?) -> TrainerRequestCategory {

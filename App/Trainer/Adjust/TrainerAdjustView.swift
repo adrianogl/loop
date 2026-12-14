@@ -131,29 +131,25 @@ struct TrainerAdjustView: View {
     private var field: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             DSCardLabel(T.otherLabel)
-            HStack(spacing: DSSpacing.s2) {
-                TextField(T.placeholder, text: $text, axis: .vertical)
-                    .lineLimit(1...4)
-                    .focused($focused)
-                    .submitLabel(.send)
-                    .onSubmit(send)
-                    .padding(.horizontal, DSSpacing.s4)
-                    .padding(.vertical, DSSpacing.s3)
-                    .frame(minHeight: C.fieldHeight)
-                    .background(BrandColors.card, in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous).strokeBorder(BrandColors.cardBorder, lineWidth: 1))
-                Button(action: send) {
-                    Image(systemName: C.sendSymbol)
-                        .font(.body.weight(.bold))
-                        .foregroundStyle(BrandColors.onAccent)
-                        .frame(width: C.sendSize, height: C.sendSize)
-                        .background(BrandColors.accentFill, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T.send)
-                .disabled(!canSend)
-                .opacity(canSend ? 1 : DSButtonConstants.disabledOpacity)
+            TextField(T.placeholder, text: $text, axis: .vertical)
+                .lineLimit(1...4)
+                .focused($focused)
+                .submitLabel(.send)
+                .onSubmit { send(.change) }
+                .padding(.horizontal, DSSpacing.s4)
+                .padding(.vertical, DSSpacing.s3)
+                .frame(minHeight: C.fieldHeight)
+                .background(BrandColors.card, in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous).strokeBorder(BrandColors.cardBorder, lineWidth: 1))
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DSSpacing.s2), count: C.fieldButtonColumns), spacing: DSSpacing.s2) {
+                Button { send(.ask) } label: { Label(T.ask, systemImage: C.askSymbol) }
+                    .buttonStyle(.ds(.outline))
+                    .disabled(applying)
+                Button(T.requestChange) { send(.change) }
+                    .buttonStyle(.ds(.primary))
+                    .disabled(!canRequest || applying)
             }
+            Text(T.fieldNote).font(.caption).foregroundStyle(BrandColors.dim)
         }
     }
 
@@ -234,7 +230,7 @@ struct TrainerAdjustView: View {
         }
     }
 
-    private var canSend: Bool {
+    private var canRequest: Bool {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || chip == .pain
     }
 
@@ -281,17 +277,14 @@ struct TrainerAdjustView: View {
         case .planForm:
             closesOnChange = true
             sheet = .planForm
-        case .chat:
-            let question = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            sheet = .chat(question.isEmpty ? nil : question)
         }
     }
 
-    private func send() {
-        guard canSend, !applying, let plan = model.plan else { return }
+    private func send(_ intent: TrainerAdjustIntent) {
+        guard intent == .ask || canRequest, !applying, let plan = model.plan else { return }
         focused = false
         notice = nil
-        switch TrainerAdjustRouter.submit(text: text, chip: chip, plan: plan, today: today) {
+        switch TrainerAdjustRouter.submit(text: text, chip: chip, intent: intent, plan: plan, today: today) {
         case .chat(let question): sheet = .chat(question.isEmpty ? nil : question)
         case .swap(let swap): showSwap(swap)
         case .request(let category): propose(category, text: text)

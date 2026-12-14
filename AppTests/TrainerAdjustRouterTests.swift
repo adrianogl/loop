@@ -38,7 +38,6 @@ import TrainingCore
         #expect(route(.pain) == .request(.pain))
         #expect(route(.paces) == .planForm)
         #expect(route(.goal) == .planForm)
-        #expect(route(.ask) == .chat)
     }
 
     @Test func dayChipsWithoutDayShowNotice() {
@@ -82,18 +81,34 @@ import TrainingCore
         #expect(TrainerAdjustRouter.requestFrom(selectedDay: nil, today: Self.today) == Self.today)
     }
 
-    @Test func submitDetectsSwapCategoryQuestionAndChip() {
+    @Test func requestChangeDetectsSwapCategoryAndChip() {
         let submit = { (text: String, chip: TrainerAdjustChip?) in
-            TrainerAdjustRouter.submit(text: text, chip: chip, plan: Self.weekPlan, today: Self.today)
+            TrainerAdjustRouter.submit(text: text, chip: chip, intent: .change, plan: Self.weekPlan, today: Self.today)
         }
 
         #expect(submit("Posso trocar sábado e domingo", nil) == .swap(TrainerChatSwap(first: Self.today.adding(days: 5), second: Self.today.adding(days: 6))))
         #expect(submit("Viajo quinta, só consigo correr sexta cedo", nil) == .request(.travel))
         #expect(submit("Estou muito cansado", nil) == .request(.fatigue))
-        #expect(submit("Por que o limiar está assim?", nil) == .chat("Por que o limiar está assim?"))
         #expect(submit("Quero mudar tudo", nil) == .request(.other))
         #expect(submit("Joelho", .pain) == .request(.pain))
-        #expect(submit("Vou viajar", .ask) == .chat("Vou viajar"))
+    }
+
+    @Test func requestChangeWithQuestionMarkStaysARequest() {
+        let submit = TrainerAdjustRouter.submit(text: "Por que o limiar está assim?", chip: nil, intent: .change, plan: Self.weekPlan, today: Self.today)
+
+        #expect(submit == .request(.other))
+    }
+
+    @Test func askAlwaysOpensTheChat() {
+        let ask = { (text: String, chip: TrainerAdjustChip?) in
+            TrainerAdjustRouter.submit(text: text, chip: chip, intent: .ask, plan: Self.weekPlan, today: Self.today)
+        }
+
+        #expect(ask("Por que a meta de limiar subiu?", nil) == .chat("Por que a meta de limiar subiu?"))
+        #expect(ask("Vou viajar quinta", nil) == .chat("Vou viajar quinta"))
+        #expect(ask("Posso trocar sábado e domingo", nil) == .chat("Posso trocar sábado e domingo"))
+        #expect(ask("  ", nil) == .chat(""))
+        #expect(ask("Joelho", .pain) == .chat("Joelho"))
     }
 
     @Test func rowsListOnlyChangedDaysFromToday() {
@@ -162,7 +177,7 @@ import TrainingCore
         #expect(TrainerAdjustRouter.category(text: "Quero algo mais tranquilo", chip: .lighterWeek) == .fatigue)
         #expect(TrainerAdjustRouter.category(text: "Vou viajar", chip: .lighterWeek) == .travel)
         #expect(TrainerAdjustRouter.category(text: "Tenho mais tempo livre", chip: nil) == .moreTime)
-        #expect(TrainerAdjustRouter.submit(text: "Sem tempo nenhum", chip: .littleTime, plan: Self.weekPlan, today: Self.today) == .request(.other))
+        #expect(TrainerAdjustRouter.submit(text: "Sem tempo nenhum", chip: .littleTime, intent: .change, plan: Self.weekPlan, today: Self.today) == .request(.other))
     }
 
     @Test func requestTrimsTextAndKeepsUntilAfterFrom() {

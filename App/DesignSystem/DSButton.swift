@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum DSButtonRole {
-    case primary, secondary, text, destructive
+    case primary, secondary, outline, text, destructive
 }
 
 struct DSButtonStyle: ButtonStyle {
@@ -19,6 +19,7 @@ struct DSButtonStyle: ButtonStyle {
                 switch role {
                 case .primary: shape.fill(BrandColors.accentFill)
                 case .secondary: shape.fill(BrandColors.card).overlay(shape.strokeBorder(BrandColors.cardBorder, lineWidth: 1))
+                case .outline: shape.strokeBorder(BrandColors.accent.opacity(DSButtonConstants.outlineBorderOpacity), lineWidth: 1)
                 case .text, .destructive: Color.clear
                 }
             }
@@ -27,13 +28,13 @@ struct DSButtonStyle: ButtonStyle {
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 
-    private var isFullWidth: Bool { role == .primary || role == .secondary }
+    private var isFullWidth: Bool { role == .primary || role == .secondary || role == .outline }
 
     private var foreground: Color {
         switch role {
         case .primary: BrandColors.onAccent
         case .secondary: BrandColors.text
-        case .text: BrandColors.accent
+        case .outline, .text: BrandColors.accent
         case .destructive: BrandColors.danger
         }
     }

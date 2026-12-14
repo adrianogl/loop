@@ -12,7 +12,6 @@ enum TrainerAdjustChip: String, CaseIterable, Identifiable {
     case littleTime
     case paces
     case goal
-    case ask
 
     var id: String { rawValue }
 }
@@ -53,7 +52,11 @@ enum TrainerAdjustFlow: Equatable {
     case reorderWeek
     case request(TrainerRequestCategory)
     case planForm
-    case chat
+}
+
+enum TrainerAdjustIntent: Equatable {
+    case ask
+    case change
 }
 
 enum TrainerAdjustSubmit: Equatable {

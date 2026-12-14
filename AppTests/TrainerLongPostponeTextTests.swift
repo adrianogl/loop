@@ -77,7 +77,6 @@ import TrainingCore
 
     @Test func dayChipsStayTogether() {
         #expect(TrainerAdjustConstants.groups[.days] == [.postponeWorkout, .swapDay, .postponeLong, .reorderWeek])
-        #expect(TrainerAdjustConstants.groups.values.flatMap { $0 }.contains(.ask) == false)
-        #expect(Set(TrainerAdjustConstants.groups.values.flatMap { $0 }).count == TrainerAdjustChip.allCases.count - 1)
+        #expect(Set(TrainerAdjustConstants.groups.values.flatMap { $0 }).count == TrainerAdjustChip.allCases.count)
     }
 }

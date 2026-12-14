@@ -11,7 +11,9 @@ enum TrainerAdjustText {
     static let placeholder = "Escreva o que mudou ou pergunte ao treinador"
     static let today = "hoje"
     static let done = "feito"
-    static let send = "Enviar"
+    static let ask = "Perguntar"
+    static let requestChange = "Pedir mudança"
+    static let fieldNote = "Perguntar abre a conversa com o treinador, com ou sem texto. Pedir mudança monta a proposta com o antes × depois."
     static let weekButton = "Ajustar plano"
     static let weekHint = "Trocar dia, adiar longão, semana leve, dor, pouco tempo ou perguntar"
     static let dayButton = "Ajustar este dia"
@@ -59,7 +61,6 @@ enum TrainerAdjustText {
         case .littleTime: "Pouco tempo"
         case .paces: "Mudar paces"
         case .goal: "Mudar prova ou meta"
-        case .ask: "Só perguntar"
         }
     }
 
@@ -82,7 +83,6 @@ enum TrainerAdjustText {
         case .lighterWeek: "Menos volume nesta semana"
         case .paces: "Ritmos de cada zona"
         case .goal: "Data, distância e tempo-alvo"
-        case .ask: "Pergunta ao treinador"
         }
     }
 

@@ -14,12 +14,11 @@ enum TrainerAdjustConstants {
     static let weekendIndex = 5
     static let daysPerWeek = 7
     static let rowLimit = 8
-    static let questionMark: Character = "?"
     static let dayColumnWidth: CGFloat = 52
-    static let sendSize: CGFloat = 46
     static let fieldHeight: CGFloat = 46
     static let proposalBorderOpacity = 0.35
-    static let sendSymbol = "arrow.up"
+    static let askSymbol = "bubble.left"
+    static let fieldButtonColumns = 2
     static let buttonSymbol = "slider.horizontal.3"
     static let selectedSymbol = "checkmark.circle.fill"
     static let unselectedSymbol = "circle"
