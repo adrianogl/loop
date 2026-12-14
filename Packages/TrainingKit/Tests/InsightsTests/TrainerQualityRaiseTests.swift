@@ -120,6 +120,56 @@ import TrainingCore
         }
     }
 
+    @Test func theIsolatedLongCapSurvivesARebuildOnSunday() throws {
+        let original = plan()
+        let long = try #require(original.workouts.first { workout in
+            guard workout.kind == .long, let week = original.weeks.last(where: { $0.start <= workout.day }) else { return false }
+            return original.weeks.first { $0.index == week.index + 1 }.map { $0.longMeters > workout.totalMeters } ?? false
+        })
+        let week = try #require(original.weeks.last { $0.start <= long.day })
+        let sunday = week.start.adding(days: 6)
+        let paused = TrainerRun(activityId: 900, day: long.day, meters: long.totalMeters, seconds: long.totalMeters / 1_000 * 335, kind: .long, pauses: 3)
+        let history = TrainerHistory(runs: baseRuns() + [paused])
+        let closed = TrainerEngine.adjust(original, history: history, today: long.day, now: now, trigger: .weekEnded(week.index))
+        let rebuilt = TrainerEngine.adjust(closed, history: history, today: sunday, now: now, trigger: .strengthChanged)
+
+        let nextWeek = try #require(rebuilt.weeks.first { $0.index == week.index + 1 })
+        let nextLong = try #require(rebuilt.workouts.first { $0.kind == .long && $0.day >= nextWeek.start })
+        #expect(nextWeek.longMeters <= long.totalMeters)
+        #expect(nextLong.totalMeters <= long.totalMeters)
+        #expect(rebuilt.heldLongs.isEmpty)
+    }
+
+    @Test func recreatingThePlanClearsTheIsolatedLongCap() throws {
+        let original = plan()
+        let long = try #require(original.workouts.first { $0.kind == .long })
+        let week = try #require(original.weeks.last { $0.start <= long.day })
+        let paused = TrainerRun(activityId: 900, day: long.day, meters: long.totalMeters, seconds: long.totalMeters / 1_000 * 335, kind: .long, pauses: 3)
+        let history = TrainerHistory(runs: baseRuns() + [paused])
+        let closed = TrainerEngine.adjust(original, history: history, today: long.day, now: now, trigger: .weekEnded(week.index))
+        try #require(!closed.cappedLongs.isEmpty)
+        let request = TrainerRequest(category: .goalChanged, text: "nova meta", from: week.start.adding(days: 6))
+
+        let recreated = TrainerEngine.adjust(closed, history: history, today: week.start.adding(days: 6), now: now, trigger: .request(request))
+
+        #expect(recreated.cappedLongs.isEmpty)
+    }
+
+    @Test func aStructureChangeWithTheSameDistanceIsRecorded() throws {
+        let original = plan()
+        let old = try #require(original.workouts.first { $0.kind == .threshold && $0.steps.contains(where: \.isMainWork) })
+        var new = old
+        let index = try #require(new.steps.firstIndex { $0.isMainWork })
+        new.steps[index].repeats *= 2
+        new.steps[index].meters /= 2
+
+        let changes = TrainerEngine.workoutChanges(old: [old], new: [new], reasons: TrainerChangeReasons())
+
+        #expect(changes.count == 1)
+        #expect(changes.first?.before != changes.first?.after)
+        #expect(changes.first?.reason != TrainerEngineText.paceReason)
+    }
+
     @Test func aSessionInALightWeekDoesNotRaise() throws {
         var original = plan()
         let done = try sessions(original)

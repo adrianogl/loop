@@ -92,6 +92,7 @@ extension TrainerEngine {
         changes += newWeekChanges(oldEnd: oldWindow.map(\.day).max(), new: protected.workouts, weeks: freshWeeks)
         var cleared = source
         cleared.heldLongs = [:]
+        cleared.cappedLongs = [:]
         cleared.fatigueWeeks = [:]
         cleared.skippedLongs = Dictionary(uniqueKeysWithValues: plan.skippedLongs.keys.map { ($0, $0) })
         return finish(
@@ -222,6 +223,9 @@ extension TrainerEngine {
         ).dropFirst(kept.count))
         if let cap = firstLongCap, !waved.isEmpty { waved[0].longMeters = min(waved[0].longMeters, cap) }
         var rebuilt = evenLongs(longestLongs(waved, structure: plan.structure, target: plan.target, history: history, today: today, paces: paces), paces: paces, firstCap: firstLongCap)
+        let closesTheWeekBefore = closedWeek.map { $0.index + 1 == rebuildFrom } ?? false
+        working.cappedLongs = working.cappedLongs.filter { $0.key >= today.isoWeekStart && (!closesTheWeekBefore || $0.key < firstStart) }
+        if let cap = isolatedLongCap, let first = rebuilt.first { working.cappedLongs[first.start] = min(working.cappedLongs[first.start] ?? cap, cap) }
         let untouchedHolds = working.heldLongs.filter { $0.key < firstStart && $0.key > today.isoWeekStart }
         var ownHolds = adjustment
         ownHolds.heldLongs = working.heldLongs.filter { $0.key >= firstStart }
@@ -235,7 +239,8 @@ extension TrainerEngine {
         }
         let oldestSkip = today.isoWeekStart.adding(days: -C.revisitWeeksBack * C.daysPerWeek)
         working.skippedLongs = working.skippedLongs.filter { $0.key >= oldestSkip }
-        for (start, cap) in working.heldLongs.merging(skippedCaps(working), uniquingKeysWith: { min($0, $1) }) {
+        let caps = working.heldLongs.merging(skippedCaps(working), uniquingKeysWith: { min($0, $1) }).merging(working.cappedLongs) { min($0, $1) }
+        for (start, cap) in caps {
             if let at = rebuilt.firstIndex(where: { $0.start == start }) { rebuilt[at].longMeters = min(rebuilt[at].longMeters, cap) }
         }
         let skeleton = labeledVo2(kept + rebuilt, from: rebuildFrom)

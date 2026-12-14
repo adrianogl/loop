@@ -39,6 +39,7 @@ extension TrainerEngine {
             restored.processedActivityIds.removeAll { weekRuns.contains($0) }
         } else {
             restored.heldLongs = restored.heldLongs.filter { $0.key < next }
+            restored.cappedLongs = restored.cappedLongs.filter { $0.key < next }
             restored.earlyLightWeeks[next] = nil
             restored.calmWeeks.removeAll { $0 == next }
             let weekEnd = week.start.adding(days: C.daysPerWeek - 1)

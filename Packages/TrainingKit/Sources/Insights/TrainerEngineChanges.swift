@@ -30,8 +30,13 @@ extension TrainerEngine {
         let low = abs((old.paceLow ?? 0) - (new.paceLow ?? 0))
         let high = abs((old.paceHigh ?? 0) - (new.paceHigh ?? 0))
         let sameRest = old.steps.map(\.restSeconds) == new.steps.map(\.restSeconds)
-        return old.title == new.title && old.totalMeters == new.totalMeters && old.note == new.note && sameRest
+        return old.title == new.title && old.totalMeters == new.totalMeters && old.note == new.note && sameRest && sameBlocks(old, new)
             && low < C.paceChangeSeconds && high < C.paceChangeSeconds
+    }
+
+    static func sameBlocks(_ old: TrainerWorkout, _ new: TrainerWorkout) -> Bool {
+        let blocks = { (workout: TrainerWorkout) in unturnedSteps(workout.steps).filter(\.isMainWork).map { [Double($0.repeats), $0.meters] } }
+        return blocks(old) == blocks(new)
     }
 
     static func changeTitle(_ workout: TrainerWorkout) -> String {
@@ -51,7 +56,7 @@ extension TrainerEngine {
         let kind = new.kind == .off ? old.kind : new.kind
         if kind == .long, let text = reasons.long { return text }
         if let text = reasons.quality[kind] { return text }
-        if old.title == new.title && old.totalMeters == new.totalMeters { return T.paceReason }
+        if old.title == new.title && old.totalMeters == new.totalMeters && sameBlocks(old, new) { return T.paceReason }
         if let text = reasons.volume { return text }
         return T.skeletonFallback
     }
