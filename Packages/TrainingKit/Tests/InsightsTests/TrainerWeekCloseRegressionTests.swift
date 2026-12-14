@@ -151,7 +151,7 @@ import WorkoutAnalysis
         let original = plan()
         let nextMonday = monday.adding(days: 7)
         let sundayFull = baseHistory(extra: weekRuns(original, week: 0, longOffset: 1))
-        let sundayHalf = baseHistory(extra: weekRuns(original, week: 0, longShare: 0.5, longOffset: 1))
+        let firstHalf = weekRuns(original, week: 0, longShare: 0.5, longOffset: 1)
         let long = try longWorkout(original, week: 0)
 
         #expect(TrainerEngine.status(of: long, history: sundayFull, today: nextMonday, plan: original).status == .done)
@@ -159,8 +159,12 @@ import WorkoutAnalysis
         #expect(streak.longClosed == true)
         #expect(streak.counts)
 
-        let closed = TrainerEngine.adjust(original, history: sundayHalf, today: nextMonday, now: now, trigger: .weekEnded(1))
-        #expect(closed.heldLongs == [original.weeks[1].start: long.totalMeters - 2_000])
+        let first = TrainerEngine.adjust(original, history: baseHistory(extra: firstHalf), today: nextMonday, now: now, trigger: .weekEnded(1))
+        #expect(first.heldLongs.isEmpty)
+        let secondLong = try longWorkout(first, week: 1)
+        let bothHalf = baseHistory(extra: firstHalf + weekRuns(first, week: 1, longShare: 0.5, longOffset: 1))
+        let closed = TrainerEngine.adjust(first, history: bothHalf, today: original.weeks[2].start, now: now, trigger: .weekEnded(2))
+        #expect(closed.heldLongs == [original.weeks[2].start: secondLong.totalMeters - 2_000])
     }
 
     @Test func qualityDoneOnAnEasyDayCountsAndIsUsedOnce() throws {
@@ -244,27 +248,55 @@ import WorkoutAnalysis
 
     @Test func eightySevenPercentLongFailsOnEveryEnd() throws {
         let original = plan()
-        let history = baseHistory(extra: weekRuns(original, week: 0, longShare: 0.87))
+        let firstRuns = weekRuns(original, week: 0, longShare: 0.87)
+        let history = baseHistory(extra: firstRuns)
         let nextMonday = monday.adding(days: 7)
-        let closed = TrainerEngine.adjust(original, history: history, today: nextMonday, now: now, trigger: .weekEnded(1))
+        let first = TrainerEngine.adjust(original, history: history, today: nextMonday, now: now, trigger: .weekEnded(1))
         let streak = PlanStreak.week(original.weeks[0], plan: original, history: history, strength: .none, today: nextMonday)
 
         #expect(streak.longClosed == false)
-        #expect(closed.heldLongs == [original.weeks[1].start: try longWorkout(original, week: 0).totalMeters])
+        #expect(first.versions.last?.summary.contains("Foi uma falha isolada") == true)
+        let both = baseHistory(extra: firstRuns + weekRuns(first, week: 1, longShare: 0.87))
+        let closed = TrainerEngine.adjust(first, history: both, today: original.weeks[2].start, now: now, trigger: .weekEnded(2))
+        #expect(closed.heldLongs == [original.weeks[2].start: try longWorkout(first, week: 1).totalMeters])
+    }
+
+    private func fadedWeekRuns(_ plan: TrainerPlan, week: Int, blocksOnTarget: Bool) throws -> [TrainerRun] {
+        let long = try longWorkout(plan, week: week)
+        var runs = weekRuns(plan, week: week, skipLong: true)
+        runs.append(run(
+            Int64(5_000 + week), long.day, km: long.totalMeters / 1_000, kind: .long, pauses: TrainerEngine.plannedPauses(of: long), fade: 9,
+            onTarget: blocksOnTarget ? 4 : nil, total: blocksOnTarget ? 4 : nil
+        ))
+        return runs
     }
 
     @Test func fadeInBlocksModeHoldsTheProgressionLikeTheBlocks() throws {
         let original = plan(longMode: .blocks)
-        let long = try longWorkout(original, week: 0)
-        var runs = weekRuns(original, week: 0, skipLong: true)
-        runs.append(run(5_001, long.day, km: long.totalMeters / 1_000, kind: .long, pauses: TrainerEngine.plannedPauses(of: long), fade: 9))
-        let history = baseHistory(extra: runs)
+        let firstRuns = try fadedWeekRuns(original, week: 0, blocksOnTarget: false)
         let nextMonday = monday.adding(days: 7)
-        let closed = TrainerEngine.adjust(original, history: history, today: nextMonday, now: now, trigger: .weekEnded(1))
+        let first = TrainerEngine.adjust(original, history: baseHistory(extra: firstRuns), today: nextMonday, now: now, trigger: .weekEnded(1))
+        #expect(PlanStreak.week(original.weeks[0], plan: original, history: baseHistory(extra: firstRuns), strength: .none, today: nextMonday).longClosed == false)
 
-        #expect(PlanStreak.week(original.weeks[0], plan: original, history: history, strength: .none, today: nextMonday).longClosed == false)
-        #expect(closed.heldLongs == [original.weeks[1].start: long.totalMeters])
+        let history = baseHistory(extra: firstRuns + (try fadedWeekRuns(first, week: 1, blocksOnTarget: false)))
+        let closed = TrainerEngine.adjust(first, history: history, today: original.weeks[2].start, now: now, trigger: .weekEnded(2))
+
+        #expect(closed.heldLongs == [original.weeks[2].start: try longWorkout(first, week: 1).totalMeters])
         #expect(closed.versions.last?.summary.contains("queda de pace no km 9") == true)
+    }
+
+    @Test func fadeWithEveryBlockOnTargetIsNotAFailure() throws {
+        let original = plan(longMode: .blocks)
+        let firstRuns = try fadedWeekRuns(original, week: 0, blocksOnTarget: true)
+        let nextMonday = monday.adding(days: 7)
+        let first = TrainerEngine.adjust(original, history: baseHistory(extra: firstRuns), today: nextMonday, now: now, trigger: .weekEnded(1))
+
+        let history = baseHistory(extra: firstRuns + (try fadedWeekRuns(first, week: 1, blocksOnTarget: true)))
+        let closed = TrainerEngine.adjust(first, history: history, today: original.weeks[2].start, now: now, trigger: .weekEnded(2))
+
+        #expect(first.heldLongs.isEmpty && closed.heldLongs.isEmpty)
+        #expect(closed.versions.last?.summary.contains("queda de pace") == false)
+        #expect(closed.versions.last?.summary.contains("falha") == false)
     }
 
     @Test func shortStrengthSessionDoesNotCount() {
@@ -436,7 +468,7 @@ extension TrainerWeekCloseRegressionTests {
         var current = plan()
         var runs: [TrainerRun] = []
         for week in 0..<2 {
-            runs += weekRuns(current, week: week)
+            runs += weekRuns(current, week: week, longShare: week == 1 ? 0.5 : 1)
             current = closingInOrder(current, baseHistory(extra: runs), today: current.weeks[week + 1].start)
         }
         runs += weekRuns(current, week: 2, longShare: 0.5)
@@ -587,22 +619,21 @@ extension TrainerWeekCloseRegressionTests {
 
     @Test func failThenSkipClosedInBatchKeepsTheFailureHold() throws {
         let original = plan()
-        let today = original.weeks[2].start
-        let failRuns = weekRuns(original, week: 0, longShare: 0.5)
-        let skipRuns = weekRuns(original, week: 1, skipLong: true)
-        let reference = closingInOrder(original, baseHistory(extra: failRuns + weekRuns(original, week: 1)), today: today)
+        let today = original.weeks[3].start
+        let failRuns = weekRuns(original, week: 0, longShare: 0.5) + weekRuns(original, week: 1, longShare: 0.5)
+        let skipRuns = weekRuns(original, week: 2, skipLong: true)
+        let reference = closingInOrder(original, baseHistory(extra: failRuns + weekRuns(original, week: 2)), today: today)
         let batch = closingInOrder(original, baseHistory(extra: failRuns + skipRuns), today: today)
-        let skippedDay = try longWorkout(original, week: 1).day
-        #expect(batch.skippedLongs[skippedDay] != nil)
+        let long = try longWorkout(original, week: 2)
+        #expect(batch.skippedLongs[long.day] != nil)
         #expect(!batch.heldLongs.isEmpty)
 
-        let long = try longWorkout(original, week: 1)
         let late = baseHistory(extra: failRuns + skipRuns + [run(7_777, long.day, km: long.totalMeters / 1_000, kind: .long)])
         let recovered = closingInOrder(batch, late, today: today)
         #expect(recovered.skippedLongs.isEmpty)
         #expect(recovered.heldLongs == reference.heldLongs)
         #expect(!recovered.heldLongs.isEmpty)
-        #expect(recovered.weeks[2].longMeters == reference.weeks[2].longMeters)
+        #expect(recovered.weeks[3].longMeters == reference.weeks[3].longMeters)
         #expect(TrainerEngine.pendingTriggers(recovered, history: late, today: today).isEmpty)
     }
 

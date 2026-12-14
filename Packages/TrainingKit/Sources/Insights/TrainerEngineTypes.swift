@@ -59,6 +59,17 @@ struct TrainerQualityMiss: Equatable {
     var total: Int
 }
 
+struct TrainerQualityRaise: Equatable {
+    var kind: TrainerDayKind
+    var first: Day
+    var second: Day
+}
+
+enum TrainerMissConfirmation: Equatable {
+    case repeated
+    case signals([TrainerSignal])
+}
+
 struct TrainerFindings {
     var longPlanned: Double?
     var longDone: Double?

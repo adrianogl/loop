@@ -9,7 +9,7 @@ enum TrainerEngineConstants {
         1: .easy, 2: .threshold, 3: .easy, 4: .vo2max, 5: .optionalEasy, 6: .long, 7: .off,
     ]
     static let metersPerKilometer = 1_000.0
-    static let prescriptionRulesVersion = 2
+    static let prescriptionRulesVersion = 3
     static let daysPerWeek = 7
     static let paceWindowDays = 90
     static let workPaceRuns = 4
@@ -153,6 +153,9 @@ enum TrainerEngineConstants {
     static let strengthMinimumSeconds = 600.0
     static let longReduceShare = 0.7
     static let longReduceMeters = 2_000.0
+    static let confirmationSignals = 2
+    static let raiseSeconds = 3.0
+    static let raiseSessions = 2
     static let readinessWeek = 55.0
     static let fatigueScale = 0.9
     static let painScale = 0.7

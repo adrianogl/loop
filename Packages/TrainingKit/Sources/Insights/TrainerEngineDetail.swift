@@ -385,8 +385,13 @@ extension TrainerEngine {
         let reachedPeak = weeks.filter { !$0.isRecovery && $0.phase != .taper }.map(\.targetMeters).max() ?? 0
         let peakShortfall = target.date != nil && reachedPeak < peakVolume
         var loweredKinds: [TrainerDayKind: Day] = [:]
+        var raisedKinds: [TrainerDayKind: TrainerQualityRaise] = [:]
         for kind in [TrainerDayKind.threshold, .vo2max] {
-            if let miss = missedQuality(kind, past: past, history: history, today: today, plan: plan) { loweredKinds[kind] = miss.day }
+            if let raise = qualityRaise(kind, past: past, history: history, today: today, plan: plan) { raisedKinds[kind] = raise }
+            if let miss = missedQuality(kind, past: past, history: history, today: today, plan: plan),
+               qualityConfirmation(miss, past: past, history: history, today: today, plan: plan) != nil {
+                loweredKinds[kind] = miss.day
+            }
         }
         let roles = long.mode == .continuous ? longRoles(weeks, target: target) : [:]
         var workouts: [TrainerWorkout] = []
@@ -445,6 +450,7 @@ extension TrainerEngine {
             case .threshold, .vo2max:
                 let lowered = loweredKinds[kind].map { $0 < day } ?? false
                 if lowered { loweredKinds[kind] = nil }
+                let raise = raisedKinds[kind].flatMap { $0.second < day ? $0 : nil }
                 let goalStep = kind != .vo2max || goalPaceOrdinal(week: week, weeks: weeks, target: target, paces: paces) == nil
                     ? nil : goalPaceStep(day: day, today: today, past: past, generated: workouts, history: history, plan: plan)
                 let session = qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: lowered && goalStep == nil, goalStep: goalStep)
@@ -466,8 +472,15 @@ extension TrainerEngine {
                     miss: miss, basis: basis, restSeconds: restSeconds, goal: goalNote,
                     format: formatReason(kind: kind, session: session, week: week, weeks: weeks)
                 )
+                let raised = raise != nil && !lowered && goalStep == nil && session.method != .racePace && session.method != .goalPace
+                if raised { raisedKinds[kind] = nil }
+                var sessionPaces = paces
+                if raised {
+                    if kind == .threshold { sessionPaces.threshold -= C.raiseSeconds } else { sessionPaces.vo2max -= C.raiseSeconds }
+                }
                 workout = qualityWorkout(
-                    day: day, session: session, paces: paces, lowered: lowered, note: nil, rationale: rationale,
+                    day: day, session: session, paces: sessionPaces, lowered: lowered, note: nil,
+                    rationale: raised ? [rationale, raise.map(T.qualityRaised)].compactMap { $0 }.joined(separator: " ") : rationale,
                     targetPace: targetPace(paces: paces, target: target, week: week, weeks: weeks), raceMeters: target.distanceMeters
                 )
             case .optionalEasy:

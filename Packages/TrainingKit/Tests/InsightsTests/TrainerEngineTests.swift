@@ -470,18 +470,20 @@ import WorkoutAnalysis
 
     @Test func weekEndedKeepsWeeksBeyondTheDetailWindow() throws {
         let plan = createPlan(startMeters: 70_000)
-        let tuesday = monday.adding(days: 1)
-        let saturday = monday.adding(days: 5)
-        let history = baseHistory(extra: [run(97, tuesday, km: 11.8, pace: 270, kind: .tempo, onTarget: 1, total: 3)])
+        let firstSaturday = monday.adding(days: 5)
+        let firstMiss = [run(97, monday.adding(days: 1), km: 11.8, pace: 270, kind: .tempo, onTarget: 1, total: 3)]
+        let first = TrainerEngine.adjust(plan, history: baseHistory(extra: firstMiss), today: firstSaturday, now: now, trigger: .weekEnded(1))
+        let saturday = firstSaturday.adding(days: 7)
+        let history = baseHistory(extra: firstMiss + [run(96, monday.adding(days: 8), km: 9.5, pace: 270, kind: .tempo, onTarget: 1, total: 3)])
         let limit = saturday.adding(days: TrainerEngineConstants.detailDays)
 
-        let adjusted = TrainerEngine.adjust(plan, history: history, today: saturday, now: now, trigger: .weekEnded(1))
+        let adjusted = TrainerEngine.adjust(first, history: history, today: saturday, now: now, trigger: .weekEnded(2))
 
-        #expect(adjusted.weeks.filter { $0.start >= limit } == plan.weeks.filter { $0.start >= limit })
-        let cut = try #require(plan.weeks.first { $0.start >= limit }?.start)
-        #expect(adjusted.workouts.filter { $0.day >= cut } == plan.workouts.filter { $0.day >= cut })
+        #expect(adjusted.weeks.filter { $0.start >= limit } == first.weeks.filter { $0.start >= limit })
+        let cut = try #require(first.weeks.first { $0.start >= limit }?.start)
+        #expect(adjusted.workouts.filter { $0.day >= cut } == first.workouts.filter { $0.day >= cut })
         let nextThreshold = try #require(adjusted.workouts.first { $0.kind == .threshold && $0.day > saturday })
-        #expect(nextThreshold != plan.workouts.first { $0.day == nextThreshold.day })
+        #expect(nextThreshold != first.workouts.first { $0.day == nextThreshold.day })
         #expect(adjusted.versions.last?.changes.allSatisfy { change in change.day.map { $0 < cut } ?? true } == true)
     }
 
@@ -566,7 +568,12 @@ import WorkoutAnalysis
         #expect(plan.weeks[3].isRecovery && !plan.weeks[4].isRecovery)
         let longDay = plan.weeks[2].start.adding(days: 5)
         let planned = try workout(plan, longDay).totalMeters
-        let failed = baseHistory(extra: [run(99, longDay, km: planned * 0.6 / 1_000, pace: 345, kind: .long)])
+        let previousDay = plan.weeks[1].start.adding(days: 5)
+        let previousPlanned = try workout(plan, previousDay).totalMeters
+        let failed = baseHistory(extra: [
+            run(98, previousDay, km: previousPlanned * 0.6 / 1_000, pace: 345, kind: .long),
+            run(99, longDay, km: planned * 0.6 / 1_000, pace: 345, kind: .long),
+        ])
         let lightSaturday = plan.weeks[3].start.adding(days: 5)
 
         let held = TrainerEngine.adjust(plan, history: failed, today: longDay, now: now, trigger: .weekEnded(3))
@@ -596,7 +603,12 @@ import WorkoutAnalysis
         let plan = createPlan(startMeters: 70_000)
         let longDay = plan.weeks[2].start.adding(days: 5)
         let planned = try workout(plan, longDay).totalMeters
-        let failed = baseHistory(extra: [run(99, longDay, km: planned * 0.6 / 1_000, pace: 345, kind: .long)])
+        let previousDay = plan.weeks[1].start.adding(days: 5)
+        let previousPlanned = try workout(plan, previousDay).totalMeters
+        let failed = baseHistory(extra: [
+            run(98, previousDay, km: previousPlanned * 0.6 / 1_000, pace: 345, kind: .long),
+            run(99, longDay, km: planned * 0.6 / 1_000, pace: 345, kind: .long),
+        ])
         let cap = planned - TrainerEngineConstants.longReduceMeters
 
         let held = TrainerEngine.adjust(plan, history: failed, today: longDay, now: now, trigger: .weekEnded(3))
@@ -656,46 +668,82 @@ import WorkoutAnalysis
 
     @Test func longRunBelowEightyFivePercentDelaysTheSkeleton() throws {
         let plan = createPlan(startMeters: 70_000)
-        let saturday = monday.adding(days: 5)
+        let firstSaturday = monday.adding(days: 5)
+        let saturday = firstSaturday.adding(days: 7)
+        let firstFailure = [run(98, firstSaturday, km: 12.7, pace: 345, kind: .long, fadeKm: 11)]
+        let first = TrainerEngine.adjust(plan, history: baseHistory(extra: firstFailure), today: firstSaturday, now: now, trigger: .weekEnded(1))
         let history = baseHistory(
-            extra: [run(99, saturday, km: 12.7, pace: 345, kind: .long, fadeKm: 11)], readiness: [saturday: 58]
+            extra: firstFailure + [run(99, saturday, km: 12.7, pace: 345, kind: .long, fadeKm: 11)], readiness: [saturday: 58]
         )
 
-        #expect(TrainerEngine.pendingTriggers(plan, history: history, today: saturday).isEmpty)
+        #expect(TrainerEngine.pendingTriggers(first, history: history, today: saturday).isEmpty)
 
-        let adjusted = TrainerEngine.adjust(plan, history: history, today: saturday, now: now, trigger: .weekEnded(1))
+        let adjusted = TrainerEngine.adjust(first, history: history, today: saturday, now: now, trigger: .weekEnded(2))
 
-        #expect(adjusted.weeks[1].longMeters < plan.weeks[1].longMeters)
-        #expect(adjusted.weeks[2].targetMeters == plan.weeks[1].targetMeters)
-        #expect(adjusted.weeks[0] == plan.weeks[0])
-        #expect(Array(adjusted.weeks.dropFirst(3)) == Array(plan.weeks.dropFirst(3)))
-        let cut = plan.weeks[3].start
-        #expect(adjusted.workouts.filter { $0.day >= cut } == plan.workouts.filter { $0.day >= cut })
+        #expect(adjusted.weeks[2].longMeters < first.weeks[2].longMeters)
+        #expect(adjusted.weeks[2].targetMeters == first.weeks[1].targetMeters)
+        #expect(Array(adjusted.weeks.prefix(2)) == Array(first.weeks.prefix(2)))
+        #expect(Array(adjusted.weeks.dropFirst(4)) == Array(first.weeks.dropFirst(4)))
+        let cut = plan.weeks[4].start
+        #expect(adjusted.workouts.filter { $0.day >= cut } == first.workouts.filter { $0.day >= cut })
         #expect(adjusted.processedActivityIds.contains(99))
         let nextLong = try #require(adjusted.workouts.first { $0.kind == .long && $0.day > saturday })
         #expect(nextLong.totalMeters == 17_000)
         #expect(nextLong.note == "gel no km 9")
         let version = try #require(adjusted.versions.last)
-        #expect(version.number == 2)
+        #expect(version.number == 3)
         #expect(version.summary.contains("12,7 km"))
+        #expect(version.summary.contains("depois de outro longão com falha"))
         let change = try #require(version.changes.first { $0.kind == .changed && $0.title.hasPrefix("Longão") })
-        #expect(change.before?.hasPrefix("23 km") == true)
+        #expect(change.before?.hasPrefix("20 km") == true)
         #expect(change.after?.hasPrefix("17 km") == true)
         #expect(change.reason.contains("12,7 km"))
         #expect(version.changes.contains { $0.kind == .skeleton })
         #expect(TrainerEngine.pendingTriggers(adjusted, history: history, today: saturday).isEmpty)
     }
 
+    @Test func isolatedPausedLongRepeatsTheDistanceAndKeepsTheSkeleton() throws {
+        let plan = createPlan(startMeters: 70_000)
+        let saturday = monday.adding(days: 5)
+        let planned = try workout(plan, saturday).totalMeters
+        let paused = baseHistory(extra: [run(99, saturday, km: planned / 1_000, pace: 335, kind: .long, pauses: 3)])
+        let clean = baseHistory(extra: [run(99, saturday, km: planned / 1_000, pace: 335, kind: .long, pauses: 0)])
+
+        let adjusted = TrainerEngine.adjust(plan, history: paused, today: saturday, now: now, trigger: .weekEnded(1))
+        let good = TrainerEngine.adjust(plan, history: clean, today: saturday, now: now, trigger: .weekEnded(1))
+
+        #expect(adjusted.heldLongs.isEmpty)
+        let nextLong = try #require(adjusted.workouts.first { $0.kind == .long && $0.day > saturday })
+        #expect(nextLong.totalMeters == planned)
+        #expect(adjusted.weeks.map(\.targetMeters) == good.weeks.map(\.targetMeters))
+        #expect(adjusted.versions.last?.summary.contains("teve pausas. Foi uma falha isolada") == true)
+        #expect(adjusted.versions.last?.summary.contains("o esqueleto atrasa") == false)
+    }
+
     @Test func veryShortLongRunReducesTwoKilometers() {
+        let plan = createPlan(startMeters: 70_000)
+        let firstSaturday = monday.adding(days: 5)
+        let saturday = firstSaturday.adding(days: 7)
+        let firstFailure = [run(97, firstSaturday, km: 10, pace: 345, kind: .long)]
+        let first = TrainerEngine.adjust(plan, history: baseHistory(extra: firstFailure), today: firstSaturday, now: now, trigger: .weekEnded(1))
+        let history = baseHistory(extra: firstFailure + [run(98, saturday, km: 10, pace: 345, kind: .long)])
+
+        let adjusted = TrainerEngine.adjust(first, history: history, today: saturday, now: now, trigger: .weekEnded(2))
+
+        #expect(adjusted.weeks[2].longMeters == 15_000)
+        #expect(adjusted.heldLongs == [plan.weeks[2].start: 15_000])
+    }
+
+    @Test func isolatedVeryShortLongRunKeepsThePlannedDistance() {
         let plan = createPlan(startMeters: 70_000)
         let saturday = monday.adding(days: 5)
         let history = baseHistory(extra: [run(98, saturday, km: 10, pace: 345, kind: .long)])
 
-        let adjusted = TrainerEngine.adjust(
-            plan, history: history, today: saturday, now: now, trigger: .weekEnded(1)
-        )
+        let adjusted = TrainerEngine.adjust(plan, history: history, today: saturday, now: now, trigger: .weekEnded(1))
 
-        #expect(adjusted.weeks[1].longMeters == 15_000)
+        #expect(adjusted.weeks[1].longMeters == 17_000)
+        #expect(adjusted.heldLongs.isEmpty)
+        #expect(adjusted.versions.last?.summary.contains("2 km abaixo") == false)
     }
 
     @Test func oldRecoveryInMetersStillDecodesAndDescribes() throws {
@@ -719,24 +767,43 @@ import WorkoutAnalysis
 
     @Test func offTargetQualityDropsAStageWithLongerRecovery() throws {
         let plan = createPlan(startMeters: 70_000)
-        let tuesday = monday.adding(days: 1)
-        let wednesday = monday.adding(days: 2)
-        let saturday = monday.adding(days: 5)
-        let history = baseHistory(extra: [run(97, tuesday, km: 11.8, pace: 270, kind: .tempo, onTarget: 2, total: 3)])
-        #expect(TrainerEngine.status(of: try workout(plan, tuesday), history: history, today: wednesday).status == .offTarget)
+        let firstSaturday = monday.adding(days: 5)
+        let firstMiss = [run(97, monday.adding(days: 1), km: 11.8, pace: 270, kind: .tempo, onTarget: 2, total: 3)]
+        let first = TrainerEngine.adjust(plan, history: baseHistory(extra: firstMiss), today: firstSaturday, now: now, trigger: .weekEnded(1))
+        let tuesday = monday.adding(days: 8)
+        let wednesday = tuesday.adding(days: 1)
+        let saturday = firstSaturday.adding(days: 7)
+        let history = baseHistory(extra: firstMiss + [run(96, tuesday, km: 9.5, pace: 270, kind: .tempo, onTarget: 1, total: 3)])
+        #expect(TrainerEngine.status(of: try workout(first, tuesday), history: history, today: wednesday).status == .offTarget)
 
-        let adjusted = TrainerEngine.adjust(plan, history: history, today: saturday, now: now, trigger: .weekEnded(1))
+        let adjusted = TrainerEngine.adjust(first, history: history, today: saturday, now: now, trigger: .weekEnded(2))
 
-        let next = try #require(adjusted.workouts.first { $0.kind == .vo2max && $0.day > wednesday })
+        let next = try #require(adjusted.workouts.first { $0.kind == .vo2max && $0.day > saturday })
         #expect(next.title.hasPrefix("Subidas ") && TrainerEngine.describe(next).hasPrefix("8 × 200 m"))
-        let following = try #require(adjusted.workouts.first { $0.kind == .threshold && $0.day > wednesday })
+        let following = try #require(adjusted.workouts.first { $0.kind == .threshold && $0.day > saturday })
         #expect(following.title.hasPrefix("Limiar ") && TrainerEngine.describe(following).hasPrefix("8 × 1 km"))
         #expect(following.steps.first { $0.kind == .recovery }?.restSeconds == 120)
         #expect(following.rationale.contains("Descanso de 2:00 parado, 1 min a mais"))
-        let lowered = try #require(
-            adjusted.versions.last?.changes.first { $0.reason.contains("fora do alvo") }
-        )
-        #expect(lowered.reason.contains("1 de 3"))
+        let summary = try #require(adjusted.versions.last?.summary)
+        #expect(summary.contains("2 de 3"))
+        #expect(summary.contains("depois de outro limiar fora do alvo. O próximo desce uma etapa"))
+    }
+
+    @Test func isolatedOffTargetQualityKeepsTheStage() throws {
+        let plan = createPlan(startMeters: 70_000)
+        let tuesday = monday.adding(days: 1)
+        let saturday = monday.adding(days: 5)
+        let missed = baseHistory(extra: [run(97, tuesday, km: 11.8, pace: 270, kind: .tempo, onTarget: 2, total: 3)])
+        let onTarget = baseHistory(extra: [run(97, tuesday, km: 11.8, pace: 270, kind: .tempo, onTarget: 3, total: 3)])
+
+        let adjusted = TrainerEngine.adjust(plan, history: missed, today: saturday, now: now, trigger: .weekEnded(1))
+        let good = TrainerEngine.adjust(plan, history: onTarget, today: saturday, now: now, trigger: .weekEnded(1))
+
+        let next = try #require(adjusted.workouts.first { $0.kind == .threshold && $0.day > tuesday })
+        let reference = try #require(good.workouts.first { $0.day == next.day })
+        #expect(next.title == reference.title && next.totalMeters == reference.totalMeters && next.steps == reference.steps)
+        #expect(adjusted.versions.last?.summary.contains("Foi o primeiro seguido, então o próximo mantém a etapa.") == true)
+        #expect(adjusted.versions.last?.summary.contains("desce uma etapa") == false)
     }
 
     @Test func lowReadinessWeekAloneKeepsTheNextWeekVolume() {

@@ -58,7 +58,7 @@ extension TrainerEngine {
         TrainerLongMiss(
             short: run.meters < workout.totalMeters * C.longDoneShare,
             paused: extraPauses(run, planned: plannedPauses(of: workout)) > 0,
-            fadeKm: plan.longMode == .blocks ? run.fadeKm : nil
+            fadeKm: plan.longMode == .blocks && (run.activeTotal == nil || run.blocksOffTarget) ? run.fadeKm : nil
         )
     }
 

@@ -230,24 +230,45 @@ enum TrainerEngineText {
         "O longão de \(date(day)) não foi feito. O próximo longão repete a distância, e o esqueleto atrasa uma semana."
     }
 
-    static func longFailure(_ findings: TrainerFindings, day: Day, next: Double?) -> String {
-        var text: String
-        if findings.longFailed {
-            text = "O longão de \(date(day)) parou em \(kilometers(findings.longDone ?? 0)) dos \(kilometers(findings.longPlanned ?? 0))."
-        } else {
-            text = "O longão de \(date(day)) teve pausas."
+    static func longFailure(_ findings: TrainerFindings, day: Day, next: Double?, confirmation: TrainerMissConfirmation?) -> String {
+        var text = findings.longFailed
+            ? "O longão de \(date(day)) parou em \(kilometers(findings.longDone ?? 0)) dos \(kilometers(findings.longPlanned ?? 0))"
+            : "O longão de \(date(day)) teve pausas"
+        guard let confirmation else {
+            let nextText = next.map { "o próximo longão repete \(kilometers($0))" } ?? "o próximo longão repete a distância"
+            return text + ". Foi uma falha isolada, então \(nextText) e o resto do plano segue o esqueleto."
         }
+        text += confirmationText(confirmation, kind: .long) + "."
         let nextText = next.map { "O próximo longão fica em \(kilometers($0))" } ?? "O próximo longão repete a distância"
         text += " \(nextText)\(findings.longReduced ? ", 2 km abaixo do planejado" : ""), e o esqueleto atrasa uma semana."
         return text
+    }
+
+    static func confirmationText(_ confirmation: TrainerMissConfirmation, kind: TrainerDayKind) -> String {
+        switch confirmation {
+        case .repeated:
+            let name = kindName(kind).lowercased()
+            return kind == .long ? ", depois de outro longão com falha" : ", depois de outro \(name) fora do alvo"
+        case .signals(let signals):
+            let names = signals.map(signalName)
+            let list = names.count > 1 ? "\(names.dropLast().joined(separator: ", ")) e \(names[names.count - 1])" : names.joined()
+            return " numa semana com \(list) fora do seu normal"
+        }
+    }
+
+    static func qualityRaised(_ raise: TrainerQualityRaise) -> String {
+        let name = kindName(raise.kind).lowercased()
+        return "O \(name) de \(date(raise.first)) e o de \(date(raise.second)) ficaram na metade rápida da faixa, sem sinais de cansaço na semana. O próximo \(name) fica 3 s/km mais rápido."
     }
 
     static func qualityMissPrefix(_ kind: TrainerDayKind, day: Day) -> String {
         "O \(kindName(kind).lowercased()) de \(date(day)) ficou fora do alvo"
     }
 
-    static func qualityMiss(_ miss: TrainerQualityMiss) -> String {
-        "\(qualityMissPrefix(miss.kind, day: miss.day)) em \(miss.total - miss.onTarget) de \(miss.total) trechos. O próximo desce uma etapa e a recuperação sobe 200 m."
+    static func qualityMiss(_ miss: TrainerQualityMiss, confirmation: TrainerMissConfirmation?) -> String {
+        let base = "\(qualityMissPrefix(miss.kind, day: miss.day)) em \(miss.total - miss.onTarget) de \(miss.total) trechos"
+        guard let confirmation else { return base + ". Foi o primeiro seguido, então o próximo mantém a etapa." }
+        return base + confirmationText(confirmation, kind: miss.kind) + ". O próximo desce uma etapa e a recuperação sobe 200 m."
     }
 
     static func recloseQualityOnTarget(_ kind: TrainerDayKind, day: Day, onTarget: Int, total: Int) -> String {

@@ -129,9 +129,11 @@ extension TrainerEngine {
         var request: TrainerRequest?
         var longScope: [TrainerWorkout] = []
         var decision: TrainerSignalDecision?
+        var closedWeek: TrainerWeek?
         switch trigger {
         case .weekEnded(let index):
             guard let week = plan.weeks.first(where: { $0.index == index }) else { return plan }
+            closedWeek = week
             let days = (0..<C.daysPerWeek).map { week.start.adding(days: $0) }
             found = findings(workouts: plan.workouts.filter { days.contains($0.day) }, week: week, plan: plan, history: history, today: today)
             rebuildFrom = max(index + 1, plan.weeks.first { $0.start == today.isoWeekStart }?.index ?? index + 1)
@@ -143,6 +145,7 @@ extension TrainerEngine {
             processed += history.runs.filter { days.contains($0.day) }.map(\.activityId)
         case .weekRevisited(let index):
             guard let week = plan.weeks.first(where: { $0.index == index }) else { return plan }
+            closedWeek = week
             let days = (0..<C.daysPerWeek).map { week.start.adding(days: $0) }
             found = findings(workouts: plan.workouts.filter { days.contains($0.day) }, week: week, plan: plan, history: history, today: today)
             longScope = plan.workouts.filter { days.contains($0.day) }
@@ -173,11 +176,19 @@ extension TrainerEngine {
         if longDetail.mode == .blocks { longDetail.evidence = longEvidence(history: history, plan: plan, today: today) }
 
         var adjustment = TrainerSkeletonAdjustment()
+        let longConfirmed = closedWeek.flatMap { longHeld && !found.longSkipped ? longConfirmation(week: $0, plan: plan, history: history) : nil }
+        let longIsolated = longHeld && !found.longSkipped && longConfirmed == nil
+        var isolatedLongCap: Double?
         if longHeld {
             let planned = found.longPlanned ?? 0
-            adjustment.holdProgression = true
-            adjustment.longCap = found.longReduced ? planned - C.longReduceMeters : planned
+            adjustment.holdProgression = !longIsolated
+            if longIsolated {
+                isolatedLongCap = planned
+            } else {
+                adjustment.longCap = found.longReduced ? planned - C.longReduceMeters : planned
+            }
         }
+        let firstLongCap = adjustment.longCap ?? isolatedLongCap
         let nextStart = plan.weeks.first { $0.index == rebuildFrom }?.start
         switch decision {
         case .early(let kind):
@@ -209,8 +220,8 @@ extension TrainerEngine {
         var waved = Array(wavedLongs(
             kept + sized, from: rebuildFrom, structure: plan.structure, target: plan.target, paces: paces, mode: working.longMode
         ).dropFirst(kept.count))
-        if let cap = adjustment.longCap, !waved.isEmpty { waved[0].longMeters = min(waved[0].longMeters, cap) }
-        var rebuilt = evenLongs(longestLongs(waved, structure: plan.structure, target: plan.target, history: history, today: today, paces: paces), paces: paces, firstCap: adjustment.longCap)
+        if let cap = firstLongCap, !waved.isEmpty { waved[0].longMeters = min(waved[0].longMeters, cap) }
+        var rebuilt = evenLongs(longestLongs(waved, structure: plan.structure, target: plan.target, history: history, today: today, paces: paces), paces: paces, firstCap: firstLongCap)
         let untouchedHolds = working.heldLongs.filter { $0.key < firstStart && $0.key > today.isoWeekStart }
         var ownHolds = adjustment
         ownHolds.heldLongs = working.heldLongs.filter { $0.key >= firstStart }
@@ -259,14 +270,18 @@ extension TrainerEngine {
             sentences.append(reasons.long ?? "")
         } else if found.longFailed || found.longPaused, let day = found.longDay {
             let next = rebuilt.first?.longMeters
-            reasons.long = T.longFailure(found, day: day, next: next)
+            reasons.long = T.longFailure(found, day: day, next: next, confirmation: longIsolated ? nil : longConfirmed ?? .repeated)
             sentences.append(reasons.long ?? "")
         }
         for kind in [TrainerDayKind.threshold, .vo2max] {
+            if let raise = qualityRaise(kind, past: past, history: history, today: today, plan: plan) {
+                reasons.quality[kind] = T.qualityRaised(raise)
+            }
             if let miss = missedQuality(kind, past: past, history: history, today: today, plan: plan) {
-                reasons.quality[kind] = T.qualityMiss(miss)
+                let text = T.qualityMiss(miss, confirmation: qualityConfirmation(miss, past: past, history: history, today: today, plan: plan))
+                reasons.quality[kind] = text
                 guard found.misses.contains(miss) else { continue }
-                sentences.append(T.qualityMiss(miss))
+                sentences.append(text)
             }
         }
         if trigger == .strengthChanged { sentences.append(T.strengthSummary) }
