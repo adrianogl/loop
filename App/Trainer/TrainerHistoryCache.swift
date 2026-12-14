@@ -5,7 +5,7 @@ import Storage
     private var entries: [TrainerHistoryKey: (revision: Int, history: TrainerHistory)] = [:]
     private let revision: () -> Int
 
-    init(revision: @escaping () -> Int = { StoreRevision.current }) {
+    init(revision: @escaping () -> Int = { StoreRevision.current &+ CrossingMapStore.revision }) {
         self.revision = revision
     }
 

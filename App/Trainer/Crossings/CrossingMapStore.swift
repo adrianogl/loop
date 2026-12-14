@@ -2,11 +2,16 @@ import FITReader
 import Foundation
 import Storage
 import SwiftData
+import Synchronization
 import LoopCore
 import WorkoutAnalysis
 
+private let crossingMapRevision = Mutex(0)
+
 enum CrossingMapStore {
     private typealias C = CrossingMapConstants
+
+    nonisolated static var revision: Int { crossingMapRevision.withLock { $0 } }
 
     nonisolated static var fileURL: URL? {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent(C.fileName)
@@ -27,21 +32,43 @@ enum CrossingMapStore {
         guard let url else { return }
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        guard let data = try? encoder.encode(file) else { return }
-        try? data.write(to: url, options: .atomic)
+        guard let data = try? encoder.encode(file), (try? data.write(to: url, options: .atomic)) != nil else { return }
+        crossingMapRevision.withLock { $0 += 1 }
     }
 
     nonisolated static func refreshInBackground(container: ModelContainer) {
         Task.detached(priority: .utility) {
-            guard await CrossingMapRefreshGate.shared.enter() else { return }
-            await refresh(container: container)
-            await CrossingMapRefreshGate.shared.leave()
+            await CrossingMapRefreshGate.shared.run { await refresh(container: container) }
         }
+    }
+
+    nonisolated static func refreshBeforeClose(container: ModelContainer) async {
+        let running = Task.detached(priority: .utility) {
+            await CrossingMapRefreshGate.shared.run { await refresh(container: container) }
+        }
+        let waiter = CrossingMapWaiter()
+        Task {
+            await running.value
+            waiter.finish()
+        }
+        let timer = Task {
+            try? await Task.sleep(for: C.closeWaitLimit)
+            waiter.finish()
+        }
+        await withTaskCancellationHandler {
+            await waiter.wait()
+        } onCancel: {
+            waiter.finish()
+        }
+        timer.cancel()
     }
 
     nonisolated static func refresh(container: ModelContainer, today: Day = .today(), now: Date = .now) async {
         let tiles = TrainerHistoryLoader.pauseTiles(container: container, today: today)
-        let pending = CrossingMap.pending(tiles, file: read(), now: now)
+        let stored = read()
+        let kept = CrossingMap.pruned(stored, keeping: tiles)
+        if kept != stored { write(kept) }
+        let pending = CrossingMap.pending(tiles, file: kept, now: now)
         guard !pending.isEmpty else { return }
         let session = URLSession(configuration: .ephemeral)
         for tile in pending {

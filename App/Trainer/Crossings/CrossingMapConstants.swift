@@ -10,6 +10,7 @@ enum CrossingMapConstants {
     static let retryAfter: TimeInterval = 86_400
     static let tilesPerRefresh = 4
     static let requestTimeout: TimeInterval = 40
+    static let closeWaitLimit = Duration.seconds(20)
     static let okStatus = 200
 
     static func query(south: Double, west: Double, north: Double, east: Double) -> String {

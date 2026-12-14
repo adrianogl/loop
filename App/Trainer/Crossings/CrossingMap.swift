@@ -34,6 +34,11 @@ enum CrossingMap {
         return parse(data)
     }
 
+    nonisolated static func pruned(_ file: CrossingMapFile, keeping tiles: Set<CrossingTile>) -> CrossingMapFile {
+        let keys = Set(tiles.map(\.key))
+        return CrossingMapFile(tiles: file.tiles.filter { keys.contains($0.key) }, failedAt: file.failedAt.filter { keys.contains($0.key) })
+    }
+
     nonisolated static func pending(_ tiles: Set<CrossingTile>, file: CrossingMapFile, now: Date) -> [CrossingTile] {
         tiles
             .filter { tile in

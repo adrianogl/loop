@@ -42,6 +42,7 @@ extension AppModel {
     }
 
     private func publish(_ decision: WeeklyPublishDecision, now: Date, store: WeeklyPublishStore) async -> WeeklyReport? {
+        await CrossingMapStore.refreshBeforeClose(container: container)
         await trainer.settleAutoAdjust()
         _ = await trainer.closeWeek(decision.closedStart)
         guard !Task.isCancelled else { return nil }

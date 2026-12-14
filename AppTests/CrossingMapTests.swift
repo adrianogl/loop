@@ -5,7 +5,7 @@ import WorkoutAnalysis
 @testable import loop
 
 @Suite struct CrossingMapTests {
-    private let tile = CrossingTile(row: -399, column: -879)
+    private let tile = CrossingTile(row: -459, column: -939)
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     @Test func requestSendsOnlyTheTileBox() throws {
@@ -19,8 +19,8 @@ import WorkoutAnalysis
     }
 
     @Test func parseKeepsNodesWithCoordinates() {
-        let json = #"{"elements":[{"type":"node","id":1,"lat":-19.93,"lon":-43.94},{"type":"node","id":2}]}"#
-        #expect(CrossingMap.parse(Data(json.utf8)) == [Coordinate(lat: -19.93, lon: -43.94)])
+        let json = #"{"elements":[{"type":"node","id":1,"lat":-22.93,"lon":-46.94},{"type":"node","id":2}]}"#
+        #expect(CrossingMap.parse(Data(json.utf8)) == [Coordinate(lat: -22.93, lon: -46.94)])
         #expect(CrossingMap.parse(Data("erro".utf8)) == nil)
         #expect(CrossingMap.parse(Data(#"{"elements":[],"remark":"runtime error: Query timed out"}"#.utf8)) == nil)
     }
@@ -40,12 +40,43 @@ import WorkoutAnalysis
         #expect(CrossingMap.pending([fresh, old, failed, missing], file: file, now: now) == [old, missing])
     }
 
+    @Test func prunedKeepsOnlyTilesOfRecentPauses() {
+        let recent = CrossingTile(row: 1, column: 1)
+        let gone = CrossingTile(row: 1, column: 2)
+        let file = CrossingMapFile(
+            tiles: [
+                recent.key: CrossingMapTile(fetchedAt: now, points: []),
+                gone.key: CrossingMapTile(fetchedAt: now, points: []),
+            ],
+            failedAt: [recent.key: now, gone.key: now]
+        )
+        let kept = CrossingMap.pruned(file, keeping: [recent])
+        #expect(Array(kept.tiles.keys) == [recent.key])
+        #expect(Array(kept.failedAt.keys) == [recent.key])
+    }
+
+    @Test func writingTheFileChangesTheRevision() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("crossing-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let before = CrossingMapStore.revision
+        CrossingMapStore.write(CrossingMapFile(), to: url)
+        #expect(CrossingMapStore.revision > before)
+    }
+
+    @Test func waiterReturnsOnTheFirstFinishAndIgnoresTheRest() async {
+        let waiter = CrossingMapWaiter()
+        Task { waiter.finish() }
+        await waiter.wait()
+        waiter.finish()
+        await waiter.wait()
+    }
+
     @Test func fileRoundTrips() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("crossing-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: url) }
-        let file = CrossingMapFile(tiles: [tile.key: CrossingMapTile(fetchedAt: now, points: [Coordinate(lat: -19.93, lon: -43.94)])])
+        let file = CrossingMapFile(tiles: [tile.key: CrossingMapTile(fetchedAt: now, points: [Coordinate(lat: -22.93, lon: -46.94)])])
         CrossingMapStore.write(file, to: url)
         #expect(CrossingMapStore.read(from: url) == file)
-        #expect(CrossingMapStore.points(from: url) == [tile.key: [Coordinate(lat: -19.93, lon: -43.94)]])
+        #expect(CrossingMapStore.points(from: url) == [tile.key: [Coordinate(lat: -22.93, lon: -46.94)]])
     }
 }
