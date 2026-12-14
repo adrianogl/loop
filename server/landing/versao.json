@@ -1,11 +1,25 @@
 {
-  "versao": "1.94.0",
-  "build": 146,
-  "versao_app": "1.94.0",
+  "versao": "1.94.1",
+  "build": 147,
+  "versao_app": "1.94.1",
   "notas": [
-    "Aplica a paleta pela proporção áurea"
+    "Pesa cada bloco pelo papel no treino"
   ],
   "historico": [
+    {
+      "versao": "1.94.1",
+      "notas": [
+        "Pesa cada bloco pelo papel no treino"
+      ],
+      "novidades": [
+        {
+          "titulo": "Nota mais justa nos treinos em blocos",
+          "detalhe": "Acelerações e strides não deixam mais o limiar ou o VO2 fora do alvo, o aquecimento pesa metade na nota e passar até 3% do ritmo não conta como erro.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-13"
+    },
     {
       "versao": "1.94.0",
       "notas": [
@@ -141,33 +155,13 @@
         }
       ],
       "data": "2026-12-08"
-    },
-    {
-      "versao": "1.88.0",
-      "notas": [
-        "Mostra o porquê do treino no detalhe do treino do Garmin",
-        "Ajusta o plano só no fim da semana e congela treinos distantes"
-      ],
-      "novidades": [
-        {
-          "titulo": "Por que este treino no treino do relógio",
-          "detalhe": "O treino do plano que está no Garmin agora mostra, logo depois de Como fazer, o motivo do treinador e o método usado. Treino criado à mão ou vindo do MFIT continua sem esse card.",
-          "onde": "treinos"
-        },
-        {
-          "titulo": "Plano mais estável",
-          "detalhe": "O treinador passa a ajustar o plano só quando a semana fecha e mexe apenas nos próximos 15 dias. Corrida que chega atrasada reavalia a semana dela, e o longão segurado depois de uma falha continua segurado mesmo com uma semana leve no meio.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-08"
     }
   ],
   "novidades": [
     {
-      "titulo": "Cores novas",
-      "detalhe": "Azul, vermelho, verde das zonas e roxo da força seguem a mesma sequência de cores, mais fáceis de diferenciar entre si. O âmbar de atenção e o dourado do recorde continuam iguais.",
-      "onde": "hoje"
+      "titulo": "Nota mais justa nos treinos em blocos",
+      "detalhe": "Acelerações e strides não deixam mais o limiar ou o VO2 fora do alvo, o aquecimento pesa metade na nota e passar até 3% do ritmo não conta como erro.",
+      "onde": "treinos"
     }
   ],
   "loop": {
