@@ -1,11 +1,25 @@
 {
-  "versao": "1.102.0",
-  "build": 163,
-  "versao_app": "1.102.0",
+  "versao": "1.103.0",
+  "build": 164,
+  "versao_app": "1.103.0",
   "notas": [
-    "Compara as previsões do loop com as da Garmin"
+    "Avisa a corrida em duas etapas e antes do pós-sync"
   ],
   "historico": [
+    {
+      "versao": "1.103.0",
+      "notas": [
+        "Avisa a corrida em duas etapas e antes do pós-sync"
+      ],
+      "novidades": [
+        {
+          "titulo": "Aviso da corrida mais rápido",
+          "detalhe": "Assim que o treino chega ao Apple Saúde, o loop avisa com distância e tempo. A nota substitui esse aviso quando fica pronta.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-17"
+    },
     {
       "versao": "1.102.0",
       "notas": [
@@ -145,27 +159,13 @@
         }
       ],
       "data": "2026-12-14"
-    },
-    {
-      "versao": "1.97.0",
-      "notas": [
-        "Mostra o tempo estimado de cada etapa do treino"
-      ],
-      "novidades": [
-        {
-          "titulo": "Tempo de cada etapa",
-          "detalhe": "Cada etapa do treino mostra quanto tempo deve levar, calculado pela distância e pela faixa de pace. Nas séries, o tempo é de cada repetição.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-14"
     }
   ],
   "novidades": [
     {
-      "titulo": "Previsões do loop × Garmin",
-      "detalhe": "As previsões de 5 km, 10 km, meia e maratona mostram também o tempo previsto pela Garmin e a diferença. No gráfico, toque num dia para ver os dois valores.",
-      "onde": "evolucao"
+      "titulo": "Aviso da corrida mais rápido",
+      "detalhe": "Assim que o treino chega ao Apple Saúde, o loop avisa com distância e tempo. A nota substitui esse aviso quando fica pronta.",
+      "onde": "treinos"
     }
   ],
   "loop": {
