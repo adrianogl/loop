@@ -16,6 +16,8 @@ import LoopCore
     private(set) var series: MetricSeries?
     private(set) var chart: MetricChartData?
     private(set) var monthly: [MonthlyMean] = []
+    private(set) var garmin: GarminPredictionSeries?
+    private(set) var garminLatest: Double?
     private(set) var isLoading = false
 
     init(kind: MetricKind, period: MetricPeriod, planStart: Day? = nil, container: ModelContainer, today: Day) {
@@ -49,7 +51,8 @@ import LoopCore
     }
 
     var raceDayText: String? {
-        series?.raceDayValue.map { EvolutionText.value($0, C.metricFormats[kind]) }
+        guard !kind.comparesWithGarmin else { return nil }
+        return series?.raceDayValue.map { EvolutionText.value($0, C.metricFormats[kind]) }
     }
 
     var reading: String? {
@@ -57,8 +60,27 @@ import LoopCore
         return series.reading
     }
 
+    var hasGarmin: Bool { !(garmin?.isEmpty ?? true) || garminLatest != nil }
+
+    var garminToday: GarminTodayComparison? {
+        GarminComparisonText.today(loop: series?.stats.current, garmin: garminLatest)
+    }
+
+    var garminRangeText: String? {
+        guard let series, let garmin else { return nil }
+        return predictionDifferenceRange(loop: series.movingAverage7, garmin: garmin.points).map(GarminComparisonText.range)
+    }
+
+    var garminLastYear: GarminLastYearValues? {
+        guard hasGarmin, let series else { return nil }
+        let recent = today.adding(days: -GarminComparisonConstants.selectionToleranceDays)
+        let loop = series.lastYear.last { $0.0 >= recent }?.1
+        let garminValue = garmin?.lastYear.last { $0.0 >= recent }?.1
+        return GarminComparisonText.lastYear(loop: loop, garmin: garminValue)
+    }
+
     var lastYearText: String? {
-        guard let series, let chart else { return nil }
+        guard !hasGarmin, let series, let chart else { return nil }
         return EvolutionText.lastYearLine(kind: kind, stats: series.stats, lastYear: chart.lastYear)
     }
 
@@ -77,6 +99,8 @@ import LoopCore
         series = result?.series
         chart = result?.chart
         monthly = result?.monthly ?? []
+        garmin = result?.garmin
+        garminLatest = result?.garminLatest
         isLoading = false
     }
 
@@ -86,14 +110,20 @@ import LoopCore
         let context = ModelContext(container)
         guard let series = try? metricSeries(kind, context: context, today: today, period: period, planStart: planStart) else { return nil }
         let target = (try? targetRace(in: context, today: today)) ?? nil
+        let start = period.windowStart(today: today, planStart: planStart) ?? series.points.first?.0 ?? today
+        let garmin = kind.comparesWithGarmin ? try? garminPredictionSeries(kind, context: context, start: start, today: today) : nil
         let chart = MetricChartData.make(
             series: series,
+            garmin: garmin,
             markers: EvolutionModel.raceMarkers(context: context),
             raceDay: target.flatMap { Day(iso: $0.day) },
             today: today,
             compact: false
         )
         let monthly = series.monthly.suffix(EvolutionConstants.monthlyBars).map { MonthlyMean(date: $0.0.chartDate, value: $0.1) }
-        return MetricDetailLoad(series: series, chart: chart, monthly: Array(monthly))
+        return MetricDetailLoad(
+            series: series, chart: chart, monthly: Array(monthly), garmin: garmin,
+            garminLatest: (try? latestGarminPrediction(kind, context: context, today: today)) ?? nil
+        )
     }
 }

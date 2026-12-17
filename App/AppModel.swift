@@ -465,6 +465,7 @@ import WorkoutAnalysis
                         }
                     }
                 }
+                await self?.refreshGarminPredictions()
                 let day = Day.today()
                 let summary = await PerformanceTrace.measure("pós-sincronização") {
                     await Task.detached(priority: .utility) {
@@ -507,6 +508,13 @@ import WorkoutAnalysis
             if sentDoneKm != week.watchNeedsWeekDoneKm { await republishWatchReadiness() }
         }
         return syncStatus.isFinished
+    }
+
+    private func refreshGarminPredictions() async {
+        guard let client = garminAccount.client else { return }
+        _ = try? await GarminRacePredictionSync.sync(container: container, today: Day.today()) { from, to in
+            try await GarminRacePredictions.daily(client: client, from: from, to: to)
+        }
     }
 
     private func reportGarminConnection(trigger: SyncTrigger) async {

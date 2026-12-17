@@ -6,14 +6,14 @@ public enum SchemaV11: VersionedSchema {
 
     public static var models: [any PersistentModel.Type] {
         [
-            Storage.DailyRecord.self,
-            Storage.ActivityRecord.self,
-            Storage.RaceRecord.self,
-            Storage.SyncState.self,
-            Storage.HeartRateZonesRecord.self,
-            Storage.ThresholdHistoryRecord.self,
-            Storage.RaceDecisionRecord.self,
-            Storage.GoalRecord.self,
+            SchemaV11.DailyRecord.self,
+            SchemaV11.ActivityRecord.self,
+            SchemaV11.RaceRecord.self,
+            SchemaV11.SyncState.self,
+            SchemaV11.HeartRateZonesRecord.self,
+            SchemaV11.ThresholdHistoryRecord.self,
+            SchemaV11.RaceDecisionRecord.self,
+            SchemaV11.GoalRecord.self,
         ]
     }
 }

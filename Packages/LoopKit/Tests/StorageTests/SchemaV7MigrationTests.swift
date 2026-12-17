@@ -7,7 +7,7 @@ import Testing
     @Test func schemaV7KeepsItsEntities() {
         let names = Set(Schema(versionedSchema: SchemaV7.self).entities.map(\.name))
         #expect(names == ["DailyRecord", "ActivityRecord", "RaceRecord", "SyncState", "HeartRateZonesRecord", "ThresholdHistoryRecord", "RaceDecisionRecord", "GoalRecord"])
-        #expect(TrainingSchema.models.count == 8)
+        #expect(TrainingSchema.models.count == 9)
     }
 
     @Test func v6StoreOpensAsV7AndAcceptsGoals() throws {

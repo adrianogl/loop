@@ -17,11 +17,7 @@ public func metricSeries(
     let values = raw.values.filter { point in point.0 <= today && (lower.map { point.0 >= $0 } ?? true) }
     let start = windowStart ?? values.first?.0 ?? today
     let points = values.filter { $0.0 >= start }
-    let shiftedLower = start.adding(days: -C.yearDays)
-    let shiftedUpper = today.adding(days: -C.yearDays)
-    let lastYear = values
-        .filter { $0.0 >= shiftedLower && $0.0 <= shiftedUpper }
-        .map { ($0.0.adding(days: C.yearDays), $0.1) }
+    let lastYear = shiftedOneYear(values, start: start, today: today)
     let raceDay = try targetRace(in: context, today: today).flatMap { Day(iso: $0.day) }
     let horizon = max(C.metricProjectionDays, raceDay.map { today.days(until: $0) } ?? 0)
     let projected = project(points, today: today, horizonDays: horizon)

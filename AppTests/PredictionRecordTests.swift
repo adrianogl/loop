@@ -40,7 +40,8 @@ import Testing
         for (kind, value, change) in values {
             let points = (0..<20).map { ChartPoint(date: start.addingTimeInterval(Double($0) * 86_400 * 7), value: value - change * Double(19 - $0) / 19) }
             let chart = MetricChartData(kind: kind, daily: points, average: points, lastYear: [], projection: [], projectionBand: [], normalBand: nil, markers: [], raceDayPoint: nil, todayDate: start.addingTimeInterval(19 * 86_400 * 7))
-            data[kind] = MetricCardData(kind: kind, stats: MetricStats(current: value, average: value, minimum: value, maximum: value - change, change: change), chart: chart)
+            let garmin = kind.comparesWithGarmin ? value + change : nil
+            data[kind] = MetricCardData(kind: kind, stats: MetricStats(current: value, average: value, minimum: value, maximum: value - change, change: change), chart: chart, garmin: garmin)
         }
         let records = [record(1_000, 218), record(3_000, 674), record(5_000, 1_179), record(10_000, 2_433), record(21_097.5, 5_310), record(42_195, 11_645)]
         let group = MetricGroup(title: EvolutionConstants.predictionsGroupTitle, kinds: MetricKind.predictionKinds)
