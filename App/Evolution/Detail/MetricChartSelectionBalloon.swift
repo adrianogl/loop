@@ -10,8 +10,10 @@ struct MetricChartSelectionBalloon: View {
             Text(GarminComparisonText.selectionDate(selection.date))
                 .font(.caption2)
                 .foregroundStyle(BrandColors.dim)
-            pair(loop: selection.loop, garmin: selection.garmin)
-                .font(.caption.weight(.semibold))
+            if selection.loop != nil || selection.garmin != nil {
+                pair(loop: selection.loop, garmin: selection.garmin)
+                    .font(.caption.weight(.semibold))
+            }
             if let loop = selection.loop, let garmin = selection.garmin {
                 Text(GarminComparisonText.selectionGap(garmin - loop))
                     .font(.caption2)

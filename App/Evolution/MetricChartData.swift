@@ -70,13 +70,15 @@ struct MetricChartData: Sendable, Codable {
         let day = Day.today(now: date).chartDate
         let loop = Self.nearest(average, to: day)
         let garminValue = Self.nearest(garmin, to: day)
-        guard loop != nil || garminValue != nil else { return nil }
+        let loopLastYear = Self.nearest(lastYear, to: day)
+        let garminLastYearValue = Self.nearest(garminLastYear, to: day)
+        guard loop != nil || garminValue != nil || loopLastYear != nil || garminLastYearValue != nil else { return nil }
         return MetricChartSelection(
             date: day,
             loop: loop,
             garmin: garminValue,
-            loopLastYear: Self.nearest(lastYear, to: day),
-            garminLastYear: Self.nearest(garminLastYear, to: day)
+            loopLastYear: loopLastYear,
+            garminLastYear: garminLastYearValue
         )
     }
 
