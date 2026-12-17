@@ -7,6 +7,10 @@ import Testing
 import LoopCore
 @testable import loop
 
+@MainActor private final class HistoryReadyFlag {
+    var isReady = false
+}
+
 private final class AutoAdjustClock: @unchecked Sendable {
     var day: Day
 
@@ -149,5 +153,117 @@ private final class AutoAdjustClock: @unchecked Sendable {
 
         #expect(other.load() == synced)
         #expect(other.pending() == nil)
+    }
+
+    private static func gatedModel(
+        store: TrainerStore, clock: AutoAdjustClock, flag: HistoryReadyFlag
+    ) throws -> (TrainerModel, PlanChangeEmailStore) {
+        let defaults = UserDefaults(suiteName: "trainer-gated-\(UUID().uuidString)")!
+        let emails = PlanChangeEmailStore(defaults: defaults)
+        let model = TrainerModel(
+            container: try TrainingSchema.container(inMemory: true), store: store, today: { clock.day }, defaults: defaults,
+            planChangeEmails: .some(emails)
+        )
+        model.historyReady = { flag.isReady }
+        return (model, emails)
+    }
+
+    @Test func autoAdjustWaitsForTheFirstFullSync() async throws {
+        let store = Self.makeStore()
+        let clock = AutoAdjustClock(Self.monday)
+        let flag = HistoryReadyFlag()
+        flag.isReady = true
+        let (model, emails) = try Self.gatedModel(store: store, clock: clock, flag: flag)
+        await model.createPlan(
+            target: Self.halfMarathon, structure: TrainerEngine.defaultStructure, strength: [], startMeters: 60_000, peakMeters: 80_000
+        )
+        clock.day = Self.monday.adding(days: TrainerConstants.weekdayCount)
+        flag.isReady = false
+        let before = try #require(model.plan?.versions.count)
+        let queued = emails.pending().count
+        var calls = 0
+        model.onPlanChangeEmail = { calls += 1 }
+
+        #expect(await model.autoAdjust().isEmpty)
+        #expect(model.plan?.versions.count == before)
+        #expect(store.load()?.versions.count == before)
+        #expect(emails.pending().count == queued)
+        #expect(calls == 0)
+
+        flag.isReady = true
+        #expect(await !model.autoAdjust().isEmpty)
+        #expect(try #require(model.plan?.versions.count) > before)
+    }
+
+    @Test func planFromAnotherDeviceQueuesNoEmailBeforeTheFirstFullSync() async throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "trainer-gated-\(UUID().uuidString).json")
+        let storeDefaults = UserDefaults(suiteName: "trainer-gated-\(UUID().uuidString)")!
+        let flag = HistoryReadyFlag()
+        let clock = AutoAdjustClock(Self.monday)
+        let (phone, emails) = try Self.gatedModel(store: TrainerStore(url: url, defaults: storeDefaults), clock: clock, flag: flag)
+        var calls = 0
+        phone.onPlanChangeEmail = { calls += 1 }
+        await phone.load()
+
+        let other = TrainerModel(
+            container: try TrainingSchema.container(inMemory: true), store: TrainerStore(url: url, defaults: storeDefaults),
+            today: { clock.day }, defaults: storeDefaults, planChangeEmails: .some(nil)
+        )
+        await other.createPlan(
+            target: Self.halfMarathon, structure: TrainerEngine.defaultStructure, strength: [], startMeters: 60_000, peakMeters: 80_000
+        )
+        phone.reloadFromStore()
+        #expect(phone.plan != nil)
+        #expect(emails.pending().isEmpty)
+        #expect(calls == 0)
+
+        flag.isReady = true
+        var rebuilt = try #require(phone.plan)
+        let created = try #require(rebuilt.versions.first?.createdAt)
+        rebuilt.versions = [TrainerVersion(number: 1, createdAt: created.addingTimeInterval(3_600), trigger: .created, summary: "Plano novo", changes: [])]
+        let index = try #require(rebuilt.workouts.firstIndex { $0.day > Self.monday && $0.kind == .easy })
+        rebuilt.workouts[index].totalMeters += 2_000
+        try TrainerStore(url: url, defaults: storeDefaults).save(rebuilt)
+        phone.reloadFromStore()
+        #expect(emails.pending().map(\.email.kind) == [.newPlan])
+        #expect(calls == 1)
+    }
+
+    @Test func loadWaitsForTheFirstFullSync() async throws {
+        let store = try Self.stalePlanStore()
+        let before = try #require(store.load()?.versions.count)
+        let flag = HistoryReadyFlag()
+        let (model, emails) = try Self.gatedModel(store: store, clock: AutoAdjustClock(Self.monday), flag: flag)
+
+        await model.load()
+        #expect(store.load()?.versions.count == before)
+        #expect(emails.pending().isEmpty)
+
+        flag.isReady = true
+        await model.load()
+        #expect(store.load()?.versions.count == before + 1)
+    }
+
+    @Test func closeWeekWaitsForTheFirstFullSync() async throws {
+        let store = Self.makeStore()
+        let clock = AutoAdjustClock(Self.monday)
+        let flag = HistoryReadyFlag()
+        flag.isReady = true
+        let (model, emails) = try Self.gatedModel(store: store, clock: clock, flag: flag)
+        await model.createPlan(
+            target: Self.halfMarathon, structure: TrainerEngine.defaultStructure, strength: [], startMeters: 60_000, peakMeters: 80_000
+        )
+        clock.day = Self.monday.adding(days: TrainerConstants.weekdayCount)
+        flag.isReady = false
+        let before = try #require(model.plan?.versions.count)
+        let queued = emails.pending().count
+
+        #expect(await model.closeWeek(Self.monday) == nil)
+        #expect(store.load()?.versions.count == before)
+        #expect(emails.pending().count == queued)
+
+        flag.isReady = true
+        #expect(await model.closeWeek(Self.monday) != nil)
+        #expect(try #require(model.plan?.versions.count) > before)
     }
 }

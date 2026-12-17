@@ -12,7 +12,7 @@ extension AppModel {
     private static var isPublishingWeek = false
 
     func publishWeekIfDue(now: Date = .now) async {
-        guard autoSyncEnabled, StrengthPlanEndNotifier.runsOnPhone, !Self.isPublishingWeek else { return }
+        guard autoSyncEnabled, StrengthPlanEndNotifier.runsOnPhone, historyComplete, !Self.isPublishingWeek else { return }
         Self.isPublishingWeek = true
         defer { Self.isPublishingWeek = false }
         let store = WeeklyPublishStore(defaults: trainer.defaults)
