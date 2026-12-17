@@ -1,11 +1,25 @@
 {
-  "versao": "1.100.2",
-  "build": 161,
-  "versao_app": "1.100.2",
+  "versao": "1.101.0",
+  "build": 162,
+  "versao_app": "1.101.0",
   "notas": [
-    "Rodagem com strides não conta como VO2"
+    "Página de desafios com histórico por semana"
   ],
   "historico": [
+    {
+      "versao": "1.101.0",
+      "notas": [
+        "Página de desafios com histórico por semana"
+      ],
+      "novidades": [
+        {
+          "titulo": "Todos os desafios num lugar só",
+          "detalhe": "Em Evolução › Conquistas, a página Desafios mostra o desafio da semana, as semanas anteriores com o resultado e como cada desafio é escolhido. O histórico começa nesta semana.",
+          "onde": "evolucao"
+        }
+      ],
+      "data": "2026-12-17"
+    },
     {
       "versao": "1.100.2",
       "notas": [
@@ -145,27 +159,13 @@
         }
       ],
       "data": "2026-12-14"
-    },
-    {
-      "versao": "1.96.1",
-      "notas": [
-        "Registra a troca de blocos e guarda o teto do longão isolado"
-      ],
-      "novidades": [
-        {
-          "titulo": "Histórico e longão mais fiéis",
-          "detalhe": "O histórico do plano mostra quando um treino de qualidade muda os blocos com a mesma distância. Depois de um longão com falha isolada, o teto do próximo longão continua valendo mesmo se o plano for refeito antes da semana começar.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-14"
     }
   ],
   "novidades": [
     {
-      "titulo": "Rodagem com tiros curtos continua rodagem",
-      "detalhe": "Os 6 × 100 m no fim da rodagem não contam mais como VO2, e o treino forte da semana só aparece como feito quando a corrida tem o trabalho dele.",
-      "onde": "treinos"
+      "titulo": "Todos os desafios num lugar só",
+      "detalhe": "Em Evolução › Conquistas, a página Desafios mostra o desafio da semana, as semanas anteriores com o resultado e como cada desafio é escolhido. O histórico começa nesta semana.",
+      "onde": "evolucao"
     }
   ],
   "loop": {
