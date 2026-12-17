@@ -4,9 +4,21 @@ import SwiftUI
 
 struct MetricDetailView: View {
     @State private var model: MetricDetailModel
+    @AppStorage(PredictionSeriesConstants.storageKey) private var storedSeries = PredictionSeriesSelection.standard.stored
 
     init(model: MetricDetailModel) {
         _model = State(initialValue: model)
+    }
+
+    private var availableSeries: [PredictionSeries] { model.chart.map(PredictionSeriesSelection.available) ?? [] }
+
+    private var seriesSelection: PredictionSeriesSelection {
+        PredictionSeriesSelection(stored: storedSeries).drawable(available: Set(availableSeries))
+    }
+
+    private var shownChart: MetricChartData? {
+        guard let chart = model.chart, model.kind.comparesWithGarmin else { return model.chart }
+        return seriesSelection.chart(chart)
     }
 
     var body: some View {
@@ -89,11 +101,11 @@ struct MetricDetailView: View {
                     Text(raceDay).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent)
                 }
             }
-            if let lastYear = model.lastYearText {
+            if let lastYear = seriesSelection.lastYearLine(model.lastYearText, comparesGarmin: model.kind.comparesWithGarmin) {
                 (Text(EvolutionConstants.detailLastYear + ": ").foregroundStyle(BrandColors.dim) + Text(lastYear).foregroundStyle(BrandColors.text))
                     .font(.caption)
             }
-            if model.kind.comparesWithGarmin, model.hasGarmin {
+            if model.kind.comparesWithGarmin, model.hasGarmin, showsGarminBlock {
                 garminBlock
             }
             if let reading = model.reading {
@@ -107,22 +119,23 @@ struct MetricDetailView: View {
 
     private var chartCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let chart = model.chart {
+            if model.kind.comparesWithGarmin {
+                seriesToggles
+            }
+            if let chart = shownChart {
                 MetricChart(data: chart, style: .full)
             }
-            DSFlowLayout(spacing: DSSpacing.s3) {
-                if model.kind.comparesWithGarmin {
-                    garminLegend
-                } else {
+            if !model.kind.comparesWithGarmin {
+                DSFlowLayout(spacing: DSSpacing.s3) {
                     DSLegendItem(text: EvolutionConstants.averageLabel, color: BrandColors.text)
                     DSLegendItem(text: EvolutionConstants.projectionLabel, color: BrandColors.accent, mark: .dashed)
                     DSLegendItem(text: EvolutionConstants.lastYearLabel, color: BrandColors.dim)
-                }
-                if !(model.chart?.markers.isEmpty ?? true) {
-                    DSLegendItem(text: EvolutionConstants.raceLegend, color: BrandColors.race)
+                    if !(model.chart?.markers.isEmpty ?? true) {
+                        DSLegendItem(text: EvolutionConstants.raceLegend, color: BrandColors.race)
+                    }
                 }
             }
-            if let markers = model.chart?.markers, !markers.isEmpty {
+            if let markers = shownChart?.markers, !markers.isEmpty {
                 DSFlowLayout(spacing: 6) {
                     ForEach(markers) { marker in
                         DSChip(text: String(format: EvolutionConstants.raceMarkerFormat, marker.name, marker.date.formatted(.dateTime.month(.abbreviated).year(.twoDigits).locale(WorkoutConstants.locale))), tone: .race)
@@ -135,26 +148,28 @@ struct MetricDetailView: View {
         .opacity(model.isLoading ? 0.5 : 1)
     }
 
-    @ViewBuilder
-    private var garminLegend: some View {
-        DSLegendItem(text: GarminComparisonConstants.loopLegend, color: BrandColors.accent)
-        if !(model.chart?.garmin.isEmpty ?? true) {
-            DSLegendItem(text: GarminComparisonConstants.garminLegend, color: BrandColors.garmin, mark: .dashed)
+    private var seriesToggles: some View {
+        let available = availableSeries
+        return DSFlowLayout(spacing: 0) {
+            ForEach(available, id: \.self) { series in
+                PredictionSeriesToggle(series: series, isOn: seriesSelection.contains(series)) {
+                    storedSeries = seriesSelection.toggling(series, available: Set(available)).stored
+                }
+            }
         }
-        DSLegendItem(text: GarminComparisonConstants.loopLastYearLegend, color: BrandColors.accent.opacity(GarminComparisonConstants.loopLastYearOpacity))
-        if !(model.chart?.garminLastYear.isEmpty ?? true) {
-            DSLegendItem(
-                text: GarminComparisonConstants.garminLastYearLegend,
-                color: BrandColors.garmin.opacity(GarminComparisonConstants.garminLastYearOpacity),
-                mark: .dashed
-            )
-        }
+        .padding(.horizontal, -PredictionSeriesConstants.touchHorizontalPadding)
+        .padding(.top, -PredictionSeriesConstants.touchVerticalPadding)
+    }
+
+    private var showsGarminBlock: Bool {
+        (seriesSelection.showsTodayComparison && (model.garminToday != nil || model.garminRangeText != nil))
+            || seriesSelection.lastYear(model.garminLastYear) != nil
     }
 
     private var garminBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
             Divider().overlay(BrandColors.line)
-            if let today = model.garminToday {
+            if seriesSelection.showsTodayComparison, let today = model.garminToday {
                 DSCardLabel(GarminComparisonConstants.todayLabel)
                 HStack(alignment: .top) {
                     garminCell(value: today.loop, title: GarminComparisonConstants.loopName, color: BrandColors.accent)
@@ -162,10 +177,10 @@ struct MetricDetailView: View {
                     garminCell(value: today.gap, title: today.caption, color: BrandColors.text)
                 }
             }
-            if let range = model.garminRangeText {
+            if seriesSelection.showsTodayComparison, let range = model.garminRangeText {
                 Text(range).font(.subheadline).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
             }
-            if let lastYear = model.garminLastYear {
+            if let lastYear = seriesSelection.lastYear(model.garminLastYear) {
                 garminLastYearLine(lastYear).font(.caption)
             }
         }
