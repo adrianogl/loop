@@ -1,5 +1,6 @@
 import Foundation
 import HealthKit
+import LoopCore
 import SwiftData
 import UIKit
 
@@ -14,7 +15,8 @@ import UIKit
     private var observing = false
     private var processing = false
     private var rerun = false
-    private var rerunByWorkout = false
+    private var rerunNewRun = false
+    private var wokeAt = Date.now
     private var backgroundTask = UIBackgroundTaskIdentifier.invalid
     private weak var model: AppModel?
 
@@ -58,7 +60,6 @@ import UIKit
     }
 
     private func observe(_ type: HKSampleType) {
-        let byWorkout = type == HKObjectType.workoutType()
         let query = HKObserverQuery(sampleType: type, predicate: nil) { [weak self] _, completion, error in
             nonisolated(unsafe) let completion = completion
             if let error {
@@ -69,8 +70,10 @@ import UIKit
             Task { @MainActor in
                 C.logger.info("dado novo no Health: \(type.identifier, privacy: .public)")
                 if let self, let model = self.model {
-                    let newRun = byWorkout ? await self.noteHealthRun() : false
-                    await self.refresh(model: model, byWorkout: newRun)
+                    let woke = Date.now
+                    let newRun = await self.noteHealthRun()
+                    if let newRun { await self.sendFirstStage(newRun, container: model.container, wokeAt: woke) }
+                    await self.refresh(model: model, newRun: newRun != nil, wokeAt: woke)
                 }
                 completion()
             }
@@ -78,25 +81,50 @@ import UIKit
         store.execute(query)
     }
 
-    private func noteHealthRun() async -> Bool {
-        guard let enabledAt else { return false }
+    private func noteHealthRun() async -> HealthRun? {
+        guard enabled, supported, let enabledAt else { return nil }
         let matched = defaults.object(forKey: C.matchedStartKey) as? Date
-        guard let expected = WorkoutNoticeSelection.newExpectation(healthRun: await latestHealthRun(), enabledAt: enabledAt, matchedStart: matched, current: expectedRun, now: .now, window: C.expectedRunWindow) else { return false }
+        let run = await latestHealthRun()
+        let interval = run.map { DateInterval(start: $0.start, end: $0.end) }
+        guard let expected = WorkoutNoticeSelection.newExpectation(healthRun: interval, enabledAt: enabledAt, matchedStart: matched, current: expectedRun, now: .now, window: C.expectedRunWindow) else { return nil }
         saveExpectedRun(expected)
         C.logger.info("corrida nova no Health, esperando o Garmin")
-        return true
+        return run
     }
 
-    private func latestHealthRun() async -> DateInterval? {
+    private func sendFirstStage(_ run: HealthRun, container: ModelContainer, wokeAt: Date) async {
+        let since = run.start.addingTimeInterval(-C.matchTolerance)
+        let notified = Set(notifiedIds)
+        let runs = await Task.detached(priority: .userInitiated) {
+            WorkoutNoticeSelection.finishedRuns(since: since, in: ModelContext(container))
+        }.value
+        let sent = firstStageStarts
+        guard WorkoutFirstNotice.shouldSend(start: run.start, end: run.end, sent: sent, runs: runs, notified: notified, tolerance: C.matchTolerance) else { return }
+        await scheduler.schedule(id: WorkoutFirstNotice.id(start: run.start), title: C.firstStageTitle, text: WorkoutFirstNotice.body(distance: run.distance, duration: run.duration), link: DeepLinkConstants.workouts, at: nil)
+        defaults.set(WorkoutFirstNotice.remember(run.start, in: sent, limit: C.notifiedLimit), forKey: C.firstStageKey)
+        C.logger.info("1ª etapa agendada em \(Date.now.timeIntervalSince(wokeAt), format: .fixed(precision: 1), privacy: .public) s")
+    }
+
+    private var firstStageStarts: [Date] {
+        defaults.array(forKey: C.firstStageKey) as? [Date] ?? []
+    }
+
+    private func latestHealthRun() async -> HealthRun? {
         let window = HKQuery.predicateForSamples(withStart: Date.now.addingTimeInterval(-C.recentWindow), end: nil)
         let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [window, HKQuery.predicateForWorkouts(with: .running)])
         let latest = [NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)]
         return await withCheckedContinuation { continuation in
             let query = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: predicate, limit: 1, sortDescriptors: latest) { _, samples, _ in
-                continuation.resume(returning: samples?.first.map { DateInterval(start: $0.startDate, end: $0.endDate) })
+                let workout = samples?.first as? HKWorkout
+                continuation.resume(returning: workout.map(Self.healthRun))
             }
             store.execute(query)
         }
+    }
+
+    nonisolated private static func healthRun(_ workout: HKWorkout) -> HealthRun {
+        let distance = workout.statistics(for: HKQuantityType(.distanceWalkingRunning))?.sumQuantity()?.doubleValue(for: .meter())
+        return HealthRun(start: workout.startDate, end: workout.endDate, distance: distance, duration: workout.duration)
     }
 
     private func disableDelivery() {
@@ -113,7 +141,7 @@ import UIKit
         disableDelivery()
     }
 
-    func refresh(model: AppModel, byWorkout: Bool = false) async {
+    func refresh(model: AppModel, newRun: Bool = false, wokeAt woke: Date = .now) async {
         guard enabled, supported, let enabledAt else { return }
         guard UIApplication.shared.applicationState != .active else {
             await deliverReady(model: model)
@@ -121,34 +149,39 @@ import UIKit
         }
         guard !processing else {
             rerun = true
-            rerunByWorkout = rerunByWorkout || byWorkout
+            rerunNewRun = rerunNewRun || newRun
             return
         }
         processing = true
         defer { processing = false }
-        var forced = byWorkout
+        var forced = newRun
+        wokeAt = woke
         repeat {
             rerun = false
-            await process(model: model, enabledAt: enabledAt, byWorkout: forced)
-            forced = rerunByWorkout
-            rerunByWorkout = false
+            await process(model: model, enabledAt: enabledAt, forced: forced)
+            wokeAt = .now
+            forced = rerunNewRun
+            rerunNewRun = false
         } while rerun
     }
 
     func deliverReady(model: AppModel) async {
         guard enabled, supported, let enabledAt, !processing else { return }
+        wokeAt = .now
         var queue = PendingWorkoutQueue.load(defaults: defaults)
         queue.prune(now: .now, lifetime: C.recentWindow)
         await deliverFromStore(model: model, enabledAt: enabledAt, queue: &queue)
     }
 
-    private func process(model: AppModel, enabledAt: Date, byWorkout: Bool) async {
+    private func process(model: AppModel, enabledAt: Date, forced: Bool) async {
         let now = Date.now
         var queue = PendingWorkoutQueue.load(defaults: defaults)
         queue.prune(now: now, lifetime: C.recentWindow)
         queue.save(defaults: defaults)
         let lastCheck = defaults.object(forKey: C.lastCheckKey) as? Date
-        let check = WorkoutNoticeSelection.nextCheck(forced: byWorkout, pending: hasWork(queue, now: now), lastCheck: lastCheck, now: now, interval: C.garminCheckInterval)
+        let pending = hasWork(queue, now: now)
+        let check = WorkoutNoticeSelection.nextCheck(forced: forced, pending: pending, lastCheck: lastCheck, now: now, interval: C.garminCheckInterval)
+        C.logger.info("checagem decidida em \(self.elapsed, format: .fixed(precision: 1), privacy: .public) s, corrida nova: \(forced), pendente: \(pending)")
         if case .after(let next) = check {
             C.logger.info("checagem no Garmin feita há pouco, próxima agendada")
             BackgroundSync.scheduleWorkoutRetry(at: next)
@@ -166,24 +199,29 @@ import UIKit
             C.logger.info("nota ainda não saiu, tentativa rápida \(attempt)")
             await syncAndDeliver(model: model, enabledAt: enabledAt, queue: &queue)
         }
+        await model.finishWorkoutSync()
+        C.logger.info("pós-sync terminou em \(self.elapsed, format: .fixed(precision: 1), privacy: .public) s")
         await model.strava.sendPending()
         await model.strava.notifyNewRuns()
         guard hasWork(queue, now: .now) else { return }
         BackgroundSync.scheduleWorkoutRetry()
-        let pending = queue.items.count
-        C.logger.info("aviso adiado, pendentes: \(pending)")
+        let pendingCount = queue.items.count
+        C.logger.info("aviso adiado, pendentes: \(pendingCount)")
     }
 
     private func hasWork(_ queue: PendingWorkoutQueue, now: Date) -> Bool {
-        !queue.items.isEmpty || WorkoutNoticeSelection.expecting(expectedRun, now: now)
+        WorkoutNoticeSelection.awaitsNotice(queue: queue, expected: expectedRun, now: now)
     }
 
+    private var elapsed: TimeInterval { Date.now.timeIntervalSince(wokeAt) }
+
     private func syncAndDeliver(model: AppModel, enabledAt: Date, queue: inout PendingWorkoutQueue) async {
-        C.logger.info("sync leve começou")
-        let synced = await model.syncNow(.workoutFinished)
-        C.logger.info("sync leve terminou, ok: \(synced)")
+        C.logger.info("sync leve começou em \(self.elapsed, format: .fixed(precision: 1), privacy: .public) s")
+        let synced = await model.syncWorkoutFinished()
+        C.logger.info("sync leve terminou em \(self.elapsed, format: .fixed(precision: 1), privacy: .public) s, ok: \(synced)")
         if synced { defaults.set(Date.now, forKey: C.lastCheckKey) }
         await ActivityWeatherStore.refresh(container: model.container)
+        C.logger.info("clima pronto em \(self.elapsed, format: .fixed(precision: 1), privacy: .public) s")
         await deliverFromStore(model: model, enabledAt: enabledAt, queue: &queue)
         CrossingMapStore.refreshInBackground(container: model.container)
     }
@@ -199,25 +237,30 @@ import UIKit
             saveExpectedRun(nil)
         }
         let due = WorkoutNoticeSelection.due(records: runs, enabledAt: enabledAt, now: now, notified: Set(notifiedIds), window: C.recentWindow)
-        due.forEach { queue.add(PendingWorkout(activityId: $0.activityId, end: $0.end)) }
+        due.forEach { queue.add(PendingWorkout(activityId: $0.activityId, end: $0.end, start: $0.start)) }
         let pending = queue.items.count
         C.logger.info("corridas novas: \(due.count), pendentes: \(pending)")
+        let runStarts = runs.filter { ActivityTypeKey.isRun($0.typeKey) }.map(\.start)
         for item in queue.items {
-            await deliver(item, container: container, queue: &queue)
+            await deliver(item, runStarts: runStarts, container: container, queue: &queue)
         }
         queue.save(defaults: defaults)
     }
 
-    private func deliver(_ item: PendingWorkout, container: ModelContainer, queue: inout PendingWorkoutQueue) async {
+    private func deliver(_ item: PendingWorkout, runStarts: [Date], container: ModelContainer, queue: inout PendingWorkoutQueue) async {
         let status = await Task.detached(priority: .utility) {
             WorkoutNotice.status(activityId: item.activityId, in: ModelContext(container))
         }.value
         switch status {
         case .ready(let content):
             if !notifiedIds.contains(content.activityId) {
-                await scheduler.schedule(id: C.idPrefix + String(content.activityId), title: content.title, text: content.body, link: DeepLink.workoutURL(content.activityId), at: nil)
+                let firstStart = WorkoutFirstNotice.firstStageStart(runStart: item.start, firstStageStarts: firstStageStarts, runStarts: runStarts, tolerance: C.matchTolerance)
+                let id = WorkoutFirstNotice.finalId(activityId: content.activityId, firstStageStart: firstStart)
+                scheduler.inbox.remove(id: id)
+                await scheduler.schedule(id: id, title: content.title, text: content.body, link: DeepLink.workoutURL(content.activityId), at: nil)
+                if let firstStart { defaults.set(WorkoutFirstNotice.consume(firstStart, in: firstStageStarts), forKey: C.firstStageKey) }
                 rememberActivity(content.activityId)
-                C.logger.info("aviso agendado, atividade \(content.activityId)")
+                C.logger.info("aviso agendado em \(self.elapsed, format: .fixed(precision: 1), privacy: .public) s, atividade \(content.activityId)")
             }
             queue.remove(activityId: item.activityId)
         case .unavailable:
@@ -225,7 +268,7 @@ import UIKit
             rememberActivity(item.activityId)
             queue.remove(activityId: item.activityId)
         case .waiting:
-            C.logger.info("atividade \(item.activityId) ainda sem nota")
+            C.logger.info("atividade \(item.activityId) ainda sem nota em \(self.elapsed, format: .fixed(precision: 1), privacy: .public) s")
         }
     }
 
@@ -247,7 +290,7 @@ import UIKit
     }
 
     private var expectedRun: ExpectedRun? {
-        defaults.data(forKey: C.expectedKey).flatMap { try? JSONDecoder().decode(ExpectedRun.self, from: $0) }
+        WorkoutNoticeSelection.storedExpectation(defaults: defaults)
     }
 
     private func saveExpectedRun(_ run: ExpectedRun?) {

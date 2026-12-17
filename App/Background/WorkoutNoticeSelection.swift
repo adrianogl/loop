@@ -26,6 +26,20 @@ enum WorkoutNoticeSelection {
         return now < expected.until
     }
 
+    static func awaitsNotice(queue: PendingWorkoutQueue, expected: ExpectedRun?, now: Date) -> Bool {
+        !queue.items.isEmpty || expecting(expected, now: now)
+    }
+
+    static func awaitsNotice(defaults: UserDefaults, now: Date) -> Bool {
+        var queue = PendingWorkoutQueue.load(defaults: defaults)
+        queue.prune(now: now, lifetime: WorkoutNoticeConstants.recentWindow)
+        return awaitsNotice(queue: queue, expected: storedExpectation(defaults: defaults), now: now)
+    }
+
+    static func storedExpectation(defaults: UserDefaults) -> ExpectedRun? {
+        defaults.data(forKey: WorkoutNoticeConstants.expectedKey).flatMap { try? JSONDecoder().decode(ExpectedRun.self, from: $0) }
+    }
+
     static func matches(_ expected: ExpectedRun, runs: [FinishedRun], tolerance: TimeInterval) -> Bool {
         runs.contains { ActivityTypeKey.isRun($0.typeKey) && abs($0.start.timeIntervalSince(expected.start)) <= tolerance }
     }

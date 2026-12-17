@@ -76,6 +76,7 @@ import WorkoutAnalysis
     @ObservationIgnored private var newMarkTask: Task<Void, Never>?
     @ObservationIgnored private var narrativeFailures: Set<String> = []
     @ObservationIgnored private var finishedSummary: (summary: TodaySummary, day: Day)?
+    @ObservationIgnored private var lightSyncCycle = LightSyncCycle()
     @ObservationIgnored private var latestWatchReadiness: WatchReadiness?
 
     init(
@@ -422,11 +423,42 @@ import WorkoutAnalysis
 
     @discardableResult
     func syncNow(_ trigger: SyncTrigger) async -> Bool {
+        guard await syncStore(trigger) else { return syncStatus.isFinished }
+        await finishSync(trigger)
+        return syncStatus.isFinished
+    }
+
+    func syncWorkoutFinished() async -> Bool {
+        let ran = await syncStore(.workoutFinished)
+        lightSyncCycle.record(ran: ran, finished: syncStatus.isFinished)
+        return syncStatus.isFinished
+    }
+
+    func finishWorkoutSync() async {
+        let cycle = lightSyncCycle.close()
+        guard cycle.ran else { return }
+        if cycle.succeeded {
+            await refreshGarminPredictions()
+            let container = container
+            let day = Day.today()
+            let summary = await PerformanceTrace.measure("pós-sincronização") {
+                await Task.detached(priority: .utility) { Self.runPostSyncWork(container: container, today: day) }.value
+            }
+            trainer.scheduleAutoAdjust()
+            if let summary {
+                finishedSummary = (summary, day)
+                if !Task.isCancelled { await handleMorningNotice(summary, trigger: .workoutFinished) }
+            }
+        }
+        await finishSync(.workoutFinished)
+    }
+
+    private func syncStore(_ trigger: SyncTrigger) async -> Bool {
         if trigger == .background { readinessComplete = false }
         if let syncTask {
             let running = runningTrigger
             await syncTask.value
-            guard trigger.runsAfter(running), self.syncTask == nil else { return syncStatus.isFinished }
+            guard trigger.runsAfter(running), self.syncTask == nil else { return false }
         }
         let usesHealth = watchKind == .appleWatch
         let key = currentKey()
@@ -465,16 +497,19 @@ import WorkoutAnalysis
                         }
                     }
                 }
-                await self?.refreshGarminPredictions()
                 let day = Day.today()
-                let summary = await PerformanceTrace.measure("pós-sincronização") {
-                    await Task.detached(priority: .utility) {
-                        Self.runPostSyncWork(container: container, today: day)
-                    }.value
+                var summary: TodaySummary?
+                if trigger != .workoutFinished {
+                    await self?.refreshGarminPredictions()
+                    summary = await PerformanceTrace.measure("pós-sincronização") {
+                        await Task.detached(priority: .utility) {
+                            Self.runPostSyncWork(container: container, today: day)
+                        }.value
+                    }
                 }
                 self?.syncStatus = .finished(.now)
                 if self?.historyComplete == false { self?.historyComplete = Self.storeHistoryComplete(container: container) }
-                self?.trainer.scheduleAutoAdjust()
+                if trigger != .workoutFinished { self?.trainer.scheduleAutoAdjust() }
                 self?.finishedSummary = summary.map { ($0, day) }
                 processed = trigger.runsInBackground ? nil : report.processedActivityIds
                 if trigger != .background { self?.markNew(report.processedActivityIds) }
@@ -492,6 +527,10 @@ import WorkoutAnalysis
         }
         syncTask = task
         await task.value
+        return true
+    }
+
+    private func finishSync(_ trigger: SyncTrigger) async {
         await reportGarminConnection(trigger: trigger)
         if syncStatus != .idle { await remoteSync.syncNow() }
         if let finished = finishedSummary {
@@ -507,7 +546,6 @@ import WorkoutAnalysis
             await week.checkGarmin()
             if sentDoneKm != week.watchNeedsWeekDoneKm { await republishWatchReadiness() }
         }
-        return syncStatus.isFinished
     }
 
     private func refreshGarminPredictions() async {

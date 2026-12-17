@@ -8,7 +8,14 @@ import Testing
     }
 
     @Test func stopsWhenBackgroundTimeIsShort() {
-        #expect(!WorkoutQuickRetry.shouldRetry(attempt: 0, remaining: 19))
+        #expect(!WorkoutQuickRetry.shouldRetry(attempt: 0, remaining: 11))
+    }
+
+    @Test func retriesTwiceAfterASlowFirstSyncInThirtySeconds() {
+        let delay = Double(WorkoutNoticeConstants.quickRetryDelay.components.seconds)
+        let afterFirst: TimeInterval = 30 - 8
+        #expect(WorkoutQuickRetry.shouldRetry(attempt: 0, remaining: afterFirst))
+        #expect(WorkoutQuickRetry.shouldRetry(attempt: 1, remaining: afterFirst - delay - 3))
     }
 
     @Test func stopsAfterTheAttemptLimitEvenInForeground() {

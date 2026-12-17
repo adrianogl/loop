@@ -10,6 +10,14 @@ struct FinishedRun: Equatable, Sendable {
 struct PendingWorkout: Codable, Equatable, Sendable {
     let activityId: Int64
     let end: Date
+    var start: Date? = nil
+}
+
+struct HealthRun: Equatable, Sendable {
+    let start: Date
+    let end: Date
+    let distance: Double?
+    let duration: TimeInterval
 }
 
 struct PendingWorkoutQueue: Equatable {
