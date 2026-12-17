@@ -8,6 +8,7 @@ import WorkoutAnalysis
 
 @MainActor @Observable final class GamificationModel {
     private(set) var snapshot: GamificationSnapshot?
+    private(set) var challengeWeeks: [PhaseChallengeWeek] = []
     @ObservationIgnored var onBadgeToday: (() -> Void)?
     @ObservationIgnored private let store: GamificationStore
     @ObservationIgnored private let notifier: GamificationNotifier
@@ -20,6 +21,8 @@ import WorkoutAnalysis
     func refresh(trainer: TrainerModel, container: ModelContainer) async {
         guard let plan = trainer.plan else {
             snapshot = nil
+            challengeWeeks = store.challengeWeeks()
+            store.saveChallengeWeeks(challengeWeeks)
             return
         }
         let today = trainer.currentDay
@@ -39,14 +42,21 @@ import WorkoutAnalysis
         let storedWeeks = store.weeks()
         let storedBadges = store.badges()
         let storedChallenges = store.challenges()
+        let storedChallengeWeeks = store.challengeWeeks()
+        let now = Date.now
         let result = await Task.detached(priority: .utility) {
-            Self.compute(input, records: records, weeks: storedWeeks, badges: storedBadges, challenges: storedChallenges)
+            Self.compute(
+                input, records: records, weeks: storedWeeks, badges: storedBadges, challenges: storedChallenges,
+                challengeWeeks: storedChallengeWeeks, now: now
+            )
         }.value
         guard !Task.isCancelled else { return }
         store.saveWeeks(result.snapshot.ledger)
         store.saveAnalyses(frozen.stored)
         store.saveCeilings(ceilings)
         store.saveChallenges(result.challenges)
+        store.saveChallengeWeeks(result.snapshot.challengeWeeks)
+        challengeWeeks = result.snapshot.challengeWeeks
         let fresh = result.snapshot.board.map { PlanBadges.newlyEarned($0, stored: storedBadges) } ?? []
         store.addBadges(fresh)
         snapshot = result.snapshot
@@ -63,8 +73,13 @@ import WorkoutAnalysis
         )
     }
 
+    var challengeTally: PhaseChallengeTally {
+        PhaseChallengeHistory.tally(challengeWeeks)
+    }
+
     nonisolated static func compute(
-        _ input: GamificationInput, records: [PlanBadgeRecord], weeks: [PlanStreakWeek], badges: [PlanBadgeEarned], challenges: Set<String>
+        _ input: GamificationInput, records: [PlanBadgeRecord], weeks: [PlanStreakWeek], badges: [PlanBadgeEarned], challenges: Set<String>,
+        challengeWeeks: [PhaseChallengeWeek] = [], now: Date = .now
     ) -> (snapshot: GamificationSnapshot, challenges: Set<String>) {
         let results = PlanStreak.weeks(plan: input.plan, history: input.history, strength: input.strength, today: input.today)
         let ledger = PlanStreak.merged(weeks, with: results)
@@ -75,9 +90,12 @@ import WorkoutAnalysis
                 heartRateCeilings: input.heartRateCeilings
             )
             : nil
+        let recorded = PhaseChallengeHistory.recording(
+            challengeWeeks, current: challenge?.current, plan: input.plan, history: input.history, today: input.today, now: now
+        )
         let snapshot = GamificationSnapshot(
             today: input.today, isActive: input.isActive, streak: PlanStreak.summary(ledger), weeks: results, ledger: ledger,
-            board: board, challenge: challenge?.current
+            board: board, challenge: challenge?.current, challengeWeeks: recorded
         )
         return (snapshot, challenge?.completed ?? challenges)
     }

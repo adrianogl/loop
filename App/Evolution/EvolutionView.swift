@@ -124,7 +124,7 @@ struct EvolutionView: View {
                 }
                 ZoneWeeksCard(weeks: model.zoneWeeks)
             case .achievements:
-                AchievementsSection(board: app.gamification.snapshot?.board)
+                AchievementsSection(board: app.gamification.snapshot?.board, challenge: app.gamification.snapshot?.challenge, tally: app.gamification.challengeTally)
                     .task(id: app.dataToken) { await app.gamification.refresh(trainer: app.trainer, container: app.container) }
             case .strength:
                 row(weights: [1, 1]) {

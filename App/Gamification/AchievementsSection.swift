@@ -3,6 +3,8 @@ import SwiftUI
 
 struct AchievementsSection: View {
     let board: PlanBadgeBoard?
+    let challenge: PhaseChallenge?
+    let tally: PhaseChallengeTally
 
     private typealias C = GamificationConstants
     private typealias T = GamificationText
@@ -30,6 +32,8 @@ struct AchievementsSection: View {
             DSEmptyState(symbol: C.fallbackSymbol, title: T.emptyBoardTitle, text: T.emptyBoard)
                 .brandCard()
         }
+        DSSectionTitle(T.challengesTitle)
+        ChallengesSummaryCard(challenge: challenge, tally: tally)
     }
 
     @ViewBuilder

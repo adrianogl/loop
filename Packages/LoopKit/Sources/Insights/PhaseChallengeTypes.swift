@@ -7,13 +7,13 @@ public enum PhaseChallengeKind: String, Codable, Sendable, CaseIterable {
     case longComplete
 }
 
-public enum PhaseChallengeTickState: Sendable, Equatable {
+public enum PhaseChallengeTickState: String, Codable, Sendable, Equatable {
     case done
     case failed
     case pending
 }
 
-public struct PhaseChallengeTick: Sendable, Equatable, Identifiable {
+public struct PhaseChallengeTick: Codable, Sendable, Equatable, Identifiable {
     public let day: Day
     public let state: PhaseChallengeTickState
     public let heartRate: Int?
@@ -29,7 +29,7 @@ public struct PhaseChallengeTick: Sendable, Equatable, Identifiable {
     public var id: Day { day }
 }
 
-public struct PhaseChallengeEvidence: Sendable, Equatable {
+public struct PhaseChallengeEvidence: Codable, Sendable, Equatable {
     public let flagged: Int
     public let total: Int
 
