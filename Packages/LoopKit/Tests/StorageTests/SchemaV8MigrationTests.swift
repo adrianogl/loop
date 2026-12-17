@@ -4,9 +4,9 @@ import Testing
 @testable import Storage
 
 @Suite struct SchemaV8MigrationTests {
-    @Test func currentSchemaIsV11() {
-        #expect(TrainingMigrationPlan.schemas.last.map(ObjectIdentifier.init) == ObjectIdentifier(SchemaV11.self))
-        #expect(TrainingSchema.models.count == 8)
+    @Test func currentSchemaIsV12() {
+        #expect(TrainingMigrationPlan.schemas.last.map(ObjectIdentifier.init) == ObjectIdentifier(SchemaV12.self))
+        #expect(TrainingSchema.models.count == 9)
     }
 
     @Test func v8StoreOpensAsV9WithWeatherToRefresh() throws {

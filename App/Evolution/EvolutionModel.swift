@@ -163,7 +163,8 @@ import LoopCore
                 kind: kind,
                 stats: series.stats,
                 chart: MetricChartData.make(series: series, markers: [], raceDay: raceDay, today: today, compact: true),
-                monthly: series.monthly.suffix(C.monthlyBars).map { MonthlyMean(date: $0.0.chartDate, value: $0.1) }
+                monthly: series.monthly.suffix(C.monthlyBars).map { MonthlyMean(date: $0.0.chartDate, value: $0.1) },
+                garmin: (try? latestGarminPrediction(kind, context: context, today: today)) ?? nil
             )
         }
         return result

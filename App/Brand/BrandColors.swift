@@ -34,6 +34,7 @@ enum BrandColors {
     static let recordFill = Color(light: 0xF9D006, dark: 0xFFDF3C)
     static let recordGlow = Color(light: 0xF9D006, dark: 0xFFDF3C, lightOpacity: 0.14, darkOpacity: 0.12)
     static let fitness = Color(light: 0x2069C5, dark: 0x5C9DF0)
+    static let garmin = Color(light: 0x007CC3, dark: 0x3FA9F5)
     static let form = Color(light: 0xA27F00, dark: 0xE8C547)
     static let rest = Color(light: 0xC52039, dark: 0xF05C72)
     static let strength = Color(pista: ThemedHex(light: 0x6820C5, dark: 0xB586F4), lilac: ThemedHex(light: 0x0E8C7E, dark: 0x5FD3C4))

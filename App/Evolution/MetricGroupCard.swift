@@ -65,6 +65,17 @@ struct MetricGroupCard: View {
                         .foregroundStyle(comparison.beats ? BrandColors.record : BrandColors.dim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if kind.comparesWithGarmin, let garmin = card?.garmin {
+                    Divider().overlay(BrandColors.line)
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(GarminComparisonConstants.name).font(.caption).foregroundStyle(BrandColors.dim)
+                        Text(WorkoutListModel.clockText(garmin)).font(BrandFonts.number(13)).foregroundStyle(BrandColors.garmin)
+                    }
+                    Text(GarminComparisonText.cardGap(garmin - seconds))
+                        .font(.caption)
+                        .foregroundStyle(BrandColors.dim)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 0)
             if !monthly.isEmpty {

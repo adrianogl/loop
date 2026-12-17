@@ -20,19 +20,25 @@ struct MetricChartData: Sendable, Codable {
     var markers: [MetricChartMarker]
     var raceDayPoint: ChartPoint?
     var todayDate: Date
+    var comparesGarmin = false
+    var garmin: [ChartPoint] = []
+    var garminLastYear: [ChartPoint] = []
 
     var isEmpty: Bool { average.isEmpty && daily.isEmpty }
 
     var xRange: ClosedRange<Date>? {
-        let dates = (daily + average + projection).map(\.date)
+        let dates = (daily + average + projection + garmin).map(\.date)
         guard let first = dates.min(), let last = dates.max() else { return nil }
         return first...last
     }
 
-    static func make(series: MetricSeries, markers: [RaceMarker], raceDay: Day?, today: Day, compact: Bool) -> MetricChartData {
+    static func make(
+        series: MetricSeries, garmin: GarminPredictionSeries? = nil, markers: [RaceMarker], raceDay: Day?, today: Day, compact: Bool
+    ) -> MetricChartData {
+        let comparesGarmin = series.kind.comparesWithGarmin
         let average = series.movingAverage7.map { ChartPoint(date: $0.0.chartDate, value: $0.1) }
-        let projection = series.projection.map { ChartPoint(date: $0.day.chartDate, value: $0.mid) }
-        let anchored = average.last.map { [$0] + projection } ?? projection
+        let projection = comparesGarmin ? [] : series.projection.map { ChartPoint(date: $0.day.chartDate, value: $0.mid) }
+        let anchored = comparesGarmin ? [] : average.last.map { [$0] + projection } ?? projection
         let first = average.first?.date ?? today.chartDate
         let last = (projection.last?.date ?? today.chartDate)
         let visibleMarkers = compact ? [] : markers
@@ -40,19 +46,45 @@ struct MetricChartData: Sendable, Codable {
             .filter { $0.date >= first && $0.date <= last }
             .sorted { $0.date < $1.date }
         var raceDayPoint: ChartPoint?
-        if let value = series.raceDayValue, let raceDay { raceDayPoint = ChartPoint(date: raceDay.chartDate, value: value) }
+        if !comparesGarmin, let value = series.raceDayValue, let raceDay { raceDayPoint = ChartPoint(date: raceDay.chartDate, value: value) }
         return MetricChartData(
             kind: series.kind,
-            daily: compact ? [] : series.points.map { ChartPoint(date: $0.0.chartDate, value: $0.1) },
+            daily: compact || comparesGarmin ? [] : series.points.map { ChartPoint(date: $0.0.chartDate, value: $0.1) },
             average: compact ? downsample(average, limit: EvolutionConstants.compactPointLimit) : average,
             lastYear: compact ? [] : series.lastYear.map { ChartPoint(date: $0.0.chartDate, value: $0.1) },
             projection: anchored,
-            projectionBand: series.projection.map { ChartBandPoint(date: $0.day.chartDate, low: $0.low, high: $0.high) },
+            projectionBand: comparesGarmin ? [] : series.projection.map { ChartBandPoint(date: $0.day.chartDate, low: $0.low, high: $0.high) },
             normalBand: series.normalBand,
             markers: visibleMarkers,
             raceDayPoint: raceDayPoint,
-            todayDate: today.chartDate
+            todayDate: today.chartDate,
+            comparesGarmin: comparesGarmin,
+            garmin: compact ? [] : (garmin?.points ?? []).map { ChartPoint(date: $0.0.chartDate, value: $0.1) },
+            garminLastYear: compact ? [] : (garmin?.lastYear ?? []).map { ChartPoint(date: $0.0.chartDate, value: $0.1) }
         )
+    }
+
+    var hasGarmin: Bool { !garmin.isEmpty || !garminLastYear.isEmpty }
+
+    func selection(at date: Date) -> MetricChartSelection? {
+        let day = Day.today(now: date).chartDate
+        let loop = Self.nearest(average, to: day)
+        let garminValue = Self.nearest(garmin, to: day)
+        guard loop != nil || garminValue != nil else { return nil }
+        return MetricChartSelection(
+            date: day,
+            loop: loop,
+            garmin: garminValue,
+            loopLastYear: Self.nearest(lastYear, to: day),
+            garminLastYear: Self.nearest(garminLastYear, to: day)
+        )
+    }
+
+    private static func nearest(_ points: [ChartPoint], to date: Date) -> Double? {
+        let tolerance = Double(GarminComparisonConstants.selectionToleranceDays) * GarminComparisonConstants.secondsPerDay
+        return points
+            .min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
+            .flatMap { abs($0.date.timeIntervalSince(date)) <= tolerance ? $0.value : nil }
     }
 
     private static func downsample(_ points: [ChartPoint], limit: Int) -> [ChartPoint] {

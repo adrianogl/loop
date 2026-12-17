@@ -1,0 +1,5 @@
+[
+  {"userId":1,"calendarDate":"2026-01-01","time5K":1200,"time10K":2500,"timeHalfMarathon":5500,"timeMarathon":12000},
+  {"userId":1,"calendarDate":"2026-01-02","time5K":1199.6,"time10K":2499,"timeHalfMarathon":null},
+  {"userId":1,"time5K":1100}
+]

@@ -34,6 +34,7 @@ struct MetricCardData: Sendable, Identifiable, Codable {
     let stats: MetricStats
     let chart: MetricChartData
     var monthly: [MonthlyMean] = []
+    var garmin: Double? = nil
 
     var id: MetricKind { kind }
 }
@@ -105,6 +106,8 @@ struct MetricDetailLoad: Sendable {
     let series: MetricSeries
     let chart: MetricChartData
     let monthly: [MonthlyMean]
+    var garmin: GarminPredictionSeries? = nil
+    var garminLatest: Double? = nil
 }
 
 struct EvolutionLoadKey: Equatable {
