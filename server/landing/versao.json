@@ -1,11 +1,25 @@
 {
-  "versao": "1.101.0",
-  "build": 162,
-  "versao_app": "1.101.0",
+  "versao": "1.102.0",
+  "build": 163,
+  "versao_app": "1.102.0",
   "notas": [
-    "Página de desafios com histórico por semana"
+    "Compara as previsões do loop com as da Garmin"
   ],
   "historico": [
+    {
+      "versao": "1.102.0",
+      "notas": [
+        "Compara as previsões do loop com as da Garmin"
+      ],
+      "novidades": [
+        {
+          "titulo": "Previsões do loop × Garmin",
+          "detalhe": "As previsões de 5 km, 10 km, meia e maratona mostram também o tempo previsto pela Garmin e a diferença. No gráfico, toque num dia para ver os dois valores.",
+          "onde": "evolucao"
+        }
+      ],
+      "data": "2026-12-17"
+    },
     {
       "versao": "1.101.0",
       "notas": [
@@ -145,26 +159,12 @@
         }
       ],
       "data": "2026-12-14"
-    },
-    {
-      "versao": "1.96.2",
-      "notas": [
-        "Mantém o refazer fechamento depois das regras novas e da semana leve"
-      ],
-      "novidades": [
-        {
-          "titulo": "Refazer fechamento disponível",
-          "detalhe": "Atualizar as regras ou trocar uma semana leve mais adiante não tira mais o botão de refazer o fechamento da semana.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-14"
     }
   ],
   "novidades": [
     {
-      "titulo": "Todos os desafios num lugar só",
-      "detalhe": "Em Evolução › Conquistas, a página Desafios mostra o desafio da semana, as semanas anteriores com o resultado e como cada desafio é escolhido. O histórico começa nesta semana.",
+      "titulo": "Previsões do loop × Garmin",
+      "detalhe": "As previsões de 5 km, 10 km, meia e maratona mostram também o tempo previsto pela Garmin e a diferença. No gráfico, toque num dia para ver os dois valores.",
       "onde": "evolucao"
     }
   ],
