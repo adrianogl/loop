@@ -138,9 +138,7 @@ struct WorkoutAnalysisInputs {
     let readinessByDay: [String: Int]
     var dailyByDay: [String: DailyRecord] = [:]
     var legDays: Set<Day> = []
-    var hotSessions: [Int64: Int] = [:]
     var races = RaceIndex()
-    var includedHeatByActivity: [Int64: Double] = [:]
     var maxHeartRate: Int?
     var coursedByActivity: [Int64: CoursedRun] = [:]
 }

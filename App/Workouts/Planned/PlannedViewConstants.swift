@@ -14,9 +14,6 @@ enum PlannedViewConstants {
     static let compareScoreFormat = "%d de %d"
     static let planned = "plano"
     static let done = "feito"
-    static let hours = "Melhor horário"
-    static let hoursPerRow = 6
-    static let hoursPerRowLong = 5
     static let tomorrow = "amanhã"
     static let phaseColumn: CGFloat = 108
     static let repLabelColumn: CGFloat = 70

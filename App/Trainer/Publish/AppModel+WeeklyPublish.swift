@@ -245,18 +245,11 @@ extension AppModel {
     }
 
     nonisolated private static func closedRuns(_ records: [ActivityRecord], start: Day) -> [WeeklyClosedRun] {
-        let runs = records.filter { ActivityTypeKey.isRun($0.typeKey) }
-        return runs.compactMap { record in
+        records.filter { ActivityTypeKey.isRun($0.typeKey) }.compactMap { record in
             guard let day = inWeek(record, start: start) else { return nil }
-            let pace = LastRunBuilder.paceSeconds(record)
-            var heat: WeeklyReviewHeat?
-            if let effect = record.weatherEffect(among: runs), effect.stress == .heat, let pace {
-                let seconds = HeatPace.offset(pace, share: effect.paceFactor)
-                if seconds > 0 { heat = WeeklyReviewHeat(temperature: effect.weather.temperature, dewPoint: effect.weather.dewPoint, seconds: seconds) }
-            }
             return WeeklyClosedRun(
-                day: day, kilometers: (record.distance ?? 0) / C.metersPerKilometer, paceSeconds: pace,
-                heartRate: LastRunBuilder.heartRate(record).map { Int($0.rounded()) }, score: record.scoreValue, heat: heat
+                day: day, kilometers: (record.distance ?? 0) / C.metersPerKilometer, paceSeconds: LastRunBuilder.paceSeconds(record),
+                heartRate: LastRunBuilder.heartRate(record).map { Int($0.rounded()) }, score: record.scoreValue
             )
         }
     }

@@ -13,9 +13,7 @@ enum ScoreStore {
         thresholdByDay: [Day: Int],
         watchZones: HeartRateZones?,
         version: Int = AnalysisConstants.scoreVersion,
-        hotSessions: [Int64: Int] = [:],
         race: RaceTarget? = nil,
-        includedHeatByActivity: [Int64: Double] = [:],
         coursedByActivity: [Int64: CoursedRun] = [:]
     ) -> String {
         let zones = { (run: ActivityRecord) in zoneSource(run, thresholdByDay: thresholdByDay, watchZones: watchZones) }
@@ -23,23 +21,11 @@ enum ScoreStore {
             versionTag(version),
             zones(record),
             String(record.processingVersion),
-            weatherToken(record, hotSessions: hotSessions),
-            previous.map { [String($0.activityId), zones($0), String($0.processingVersion), weatherToken($0, hotSessions: hotSessions)].joined(separator: WorkoutConstants.scoreKeyFieldSeparator) }
+            weatherToken(record),
+            previous.map { [String($0.activityId), zones($0), String($0.processingVersion), weatherToken($0)].joined(separator: WorkoutConstants.scoreKeyFieldSeparator) }
                 .joined(separator: WorkoutConstants.scoreKeyIdSeparator),
         ].joined(separator: WorkoutConstants.scoreKeySeparator) + (race.map { WorkoutConstants.scoreKeySeparator + raceToken($0) } ?? "")
-            + includedHeatToken([record] + previous, byActivity: includedHeatByActivity)
             + (coursedByActivity[record.activityId].map { WorkoutConstants.scoreKeySeparator + WorkoutConstants.scoreKeyCoursePrefix + $0.courseId } ?? "")
-    }
-
-    static func includedHeatToken(_ records: [ActivityRecord], byActivity: [Int64: Double]) -> String {
-        let parts = records.compactMap { record -> String? in
-            guard let share = byActivity[record.activityId], share > 0 else { return nil }
-            return String(record.activityId) + WorkoutConstants.scoreKeyFieldSeparator
-                + String(Int((share * WorkoutConstants.scoreKeyWeatherScale).rounded()))
-        }
-        guard !parts.isEmpty else { return "" }
-        return WorkoutConstants.scoreKeySeparator + WorkoutConstants.scoreKeyIncludedHeatPrefix
-            + parts.joined(separator: WorkoutConstants.scoreKeyIdSeparator)
     }
 
     static func raceToken(_ race: RaceTarget) -> String {
@@ -54,10 +40,8 @@ enum ScoreStore {
         "\(version).\(WorkoutConstants.analysisStoreVersion)"
     }
 
-    static func weatherToken(_ record: ActivityRecord, hotSessions: [Int64: Int]) -> String {
-        guard let effect = record.weatherEffect(hotSessions: hotSessions) else { return WorkoutConstants.scoreKeyMissing }
-        let wind = record.weatherWindSpeed.map { String(Int(($0 * WorkoutConstants.scoreKeyWeatherScale).rounded())) } ?? WorkoutConstants.scoreKeyMissing
-        return String(Int((effect.paceFactor * WorkoutConstants.scoreKeyWeatherScale).rounded())) + WorkoutConstants.scoreKeyFloorSeparator + wind
+    static func weatherToken(_ record: ActivityRecord) -> String {
+        record.weatherWindSpeed.map { String(Int(($0 * WorkoutConstants.scoreKeyWeatherScale).rounded())) } ?? WorkoutConstants.scoreKeyMissing
     }
 
     private static func zoneSource(_ record: ActivityRecord, thresholdByDay: [Day: Int], watchZones: HeartRateZones?) -> String {
@@ -84,9 +68,7 @@ enum ScoreStore {
         let maxHeartRate = try? estimatedMaxHeartRate(on: Day.today(), in: context)
         let watchZones = (try? runningZonesRecord(in: context)).flatMap { WorkoutAnalysisContext.zones(from: $0, maxHeartRate: maxHeartRate) }
         let thresholdByDay = (try? thresholdHeartRates(on: runs.map(WorkoutAnalysisContext.day), in: context)) ?? [:]
-        let hotSessions = ActivityRecord.hotSessionCounts(runs)
         let races = WorkoutAnalysisContext.races(in: context, paceProStore: paceProStore)
-        let includedHeat = WorkoutAnalysisContext.includedHeat(runs)
         let coursed = WorkoutAnalysisContext.coursedRuns(runs)
         var inputs: WorkoutAnalysisInputs?
         var changed = false
@@ -109,9 +91,7 @@ enum ScoreStore {
                 previous: WorkoutAnalysisContext.comparisonCandidates(of: record, in: pool, races: races),
                 thresholdByDay: thresholdByDay,
                 watchZones: watchZones,
-                hotSessions: hotSessions,
                 race: race,
-                includedHeatByActivity: includedHeat,
                 coursedByActivity: coursed
             )
             guard record.scoreKey != key else { continue }

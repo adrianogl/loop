@@ -60,7 +60,7 @@ struct MoreNoticePage: View {
             DatePicker(T.minimumTime, selection: minutesBinding(noticeMinimumMinutes) { noticeMinimumMinutes = $0 }, displayedComponents: .hourAndMinute)
                 .disabled(!isOn(.morning))
             DatePicker(T.eveTime, selection: minutesBinding(eveMinutes) { applyEve($0) }, displayedComponents: .hourAndMinute)
-                .disabled(!isOn(.longHeat) && !isOn(.watchPending))
+                .disabled(!isOn(.watchPending))
         } header: {
             DSSectionTitle(T.timesSection)
         } footer: {
@@ -179,7 +179,7 @@ struct MoreNoticePage: View {
             guard on else { return WorkoutFinishNotifier.shared.stop() }
             await WorkoutFinishNotifier.shared.requestAccess()
             WorkoutFinishNotifier.shared.start(model: model)
-        case .longHeat, .watchPending, .planChanges:
+        case .watchPending, .planChanges:
             model.trainer.scheduleNoticeRefresh()
         case .appVersion:
             await model.appUpdate.syncNotification()

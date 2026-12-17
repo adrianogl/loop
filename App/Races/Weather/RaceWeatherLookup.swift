@@ -19,13 +19,13 @@ enum RaceWeatherLookup {
         )
         let forecast = today.days(until: day) < C.forecastDaysAhead
         if let cached = await RaceWeatherCache.shared.value(for: key) {
-            return cached.flatMap { reading($0, source: forecast ? .forecast : .typical, key: key, predictionSeconds: predictionSeconds) }
+            return cached.map { reading($0, source: forecast ? .forecast : .typical, key: key) }
         }
         let weather = forecast
             ? await average(day: day, key: key, archive: false, session: session)
             : await typical(day: day, key: key, session: session)
         await RaceWeatherCache.shared.store(weather, for: key, ttl: forecast ? C.forecastTTL : C.typicalTTL)
-        return weather.flatMap { reading($0, source: forecast ? .forecast : .typical, key: key, predictionSeconds: predictionSeconds) }
+        return weather.map { reading($0, source: forecast ? .forecast : .typical, key: key) }
     }
 
     static func minutes(_ startTime: String?) -> Int? {
@@ -34,12 +34,11 @@ enum RaceWeatherLookup {
         return hour * C.minutesPerHour + minute
     }
 
-    private static func reading(_ weather: RunWeather, source: RaceWeatherSource, key: RaceWeatherKey, predictionSeconds: Double) -> RaceWeatherReading? {
-        guard let effect = WeatherAdjustment.effect(weather) else { return nil }
+    private static func reading(_ weather: RunWeather, source: RaceWeatherSource, key: RaceWeatherKey) -> RaceWeatherReading {
         let end = key.startMinutes + key.durationMinutes
         return RaceWeatherReading(
-            effect: effect, source: source, startHour: key.startMinutes / C.minutesPerHour,
-            endHour: (end + C.minutesPerHour - 1) / C.minutesPerHour, predictionSeconds: predictionSeconds
+            weather: weather, source: source, startHour: key.startMinutes / C.minutesPerHour,
+            endHour: (end + C.minutesPerHour - 1) / C.minutesPerHour
         )
     }
 

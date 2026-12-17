@@ -2,7 +2,7 @@ enum MoreNoticeText {
     static let timesSection = "Horários"
     static let minimumTime = "Prontidão, não antes de"
     static let eveTime = "Avisos da véspera"
-    static let timesFooter = "Véspera: calor no longão e treino ainda não enviado ao relógio."
+    static let timesFooter = "Véspera: treino ainda não enviado ao relógio."
     static let silenceSection = "Silêncio noturno"
     static let silenceToggle = "Sem avisos à noite"
     static let silenceFrom = "De"
@@ -30,7 +30,6 @@ enum MoreNoticeText {
         switch kind {
         case .morning: "Prontidão de manhã"
         case .missingNight: "A noite não chegou"
-        case .longHeat: "Calor no longão de amanhã"
         case .workoutFinish: "Treino terminado"
         case .watchPending: "Treino não chegou ao relógio"
         case .strengthLive: "Força começou no relógio"
@@ -55,7 +54,6 @@ enum MoreNoticeText {
         switch kind {
         case .morning: "Avisa a prontidão do dia quando o HRV e o sono da noite chegam, nunca antes do horário mínimo."
         case .missingNight: "O relógio ainda não mandou HRV e sono, por isso a prontidão não saiu."
-        case .longHeat: "Temperatura e orvalho no seu horário, quanto o pace sobe e um horário melhor."
         case .workoutFinish: "Nota e ponto principal da análise. Precisa da integração do Garmin Connect com o Apple Saúde."
         case .watchPending: "“Limiar de amanhã não está no Garmin”, com o botão Enviar ao Garmin."
         case .strengthLive: "Treino de força aberto no relógio com o app fechado, para acompanhar no iPhone."

@@ -5,7 +5,7 @@ import Storage
 private typealias C = ThresholdEstimateConstants
 
 public func estimateThresholdHeartRate(
-    _ record: ActivityRecord, samples: [FITSample], heatFactor: Double?, raceGoalKms: [Double]
+    _ record: ActivityRecord, samples: [FITSample], raceGoalKms: [Double]
 ) -> Int? {
     guard classifyRun(record, longGoalKm: nil, raceGoalKms: raceGoalKms) == .tempo,
           let data = record.structureData,
@@ -14,15 +14,10 @@ public func estimateThresholdHeartRate(
     else { return nil }
     let blocks = buildBlocks(structure, zones: nil)
     guard workPace(blocks: blocks) != nil else { return nil }
-    return estimateThresholdHeartRate(blocks: blocks, samples: samples, heatFactor: heatFactor)
+    return estimateThresholdHeartRate(blocks: blocks, samples: samples)
 }
 
-public func discardsThresholdEstimate(heatFactor: Double?) -> Bool {
-    (heatFactor ?? 0) >= C.maximumHeatFactor
-}
-
-public func estimateThresholdHeartRate(blocks: [WorkoutBlock], samples: [FITSample], heatFactor: Double?) -> Int? {
-    guard !discardsThresholdEstimate(heatFactor: heatFactor) else { return nil }
+public func estimateThresholdHeartRate(blocks: [WorkoutBlock], samples: [FITSample]) -> Int? {
     let starts = blocks.flatMap(\.laps).map(\.startOffset).sorted()
     let spans = blocks.filter { $0.kind == .active }.compactMap { block -> ClosedRange<Double>? in
         guard let first = block.laps.first, let last = block.laps.last else { return nil }

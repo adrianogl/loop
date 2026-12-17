@@ -14,7 +14,7 @@ import WorkoutAnalysis
     let activityId: Int64
     private(set) var summary: WorkoutSummary?
     private(set) var isRun = false
-    private(set) var weather: WeatherEffect?
+    private(set) var weather: RunWeather?
     private(set) var hasPrescription = false
     private(set) var structureMissing = false
     private(set) var blocks: [WorkoutBlock] = []
@@ -64,7 +64,7 @@ import WorkoutAnalysis
         isRun = analysis.isRun
         hasPrescription = analysis.hasPrescription
         summary = Self.summary(record, isRun: isRun, hasPrescription: hasPrescription, records: records)
-        weather = isRun ? record.weatherEffect(among: records) : nil
+        weather = isRun ? record.runWeather : nil
         if isRun {
             let efforts = PersonalRecords.runEfforts(records)
             recordHits = PersonalRecords.timeline(efforts)[activityId]?.records ?? []

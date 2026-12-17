@@ -10,7 +10,7 @@ public enum FindingKind: String, Codable, Sendable {
     case blockOffTarget, stepIncomplete, paceFade
     case cardiacDrift, zoneAboveTarget, hardOnLowReadiness, highAcuteChronic
     case climbSlower, descentFaster, courseDescentFaster
-    case weatherSlower, windAgainst, runFormFade
+    case windAgainst, runFormFade
 }
 
 public enum FindingFact {
@@ -57,10 +57,6 @@ public enum FindingFact {
     public static let flatPace = "flatPace"
     public static let flatAdjusted = "flatAdjusted"
     public static let lastClimb = "lastClimb"
-    public static let temperature = "temperature"
-    public static let dewPoint = "dewPoint"
-    public static let weatherFactor = "weatherFactor"
-    public static let cold = "cold"
     public static let mildPace = "mildPace"
     public static let count = "count"
     public static let windSpeed = "windSpeed"
@@ -74,8 +70,6 @@ public enum FindingFact {
     public static let hrvLow = "hrvLow"
     public static let bodyBattery = "bodyBattery"
     public static let previousDay = "previousDay"
-    public static let sunny = "sunny"
-    public static let hotSessions = "hotSessions"
     public static let lap = "lap"
     public static let ordinal = "ordinal"
     public static let nextLapPace = "nextLapPace"
@@ -113,7 +107,7 @@ public struct AssessmentContext: Sendable {
     public var previous: [[WorkoutBlock]]
     public var kilometers: BlockKilometers
     public var continuity: RunContinuity?
-    public var weather: WeatherEffect?
+    public var weather: RunWeather?
     public var samples: [FITSample]
     public var day: DayCondition?
     public var course: CourseAdjustment?
@@ -124,7 +118,7 @@ public struct AssessmentContext: Sendable {
         previous: [[WorkoutBlock]] = [],
         kilometers: BlockKilometers = [:],
         continuity: RunContinuity? = nil,
-        weather: WeatherEffect? = nil,
+        weather: RunWeather? = nil,
         samples: [FITSample] = [],
         day: DayCondition? = nil,
         course: CourseAdjustment? = nil

@@ -248,11 +248,11 @@ struct WorkoutDetailView: View {
         guard let model, model.hasPrescription, let iso = model.localDay, let day = Day(iso: iso),
               let done = model.completedCheck, let client = app.garminAccount.client,
               let plan = (try? await PlannedWorkouts.fetch(client: client, from: day, through: day, ignoring: TrainerSendStore().settings().ignoredProviders))?.first else { return nil }
-        let input = PlannedBriefingLoader.input(plan: plan, week: [plan], context: context, today: day, weeklyGoalKm: 0, weather: [], course: nil)
+        let input = PlannedBriefingLoader.input(plan: plan, week: [plan], context: context, today: day, weeklyGoalKm: 0, course: nil)
         return PlannedBriefingBuilder.briefing(BriefingInput(
             plan: input.plan, today: input.today, similar: input.similar, readiness: input.readiness,
             weekDoneKm: input.weekDoneKm, weekPlannedKm: input.weekPlannedKm, weekGoalKm: input.weekGoalKm,
-            daysSinceHard: input.daysSinceHard, race: input.race, weather: [], course: nil, completed: done, goals: input.goals
+            daysSinceHard: input.daysSinceHard, race: input.race, course: nil, completed: done, goals: input.goals
         ))
     }
 

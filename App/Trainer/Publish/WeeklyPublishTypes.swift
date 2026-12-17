@@ -72,7 +72,6 @@ struct WeeklyClosedRun: Equatable {
     let paceSeconds: Double?
     let heartRate: Int?
     let score: Int?
-    let heat: WeeklyReviewHeat?
 }
 
 struct WeeklyStrengthPlanned: Equatable {

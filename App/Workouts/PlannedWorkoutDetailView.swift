@@ -15,7 +15,6 @@ struct PlannedWorkoutDetailView: View {
     @AppStorage(AppConstants.weeklyGoalDefaultsKey) private var weeklyGoal = 0
     @State private var briefing: PlannedBriefing?
     @State private var why: PlannedWhy?
-    @State private var weather: [HourlyWeather] = []
     @State private var course: CourseSuggestion?
     @State private var packed: Set<String> = []
     @State private var chatContext: WorkoutChatContext?
@@ -56,7 +55,7 @@ struct PlannedWorkoutDetailView: View {
     private func rebuild() {
         var input = PlannedBriefingLoader.input(
             plan: plan, week: week, context: context, today: Day.today(),
-            weeklyGoalKm: weeklyGoal, weather: weather, course: course, easyBand: app.trainer.easyPaceBand
+            weeklyGoalKm: weeklyGoal, course: course, easyBand: app.trainer.easyPaceBand
         )
         input.zones = app.trainer.planZones
         let built = PlannedBriefingBuilder.briefing(input)
@@ -66,10 +65,6 @@ struct PlannedWorkoutDetailView: View {
     }
 
     private func loadExtras() async {
-        if let day = Day(iso: plan.day), Day.today().days(until: day) <= PlannedExtrasConstants.forecastDaysAhead,
-           let coordinate = PlannedWeather.lastRunStart(context: context) {
-            weather = await PlannedWeather.forecast(day: day, coordinate: coordinate)
-        }
         if let client = app.garminAccount.client {
             course = await PlannedCourseFinder.suggestion(client: client, plannedMeters: plan.estimatedMeters ?? 0)
         }
@@ -104,7 +99,6 @@ struct PlannedWorkoutDetailView: View {
                 if index + 1 < cards.count { card(cards[index + 1], briefing) }
             }
         }
-        if !briefing.bestHours.isEmpty { titled(C.hours) { PlannedHoursCard(briefing: briefing) } }
     }
 
     private func titled<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

@@ -66,10 +66,6 @@ public enum WeeklyReview {
                 result.append(capitalized(String(format: C.partialFormat, label(day), km(done), km(planned))))
             }
         }
-        let hot = input.days.filter { ($0.status == .partial || $0.kind == .long) && ($0.heat?.seconds ?? 0) >= RunWeatherConstants.minimumHeatSeconds }
-        if let day = hot.max(by: { ($0.heat?.seconds ?? 0) < ($1.heat?.seconds ?? 0) }), let heat = day.heat {
-            result.append(String(format: C.heatFormat, day.weekday, conditions(heat), heat.seconds))
-        }
         let due = dueKm(input)
         if due > 0, input.doneKm < due * C.completeShare, missed.isEmpty {
             result.append(String(format: C.volumeShortFormat, km(due - input.doneKm)))
@@ -151,11 +147,6 @@ public enum WeeklyReview {
     static func list(_ items: [String]) -> String {
         guard items.count > 1, let last = items.last else { return items.first ?? "" }
         return items.dropLast().joined(separator: C.listJoin) + C.andJoin + last
-    }
-
-    static func conditions(_ heat: WeeklyReviewHeat) -> String {
-        guard let dewPoint = heat.dewPoint else { return String(format: C.temperatureFormat, Int(heat.temperature.rounded())) }
-        return String(format: C.dewPointFormat, Int(heat.temperature.rounded()), Int(dewPoint.rounded()))
     }
 
     static func average(_ values: [Double]) -> Double? {

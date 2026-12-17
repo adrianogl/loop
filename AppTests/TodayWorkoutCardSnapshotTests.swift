@@ -18,10 +18,6 @@ import LoopCore
         ]),
     ])
 
-    private static let forecast = [
-        HourlyWeather(hour: 6, temperature: 23.6, dewPoint: 20.8), HourlyWeather(hour: 7, temperature: 25.2, dewPoint: 21.1),
-    ]
-
     private static func card(_ context: TodayWorkoutContext?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -41,20 +37,15 @@ import LoopCore
         .brandCard()
     }
 
-    @Test func contextShowsReadinessAndWeatherAtTheUsualHour() throws {
-        let context = try #require(TodayWorkoutContextBuilder.make(score: 56, forecast: Self.forecast, hour: 7))
-        #expect(context == TodayWorkoutContext(readiness: "56", weatherTitle: "Clima às 7h", weather: "25 °C · orvalho 21°"))
-        let readinessOnly = try #require(TodayWorkoutContextBuilder.make(score: 44, forecast: [], hour: 7))
-        #expect(readinessOnly == TodayWorkoutContext(readiness: "44", weatherTitle: nil, weather: nil))
-        let weatherOnly = TodayWorkoutContextBuilder.make(score: nil, forecast: [HourlyWeather(hour: 8, temperature: 18, dewPoint: nil)], hour: 7)
-        #expect(weatherOnly == TodayWorkoutContext(readiness: nil, weatherTitle: "Clima às 7h", weather: "18 °C"))
-        #expect(TodayWorkoutContextBuilder.make(score: nil, forecast: [], hour: 7) == nil)
+    @Test func contextShowsOnlyReadiness() {
+        #expect(TodayWorkoutContextBuilder.make(score: 56) == TodayWorkoutContext(readiness: "56"))
+        #expect(TodayWorkoutContextBuilder.make(score: nil) == nil)
     }
 
     @Test func prescribedCard() throws {
         let cases: [(String, TodayWorkoutContext?)] = [
-            ("today-workout-card", TodayWorkoutContextBuilder.make(score: 56, forecast: Self.forecast, hour: 7)),
-            ("today-workout-card-low-readiness", TodayWorkoutContextBuilder.make(score: 44, forecast: [], hour: 7)),
+            ("today-workout-card", TodayWorkoutContextBuilder.make(score: 56)),
+            ("today-workout-card-low-readiness", TodayWorkoutContextBuilder.make(score: 44)),
             ("today-workout-card-no-context", nil),
         ]
         for (name, context) in cases {

@@ -55,7 +55,6 @@ enum WorkoutConstants {
     static let scoreKeySeparator = "|"
     static let scoreKeyIdSeparator = ","
     static let scoreKeyMissing = "-"
-    static let scoreKeyIncludedHeatPrefix = "h"
     static let scoreKeyCoursePrefix = "c"
     static let scoreKeyWeatherScale = 1000.0
     static let analysisStoreVersion = 1

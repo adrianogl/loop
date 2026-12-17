@@ -22,13 +22,6 @@ struct SimilarRun: Equatable {
     let fadeSecondsPerKm: Double?
 }
 
-struct HourlyWeather: Equatable {
-    let hour: Int
-    let temperature: Double
-    let dewPoint: Double?
-    var radiation: Double? = nil
-}
-
 struct CourseSuggestion: Equatable {
     let name: String
     let lapKilometers: Double
@@ -62,14 +55,11 @@ struct BriefingInput {
     let weekGoalKm: Double?
     let daysSinceHard: Int?
     let race: PlannedRaceContext?
-    let weather: [HourlyWeather]
     let course: CourseSuggestion?
     let completed: CompletedCheck?
-    var startHour: Int? = nil
     var easyBand: PaceBand? = nil
     var goals: [GoalSnapshot] = []
     var zones: PlanZones?
-    var hotSessions = 0
 }
 
 struct BriefingStat: Equatable {
@@ -126,12 +116,8 @@ struct PlannedBriefing: Equatable {
     let previousNote: String?
     let carry: [String]
     let raceNote: String?
-    let bestHours: [HourlyWeather]
-    let bestHoursNote: String?
     let course: CourseSuggestion?
     let comparison: [BriefingComparison]
     let comparisonNote: String?
     let watchTip: String?
-    var hourHeat: [Int: Int] = [:]
-    var hourPaces: [BestHourPace] = []
 }

@@ -41,20 +41,15 @@ func refreshThresholdEstimates(in context: ModelContext, changed activityIds: Se
         context.delete(record)
         refreshed += 1
     }
-    let hotSessions = ActivityRecord.hotSessionCounts(runs)
     let raceKms = try context.fetch(FetchDescriptor<RaceRecord>(predicate: #Predicate { $0.deletedAt == nil })).map { $0.distance / 1_000 }
     for (day, dayRuns) in byDay.sorted(by: { $0.key > $1.key }) {
         let evaluated = records[day]?.contains { $0.sport == maxSport } == true
-        let hotEstimate = records[day]?.contains { $0.sport == estimateSport } == true && dayRuns.contains { run in
-            discardsThresholdEstimate(heatFactor: heatFactor(run, hotSessions: hotSessions))
-                && classifyRun(run, longGoalKm: nil, raceGoalKms: raceKms) == .tempo
-        }
-        guard !evaluated || hotEstimate || dayRuns.contains(where: { activityIds.contains($0.activityId) }) else { continue }
+        guard !evaluated || dayRuns.contains(where: { activityIds.contains($0.activityId) }) else { continue }
         if let limit, refreshed >= limit { break }
         let decoded = dayRuns.sorted { $0.start > $1.start }.map { ($0, $0.samplesData.flatMap(FITSampleCoding.decode) ?? []) }
         let maximum = decoded.compactMap { sustainedMaxHeartRate($0.1) }.max() ?? 0
         let estimate = decoded.lazy.compactMap { run, samples in
-            estimateThresholdHeartRate(run, samples: samples, heatFactor: heatFactor(run, hotSessions: hotSessions), raceGoalKms: raceKms)
+            estimateThresholdHeartRate(run, samples: samples, raceGoalKms: raceKms)
         }.first
         var existing = records[day] ?? []
         upsert(sport: maxSport, day: day, heartRate: maximum, existing: &existing, in: context)
@@ -76,11 +71,6 @@ func deleteThresholdEstimates(in context: ModelContext) throws {
     try context.fetch(FetchDescriptor<ThresholdHistoryRecord>(
         predicate: #Predicate { $0.sport == maxSport || $0.sport == estimateSport }
     )).forEach(context.delete)
-}
-
-private func heatFactor(_ run: ActivityRecord, hotSessions: [Int64: Int]) -> Double? {
-    let effect = run.weatherEffect(hotSessions: hotSessions)
-    return effect?.isHeat == true ? effect?.paceFactor : nil
 }
 
 private func upsert(sport: String, day: String, heartRate: Int, existing: inout [ThresholdHistoryRecord], in context: ModelContext) {

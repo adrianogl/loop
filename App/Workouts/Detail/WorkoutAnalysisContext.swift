@@ -42,19 +42,10 @@ struct WorkoutAnalysisContext: Codable, Sendable {
             readinessByDay: readinessByDay(context),
             dailyByDay: DayConditionBuilder.dailyByDay(context),
             legDays: DayConditionBuilder.legDays(),
-            hotSessions: ActivityRecord.hotSessionCounts(records),
             races: races ?? Self.races(in: context),
-            includedHeatByActivity: includedHeat(records),
             maxHeartRate: maxHeartRate,
             coursedByActivity: coursedRuns(records)
         )
-    }
-
-    nonisolated static func includedHeat(
-        _ records: [ActivityRecord], send: TrainerSendStore = TrainerSendStore(), store: IncludedHeatStore = IncludedHeatStore()
-    ) -> [Int64: Double] {
-        store.absorb(send.records())
-        return IncludedHeatStore.byActivity(records, heat: store.all())
     }
 
     nonisolated static func coursedRuns(
@@ -91,11 +82,7 @@ struct WorkoutAnalysisContext: Codable, Sendable {
         analysis.watchZones = watchZones(for: record, fallback: inputs.watchZones)
         analysis.thresholdHeartRate = inputs.thresholdByDay[day(record)]
         let recordSamples = samples(record)
-        let weather = record.weatherEffect(hotSessions: inputs.hotSessions)
-        let blocks = blocks(
-            record, structure: structure, zones: zones, samples: recordSamples, weather: weather,
-            includedHeat: inputs.includedHeatByActivity[record.activityId] ?? 0
-        )
+        let blocks = blocks(record, structure: structure, zones: zones, samples: recordSamples)
         analysis.blocks = blocks
         if analysis.hasPrescription {
             analysis.kilometers = applyWind(kilometerSplits(of: blocks, samples: recordSamples, zones: zones), samples: recordSamples, weather: record.runWeather)
@@ -115,7 +102,7 @@ struct WorkoutAnalysisContext: Codable, Sendable {
             previous: previous.map(\.blocks),
             kilometers: analysis.kilometers,
             continuity: runContinuity(recordSamples),
-            weather: weather,
+            weather: record.runWeather,
             samples: recordSamples,
             day: DayConditionBuilder.condition(
                 record: record, records: records, daily: record.localDay.flatMap { inputs.dailyByDay[$0] }, legDays: inputs.legDays
@@ -159,7 +146,7 @@ struct WorkoutAnalysisContext: Codable, Sendable {
 
     private static func previousOccurrences(of record: ActivityRecord, in records: [ActivityRecord], inputs: WorkoutAnalysisInputs) -> [WorkoutOccurrence] {
         comparisonCandidates(of: record, in: records, races: inputs.races).compactMap {
-            occurrence($0, zones: zones(for: $0, inputs: inputs), hotSessions: inputs.hotSessions, includedHeat: inputs.includedHeatByActivity[$0.activityId] ?? 0)
+            occurrence($0, zones: zones(for: $0, inputs: inputs))
         }
     }
 
@@ -172,19 +159,13 @@ struct WorkoutAnalysisContext: Codable, Sendable {
         SampleStore.samples(record)
     }
 
-    private static func blocks(
-        _ record: ActivityRecord, structure: WorkoutStructure?, zones: HeartRateZones?, samples: [FITSample], weather: WeatherEffect?,
-        includedHeat: Double
-    ) -> [WorkoutBlock] {
+    private static func blocks(_ record: ActivityRecord, structure: WorkoutStructure?, zones: HeartRateZones?, samples: [FITSample]) -> [WorkoutBlock] {
         let built = structure.map { buildBlocks($0, zones: zones) } ?? kilometerSplits(samples, zones: zones)
-        return adjustForWeather(applyWind(built, samples: samples, weather: record.runWeather), effect: weather, includedHeat: includedHeat)
+        return rescueWindSlowed(applyWind(built, samples: samples, weather: record.runWeather))
     }
 
-    private static func occurrence(_ record: ActivityRecord, zones: HeartRateZones?, hotSessions: [Int64: Int], includedHeat: Double) -> WorkoutOccurrence? {
-        let blocks = blocks(
-            record, structure: structure(record), zones: zones, samples: samples(record), weather: record.weatherEffect(hotSessions: hotSessions),
-            includedHeat: includedHeat
-        )
+    private static func occurrence(_ record: ActivityRecord, zones: HeartRateZones?) -> WorkoutOccurrence? {
+        let blocks = blocks(record, structure: structure(record), zones: zones, samples: samples(record))
         guard !blocks.isEmpty else { return nil }
         return WorkoutOccurrence(activityId: record.activityId, day: day(record), blocks: blocks)
     }

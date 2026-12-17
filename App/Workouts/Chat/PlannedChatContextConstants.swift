@@ -3,7 +3,6 @@ enum PlannedChatContextConstants {
     static let expectPrefix = "O que esperar: "
     static let attentionPrefix = "Ponto de atenção: "
     static let planBPrefix = "Plano B: "
-    static let hoursPrefix = "Temperatura de manhã: "
     static let carryPrefix = "Levar: "
     static let courseFormat = "Percurso sugerido: %@, volta de %@ km, %d voltas."
     static let fadeFormat = "ritmo caiu %d s/km no fim"

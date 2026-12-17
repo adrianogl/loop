@@ -18,6 +18,8 @@ enum TrainerConstants {
     static let cycleSummariesDefaultsKey = "trainerCycleSummaries"
     static let seenCycleEndDefaultsKey = "trainerSeenCycleEnd"
     static let keptDaysCycleEndDefaultsKey = "trainerKeptDaysCycleEnd"
+    static let removedIncludedHeatDefaultsKey = "trainerIncludedHeat"
+    static let removedLongHeatNoticePrefix = "long-heat-"
     static let intervalPairCount = 2
     static let scoreboardWeeks = 12
     static let externalWeeksAhead = 2
@@ -51,14 +53,6 @@ enum TrainerConstants {
     static let lightWeekChoices = 12
     static let goalPaceRange = 150...480
     static let goalPaceStep = 5
-    static let defaultLongPace = 360.0
-    static let heatHours = 5...21
-    static let heatSuggestionHours = 5...10
-    static let heatSuggestionSeconds = 3
-    static let heatDefaultHour = 7
-    static let heatChipWidth: CGFloat = 52
-    static let heatChipRadius: CGFloat = 12
-    static let heatSwapRadius: CGFloat = 12
     static let suggestionRadius: CGFloat = 12
     static let goalPaceDefault = 240
     static let goalDistanceRange = 3...100

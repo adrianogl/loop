@@ -33,8 +33,8 @@ import LoopCore
         return TrainerModel(
             container: try TrainingSchema.container(inMemory: true), store: store, today: { today }, defaults: defaults,
             changeNotifier: TrainerChangeNotifier(scheduler: scheduler, inbox: inbox, defaults: defaults, calendar: calendar, now: { now }),
-            heatNotifier: LongHeatNotifier(scheduler: scheduler, calendar: calendar, now: { now }),
-            watchPendingNotifier: WatchPendingNotifier(scheduler: scheduler, inbox: inbox, calendar: calendar, now: { now })
+            watchPendingNotifier: WatchPendingNotifier(scheduler: scheduler, inbox: inbox, calendar: calendar, now: { now }),
+            planEndScheduler: scheduler
         )
     }
 
@@ -52,11 +52,24 @@ import LoopCore
     @Test func deletingThePlanCancelsTheScheduledNotices() async throws {
         let scheduler = FakeNotificationScheduler()
         let model = try await Self.planned(scheduler, defaults: Self.defaults())
-        let ids = ["long-heat-", "watch-pending-", "trainer-change-"].map { $0 + Self.tuesday.iso } + ["trainer-change-" + Self.monday.iso]
+        let ids = ["watch-pending-", "trainer-change-"].map { $0 + Self.tuesday.iso } + ["trainer-change-" + Self.monday.iso]
         for id in ids { await scheduler.schedule(id: id, text: "x", at: Self.evening) }
         model.deletePlan()
         await model.settleNotices()
         for id in ids { #expect(await scheduler.scheduled[id] == nil) }
+    }
+
+    @Test func loadDropsTheHeatLeftovers() async throws {
+        let scheduler = FakeNotificationScheduler()
+        let defaults = Self.defaults()
+        defaults.set(Data("{}".utf8), forKey: TrainerConstants.removedIncludedHeatDefaultsKey)
+        await scheduler.schedule(id: TrainerConstants.removedLongHeatNoticePrefix + Self.tuesday.iso, text: "x", at: Self.evening)
+        await scheduler.schedule(id: "race-eve-" + Self.tuesday.iso, text: "x", at: Self.evening)
+        let model = try Self.model(scheduler, defaults: defaults)
+        await model.load()
+        #expect(defaults.object(forKey: TrainerConstants.removedIncludedHeatDefaultsKey) == nil)
+        #expect(await scheduler.scheduled[TrainerConstants.removedLongHeatNoticePrefix + Self.tuesday.iso] == nil)
+        #expect(await scheduler.scheduled["race-eve-" + Self.tuesday.iso] != nil)
     }
 
     @Test func switchingToAppleWatchCancelsTheGarminNotice() async throws {

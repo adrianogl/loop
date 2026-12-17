@@ -12,10 +12,10 @@ enum NotificationPreferencesConstants {
     static let minutesPerDay = 24 * 60
     static let defaultEveMinutes = 20 * 60
     static let defaultSilence = NightSilence(enabled: true, start: 22 * 60, end: 6 * 60)
-    static let silenceExempt: [NoticeKind] = [.workoutFinish, .strengthLive, .races, .longHeat, .watchPending]
+    static let silenceExempt: [NoticeKind] = [.workoutFinish, .strengthLive, .races, .watchPending]
 
     static let groups: [NoticeGroup: [NoticeKind]] = [
-        .workoutDay: [.morning, .missingNight, .longHeat, .workoutFinish, .watchPending, .strengthLive],
+        .workoutDay: [.morning, .missingNight, .workoutFinish, .watchPending, .strengthLive],
         .plan: [.planSignals, .planChanges, .weekOnWatch, .claudeWorkouts, .mfitChange, .strengthPlanEnd, .strengthRecord, .planBadges, .races],
         .account: [.connection, .stravaRuns, .appVersion, .loopApp, .installExpiry],
     ]
@@ -23,7 +23,6 @@ enum NotificationPreferencesConstants {
     static let idPrefixes: [NoticeKind: [String]] = [
         .morning: [BackgroundConstants.notificationIdPrefix],
         .missingNight: [MissingNightNotifierConstants.idPrefix],
-        .longHeat: [LongHeatNotifierConstants.idPrefix],
         .workoutFinish: [WorkoutNoticeConstants.idPrefix],
         .watchPending: [WatchPendingNotifierConstants.idPrefix],
         .strengthLive: [WatchLinkConstants.startedNotificationId],

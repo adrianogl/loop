@@ -40,29 +40,18 @@ import LoopCore
         #expect(!preferences.isEnabled(.morning))
         #expect(!preferences.isEnabled(.workoutFinish))
         #expect(!MorningNoticeSettings(defaults: defaults).enabled)
-        preferences.set(.longHeat, false)
-        #expect(defaults.object(forKey: "notice.longHeat") as? Bool == false)
+        preferences.set(.watchPending, false)
+        #expect(defaults.object(forKey: "notice.watchPending") as? Bool == false)
         #expect(!NotificationPreferencesConstants.syncedKeys.contains("morningNoticeEnabled"))
         #expect(NotificationPreferencesConstants.syncedKeys.contains("planChangeEmail"))
         #expect(DeviceSyncConstants.trackedKeys.contains("notice.races"))
     }
 
     @Test func matchesNotificationIdsToTheirToggle() {
-        #expect(NotificationPreferences.owns(.longHeat, id: "long-heat-2026-11-21"))
+        #expect(NotificationPreferences.owns(.watchPending, id: "watch-pending-2026-11-21"))
         #expect(NotificationPreferences.owns(.races, id: "race-eve-ABC"))
         #expect(NotificationPreferences.owns(.strengthRecord, id: "strength-record-supino|2026-11-20"))
         #expect(!NotificationPreferences.owns(.planChanges, id: "trainer-signal-1-2"))
-    }
-
-    @Test func heatNoticeOffCancelsAndSkips() async throws {
-        let scheduler = FakeNotificationScheduler()
-        let (_, preferences) = off(.longHeat)
-        let now = date(hour: 10)
-        let weather = (5...21).map { HourlyWeather(hour: $0, temperature: $0 <= 6 ? 17 : 27, dewPoint: $0 <= 6 ? 12 : 22) }
-        let heat = try #require(TrainerHeatDayBuilder.make(weather: weather, longPace: 330, usualHour: 8))
-        await LongHeatNotifier(scheduler: scheduler, preferences: preferences, calendar: calendar, now: { now })
-            .update(longDay: Day(iso: "2026-11-21")!, heat: heat)
-        #expect(await scheduler.scheduled.isEmpty)
     }
 
     @Test func watchPendingOffSkips() async {

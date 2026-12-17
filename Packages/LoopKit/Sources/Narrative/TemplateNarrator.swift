@@ -66,12 +66,10 @@ public struct TemplateNarrator: Narrator {
         case .stepIncomplete:
             return incomplete(finding, label: label, blocks: blocks)
         case .paceFade:
-            let fade = "\(label) perdeu ritmo no fim: a última volta saiu \(Format.integer(facts[FindingFact.fade])) s/km mais lenta que a mediana."
-            return Format.hasWeather(facts) ? fade + " O calor de \(Format.weather(facts)) pesou." : fade
+            return "\(label) perdeu ritmo no fim: a última volta saiu \(Format.integer(facts[FindingFact.fade])) s/km mais lenta que a mediana."
         case .cardiacDrift:
             let rise = Format.percent(facts[FindingFact.rise])
-            let drift = "\(label) com desacoplamento: a FC subiu \(rise) (\(Format.integer(facts[FindingFact.fromHR])) → \(Format.integer(facts[FindingFact.toHR])) bpm) com o pace estável."
-            return Format.hasWeather(facts) ? drift + " Esperado com \(Format.weather(facts))." : drift
+            return "\(label) com desacoplamento: a FC subiu \(rise) (\(Format.integer(facts[FindingFact.fromHR])) → \(Format.integer(facts[FindingFact.toHR])) bpm) com o pace estável."
         case .windAgainst:
             let pace = facts[FindingFact.pace].map { WorkoutFormat.clock($0) } ?? ""
             let calm = facts[FindingFact.mildPace].map { WorkoutFormat.clock($0) } ?? ""
@@ -79,11 +77,6 @@ public struct TemplateNarrator: Narrator {
             return "\(Format.kilometerRange(facts)) com vento contra de \(Format.windSpeed(facts[FindingFact.headwind])): \(pace)\(unit) equivale a \(calm)\(unit) sem o vento."
         case .runFormFade:
             return "\(label) com a forma caindo no fim: \(Format.formEvidence(facts) ?? "")."
-        case .weatherSlower:
-            let pace = facts[FindingFact.pace].map { WorkoutFormat.clock($0) } ?? ""
-            let mild = facts[FindingFact.mildPace].map { WorkoutFormat.clock($0) } ?? ""
-            let unit = NarrativeConstants.paceUnit
-            return "Com \(Format.weather(facts)), o ritmo de \(pace)\(unit) equivale a \(mild)\(unit) \(NarrativeConstants.mildClimate)."
         case .zoneAboveTarget:
             return "\(label) em Z\(Format.integer(facts[FindingFact.zone])), acima do esperado para um bloco leve."
         case .climbSlower, .descentFaster:

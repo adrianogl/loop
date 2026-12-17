@@ -59,8 +59,6 @@ enum TrainerText {
     static let longBlockPauseTitle = "Pausa parada · água e gel"
     static let longModeTitle = "Longão"
     static let longModeHint = "Em blocos, o longão tem pausas curtas para beber e tomar gel, e os blocos crescem até ele ficar contínuo."
-    static let heatTitle = "Calor no longão"
-    static let bestTimeCaption = "previsão do dia"
     static let whyTitle = "Por que este treino"
     static let numbersTitle = "Números"
     static let doneTitle = "O que você fez"
@@ -567,56 +565,6 @@ enum TrainerText {
         let count = TrainerEngine.longStageCount
         if stage >= count { return "etapa \(stage) de \(count) · \(streak + 1)º de \(TrainerEngine.longStageAdvanceStreak) para o contínuo" }
         return "etapa \(stage) de \(count) · \(streak + 1)º de \(TrainerEngine.longStageAdvanceStreak) para avançar"
-    }
-
-    static func temperature(_ value: Double) -> String {
-        "\(Int(value.rounded())) °C"
-    }
-
-    static func heatHourLabel(_ hour: Int, usual: Bool) -> String {
-        usual ? "No seu horário, \(hour)h" : "Saindo às \(hour)h"
-    }
-
-    static func heatConditions(_ hour: TrainerHeatHour) -> String {
-        guard let dew = hour.dewPoint else { return temperature(hour.temperature) }
-        return "\(temperature(hour.temperature)) · orvalho \(temperature(dew))"
-    }
-
-    static func heatChipHour(_ hour: Int) -> String { "\(hour)h" }
-
-    static func heatChipTemperature(_ value: Double) -> String { "\(Int(value.rounded()))°" }
-
-    static func heatChipEffect(_ heat: TrainerHeat) -> String { heat.isHot ? "+\(heat.paceOffset) s" : "ok" }
-
-    static let heatUsualMark = "seu"
-    static let heatReset = "Voltar para o seu horário"
-
-    static func heatEffect(_ hour: TrainerHeatHour, day: TrainerHeatDay, hasBlocks: Bool) -> String {
-        guard hour.heat.isHot else {
-            let later = day.laterHot(after: hour.hour).map { " A partir das \($0.hour)h o calor passa a pesar." } ?? ""
-            return "Sem ajuste de pace nessa hora." + later
-        }
-        var text = "O pace sobe \(hour.heat.paceOffset) s/km"
-        if hasBlocks && hour.heat.blockReduction > 0 { text += " e os blocos ficam 1 km menores" }
-        text += "."
-        if day.hotSessions > 0 {
-            text += day.hotSessions == 1
-                ? " Já desconta a corrida no calor das últimas duas semanas."
-                : " Já desconta as \(day.hotSessions) corridas no calor das últimas duas semanas."
-        }
-        return text
-    }
-
-    static func heatSwapConditions(_ hour: TrainerHeatHour) -> String {
-        "\(temperature(hour.temperature)) · " + (hour.heat.isHot ? "+\(hour.heat.paceOffset) s/km" : "sem ajuste")
-    }
-
-    static func heatSwapGain(_ seconds: Int) -> String {
-        "\(seconds) s/km a menos de ajuste. Toque para ver."
-    }
-
-    static func heatSwapGainShort(_ hour: Int, seconds: Int) -> String {
-        "Às \(hour)h, \(seconds) s/km a menos de ajuste."
     }
 
     static func seriesTitle(_ repeats: Int) -> String {

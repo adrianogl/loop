@@ -40,13 +40,12 @@ private func samples(northSeconds: Double, southSeconds: Double, speed: Double =
         WorkoutBlock(kind: .active, ordinal: 2, label: "Volta", prescribed: target, laps: [lap(start: 1000, seconds: 1000, meters: 3100)],
                      seconds: 1000, distance: 3100, avgSpeed: 3.1, avgHeartRate: 150, maxHeartRate: 160, dominantZone: 3, status: .inTarget),
     ]
-    let windy = adjustForWeather(applyWind(blocks, samples: samples(northSeconds: 1000, southSeconds: 1000), weather: wind), effect: WeatherAdjustment.effect(wind))
+    let windy = rescueWindSlowed(applyWind(blocks, samples: samples(northSeconds: 1000, southSeconds: 1000), weather: wind))
 
     #expect((windy[0].headwind ?? 0) > 3.5)
     #expect((windy[0].windFactor ?? 0) > 0.03)
     #expect((windy[1].windFactor ?? 0) < 0)
     #expect(windy[0].status == .inTarget)
-    #expect(windy[0].weatherRescued == true)
 }
 
 @Test func windAgainstListsTheKilometersAgainstTheWind() {
@@ -56,26 +55,12 @@ private func samples(northSeconds: Double, southSeconds: Double, speed: Double =
                      seconds: 333, distance: 1000, avgSpeed: 3.0, avgHeartRate: 150, maxHeartRate: 160, dominantZone: 2, status: .noTarget)
     }
     let windy = applyWind(rows, samples: samples(northSeconds: 666, southSeconds: 666), weather: wind)
-    let finding = assess(windy, context: AssessmentContext(weather: WeatherAdjustment.effect(wind))).positives.first { $0.kind == .windAgainst }
+    let finding = assess(windy, context: AssessmentContext(weather: wind)).positives.first { $0.kind == .windAgainst }
 
     #expect(finding?.facts[FindingFact.fromKilometer] == 1)
     #expect(finding?.facts[FindingFact.toKilometer] == 2)
     #expect(abs((finding?.facts[FindingFact.windSpeed] ?? 0) - 18) < 0.01)
     #expect((finding?.facts[FindingFact.mildPace] ?? 999) < (finding?.facts[FindingFact.pace] ?? 0))
-}
-
-@Test func sunAddsHeatAndAdaptationTakesItBack() {
-    let shade = WeatherAdjustment.effect(RunWeather(temperature: 28, dewPoint: 21))
-    let sun = WeatherAdjustment.effect(RunWeather(temperature: 28, dewPoint: 21, radiation: 700))
-    let adapted = WeatherAdjustment.effect(RunWeather(temperature: 28, dewPoint: 21, radiation: 700), hotSessions: 4)
-
-    #expect(abs((sun?.sunBoost ?? 0) - 3.5) < 0.001)
-    #expect(sun?.isSunny == true)
-    #expect(abs((sun?.paceFactor ?? 0) - 0.0578) < 0.0005)
-    #expect((sun?.paceFactor ?? 0) > (shade?.paceFactor ?? 0))
-    #expect(abs((adapted?.paceFactor ?? 0) - (sun?.paceFactor ?? 0) * 0.8) < 0.0001)
-    #expect(adapted?.hotSessions == 4)
-    #expect(WeatherAdjustment.adaptation(hotSessions: 20) == 0.4)
 }
 
 @Test func formFadeNeedsCadenceOrStanceToWorsen() {

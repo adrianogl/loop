@@ -22,8 +22,6 @@ public struct WorkoutBlock: Codable, Sendable, Equatable {
     public var maxHeartRate: Int?
     public var dominantZone: Int?
     public var status: BlockStatus
-    public var weatherFactor: Double?
-    public var weatherRescued: Bool?
     public var windFactor: Double?
     public var headwind: Double?
 
@@ -40,8 +38,6 @@ public struct WorkoutBlock: Codable, Sendable, Equatable {
         maxHeartRate: Int?,
         dominantZone: Int?,
         status: BlockStatus,
-        weatherFactor: Double? = nil,
-        weatherRescued: Bool? = nil,
         windFactor: Double? = nil,
         headwind: Double? = nil
     ) {
@@ -57,13 +53,11 @@ public struct WorkoutBlock: Codable, Sendable, Equatable {
         self.maxHeartRate = maxHeartRate
         self.dominantZone = dominantZone
         self.status = status
-        self.weatherFactor = weatherFactor
-        self.weatherRescued = weatherRescued
         self.windFactor = windFactor
         self.headwind = headwind
     }
 
-    public var conditionsFactor: Double { (weatherFactor ?? 0) + (windFactor ?? 0) }
+    public var conditionsFactor: Double { windFactor ?? 0 }
 
     public var weatherSpeed: Double? {
         avgSpeed.map { WeatherAdjustment.mildSpeed($0, factor: conditionsFactor) }

@@ -110,7 +110,6 @@ enum WorkoutFeedback {
         case .climbSlower: text = C.climbTitle
         case .descentFaster: text = C.descentTitle
         case .courseDescentFaster: text = C.courseDescentTitle
-        case .weatherSlower: text = first.facts[FindingFact.cold] == 1 ? C.coldTitle : C.heatTitle
         case .windAgainst:
             let from = Int((first.facts[FindingFact.fromKilometer] ?? 0).rounded())
             let to = Int((first.facts[FindingFact.toKilometer] ?? 0).rounded())

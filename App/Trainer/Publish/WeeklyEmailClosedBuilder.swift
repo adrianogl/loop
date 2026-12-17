@@ -105,7 +105,6 @@ enum WeeklyEmailClosedBuilder {
                 doneKm: day.doneKm,
                 status: status(day, publishedOn: publishedOn),
                 score: dayRuns.compactMap(\.score).max(),
-                heat: dayRuns.compactMap(\.heat).max { $0.seconds < $1.seconds },
                 offTarget: day.offTarget
             )
         }

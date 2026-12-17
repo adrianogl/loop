@@ -1,15 +1,6 @@
 {
-  "originHash" : "002e79d6fbdef7373e84f5b9d62d31808605a3312146a8a827998155174e0f83",
+  "originHash" : "951c2f098138d2018436e92e04698fd57a56a9db215cadb4ad860a34182712ef",
   "pins" : [
-    {
-      "identity" : "connectiq-companion-app-sdk-ios",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/garmin/connectiq-companion-app-sdk-ios",
-      "state" : {
-        "revision" : "f0d29ff691d700a132d86205ed9bb091e336c2f7",
-        "version" : "1.8.0"
-      }
-    },
     {
       "identity" : "fit-swift-sdk",
       "kind" : "remoteSourceControl",

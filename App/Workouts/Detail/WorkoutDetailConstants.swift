@@ -133,7 +133,7 @@ enum WorkoutDetailConstants {
     static let headwindLabel = "contra"
     static let tailwindLabel = "a favor"
     static let calmPaceLabel = "sem vento"
-    static let expectedKinds: Set<FindingKind> = [.blockInTarget, .steadyPace, .climbSlower, .descentFaster, .weatherSlower, .windAgainst, .cardiacDrift]
+    static let expectedKinds: Set<FindingKind> = [.blockInTarget, .steadyPace, .climbSlower, .descentFaster, .windAgainst]
     static let scoreGaugeSize: Double = 120
     static let aboveExpectedTitle = "Acima do esperado"
     static let aboveExpectedSymbol = "chart.line.uptrend.xyaxis"

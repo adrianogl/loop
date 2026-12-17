@@ -71,14 +71,10 @@ struct TodayLoad: Sendable, Codable {
     let currentRuns: [ReportRun]
     let signals: [DailySignal]
     let goals: [GoalSnapshot]
-    let recentRuns: [UsualHourRun]
-    let hotSessions: Int
 }
 
 struct TodayWorkoutContext: Equatable {
-    let readiness: String?
-    let weatherTitle: String?
-    let weather: String?
+    let readiness: String
 }
 
 struct WeekRun: Identifiable, Equatable, Sendable, Codable {

@@ -17,11 +17,8 @@ enum PlannedBriefingLoader {
         context: ModelContext,
         today: Day,
         weeklyGoalKm: Int,
-        weather: [HourlyWeather],
         course: CourseSuggestion?,
-        easyBand: PaceBand? = nil,
-        now: Date = .now,
-        calendar: Calendar = .current
+        easyBand: PaceBand? = nil
     ) -> BriefingInput {
         let planDay = Day(iso: plan.day) ?? today
         let runs = ((try? context.fetch(FetchDescriptor<ActivityRecord>(sortBy: [SortDescriptor(\.start, order: .reverse)]))) ?? [])
@@ -37,20 +34,11 @@ enum PlannedBriefingLoader {
             weekGoalKm: weeklyGoalKm > 0 ? Double(weeklyGoalKm) : nil,
             daysSinceHard: daysSinceHard(earlier, planDay: planDay),
             race: race(context: context, today: today, runs: runs),
-            weather: weather,
             course: course,
             completed: completed(runs.first { $0.localDay == plan.day }),
-            startHour: startHour(planDay: planDay, today: today, now: now, calendar: calendar),
             easyBand: easyBand,
-            goals: (try? goalSnapshots(context: context, today: today)) ?? [],
-            hotSessions: ActivityRecord.hotSessions(before: now, among: runs)
+            goals: (try? goalSnapshots(context: context, today: today)) ?? []
         )
-    }
-
-    static func startHour(planDay: Day, today: Day, now: Date, calendar: Calendar) -> Int? {
-        guard planDay == today else { return nil }
-        let hour = calendar.component(.hour, from: now)
-        return hour >= PlannedBriefingConstants.morningHours.lowerBound ? hour + 1 : nil
     }
 
     static func similar(_ plan: PlannedWorkout, runs: [ActivityRecord]) -> [SimilarRun] {

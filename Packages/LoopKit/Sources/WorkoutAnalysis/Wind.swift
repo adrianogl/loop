@@ -25,6 +25,16 @@ public func applyWind(_ kilometers: BlockKilometers, samples: [FITSample], weath
     kilometers.mapValues { applyWind($0, samples: samples, weather: weather) }
 }
 
+public func rescueWindSlowed(_ blocks: [WorkoutBlock]) -> [WorkoutBlock] {
+    blocks.map { block in
+        guard block.status == .slower, (block.windFactor ?? 0) > 0, case let .speed(low, high)? = block.prescribed?.target,
+              let speed = block.weatherSpeed, speedStatus(speed, low: low, high: high) == .inTarget else { return block }
+        var adjusted = block
+        adjusted.status = .inTarget
+        return adjusted
+    }
+}
+
 public func windSeconds(_ block: WorkoutBlock) -> Double? {
     guard let factor = block.windFactor, let speed = block.avgSpeed, speed > 0 else { return nil }
     let pace = AnalysisConstants.metersPerKilometer / speed

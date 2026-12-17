@@ -6,13 +6,10 @@ enum RaceWeatherSource: String, Equatable, Sendable, Codable {
 }
 
 struct RaceWeatherReading: Equatable, Sendable, Codable {
-    let effect: WeatherEffect
+    let weather: RunWeather
     let source: RaceWeatherSource
     let startHour: Int
     let endHour: Int
-    let predictionSeconds: Double
-
-    var adjustedSeconds: Double { WeatherAdjustment.weatherSeconds(predictionSeconds, effect: effect) }
 }
 
 struct RaceWeatherKey: Hashable, Sendable {

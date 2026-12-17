@@ -84,7 +84,7 @@ private func thresholdRun(id: Int64, day: Day, heartRate: Int, peak: Int) throws
         #expect(stored.map(\.heartRate) == [168])
     }
 
-    @Test func weatherArrivingLaterDiscardsTheEstimateOfAHotRun() throws {
+    @Test func hotRunKeepsItsEstimate() throws {
         let context = ModelContext(try TrainingSchema.container(inMemory: true))
         let run = try thresholdRun(id: 1, day: today.adding(days: -1), heartRate: 168, peak: 188)
         context.insert(run)
@@ -98,8 +98,8 @@ private func thresholdRun(id: Int64, day: Day, heartRate: Int, peak: Int) throws
         try context.save()
         _ = try refreshThresholdZoneSeconds(in: context, changed: [1])
 
-        #expect(try thresholdHeartRate(on: today, in: context) == nil)
-        #expect(run.thresholdUsed == nil)
+        #expect(try thresholdHeartRate(on: today, in: context) == 168)
+        #expect(run.thresholdUsed == 168)
         #expect(try estimatedMaxHeartRate(on: today, in: context) == 188)
     }
 
@@ -129,25 +129,6 @@ private func thresholdRun(id: Int64, day: Day, heartRate: Int, peak: Int) throws
         try context.save()
 
         #expect(try thresholdHeartRate(on: today, in: context) == 165)
-    }
-
-    @Test func hotRunLeftWithAnEstimateIsReevaluatedWithoutChangedIds() throws {
-        let context = ModelContext(try TrainingSchema.container(inMemory: true))
-        let day = today.adding(days: -1)
-        let run = try thresholdRun(id: 1, day: day, heartRate: 168, peak: 188)
-        run.weatherTemperature = 34
-        run.weatherDewPoint = 26
-        run.weatherCheckedAt = .now
-        context.insert(run)
-        context.insert(estimate(day.iso, 168))
-        context.insert(ThresholdHistoryRecord(sport: SyncConstants.maxHeartRateSport, day: day.iso, heartRate: 188))
-        try context.save()
-
-        try refreshThresholdEstimates(in: context)
-
-        let records = try context.fetch(FetchDescriptor<ThresholdHistoryRecord>())
-        #expect(records.filter { $0.sport == SyncConstants.thresholdEstimateSport }.isEmpty)
-        #expect(records.filter { $0.sport == SyncConstants.maxHeartRateSport }.map(\.heartRate) == [188])
     }
 
     @Test func refreshDropsEstimatesOfDeletedRuns() throws {

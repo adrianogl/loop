@@ -20,14 +20,6 @@ enum PlannedBriefingConstants {
     static let hydrationMinutes = 60.0
     static let gelMinutes = 75.0
     static let gelEveryMinutes = 40.0
-    static let hotTemperature = 24.0
-    static let plannedHour = 7
-    static let morningHours = 5...10
-    static let lastStartHour = 21
-    static let bestHoursCount = 2
-    static let heatSlowdown = "5 a 10 s/km"
-    static let heatSecondsFormat = "%d s/km"
-    static let heatBelowMinimum = "menos de 3 s/km"
     static let hardAerobicEffect = 3.5
     static let hardAnaerobicEffect = 2.0
     static let recoveryHours: [(effect: Double, hours: String)] = [(2, "12–24 h"), (3, "24 h"), (3.5, "24–36 h"), (4, "36–48 h"), (4.5, "48–60 h"), (5, "60–72 h")]
@@ -55,7 +47,6 @@ enum PlannedBriefingConstants {
     static let summaryLowFormat = " Prontidão %d: considere a versão reduzida em \"Se o dia não estiver bom\"."
     static let tagReadinessFormat = "Prontidão %d"
     static let tagRaceFormat = "%@ em %d dias"
-    static let tagHeatFormat = "%d °C às %dh"
 
     static let phaseEntryWhen = "km 0–2"
     static let phaseEntryTitle = "Entrar no ritmo devagar"
@@ -87,8 +78,6 @@ enum PlannedBriefingConstants {
     static let expectNoteIntervals = "A FC chega no alto da Z4 do meio para o fim de cada tiro e precisa baixar no trote antes do próximo."
     static let expectNoteDefault = "Os valores vêm dos seus treinos parecidos mais recentes."
 
-    static let attentionHeatTitle = "Calor e umidade"
-    static let attentionHeatFormat = "%d °C às %dh. Saia mais cedo ou aceite %@ mais lento com a mesma FC."
     static let attentionFadeTitle = "Queda de ritmo no fim"
     static let attentionFadeFormat = "O ritmo caiu %d s/km no fim do último treino parecido. Segure o começo."
     static let attentionWeekTitle = "Carga da semana"
@@ -123,13 +112,6 @@ enum PlannedBriefingConstants {
     static let raceLongDoneFormat = "Com este longão, o item Longão mais longo do checklist de %@ fica cumprido (%@ de %@ km)."
     static let raceLongProgressFormat = "Este longão aproxima o item Longão mais longo de %@: alvo de %@ km."
 
-    static let bestHoursFormat = "Saindo às %dh você pega %d °C. Às %dh, conte com %@ a mais na mesma FC."
-    static let bestHoursBaseFormat = "Saindo às %dh você pega %d °C."
-    static let bestHoursSavedFormat = " Sair às %dh em vez das %dh poupa %d s/km na mesma FC."
-    static let bestHoursCool = "Manhã fresca: qualquer horário até as 10h funciona."
-    static let bestHoursAheadFormat = "Daqui pra frente, o mais fresco é sair às %dh, com %d °C."
-    static let bestHoursAheadHeatFormat = " Às %dh, conte com %@ a mais na mesma FC."
-    static let bestHoursAheadCool = "Sem calor no resto do dia: qualquer horário até as 21h funciona."
 
     static let compareDistance = "Distância"
     static let comparePace = "Pace"
@@ -143,7 +125,6 @@ enum PlannedBriefingConstants {
     static let compareDoneNote = "Cumpriu o plano."
     static let comparePartialNote = "Parte do plano ficou fora do alvo."
 
-    static let watchHeatFormat = "%d° às %dh · saia cedo"
     static let watchHeartFormat = "FC até %d · %@"
     static let watchPaceFormat = "Mire %@/km"
     static let watchGel = "gel no km %d"

@@ -86,10 +86,10 @@ actor FakeNotificationScheduler: NotificationScheduling {
 
         await notifier.evaluate(
             summary: summary(), now: date(hour: 7), lastAppOpen: nil, settings: settings,
-            strengthLine: "Força: MMII.", runLine: { "Tiros em 4:08–4:16 por calor e prontidão." }
+            strengthLine: "Força: MMII.", runLine: { "Tiros em 4:08–4:16 com 2 min de trote." }
         )
 
-        #expect(await scheduler.scheduled.values.first?.text == base + " Tiros em 4:08–4:16 por calor e prontidão. Força: MMII.")
+        #expect(await scheduler.scheduled.values.first?.text == base + " Tiros em 4:08–4:16 com 2 min de trote. Força: MMII.")
     }
 
     @Test func appOpenedWhileRunLineLoadsSkipsTheNotice() async {
@@ -99,7 +99,7 @@ actor FakeNotificationScheduler: NotificationScheduling {
             summary: summary(), now: date(hour: 7), lastAppOpen: nil, settings: settings,
             runLine: {
                 await notifier.appOpened(now: date(hour: 7, minute: 1))
-                return "Tiros em 4:08–4:16 por calor."
+                return "Tiros em 4:08–4:16."
             }
         )
 
@@ -115,9 +115,9 @@ actor FakeNotificationScheduler: NotificationScheduling {
         let notifier = MorningNotifier(scheduler: scheduler, defaults: defaults, calendar: calendar)
         let base = morningNotificationText(summary().readiness!, verdict: .hard)
 
-        await notifier.evaluate(summary: summary(), now: date(hour: 7), lastAppOpen: nil, settings: settings, runLine: { "Tiros em 4:08–4:16 por calor." })
+        await notifier.evaluate(summary: summary(), now: date(hour: 7), lastAppOpen: nil, settings: settings, runLine: { "Tiros em 4:08–4:16." })
 
-        #expect(await scheduler.scheduled.values.first?.text == base + " Treino de hoje mudou: Tiros em 4:08–4:16 por calor.")
+        #expect(await scheduler.scheduled.values.first?.text == base + " Treino de hoje mudou: Tiros em 4:08–4:16.")
     }
 
     @Test func nilRunLineKeepsBody() async {

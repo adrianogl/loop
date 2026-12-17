@@ -26,21 +26,11 @@ Testes: `MetricsTests/ReadinessTests.swift`, `ReadinessBreakdownTests.swift`, `I
 
 ### Treino de hoje
 
-O card "Treino de hoje" mostra o treino prescrito, sem mexer no pace nem na distância. Clima e prontidão não mudam o treino que vai para o relógio: entram só na análise da corrida feita (seção "Nota do treino").
+O card "Treino de hoje" mostra o treino prescrito, sem mexer no pace nem na distância. Clima e prontidão não mudam o treino que vai para o relógio.
 
-- Embaixo do treino, uma caixa mostra "Prontidão" com a nota de hoje e "Clima às <h>h" com temperatura e ponto de orvalho da previsão ("25 °C · orvalho 21°"), seguida de "Calor e prontidão entram na análise do treino." (`TodayWorkoutContextBuilder`). Cada item some sem dado; sem os dois, a caixa some.
-- A hora do clima é a hora habitual daquele treino (`UsualHour`): no longão, a mediana da hora de saída dos longões (15 km ou 75 min) das últimas 8 semanas, se houver pelo menos 3; senão, a mediana das corridas do mesmo tipo de dia (dia útil nos últimos 30 dias, fim de semana nas últimas 8 semanas), com pelo menos 2; senão, a de todas as corridas dos últimos 30 dias; sem corrida, 7h. A mediana é a de baixo com número par. Usa a hora mais próxima com previsão.
+- Embaixo do treino, uma caixa mostra "Prontidão" com a nota de hoje (`TodayWorkoutContextBuilder`). Sem nota, a caixa some.
 - Prontidão abaixo de 50 não troca o treino nem mostra botão: a caixa só mostra a nota.
 - O aviso da manhã não traz linha de pace. Quando o treinador mudou o treino de hoje entre 22h e 7h, ele traz "Treino de hoje mudou:" com o treino novo (`TrainerChangeNotifier.morningLine`, regra em `prescricao.md`).
-
-### Melhor horário no detalhe do treino planejado
-
-- Cada hora do card mostra quanto o calor tira do ritmo: fração de calor da hora (`WeatherAdjustment.heatShare` com temperatura, orvalho, sol e corridas quentes dos últimos 14 dias) × pace de referência, zerada abaixo de 3 s/km (`PlannedHourHeat`, `HeatPace.offset`). Cor: até 4 s no acento, 5 a 11 s em laranja, 12 s ou mais em vermelho.
-- Pace de referência: o meio do primeiro alvo de pace ativo; sem alvo, a média dos treinos parecidos; sem eles, a faixa leve do treinador. Hora sem ponto de orvalho fica sem número.
-- A comparação é entre o mais fresco e a hora de saída de agora (hoje) ou a hora mais quente da lista (outro dia). Com diferença de 3 s/km ou mais, a nota diz "Sair às 20h em vez das 12h poupa N s/km na mesma FC." e, se o treino tem alvo de pace, aparecem as linhas "Principal às <h>h" com o pace somado. Sem número em nenhuma hora, a nota volta ao "5 a 10 s/km" genérico.
-- O aviso "Calor e umidade" usa a mesma conta na hora quente: "aceite 8 s/km mais lento". Abaixo de 3 s/km diz "menos de 3 s/km"; sem orvalho ou sem pace de referência, "5 a 10 s/km".
-
-Arquivos: `Insights/HeatPace.swift`, `App/Today/TodayWorkoutContextBuilder.swift`, `App/Today/TodayConstants.swift`, `App/Workouts/Planned/PlannedHourHeat.swift`, `App/Workouts/Planned/PlannedHoursCard.swift`. Testes: `InsightsTests/HeatPaceTests.swift`, `AppTests/TodayWorkoutCardSnapshotTests.swift`, `AppTests/IncludedHeatTests.swift`, `AppTests/PlanAdjustTests.swift`.
 
 ## Limiar e FC máxima
 
@@ -51,12 +41,12 @@ O app calcula o limiar de FC e a FC máxima só pelas amostras das corridas (FC,
 | Treino que entra | limiar com blocos medidos: tipo `tempo` e pace de trabalho (`WorkPace`), a mesma detecção do pace de limiar do treinador | `estimateThresholdHeartRate` |
 | Fracionado | blocos com descanso de até 60 s entre eles (5 s de tolerância): FC média dos 3 últimos blocos, sem o primeiro minuto de cada um | `fractionedMaximumRestSeconds`, `fractionedLastBlocks`, `blockWarmupSeconds` |
 | Contínuo | bloco mais longo com 15 min ou mais: FC média da segunda metade | `continuousMinimumSeconds` |
-| Descarte | calor forte no treino (fração de calor de 0,045 ou mais, já com a adaptação, a mesma do "1 km a menos" do longão), pausa de mais de 30 s dentro do bloco contínuo (abaixo de 0,5 m/s), bloco contínuo com menos de 15 min, descanso de mais de 60 s no fracionado | `maximumHeatFactor`, `continuousMaximumPauseSeconds` |
+| Descarte | pausa de mais de 30 s dentro do bloco contínuo (abaixo de 0,5 m/s), bloco contínuo com menos de 15 min, descanso de mais de 60 s no fracionado | `continuousMaximumPauseSeconds` |
 | Limiar vigente | mediana das estimativas dos 4 últimos treinos válidos até a data. Antes da primeira estimativa, vale a primeira | `thresholdEstimateRuns`, `ThresholdTimeline` |
 | Sem estimativa | limiar gravado no `.FIT` da corrida mais recente até a data; sem `.FIT`, o do perfil de zonas do Garmin. Só até existir a primeira estimativa do app | `fitThresholdSport`, `HeartRateZonesRecord` |
 | FC máxima | maior FC sustentada por 5 s ou mais (amostras com no máximo 10 s de intervalo) nas corridas dos últimos 12 meses | `sustainedSeconds`, `maxHeartRateWindowDays` |
 
-Cada dia com corrida grava a estimativa (`ThresholdHistoryRecord` com sport `estimate`) e a maior FC sustentada do dia (sport `max`, 0 quando não há). Assim cada corrida passada é analisada com o limiar vigente na data dela. O cálculo roda no fim do sync, antes do tempo em zona (`refreshThresholdEstimates`), e de novo quando o clima de uma corrida chega (`ActivityWeatherStore.refresh`, também no sync leve do fim do treino), para o descarte por calor valer em corrida nova. Só refaz o dia que tem corrida nova ou clima novo; dia sem corrida perde os registros. Subir `SyncConstants.thresholdZonesVersion` apaga as estimativas e refaz tudo. A FC máxima é o topo da Z5 na análise, no detalhe do treino, no envio ao relógio e na carga das corridas do Strava. Arquivos: `WorkoutAnalysis/ThresholdEstimate.swift`, `Sync/ThresholdEstimates.swift`, `Sync/ThresholdTimeline.swift`. Testes: `WorkoutAnalysisTests/ThresholdEstimateTests.swift`, `SyncTests/ThresholdEstimatesTests.swift`.
+Cada dia com corrida grava a estimativa (`ThresholdHistoryRecord` com sport `estimate`) e a maior FC sustentada do dia (sport `max`, 0 quando não há). Assim cada corrida passada é analisada com o limiar vigente na data dela. O cálculo roda no fim do sync, antes do tempo em zona (`refreshThresholdEstimates`),. Só refaz o dia que tem corrida nova; dia sem corrida perde os registros. Subir `SyncConstants.thresholdZonesVersion` apaga as estimativas e refaz tudo. A FC máxima é o topo da Z5 na análise, no detalhe do treino, no envio ao relógio e na carga das corridas do Strava. Arquivos: `WorkoutAnalysis/ThresholdEstimate.swift`, `Sync/ThresholdEstimates.swift`, `Sync/ThresholdTimeline.swift`. Testes: `WorkoutAnalysisTests/ThresholdEstimateTests.swift`, `SyncTests/ThresholdEstimatesTests.swift`.
 
 ## Zonas de FC no Garmin
 
@@ -92,9 +82,8 @@ Arquivo: `WorkoutAnalysis/Assessment.swift`. Constantes: `WorkoutAnalysis/Analys
 | Incompleto | corrigir | bloco abaixo de 95% do prescrito, ou não feito. A recuperação final fica de fora (ver Blocos) |
 | Perda de ritmo | corrigir | última volta pelo menos 8 s/km mais lenta que a mediana das voltas do bloco, no equivalente no plano; se houve desnível, cita a subida da última volta |
 | Ritmo mais lento nas subidas | esperado | km seguidos em que a subida deixou o ritmo pelo menos 3 s/km mais lento que o equivalente no plano |
-| Ritmo mais lento pelo calor ou pelo frio | esperado | bloco com alvo de ritmo que ficou no alvo pelo equivalente em clima ameno (ver Temperatura) |
 | Ritmo mais rápido na descida | esperado | km seguidos em que a descida deixou o ritmo pelo menos 3 s/km mais rápido que o equivalente no plano |
-| Deriva cardíaca | atenção | FC do último terço 5% acima do primeiro terço, com velocidade variando até 2%. No calor, vai para esperado (ver Temperatura) |
+| Deriva cardíaca | atenção | FC do último terço 5% acima do primeiro terço, com velocidade variando até 2%. A temperatura não muda o grupo |
 | Zona acima | atenção | aquecimento ou desaquecimento com zona dominante 3 ou mais. Recuperação entre blocos não entra: a FC depois de um tiro não depende só do atleta, mesmo parado |
 | Forte com prontidão baixa | atenção | treino forte com prontidão abaixo de 50 |
 | Carga alta | atenção | carga aguda/crônica acima de 1,5 |
@@ -137,40 +126,20 @@ Equivalente no plano = ritmo ÷ (1 + 3,3 × subida/distância − 1,8 × descida
 
 Treino ajustado ao percurso (o envio ao Garmin registrou um percurso, ver "Percursos" em `prescricao.md`) não recebe esse desconto: os alvos dos passos já vieram ajustados à altimetria, e cada passo do relógio vira um bloco comparado com o próprio alvo. Os blocos casam com os trechos enviados pela distância prescrita acumulada (`courseTargets`, em `WorkoutAnalysis/CourseReview.swift`). Descida mais rápida que o alvo ajustado vira ponto de atenção ("Descida mais rápida que o alvo ajustado", `courseDescentFaster`), sai dos negativos e cita a mesma descida da volta seguinte quando ela ficou no alvo. Descida mais lenta e subida fora do alvo seguem como bloco fora do alvo. No Feito, a seção "Alvo ajustado ao percurso" mostra quantos trechos ficaram no alvo, a subida com maior ajuste comparada com o alvo plano e a tabela da volta 1 (as outras abrem em "Ver volta N"). Testes: `WorkoutAnalysisTests/CourseReviewTests.swift`.
 
-## Temperatura
+## Clima
 
-Arquivos: `LoopCore/RunWeather*.swift`, `WorkoutAnalysis/WeatherBlocks.swift`. Testes: `LoopCoreTests/RunWeatherTests.swift`, `WorkoutAnalysisTests/WeatherAnalysisTests.swift`.
+Arquivos: `LoopCore/RunWeather*.swift`, `App/Workouts/Weather/RunWeatherText.swift`. Testes: `LoopCoreTests/RunWeatherTests.swift`, `WorkoutAnalysisTests/WeatherAnalysisTests.swift`, `AppTests/RunWeatherTests.swift`.
+
+Temperatura, ponto de orvalho e sol são só informação. Não mudam o alvo do bloco, o grupo dos itens, a nota, o limiar, a previsão das provas nem o treino que vai para o relógio. Só o vento entra na análise (seção "Vento").
 
 | Regra | Valor | Constante |
 | --- | --- | --- |
 | Fonte | Open-Meteo, na coordenada da largada arredondada a 0,1°, média das horas que o treino cobre. Até 85 dias, endpoint de previsão; antes disso, arquivo | `ActivityWeatherConstants`, `WEATHER` |
 | Treinos preenchidos | corridas ao ar livre dos últimos 120 dias, até 40 consultas por sincronização. Resposta sem dados tenta de novo depois de 6 h; sem rede ou com erro 5xx, tenta de novo na próxima atualização. Esteira e treino sem GPS ficam sem clima | `backfillDays`, `requestsPerRefresh`, `retryInterval` |
-| Calor | cresce com a temperatura e com o ponto de orvalho, sem ajuste até 20 °C somados e até 10% (veja a tabela abaixo). Internamente a régua é a soma em °F (`heatBands`), interpolada | `RunWeatherConstants.heatBands`, `HEAT.bands` |
-| Frio | só a temperatura, de 5 °C para baixo: 0 °C 0,5%; −5 °C 1%; −10 °C ou menos 2% | `coldBands` |
-| Equivalente em clima ameno | ritmo ÷ (1 + ajuste) | `WeatherAdjustment.mildPace` |
-| Bloco com alvo de ritmo | mais lento que o alvo, mas dentro dele no equivalente em clima ameno, conta como no alvo e gera "Ritmo mais lento pelo calor" (ou "pelo frio") no grupo esperado. Mais rápido continua fora do alvo. Quando o alvo enviado ao relógio já tinha calor (envios antigos, de quando o app ajustava o pace do dia), o resgate usa só a diferença: fator medido menos fator incluído, no mínimo zero, e só nos blocos ativos. O fator do bloco para custo e comparação continua o medido inteiro. O calor incluído vale só para a primeira corrida do dia cujo nome de treino bate com o título enviado (`WorkoutTitle.comparisonKey`); outra corrida do dia fica com 0. O valor fica guardado por conta (`IncludedHeatStore`), então a nota não muda quando o ledger apaga o registro. Envio novo grava fração 0 | `adjustForWeather(includedHeat:)`, `IncludedHeatStore` |
-| Deriva cardíaca | com calor de pelo menos 2%, sai de atenção e vai para esperado, citando os graus | `driftHeatFactor` |
-| Zona acima | com calor de pelo menos 3%, o limite do aquecimento e do desaquecimento sobe de Z3 para Z4 | `zoneHeatFactor` |
-| Perda de ritmo | com calor de pelo menos 3%, o texto cita o calor | `fadeHeatFactor` |
-| Custo, FC menor que antes, Acima do esperado | velocidade de cada treino ajustada pelo clima daquele treino | `WorkoutBlock.weatherSpeed` |
-| Alvo de FC | não muda | — |
+| Abafado | ponto de orvalho de 18 °C ou mais | `RunWeatherBandConstants.muggyDewPoint` |
+| Sol forte | radiação solar média das horas do treino de 400 W/m² ou mais | `RunWeatherConstants.sunnyRadiation`, `RunWeather.isSunny` |
 
-| Sol | radiação solar média das horas do treino, de 0 a 800 W/m², soma de 0 a 4 °C à temperatura do ajuste de calor; "sol forte" a partir de +2 °C | `fullSunRadiation`, `fullSunBoost`, `sunnyBoost` |
-| Adaptação ao calor | cada corrida com calor de pelo menos 2% nos 14 dias anteriores tira 5% do ajuste de calor, até 40% | `hotSessionFactor`, `adaptationPerSession`, `maxAdaptation` |
-
-Ajuste de pace pelo calor, antes da adaptação e sem sol:
-
-| Temperatura | Orvalho 10 °C | Orvalho 15 °C | Orvalho 20 °C | Orvalho 24 °C |
-| --- | --- | --- | --- | --- |
-| 16 °C | 0,5% | 1,0% | — | — |
-| 20 °C | 0,9% | 1,7% | 2,6% | — |
-| 24 °C | 1,5% | 2,4% | 3,5% | 4,6% |
-| 28 °C | 2,2% | 3,2% | 4,6% | 5,6% |
-| 32 °C | 3,0% | 4,3% | 5,6% | 7,0% |
-
-Num pace de 5:00/km, 1% são 3 s/km. A corrida conta como quente para a adaptação a partir de 2%.
-
-O detalhe da corrida mostra os graus, o ponto de orvalho, o sol, a adaptação e o ajuste. Sem clima, a análise fica como antes. O clima de cada treino tem versão (`weatherVersion`); a versão 2 trouxe vento e sol, e os treinos dos últimos 120 dias são consultados de novo.
+O detalhe da corrida mostra os graus e uma frase com orvalho, "abafado", "sol forte" e vento ("Dia abafado (orvalho 21 °C) e sol forte."), em cor neutra. O clima de cada treino tem versão (`weatherVersion`); a versão 2 trouxe vento e sol, e os treinos dos últimos 120 dias são consultados de novo.
 
 ## Vento
 
@@ -182,7 +151,7 @@ Arquivos: `WorkoutAnalysis/Wind.swift`, `WorkoutAnalysis/AssessmentConditions.sw
 | Altura de quem corre | vento a 10 m × 0,75 | `windHeightFactor` |
 | Direção do trecho | pelas posições do FIT, a cada 5 m percorridos | `minimumHeadingMeters` |
 | Custo | 0,25% × (m/s contra)²; a favor devolve metade | `headwindCost`, `tailwindShare` |
-| Bloco com alvo de ritmo | o ajuste do vento soma ao do clima: mais lento que o alvo e dentro dele sem o vento conta como no alvo | `WorkoutBlock.conditionsFactor` |
+| Bloco com alvo de ritmo | mais lento que o alvo e dentro dele sem o vento conta como no alvo. Mais rápido continua fora do alvo | `rescueWindSlowed`, `WorkoutBlock.conditionsFactor` |
 | Item "Vento contra do km X ao Y" | km seguidos com efeito de pelo menos 3 s/km, no grupo esperado | `windEffectSeconds` |
 | Km a km | seta, velocidade na altura de quem corre e ritmo sem vento quando o efeito passa de 3 s/km, contra ou a favor | `KilometerWindBuilder` |
 
@@ -190,7 +159,7 @@ Arquivos: `WorkoutAnalysis/Wind.swift`, `WorkoutAnalysis/AssessmentConditions.sw
 
 Arquivos: `App/Workouts/Detail/DayConditionBuilder.swift`, `WorkoutAnalysis/AssessmentConditions.swift`, `Narrative/NarrativeConditions.swift`.
 
-Entram como "Causa provável" em fora do alvo (mais lento ou FC acima), incompleto, perda de ritmo e deriva fora do calor. Não mudam a nota nem o grupo do item.
+Entram como "Causa provável" em fora do alvo (mais lento ou FC acima), incompleto, perda de ritmo e deriva. Não mudam a nota nem o grupo do item.
 
 | Sinal | Quando conta | Constante |
 | --- | --- | --- |
@@ -216,12 +185,12 @@ A versão 4 do processamento do FIT passou a guardar a cadência, o contato com 
 
 Arquivos: `App/Races/Weather/`, `Reports/ReportBuilder.swift`. Testes: `AppTests/RunWeatherTests.swift`.
 
-- Os esforços que alimentam a previsão (melhor 1 km, melhor 5 km, sessões de limiar e VO2, provas) entram pelo equivalente em clima ameno.
+- Os esforços que alimentam a previsão (melhor 1 km, melhor 5 km, sessões de limiar e VO2, provas) entram pelo tempo real, sem ajuste de clima.
 - A Evolução mostra a previsão de 1 km, 3 km, 5 km, 10 km, meia maratona e maratona (`MetricKind.predictionKinds`), todas pelo mesmo Riegel. A de 1 km é a menos confiável, porque a fórmula extrapola mal para provas curtas.
 - Cada card de previsão compara com o RP da mesma distância (`EvolutionText.recordComparison`): mais rápido que o RP sai "★ 7 s abaixo do RP 3:38" em dourado, com a borda do card dourada; mais lento, "1 s acima do RP" em cinza; empate, "igual ao RP"; sem RP, "sem RP ainda".
-- Prova com horário de largada e local (primeiro ponto do GPX ou a cidade, convertida em coordenada no aparelho) mostra a previsão no clima do dia, nas horas da largada até a chegada prevista.
+- Prova com horário de largada e local (primeiro ponto do GPX ou a cidade, convertida em coordenada no aparelho) mostra o clima do dia nas horas da largada até a chegada prevista: graus, orvalho, horas e fonte, em cor neutra. O clima não muda a previsão nem o tempo-alvo.
 - Até 16 dias antes vale a previsão do tempo, guardada por 3 h. Antes disso, a média das mesmas horas e data nos últimos 5 anos, guardada por 24 h (`RaceWeatherConstants`).
-- A estratégia de ritmo por km usa o tempo-alvo ajustado só quando há previsão do tempo.
+- A estratégia de ritmo por km usa sempre o tempo-alvo da prova.
 
 ## Provas do Garmin
 
@@ -294,7 +263,7 @@ A nota só aparece quando o treino tem tudo o que pode ter (`ScoreReadiness`): o
 
 Quando falta alguma parte (sem prescrição, sem FC, sem zonas ou sem treino igual para comparar), a nota é calculada com as partes que existem e vai no máximo a 95 (`incompleteScoreCap`). Só treino com as três partes chega a 100.
 
-A versão da nota está em `AnalysisConstants.scoreVersion` (7, desde o bloco mais rápido que o maior contar como principal). A chave guardada inclui o ajuste do clima de cada treino, então a nota é refeita quando o clima chega. Também inclui o calor que já estava no alvo do relógio, então a nota é refeita quando o registro do envio chega por sync. Testes: `WorkoutScoreTests.swift`, `RaceScoreTests.swift`, `ComparisonTests.swift`, `RaceDetectionTests.swift` (`RaceIndexTests`) e, no app, `ComparisonSelectionTests.swift`.
+A versão da nota está em `AnalysisConstants.scoreVersion` (8, desde que a temperatura saiu da análise). A chave guardada inclui o vento de cada treino, então a nota é refeita quando o clima chega. Testes: `WorkoutScoreTests.swift`, `RaceScoreTests.swift`, `ComparisonTests.swift`, `RaceDetectionTests.swift` (`RaceIndexTests`) e, no app, `ComparisonSelectionTests.swift`.
 
 ## Análise detalhada
 
@@ -354,7 +323,7 @@ Arquivos: `TreinoField/source/Drift.mc`, `RunPlan.mc`, `Constants.mc` (`DriftRul
 
 ## Texto gerado no aparelho
 
-O texto do treinador é escrito pelo modelo do aparelho (Apple Intelligence) a partir dos fatos da análise. Além dos achados, os fatos trazem nota e partes, efeito do treino segundo o relógio, planejado × feito, custo do clima, carga comparada com os últimos 90 dias, treinos parecidos, metas, prontidão do dia, condição de performance no início, km da semana até o treino e dias desde o último treino forte (`WorkoutCoachFacts`). A análise detalhada recebe os mesmos fatos na parte "O treino". Arquivos: `Narrative/CoachFeedback*.swift`, `Narrative/NarrativeCheck.swift`. Testes: `NarrativeTests/CoachFeedbackTests.swift`, `NarratorTests.swift`.
+O texto do treinador é escrito pelo modelo do aparelho (Apple Intelligence) a partir dos fatos da análise. Além dos achados, os fatos trazem nota e partes, efeito do treino segundo o relógio, planejado × feito, clima e vento, carga comparada com os últimos 90 dias, treinos parecidos, metas, prontidão do dia, condição de performance no início, km da semana até o treino e dias desde o último treino forte (`WorkoutCoachFacts`). A análise detalhada recebe os mesmos fatos na parte "O treino". Arquivos: `Narrative/CoachFeedback*.swift`, `Narrative/NarrativeCheck.swift`. Testes: `NarrativeTests/CoachFeedbackTests.swift`, `NarratorTests.swift`.
 
 - O texto só usa números que estão nos fatos e no mesmo formato. Um ritmo como `4:53` conta como um número só.
 - "Hora", "minuto" e "segundo" só passam se estiverem nos fatos.
@@ -384,7 +353,7 @@ O e-mail da semana leva a análise da semana fechada em até quatro seções, mo
 - **Status do dia:** o mesmo do card Semana do Hoje (`WeeklyReportBuilder`). Feito (≥ 90% do km planejado do dia), parcial (abaixo disso), faltou (planejado sem corrida antes do dia da publicação), a fazer (`upcoming`: planejado sem corrida no dia da publicação ou depois, como a força de domingo quando a semana fecha no sábado), folga e extra (corrida em dia sem planejado). Dia a fazer não aparece em "O que não fechou" e o km dele sai do planejado na conta do volume (90% e "Faltaram X km").
 - **Força da semana fechada:** cada atividade de força casa com no máximo uma sessão planejada. Primeiro com uma sessão do mesmo dia; a que sobra casa com a sessão pendente mais próxima da semana, e o feito mostra o dia em que foi ("qui · 40 min · FC 98"). Sessão sem atividade no dia da publicação ou depois fica a fazer (`upcoming`) e não conta como não feita. O resumo, a análise e o `closed.strength` usam essa mesma contagem.
 - **O que foi bem:** volume com ≥ 90% do planejado ("Corrida quase completa: 66,6 de 68 km", ou "Volume completo" a partir de 100%), com "e as N corridas feitas" quando o número de corridas alcança o planejado; sem plano, o total e o número de corridas. Limiar e VO2 com status feito ficam "no alvo". Longão feito. Melhor nota da semana com o tipo e o dia. Força completa quando todas as sessões planejadas tiveram atividade de força no dia.
-- **O que não fechou:** "Nenhuma corrida na semana" sem corrida. Dias que faltaram, pelo tipo e dia. Longão parcial ("parou no km X") e outro dia parcial com feito e planejado. Calor: o dia parcial ou de longão com maior custo de calor, quando o custo passa de `RunWeatherConstants.minimumHeatSeconds`. O custo é `WeatherAdjustment.effect` da corrida, com aclimatação, aplicado ao pace médio por `HeatPace.offset`. Volume abaixo de 90% do planejado só aparece quando nenhum dia faltou. Força: quantas sessões planejadas ficaram sem atividade.
+- **O que não fechou:** "Nenhuma corrida na semana" sem corrida. Dias que faltaram, pelo tipo e dia. Longão parcial ("parou no km X") e outro dia parcial com feito e planejado. Volume abaixo de 90% do planejado só aparece quando nenhum dia faltou. Força: quantas sessões planejadas ficaram sem atividade.
 - **Carga e recuperação:** prontidão média dos dias da semana, HRV média da semana contra a faixa equilibrada do Garmin (`hrvBalancedLow`–`hrvBalancedUpper` do último dia que tem a faixa), sono médio das noites com sono registrado. Carga aguda: soma da carga de treino (`activityTrainingLoad`) da semana contra a da semana anterior; variação abaixo de 3% é "estável". O ACWR no domingo (`acuteChronicRatio`) fica "dentro do limite" até 1,3, o mesmo limite de `signalLoadRatio` da semana leve por sinais. Dado que falta tira só a frase dele.
 - **O que muda na semana N de T:** (T = semanas do plano) o resumo da versão do plano criada no fechamento, quando ela mudou treinos; o volume da semana nova contra o planejado da fechada ("sobe para", "desce para", ou "se mantém em" com diferença abaixo de 0,5 km); e o longão quando o título muda.
 

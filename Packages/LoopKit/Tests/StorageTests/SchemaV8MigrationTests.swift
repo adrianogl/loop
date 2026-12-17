@@ -59,6 +59,6 @@ import Testing
         activity.weatherTemperature = 28
         activity.weatherDewPoint = 21
         try context.save()
-        #expect(try context.fetch(FetchDescriptor<ActivityRecord>()).first?.weatherEffect?.stress == .heat)
+        #expect(try context.fetch(FetchDescriptor<ActivityRecord>()).first?.runWeather?.temperature == 28)
     }
 }

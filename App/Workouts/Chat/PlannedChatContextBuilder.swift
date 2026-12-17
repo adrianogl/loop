@@ -20,10 +20,6 @@ enum PlannedChatContextBuilder {
         facts += briefing.attention.map { C.attentionPrefix + "\($0.title). \($0.detail)" }
         facts += briefing.planB.map { C.planBPrefix + "\($0.title). \($0.detail)" }
         if let race = briefing.raceNote { facts.append(race) }
-        if !briefing.bestHours.isEmpty {
-            facts.append(C.hoursPrefix + briefing.bestHours.map { "\($0.hour)h \(Int($0.temperature.rounded()))°" }.joined(separator: ", ") + ".")
-        }
-        if let note = briefing.bestHoursNote { facts.append(note) }
         if let course = briefing.course {
             facts.append(String(format: C.courseFormat, course.name, TodayText.decimal(course.lapKilometers, fractionDigits: 1), course.laps))
         }

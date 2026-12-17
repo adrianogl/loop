@@ -65,7 +65,7 @@ private let continuous = [warmup, Segment(intensity: .active, seconds: 1_200, me
         let segments = fractioned()
 
         let estimate = estimateThresholdHeartRate(
-            try record(name: "Limiar 4 × 1 km", segments: segments), samples: samples(segments), heatFactor: nil, raceGoalKms: []
+            try record(name: "Limiar 4 × 1 km", segments: segments), samples: samples(segments), raceGoalKms: []
         )
 
         #expect(estimate == 162)
@@ -73,44 +73,30 @@ private let continuous = [warmup, Segment(intensity: .active, seconds: 1_200, me
 
     @Test func continuousUsesTheSecondHalfOfTheBlock() throws {
         let estimate = estimateThresholdHeartRate(
-            try record(name: "Limiar 4 km", segments: continuous), samples: samples(continuous), heatFactor: 0.03, raceGoalKms: []
+            try record(name: "Limiar 4 km", segments: continuous), samples: samples(continuous), raceGoalKms: []
         )
 
         #expect(estimate == 168)
     }
 
-    @Test func strongHeatDiscardsTheRun() throws {
-        let estimate = estimateThresholdHeartRate(
-            try record(name: "Limiar 4 km", segments: continuous), samples: samples(continuous), heatFactor: 0.045, raceGoalKms: []
-        )
-
-        #expect(estimate == nil)
-    }
-
-    @Test func discardRuleStartsAtStrongHeat() {
-        #expect(!discardsThresholdEstimate(heatFactor: nil))
-        #expect(!discardsThresholdEstimate(heatFactor: 0.044))
-        #expect(discardsThresholdEstimate(heatFactor: 0.045))
-    }
-
     @Test func pauseLongerThanThirtySecondsInsideTheBlockDiscardsTheRun() throws {
         let run = try record(name: "Limiar 4 km", segments: continuous)
 
-        #expect(estimateThresholdHeartRate(run, samples: samples(continuous, stall: 1_400...1_440), heatFactor: nil, raceGoalKms: []) == nil)
-        #expect(estimateThresholdHeartRate(run, samples: samples(continuous, stall: 1_400...1_420), heatFactor: nil, raceGoalKms: []) == 168)
+        #expect(estimateThresholdHeartRate(run, samples: samples(continuous, stall: 1_400...1_440), raceGoalKms: []) == nil)
+        #expect(estimateThresholdHeartRate(run, samples: samples(continuous, stall: 1_400...1_420), raceGoalKms: []) == 168)
     }
 
     @Test func shortContinuousBlockAndLongRestsGiveNoEstimate() throws {
         let short = [warmup, Segment(intensity: .active, seconds: 720, meters: 2_400) { _ in 166 }]
         let longRest = fractioned(rest: Segment(intensity: .rest, seconds: 120, meters: 0) { _ in 130 })
 
-        #expect(estimateThresholdHeartRate(try record(name: "Limiar", segments: short), samples: samples(short), heatFactor: nil, raceGoalKms: []) == nil)
-        #expect(estimateThresholdHeartRate(try record(name: "Limiar", segments: longRest), samples: samples(longRest), heatFactor: nil, raceGoalKms: []) == nil)
+        #expect(estimateThresholdHeartRate(try record(name: "Limiar", segments: short), samples: samples(short), raceGoalKms: []) == nil)
+        #expect(estimateThresholdHeartRate(try record(name: "Limiar", segments: longRest), samples: samples(longRest), raceGoalKms: []) == nil)
     }
 
     @Test func runThatIsNotThresholdGivesNoEstimate() throws {
         let estimate = estimateThresholdHeartRate(
-            try record(name: "Rodagem", segments: [warmup]), samples: samples([warmup]), heatFactor: nil, raceGoalKms: []
+            try record(name: "Rodagem", segments: [warmup]), samples: samples([warmup]), raceGoalKms: []
         )
 
         #expect(estimate == nil)

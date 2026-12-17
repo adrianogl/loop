@@ -7,10 +7,7 @@ import Testing
             WeeklyReviewDay(weekday: "segunda", noun: "a rodagem", kind: .easy, plannedKm: 12, doneKm: 12.3, status: .done, score: 95),
             WeeklyReviewDay(weekday: "terça", noun: "o limiar", kind: .quality, plannedKm: 9, doneKm: 9, status: .done, score: 88),
             WeeklyReviewDay(weekday: "quinta", noun: "o VO2", kind: .quality, plannedKm: 9, doneKm: 9.4, status: .done, score: 86),
-            WeeklyReviewDay(
-                weekday: "sábado", noun: "o longão", kind: .long, plannedKm: 20, doneKm: 15.8, status: .partial, score: 81,
-                heat: WeeklyReviewHeat(temperature: 25.2, dewPoint: 20.6, seconds: 7)
-            ),
+            WeeklyReviewDay(weekday: "sábado", noun: "o longão", kind: .long, plannedKm: 20, doneKm: 15.8, status: .partial, score: 81),
             WeeklyReviewDay(weekday: "domingo", noun: nil, kind: nil, plannedKm: nil, doneKm: nil, status: .off),
         ]
     }
@@ -62,10 +59,9 @@ import Testing
         #expect(well.last == "Força completa: 5 de 5 sessões.")
     }
 
-    @Test func shortListsStoppedLongHeatAndStrength() {
+    @Test func shortListsStoppedLongAndStrength() {
         #expect(WeeklyReview.short(input()) == [
             "O longão parou no km 15,8.",
-            "O calor de sábado (25 °C, orvalho 21 °C) custou cerca de 7 s/km.",
             "Na força, 4 das 5 sessões ficaram de fora.",
         ])
     }

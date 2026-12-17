@@ -129,7 +129,7 @@ import WorkoutAnalysis
 
     @Test func runUsesSentRecordForCourseWithoutHeat() throws {
         let plan = Self.plan(Self.today, meters: 8_000, steps: Self.vo2Steps())
-        var record = TrainerSentRecord(workoutId: plan.id, signature: "x", day: Self.today.iso, kind: .run, heatShare: 0)
+        var record = TrainerSentRecord(workoutId: plan.id, signature: "x", day: Self.today.iso, kind: .run)
         record.courseTargets = CourseAdjustment(targets: [
             CourseTarget(startMeters: 3_000, meters: 1_000, terrain: .climb, grade: 0.03, lap: 1, paceShift: 8),
         ])

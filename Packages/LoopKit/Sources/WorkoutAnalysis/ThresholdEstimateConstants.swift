@@ -1,5 +1,4 @@
 enum ThresholdEstimateConstants {
-    static let maximumHeatFactor = 0.045
     static let fractionedMaximumRestSeconds = 60.0
     static let restToleranceSeconds = 5.0
     static let fractionedLastBlocks = 3

@@ -3,7 +3,7 @@ import LoopCore
 
 struct SummaryHeader: View {
     let summary: WorkoutSummary
-    var weather: WeatherEffect?
+    var weather: RunWeather?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -57,23 +57,24 @@ struct SummaryHeader: View {
         ].compactMap { value, caption in value.map { SummaryStatItem(value: $0, caption: caption) } }
     }
 
-    private func weatherCard(_ weather: WeatherEffect) -> some View {
-        let tint = RunWeatherText.tint(weather)
-        return VStack(alignment: .leading, spacing: 6) {
+    private func weatherCard(_ weather: RunWeather) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: RunWeatherBandConstants.symbol).font(.subheadline.weight(.semibold))
                 Text(RunWeatherText.degrees(weather)).font(BrandFonts.number(24))
-                Text(RunWeatherText.caption(weather, pace: summary.paceSeconds)).font(.subheadline.weight(.semibold))
+                Text(RunWeatherBandConstants.captionLabel).font(.subheadline.weight(.semibold))
             }
-            .foregroundStyle(tint)
-            Text(RunWeatherText.summary(weather, pace: summary.paceSeconds))
-                .font(.footnote)
-                .foregroundStyle(BrandColors.text.opacity(0.85))
-                .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(BrandColors.text)
+            if let summary = RunWeatherText.summary(weather) {
+                Text(summary)
+                    .font(.footnote)
+                    .foregroundStyle(BrandColors.text.opacity(0.85))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(RunWeatherBandConstants.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tint.opacity(RunWeatherBandConstants.backgroundOpacity), in: RoundedRectangle(cornerRadius: RunWeatherBandConstants.cornerRadius, style: .continuous))
+        .background(BrandColors.text.opacity(RunWeatherBandConstants.backgroundOpacity), in: RoundedRectangle(cornerRadius: RunWeatherBandConstants.cornerRadius, style: .continuous))
     }
 
     private var columns: Int { SummaryHeaderConstants.columns }

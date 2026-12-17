@@ -40,44 +40,30 @@ import WorkoutAnalysis
         #expect(RaceWeatherLookup.minutes("25:00") == nil)
     }
 
-    @Test func raceWeatherTexts() throws {
-        let effect = try #require(WeatherAdjustment.effect(RunWeather(temperature: 27, dewPoint: 20)))
-        let reading = RaceWeatherReading(effect: effect, source: .forecast, startHour: 7, endHour: 9, predictionSeconds: 6130)
-        #expect(RaceWeatherText.lead(reading) == "No clima previsto: 1:46:33")
-        #expect(RaceWeatherText.detail(reading) == "Orvalho 20 °C · 7h–9h · ritmo +4,3% · previsão do tempo")
-        #expect(RaceWeatherText.goal(reading, goalSeconds: 6300) == "Meta 1:45:00: 1:33 acima no clima previsto.")
-        #expect(RaceWeatherText.list(reading) == "27 °C · 1:46:33")
+    @Test func raceWeatherContext() {
+        let reading = RaceWeatherReading(weather: RunWeather(temperature: 27, dewPoint: 20), source: .forecast, startHour: 7, endHour: 9)
+        #expect(RaceWeatherText.context(reading) == "Orvalho 20 °C · 7h–9h · previsão do tempo")
+        let typical = RaceWeatherReading(weather: RunWeather(temperature: 18, dewPoint: nil), source: .typical, startHour: 6, endHour: 8)
+        #expect(RaceWeatherText.context(typical) == "6h–8h · média de 5 anos")
     }
 
-    @Test func runWeatherTexts() throws {
-        let humid = try #require(WeatherAdjustment.effect(RunWeather(temperature: 28, dewPoint: 21)))
-        #expect(RunWeatherText.title(humid) == "Orvalho 21 °C · abafado")
-        let mild = try #require(WeatherAdjustment.effect(RunWeather(temperature: 12, dewPoint: 5)))
-        #expect(RunWeatherText.title(mild) == "Orvalho 5 °C")
-        let cold = try #require(WeatherAdjustment.effect(RunWeather(temperature: -2, dewPoint: -6)))
-        #expect(RunWeatherText.title(cold) == "Frio")
+    @Test func runWeatherTexts() {
+        #expect(RunWeatherText.title(RunWeather(temperature: 28, dewPoint: 21)) == "Orvalho 21 °C · abafado")
+        #expect(RunWeatherText.title(RunWeather(temperature: 12, dewPoint: 5)) == "Orvalho 5 °C")
+        #expect(RunWeatherText.title(RunWeather(temperature: -2, dewPoint: -6)) == "Orvalho -6 °C")
+        #expect(RunWeatherText.title(RunWeather(temperature: 28, dewPoint: 21, radiation: 700)) == "Orvalho 21 °C · abafado · sol forte")
+        #expect(RunWeatherText.title(RunWeather(temperature: 28, dewPoint: nil)) == nil)
     }
 
-    @Test func sunAndAdaptationShowInTheBand() throws {
-        let effect = try #require(WeatherAdjustment.effect(RunWeather(temperature: 28, dewPoint: 21, radiation: 700), hotSessions: 4))
-        #expect(RunWeatherText.title(effect) == "Orvalho 21 °C · abafado · sol forte")
-    }
-
-    @Test func weatherSummaryForTheHeader() throws {
-        let effect = try #require(WeatherAdjustment.effect(RunWeather(temperature: 23, dewPoint: 20, windSpeed: 0.9, windFrom: 190), hotSessions: 7))
-        #expect(RunWeatherText.degrees(effect) == "23°")
-        #expect(RunWeatherText.caption(effect) == "2,1% mais lento")
-        #expect(RunWeatherText.summary(effect)
-            == "Dia abafado (orvalho 20 °C): o calor deixou o pace cerca de 2,1% mais lento. Como você já fez 7 treinos no calor, esse efeito foi 35% menor.")
-        #expect(RunWeatherText.caption(effect, pace: 274) == "+6\u{00A0}s/\u{2060}km pelo calor")
-        #expect(RunWeatherText.summary(effect, pace: 274)
-            == "Dia abafado (orvalho 20 °C): o calor custou cerca de 6\u{00A0}s/\u{2060}km. Sem ele, seu pace seria perto de 4:28/km. Você já fez 7 treinos no calor; sem essa adaptação, o custo seria de cerca de 9\u{00A0}s/\u{2060}km.")
+    @Test func weatherSummaryForTheHeader() {
+        let muggy = RunWeather(temperature: 23, dewPoint: 20, windSpeed: 0.9, windFrom: 190)
+        #expect(RunWeatherText.degrees(muggy) == "23°")
+        #expect(RunWeatherText.summary(muggy) == "Dia abafado (orvalho 20 °C).")
+        #expect(RunWeatherText.summary(RunWeather(temperature: 28, dewPoint: 21, radiation: 700)) == "Dia abafado (orvalho 21 °C) e sol forte.")
         #expect(RunWeatherText.compass(350) == "N")
-        let mild = try #require(WeatherAdjustment.effect(RunWeather(temperature: 12, dewPoint: 5)))
-        #expect(RunWeatherText.caption(mild) == "clima")
-        #expect(RunWeatherText.summary(mild) == "Orvalho 5 °C.")
-        let windy = try #require(WeatherAdjustment.effect(RunWeather(temperature: 12, dewPoint: 5, windSpeed: 5, windFrom: 90)))
-        #expect(RunWeatherText.summary(windy) == "Orvalho 5 °C. Vento de 18 km/h de L.")
+        #expect(RunWeatherText.summary(RunWeather(temperature: 12, dewPoint: 5)) == "Orvalho 5 °C.")
+        #expect(RunWeatherText.summary(RunWeather(temperature: 12, dewPoint: 5, windSpeed: 5, windFrom: 90)) == "Orvalho 5 °C. Vento de 18 km/h de L.")
+        #expect(RunWeatherText.summary(RunWeather(temperature: 12, dewPoint: nil)) == nil)
     }
 
     @Test func windLineShowsHeadwindAndCalmPace() throws {
@@ -96,9 +82,8 @@ import WorkoutAnalysis
     @MainActor
     @Test func weatherBandsRender() throws {
         let output = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"].map { URL(filePath: $0, directoryHint: .isDirectory) }
-        let race = try #require(WeatherAdjustment.effect(RunWeather(temperature: 27, dewPoint: 20)))
-        let reading = RaceWeatherReading(effect: race, source: .forecast, startHour: 7, endHour: 9, predictionSeconds: 6130)
-        let sunny = try #require(WeatherAdjustment.effect(RunWeather(temperature: 28, dewPoint: 21, radiation: 700), hotSessions: 4))
+        let reading = RaceWeatherReading(weather: RunWeather(temperature: 27, dewPoint: 20), source: .forecast, startHour: 7, endHour: 9)
+        let sunny = RunWeather(temperature: 28, dewPoint: 21, radiation: 700)
         let rows = [(344.0, 15.0), (345.0, 15.0), (321.0, -15.0)].enumerated().map { index, item in
             var row = WorkoutBlock(kind: .active, ordinal: index + 3, label: "Km \(index + 3)", prescribed: nil, laps: [], seconds: item.0, distance: 1000,
                                    avgSpeed: 1000 / item.0, avgHeartRate: 150, maxHeartRate: 160, dominantZone: 2, status: .noTarget)
@@ -112,7 +97,7 @@ import WorkoutAnalysis
                 durationText: "51:26", paceText: "4:34 /km", averageHeartRateText: "157", elevationText: "+10 m", loadText: "301", hasPrescription: true
             ), weather: sunny)
             BlocksSection(blocks: rows, bars: [], kilometers: [:], kilometerBars: [:], showsTarget: false)
-            RaceWeatherLine(reading: reading, goalSeconds: 6300)
+            RaceWeatherLine(reading: reading)
         }
         for scheme in [ColorScheme.light, .dark] {
             let renderer = ImageRenderer(content: content.padding(16).frame(width: 390).background(BrandColors.background).environment(\.colorScheme, scheme))

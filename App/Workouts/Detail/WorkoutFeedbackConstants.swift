@@ -4,7 +4,7 @@ enum WorkoutFeedbackConstants {
     static let visibleEntries = 4
     static let priority: [FindingKind] = [
         .blockOffTarget, .stepIncomplete, .courseDescentFaster, .zoneAboveTarget, .cardiacDrift, .paceFade, .runFormFade, .hardOnLowReadiness, .highAcuteChronic,
-        .windAgainst, .weatherSlower, .climbSlower, .descentFaster, .lowerHeartRateThanBefore, .goodRecovery, .steadyPace, .blockInTarget,
+        .windAgainst, .climbSlower, .descentFaster, .lowerHeartRateThanBefore, .goodRecovery, .steadyPace, .blockInTarget,
     ]
 
     static let slower = ("mais lento que o alvo", "mais lentos que o alvo", "mais lenta que o alvo", "mais lentas que o alvo")
@@ -23,8 +23,6 @@ enum WorkoutFeedbackConstants {
     static let climbTitle = "Ritmo mais lento nas subidas"
     static let descentTitle = "Ritmo mais rápido na descida"
     static let courseDescentTitle = "Descida mais rápida que o alvo ajustado"
-    static let heatTitle = "Ritmo mais lento pelo calor"
-    static let coldTitle = "Ritmo mais lento pelo frio"
     static let windRangeFormat = "Vento contra do km %d ao %d"
     static let windSingleFormat = "Vento contra no km %d"
     static let formTitle = "Forma caindo no fim"

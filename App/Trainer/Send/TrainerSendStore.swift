@@ -46,7 +46,6 @@ struct TrainerSendStore {
         var merged = Self.merged(local: ledger(), remote: remote)
         merged = pruned(merged)
         write(merged)
-        IncludedHeatStore(defaults: defaults).absorb(merged.entries.compactMapValues(\.record))
         CoursedRunStore(defaults: defaults).absorb(merged.entries.compactMapValues(\.record))
         return merged
     }

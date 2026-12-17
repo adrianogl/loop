@@ -227,7 +227,7 @@ import LoopCore
         let eve = date(hour: 20)
         for id in [
             RaceNoticeConstants.eveIdPrefix + "2026-11-21", RaceNoticeConstants.morningIdPrefix + "2026-11-21",
-            LongHeatNotifierConstants.idPrefix + "2026-11-21", WatchPendingNotifierConstants.idPrefix + "2026-11-21",
+            WatchPendingNotifierConstants.idPrefix + "2026-11-21",
         ] {
             #expect(preferences.delivery(id: id, at: eve, now: date(hour: 10), calendar: calendar) == eve)
         }
@@ -260,16 +260,6 @@ import LoopCore
         let preferences = NotificationPreferences(defaults: UserDefaults(suiteName: "eve-\(UUID())")!)
         if let eve { preferences.setEveMinutes(eve) }
         return preferences
-    }
-
-    @Test func longHeatFollowsTheEveTime() {
-        let now = date(hour: 10)
-        let standard = LongHeatNotifier(preferences: preferences(eve: nil), calendar: calendar, now: { now })
-        let early = LongHeatNotifier(preferences: preferences(eve: 18 * 60 + 30), calendar: calendar, now: { now })
-        #expect(standard.deliveryDate == date(hour: 20))
-        #expect(early.deliveryDate == date(hour: 18, minute: 30))
-        let late = date(hour: 19)
-        #expect(LongHeatNotifier(preferences: preferences(eve: 18 * 60 + 30), calendar: calendar, now: { late }).deliveryDate == nil)
     }
 
     @Test func watchPendingFollowsTheEveTime() async {

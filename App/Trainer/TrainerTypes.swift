@@ -242,27 +242,3 @@ enum TrainerStrengthResult {
     case save(TrainerStrengthSession)
     case remove(UUID)
 }
-
-struct TrainerHeatHour: Equatable, Identifiable {
-    let hour: Int
-    let temperature: Double
-    let dewPoint: Double?
-    let heat: TrainerHeat
-
-    var id: Int { hour }
-}
-
-struct TrainerHeatDay: Equatable {
-    let hours: [TrainerHeatHour]
-    let usualHour: Int
-    let suggestedHour: Int?
-    let hotSessions: Int
-
-    func hour(_ value: Int) -> TrainerHeatHour? {
-        hours.first { $0.hour == value }
-    }
-
-    func laterHot(after value: Int) -> TrainerHeatHour? {
-        hours.first { $0.hour > value && $0.heat.isHot }
-    }
-}

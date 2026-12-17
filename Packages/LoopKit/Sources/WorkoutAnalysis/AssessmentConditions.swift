@@ -3,8 +3,8 @@ import LoopCore
 
 private typealias C = AnalysisConstants
 
-func windAgainst(_ blocks: [WorkoutBlock], kilometers: BlockKilometers, weather: WeatherEffect?) -> [Finding] {
-    guard let windSpeed = weather?.weather.windSpeed, windSpeed > 0 else { return [] }
+func windAgainst(_ blocks: [WorkoutBlock], kilometers: BlockKilometers, weather: RunWeather?) -> [Finding] {
+    guard let windSpeed = weather?.windSpeed, windSpeed > 0 else { return [] }
     let free = kilometers.isEmpty && blocks.allSatisfy { $0.prescribed == nil }
     let sources: [(position: Int?, startKm: Int, rows: [WorkoutBlock])] = free
         ? [(nil, 0, blocks)]

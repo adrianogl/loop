@@ -47,15 +47,14 @@ struct RaceTargetCard<Footer: View>: View {
     }
 
     private func weatherBox(_ weather: RaceWeatherReading) -> some View {
-        let tint = RaceWeatherText.tint(weather)
-        return VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: RunWeatherBandConstants.symbol).font(.caption.weight(.semibold))
-                Text(String(format: RunWeatherBandConstants.degreeFormat, Int(weather.effect.weather.temperature.rounded())))
+                Text(RunWeatherText.degrees(weather.weather))
                     .font(BrandFonts.number(C.targetClockFontSize))
-                Text(RaceWeatherText.cost(weather)).font(.footnote.weight(.semibold))
+                Text(RunWeatherBandConstants.captionLabel).font(.footnote.weight(.semibold))
             }
-            .foregroundStyle(tint)
+            .foregroundStyle(BrandColors.dim)
             Text(RaceWeatherText.context(weather))
                 .font(.caption)
                 .foregroundStyle(BrandColors.text.opacity(0.85))
@@ -63,6 +62,6 @@ struct RaceTargetCard<Footer: View>: View {
         }
         .padding(RunWeatherBandConstants.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tint.opacity(RunWeatherBandConstants.backgroundOpacity), in: .dsInner)
+        .background(BrandColors.dim.opacity(RunWeatherBandConstants.backgroundOpacity), in: .dsInner)
     }
 }

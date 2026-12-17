@@ -45,9 +45,6 @@ public enum FindingDetail {
             return String(format: C.windEvidenceFormat, Format.windSpeed(facts[FindingFact.windSpeed]), pace, calm)
         case .runFormFade:
             return Format.formEvidence(facts)
-        case .weatherSlower:
-            guard let pace = clock(facts[FindingFact.pace]), let mild = clock(facts[FindingFact.mildPace]) else { return nil }
-            return "\(pace) → \(mild) \(NarrativeConstants.paceUnit) · \(Format.weather(facts))"
         case .cardiacDrift:
             return "FC \(Format.integer(facts[FindingFact.fromHR])) → \(Format.integer(facts[FindingFact.toHR])) bpm · +\(Format.percent(facts[FindingFact.rise]))"
         case .zoneAboveTarget:
@@ -79,20 +76,16 @@ public enum FindingDetail {
         case .stepIncomplete:
             return incompleteWhy(finding, blocks: blocks)
         case .paceFade:
-            let base = facts[FindingFact.flatAdjusted] == 1 ? C.whyPaceFadeLevel : C.whyPaceFade
-            return Format.hasWeather(facts) ? base + String(format: C.whyPaceFadeWeatherFormat, Format.weather(facts)) : base
+            return facts[FindingFact.flatAdjusted] == 1 ? C.whyPaceFadeLevel : C.whyPaceFade
         case .climbSlower: return String(format: C.whyClimbFormat, clock(facts[FindingFact.flatPace]) ?? "")
         case .descentFaster: return String(format: C.whyDescentFormat, clock(facts[FindingFact.flatPace]) ?? "")
         case .courseDescentFaster: return C.whyCourseDescent
         case .cardiacDrift:
-            return Format.hasWeather(facts) ? String(format: C.whyCardiacDriftWeatherFormat, Format.weather(facts)) : C.whyCardiacDrift
+            return C.whyCardiacDrift
         case .windAgainst:
             return String(format: C.whyWindFormat, Format.windSpeed(facts[FindingFact.headwind]), clock(facts[FindingFact.mildPace]) ?? "")
         case .runFormFade:
             return C.whyRunForm
-        case .weatherSlower:
-            let format = facts[FindingFact.cold] == 1 ? C.whyColdSlowerFormat : C.whyHeatSlowerFormat
-            return String(format: format, Format.weather(facts), Format.weatherPercent(facts), clock(facts[FindingFact.mildPace]) ?? "")
         case .zoneAboveTarget: return C.whyZoneAbove
         case .hardOnLowReadiness: return C.whyLowReadiness
         case .highAcuteChronic: return C.whyAcuteChronic

@@ -10,7 +10,7 @@ enum WorkoutCoachFacts {
             score(model),
             effect(model.trainingEffect),
             plan.flatMap(planFact),
-            model.weather.map { plain(RunWeatherText.summary($0, pace: weatherPace(model))) },
+            model.weather.flatMap(RunWeatherText.summary).map(plain),
             load(model.summary),
             model.evolutionText.map { String(format: C.similarFormat, $0) },
             model.readinessScore.map { String(format: C.readinessFormat, $0) },
@@ -18,11 +18,6 @@ enum WorkoutCoachFacts {
             week(model),
             model.daysSinceHard.map(hard),
         ].compactMap { $0 } + goals.map(goalFact)
-    }
-
-    private static func weatherPace(_ model: WorkoutDetailModel) -> Double? {
-        guard let check = model.completedCheck, check.isBlocks else { return model.summary?.paceSeconds }
-        return check.paceSecondsPerKm
     }
 
     private static func week(_ model: WorkoutDetailModel) -> String? {

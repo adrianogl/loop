@@ -11,8 +11,7 @@ import WorkoutAnalysis
     private static let output = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"].map { URL(filePath: $0, directoryHint: .isDirectory) }
 
     @Test func targetWithWeatherRenders() throws {
-        let effect = try #require(WeatherAdjustment.effect(RunWeather(temperature: 21, dewPoint: 20)))
-        let weather = RaceWeatherReading(effect: effect, source: .forecast, startHour: 6, endHour: 7, predictionSeconds: 2_396)
+        let weather = RaceWeatherReading(weather: RunWeather(temperature: 21, dewPoint: 20), source: .forecast, startHour: 6, endHour: 7)
         let target = RaceTargetData(
             id: UUID(), name: "Live! Run XP", dateText: "22/11", distanceText: "10 km", days: 1,
             predictionSeconds: 2_396, goalSeconds: 2_400, gapText: "−0:04 da meta"

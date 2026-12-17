@@ -191,7 +191,6 @@ enum TodayConstants {
     static let workoutTomorrow = "amanhã"
     static let workoutTomorrowPrefix = "Amanhã"
     static let workoutNothingTomorrow = "Nada planejado para amanhã."
-    static let workoutBestTimeTitle = "Calor amanhã"
     static let runDoneTitle = "Corrida de hoje feita"
     static let planEstimateFormat = "%@ km · ~%@"
     static let planStepNames: [PlannedStepKind: String] = [
@@ -213,9 +212,5 @@ enum TodayConstants {
     static let restLevel = 1
     static let planDetailSeparator = " · "
     static let workoutContextReadiness = "Prontidão"
-    static let workoutContextWeatherFormat = "Clima às %dh"
-    static let workoutContextTemperatureFormat = "%d °C"
-    static let workoutContextDewPointFormat = "%@ · orvalho %d°"
-    static let workoutContextNote = "Calor e prontidão entram na análise do treino."
     static let planShapeLevels: [PlannedStepKind: Int] = [.warmup: 2, .active: 4, .recovery: 1, .cooldown: 1, .rest: 1, .other: 2]
 }

@@ -15,11 +15,6 @@ enum PlannedBriefingBuilder {
         let kilometers = (plan.estimatedMeters ?? 0) / WorkoutConstants.metersPerKilometer
         let heart = heartRange(input.similar)
         let maxHeart = average(input.similar.compactMap(\.maxHeartRate))
-        let shown = bestHours(input.weather, startHour: input.startHour)
-        let heat = PlannedHourHeat.seconds(shown, pace: PlannedHourHeat.referencePace(input), hotSessions: input.hotSessions)
-        let heatComparison = coolest(shown).first.flatMap {
-            PlannedHourHeat.comparison(best: $0.hour, hours: shown, heat: heat, startHour: input.startHour)
-        }
         return PlannedBriefing(
             kind: kind,
             stats: stats(plan, target: target, kilometers: kilometers, similar: input.similar, goal: timeGoal(kind, goals: input.goals), estimate: input.completed == nil ? PlannedTimeEstimate.total(plan, fallback: input.easyBand) : nil),
@@ -36,14 +31,10 @@ enum PlannedBriefingBuilder {
             previousNote: previousNote(input.similar),
             carry: carry(kind, plan: plan),
             raceNote: raceNote(kind, kilometers: kilometers, race: input.race),
-            bestHours: shown,
-            bestHoursNote: bestHoursNote(input.weather, startHour: input.startHour, heat: heat, comparison: heatComparison),
             course: input.course,
             comparison: comparison(input.completed, plan: plan, target: target, heart: heart),
             comparisonNote: comparisonNote(input.completed, plan: plan, target: target, heart: heart),
-            watchTip: watchTip(kind, plan: plan, target: target, heart: heart, weather: input.weather, startHour: input.startHour),
-            hourHeat: heat,
-            hourPaces: PlannedHourHeat.paces(heatComparison, plan: plan, heat: heat)
+            watchTip: watchTip(kind, plan: plan, target: target, heart: heart)
         )
     }
 
@@ -129,9 +120,6 @@ enum PlannedBriefingBuilder {
         }
         if let race = input.race {
             tags.append(BriefingTag(text: String(format: C.tagRaceFormat, race.name, race.days), tone: .info))
-        }
-        if let hot = hotHour(input.weather, startHour: input.startHour) {
-            tags.append(BriefingTag(text: String(format: C.tagHeatFormat, Int(hot.temperature.rounded()), hot.hour), tone: .warn))
         }
         if let target, let pace = timeGoal(kind, goals: input.goals)?.targetPaceSecondsPerKm {
             let gap = Int((mid(target) - pace).rounded())
@@ -253,9 +241,6 @@ enum PlannedBriefingBuilder {
 
     private static func attention(_ kind: PlannedKind, input: BriefingInput, kilometers: Double) -> [BriefingItem] {
         var items: [BriefingItem] = []
-        if let hot = hotHour(input.weather, startHour: input.startHour) {
-            items.append(BriefingItem(title: C.attentionHeatTitle, detail: String(format: C.attentionHeatFormat, Int(hot.temperature.rounded()), hot.hour, heatSlowdown(hot, input: input)), tone: .warn))
-        }
         if let fade = input.similar.first?.fadeSecondsPerKm, fade >= C.fadeSignificant {
             items.append(BriefingItem(title: C.attentionFadeTitle, detail: String(format: C.attentionFadeFormat, Int(fade.rounded())), tone: .warn))
         }
@@ -325,56 +310,6 @@ enum PlannedBriefingBuilder {
         return String(format: C.raceLongProgressFormat, race.name, km(race.longTargetKilometers))
     }
 
-    static func bestHours(_ weather: [HourlyWeather], startHour: Int? = nil) -> [HourlyWeather] {
-        let first = startHour ?? C.morningHours.lowerBound
-        let last = startHour == nil ? C.morningHours.upperBound : C.lastStartHour
-        return weather.filter { $0.hour >= first && $0.hour <= last }.sorted { $0.hour < $1.hour }
-    }
-
-    static func coolest(_ hours: [HourlyWeather]) -> [HourlyWeather] {
-        let sorted = hours.sorted { $0.hour < $1.hour }
-        guard sorted.count >= C.bestHoursCount else { return sorted }
-        let windows = (0...(sorted.count - C.bestHoursCount)).map { Array(sorted[$0..<($0 + C.bestHoursCount)]) }
-        return windows.min { $0.map(\.temperature).reduce(0, +) < $1.map(\.temperature).reduce(0, +) } ?? []
-    }
-
-    private static func bestHoursNote(
-        _ weather: [HourlyWeather], startHour: Int?, heat: [Int: Int], comparison: HourHeatComparison?
-    ) -> String? {
-        guard let first = coolest(bestHours(weather, startHour: startHour)).first else { return nil }
-        if !heat.isEmpty {
-            let degrees = Int(first.temperature.rounded())
-            let base = String(format: startHour == nil ? C.bestHoursBaseFormat : C.bestHoursAheadFormat, first.hour, degrees)
-            if let comparison {
-                return base + String(format: C.bestHoursSavedFormat, comparison.best, comparison.reference, comparison.saved)
-            }
-            guard heat.values.contains(where: { $0 > 0 }) else { return startHour == nil ? C.bestHoursCool : C.bestHoursAheadCool }
-            return base
-        }
-        let hot = hotHour(weather, startHour: startHour)
-        guard startHour != nil else {
-            guard let hot else { return C.bestHoursCool }
-            return String(format: C.bestHoursFormat, first.hour, Int(first.temperature.rounded()), hot.hour, C.heatSlowdown)
-        }
-        guard let hot else { return C.bestHoursAheadCool }
-        let best = String(format: C.bestHoursAheadFormat, first.hour, Int(first.temperature.rounded()))
-        return hot.hour == first.hour ? best : best + String(format: C.bestHoursAheadHeatFormat, hot.hour, C.heatSlowdown)
-    }
-
-    private static func heatSlowdown(_ hour: HourlyWeather, input: BriefingInput) -> String {
-        let pace = PlannedHourHeat.referencePace(input)
-        guard let seconds = PlannedHourHeat.seconds([hour], pace: pace, hotSessions: input.hotSessions)[hour.hour] else { return C.heatSlowdown }
-        return seconds > 0 ? String(format: C.heatSecondsFormat, seconds) : C.heatBelowMinimum
-    }
-
-    private static func hotHour(_ weather: [HourlyWeather], startHour: Int?) -> HourlyWeather? {
-        if let startHour {
-            return weather.first { $0.hour == startHour && $0.temperature >= C.hotTemperature }
-        }
-        return weather.first { $0.hour == C.plannedHour + 1 && $0.temperature >= C.hotTemperature }
-            ?? weather.first { $0.hour == C.plannedHour && $0.temperature >= C.hotTemperature }
-    }
-
     private static func comparison(_ done: CompletedCheck?, plan: PlannedWorkout, target: (fast: Double, slow: Double)?, heart: (low: Double, high: Double)?) -> [BriefingComparison] {
         guard let done else { return [] }
         var rows: [BriefingComparison] = []
@@ -400,11 +335,9 @@ enum PlannedBriefingBuilder {
         return rows.allSatisfy(\.ok) ? C.compareDoneNote : C.comparePartialNote
     }
 
-    private static func watchTip(_ kind: PlannedKind, plan: PlannedWorkout, target: (fast: Double, slow: Double)?, heart: (low: Double, high: Double)?, weather: [HourlyWeather], startHour: Int?) -> String? {
+    private static func watchTip(_ kind: PlannedKind, plan: PlannedWorkout, target: (fast: Double, slow: Double)?, heart: (low: Double, high: Double)?) -> String? {
         let text: String?
-        if let hot = hotHour(weather, startHour: startHour) {
-            text = String(format: C.watchHeatFormat, Int(hot.temperature.rounded()), hot.hour)
-        } else if let heart, let target {
+        if let heart, let target {
             let minutes = (plan.estimatedSeconds ?? 0) / 60
             let extra = minutes >= C.gelMinutes
                 ? String(format: C.watchGel, max(1, Int((C.gelEveryMinutes * 60 / mid(target)).rounded())))

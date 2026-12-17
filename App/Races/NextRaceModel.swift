@@ -81,13 +81,6 @@ import LoopCore
         )
         guard !Task.isCancelled else { return }
         weather = reading
-        recalculate()
-    }
-
-    private var strategySeconds: Double? {
-        guard let target else { return nil }
-        guard let weather, weather.source == .forecast else { return target.seconds }
-        return WeatherAdjustment.weatherSeconds(target.seconds, effect: weather.effect)
     }
 
     private func apply(_ result: NextRaceLoad) {
@@ -139,9 +132,7 @@ import LoopCore
         if target.source == .frozen, let day = target.frozenOn {
             return "\(C.targetPrefix) \(source) \(day.day)/\(day.month): \(TodayText.goalClock(target.seconds))"
         }
-        let base = "\(C.targetPrefix): \(source) \(TodayText.goalClock(target.seconds))"
-        guard let weather, weather.source == .forecast, weather.effect.paceFactor > 0 else { return base }
-        return base + String(format: RaceWeatherConstants.strategySuffixFormat, RaceWeatherText.cost(weather))
+        return "\(C.targetPrefix): \(source) \(TodayText.goalClock(target.seconds))"
     }
 
     func elapsed(through index: Int) -> Double {
@@ -169,7 +160,7 @@ import LoopCore
     }
 
     private func recalculate() {
-        guard let info, let seconds = strategySeconds else {
+        guard let info, let seconds = target?.seconds else {
             strategy = []
             strategyState = .noTarget
             return

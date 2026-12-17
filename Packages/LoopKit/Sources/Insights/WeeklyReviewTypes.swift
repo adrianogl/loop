@@ -8,18 +8,6 @@ public enum WeeklyReviewKind: Sendable, Equatable {
     case easy, quality, long, race
 }
 
-public struct WeeklyReviewHeat: Sendable, Equatable {
-    public let temperature: Double
-    public let dewPoint: Double?
-    public let seconds: Int
-
-    public init(temperature: Double, dewPoint: Double?, seconds: Int) {
-        self.temperature = temperature
-        self.dewPoint = dewPoint
-        self.seconds = seconds
-    }
-}
-
 public struct WeeklyReviewDay: Sendable, Equatable {
     public let weekday: String
     public let noun: String?
@@ -28,12 +16,11 @@ public struct WeeklyReviewDay: Sendable, Equatable {
     public let doneKm: Double?
     public let status: WeeklyReviewStatus
     public let score: Int?
-    public let heat: WeeklyReviewHeat?
     public let offTarget: Bool
 
     public init(
         weekday: String, noun: String?, kind: WeeklyReviewKind?, plannedKm: Double?, doneKm: Double?, status: WeeklyReviewStatus,
-        score: Int? = nil, heat: WeeklyReviewHeat? = nil, offTarget: Bool = false
+        score: Int? = nil, offTarget: Bool = false
     ) {
         self.weekday = weekday
         self.noun = noun
@@ -42,7 +29,6 @@ public struct WeeklyReviewDay: Sendable, Equatable {
         self.doneKm = doneKm
         self.status = status
         self.score = score
-        self.heat = heat
         self.offTarget = offTarget
     }
 }

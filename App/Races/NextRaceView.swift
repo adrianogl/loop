@@ -129,7 +129,7 @@ struct NextRaceView: View {
                 heroValue(RacesConstants.goalLabel, seconds: target.goalSeconds, color: BrandColors.accent)
             }
             if let weather = model.weather {
-                RaceWeatherLine(reading: weather, goalSeconds: info.goalSeconds)
+                RaceWeatherLine(reading: weather)
             }
             let caption = [target.gapText, model.goalSummary?.goalPaceText].compactMap { $0 }.joined(separator: " · ")
             if !caption.isEmpty {

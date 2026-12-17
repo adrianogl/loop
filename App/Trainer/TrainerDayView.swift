@@ -7,10 +7,6 @@ struct TrainerDayView: View {
     @Environment(AppModel.self) private var app
     let iso: String
     var onShowDone: ((Int64) -> Void)? = nil
-    @State private var weather: [HourlyWeather] = []
-    @State private var heatRuns: [UsualHourRun] = []
-    @State private var hotSessions = 0
-    @State private var selectedHour: Int?
     @State private var adjust: TrainerAdjustEntry?
     @State private var choosingCourse = false
 
@@ -34,24 +30,12 @@ struct TrainerDayView: View {
                 CourseDayPickerSheet(day: day, resolvedId: app.trainer.resolvedCourse(for: row.workout)?.course.id)
             }
         }
-        .task(id: iso) {
-            guard let day = Day(iso: iso), app.trainer.row(for: iso)?.workout.kind == .long else { return }
-            let recent = TodayModel.recentRuns(context: app.container.mainContext)
-            heatRuns = UsualHourText.usualRuns(recent)
-            hotSessions = ActivityRecord.hotSessions(before: .now, among: recent)
-            weather = await app.trainer.forecast(for: day)
-        }
     }
 
     @ViewBuilder
     private func content(_ row: TrainerDayRow) -> some View {
-        let heatDay = row.workout.kind == .long && row.run == nil ? TrainerHeatDayBuilder.make(
-            weather: weather, longPace: app.trainer.plan?.paces.long, usualHour: longHour, hotSessions: hotSessions
-        ) : nil
         let course = row.run == nil && row.hosted == nil ? app.trainer.resolvedCourse(for: row.workout) : nil
-        let workout = CourseResolver.coursed(
-            displayed(row.workout, heat: heatDay.flatMap { $0.hour(selectedHour ?? $0.usualHour) }?.heat), course
-        )
+        let workout = CourseResolver.coursed(row.workout, course)
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(workout.title).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
@@ -93,9 +77,6 @@ struct TrainerDayView: View {
                 }
             }
             .brandCard()
-        }
-        if let heatDay {
-            TrainerHeatCard(day: heatDay, selected: $selectedHour, hasBlocks: TrainerEngine.plannedPauses(of: workout) > 0)
         }
         section(TrainerText.whyTitle)
         VStack(alignment: .leading, spacing: 8) {
@@ -160,11 +141,6 @@ struct TrainerDayView: View {
         }
     }
 
-    private var longHour: Int {
-        let date = Day(iso: iso).flatMap { Calendar.current.date(from: DateComponents(year: $0.year, month: $0.month, day: $0.day, hour: 12)) } ?? .now
-        return UsualHour.hour(for: date, long: true, runs: heatRuns, now: .now, calendar: .current)
-    }
-
     private func subtitle(_ workout: TrainerWorkout) -> String {
         var parts = [TrainerText.distance(workout.totalMeters)]
         if let index = app.trainer.weekIndex(of: workout.day) { parts.append("semana \(index) do plano") }
@@ -172,11 +148,6 @@ struct TrainerDayView: View {
             parts.append(TrainerText.longStageCaption(stage: plan.longStage, streak: plan.longStageStreak))
         }
         return parts.joined(separator: " · ")
-    }
-
-    private func displayed(_ workout: TrainerWorkout, heat: TrainerHeat?) -> TrainerWorkout {
-        guard let heat, let pace = app.trainer.plan?.paces.long else { return workout }
-        return heat.apply(to: workout, longPace: pace)
     }
 
     private func numbers(_ workout: TrainerWorkout, estimate: RunTimeRange?, course: ResolvedCourse?) -> some View {

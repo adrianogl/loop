@@ -298,7 +298,6 @@ Toda notificação abre a tela da ação relacionada:
 | Plano de força terminou | Treinos › Força |
 | Treino de hoje ou amanhã mudou | Treinos › Mudanças do plano |
 | Relógio sem o treino de amanhã | Mais › Relógio; a ação "Enviar ao Garmin" abre o app e envia |
-| Calor no longão | o dia do longão no Treinador |
 | A noite não chegou | Hoje › Prontidão |
 | Treino novo no MFIT | Treinos › Força |
 | Semana no relógio | Treinos |
@@ -308,7 +307,7 @@ E-mails da conta (confirmação, troca de senha e convites) sempre saem.
 
 Cada notificação da tabela tem um toggle em Mais › Avisos, em três grupos (Treino do dia, Plano, Conta e app), todos ligados por padrão. Desligar cancela o que já estava agendado, e o notifier confere a preferência antes de agendar (`NotificationPreferences`). As preferências ficam na conta e seguem entre os aparelhos pelo sync de preferências.
 
-Mais › Avisos também guarda os horários: "Prontidão, não antes de" (o mínimo do aviso da manhã) e "Avisos da véspera" (padrão 20:00), que vale para o calor no longão e para o treino que não chegou ao relógio. "Silêncio noturno" vem ligado, das 22:00 às 06:00: aviso agendado ou imediato que cair na faixa sai no fim dela (`NotificationPreferences.delivery`, aplicado no `UserNotificationScheduler`). Treino finalizado, força ao vivo, prova e avisos da véspera não esperam. Os avisos que já esperavam até 7h (Garmin e Strava desconectados, treinos do Claude, MFIT, mudança no plano) continuam com essa regra própria.
+Mais › Avisos também guarda os horários: "Prontidão, não antes de" (o mínimo do aviso da manhã) e "Avisos da véspera" (padrão 20:00), que vale para o treino que não chegou ao relógio. "Silêncio noturno" vem ligado, das 22:00 às 06:00: aviso agendado ou imediato que cair na faixa sai no fim dela (`NotificationPreferences.delivery`, aplicado no `UserNotificationScheduler`). Treino finalizado, força ao vivo, prova e avisos da véspera não esperam. Os avisos que já esperavam até 7h (Garmin e Strava desconectados, treinos do Claude, MFIT, mudança no plano) continuam com essa regra própria.
 
 ### E-mail a cada mudança no plano
 
@@ -322,15 +321,13 @@ O aviso de treino terminado sai no iPhone quando a corrida aparece no sync com o
 
 Garmin desconectado sai só quando a sincronização em segundo plano recebe chave recusada, uma vez até a conexão voltar. Strava desconectado sai quando a sessão expira. Treinos do Claude saem uma vez por lote recebido. As três esperam até 7h quando chegam entre 22h e 7h.
 
-O refresh em background também roda o envio automático ao Garmin, depois do ajuste do plano, e busca o programa do MFIT. Com o envio automático ligado, o treino que o plano mudou chega ao relógio sem abrir o app. O envio ao Garmin só roda no iPhone, automático ou pedido na tela, para o iPad não mandar a mesma semana em paralelo. O relógio recebe sempre o treino prescrito: clima e prontidão só entram na análise do treino feito.
+O refresh em background também roda o envio automático ao Garmin, depois do ajuste do plano, e busca o programa do MFIT. Com o envio automático ligado, o treino que o plano mudou chega ao relógio sem abrir o app. O envio ao Garmin só roda no iPhone, automático ou pedido na tela, para o iPad não mandar a mesma semana em paralelo. O relógio recebe sempre o treino prescrito: prontidão e vento só entram na análise do treino feito, e a temperatura não entra em nada.
 
 Só a semana publicada fica no relógio. Com a semana começando no domingo (Mais › Semana), ela vai de domingo a sábado e a publicação acontece no sábado, o último dia; a recuperação de uma publicação perdida passa a ser no domingo. Com segunda, no sábado, depois que o longão aparece no sync ou às 20h, o que vier primeiro (no domingo, quando o longão da semana foi adiado), o app publica a semana seguinte na primeira vez que roda (em segundo plano ou aberto; se não rodar no sábado, publica no domingo ou na segunda). Na primeira execução depois da instalação, publica na hora a semana atual. O treinador fecha a semana, o envio automático manda a semana nova, e sai o aviso "Semana N no relógio" com quantos treinos foram e quantos km a semana anterior fechou. Com "E-mail com a semana" ligado (Mais › Avisos), o servidor manda por e-mail a semana fechada dia a dia (planejado × feito com nota, e a força com origem e feito ou não), uma análise em quatro partes (o que foi bem, o que não fechou, carga e recuperação, o que muda) e a semana nova com a estrutura de cada corrida, com o tempo estimado de cada etapa, e os exercícios de cada sessão de força (`POST /api/v1/weekly-email`). Esse aviso substituiu o relatório de domingo às 20h; o card do relatório no Hoje continua. Os treinos que o app mandou ficam no Garmin até a semana ser publicada; depois disso, todo envio automático apaga os de semanas anteriores e os de depois da semana publicada. Se o último envio ao Garmin falhou, a Semana mostra o aviso no topo e leva a Mais › Relógio.
 
 Treino de hoje ou amanhã mudou sai quando um ajuste do treinador muda o tipo, o nome, a distância, os blocos ou o pace de um desses dias, desde que o dia ainda não tenha corrida feita. O texto traz o treino novo (no limiar e no VO2, os blocos e o descanso) e, com relógio Garmin e corrida do treinador, diz se o relógio já tem a versão nova ou se falta enviar. Entre 22h e 7h não sai push: o aviso da manhã troca a linha da corrida por "Treino de hoje mudou: …". Com o aviso da manhã desligado, ou quando ele já saiu, o push espera até 7h. Mudança no treino de hoje depois das 22h não avisa.
 
 Relógio sem o treino de amanhã sai às 20h quando algum treino de amanhã (corrida do treinador, força do treinador ou MFIT com envio ligado) está "novo" ou "mudou" em Enviar ao Garmin. Só com relógio Garmin e conta Garmin conectada. O app agenda o aviso quando roda antes das 20h, aberto ou no refresh em background, e cancela quando o treino é enviado. O texto diz qual treino falta ou que o relógio ainda tem a versão anterior.
-
-Calor no longão sai às 20h da véspera quando, na hora habitual do longão, o calor sobe o pace em 3 s/km ou mais, com temperatura e orvalho, e cita a hora sugerida quando existe (a mesma do card "Calor no longão"). Sem previsão ou abaixo do limite, o aviso é cancelado.
 
 A noite não chegou sai às 10h quando a prontidão de hoje ainda não tem HRV nem sono, só com o aviso da manhã ligado. O app deixa o aviso das 10h do dia seguinte agendado e cancela quando os dados da noite chegam, então ele sai mesmo que o iOS não rode o app de manhã.
 

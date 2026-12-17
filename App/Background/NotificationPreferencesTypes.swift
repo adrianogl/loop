@@ -3,7 +3,6 @@ import Foundation
 enum NoticeKind: String, CaseIterable, Sendable {
     case morning
     case missingNight
-    case longHeat
     case workoutFinish
     case watchPending
     case strengthLive

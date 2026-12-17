@@ -47,14 +47,11 @@ import LoopCore
 
     private func closedRuns() -> [WeeklyClosedRun] {
         [
-            WeeklyClosedRun(day: closed, kilometers: 12.3, paceSeconds: 308, heartRate: 155, score: 95, heat: nil),
-            WeeklyClosedRun(day: closed.adding(days: 1), kilometers: 9, paceSeconds: 273, heartRate: 158, score: 88, heat: nil),
-            WeeklyClosedRun(day: closed.adding(days: 2), kilometers: 6, paceSeconds: 302, heartRate: nil, score: 70, heat: nil),
-            WeeklyClosedRun(day: closed.adding(days: 3), kilometers: 5, paceSeconds: 320, heartRate: 140, score: nil, heat: nil),
-            WeeklyClosedRun(
-                day: closed.adding(days: 5), kilometers: 15.8, paceSeconds: 301, heartRate: 160, score: 81,
-                heat: WeeklyReviewHeat(temperature: 25, dewPoint: 21, seconds: 7)
-            ),
+            WeeklyClosedRun(day: closed, kilometers: 12.3, paceSeconds: 308, heartRate: 155, score: 95),
+            WeeklyClosedRun(day: closed.adding(days: 1), kilometers: 9, paceSeconds: 273, heartRate: 158, score: 88),
+            WeeklyClosedRun(day: closed.adding(days: 2), kilometers: 6, paceSeconds: 302, heartRate: nil, score: 70),
+            WeeklyClosedRun(day: closed.adding(days: 3), kilometers: 5, paceSeconds: 320, heartRate: 140, score: nil),
+            WeeklyClosedRun(day: closed.adding(days: 5), kilometers: 15.8, paceSeconds: 301, heartRate: 160, score: 81),
         ]
     }
 

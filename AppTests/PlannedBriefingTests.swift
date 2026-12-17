@@ -36,7 +36,6 @@ import WorkoutAnalysis
     private static func input(
         _ plan: PlannedWorkout,
         readiness: Int? = 74,
-        weather: [HourlyWeather] = [],
         completed: CompletedCheck? = nil,
         goals: [GoalSnapshot] = []
     ) -> BriefingInput {
@@ -44,7 +43,7 @@ import WorkoutAnalysis
             plan: plan, today: today, similar: similar, readiness: readiness,
             weekDoneKm: 31, weekPlannedKm: 51, weekGoalKm: 45, daysSinceHard: 4,
             race: PlannedRaceContext(name: "Meia", days: 45, longestKilometers: 18, longTargetKilometers: 19),
-            weather: weather, course: nil, completed: completed, goals: goals
+            course: nil, completed: completed, goals: goals
         )
     }
 
@@ -163,19 +162,6 @@ import WorkoutAnalysis
         #expect(briefing.planB.first?.detail == "Faça 6 tiros em vez de 9, no mesmo alvo.")
     }
 
-    @Test func heatChangesAttentionTagsAndBestHours() {
-        let weather = (5...10).map { HourlyWeather(hour: $0, temperature: 19 + Double($0 - 5) * 2.4, dewPoint: 16) }
-
-        let briefing = PlannedBriefingBuilder.briefing(Self.input(Self.long, weather: weather))
-
-        #expect(briefing.attention.first?.title == "Calor e umidade")
-        #expect(briefing.attention.first?.detail == "26 °C às 8h. Saia mais cedo ou aceite 8 s/km mais lento com a mesma FC.")
-        #expect(briefing.tags.contains { $0.text == "26 °C às 8h" })
-        #expect(PlannedBriefingBuilder.coolest(weather).map(\.hour) == [5, 6])
-        #expect(briefing.bestHoursNote?.hasPrefix("Saindo às 5h") == true)
-        #expect(briefing.watchTip == "26° às 8h · saia cedo")
-    }
-
     @Test func lowReadinessLeadsWithWarning() {
         let briefing = PlannedBriefingBuilder.briefing(Self.input(Self.long, readiness: 42))
 
@@ -226,107 +212,6 @@ import WorkoutAnalysis
         let fade = PlannedBriefingLoader.fade(samples)
 
         #expect(abs((fade ?? 0) - 10) < 0.5)
-    }
-
-    @Test func todayAfterMorningSuggestsOnlyHoursAhead() {
-        let temperatures: [Int: Double] = [5: 18, 6: 17, 7: 17, 8: 19, 9: 21, 10: 23, 11: 25, 12: 26, 13: 27, 14: 28, 15: 28, 16: 27, 17: 25, 18: 23, 19: 21, 20: 20, 21: 19]
-        let weather = temperatures.keys.sorted().map { HourlyWeather(hour: $0, temperature: temperatures[$0]!, dewPoint: 16) }
-        var input = Self.input(Self.long, weather: weather)
-        input.startHour = 12
-
-        let briefing = PlannedBriefingBuilder.briefing(input)
-
-        #expect(briefing.bestHours.map(\.hour) == Array(12...21))
-        #expect(PlannedBriefingBuilder.coolest(briefing.bestHours).map(\.hour) == [20, 21])
-        #expect(briefing.bestHoursNote == "Daqui pra frente, o mais fresco é sair às 20h, com 20 °C. Sair às 20h em vez das 12h poupa 3 s/km na mesma FC.")
-        #expect(briefing.tags.contains { $0.text == "26 °C às 12h" })
-        #expect(briefing.hourHeat[12] == 8)
-        #expect(briefing.hourHeat[20] == 5)
-        #expect(briefing.hourPaces == [BestHourPace(hour: 20, seconds: 277, extra: 5), BestHourPace(hour: 12, seconds: 280, extra: 8)])
-    }
-
-    @Test func hourHeatUsesTheHeatPaceOffset() {
-        let hour = HourlyWeather(hour: 18, temperature: 27, dewPoint: 20)
-        let share = WeatherAdjustment.heatShare(temperature: 27, dewPoint: 20, hotSessions: 2)
-
-        let heat = PlannedHourHeat.seconds([hour], pace: 285, hotSessions: 2)
-
-        #expect(heat[18] == HeatPace.offset(285, share: share))
-    }
-
-    @Test func hourHeatWithoutDewPointKeepsGenericNote() {
-        let weather = [12: 26.0, 13: 27, 20: 20, 21: 19].map { HourlyWeather(hour: $0.key, temperature: $0.value, dewPoint: nil) }
-        var input = Self.input(Self.long, weather: weather)
-        input.startHour = 12
-
-        let briefing = PlannedBriefingBuilder.briefing(input)
-
-        #expect(briefing.hourHeat.isEmpty)
-        #expect(briefing.hourPaces.isEmpty)
-        #expect(briefing.bestHoursNote?.hasSuffix("conte com 5 a 10 s/km a mais na mesma FC.") == true)
-    }
-
-    @Test func coolDayShowsZeroAndNoPaceRows() {
-        let weather = (12...21).map { HourlyWeather(hour: $0, temperature: 15, dewPoint: 8) }
-        var input = Self.input(Self.long, weather: weather)
-        input.startHour = 12
-
-        let briefing = PlannedBriefingBuilder.briefing(input)
-
-        #expect(briefing.hourHeat.values.allSatisfy { $0 == 0 })
-        #expect(briefing.hourPaces.isEmpty)
-        #expect(briefing.bestHoursNote == "Sem calor no resto do dia: qualquer horário até as 21h funciona.")
-    }
-
-    @Test func freeRunShowsSecondsWithoutPaceRows() {
-        let free = PlannedWorkout(id: 3, day: "2026-11-14", title: "Rodagem livre", estimatedSeconds: 3_000, estimatedMeters: 10_000, steps: [PlannedStep(kind: .other, meters: 10_000)])
-        let temperatures: [Int: Double] = [12: 29, 13: 28, 20: 20, 21: 19]
-        var input = Self.input(free, weather: temperatures.map { HourlyWeather(hour: $0.key, temperature: $0.value, dewPoint: 18) })
-        input.startHour = 12
-
-        let briefing = PlannedBriefingBuilder.briefing(input)
-
-        #expect((briefing.hourHeat[12] ?? 0) > (briefing.hourHeat[20] ?? 0))
-        #expect(briefing.hourPaces.isEmpty)
-        #expect(briefing.bestHoursNote?.contains("em vez das 12h") == true)
-    }
-
-    @Test func todayAfterLastHourHasNoSuggestion() {
-        let weather = (5...21).map { HourlyWeather(hour: $0, temperature: 22, dewPoint: 16) }
-        var input = Self.input(Self.long, weather: weather)
-        input.startHour = 22
-
-        let briefing = PlannedBriefingBuilder.briefing(input)
-
-        #expect(briefing.bestHours.isEmpty)
-        #expect(briefing.bestHoursNote == nil)
-    }
-
-    @Test func startHourOnlyAppliesToTodayAfterFive() {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "America/Sao_Paulo")!
-        let day = Day(iso: "2026-11-14")!
-        let late = calendar.date(from: DateComponents(year: 2026, month: 11, day: 14, hour: 11, minute: 20))!
-        let early = calendar.date(from: DateComponents(year: 2026, month: 11, day: 14, hour: 4, minute: 10))!
-
-        #expect(PlannedBriefingLoader.startHour(planDay: day, today: day, now: late, calendar: calendar) == 12)
-        #expect(PlannedBriefingLoader.startHour(planDay: day, today: day, now: early, calendar: calendar) == nil)
-        #expect(PlannedBriefingLoader.startHour(planDay: Day(iso: "2026-11-15")!, today: day, now: late, calendar: calendar) == nil)
-    }
-
-    @Test func weatherRequestUsesRoundedCoordinateAndParsesDayHours() throws {
-        let url = try #require(PlannedWeather.url(day: Day(iso: "2026-11-14")!, coordinate: Coordinate(lat: -22.8573, lon: -46.9712)))
-        let query = url.query ?? ""
-        #expect(query.contains("latitude=-22.9"))
-        #expect(query.contains("longitude=-47.0"))
-        #expect(query.contains("start_date=2026-11-14"))
-
-        let json = """
-        {"hourly":{"time":["2026-11-14T04:00","2026-11-14T05:00","2026-11-14T06:00","2026-11-14T11:00"],
-        "temperature_2m":[18.2,19.1,null,30.5],"dew_point_2m":[15.0,15.4,15.8,16.0]}}
-        """
-        let hours = PlannedWeather.parse(Data(json.utf8))
-        #expect(hours == [HourlyWeather(hour: 5, temperature: 19.1, dewPoint: 15.4), HourlyWeather(hour: 11, temperature: 30.5, dewPoint: 16.0)])
     }
 
     @Test func plannedChatContextCarriesStepsPreviousRunsAndWeek() {

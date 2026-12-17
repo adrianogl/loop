@@ -48,10 +48,6 @@ enum FindingDetailConstants {
     static let whyPaceFadeLevel = "Mesmo descontando o desnível, o ritmo caiu no fim do bloco. Começar alguns segundos por km mais lento ajuda a segurar até o fim."
     static let whyPaceFade = "O cansaço apareceu no fim do bloco. Começar alguns segundos por km mais lento ajuda a segurar o ritmo até o fim."
     static let whyCardiacDrift = "É deriva cardíaca: o coração trabalhou mais para manter o mesmo ritmo. Calor, pouca hidratação e cansaço acumulado aumentam a deriva."
-    static let whyCardiacDriftWeatherFormat = "Com %@, a FC sobe ao longo do treino mesmo no mesmo ritmo, porque o corpo gasta mais para se resfriar. É esperado."
-    static let whyHeatSlowerFormat = "Com %@, calor e umidade deixam o ritmo %@ mais lento com o mesmo esforço. Em clima ameno, esse ritmo seria %@/km."
-    static let whyColdSlowerFormat = "Com %@, o frio deixa o ritmo %@ mais lento com o mesmo esforço. Em clima ameno, esse ritmo seria %@/km."
-    static let whyPaceFadeWeatherFormat = " O calor de %@ ajuda a explicar."
     static let causeKinds: Set<FindingKind> = [.blockOffTarget, .paceFade, .cardiacDrift]
     static let causeLead = "Causa provável: "
     static let causeSleepFormat = "noite de %dh%02d"

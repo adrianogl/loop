@@ -536,11 +536,6 @@ import WorkoutAnalysis
         let planned = await plannedForWatch(week: day.weekStart)
         let container = container
         let weeklyGoal = scope.defaults.integer(forKey: AppConstants.weeklyGoalDefaultsKey)
-        var weather: [HourlyWeather] = []
-        if planned.contains(where: { $0.day == day.iso }), let coordinate = PlannedWeather.lastRunStart(context: container.mainContext) {
-            weather = await PlannedWeather.forecast(day: day, coordinate: coordinate)
-        }
-        let forecast = weather
         let events = WatchCalendar.upcoming(now: .now)
         var status: String?
         if let client = garminAccount.client {
@@ -559,7 +554,7 @@ import WorkoutAnalysis
         readiness.face = await Task.detached(priority: .utility) {
             WatchFaceBuilder.face(
                 context: ModelContext(container), summary: summary, today: day, planned: planned, weeklyGoalKm: weeklyGoal,
-                weather: forecast, events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run, sendsDoneKm: sendsDoneKm, layout: layout, badge: badge
+                events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run, sendsDoneKm: sendsDoneKm, layout: layout, badge: badge
             )
         }.value
         guard readiness.score != nil || readiness.face != nil else { return }

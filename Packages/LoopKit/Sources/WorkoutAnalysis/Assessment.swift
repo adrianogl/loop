@@ -9,13 +9,12 @@ public func assess(_ blocks: [WorkoutBlock], context: AssessmentContext) -> Work
         + goodRecovery(blocks)
         + blockOffTarget(blocks, day: dayFacts(context.day)).filter { !forgiven.contains($0.blockOrdinal ?? -1) }
         + stepIncomplete(blocks, context: context)
-        + paceFade(blocks, kilometers: context.kilometers, weather: context.weather, day: dayFacts(context.day))
+        + paceFade(blocks, kilometers: context.kilometers, day: dayFacts(context.day))
         + (context.course == nil ? elevationPace(blocks, kilometers: context.kilometers) : courseDescentFaster(blocks, adjustment: context.course))
-        + weatherSlower(blocks, weather: context.weather)
         + windAgainst(blocks, kilometers: context.kilometers, weather: context.weather)
-        + cardiacDrift(blocks, kilometers: context.kilometers, weather: context.weather, day: dayFacts(context.day))
+        + cardiacDrift(blocks, kilometers: context.kilometers, day: dayFacts(context.day))
         + runFormFade(blocks, samples: context.samples)
-        + zoneAboveTarget(blocks, weather: context.weather)
+        + zoneAboveTarget(blocks)
         + hardOnLowReadiness(blocks, readiness: context.readinessScore)
         + highAcuteChronic(context.acuteChronic)
     return WorkoutAssessment(
@@ -51,7 +50,7 @@ private func steadyPace(_ blocks: [WorkoutBlock], kilometers: BlockKilometers) -
     }
 }
 
-private func paceFade(_ blocks: [WorkoutBlock], kilometers: BlockKilometers, weather: WeatherEffect?, day: [String: Double]) -> [Finding] {
+private func paceFade(_ blocks: [WorkoutBlock], kilometers: BlockKilometers, day: [String: Double]) -> [Finding] {
     eligibleForLapRules(blocks, kilometers: kilometers).compactMap { position, laps in
         let paces = laps.map(levelPace)
         guard let last = paces.last, let lastLap = laps.last else { return nil }
@@ -67,9 +66,6 @@ private func paceFade(_ blocks: [WorkoutBlock], kilometers: BlockKilometers, wea
             facts[FindingFact.flatAdjusted] = 1
             facts[FindingFact.pace] = pace(lastLap)
             facts[FindingFact.lastClimb] = lastLap.climb ?? 0
-        }
-        if let weather, weather.isHeat, weather.paceFactor >= RunWeatherConstants.fadeHeatFactor {
-            facts.merge(weatherFacts(weather)) { current, _ in current }
         }
         facts.merge(day) { current, _ in current }
         return Finding(group: .negative, kind: .paceFade, blockOrdinal: position, facts: facts)
@@ -130,9 +126,8 @@ private func levelPace(_ lap: LapSummary) -> Double {
     flatPace(lap) ?? pace(lap)
 }
 
-private func cardiacDrift(_ blocks: [WorkoutBlock], kilometers: BlockKilometers, weather: WeatherEffect?, day: [String: Double]) -> [Finding] {
-    let expected = weather.map { $0.isHeat && $0.paceFactor >= RunWeatherConstants.driftHeatFactor } ?? false
-    return eligibleForLapRules(blocks, kilometers: kilometers).compactMap { position, laps in
+private func cardiacDrift(_ blocks: [WorkoutBlock], kilometers: BlockKilometers, day: [String: Double]) -> [Finding] {
+    eligibleForLapRules(blocks, kilometers: kilometers).compactMap { position, laps in
         let third = max(1, laps.count / 3)
         let first = Array(laps.prefix(third))
         let final = Array(laps.suffix(third))
@@ -145,8 +140,8 @@ private func cardiacDrift(_ blocks: [WorkoutBlock], kilometers: BlockKilometers,
             FindingFact.fromHR: fromHR,
             FindingFact.toHR: toHR,
         ]
-        if expected, let weather { facts.merge(weatherFacts(weather)) { current, _ in current } } else { facts.merge(day) { current, _ in current } }
-        return Finding(group: expected ? .positive : .attention, kind: .cardiacDrift, blockOrdinal: position, facts: facts)
+        facts.merge(day) { current, _ in current }
+        return Finding(group: .attention, kind: .cardiacDrift, blockOrdinal: position, facts: facts)
     }
 }
 
@@ -269,41 +264,14 @@ private func pauseFacts(_ continuity: RunContinuity?) -> [String: Double] {
     ]
 }
 
-private func zoneAboveTarget(_ blocks: [WorkoutBlock], weather: WeatherEffect?) -> [Finding] {
-    let hot = weather.map { $0.isHeat && $0.paceFactor >= RunWeatherConstants.zoneHeatFactor } ?? false
-    let limit = AnalysisConstants.easyBlockZoneLimit + (hot ? 1 : 0)
-    return blocks.enumerated().compactMap { position, block in
-        guard block.kind == .warmup || block.kind == .cooldown, let zone = block.dominantZone, zone >= limit else { return nil }
+private func zoneAboveTarget(_ blocks: [WorkoutBlock]) -> [Finding] {
+    blocks.enumerated().compactMap { position, block in
+        guard block.kind == .warmup || block.kind == .cooldown, let zone = block.dominantZone, zone >= AnalysisConstants.easyBlockZoneLimit else { return nil }
         var facts = [FindingFact.zone: Double(zone)]
         facts[FindingFact.speed] = block.avgSpeed
         facts[FindingFact.heartRate] = block.avgHeartRate.map(Double.init)
         return Finding(group: .attention, kind: .zoneAboveTarget, blockOrdinal: position, facts: facts)
     }
-}
-
-private func weatherSlower(_ blocks: [WorkoutBlock], weather: WeatherEffect?) -> [Finding] {
-    let rescued = blocks.filter { $0.weatherRescued == true && $0.seconds > 0 && $0.distance > 0 }
-    guard let weather, weather.paceFactor > 0, !rescued.isEmpty else { return [] }
-    let seconds = rescued.reduce(0) { $0 + $1.seconds }
-    let kilometers = rescued.reduce(0) { $0 + $1.distance } / AnalysisConstants.metersPerKilometer
-    let pace = seconds / kilometers
-    var facts = weatherFacts(weather)
-    facts[FindingFact.pace] = pace
-    facts[FindingFact.mildPace] = WeatherAdjustment.mildPace(pace, effect: weather)
-    facts[FindingFact.count] = Double(rescued.count)
-    return [Finding(group: .positive, kind: .weatherSlower, blockOrdinal: nil, facts: facts)]
-}
-
-func weatherFacts(_ weather: WeatherEffect) -> [String: Double] {
-    var facts = [
-        FindingFact.temperature: weather.weather.temperature,
-        FindingFact.weatherFactor: weather.paceFactor,
-    ]
-    facts[FindingFact.dewPoint] = weather.weather.dewPoint
-    if weather.isCold { facts[FindingFact.cold] = 1 }
-    if weather.isSunny { facts[FindingFact.sunny] = 1 }
-    if weather.adaptation > 0 { facts[FindingFact.hotSessions] = Double(weather.hotSessions) }
-    return facts
 }
 
 private func hardOnLowReadiness(_ blocks: [WorkoutBlock], readiness: Int?) -> [Finding] {

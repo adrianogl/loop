@@ -40,7 +40,6 @@ import LoopCore
     @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored private let signalNotifier: TrainerSignalNotifier
     @ObservationIgnored private let changeNotifier: TrainerChangeNotifier
-    @ObservationIgnored private let heatNotifier: LongHeatNotifier
     @ObservationIgnored let watchPendingNotifier: WatchPendingNotifier
     @ObservationIgnored var hasGarminAccount: @MainActor () -> Bool = { false }
     @ObservationIgnored let strengthPlanStore: StrengthPlanStore
@@ -56,7 +55,6 @@ import LoopCore
     @ObservationIgnored private var weekCache: (key: TrainerWeekSnapshotKey, value: TrainerWeekSnapshot)?
     @ObservationIgnored private let historyCache = TrainerHistoryCache()
     @ObservationIgnored private var noticeTask: Task<Void, Never>?
-    @ObservationIgnored private var heatChecked: (day: Day, workout: TrainerWorkout?)?
     @ObservationIgnored var onChange: @MainActor () -> Void = {}
     @ObservationIgnored var onPlanChangeEmail: @MainActor () -> Void = {}
     @ObservationIgnored let planChangeEmails: PlanChangeEmailStore?
@@ -64,7 +62,7 @@ import LoopCore
     init(
         container: ModelContainer, store: TrainerStore = TrainerStore(), today: @escaping @Sendable () -> Day = { Day.today() },
         defaults: UserDefaults = AccountScope.current.defaults, signalNotifier: TrainerSignalNotifier? = nil,
-        changeNotifier: TrainerChangeNotifier? = nil, heatNotifier: LongHeatNotifier = LongHeatNotifier(),
+        changeNotifier: TrainerChangeNotifier? = nil,
         watchPendingNotifier: WatchPendingNotifier = WatchPendingNotifier(),
         strengthPlanStore: StrengthPlanStore = StrengthPlanStore(), courseLibraryStore: CourseLibraryStore = CourseLibraryStore(),
         claudeStore: ClaudeStrengthStore = ClaudeStrengthStore(),
@@ -85,7 +83,6 @@ import LoopCore
         self.defaults = defaults
         self.signalNotifier = signalNotifier ?? TrainerSignalNotifier(defaults: defaults)
         self.changeNotifier = changeNotifier ?? TrainerChangeNotifier(defaults: defaults)
-        self.heatNotifier = heatNotifier
         self.watchPendingNotifier = watchPendingNotifier
         self.dismissedMigrationPlanId = defaults.string(forKey: StrengthPlanUIConstants.migrationDismissedKey)
         self.seenVersion = store.seenVersion
@@ -542,6 +539,7 @@ import LoopCore
         retitleWorkouts()
         migrateStrength()
         migrateStrengthPlan()
+        await dropHeatLeftovers()
         await dropOutAndBack()
         let before = plan
         let created = applyPending()
@@ -551,7 +549,14 @@ import LoopCore
             await notifyChanges(from: before, versions: created)
         }
         await checkStrengthPlanEnd()
-        await refreshNotices(force: true)
+        await refreshNotices()
+    }
+
+    private func dropHeatLeftovers() async {
+        defaults.removeObject(forKey: TrainerConstants.removedIncludedHeatDefaultsKey)
+        for id in await planEndScheduler.pending() where id.hasPrefix(TrainerConstants.removedLongHeatNoticePrefix) {
+            await planEndScheduler.cancel(id: id)
+        }
     }
 
     private func dropOutAndBack() async {
@@ -605,7 +610,7 @@ import LoopCore
     func autoAdjust() async -> [TrainerVersion] {
         reloadFromStore()
         guard plan != nil else {
-            await refreshNotices(force: true)
+            await refreshNotices()
             return []
         }
         let loaded = await loadHistory()
@@ -624,7 +629,7 @@ import LoopCore
             await notifyChanges(from: before, versions: created)
         }
         await checkStrengthPlanEnd()
-        await refreshNotices(force: true)
+        await refreshNotices()
         return created
     }
 
@@ -671,12 +676,6 @@ import LoopCore
         persist(TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: .longModeChanged))
         recordPlanChange(from: current, kind: .manualEdit)
         markSeen()
-    }
-
-    func forecast(for day: Day) async -> [HourlyWeather] {
-        guard day >= currentDay, currentDay.days(until: day) <= PlannedExtrasConstants.forecastDaysAhead,
-              let coordinate = PlannedWeather.lastRunStart(context: container.mainContext) else { return [] }
-        return await PlannedWeather.forecast(day: day, coordinate: coordinate)
     }
 
     func previewLightWeekStarts() -> [Day] {
@@ -988,24 +987,6 @@ import LoopCore
         await signalNotifier.notify(created, plan: plan)
     }
 
-    func checkLongHeat() async {
-        let tomorrow = currentDay.adding(days: 1)
-        guard isActive, let workout = plan?.workouts.first(where: { $0.day == tomorrow }), workout.kind == .long else {
-            await heatNotifier.update(longDay: tomorrow, heat: nil)
-            return
-        }
-        guard heatNotifier.deliveryDate != nil else { return }
-        let weather = await forecast(for: tomorrow)
-        guard !Task.isCancelled else { return }
-        let recent = TodayModel.recentRuns(context: container.mainContext)
-        let noon = Calendar.current.date(from: DateComponents(year: tomorrow.year, month: tomorrow.month, day: tomorrow.day, hour: 12)) ?? .now
-        let usual = UsualHour.hour(for: noon, long: true, runs: UsualHourText.usualRuns(recent), now: .now, calendar: .current)
-        let heat = TrainerHeatDayBuilder.make(
-            weather: weather, longPace: plan?.paces.long, usualHour: usual, hotSessions: ActivityRecord.hotSessions(before: .now, among: recent)
-        )
-        await heatNotifier.update(longDay: tomorrow, heat: heat)
-    }
-
     func scheduleNoticeRefresh() {
         noticeTask?.cancel()
         noticeTask = Task { [weak self] in
@@ -1018,14 +999,7 @@ import LoopCore
         await noticeTask?.value
     }
 
-    func refreshNotices(force: Bool = false) async {
-        let tomorrow = currentDay.adding(days: 1)
-        let workouts = isActive ? plan?.workouts ?? [] : []
-        let tomorrowWorkout = workouts.first { $0.day == tomorrow }
-        if force || heatChecked?.day != tomorrow || heatChecked?.workout != tomorrowWorkout {
-            await checkLongHeat()
-            if !Task.isCancelled { heatChecked = (tomorrow, tomorrowWorkout) }
-        }
+    func refreshNotices() async {
         await checkWatchPending()
         await refreshChangeWatch()
     }
