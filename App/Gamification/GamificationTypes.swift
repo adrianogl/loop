@@ -10,6 +10,7 @@ struct GamificationSnapshot: Equatable {
     let ledger: [PlanStreakWeek]
     let board: PlanBadgeBoard?
     let challenge: PhaseChallenge?
+    let challengeWeeks: [PhaseChallengeWeek]
 
     var currentWeek: PlanWeekResult? { weeks.first { !$0.isClosed } }
 

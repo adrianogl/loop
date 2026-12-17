@@ -20,6 +20,79 @@ enum GamificationText {
     static let whyLabel = "Por que este"
     static let thisWeekLabel = "Esta semana"
     static let badgeNoticeTitle = "Selo novo"
+    static let challengesTitle = "Desafios"
+    static let challengesThisWeek = "Esta semana"
+    static let challengesPrevious = "Semanas anteriores"
+    static let challengesKinds = "Os três desafios"
+    static let challengesKindsIntro = "O treinador escolhe um por semana, olhando as últimas 4 semanas. Não pede treino a mais: só os que já estão no plano."
+    static let challengesSeeAll = "Ver todos"
+    static let challengesSeeAllLong = "Ver todos os desafios"
+    static let challengesNone = "Nenhum desafio esta semana."
+    static let challengesHistoryEmptyTitle = "Sem semanas fechadas"
+    static let challengesHistoryEmpty = "O histórico começa nesta semana. Cada semana com desafio entra aqui quando fecha, no domingo."
+    static let challengeDone = "Feito"
+    static let challengeMissed = "Não feito"
+
+    static func thisWeekChallengeLabel(_ challenge: PhaseChallenge) -> String {
+        "\(thisWeekLabel) · \(daysLeft(challenge.daysLeft))"
+    }
+
+    static func daysLeft(_ days: Int) -> String {
+        days == 1 ? "1 dia" : "\(days) dias"
+    }
+
+    static func tally(_ tally: PhaseChallengeTally) -> String {
+        "\(tally.done) \(doneCaption(tally.done)) · \(tally.missed) \(missedCaption(tally.missed)) · \(tally.streak) \(streakCaption(tally.streak))"
+    }
+
+    static func doneCaption(_ count: Int) -> String {
+        count == 1 ? "feito" : "feitos"
+    }
+
+    static func missedCaption(_ count: Int) -> String {
+        count == 1 ? "não feito" : "não feitos"
+    }
+
+    static func streakCaption(_ count: Int) -> String {
+        count == 1 ? "seguido" : "seguidos"
+    }
+
+    static func challengesHeader(phase: TrainerPhase, weekIndex: Int?, weekCount: Int) -> String {
+        let name = phaseName(phase)
+        let title = name.prefix(1).uppercased() + name.dropFirst()
+        return TrainerText.weekProgress(index: weekIndex, total: weekCount).map { "\(title) · \($0)" } ?? title
+    }
+
+    static func challengeShortGoal(_ week: PhaseChallengeWeek) -> String {
+        let count = week.ticks.count
+        switch week.kind {
+        case .easyHeartRate: return count == 1 ? "1 rodagem em Z2" : "\(count) rodagens em Z2"
+        case .qualityOnTarget: return count == 1 ? "Treino forte com os tiros no alvo" : "\(count) treinos fortes com os tiros no alvo"
+        case .longComplete: return "Longão inteiro"
+        }
+    }
+
+    static func challengeWeekLine(_ week: PhaseChallengeWeek) -> String {
+        var parts = [TrainerText.weekTitle(index: week.weekIndex, start: week.weekStart), phaseName(week.phase)]
+        if !week.isDone { parts.append("\(week.doneCount) de \(week.ticks.count)") }
+        return parts.joined(separator: " · ")
+    }
+
+    static func challengeName(_ kind: PhaseChallengeKind) -> String {
+        switch kind {
+        case .easyHeartRate: "Rodagens em Z2"
+        case .qualityOnTarget: "Tiros no alvo"
+        case .longComplete: "Longão inteiro"
+        }
+    }
+
+    static func challengeSummary(_ kind: PhaseChallengeKind) -> String {
+        switch kind {
+        case .easyHeartRate: "Todas as rodagens da semana com a FC média até o teto da Z2. Entra quando rodagens passaram da Z2."
+        case .qualityOnTarget: "Os treinos fortes da semana com todos os tiros dentro do pace prescrito. Entra quando tiros saíram do pace."
+        case .longComplete: "Pelo menos 90% do longão, sem pausas além das planejadas. Entra quando longões ficaram curtos ou com pausa."
+        }
+    }
 
     static func streakTitle(_ weeks: Int) -> String {
         weeks == 1 ? "1 semana no plano" : "\(weeks) semanas no plano"
@@ -79,8 +152,7 @@ enum GamificationText {
     }
 
     static func challengeLabel(_ challenge: PhaseChallenge) -> String {
-        let days = challenge.daysLeft == 1 ? "1 dia" : "\(challenge.daysLeft) dias"
-        return "\(challengeTitle(challenge.phase)) · \(days)"
+        "\(challengeTitle(challenge.phase)) · \(daysLeft(challenge.daysLeft))"
     }
 
     static func challengeGoal(_ challenge: PhaseChallenge) -> String {

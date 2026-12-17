@@ -40,6 +40,20 @@ struct GamificationStore: @unchecked Sendable {
         defaults.set(keys.sorted(), forKey: C.challengesDefaultsKey)
     }
 
+    func challengeWeeks() -> [PhaseChallengeWeek] {
+        let decoder = JSONDecoder()
+        let items = strings(C.challengeWeeksDefaultsKey).compactMap { $0.data(using: .utf8).flatMap { try? decoder.decode(PhaseChallengeWeek.self, from: $0) } }
+        return PhaseChallengeHistory.merged(items)
+    }
+
+    func saveChallengeWeeks(_ weeks: [PhaseChallengeWeek]) {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        let values = weeks.compactMap { (try? encoder.encode($0)).flatMap { String(data: $0, encoding: .utf8) } }
+        guard values != strings(C.challengeWeeksDefaultsKey) else { return }
+        defaults.set(values, forKey: C.challengeWeeksDefaultsKey)
+    }
+
     func analyses() -> [PlanRunAnalysis] {
         PlanRunAnalyses.decoded(strings(C.analysesDefaultsKey))
     }

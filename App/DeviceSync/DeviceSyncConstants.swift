@@ -46,6 +46,7 @@ enum DeviceSyncConstants {
         GamificationConstants.challengesDefaultsKey,
         GamificationConstants.analysesDefaultsKey,
         GamificationConstants.ceilingsDefaultsKey,
+        GamificationConstants.challengeWeeksDefaultsKey,
     ] + NotificationPreferencesConstants.syncedKeys
     static let unionKeys: Set<String> = [
         WorkoutNoticeConstants.notifiedKey,
@@ -56,6 +57,7 @@ enum DeviceSyncConstants {
         GamificationConstants.challengesDefaultsKey,
         GamificationConstants.analysesDefaultsKey,
         GamificationConstants.ceilingsDefaultsKey,
+        GamificationConstants.challengeWeeksDefaultsKey,
     ]
     static let watchTokenId = "watchToken"
     static let mfitTokenId = "mfitToken"

@@ -52,6 +52,49 @@ import WorkoutAnalysis
         #expect(DeviceSyncConstants.trackedKeys.contains(GamificationConstants.ceilingsDefaultsKey))
     }
 
+    @Test func storeKeepsChallengeWeeksAsAUnionList() {
+        let store = GamificationStore(defaults: defaults())
+        let ticks = [PhaseChallengeTick(day: monday, state: .done, heartRate: 148, activityId: 1)]
+        let open = PhaseChallengeWeek(
+            key: "k", weekStart: monday, weekIndex: 4, phase: .base, kind: .easyHeartRate, heartRateCeiling: 150,
+            evidence: PhaseChallengeEvidence(flagged: 2, total: 3), ticks: ticks, isClosed: false, recordedAt: Date(timeIntervalSince1970: 1_800_000_000)
+        )
+        let closed = PhaseChallengeWeek(
+            key: "k", weekStart: monday, weekIndex: 4, phase: .base, kind: .easyHeartRate, heartRateCeiling: 150,
+            evidence: open.evidence, ticks: ticks, isClosed: true, recordedAt: open.recordedAt
+        )
+
+        let other = GamificationStore(defaults: defaults())
+        store.saveChallengeWeeks([open])
+        other.saveChallengeWeeks([closed])
+        let key = GamificationConstants.challengeWeeksDefaultsKey
+        store.defaults.set((store.defaults.stringArray(forKey: key) ?? []) + (other.defaults.stringArray(forKey: key) ?? []), forKey: key)
+
+        #expect(store.challengeWeeks() == [closed])
+        #expect(store.defaults.stringArray(forKey: key)?.count == 2)
+        store.saveChallengeWeeks(store.challengeWeeks())
+        #expect(store.defaults.stringArray(forKey: key)?.count == 1)
+        #expect(DeviceSyncConstants.unionKeys.contains(GamificationConstants.challengeWeeksDefaultsKey))
+        #expect(DeviceSyncConstants.trackedKeys.contains(GamificationConstants.challengeWeeksDefaultsKey))
+    }
+
+    @Test func challengeHistoryTexts() {
+        let ticks = [
+            PhaseChallengeTick(day: monday, state: .done, heartRate: nil, activityId: 1),
+            PhaseChallengeTick(day: monday.adding(days: 3), state: .failed, heartRate: nil, activityId: nil),
+        ]
+        let week = PhaseChallengeWeek(
+            key: "k", weekStart: monday, weekIndex: 3, phase: .base, kind: .qualityOnTarget, heartRateCeiling: nil,
+            evidence: PhaseChallengeEvidence(flagged: 3, total: 4), ticks: ticks, isClosed: true, recordedAt: .now
+        )
+
+        #expect(GamificationText.tally(PhaseChallengeTally(done: 3, missed: 1, streak: 2)) == "3 feitos · 1 não feito · 2 seguidos")
+        #expect(GamificationText.tally(PhaseChallengeTally(done: 1, missed: 0, streak: 1)) == "1 feito · 0 não feitos · 1 seguido")
+        #expect(GamificationText.challengesHeader(phase: .build, weekIndex: 5, weekCount: 18) == "Construção · semana 5 de 18")
+        #expect(GamificationText.challengeShortGoal(week) == "2 treinos fortes com os tiros no alvo")
+        #expect(GamificationText.challengeWeekLine(week) == "Semana 3 · 30 nov a 6 dez · base · 1 de 2")
+    }
+
     @Test func streakDetailSaysWhatIsMissing() {
         #expect(GamificationText.streakTitle(6) == "6 semanas no plano")
         #expect(GamificationText.streakTitle(1) == "1 semana no plano")

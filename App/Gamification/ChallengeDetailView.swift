@@ -3,7 +3,10 @@ import SwiftUI
 
 struct ChallengeDetailView: View {
     let challenge: PhaseChallenge
+    var weekLabel = GamificationText.thisWeekLabel
+    var allLinkTally: PhaseChallengeTally?
 
+    private typealias C = GamificationConstants
     private typealias T = GamificationText
 
     var body: some View {
@@ -19,12 +22,13 @@ struct ChallengeDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .brandCard()
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    DSCardLabel(T.thisWeekLabel)
+                    DSCardLabel(weekLabel)
                     ChallengeTicks(challenge: challenge)
                     Text(T.challengeRule(challenge.kind)).font(.footnote).foregroundStyle(BrandColors.dim)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .brandCard()
+                if let allLinkTally { allLink(allLinkTally) }
             }
             .padding(.horizontal, BrandConstants.screenPadding)
             .padding(.top, 8)
@@ -33,5 +37,26 @@ struct ChallengeDetailView: View {
         .background(BrandBackground())
         .navigationTitle(T.challengeTitle(challenge.phase))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func allLink(_ tally: PhaseChallengeTally) -> some View {
+        NavigationLink {
+            ChallengesPage()
+        } label: {
+            HStack(spacing: DSSpacing.s3) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T.challengesSeeAllLong).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
+                    Text(T.tally(tally)).font(.caption).foregroundStyle(BrandColors.dim)
+                }
+                Spacer(minLength: DSSpacing.s2)
+                CardLinkChevron()
+            }
+            .brandCard()
+            .overlay(
+                RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous)
+                    .strokeBorder(BrandColors.accent.opacity(C.challengeAllLinkBorderOpacity), lineWidth: 1)
+            )
+        }
+        .buttonStyle(.cardLink)
     }
 }

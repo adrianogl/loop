@@ -362,7 +362,7 @@ O e-mail da semana leva a análise da semana fechada em até quatro seções, mo
 
 Premia seguir o plano. Km além do planejado, dias seguidos correndo e ritmo absoluto não contam em nada. Tudo é calculado no pacote; o app só monta as telas.
 
-Arquivos: `Insights/PlanStreak*.swift`, `Insights/PlanBadges*.swift`, `Insights/PhaseChallenge*.swift` e `Insights/PhaseChallenges.swift`. Telas em `App/Gamification/`. Testes: `InsightsTests/PlanStreakTests.swift`, `InsightsTests/PlanBadgesTests.swift`, `InsightsTests/PhaseChallengesTests.swift`.
+Arquivos: `Insights/PlanStreak*.swift`, `Insights/PlanBadges*.swift`, `Insights/PhaseChallenge*.swift` e `Insights/PhaseChallenges.swift`. Telas em `App/Gamification/`. Testes: `InsightsTests/PlanStreakTests.swift`, `InsightsTests/PlanBadgesTests.swift`, `InsightsTests/PhaseChallengesTests.swift`, `InsightsTests/PhaseChallengeHistoryTests.swift`.
 
 A semana aqui é a do plano (segunda a domingo, `TrainerWeek.start`), a mesma do motor. Na tela da semana, que segue a opção de primeiro dia em Ajustes, a nota mostrada é a da semana do plano que contém a semana exibida (`week(displayedFrom:)`).
 
@@ -434,6 +434,18 @@ Um por vez, só com plano ativo, e sempre sobre treinos que já estão no plano:
 | Longão inteiro | longões do plano que não fecharam (abaixo de 90%, com pausa ou, em blocos, com queda) | o longão da semana fechado |
 
 Escolha: o erro com mais ocorrências (empate: maior proporção) entre os tipos que têm treino planejado na fase. Sem erro, sem desafio. A semana fecha no domingo e não acumula. Quando uma semana fechada tem todas as marcas, o desafio está cumprido e o próximo é escolhido com as 4 semanas antes da semana seguinte, sem repetir os cumpridos na fase. Ao mudar de fase, recomeça. Os cumpridos ficam salvos por conta (`gamification.challenges`). O desafio da fase atual sai sempre do histórico, refazendo as semanas fechadas da fase a cada abertura; a lista salva não entra nessa conta, então todos os aparelhos chegam ao mesmo desafio.
+
+Cada semana com desafio vira um registro por conta (`gamification.challengeWeeks`, `PhaseChallengeHistory`): início da semana do plano, número da semana no plano, fase, tipo, teto da Z2 quando houver, o motivo da escolha e as marcas. Enquanto a semana corre, o registro acompanha o desafio atual e só é regravado quando algo muda. Quando a semana do plano termina (segunda a domingo, a mesma semana do desafio, independente do primeiro dia da semana escolhido em Mais › Semana), as marcas são refeitas com o domingo como último dia: marca sem corrida vira não feita. Uma corrida que chega atrasada ainda conta por 7 dias depois do domingo; depois disso o registro não muda mais. Marca feita nunca volta a não feita, nem quando o aparelho ainda não baixou a corrida. Semana aberta que sai do plano (plano novo ou apagado) é descartada: não fecha e não conta. Semana sem marcas (nenhum treino do tipo planejado) não é gravada nem contada.
+
+| Contagem | Regra |
+| --- | --- |
+| Feitos | semanas fechadas com todas as marcas |
+| Não feitos | semanas fechadas com alguma marca não feita, mostradas com "feitas de total" |
+| Seguidos | semanas fechadas com desafio feito, contadas a partir da mais recente até a primeira não feita; semana sem desafio não interrompe |
+
+A semana atual não entra na contagem. O histórico começa na primeira semana registrada: semanas antes disso não são refeitas a partir do plano, porque o desafio de cada uma dependia do histórico da época. A lista sincroniza pela união, como o resto da gamificação. Com duas cópias da mesma semana, vale a fechada e, marca a marca, o melhor resultado (feita, depois não feita, depois pendente), independente de qual aparelho gravou por último; assim os aparelhos chegam à mesma lista. Sem plano, o app só compacta a lista recebida.
+
+Telas: Evolução › Conquistas tem a seção Desafios, com o desafio da semana e o placar; a página Desafios mostra o placar, a semana atual, as semanas anteriores (cada uma abre o detalhe daquela semana) e os três tipos de desafio; o detalhe do desafio aberto pelo Hoje termina com o atalho para a página.
 
 ## Apple Watch e métricas por relógio
 
