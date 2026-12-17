@@ -1,11 +1,25 @@
 {
-  "versao": "1.100.0",
-  "build": 159,
-  "versao_app": "1.100.0",
+  "versao": "1.100.1",
+  "build": 160,
+  "versao_app": "1.100.1",
   "notas": [
-    "Leva a página de prontidão para o padrão das páginas de detalhe"
+    "Espera o primeiro sync completo antes de ajustar o plano"
   ],
   "historico": [
+    {
+      "versao": "1.100.1",
+      "notas": [
+        "Espera o primeiro sync completo antes de ajustar o plano"
+      ],
+      "novidades": [
+        {
+          "titulo": "Plano estável ao entrar em outro aparelho",
+          "detalhe": "Ao entrar num aparelho novo, o plano só se ajusta depois que todas as corridas chegam do Garmin. Antes, um longão feito podia contar como pulado.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-17"
+    },
     {
       "versao": "1.100.0",
       "notas": [
@@ -145,27 +159,13 @@
         }
       ],
       "data": "2026-12-14"
-    },
-    {
-      "versao": "1.95.1",
-      "notas": [
-        "Explica o motivo de cada dia no refazer fechamento"
-      ],
-      "novidades": [
-        {
-          "titulo": "Motivo certo no refazer fechamento",
-          "detalhe": "Quando o refazer tira a trava do longão ou volta o VO2 e o limiar ao formato normal, cada dia diz o motivo, em vez de \"o esqueleto da semana mudou\".",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-13"
     }
   ],
   "novidades": [
     {
-      "titulo": "Prontidão no padrão das outras páginas",
-      "detalhe": "A página abre com a data e o título, os números da noite em grade e a nota no mesmo anel do Hoje. A explicação da conta fica recolhida.",
-      "onde": "hoje/prontidao"
+      "titulo": "Plano estável ao entrar em outro aparelho",
+      "detalhe": "Ao entrar num aparelho novo, o plano só se ajusta depois que todas as corridas chegam do Garmin. Antes, um longão feito podia contar como pulado.",
+      "onde": "treinos"
     }
   ],
   "loop": {
