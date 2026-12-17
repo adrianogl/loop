@@ -1,12 +1,25 @@
 {
-  "versao": "1.98.2",
-  "build": 157,
-  "versao_app": "1.98.2",
+  "versao": "1.99.0",
+  "build": 158,
+  "versao_app": "1.99.0",
   "notas": [
-    "Ajusta o texto das zonas para 4,5:1 sobre o chip",
-    "Espera o mapa de travessias antes de fechar a semana e limpa o cache antigo"
+    "Remove o ajuste de pace pela temperatura"
   ],
   "historico": [
+    {
+      "versao": "1.99.0",
+      "notas": [
+        "Remove o ajuste de pace pela temperatura"
+      ],
+      "novidades": [
+        {
+          "titulo": "Treinos sem ajuste pelo calor",
+          "detalhe": "A nota, o planejamento e a prova não descontam mais calor nem frio. O clima aparece só como informação; o vento continua contando.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-16"
+    },
     {
       "versao": "1.98.2",
       "notas": [
@@ -146,29 +159,12 @@
         }
       ],
       "data": "2026-12-13"
-    },
-    {
-      "versao": "1.94.2",
-      "notas": [
-        "Mostra os passos de cada bloco do longão"
-      ],
-      "novidades": [
-        {
-          "titulo": "Longão com os passos certos na tela",
-          "detalhe": "O longão em blocos mostra o 2 km e o 1 km de cada bloco com o ritmo de cada um, como vai ao relógio. O longão com final forte ou progressivo mostra o final na linha do dia.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-13"
     }
   ],
   "novidades": [
     {
-      "titulo": "Ajusta o texto das zonas para 4,5:1 sobre o chip"
-    },
-    {
-      "titulo": "Pausas no fechamento da semana",
-      "detalhe": "Antes de fechar a semana, o app espera até 20 s pelo mapa de semáforos e faixas, para uma parada num cruzamento não contar como pausa no fechamento. O mapa guardado no aparelho fica só com as áreas das corridas recentes.",
+      "titulo": "Treinos sem ajuste pelo calor",
+      "detalhe": "A nota, o planejamento e a prova não descontam mais calor nem frio. O clima aparece só como informação; o vento continua contando.",
       "onde": "treinos"
     }
   ],
