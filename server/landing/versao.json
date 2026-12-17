@@ -1,11 +1,25 @@
 {
-  "versao": "1.99.0",
-  "build": 158,
-  "versao_app": "1.99.0",
+  "versao": "1.100.0",
+  "build": 159,
+  "versao_app": "1.100.0",
   "notas": [
-    "Remove o ajuste de pace pela temperatura"
+    "Leva a página de prontidão para o padrão das páginas de detalhe"
   ],
   "historico": [
+    {
+      "versao": "1.100.0",
+      "notas": [
+        "Leva a página de prontidão para o padrão das páginas de detalhe"
+      ],
+      "novidades": [
+        {
+          "titulo": "Prontidão no padrão das outras páginas",
+          "detalhe": "A página abre com a data e o título, os números da noite em grade e a nota no mesmo anel do Hoje. A explicação da conta fica recolhida.",
+          "onde": "hoje/prontidao"
+        }
+      ],
+      "data": "2026-12-16"
+    },
     {
       "versao": "1.99.0",
       "notas": [
@@ -145,27 +159,13 @@
         }
       ],
       "data": "2026-12-13"
-    },
-    {
-      "versao": "1.95.0",
-      "notas": [
-        "Motivo e escolha por dia no refazer fechamento"
-      ],
-      "novidades": [
-        {
-          "titulo": "Refazer fechamento dia a dia",
-          "detalhe": "A proposta mostra o motivo de cada mudança, e você escolhe em cada dia se aceita o treino novo ou mantém o atual. As travas do fechamento valem do mesmo jeito.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-13"
     }
   ],
   "novidades": [
     {
-      "titulo": "Treinos sem ajuste pelo calor",
-      "detalhe": "A nota, o planejamento e a prova não descontam mais calor nem frio. O clima aparece só como informação; o vento continua contando.",
-      "onde": "treinos"
+      "titulo": "Prontidão no padrão das outras páginas",
+      "detalhe": "A página abre com a data e o título, os números da noite em grade e a nota no mesmo anel do Hoje. A explicação da conta fica recolhida.",
+      "onde": "hoje/prontidao"
     }
   ],
   "loop": {
