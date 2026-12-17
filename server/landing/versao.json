@@ -1,11 +1,25 @@
 {
-  "versao": "1.100.1",
-  "build": 160,
-  "versao_app": "1.100.1",
+  "versao": "1.100.2",
+  "build": 161,
+  "versao_app": "1.100.2",
   "notas": [
-    "Espera o primeiro sync completo antes de ajustar o plano"
+    "Rodagem com strides não conta como VO2"
   ],
   "historico": [
+    {
+      "versao": "1.100.2",
+      "notas": [
+        "Rodagem com strides não conta como VO2"
+      ],
+      "novidades": [
+        {
+          "titulo": "Rodagem com tiros curtos continua rodagem",
+          "detalhe": "Os 6 × 100 m no fim da rodagem não contam mais como VO2, e o treino forte da semana só aparece como feito quando a corrida tem o trabalho dele.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-17"
+    },
     {
       "versao": "1.100.1",
       "notas": [
@@ -145,26 +159,12 @@
         }
       ],
       "data": "2026-12-14"
-    },
-    {
-      "versao": "1.96.0",
-      "notas": [
-        "Ajusta o plano pela tendência e sobe o ritmo da qualidade"
-      ],
-      "novidades": [
-        {
-          "titulo": "Plano que reage a tendências",
-          "detalhe": "Um treino ruim sozinho não reduz mais a semana seguinte: o corte vem com duas falhas seguidas ou com sinais de cansaço. Limiar e VO2 ficam 3 s/km mais rápidos depois de duas sessões seguidas na metade rápida da faixa.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-14"
     }
   ],
   "novidades": [
     {
-      "titulo": "Plano estável ao entrar em outro aparelho",
-      "detalhe": "Ao entrar num aparelho novo, o plano só se ajusta depois que todas as corridas chegam do Garmin. Antes, um longão feito podia contar como pulado.",
+      "titulo": "Rodagem com tiros curtos continua rodagem",
+      "detalhe": "Os 6 × 100 m no fim da rodagem não contam mais como VO2, e o treino forte da semana só aparece como feito quando a corrida tem o trabalho dele.",
       "onde": "treinos"
     }
   ],
