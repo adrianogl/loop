@@ -9,7 +9,8 @@ public func classifyRun(_ record: ActivityRecord, longGoalKm: Double?, raceGoalK
     let steps = structure?.prescription?.steps ?? []
     let names = workoutNames(record, structure: structure)
     let text = normalized(names)
-    if steps.contains(where: { isRepeat($0.duration) }) {
+    let strides = repeatsAreStrides(steps)
+    if !strides, steps.contains(where: { isRepeat($0.duration) }) {
         let threshold = mentions(text, C.thresholdRepeatWords) || steps.contains { $0.intensity == .active && isThresholdZone($0.target) }
         return threshold && !mentions(text, C.intervalWords) ? .tempo : .intervals
     }
@@ -21,7 +22,7 @@ public func classifyRun(_ record: ActivityRecord, longGoalKm: Double?, raceGoalK
     if steps.contains(where: { $0.intensity == .active && isHardZone($0.target) }) { return .tempo }
     let meters = record.distance ?? 0
     if raceGoalKms.contains(where: { meters >= $0 * 1_000 * C.raceLow && meters <= $0 * 1_000 * C.raceHigh }) { return .race }
-    if hasRepeatedActiveLaps(structure?.laps ?? []) { return .intervals }
+    if !strides, hasRepeatedActiveLaps(structure?.laps ?? []) { return .intervals }
     if isLongRun(name: names, distanceMeters: meters, goalKm: longGoalKm) { return .long }
     return .easy
 }
@@ -53,6 +54,18 @@ private func mentions(_ text: String, _ words: [String]) -> Bool {
 private func isRepeat(_ duration: StepDuration) -> Bool {
     if case .repeatSteps = duration { return true }
     return false
+}
+
+private func repeatsAreStrides(_ steps: [PrescribedStep]) -> Bool {
+    var meters: [Double] = []
+    for step in steps {
+        guard case let .repeatSteps(from, count) = step.duration else { continue }
+        for child in steps where child.index >= from && child.index < step.index && child.intensity == .active {
+            guard case let .distance(rep) = child.duration, rep <= C.stridesMaxRepMeters else { return false }
+            meters.append(rep * Double(count))
+        }
+    }
+    return !meters.isEmpty && meters.reduce(0, +) <= C.stridesMaxTotalMeters
 }
 
 private func isHardZone(_ target: StepTarget) -> Bool {

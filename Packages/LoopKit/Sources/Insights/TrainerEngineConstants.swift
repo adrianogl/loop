@@ -150,6 +150,8 @@ enum TrainerEngineConstants {
     static let raceWeekEasyMeters = 5_000.0
     static let doneShare = 0.9
     static let longDoneShare = 0.9
+    static let movedQualityWorkShare = 0.5
+    static let movedQualityPaceSlack = 0.1
     static let strengthMinimumSeconds = 600.0
     static let longReduceShare = 0.7
     static let longReduceMeters = 2_000.0

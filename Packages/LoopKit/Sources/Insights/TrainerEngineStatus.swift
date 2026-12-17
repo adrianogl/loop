@@ -76,12 +76,22 @@ extension TrainerEngine {
         kind == .long || kind == .threshold || kind == .vo2max
     }
 
-    private static func fits(_ run: TrainerRun, _ kind: TrainerDayKind) -> Bool {
-        switch kind {
+    private static func fits(_ run: TrainerRun, _ workout: TrainerWorkout) -> Bool {
+        switch workout.kind {
         case .long: run.kind == .long
-        case .threshold, .vo2max: run.kind == .tempo || run.kind == .intervals
+        case .threshold, .vo2max: (run.kind == .tempo || run.kind == .intervals) && hasQualityWork(run, for: workout)
         default: false
         }
+    }
+
+    private static func hasQualityWork(_ run: TrainerRun, for workout: TrainerWorkout) -> Bool {
+        guard run.workPaceSeconds != nil || run.blocksPaceSeconds != nil else { return true }
+        guard let pace = run.blocksPaceSeconds else { return false }
+        let main = workout.steps.filter(\.isMainWork)
+        let planned = main.reduce(0) { $0 + $1.meters * Double($1.repeats) }
+        if let meters = run.activeMeters, planned > 0, meters < planned * C.movedQualityWorkShare { return false }
+        guard let slowest = main.compactMap({ $0.paceHigh ?? $0.paceLow }).max() else { return true }
+        return pace <= slowest * (1 + C.movedQualityPaceSlack)
     }
 
     private static func movedRuns(plan: TrainerPlan, week start: Day, history: TrainerHistory, today: Day) -> [Day: TrainerRun] {
@@ -94,7 +104,7 @@ extension TrainerEngine {
         var result: [Day: TrainerRun] = [:]
         let open = planned.values.filter { isStrong($0.kind) && $0.day <= today && dayRun(runs, on: $0.day) == nil }.sorted { $0.day < $1.day }
         for workout in open {
-            guard let at = hosts.firstIndex(where: { day in runs.contains { $0.day == day && fits($0, workout.kind) } }),
+            guard let at = hosts.firstIndex(where: { day in runs.contains { $0.day == day && fits($0, workout) } }),
                   let run = dayRun(runs, on: hosts[at]) else { continue }
             result[workout.day] = run
             hosts.remove(at: at)
