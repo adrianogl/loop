@@ -1,6 +1,6 @@
 import Foundation
 
-struct SummaryStatItem: Identifiable {
+struct DSStatItem: Identifiable {
     let value: String
     let caption: String
 

@@ -1,22 +1,26 @@
+import LoopCore
 import Metrics
 import SwiftUI
 
 struct ReadinessDetailView: View {
     let model: TodayModel
     var recovery: RecoveryEstimate?
+    @State private var showsFullExplanation = false
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private typealias C = TodayConstants
 
     var body: some View {
         ScrollView { content }
             .background(BrandBackground())
-            .navigationTitle(C.detailTitle)
             .navigationBarTitleDisplayMode(.inline)
     }
 
     var content: some View {
         VStack(alignment: .leading, spacing: 0) {
-            hero
+            header
+            section(C.detailScoreTitle)
+            scoreCard
             if let overload = model.overload {
                 OverloadCard(alert: overload).padding(.top, DSSpacing.s4)
             }
@@ -30,7 +34,8 @@ struct ReadinessDetailView: View {
                 section(C.detailRecoveryTitle)
                 RecoveryCard(estimate: recovery)
             }
-            explanation.padding(.top, DSSpacing.sectionTop)
+            section(C.detailExplanationTitle)
+            explanation
         }
         .padding(.horizontal, BrandConstants.screenPadding)
         .padding(.bottom, 32)
@@ -42,46 +47,66 @@ struct ReadinessDetailView: View {
             .padding(.bottom, DSSpacing.sectionBottom)
     }
 
+    private var scoreDay: Day {
+        model.summary.readinessFromYesterday ? model.today.adding(days: -1) : model.today
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(TodayText.readinessDate(scoreDay))
+                .font(.subheadline)
+                .foregroundStyle(BrandColors.dim)
+            Text(C.detailTitle)
+                .font(.title2.bold())
+                .foregroundStyle(BrandColors.text)
+            if !stats.isEmpty {
+                DSStatGrid(items: stats).padding(.top, 12)
+            }
+        }
+    }
+
+    private var stats: [DSStatItem] {
+        [
+            (model.summary.readinessRaw[.hrv]?.today.map { "\(Int($0.rounded()))" }, C.detailHRVLabel),
+            (model.readinessDay.sleepSeconds.map(TodayText.sleepDuration), C.detailSleepLabel),
+            (model.readinessNormal.map { "\($0)" }, C.detailNormalLabel),
+            (model.readinessWeekAverage.map { "\($0)" }, C.detailWeekLabel),
+        ].compactMap { value, caption in value.map { DSStatItem(value: $0, caption: caption) } }
+    }
+
     @ViewBuilder
-    private var hero: some View {
+    private var scoreCard: some View {
         let score = model.summary.readiness?.score ?? model.fallbackScore
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 14) {
             if let score {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("\(score)")
-                        .font(BrandFonts.number(56))
-                        .foregroundStyle(ReadinessRuler.color(for: score))
-                    Text(C.verdictPhrases[model.summary.verdict ?? readinessVerdict(score: score)] ?? "")
-                        .font(.headline)
-                        .foregroundStyle(BrandColors.text)
+                HStack(alignment: .center, spacing: 18) {
+                    ScoreGauge(score: score, size: sizeClass == .regular ? C.heroGaugeSize : C.compactGaugeSize)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(C.verdictPhrases[model.summary.verdict ?? readinessVerdict(score: score)] ?? "")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(BrandColors.text)
+                        if model.summary.readiness == nil {
+                            Text(C.garminReadinessNote)
+                                .font(.subheadline)
+                                .foregroundStyle(BrandColors.dim)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } else if let reason = model.readinessReason, !reason.isEmpty {
+                            Text(reason)
+                                .font(.subheadline)
+                                .foregroundStyle(BrandColors.text.opacity(0.85))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
                 ReadinessRuler(score: score, showsLabels: true)
-                if model.summary.readiness == nil {
-                    Text(C.garminReadinessNote).font(.footnote).foregroundStyle(BrandColors.dim)
-                } else if let reason = model.readinessReason {
-                    Text(reason).font(.subheadline).foregroundStyle(BrandColors.text.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
-                }
-                averages
             } else {
-                Text(C.readinessEmpty).foregroundStyle(BrandColors.dim)
+                Text(C.readinessEmpty)
+                    .font(.subheadline)
+                    .foregroundStyle(BrandColors.dim)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard()
-        .padding(.top, DSSpacing.s2)
-    }
-
-    @ViewBuilder
-    private var averages: some View {
-        let parts = [(C.detailNormalLabel, model.readinessNormal), (C.detailWeekLabel, model.readinessWeekAverage)].compactMap { label, value in value.map { (label, $0) } }
-        if !parts.isEmpty {
-            HStack(spacing: DSSpacing.s4) {
-                ForEach(parts, id: \.0) { label, value in
-                    (Text(label + " ").foregroundStyle(BrandColors.dim) + Text("\(value)").bold().foregroundStyle(BrandColors.text))
-                        .font(.footnote)
-                }
-            }
-        }
     }
 
     @ViewBuilder
@@ -106,11 +131,27 @@ struct ReadinessDetailView: View {
 
     private var explanation: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            Text(C.detailExplanationTitle).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-            Text(C.detailExplanation)
-                .font(.footnote)
-                .foregroundStyle(BrandColors.dim)
+            Text(C.detailExplanationSummary)
+                .font(.subheadline)
+                .foregroundStyle(BrandColors.text)
                 .fixedSize(horizontal: false, vertical: true)
+            if showsFullExplanation {
+                Text(C.detailExplanation)
+                    .font(.footnote)
+                    .foregroundStyle(BrandColors.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button {
+                withAnimation(.snappy) { showsFullExplanation.toggle() }
+            } label: {
+                HStack(spacing: DSSpacing.s1) {
+                    Text(showsFullExplanation ? C.detailExplanationCollapse : C.detailExplanationExpand)
+                    Image(systemName: C.detailExpandSymbol)
+                        .font(.caption.weight(.semibold))
+                        .rotationEffect(.degrees(showsFullExplanation ? C.detailExpandRotation : 0))
+                }
+            }
+            .buttonStyle(.ds(.text))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard()

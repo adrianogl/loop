@@ -62,6 +62,10 @@ enum TodayText {
         return "prova \(priority ?? "") em \(days) \(unit)".replacingOccurrences(of: "  ", with: " ")
     }
 
+    static func readinessDate(_ day: Day) -> String {
+        day.chartDate.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(WorkoutConstants.locale))
+    }
+
     static func sleepDuration(_ seconds: Int) -> String {
         "\(seconds / 3_600)h\(String(format: "%02d", (seconds % 3_600) / 60))"
     }

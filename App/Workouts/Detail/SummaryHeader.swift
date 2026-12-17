@@ -28,20 +28,8 @@ struct SummaryHeader: View {
                         .foregroundStyle(BrandColors.dim)
                 }
             }
-            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 12) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                    GridRow {
-                        ForEach(row) { item in
-                            DSStat(value: item.value, label: item.caption, size: .large)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        ForEach(0..<max(columns - row.count, 0), id: \.self) { _ in
-                            Color.clear.frame(height: 1)
-                        }
-                    }
-                }
-            }
-            .padding(.top, 12)
+            DSStatGrid(items: items)
+                .padding(.top, 12)
             if let weather {
                 weatherCard(weather).padding(.top, 14)
             }
@@ -49,12 +37,12 @@ struct SummaryHeader: View {
         .padding(.bottom, weather == nil ? 0 : RunWeatherBandConstants.headerBottomSpacing)
     }
 
-    private var items: [SummaryStatItem] {
+    private var items: [DSStatItem] {
         [
             (summary.distanceText, "km"), (summary.durationText, "tempo"), (summary.paceText.map(stripUnit), "pace médio"),
             (summary.averageHeartRateText, "FC média"), (summary.elevationText, "desnível"), (summary.loadText, summary.loadCaption),
             (summary.bestKilometerText, SummaryHeaderConstants.bestKilometer), (summary.maxHeartRateText, SummaryHeaderConstants.maxHeartRate),
-        ].compactMap { value, caption in value.map { SummaryStatItem(value: $0, caption: caption) } }
+        ].compactMap { value, caption in value.map { DSStatItem(value: $0, caption: caption) } }
     }
 
     private func weatherCard(_ weather: RunWeather) -> some View {
@@ -75,12 +63,6 @@ struct SummaryHeader: View {
         .padding(RunWeatherBandConstants.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(BrandColors.text.opacity(RunWeatherBandConstants.backgroundOpacity), in: RoundedRectangle(cornerRadius: RunWeatherBandConstants.cornerRadius, style: .continuous))
-    }
-
-    private var columns: Int { SummaryHeaderConstants.columns }
-
-    private var rows: [[SummaryStatItem]] {
-        stride(from: 0, to: items.count, by: columns).map { Array(items[$0..<min($0 + columns, items.count)]) }
     }
 
     private func stripUnit(_ pace: String) -> String {
