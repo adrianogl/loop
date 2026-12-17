@@ -291,6 +291,7 @@ Treino de qualidade com blocos é julgado pelos blocos. Da corrida inteira, só 
 | Regra | Valor | Onde |
 | --- | --- | --- |
 | Treino em blocos | prescrição com passo ativo, classificada como tempo ou tiros, e nome sem longão, rodagem, regenerativo ou leve. Longão com blocos de ritmo de prova e rodagem com strides continuam por km | `WorkoutAnalysis/BlockWork.swift` (`blockWork`, `isBlockWorkout`) |
+| Rodagem com strides | repetição em que todo passo ativo repetido tem até 100 m, o tamanho dos strides do plano, e a soma desses passos é de até 1.000 m (6 × 100 m) não conta como tiros: a corrida segue pelo nome (rodagem, longão) e, sem nome, nem as voltas ativas repetidas viram tiros. Subidas de 6 × 200 m e 8 × 200 m continuam tiros | `classifyRun`, `stridesMaxRepMeters`, `stridesMaxTotalMeters` |
 | Limiar fracionado | prescrição com repetição é tempo quando o nome cita limiar, tempo ou progressivo ("ritmo" fica de fora para o ritmo de prova continuar tiros e não entrar no pace de limiar), ou o passo ativo tem alvo na Z4, e o nome não cita tiro nem intervalado. O resto com repetição continua tiros | `classifyRun` |
 | Pace dos blocos | pace de trabalho (`WorkPace`): voltas dos blocos ativos de 200 m ou mais | `workPace(blocks:)` |
 | FC dos blocos | média dos blocos ativos ponderada pelo tempo de cada bloco | `BlockWork.heartRate` |

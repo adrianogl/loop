@@ -27,6 +27,46 @@ import Testing
         #expect(kind(record("Corrida", meters: 9_000, structure: structure)) == .intervals)
     }
 
+    @Test func easyRunWithStridesStaysEasy() {
+        let steps = [
+            PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: 10_000), target: .open),
+            PrescribedStep(index: 1, intensity: .active, duration: .distance(meters: 100), target: .open),
+            PrescribedStep(index: 2, intensity: .rest, duration: .time(seconds: 60), target: .open),
+            PrescribedStep(index: 3, intensity: .other, duration: .repeatSteps(fromIndex: 1, count: 6), target: .open),
+        ]
+        let active = LapSummary(intensity: .active, startOffset: 0, timerSeconds: 22, distance: 100)
+        let rest = LapSummary(intensity: .rest, startOffset: 0, timerSeconds: 60, distance: 40)
+        let laps = [active, rest, active, rest, active, rest]
+        let named = WorkoutStructure(prescription: WorkoutPrescription(name: "Rodagem 11 km", steps: steps), laps: laps)
+        let unnamed = WorkoutStructure(prescription: WorkoutPrescription(steps: steps), laps: laps)
+
+        #expect(kind(record("Corrida", meters: 11_200, structure: named)) == .easy)
+        #expect(kind(record("Corrida", meters: 11_200, structure: unnamed)) == .easy)
+    }
+
+    @Test func shortRepsAboveTheStridesVolumeStayIntervals() {
+        let steps = [
+            PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: 200), target: .open),
+            PrescribedStep(index: 1, intensity: .recovery, duration: .distance(meters: 200), target: .open),
+            PrescribedStep(index: 2, intensity: .other, duration: .repeatSteps(fromIndex: 0, count: 8), target: .open),
+        ]
+        let structure = WorkoutStructure(prescription: WorkoutPrescription(name: "Subidas 8 km", steps: steps))
+
+        #expect(kind(record("Corrida", meters: 8_000, structure: structure)) == .intervals)
+    }
+
+    @Test func recoveryHillsStayIntervals() {
+        let steps = [
+            PrescribedStep(index: 0, intensity: .warmup, duration: .distance(meters: 3_000), target: .open),
+            PrescribedStep(index: 1, intensity: .active, duration: .distance(meters: 200), target: .open),
+            PrescribedStep(index: 2, intensity: .recovery, duration: .distance(meters: 200), target: .open),
+            PrescribedStep(index: 3, intensity: .other, duration: .repeatSteps(fromIndex: 1, count: 6), target: .open),
+        ]
+        let structure = WorkoutStructure(prescription: WorkoutPrescription(name: "Subidas 7 km", steps: steps))
+
+        #expect(kind(record("Corrida", meters: 7_000, structure: structure)) == .intervals)
+    }
+
     @Test func fractionedThresholdWithRepeatsIsTempo() {
         let steps = [
             PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: 2_000), target: .open),

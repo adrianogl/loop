@@ -12,4 +12,6 @@ enum WorkoutKindConstants {
     static let raceHigh = 1.05
     static let intervalActiveLaps = 3
     static let intervalRecoveryLaps = 2
+    static let stridesMaxRepMeters = 100.0
+    static let stridesMaxTotalMeters = 1_000.0
 }
