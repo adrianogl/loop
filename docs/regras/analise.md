@@ -260,7 +260,7 @@ Uma corrida é prova quando é o resultado de uma prova cadastrada ou, se a prov
 
 A chave guardada de uma prova inclui distância, alvo e pace de referência por km, então a nota é refeita quando a meta ou a estratégia mudam.
 
-A nota só aparece quando o treino tem tudo o que pode ter (`ScoreReadiness`): o FIT processado, ou desistido depois de 5 falhas, e o clima do horário quando é corrida ao ar livre com GPS dos últimos 120 dias. Enquanto falta, a lista, o Hoje e o detalhe mostram "Calculando a nota" com o motivo, e o aviso de corrida nova e o resumo no Strava esperam. A comparação com treinos iguais não entra na espera: quando não existe treino igual, ela não chega nunca.
+A nota só aparece quando o treino tem tudo o que pode ter (`ScoreReadiness`): o FIT processado, ou desistido depois de 5 falhas, e o clima do horário quando é corrida ao ar livre com GPS dos últimos 120 dias. Enquanto falta, a lista, o Hoje e o detalhe mostram "Calculando a nota" com o motivo, e o aviso de corrida nova com a nota e o resumo no Strava esperam. A primeira etapa do aviso ("Corrida registrada", com distância, tempo e pace do Apple Saúde) não depende da nota e sai antes. A comparação com treinos iguais não entra na espera: quando não existe treino igual, ela não chega nunca.
 
 Quando falta alguma parte (sem prescrição, sem FC, sem zonas ou sem treino igual para comparar), a nota é calculada com as partes que existem e vai no máximo a 95 (`incompleteScoreCap`). Só treino com as três partes chega a 100.
 

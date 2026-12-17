@@ -9,6 +9,7 @@ enum DeepLinkConstants {
     static let watchPath = "relogio"
     static let aboutPath = "sobre"
     static let workoutsPrefix = "loop://treinos/"
+    static let workouts = "loop://treinos"
     static let more = "loop://mais"
     static let legacySettings = "loop://ajustes"
     static let moreWatch = "loop://mais/relogio"

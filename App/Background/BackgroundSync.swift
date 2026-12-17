@@ -20,8 +20,8 @@ enum BackgroundSync {
     static func schedule(now: Date = .now, calendar: Calendar = .current, readinessComplete: Bool) {
         let request = BGAppRefreshTaskRequest(identifier: C.refreshTaskId)
         let begin = nextBeginDate(after: now, calendar: calendar, readinessComplete: readinessComplete)
-        let workoutRetry = now.addingTimeInterval(WorkoutNoticeConstants.retryDelay)
-        request.earliestBeginDate = PendingWorkoutQueue.load().items.isEmpty ? begin : min(begin, workoutRetry)
+        let awaitsNotice = WorkoutNoticeSelection.awaitsNotice(defaults: AccountScope.current.defaults, now: now)
+        request.earliestBeginDate = earliestBegin(regular: begin, now: now, awaitsNotice: awaitsNotice)
         try? BGTaskScheduler.shared.submit(request)
     }
 
@@ -29,6 +29,11 @@ enum BackgroundSync {
         let request = BGAppRefreshTaskRequest(identifier: C.refreshTaskId)
         request.earliestBeginDate = date
         try? BGTaskScheduler.shared.submit(request)
+    }
+
+    static func earliestBegin(regular: Date, now: Date, awaitsNotice: Bool) -> Date {
+        guard awaitsNotice else { return regular }
+        return min(regular, now.addingTimeInterval(WorkoutNoticeConstants.retryDelay))
     }
 
     static func nextBeginDate(after now: Date, calendar: Calendar, readinessComplete: Bool) -> Date {

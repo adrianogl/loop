@@ -133,6 +133,46 @@ import Testing
     }
 }
 
+@Suite struct WorkoutNoticeAwaitingTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func defaults() throws -> UserDefaults {
+        try #require(UserDefaults(suiteName: "WorkoutNoticeAwaitingTests.\(UUID().uuidString)"))
+    }
+
+    @Test func awaitsWithQueuedWorkout() {
+        let queue = PendingWorkoutQueue(items: [PendingWorkout(activityId: 1, end: now.addingTimeInterval(-300))])
+        #expect(WorkoutNoticeSelection.awaitsNotice(queue: queue, expected: nil, now: now))
+    }
+
+    @Test func awaitsRunSeenInHealthBeforeGarmin() {
+        let expected = ExpectedRun(start: now.addingTimeInterval(-1_800), until: now.addingTimeInterval(600))
+        #expect(WorkoutNoticeSelection.awaitsNotice(queue: PendingWorkoutQueue(), expected: expected, now: now))
+    }
+
+    @Test func doesNotAwaitWithEmptyQueueAndExpiredExpectation() {
+        let expired = ExpectedRun(start: now.addingTimeInterval(-3_600), until: now.addingTimeInterval(-1))
+        #expect(!WorkoutNoticeSelection.awaitsNotice(queue: PendingWorkoutQueue(), expected: expired, now: now))
+        #expect(!WorkoutNoticeSelection.awaitsNotice(queue: PendingWorkoutQueue(), expected: nil, now: now))
+    }
+
+    @Test func storedExpectationCountsAsAwaiting() throws {
+        let defaults = try defaults()
+        let expected = ExpectedRun(start: now.addingTimeInterval(-1_800), until: now.addingTimeInterval(600))
+        defaults.set(try JSONEncoder().encode(expected), forKey: WorkoutNoticeConstants.expectedKey)
+        #expect(WorkoutNoticeSelection.storedExpectation(defaults: defaults) == expected)
+        #expect(WorkoutNoticeSelection.awaitsNotice(defaults: defaults, now: now))
+    }
+
+    @Test func storedQueueOlderThanTheWindowDoesNotCount() throws {
+        let defaults = try defaults()
+        PendingWorkoutQueue(items: [PendingWorkout(activityId: 1, end: now.addingTimeInterval(-WorkoutNoticeConstants.recentWindow - 60))]).save(defaults: defaults)
+        #expect(!WorkoutNoticeSelection.awaitsNotice(defaults: defaults, now: now))
+        PendingWorkoutQueue(items: [PendingWorkout(activityId: 2, end: now.addingTimeInterval(-60))]).save(defaults: defaults)
+        #expect(WorkoutNoticeSelection.awaitsNotice(defaults: defaults, now: now))
+    }
+}
+
 @Suite struct PendingWorkoutQueueTests {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 

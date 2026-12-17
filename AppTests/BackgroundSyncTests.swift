@@ -39,6 +39,19 @@ private struct EmptyKeyStore: APIKeyStore {
         #expect(BackgroundSync.nextBeginDate(after: date(hour: 5, minute: 30), calendar: calendar, readinessComplete: false) == date(hour: 5, minute: 45))
     }
 
+    @Test func pendingWorkoutNoticeBringsTheRefreshForward() {
+        let now = date(hour: 7)
+        let regular = date(hour: 4, day: 11)
+        #expect(BackgroundSync.earliestBegin(regular: regular, now: now, awaitsNotice: true) == now.addingTimeInterval(WorkoutNoticeConstants.retryDelay))
+        #expect(BackgroundSync.earliestBegin(regular: regular, now: now, awaitsNotice: false) == regular)
+    }
+
+    @Test func pendingWorkoutNoticeKeepsAnEarlierRegularRefresh() {
+        let now = date(hour: 3, minute: 59)
+        let regular = date(hour: 4)
+        #expect(BackgroundSync.earliestBegin(regular: regular, now: now, awaitsNotice: true) == regular)
+    }
+
     @Test func quickMorningCheckRunsOnlyInTheMorningWindowWithoutReadiness() {
         #expect(MorningQuickCheck.shouldRun(now: date(hour: 8), calendar: calendar, readinessComplete: false))
         #expect(!MorningQuickCheck.shouldRun(now: date(hour: 8), calendar: calendar, readinessComplete: true))
