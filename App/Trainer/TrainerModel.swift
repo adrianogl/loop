@@ -42,6 +42,7 @@ import LoopCore
     @ObservationIgnored private let changeNotifier: TrainerChangeNotifier
     @ObservationIgnored let watchPendingNotifier: WatchPendingNotifier
     @ObservationIgnored var hasGarminAccount: @MainActor () -> Bool = { false }
+    @ObservationIgnored var historyReady: @MainActor () -> Bool = { true }
     @ObservationIgnored let strengthPlanStore: StrengthPlanStore
     @ObservationIgnored let courseLibraryStore: CourseLibraryStore
     @ObservationIgnored let planEndScheduler: any NotificationScheduling
@@ -447,7 +448,7 @@ import LoopCore
 
     func syncStrength(_ sessions: [TrainerStrengthSession]) async {
         let current = strengthSessions
-        guard !sessions.isEmpty, !StrengthSessions.sameMFIT(sessions, current) else { return }
+        guard historyReady(), !sessions.isEmpty, !StrengthSessions.sameMFIT(sessions, current) else { return }
         let trainer = strengthPlan?.sessions.filter { $0.source == .trainer } ?? legacyStrengthSessions.filter { $0.source == .trainer }
         await applyStrength(StrengthSessions.merge(mfit: sessions, into: []) + trainer, announces: false)
     }
@@ -517,7 +518,7 @@ import LoopCore
         plan = store.load()
         strengthPlan = strengthPlanStore.current()
         seenVersion = store.seenVersion
-        if isLoaded, let after = plan {
+        if isLoaded, historyReady(), let after = plan {
             if after.versions.first?.createdAt != before?.versions.first?.createdAt {
                 recordPlanChange(from: before, kind: .newPlan)
             } else if (after.versions.last?.number ?? 0) > (before?.versions.last?.number ?? 0) {
@@ -560,7 +561,7 @@ import LoopCore
     }
 
     private func dropOutAndBack() async {
-        guard let current = plan, current.outAndBack, let volumes = editVolumes(),
+        guard historyReady(), let current = plan, current.outAndBack, let volumes = editVolumes(),
               let edit = makeEdit(
                   target: current.target,
                   startMeters: Double(volumes.start) * TrainerConstants.metersPerKilometer,
@@ -634,6 +635,7 @@ import LoopCore
     }
 
     func closeWeek(_ start: Day) async -> TrainerVersion? {
+        guard historyReady() else { return nil }
         reloadFromStore()
         guard let current = plan, current.endedOn == nil, let week = current.week(displayedFrom: start) else { return nil }
         if let closed = current.versions.last(where: { $0.trigger == .weekEnded(week.index) }) { return closed }
@@ -960,7 +962,7 @@ import LoopCore
     }
 
     private func migrateStrength() {
-        guard var current = plan, current.endedOn == nil, current.strength.isEmpty, !store.strengthMigrated else { return }
+        guard historyReady(), var current = plan, current.endedOn == nil, current.strength.isEmpty, !store.strengthMigrated else { return }
         let detected = TrainerEngine.detectStrength(history: history, today: currentDay)
         guard !detected.isEmpty else { return }
         current.strength = detected
@@ -969,7 +971,7 @@ import LoopCore
     }
 
     private func applyPending() -> [TrainerVersion] {
-        guard var current = plan, current.endedOn == nil else { return [] }
+        guard historyReady(), var current = plan, current.endedOn == nil else { return [] }
         let refreshed = TrainerEngine.refreshingRules(current, history: history, today: currentDay, now: .now)
         let triggers = TrainerEngine.pendingTriggers(refreshed ?? current, history: history, today: currentDay)
         guard refreshed != nil || !triggers.isEmpty else { return [] }

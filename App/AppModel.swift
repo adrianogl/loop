@@ -21,6 +21,7 @@ import WorkoutAnalysis
     private var returnsFromBackground = true
     private(set) var connectionStatus: ConnectionStatus = .untested
     private(set) var hasLocalData: Bool
+    private(set) var historyComplete: Bool
     private(set) var newActivityIds: Set<Int64> = []
     private(set) var deferredFITRevision = 0
     private(set) var hasKey: Bool
@@ -109,6 +110,7 @@ import WorkoutAnalysis
         self.gamification = GamificationModel(defaults: scope.defaults)
         self.missingNight = MissingNightNotifier(defaults: scope.defaults)
         self.hasLocalData = Self.storeHasData(container: container)
+        self.historyComplete = Self.storeHistoryComplete(container: container)
         self.scoreRefresher = ScoreRefresher {
             let scored = await PerformanceTrace.measure("notas") { await ScoreStore.refresh(container: container, ids: nil) }
             let updated = await PerformanceTrace.measure("clima dos treinos") { await ActivityWeatherStore.refresh(container: container) }
@@ -206,6 +208,7 @@ import WorkoutAnalysis
         }
         gamification.onBadgeToday = { [weak self] in Task { await self?.republishWatchReadiness() } }
         trainer.onPlanChangeEmail = { [weak self] in Task { await self?.sendPendingPlanChangeEmails() } }
+        trainer.historyReady = { [weak self] in self?.historyComplete ?? false }
         NotificationCenter.default.addObserver(forName: WatchLinkConstants.needPlansNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
                 guard let self else { return }
@@ -245,6 +248,11 @@ import WorkoutAnalysis
         let activities = (try? context.fetchCount(FetchDescriptor<ActivityRecord>())) ?? 0
         let days = (try? context.fetchCount(FetchDescriptor<DailyRecord>())) ?? 0
         return activities + days > 0
+    }
+
+    nonisolated static func storeHistoryComplete(container: ModelContainer) -> Bool {
+        let descriptor = FetchDescriptor<SyncState>(predicate: #Predicate { $0.firstLoadCompleted })
+        return ((try? ModelContext(container).fetchCount(descriptor)) ?? 0) > 0
     }
 
     static func live(
@@ -464,6 +472,7 @@ import WorkoutAnalysis
                     }.value
                 }
                 self?.syncStatus = .finished(.now)
+                if self?.historyComplete == false { self?.historyComplete = Self.storeHistoryComplete(container: container) }
                 self?.trainer.scheduleAutoAdjust()
                 self?.finishedSummary = summary.map { ($0, day) }
                 processed = trigger.runsInBackground ? nil : report.processedActivityIds
@@ -587,6 +596,7 @@ import WorkoutAnalysis
         try context.save()
         snapshots.removeAll()
         hasLocalData = false
+        historyComplete = false
         newActivityIds = []
         syncStatus = .idle
     }
