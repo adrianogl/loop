@@ -196,7 +196,6 @@ struct TrainerWeekCell: Identifiable, Equatable {
     let phase: TrainerPhase?
     let isCurrent: Bool
     let isPast: Bool
-    let isChanged: Bool
     let isRace: Bool
     var start: Day?
     var isLight = false

@@ -198,10 +198,6 @@ import LoopCore
         Set((latestVersion?.changes ?? []).filter { $0.kind != .unchanged }.compactMap(\.day))
     }
 
-    var changedWeeks: Set<Int> {
-        Set((latestVersion?.changes ?? []).filter { $0.kind != .unchanged }.compactMap(\.weekIndex))
-    }
-
     var weekGroups: [TrainerWeekGroup] { weekSnapshot.groups }
 
     var weekLayout: TrainerWeekLayout { weekSnapshot.layout }
@@ -301,7 +297,6 @@ import LoopCore
                 phase: week.phase,
                 isCurrent: week.start <= now && now < week.start.adding(days: TrainerConstants.weekdayCount),
                 isPast: week.start.adding(days: TrainerConstants.weekdayCount) <= now,
-                isChanged: changedWeeks.contains(week.index),
                 isRace: false,
                 start: week.start,
                 isLight: Self.isLight(week.start, in: plan)
@@ -316,7 +311,6 @@ import LoopCore
                 phase: nil,
                 isCurrent: false,
                 isPast: false,
-                isChanged: false,
                 isRace: true
             ))
         }

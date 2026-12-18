@@ -45,7 +45,7 @@ import LoopCore
         (0..<5).map {
             TrainerWeekCell(
                 id: $0 + 11, title: "S\($0 + 11)", kilometers: "\(62 - $0 * 6)", detail: "18 km",
-                phase: .taper, isCurrent: false, isPast: true, isChanged: false, isRace: false
+                phase: .taper, isCurrent: false, isPast: true, isRace: false
             )
         }
     }
