@@ -1,11 +1,25 @@
 {
-  "versao": "1.104.1",
-  "build": 166,
-  "versao_app": "1.104.1",
+  "versao": "1.104.2",
+  "build": 167,
+  "versao_app": "1.104.2",
   "notas": [
-    "Numera os strides à parte dos tiros"
+    "Tira a marcação de semana alterada da faixa do plano"
   ],
   "historico": [
+    {
+      "versao": "1.104.2",
+      "notas": [
+        "Tira a marcação de semana alterada da faixa do plano"
+      ],
+      "novidades": [
+        {
+          "titulo": "Faixa do plano mais limpa",
+          "detalhe": "A faixa de semanas não marca mais as semanas alteradas no último ajuste. A semana atual fica sempre com a borda verde.",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-18"
+    },
     {
       "versao": "1.104.1",
       "notas": [
@@ -131,31 +145,13 @@
         }
       ],
       "data": "2026-12-16"
-    },
-    {
-      "versao": "1.98.2",
-      "notas": [
-        "Ajusta o texto das zonas para 4,5:1 sobre o chip",
-        "Espera o mapa de travessias antes de fechar a semana e limpa o cache antigo"
-      ],
-      "novidades": [
-        {
-          "titulo": "Ajusta o texto das zonas para 4,5:1 sobre o chip"
-        },
-        {
-          "titulo": "Pausas no fechamento da semana",
-          "detalhe": "Antes de fechar a semana, o app espera até 20 s pelo mapa de semáforos e faixas, para uma parada num cruzamento não contar como pausa no fechamento. O mapa guardado no aparelho fica só com as áreas das corridas recentes.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-14"
     }
   ],
   "novidades": [
     {
-      "titulo": "Strides separados dos tiros",
-      "detalhe": "Na análise, os strides do aquecimento têm numeração própria e os tiros voltam a contar do primeiro. Strides fora do alvo não rebaixam mais o treino.",
-      "onde": "treinos"
+      "titulo": "Faixa do plano mais limpa",
+      "detalhe": "A faixa de semanas não marca mais as semanas alteradas no último ajuste. A semana atual fica sempre com a borda verde.",
+      "onde": "treinador"
     }
   ],
   "loop": {
