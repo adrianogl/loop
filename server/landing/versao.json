@@ -1,11 +1,25 @@
 {
-  "versao": "1.104.0",
-  "build": 165,
-  "versao_app": "1.104.0",
+  "versao": "1.104.1",
+  "build": 166,
+  "versao_app": "1.104.1",
   "notas": [
-    "Escolhe as linhas do gráfico de previsão"
+    "Numera os strides à parte dos tiros"
   ],
   "historico": [
+    {
+      "versao": "1.104.1",
+      "notas": [
+        "Numera os strides à parte dos tiros"
+      ],
+      "novidades": [
+        {
+          "titulo": "Strides separados dos tiros",
+          "detalhe": "Na análise, os strides do aquecimento têm numeração própria e os tiros voltam a contar do primeiro. Strides fora do alvo não rebaixam mais o treino.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-18"
+    },
     {
       "versao": "1.104.0",
       "notas": [
@@ -135,25 +149,13 @@
         }
       ],
       "data": "2026-12-14"
-    },
-    {
-      "versao": "1.98.1",
-      "notas": [
-        "Usa só o esquema loop:// nos links do app e do servidor"
-      ],
-      "novidades": [
-        {
-          "titulo": "Usa só o esquema loop:// nos links do app e do servidor"
-        }
-      ],
-      "data": "2026-12-14"
     }
   ],
   "novidades": [
     {
-      "titulo": "Escolha o que aparece no gráfico de previsão",
-      "detalhe": "Toque na legenda para ligar ou desligar loop, Garmin, há 1 ano e provas. Por padrão, há 1 ano fica desligado.",
-      "onde": "evolucao"
+      "titulo": "Strides separados dos tiros",
+      "detalhe": "Na análise, os strides do aquecimento têm numeração própria e os tiros voltam a contar do primeiro. Strides fora do alvo não rebaixam mais o treino.",
+      "onde": "treinos"
     }
   ],
   "loop": {
