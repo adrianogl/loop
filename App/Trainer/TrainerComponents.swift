@@ -166,9 +166,7 @@ struct TrainerWeekCellView: View {
         .frame(width: TrainerConstants.stripCellWidth, alignment: .leading)
         .background(cell.isRace ? BrandColors.accentGlow : cell.isCurrent ? BrandColors.accentGlow : BrandColors.track, in: shape)
         .overlay {
-            if cell.isChanged {
-                shape.strokeBorder(BrandColors.attention.opacity(0.7), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-            } else if cell.isCurrent {
+            if cell.isCurrent {
                 shape.strokeBorder(BrandColors.accent.opacity(0.7), lineWidth: 1)
             }
         }
