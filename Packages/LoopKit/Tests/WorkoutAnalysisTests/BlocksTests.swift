@@ -372,3 +372,45 @@ private func repeatsWithTrailingRecovery(cooldown: Bool, lastRecoverySeconds: Do
     let blocks = buildBlocks(repeatsWithTrailingRecovery(cooldown: true, lastRecoverySeconds: 20), zones: nil)
     #expect(blocks[blocks.count - 2].status == .incomplete)
 }
+
+@Test func stridesHaveTheirOwnNumbering() {
+    let prescription = WorkoutPrescription(steps: [
+        PrescribedStep(index: 0, intensity: .warmup, duration: .distance(meters: 3000), target: .open),
+        PrescribedStep(index: 1, intensity: .active, duration: .distance(meters: 100), target: .speed(low: 4.8, high: 5.2)),
+        PrescribedStep(index: 2, intensity: .recovery, duration: .distance(meters: 100), target: .open),
+        PrescribedStep(index: 3, intensity: .active, duration: .repeatSteps(fromIndex: 1, count: 2), target: .open),
+        PrescribedStep(index: 4, intensity: .active, duration: .distance(meters: 1000), target: .speed(low: 4.2, high: 4.4)),
+        PrescribedStep(index: 5, intensity: .recovery, duration: .time(seconds: 120), target: .open),
+        PrescribedStep(index: 6, intensity: .active, duration: .repeatSteps(fromIndex: 4, count: 2), target: .open),
+    ])
+    let executed = laps([
+        (0, .warmup, 3, 330, 1000),
+        (1, .active, 1, 20, 100), (2, .recovery, 1, 60, 100),
+        (1, .active, 1, 20, 100), (2, .recovery, 1, 60, 100),
+        (4, .active, 1, 235, 1000), (5, .recovery, 1, 120, 200),
+        (4, .active, 1, 235, 1000), (5, .recovery, 1, 120, 200),
+    ])
+
+    let blocks = buildBlocks(WorkoutStructure(prescription: prescription, laps: executed), zones: nil)
+
+    #expect(blocks.map(\.label) == [
+        "Aquecimento", "Stride 1", "Volta do stride 1", "Stride 2", "Volta do stride 2",
+        "Tiro 1", "Recuperação 1", "Tiro 2", "Recuperação 2",
+    ])
+    #expect(blocks.map(\.strides) == [false, true, true, true, true, false, false, false, false])
+}
+
+@Test func shortHillsStayRepeats() {
+    let prescription = WorkoutPrescription(steps: [
+        PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: 200), target: .open),
+        PrescribedStep(index: 1, intensity: .recovery, duration: .distance(meters: 200), target: .open),
+        PrescribedStep(index: 2, intensity: .active, duration: .repeatSteps(fromIndex: 0, count: 6), target: .open),
+    ])
+    var plan: [(step: Int?, intensity: StepIntensity?, count: Int, seconds: Double, meters: Double)] = []
+    for _ in 0..<6 { plan += [(0, .active, 1, 50, 200), (1, .recovery, 1, 90, 200)] }
+
+    let blocks = buildBlocks(WorkoutStructure(prescription: prescription, laps: laps(plan)), zones: nil)
+
+    #expect(blocks.first?.label == "Tiro 1")
+    #expect(blocks.allSatisfy { !$0.strides })
+}

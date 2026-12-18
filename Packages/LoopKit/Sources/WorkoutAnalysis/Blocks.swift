@@ -26,7 +26,7 @@ public func buildBlocks(_ structure: WorkoutStructure, zones: HeartRateZones?) -
                 }
             } else {
                 let previous = blocks.removeLast()
-                blocks.append(makeBlock(kind: previous.kind, ordinal: previous.ordinal, label: previous.label, prescribed: previous.prescribed, laps: previous.laps + group.laps, zones: zones))
+                blocks.append(makeBlock(kind: previous.kind, ordinal: previous.ordinal, label: previous.label, prescribed: previous.prescribed, laps: previous.laps + group.laps, zones: zones, strides: previous.strides))
             }
             continue
         }
@@ -68,13 +68,15 @@ private func relaxTrailingRecovery(_ blocks: [WorkoutBlock], zones: HeartRateZon
 private struct BlockLabeler {
     private var counters: [String: Int] = [:]
 
-    mutating func next(kind: BlockKind, insideRepeat: Bool) -> (ordinal: Int, label: String) {
+    mutating func next(kind: BlockKind, insideRepeat: Bool, strides: Bool = false) -> (ordinal: Int, label: String) {
         let prefix: String
         switch kind {
         case .warmup: prefix = AnalysisConstants.warmupLabel
         case .cooldown: prefix = AnalysisConstants.cooldownLabel
-        case .recovery: prefix = AnalysisConstants.recoveryLabel
-        case .active: prefix = insideRepeat ? AnalysisConstants.repeatActiveLabel : AnalysisConstants.activeLabel
+        case .recovery: prefix = strides ? AnalysisConstants.stridesRecoveryLabel : AnalysisConstants.recoveryLabel
+        case .active:
+            prefix = strides ? AnalysisConstants.stridesLabel
+                : insideRepeat ? AnalysisConstants.repeatActiveLabel : AnalysisConstants.activeLabel
         }
         let ordinal = (counters[prefix] ?? 0) + 1
         counters[prefix] = ordinal
@@ -100,8 +102,10 @@ private func unroll(_ steps: [PrescribedStep]) -> [ExpectedStep] {
             continue
         }
         guard let start = firstPosition[fromIndex], start < expanded.count else { continue }
+        let strides = areStrides(expanded[start...].map(\.step), count: count)
         for position in start..<expanded.count {
             expanded[position].insideRepeat = true
+            expanded[position].strides = strides
         }
         let body = Array(expanded[start...])
         for _ in 1..<max(count, 1) {
@@ -109,6 +113,15 @@ private func unroll(_ steps: [PrescribedStep]) -> [ExpectedStep] {
         }
     }
     return expanded
+}
+
+private func areStrides(_ body: [PrescribedStep], count: Int) -> Bool {
+    var meters: [Double] = []
+    for step in body where step.intensity == .active {
+        guard case let .distance(rep) = step.duration, rep <= WorkoutKindConstants.stridesMaxRepMeters else { return false }
+        meters.append(rep * Double(max(count, 1)))
+    }
+    return !meters.isEmpty && meters.reduce(0, +) <= WorkoutKindConstants.stridesMaxTotalMeters
 }
 
 private func consecutiveRepetitions(_ expected: [ExpectedStep], from start: Int) -> Int {
@@ -171,8 +184,8 @@ private func blockKind(_ intensity: StepIntensity) -> BlockKind {
 
 private func block(for expected: ExpectedStep, laps: [LapSummary], labeler: inout BlockLabeler, zones: HeartRateZones?) -> WorkoutBlock {
     let kind = blockKind(expected.step.intensity)
-    let (ordinal, label) = labeler.next(kind: kind, insideRepeat: expected.insideRepeat)
-    return makeBlock(kind: kind, ordinal: ordinal, label: label, prescribed: expected.step, laps: laps, zones: zones)
+    let (ordinal, label) = labeler.next(kind: kind, insideRepeat: expected.insideRepeat, strides: expected.strides)
+    return makeBlock(kind: kind, ordinal: ordinal, label: label, prescribed: expected.step, laps: laps, zones: zones, strides: expected.strides)
 }
 
 private func freeRunBlocks(_ laps: [LapSummary], zones: HeartRateZones?) -> [WorkoutBlock] {
@@ -195,7 +208,8 @@ private func makeBlock(
     label: String,
     prescribed: PrescribedStep?,
     laps: [LapSummary],
-    zones: HeartRateZones?
+    zones: HeartRateZones?,
+    strides: Bool = false
 ) -> WorkoutBlock {
     let seconds = laps.reduce(0) { $0 + $1.timerSeconds }
     let distance = laps.reduce(0) { $0 + $1.distance }
@@ -214,7 +228,8 @@ private func makeBlock(
         avgHeartRate: avgHeartRate,
         maxHeartRate: maxHeartRate,
         dominantZone: avgHeartRate.flatMap { zone(of: $0, zones: zones) },
-        status: status(prescribed: prescribed, hasLaps: !laps.isEmpty, seconds: seconds, distance: distance, avgSpeed: avgSpeed, avgHeartRate: avgHeartRate, zones: zones)
+        status: status(prescribed: prescribed, hasLaps: !laps.isEmpty, seconds: seconds, distance: distance, avgSpeed: avgSpeed, avgHeartRate: avgHeartRate, zones: zones),
+        strides: strides
     )
 }
 

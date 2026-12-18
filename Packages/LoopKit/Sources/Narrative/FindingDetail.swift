@@ -130,7 +130,7 @@ public enum FindingDetail {
     }
 
     private static func inTargetValues(_ blocks: [WorkoutBlock]) -> String? {
-        let inTarget = blocks.filter { $0.kind == .active && $0.status == .inTarget }
+        let inTarget = blocks.filter { $0.kind == .active && !$0.strides && $0.status == .inTarget }
         guard !inTarget.isEmpty else { return nil }
         let usesHeartRate = inTarget.allSatisfy { block in
             if case .heartRateBpm = block.prescribed?.target { return true }

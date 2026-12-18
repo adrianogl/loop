@@ -11,6 +11,7 @@ enum BlockNamingConstants {
     static let recoverySingular = "recuperação"
     static let recoveryPlural = "recuperações"
     static let warmup = "aquecimento"
+    static let strides = "strides"
     static let cooldown = "desaquecimento"
     static let after = "depois do"
     static let from = "do"

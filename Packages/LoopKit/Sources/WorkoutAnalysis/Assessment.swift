@@ -25,7 +25,7 @@ public func assess(_ blocks: [WorkoutBlock], context: AssessmentContext) -> Work
 }
 
 private func blockInTarget(_ blocks: [WorkoutBlock]) -> [Finding] {
-    let targeted = blocks.filter { $0.kind == .active && hasTarget($0) }
+    let targeted = blocks.filter { $0.kind == .active && !$0.strides && hasTarget($0) }
     let inTarget = targeted.filter { $0.status == .inTarget }.count
     guard inTarget > 0 else { return [] }
     return [Finding(group: .positive, kind: .blockInTarget, blockOrdinal: nil, facts: [
@@ -182,7 +182,7 @@ private func blockOffTarget(_ blocks: [WorkoutBlock], day: [String: Double]) -> 
     let offTarget: Set<BlockStatus> = [.faster, .slower, .aboveTarget, .belowTarget]
     let highestRecovery = blocks.filter { $0.kind == .recovery }.compactMap(\.avgHeartRate).max()
     return blocks.enumerated().compactMap { position, block in
-        guard offTarget.contains(block.status) else { return nil }
+        guard offTarget.contains(block.status), !block.strides else { return nil }
         var facts: [String: Double] = [:]
         facts[FindingFact.speed] = block.avgSpeed
         facts[FindingFact.heartRate] = block.avgHeartRate.map(Double.init)

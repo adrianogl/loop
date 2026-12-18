@@ -242,7 +242,9 @@ private func pausesFinding(_ context: DetailedContext) -> DetailedFinding? {
 
 private func repetitionsFinding(_ context: DetailedContext) -> DetailedFinding? {
     guard context.kind == .intervals,
-          let laps = context.current.record.structureData.flatMap({ try? JSONDecoder().decode(WorkoutStructure.self, from: $0) })?.laps else { return nil }
+          let structure = context.current.record.structureData.flatMap({ try? JSONDecoder().decode(WorkoutStructure.self, from: $0) }) else { return nil }
+    let stridesSteps = Set(buildBlocks(structure, zones: nil).filter(\.strides).compactMap(\.prescribed?.index))
+    let laps = structure.laps.filter { lap in lap.stepIndex.map { !stridesSteps.contains($0) } ?? true }
     let paces = laps
         .filter { $0.intensity == .active && $0.distance > 0 && $0.timerSeconds > 0 }
         .map { $0.timerSeconds / ($0.distance / C.metersPerKilometer) }
