@@ -24,6 +24,7 @@ public struct WorkoutBlock: Codable, Sendable, Equatable {
     public var status: BlockStatus
     public var windFactor: Double?
     public var headwind: Double?
+    public var strides: Bool
 
     public init(
         kind: BlockKind,
@@ -39,7 +40,8 @@ public struct WorkoutBlock: Codable, Sendable, Equatable {
         dominantZone: Int?,
         status: BlockStatus,
         windFactor: Double? = nil,
-        headwind: Double? = nil
+        headwind: Double? = nil,
+        strides: Bool = false
     ) {
         self.kind = kind
         self.ordinal = ordinal
@@ -55,6 +57,7 @@ public struct WorkoutBlock: Codable, Sendable, Equatable {
         self.status = status
         self.windFactor = windFactor
         self.headwind = headwind
+        self.strides = strides
     }
 
     public var conditionsFactor: Double { windFactor ?? 0 }
@@ -76,6 +79,7 @@ struct TrackPoint {
 struct ExpectedStep {
     var step: PrescribedStep
     var insideRepeat: Bool
+    var strides = false
 }
 
 struct LapGroup {

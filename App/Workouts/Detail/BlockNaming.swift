@@ -14,6 +14,11 @@ enum BlockNaming {
     static func name(_ positions: [Int], blocks: [WorkoutBlock]) -> BlockName? {
         let valid = positions.filter { blocks.indices.contains($0) }.sorted()
         guard let first = valid.first else { return nil }
+        if valid.allSatisfy({ blocks[$0].strides }) {
+            return valid.count == 1
+                ? BlockName(text: blocks[first].label.lowercased(), feminine: false, plural: false)
+                : BlockName(text: C.strides, feminine: false, plural: true)
+        }
         let kind = blocks[first].kind
         guard valid.allSatisfy({ blocks[$0].kind == kind }) else {
             return BlockName(text: valid.map { single($0, blocks: blocks).text }.joined(separator: ", "), feminine: false, plural: true)
@@ -32,6 +37,7 @@ enum BlockNaming {
 
     static func tableLabel(_ block: WorkoutBlock) -> (title: String, detail: String?) {
         let detail = block.prescribed.flatMap { durationText($0.duration) }
+        if block.strides { return (block.label, detail) }
         switch block.kind {
         case .warmup: return (C.tableWarmup, detail)
         case .cooldown: return (C.tableCooldown, detail)
@@ -61,7 +67,7 @@ enum BlockNaming {
     static func sections(_ blocks: [WorkoutBlock]) -> [(title: String, positions: [Int])] {
         var sections: [(title: String, positions: [Int])] = []
         for position in blocks.indices {
-            let title = sectionTitle(blocks[position].kind, blocks: blocks)
+            let title = blocks[position].strides ? C.sectionWarmup : sectionTitle(blocks[position].kind, blocks: blocks)
             if let last = sections.last, last.title == title {
                 sections[sections.count - 1].positions.append(position)
             } else {
@@ -76,7 +82,7 @@ enum BlockNaming {
         case .warmup: return C.sectionWarmup
         case .cooldown: return C.sectionCooldown
         case .active, .recovery:
-            let actives = blocks.filter { $0.kind == .active }
+            let actives = blocks.filter { $0.kind == .active && !$0.strides }
             let sizes = Set(actives.compactMap { $0.prescribed.flatMap { durationText($0.duration) } })
             guard actives.count > 1, actives.allSatisfy(isRepeat), sizes.count == 1, let size = sizes.first else { return C.sectionMain }
             return String(format: C.sectionSeriesFormat, actives.count, size)

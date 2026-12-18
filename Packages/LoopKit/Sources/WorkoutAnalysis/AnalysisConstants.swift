@@ -8,6 +8,8 @@ public enum AnalysisConstants {
     static let repeatActiveLabel = "Tiro"
     static let activeLabel = "Bloco"
     static let recoveryLabel = "Recuperação"
+    static let stridesLabel = "Stride"
+    static let stridesRecoveryLabel = "Volta do stride"
     static let freeRunLabel = "Volta"
     static let extraLabel = "Volta extra"
     static let kilometerLabel = "Km"

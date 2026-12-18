@@ -20,7 +20,7 @@ enum ShareSourceBuilder {
             track: ShareTrackBuilder.track(route: route, samples: samples),
             zoneFloors: zoneFloors,
             series: series,
-            seriesTitle: BlockNaming.sections(blocks).first { $0.positions.contains { blocks[$0].kind == .active } }?.title,
+            seriesTitle: BlockNaming.sections(blocks).first { $0.positions.contains { blocks[$0].kind == .active && !blocks[$0].strides } }?.title,
             seriesSummary: seriesSummary(series),
             evolution: evolution(comparisonRows),
             feedbackLine: analysis.entries.first { $0.tag == .good }?.title ?? analysis.feedback.first
@@ -29,7 +29,7 @@ enum ShareSourceBuilder {
 
     static func seriesBars(_ blocks: [WorkoutBlock]) -> [SeriesBar] {
         blocks.compactMap { block in
-            guard block.kind == .active, block.distance > 0, block.seconds > 0,
+            guard block.kind == .active, !block.strides, block.distance > 0, block.seconds > 0,
                   case let .speed(low, high)? = block.prescribed?.target else { return nil }
             return SeriesBar(
                 label: "\(block.ordinal)º",

@@ -218,7 +218,7 @@ enum WorkoutFeedback {
     }
 
     private static func opening(_ blocks: [WorkoutBlock], run: IncompleteRun?) -> String? {
-        let actives = blocks.filter { $0.kind == .active }
+        let actives = blocks.filter { $0.kind == .active && !$0.strides }
         let targeted = actives.filter(hasTarget)
         let source = targeted.isEmpty ? blocks : actives
         let distance = source.reduce(0) { $0 + $1.distance }
@@ -273,7 +273,7 @@ enum WorkoutFeedback {
 
     private static func targetedNoun(_ blocks: [WorkoutBlock], singular: Bool = false) -> String {
         typealias N = BlockNamingConstants
-        let targeted = blocks.filter { $0.kind == .active && hasTarget($0) }
+        let targeted = blocks.filter { $0.kind == .active && !$0.strides && hasTarget($0) }
         let repeats = !targeted.isEmpty && targeted.allSatisfy { $0.label.hasPrefix(WorkoutDetailConstants.repeatLabelPrefix) }
         let noun = repeats ? (singular ? N.repeatNoun : N.repeatPlural) : (singular ? N.blockNoun : N.blockPlural)
         let sizes = Set(targeted.compactMap { $0.prescribed.flatMap { BlockNaming.durationText($0.duration) } })
