@@ -1,11 +1,25 @@
 {
-  "versao": "1.107.0",
-  "build": 171,
-  "versao_app": "1.107.0",
+  "versao": "1.108.0",
+  "build": 172,
+  "versao_app": "1.108.0",
   "notas": [
-    "Adiciona nota de dificuldade do treino e da semana"
+    "Separa a dificuldade em intensidade e carga"
   ],
   "historico": [
+    {
+      "versao": "1.108.0",
+      "notas": [
+        "Separa a dificuldade em intensidade e carga"
+      ],
+      "novidades": [
+        {
+          "titulo": "Intensidade e carga",
+          "detalhe": "Cada treino e a semana mostram a intensidade (leve, moderado ou forte) e a carga de 1 a 10 em escala fixa, e o gráfico da semana usa a altura para a carga e a cor para a intensidade.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-19"
+    },
     {
       "versao": "1.107.0",
       "notas": [
@@ -131,26 +145,12 @@
         }
       ],
       "data": "2026-12-17"
-    },
-    {
-      "versao": "1.101.0",
-      "notas": [
-        "Página de desafios com histórico por semana"
-      ],
-      "novidades": [
-        {
-          "titulo": "Todos os desafios num lugar só",
-          "detalhe": "Em Evolução › Conquistas, a página Desafios mostra o desafio da semana, as semanas anteriores com o resultado e como cada desafio é escolhido. O histórico começa nesta semana.",
-          "onde": "evolucao"
-        }
-      ],
-      "data": "2026-12-17"
     }
   ],
   "novidades": [
     {
-      "titulo": "Nota de dificuldade",
-      "detalhe": "Cada treino mostra quanto deve pesar antes e quanto custou depois, de 1 a 10, e a semana ganha a própria nota com um gráfico por dia.",
+      "titulo": "Intensidade e carga",
+      "detalhe": "Cada treino e a semana mostram a intensidade (leve, moderado ou forte) e a carga de 1 a 10 em escala fixa, e o gráfico da semana usa a altura para a carga e a cor para a intensidade.",
       "onde": "treinos"
     }
   ],
