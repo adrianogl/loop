@@ -13,23 +13,27 @@ extension TrainerEngine {
 
     public static func timeEstimate(_ workout: TrainerWorkout, fallback: PaceBand?) -> RunTimeRange? {
         guard workout.kind != .off, workout.totalMeters > 0 else { return nil }
+        return RunTimeEstimate.total(timedParts(workout, fallback: fallback).map(\.part), fallback: fallback)
+    }
+
+    static func timedParts(_ workout: TrainerWorkout, fallback: PaceBand?) -> [TrainerTimedPart] {
         let easy = workout.steps.first { $0.kind == .warmup }.flatMap(paceBand) ?? fallback
-        var parts: [RunTimePart] = []
+        var parts: [TrainerTimedPart] = []
         var covered = 0.0
         for step in workout.steps {
             let count = Double(max(step.repeats, 0))
-            if let rest = step.restSeconds { parts.append(.fixed(seconds: rest * count)) }
+            if let rest = step.restSeconds { parts.append(TrainerTimedPart(part: .fixed(seconds: rest * count), zone: nil)) }
             guard step.meters > 0 else { continue }
             let pace = paceBand(step) ?? (step.kind == .recovery ? (step.isStrides ? stridesWalkBand : easy) : nil)
-            parts.append(.distance(meters: step.meters * count, pace: pace))
+            parts.append(TrainerTimedPart(part: .distance(meters: step.meters * count, pace: pace), zone: TrainerZones.zone(step, in: workout)))
             covered += step.meters * count
         }
         let remaining = workout.totalMeters - covered
         if remaining >= 1 {
             let pace = workout.steps.isEmpty ? band(low: workout.paceLow, high: workout.paceHigh) : easy
-            parts.append(.distance(meters: remaining, pace: pace))
+            parts.append(TrainerTimedPart(part: .distance(meters: remaining, pace: pace), zone: TrainerZonesConstants.easy))
         }
-        return RunTimeEstimate.total(parts, fallback: fallback)
+        return parts
     }
 
     static let stridesWalkBand = PaceBand(fastest: C.stridesWalkPaceLow, slowest: C.stridesWalkPaceHigh)

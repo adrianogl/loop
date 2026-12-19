@@ -22,4 +22,9 @@ public enum RunTimeEstimate {
         }
         return range.slowest > 0 ? range : nil
     }
+
+    public static func distance(meters: Double, paceLow: Double?, paceHigh: Double?) -> RunTimeRange? {
+        guard meters > 0, let paceLow, let paceHigh, paceLow > 0, paceHigh > 0 else { return nil }
+        return total([.distance(meters: meters, pace: PaceBand(fastest: paceLow, slowest: paceHigh))], fallback: nil)
+    }
 }

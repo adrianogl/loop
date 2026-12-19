@@ -24,6 +24,7 @@ Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0
 
 - **Atenção** continua âmbar (`#FFC24C`, 40°) e não segue o passo 5. O passo 5 (43°) ficaria colado no dourado do recorde.
 - **Recorde** (inclusive o de força) é dourado com matiz 50° e luminosidade 1/φ (61,8%), mais amarelo que a atenção (ver `docs/regras/analise.md`).
+- **Dificuldade moderada** (`BrandColors.difficultyModerate`, `#E8C547` no escuro, 47°) e **forte** (`difficultyHard`, `#FF9B4C`, 26,5°) ficam fora da sequência: o passo 5 (43°) já foi descartado pela atenção e o passo 6 (181°) não lê como esforço. Com leve na Z2 e muito forte no perigo, as quatro faixas vão do verde ao vermelho. No claro, as barras usam `#CCA519` e `#FF7100` e o texto desce para `#836A10` e `#B24F00` (`difficultyModerateText`, `difficultyHardText`), que passam 4,5:1 sobre o bloco interno. A nota muito forte em texto usa `zoneText(5)`.
 - **Garmin** (`BrandColors.garmin`, `#007CC3` no claro e `#3FA9F5` no escuro) é cor de marca, fora da sequência áurea, e só marca dado que vem da Garmin.
 - **Tema lilás** troca só o accent e a força (verde-água). As demais cores são as mesmas do tema pista.
 

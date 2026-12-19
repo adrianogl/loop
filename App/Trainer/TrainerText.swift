@@ -475,7 +475,7 @@ enum TrainerText {
                     if let range = paceRange(low: part.paceLow, high: part.paceHigh) { detail += " · \(range)" }
                     append(
                         .steady, title: kindStepName(.long), detail: detail, isNested: isNested, zone: TrainerZones.zone(part, in: workout),
-                        time: RunTimeText.estimate(meters: part.meters, paceLow: part.paceLow, paceHigh: part.paceHigh)
+                        time: RunTimeEstimate.distance(meters: part.meters, paceLow: part.paceLow, paceHigh: part.paceHigh)
                     )
                 }
                 return
@@ -546,7 +546,7 @@ enum TrainerText {
         }
         var single = step
         single.repeats = repeats
-        let time = RunTimeText.estimate(meters: step.meters, paceLow: step.paceLow, paceHigh: step.paceHigh)
+        let time = RunTimeEstimate.distance(meters: step.meters, paceLow: step.paceLow, paceHigh: step.paceHigh)
         return TrainerStepRow(
             id: id, kind: step.kind, title: stepTitle(single, in: workout), detail: detail, isNested: isNested, zone: zone,
             subtitle: time.map { RunTimeText.duration($0, repeated: repeats > 1 || isNested) }, time: time

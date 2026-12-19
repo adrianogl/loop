@@ -105,7 +105,13 @@ struct WorkoutDetailView: View {
         VStack(alignment: .leading, spacing: TodayConstants.rowSpacing) {
             let C = WorkoutDetailConstants.self
             howItWent(model)
-            if let prescription = WorkoutPrescriptionBuilder.prescription(row: WorkoutPrescriptionBuilder.plannedRow(model.localDay.flatMap(app.trainer.row(for:)), row: app.trainer.row(for:)), activityId: activityId, isRun: model.isRun, doneMeters: model.meters) {
+            let plannedRow = WorkoutPrescriptionBuilder.plannedRow(model.localDay.flatMap(app.trainer.row(for:)), row: app.trainer.row(for:))
+            if let plannedRow, plannedRow.run?.activityId == activityId, let difficulty = app.trainer.difficulty(for: plannedRow) {
+                section(TrainerDifficultyConstants.sectionTitle)
+                TrainerDifficultyDoneBlock(difficulty: difficulty, weather: model.weather)
+                    .brandCard()
+            }
+            if let prescription = WorkoutPrescriptionBuilder.prescription(row: plannedRow, activityId: activityId, isRun: model.isRun, doneMeters: model.meters) {
                 section(WorkoutPrescriptionText.sectionTitle)
                 WorkoutPrescriptionCard(prescription: prescription, bands: app.trainer.planZones.bands, onShowDay: onShowPlanned)
             }

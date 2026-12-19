@@ -51,6 +51,7 @@ extension TrainerEngine {
         let metered = measured.allSatisfy { $0.activeMeters != nil }
         combined.activeOnTargetMeters = metered ? summedMeters(measured.map(\.activeOnTargetMeters)) : nil
         combined.activeMeters = metered ? summedMeters(measured.map(\.activeMeters)) : nil
+        combined.zoneSeconds = summedZones(sameDay.compactMap(\.zoneSeconds))
         return combined
     }
 
@@ -70,6 +71,11 @@ extension TrainerEngine {
     private static func summedMeters(_ values: [Double?]) -> Double? {
         let present = values.compactMap { $0 }
         return present.isEmpty ? nil : present.reduce(0, +)
+    }
+
+    private static func summedZones(_ values: [[Double]]) -> [Double]? {
+        guard let width = values.map(\.count).max() else { return nil }
+        return (0..<width).map { index in values.reduce(0) { $0 + ($1.indices.contains(index) ? $1[index] : 0) } }
     }
 
     private static func isStrong(_ kind: TrainerDayKind) -> Bool {
