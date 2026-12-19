@@ -1,11 +1,25 @@
 {
-  "versao": "1.108.0",
-  "build": 172,
-  "versao_app": "1.108.0",
+  "versao": "1.109.0",
+  "build": 173,
+  "versao_app": "1.109.0",
   "notas": [
-    "Separa a dificuldade em intensidade e carga"
+    "Barra de abas encolhe ao rolar e mostra o próximo treino"
   ],
   "historico": [
+    {
+      "versao": "1.109.0",
+      "notas": [
+        "Barra de abas encolhe ao rolar e mostra o próximo treino"
+      ],
+      "novidades": [
+        {
+          "titulo": "Próximo treino na barra",
+          "detalhe": "A barra de abas encolhe quando você rola a tela, e uma faixa logo acima mostra o próximo treino em qualquer aba. Tocar na faixa abre o treino.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-19"
+    },
     {
       "versao": "1.108.0",
       "notas": [
@@ -131,27 +145,13 @@
         }
       ],
       "data": "2026-12-17"
-    },
-    {
-      "versao": "1.102.0",
-      "notas": [
-        "Compara as previsões do loop com as da Garmin"
-      ],
-      "novidades": [
-        {
-          "titulo": "Previsões do loop × Garmin",
-          "detalhe": "As previsões de 5 km, 10 km, meia e maratona mostram também o tempo previsto pela Garmin e a diferença. No gráfico, toque num dia para ver os dois valores.",
-          "onde": "evolucao"
-        }
-      ],
-      "data": "2026-12-17"
     }
   ],
   "novidades": [
     {
-      "titulo": "Intensidade e carga",
-      "detalhe": "Cada treino e a semana mostram a intensidade (leve, moderado ou forte) e a carga de 1 a 10 em escala fixa, e o gráfico da semana usa a altura para a carga e a cor para a intensidade.",
-      "onde": "treinos"
+      "titulo": "Próximo treino na barra",
+      "detalhe": "A barra de abas encolhe quando você rola a tela, e uma faixa logo acima mostra o próximo treino em qualquer aba. Tocar na faixa abre o treino.",
+      "onde": "hoje"
     }
   ],
   "loop": {
