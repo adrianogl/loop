@@ -57,19 +57,19 @@ import WorkoutAnalysis
 
     @Test func fadeThatNoLongerCountsAdvancesTheStage() throws {
         let (stale, faded, second) = twoClosedWeeks()
-        #expect(stale.longStage == 1)
-        #expect(stale.longStageStreak == 1)
+        #expect(stale.longStage == 2)
+        #expect(stale.longStageStreak == 0)
 
         var fixed = faded
         fixed.fadeKm = nil
         let refreshed = try #require(TrainerEngine.refreshingRules(stale, history: history(extra: [fixed, second]), today: monday.adding(days: 16), now: now))
 
-        #expect(refreshed.longStage == 2)
+        #expect(refreshed.longStage == 3)
         #expect(refreshed.longStageStreak == 0)
         #expect(refreshed.longStageMisses == 0)
-        #expect(refreshed.versions.last?.summary.hasPrefix("Etapa do longão revista") == true)
+        #expect(refreshed.versions.last?.summary == TrainerEngineText.longReviewed(stage: 3))
         let next = try #require(refreshed.workouts.first { $0.kind == .long && $0.day > monday.adding(days: 16) })
-        #expect(TrainerEngine.blockSizes(of: next).count == 4)
+        #expect(TrainerEngine.blockSizes(of: next).count == 2)
     }
 
     @Test func longRunWithoutAnalysisKeepsTheSavedClosing() throws {
@@ -80,8 +80,8 @@ import WorkoutAnalysis
 
         let refreshed = try #require(TrainerEngine.refreshingRules(stale, history: history(extra: [outside, second]), today: monday.adding(days: 16), now: now))
 
-        #expect(refreshed.longStage == 1)
-        #expect(refreshed.longStageStreak == 1)
+        #expect(refreshed.longStage == 2)
+        #expect(refreshed.longStageStreak == 0)
         #expect(refreshed.versions.last?.summary.hasPrefix("Etapa do longão revista") == false)
     }
 
@@ -90,8 +90,8 @@ import WorkoutAnalysis
 
         let refreshed = try #require(TrainerEngine.refreshingRules(stale, history: history(extra: [faded, second]), today: monday.adding(days: 16), now: now))
 
-        #expect(refreshed.longStage == 1)
-        #expect(refreshed.longStageStreak == 1)
+        #expect(refreshed.longStage == 2)
+        #expect(refreshed.longStageStreak == 0)
         #expect(refreshed.versions.last?.summary == TrainerEngineText.rulesRefreshed)
     }
 
@@ -126,13 +126,13 @@ import WorkoutAnalysis
         let sunday = monday.adding(days: 13)
 
         let unchanged = try #require(TrainerEngine.refreshingRules(stale, history: history(extra: [faded, second]), today: sunday, now: now))
-        #expect(unchanged.longStage == 1)
-        #expect(unchanged.longStageStreak == 1)
+        #expect(unchanged.longStage == 2)
+        #expect(unchanged.longStageStreak == 0)
 
         var fixed = faded
         fixed.fadeKm = nil
         let reviewed = try #require(TrainerEngine.refreshingRules(stale, history: history(extra: [fixed, second]), today: sunday, now: now))
-        #expect(reviewed.longStage == 2)
+        #expect(reviewed.longStage == 3)
         #expect(reviewed.longStageStreak == 0)
     }
 
@@ -147,8 +147,8 @@ import WorkoutAnalysis
 
         let refreshed = try #require(TrainerEngine.refreshingRules(afterFirst, history: history(extra: [fixed, pending]), today: monday.adding(days: 15), now: now))
 
-        #expect(refreshed.longStage == 1)
-        #expect(refreshed.longStageStreak == 1)
+        #expect(refreshed.longStage == 2)
+        #expect(refreshed.longStageStreak == 0)
         #expect(refreshed.longStageMisses == 0)
         #expect(!refreshed.processedActivityIds.contains(902))
     }

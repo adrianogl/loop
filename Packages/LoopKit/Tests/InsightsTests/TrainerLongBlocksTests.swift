@@ -54,24 +54,20 @@ import WorkoutAnalysis
     @Test func dividesTheLongRunByStage() {
         let km = { (blocks: [Double]) in blocks.map { $0 / 1_000 } }
         #expect(km(TrainerEngine.longBlocks(stage: 1, meters: 20_000)) == [4, 4, 4, 4, 4])
-        #expect(km(TrainerEngine.longBlocks(stage: 2, meters: 20_000)) == [5, 5, 5, 5])
-        #expect(km(TrainerEngine.longBlocks(stage: 3, meters: 20_000)) == [7, 7, 6])
-        #expect(km(TrainerEngine.longBlocks(stage: 4, meters: 20_000)) == [10, 10])
-        #expect(km(TrainerEngine.longBlocks(stage: 5, meters: 20_000)) == [14, 6])
-        #expect(km(TrainerEngine.longBlocks(stage: 6, meters: 20_000)) == [20])
+        #expect(km(TrainerEngine.longBlocks(stage: 2, meters: 20_000)) == [7, 7, 6])
+        #expect(km(TrainerEngine.longBlocks(stage: 3, meters: 20_000)) == [10, 10])
+        #expect(km(TrainerEngine.longBlocks(stage: 4, meters: 20_000)) == [20])
         #expect(km(TrainerEngine.longBlocks(stage: 1, meters: 24_000)) == [5, 5, 5, 5, 4])
-        #expect(km(TrainerEngine.longBlocks(stage: 2, meters: 24_000)) == [6, 6, 6, 6])
-        #expect(km(TrainerEngine.longBlocks(stage: 3, meters: 24_000)) == [8.5, 8.5, 7])
-        #expect(km(TrainerEngine.longBlocks(stage: 4, meters: 24_000)) == [12, 12])
-        #expect(km(TrainerEngine.longBlocks(stage: 5, meters: 24_000)) == [17, 7])
-        #expect(km(TrainerEngine.longBlocks(stage: 6, meters: 24_000)) == [24])
-        #expect(TrainerEngine.longRest(stage: 4) == 60)
-        #expect(TrainerEngine.longRest(stage: 5) == 30)
-        #expect(TrainerEngine.longRest(stage: 6) == nil)
+        #expect(km(TrainerEngine.longBlocks(stage: 2, meters: 24_000)) == [8.5, 8.5, 7])
+        #expect(km(TrainerEngine.longBlocks(stage: 3, meters: 24_000)) == [12, 12])
+        #expect(km(TrainerEngine.longBlocks(stage: 4, meters: 24_000)) == [24])
+        #expect(TrainerEngine.longRest(stage: 2) == 60)
+        #expect(TrainerEngine.longRest(stage: 3) == 30)
+        #expect(TrainerEngine.longRest(stage: 4) == nil)
     }
 
     @Test func keepsTheNumberOfPausesWhenTheDistanceGrows() {
-        for stage in 1...6 {
+        for stage in 1...TrainerEngine.longStageCount {
             let short = TrainerEngine.longBlocks(stage: stage, meters: 20_000)
             let long = TrainerEngine.longBlocks(stage: stage, meters: 26_000)
             #expect(short.count == long.count)
@@ -86,9 +82,10 @@ import WorkoutAnalysis
         #expect(TrainerEngine.initialLongStage(history: hist(nil), plan: nil, today: monday, meters: 20_000) == 1)
         #expect(TrainerEngine.initialLongStage(history: hist(6), plan: nil, today: monday, meters: 20_000) == 1)
         #expect(TrainerEngine.initialLongStage(history: hist(11), plan: nil, today: monday, meters: 20_000) == 1)
-        #expect(TrainerEngine.initialLongStage(history: hist(13), plan: nil, today: monday, meters: 20_000) == 2)
-        #expect(TrainerEngine.initialLongStage(history: hist(18), plan: nil, today: monday, meters: 20_000) == 3)
-        #expect(TrainerEngine.initialLongStage(history: hist(25), plan: nil, today: monday, meters: 20_000) == 4)
+        #expect(TrainerEngine.initialLongStage(history: hist(13), plan: nil, today: monday, meters: 20_000) == 1)
+        #expect(TrainerEngine.initialLongStage(history: hist(18), plan: nil, today: monday, meters: 20_000) == 2)
+        #expect(TrainerEngine.initialLongStage(history: hist(25), plan: nil, today: monday, meters: 20_000) == 3)
+        #expect(TrainerEngine.initialLongStage(history: hist(55), plan: nil, today: monday, meters: 20_000) == 4)
         #expect(TrainerEngine.initialLongStage(history: hist(3), plan: nil, today: monday, meters: 20_000) == 1)
     }
 
@@ -140,7 +137,7 @@ import WorkoutAnalysis
         return run(id, workout.day, km: workout.totalMeters / 1_000, pauses: TrainerEngine.plannedPauses(of: workout))
     }
 
-    @Test func advancesOnlyAfterTwoClosedLongRunsInARow() {
+    @Test func advancesAfterOneClosedLongRun() {
         var current = plan()
         current.longStage = 1
         let first = closed(current, weekOffset: 0, id: 901)
@@ -148,20 +145,13 @@ import WorkoutAnalysis
             current, history: history(extra: [first]), today: monday.adding(days: 6), now: now,
             trigger: .weekEnded(1)
         )
-        #expect(afterFirst.longStage == 1)
-        #expect(afterFirst.longStageStreak == 1)
+        #expect(afterFirst.longStage == 2)
+        #expect(afterFirst.longStageStreak == 0)
         #expect(afterFirst.longStageMisses == 0)
-        let second = closed(afterFirst, weekOffset: 1, id: 902)
-        let afterSecond = TrainerEngine.adjust(
-            afterFirst, history: history(extra: [first, second]), today: monday.adding(days: 13), now: now,
-            trigger: .weekEnded(2)
-        )
-        #expect(afterSecond.longStage == 2)
-        #expect(afterSecond.longStageStreak == 0)
-        let version = afterSecond.versions.last
+        let version = afterFirst.versions.last
         #expect(version?.changes.contains { $0.title.hasPrefix("Longão") && $0.before?.contains("etapa 1") == true && $0.after?.contains("etapa 2") == true } == true)
-        let next = afterSecond.workouts.first { $0.kind == .long && $0.day > monday.adding(days: 13) }
-        #expect(TrainerEngine.blockSizes(of: next!).count == 4)
+        let next = afterFirst.workouts.first { $0.kind == .long && $0.day > monday.adding(days: 6) }
+        #expect(TrainerEngine.blockSizes(of: next!).count == 3)
     }
 
     @Test func goesBackAfterTwoFailuresInARow() {
@@ -201,42 +191,38 @@ import WorkoutAnalysis
         let shortOutcome = TrainerEngine.closeLongBlocks(plan: current, workouts: [workout], history: history(extra: [short]))
         #expect(shortOutcome.long.misses == 1)
         let ninety = run(923, workout.day, km: workout.totalMeters / 1_000 * 0.9, pauses: planned)
-        #expect(TrainerEngine.closeLongBlocks(plan: current, workouts: [workout], history: history(extra: [ninety])).long.streak == 1)
+        #expect(TrainerEngine.closeLongBlocks(plan: current, workouts: [workout], history: history(extra: [ninety])).long.stage == 2)
     }
 
-    @Test func recoveryAndTaperWeeksKeepTheCounters() {
+    @Test func taperWeekKeepsTheCounters() {
         var current = plan()
-        current.longStageStreak = 1
+        current.longStage = 2
         current.longStageMisses = 1
         let workout = longWorkout(current)
         let planned = TrainerEngine.plannedPauses(of: workout)
         let bad = run(931, workout.day, km: 2, pauses: planned + 3)
         let good = run(932, workout.day, km: workout.totalMeters / 1_000, pauses: planned)
-        for phase in [(true, TrainerPhase.base), (false, .taper)] {
-            var week = current
-            week.weeks = week.weeks.map { item in
-                var copy = item
-                if item.start == workout.day.weekStart { copy.isRecovery = phase.0; copy.phase = phase.1 }
-                return copy
-            }
-            for result in [bad, good] {
-                let outcome = TrainerEngine.closeLongBlocks(plan: week, workouts: [workout], history: history(extra: [result]))
-                #expect(outcome.long.streak == 1)
-                #expect(outcome.long.misses == 1)
-                #expect(outcome.long.stage == week.longStage)
-            }
+        var week = current
+        week.weeks = week.weeks.map { item in
+            var copy = item
+            if item.start == workout.day.weekStart { copy.phase = .taper }
+            return copy
+        }
+        for result in [bad, good] {
+            let outcome = TrainerEngine.closeLongBlocks(plan: week, workouts: [workout], history: history(extra: [result]))
+            #expect(outcome.long.misses == 1)
+            #expect(outcome.long.stage == 2)
         }
     }
 
-    @Test func suggestsContinuousAfterTwoClosedRunsAtTheLastStage() {
+    @Test func suggestsContinuousAfterAClosedRunAtTheLastStage() {
         var current = plan()
-        current.longStage = 6
-        current.longStageStreak = 1
+        current.longStage = TrainerEngine.longStageCount
         let workout = longWorkout(current)
         let good = run(941, workout.day, km: workout.totalMeters / 1_000)
         let outcome = TrainerEngine.closeLongBlocks(plan: current, workouts: [workout], history: history(extra: [good]))
-        #expect(outcome.long.stage == 6)
-        #expect(outcome.long.streak == 2)
+        #expect(outcome.long.stage == TrainerEngine.longStageCount)
+        #expect(outcome.long.streak == 1)
         #expect(outcome.long.mode == .blocks)
         #expect(outcome.sentences.contains { $0.contains("contínuo") })
     }

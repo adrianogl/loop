@@ -89,6 +89,7 @@ enum TrainerHistoryLoader {
         isCrossing: (RunPause) -> Bool
     ) -> TrainerRun {
         var fadeKm: Int?
+        var driftPercent: Double?
         var pauses: Int?
         var firstPauseKm: Int?
         var pausesExcludeRests = false
@@ -97,6 +98,7 @@ enum TrainerHistoryLoader {
         if let runPauses {
             if let analysis = detailedAnalysis(record: record, history: runs, daily: [], longGoalKm: nil, raceGoalKms: raceKms) {
                 fadeKm = analysis.fadeKm
+                driftPercent = analysis.kpis.driftPercent
                 let structure = record.structureData.flatMap { try? JSONDecoder().decode(WorkoutStructure.self, from: $0) }
                 let unplanned = PlannedStops.unplanned(runPauses, structure: structure, isCrossing: isCrossing)
                 pauses = unplanned.count
@@ -117,6 +119,7 @@ enum TrainerHistoryLoader {
             kind: classifyRun(record, longGoalKm: nil, raceGoalKms: raceKms),
             averageHeartRate: record.averageHR,
             fadeKm: fadeKm,
+            driftPercent: driftPercent,
             pauses: pauses,
             firstPauseKm: firstPauseKm,
             pausesExcludeRests: pausesExcludeRests,

@@ -766,8 +766,9 @@ public struct TrainerRun: Sendable, Equatable {
     public var blocksHeartRate: Double?
     public var pausesExcludeRests: Bool
     public var crossingStops: Int?
+    public var driftPercent: Double?
 
-    public init(activityId: Int64, day: Day, meters: Double, seconds: Double, kind: RunKind, averageHeartRate: Double? = nil, fadeKm: Int? = nil, pauses: Int? = nil, firstPauseKm: Int? = nil, pausesExcludeRests: Bool = false, crossingStops: Int? = nil, activeOnTarget: Int? = nil, activeTotal: Int? = nil, activeOnTargetMeters: Double? = nil, activeMeters: Double? = nil, workPaceSeconds: Double? = nil, workFractioned: Bool = false, score: Int? = nil, blocksPaceSeconds: Double? = nil, blocksHeartRate: Double? = nil) {
+    public init(activityId: Int64, day: Day, meters: Double, seconds: Double, kind: RunKind, averageHeartRate: Double? = nil, fadeKm: Int? = nil, driftPercent: Double? = nil, pauses: Int? = nil, firstPauseKm: Int? = nil, pausesExcludeRests: Bool = false, crossingStops: Int? = nil, activeOnTarget: Int? = nil, activeTotal: Int? = nil, activeOnTargetMeters: Double? = nil, activeMeters: Double? = nil, workPaceSeconds: Double? = nil, workFractioned: Bool = false, score: Int? = nil, blocksPaceSeconds: Double? = nil, blocksHeartRate: Double? = nil) {
         self.activityId = activityId
         self.day = day
         self.meters = meters
@@ -775,6 +776,7 @@ public struct TrainerRun: Sendable, Equatable {
         self.kind = kind
         self.averageHeartRate = averageHeartRate
         self.fadeKm = fadeKm
+        self.driftPercent = driftPercent
         self.pauses = pauses
         self.firstPauseKm = firstPauseKm
         self.pausesExcludeRests = pausesExcludeRests

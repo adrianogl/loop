@@ -18,7 +18,7 @@ extension TrainerEngine {
         let state = closings[base].state
         var replay = plan
         replay.processedActivityIds = []
-        replay.apply(TrainerLongPlan(mode: .blocks, stage: state.longStage, streak: state.longStageStreak, misses: state.longStageMisses))
+        replay.apply(TrainerLongPlan(mode: .blocks, stage: state.currentLongStage, streak: state.currentLongStageStreak, misses: state.longStageMisses))
         let reviewed = closeLongBlocks(plan: replay, workouts: closedLongs(plan, weeks: closings[base...].map(\.week)), history: history).long
         let saved = plan.longPlan
         guard (reviewed.stage, reviewed.streak, reviewed.misses) != (saved.stage, saved.streak, saved.misses) else { return nil }

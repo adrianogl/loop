@@ -561,10 +561,10 @@ enum TrainerText {
         "Sugerido: pausas ou queda de pace em \(suggestion.flagged) dos últimos \(suggestion.total) longões."
     }
 
-    static func longStageCaption(stage: Int, streak: Int) -> String {
+    static func longStageCaption(stage: Int) -> String {
         let count = TrainerEngine.longStageCount
-        if stage >= count { return "etapa \(stage) de \(count) · \(streak + 1)º de \(TrainerEngine.longStageAdvanceStreak) para o contínuo" }
-        return "etapa \(stage) de \(count) · \(streak + 1)º de \(TrainerEngine.longStageAdvanceStreak) para avançar"
+        if stage >= count { return "etapa \(stage) de \(count) · o próximo longão bom leva ao contínuo" }
+        return "etapa \(stage) de \(count) · o próximo longão bom avança"
     }
 
     static func seriesTitle(_ repeats: Int) -> String {

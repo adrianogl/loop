@@ -80,8 +80,8 @@ import LoopCore
     }
 
     @Test func writesTheStageCaptionAndTheSuggestion() {
-        #expect(TrainerText.longStageCaption(stage: 1, streak: 0) == "etapa 1 de 6 · 1º de 2 para avançar")
-        #expect(TrainerText.longStageCaption(stage: 2, streak: 1) == "etapa 2 de 6 · 2º de 2 para avançar")
+        #expect(TrainerText.longStageCaption(stage: 1) == "etapa 1 de 4 · o próximo longão bom avança")
+        #expect(TrainerText.longStageCaption(stage: 4) == "etapa 4 de 4 · o próximo longão bom leva ao contínuo")
         #expect(TrainerText.longSuggestion(TrainerLongSuggestion(flagged: 3, total: 4)) == "Sugerido: pausas ou queda de pace em 3 dos últimos 4 longões.")
     }
 }

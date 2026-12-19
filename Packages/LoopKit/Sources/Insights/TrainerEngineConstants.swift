@@ -9,7 +9,7 @@ enum TrainerEngineConstants {
         1: .easy, 2: .threshold, 3: .easy, 4: .vo2max, 5: .optionalEasy, 6: .long, 7: .off,
     ]
     static let metersPerKilometer = 1_000.0
-    static let prescriptionRulesVersion = 4
+    static let prescriptionRulesVersion = 5
     static let daysPerWeek = 7
     static let paceWindowDays = 90
     static let workPaceRuns = 4
@@ -171,10 +171,14 @@ enum TrainerEngineConstants {
     static let returnSearchDays = 3
     static let gelBeforeFadeKm = 2
     static let gelMinimumMeters = 15_000.0
-    static let longStageCount = 6
-    static let longStageShares: [[Double]] = [[0.2, 0.2, 0.2, 0.2], [0.25, 0.25, 0.25], [0.35, 0.35], [0.5], [0.7], []]
-    static let longStageRests: [Double] = [60, 60, 60, 60, 30]
-    static let longStageAdvanceStreak = 2
+    static let longStageCount = 4
+    static let longStageShares: [[Double]] = [[0.2, 0.2, 0.2, 0.2], [0.35, 0.35], [0.5], []]
+    static let longStageRests: [Double] = [60, 60, 30]
+    static let longStageAdvanceStreak = 1
+    static let longStageJump = 2
+    static let longStageJumpDriftPercent = Double(DetailedAnalysisConstants.driftNormalPercent)
+    static let longStageScaleRulesVersion = 5
+    static let longStageLegacyStages = [1, 2, 2, 3, 4, 4]
     static let longStageBackMisses = 2
     static let longBlockOpenMeters = 2_000.0
     static let longBlockOpenOffset = 5.0

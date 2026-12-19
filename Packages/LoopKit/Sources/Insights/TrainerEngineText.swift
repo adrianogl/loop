@@ -217,10 +217,8 @@ enum TrainerEngineText {
     }
 
     static let editedByYouReason = "Plano editado por você."
-    static func longReviewed(stage: Int, streak: Int) -> String {
-        let count = TrainerEngineConstants.longStageCount
-        let next = stage >= count ? "para o contínuo" : "para avançar"
-        return "Etapa do longão revista: a queda de pace passou a contar só o tempo em movimento, então pausa e parada curta não marcam mais queda. O longão fica na etapa \(stage) de \(count), \(min(streak + 1, TrainerEngineConstants.longStageAdvanceStreak))º de \(TrainerEngineConstants.longStageAdvanceStreak) \(next)."
+    static func longReviewed(stage: Int) -> String {
+        "Etapa do longão revista com a progressão nova: \(TrainerEngineConstants.longStageCount) etapas, um longão bom sobe uma etapa, um muito bom sobe duas, e a semana leve conta. O longão fica na etapa \(stage) de \(TrainerEngineConstants.longStageCount)."
     }
 
     static let rulesRefreshed = "Treinos refeitos com as regras novas de zonas e ritmos."
@@ -559,15 +557,16 @@ extension TrainerEngineText {
         "Etapa \(stage) de \(TrainerEngineConstants.longStageCount): \(longStageLabel(blocks: blocks, rest: rest)). Os 2 primeiros km de cada bloco saem 5 s/km acima do pace do longão."
     }
 
-    static func longNextStage(remaining: Int, next: Int, blocks: [Double], rest: Double?, fewerPauses: Bool) -> String {
-        let closing = remaining > 1 ? "Fechando este e o próximo" : "Fechando este"
-        let effect = fewerPauses ? "tira uma pausa" : next == TrainerEngineConstants.longStageCount ? "vira contínuo" : "muda a última pausa"
-        return "\(closing), a etapa \(next) \(effect): \(longStageLabel(blocks: blocks, rest: rest))."
+    static func longNextStage(next: Int, blocks: [Double], rest: Double?, fewerPauses: Bool, jump: Int?) -> String {
+        let effect = next == TrainerEngineConstants.longStageCount ? "vira contínuo" : fewerPauses ? "tira uma pausa" : "muda a última pausa"
+        let text = "Fechando este, a etapa \(next) \(effect): \(longStageLabel(blocks: blocks, rest: rest))."
+        guard let jump else { return text }
+        return "\(text) Muito bom (blocos no alvo, sem queda e FC estável) pula para a etapa \(jump)."
     }
 
     static let longModeTitle = "Longão"
-    static let longContinuousSuggestion = "Etapa 6 fechada duas vezes. Já dá para trocar o longão para contínuo na tela do plano."
-    static let longContinuousNext = "Fechando este e o próximo, o plano sugere trocar o longão para contínuo."
+    static let longContinuousSuggestion = "Etapa \(TrainerEngineConstants.longStageCount) fechada. Já dá para trocar o longão para contínuo na tela do plano."
+    static let longContinuousNext = "Fechando este, o plano sugere trocar o longão para contínuo."
 
     static func longModeChanged(to mode: TrainerLongMode, stage: Int, blocks: [Double], rest: Double?) -> String {
         switch mode {
@@ -582,12 +581,12 @@ extension TrainerEngineText {
         mode == .blocks ? "Em blocos · \(longStageName(stage: stage, blocks: blocks, rest: rest))" : "Contínuo"
     }
 
-    static func longClosed(_ day: Day, missing: Int, next: Int) -> String {
-        "O longão de \(date(day)) fechou nas pausas previstas. Falta \(missing) para a etapa \(next)."
+    static func longAdvanced(_ day: Day, to stage: Int) -> String {
+        "O longão de \(date(day)) fechou nas pausas previstas. O plano sobe para a etapa \(stage)."
     }
 
-    static func longAdvanced(_ day: Day, to stage: Int) -> String {
-        "O longão de \(date(day)) fechou pela segunda vez seguida. O plano sobe para a etapa \(stage)."
+    static func longJumped(_ day: Day, to stage: Int) -> String {
+        "O longão de \(date(day)) fechou com os blocos no alvo, sem queda de pace e com FC estável. O plano pula para a etapa \(stage)."
     }
 
     static func longMissed(_ day: Day, reasons: [String], back: Int?) -> String {
@@ -601,10 +600,6 @@ extension TrainerEngineText {
 
     static func longMissFade(_ km: Int) -> String {
         "queda de pace no km \(km)"
-    }
-
-    static func longClosedLast(_ day: Day, missing: Int) -> String {
-        "O longão de \(date(day)) fechou sem pausas. Falta \(missing) para o plano sugerir o contínuo."
     }
 
     static func longContinuousRule(_ meters: Double) -> String {

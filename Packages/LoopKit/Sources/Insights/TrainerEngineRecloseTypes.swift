@@ -10,6 +10,7 @@ public struct TrainerClosingState: Codable, Sendable, Equatable {
     public var longStage: Int
     public var longStageStreak: Int
     public var longStageMisses: Int
+    public var longStageScale: Int?
     public var cappedLongs: [String: Double]?
     public var runs: [Int64]?
 
@@ -22,6 +23,7 @@ public struct TrainerClosingState: Codable, Sendable, Equatable {
         longStage = plan.longStage
         longStageStreak = plan.longStageStreak
         longStageMisses = plan.longStageMisses
+        longStageScale = TrainerEngineConstants.longStageCount
         cappedLongs = Dictionary(uniqueKeysWithValues: plan.cappedLongs.map { ($0.key.iso, $0.value) })
         self.runs = runs
     }
@@ -35,10 +37,18 @@ public struct TrainerClosingState: Codable, Sendable, Equatable {
         plan.earlyLightWeeks = Self.days(earlyLightWeeks)
         plan.calmWeeks = calmWeeks.compactMap(Day.init(iso:))
         plan.fatigueWeeks = Self.days(fatigueWeeks)
-        plan.longStage = longStage
-        plan.longStageStreak = longStageStreak
+        plan.longStage = currentLongStage
+        plan.longStageStreak = currentLongStageStreak
         plan.longStageMisses = longStageMisses
         plan.cappedLongs = Self.days(cappedLongs ?? [:])
+    }
+
+    var currentLongStage: Int {
+        longStageScale == nil ? TrainerEngine.convertedLongStage(longStage) : longStage
+    }
+
+    var currentLongStageStreak: Int {
+        longStageScale == nil ? 0 : longStageStreak
     }
 
     private static func days<Value>(_ values: [String: Value]) -> [Day: Value] {

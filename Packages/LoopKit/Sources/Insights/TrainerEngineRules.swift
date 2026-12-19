@@ -8,12 +8,17 @@ extension TrainerEngine {
     public static func refreshingRules(_ plan: TrainerPlan, history: TrainerHistory, today: Day, now: Date) -> TrainerPlan? {
         guard plan.rulesVersion != C.prescriptionRulesVersion, plan.endedOn == nil else { return nil }
         let paces = resolvedPaces(history: history, today: today, target: plan.target, overrides: plan.paceOverrides)
-        let reviewed = reviewedLong(plan, history: history)
         var source = plan
+        if (plan.rulesVersion ?? 0) < C.longStageScaleRulesVersion {
+            source.longStage = convertedLongStage(plan.longStage)
+            source.longStageStreak = 0
+        }
+        let reviewed = reviewedLong(source, history: history)
         if let reviewed { source.apply(reviewed) }
         var long = source.longPlan
         if long.mode == .blocks { long.evidence = longEvidence(history: history, plan: source, today: today) }
-        let reason = reviewed.map { T.longReviewed(stage: $0.stage, streak: $0.streak) } ?? T.rulesRefreshed
+        let stageChanged = source.longMode == .blocks && source.longStage != plan.longStage
+        let reason = reviewed != nil || stageChanged ? T.longReviewed(stage: source.longStage) : T.rulesRefreshed
         let keptByReadiness = readinessDays(plan, today: today)
         let generated = detailWorkouts(
             weeks: plan.weeks, structure: plan.structure, paces: paces, history: history, target: plan.target, today: today,

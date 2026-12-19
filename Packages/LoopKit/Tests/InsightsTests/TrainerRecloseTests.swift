@@ -135,7 +135,7 @@ import WorkoutAnalysis
 
         let reclosed = try #require(TrainerEngine.reclose(closed, history: longOnSunday, today: sunday, now: now))
 
-        #expect(closed.longStageStreak > 0)
+        #expect(closed.longStage > original.longStage || closed.longStageStreak > 0)
         #expect(reclosed.longStage == closed.longStage)
         #expect(reclosed.longStageStreak == closed.longStageStreak)
         #expect(reclosed.longStageMisses == closed.longStageMisses)

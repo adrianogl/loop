@@ -20,7 +20,15 @@ extension TrainerPlan {
 
 extension TrainerEngine {
     public static let longStageCount = C.longStageCount
-    public static let longStageAdvanceStreak = C.longStageAdvanceStreak
+
+    static func convertedLongStage(_ legacy: Int) -> Int {
+        C.longStageLegacyStages[min(max(legacy, 1), C.longStageLegacyStages.count) - 1]
+    }
+
+    static func isVeryGoodLong(_ run: TrainerRun) -> Bool {
+        guard run.activeTotal != nil, !run.blocksOffTarget, run.fadeKm == nil, let drift = run.driftPercent else { return false }
+        return drift < C.longStageJumpDriftPercent
+    }
 
     public static func longBlocks(stage: Int, meters: Double) -> [Double] {
         let shares = C.longStageShares[min(max(stage, 1), C.longStageCount) - 1]
@@ -123,14 +131,15 @@ extension TrainerEngine {
     }
 
     static func longNextText(long: TrainerLongPlan, meters: Double) -> String {
-        let remaining = max(1, C.longStageAdvanceStreak - long.streak)
         guard long.stage < C.longStageCount else {
             return long.streak >= C.longStageAdvanceStreak ? T.longContinuousSuggestion : T.longContinuousNext
         }
         let next = long.stage + 1
+        let jump = long.stage + C.longStageJump
         return T.longNextStage(
-            remaining: remaining, next: next, blocks: longBlocks(stage: next, meters: meters), rest: longRest(stage: next),
-            fewerPauses: longBlocks(stage: next, meters: meters).count < longBlocks(stage: long.stage, meters: meters).count
+            next: next, blocks: longBlocks(stage: next, meters: meters), rest: longRest(stage: next),
+            fewerPauses: longBlocks(stage: next, meters: meters).count < longBlocks(stage: long.stage, meters: meters).count,
+            jump: jump <= C.longStageCount ? jump : nil
         )
     }
 
@@ -198,7 +207,7 @@ extension TrainerEngine {
             guard let run = matchedRun(for: workout, plan: plan, history: history, today: workout.day.isoWeekStart.adding(days: C.daysPerWeek - 1)),
                   !plan.processedActivityIds.contains(run.activityId),
                   let week = plan.weeks.first(where: { $0.start == workout.day.isoWeekStart }),
-                  !week.isRecovery, week.phase != .taper else { continue }
+                  week.phase != .taper else { continue }
             let miss = longMiss(workout, run: run, plan: plan)
             var reasons: [String] = []
             if miss.short { reasons.append(T.longMissShort) }
@@ -208,19 +217,15 @@ extension TrainerEngine {
             if reasons.isEmpty {
                 long.streak = min(long.streak + 1, C.longStageAdvanceStreak)
                 long.misses = 0
-                if long.streak >= C.longStageAdvanceStreak && long.stage < C.longStageCount {
-                    long.stage += 1
+                if long.stage < C.longStageCount {
+                    let step = isVeryGoodLong(run) ? C.longStageJump : 1
+                    long.stage = min(long.stage + step, C.longStageCount)
                     long.streak = 0
-                    outcome.sentences.append(T.longAdvanced(workout.day, to: long.stage))
-                } else if long.stage >= C.longStageCount && long.streak >= C.longStageAdvanceStreak {
-                    outcome.sentences.append(T.longContinuousSuggestion)
-                } else {
-                    let missing = C.longStageAdvanceStreak - long.streak
                     outcome.sentences.append(
-                        long.stage >= C.longStageCount
-                            ? T.longClosedLast(workout.day, missing: missing)
-                            : T.longClosed(workout.day, missing: missing, next: long.stage + 1)
+                        long.stage - before > 1 ? T.longJumped(workout.day, to: long.stage) : T.longAdvanced(workout.day, to: long.stage)
                     )
+                } else {
+                    outcome.sentences.append(T.longContinuousSuggestion)
                 }
             } else {
                 long.streak = 0
