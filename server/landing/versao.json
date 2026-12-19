@@ -1,11 +1,25 @@
 {
-  "versao": "1.104.2",
-  "build": 167,
-  "versao_app": "1.104.2",
+  "versao": "1.104.3",
+  "build": 168,
+  "versao_app": "1.104.3",
   "notas": [
-    "Tira a marcação de semana alterada da faixa do plano"
+    "Tira o tempo parado do pace por km na queda de pace"
   ],
   "historico": [
+    {
+      "versao": "1.104.3",
+      "notas": [
+        "Tira o tempo parado do pace por km na queda de pace"
+      ],
+      "novidades": [
+        {
+          "titulo": "Longão em blocos sem queda falsa",
+          "detalhe": "A pausa entre blocos e as paradas curtas não contam mais como queda de pace. A etapa do longão é revista com o cálculo novo.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-18"
+    },
     {
       "versao": "1.104.2",
       "notas": [
@@ -131,27 +145,13 @@
         }
       ],
       "data": "2026-12-16"
-    },
-    {
-      "versao": "1.99.0",
-      "notas": [
-        "Remove o ajuste de pace pela temperatura"
-      ],
-      "novidades": [
-        {
-          "titulo": "Treinos sem ajuste pelo calor",
-          "detalhe": "A nota, o planejamento e a prova não descontam mais calor nem frio. O clima aparece só como informação; o vento continua contando.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-16"
     }
   ],
   "novidades": [
     {
-      "titulo": "Faixa do plano mais limpa",
-      "detalhe": "A faixa de semanas não marca mais as semanas alteradas no último ajuste. A semana atual fica sempre com a borda verde.",
-      "onde": "treinador"
+      "titulo": "Longão em blocos sem queda falsa",
+      "detalhe": "A pausa entre blocos e as paradas curtas não contam mais como queda de pace. A etapa do longão é revista com o cálculo novo.",
+      "onde": "treinos"
     }
   ],
   "loop": {

@@ -14,7 +14,9 @@ public enum PlanRunAnalyses {
                 byId[run.activityId] = fresh
                 continue
             }
-            if !kept.sameResult(as: fresh) && fresh.filledFields >= kept.filledFields { byId[run.activityId] = fresh }
+            if fresh.computedVersion > kept.computedVersion || (!kept.sameResult(as: fresh) && fresh.filledFields >= kept.filledFields) {
+                byId[run.activityId] = fresh
+            }
         }
         var result = history
         result.runs = history.runs.map { run in
@@ -39,7 +41,8 @@ public enum PlanRunAnalyses {
     }
 
     private static func latest(_ first: PlanRunAnalysis, _ second: PlanRunAnalysis) -> PlanRunAnalysis {
-        (second.analyzedAt ?? .distantPast) > (first.analyzedAt ?? .distantPast) ? second : first
+        if first.computedVersion != second.computedVersion { return second.computedVersion > first.computedVersion ? second : first }
+        return (second.analyzedAt ?? .distantPast) > (first.analyzedAt ?? .distantPast) ? second : first
     }
 
     public static func encoded(_ items: [PlanRunAnalysis]) -> [String] {
@@ -75,6 +78,8 @@ public enum PlanRunAnalyses {
 }
 
 private extension PlanRunAnalysis {
+    var computedVersion: Int { version ?? 0 }
+
     var filledFields: Int {
         [fadeKm, pauses, firstPauseKm, activeOnTarget, activeTotal].compactMap { $0 }.count + [activeOnTargetMeters, activeMeters].compactMap { $0 }.count
     }

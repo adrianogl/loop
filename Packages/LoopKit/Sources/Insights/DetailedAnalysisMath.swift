@@ -29,7 +29,7 @@ func detailedSplits(_ samples: [FITSample]) -> [DetailedSplit] {
             continue
         }
         let interval = sample.t - previousTime
-        let paused = interval > AnalysisConstants.pauseGapSeconds && distance - previousDistance < interval * AnalysisConstants.pauseMaximumSpeed
+        let paused = distance - previousDistance < interval * AnalysisConstants.pauseMaximumSpeed
         if !paused { seconds += max(0, interval) }
         previousTime = sample.t
         previousDistance = distance

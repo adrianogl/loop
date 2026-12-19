@@ -12,6 +12,7 @@ public struct PlanRunAnalysis: Codable, Sendable, Equatable {
     public let activeOnTargetMeters: Double?
     public let activeMeters: Double?
     public let analyzedAt: Date?
+    public let version: Int?
 
     public init(run: TrainerRun, analyzedAt: Date? = nil) {
         activityId = run.activityId
@@ -24,6 +25,7 @@ public struct PlanRunAnalysis: Codable, Sendable, Equatable {
         activeOnTargetMeters = run.activeOnTargetMeters
         activeMeters = run.activeMeters
         self.analyzedAt = analyzedAt
+        version = PlanRunAnalysisConstants.analysisVersion
     }
 }
 
