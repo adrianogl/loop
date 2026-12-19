@@ -585,6 +585,26 @@ extension TrainerWeekCloseRegressionTests {
         #expect(changed.stored == [PlanRunAnalysis(run: tempo, analyzedAt: later)])
     }
 
+    @Test func newerAnalysisVersionReplacesAnOlderFade() throws {
+        let original = plan()
+        var long = try #require(weekRuns(original, week: 0).first { $0.kind == .long })
+        long.fadeKm = 14
+        let legacyJSON = try #require(String(data: JSONEncoder().encode(PlanRunAnalysis(run: long, analyzedAt: now)), encoding: .utf8))
+            .replacingOccurrences(of: ",\"version\":1", with: "").replacingOccurrences(of: "\"version\":1,", with: "")
+        let legacy = try #require(PlanRunAnalyses.decoded([legacyJSON]).first)
+        #expect(legacy.version == nil)
+        #expect(legacy.fadeKm == 14)
+
+        var fixed = long
+        fixed.fadeKm = nil
+        let later = now.addingTimeInterval(3_600)
+        let refreshed = PlanRunAnalyses.frozen(TrainerHistory(runs: [fixed]), stored: [legacy], analyzedFrom: monday, since: monday, now: later)
+        #expect(refreshed.stored == [PlanRunAnalysis(run: fixed, analyzedAt: later)])
+
+        let synced = PlanRunAnalyses.encoded(refreshed.stored) + [legacyJSON.replacingOccurrences(of: "\"analyzedAt\":", with: "\"analyzedAt\":9")]
+        #expect(PlanRunAnalyses.decoded(synced).first?.fadeKm == nil)
+    }
+
     @Test func latestSeenCeilingWinsAcrossDevices() {
         let week = monday
         let entries = ["\(week.iso)|150|100", "\(week.iso)|148|200", "\(week.iso)|140|50"]

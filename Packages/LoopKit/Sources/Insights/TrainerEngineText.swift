@@ -217,6 +217,12 @@ enum TrainerEngineText {
     }
 
     static let editedByYouReason = "Plano editado por você."
+    static func longReviewed(stage: Int, streak: Int) -> String {
+        let count = TrainerEngineConstants.longStageCount
+        let next = stage >= count ? "para o contínuo" : "para avançar"
+        return "Etapa do longão revista: a queda de pace passou a contar só o tempo em movimento, então pausa e parada curta não marcam mais queda. O longão fica na etapa \(stage) de \(count), \(min(streak + 1, TrainerEngineConstants.longStageAdvanceStreak))º de \(TrainerEngineConstants.longStageAdvanceStreak) \(next)."
+    }
+
     static let rulesRefreshed = "Treinos refeitos com as regras novas de zonas e ritmos."
     static let editFieldTarget = "meta"
     static let editFieldVolumes = "volumes"
