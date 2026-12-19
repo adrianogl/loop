@@ -9,19 +9,12 @@ struct TrainerDifficultyDoneBlock: View {
     var body: some View {
         let C = TrainerDifficultyConstants.self
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            TrainerDifficultyScoreLine(
-                label: difficulty.hasHeartRate ? C.doneLabel : C.plannedLabel,
-                score: difficulty.doneScore ?? difficulty.plannedScore,
-                caption: TrainerDifficultyText.doneCaption(difficulty)
-            )
-            if let planned = difficulty.plannedScore {
-                VStack(alignment: .leading, spacing: DSSpacing.s1 + 2) {
-                    if let done = difficulty.doneScore {
-                        row(C.plannedLabel, score: planned, color: TrainerDifficultyStyle.fill(planned).opacity(C.plannedOpacity), labelColor: BrandColors.dim)
-                        row(C.doneLabel, score: done, color: TrainerDifficultyStyle.fill(done), labelColor: BrandColors.text)
-                    } else {
-                        TrainerDifficultySegments(score: planned, color: TrainerDifficultyStyle.fill(planned).opacity(C.plannedOpacity))
-                    }
+            TrainerIntensityLine(intensity: difficulty.doneIntensity ?? difficulty.plannedIntensity, note: TrainerDifficultyText.plannedIntensity(difficulty))
+            TrainerLoadLine(score: difficulty.doneScore ?? difficulty.plannedScore, caption: TrainerDifficultyText.doneLoadCaption(difficulty))
+            VStack(alignment: .leading, spacing: DSSpacing.s1 + 2) {
+                row(C.plannedLoadLabel, score: difficulty.plannedScore, color: BrandColors.text.opacity(C.plannedOpacity), labelColor: BrandColors.dim)
+                if let done = difficulty.doneScore {
+                    row(C.doneLoadLabel, score: done, color: BrandColors.text, labelColor: BrandColors.text)
                 }
             }
             if let context = TrainerDifficultyText.doneContext(difficulty, weather: weather) {

@@ -7,17 +7,12 @@ import LoopCore
     private let today = Day(year: 2026, month: 11, day: 18)
     private var weekStart: Day { today.weekStart(startingOn: .monday) }
 
-    private func run(_ id: Int64, daysAgo: Int, zoneMinutes: [Double]?) -> TrainerRun {
-        TrainerRun(
-            activityId: id, day: today.adding(days: -daysAgo), meters: 10_000, seconds: 3_000, kind: .easy,
-            zoneSeconds: zoneMinutes?.map { $0 * 60 }
-        )
+    private func run(_ id: Int64, day: Day, zoneMinutes: [Double]?) -> TrainerRun {
+        TrainerRun(activityId: id, day: day, meters: 10_000, seconds: 3_000, kind: .easy, zoneSeconds: zoneMinutes?.map { $0 * 60 })
     }
 
-    private func history(loads: [Double], spacing: Int = 3) -> TrainerHistory {
-        TrainerHistory(runs: loads.enumerated().map { index, load in
-            run(Int64(index + 1), daysAgo: (index + 1) * spacing, zoneMinutes: [0, load / 2, 0, 0, 0])
-        })
+    private func steady(_ day: Day, _ kind: TrainerDayKind, meters: Double, pace: Double = 300) -> TrainerWorkout {
+        TrainerWorkout(day: day, kind: kind, title: "", totalMeters: meters, steps: [], paceLow: pace, paceHigh: pace, rationale: "")
     }
 
     @Test func plannedLoadSumsWarmupBlocksAndRests() throws {
@@ -35,6 +30,7 @@ import LoopCore
         #expect(abs(load.minutes(in: 2) - 18) < 0.001)
         #expect(abs(load.minutes(in: 4) - 27.5) < 0.001)
         #expect(abs(load.value - (3 * 1 + 18 * 2 + 27.5 * 4)) < 0.001)
+        #expect(load.intensity == .hard)
     }
 
     @Test func recoveryOnTheMoveCountsAsZoneOne() throws {
@@ -59,114 +55,110 @@ import LoopCore
     }
 
     @Test func doneLoadUsesTheRealZones() throws {
-        let load = try #require(TrainerDifficulty.doneLoad(run(1, daysAgo: 1, zoneMinutes: [5, 60, 20, 10, 0])))
+        let load = try #require(TrainerDifficulty.doneLoad(run(1, day: today, zoneMinutes: [5, 60, 20, 10, 0])))
         #expect(load.value == 5 + 120 + 60 + 40)
-        #expect(TrainerDifficulty.doneLoad(run(2, daysAgo: 1, zoneMinutes: nil)) == nil)
-        #expect(TrainerDifficulty.doneLoad(run(3, daysAgo: 1, zoneMinutes: [0, 0, 0, 0, 0])) == nil)
+        #expect(TrainerDifficulty.doneLoad(run(2, day: today, zoneMinutes: nil)) == nil)
+        #expect(TrainerDifficulty.doneLoad(run(3, day: today, zoneMinutes: [0, 0, 0, 0, 0])) == nil)
     }
 
     @Test func sameDayRunsSumTheirZones() throws {
-        let first = run(1, daysAgo: 0, zoneMinutes: [0, 30, 0, 0, 0])
-        let second = run(2, daysAgo: 0, zoneMinutes: [10, 20, 5, 0, 0])
-        let combined = try #require(TrainerEngine.dayRun([first, second], on: today))
+        let combined = try #require(TrainerEngine.dayRun([
+            run(1, day: today, zoneMinutes: [0, 30, 0, 0, 0]), run(2, day: today, zoneMinutes: [10, 20, 5, 0, 0]),
+        ], on: today))
         #expect(combined.zoneSeconds == [600, 3_000, 300, 0, 0])
     }
 
-    @Test func scoreIsRelativeToThe95thPercentileOf90Days() {
-        let loads = (1...20).map { Double($0 * 10) }
-        let references = TrainerDifficulty.references(history: history(loads: loads), today: today, weekStart: weekStart)
-        let reference = try? #require(references.run)
-        #expect(reference.map { abs($0 - 190.5) < 0.001 } == true)
-        #expect(TrainerDifficulty.score(114, reference: 190.5) == 6)
-        #expect(TrainerDifficulty.score(400, reference: 190.5) == 10)
-        #expect(TrainerDifficulty.score(1, reference: 190.5) == 1)
+    @Test func intensityComesFromTheShareAboveZ3AndZ4() {
+        #expect(TrainerLoad(zoneMinutes: [5, 55, 0, 0, 0]).intensity == .light)
+        #expect(TrainerLoad(zoneMinutes: [0, 54, 6, 0, 0]).intensity == .moderate)
+        #expect(TrainerLoad(zoneMinutes: [0, 55, 5, 0, 0]).intensity == .light)
+        #expect(TrainerLoad(zoneMinutes: [0, 50, 4, 6, 0]).intensity == .hard)
+        #expect(TrainerLoad(zoneMinutes: [0, 50, 4, 3, 3]).intensity == .hard)
+        #expect(TrainerLoad(zoneMinutes: [0, 50, 6, 3, 1]).intensity == .moderate)
+        #expect(TrainerLoad(zoneMinutes: [0, 0, 0, 0, 0]).intensity == .light)
     }
 
-    @Test func runsOlderThan90DaysStayOut() {
-        let recent = history(loads: Array(repeating: 100, count: 9), spacing: 3)
-        let old = run(99, daysAgo: 95, zoneMinutes: [0, 500, 0, 0, 0])
-        let references = TrainerDifficulty.references(history: TrainerHistory(runs: recent.runs + [old]), today: today, weekStart: weekStart)
-        #expect(references.runsWithHeartRate == 9)
-        #expect(references.run == nil)
+    @Test func longEasyRunIsLightWithAHighLoad() throws {
+        let long = try #require(TrainerDifficulty.plannedLoad(steady(today, .long, meters: 20_000), fallback: nil))
+        #expect(long.intensity == .light)
+        #expect(TrainerDifficulty.workoutScore(long.value) == 6)
     }
 
-    @Test func noScoreBelowTenRunsWithHeartRate() {
-        var runs = history(loads: Array(repeating: 100, count: 9)).runs
-        runs.append(run(50, daysAgo: 2, zoneMinutes: nil))
-        let references = TrainerDifficulty.references(history: TrainerHistory(runs: runs), today: today, weekStart: weekStart)
-        #expect(references.run == nil)
-        let workout = TrainerWorkout(day: today, kind: .easy, title: "Rodagem", totalMeters: 8_000, steps: [], paceLow: 360, paceHigh: 390, rationale: "")
-        let difficulty = TrainerDifficulty.workout(workout, run: nil, planWorkouts: [], references: references, fallback: nil)
-        #expect(difficulty?.plannedScore == nil)
-        #expect(difficulty?.planned.value ?? 0 > 0)
+    @Test func fixedScaleRoundsAndClamps() {
+        #expect(TrainerDifficulty.workoutScore(0) == 1)
+        #expect(TrainerDifficulty.workoutScore(105) == 3)
+        #expect(TrainerDifficulty.workoutScore(122.5) == 4)
+        #expect(TrainerDifficulty.workoutScore(500) == 10)
+        #expect(TrainerDifficulty.weekScore(750) == 6)
+        #expect(TrainerDifficulty.weekScore(2_000) == 10)
+        #expect(TrainerDifficulty.weekScore(10) == 1)
     }
 
-    @Test func bandsFollowTheScore() {
-        #expect([1, 3, 4, 6, 7, 8, 9, 10].map(TrainerDifficulty.band) == [.light, .light, .moderate, .moderate, .hard, .hard, .veryHard, .veryHard])
+    @Test func scoreNeedsNoHistory() throws {
+        let difficulty = try #require(TrainerDifficulty.workout(steady(today, .easy, meters: 10_000), run: nil, planWorkouts: [], fallback: nil))
+        #expect(difficulty.plannedScore == 3)
+        #expect(difficulty.plannedIntensity == .light)
     }
 
-    @Test func runWithoutHeartRateHasNoCost() throws {
-        let references = TrainerDifficultyReferences(run: 200, week: nil, weekAverage: nil, runsWithHeartRate: 20)
-        let workout = TrainerWorkout(day: today, kind: .easy, title: "Rodagem", totalMeters: 8_000, steps: [], paceLow: 360, paceHigh: 390, rationale: "")
-        let difficulty = try #require(TrainerDifficulty.workout(workout, run: run(1, daysAgo: 0, zoneMinutes: nil), planWorkouts: [], references: references, fallback: nil))
+    @Test func runWithoutHeartRateKeepsOnlyThePlan() throws {
+        let difficulty = try #require(TrainerDifficulty.workout(
+            steady(today, .easy, meters: 10_000), run: run(1, day: today, zoneMinutes: nil), planWorkouts: [], fallback: nil
+        ))
         #expect(difficulty.ran)
         #expect(!difficulty.hasHeartRate)
         #expect(difficulty.doneScore == nil)
-        #expect(difficulty.plannedScore == 5)
+        #expect(difficulty.doneIntensity == nil)
+        #expect(difficulty.reason == nil)
     }
 
     @Test func comparesWithTheClosestPlanWorkoutsBelowAndAbove() throws {
-        let references = TrainerDifficultyReferences(run: 200, week: nil, weekAverage: nil, runsWithHeartRate: 20)
-        func easy(_ offset: Int, _ meters: Double) -> TrainerWorkout {
-            TrainerWorkout(day: today.adding(days: offset), kind: .long, title: "Longão", totalMeters: meters, steps: [], paceLow: 300, paceHigh: 300, rationale: "")
-        }
-        let target = easy(0, 12_000)
-        let plan = [easy(1, 4_000), easy(2, 9_000), target, easy(3, 16_000), easy(4, 20_000),
-                    TrainerWorkout(day: today.adding(days: 5), kind: .optionalEasy, title: "Opcional", totalMeters: 10_000, steps: [], paceLow: 300, paceHigh: 300, rationale: "")]
-        let difficulty = try #require(TrainerDifficulty.workout(target, run: nil, planWorkouts: plan, references: references, fallback: nil))
-        #expect(difficulty.plannedScore == 6)
-        #expect(difficulty.lighter == TrainerDifficultyComparison(workout: plan[1], score: 5))
-        #expect(difficulty.heavier == TrainerDifficultyComparison(workout: plan[3], score: 8))
+        let target = steady(today, .long, meters: 12_000)
+        let plan = [
+            steady(today.adding(days: -2), .easy, meters: 4_000), steady(today.adding(days: 1), .easy, meters: 9_000), target,
+            steady(today.adding(days: 3), .threshold, meters: 16_000), steady(today.adding(days: 4), .long, meters: 20_000),
+            steady(today.adding(days: 5), .optionalEasy, meters: 13_000),
+        ]
+        let difficulty = try #require(TrainerDifficulty.workout(target, run: nil, planWorkouts: plan, fallback: nil))
+        #expect(difficulty.plannedScore == 3)
+        #expect(difficulty.lighter == TrainerDifficultyComparison(workout: plan[0], score: 1))
+        #expect(difficulty.heavier == TrainerDifficultyComparison(workout: plan[3], score: 5))
+        #expect(!difficulty.longestOfWeek)
     }
 
-    @Test func explainsTheZoneThatChangedMost() throws {
-        let references = TrainerDifficultyReferences(run: 300, week: nil, weekAverage: nil, runsWithHeartRate: 20)
-        let workout = TrainerWorkout(
-            day: today, kind: .long, title: "Longão", totalMeters: 18_000,
-            steps: [
-                TrainerStep(kind: .steady, meters: 12_000, paceLow: 290, paceHigh: 300),
-                TrainerStep(kind: .work, meters: 6_000, paceLow: 266, paceHigh: 272, method: .racePace),
-            ],
-            rationale: ""
-        )
-        let planned = try #require(TrainerDifficulty.plannedLoad(workout, fallback: nil))
-        #expect(Int(planned.minutes(in: 2).rounded()) == 59)
-        #expect(Int(planned.minutes(in: 3).rounded()) == 27)
-        let done = run(1, daysAgo: 0, zoneMinutes: [0, 45, 41, 0, 0])
-        let difficulty = try #require(TrainerDifficulty.workout(workout, run: done, planWorkouts: [], references: references, fallback: nil))
-        #expect(difficulty.plannedScore == 7)
-        #expect(difficulty.doneScore == 7)
-        #expect(difficulty.reason == nil)
+    @Test func flagsTheLongestWorkoutOfTheWeek() throws {
+        let long = steady(weekStart.adding(days: 5), .long, meters: 20_000)
+        let plan = [steady(weekStart, .easy, meters: 10_000), steady(weekStart.adding(days: 1), .threshold, meters: 11_000), long]
+        let difficulty = try #require(TrainerDifficulty.workout(long, run: nil, planWorkouts: plan, fallback: nil))
+        #expect(difficulty.longestOfWeek)
+    }
 
-        let harder = run(2, daysAgo: 0, zoneMinutes: [0, 45, 41, 15, 0])
-        let heavier = try #require(TrainerDifficulty.workout(workout, run: harder, planWorkouts: [], references: references, fallback: nil))
-        #expect(heavier.doneScore == 9)
-        #expect(heavier.reason == TrainerDifficultyReason(zone: 4, doneMinutes: 15, plannedMinutes: 0))
+    @Test func explainsWhenTheIntensityChanged() throws {
+        let workout = steady(today, .long, meters: 18_000)
+        let done = run(1, day: today, zoneMinutes: [0, 60, 34, 0, 0])
+        let difficulty = try #require(TrainerDifficulty.workout(workout, run: done, planWorkouts: [], fallback: nil))
+        #expect(difficulty.plannedIntensity == .light)
+        #expect(difficulty.doneIntensity == .moderate)
+        #expect(difficulty.reason == TrainerDifficultyReason(zone: 3, doneMinutes: 34, plannedMinutes: 0))
+    }
+
+    @Test func explainsWhenTheLoadDiffersByTwoPoints() throws {
+        let workout = steady(today, .easy, meters: 10_000)
+        let same = try #require(TrainerDifficulty.workout(workout, run: run(1, day: today, zoneMinutes: [0, 55, 0, 0, 0]), planWorkouts: [], fallback: nil))
+        #expect(same.reason == nil)
+        let longer = try #require(TrainerDifficulty.workout(workout, run: run(2, day: today, zoneMinutes: [5, 90, 0, 0, 0]), planWorkouts: [], fallback: nil))
+        #expect(longer.doneScore == 5)
+        #expect(longer.reason == TrainerDifficultyReason(zone: 2, doneMinutes: 90, plannedMinutes: 50))
     }
 
     @Test func weekAddsDoneDaysAndUpcomingPlans() throws {
         let start = weekStart
-        let references = TrainerDifficultyReferences(run: 200, week: 1_000, weekAverage: 5, runsWithHeartRate: 20)
-        func workout(_ offset: Int, _ kind: TrainerDayKind, meters: Double) -> TrainerWorkout {
-            TrainerWorkout(day: start.adding(days: offset), kind: kind, title: "", totalMeters: meters, steps: [], paceLow: 300, paceHigh: 300, rationale: "")
-        }
         let plan = [
-            workout(0, .easy, meters: 10_000),
-            workout(1, .easy, meters: 10_000),
-            workout(2, .optionalEasy, meters: 6_000),
-            workout(3, .easy, meters: 10_000),
-            workout(4, .off, meters: 0),
-            workout(5, .long, meters: 20_000),
+            steady(start, .easy, meters: 10_000),
+            steady(start.adding(days: 1), .easy, meters: 10_000),
+            steady(start.adding(days: 2), .optionalEasy, meters: 6_000),
+            steady(start.adding(days: 3), .easy, meters: 10_000),
+            steady(start.adding(days: 4), .off, meters: 0),
+            steady(start.adding(days: 5), .long, meters: 20_000),
         ]
         let runs = [
             TrainerRun(activityId: 1, day: start, meters: 10_000, seconds: 3_000, kind: .easy, zoneSeconds: [0, 3_000, 1_800, 0, 0]),
@@ -174,23 +166,31 @@ import LoopCore
         ]
         let week = try #require(TrainerDifficulty.week(
             start: start, workouts: plan, matchedRuns: [start: runs[0]], history: TrainerHistory(runs: runs), today: start.adding(days: 2),
-            references: references, fallback: nil
+            average: nil, fallback: nil
         ))
         #expect(week.days.map(\.state) == [.done, .missed, .done, .upcoming, .rest, .upcoming, .rest])
-        #expect(week.plannedScore == 5)
-        #expect(week.score == 6)
-        #expect(week.days[0].score == 10)
-        #expect(week.days[0].plannedScore == 5)
-        #expect(week.days[2].score == 3)
-        #expect(week.days[2].plannedScore == nil)
-        #expect(week.days[2].isToday)
-        #expect(week.heavierThanPlanned.map(\.day) == [start])
-        #expect(week.average == 5)
+        #expect(week.plannedScore == 4)
+        #expect(week.score == 4)
+        #expect(week.days[0].score == 5)
+        #expect(week.days[0].intensity == .moderate)
+        #expect(week.days[2].score == 2)
+        #expect(week.days[5].intensity == .light)
+        #expect(week.average == nil)
+    }
+
+    @Test func todayNotDoneShowsThePlannedLoad() throws {
+        let long = steady(today, .long, meters: 20_000)
+        let week = try #require(TrainerDifficulty.week(
+            start: weekStart, workouts: [long], matchedRuns: [:], history: TrainerHistory(runs: []), today: today, average: nil, fallback: nil
+        ))
+        let day = try #require(week.days.first { $0.isToday })
+        #expect(day.state == .upcoming)
+        #expect(day.score == 6)
+        #expect(day.intensity == .light)
     }
 
     @Test func movedWorkoutCountsOnItsPlannedDayAndTheHostDayIsNotMissed() throws {
         let start = weekStart
-        let references = TrainerDifficultyReferences(run: 200, week: 1_000, weekAverage: 5, runsWithHeartRate: 20)
         let threshold = TrainerWorkout(
             day: start.adding(days: 1), kind: .threshold, title: "Limiar", totalMeters: 9_000,
             steps: [
@@ -199,33 +199,29 @@ import LoopCore
             ],
             rationale: ""
         )
-        let easy = TrainerWorkout(day: start.adding(days: 2), kind: .easy, title: "Rodagem", totalMeters: 8_000, steps: [], paceLow: 360, paceHigh: 390, rationale: "")
+        let easy = steady(start.adding(days: 2), .easy, meters: 8_000, pace: 375)
         let moved = TrainerRun(activityId: 1, day: easy.day, meters: 9_000, seconds: 2_800, kind: .tempo, zoneSeconds: [0, 1_080, 0, 1_650, 0])
         let week = try #require(TrainerDifficulty.week(
             start: start, workouts: [threshold, easy], matchedRuns: [threshold.day: moved], history: TrainerHistory(runs: [moved]),
-            today: easy.day, references: references, fallback: nil
+            today: easy.day, average: nil, fallback: nil
         ))
-        let plannedThreshold = try #require(TrainerDifficulty.plannedLoad(threshold, fallback: nil)).value
         #expect(week.days[1].state == .done)
         #expect(week.days[1].kind == .threshold)
-        #expect(week.days[1].plannedScore == TrainerDifficulty.score(plannedThreshold, reference: 200))
-        #expect(week.days[1].score == TrainerDifficulty.score(18 * 2 + 27.5 * 4, reference: 200))
+        #expect(week.days[1].intensity == .hard)
+        #expect(week.days[1].score == TrainerDifficulty.workoutScore(18 * 2 + 27.5 * 4))
         #expect(week.days[2].state == .rest)
         #expect(week.days[2].score == nil)
-        #expect(week.heavierThanPlanned.isEmpty)
         #expect(!week.days.contains { $0.state == .missed })
     }
 
-    @Test func weekReferenceUsesClosedWeeksAndTheAverageOfTheLastEight() throws {
-        var runs = history(loads: Array(repeating: 100, count: 12), spacing: 1).runs
-        for back in 1...13 {
-            let day = weekStart.adding(days: -back * 7 + 1)
-            runs.append(TrainerRun(activityId: Int64(1_000 + back), day: day, meters: 10_000, seconds: 3_000, kind: .easy, zoneSeconds: [0, Double(back) * 600, 0, 0, 0]))
+    @Test func averageUsesTheClosedWeeksWithHeartRate() {
+        func history(weeks: Int) -> TrainerHistory {
+            TrainerHistory(runs: (1...weeks).map { back in
+                run(Int64(back), day: weekStart.adding(days: -back * 7 + 1), zoneMinutes: [0, 250, 0, 0, 0])
+            } + [run(99, day: today, zoneMinutes: [0, 2_000, 0, 0, 0])])
         }
-        runs.append(TrainerRun(activityId: 2_000, day: today, meters: 10_000, seconds: 3_000, kind: .easy, zoneSeconds: [0, 60_000, 0, 0, 0]))
-        let references = TrainerDifficulty.references(history: TrainerHistory(runs: runs), today: today, weekStart: weekStart)
-        let week = try #require(references.week)
-        #expect(week < 2_000)
-        #expect(references.weekAverage != nil)
+        #expect(TrainerDifficulty.weekAverage(history: history(weeks: 3), weekStart: weekStart) == nil)
+        #expect(TrainerDifficulty.weekAverage(history: history(weeks: 4), weekStart: weekStart) == 4)
+        #expect(TrainerDifficulty.weekAverage(history: history(weeks: 10), weekStart: weekStart) == 4)
     }
 }

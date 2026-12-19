@@ -1,3 +1,4 @@
+import Insights
 import SwiftUI
 
 struct TrainerDifficultySegments: View {
@@ -17,21 +18,48 @@ struct TrainerDifficultySegments: View {
     }
 }
 
-struct TrainerDifficultyScoreLine: View {
-    let label: String
-    let score: Int?
-    let caption: String?
-    var size: CGFloat = TrainerDifficultyConstants.blockScoreSize
+struct TrainerIntensityPill: View {
+    let intensity: TrainerIntensity
+
+    var body: some View {
+        let color = TrainerDifficultyStyle.text(intensity)
+        HStack(spacing: DSSpacing.s1 + 2) {
+            Circle().fill(TrainerDifficultyStyle.fill(intensity)).frame(width: TrainerDifficultyConstants.pillDot, height: TrainerDifficultyConstants.pillDot)
+            Text(TrainerDifficultyText.pillTitle(intensity)).font(.footnote.weight(.semibold)).foregroundStyle(color)
+        }
+        .padding(.horizontal, DSChipConstants.horizontalPadding)
+        .frame(height: DSChipConstants.height)
+        .background(color.opacity(DSChipConstants.softOpacity), in: Capsule())
+        .fixedSize()
+    }
+}
+
+struct TrainerIntensityLine: View {
+    let intensity: TrainerIntensity
+    var note: String?
+
+    var body: some View {
+        HStack(alignment: .center) {
+            Text(TrainerDifficultyConstants.intensityLabel).font(.footnote).foregroundStyle(BrandColors.dim)
+            Spacer(minLength: DSSpacing.s2)
+            if let note { Text(note).font(.footnote).foregroundStyle(BrandColors.dim) }
+            TrainerIntensityPill(intensity: intensity)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct TrainerLoadLine: View {
+    let score: Int
+    var caption: String = TrainerDifficultyConstants.outOf
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(label).font(.footnote).foregroundStyle(BrandColors.dim)
+            Text(TrainerDifficultyConstants.loadLabel).font(.footnote).foregroundStyle(BrandColors.dim)
             Spacer(minLength: DSSpacing.s2)
-            if let score {
-                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s1 + 2) {
-                    Text("\(score)").font(BrandFonts.number(size)).foregroundStyle(TrainerDifficultyStyle.text(score))
-                    if let caption { Text(caption).font(.footnote).foregroundStyle(BrandColors.dim) }
-                }
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s1 + 2) {
+                Text("\(score)").font(BrandFonts.number(TrainerDifficultyConstants.blockScoreSize)).foregroundStyle(BrandColors.text)
+                Text(caption).font(.footnote).foregroundStyle(BrandColors.dim)
             }
         }
         .accessibilityElement(children: .combine)
