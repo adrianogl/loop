@@ -272,6 +272,30 @@ import Testing
         #expect(splits.map(\.paceSeconds) == [300, 300])
     }
 
+    @Test func splitsIgnoreStandingTimeRecordedEverySecond() {
+        let splits = detailedSplits(steadyRun(kilometers: 3, pace: 285, standing: [(meters: 1_500, seconds: 60)]))
+        #expect(splits.map(\.paceSeconds) == [285, 285, 285])
+    }
+
+    @Test func plannedRestInsideAKilometerIsNotAFade() {
+        let rests = [3_000.0, 6_000, 9_000, 12_000].map { (meters: $0 + 10, seconds: 60.0) }
+        let splits = detailedSplits(steadyRun(kilometers: 15, pace: 285, standing: rests))
+        #expect(splits.allSatisfy { abs($0.paceSeconds - 285) <= 1 })
+        #expect(fadeKilometer(splits.map(\.levelPace)) == nil)
+    }
+
+    @Test func realFadeWithoutStopsIsStillFound() {
+        var rows = steadyRun(kilometers: 11, pace: 285, standing: [])
+        var time = rows.last?.t ?? 0
+        var distance = rows.last?.distance ?? 0
+        for _ in 0..<(4 * 100) {
+            time += 3.05
+            distance += 10
+            rows.append(FITSample(t: time, speed: 10 / 3.05, distance: distance))
+        }
+        #expect(fadeKilometer(detailedSplits(rows).map(\.levelPace)) == 12)
+    }
+
     @Test func linearFitReturnsSlopeAndIntercept() throws {
         let fit = try #require(linearFit([(x: 0, y: 160), (x: 10, y: 158), (x: 20, y: 156)]))
 
@@ -279,4 +303,26 @@ import Testing
         #expect(abs(fit.intercept - 160) < 0.0001)
         #expect(linearFit([(x: 1, y: 1), (x: 1, y: 2)]) == nil)
     }
+}
+
+private func steadyRun(kilometers: Int, pace: Double, standing: [(meters: Double, seconds: Double)]) -> [FITSample] {
+    let step = 10.0
+    let stepSeconds = pace * step / 1_000
+    var rows = [FITSample(t: 0, speed: step / stepSeconds, distance: 0)]
+    var time = 0.0
+    var distance = 0.0
+    var pending = standing.sorted { $0.meters < $1.meters }
+    while distance < Double(kilometers) * 1_000 {
+        time += stepSeconds
+        distance += step
+        rows.append(FITSample(t: time, speed: step / stepSeconds, distance: distance))
+        if let stop = pending.first, distance >= stop.meters {
+            pending.removeFirst()
+            for _ in 0..<Int(stop.seconds) {
+                time += 1
+                rows.append(FITSample(t: time, speed: 0, distance: distance))
+            }
+        }
+    }
+    return rows
 }
