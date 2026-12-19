@@ -1,11 +1,25 @@
 {
-  "versao": "1.106.0",
-  "build": 170,
-  "versao_app": "1.106.0",
+  "versao": "1.107.0",
+  "build": 171,
+  "versao_app": "1.107.0",
   "notas": [
-    "Acelera a progressão do longão em blocos"
+    "Adiciona nota de dificuldade do treino e da semana"
   ],
   "historico": [
+    {
+      "versao": "1.107.0",
+      "notas": [
+        "Adiciona nota de dificuldade do treino e da semana"
+      ],
+      "novidades": [
+        {
+          "titulo": "Nota de dificuldade",
+          "detalhe": "Cada treino mostra quanto deve pesar antes e quanto custou depois, de 1 a 10, e a semana ganha a própria nota com um gráfico por dia.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-19"
+    },
     {
       "versao": "1.106.0",
       "notas": [
@@ -131,26 +145,12 @@
         }
       ],
       "data": "2026-12-17"
-    },
-    {
-      "versao": "1.100.2",
-      "notas": [
-        "Rodagem com strides não conta como VO2"
-      ],
-      "novidades": [
-        {
-          "titulo": "Rodagem com tiros curtos continua rodagem",
-          "detalhe": "Os 6 × 100 m no fim da rodagem não contam mais como VO2, e o treino forte da semana só aparece como feito quando a corrida tem o trabalho dele.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-17"
     }
   ],
   "novidades": [
     {
-      "titulo": "Longão em blocos mais rápido",
-      "detalhe": "O longão chega ao contínuo em menos etapas. Cada longão bom sobe uma etapa, um muito bom sobe duas, e o da semana leve também conta.",
+      "titulo": "Nota de dificuldade",
+      "detalhe": "Cada treino mostra quanto deve pesar antes e quanto custou depois, de 1 a 10, e a semana ganha a própria nota com um gráfico por dia.",
       "onde": "treinos"
     }
   ],
