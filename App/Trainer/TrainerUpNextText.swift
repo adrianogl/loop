@@ -13,6 +13,21 @@ enum TrainerUpNextText {
         return date
     }
 
+    static func relativeDay(_ day: Day, today: Day) -> String {
+        if day == today { return C.today }
+        if day == today.adding(days: 1) { return C.tomorrow }
+        return "\(TrainerText.weekdayShort(day)) \(day.day)/\(day.month)"
+    }
+
+    static func accessoryExpanded(_ line: TrainerDayLine, day: Day, today: Day) -> String {
+        let when = relativeDay(day, today: today)
+        return when.prefix(1).uppercased() + when.dropFirst() + C.separator + line.title
+    }
+
+    static func accessoryInline(_ workout: TrainerWorkout, today: Day) -> String {
+        "\(TrainerText.dayName(workout)) \(TrainerText.distance(workout.totalMeters))" + C.separator + relativeDay(workout.day, today: today)
+    }
+
     static func following(_ row: TrainerDayRow) -> String {
         let day = row.workout.day
         return C.followingPrefix + "\(TrainerText.weekdayShort(day)) \(day.day)/\(day.month)" + C.separator + TrainerText.dayLine(row.workout).title

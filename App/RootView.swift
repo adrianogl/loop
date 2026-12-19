@@ -4,6 +4,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @SceneStorage(NavigationRestorationConstants.sectionKey) private var sectionRaw = AppSection.today.rawValue
     @SceneStorage(NavigationRestorationConstants.sidebarKey) private var sidebarRaw = AppSection.today.rawValue
     @SceneStorage(NavigationRestorationConstants.todayPathKey) private var todayPathData = Data()
@@ -72,12 +73,22 @@ struct RootView: View {
     private var tabView: some View {
         TabView(selection: $section) {
             ForEach(AppConstants.compactTabs) { item in
-                Tab(item.title, systemImage: item.systemImage, value: item) {
+                Tab(value: item) {
                     screen(for: item)
+                } label: {
+                    Label(item.title, systemImage: item.systemImage)
+                        .symbolEffect(.bounce, options: .nonRepeating, isActive: !reduceMotion && section == item)
                 }
                 .badge(item == .more && model.moreNeedsAttention ? Text(RootConstants.attentionBadge) : nil)
             }
         }
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .modifier(UpNextAccessoryModifier(upNext: model.trainer.upNext, today: model.trainer.currentDay, open: openUpNext))
+    }
+
+    private func openUpNext(_ row: TrainerDayRow) {
+        guard let url = URL(string: DeepLink.trainerDayURL(row.id)) else { return }
+        DeepLinkCenter.shared.open(url)
     }
 
     private var splitView: some View {
