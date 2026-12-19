@@ -127,7 +127,7 @@ import WorkoutAnalysis
         )
     }
 
-    @Test func runUsesSentRecordForCourseWithoutHeat() throws {
+    @Test func runUsesSentRecordForCourseAndSendsBlocks() throws {
         let plan = Self.plan(Self.today, meters: 8_000, steps: Self.vo2Steps())
         var record = TrainerSentRecord(workoutId: plan.id, signature: "x", day: Self.today.iso, kind: .run)
         record.courseTargets = CourseAdjustment(targets: [
@@ -136,17 +136,19 @@ import WorkoutAnalysis
 
         let run = try #require(WatchFaceBuilder.run(plan: plan, workout: Self.vo2Workout(), record: record, today: Self.today))
 
-        #expect(run.v == 1)
+        #expect(run.v == 2)
         #expect(run.day == Self.today.iso)
         #expect(run.total == 8_000)
         #expect(run.steps.count == 11)
         #expect(run.label == "VO2")
         #expect(run.steps[0][10] == 2)
-        #expect(run.steps[1] == [2, 1_000, 0, 246, 240, 0, 1, 1, 5, 0, 5])
+        #expect(run.steps[1] == [2, 1_000, 0, 246, 240, 1, 1, 1, 5, 0, 5])
         #expect(run.steps[2][10] == 0)
         #expect(run.steps.allSatisfy { $0[9] == 0 })
-        #expect(run.ring == Array(repeating: [1, 1_000], count: 5))
-        #expect(run.heat.isEmpty)
+        #expect(run.blocks == [
+            WatchFaceRunBlock(kind: 0, meters: 3_000, slow: 345, fast: 330, reps: 0, name: "Aquec. 3 km"),
+            WatchFaceRunBlock(kind: 2, meters: 5_000, slow: 238, fast: 232, reps: 5, name: "5 × 1 km"),
+        ])
     }
 
     @Test func runWithoutSentRecordFallsBackToGarminStructure() throws {
@@ -157,10 +159,9 @@ import WorkoutAnalysis
 
         let run = try #require(WatchFaceBuilder.run(plan: plan, workout: Self.vo2Workout(), record: other, today: Self.today))
 
-        #expect(run.ring.count == 5)
+        #expect(run.blocks.map(\.name) == ["Aquec. 3 km", "5 × 1 km"])
         #expect(run.label == "TREINO")
         #expect(run.steps.allSatisfy { $0[6] == 0 && $0[10] == 0 })
-        #expect(run.heat.isEmpty)
     }
 
     @Test func runIsLeftOutWithoutRunToday() {

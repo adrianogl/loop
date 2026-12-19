@@ -308,22 +308,6 @@ Treino de qualidade com blocos é julgado pelos blocos. Da corrida inteira, só 
 
 Testes: `WorkoutAnalysisTests/BlockWorkTests.swift`, `WorkoutKindClassifierTests.swift`, `InsightsTests/DetailedBlocksTests.swift`, `WeeklyReviewTests.swift`, `AppTests/BlocksAnalysisTests.swift`, `TrainerChatTests.swift`, `PlannedBriefingTests.swift`.
 
-### Deriva ao vivo (campo Treino)
-
-Arquivos: `TreinoField/source/Drift.mc`, `RunPlan.mc`, `Constants.mc` (`DriftRules`). Mede durante a corrida, no relógio, e não entra na análise do treino.
-
-| Regra | Valor |
-| --- | --- |
-| Medida | FC por velocidade (batimentos por metro) da etapa até agora, contra o primeiro terço da etapa contínua |
-| Etapa | contínua de 15 min ou mais |
-| Trecho | só plano ou sem percurso; subida e descida ficam fora, assim como velocidade abaixo de 1 m/s |
-| Amostra mínima | 60 s no primeiro terço e 120 s no resto, senão não mostra deriva |
-| Alerta, Z1–Z2 | acima de 5% |
-| Alerta, Z3 ou mais | acima de 8% |
-| Sem zona no passo | decide pela largura da faixa de pace: 12 s/km ou mais conta como Z1–Z2 (5%); abaixo disso, 8% |
-| Corrida livre | limite de 5%, com os primeiros 10 min como base (um terço de 30 min) |
-| Sem plano do app | só passo nativo ativo de 15 min ou mais, ou de 3 km ou mais (convertido em tempo pelo pace médio da faixa) |
-
 ## Texto gerado no aparelho
 
 O texto do treinador é escrito pelo modelo do aparelho (Apple Intelligence) a partir dos fatos da análise. Além dos achados, os fatos trazem nota e partes, efeito do treino segundo o relógio, planejado × feito, clima e vento, carga comparada com os últimos 90 dias, treinos parecidos, metas, prontidão do dia, condição de performance no início, km da semana até o treino e dias desde o último treino forte (`WorkoutCoachFacts`). A análise detalhada recebe os mesmos fatos na parte "O treino". Arquivos: `Narrative/CoachFeedback*.swift`, `Narrative/NarrativeCheck.swift`. Testes: `NarrativeTests/CoachFeedbackTests.swift`, `NarratorTests.swift`.

@@ -13,12 +13,12 @@ import {
   FACE_MAX_WEEK_KM,
   FACE_MAX_ZONE,
   MAX_ID_LENGTH,
-  RUN_MAX_DELTA,
-  RUN_MAX_HEAT,
+  RUN_BLOCK_FIELDS,
+  RUN_MAX_BLOCK_KIND,
+  RUN_MAX_BLOCK_NAME,
+  RUN_MAX_BLOCKS,
   RUN_MAX_LABEL_LENGTH,
   RUN_MAX_PACE,
-  RUN_MAX_RING,
-  RUN_MAX_SEGMENT_KIND,
   RUN_MAX_STEP_KIND,
   RUN_MAX_STEP_METERS,
   RUN_MAX_STEP_SECONDS,
@@ -250,34 +250,46 @@ function isLabelOf(value: unknown, max: number): value is string {
     && !/[\r\n]/.test(value)
 }
 
+function isBlocks(value: unknown): value is WatchRun['blocks'] {
+  return Array.isArray(value)
+    && value.length > 0
+    && value.length <= RUN_MAX_BLOCKS
+    && value.every((block) => Array.isArray(block)
+      && block.length === RUN_BLOCK_FIELDS
+      && isIntegerIn(block[0], 0, RUN_MAX_BLOCK_KIND)
+      && isIntegerIn(block[1], 0, RUN_MAX_TOTAL_METERS)
+      && isPace(block[2])
+      && isPace(block[3])
+      && isIntegerIn(block[4], 0, RUN_MAX_STEPS)
+      && isLabelOf(block[5], RUN_MAX_BLOCK_NAME))
+}
+
 function isRun(value: unknown): value is WatchRun {
-  if (!isObject(value) || !Object.keys(value).every((key) => ['v', 'day', 'label', 'total', 'steps', 'ring', 'heat'].includes(key))) {
+  if (!isObject(value) || !Object.keys(value).every((key) => ['v', 'day', 'label', 'total', 'steps', 'blocks'].includes(key))) {
     return false
   }
-  const ring = isRows(value.ring, RUN_MAX_RING, 2, ([kind, meters]) =>
-    isIntegerIn(kind, 0, RUN_MAX_SEGMENT_KIND) && isIntegerIn(meters, 0, RUN_MAX_TOTAL_METERS))
-  const ringCount = ring ? (value.ring as unknown[]).length : 0
+  if (!isBlocks(value.blocks)) {
+    return false
+  }
+  const blockCount = value.blocks.length
   return value.v === RUN_VERSION
     && isDay(value.day)
     && isLabel(value.label)
     && isIntegerIn(value.total, 0, RUN_MAX_TOTAL_METERS)
-    && ring
     && Array.isArray(value.steps)
     && value.steps.length > 0
-    && isRows(value.steps, RUN_MAX_STEPS, RUN_STEP_FIELDS, ([kind, meters, seconds, slow, fast, segment, terrain, rep, reps, heat, zone]) =>
+    && isRows(value.steps, RUN_MAX_STEPS, RUN_STEP_FIELDS, ([kind, meters, seconds, slow, fast, block, terrain, rep, reps, reserved, zone]) =>
       isIntegerIn(kind, 0, RUN_MAX_STEP_KIND)
       && isIntegerIn(meters, 0, RUN_MAX_STEP_METERS)
       && isIntegerIn(seconds, 0, RUN_MAX_STEP_SECONDS)
       && isPace(slow)
       && isPace(fast)
-      && isIntegerIn(segment, -1, ringCount - 1)
+      && isIntegerIn(block, 0, blockCount - 1)
       && isIntegerIn(terrain, 0, RUN_MAX_TERRAIN)
       && isIntegerIn(rep, 0, RUN_MAX_STEPS)
       && isIntegerIn(reps, 0, RUN_MAX_STEPS)
-      && isIntegerIn(heat, 0, 1)
+      && reserved === 0
       && isIntegerIn(zone, 0, RUN_MAX_ZONE))
-    && isRows(value.heat, RUN_MAX_HEAT, 2, ([epoch, delta]) =>
-      isIntegerIn(epoch, 1, FACE_MAX_EVENT_START) && isIntegerIn(delta, -RUN_MAX_DELTA, RUN_MAX_DELTA))
 }
 
 function isLayout(value: unknown): value is WatchFaceLayout {

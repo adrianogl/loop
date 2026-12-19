@@ -55,9 +55,10 @@ enum WatchFaceBuilder {
             course: sent?.courseTargets
         )
         guard let result = WatchRun.plan(input) else { return nil }
-        return WatchFaceRun(
-            day: result.day, label: result.label, total: result.total, steps: result.steps.map(\.row), ring: result.ring.map(\.row), heat: []
-        )
+        let blocks = result.blocks.map { block in
+            WatchFaceRunBlock(kind: block.kind.rawValue, meters: block.meters, slow: block.slow, fast: block.fast, reps: block.reps, name: block.name)
+        }
+        return WatchFaceRun(day: result.day, label: result.label, total: result.total, steps: result.steps.map(\.row), blocks: blocks)
     }
 
     static func badge(earned: [PlanBadgeEarned], streak: Int, today: Day) -> WatchFaceBadge? {

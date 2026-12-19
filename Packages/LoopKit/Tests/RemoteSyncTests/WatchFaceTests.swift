@@ -116,41 +116,63 @@ import Testing
     }
 
     @Test func runKeepsValidPlanAndEncodesCompactArrays() throws {
-        let steps = [[0, 3_000, 0, 345, 330, 0, 0, 0, 0, 0, 2], [2, 1_000, 0, 246, 240, 1, 2, 1, 5, 1, 5], [3, 0, 150, 0, 0, -1, 0, 0, 0, 0, 0]]
-        let run = try #require(WatchFaceRun(day: "2026-12-02", label: "VO2", total: 4_000, steps: steps, ring: [[0, 3_000], [1, 1_000]], heat: [[1_796_212_800, 0]]))
+        let steps = [[0, 3_000, 0, 345, 330, 0, 0, 0, 0, 0, 2], [2, 1_000, 0, 246, 240, 1, 2, 1, 5, 0, 5], [3, 0, 150, 0, 0, 1, 0, 0, 0, 0, 0]]
+        let blocks = [
+            WatchFaceRunBlock(kind: 0, meters: 3_000, slow: 345, fast: 330, reps: 0, name: "Aquec. 3 km"),
+            WatchFaceRunBlock(kind: 2, meters: 5_000, slow: 246, fast: 240, reps: 5, name: "5 × 1 km"),
+        ]
+        let run = try #require(WatchFaceRun(day: "2026-12-02", label: "VO2", total: 8_000, steps: steps, blocks: blocks))
 
         let body = try String(decoding: JSONEncoder().encode(WatchFace(run: run)), as: UTF8.self)
 
-        #expect(body.contains("\"v\":1"))
+        #expect(body.contains("\"v\":2"))
         #expect(body.contains("\"label\":\"VO2\""))
-        #expect(body.contains("\"heat\":[[1796212800,0]]"))
+        #expect(body.contains("\"blocks\":[[0,3000,345,330,0,\"Aquec. 3 km\"],[2,5000,246,240,5,\"5 × 1 km\"]]"))
+        #expect(!body.contains("ring"))
+        #expect(!body.contains("heat"))
+        let decoded = try JSONDecoder().decode(WatchFace.self, from: Data(body.utf8))
+        #expect(decoded.run == run)
     }
 
     @Test func runOutsideLimitsIsDropped() {
-        let step = [1, 1_000, 0, 300, 290, -1, 0, 0, 0, 1, 4]
+        let step = [1, 1_000, 0, 300, 290, 0, 0, 0, 0, 0, 4]
+        let block = WatchFaceRunBlock(kind: 1, meters: 1_000, slow: 300, fast: 290, reps: 0, name: "Limiar 1 km")
         func run(
-            total: Int = 1_000, steps: [[Int]]? = nil, ring: [[Int]] = [], heat: [[Int]] = [], day: String = "2026-12-02", label: String = "LIMIAR"
+            total: Int = 1_000, steps: [[Int]]? = nil, blocks: [WatchFaceRunBlock]? = nil, day: String = "2026-12-02", label: String = "LIMIAR"
         ) -> WatchFaceRun? {
-            WatchFaceRun(day: day, label: label, total: total, steps: steps ?? [step], ring: ring, heat: heat)
+            WatchFaceRun(day: day, label: label, total: total, steps: steps ?? [step], blocks: blocks ?? [block])
+        }
+        func named(_ name: String) -> [WatchFaceRunBlock] {
+            [WatchFaceRunBlock(kind: 1, meters: 1_000, slow: 300, fast: 290, reps: 0, name: name)]
         }
 
         #expect(run() != nil)
         #expect(run(steps: Array(repeating: step, count: 81)) == nil)
         #expect(run(steps: []) == nil)
-        #expect(run(steps: [[1, 50_001, 0, 0, 0, -1, 0, 0, 0, 1, 0]]) == nil)
-        #expect(run(steps: [[1, 0, 7_201, 0, 0, -1, 0, 0, 0, 1, 0]]) == nil)
-        #expect(run(steps: [[1, 1_000, 0, 119, 100, -1, 0, 0, 0, 1, 0]]) == nil)
+        #expect(run(steps: [[1, 50_001, 0, 0, 0, 0, 0, 0, 0, 0, 0]]) == nil)
+        #expect(run(steps: [[1, 0, 7_201, 0, 0, 0, 0, 0, 0, 0, 0]]) == nil)
+        #expect(run(steps: [[1, 1_000, 0, 119, 100, 0, 0, 0, 0, 0, 0]]) == nil)
+        #expect(run(steps: [[1, 1_000, 0, 300, 290, 1, 0, 0, 0, 0, 0]]) == nil)
+        #expect(run(steps: [[1, 1_000, 0, 300, 290, -1, 0, 0, 0, 0, 0]]) == nil)
         #expect(run(steps: [[1, 1_000, 0, 300, 290, 0, 0, 0, 0, 1, 0]]) == nil)
         #expect(run(steps: [[1, 1_000, 0, 300]]) == nil)
-        #expect(run(ring: Array(repeating: [1, 200], count: 41)) == nil)
-        #expect(run(heat: Array(repeating: [1_796_212_800, 0], count: 13)) == nil)
-        #expect(run(heat: [[1_796_212_800, 61]]) == nil)
         #expect(run(day: "2026-13-01") == nil)
-        #expect(run(steps: [[1, 1_000, 0, 300, 290, -1, 0, 0, 0, 1, 6]]) == nil)
-        #expect(run(steps: [[1, 1_000, 0, 300, 290, -1, 0, 0, 0, 1]]) == nil)
+        #expect(run(steps: [[1, 1_000, 0, 300, 290, 0, 0, 0, 0, 0, 6]]) == nil)
+        #expect(run(steps: [[1, 1_000, 0, 300, 290, 0, 0, 0, 0, 0]]) == nil)
         #expect(run(label: "REGENERATIVO") != nil)
         #expect(run(label: String(repeating: "A", count: 15)) == nil)
         #expect(run(label: "") == nil)
         #expect(run(label: "LI\nMIAR") == nil)
+        #expect(run(blocks: []) == nil)
+        #expect(run(blocks: Array(repeating: block, count: 20)) != nil)
+        #expect(run(blocks: Array(repeating: block, count: 21)) == nil)
+        #expect(run(blocks: named("")) == nil)
+        #expect(run(blocks: named("Desaq. 12,5k")) != nil)
+        #expect(run(blocks: named("Desaq. 12,5 k")) == nil)
+        #expect(run(blocks: named("Z2\n6 km")) == nil)
+        #expect(run(blocks: [WatchFaceRunBlock(kind: 5, meters: 1_000, slow: 0, fast: 0, reps: 0, name: "X")]) == nil)
+        #expect(run(blocks: [WatchFaceRunBlock(kind: 1, meters: 200_001, slow: 0, fast: 0, reps: 0, name: "X")]) == nil)
+        #expect(run(blocks: [WatchFaceRunBlock(kind: 1, meters: 1_000, slow: 100, fast: 0, reps: 0, name: "X")]) == nil)
+        #expect(run(blocks: [WatchFaceRunBlock(kind: 2, meters: 1_000, slow: 0, fast: 0, reps: 81, name: "X")]) == nil)
     }
 }

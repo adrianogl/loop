@@ -7,10 +7,6 @@ class Services {
     function initialize() {
     }
 
-    function epoch() {
-        return Time.now().value();
-    }
-
     function today() {
         var info = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         return info.year.format("%04d") + "-" + info.month.format("%02d") + "-" + info.day.format("%02d");

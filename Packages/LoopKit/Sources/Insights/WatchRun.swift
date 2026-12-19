@@ -7,7 +7,7 @@ private typealias C = WatchRunConstants
 
 public enum WatchRun {
     public static func plan(_ input: WatchRunInput) -> WatchRunPlan? {
-        let flat = input.steps.flatMap { flatten($0, rep: 0, reps: 0, strides: false) }
+        let flat = flatten(input.steps)
         guard !flat.isEmpty, flat.count <= C.maximumSteps else { return nil }
         var steps: [WatchRunStep] = []
         var bases: [(slow: Double, fast: Double)?] = []
@@ -25,14 +25,11 @@ public enum WatchRun {
         }
         let restFlags = flat.map { $0.step.kind == .rest }
         let estimates = steps.indices.map { estimatedMeters(steps[$0], rest: restFlags[$0]) }
-        let ring = input.intervals
-            ? intervalRing(&steps, estimates: estimates)
-            : stageRing(&steps, estimates: estimates, bases: bases, strides: flat.map(\.strides), rests: restFlags)
-        guard ring.count <= C.maximumRing else { return nil }
+        let label = label(workout: input.workout, title: input.title)
+        let blocks = blocks(&steps, flat: flat, estimates: estimates, bases: bases, rests: restFlags, label: label)
+        guard blocks.count <= C.maximumBlocks else { return nil }
         let total = Int(estimates.reduce(0, +).rounded())
-        return WatchRunPlan(
-            version: C.version, day: input.day.iso, label: label(workout: input.workout, title: input.title), total: total, steps: steps, ring: ring
-        )
+        return WatchRunPlan(version: C.version, day: input.day.iso, label: label, total: total, steps: steps, blocks: blocks)
     }
 
     public static func isIntervals(workout: TrainerWorkout?, steps: [PlannedStep]) -> Bool {
@@ -111,16 +108,32 @@ public enum WatchRun {
         }
     }
 
-    static func flatten(_ step: PlannedStep, rep: Int, reps: Int, strides: Bool) -> [WatchRunFlatStep] {
-        guard !step.children.isEmpty else { return [WatchRunFlatStep(step: step, rep: rep, reps: reps, strides: strides)] }
-        let count = max(step.repeats, 1)
-        return (1...count).flatMap { iteration in
-            step.children.flatMap { child in
-                count > 1
-                    ? flatten(child, rep: iteration, reps: count, strides: step.isStrides)
-                    : flatten(child, rep: rep, reps: reps, strides: strides)
+    static func flatten(_ steps: [PlannedStep]) -> [WatchRunFlatStep] {
+        var result: [WatchRunFlatStep] = []
+        var seriesCount = 0
+        func walk(_ step: PlannedStep, rep: Int, reps: Int, strides: Bool, series: Int?) {
+            guard !step.children.isEmpty else {
+                result.append(WatchRunFlatStep(step: step, rep: rep, reps: reps, strides: strides, series: series))
+                return
+            }
+            let count = max(step.repeats, 1)
+            var group = series
+            if count > 1 {
+                group = seriesCount
+                seriesCount += 1
+            }
+            for iteration in 1...count {
+                for child in step.children {
+                    if count > 1 {
+                        walk(child, rep: iteration, reps: count, strides: step.isStrides, series: group)
+                    } else {
+                        walk(child, rep: rep, reps: reps, strides: strides, series: series)
+                    }
+                }
             }
         }
+        steps.forEach { walk($0, rep: 0, reps: 0, strides: false, series: nil) }
+        return result
     }
 
     private static func step(_ item: WatchRunFlatStep, intervals: Bool) -> WatchRunStep? {
@@ -137,7 +150,7 @@ public enum WatchRun {
         let active = [.steady, .interval, .stride].contains(kind)
         let inSeries = active && item.reps > 1
         return WatchRunStep(
-            kind: kind, meters: meters, seconds: seconds, slow: pace?.slow ?? 0, fast: pace?.fast ?? 0, ring: -1, terrain: .none,
+            kind: kind, meters: meters, seconds: seconds, slow: pace?.slow ?? 0, fast: pace?.fast ?? 0, block: 0, terrain: .none,
             rep: inSeries ? item.rep : 0, reps: inSeries ? item.reps : 0, zone: 0
         )
     }
@@ -178,33 +191,95 @@ public enum WatchRun {
         return pace > 0 ? Double(step.seconds) / pace * C.metersPerKilometer : 0
     }
 
-    private static func intervalRing(_ steps: inout [WatchRunStep], estimates: [Double]) -> [WatchRunSegment] {
-        var ring: [WatchRunSegment] = []
-        for index in steps.indices where steps[index].kind == .interval {
-            steps[index].ring = ring.count
-            ring.append(WatchRunSegment(kind: .interval, meters: Int(estimates[index].rounded())))
-        }
-        return ring
+    public static func distanceText(_ meters: Int) -> String {
+        guard Double(meters) >= C.metersPerKilometer else { return "\(meters) \(C.metersUnit)" }
+        let kilometers = (Double(meters) / C.metersPerKilometer).formatted(
+            .number.precision(.fractionLength(0...C.kilometerFractionDigits)).grouping(.never).locale(C.decimalLocale)
+        )
+        return "\(kilometers) \(C.kilometersUnit)"
     }
 
-    private static func stageRing(
-        _ steps: inout [WatchRunStep], estimates: [Double], bases: [(slow: Double, fast: Double)?], strides: [Bool], rests: [Bool]
-    ) -> [WatchRunSegment] {
-        var ring: [WatchRunSegment] = []
+    private static func blocks(
+        _ steps: inout [WatchRunStep], flat: [WatchRunFlatStep], estimates: [Double], bases: [(slow: Double, fast: Double)?], rests: [Bool], label: String
+    ) -> [WatchRunBlock] {
+        var drafts: [WatchRunBlockDraft] = []
         for index in steps.indices {
             let step = steps[index]
-            guard !strides[index], !rests[index], estimates[index] > 0 else { continue }
-            let kind: WatchRunSegmentKind = step.kind == .recovery ? .jog : .stage
-            if kind == .stage, index > 0, steps[index - 1].ring >= 0, steps[index - 1].kind == step.kind,
-               sameBand(bases[index - 1], bases[index]) {
-                steps[index].ring = steps[index - 1].ring
-                ring[ring.count - 1].meters += Int(estimates[index].rounded())
-                continue
+            let series = flat[index].series
+            let kind = blockKind(step.kind, inSeries: series != nil)
+            let shot = series != nil && kind == .series && step.kind != .recovery
+            if var last = drafts.last, joins(last, kind: kind, series: series, base: bases[index], rest: rests[index]) {
+                last.meters += estimates[index]
+                last.seconds += step.seconds
+                if shot, last.shotMeters == nil {
+                    last.shotMeters = Int(estimates[index].rounded())
+                    last.base = bases[index]
+                }
+                drafts[drafts.count - 1] = last
+            } else {
+                drafts.append(WatchRunBlockDraft(
+                    kind: kind, series: series, base: series == nil || shot ? bases[index] : nil, rest: rests[index], meters: estimates[index],
+                    seconds: step.seconds, reps: series == nil ? 0 : flat[index].reps, shotMeters: shot ? Int(estimates[index].rounded()) : nil,
+                    zone: step.zone
+                ))
             }
-            steps[index].ring = ring.count
-            ring.append(WatchRunSegment(kind: kind, meters: Int(estimates[index].rounded())))
+            steps[index].block = drafts.count - 1
         }
-        return ring
+        return drafts.map { block($0, label: label) }
+    }
+
+    private static func blockKind(_ kind: WatchRunStepKind, inSeries: Bool) -> WatchRunBlockKind {
+        if inSeries { return .series }
+        switch kind {
+        case .warmup: return .warmup
+        case .cooldown: return .cooldown
+        case .recovery: return .jog
+        case .steady, .interval, .stride: return .steady
+        }
+    }
+
+    private static func joins(
+        _ draft: WatchRunBlockDraft, kind: WatchRunBlockKind, series: Int?, base: (slow: Double, fast: Double)?, rest: Bool
+    ) -> Bool {
+        if let series { return draft.series == series }
+        guard draft.series == nil, draft.kind == kind else { return false }
+        return kind == .jog ? draft.rest == rest : sameBand(draft.base, base)
+    }
+
+    private static func block(_ draft: WatchRunBlockDraft, label: String) -> WatchRunBlock {
+        let meters = Int(draft.meters.rounded())
+        let pace = draft.base.flatMap { band -> (slow: Int, fast: Int)? in
+            let slow = Int(band.slow.rounded())
+            let fast = Int(band.fast.rounded())
+            return C.paceRange.contains(slow) && C.paceRange.contains(fast) ? (slow, fast) : nil
+        }
+        let name = String(blockName(draft, meters: meters, label: label).prefix(C.blockNameMaxLength)).trimmingCharacters(in: .whitespaces)
+        return WatchRunBlock(kind: draft.kind, meters: meters, slow: pace?.slow ?? 0, fast: pace?.fast ?? 0, reps: draft.reps, name: name)
+    }
+
+    private static func blockName(_ draft: WatchRunBlockDraft, meters: Int, label: String) -> String {
+        let distance = meters > 0 ? distanceText(meters) : nil
+        switch draft.kind {
+        case .warmup: return named(C.warmupName, distance)
+        case .cooldown: return named(C.cooldownName, distance)
+        case .jog: return draft.rest ? named(C.pauseName, draft.seconds > 0 ? durationText(draft.seconds) : nil) : named(C.jogName, distance)
+        case .series:
+            let shot = draft.shotMeters.flatMap { $0 > 0 ? distanceText($0) : nil }
+            return named("\(draft.reps) \(C.seriesSymbol)", shot)
+        case .steady:
+            let prefix = C.namedZones.contains(draft.zone) ? "\(C.zoneNamePrefix)\(draft.zone)" : C.blockLabels[label] ?? label
+            return named(prefix, distance)
+        }
+    }
+
+    private static func named(_ prefix: String, _ detail: String?) -> String {
+        detail.map { "\(prefix) \($0)" } ?? prefix
+    }
+
+    private static func durationText(_ seconds: Int) -> String {
+        seconds.isMultiple(of: C.secondsPerMinute)
+            ? "\(seconds / C.secondsPerMinute) \(C.minutesUnit)"
+            : "\(seconds) \(C.secondsUnit)"
     }
 
     private static func sameBand(_ lhs: (slow: Double, fast: Double)?, _ rhs: (slow: Double, fast: Double)?) -> Bool {

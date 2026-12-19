@@ -15,7 +15,7 @@ server/.env*
 server/.vitest/
 Watchface/bin/
 ForcaApp/bin/
-TreinoField/bin/
+EtapasField/bin/
 *.der
 *.prg
 *.iq
