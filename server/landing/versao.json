@@ -1,11 +1,25 @@
 {
-  "versao": "1.104.3",
-  "build": 168,
-  "versao_app": "1.104.3",
+  "versao": "1.105.0",
+  "build": 169,
+  "versao_app": "1.105.0",
   "notas": [
-    "Tira o tempo parado do pace por km na queda de pace"
+    "Transforma o campo Treino no campo Etapas"
   ],
   "historico": [
+    {
+      "versao": "1.105.0",
+      "notas": [
+        "Transforma o campo Treino no campo Etapas"
+      ],
+      "novidades": [
+        {
+          "titulo": "Campo Etapas no relógio",
+          "detalhe": "O campo de dados da corrida mostra todas as etapas do treino, com o resultado de cada tiro e quanto falta.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-19"
+    },
     {
       "versao": "1.104.3",
       "notas": [
@@ -131,26 +145,12 @@
         }
       ],
       "data": "2026-12-17"
-    },
-    {
-      "versao": "1.100.0",
-      "notas": [
-        "Leva a página de prontidão para o padrão das páginas de detalhe"
-      ],
-      "novidades": [
-        {
-          "titulo": "Prontidão no padrão das outras páginas",
-          "detalhe": "A página abre com a data e o título, os números da noite em grade e a nota no mesmo anel do Hoje. A explicação da conta fica recolhida.",
-          "onde": "hoje/prontidao"
-        }
-      ],
-      "data": "2026-12-16"
     }
   ],
   "novidades": [
     {
-      "titulo": "Longão em blocos sem queda falsa",
-      "detalhe": "A pausa entre blocos e as paradas curtas não contam mais como queda de pace. A etapa do longão é revista com o cálculo novo.",
+      "titulo": "Campo Etapas no relógio",
+      "detalhe": "O campo de dados da corrida mostra todas as etapas do treino, com o resultado de cada tiro e quanto falta.",
       "onde": "treinos"
     }
   ],
