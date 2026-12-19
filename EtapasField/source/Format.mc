@@ -42,28 +42,25 @@ module Format {
     }
 
     function distance(meters) {
-        if (meters >= 1000) {
-            return km(meters) + Words.KM;
-        }
         var value = round(meters / 10.0) * 10;
+        if (value >= 1000) {
+            return km(value) + Words.KM;
+        }
         if (value < 0) {
             value = 0;
         }
         return value.format("%d") + Words.M;
     }
 
-    function signedSeconds(seconds) {
-        var value = round(seconds);
-        if (value > 0) {
-            return Words.PLUS + value.format("%d") + Words.S;
+    function seconds(value) {
+        var whole = round(value);
+        if (whole < 0) {
+            whole = 0;
         }
-        if (value < 0) {
-            return Words.MINUS + (-value).format("%d") + Words.S;
-        }
-        return "0" + Words.S;
+        return whole.format("%d") + Words.S;
     }
 
     function band(slow, fast) {
-        return pace(slow) + Words.DASH + pace(fast);
+        return pace(fast) + Words.DASH + pace(slow);
     }
 }

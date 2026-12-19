@@ -5,16 +5,23 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-class TreinoFieldView extends WatchUi.DataField {
+class EtapasFieldView extends WatchUi.DataField {
     var services;
     var session;
     var loader;
+    var frozen = false;
 
     function initialize() {
         DataField.initialize();
         services = new Services();
-        session = new Session(services);
-        session.setPlan(planOrSample(storedRun()));
+        var demo = demoSession();
+        frozen = demo != null;
+        if (frozen) {
+            session = demo;
+        } else {
+            session = new Session(services);
+            session.setPlan(planOrSample(storedRun()));
+        }
         loader = new RunLoader(method(:onRun));
     }
 
@@ -33,11 +40,21 @@ class TreinoFieldView extends WatchUi.DataField {
 
     (:debug)
     function samplePlan() {
-        return RunPlan.parse(SampleRun.longRun(services.today(), services.epoch()), services.today());
+        return RunPlan.parse(SampleRun.longRun(services.today()), services.today());
     }
 
     (:release)
     function samplePlan() {
+        return null;
+    }
+
+    (:debug)
+    function demoSession() {
+        return Demo.session(DemoScene.SHOWN, services.today());
+    }
+
+    (:release)
+    function demoSession() {
         return null;
     }
 
@@ -51,7 +68,7 @@ class TreinoFieldView extends WatchUi.DataField {
             }
         } catch (e) {
         }
-        if (session.workoutStarted && session.plan != null) {
+        if (frozen || (session.workoutStarted && session.plan != null)) {
             return;
         }
         session.setPlan(plan != null ? plan : samplePlan());
@@ -60,21 +77,30 @@ class TreinoFieldView extends WatchUi.DataField {
 
     function compute(info as Activity.Info) as Void {
         loader.tick(System.getTimer());
+        if (frozen) {
+            return;
+        }
         var timerOn = info.timerState == Activity.TIMER_STATE_ON;
         var accuracy = info.currentLocationAccuracy;
         session.update(info.timerTime, info.elapsedDistance, info.currentHeartRate, timerOn, accuracy != null && accuracy >= Gps.USABLE);
     }
 
     function onWorkoutStarted() as Void {
-        session.onWorkoutStarted();
+        if (!frozen) {
+            session.onWorkoutStarted();
+        }
     }
 
     function onWorkoutStepComplete() as Void {
-        session.onStepComplete();
+        if (!frozen) {
+            session.onStepComplete();
+        }
     }
 
     function onTimerReset() as Void {
-        session.reset();
+        if (!frozen) {
+            session.reset();
+        }
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {

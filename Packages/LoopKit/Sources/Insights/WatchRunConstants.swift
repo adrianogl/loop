@@ -1,9 +1,10 @@
 import Foundation
 
 public enum WatchRunConstants {
-    public static let version = 1
+    public static let version = 2
     public static let maximumSteps = 80
-    public static let maximumRing = 40
+    public static let maximumBlocks = 20
+    public static let blockNameMaxLength = 12
     public static let maximumStepMeters = 50_000
     public static let maximumStepSeconds = 7_200
     public static let paceRange = 120...900
@@ -26,6 +27,24 @@ public enum WatchRunConstants {
         (["limiar"], thresholdLabel),
         (["vo2", "subidas"], vo2Label),
     ]
+    static let blockLabels: [String: String] = [
+        longLabel: "Longão", easyLabel: "Rodagem", recoveryLabel: "Regenerativo", thresholdLabel: "Limiar",
+        paceLabel: "Ritmo", vo2Label: "VO2", progressiveLabel: "Progressivo", defaultLabel: "Treino",
+    ]
+    static let warmupName = "Aquec."
+    static let cooldownName = "Desaq."
+    static let jogName = "Trote"
+    static let pauseName = "Pausa"
+    static let seriesSymbol = "×"
+    static let zoneNamePrefix = "Z"
+    static let namedZones = 1...2
+    static let metersUnit = "m"
+    static let kilometersUnit = "km"
+    static let minutesUnit = "min"
+    static let secondsUnit = "s"
+    static let secondsPerMinute = 60
+    static let kilometerFractionDigits = 2
+    static let decimalLocale = Locale(identifier: "pt_BR")
     static let metersPerKilometer = 1_000.0
     static let courseToleranceMeters = 1.0
     static let sameBandSeconds = 1.0

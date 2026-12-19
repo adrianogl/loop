@@ -9,5 +9,5 @@ fi
 [[ -r "$KEY" ]] || { echo "chave não encontrada: $KEY (defina DEVELOPER_KEY)" >&2; exit 1; }
 DEVICE="${DEVICE:-fr965}"
 mkdir -p "$ROOT/bin"
-monkeyc -f "$ROOT/monkey.jungle" -d "$DEVICE" -o "$ROOT/bin/TreinoTests.prg" -y "$KEY" --unit-test
-monkeydo "$ROOT/bin/TreinoTests.prg" "$DEVICE" -t
+monkeyc -f "$ROOT/monkey.jungle" -d "$DEVICE" -o "$ROOT/bin/EtapasTests.prg" -y "$KEY" --unit-test
+monkeydo "$ROOT/bin/EtapasTests.prg" "$DEVICE" -t

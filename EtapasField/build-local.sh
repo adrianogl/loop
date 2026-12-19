@@ -20,4 +20,4 @@ trap 'rm -rf "${WORK:?}"' EXIT
 cp -R "$ROOT/manifest.xml" "$ROOT/monkey.jungle" "$ROOT/resources" "$ROOT/source" "$ROOT/test" "$WORK/"
 printf 'module BuildToken {\n    const WATCH_TOKEN = "%s";\n}\n' "$TOKEN" > "$WORK/source/BuildToken.mc"
 mkdir -p "$ROOT/bin"
-monkeyc -f "$WORK/monkey.jungle" -d fr965 -o "$ROOT/bin/TreinoField.prg" -y "$KEY" "${RELEASE[@]+"${RELEASE[@]}"}"
+monkeyc -f "$WORK/monkey.jungle" -d fr965 -o "$ROOT/bin/EtapasField.prg" -y "$KEY" "${RELEASE[@]+"${RELEASE[@]}"}"

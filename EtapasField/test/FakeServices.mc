@@ -3,10 +3,8 @@ import Toybox.Lang;
 (:test)
 class FakeServices {
     var stepInfo = null;
-    var now = 1796256000;
     var day = "2026-12-02";
 
-    function epoch() { return now; }
     function today() { return day; }
     function nativeStep() { return stepInfo; }
 }
@@ -55,7 +53,6 @@ class FakeRunner {
 (:test)
 module Fixture {
     const DAY = "2026-12-02";
-    const EPOCH = 1796256000;
 
     function plan(raw) {
         return RunPlan.parse(raw, DAY);

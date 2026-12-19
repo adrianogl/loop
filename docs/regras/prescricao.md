@@ -386,21 +386,24 @@ Arquivos: `App/Trainer/Send/AppleWorkoutBuilder.swift`. Testes: `AppTests/AppleW
 - **Força:** treino de força com meta de tempo. Tempo = soma de séries × (tempo do exercício ou 4 s por repetição + descanso), arredondado para cima em minutos. Os exercícios ficam no app do iPhone.
 - **Status, substituição e remoção:** os mesmos do Garmin, usando o id do plano agendado. Sem envio automático.
 
-## Plano no relógio (campo Treino)
+## Plano no relógio (campo Etapas)
 
-Arquivos: `Insights/WatchRun*.swift`, `App/Watch/WatchFaceBuilder.swift`, `RemoteSync/RemoteSyncTypes.swift` (`WatchFaceRun`), `server/src/validate.ts`. Testes: `InsightsTests/WatchRunTests.swift`, `AppTests/WatchFaceBuilderTests.swift`, `RemoteSyncTests/WatchFaceTests.swift`, `server/test/watch.test.ts`. Formato completo em `tasks/campo-treino-contrato.md`.
+Arquivos: `Insights/WatchRun*.swift`, `App/Watch/WatchFaceBuilder.swift`, `RemoteSync/RemoteSyncTypes.swift` (`WatchFaceRun`, `WatchFaceRunBlock`), `server/src/validate.ts`. Testes: `InsightsTests/WatchRunTests.swift`, `AppTests/WatchFaceBuilderTests.swift`, `RemoteSyncTests/WatchFaceTests.swift`, `server/test/watch.test.ts`.
 
-Quando há corrida de hoje no calendário do Garmin, o mostrador leva o campo `run` (versão 1, só inteiros) para o campo de dados Treino. Sem corrida hoje, o `run` não vai.
+Quando há corrida de hoje no calendário do Garmin, o mostrador leva o campo `run` (versão 2) para o campo de dados Etapas. Sem corrida hoje, o `run` não vai. O `run` tem `v`, `day`, `label`, `total`, `steps` e `blocks`.
 
-- **Passos:** saem do treino como está no Garmin, com as repetições expandidas, um por passo que o relógio executa, na mesma ordem. Cada passo leva o tipo (aquecimento, contínuo, tiro, descanso/trote, desaquecimento, stride), metros ou segundos, a faixa de pace do passo (a mesma que foi ao relógio, com o percurso), o segmento do anel, o terreno do percurso, o tiro e o total da série, a marca de calor (sempre 0) e a zona de FC.
+- **Passos:** saem do treino como está no Garmin, com as repetições expandidas, um por passo que o relógio executa, na mesma ordem. Cada passo leva o tipo (aquecimento, contínuo, tiro, descanso/trote, desaquecimento, stride), metros ou segundos, a faixa de pace do passo (a mesma que foi ao relógio, com o percurso), o índice do bloco, o terreno do percurso, o tiro e o total da série, uma posição reservada (sempre 0) e a zona de FC. Todo passo pertence a um bloco.
+- **Blocos:** a lista que o campo mostra, cada um com tipo (0 aquecimento, 1 contínuo, 2 série, 3 trote, 4 desaquecimento), metros, faixa de pace, repetições e nome. A faixa é a prescrita, sem o ajuste do percurso.
+- **Série:** os passos de uma mesma repetição do Garmin, com os trotes e descansos parados entre os tiros, formam um bloco só, com a faixa do tiro. Strides também são série. Duas séries iguais separadas por um trote são dois blocos.
+- **Contínuo:** passos contínuos seguidos com a mesma faixa antes do ajuste do percurso são o mesmo bloco, então os trechos do percurso ficam num bloco só. Aquecimento e desaquecimento seguem a mesma regra.
+- **Trote e pausa:** trote fora de série vira bloco próprio. Descanso parado fora de série também, com o nome em tempo.
+- **Nome do bloco:** "Aquec. 3 km", "Desaq. 2 km", "Trote 400 m", "Pausa 2 min" (ou "Pausa 90 s"), "5 × 1 km" na série e, no contínuo, "Z1"/"Z2" com a distância quando a zona é 1 ou 2, senão o tipo do treino ("Limiar 3 km", "Ritmo 8 km", "Longão 18 km"). Distância abaixo de 1 km em metros; a partir de 1 km em km com vírgula, sem ",0". O nome vai cortado em 12 caracteres. Passo sem distância leva só o prefixo.
 - **Zona:** vem do passo do treinador (`TrainerZones.zone`) quando o registro do envio é desse treino do Garmin. Cada passo do Garmin pega a zona do passo do treinador que cobre o meio dele na distância, com o mesmo tipo (aquecimento, ativo, trote, desaquecimento), então os trechos do percurso e as repetições ficam com a zona do bloco de origem. Descanso parado, trote sem zona e treino que não veio do app vão com 0 (desconhecida).
 - **Label:** o tipo do treino em maiúsculas, até 14 caracteres. Com o treino do treinador: longão é LONGÃO (PROGRESSIVO no longão progressivo), rodagem é RODAGEM, opcional é REGENERATIVO, limiar é LIMIAR (RITMO com ritmo de prova, PROGRESSIVO no limiar progressivo), VO2 é VO2 (RITMO com pace-alvo), prova e folga são TREINO. Sem ele, o título do treino no Garmin decide pela mesma regra (progressivo, longão, regenerativo ou opcional, rodagem ou média-longa, ritmo ou pace-alvo, limiar, VO2 ou subidas), e o padrão é TREINO.
 - **Terreno:** vem dos trechos guardados no registro do envio (`courseTargets`), casando pela posição e pelos metros do passo. Treino que não foi enviado pelo app vai sem terreno.
-- **Anel em tiros:** VO2 (ou treino com bloco `intervals`) tem um segmento por tiro, inclusive o fechamento. Aquecimento, descansos, strides e desaquecimento ficam fora. Treino que não veio do app conta como tiros quando tem uma série com descanso ou trote.
-- **Anel por etapas:** nos outros treinos, um segmento por etapa: aquecimento, cada bloco, cada trote por distância e o desaquecimento. Passos contínuos seguidos com a mesma faixa antes do ajuste do percurso são a mesma etapa, então os trechos do percurso ficam num segmento só. Descanso parado e strides ficam fora.
-- **Passo por tempo:** conta no anel e no total com os metros estimados pelo pace médio da faixa (sem faixa, um pace padrão por tipo). Descanso parado não conta metros.
-- **Calor:** o app não ajusta o pace pela temperatura; o alvo é o prescrito. A tabela `heat` vai sempre vazia e a marca de calor de cada passo vai sempre 0. Os campos ficam no contrato para não mudar a versão.
-- **Limites:** até 80 passos, 40 segmentos e 12 horas; passo até 50 km ou 2 h; pace entre 2:00 e 15:00/km (fora disso, sem faixa). Treino que passa disso vai sem `run`. No servidor, um `run` inválido é descartado sozinho e o resto do mostrador é gravado.
+- **Passo por tempo:** conta no bloco e no total com os metros estimados pelo pace médio da faixa (sem faixa, um pace padrão por tipo). Descanso parado não conta metros.
+- **Calor:** o app não ajusta o pace pela temperatura; o alvo é o prescrito.
+- **Limites:** até 80 passos, 20 blocos e 12 horas; passo até 50 km ou 2 h; pace entre 2:00 e 15:00/km (fora disso, sem faixa). Treino que passa disso vai sem `run`. No servidor, um `run` inválido é descartado sozinho e o resto do mostrador é gravado.
 
 ## Força nos avisos
 

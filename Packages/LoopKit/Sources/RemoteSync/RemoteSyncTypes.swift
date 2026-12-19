@@ -229,34 +229,77 @@ public struct WatchFaceRun: Codable, Equatable, Sendable {
     public var label: String
     public var total: Int
     public var steps: [[Int]]
-    public var ring: [[Int]]
-    public var heat: [[Int]]
+    public var blocks: [WatchFaceRunBlock]
 
-    public init?(day: String, label: String, total: Int, steps: [[Int]], ring: [[Int]], heat: [[Int]]) {
+    public init?(day: String, label: String, total: Int, steps: [[Int]], blocks: [WatchFaceRunBlock]) {
         typealias C = RemoteSyncConstants
         guard Day(iso: day) != nil, (1...C.watchRunLabelMaxLength).contains(label.count), !label.contains(where: \.isNewline), C.watchRunTotalMeters.contains(total),
-              (1...C.watchRunMaxSteps).contains(steps.count), ring.count <= C.watchRunMaxRing, heat.count <= C.watchRunMaxHeat,
-              steps.allSatisfy({ Self.isStep($0, ringCount: ring.count) }),
-              ring.allSatisfy({ $0.count == C.watchRunPairFields && C.watchRunSegmentKinds.contains($0[0]) && C.watchRunTotalMeters.contains($0[1]) }),
-              heat.allSatisfy({ $0.count == C.watchRunPairFields && (1...C.watchFaceEventStartLimit).contains($0[0]) && C.watchRunDeltaRange.contains($0[1]) })
+              (1...C.watchRunMaxSteps).contains(steps.count), (1...C.watchRunMaxBlocks).contains(blocks.count),
+              steps.allSatisfy({ Self.isStep($0, blockCount: blocks.count) }), blocks.allSatisfy(\.isValid)
         else { return nil }
         self.v = C.watchRunVersion
         self.day = day
         self.label = label
         self.total = total
         self.steps = steps
-        self.ring = ring
-        self.heat = heat
+        self.blocks = blocks
     }
 
-    private static func isStep(_ step: [Int], ringCount: Int) -> Bool {
+    private static func isStep(_ step: [Int], blockCount: Int) -> Bool {
         typealias C = RemoteSyncConstants
         guard step.count == C.watchRunStepFields else { return false }
-        let pace: (Int) -> Bool = { $0 == 0 || C.watchRunPaceRange.contains($0) }
         return C.watchRunStepKinds.contains(step[0]) && C.watchRunStepMeters.contains(step[1]) && C.watchRunStepSeconds.contains(step[2])
-            && pace(step[3]) && pace(step[4]) && (-1..<ringCount).contains(step[5]) && C.watchRunTerrains.contains(step[6])
-            && (0...C.watchRunMaxSteps).contains(step[7]) && (0...C.watchRunMaxSteps).contains(step[8]) && C.watchRunHeatFlags.contains(step[9])
-            && C.watchRunZoneRange.contains(step[10])
+            && WatchFaceRunBlock.isPace(step[3]) && WatchFaceRunBlock.isPace(step[4]) && (0..<blockCount).contains(step[5])
+            && C.watchRunTerrains.contains(step[6]) && (0...C.watchRunMaxSteps).contains(step[7]) && (0...C.watchRunMaxSteps).contains(step[8])
+            && step[9] == C.watchRunStepReserved && C.watchRunZoneRange.contains(step[10])
+    }
+}
+
+public struct WatchFaceRunBlock: Codable, Equatable, Sendable {
+    public var kind: Int
+    public var meters: Int
+    public var slow: Int
+    public var fast: Int
+    public var reps: Int
+    public var name: String
+
+    public init(kind: Int, meters: Int, slow: Int, fast: Int, reps: Int, name: String) {
+        self.kind = kind
+        self.meters = meters
+        self.slow = slow
+        self.fast = fast
+        self.reps = reps
+        self.name = name
+    }
+
+    public init(from decoder: any Decoder) throws {
+        var container = try decoder.unkeyedContainer()
+        kind = try container.decode(Int.self)
+        meters = try container.decode(Int.self)
+        slow = try container.decode(Int.self)
+        fast = try container.decode(Int.self)
+        reps = try container.decode(Int.self)
+        name = try container.decode(String.self)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.unkeyedContainer()
+        try container.encode(kind)
+        try container.encode(meters)
+        try container.encode(slow)
+        try container.encode(fast)
+        try container.encode(reps)
+        try container.encode(name)
+    }
+
+    var isValid: Bool {
+        typealias C = RemoteSyncConstants
+        return C.watchRunBlockKinds.contains(kind) && C.watchRunTotalMeters.contains(meters) && Self.isPace(slow) && Self.isPace(fast)
+            && (0...C.watchRunMaxSteps).contains(reps) && C.watchRunBlockNameLength.contains(name.count) && !name.contains(where: \.isNewline)
+    }
+
+    static func isPace(_ value: Int) -> Bool {
+        value == 0 || RemoteSyncConstants.watchRunPaceRange.contains(value)
     }
 }
 

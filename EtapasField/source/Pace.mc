@@ -43,10 +43,6 @@ module Pace {
         }
         return BandState.OK;
     }
-
-    function middle(band) {
-        return band == null ? null : (band[0] + band[1]) / 2.0;
-    }
 }
 
 class PaceWindow {

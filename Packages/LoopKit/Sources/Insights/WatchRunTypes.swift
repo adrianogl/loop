@@ -12,10 +12,12 @@ public enum WatchRunStepKind: Int, Sendable, Equatable {
     case stride = 5
 }
 
-public enum WatchRunSegmentKind: Int, Sendable, Equatable {
-    case stage = 0
-    case interval = 1
-    case jog = 2
+public enum WatchRunBlockKind: Int, Sendable, Equatable {
+    case warmup = 0
+    case steady = 1
+    case series = 2
+    case jog = 3
+    case cooldown = 4
 }
 
 public enum WatchRunTerrain: Int, Sendable, Equatable {
@@ -31,22 +33,26 @@ public struct WatchRunStep: Sendable, Equatable {
     public var seconds: Int
     public var slow: Int
     public var fast: Int
-    public var ring: Int
+    public var block: Int
     public var terrain: WatchRunTerrain
     public var rep: Int
     public var reps: Int
     public var zone: Int
 
     public var row: [Int] {
-        [kind.rawValue, meters, seconds, slow, fast, ring, terrain.rawValue, rep, reps, 0, zone]
+        [kind.rawValue, meters, seconds, slow, fast, block, terrain.rawValue, rep, reps, 0, zone]
     }
 }
 
-public struct WatchRunSegment: Sendable, Equatable {
-    public var kind: WatchRunSegmentKind
+public struct WatchRunBlock: Sendable, Equatable {
+    public var kind: WatchRunBlockKind
     public var meters: Int
+    public var slow: Int
+    public var fast: Int
+    public var reps: Int
+    public var name: String
 
-    public var row: [Int] { [kind.rawValue, meters] }
+    public var row: [Any] { [kind.rawValue, meters, slow, fast, reps, name] }
 }
 
 public struct WatchRunPlan: Sendable, Equatable {
@@ -55,7 +61,7 @@ public struct WatchRunPlan: Sendable, Equatable {
     public var label: String
     public var total: Int
     public var steps: [WatchRunStep]
-    public var ring: [WatchRunSegment]
+    public var blocks: [WatchRunBlock]
 }
 
 public struct WatchRunInput: Sendable {
@@ -83,6 +89,7 @@ struct WatchRunFlatStep {
     var rep: Int
     var reps: Int
     var strides: Bool
+    var series: Int?
 }
 
 struct WatchRunZoneSpan {
@@ -90,4 +97,16 @@ struct WatchRunZoneSpan {
     var end: Double
     var kind: TrainerStepKind
     var zone: Int?
+}
+
+struct WatchRunBlockDraft {
+    var kind: WatchRunBlockKind
+    var series: Int?
+    var base: (slow: Double, fast: Double)?
+    var rest: Bool
+    var meters: Double
+    var seconds: Int
+    var reps: Int
+    var shotMeters: Int?
+    var zone: Int
 }

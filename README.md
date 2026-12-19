@@ -49,13 +49,13 @@ Versão atual: `1.104.2` (ver [Versão](#versão)).
 | `Packages/LoopKit/` | Pacote Swift com a lógica, testável sem o app (módulos abaixo) |
 | `Watchface/` | Mostrador Connect IQ para o Forerunner 965 ([README](Watchface/README.md)) |
 | `ForcaApp/` | App Connect IQ de força ao vivo para o Forerunner 965 e o Venu 3 ([README](ForcaApp/README.md)) |
-| `TreinoField/` | Campo de dados Connect IQ "Treino" para a corrida do Forerunner 965 ([README](TreinoField/README.md)) |
+| `EtapasField/` | Campo de dados Connect IQ "Etapas" para a corrida do Forerunner 965 ([README](EtapasField/README.md)) |
 | `server/` | API na Vercel (Node 22 + Neon Postgres) e a landing em `server/landing/` ([README](server/README.md)) |
 | `docs/regras/` | Regras de análise ([`analise.md`](docs/regras/analise.md)) e de prescrição ([`prescricao.md`](docs/regras/prescricao.md)) |
 | `docs/superpowers/` | Specs e planos de design das primeiras versões |
 | `scripts/` | `dev-run.sh` (simulador), `release.sh` (versão e `versao.json`), `auto_install.py` (reinstalação automática), `gerar-ipa.sh` (`.ipa` sem assinatura para sideload), `garmin-catalog.py` (catálogo de força a partir da lista da Garmin) e `exercise-media.py` (imagens e passos dos exercícios de força em `App/Strength/Media`) |
 | `project.yml` | Projeto do Xcode, gerado pelo XcodeGen. O `.xcodeproj` não fica no git |
-| `CLAUDE.md` | Comandos, convenções e cuidados para agentes, na raiz e em `App/`, `Packages/LoopKit/`, `server/`, `Watchface/`, `ForcaApp/` e `TreinoField/` |
+| `CLAUDE.md` | Comandos, convenções e cuidados para agentes, na raiz e em `App/`, `Packages/LoopKit/`, `server/`, `Watchface/`, `ForcaApp/` e `EtapasField/` |
 
 | Módulo do `LoopKit` | Papel |
 | --- | --- |
@@ -96,7 +96,7 @@ As fórmulas e os limites estão em `docs/regras/`. Mudança de regra atualiza e
 - Mac com Xcode e SDK do iOS 26 ou mais novo, e [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 - Uma conta Apple. A conta gratuita (Personal Team) basta.
 - Relógio Garmin com conta no Garmin Connect, ou Apple Watch.
-- Para o servidor, Node 22. Para o mostrador, o app de força e o campo Treino, Java 17 e o Connect IQ SDK. O app de força no iPhone usa o Garmin Connect instalado para escolher o relógio.
+- Para o servidor, Node 22. Para o mostrador, o app de força e o campo Etapas, Java 17 e o Connect IQ SDK. O app de força no iPhone usa o Garmin Connect instalado para escolher o relógio.
 
 ## Rodar o app
 
@@ -198,7 +198,7 @@ python3 scripts/test_exercise_media.py           # script das imagens dos exerc�
 python3 scripts/test_release_version_file.py     # versao.json da release
 python3 scripts/test_auto_install.py             # datas da reinstalação automática
 ForcaApp/test-local.sh                          # app de força no relógio, com o simulador do Connect IQ aberto
-TreinoField/test-local.sh                       # campo Treino no relógio, com o simulador do Connect IQ aberto
+EtapasField/test-local.sh                       # campo Etapas no relógio, com o simulador do Connect IQ aberto
 ```
 
 ## Servidor
@@ -231,7 +231,7 @@ O hero, a seção do relógio e "Em todo lugar" usam fotos de produto do Forerun
 
 ## Mostrador do relógio
 
-Connect IQ para o Forerunner 965: prontidão, VO2max, km da semana e o próximo compromisso da agenda. A coluna do meio e o rodapé seguem Mais › Relógio › Mostrador, enviados no campo `layout` da face; sem o campo, fica VO2max e agenda. O km planejado da semana vem do app (`weekPlannedKm`). O km feito vem da complication da Garmin; só quando a conta Garmin começa a semana em outro dia que o de Mais › Semana (ou o app não sabe), o app manda `weekDoneKm`, contado a partir do dia escolhido, e o mostrador usa esse valor. Quando há corrida hoje no calendário do Garmin, o mostrador também leva o `run`, o plano do dia que o campo Treino lê. No dia em que a gamificação dá um selo, a face leva o `badge` (título, dia e sequência) e o rodapé mostra a comemoração no lugar da escolha de Mais › Relógio › Mostrador. Compilar, instalar e trocar a foto de fundo: [`Watchface/README.md`](Watchface/README.md).
+Connect IQ para o Forerunner 965: prontidão, VO2max, km da semana e o próximo compromisso da agenda. A coluna do meio e o rodapé seguem Mais › Relógio › Mostrador, enviados no campo `layout` da face; sem o campo, fica VO2max e agenda. O km planejado da semana vem do app (`weekPlannedKm`). O km feito vem da complication da Garmin; só quando a conta Garmin começa a semana em outro dia que o de Mais › Semana (ou o app não sabe), o app manda `weekDoneKm`, contado a partir do dia escolhido, e o mostrador usa esse valor. Quando há corrida hoje no calendário do Garmin, o mostrador também leva o `run`, o plano do dia que o campo Etapas lê. No dia em que a gamificação dá um selo, a face leva o `badge` (título, dia e sequência) e o rodapé mostra a comemoração no lugar da escolha de Mais › Relógio › Mostrador. Compilar, instalar e trocar a foto de fundo: [`Watchface/README.md`](Watchface/README.md).
 
 ## App de força no relógio
 
@@ -239,9 +239,9 @@ Connect IQ para o Forerunner 965 e o Venu 3: o treino de força do dia série a 
 
 ## Campo de dados no relógio
 
-Campo Connect IQ para a corrida nativa do Forerunner 965. Mostra o pace grande com a faixa da etapa, a etapa e a distância, o anel com uma etapa por segmento (ou um tiro por segmento, na cor do resultado), o próximo trecho do percurso, a deriva da FC quando passa do limite, o descanso com contagem e um resumo no fim. O treino, o curso, o GPS, os alertas e a gravação continuam nativos; o campo só lê.
+Campo Connect IQ para a corrida nativa do Forerunner 965. Mostra o treino inteiro por bloco, até quatro por vez: o anterior com o pace médio, o atual em destaque com uma barra (na série, um segmento por tiro, verde no ritmo e âmbar fora) e os dois seguintes com distância e alvo. O cabeçalho traz o tipo e "x de y km", e o rodapé "Faltam z km". O treino, o curso, o GPS, os alertas e a gravação continuam nativos; o campo só lê.
 
-O plano vem pela face do mostrador: o app manda o `run` do dia junto com a prontidão. Ao abrir a corrida, o campo baixa `GET /api/v1/watch/readiness` com o token do relógio, o mesmo do mostrador, e guarda o `run` no relógio. Sem rede, usa o que já está guardado. Compilar, instalar e rodar os testes: [`TreinoField/README.md`](TreinoField/README.md).
+O plano vem pela face do mostrador: o app manda o `run` do dia junto com a prontidão. Ao abrir a corrida, o campo baixa `GET /api/v1/watch/readiness` com o token do relógio, o mesmo do mostrador, e guarda o `run` no relógio. Sem rede, usa o que já está guardado. Compilar, instalar e rodar os testes: [`EtapasField/README.md`](EtapasField/README.md).
 
 ## Versão
 

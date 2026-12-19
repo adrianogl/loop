@@ -63,8 +63,7 @@ export interface WatchRun {
   label: string
   total: number
   steps: number[][]
-  ring: number[][]
-  heat: number[][]
+  blocks: [number, number, number, number, number, string][]
 }
 
 export type WatchFaceMiddle = 'vo2' | 'race' | 'workout'
