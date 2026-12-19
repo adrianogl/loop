@@ -51,6 +51,10 @@ struct TrainerDayView: View {
                 numbers(workout, estimate: app.trainer.timeEstimate(workout, run: row.run), course: course)
                     .padding(.top, 8)
             }
+            if let difficulty = app.trainer.difficulty(for: row) {
+                TrainerDifficultyBlock(difficulty: difficulty)
+                    .padding(.top, DSSpacing.s2)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard()

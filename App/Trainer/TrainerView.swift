@@ -253,23 +253,25 @@ struct TrainerView: View {
 
     private func weekSection(_ group: TrainerWeekGroup, timeline: [Int64: RunRecords], collapseBefore: Day? = nil, nextId: String? = nil, board: TrainerScoreboard? = nil) -> some View {
         let open = isOpen(group)
+        let difficulty = model.weekDifficulty(group)
         return VStack(alignment: .leading, spacing: 6) {
             Button { setOpen(group, !open) } label: {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .top, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text(group.title).font(.caption.weight(.medium)).tracking(1).textCase(.uppercase).foregroundStyle(BrandColors.dim)
-                        Spacer()
-                        CardDisclosure(expanded: open)
-                    }
-                    TrainerWeekSummary(group: group)
-                    if let board {
-                        if let line = TrainerUpNextText.scoreboardLine(board) {
-                            Text(line).font(.caption).foregroundStyle(BrandColors.neutralText)
-                        }
-                        if let long = TrainerText.scoreboardLong(board) {
-                            Text(long).font(.caption).foregroundStyle(board.longClosed == true ? BrandColors.accent : BrandColors.attention)
+                        TrainerWeekSummary(group: group)
+                        if let board {
+                            if let line = TrainerUpNextText.scoreboardLine(board) {
+                                Text(line).font(.caption).foregroundStyle(BrandColors.neutralText)
+                            }
+                            if let long = TrainerText.scoreboardLong(board) {
+                                Text(long).font(.caption).foregroundStyle(board.longClosed == true ? BrandColors.accent : BrandColors.attention)
+                            }
                         }
                     }
+                    Spacer(minLength: DSSpacing.s2)
+                    if let difficulty { TrainerWeekDifficultyScore(week: difficulty) }
+                    CardDisclosure(expanded: open)
                 }
                 .padding(.horizontal, 2)
                 .contentShape(Rectangle())
@@ -279,6 +281,10 @@ struct TrainerView: View {
                 Button(model.isLightWeek(group.start.mainISOWeekStart) ? TrainerText.unmarkLight : TrainerText.markLight) {
                     adjust = TrainerAdjustEntry(day: group.start.mainISOWeekStart, chip: .lighterWeek)
                 }
+            }
+            if open, let difficulty {
+                TrainerWeekDifficultyChart(week: difficulty)
+                    .brandCard()
             }
             if open {
                 TrainerWeekRows(group: group, currentDay: model.currentDay, collapseBefore: collapseBefore, nextId: nextId, timeline: timeline)

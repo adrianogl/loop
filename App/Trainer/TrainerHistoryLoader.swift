@@ -132,7 +132,8 @@ enum TrainerHistoryLoader {
             workFractioned: work?.fractioned ?? false,
             score: record.scoreValue,
             blocksPaceSeconds: blocks?.paceSeconds,
-            blocksHeartRate: blocks?.heartRate
+            blocksHeartRate: blocks?.heartRate,
+            zoneSeconds: record.thresholdZoneSeconds.isEmpty ? nil : record.thresholdZoneSeconds
         )
     }
 

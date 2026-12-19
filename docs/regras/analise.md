@@ -266,6 +266,35 @@ Quando falta alguma parte (sem prescrição, sem FC, sem zonas ou sem treino igu
 
 A versão da nota está em `AnalysisConstants.scoreVersion` (8, desde que a temperatura saiu da análise). A chave guardada inclui o vento de cada treino, então a nota é refeita quando o clima chega. Testes: `WorkoutScoreTests.swift`, `RaceScoreTests.swift`, `ComparisonTests.swift`, `RaceDetectionTests.swift` (`RaceIndexTests`) e, no app, `ComparisonSelectionTests.swift`.
 
+## Nota de dificuldade
+
+Arquivos: `Insights/TrainerDifficulty*.swift`, `App/Trainer/Difficulty/`. Testes: `InsightsTests/TrainerDifficultyTests.swift` e, no app, `TrainerDifficultyTextTests.swift`.
+
+A nota do treino diz como o treino foi executado; a nota de dificuldade diz quanto ele pesa, antes (previsto) e depois (custou). É só leitura: o treinador não muda o plano por ela.
+
+| Regra | Valor | Constante |
+| --- | --- | --- |
+| Carga | TRIMP por zona (Edwards): minutos em cada zona × peso da zona, Z1 = 1 até Z5 = 5 | `zoneWeights` |
+| Previsto | zona de cada passo por `TrainerZones.zone(_:in:)`; passo sem zona (trote, recuperação em movimento) e descanso parado contam como Z1. Tempo do passo pelo pace do meio da faixa, a mesma estimativa do tempo por etapa (`RunTimeEstimate`). Trecho do treino fora dos passos conta como Z2 | `untargetedZone` |
+| Custou | `thresholdZoneSeconds` da corrida, as zonas pelo limiar vigente, as mesmas da prescrição. Várias corridas no mesmo dia somam | `TrainerRun.zoneSeconds` |
+| Nota | carga ÷ referência × 10, arredondada, entre 1 e 10 | `scale` |
+| Referência do treino | percentil 95 das cargas das corridas com FC dos últimos 90 dias | `referencePercentile`, `runWindowDays` |
+| Histórico curto | com menos de 10 corridas com FC nos 90 dias, sem nota: a tela mostra "A nota aparece depois de 10 corridas com FC." | `minimumRuns` |
+| Faixas | 1–3 leve, 4–6 moderado, 7–8 forte, 9–10 muito forte, sempre com a palavra junto da cor | `lightMax`, `moderateMax`, `hardMax` |
+| Motivo da diferença | só com diferença de 2 pontos ou mais entre custou e previsto: a zona que mais mudou em minutos ("A FC subiu para Z3: 41 min em Z3 contra 27 previstos."). Com o dia abafado (orvalho de 18 °C ou mais), entra "Calor de 29 °C, dia abafado." | `reasonGap` |
+
+Corrida sem FC (Strava sem relógio, sensor que falhou) fica sem "custou": o Feito mostra só o previsto, com "sem FC". Força não entra na carga.
+
+**Semana.** Prevista = soma das cargas previstas dos treinos de corrida da semana, sem a rodagem opcional, como no km planejado. Custou = soma do custou dos dias com corrida (o previsto daquele dia quando a corrida não tem FC) e do previsto dos dias que ainda vêm; dia que passou sem corrida conta zero. A referência é o percentil 95 das cargas semanais das últimas 13 semanas fechadas com FC, com pelo menos 4 delas e o mínimo de 10 corridas do treino (`referenceWeeks`, `minimumWeeks`). A frase compara com a média das notas das últimas 8 semanas fechadas com FC (`averageWeeks`), cita os dias forte ou muito forte e os dias que custaram 2 pontos ou mais acima do previsto.
+
+**Onde aparece.**
+
+- Dia Planejado: bloco "Dificuldade 6/10 · moderado" no card do treino, barra de 10 segmentos, minutos por zona e a comparação com os dois treinos do mesmo plano de nota mais próxima abaixo e acima ("Mais pesado que o longão de 14 km (4/10), mais leve que o limiar de 9 km (7/10).").
+- Dia Feito: seção "Dificuldade" com "Custou 8/10 · forte · previsto 6", as barras do previsto (55% de opacidade) e do custou, e o motivo da diferença. Aparece quando a corrida está casada com um treino do plano, a mesma condição da seção Prescrição.
+- Cabeçalho da semana: a nota à direita ("7/10", "forte · prevista 6"). Com a semana aberta, uma barra por dia com a altura pela nota (feito na cor da faixa, hoje com contorno no accent, dia que vem tracejado com o previsto, folga e dia perdido como traço), a legenda das faixas e a frase.
+
+Cores: leve usa a Z2, muito forte o perigo; moderado e forte são exceções da sequência áurea (ver `docs/design/cores.md`).
+
 ## Análise detalhada
 
 Arquivos: `Insights/DetailedAnalysis*.swift`. Testes: `InsightsTests/DetailedAnalysisTests.swift`, `DetailedCoachTests.swift`.
