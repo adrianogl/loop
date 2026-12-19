@@ -27,5 +27,9 @@ enum TrainerUpNextConstants {
     static let collapsedVerticalPadding: CGFloat = 12
     static let accentStrokeOpacity = 0.6
     static let lookahead = 4
+    static let accessorySymbol = "calendar"
+    static let accessoryHint = "Abre o próximo treino"
+    static let accessorySpacing: CGFloat = 10
+    static let accessoryHorizontalPadding: CGFloat = 16
     static let collapsedOpacity = 0.6
 }
