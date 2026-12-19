@@ -5,60 +5,68 @@ import LoopCore
 enum TrainerDifficultyText {
     private typealias C = TrainerDifficultyConstants
 
-    static func bandName(_ score: Int) -> String {
-        C.bandNames[TrainerDifficulty.band(score)] ?? ""
+    static func intensityName(_ intensity: TrainerIntensity) -> String {
+        C.intensityNames[intensity] ?? ""
     }
 
-    static func plannedCaption(_ score: Int) -> String {
-        C.outOf + C.separator + bandName(score)
+    static func pillTitle(_ intensity: TrainerIntensity) -> String {
+        capitalized(intensityName(intensity))
     }
 
-    static func doneCaption(_ difficulty: TrainerWorkoutDifficulty) -> String? {
-        if let done = difficulty.doneScore {
-            let planned = difficulty.plannedScore.map { C.separator + C.plannedSuffix + " \($0)" } ?? ""
-            return C.outOf + C.separator + bandName(done) + planned
+    static func plannedIntensity(_ difficulty: TrainerWorkoutDifficulty) -> String {
+        difficulty.hasHeartRate || !difficulty.ran
+            ? String(format: C.plannedIntensityFormat, intensityName(difficulty.plannedIntensity))
+            : C.noHeartRate
+    }
+
+    static func doneLoadCaption(_ difficulty: TrainerWorkoutDifficulty) -> String {
+        C.outOf + C.separator + (difficulty.hasHeartRate ? String(format: C.plannedLoadFormat, difficulty.plannedScore) : C.noHeartRate)
+    }
+
+    static func duration(_ minutes: Double) -> String {
+        let total = Int(minutes.rounded())
+        return total >= 60 ? String(format: RunTimeConstants.hoursFormat, total / 60, total % 60) : "\(total)\(RunTimeConstants.minutesSuffix)"
+    }
+
+    static func intensityReason(_ difficulty: TrainerWorkoutDifficulty) -> String {
+        let load = difficulty.planned
+        switch difficulty.plannedIntensity {
+        case .light:
+            let zone = load.minutes(in: 1) > load.minutes(in: 2) ? 1 : 2
+            let format = difficulty.longestOfWeek ? C.lightLongestFormat : C.lightFormat
+            return String(format: format, zone, duration(load.totalMinutes))
+        case .moderate, .hard:
+            let zone = difficulty.plannedIntensity == .hard ? 4 : 3
+            let minutes = load.minutes(from: zone)
+            let share = load.totalMinutes > 0 ? Int((minutes / load.totalMinutes * C.percent).rounded()) : 0
+            return String(format: C.aboveFormat, Int(minutes.rounded()), zone, share)
         }
-        guard let planned = difficulty.plannedScore else { return nil }
-        return plannedCaption(planned) + C.separator + C.noHeartRate
-    }
-
-    static func zoneMinutes(_ load: TrainerLoad) -> String? {
-        let parts = (1...load.zoneMinutes.count).compactMap { zone -> String? in
-            let minutes = Int(load.minutes(in: zone).rounded())
-            return minutes >= C.minimumZoneMinutes ? String(format: C.zoneMinutesFormat, minutes, zone) : nil
-        }
-        return parts.isEmpty ? nil : list(parts) + "."
     }
 
     static func workoutName(_ workout: TrainerWorkout) -> String {
-        String(format: C.workoutNameFormat, C.articleNames[workout.kind] ?? "", TrainerText.kilometersNumber(workout.totalMeters))
+        String(format: C.workoutNameFormat, C.indefiniteNames[workout.kind] ?? "", TrainerText.kilometersNumber(workout.totalMeters))
     }
 
-    static func comparison(_ difficulty: TrainerWorkoutDifficulty) -> String? {
-        let heavier = difficulty.lighter.map { String(format: C.heavierFormat, workoutName($0.workout), $0.score) }
-        switch (heavier, difficulty.heavier) {
-        case let (heavier?, lighter?):
-            return heavier + C.listSeparator + String(format: C.lighterFormat, workoutName(lighter.workout), lighter.score) + "."
-        case let (heavier?, nil):
-            return heavier + "."
-        case let (nil, lighter?):
-            return String(format: C.lighterOpeningFormat, workoutName(lighter.workout), lighter.score) + "."
-        case (nil, nil):
-            return nil
+    static func references(_ difficulty: TrainerWorkoutDifficulty) -> String? {
+        let items = [difficulty.lighter, difficulty.heavier].compactMap { $0 }
+        guard let first = items.first else { return nil }
+        guard items.count > 1 else { return String(format: C.referenceFormat, capitalized(workoutName(first.workout)), first.score) }
+        return String(format: C.referencesFormat, capitalized(workoutName(first.workout)), first.score, workoutName(items[1].workout), items[1].score)
+    }
+
+    static func plannedContext(_ difficulty: TrainerWorkoutDifficulty) -> String {
+        [intensityReason(difficulty), references(difficulty)].compactMap { $0 }.joined(separator: " ")
+    }
+
+    static func reason(_ reason: TrainerDifficultyReason, difficulty: TrainerWorkoutDifficulty) -> String {
+        let opening: String
+        if let done = difficulty.doneIntensity, done != difficulty.plannedIntensity {
+            opening = done > difficulty.plannedIntensity ? C.harderThanPlanned : C.lighterThanPlanned
+        } else {
+            opening = (difficulty.doneScore ?? 0) > difficulty.plannedScore ? C.heavierThanPlanned : C.easierThanPlanned
         }
-    }
-
-    static func plannedContext(_ difficulty: TrainerWorkoutDifficulty) -> String? {
-        let second = difficulty.plannedScore == nil ? C.historyShort : comparison(difficulty)
-        let parts = [zoneMinutes(difficulty.planned), second].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " ")
-    }
-
-    static func reason(_ reason: TrainerDifficultyReason) -> String {
-        if reason.doneMinutes > reason.plannedMinutes {
-            return String(format: C.reasonUpFormat, reason.zone, reason.doneMinutes, reason.zone, reason.plannedMinutes)
-        }
-        return String(format: C.reasonDownFormat, reason.doneMinutes, reason.zone, reason.plannedMinutes)
+        guard reason.plannedMinutes > 0 else { return String(format: C.reasonNoneFormat, opening, reason.doneMinutes, reason.zone) }
+        return String(format: C.reasonFormat, opening, reason.doneMinutes, reason.zone, reason.plannedMinutes)
     }
 
     static func heat(_ weather: RunWeather?) -> String? {
@@ -67,35 +75,38 @@ enum TrainerDifficultyText {
     }
 
     static func doneContext(_ difficulty: TrainerWorkoutDifficulty, weather: RunWeather?) -> String? {
-        if difficulty.ran, !difficulty.hasHeartRate { return nil }
-        if difficulty.plannedScore == nil { return C.historyShort }
         guard let reason = difficulty.reason else { return nil }
-        return [self.reason(reason), heat(weather)].compactMap { $0 }.joined(separator: " ")
+        return [self.reason(reason, difficulty: difficulty), heat(weather)].compactMap { $0 }.joined(separator: " ")
     }
 
-    static func weekCaption(_ week: TrainerWeekDifficulty) -> String? {
-        guard let score = week.score else { return nil }
-        guard week.hasDoneDays, let planned = week.plannedScore else { return bandName(score) }
-        return bandName(score) + C.separator + C.weekPlannedSuffix + " \(planned)"
+    static func weekPlanned(_ week: TrainerWeekDifficulty) -> String? {
+        week.plannedScore.map { String(format: C.plannedLoadFormat, $0) }
     }
 
     static func weekSentence(_ week: TrainerWeekDifficulty) -> String {
-        guard let score = week.score else { return C.historyShort }
+        let counted = week.days.filter { ($0.state == .done || $0.state == .upcoming) && $0.intensity != nil }
+        let long = counted.first { $0.kind == .long }
+        let others = counted.filter { $0.day != long?.day }
+        var parts: [String] = []
+        for intensity in C.intensityOrder {
+            let days = others.filter { $0.intensity == intensity }
+            guard !days.isEmpty else { continue }
+            let count = C.countWords[min(days.count, C.countWords.count) - 1]
+            let adjective = days.count == 1 ? intensityName(intensity) : (C.intensityPlurals[intensity] ?? "")
+            var part = parts.isEmpty ? "\(count) \(days.count == 1 ? C.dayWord : C.daysWord) \(adjective)" : "\(count) \(adjective)"
+            if C.namedIntensities.contains(intensity) {
+                part += " (\(list(days.compactMap { $0.kind.flatMap { C.shortNames[$0] } })))"
+            }
+            parts.append(part)
+        }
+        if let long, let intensity = long.intensity {
+            parts.append(String(format: C.longFormat, intensityName(intensity), TrainerConstants.weekdayFull[long.day.isoWeekday - 1]))
+        }
         var sentences: [String] = []
+        if !parts.isEmpty { sentences.append(capitalized(list(parts)) + ".") }
         if let average = week.average {
-            let format = score > average ? C.averageHeavierFormat : score < average ? C.averageLighterFormat : C.averageSameFormat
-            sentences.append(String(format: format, average))
-        }
-        let strong = week.strongDays.compactMap { $0.kind.flatMap { C.shortNames[$0] } }
-        if strong.count == 1 {
-            sentences.append(String(format: C.strongOneFormat, strong[0]))
-        } else if strong.count > 1 {
-            sentences.append(String(format: C.strongManyFormat, C.countWords[min(strong.count, C.countWords.count) - 1], list(strong)))
-        }
-        let heavier = week.heavierThanPlanned.compactMap { $0.kind.flatMap { C.articleNames[$0] } }
-        if !heavier.isEmpty {
-            let format = heavier.count == 1 ? C.heavierOneFormat : C.heavierManyFormat
-            sentences.append(capitalized(String(format: format, list(heavier))))
+            let format = week.score == average ? C.averageSameFormat : week.score > average ? C.averageAboveFormat : C.averageBelowFormat
+            sentences.append(String(format: format, week.score, average))
         }
         return sentences.joined(separator: " ")
     }

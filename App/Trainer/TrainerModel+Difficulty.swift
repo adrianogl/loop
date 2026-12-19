@@ -3,15 +3,9 @@ import Insights
 import LoopCore
 
 extension TrainerModel {
-    var difficultyReferences: TrainerDifficultyReferences {
-        TrainerDifficulty.references(history: history, today: currentDay, weekStart: currentDay.weekStart)
-    }
-
     func difficulty(for row: TrainerDayRow) -> TrainerWorkoutDifficulty? {
         guard row.workout.kind != .off else { return nil }
-        return TrainerDifficulty.workout(
-            row.workout, run: row.run, planWorkouts: plan?.workouts ?? [], references: difficultyReferences, fallback: easyPaceBand
-        )
+        return TrainerDifficulty.workout(row.workout, run: row.run, planWorkouts: plan?.workouts ?? [], fallback: easyPaceBand)
     }
 
     func weekDifficulty(_ group: TrainerWeekGroup) -> TrainerWeekDifficulty? {
@@ -20,7 +14,7 @@ extension TrainerModel {
             start: group.start, workouts: group.rows.map(\.workout),
             matchedRuns: Dictionary(group.rows.compactMap { row in row.run.map { (row.workout.day, $0) } }, uniquingKeysWith: { first, _ in first }),
             history: history, today: currentDay,
-            references: difficultyReferences, fallback: easyPaceBand
+            average: TrainerDifficulty.weekAverage(history: history, weekStart: currentDay.weekStart), fallback: easyPaceBand
         )
     }
 }
