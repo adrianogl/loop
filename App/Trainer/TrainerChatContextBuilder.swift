@@ -59,7 +59,7 @@ enum TrainerChatContextBuilder {
 
     private static func longLine(_ plan: TrainerPlan) -> String {
         guard plan.longMode == .blocks else { return C.longModeContinuous }
-        return C.longModeBlocks + TrainerText.longStageCaption(stage: plan.longStage, streak: plan.longStageStreak) + "."
+        return C.longModeBlocks + TrainerText.longStageCaption(stage: plan.longStage) + "."
     }
 
     private static func dayLine(_ workout: TrainerWorkout) -> String {

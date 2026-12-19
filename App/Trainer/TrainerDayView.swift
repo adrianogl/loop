@@ -145,7 +145,7 @@ struct TrainerDayView: View {
         var parts = [TrainerText.distance(workout.totalMeters)]
         if let index = app.trainer.weekIndex(of: workout.day) { parts.append("semana \(index) do plano") }
         if let plan = app.trainer.plan, plan.longMode == .blocks, workout.kind == .long, workout.day >= app.trainer.currentDay {
-            parts.append(TrainerText.longStageCaption(stage: plan.longStage, streak: plan.longStageStreak))
+            parts.append(TrainerText.longStageCaption(stage: plan.longStage))
         }
         return parts.joined(separator: " · ")
     }
