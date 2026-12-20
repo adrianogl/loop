@@ -7,6 +7,25 @@ extension TrainerModel {
         legacyStrengthSessions.filter { $0.source == .mfit }
     }
 
+    func strengthWeekRows() -> [TrainerStrengthWeekRow] {
+        let start = currentDay.weekStart
+        return (0..<7).flatMap { offset -> [TrainerStrengthWeekRow] in
+            let day = start.adding(days: offset)
+            let weekday = TrainerText.weekdayName(day.isoWeekday - 1)
+            let mfit = replacesMFIT(on: day) ? [] : mfitStrengthSessions.filter { $0.weekday == day.isoWeekday }.map {
+                TrainerStrengthWeekRow(id: "\(day.iso)-\($0.id)", weekday: weekday, title: TrainerStrengthText.weekTitle($0), origin: TrainerStrengthText.originMFIT)
+            }
+            let trainer = trainerSessions(on: day).map {
+                TrainerStrengthWeekRow(
+                    id: "\(day.iso)-\($0.id)", weekday: weekday, title: TrainerStrengthText.weekTitle($0),
+                    origin: isClaudeDay(day) ? ClaudeText.source : TrainerStrengthText.originPlan,
+                    route: .strengthDay(day.iso, $0.id)
+                )
+            }
+            return mfit + trainer
+        }
+    }
+
     var isStrengthPlanEnded: Bool {
         strengthPlan.map { currentDay > $0.end } ?? false
     }

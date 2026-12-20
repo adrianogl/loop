@@ -10,16 +10,18 @@ struct TrainerWeekRows: View {
     let currentDay: Day
     var collapseBefore: Day?
     var nextId: String?
+    var difficulty: TrainerWeekDifficulty?
     let timeline: [Int64: RunRecords]
     @Environment(AppModel.self) private var app
     @Query private var records: [ActivityRecord]
     @State private var showsPast = false
 
-    init(group: TrainerWeekGroup, currentDay: Day, collapseBefore: Day? = nil, nextId: String? = nil, timeline: [Int64: RunRecords]) {
+    init(group: TrainerWeekGroup, currentDay: Day, collapseBefore: Day? = nil, nextId: String? = nil, difficulty: TrainerWeekDifficulty? = nil, timeline: [Int64: RunRecords]) {
         self.group = group
         self.currentDay = currentDay
         self.collapseBefore = collapseBefore
         self.nextId = nextId
+        self.difficulty = difficulty
         self.timeline = timeline
         let from = Self.date(group.start)
         let to = Self.date(group.start.adding(days: 7))
@@ -30,30 +32,43 @@ struct TrainerWeekRows: View {
         let items = TrainerWeekItems.items(rows: group.rows, done: WorkoutListModel.rows(records: records, timeline: timeline))
         if let collapseBefore {
             let split = TrainerUpNextFinder.split(items, before: collapseBefore)
-            if let summary = TrainerUpNextText.doneSummary(split.past) {
-                pastLine(summary)
-                if showsPast { ForEach(split.past) { item($0) } }
-            }
+            let summary = TrainerUpNextText.doneSummary(split.past)
+            weekCard(summary: summary)
+            if summary != nil, showsPast { ForEach(split.past) { item($0) } }
             ForEach(split.upcoming) { item($0) }
         } else {
+            weekCard(summary: nil)
             ForEach(items) { item($0) }
         }
     }
 
-    private func pastLine(_ summary: String) -> some View {
-        let shape = RoundedRectangle(cornerRadius: TrainerConstants.dayRowCorner, style: .continuous)
-        return Button { withAnimation { showsPast.toggle() } } label: {
-            HStack(spacing: 8) {
-                Image(systemName: TrainerUpNextConstants.doneSymbol).font(.caption.weight(.bold)).foregroundStyle(BrandColors.accent)
-                Text(summary).font(.subheadline).foregroundStyle(BrandColors.dim)
-                Spacer(minLength: 6)
-                Text(showsPast ? TrainerUpNextConstants.hideDone : TrainerUpNextConstants.showDone).font(.footnote).foregroundStyle(BrandColors.dim)
+    @ViewBuilder
+    private func weekCard(summary: String?) -> some View {
+        if difficulty != nil || summary != nil {
+            VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                if let difficulty {
+                    TrainerWeekLoadLine(week: difficulty)
+                    TrainerWeekDifficultyChart(week: difficulty)
+                }
+                if let summary {
+                    if difficulty != nil { Divider().overlay(BrandColors.line) }
+                    pastLine(summary)
+                }
             }
-            .padding(.horizontal, BrandConstants.cardPadding)
-            .padding(.vertical, TrainerUpNextConstants.collapsedVerticalPadding)
-            .background(BrandColors.card.opacity(TrainerUpNextConstants.collapsedOpacity), in: shape)
-            .overlay { shape.strokeBorder(BrandColors.cardBorder, lineWidth: 1) }
-            .contentShape(shape)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .brandCard()
+        }
+    }
+
+    private func pastLine(_ summary: String) -> some View {
+        Button { withAnimation { showsPast.toggle() } } label: {
+            HStack(spacing: DSSpacing.s2) {
+                Image(systemName: TrainerUpNextConstants.doneSymbol).font(.caption.weight(.bold)).foregroundStyle(BrandColors.ready)
+                Text(summary).font(.subheadline).foregroundStyle(BrandColors.text)
+                Spacer(minLength: DSSpacing.s2)
+                Text(showsPast ? TrainerUpNextConstants.hideDone : TrainerUpNextConstants.showDone).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.accent)
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

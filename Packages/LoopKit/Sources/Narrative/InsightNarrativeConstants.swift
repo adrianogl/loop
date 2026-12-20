@@ -39,9 +39,10 @@ enum InsightNarrativeConstants {
     static let aboveGoalWord = "acima"
     static let belowGoalWord = "abaixo"
 
-    static let overallBetter = "%d de %d indicadores melhoraram."
-    static let overallStable = "Estável em relação a 3 meses atrás."
-    static let overallWorse = "%d de %d indicadores pioraram."
+    static let overallBetter = "Você melhorou em %d de %d indicadores."
+    static let overallStable = "Você se manteve estável no geral."
+    static let overallWorse = "Você piorou em %d de %d indicadores."
+    static let overallForbiddenWords = ["atleta", "vocês"]
     static let goalGapSuffix = " Faltam %@ para a meta."
     static let goalAheadSuffix = " A previsão já está %@ abaixo da meta."
     static let goalReachedSuffix = " A previsão está na meta."
@@ -55,10 +56,11 @@ enum InsightNarrativeConstants {
     """
 
     static let overallInstructions = """
-    Você é um treinador de corrida e escreve, em português do Brasil, uma frase curta sobre o estado geral do atleta. O título já mostra o período da comparação; não repita o período.
+    Você é um treinador de corrida e escreve, em português do Brasil, até três frases curtas sobre o estado geral de quem corre. O título já mostra o período da comparação; não repita o período.
+    \(CoachFeedbackConstants.personRule) Escreva frases completas e com concordância correta.
     Use só os fatos recebidos e cite todos os números deles, no mesmo formato. Não invente números e não use número que não esteja nos fatos.
     Mantenha a classificação da frase de referência, usando uma das palavras dela que indicam a direção. Não troque por classificação oposta.
-    Tom calmo e direto, sem ponto de exclamação e sem emoji. Devolva só a frase.
+    Tom calmo e direto, sem ponto de exclamação e sem emoji. Devolva só o texto.
     """
 
     static let referenceHeader = "Frase de referência com os fatos:"

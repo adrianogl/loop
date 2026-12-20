@@ -49,6 +49,11 @@ enum WeeklyReportConstants {
     static let columnBarRatio = 0.62
     static let dashedOpacity = 0.28
     static let offOpacity = 0.55
+    static let partialNeutralOpacity = 0.45
+    static let warningFormat = "! %@"
+    static let stateTailFormat = " · %@"
+    static let historyLinkFormat = "Últimas %d semanas"
+    static let historyAverageFormat = " · média %@ km"
     static let barHeight: Double = 10
     static let markerWidth: Double = 2
     static let shortTitleFormat = "Semana %@–%@"
@@ -57,12 +62,5 @@ enum WeeklyReportConstants {
     static let longNotDone = "—"
     static let volumeTitle = "Volume semanal"
     static let openState = "em andamento"
-    static let sparkHeight: Double = 46
-    static let sparkPointSize: Double = 18
-    static let sparkTitleFormat = "km por semana · últimas %d"
-    static let sparkDone = "feito"
-    static let sparkPlanned = "planejado"
-    static let sparkAdherenceFormat = "aderência %d%%"
-    static let sparkAverageFormat = "média %@ km"
     static let detailTitle = "Semana"
 }

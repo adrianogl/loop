@@ -6,17 +6,18 @@ struct NoticeInboxView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var app: AppModel?
     let inbox: NoticeInboxModel
+    var live = NoticeLiveItems()
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
                 HStack {
-                    Button(NoticeInboxText.markAllRead) { inbox.markAllRead() }
+                    Button(NoticeInboxText.markAllRead) { markAllRead() }
                         .font(.subheadline.weight(.semibold))
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.capsule)
                         .tint(BrandColors.accent)
-                        .disabled(inbox.unreadCount == 0)
+                        .disabled(inbox.unreadCount + live.unreadCount == 0)
                     Spacer(minLength: DSSpacing.s2)
                     Button { dismiss() } label: {
                         Image(systemName: C.closeSymbol).font(.subheadline.weight(.bold))
@@ -31,11 +32,11 @@ struct NoticeInboxView: View {
                     .font(BrandFonts.largeTitle)
                     .foregroundStyle(BrandColors.text)
                     .accessibilityAddTraits(.isHeader)
-                if inbox.entries.isEmpty {
+                if inbox.entries.isEmpty, live.decisions.isEmpty, live.news.isEmpty {
                     Text(NoticeInboxText.empty).font(.subheadline).foregroundStyle(BrandColors.dim)
                 }
-                section(NoticeInboxText.fresh, entries: inbox.fresh, highlightsPlan: true)
-                section(NoticeInboxText.earlier, entries: inbox.earlier, highlightsPlan: false)
+                section(NoticeInboxText.decisions, entries: live.decisions + inbox.decisions, highlightsPlan: false)
+                section(NoticeInboxText.updates, entries: live.news + inbox.updates, highlightsPlan: true)
             }
             .padding(.horizontal, BrandConstants.screenPadding)
             .padding(.bottom, DSSpacing.s6)
@@ -44,10 +45,21 @@ struct NoticeInboxView: View {
         .presentationDragIndicator(.visible)
     }
 
+    private func markAllRead() {
+        inbox.markAllRead()
+        for entry in live.decisions + live.news where !entry.isRead {
+            switch entry.id {
+            case C.liveUpdateId: app?.appUpdate.dismiss()
+            case C.liveInstalledId: app?.installNotice.dismiss()
+            default: break
+            }
+        }
+    }
+
     @ViewBuilder
     private func section(_ title: String, entries: [NoticeEntry], highlightsPlan: Bool) -> some View {
         if !entries.isEmpty {
-            let plans = highlightsPlan ? entries.filter { $0.link == C.planLink } : []
+            let plans = highlightsPlan ? entries.filter { $0.link == C.planLink && !$0.isRead } : []
             let rows = entries.filter { !plans.contains($0) }
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 DSSectionTitle(title).padding(.top, DSSpacing.s2)
@@ -83,6 +95,11 @@ struct NoticeInboxView: View {
 
     private func open(_ entry: NoticeEntry) {
         dismiss()
+        switch entry.id {
+        case C.liveUpdateId: app?.appUpdate.dismiss()
+        case C.liveInstalledId: app?.installNotice.dismiss()
+        default: break
+        }
         inbox.open(entry)
     }
 }

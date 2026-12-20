@@ -80,7 +80,17 @@ enum TrainerDifficultyText {
     }
 
     static func weekPlanned(_ week: TrainerWeekDifficulty) -> String? {
-        week.plannedScore.map { String(format: C.plannedLoadFormat, $0) }
+        week.plannedScore.map { String(format: C.weekPlannedFormat, $0) }
+    }
+
+    static func weekLoadTail(_ week: TrainerWeekDifficulty) -> String {
+        [String(format: C.weekOutOfFormat, Int(C.maxScore)), weekPlanned(week)].compactMap { $0 }.joined(separator: C.separator)
+    }
+
+    static func dayLabel(_ day: TrainerWeekDifficultyDay) -> String {
+        let weekday = TrainerConstants.weekdayShort[day.day.isoWeekday - 1]
+        guard day.state == .done || day.state == .upcoming, day.score != nil, let intensity = day.intensity, let letter = C.intensityLetters[intensity] else { return weekday }
+        return "\(weekday) \(letter)"
     }
 
     static func weekSentence(_ week: TrainerWeekDifficulty) -> String {
@@ -105,8 +115,7 @@ enum TrainerDifficultyText {
         var sentences: [String] = []
         if !parts.isEmpty { sentences.append(capitalized(list(parts)) + ".") }
         if let average = week.average {
-            let format = week.score == average ? C.averageSameFormat : week.score > average ? C.averageAboveFormat : C.averageBelowFormat
-            sentences.append(String(format: format, week.score, average))
+            sentences.append(week.score == average ? C.averageSame : String(format: week.score > average ? C.averageAboveFormat : C.averageBelowFormat, average))
         }
         return sentences.joined(separator: " ")
     }

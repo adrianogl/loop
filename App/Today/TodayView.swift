@@ -13,6 +13,7 @@ struct TodayView: View {
     var openSettings: () -> Void = {}
     @State private var model: TodayModel?
     @State private var strength = StrengthModel()
+    @State private var clock = Date.now
     @Namespace private var zoom
 
     var body: some View {
@@ -21,8 +22,6 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     DSScreenHeader(title: TodayConstants.todayTitle, subtitle: todaySubtitle) {
-                        SyncStatusPill()
-                        if model?.isStale == true { RefreshingLabel() }
                         if let chip = app.remoteSync.chip { RemoteSyncChipView(chip: chip, action: openSettings) }
                     }
                     .padding(.bottom, DSSpacing.s2)
@@ -34,16 +33,8 @@ struct TodayView: View {
                         InstallExpiryNotice(title: app.installExpiry.title, text: app.installExpiry.text)
                             .padding(.bottom, DSSpacing.s3)
                     }
-                    if app.installNotice.showsCard, let card = app.installNotice.card {
-                        InstalledNotice(card: card, open: { DeepLinkCenter.shared.open($0) }, dismiss: app.installNotice.dismiss)
-                            .padding(.bottom, DSSpacing.s3)
-                    }
                     if let url = app.appUpdate.loopURL, app.loopNotice.showsCard {
                         LoopNoticeCard(url: url, dismiss: app.loopNotice.dismiss)
-                            .padding(.bottom, DSSpacing.s3)
-                    }
-                    if app.appUpdate.showsNotice, let update = app.appUpdate.update {
-                        AppUpdateNotice(update: update, openSettings: openSettings, dismiss: app.appUpdate.dismiss)
                             .padding(.bottom, DSSpacing.s3)
                     }
                     if let live = StrengthLiveModel.shared.live {
@@ -131,6 +122,11 @@ struct TodayView: View {
         .task(id: app.mfitAccount.revision) {
             await strength.load(container: app.container, client: app.mfitAccount.client, plan: app.trainer.plan)
         }
+        .task(id: app.syncStatus) {
+            clock = .now
+            try? await Task.sleep(for: .seconds(TodayConstants.syncUpdatedNowSeconds))
+            clock = .now
+        }
         .task(id: app.garminAccount.isSignedIn) {
             guard let model, app.garminAccount.isSignedIn else { return }
             await model.loadGarminReadiness(client: app.garminAccount.client)
@@ -142,7 +138,10 @@ struct TodayView: View {
     private var trainerWorkouts: [TrainerWorkout] { app.trainer.activeWorkouts }
 
     private var todaySubtitle: String {
-        Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(WorkoutConstants.locale))
+        TodayText.subtitle(
+            date: Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(WorkoutConstants.locale)),
+            sync: app.syncStatus, isStale: model?.isStale == true, now: clock
+        )
     }
 
     private func writeWidgetSnapshot() {

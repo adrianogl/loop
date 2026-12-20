@@ -10,7 +10,7 @@ struct NoticeRow: View {
             icon
             VStack(alignment: .leading, spacing: 2) {
                 Text(NoticeInboxText.title(entry)).font(.body.weight(.semibold)).foregroundStyle(BrandColors.text).lineLimit(1)
-                Text(entry.text).font(.caption).foregroundStyle(BrandColors.dim).lineLimit(1)
+                Text(entry.text).font(.caption).foregroundStyle(BrandColors.dim).lineLimit(C.rowTextLines)
             }
             Spacer(minLength: 0)
             if entry.isRead {

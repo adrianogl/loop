@@ -41,7 +41,7 @@ import Testing
         #expect(daily?.hour == 8)
         #expect(daily?.title == "Versão 1.11.0 disponível")
         #expect(daily?.text == "Este aparelho está na 1.9.0. Instale pelo Mac para ter: Avisa quando há versão nova.")
-        #expect(daily?.link == "loop://hoje")
+        #expect(daily?.link == "loop://mais/sobre")
         #expect(defaults.data(forKey: AppUpdateConstants.releaseDefaultsKey) != nil)
     }
 

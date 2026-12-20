@@ -5,6 +5,7 @@ struct WeeklyDaysRow: View {
     let days: [WeeklyDay]
     let compact: Bool
     var strength: [Day: String] = [:]
+    var neutral = false
 
     private typealias C = WeeklyReportConstants
 
@@ -63,12 +64,17 @@ struct WeeklyDaysRow: View {
                 }
                 if let done = day.doneKm, scale > 0 {
                     UnevenRoundedRectangle(topLeadingRadius: 5, bottomLeadingRadius: 3, bottomTrailingRadius: 3, topTrailingRadius: 5)
-                        .fill(day.state == .partial ? BrandColors.attention : BrandColors.accentFill)
+                        .fill(fill(day))
                         .frame(width: width, height: proxy.size.height * done / scale)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
+    }
+
+    private func fill(_ day: WeeklyDay) -> Color {
+        if neutral { return day.state == .partial ? BrandColors.text.opacity(C.partialNeutralOpacity) : BrandColors.text }
+        return day.state == .partial ? BrandColors.attention : BrandColors.accentFill
     }
 
     private func accessibility(_ day: WeeklyDay) -> String {

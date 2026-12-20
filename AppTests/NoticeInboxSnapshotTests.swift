@@ -11,7 +11,7 @@ import UIKit
         store.record(id: "plan-old", title: "Plano atualizado", text: "Limiar de 19/11 fora do alvo", link: DeepLinkConstants.trainerChanges, at: now.addingTimeInterval(-5 * 86_400))
         store.record(id: "workout", title: "Rodagem 12 km · nota 95", text: "12,3 km a 4:52 /km", link: DeepLink.workoutURL(1), at: now.addingTimeInterval(-6 * 86_400))
         store.markAllRead()
-        store.record(id: "claude", title: "2 treinos de força do Claude", text: "Prontos para revisar e aplicar no Treinador.", link: DeepLinkConstants.trainerStrength, at: now.addingTimeInterval(-3_600))
+        store.record(id: ClaudeConstants.inboxNotificationId, title: "2 treinos de força do Claude", text: "Prontos para revisar e aplicar no Treinador.", link: DeepLinkConstants.trainerStrength, at: now.addingTimeInterval(-3_600))
         store.record(id: "strava", title: "Strava desconectado", text: "Entre de novo em Ajustes para continuar enviando as corridas.", link: DeepLinkConstants.more, at: now.addingTimeInterval(-1_800))
         store.record(id: "plan", title: "Plano atualizado", text: "Semana leve antecipada: HRV, FC de repouso e sono fora do seu normal.", link: DeepLinkConstants.trainerChanges, at: now.addingTimeInterval(-600))
         return NoticeInboxModel(store: store)
@@ -39,8 +39,11 @@ import UIKit
             DSScreenHeader(title: "Treinos") {
                 EmptyView()
             } trailing: {
-                Button {} label: { Label("Plano", systemImage: "list.bullet.clipboard").font(.subheadline.weight(.semibold)) }
-                    .buttonStyle(.bordered).tint(BrandColors.accent).controlSize(.small)
+                HStack {
+                    Button {} label: { Label("Plano", systemImage: "list.bullet.clipboard").font(.subheadline.weight(.semibold)) }
+                        .buttonStyle(.bordered).tint(BrandColors.accent).controlSize(.small)
+                    NoticeBellButton()
+                }
             }
             Spacer()
         }
@@ -50,8 +53,11 @@ import UIKit
         .environment(inbox)
         .environment(\.horizontalSizeClass, .compact)
         try await render(header.environment(\.colorScheme, .dark), size: CGSize(width: 440, height: 260), name: "avisos-sino-escuro.png", dir: dir)
-        try await render(NoticeInboxView(inbox: inbox).environment(\.colorScheme, .dark), size: CGSize(width: 440, height: 956), name: "avisos-sheet-escuro.png", dir: dir)
-        try await render(NoticeInboxView(inbox: inbox).environment(\.colorScheme, .light), size: CGSize(width: 700, height: 900), name: "avisos-sheet-claro.png", dir: dir)
+        let update = AppUpdate(latest: "1.111.0", installed: "1.110.1", highlights: [AppHighlight(title: "Texto mais legível no tema claro"), AppHighlight(title: "Prontidão espera a noite")])
+        let card = InstalledCard(version: "1.110.1", highlights: [AppHighlight(title: "Semana aberta até domingo")], day: "2026-12-20")
+        let live = NoticeInboxText.liveItems(update: update, showsUpdate: true, installed: card, showsInstalled: true)
+        try await render(NoticeInboxView(inbox: inbox, live: live).environment(\.colorScheme, .dark), size: CGSize(width: 440, height: 956), name: "avisos-sheet-escuro.png", dir: dir)
+        try await render(NoticeInboxView(inbox: inbox, live: live).environment(\.colorScheme, .light), size: CGSize(width: 700, height: 900), name: "avisos-sheet-claro.png", dir: dir)
         try await render(NoticeInboxView(inbox: NoticeInboxModel(store: NoticeInboxStore(defaults: UserDefaults(suiteName: "empty.\(UUID().uuidString)")!))).environment(\.colorScheme, .dark), size: CGSize(width: 440, height: 500), name: "avisos-vazio.png", dir: dir)
     }
 }

@@ -17,6 +17,8 @@ enum TrainerStrengthConstants {
     static let swapSymbol = "arrow.triangle.2.circlepath"
     static let painSymbol = "bandage"
     static let suggestionSymbol = "sparkles"
+    static let menuSymbol = "ellipsis"
+    static let weekRowHeight: CGFloat = 44
     static let rowSpacing: CGFloat = 10
     static let workoutTitle = "Força"
     static let exercisesTitle = "Exercícios"

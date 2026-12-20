@@ -8,6 +8,9 @@ enum GamificationConstants {
     static let badgeSymbolSize: CGFloat = 15
     static let fallbackSymbol = "seal"
     static let fullScore = 100.0
+    static let tickDoneMark = "✓\u{00A0}"
+    static let tickFailedMark = "✕\u{00A0}"
+    static let compactSeparator = " · "
     static let badgeSymbols: [PlanBadgeKind: String] = [
         .long: "figure.run", .threshold: "speedometer", .vo2max: "bolt.heart", .strength: "dumbbell",
         .lightWeek: "leaf", .goal: "flag.checkered", .record: "trophy",

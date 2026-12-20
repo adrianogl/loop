@@ -45,11 +45,17 @@ import LoopCore
     }
 
     @Test func cardPerStage() async throws {
-        let cases: [(String, TodaySummary)] = [
-            ("readiness-waiting", Self.summary(stage: .waiting, score: 72, factors: Self.factors(hrv: 75, sleep: 80), pending: [.hrv, .sleep])),
-            ("readiness-preview", Self.summary(stage: .preview, score: 86, factors: Self.factors(hrv: nil, sleep: 92), pending: [.hrv])),
-            ("readiness-final", Self.summary(stage: .final, score: 66, factors: Self.factors(hrv: 55, sleep: 92), pending: [])),
-            ("readiness-missing-night", Self.summary(stage: .missingNight, score: 72, factors: Self.factors(hrv: 75, sleep: 80), pending: [])),
+        let friday = Date(timeIntervalSince1970: 1_797_606_000)
+        let recovery = RecoveryEstimate(
+            title: "Rodagem", kind: .easy, kilometers: 12, averageHeartRate: 144, end: friday, now: friday.addingTimeInterval(2 * 86_400), hours: 24,
+            readyAt: friday.addingTimeInterval(86_400), progress: 1, remainingHours: 0, upcoming: [], axisEnd: friday.addingTimeInterval(86_400), advice: nil
+        )
+        let cases: [(String, TodaySummary, RecoveryEstimate?)] = [
+            ("readiness-waiting", Self.summary(stage: .waiting, score: 72, factors: Self.factors(hrv: 75, sleep: 80), pending: [.hrv, .sleep]), nil),
+            ("readiness-preview", Self.summary(stage: .preview, score: 86, factors: Self.factors(hrv: nil, sleep: 92), pending: [.hrv]), nil),
+            ("readiness-final", Self.summary(stage: .final, score: 66, factors: Self.factors(hrv: 55, sleep: 92), pending: []), nil),
+            ("readiness-final-recovery", Self.summary(stage: .final, score: 68, factors: Self.factors(hrv: 92, sleep: 46), pending: []), recovery),
+            ("readiness-missing-night", Self.summary(stage: .missingNight, score: 72, factors: Self.factors(hrv: 75, sleep: 80), pending: []), nil),
         ]
         let today = Self.today
         let app = try AppModel(
@@ -58,11 +64,11 @@ import LoopCore
             remoteDefaults: UserDefaults(suiteName: "ReadinessStageSnapshotTests.\(UUID().uuidString)")!,
             remoteBaseURL: URL(string: "https://sync.example.test")!, autoSyncEnabled: false, today: { today }
         )
-        for (name, summary) in cases {
+        for (name, summary, recovery) in cases {
             let model = try await Self.model(summary)
             #expect(model.readinessStage == summary.readinessStage)
             for (scheme, suffix) in [(ColorScheme.dark, ""), (.light, "-light")] {
-                let content = ReadinessHeroCard(model: model)
+                let content = ReadinessHeroCard(model: model, recovery: recovery)
                     .environment(app)
                     .padding(16)
                     .frame(width: 390)

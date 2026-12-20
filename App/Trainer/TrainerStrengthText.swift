@@ -41,6 +41,43 @@ enum TrainerStrengthText {
     static let baseFormat = "Base: %@, %@ kg em %@"
     static let firstTime = "Primeira vez: comece leve e registre a carga"
     static let restShortFormat = "%d s ›"
+    static let weekSection = "Esta semana"
+    static let detailSeparator = " · "
+    static let weekEmpty = "Nenhum treino de força nesta semana."
+    static let originPlan = "plano"
+    static let originMFIT = "MFIT"
+    static let pendingSuggestion = "1 sugestão do treinador"
+    static let planCreate = "criar"
+    static let planEndedFormat = "terminou %@"
+    static let menuLabel = "Mais opções"
+    static let claudeArchivedReview = "Ver proposta do Claude"
+    static let claudeArchivedDiscard = "Descartar proposta do Claude"
+
+    static func weekTitle(_ session: TrainerStrengthSession) -> String {
+        guard session.source == .trainer else { return session.name }
+        return "\(focusName(session.group)) · \(String(format: minutesFormat, session.minutes))"
+    }
+
+    static func suggestionSummary(_ sessions: [TrainerStrengthSession]) -> String {
+        let sorted = sessions.sorted { WeekStart.current.position(ofISOWeekday: $0.weekday) < WeekStart.current.position(ofISOWeekday: $1.weekday) }
+        let lines = sorted.map { "\(focusName($0.group)) · \(caption($0))" }
+        if let first = lines.first, lines.allSatisfy({ $0 == first }) {
+            return "\(StrengthPlanText.join(sorted.map { TrainerText.weekdayName($0.weekday - 1) })): \(first)"
+        }
+        return zip(sorted, lines).map { "\(TrainerText.weekdayName($0.weekday - 1)): \($1)" }.joined(separator: "\n")
+    }
+
+    static func planValue(_ plan: StrengthPlan?, ended: Bool, today: Day) -> String {
+        guard let plan else { return planCreate }
+        if ended { return String(format: planEndedFormat, StrengthPlanText.shortDate(plan.end)) }
+        if today < plan.start { return StrengthPlanText.startsOn(plan.start).lowercased() }
+        return String(format: StrengthPlanText.weekFormat, plan.week(on: today), plan.totalWeeks)
+    }
+
+    static func mfitValue(_ sessions: [TrainerStrengthSession]) -> String {
+        let days = WeekStart.current.sorted(Set(sessions.map(\.weekday))).map { TrainerText.weekdayName($0 - 1) }
+        return "\(StrengthPlanText.mfitTeacher) · \(StrengthPlanText.join(days))"
+    }
 
     static func sourceName(_ source: TrainerStrengthSource) -> String {
         switch source {

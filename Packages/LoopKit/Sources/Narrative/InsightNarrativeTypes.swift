@@ -11,10 +11,11 @@ public struct OverallFacts: Sendable, Equatable, Codable {
     public var total: Int
     public var goalGapSeconds: Double?
     public var raceDayGapSeconds: Double?
+    public var worsenedNote: String?
 
     public init(
         verdict: OverallVerdict, improved: Int, worsened: Int, total: Int,
-        goalGapSeconds: Double?, raceDayGapSeconds: Double?
+        goalGapSeconds: Double?, raceDayGapSeconds: Double?, worsenedNote: String? = nil
     ) {
         self.verdict = verdict
         self.improved = improved
@@ -22,6 +23,7 @@ public struct OverallFacts: Sendable, Equatable, Codable {
         self.total = total
         self.goalGapSeconds = goalGapSeconds
         self.raceDayGapSeconds = raceDayGapSeconds
+        self.worsenedNote = worsenedNote
     }
 }
 

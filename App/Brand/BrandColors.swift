@@ -46,10 +46,10 @@ enum BrandColors {
     static let neutralBar = Color(light: 0x14181C, dark: 0xFFFFFF, lightOpacity: 0.30, darkOpacity: 0.35)
     static let track = Color(light: 0x14181C, dark: 0xFFFFFF, lightOpacity: 0.07, darkOpacity: 0.06)
     static let band = Color(light: 0x14181C, dark: 0xFFFFFF, lightOpacity: 0.40, darkOpacity: 0.45)
-    static let difficultyModerate = Color(light: 0xCCA519, dark: 0xE8C547)
-    static let difficultyModerateText = Color(light: 0x836A10, dark: 0xE8C547)
-    static let difficultyHard = Color(light: 0xFF7100, dark: 0xFF9B4C)
-    static let difficultyHardText = Color(light: 0xB24F00, dark: 0xFF9B4C)
+    static let intensityLight = Color(light: 0xC3C8CE, dark: 0x4A525C)
+    static let intensityModerate = Color(light: 0x8A929B, dark: 0x9AA3AD)
+    static let intensityHard = Color(light: 0x2B3036, dark: 0xE8ECEF)
+    static let intensityStripe = Color(light: 0x8A929B, dark: 0x5D646C)
     static let zones = [
         Color(light: 0x2069C5, dark: 0x5C9DF0),
         Color(light: 0x20C538, dark: 0x5CF071),

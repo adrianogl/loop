@@ -8,8 +8,6 @@ struct TrainerPlanHeaderCard: View {
     let cells: [TrainerWeekCell]
     let weeksToTarget: Int?
     let weekProgress: String?
-    let onToggleLight: (Day) -> Void
-    let onSelect: (Day) -> Void
     var cycle: TrainerCycleReview?
 
     var body: some View {
@@ -19,10 +17,9 @@ struct TrainerPlanHeaderCard: View {
                 Divider()
                 result(cycle)
             } else {
-                TrainerGoalLink(plan: plan, weekProgress: weekProgress)
+                TrainerGoalLink(plan: plan, weekProgress: TrainerText.weekProgress(weekProgress, cells: cells))
             }
-            Divider()
-            TrainerWeekStrip(cells: cells, onToggleLight: onToggleLight, onSelect: onSelect)
+            TrainerPhaseProgress(cells: cells)
             if cycle != nil {
                 NavigationLink(value: TrainerRoute.cycle) { CardLinkFooter(title: CardLinkConstants.cycle) }
                     .buttonStyle(.cardLink)
@@ -86,6 +83,32 @@ struct TrainerPlanGoalRow: View {
                         .foregroundStyle(BrandColors.dim)
                 }
             }
+        }
+    }
+}
+
+struct TrainerPhaseProgress: View {
+    let cells: [TrainerWeekCell]
+
+    var body: some View {
+        let phases = TrainerText.phaseProgress(cells)
+        if !phases.isEmpty {
+            VStack(alignment: .leading, spacing: DSSpacing.s1 + 2) {
+                HStack(spacing: TrainerConstants.phaseGap) {
+                    ForEach(phases) { DSProgressBar(value: $0.share, color: BrandColors.text, height: TrainerConstants.phaseBarHeight) }
+                }
+                HStack(spacing: TrainerConstants.phaseGap) {
+                    ForEach(phases) { phase in
+                        Text(phase.name)
+                            .font(.caption2.weight(phase.isCurrent ? .semibold : .regular))
+                            .foregroundStyle(phase.isCurrent ? BrandColors.text : BrandColors.dim)
+                            .lineLimit(1)
+                            .minimumScaleFactor(TrainerConstants.phaseNameScale)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 }

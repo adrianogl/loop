@@ -8,11 +8,6 @@ enum EvolutionConstants {
     static let verdictStable = "Estável"
     static let verdictWorse = "Pior que há 3 meses"
     static let windowedSuffix = " · últimos 28 dias"
-    static let tallySpacing: Double = 8
-    static let tallyPadding: Double = 10
-    static let tallyVerticalPadding: Double = 8
-    static let tallyRadius: Double = 12
-    static let tallyFillOpacity: Double = 0.10
     static let predictionPrefix = "Previsão"
     static let emptyValue = "—"
     static let loadingCards = "Calculando as séries…"
@@ -52,6 +47,25 @@ enum EvolutionConstants {
     static let belowGoalFormat = "%@ abaixo da meta"
 
     static let overallWindow = "vs. 3 meses atrás"
+    static let indicatorSubjects: [IndicatorKind: String] = [
+        .racePrediction: "A previsão",
+        .vo2max: "O VO2max",
+        .fitness: "O fitness",
+        .zone2Pace: "O pace na Z2",
+        .thresholdPace: "O pace de limiar",
+        .monthlyVolume: "O volume mensal",
+    ]
+    static let predictionSubjectFormat = "A previsão de %@"
+    static let worsenedChangeFormat = "%@ ficou %@"
+    static let worsenedFellFormat = "%@ caiu %@"
+    static let worsenedRoseFormat = "%@ subiu %@"
+    static let worsenedJoiner = " e "
+    static let worsenedLimit = 2
+    static let trendBetterSymbol = "arrowtriangle.up.fill"
+    static let trendWorseSymbol = "arrowtriangle.down.fill"
+    static let trendSameSymbol = "equal"
+    static let trendSymbolSize: Double = 9
+    static let indicatorValueSpacing: Double = 6
     static let indicatorRowPadding: Double = 10
     static let lowerIsBetterIndicators: Set<IndicatorKind> = [.racePrediction, .zone2Pace, .thresholdPace]
     static let sparklineHeight: Double = 24
@@ -77,11 +91,6 @@ enum EvolutionConstants {
     static let heatmapTotalFormat = "%@ km · 26 semanas"
     static let periodSuffix = " no período"
     static let noChange = "sem mudança"
-    static let tallyWords: [DSTrend: (one: String, many: String)] = [
-        .better: ("melhorou", "melhoraram"),
-        .worse: ("piorou", "pioraram"),
-        .same: ("estável", "estáveis"),
-    ]
     static let heatmapLess = "menos"
     static let heatmapMore = "mais"
     static let heatmapScaleSteps = [0.0, 0.3, 0.55, 0.8, 1.0]

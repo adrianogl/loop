@@ -44,6 +44,9 @@ public struct TemplateInsightNarrator: InsightNarrator {
         case .stable: text = Constants.overallStable
         case .worse: text = String(format: Constants.overallWorse, facts.worsened, facts.total)
         }
+        if let note = facts.worsenedNote, !note.isEmpty {
+            text += " " + note
+        }
         if let gap = facts.goalGapSeconds {
             text += goalGap(gap)
         }

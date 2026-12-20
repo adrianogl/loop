@@ -41,6 +41,7 @@ enum NarrativeCheck {
         case .worse: forbidden = InsightNarrativeConstants.betterWords
         case .stable: forbidden = [InsightNarrativeConstants.betterWords[0], InsightNarrativeConstants.worseWords[0]]
         }
+        forbidden += InsightNarrativeConstants.overallForbiddenWords
         if let gap = facts.goalGapSeconds, gap.rounded() != 0 {
             forbidden.append(InsightNarrativeConstants.aboveGoalWord)
             if gap > 0 { forbidden.append(InsightNarrativeConstants.belowGoalWord) }

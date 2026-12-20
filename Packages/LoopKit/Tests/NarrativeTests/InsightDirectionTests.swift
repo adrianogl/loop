@@ -39,15 +39,15 @@ private let breakdown = ReadinessBreakdown(score: 74, normal: 70, factors: [])
     @Test func goalGapDirectionChecked() async {
         for (gap, word) in [(125.0, "acima"), (125.0, "abaixo"), (-125.0, "acima")] {
             let withGap = facts(.stable, goalGap: gap)
-            let output = "Estável em relação a 3 meses atrás, previsão \(word) da meta: 2:05."
+            let output = "Você se manteve estável, previsão \(word) da meta: 2:05."
             let narrator = FoundationModelsInsightNarrator(generator: FixedInsightGenerator(output: output))
             #expect(await narrator.overallSentence(withGap) == TemplateInsightNarrator.overallSentence(withGap))
         }
-        let ahead = "Estável em relação a 3 meses atrás, com a previsão 2:05 abaixo da meta."
+        let ahead = "Você se manteve estável, com a previsão 2:05 abaixo da meta."
         let aheadNarrator = FoundationModelsInsightNarrator(generator: FixedInsightGenerator(output: ahead))
         #expect(await aheadNarrator.overallSentence(facts(.stable, goalGap: -125)) == ahead)
         let noGap = facts(.stable)
-        let output = "Estável em relação a 3 meses atrás, com a previsão acima do que você esperava."
+        let output = "Você se manteve estável, com a previsão acima do que você esperava."
         let narrator = FoundationModelsInsightNarrator(generator: FixedInsightGenerator(output: output))
         #expect(await narrator.overallSentence(noGap) == output)
     }

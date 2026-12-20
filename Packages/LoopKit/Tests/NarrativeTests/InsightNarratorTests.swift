@@ -84,14 +84,30 @@ private let mockup = ReadinessBreakdown(score: 74, normal: 70, factors: [
 
     @Test func overallTemplateCoversVerdicts() {
         let better = OverallFacts(verdict: .better, improved: 5, worsened: 1, total: 8, goalGapSeconds: nil, raceDayGapSeconds: nil)
-        #expect(TemplateInsightNarrator.overallSentence(better) == "5 de 8 indicadores melhoraram.")
+        #expect(TemplateInsightNarrator.overallSentence(better) == "Você melhorou em 5 de 8 indicadores.")
         let stable = OverallFacts(verdict: .stable, improved: 2, worsened: 2, total: 8, goalGapSeconds: nil, raceDayGapSeconds: nil)
-        #expect(TemplateInsightNarrator.overallSentence(stable) == "Estável em relação a 3 meses atrás.")
+        #expect(TemplateInsightNarrator.overallSentence(stable) == "Você se manteve estável no geral.")
         let worse = OverallFacts(verdict: .worse, improved: 1, worsened: 5, total: 8, goalGapSeconds: 125, raceDayGapSeconds: nil)
         #expect(TemplateInsightNarrator.overallSentence(worse)
-            == "5 de 8 indicadores pioraram. Faltam 2:05 para a meta.")
+            == "Você piorou em 5 de 8 indicadores. Faltam 2:05 para a meta.")
         let long = OverallFacts(verdict: .stable, improved: 0, worsened: 0, total: 8, goalGapSeconds: 3_725, raceDayGapSeconds: nil)
-        #expect(TemplateInsightNarrator.overallSentence(long) == "Estável em relação a 3 meses atrás. Faltam 1:02:05 para a meta.")
+        #expect(TemplateInsightNarrator.overallSentence(long) == "Você se manteve estável no geral. Faltam 1:02:05 para a meta.")
+    }
+
+    @Test func overallTemplateCitesWhatGotWorse() {
+        let facts = OverallFacts(
+            verdict: .better, improved: 4, worsened: 1, total: 6, goalGapSeconds: nil, raceDayGapSeconds: nil,
+            worsenedNote: "O pace na Z2 ficou 4 s/km mais lento."
+        )
+        #expect(TemplateInsightNarrator.overallSentence(facts) == "Você melhorou em 4 de 6 indicadores. O pace na Z2 ficou 4 s/km mais lento.")
+    }
+
+    @Test func overallRejectsThirdPerson() async {
+        let facts = OverallFacts(verdict: .better, improved: 4, worsened: 1, total: 6, goalGapSeconds: nil, raceDayGapSeconds: nil)
+        let generated = "O atleta segue em direção ao equilíbrio com 4 de 6 indicadores melhoraram."
+        let narrator = FoundationModelsInsightNarrator(generator: FixedInsightGenerator(output: generated))
+        let text = await narrator.overallSentence(facts)
+        #expect(text == TemplateInsightNarrator.overallSentence(facts))
     }
 
     @Test func goalGapSaysHowFarBelowTheGoalWhenAhead() {

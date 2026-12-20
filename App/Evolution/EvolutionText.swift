@@ -70,11 +70,6 @@ enum EvolutionText {
         return String(format: gap > 0 ? C.aboveGoalFormat : C.belowGoalFormat, amount)
     }
 
-    static func tallyWords(_ trend: DSTrend, count: Int) -> String {
-        guard let words = C.tallyWords[trend] else { return "" }
-        return count == 1 ? words.one : words.many
-    }
-
     static func verdictTitle(_ verdict: OverallVerdict) -> String {
         switch verdict {
         case .better: C.verdictBetter
@@ -99,10 +94,42 @@ enum EvolutionText {
                 todayText: value(indicator.today, format),
                 windowed: C.windowedIndicators.contains(indicator.kind),
                 deltaText: indicatorChange(indicator, format: format),
+                shortDeltaText: shortDelta(indicator, format: format),
                 trend: indicator.trend,
                 goalText: isPrediction ? goalGapPhrase(indicator.goalGap) : nil,
                 goalPending: (indicator.goalGap ?? 0) > 0
             )
+        }
+    }
+
+    static func shortDelta(_ indicator: Indicator, format: MetricValueFormat?) -> String? {
+        guard let delta = indicator.delta, let format else { return nil }
+        switch format {
+        case .pace, .duration:
+            let seconds = abs(delta).rounded()
+            return seconds < C.secondsPerMinute ? "\(Int(seconds))\(C.nonBreakingSpace)s" : WorkoutListModel.clockText(seconds)
+        case .number(let decimals, _):
+            return TodayText.decimal(abs(delta), fractionDigits: decimals)
+        }
+    }
+
+    static func worsenedNote(overall: OverallState, outlook: RaceOutlook) -> String? {
+        let parts = overall.indicators.filter { $0.trend == .worse }.prefix(C.worsenedLimit).compactMap { worsenedPart($0, outlook: outlook) }
+        guard let first = parts.first else { return nil }
+        let rest = parts.dropFirst().map { $0.prefix(1).lowercased() + $0.dropFirst() }
+        return ([first] + rest).joined(separator: C.worsenedJoiner) + "."
+    }
+
+    private static func worsenedPart(_ indicator: Indicator, outlook: RaceOutlook) -> String? {
+        guard let delta = indicator.delta, let format = C.indicatorFormats[indicator.kind], var subject = C.indicatorSubjects[indicator.kind] else { return nil }
+        if indicator.kind == .racePrediction, !outlook.label.isEmpty { subject = String(format: C.predictionSubjectFormat, outlook.label) }
+        switch format {
+        case .pace, .duration:
+            guard let phrase = changePhrase(delta, format, feminine: indicator.kind == .racePrediction), phrase != C.noChange else { return nil }
+            return String(format: C.worsenedChangeFormat, subject, phrase)
+        case .number(let decimals, let unit):
+            let amount = TodayText.decimal(abs(delta), fractionDigits: decimals) + unit
+            return String(format: delta < 0 ? C.worsenedFellFormat : C.worsenedRoseFormat, subject, amount)
         }
     }
 

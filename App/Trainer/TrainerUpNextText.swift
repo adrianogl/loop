@@ -68,8 +68,8 @@ enum TrainerUpNextText {
         return parts.joined(separator: C.separator)
     }
 
-    static func goalLine(current: Double, needed: Double) -> String {
-        String(format: C.goalLineFormat, WorkoutFormat.clock(current), WorkoutFormat.clock(needed))
+    static func goalLine(current: Double, needed: Double, behind: Bool) -> String {
+        (behind ? C.attentionMark : C.onTrackMark) + String(format: C.goalLineFormat, WorkoutFormat.clock(current), WorkoutFormat.clock(needed))
     }
 
     static func scoreboardLine(_ board: TrainerScoreboard) -> String? {
@@ -83,7 +83,22 @@ enum TrainerUpNextText {
         return line.isEmpty ? nil : line
     }
 
-    static func weekCount(_ count: Int) -> String {
-        "\(count) \(count == 1 ? "semana" : "semanas")"
+    static func headline(_ line: TrainerDayLine, showsDetail: Bool) -> TrainerUpNextHeadline {
+        let parts = line.title.components(separatedBy: C.separator)
+        let title = parts.prefix(C.headlineParts).joined(separator: C.separator)
+        let extra = Array(parts.dropFirst(C.headlineParts)) + (showsDetail && !line.detail.isEmpty ? [line.detail] : []) + line.tags.map(\.text)
+        return TrainerUpNextHeadline(title: title, caption: extra.joined(separator: C.separator))
+    }
+
+    static func stepParts(_ step: TrainerStepRow) -> (label: String, value: String) {
+        let parts = step.title.components(separatedBy: C.separator)
+        let label = parts.first ?? step.title
+        let time = step.time != nil ? step.subtitle : nil
+        let value = (Array(parts.dropFirst()) + [time].compactMap { $0 }).joined(separator: C.separator)
+        return (label, value)
+    }
+
+    static func weekGroupTitle(_ title: String, count: Int) -> String {
+        title + C.separator + "\(count)"
     }
 }
