@@ -9,7 +9,7 @@ enum SyncStatusPillConstants {
     static let finishedSeconds = 3.0
     static let fadeSeconds = 0.2
     static let horizontalPadding: CGFloat = 12
-    static let verticalPadding: CGFloat = 6
-    static let spacing: CGFloat = 6
-    static let bottomPadding: CGFloat = 6
+    static let verticalPadding = DSSpacing.tight
+    static let spacing = DSSpacing.tight
+    static let bottomPadding = DSSpacing.tight
 }

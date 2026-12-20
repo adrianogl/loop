@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct ScoreGauge: View {
+struct DSScoreGauge: View {
     let score: Int
     let size: Double
     var moderate = TodayConstants.moderateThreshold
@@ -8,33 +8,33 @@ struct ScoreGauge: View {
     var accessibilityName = TodayConstants.readinessTitle
     var provisional = false
 
-    private typealias C = TodayConstants
+    private typealias G = DSScoreGaugeConstants
 
     var body: some View {
         ZStack {
             ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
-                arc(from: segment.from + C.gaugeGap, to: segment.to - C.gaugeGap)
-                    .stroke((provisional ? BrandColors.neutralBar : segment.color).opacity(C.gaugeTrackOpacity), style: StrokeStyle(lineWidth: C.gaugeLineWidth, lineCap: .round))
+                arc(from: segment.from + G.gap, to: segment.to - G.gap)
+                    .stroke((provisional ? BrandColors.neutralBar : segment.color).opacity(G.trackOpacity), style: StrokeStyle(lineWidth: G.lineWidth, lineCap: .round))
             }
             arc(from: 0, to: fraction)
-                .stroke(fill, style: StrokeStyle(lineWidth: C.gaugeLineWidth, lineCap: .round))
+                .stroke(fill, style: StrokeStyle(lineWidth: G.lineWidth, lineCap: .round))
             Circle()
                 .fill(BrandColors.text)
                 .overlay(Circle().strokeBorder(BrandColors.background, lineWidth: 3))
-                .frame(width: C.gaugeMarkerSize, height: C.gaugeMarkerSize)
+                .frame(width: G.markerSize, height: G.markerSize)
                 .offset(markerOffset)
             VStack(spacing: 0) {
                 Text("\(score)")
-                    .font(BrandFonts.number(size * C.gaugeScoreRatio))
+                    .font(BrandFonts.number(size * G.scoreRatio))
                     .foregroundStyle(textColor)
-                Text(provisional ? C.previewBadge : C.gaugeScale)
+                Text(provisional ? G.previewBadge : G.scale)
                     .font(provisional ? .caption2.weight(.semibold) : .caption2)
                     .foregroundStyle(BrandColors.dim)
             }
         }
         .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(provisional ? "\(accessibilityName) \(score) de 100, \(C.previewBadge)" : "\(accessibilityName) \(score) de 100")
+        .accessibilityLabel(provisional ? "\(accessibilityName) \(score) de 100, \(G.previewBadge)" : "\(accessibilityName) \(score) de 100")
     }
 
     private var fill: Color {
@@ -61,12 +61,12 @@ struct ScoreGauge: View {
 
     private func arc(from start: Double, to end: Double) -> some Shape {
         Circle()
-            .trim(from: start * C.gaugeSweep, to: end * C.gaugeSweep)
-            .rotation(.degrees(C.gaugeStartDegrees))
+            .trim(from: start * G.sweep, to: end * G.sweep)
+            .rotation(.degrees(G.startDegrees))
     }
 
     private var markerOffset: CGSize {
-        let radians = (C.gaugeStartDegrees + fraction * C.gaugeSweep * 360) * .pi / 180
+        let radians = (G.startDegrees + fraction * G.sweep * 360) * .pi / 180
         let radius = size / 2
         return CGSize(width: radius * cos(radians), height: radius * sin(radians))
     }

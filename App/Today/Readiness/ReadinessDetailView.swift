@@ -82,7 +82,7 @@ struct ReadinessDetailView: View {
         VStack(alignment: .leading, spacing: 14) {
             if let score {
                 HStack(alignment: .center, spacing: 18) {
-                    ScoreGauge(score: score, size: sizeClass == .regular ? C.heroGaugeSize : C.compactGaugeSize, provisional: isPreview)
+                    DSScoreGauge(score: score, size: sizeClass == .regular ? C.heroGaugeSize : C.compactGaugeSize, provisional: isPreview)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(isPreview ? ReadinessStageText.previewTitle(model.readinessPending) : C.verdictPhrases[model.summary.verdict ?? readinessVerdict(score: score)] ?? "")
                             .font(.title3.weight(.semibold))

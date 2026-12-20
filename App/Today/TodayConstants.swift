@@ -45,7 +45,6 @@ enum TodayConstants {
     static let factorPending = "aguardando"
     static let factorNotRecorded = "não registrado"
     static let factorPendingDetail = "Ainda não chegou do Garmin. Até ele chegar, a nota é uma prévia."
-    static let previewBadge = "prévia"
     static let openGarminConnect = "Abrir o Garmin Connect"
     static let garminConnectURL = URL(string: "gcm-ciq://")
     static let yesterdayLineFormat = "Ontem: %d, %@"
@@ -132,14 +131,6 @@ enum TodayConstants {
     static let twoColumnMinWidth: Double = 600
     static let heroGaugeSize: Double = 150
     static let compactGaugeSize: Double = 112
-    static let gaugeLineWidth: Double = 12
-    static let gaugeSweep = 0.75
-    static let gaugeStartDegrees = 135.0
-    static let gaugeGap = 0.006
-    static let gaugeTrackOpacity = 0.25
-    static let gaugeMarkerSize: Double = 16
-    static let gaugeScoreRatio = 0.34
-    static let gaugeScale = "de 100"
     static let placeholderScore = "–"
     static let placeholderDash: [CGFloat] = [2, 14]
     static let driverNameWidth: Double = 112

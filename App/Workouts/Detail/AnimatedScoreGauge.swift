@@ -11,7 +11,7 @@ struct AnimatedScoreGauge: View, Animatable {
     }
 
     var body: some View {
-        ScoreGauge(
+        DSScoreGauge(
             score: Int((Double(score) * progress).rounded()),
             size: size,
             moderate: ScoreConstants.moderateThreshold,

@@ -23,7 +23,7 @@ struct DSTextField: View {
     var keyboard: UIKeyboardType = .default
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: DSSpacing.tight) {
             Text(label).font(.footnote).foregroundStyle(BrandColors.dim)
             Group {
                 if secure {

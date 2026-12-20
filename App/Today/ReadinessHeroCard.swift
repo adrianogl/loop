@@ -70,7 +70,7 @@ struct ReadinessHeroCard: View {
     private var previewContent: some View {
         if let breakdown = model.summary.readiness {
             heading(
-                gauge: ScoreGauge(score: breakdown.score, size: gaugeSize, provisional: true),
+                gauge: DSScoreGauge(score: breakdown.score, size: gaugeSize, provisional: true),
                 title: ReadinessStageText.previewTitle(model.readinessPending),
                 note: ReadinessStageText.previewNote(model.readinessPending, bodyBatteryMissing: model.summary.supporting.bodyBattery == nil)
             )
@@ -84,7 +84,7 @@ struct ReadinessHeroCard: View {
         if let breakdown = model.summary.readiness {
             let sentence = [model.readinessReason, legDay.map(StrengthText.legSentence)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
             heading(
-                gauge: ScoreGauge(score: breakdown.score, size: gaugeSize),
+                gauge: DSScoreGauge(score: breakdown.score, size: gaugeSize),
                 title: model.summary.verdict.flatMap { C.verdictPhrases[$0] } ?? "",
                 note: sentence
             )
@@ -100,7 +100,7 @@ struct ReadinessHeroCard: View {
     private var unavailableContent: some View {
         if let score = model.fallbackScore {
             HStack(alignment: .center, spacing: 18) {
-                ScoreGauge(score: score, size: gaugeSize)
+                DSScoreGauge(score: score, size: gaugeSize)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(C.verdictPhrases[readinessVerdict(score: score)] ?? "")
                         .font(.title3.weight(.semibold))
