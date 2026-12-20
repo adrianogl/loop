@@ -1,11 +1,25 @@
 {
-  "versao": "1.109.1",
-  "build": 174,
-  "versao_app": "1.109.1",
+  "versao": "1.110.0",
+  "build": 175,
+  "versao_app": "1.110.0",
   "notas": [
-    "Busca o plano do servidor antes de refazer ao abrir"
+    "Título grande nativo, cards neutros e háptico nas ações do plano"
   ],
   "historico": [
+    {
+      "versao": "1.110.0",
+      "notas": [
+        "Título grande nativo, cards neutros e háptico nas ações do plano"
+      ],
+      "novidades": [
+        {
+          "titulo": "Visual mais limpo e retorno tátil",
+          "detalhe": "As telas ganharam o título grande do iOS, textos sem caixa alta e cards mais neutros. Ao enviar, reorganizar ou adiar treinos, o iPhone vibra para confirmar ou avisar de erro.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-20"
+    },
     {
       "versao": "1.109.1",
       "notas": [
@@ -131,27 +145,13 @@
         }
       ],
       "data": "2026-12-18"
-    },
-    {
-      "versao": "1.104.0",
-      "notas": [
-        "Escolhe as linhas do gráfico de previsão"
-      ],
-      "novidades": [
-        {
-          "titulo": "Escolha o que aparece no gráfico de previsão",
-          "detalhe": "Toque na legenda para ligar ou desligar loop, Garmin, há 1 ano e provas. Por padrão, há 1 ano fica desligado.",
-          "onde": "evolucao"
-        }
-      ],
-      "data": "2026-12-17"
     }
   ],
   "novidades": [
     {
-      "titulo": "Edições do plano não se perdem entre aparelhos",
-      "detalhe": "Ao abrir, o app busca o plano do servidor antes de refazer qualquer coisa. Um aparelho parado há dias não desfaz mais o que você mudou no outro, como um longão adiado.",
-      "onde": "treinos"
+      "titulo": "Visual mais limpo e retorno tátil",
+      "detalhe": "As telas ganharam o título grande do iOS, textos sem caixa alta e cards mais neutros. Ao enviar, reorganizar ou adiar treinos, o iPhone vibra para confirmar ou avisar de erro.",
+      "onde": "hoje"
     }
   ],
   "loop": {
