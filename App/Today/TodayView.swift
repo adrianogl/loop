@@ -156,9 +156,9 @@ struct TodayView: View {
         case nil: break
         }
         WidgetSnapshotWriter.write(WidgetSnapshot(
-            score: model.summary.readiness?.score ?? model.fallbackScore,
-            verdict: model.summary.verdict.flatMap { TodayConstants.verdictPhrases[$0] },
-            readinessLine: WidgetSnapshotWriter.firstSentence(model.readinessSentence),
+            score: model.todayScore,
+            verdict: model.readinessStage == .final ? model.summary.verdict.flatMap { TodayConstants.verdictPhrases[$0] } : nil,
+            readinessLine: model.readinessStage == .final ? WidgetSnapshotWriter.firstSentence(model.readinessSentence) : nil,
             workoutTitle: title,
             workoutDetail: detail,
             strengthTitle: strength.weekWorkouts.first { $0.day == model.today.iso }.map { StrengthText.shortTitle($0.title) },
@@ -209,7 +209,7 @@ struct TodayView: View {
     private func nowBlock(_ model: TodayModel) -> some View {
         blockLabel(TodayConstants.blockNow, first: true)
         ReadinessHeroCard(model: model, overload: model.overload, recovery: model.recoveryEstimate(trainer: trainerWorkouts), legDay: legDay(model))
-            .syncSkeleton(app.isRefreshing && model.summary.readinessFromYesterday && model.summary.readinessMissingNight != true, height: SkeletonConstants.readinessHeight)
+            .syncSkeleton(app.isRefreshing && model.readinessStage == .waiting, height: SkeletonConstants.readinessHeight)
     }
 
     @ViewBuilder

@@ -39,6 +39,20 @@ enum TodayConstants {
     static let readinessMissingNightNote = "O relógio não registrou HRV nem sono. Treine pela sensação de hoje."
     static let readinessYesterdayReferenceFormat = "Nota de ontem: %d, só como referência"
     static let watchMissingNight = "Noite sem dados"
+    static let watchWaiting = "Aguardando"
+    static let readinessWaitingTitle = "Esperando a noite"
+    static let readinessWaitingNote = "A nota sai quando o sono e o HRV chegarem do Garmin."
+    static let factorPending = "aguardando"
+    static let factorNotRecorded = "não registrado"
+    static let factorPendingDetail = "Ainda não chegou do Garmin. Até ele chegar, a nota é uma prévia."
+    static let previewBadge = "prévia"
+    static let openGarminConnect = "Abrir o Garmin Connect"
+    static let garminConnectURL = URL(string: "gcm-ciq://")
+    static let yesterdayLineFormat = "Ontem: %d, %@"
+    static let garminWaitingFormat = "Garmin: %d · conta o sono que falta como zero"
+    static let previewWeightPercent: [ReadinessComponent: Int] = [.hrv: 35, .sleep: 25]
+    static let bodyBatteryWeightPercent = 20
+    static let verdictShort: [ReadinessVerdict: String] = [.hard: "forte", .moderate: "moderado", .rest: "descanso"]
     static let garminReadinessNote = "Nota da Garmin. Sem o sono e o HRV desta noite, o app não calculou a própria."
     static let verdictPhrases: [ReadinessVerdict: String] = [
         .hard: "Pode treinar forte",
@@ -126,6 +140,8 @@ enum TodayConstants {
     static let gaugeMarkerSize: Double = 16
     static let gaugeScoreRatio = 0.34
     static let gaugeScale = "de 100"
+    static let placeholderScore = "–"
+    static let placeholderDash: [CGFloat] = [2, 14]
     static let driverNameWidth: Double = 112
     static let driverValueWidth: Double = 44
     static let driverBarHeight: Double = 8

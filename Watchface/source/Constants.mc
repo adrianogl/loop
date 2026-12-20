@@ -53,6 +53,7 @@ module Texts {
     const READINESS = "PRONTIDÃO";
     const NO_VALUE = "--";
     const NO_NIGHT = "SEM DADOS";
+    const WAITING = "AGUARDANDO";
     const NEXT_WEEK = "PRÓXIMA SEMANA";
     const TODAY = "HOJE";
     const TOMORROW = "AMANHÃ";
@@ -95,6 +96,7 @@ module ReadinessBridge {
     const SCORE = "score";
     const VERDICT = "verdict";
     const MISSING_NIGHT = "Noite sem dados";
+    const WAITING = "Aguardando";
     const VO2_DELTA = "vo2Delta";
     const WEEK_PLANNED_KM = "weekPlannedKm";
     const WEEK_DONE_KM = "weekDoneKm";

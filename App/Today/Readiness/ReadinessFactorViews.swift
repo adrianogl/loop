@@ -54,7 +54,7 @@ struct ReadinessFactorLine: View {
             if row.points == nil {
                 Text(row.valueText)
                     .font(.caption)
-                    .foregroundStyle(BrandColors.dim)
+                    .foregroundStyle(row.pointsText == C.factorPending ? BrandColors.attention : BrandColors.dim)
                     .frame(maxWidth: .infinity)
                     .background(Capsule().fill(BrandColors.track).frame(height: C.driverBarHeight + 10))
                 Color.clear.frame(width: C.driverValueWidth, height: 1)

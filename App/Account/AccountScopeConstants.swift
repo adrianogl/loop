@@ -46,6 +46,7 @@ enum AccountScopeConstants {
         NotificationPreferencesConstants.silenceEndKey,
         AppConstants.plannedWeeksDefaultsKey,
         AppConstants.garminReadinessDefaultsKey,
+        AppConstants.readinessPreviewDefaultsKey,
         AppConstants.watchReadinessDefaultsKey,
         BackgroundConstants.noticeEnabledDefaultsKey,
         BackgroundConstants.noticeMinimumMinutesDefaultsKey,

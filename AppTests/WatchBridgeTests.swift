@@ -269,6 +269,19 @@ import LoopCore
         #expect(AppModel.watchReadiness(summary: missingNight, day: Self.day, garmin: garmin) == WatchReadiness(day: "2026-11-12", score: nil, verdict: TodayConstants.watchMissingNight))
     }
 
+    @Test func waitingAndPreviewSendAguardandoWithoutScore() {
+        let garmin = GarminReadinessScore(day: "2026-11-12", score: 58)
+        let waiting = WatchReadiness(day: "2026-11-12", score: nil, verdict: TodayConstants.watchWaiting)
+        var preview = Self.summary(score: 86, verdict: .hard)
+        preview.readinessStage = .preview
+        var waitingSummary = Self.summary(score: 72, verdict: .hard)
+        waitingSummary.readinessFromYesterday = true
+        waitingSummary.readinessStage = .waiting
+
+        #expect(AppModel.watchReadiness(summary: preview, day: Self.day, garmin: garmin) == waiting)
+        #expect(AppModel.watchReadiness(summary: waitingSummary, day: Self.day, garmin: garmin) == waiting)
+    }
+
     @Test func garminScoreFillsInWhenTheAppHasNone() {
         let garmin = GarminReadinessScore(day: "2026-11-12", score: 50)
         let yesterday = GarminReadinessScore(day: "2026-11-11", score: 80)

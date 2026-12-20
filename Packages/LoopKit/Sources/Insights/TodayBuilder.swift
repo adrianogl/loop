@@ -32,6 +32,10 @@ public func todaySummary(context: ModelContext, today: Day, now: Date = .now, ca
     let todayInput = input(on: readinessDay)
     let history = (1...C.readinessHistoryDays).reversed().compactMap { input(on: readinessDay.adding(days: -$0)) }
     let runs = activities.filter(isRun)
+    let stage = readinessStage(
+        today: input(on: today), yesterday: input(on: today.adding(days: -1)), fromYesterday: fromYesterday, missingNight: missingNight,
+        hour: calendar.component(.hour, from: now)
+    )
     return TodaySummary(
         readiness: todayInput.flatMap { readinessBreakdown(today: $0, history: history) },
         verdict: todayInput.flatMap(readiness)?.verdict,
@@ -39,7 +43,8 @@ public func todaySummary(context: ModelContext, today: Day, now: Date = .now, ca
             hrvVsBaseline: records[today].flatMap(hrvVsBaseline),
             sleepScore: records[today]?.sleepScore,
             acuteChronic: acuteChronicRatio(dailyLoad: load, on: today.adding(days: -1)),
-            stress: records[today]?.stressAvg
+            stress: records[today]?.stressAvg,
+            bodyBattery: records[today]?.bodyBatteryMorningMax
         ),
         fitness: fitnessOutlook(dailyLoad: load, today: today, raceDay: raceDay),
         race: raceOutlook(race: race, efforts: efforts, today: today),
@@ -54,7 +59,9 @@ public func todaySummary(context: ModelContext, today: Day, now: Date = .now, ca
         readinessHistory: (0..<C.readinessChartDays).reversed().map { offset in
             let day = readinessDay.adding(days: -offset)
             return ReadinessDayScore(day: day, score: breakdown(on: day)?.score ?? records[day]?.readinessScore)
-        }
+        },
+        readinessStage: stage.stage,
+        readinessPending: stage.pending
     )
 }
 

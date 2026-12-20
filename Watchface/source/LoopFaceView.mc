@@ -371,7 +371,7 @@ class LoopFaceView extends WatchUi.WatchFace {
         var color = Theme.TXT;
         var verdict = Texts.READINESS;
         var text = Texts.NO_VALUE;
-        var style = score == null ? TrainingStatusStyle.of(_data.trainingStatus) : null;
+        var style = score == null && !_data.waiting ? TrainingStatusStyle.of(_data.trainingStatus) : null;
         if (score != null) {
             color = bandColor(score);
             verdict = bandVerdict(score);
@@ -380,6 +380,8 @@ class LoopFaceView extends WatchUi.WatchFace {
             verdict = style[0];
         } else if (_data.missingNight) {
             verdict = Texts.NO_NIGHT;
+        } else if (_data.waiting) {
+            verdict = Texts.WAITING;
         }
         if (style != null) {
             var valueFont = font(:statValue);

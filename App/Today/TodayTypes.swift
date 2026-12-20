@@ -167,3 +167,9 @@ enum PlannedWorkoutShape: CaseIterable {
     case intervals
     case long
 }
+
+struct ReadinessPreviewSeen: Codable, Equatable {
+    let day: String
+    let score: Int
+    let pending: [ReadinessComponent]
+}

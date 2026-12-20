@@ -6,6 +6,7 @@ struct ScoreGauge: View {
     var moderate = TodayConstants.moderateThreshold
     var hard = TodayConstants.hardThreshold
     var accessibilityName = TodayConstants.readinessTitle
+    var provisional = false
 
     private typealias C = TodayConstants
 
@@ -13,7 +14,7 @@ struct ScoreGauge: View {
         ZStack {
             ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
                 arc(from: segment.from + C.gaugeGap, to: segment.to - C.gaugeGap)
-                    .stroke(segment.color.opacity(C.gaugeTrackOpacity), style: StrokeStyle(lineWidth: C.gaugeLineWidth, lineCap: .round))
+                    .stroke((provisional ? BrandColors.neutralBar : segment.color).opacity(C.gaugeTrackOpacity), style: StrokeStyle(lineWidth: C.gaugeLineWidth, lineCap: .round))
             }
             arc(from: 0, to: fraction)
                 .stroke(fill, style: StrokeStyle(lineWidth: C.gaugeLineWidth, lineCap: .round))
@@ -26,23 +27,25 @@ struct ScoreGauge: View {
                 Text("\(score)")
                     .font(BrandFonts.number(size * C.gaugeScoreRatio))
                     .foregroundStyle(textColor)
-                Text(C.gaugeScale)
-                    .font(.caption2)
+                Text(provisional ? C.previewBadge : C.gaugeScale)
+                    .font(provisional ? .caption2.weight(.semibold) : .caption2)
                     .foregroundStyle(BrandColors.dim)
             }
         }
         .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(accessibilityName) \(score) de 100")
+        .accessibilityLabel(provisional ? "\(accessibilityName) \(score) de 100, \(C.previewBadge)" : "\(accessibilityName) \(score) de 100")
     }
 
     private var fill: Color {
+        if provisional { return BrandColors.neutralBar }
         if score < moderate { return BrandColors.rest }
         if score < hard { return BrandColors.attention }
         return BrandColors.readyFill
     }
 
     private var textColor: Color {
+        if provisional { return BrandColors.neutralText }
         if score < moderate { return BrandColors.rest }
         if score < hard { return BrandColors.attention }
         return BrandColors.ready

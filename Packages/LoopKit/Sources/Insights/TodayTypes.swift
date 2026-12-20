@@ -8,13 +8,23 @@ public struct ReadinessSupport: Sendable, Equatable, Codable {
     public var sleepScore: Int?
     public var acuteChronic: Double?
     public var stress: Int?
+    public var bodyBattery: Int?
 
-    public init(hrvVsBaseline: Double?, sleepScore: Int?, acuteChronic: Double?, stress: Int?) {
+    public init(hrvVsBaseline: Double?, sleepScore: Int?, acuteChronic: Double?, stress: Int?, bodyBattery: Int? = nil) {
         self.hrvVsBaseline = hrvVsBaseline
         self.sleepScore = sleepScore
         self.acuteChronic = acuteChronic
         self.stress = stress
+        self.bodyBattery = bodyBattery
     }
+}
+
+public enum ReadinessStage: String, Sendable, Codable {
+    case waiting
+    case preview
+    case final
+    case missingNight
+    case unavailable
 }
 
 public struct ReadinessRawValue: Sendable, Equatable, Codable {
@@ -68,6 +78,8 @@ public struct TodaySummary: Sendable, Codable {
     public var readinessFromYesterday: Bool
     public var readinessMissingNight: Bool?
     public var readinessHistory: [ReadinessDayScore]?
+    public var readinessStage: ReadinessStage?
+    public var readinessPending: [ReadinessComponent]?
 
     public init(
         readiness: ReadinessBreakdown?,
@@ -83,8 +95,12 @@ public struct TodaySummary: Sendable, Codable {
         readinessRaw: [ReadinessComponent: ReadinessRawValue] = [:],
         readinessFromYesterday: Bool = false,
         readinessMissingNight: Bool? = nil,
-        readinessHistory: [ReadinessDayScore]? = nil
+        readinessHistory: [ReadinessDayScore]? = nil,
+        readinessStage: ReadinessStage? = nil,
+        readinessPending: [ReadinessComponent]? = nil
     ) {
+        self.readinessStage = readinessStage
+        self.readinessPending = readinessPending
         self.readinessMissingNight = readinessMissingNight
         self.readiness = readiness
         self.verdict = verdict

@@ -35,6 +35,7 @@ enum AppConstants {
     static let weeklyGoalDefaultsKey = "weeklyGoalKm"
     static let plannedWeeksDefaultsKey = "plannedWeeklyKmFromSteps"
     static let garminReadinessDefaultsKey = "garminReadiness"
+    static let readinessPreviewDefaultsKey = "readinessPreview"
     static let weeklyGoalRange = 0...200
     static let weeklyGoalStep = 5
     static let moreListWidth: Double = 320

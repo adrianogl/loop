@@ -1,3 +1,4 @@
+import Metrics
 import Storage
 
 enum InsightsConstants {
@@ -15,6 +16,7 @@ enum InsightsConstants {
     static let metricProjectionDays = 60
     static let readinessHistoryDays = 30
     static let missingNightHour = 10
+    static let nightComponents: [ReadinessComponent] = [.hrv, .sleep]
     static let readinessChartDays = 30
     static let comparisonDays = 90
     static let paceWindowDays = 28
