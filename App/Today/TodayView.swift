@@ -13,13 +13,14 @@ struct TodayView: View {
     var openSettings: () -> Void = {}
     @State private var model: TodayModel?
     @State private var strength = StrengthModel()
+    @Namespace private var zoom
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    DSScreenHeader(title: TodayConstants.todayTitle, subtitle: Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(WorkoutConstants.locale))) {
+                    DSScreenHeader(title: TodayConstants.todayTitle, subtitle: todaySubtitle) {
                         SyncStatusPill()
                         if model?.isStale == true { RefreshingLabel() }
                         if let chip = app.remoteSync.chip { RemoteSyncChipView(chip: chip, action: openSettings) }
@@ -72,7 +73,8 @@ struct TodayView: View {
             }
             }
             .background(BrandBackground())
-            .toolbarVisibility(.hidden, for: .navigationBar)
+            .toolbarVisibility(sizeClass == .regular ? .hidden : .automatic, for: .navigationBar)
+            .dsLargeTitle(TodayConstants.todayTitle, subtitle: todaySubtitle)
             .navigationDestination(for: TodayRoute.self) { route in
                 switch route {
                 case .readiness:
@@ -90,7 +92,11 @@ struct TodayView: View {
                 case .planned(let id):
                     if let model, let plan = model.planned.values.joined().first(where: { $0.id == id }) {
                         PlannedWorkoutDetailView(plan: plan, week: model.planned.values.joined().sorted { $0.day < $1.day })
+                            .navigationTransition(.zoom(sourceID: TodayConstants.workoutZoomID, in: zoom))
                     }
+                case .trainerDay(let iso):
+                    TrainerDayScreen(iso: iso)
+                        .navigationTransition(.zoom(sourceID: TodayConstants.workoutZoomID, in: zoom))
                 }
             }
         }
@@ -135,6 +141,10 @@ struct TodayView: View {
 
     private var trainerWorkouts: [TrainerWorkout] { app.trainer.activeWorkouts }
 
+    private var todaySubtitle: String {
+        Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(WorkoutConstants.locale))
+    }
+
     private func writeWidgetSnapshot() {
         guard let model, model.isLoaded else { return }
         let report = model.currentWeekReport(trainer: app.trainer.activeWorkouts)
@@ -171,6 +181,7 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: spacing) {
                     nowBlock(model)
                     todayBlock(model)
+                    gamificationBlock
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: spacing) {
@@ -183,6 +194,7 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: spacing) {
                 nowBlock(model)
                 todayBlock(model)
+                gamificationBlock
                 weekBlock(model)
                 outlookBlock(model)
             }
@@ -198,8 +210,14 @@ struct TodayView: View {
         blockLabel(TodayConstants.blockNow, first: true)
         ReadinessHeroCard(model: model, overload: model.overload, recovery: model.recoveryEstimate(trainer: trainerWorkouts), legDay: legDay(model))
             .syncSkeleton(app.isRefreshing && model.summary.readinessFromYesterday && model.summary.readinessMissingNight != true, height: SkeletonConstants.readinessHeight)
+    }
+
+    @ViewBuilder
+    private var gamificationBlock: some View {
         if let snapshot = app.gamification.snapshot, snapshot.isActive {
-            StreakCard(streak: snapshot.streak, week: snapshot.currentWeek)
+            if snapshot.streak.current > 0 {
+                StreakCard(streak: snapshot.streak, week: snapshot.currentWeek)
+            }
             if let challenge = snapshot.challenge {
                 ChallengeCard(challenge: challenge)
             }
@@ -213,7 +231,7 @@ struct TodayView: View {
             SkeletonCards(heights: [SkeletonConstants.todayWorkoutHeight])
         } else if let pick = workoutPick(model) {
             blockLabel(TodayConstants.blockToday)
-            TodayWorkoutCard(model: model, trainer: app.trainer, pick: pick, legDay: legDay(model))
+            TodayWorkoutCard(model: model, trainer: app.trainer, pick: pick, legDay: legDay(model), zoom: zoom)
         }
         if model.plannedLoaded && strength.isLoaded && app.trainer.isLoaded {
             TodayStrengthCard(showsLabel: workoutPick(model) == nil) {

@@ -9,10 +9,8 @@ struct DSSectionTitle: View {
 
     var body: some View {
         Text(text)
-            .font(.caption.weight(.bold))
-            .tracking(1.4)
-            .textCase(.uppercase)
-            .foregroundStyle(BrandColors.accent)
+            .font(.headline)
+            .foregroundStyle(BrandColors.text)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
@@ -27,9 +25,7 @@ struct DSCardLabel: View {
 
     var body: some View {
         Text(text)
-            .font(.caption.weight(.semibold))
-            .tracking(1)
-            .textCase(.uppercase)
+            .font(.subheadline.weight(.medium))
             .foregroundStyle(BrandColors.dim)
             .accessibilityAddTraits(.isHeader)
     }

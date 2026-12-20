@@ -14,16 +14,15 @@ struct TrainerUpNextCard: View {
         let shape = RoundedRectangle(cornerRadius: BrandConstants.cardCornerRadius, style: .continuous)
         NavigationLink(value: TrainerRoute.day(row.id)) {
             VStack(alignment: .leading, spacing: C.cardSpacing) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(C.title)
-                        .font(.caption.weight(.semibold))
-                        .tracking(1)
-                        .textCase(.uppercase)
-                        .foregroundStyle(BrandColors.accent)
+                HStack(alignment: .center) {
+                    Text(TrainerUpNextText.pill(row.workout.day, today: today))
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(BrandColors.onAccent)
+                        .padding(.horizontal, C.pillHorizontalPadding)
+                        .padding(.vertical, C.pillVerticalPadding)
+                        .background(BrandColors.accentFill, in: Capsule())
                     Spacer(minLength: 6)
-                    Text(TrainerUpNextText.when(row.workout.day, today: today))
-                        .font(.footnote)
-                        .foregroundStyle(BrandColors.dim)
+                    CardLinkChevron()
                 }
                 HStack(spacing: 12) {
                     RoundedRectangle(cornerRadius: 3)
@@ -42,13 +41,12 @@ struct TrainerUpNextCard: View {
                         .font(.footnote)
                         .foregroundStyle(BrandColors.dim)
                 }
-                CardLinkFooter(title: CardLinkConstants.details)
             }
             .padding(BrandConstants.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(BrandColors.accentGlow, in: shape)
+            .background(BrandColors.card, in: shape)
             .containerShape(shape)
-            .overlay { shape.strokeBorder(BrandColors.accent.opacity(C.accentStrokeOpacity), lineWidth: 1) }
+            .overlay { shape.strokeBorder(BrandColors.line, lineWidth: 1) }
             .contentShape(shape)
         }
         .buttonStyle(.cardLink)

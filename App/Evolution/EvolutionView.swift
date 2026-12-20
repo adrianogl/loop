@@ -23,7 +23,7 @@ struct EvolutionView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         DSScreenHeader(title: EvolutionConstants.title) {
                             SyncStatusPill()
-                            if model?.isStale == true { RefreshingLabel() }
+                            if model?.isStale == true || app.isRefreshing { RefreshingLabel() }
                         } trailing: {
                             if let model, model.isLoaded {
                                 periodMenu(model)
@@ -56,7 +56,8 @@ struct EvolutionView: View {
                 }
             }
             .background(BrandBackground())
-            .toolbarVisibility(.hidden, for: .navigationBar)
+            .toolbarVisibility(sizeClass == .regular ? .hidden : .automatic, for: .navigationBar)
+            .dsLargeTitle(EvolutionConstants.title)
             .navigationDestination(for: MetricKind.self) { kind in
                 if let model {
                     MetricDetailView(model: MetricDetailModel(kind: kind, period: model.period, planStart: model.planStart, container: app.container, today: model.today))
@@ -84,10 +85,10 @@ struct EvolutionView: View {
         .task { if !app.trainer.isLoaded { await app.trainer.load() } }
         .task(id: EvolutionLoadKey(data: app.dataToken, trainerLoaded: app.trainer.isLoaded, planStart: planStart)) {
             await Task.yield()
-            if !app.trainer.isLoaded { return }
             if model == nil {
                 model = await EvolutionModel.restored(container: app.container, snapshots: app.snapshots, planStart: planStart)
             }
+            if !app.trainer.isLoaded { return }
             let loaded = EvolutionModel(
                 container: app.container,
                 today: Day.today(),
@@ -113,12 +114,10 @@ struct EvolutionView: View {
             switch selectedTab {
             case .summary:
                 OverallStateCard(title: model.verdictTitle, sentence: model.overallSentence, indicators: model.indicators) { showsChat = true }
-                    .syncSkeleton(app.isRefreshing, height: SkeletonConstants.overallHeight)
                 HeatmapCard(columns: model.heatmapColumns)
             case .running:
                 groupChips(model).id(EvolutionConstants.metricsAnchor)
                 groups(model)
-                    .syncSkeleton(app.isRefreshing, height: SkeletonConstants.metricsHeight)
                 if showsRecords(model) {
                     RecordsCard(records: model.records, now: .now)
                 }

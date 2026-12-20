@@ -44,7 +44,7 @@ struct TrainerView: View {
             }
         }
         .background(BrandBackground())
-        .navigationBarTitleDisplayMode(.inline)
+        .dsLargeTitle(header == nil ? TrainerText.title : WorkoutConstants.listTitle)
         .trainerDestinations()
         .sheet(isPresented: $showsNewPlan) { TrainerNewPlanView() }
         .sheet(item: $adjust) { TrainerAdjustView(entry: $0) }
@@ -258,7 +258,7 @@ struct TrainerView: View {
             Button { setOpen(group, !open) } label: {
                 HStack(alignment: .top, spacing: 6) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(group.title).font(.caption.weight(.medium)).tracking(1).textCase(.uppercase).foregroundStyle(BrandColors.dim)
+                        Text(group.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
                         TrainerWeekSummary(group: group)
                         if let board {
                             if let line = TrainerUpNextText.scoreboardLine(board) {

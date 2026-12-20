@@ -296,7 +296,7 @@ struct WorkoutListView: View {
         .onAppear { scrollToLatest(proxy) }
         .onChange(of: weeks.first?.id) { scrollToLatest(proxy) }
         .onChange(of: plannedItems.map(\.id)) { scrollToLatest(proxy) }
-        .toolbarVisibility(isSplit ? .automatic : .hidden, for: .navigationBar)
+        .dsLargeTitle(WorkoutConstants.listTitle)
         }
     }
 

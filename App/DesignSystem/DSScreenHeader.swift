@@ -6,9 +6,31 @@ struct DSScreenHeader<Status: View, Trailing: View>: View {
     @ViewBuilder var status: Status
     @ViewBuilder var trailing: Trailing
 
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
     var body: some View {
+        Group {
+            if sizeClass == .regular {
+                regular
+            } else {
+                compact
+            }
+        }
+        .padding(.bottom, DSScreenHeaderConstants.bottomSpacing)
+    }
+
+    private var compact: some View {
+        HStack(alignment: .center, spacing: DSSpacing.s2) {
+            VStack(alignment: .leading, spacing: DSScreenHeaderConstants.statusSpacing) {
+                status
+            }
+            Spacer(minLength: DSSpacing.s2)
+            trailing
+        }
+    }
+
+    private var regular: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            CompactLogoHeader()
             VStack(alignment: .leading, spacing: DSScreenHeaderConstants.statusSpacing) {
                 status
             }
@@ -26,7 +48,6 @@ struct DSScreenHeader<Status: View, Trailing: View>: View {
                 }
             }
         }
-        .padding(.bottom, DSScreenHeaderConstants.bottomSpacing)
     }
 }
 

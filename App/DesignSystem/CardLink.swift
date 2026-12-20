@@ -7,11 +7,10 @@ struct CardLinkFooter: View {
         VStack(spacing: CardLinkConstants.footerSpacing) {
             Rectangle().fill(BrandColors.line).frame(height: 1)
             HStack {
-                Text(title).font(.subheadline.weight(.semibold))
+                Text(title).font(.subheadline.weight(.medium)).foregroundStyle(BrandColors.text)
                 Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.subheadline.weight(.bold))
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(BrandColors.dim)
             }
-            .foregroundStyle(BrandColors.accent)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)

@@ -83,6 +83,8 @@ struct RootView: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
+        .sensoryFeedback(.success, trigger: model.trainer.successPulse)
+        .sensoryFeedback(.error, trigger: model.trainer.failurePulse)
         .modifier(UpNextAccessoryModifier(upNext: model.trainer.upNext, today: model.trainer.currentDay, open: openUpNext))
     }
 

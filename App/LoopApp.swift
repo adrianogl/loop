@@ -18,6 +18,7 @@ struct LoopApp: App {
         _session = State(initialValue: session)
         WatchLink.shared.start()
         UITabBarItem.appearance().badgeColor = UIColor(BrandColors.attention)
+        UINavigationBar.appearance().largeTitleTextAttributes = [.font: BrandFonts.navigationLargeTitle]
     }
 
     var body: some Scene {

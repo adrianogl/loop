@@ -19,4 +19,7 @@ enum AppUpdateConstants {
     static let rowSpacing: CGFloat = 12
     static let accentStrokeOpacity = 0.45
     static let defaultSymbol = "sparkles"
+    static let versionPillHorizontal: CGFloat = 8
+    static let versionPillVertical: CGFloat = 2
+    static let collapsedVertical: CGFloat = 12
 }
