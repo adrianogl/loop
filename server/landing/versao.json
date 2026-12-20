@@ -1,11 +1,25 @@
 {
-  "versao": "1.110.0",
-  "build": 175,
-  "versao_app": "1.110.0",
+  "versao": "1.110.1",
+  "build": 176,
+  "versao_app": "1.110.1",
   "notas": [
-    "Título grande nativo, cards neutros e háptico nas ações do plano"
+    "Semana fica aberta até segunda e longão de ontem vai para hoje"
   ],
   "historico": [
+    {
+      "versao": "1.110.1",
+      "notas": [
+        "Semana fica aberta até segunda e longão de ontem vai para hoje"
+      ],
+      "novidades": [
+        {
+          "titulo": "Semana aberta até segunda",
+          "detalhe": "A semana atual fica na aba Treinos até a próxima começar, para você reorganizar o que faltou. Se o longão de sábado passou sem corrida, dá para fazê-lo no domingo.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-20"
+    },
     {
       "versao": "1.110.0",
       "notas": [
@@ -131,27 +145,13 @@
         }
       ],
       "data": "2026-12-18"
-    },
-    {
-      "versao": "1.104.1",
-      "notas": [
-        "Numera os strides à parte dos tiros"
-      ],
-      "novidades": [
-        {
-          "titulo": "Strides separados dos tiros",
-          "detalhe": "Na análise, os strides do aquecimento têm numeração própria e os tiros voltam a contar do primeiro. Strides fora do alvo não rebaixam mais o treino.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-18"
     }
   ],
   "novidades": [
     {
-      "titulo": "Visual mais limpo e retorno tátil",
-      "detalhe": "As telas ganharam o título grande do iOS, textos sem caixa alta e cards mais neutros. Ao enviar, reorganizar ou adiar treinos, o iPhone vibra para confirmar ou avisar de erro.",
-      "onde": "hoje"
+      "titulo": "Semana aberta até segunda",
+      "detalhe": "A semana atual fica na aba Treinos até a próxima começar, para você reorganizar o que faltou. Se o longão de sábado passou sem corrida, dá para fazê-lo no domingo.",
+      "onde": "treinos"
     }
   ],
   "loop": {
