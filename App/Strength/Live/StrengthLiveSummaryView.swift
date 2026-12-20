@@ -31,7 +31,7 @@ struct StrengthLiveSummaryView: View {
                 tile(
                     T.sets,
                     value: Text("\(summary.setsDone)").foregroundStyle(BrandColors.strength) + Text("/\(summary.setsPlanned)").font(.system(size: 16, weight: .bold)).foregroundStyle(BrandColors.dim),
-                    note: T.offPlan(summary.offPlan).map { Text($0).foregroundStyle(BrandColors.attention) }
+                    note: T.offPlan(summary.offPlan).map { Text($0).foregroundStyle(BrandColors.attentionText) }
                 )
             }
             DSSectionTitle(T.exercises).padding(.top, 4)
@@ -138,7 +138,7 @@ struct StrengthLiveSummaryLine: View {
         } else {
             line = values.enumerated().reduce(Text("")) { partial, pair in
                 let piece = Text(pair.element.map(String.init) ?? T.none)
-                    .foregroundStyle((pair.element ?? 0) < (planReps ?? 0) ? BrandColors.attention : BrandColors.dim)
+                    .foregroundStyle((pair.element ?? 0) < (planReps ?? 0) ? BrandColors.attentionText : BrandColors.dim)
                 return pair.offset == 0 ? piece : partial + Text(", ") + piece
             }
         }
@@ -148,6 +148,6 @@ struct StrengthLiveSummaryLine: View {
         if first == last {
             return line + Text(" · " + T.kilograms(first) + " kg")
         }
-        return line + Text(" · " + T.kilograms(first) + " → ") + Text(T.kilograms(last) + " kg").foregroundStyle(BrandColors.attention)
+        return line + Text(" · " + T.kilograms(first) + " → ") + Text(T.kilograms(last) + " kg").foregroundStyle(BrandColors.attentionText)
     }
 }

@@ -20,7 +20,7 @@ struct ScoreBadge: View {
         VStack(alignment: .trailing, spacing: 0) {
             Text("\(value)")
                 .font(BrandFonts.number(size))
-                .foregroundStyle(Self.color(for: value))
+                .foregroundStyle(Self.textColor(for: value))
             Text(ScoreConstants.badgeCaption)
                 .font(.caption2)
                 .foregroundStyle(BrandColors.dim)
@@ -56,5 +56,10 @@ struct ScoreBadge: View {
         if value >= ScoreConstants.strongThreshold { return BrandColors.accent }
         if value >= ScoreConstants.moderateThreshold { return BrandColors.attention }
         return BrandColors.rest
+    }
+
+    static func textColor(for value: Int) -> Color {
+        if value >= ScoreConstants.moderateThreshold && value < ScoreConstants.strongThreshold { return BrandColors.attentionText }
+        return color(for: value)
     }
 }

@@ -265,7 +265,7 @@ struct TrainerView: View {
                                 Text(line).font(.caption).foregroundStyle(BrandColors.neutralText)
                             }
                             if let long = TrainerText.scoreboardLong(board) {
-                                Text(long).font(.caption).foregroundStyle(board.longClosed == true ? BrandColors.accent : BrandColors.attention)
+                                Text(long).font(.caption).foregroundStyle(board.longClosed == true ? BrandColors.accent : BrandColors.attentionText)
                             }
                         }
                     }

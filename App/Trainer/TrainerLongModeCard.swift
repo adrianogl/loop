@@ -16,7 +16,7 @@ struct TrainerLongModeCard: View {
             }
             .pickerStyle(.segmented)
             if let suggestion {
-                Text(TrainerText.longSuggestion(suggestion)).font(.footnote).foregroundStyle(BrandColors.attention)
+                Text(TrainerText.longSuggestion(suggestion)).font(.footnote).foregroundStyle(BrandColors.attentionText)
             }
             Text(TrainerText.longModeHint).font(.caption2).foregroundStyle(BrandColors.dim)
         }

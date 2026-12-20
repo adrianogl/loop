@@ -57,7 +57,7 @@ struct TrainerPlannedDoneCard: View {
                 if row.hosted != nil, let status = TrainerText.status(for: row) {
                     Text(status.text)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(TrainerConstants.color(for: status.tone))
+                        .foregroundStyle(TrainerConstants.textColor(for: status.tone))
                 }
                 CardLinkBadge()
             }

@@ -52,7 +52,7 @@ struct TrainerSendSheet: View {
                     }
                     .brandCard()
                     if !stale.isEmpty {
-                        Text(TrainerSendText.removed(stale.count)).font(.footnote).foregroundStyle(BrandColors.attention)
+                        Text(TrainerSendText.removed(stale.count)).font(.footnote).foregroundStyle(BrandColors.attentionText)
                     }
                     Text(isApple ? TrainerSendText.appleOnlyApp : !StrengthPlanEndNotifier.runsOnPhone ? TrainerSendText.phoneOnly : app.garminAccount.client == nil ? TrainerSendText.needsLogin : TrainerSendText.onlyApp)
                         .font(.caption).foregroundStyle(BrandColors.dim)
@@ -113,7 +113,7 @@ struct TrainerSendSheet: View {
                 Spacer(minLength: 6)
                 Text(status == .current && app.watchKind == .appleWatch ? TrainerSendText.appleStatusCurrent : TrainerSendText.status(status))
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(status == .current ? BrandColors.accent : status == .changed ? BrandColors.attention : BrandColors.fitness)
+                    .foregroundStyle(status == .current ? BrandColors.accent : status == .changed ? BrandColors.attentionText : BrandColors.fitness)
             }
             .padding(.vertical, 9)
             .contentShape(Rectangle())

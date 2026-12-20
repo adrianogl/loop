@@ -12,7 +12,7 @@ struct DetailedKPIRow: View {
                 DSStat(
                     value: tile.value,
                     label: tile.caption + (tile.average.map { " · " + String(format: C.averageFormat, $0) } ?? ""),
-                    color: tile.isWorse ? BrandColors.attention : BrandColors.text
+                    color: tile.isWorse ? BrandColors.attentionText : BrandColors.text
                 )
             }
         }

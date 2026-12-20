@@ -10,12 +10,12 @@ struct ClaudeSettingsSection: View {
         Section {
             Text(ClaudeText.settingsIntro).font(.footnote).foregroundStyle(BrandColors.dim)
             if model.status == .off {
-                Text(ClaudeText.needsSync).font(.footnote).foregroundStyle(BrandColors.attention)
+                Text(ClaudeText.needsSync).font(.footnote).foregroundStyle(BrandColors.attentionText)
             }
             if let token {
                 snippet(ClaudeText.codeTitle, ClaudeText.codeCommand(token: token), button: ClaudeText.copyCommand)
                 snippet(ClaudeText.desktopTitle, ClaudeText.desktopConfig(token: token), button: ClaudeText.copyConfig)
-                Text(ClaudeText.tokenOnce).font(.caption).foregroundStyle(BrandColors.attention)
+                Text(ClaudeText.tokenOnce).font(.caption).foregroundStyle(BrandColors.attentionText)
             } else if let created = model.mcpTokenCreatedAt {
                 Text(String(format: ClaudeText.activeSinceFormat, created.formatted(date: .abbreviated, time: .shortened)))
                     .font(.footnote).foregroundStyle(BrandColors.text)

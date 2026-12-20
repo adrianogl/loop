@@ -22,7 +22,7 @@ struct StrengthWatchCard: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(name ?? T.watchFallbackName).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
                     Text(name == nil ? T.watchNone : ready ? T.watchReady(plan.title) : T.watchPending(plan.title))
-                        .font(.caption).foregroundStyle(name != nil && !ready ? BrandColors.attention : BrandColors.dim)
+                        .font(.caption).foregroundStyle(name != nil && !ready ? BrandColors.attentionText : BrandColors.dim)
                 }
             }
             if name == nil {

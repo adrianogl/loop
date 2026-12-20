@@ -9,6 +9,11 @@ enum ReadinessFactorScale {
         guard let points else { return BrandColors.dim }
         return points >= 0 ? BrandColors.readyFill : BrandColors.attention
     }
+
+    static func textColor(_ points: Double?) -> Color {
+        guard let points, points < 0 else { return color(points) }
+        return BrandColors.attentionText
+    }
 }
 
 struct ReadinessFactorBar: View {
@@ -54,7 +59,7 @@ struct ReadinessFactorLine: View {
             if row.points == nil {
                 Text(row.valueText)
                     .font(.caption)
-                    .foregroundStyle(row.pointsText == C.factorPending ? BrandColors.attention : BrandColors.dim)
+                    .foregroundStyle(row.pointsText == C.factorPending ? BrandColors.attentionText : BrandColors.dim)
                     .frame(maxWidth: .infinity)
                     .background(Capsule().fill(BrandColors.track).frame(height: C.driverBarHeight + 10))
                 Color.clear.frame(width: C.driverValueWidth, height: 1)
@@ -103,7 +108,7 @@ struct ReadinessFactorDetail: View {
                 if row.points == nil {
                     Text(row.valueText).font(.caption).foregroundStyle(BrandColors.dim)
                 } else {
-                    Text(row.valueText).font(BrandFonts.number(16)).foregroundStyle(ReadinessFactorScale.color(row.points))
+                    Text(row.valueText).font(BrandFonts.number(16)).foregroundStyle(ReadinessFactorScale.textColor(row.points))
                 }
             }
             ReadinessFactorBar(points: row.points, scale: scale)

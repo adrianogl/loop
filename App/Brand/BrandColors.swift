@@ -36,6 +36,9 @@ enum BrandColors {
     static let fitness = Color(light: 0x2069C5, dark: 0x5C9DF0)
     static let garmin = Color(light: 0x007CC3, dark: 0x3FA9F5)
     static let form = Color(light: 0xA27F00, dark: 0xE8C547)
+    static let attentionText = Color(light: 0x976400, dark: 0xFFC24C)
+    static let raceText = Color(light: 0xB94F1A, dark: 0xFF8A4C)
+    static let formText = Color(light: 0x886B00, dark: 0xE8C547)
     static let rest = danger
     static let strength = Color(pista: ThemedHex(light: 0x6820C5, dark: 0xB586F4), lilac: ThemedHex(light: 0x0E8C7E, dark: 0x5FD3C4))
     static let strengthGlow = Color(pista: ThemedHex(light: 0x6820C5, dark: 0xB586F4, lightOpacity: 0.15, darkOpacity: 0.15), lilac: ThemedHex(light: 0x0E8C7E, dark: 0x5FD3C4, lightOpacity: 0.15, darkOpacity: 0.15))

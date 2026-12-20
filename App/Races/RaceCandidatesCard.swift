@@ -13,7 +13,7 @@ struct RaceCandidatesCard: View {
                 Spacer()
                 Text("\(candidates.count)")
                     .font(.caption.weight(.bold).monospacedDigit())
-                    .foregroundStyle(BrandColors.attention)
+                    .foregroundStyle(BrandColors.attentionText)
             }
             ForEach(Array(candidates.enumerated()), id: \.element.id) { index, candidate in
                 if index > 0 { Divider().overlay(BrandColors.line) }

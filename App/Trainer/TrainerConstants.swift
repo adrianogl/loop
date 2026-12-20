@@ -133,6 +133,10 @@ enum TrainerConstants {
         }
     }
 
+    static func textColor(for tone: TrainerTone) -> Color {
+        tone == .attention ? BrandColors.attentionText : color(for: tone)
+    }
+
     static func color(for tone: TrainerChangeTone) -> Color {
         switch tone {
         case .race: BrandColors.race
@@ -140,6 +144,14 @@ enum TrainerConstants {
         case .good: BrandColors.accent
         case .info: BrandColors.fitness
         case .rest: BrandColors.rest
+        }
+    }
+
+    static func textColor(for tone: TrainerChangeTone) -> Color {
+        switch tone {
+        case .race: BrandColors.raceText
+        case .attention: BrandColors.attentionText
+        default: color(for: tone)
         }
     }
 

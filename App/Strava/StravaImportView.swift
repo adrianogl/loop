@@ -56,7 +56,7 @@ struct StravaImportView: View {
                 HStack(spacing: 4) {
                     ForEach(Array(T.detail(run).enumerated()), id: \.offset) { index, part in
                         if index > 0 { Text("·").foregroundStyle(BrandColors.dim) }
-                        Text(part).foregroundStyle(part == T.noHeartRate ? BrandColors.attention : BrandColors.dim)
+                        Text(part).foregroundStyle(part == T.noHeartRate ? BrandColors.attentionText : BrandColors.dim)
                     }
                 }
                 .font(.footnote)

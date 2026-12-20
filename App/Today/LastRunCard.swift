@@ -105,7 +105,7 @@ struct LastRunCard: View {
             DSProgressBar(value: share, color: km / planned >= L.planGood ? BrandColors.accentFill : BrandColors.attention)
             Text(String(format: L.percentFormat, percent))
                 .font(BrandFonts.number(14))
-                .foregroundStyle(km / planned >= L.planGood ? BrandColors.accent : BrandColors.attention)
+                .foregroundStyle(km / planned >= L.planGood ? BrandColors.accent : BrandColors.attentionText)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(String(format: L.planFormat, TodayText.decimal(planned, fractionDigits: 1))), \(percent)%")
@@ -115,7 +115,7 @@ struct LastRunCard: View {
         HStack(alignment: .top, spacing: 8) {
             stat(lastRun.kilometers.map { TodayText.decimal($0, fractionDigits: 1) }, L.kmLabel)
             stat(lastRun.paceSeconds.map { WorkoutFormat.clock($0) }, lastRun.isBlocks == true ? L.blocksPaceLabel : L.paceLabel)
-            stat(lastRun.averageHeartRate.map { "\($0)" }, lastRun.isBlocks == true ? L.blocksHeartRateLabel : L.heartRateLabel, color: lastRun.heartRateHigh == true ? BrandColors.attention : BrandColors.text)
+            stat(lastRun.averageHeartRate.map { "\($0)" }, lastRun.isBlocks == true ? L.blocksHeartRateLabel : L.heartRateLabel, color: lastRun.heartRateHigh == true ? BrandColors.attentionText : BrandColors.text)
             stat(lastRun.elevationGain.map { String(format: L.climbFormat, Int($0.rounded())) }, L.climbLabel)
         }
     }
@@ -155,7 +155,7 @@ struct LastRunCard: View {
                 }
                 Spacer()
                 if let fade = lastRun.fadeKm {
-                    Text(String(format: L.fadeFormat, fade)).font(.caption2).foregroundStyle(BrandColors.attention)
+                    Text(String(format: L.fadeFormat, fade)).font(.caption2).foregroundStyle(BrandColors.attentionText)
                 }
             }
         }
@@ -209,7 +209,7 @@ struct LastRunCard: View {
             Text(distance ?? "—").frame(width: L.rowDistanceWidth, alignment: .trailing)
             Text(pace.map { WorkoutFormat.clock($0) } ?? "—").frame(width: L.rowPaceWidth, alignment: .trailing)
             Text(heartRate.map { "\($0)" } ?? "—")
-                .foregroundStyle(highlight && lastRun.heartRateHigh == true ? BrandColors.attention : BrandColors.text)
+                .foregroundStyle(highlight && lastRun.heartRateHigh == true ? BrandColors.attentionText : BrandColors.text)
                 .frame(width: L.rowHeartRateWidth, alignment: .trailing)
         }
         .font(.caption.monospacedDigit().weight(highlight ? .semibold : .regular))

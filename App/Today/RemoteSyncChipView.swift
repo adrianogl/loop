@@ -10,7 +10,7 @@ struct RemoteSyncChipView: View {
                 Circle().fill(color).frame(width: 6, height: 6)
                 Text(chip.text)
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(color)
+                    .foregroundStyle(textColor)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
@@ -22,6 +22,13 @@ struct RemoteSyncChipView: View {
     private var color: Color {
         switch chip {
         case .waiting: BrandColors.attention
+        case .failed: BrandColors.danger
+        }
+    }
+
+    private var textColor: Color {
+        switch chip {
+        case .waiting: BrandColors.attentionText
         case .failed: BrandColors.danger
         }
     }

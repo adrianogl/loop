@@ -32,7 +32,7 @@ struct SettingsVersionSection: View {
             Text(label).foregroundStyle(BrandColors.text)
             Spacer()
             Text(value)
-                .foregroundStyle(highlighted ? BrandColors.attention : BrandColors.dim)
+                .foregroundStyle(highlighted ? BrandColors.attentionText : BrandColors.dim)
                 .fontWeight(highlighted ? .semibold : .regular)
                 .multilineTextAlignment(.trailing)
         }

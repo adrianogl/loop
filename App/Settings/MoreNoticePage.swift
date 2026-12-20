@@ -89,7 +89,7 @@ struct MoreNoticePage: View {
             }
             if emailOn || planEmailOn, WeeklyPublishStore().emailUnverified {
                 HStack(spacing: 8) {
-                    Text(WeeklyPublishText.confirmEmail).font(.caption).foregroundStyle(BrandColors.attention)
+                    Text(WeeklyPublishText.confirmEmail).font(.caption).foregroundStyle(BrandColors.attentionText)
                     Spacer(minLength: 6)
                     Button(AccountConstants.resend) { Task { await model.account.resendVerification() } }
                         .font(.caption.weight(.semibold)).buttonStyle(.borderless)

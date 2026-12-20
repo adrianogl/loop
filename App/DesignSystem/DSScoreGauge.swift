@@ -47,7 +47,7 @@ struct DSScoreGauge: View {
     private var textColor: Color {
         if provisional { return BrandColors.neutralText }
         if score < moderate { return BrandColors.rest }
-        if score < hard { return BrandColors.attention }
+        if score < hard { return BrandColors.attentionText }
         return BrandColors.ready
     }
 

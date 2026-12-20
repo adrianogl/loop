@@ -64,7 +64,7 @@ struct InvitesView: View {
         return HStack(spacing: 8) {
             counter("\(overview?.accounts ?? 0)/\(overview?.maxAccounts ?? 0)", C.accounts, tint: BrandColors.text)
             counter("\(overview?.pendingInvites ?? 0)", C.pending, tint: BrandColors.text)
-            counter("\(requests)", requests == 1 ? C.requestOne : C.requestMany, tint: requests > 0 ? BrandColors.attention : BrandColors.text)
+            counter("\(requests)", requests == 1 ? C.requestOne : C.requestMany, tint: requests > 0 ? BrandColors.attentionText : BrandColors.text)
         }
         .redacted(reason: model.snapshot == nil ? .placeholder : [])
     }

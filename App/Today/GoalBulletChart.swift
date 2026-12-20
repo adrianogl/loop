@@ -32,7 +32,7 @@ struct GoalBulletChart: View {
                 }
                 .frame(height: compact ? C.bulletCompactHeight : C.bulletRulerHeight)
                 if showsGap, let gap = GoalBulletLayout.gapText(raceDay: raceDay, goal: goal) {
-                    Text(gap).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.attention)
+                    Text(gap).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.attentionText)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -114,7 +114,7 @@ struct GoalBulletChart: View {
     @ViewBuilder
     private func labels(width: Double, x: (Double) -> Double, todayBelow: Bool) -> some View {
         if todayBelow, let today, let raceDay, WorkoutFormat.clock(today) == WorkoutFormat.clock(raceDay) {
-            valueLabel("\(todayLabel) \(C.bulletAnd) \(raceDayLabel)", WorkoutFormat.clock(raceDay), color: BrandColors.race)
+            valueLabel("\(todayLabel) \(C.bulletAnd) \(raceDayLabel)", WorkoutFormat.clock(raceDay), color: BrandColors.raceText)
                 .position(x: clamp(x(raceDay), width), y: C.bulletBelowY)
         } else if todayBelow {
             let positions = Self.labelPositions(today: today.map(x), raceDay: raceDay.map(x), width: width)
@@ -122,7 +122,7 @@ struct GoalBulletChart: View {
                 valueLabel(todayLabel, WorkoutFormat.clock(today), color: BrandColors.text).position(x: position, y: C.bulletBelowY)
             }
             if let raceDay, let position = positions.raceDay {
-                valueLabel(raceDayLabel, WorkoutFormat.clock(raceDay), color: BrandColors.race).position(x: position, y: C.bulletBelowY)
+                valueLabel(raceDayLabel, WorkoutFormat.clock(raceDay), color: BrandColors.raceText).position(x: position, y: C.bulletBelowY)
             }
         } else {
             if let today {
@@ -130,7 +130,7 @@ struct GoalBulletChart: View {
                     .position(x: clamp(x(today), width), y: C.bulletAboveY)
             }
             if let raceDay {
-                valueLabel(raceDayLabel, WorkoutFormat.clock(raceDay), color: BrandColors.race)
+                valueLabel(raceDayLabel, WorkoutFormat.clock(raceDay), color: BrandColors.raceText)
                     .position(x: clamp(x(raceDay), width), y: C.bulletBelowY)
             }
         }

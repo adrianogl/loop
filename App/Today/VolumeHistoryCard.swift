@@ -162,7 +162,7 @@ struct VolumeHistoryCard: View {
     }
 
     private func percentColor(_ point: VolumePoint) -> Color {
-        (point.ratio ?? 0) >= C.volumePercentGood ? BrandColors.accent : BrandColors.attention
+        (point.ratio ?? 0) >= C.volumePercentGood ? BrandColors.accent : BrandColors.attentionText
     }
 
     private func accessibility(_ series: VolumeSeries) -> String {

@@ -180,7 +180,7 @@ struct StrengthLiveNowCard: View {
             .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(BrandColors.attention)
+        .foregroundStyle(BrandColors.attentionText)
         .disabled(!connected || StrengthLiveModel.shared.pendingCommand != nil)
         .opacity(connected ? 1 : C.pendingOpacity)
     }
@@ -297,11 +297,11 @@ struct StrengthLiveNowCard: View {
 
     private func doneText(_ setRow: LiveStrengthSetRow) -> Text {
         guard let result = setRow.done, let reps = result.reps, let weight = result.weight, weight > 0 else {
-            return Text(setRow.doneText ?? T.none).foregroundStyle(setRow.repsBelow ? BrandColors.attention : BrandColors.text)
+            return Text(setRow.doneText ?? T.none).foregroundStyle(setRow.repsBelow ? BrandColors.attentionText : BrandColors.text)
         }
-        return Text("\(reps)").foregroundStyle(setRow.repsBelow ? BrandColors.attention : BrandColors.text)
+        return Text("\(reps)").foregroundStyle(setRow.repsBelow ? BrandColors.attentionText : BrandColors.text)
             + Text(" × ").foregroundStyle(BrandColors.text)
-            + Text(T.kilograms(weight)).foregroundStyle(setRow.weightChanged ? BrandColors.attention : BrandColors.text)
+            + Text(T.kilograms(weight)).foregroundStyle(setRow.weightChanged ? BrandColors.attentionText : BrandColors.text)
     }
 
     private func row(number: Text, done: Text, plan: Text, last: Text, header: Bool = false) -> some View {
@@ -332,7 +332,7 @@ struct StrengthLiveSkipSheet: View {
                 Text(T.skipAction).font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading).padding(.horizontal, 14)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(BrandColors.attention)
+            .foregroundStyle(BrandColors.attentionText)
             .background(BrandColors.attention.opacity(C.restBoxOpacity), in: .rect(cornerRadius: DSRadius.control))
             Text(T.skipExplanation(remaining: max(rounds - done, 0))).font(.caption).foregroundStyle(BrandColors.dim).padding(.horizontal, 4)
             Button(T.cancel, action: onCancel)
@@ -386,7 +386,7 @@ struct StrengthLiveList: View {
 
     private func row(_ item: LiveStrengthItem) -> some View {
         HStack(spacing: 10) {
-            Text(marker(item)).font(.footnote.bold()).foregroundStyle(markerColor(item)).frame(width: C.markerWidth, alignment: .leading)
+            Text(marker(item)).font(.footnote.bold()).foregroundStyle(markerTextColor(item)).frame(width: C.markerWidth, alignment: .leading)
             editable(item) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(item.exercise.name).font(.subheadline.weight(.semibold))
@@ -406,7 +406,7 @@ struct StrengthLiveList: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(T.supersetHeader(letter, rounds: first.rounds, rest: first.restSeconds))
-                    .font(.caption.weight(.bold)).foregroundStyle(state == .skipped ? BrandColors.attention : BrandColors.strength)
+                    .font(.caption.weight(.bold)).foregroundStyle(state == .skipped ? BrandColors.attentionText : BrandColors.strength)
                 Spacer(minLength: 8)
                 trailing(first, progress: "\(done)/\(first.rounds)")
             }
@@ -472,6 +472,10 @@ struct StrengthLiveList: View {
         case .pending: BrandColors.accent
         }
     }
+
+    private func markerTextColor(_ item: LiveStrengthItem) -> Color {
+        item.state == .skipped ? BrandColors.attentionText : markerColor(item)
+    }
 }
 
 struct StrengthLiveToast: View {
@@ -515,7 +519,7 @@ struct StrengthLiveMomentBand: View {
                         }
                     }
                     .font(.system(size: C.restSize, weight: .heavy, design: .rounded).monospacedDigit())
-                    .foregroundStyle(card.moment == .resting ? BrandColors.fitness : BrandColors.attention)
+                    .foregroundStyle(card.moment == .resting ? BrandColors.fitness : BrandColors.attentionText)
                     .multilineTextAlignment(.trailing)
                     .fixedSize()
                 }

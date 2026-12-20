@@ -20,7 +20,7 @@ struct TrainerGoalLink: View {
                     if let needed = TrainerEngine.requiredThreshold(target: plan.target) {
                         Text(TrainerUpNextText.goalLine(current: plan.paces.threshold, needed: needed))
                             .font(.footnote)
-                            .foregroundStyle(plan.paces.threshold > needed ? BrandColors.attention : BrandColors.accent)
+                            .foregroundStyle(plan.paces.threshold > needed ? BrandColors.attentionText : BrandColors.accent)
                     }
                 }
                 CardLinkChevron()

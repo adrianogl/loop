@@ -39,7 +39,7 @@ struct GarminRaceSuggestionsCard: View {
             Text(event.name).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
             Text(GarminRaceSuggestionBuilder.meta(event)).font(.caption).foregroundStyle(BrandColors.dim)
             if event.courseId == nil {
-                Text(C.noCourse).font(.caption).foregroundStyle(BrandColors.attention)
+                Text(C.noCourse).font(.caption).foregroundStyle(BrandColors.attentionText)
             }
             buttons(primary: C.add, { onAdd(event) }, secondary: C.ignore, { onIgnore(event) })
         }
@@ -49,7 +49,7 @@ struct GarminRaceSuggestionsCard: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(change.raceName).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
             ForEach(change.lines, id: \.self) { line in
-                Text(line).font(.caption).foregroundStyle(BrandColors.attention)
+                Text(line).font(.caption).foregroundStyle(BrandColors.attentionText)
             }
             buttons(primary: C.apply, { onApply(change) }, secondary: C.keep, { onKeep(change) })
         }

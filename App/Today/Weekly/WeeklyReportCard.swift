@@ -109,7 +109,7 @@ struct WeeklyReportCard: View {
                 metric(
                     String(format: isWide ? C.countFormat : C.countShortFormat, quality.done, quality.planned),
                     isWide ? C.qualityLabel : C.qualityShortLabel,
-                    quality.done == quality.planned ? BrandColors.accent : BrandColors.attention
+                    quality.done == quality.planned ? BrandColors.accent : BrandColors.attentionText
                 )
             }
             if let long = report.long {
@@ -147,7 +147,7 @@ struct WeeklyReportCard: View {
         HStack(spacing: 12) {
             Text("\(best.score)")
                 .font(BrandFonts.number(17))
-                .foregroundStyle(ScoreBadge.color(for: best.score))
+                .foregroundStyle(ScoreBadge.textColor(for: best.score))
                 .frame(width: 42, height: 42)
                 .overlay(Circle().strokeBorder(ScoreBadge.color(for: best.score), lineWidth: 3))
             VStack(alignment: .leading, spacing: 1) {
@@ -168,7 +168,7 @@ struct WeeklyReportCard: View {
                 Text("\(race.days)").font(BrandFonts.number(17))
                 Text(race.days == 1 ? C.raceDayUnit : C.raceDaysUnit).font(.caption2.weight(.semibold))
             }
-            .foregroundStyle(BrandColors.race)
+            .foregroundStyle(BrandColors.raceText)
             .frame(width: 42, height: 42)
             .background(BrandColors.race.opacity(0.15), in: .dsInner)
             VStack(alignment: .leading, spacing: 1) {
@@ -191,7 +191,7 @@ struct WeeklyReportCard: View {
     }
 
     private var percentColor: Color {
-        (report.adherence ?? 0) >= TodayConstants.volumePercentGood ? BrandColors.accent : BrandColors.attention
+        (report.adherence ?? 0) >= TodayConstants.volumePercentGood ? BrandColors.accent : BrandColors.attentionText
     }
 
     private var progressLabel: String {

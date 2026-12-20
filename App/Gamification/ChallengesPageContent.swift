@@ -92,6 +92,7 @@ struct ChallengesPageContent: View {
 
     private func row(_ week: PhaseChallengeWeek) -> some View {
         let color = week.isDone ? BrandColors.accent : BrandColors.attention
+        let textColor = week.isDone ? BrandColors.accent : BrandColors.attentionText
         let fill = week.isDone ? BrandColors.accentFill : BrandColors.attention
         return NavigationLink {
             ChallengeDetailView(challenge: week.challenge, weekLabel: TrainerText.weekTitle(index: week.weekIndex, start: week.weekStart))
@@ -108,7 +109,7 @@ struct ChallengesPageContent: View {
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: DSSpacing.s2)
-                Text(week.isDone ? T.challengeDone : T.challengeMissed).font(.caption.weight(.semibold)).foregroundStyle(color)
+                Text(week.isDone ? T.challengeDone : T.challengeMissed).font(.caption.weight(.semibold)).foregroundStyle(textColor)
             }
             .contentShape(Rectangle())
             .accessibilityElement(children: .combine)

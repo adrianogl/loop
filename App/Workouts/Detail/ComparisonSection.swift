@@ -32,7 +32,7 @@ struct ComparisonSection: View {
             if let notice {
                 Text(notice)
                     .font(.footnote)
-                    .foregroundStyle(BrandColors.attention)
+                    .foregroundStyle(BrandColors.attentionText)
                     .padding(.top, 6)
             }
         }
