@@ -15,6 +15,10 @@ struct TrainerReorderView: View {
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
+        content.sensoryFeedback(.selection, trigger: target) { _, new in new != nil }
+    }
+
+    private var content: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s4) {

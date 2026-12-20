@@ -206,6 +206,7 @@ struct TrainerSendSheet: View {
             message = text
             sending = false
             revision += 1
+            app.trainer.pulse(success: result.failed == 0)
         }
     }
 }

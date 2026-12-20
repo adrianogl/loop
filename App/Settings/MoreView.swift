@@ -46,7 +46,7 @@ struct MoreView: View {
                     LoopMoreRow(url: url)
                         .listRowBackground(BrandColors.card)
                 } header: {
-                    sectionHeader(LoopNoticeText.label, first: true)
+                    sectionHeader(LoopNoticeText.label)
                 }
             }
             ForEach(MoreSection.allCases) { section in
@@ -62,7 +62,7 @@ struct MoreView: View {
                         }
                     }
                 } header: {
-                    sectionHeader(section.title, first: model.appUpdate.loopURL == nil && section == MoreSection.allCases.first)
+                    sectionHeader(section.title)
                 }
             }
         }
@@ -72,25 +72,13 @@ struct MoreView: View {
         .background(BrandBackground())
         .task { await model.account.refresh() }
         .task { if !trainer.isLoaded { await trainer.load() } }
-        .navigationTitle(AppSection.more.title)
-        .toolbarTitleDisplayMode(.inline)
-        .toolbar(removing: .title)
-        .toolbarVisibility(sizeClass == .regular ? .automatic : .hidden, for: .navigationBar)
+        .modifier(MoreTitle(regular: sizeClass == .regular))
     }
 
     @ViewBuilder
-    private func sectionHeader(_ title: String, first: Bool) -> some View {
-        if sizeClass != .regular, first {
-            VStack(alignment: .leading, spacing: DSSpacing.sectionTop) {
-                DSScreenHeader(title: AppSection.more.title)
-                    .textCase(nil)
-                DSSectionTitle(title)
-                    .padding(.leading, MoreConstants.sectionHeaderInset)
-            }
-            .listRowInsets(EdgeInsets())
-        } else {
-            DSSectionTitle(title)
-        }
+    private func sectionHeader(_ title: String) -> some View {
+        DSSectionTitle(title)
+            .textCase(nil)
     }
 
     private func isVisible(_ item: MoreItem) -> Bool {

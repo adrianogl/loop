@@ -45,6 +45,18 @@ enum RacesConstants {
     static let emptyList = "Cadastre a próxima prova para ver a previsão e a estratégia."
     static let emptyAction = "Nova prova"
     static let addRace = "Nova prova"
+    static let addMenuLabel = "Nova prova ou meta"
+    static let addSymbol = "plus"
+    static let addRaceSymbol = "flag.checkered"
+    static let addGoalSymbol = "target"
+    static let prText = "recorde pessoal"
+    static let rowVerticalPadding: CGFloat = 12
+    static let listVerticalPadding: CGFloat = 2
+
+    static func rowCaption(_ row: RaceRowData) -> String {
+        let extra = row.isPR ? prText : row.detailText
+        return [row.dateText, extra].compactMap { $0 }.joined(separator: captionSeparator)
+    }
     static let editRace = "Editar"
     static let prBadge = "PR"
     static let noResult = "sem resultado"

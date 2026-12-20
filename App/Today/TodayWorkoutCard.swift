@@ -8,10 +8,29 @@ struct TodayWorkoutCard: View {
     let trainer: TrainerModel
     let pick: TodayWorkoutPick
     var legDay: StrengthLegDay?
+    var zoom: Namespace.ID?
 
     private typealias C = TodayConstants
 
     var body: some View {
+        if let route {
+            NavigationLink(value: route) { card }
+                .buttonStyle(.cardLink)
+                .modifier(TodayZoomSource(namespace: zoom))
+        } else {
+            card
+        }
+    }
+
+    private var route: TodayRoute? {
+        switch pick.today {
+        case .garmin(let plan): .planned(plan.id)
+        case .trainer(let row): .trainerDay(row.id)
+        case nil: nil
+        }
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
             switch pick.today {
@@ -42,10 +61,12 @@ struct TodayWorkoutCard: View {
                 if let estimate = PlanText.estimate(plan, fallback: trainer.easyPaceBand) {
                     Text(estimate).font(.caption).foregroundStyle(BrandColors.dim)
                 }
+                CardLinkChevron()
             case .trainer(let row):
                 if row.run != nil {
                     Text(TrainerText.todayDone).font(.caption).foregroundStyle(BrandColors.accent)
                 }
+                CardLinkChevron()
             case nil:
                 if pick.tomorrow != nil {
                     Text(C.workoutTomorrow).font(.caption).foregroundStyle(BrandColors.dim)
@@ -66,8 +87,6 @@ struct TodayWorkoutCard: View {
         VStack(alignment: .leading, spacing: 10) {
             TodayGarminPlanContent(plan: plan)
             contextBox
-            NavigationLink(value: TodayRoute.planned(plan.id)) { CardLinkFooter(title: CardLinkConstants.workout) }
-                .buttonStyle(.cardLink)
         }
     }
 

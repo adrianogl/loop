@@ -51,6 +51,7 @@ struct ScoreSummaryCard: View {
         }
         .brandCard(framed: framed, fillsHeight: true)
         .onAppear(perform: celebrate)
+        .sensoryFeedback(.success, trigger: rippleTrigger)
     }
 
     @ViewBuilder private var header: some View {

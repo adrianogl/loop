@@ -13,6 +13,10 @@ enum TrainerUpNextText {
         return date
     }
 
+    static func pill(_ day: Day, today: Day) -> String {
+        C.nextPill + C.separator + relativeDay(day, today: today)
+    }
+
     static func relativeDay(_ day: Day, today: Day) -> String {
         if day == today { return C.today }
         if day == today.adding(days: 1) { return C.tomorrow }

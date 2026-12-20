@@ -111,7 +111,7 @@ struct RaceListView: View {
                     SyncStatusPill()
                     if model?.isStale == true { RefreshingLabel() }
                 } trailing: {
-                    DSAddButton(label: RacesConstants.addRace) { showsEditor = true }
+                    addMenu
                 }
                 if let model, model.isLoaded, !app.showsSkeleton {
                     content(model)
@@ -127,7 +127,7 @@ struct RaceListView: View {
         }
         .brandRefreshable { await app.syncNow(.pull) }
         .background(BrandBackground())
-        .toolbarVisibility(isSplit ? .automatic : .hidden, for: .navigationBar)
+        .dsLargeTitle(RacesConstants.title)
     }
 
     private var currentRoute: RaceRoute? {
@@ -216,24 +216,46 @@ struct RaceListView: View {
         let others = model.upcoming.filter { $0.id != model.target?.id }
         if !others.isEmpty {
             DSSectionTitle(RacesConstants.upcomingTitle).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-            ForEach(others) { row in
-                link(.next(row.id)) { RaceRow(row: row) }
-            }
+            rowList(others, route: { .next($0) })
         }
-        HStack(alignment: .firstTextBaseline) {
-            DSSectionTitle(RacesConstants.goalsTitle)
-            Button(GoalsConstants.newGoalPlus) { goalSheet = .new }
-                .buttonStyle(.ds(.text))
-        }
+        DSSectionTitle(RacesConstants.goalsTitle)
         .padding(.top, DSSpacing.sectionTop)
         .padding(.bottom, DSSpacing.sectionBottom)
         GoalsListCard(snapshots: model.goals) { goalSheet = $0 }
         if !model.completed.isEmpty {
             DSSectionTitle(RacesConstants.completedTitle).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-            ForEach(model.completed) { row in
-                link(.completed(row.id)) { RaceRow(row: row) }
+            rowList(model.completed, route: { .completed($0) })
+        }
+    }
+
+    private var addMenu: some View {
+        Menu {
+            Button(RacesConstants.addRace, systemImage: RacesConstants.addRaceSymbol) { showsEditor = true }
+            Button(GoalsConstants.newGoal, systemImage: RacesConstants.addGoalSymbol) { goalSheet = .new }
+        } label: {
+            Image(systemName: RacesConstants.addSymbol)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(BrandColors.onAccent)
+                .frame(width: DSScreenHeaderConstants.addSize, height: DSScreenHeaderConstants.addSize)
+                .background(BrandColors.accentFill, in: Circle())
+        }
+        .accessibilityLabel(RacesConstants.addMenuLabel)
+    }
+
+    private func rowList(_ rows: [RaceRowData], route: @escaping (UUID) -> RaceRoute) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                if index > 0 {
+                    Rectangle().fill(BrandColors.line).frame(height: 1)
+                }
+                link(route(row.id)) { RaceRow(row: row) }
             }
         }
+        .padding(.horizontal, BrandConstants.cardPadding)
+        .padding(.vertical, RacesConstants.listVerticalPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColors.card, in: RoundedRectangle(cornerRadius: BrandConstants.cardCornerRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: BrandConstants.cardCornerRadius, style: .continuous).strokeBorder(BrandColors.cardBorder, lineWidth: 1))
     }
 
     private func openDebugRaceIfNeeded(_ model: RaceListModel) {
@@ -258,42 +280,26 @@ private struct RaceRow: View {
     let row: RaceRowData
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            summary
-            CardLinkFooter(title: CardLinkConstants.race)
-        }
-        .brandCard()
-        .contentShape(Rectangle())
-    }
-
-    private var summary: some View {
         HStack(alignment: .center, spacing: 12) {
-            Text(row.priority)
-                .font(BrandFonts.number(20))
-                .foregroundStyle(row.isUpcoming ? BrandColors.race : BrandColors.dim)
-                .frame(width: 34, height: 34)
-                .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(row.dateText).font(.caption).foregroundStyle(BrandColors.dim)
-                HStack(spacing: 6) {
-                    Text(row.name).font(.headline).foregroundStyle(BrandColors.text).lineLimit(2)
-                    if row.isPR {
-                        DSChip(text: RacesConstants.prBadge, tone: .accent, style: .solid)
-                    }
-                }
-                if let detail = row.detailText {
-                    Text(detail)
-                        .font(.caption)
-                        .foregroundStyle(row.isUpcoming ? BrandColors.race : BrandColors.dim)
-                }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(row.name).font(.headline).foregroundStyle(BrandColors.text).lineLimit(1)
+                Text(RacesConstants.rowCaption(row))
+                    .font(.subheadline)
+                    .foregroundStyle(row.isUpcoming ? BrandColors.race : BrandColors.dim)
+                    .lineLimit(1)
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {
-                Text(row.distanceText).font(BrandFonts.number(22)).foregroundStyle(BrandColors.text).fixedSize()
                 if let result = row.resultText {
-                    Text(result).font(BrandFonts.number(15)).foregroundStyle(BrandColors.dim).fixedSize()
+                    Text(result).font(BrandFonts.number(17)).foregroundStyle(BrandColors.text).fixedSize()
+                    Text(row.distanceText).font(.caption).foregroundStyle(BrandColors.dim).fixedSize()
+                } else {
+                    Text(row.distanceText).font(BrandFonts.number(17)).foregroundStyle(BrandColors.text).fixedSize()
                 }
             }
+            CardLinkChevron()
         }
+        .padding(.vertical, RacesConstants.rowVerticalPadding)
+        .contentShape(Rectangle())
     }
 }

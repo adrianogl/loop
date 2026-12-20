@@ -20,6 +20,8 @@ import LoopCore
     private(set) var isLoaded = false
     private(set) var isWorking = false
     var isSendingToGarmin = false
+    private(set) var successPulse = 0
+    private(set) var failurePulse = 0
     private(set) var isAdjusting = false
     private(set) var saveFailed = false
     private(set) var externalWorkouts: [TrainerExternalWorkout] = []
@@ -485,6 +487,10 @@ import LoopCore
         TrainerEngine.easyPaceBand(plan: plan, history: history, today: currentDay)
     }
 
+    func pulse(success: Bool) {
+        if success { successPulse += 1 } else { failurePulse += 1 }
+    }
+
     func timeEstimate(_ workout: TrainerWorkout, run: TrainerRun?) -> RunTimeRange? {
         guard run == nil, workout.day >= currentDay else { return nil }
         return TrainerEngine.timeEstimate(workout, fallback: easyPaceBand)
@@ -726,6 +732,7 @@ import LoopCore
         recordPlanChange(from: plan, kind: .adjustPlan)
         markSeen()
         let created = adjusted.versions.filter { $0.number > plan.versions.last?.number ?? 0 }
+        pulse(success: !saveFailed)
         await notifyChanges(from: plan, versions: created)
         return adjusted.versions.last
     }
@@ -770,7 +777,10 @@ import LoopCore
         defer { isWorking = false }
         history = await loadHistory()
         persist(TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: .edited(edit)))
-        if announces { recordPlanChange(from: current, kind: .manualEdit) }
+        if announces {
+            recordPlanChange(from: current, kind: .manualEdit)
+            pulse(success: !saveFailed)
+        }
         markSeen()
     }
 
@@ -812,6 +822,7 @@ import LoopCore
         guard current != plan else { return }
         persist(current)
         recordPlanChange(from: before, kind: kind)
+        pulse(success: !saveFailed)
         markSeen()
     }
 
@@ -821,6 +832,7 @@ import LoopCore
         guard next != current else { return }
         persist(next)
         recordPlanChange(from: current, kind: .postponeLong)
+        pulse(success: !saveFailed)
         markSeen()
     }
 
@@ -850,6 +862,7 @@ import LoopCore
               let created = next.versions.last else { return }
         persist(next)
         recordPlanChange(from: current, kind: .adjustPlan)
+        pulse(success: !saveFailed)
         await notifyChanges(from: current, versions: [created])
         markSeen()
     }
@@ -860,6 +873,7 @@ import LoopCore
         guard next != current else { return }
         persist(next)
         recordPlanChange(from: current, kind: .adjustPlan)
+        pulse(success: !saveFailed)
         markSeen()
     }
 
@@ -869,6 +883,7 @@ import LoopCore
             if next != current {
                 persist(next)
                 recordPlanChange(from: current, kind: .adjustPlan)
+                pulse(success: !saveFailed)
                 markSeen()
             }
         }
