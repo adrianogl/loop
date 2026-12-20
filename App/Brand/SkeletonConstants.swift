@@ -11,7 +11,6 @@ enum SkeletonConstants {
     static let todayWorkoutHeight: CGFloat = 150
     static let weekHeight: CGFloat = 150
     static let lastRunHeight: CGFloat = 110
-    static let outlookHeight: CGFloat = 190
     static let overallHeight: CGFloat = 150
     static let metricsHeight: CGFloat = 190
     static let workoutRowHeight: CGFloat = 72

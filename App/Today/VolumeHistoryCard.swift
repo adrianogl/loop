@@ -19,7 +19,7 @@ struct VolumeHistoryCard: View {
                 .accessibilityLabel(accessibility(series))
             footer(series)
         }
-        .brandCard(fillsHeight: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var legend: some View {

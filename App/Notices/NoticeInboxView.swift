@@ -4,6 +4,7 @@ struct NoticeInboxView: View {
     private typealias C = NoticeInboxViewConstants
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(AppModel.self) private var app: AppModel?
     let inbox: NoticeInboxModel
     var live = NoticeLiveItems()
@@ -51,6 +52,7 @@ struct NoticeInboxView: View {
             switch entry.id {
             case C.liveUpdateId: app?.appUpdate.dismiss()
             case C.liveInstalledId: app?.installNotice.dismiss()
+            case C.liveLoopId: app?.loopNotice.dismiss()
             default: break
             }
         }
@@ -95,6 +97,11 @@ struct NoticeInboxView: View {
 
     private func open(_ entry: NoticeEntry) {
         dismiss()
+        if entry.id == C.liveLoopId, let url = URL(string: entry.link) {
+            app?.loopNotice.dismiss()
+            openURL(url)
+            return
+        }
         switch entry.id {
         case C.liveUpdateId: app?.appUpdate.dismiss()
         case C.liveInstalledId: app?.installNotice.dismiss()

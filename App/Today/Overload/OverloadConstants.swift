@@ -1,4 +1,5 @@
 enum OverloadConstants {
+    static let flaggedPrefix = "✕ "
     static let recentDays = 3
     static let baselineDays = 28
     static let restingMargin = 4

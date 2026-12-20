@@ -15,7 +15,7 @@ struct HeartRateChart: View {
                         yStart: .value("de", band.low),
                         yEnd: .value("até", band.high)
                     )
-                    .foregroundStyle(BrandColors.zone(band.zone).opacity(WorkoutDetailConstants.zoneBandOpacity))
+                    .foregroundStyle(BrandColors.zoneShade(band.zone).opacity(WorkoutDetailConstants.zoneBandOpacity))
                 }
                 ForEach(Array(spans.enumerated()), id: \.offset) { _, span in
                     RectangleMark(
@@ -34,6 +34,7 @@ struct HeartRateChart: View {
                     .interpolationMethod(.monotone)
                 }
             }
+            .chartBackground { proxy in stripedBand(proxy, domain: domain) }
             .chartYScale(domain: domain)
             .chartXScale(domain: xDomain)
             .chartXAxis {
@@ -59,7 +60,7 @@ struct HeartRateChart: View {
                 legend(domain)
             }
         }
-        .brandCard()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var yDomain: ClosedRange<Double> {
@@ -84,12 +85,37 @@ struct HeartRateChart: View {
         }
     }
 
+    @ViewBuilder
+    private func swatch(_ zone: Int) -> some View {
+        if BrandColors.zoneStriped(zone) {
+            RoundedRectangle(cornerRadius: 2).dsStriped(BrandColors.zoneShade(zone), stripe: BrandColors.intensityStripe)
+        } else {
+            RoundedRectangle(cornerRadius: 2).fill(BrandColors.zoneShade(zone))
+        }
+    }
+
+    private func stripedBand(_ proxy: ChartProxy, domain: ClosedRange<Double>) -> some View {
+        GeometryReader { geometry in
+            if let band = visibleBands(in: domain).first(where: { BrandColors.zoneStriped($0.zone) }),
+               let anchor = proxy.plotFrame,
+               let top = proxy.position(forY: band.high),
+               let bottom = proxy.position(forY: band.low) {
+                let plot = geometry[anchor]
+                DSStripes()
+                    .stroke(BrandColors.intensityStripe, lineWidth: DSStripesConstants.lineWidth)
+                    .opacity(WorkoutDetailConstants.zoneStripeOpacity)
+                    .frame(width: plot.width, height: max(0, bottom - top))
+                    .clipped()
+                    .offset(x: plot.minX, y: plot.minY + top)
+            }
+        }
+    }
+
     private func legend(_ domain: ClosedRange<Double>) -> some View {
         HStack(spacing: 12) {
             ForEach(visibleBands(in: domain), id: \.zone) { band in
                 HStack(spacing: 4) {
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(BrandColors.zone(band.zone))
+                    swatch(band.zone)
                         .frame(width: 8, height: 8)
                     Text("Z\(band.zone)")
                 }

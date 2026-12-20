@@ -24,24 +24,3 @@ enum StrengthLegAdvice {
         }
     }
 }
-
-struct StrengthLegFactorRow: View {
-    let leg: StrengthLegDay
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Text("F")
-                .font(.footnote.weight(.heavy))
-                .foregroundStyle(BrandColors.strength)
-                .frame(width: 28, height: 28)
-                .background(BrandColors.strength.opacity(0.16), in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(StrengthText.legFactorTitle).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.text)
-                Text(StrengthText.legFactorDetail(leg)).font(.caption).foregroundStyle(BrandColors.dim)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(9)
-        .overlay(ConcentricRectangle.dsInner.stroke(BrandColors.line, lineWidth: 1))
-    }
-}

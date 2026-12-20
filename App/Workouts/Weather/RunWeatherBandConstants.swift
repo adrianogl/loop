@@ -15,7 +15,6 @@ enum RunWeatherBandConstants {
     static let compass = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"]
     static let compassSector = 45.0
     static let symbol = "thermometer.medium"
-    static let headerBottomSpacing = 12.0
     static let captionLabel = "clima"
     static let muggyOpeningFormat = "Dia abafado (orvalho %d °C)"
     static let dewOpeningFormat = "Orvalho %d °C"

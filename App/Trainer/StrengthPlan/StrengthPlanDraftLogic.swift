@@ -80,17 +80,6 @@ enum StrengthPlanDraftLogic {
         )
     }
 
-    static func cardSummary(_ plan: StrengthPlan, done: Int, today: Day) -> StrengthPlanCardSummary {
-        let planned = plan.plannedCount()
-        return StrengthPlanCardSummary(
-            label: StrengthPlanText.cardLabel, builder: StrengthPlanText.builderName(plan.builder), title: StrengthPlanText.cardTitle(plan),
-            period: StrengthPlanText.cardPeriod(plan), share: planned == 0 ? 0 : Double(done) / Double(planned),
-            progress: today < plan.start
-                ? StrengthPlanText.startsOn(plan.start)
-                : StrengthPlanText.progress(week: plan.week(on: today), weeks: plan.totalWeeks, done: done, planned: planned)
-        )
-    }
-
     static func mfitDayCard(title: String, exercises: Int, sets: Int) -> StrengthDayCardModel {
         StrengthDayCardModel(
             source: .mfit, isClaude: false, minutes: nil, title: title,
@@ -115,8 +104,4 @@ enum StrengthPlanDraftLogic {
         )
     }
 
-    static func mfitSummary(_ sessions: [TrainerStrengthSession], ended: Bool) -> StrengthMFITSummary? {
-        guard !sessions.isEmpty else { return nil }
-        return StrengthMFITSummary(title: StrengthPlanText.mfitTitle(sessions), subtitle: StrengthPlanText.mfitSubtitle(sessions, ended: ended))
-    }
 }

@@ -82,6 +82,10 @@ struct TrainerDayView: View {
             }
             .brandCard()
         }
+        if row.run == nil, let gel = app.trainer.gelPlan(workout, run: row.run) {
+            section(GelPlanText.sectionTitle(gel))
+            GelSection(plan: gel).brandCard()
+        }
         section(TrainerText.whyTitle)
         VStack(alignment: .leading, spacing: 8) {
             Text(workout.rationale).font(.footnote).foregroundStyle(BrandColors.text)

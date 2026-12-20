@@ -104,20 +104,3 @@ struct DSDelta: View {
         }
     }
 }
-
-struct DSTrendPill: View {
-    let trend: DSTrend
-
-    var body: some View {
-        HStack(spacing: DSStatConstants.deltaIconSpacing) {
-            Image(systemName: DSDelta.symbol(trend)).imageScale(.small).accessibilityHidden(true)
-            Text(DSDelta.word(trend))
-        }
-        .font(.caption.weight(.bold))
-        .foregroundStyle(DSDelta.textColor(trend))
-        .padding(.horizontal, DSStatConstants.pillHorizontalPadding)
-        .padding(.vertical, DSStatConstants.pillVerticalPadding)
-        .background(DSDelta.color(trend).opacity(DSStatConstants.pillFillOpacity), in: Capsule())
-        .fixedSize()
-    }
-}

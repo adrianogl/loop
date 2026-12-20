@@ -118,13 +118,14 @@ struct PlannedWorkoutDetailView: View {
         case .previous: C.previous
         case .attention: C.attention
         case .planB: C.planB
+        case .gel: gel.map(GelPlanText.sectionTitle) ?? ""
         case .carry: C.carry
         case .race: C.race
         }
     }
 
     private enum Card {
-        case how, why, reps, expect, previous, attention, planB, carry, race
+        case how, why, reps, expect, previous, attention, planB, gel, carry, race
     }
 
     private func cards(_ briefing: PlannedBriefing) -> [Card] {
@@ -135,6 +136,7 @@ struct PlannedWorkoutDetailView: View {
         if !briefing.expectations.isEmpty { cards.append(.expect) }
         cards.append(.planB)
         if !briefing.previous.isEmpty { cards.append(.previous) }
+        if gel != nil { cards.append(.gel) }
         cards.append(.carry)
         if briefing.raceNote != nil { cards.append(.race) }
         return cards
@@ -155,6 +157,7 @@ struct PlannedWorkoutDetailView: View {
         case .previous: previousCard(briefing)
         case .attention: listCard(briefing.attention)
         case .planB: listCard(briefing.planB)
+        case .gel: gelCard
         case .carry: carryCard(briefing.carry)
         case .race: textCard(briefing.raceNote ?? "")
         }
@@ -298,6 +301,17 @@ struct PlannedWorkoutDetailView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .brandCard()
     }
+
+    @ViewBuilder
+    private var gelCard: some View {
+        if let gel {
+            GelSection(plan: gel)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .brandCard()
+        }
+    }
+
+    private var gel: GelPlan? { app.trainer.gelPlan(plan) }
 
     private func carryCard(_ items: [String]) -> some View {
         VStack(alignment: .leading, spacing: 8) {

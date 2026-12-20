@@ -5,44 +5,37 @@ struct LastRunCompactCard: View {
     let lastRun: LastRunSummary
     var plannedKm: Double?
 
-    private typealias C = TodayConstants
     private typealias L = LastRunConstants
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                DSCardLabel(C.lastRunTitle)
-                Spacer()
-                Text(lastRun.dateText).font(.caption).foregroundStyle(BrandColors.dim)
-            }
-            HStack(alignment: .center, spacing: 12) {
+        NavigationLink(value: TodayRoute.lastRun) {
+            HStack(alignment: .center, spacing: DSSpacing.s4) {
                 if lastRun.scorePending {
                     ScoreLoadingBadge()
                 } else if let score = lastRun.score {
-                    ScoreBadge(value: score, size: ScoreConstants.cardBadgeSize)
+                    Text("\(score)")
+                        .font(BrandFonts.number(L.compactScoreSize))
+                        .foregroundStyle(ScoreBadge.textColor(for: score))
+                        .accessibilityLabel("\(ScoreConstants.badgeCaption) \(score)")
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(LastRunBuilder.compactTitle(lastRun))
-                        .font(.headline)
+                    Text(LastRunBuilder.compactTitle(lastRun) + L.compactDateSeparator + lastRun.dateText)
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(BrandColors.text)
                         .lineLimit(1)
-                    Text(LastRunBuilder.compactLine(lastRun, plannedKm: plannedKm))
-                        .font(.caption)
+                    Text(lastRun.reading ?? lastRun.evolution ?? LastRunBuilder.compactLine(lastRun, plannedKm: plannedKm))
+                        .font(.footnote)
                         .foregroundStyle(lastRun.heartRateHigh == true ? BrandColors.attentionText : BrandColors.dim)
+                        .lineLimit(L.compactReadingLines)
+                        .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
+                CardLinkChevron()
             }
-            if let reading = lastRun.reading ?? lastRun.evolution {
-                Text(reading)
-                    .font(.footnote)
-                    .foregroundStyle(BrandColors.text)
-                    .lineLimit(L.compactReadingLines)
-            }
-            NavigationLink(value: TodayRoute.lastRun) { CardLinkFooter(title: CardLinkConstants.analysis) }
-                .buttonStyle(.cardLink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .brandCard()
+            .perfectScoreCard(score: lastRun.score, activityId: lastRun.activityId)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
-        .perfectScoreCard(score: lastRun.score, activityId: lastRun.activityId)
+        .buttonStyle(.cardLink)
     }
 }

@@ -66,7 +66,7 @@ struct AccentThemePreview: View {
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 DSCardLabel(C.previewReadiness)
                 HStack(spacing: DSSpacing.s3) {
-                    DSScoreGauge(score: C.previewScore, size: 76)
+                    DSTrackOval(state: .score(C.previewScore), width: DSTrackOvalConstants.compactWidth)
                     Text(C.previewVerdict).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
                 }
                 CardLinkFooter(title: CardLinkConstants.details)

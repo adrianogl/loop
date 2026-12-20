@@ -8,8 +8,7 @@ struct ZonesBar: View {
             GeometryReader { proxy in
                 HStack(spacing: 2) {
                     ForEach(shares.filter { $0.share > 0 }, id: \.zone) { item in
-                        Rectangle()
-                            .fill(BrandColors.zone(item.zone))
+                        ZoneShadeBar(zone: item.zone)
                             .frame(width: max(0, proxy.size.width * item.share - 2))
                     }
                 }
@@ -20,9 +19,9 @@ struct ZonesBar: View {
                 ForEach(shares, id: \.zone) { item in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 4) {
-                            Circle()
-                                .fill(BrandColors.zone(item.zone))
+                            ZoneShadeBar(zone: item.zone)
                                 .frame(width: 6, height: 6)
+                                .clipShape(Circle())
                             Text("Z\(item.zone)")
                                 .font(.caption2)
                                 .foregroundStyle(BrandColors.dim)
@@ -39,7 +38,7 @@ struct ZonesBar: View {
                 .font(.caption2)
                 .foregroundStyle(BrandColors.dim)
         }
-        .brandCard()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func minutes(_ item: ZoneShare) -> String {

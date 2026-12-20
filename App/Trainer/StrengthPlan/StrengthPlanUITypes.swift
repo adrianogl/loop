@@ -22,23 +22,9 @@ struct StrengthPlanDraft: Equatable {
     var isNew: Bool
 }
 
-struct StrengthPlanCardSummary: Equatable {
-    let label: String
-    let builder: String
-    let title: String
-    let period: String
-    let share: Double
-    let progress: String
-}
-
 struct StrengthPlanEndedSummary: Equatable {
     let title: String
     let body: String
-}
-
-struct StrengthMFITSummary: Equatable {
-    let title: String
-    let subtitle: String
 }
 
 enum StrengthPlanFormRequest: Identifiable, Equatable {

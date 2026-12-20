@@ -148,7 +148,7 @@ import WorkoutAnalysis
         #expect(briefing.attention.map(\.title).contains("Queda de ritmo no fim"))
         #expect(briefing.planB.first?.detail == "Faça 14 km em Z2, a 5:10/km.")
         #expect(briefing.raceNote?.contains("fica cumprido") == true)
-        #expect(briefing.carry.contains { $0.hasPrefix("1 gel") })
+        #expect(!briefing.carry.contains { $0.contains("gel") })
         #expect(briefing.watchTip == "FC até 162 · gel no km 9")
     }
 

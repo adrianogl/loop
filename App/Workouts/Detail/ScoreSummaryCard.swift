@@ -3,79 +3,47 @@ import SwiftUI
 struct ScoreSummaryCard: View {
     let value: Int
     let rows: [ScoreRowData]
-    var activityId: Int64?
-    var perfectLine: String?
-    var framed = true
     var showsLabel = true
-    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    var body: some View {
+        DSLaneGroup(title: showsLabel ? String(format: ScoreConstants.groupTitleFormat, value) : nil) {
+            ForEach(rows) { row in
+                if row.isIncluded {
+                    DSLane(title: row.name, detail: row.reasonText, value: row.pointsText ?? "", color: row.points < row.maximum ? BrandColors.text : BrandColors.ready)
+                } else {
+                    DSLane(title: row.name, detail: row.reasonText, dimmed: true)
+                }
+            }
+        }
+    }
+}
+
+struct WorkoutScoreOval: View {
+    let score: Int
+    var activityId: Int64?
+    var width = DSTrackOvalConstants.regularWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progress = 1.0
     @State private var rippleTrigger = 0
 
-    private typealias C = WorkoutDetailConstants
-
-    private var isPerfect: Bool { value >= ScoreConstants.perfectScore }
-    private var gaugeSize: Double { sizeClass == .regular ? C.scoreGaugeSize : C.compactScoreGaugeSize }
+    private var isPerfect: Bool { score >= ScoreConstants.perfectScore }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            header
-            HStack(alignment: .center, spacing: 18) {
-                AnimatedScoreGauge(score: value, progress: progress, size: gaugeSize)
-                    .background {
-                        if isPerfect {
-                            ripple(delay: 0)
-                            ripple(delay: ScoreConstants.rippleSecondDelay)
-                        }
-                    }
-                VStack(spacing: 10) {
-                    ForEach(rows.filter(\.isIncluded)) { row in
-                        HStack(spacing: 10) {
-                            Text(row.name)
-                                .font(.footnote)
-                                .foregroundStyle(BrandColors.dim)
-                                .frame(width: C.scorePartNameWidth, alignment: .leading)
-                            DSProgressBar(value: row.points / row.maximum, color: color(row), height: C.scorePartBarHeight)
-                            Text(row.pointsText ?? "")
-                                .font(BrandFonts.number(14))
-                                .foregroundStyle(BrandColors.text)
-                                .fixedSize()
-                        }
-                    }
+        AnimatedScoreGauge(score: score, progress: progress, size: width)
+            .background {
+                if isPerfect {
+                    ripple(delay: 0)
+                    ripple(delay: ScoreConstants.rippleSecondDelay)
                 }
             }
-            let reasons = rows.compactMap { row in row.reasonText.map { (text: $0, full: row.points >= row.maximum) } }
-            if !reasons.isEmpty {
-                FlowChips(items: reasons.map { ($0.text, $0.full ? DSTone.accent : DSTone.attention) })
-            }
-        }
-        .brandCard(framed: framed, fillsHeight: true)
-        .onAppear(perform: celebrate)
-        .sensoryFeedback(.success, trigger: rippleTrigger)
-    }
-
-    @ViewBuilder private var header: some View {
-        if isPerfect {
-            VStack(alignment: .leading, spacing: 4) {
-                Label(ScoreConstants.perfectTitle, systemImage: ScoreConstants.perfectSymbol)
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(BrandColors.accent)
-                if let perfectLine {
-                    Text(perfectLine)
-                        .font(.footnote)
-                        .foregroundStyle(BrandColors.dim)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        } else if showsLabel {
-            DSCardLabel(ScoreConstants.breakdownTitle)
-        }
+            .onAppear(perform: celebrate)
+            .sensoryFeedback(.success, trigger: rippleTrigger)
     }
 
     private func ripple(delay: Double) -> some View {
-        Circle()
-            .strokeBorder(BrandColors.accentFill, lineWidth: ScoreConstants.rippleLineWidth)
-            .frame(width: gaugeSize, height: gaugeSize)
+        DSTrackOvalShape()
+            .stroke(BrandColors.accentFill, lineWidth: ScoreConstants.rippleLineWidth)
+            .frame(width: width, height: width * DSTrackOvalConstants.heightRatio)
             .keyframeAnimator(initialValue: RippleFrame(), trigger: rippleTrigger) { content, frame in
                 content.scaleEffect(frame.scale).opacity(frame.opacity)
             } keyframes: { _ in
@@ -86,7 +54,7 @@ struct ScoreSummaryCard: View {
                 }
                 KeyframeTrack(\.scale) {
                     LinearKeyframe(1, duration: ScoreConstants.fillDuration + delay)
-                    LinearKeyframe(ScoreConstants.rippleScale, duration: ScoreConstants.rippleDuration, timingCurve: .easeOut)
+                    LinearKeyframe(ScoreConstants.rippleOvalScale, duration: ScoreConstants.rippleDuration, timingCurve: .easeOut)
                 }
             }
             .allowsHitTesting(false)
@@ -99,26 +67,5 @@ struct ScoreSummaryCard: View {
             progress = 1
         }
         if isPerfect { rippleTrigger += 1 }
-    }
-
-    private func color(_ row: ScoreRowData) -> Color {
-        row.points < row.maximum ? BrandColors.attention : BrandColors.accentFill
-    }
-}
-
-struct FlowChips: View {
-    let items: [(String, DSTone)]
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) { chips }
-            VStack(alignment: .leading, spacing: 6) { chips }
-        }
-    }
-
-    private var chips: some View {
-        ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-            DSChip(text: item.0, tone: item.1)
-        }
     }
 }

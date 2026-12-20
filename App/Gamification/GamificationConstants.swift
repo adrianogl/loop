@@ -3,11 +3,8 @@ import Insights
 
 enum GamificationConstants {
     static let titleSize: CGFloat = 26
-    static let ringTextSize: CGFloat = 18
-    static let partValueSize: CGFloat = 17
     static let badgeSymbolSize: CGFloat = 15
     static let fallbackSymbol = "seal"
-    static let fullScore = 100.0
     static let tickDoneMark = "✓\u{00A0}"
     static let tickFailedMark = "✕\u{00A0}"
     static let compactSeparator = " · "
@@ -34,17 +31,10 @@ enum GamificationConstants {
     static let noticeLink = "loop://evolucao"
     static let noticeRecentDays = 3
     static let idSeparator = "|"
-    static let lapsShown = 8
-    static let lapWidth: CGFloat = 26
-    static let lapHeight: CGFloat = 18
-    static let lapLine: CGFloat = 3
-    static let lapSpacing: CGFloat = 5
-    static let ringSize: CGFloat = 64
     static let ringLine: CGFloat = 7
     static let barsHeight: CGFloat = 44
     static let barSpacing: CGFloat = 5
     static let barRadius: CGFloat = 4
-    static let barMinimumShare = 0.08
     static let tickHeight: CGFloat = 30
     static let tickSpacing: CGFloat = 6
     static let tickFillOpacity = 0.16
@@ -55,8 +45,6 @@ enum GamificationConstants {
     static let badgeLine: CGFloat = 5
     static let badgeFillOpacity = 0.12
     static let progressHeight: CGFloat = 8
-    static let partsColumns = 2
-    static let partsSpacing: CGFloat = 8
     static let secondsPerHour = 3_600
     static let secondsPerMinute = 60
     static let volumeShare = 0.8

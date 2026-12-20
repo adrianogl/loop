@@ -62,20 +62,3 @@ extension DSScreenHeader where Status == EmptyView, Trailing == EmptyView {
         self.init(title: title, subtitle: subtitle, status: { EmptyView() }, trailing: { EmptyView() })
     }
 }
-
-struct DSAddButton: View {
-    let label: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: "plus")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(BrandColors.onAccent)
-                .frame(width: DSScreenHeaderConstants.addSize, height: DSScreenHeaderConstants.addSize)
-                .background(BrandColors.accentFill, in: Circle())
-        }
-        .buttonStyle(.cardLink)
-        .accessibilityLabel(label)
-    }
-}

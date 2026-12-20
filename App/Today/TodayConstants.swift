@@ -9,7 +9,6 @@ enum TodayConstants {
     static let logger = Logger(subsystem: "loop", category: "Today")
     static let moderateThreshold = 40
     static let hardThreshold = 70
-    static let fitnessHistoryDays = 60
     static let predictionHistoryDays = 120
     static let endAnchor = "hoje-fim"
     static let comparisonWindowDays = 90.0
@@ -41,6 +40,21 @@ enum TodayConstants {
     static let storeErrorTitle = "Não abriu o banco local"
     static let storeErrorFormat = "O app está usando memória: %@"
     static let readinessTitle = "Prontidão"
+    static let readinessLink = "Ver prontidão"
+    static let goalTitle = "Meta"
+    static let goalTargetFormat = "→ %@"
+    static let goalBigSize: Double = 44
+    static let goalTargetSize: Double = 24
+    static let goalBarHeight: Double = 5
+    static let phaseTitle = "Esta fase"
+    static let streakLane = "Sequência no plano"
+    static let streakValueFormat = "%d sem"
+    static let tomorrowTitle = "Amanhã"
+    static let todayBlockTitle = "Hoje"
+    static let headlineTopSpacing: Double = 6
+    static let blockSpacing: Double = 22
+    static let warningLineFormat = "! %@"
+    static let warningTitleFormat = "! %@. %@"
     static let readinessEmpty = "Sem dados de recuperação de hoje."
     static let readinessFromYesterday = "De ontem · a de hoje sai quando você acordar"
     static let readinessMissingNight = "Sem dados desta noite"
@@ -66,13 +80,16 @@ enum TodayConstants {
         .moderate: "Treino moderado",
         .rest: "Dia de descanso",
     ]
-    static let rulerRest = "descanso"
-    static let rulerModerate = "moderado"
-    static let rulerHard = "forte"
-
-    static let fitnessNow = "hoje"
-    static let fitnessPeak = "pico"
-    static let fitnessEmpty = "Ainda sem treinos com carga para calcular o fitness."
+    static let rulerRestRange = "descanso 0–39"
+    static let rulerModerateRange = "moderado 40–69"
+    static let rulerHardRange = "forte 70+"
+    static let rulerHeight: Double = 6
+    static let rulerGap: Double = 2
+    static let rulerMarkerWidth: Double = 4
+    static let rulerMarkerHeight: Double = 16
+    static let detailFactorsGroup = "Fatores · hoje × seu normal"
+    static let stressLane = "Stress do dia · só contexto"
+    static let previewRulerNote = "A régua de faixas só aparece com a nota final."
 
     static let predictionTitle = "Previsão"
     static let predictionToday = "Hoje"
@@ -86,21 +103,12 @@ enum TodayConstants {
     static let goalBeaten = "A previsão já está abaixo da meta."
     static let goalUnreachable = "Na tendência atual, a meta não é alcançada."
 
-    static let predictionsTitle = "Previsões"
     static let lastRunTitle = "Último treino"
     static let strengthTodayTitle = "Força de hoje"
-    static let outlookInDaysFormat = "em %d dias"
-    static let outlookInOneDay = "amanhã"
-    static let outlookSameDistanceMeters = 300.0
-    static let racesDeepLink = "loop://provas"
     static let lastRunNoComparison = "Sem treinos parecidos para comparar."
     static let lastRunDistance = "distância"
     static let lastRunPace = "pace"
     static let lastRunHeartRate = "FC média"
-    static let fitnessLegendFitness = "fitness"
-    static let fitnessLegendForm = "forma"
-    static let fitnessLegendProjection = "tracejado: projeção"
-    static let fitnessLegendRace = "prova"
     static let legendSwatchWidth: Double = 14
     static let legendSwatchHeight: Double = 3
 
@@ -112,10 +120,6 @@ enum TodayConstants {
     static let detailExplanationCollapse = "Ocultar a conta"
     static let detailExpandSymbol = "chevron.down"
     static let detailExpandRotation: Double = 180
-    static let detailScoreTitle = "Nota de hoje"
-    static let detailHRVLabel = "HRV (ms)"
-    static let detailSleepLabel = "sono"
-    static let detailFactorsTitle = "Fatores de hoje"
     static let detailRecoveryTitle = "Recuperação"
     static let detailNormalLabel = "seu normal (30 dias)"
     static let detailWeekLabel = "média 7 dias"
@@ -137,18 +141,9 @@ enum TodayConstants {
 
     static let rowSpacing: Double = 12
     static let twoColumnMinWidth: Double = 600
-    static let heroGaugeSize: Double = 150
-    static let compactGaugeSize: Double = 112
-    static let placeholderScore = "–"
-    static let placeholderDash: [CGFloat] = [2, 14]
-    static let driverNameWidth: Double = 112
-    static let driverValueWidth: Double = 44
-    static let driverArrowValueWidth: Double = 58
     static let driverArrowSize: Double = 9
     static let driverUpSymbol = "arrowtriangle.up.fill"
     static let driverDownSymbol = "arrowtriangle.down.fill"
-    static let driverBarHeight: Double = 8
-    static let driverScaleMinimum = 10.0
     static let driverDown = "puxa para baixo"
     static let driverUp = "puxa para cima"
     static let stressContextFormat = "Stress do dia %d · só contexto, não entra na nota"
@@ -199,19 +194,9 @@ enum TodayConstants {
     static let adherenceGood = 0.95
     static let adherenceFormat = "%d%%"
     static let volumeWeekFormat = "d MMM"
-    static let blockLabelTopInset: Double = 20
-    static let blockLabelBottomInset: Double = 4
-    static let blockNow = "Como estou"
-    static let blockToday = "O que faço hoje"
-    static let blockWeek = "Como vai a semana"
-    static let blockOutlook = "Onde vou chegar"
     static let outlookPredictionLabels = ["5 km", "10 km", "21,1 km", "42,2 km"]
-    static let outlookRaceFormat = "Prova-alvo · %@"
     static let outlookGoalTodayFormat = "hoje %@"
     static let outlookLongRunsFormat = "%d de %d longões"
-    static let outlookFitnessTitle = "Forma até a prova"
-    static let outlookFitnessFormat = "%@ no dia"
-    static let outlookDividerPadding: Double = 2
     static let planTitle = "Treino de hoje"
     static let workoutSourceGarmin = "Garmin"
     static let workoutSourceTrainer = "seu treinador"

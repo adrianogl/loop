@@ -15,17 +15,16 @@ struct RecoveryCard: View {
             }
             timeline
             if !estimate.upcoming.isEmpty {
-                VStack(spacing: 8) {
+                DSLaneGroup {
                     ForEach(estimate.upcoming) { row($0) }
                 }
             }
             if let advice = estimate.advice {
-                Divider().overlay(BrandColors.line)
                 Text(advice).font(.footnote).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
             }
+            Text(C.heroNote).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
     }
 
     private var source: some View {
@@ -85,40 +84,23 @@ struct RecoveryCard: View {
     }
 
     private func row(_ next: RecoveryNext) -> some View {
-        HStack(spacing: 10) {
-            RoundedRectangle(cornerRadius: 2).fill(color(next.kind)).frame(width: 4, height: 34)
-            Text(RecoveryText.dayHour(next.start))
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(BrandColors.dim)
-                .frame(width: C.dayColumnWidth, alignment: .leading)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(RecoveryText.name(next)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
-                Text(next.detail).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 8)
-            chip(next.status)
+        DSLane(title: RecoveryText.dayHour(next.start) + C.laneSeparator + RecoveryText.name(next), detail: next.detail) {
+            Text(String(format: C.statusFormat, C.statusSymbols[next.status] ?? "", C.statusLabels[next.status] ?? ""))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(statusColor(next.status))
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(BrandColors.track, in: .dsInner)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(RecoveryText.name(next)), \(RecoveryText.dayHour(next.start)), \(next.detail), \(C.statusLabels[next.status] ?? "")")
     }
 
-    private func chip(_ status: RecoveryStatus) -> some View {
-        DSChip(text: C.statusLabels[status] ?? "", tone: status == .early ? .danger : (status == .almost ? .attention : .accent))
+    private func statusColor(_ status: RecoveryStatus) -> Color {
+        switch status {
+        case .relaxed, .recovered: BrandColors.ready
+        case .almost: BrandColors.attentionText
+        case .early: BrandColors.danger
+        }
     }
 
     private func clamp(_ x: Double, width: Double) -> Double {
         min(max(x, 0), max(width - C.labelWidth, 0))
-    }
-
-    private func color(_ kind: SessionKind) -> Color {
-        switch kind {
-        case .easy: BrandColors.fitness
-        case .threshold, .intervals: BrandColors.attention
-        case .long, .race: BrandColors.race
-        }
     }
 
     private var sourceArticle: String {

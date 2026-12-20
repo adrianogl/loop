@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 
 enum PlannedBriefingConstants {
     static let longMeters = 15_000.0
@@ -18,7 +19,7 @@ enum PlannedBriefingConstants {
     static let reducedEasyPaceExtra = 30.0
     static let reducedRepsShare = 2.0 / 3
     static let hydrationMinutes = 60.0
-    static let gelMinutes = 75.0
+    static let gelMinutes = GelPlanner.minimumMinutes
     static let gelEveryMinutes = 40.0
     static let hardAerobicEffect = 3.5
     static let hardAnaerobicEffect = 2.0
@@ -105,7 +106,6 @@ enum PlannedBriefingConstants {
     static let previousNoteSteady = "Nos treinos parecidos, o ritmo ficou estável até o fim."
 
     static let carryHydration = "Água ou isotônico: ~500 ml por hora"
-    static let carryGelFormat = "1 gel a cada 40 min (%d no total)"
     static let carryWatch = "Treino carregado no relógio"
     static let carryShoes = "Tênis de longão"
 

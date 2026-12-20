@@ -3,6 +3,12 @@ import Foundation
 import WorkoutAnalysis
 
 enum WorkoutDetailConstants {
+    static let zoneLightTextFrom = 3
+    static let effectSummaryTitle = "Efeito"
+    static let tagSymbolWidth: Double = 14
+    static let tagFixSymbol = "!"
+    static let tagGoodSymbol = "▲"
+    static let tagExpectedSymbol = "="
     static let missingValue = "—"
     static let notFoundTitle = "Treino não encontrado"
     static let notFoundText = "Ele pode ter sido apagado ou ainda não chegou neste aparelho."
@@ -47,6 +53,7 @@ enum WorkoutDetailConstants {
     static let routeMarkerSize: CGFloat = 12
     static let zoneBarHeight: CGFloat = 12
     static let zoneBandOpacity = 0.12
+    static let zoneStripeOpacity = 0.35
     static let activeBlockOpacity = 0.09
     static let altitudeFillOpacity = 0.25
     static let zoneCount = 5
@@ -79,12 +86,6 @@ enum WorkoutDetailConstants {
     static let effectHighZones = "Tempo em Z4–Z5"
     static let effectAerobicShort = "Aeróbico"
     static let effectAnaerobicShort = "Anaeróbico"
-    static let effectScale = 5.0
-    static let effectNameWidth: CGFloat = 96
-    static let effectValueWidth: CGFloat = 34
-    static let effectBarHeight: CGFloat = 8
-    static let sectionScore = "Nota do treino"
-    static let sectionEffect = "Efeito do treino"
     static let sectionPlan = "Planejado × feito"
     static let effectEmpty = "O Garmin não mandou o Training Effect deste treino."
     static let highZoneIndices = [3, 4]
@@ -116,7 +117,6 @@ enum WorkoutDetailConstants {
     static let heartRateColumnWidth: CGFloat = 60
     static let dotColumnWidth: CGFloat = 14
     static let visibleAnalysisEntries = 4
-    static let tagColumnWidth: CGFloat = 96
     static let feedbackMaxWidth: CGFloat = 640
     static let tagFix = "Corrigir"
     static let tagGood = "Bom"
@@ -134,7 +134,6 @@ enum WorkoutDetailConstants {
     static let tailwindLabel = "a favor"
     static let calmPaceLabel = "sem vento"
     static let expectedKinds: Set<FindingKind> = [.blockInTarget, .steadyPace, .climbSlower, .descentFaster, .windAgainst]
-    static let scoreGaugeSize: Double = 120
     static let aboveExpectedTitle = "Acima do esperado"
     static let aboveExpectedSymbol = "chart.line.uptrend.xyaxis"
     static let aboveExpectedToday = "hoje"
@@ -154,7 +153,4 @@ enum WorkoutDetailConstants {
     static let aboveExpectedCornerRadius: Double = 16
     static let aboveExpectedBorderWidth: Double = 1.5
     static let aboveExpectedTint = 0.09
-    static let compactScoreGaugeSize: Double = 104
-    static let scorePartNameWidth: Double = 76
-    static let scorePartBarHeight: Double = 8
 }

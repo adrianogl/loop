@@ -90,10 +90,6 @@ import LoopCore
         try Self.write(card, name: "today-week-card")
     }
 
-    @Test func compactChallenge() throws {
-        try Self.write(ChallengeCard(challenge: Self.challenge), name: "today-challenge-card")
-    }
-
     @Test func restDayShowsTomorrow() async throws {
         let today = Self.today
         let app = try AppModel(

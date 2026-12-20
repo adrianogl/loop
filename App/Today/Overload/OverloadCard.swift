@@ -6,29 +6,28 @@ struct OverloadCard: View {
     private typealias C = OverloadConstants
 
     var body: some View {
-        DSNotice(tone: .attention, title: C.title, text: String(format: C.summaryFormat, alert.days)) {
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text(String(format: TodayConstants.warningLineFormat, String(format: C.summaryFormat, alert.days)))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(BrandColors.attentionText)
+                .fixedSize(horizontal: false, vertical: true)
+            DSLaneGroup {
                 if let now = alert.restingNow, let base = alert.restingBase {
-                    row(C.resting, String(format: C.baseFormat, base), "\(now)", flagged: alert.restingHigh)
+                    lane(C.resting, String(format: C.baseFormat, base), "\(now)", flagged: alert.restingHigh)
                 }
                 if let now = alert.hrvNow, let base = alert.hrvBase {
-                    row(C.hrv, String(format: C.baseHrvFormat, base), "\(now)", flagged: alert.hrvLow)
+                    lane(C.hrv, String(format: C.baseHrvFormat, base), "\(now)", flagged: alert.hrvLow)
                 }
                 if let ratio = alert.ratio {
-                    row(C.load, C.loadRange, TodayText.decimal(ratio, fractionDigits: 1), flagged: alert.loadHigh)
+                    lane(C.load, C.loadRange, TodayText.decimal(ratio, fractionDigits: 1), flagged: alert.loadHigh)
                 }
-                Text(C.advice).font(.caption).foregroundStyle(BrandColors.dim)
             }
+            Text(C.advice).font(.caption).foregroundStyle(BrandColors.dim)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func row(_ label: String, _ base: String, _ value: String, flagged: Bool) -> some View {
-        HStack {
-            Text(label).font(.subheadline).foregroundStyle(BrandColors.text)
-            Spacer()
-            Text(base).font(BrandFonts.number(13)).foregroundStyle(BrandColors.dim)
-            Text(value).font(BrandFonts.number(15)).foregroundStyle(flagged ? BrandColors.rest : BrandColors.text)
-                .frame(minWidth: 40, alignment: .trailing)
-        }
+    private func lane(_ label: String, _ base: String, _ value: String, flagged: Bool) -> some View {
+        DSLane(title: label, detail: base, value: flagged ? C.flaggedPrefix + value : value, color: flagged ? BrandColors.danger : BrandColors.text)
     }
 }

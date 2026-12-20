@@ -8,9 +8,6 @@ enum ScoreLoadingConstants {
     static let inlineLine = 2.2
     static let badgeSize = 26.0
     static let badgeLine = 2.6
-    static let cardLine = 10.0
-    static let cardDots = "···"
-    static let dotsRatio = 0.3
     static let title = "Calculando a nota"
     static let caption = "nota"
     static let badgeCaption = "calculando"

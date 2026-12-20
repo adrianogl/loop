@@ -34,8 +34,23 @@ enum NoticeInboxText {
         }
     }
 
-    static func liveItems(update: AppUpdate?, showsUpdate: Bool, installed: InstalledCard?, showsInstalled: Bool, now: Date = .now) -> NoticeLiveItems {
+    static func liveItems(
+        update: AppUpdate?, showsUpdate: Bool, installed: InstalledCard?, showsInstalled: Bool,
+        loopURL: URL? = nil, showsLoop: Bool = false, storeError: String? = nil, now: Date = .now
+    ) -> NoticeLiveItems {
         var items = NoticeLiveItems()
+        if let storeError {
+            items.decisions.append(NoticeEntry(
+                id: C.liveStoreErrorId, title: TodayConstants.storeErrorTitle, text: String(format: TodayConstants.storeErrorFormat, storeError),
+                link: DeepLinkConstants.moreAbout, deliveredAt: now, isRead: false
+            ))
+        }
+        if let loopURL, showsLoop {
+            items.decisions.append(NoticeEntry(
+                id: C.liveLoopId, title: LoopNoticeText.title, text: LoopNoticeText.notificationText,
+                link: loopURL.absoluteString, deliveredAt: now, isRead: false
+            ))
+        }
         if let update {
             let highlights = update.highlights.map(\.title).joined(separator: highlightSeparator)
             items.decisions.append(NoticeEntry(

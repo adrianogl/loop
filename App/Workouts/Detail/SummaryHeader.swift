@@ -4,65 +4,91 @@ import LoopCore
 struct SummaryHeader: View {
     let summary: WorkoutSummary
     var weather: RunWeather?
+    var score: Int?
+    var scorePending: ScorePending?
+    var headline: String?
+    var perfectLine: String?
+    var activityId: Int64?
+    var showsOval = true
+
+    private typealias C = SummaryHeaderConstants
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(summary.dateText)
-                        .font(.subheadline)
-                        .foregroundStyle(BrandColors.dim)
-                    Text(summary.title)
-                        .font(.title2.bold())
-                        .foregroundStyle(BrandColors.text)
-                }
-                Spacer(minLength: 0)
-            }
-            if summary.hasPrescription || !summary.subtitle.isEmpty {
-                HStack(spacing: 8) {
-                    if summary.hasPrescription {
-                        PlannedBadge()
+        VStack(alignment: .leading, spacing: DSSpacing.s4) {
+            Text(summary.dateText)
+                .font(.footnote)
+                .foregroundStyle(BrandColors.dim)
+            HStack(alignment: .center, spacing: DSSpacing.s4) {
+                if showsOval {
+                    VStack(spacing: DSSpacing.s1) {
+                        oval
+                        if score != nil, scorePending == nil {
+                            Text(C.scoreCaption).font(.caption2).foregroundStyle(BrandColors.dim)
+                        }
                     }
-                    Text(summary.subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(BrandColors.dim)
+                }
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                    if isPerfect {
+                        DSChip(text: C.perfectChip, tone: .accent, style: .solid)
+                    }
+                    Text(summary.title)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(BrandColors.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let pending = scorePending {
+                        Text(ScoreLoadingConstants.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.attentionText)
+                        Text(pending == .weather ? ScoreLoadingConstants.weatherReason : ScoreLoadingConstants.workoutReason)
+                            .font(.subheadline).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+                    } else if summary.hasPrescription || !summary.subtitle.isEmpty {
+                        HStack(spacing: DSSpacing.s2) {
+                            if summary.hasPrescription { PlannedBadge() }
+                            Text(summary.subtitle).font(.subheadline).foregroundStyle(BrandColors.dim)
+                        }
+                    }
                 }
             }
-            DSStatGrid(items: items)
-                .padding(.top, 12)
-            if let weather {
-                weatherCard(weather).padding(.top, 14)
+            if isPerfect {
+                DSAnswerHeadline(primary: ScoreConstants.perfectTitle + ".", secondary: perfectLine, size: DSAnswerHeadlineConstants.detailSize)
+            } else if let headline, !headline.isEmpty {
+                DSAnswerHeadline(primary: headline, size: DSAnswerHeadlineConstants.detailSize)
+            }
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                grid
+                if let weather, let line = RunWeatherText.summary(weather) {
+                    Text(line).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
-        .padding(.bottom, weather == nil ? 0 : RunWeatherBandConstants.headerBottomSpacing)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var isPerfect: Bool { (score ?? 0) >= ScoreConstants.perfectScore }
+
+    @ViewBuilder
+    private var oval: some View {
+        if scorePending != nil {
+            DSTrackOval(state: .waiting, scale: .workout, accessibilityName: ScoreConstants.breakdownTitle)
+        } else if let score {
+            WorkoutScoreOval(score: score, activityId: activityId)
+        }
+    }
+
+    private var grid: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: C.gridSpacing), GridItem(.flexible(), spacing: C.gridSpacing)], spacing: 0) {
+            ForEach(items, id: \.caption) { item in
+                DSLane(title: item.caption, value: item.value, dimmed: true)
+            }
+        }
     }
 
     private var items: [DSStatItem] {
-        [
-            (summary.distanceText, "km"), (summary.durationText, "tempo"), (summary.paceText.map(stripUnit), "pace médio"),
-            (summary.averageHeartRateText, "FC média"), (summary.elevationText, "desnível"), (summary.loadText, summary.loadCaption),
-            (summary.bestKilometerText, SummaryHeaderConstants.bestKilometer), (summary.maxHeartRateText, SummaryHeaderConstants.maxHeartRate),
-        ].compactMap { value, caption in value.map { DSStatItem(value: $0, caption: caption) } }
-    }
-
-    private func weatherCard(_ weather: RunWeather) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: RunWeatherBandConstants.symbol).font(.subheadline.weight(.semibold))
-                Text(RunWeatherText.degrees(weather)).font(BrandFonts.number(24))
-                Text(RunWeatherBandConstants.captionLabel).font(.subheadline.weight(.semibold))
-            }
-            .foregroundStyle(BrandColors.text)
-            if let summary = RunWeatherText.summary(weather) {
-                Text(summary)
-                    .font(.footnote)
-                    .foregroundStyle(BrandColors.text.opacity(0.85))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(RunWeatherBandConstants.padding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BrandColors.text.opacity(RunWeatherBandConstants.backgroundOpacity), in: RoundedRectangle(cornerRadius: RunWeatherBandConstants.cornerRadius, style: .continuous))
+        var list: [(String?, String)] = [
+            (summary.distanceText.map { $0 + C.kilometerSuffix }, C.distance), (summary.durationText, C.duration), (summary.paceText.map(stripUnit), C.pace),
+            (summary.averageHeartRateText, C.heartRate), (summary.maxHeartRateText, C.maxHeartRate), (summary.elevationText, C.elevation),
+            (summary.loadText, summary.loadCaption), (summary.bestKilometerText, C.bestKilometer),
+        ]
+        if let weather { list.append((RunWeatherText.degrees(weather), C.weather)) }
+        return list.compactMap { value, caption in value.map { DSStatItem(value: $0, caption: caption) } }
     }
 
     private func stripUnit(_ pace: String) -> String {

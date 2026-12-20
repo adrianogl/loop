@@ -38,7 +38,7 @@ struct BlocksSection: View {
                 legend.padding(.top, 10)
             }
         }
-        .brandCard()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func row(position: Int, block: WorkoutBlock) -> some View {
@@ -131,7 +131,7 @@ struct BlocksSection: View {
             label(block, indent: indent)
                 .padding(.leading, indent)
                 .frame(width: WorkoutDetailConstants.labelColumnWidth, alignment: .leading)
-            BlockBarView(bar: bar, color: BrandColors.zone(block.dominantZone))
+            BlockBarView(bar: bar, color: BrandColors.zoneShade(block.dominantZone), striped: BrandColors.zoneStriped(block.dominantZone))
             Text(isRecovery ? WorkoutListModel.clockText(block.seconds) : bar?.valueText ?? "—")
                 .font(BrandFonts.number(indent > 0 || isRecovery ? 14 : 15))
                 .foregroundStyle(indent > 0 || isRecovery ? BrandColors.dim : BrandColors.text)

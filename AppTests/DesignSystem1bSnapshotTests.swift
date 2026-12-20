@@ -10,8 +10,6 @@ import Testing
         let catalog = VStack(alignment: .leading, spacing: 12) {
             DSScreenHeader(title: "Provas") {
                 DSChip(text: "Sincronizado agora", tone: .neutral)
-            } trailing: {
-                DSAddButton(label: "Nova prova") {}
             }
             DSSectionTitle("Números")
             HStack(spacing: 8) {

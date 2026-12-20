@@ -3,49 +3,25 @@ import WorkoutAnalysis
 
 struct TrainingEffectCard: View {
     let effect: TrainingEffectData
-    var framed = true
     var showsLabel = true
 
     private typealias C = WorkoutDetailConstants
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if showsLabel { DSCardLabel(C.effectTitle) }
-            Text(effect.label.flatMap { C.effectLabels[$0] } ?? C.effectFallback)
-                .font(BrandFonts.number(24))
-                .foregroundStyle(BrandColors.accent)
+        DSLaneGroup(title: showsLabel ? C.effectTitle : nil) {
+            DSLane(title: C.effectSummaryTitle, value: effect.label.flatMap { C.effectLabels[$0] } ?? C.effectFallback, style: .strong)
             if effect.aerobic == nil && effect.anaerobic == nil {
-                Text(C.effectEmpty).font(.subheadline).foregroundStyle(BrandColors.dim)
+                DSLane(title: C.effectEmpty, dimmed: true)
             }
-            VStack(spacing: 10) {
-                if let aerobic = effect.aerobic { bar(C.effectAerobicShort, aerobic, BrandColors.fitness) }
-                if let anaerobic = effect.anaerobic { bar(C.effectAnaerobicShort, anaerobic, BrandColors.race) }
+            if let aerobic = effect.aerobic {
+                DSLane(title: C.effectAerobicShort, detail: level(aerobic), value: TodayText.decimal(aerobic, fractionDigits: 1))
+            }
+            if let anaerobic = effect.anaerobic {
+                DSLane(title: C.effectAnaerobicShort, detail: level(anaerobic), value: TodayText.decimal(anaerobic, fractionDigits: 1))
             }
             if let seconds = effect.highZoneSeconds {
-                HStack {
-                    Text(C.effectHighZones).foregroundStyle(BrandColors.dim)
-                    Spacer()
-                    Text(WorkoutFormat.clock(seconds)).font(BrandFonts.number(15)).foregroundStyle(BrandColors.text)
-                }
-                .font(.footnote)
+                DSLane(title: C.effectHighZones, value: WorkoutFormat.clock(seconds))
             }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard(framed: framed, fillsHeight: true)
-    }
-
-    private func bar(_ name: String, _ value: Double, _ color: Color) -> some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(name).font(.footnote).foregroundStyle(BrandColors.text)
-                Text(level(value)).font(.caption2).foregroundStyle(BrandColors.dim)
-            }
-            .frame(width: C.effectNameWidth, alignment: .leading)
-            DSProgressBar(value: min(value / C.effectScale, 1), color: color, height: C.effectBarHeight)
-            Text(TodayText.decimal(value, fractionDigits: 1))
-                .font(BrandFonts.number(15))
-                .foregroundStyle(BrandColors.text)
-                .frame(width: C.effectValueWidth, alignment: .trailing)
         }
     }
 

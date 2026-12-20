@@ -296,7 +296,6 @@ enum PlannedBriefingBuilder {
         let minutes = (plan.estimatedSeconds ?? 0) / 60
         var items: [String] = []
         if minutes >= C.hydrationMinutes { items.append(C.carryHydration) }
-        if minutes >= C.gelMinutes { items.append(String(format: C.carryGelFormat, max(1, Int(minutes / C.gelEveryMinutes)))) }
         items.append(C.carryWatch)
         if kind == .long { items.append(C.carryShoes) }
         return items
