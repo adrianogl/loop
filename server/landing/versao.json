@@ -1,12 +1,25 @@
 {
-  "versao": "1.111.0",
-  "build": 177,
-  "versao_app": "1.111.0",
+  "versao": "1.112.0",
+  "build": 178,
+  "versao_app": "1.112.0",
   "notas": [
-    "Texto âmbar e laranja legível no tema claro",
-    "Prontidão espera a noite e mostra prévia enquanto falta HRV ou sono"
+    "Redesenho contido com avisos no sino e cores por papel"
   ],
   "historico": [
+    {
+      "versao": "1.112.0",
+      "notas": [
+        "Redesenho contido com avisos no sino e cores por papel"
+      ],
+      "novidades": [
+        {
+          "titulo": "Telas mais limpas",
+          "detalhe": "O Hoje abre direto na prontidão, os avisos ficam no sino e a força mostra a semana com a origem de cada treino.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-20"
+    },
     {
       "versao": "1.111.0",
       "notas": [
@@ -138,31 +151,12 @@
         }
       ],
       "data": "2026-12-19"
-    },
-    {
-      "versao": "1.104.3",
-      "notas": [
-        "Tira o tempo parado do pace por km na queda de pace"
-      ],
-      "novidades": [
-        {
-          "titulo": "Longão em blocos sem queda falsa",
-          "detalhe": "A pausa entre blocos e as paradas curtas não contam mais como queda de pace. A etapa do longão é revista com o cálculo novo.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-18"
     }
   ],
   "novidades": [
     {
-      "titulo": "Texto mais legível no tema claro",
-      "detalhe": "Avisos, prazos de prova e números em âmbar e laranja ficaram mais escuros no tema claro, para ler melhor contra o fundo branco.",
-      "onde": "hoje"
-    },
-    {
-      "titulo": "Prontidão espera a noite",
-      "detalhe": "Enquanto o HRV ou o sono não chegam do Garmin, o Hoje mostra uma prévia em cinza em vez de uma nota que parece final.",
+      "titulo": "Telas mais limpas",
+      "detalhe": "O Hoje abre direto na prontidão, os avisos ficam no sino e a força mostra a semana com a origem de cada treino.",
       "onde": "hoje"
     }
   ],
