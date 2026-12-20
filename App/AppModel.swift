@@ -210,6 +210,7 @@ import WorkoutAnalysis
         gamification.onBadgeToday = { [weak self] in Task { await self?.republishWatchReadiness() } }
         trainer.onPlanChangeEmail = { [weak self] in Task { await self?.sendPendingPlanChangeEmails() } }
         trainer.historyReady = { [weak self] in self?.historyComplete ?? false }
+        trainer.pullRemote = { [weak self] in await self?.remoteSync.syncNow() }
         NotificationCenter.default.addObserver(forName: WatchLinkConstants.needPlansNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
                 guard let self else { return }
