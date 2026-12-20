@@ -90,13 +90,21 @@ struct WorkoutDetailView: View {
     private func content(_ model: WorkoutDetailModel) -> some View {
         if let summary = model.summary {
             if model.isRun {
-                SummaryHeader(summary: summary, weather: model.weather)
+                SummaryHeader(
+                    summary: summary, weather: model.weather, score: model.score?.value, scorePending: model.scorePending,
+                    headline: model.evolutionText, perfectLine: model.perfectLine, activityId: activityId
+                )
+                .padding(.top, DSSpacing.s2)
                 runSections(model)
             } else {
                 SimpleWorkoutDetail(summary: summary, zoneShares: model.zoneShares)
             }
         } else {
-            DSEmptyState(symbol: "figure.run", title: WorkoutDetailConstants.notFoundTitle, text: WorkoutDetailConstants.notFoundText)
+            VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                DSTrackOval(state: .empty, width: DSTrackOvalConstants.compactWidth, accessibilityName: WorkoutDetailConstants.notFoundTitle)
+                DSAnswerHeadline(primary: WorkoutDetailConstants.notFoundTitle + ".", secondary: WorkoutDetailConstants.notFoundText, size: DSAnswerHeadlineConstants.detailSize)
+            }
+            .padding(.top, DSSpacing.s6)
         }
     }
 
@@ -109,7 +117,6 @@ struct WorkoutDetailView: View {
             if let plannedRow, plannedRow.run?.activityId == activityId, let difficulty = app.trainer.difficulty(for: plannedRow) {
                 section(TrainerDifficultyConstants.sectionTitle)
                 TrainerDifficultyDoneBlock(difficulty: difficulty, weather: model.weather)
-                    .brandCard()
             }
             if let prescription = WorkoutPrescriptionBuilder.prescription(row: plannedRow, activityId: activityId, isRun: model.isRun, doneMeters: model.meters) {
                 section(WorkoutPrescriptionText.sectionTitle)
@@ -179,16 +186,11 @@ struct WorkoutDetailView: View {
     @ViewBuilder
     private func howItWent(_ model: WorkoutDetailModel) -> some View {
         let C = WorkoutDetailConstants.self
-        if let pending = model.scorePending {
-            section(C.sectionScore)
-            ScoreLoadingCard(pending: pending, showsLabel: false)
-        } else if let score = model.score, !model.scoreRows.isEmpty {
-            section(C.sectionScore)
-            ScoreSummaryCard(value: score.value, rows: model.scoreRows, activityId: activityId, perfectLine: model.perfectLine, showsLabel: false)
+        if model.scorePending == nil, let score = model.score, !model.scoreRows.isEmpty {
+            ScoreSummaryCard(value: score.value, rows: model.scoreRows)
         }
         if let effect = model.trainingEffect {
-            section(C.sectionEffect)
-            TrainingEffectCard(effect: effect, showsLabel: false)
+            TrainingEffectCard(effect: effect)
         }
         if let comparison = planCheck, !comparison.comparison.isEmpty {
             section(C.sectionPlan)

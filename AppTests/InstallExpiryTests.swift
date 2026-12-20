@@ -65,17 +65,4 @@ import Testing
         #expect(await scheduler.scheduled["install-expiry-1"]?.at == date("2026-11-30T11:00:00Z"))
     }
 
-    @Test func noticeRenders() throws {
-        let output = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"].map { URL(filePath: $0, directoryHint: .isDirectory) }
-        let model = InstallExpiryModel(expiry: expiry, scheduler: FakeNotificationScheduler(), now: { self.date("2026-11-25T11:00:00Z") }, calendar: calendar)
-        let view = InstallExpiryNotice(title: model.title, text: model.text)
-        for scheme in [ColorScheme.light, .dark] {
-            let renderer = ImageRenderer(content: view.padding(16).frame(width: 390).background(BrandColors.background).environment(\.colorScheme, scheme))
-            renderer.scale = 2
-            let image = try #require(renderer.uiImage)
-            if let output, let data = image.pngData() {
-                try data.write(to: output.appending(path: "install-expiry-\(scheme == .dark ? "dark" : "light").png"))
-            }
-        }
-    }
 }

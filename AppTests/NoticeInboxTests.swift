@@ -206,6 +206,19 @@ private final class NoticeClock: Sendable {
         #expect(NoticeInboxText.liveItems(update: nil, showsUpdate: false, installed: nil, showsInstalled: false) == NoticeLiveItems())
     }
 
+    @Test func loopAndStoreErrorJoinTheDecisions() throws {
+        let url = try #require(URL(string: "https://example.com/loop"))
+        let live = NoticeInboxText.liveItems(
+            update: nil, showsUpdate: false, installed: nil, showsInstalled: false, loopURL: url, showsLoop: true, storeError: "disco cheio"
+        )
+        #expect(live.decisions.map(\.id) == [NoticeInboxViewConstants.liveStoreErrorId, NoticeInboxViewConstants.liveLoopId])
+        #expect(live.decisions.first?.text == String(format: TodayConstants.storeErrorFormat, "disco cheio"))
+        #expect(live.decisions.last?.link == url.absoluteString)
+        #expect(live.unreadCount == 2)
+        let hidden = NoticeInboxText.liveItems(update: nil, showsUpdate: false, installed: nil, showsInstalled: false, loopURL: url, showsLoop: false)
+        #expect(hidden == NoticeLiveItems())
+    }
+
     @Test func badgeShowsTheCountUpToNine() {
         #expect(NoticeInboxText.badge(2) == "2")
         #expect(NoticeInboxText.badge(12) == "9+")

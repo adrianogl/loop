@@ -15,6 +15,10 @@ Cada família de cor tem um papel só, e uma cor não troca de papel entre telas
 
 A intensidade do treino usa `BrandColors.intensityLight`, `intensityModerate` e `intensityHard`. No escuro, leve é escuro (`#4A525C`), moderado é médio (`#9AA3AD`) e forte é claro (`#E8ECEF`). No claro a escala inverte (`#C3C8CE`, `#8A929B`, `#2B3036`): forte é sempre o de maior contraste com o fundo. O forte leva listra diagonal (`DSStripes`, `Shape.dsStriped`) em `intensityStripe` (`#5D646C` no escuro, `#8A929B` no claro), para não depender só da luminosidade.
 
+A mesma escala marca as faixas de prontidão (descanso 0–39, moderado 40–69, forte 70+): a régua do detalhe da prontidão e as barras dos últimos 30 dias usam leve, moderado e forte, com a faixa escrita ao lado. A barra de hoje no histórico é `accentFill`, porque é o "agora". O número da nota no oval segue com a cor de estado do veredito.
+
+Tempo em zona de FC no detalhe do treino e no último treino (barra de zonas, faixas do gráfico de FC, régua de zonas e barras dos blocos) usa `BrandColors.zoneShades`, cinco degraus de luminosidade do mesmo cinza: no escuro `#353C44`, `#4A525C`, `#9AA3AD`, `#E8ECEF` e `#E8ECEF` listrado na Z5; no claro `#DCDFE3`, `#C3C8CE`, `#8A929B`, `#2B3036` e `#2B3036` listrado. O rótulo Zn vai escrito em cada trecho. Prescrição, chips de zona e gráficos do treinador seguem `BrandColors.zones`.
+
 Gráfico de intensidade não tem legenda colorida: cada barra leva embaixo a letra L, M ou F junto do dia. Onde a intensidade aparece como selo, o selo traz a palavra (leve, moderado, forte) ao lado de uma amostra neutra.
 
 ## Regra
@@ -41,7 +45,7 @@ Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0
 
 - **Atenção** continua âmbar (`#FFC24C`, 40°) e não segue o passo 5. O passo 5 (43°) ficaria colado no dourado do recorde.
 - **Recorde** (inclusive o de força) é dourado com matiz 50° e luminosidade 1/φ (61,8%), mais amarelo que a atenção (ver `docs/regras/analise.md`).
-- **Intensidade** não usa matiz e fica fora da sequência: é cinza por luminosidade (ver "Intensidade" acima).
+- **Intensidade** não usa matiz e fica fora da sequência: é cinza por luminosidade (ver "Intensidade" acima). Vale também para as faixas de prontidão e para o tempo em zona.
 - **Garmin** (`BrandColors.garmin`, `#007CC3` no claro e `#3FA9F5` no escuro) é cor de marca, fora da sequência áurea, e só marca dado que vem da Garmin.
 - **Tema lilás** troca só o accent e a força (verde-água). As demais cores são as mesmas do tema pista.
 

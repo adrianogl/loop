@@ -10,7 +10,5 @@ enum LoopNoticeConstants {
     static let deepLink = DeepLinkConstants.today
     static let dismissedAtDefaultsKey = "loopNotice.dismissedAt"
     static let firstSeenDefaultsKey = "loopNotice.firstSeen"
-    static let stepBadgeSize: CGFloat = 22
-    static let stepNumberSize: CGFloat = 12
     static let moreIcon = "arrow.down.app.fill"
 }

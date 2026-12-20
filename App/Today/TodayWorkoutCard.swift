@@ -40,6 +40,7 @@ struct TodayWorkoutCard: View {
                 if row.run == nil {
                     let steps = TrainerText.stepTimeRows(row.workout)
                     if steps.count > 1 { TrainerStepTimeList(rows: steps) }
+                    if let gel = trainer.gelPlan(row.workout, run: row.run) { GelTodayLine(plan: gel) }
                     contextBox
                 }
             case nil: rest
@@ -84,6 +85,7 @@ struct TodayWorkoutCard: View {
     private func garmin(_ plan: PlannedWorkout) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             TodayGarminPlanContent(plan: plan)
+            if let gel = trainer.gelPlan(plan) { GelTodayLine(plan: gel) }
             contextBox
         }
     }

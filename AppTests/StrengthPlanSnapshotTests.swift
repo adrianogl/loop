@@ -35,10 +35,6 @@ import LoopCore
         return image.size
     }
 
-    private static var mfit: StrengthMFITSummary {
-        StrengthPlanDraftLogic.mfitSummary(StrengthPlanUITests.mfitSessions(), ended: false)!
-    }
-
     @Test func form() throws {
         var draft = StrengthPlanDraftLogic.empty(objective: .mobility, today: Day(iso: "2026-11-20")!, race: nil)
         draft.sessions = Self.plan().sessions
@@ -48,17 +44,6 @@ import LoopCore
             onEditSession: { _ in }, onAddDay: {}, onSubmit: {}, onEnd: {}
         ))
         #expect(size.height > 700)
-    }
-
-    @Test func activeCard() throws {
-        try Self.render("2-active", Group {
-            StrengthPlanCard(summary: StrengthPlanDraftLogic.cardSummary(Self.plan(), done: 6, today: Day(iso: "2026-12-08")!)) {}
-            StrengthMFITCard(summary: Self.mfit)
-        })
-    }
-
-    @Test func futureCard() throws {
-        try Self.render("2b-future", StrengthPlanCard(summary: StrengthPlanDraftLogic.cardSummary(Self.plan(), done: 0, today: Day(iso: "2026-11-20")!)) {})
     }
 
     @Test func dayWithBoth() throws {
@@ -73,7 +58,6 @@ import LoopCore
     @Test func endedNotice() throws {
         try Self.render("4-ended", Group {
             StrengthPlanEndedNotice(summary: StrengthPlanDraftLogic.endedSummary(Self.plan(), done: 15))
-            StrengthMFITCard(summary: StrengthPlanDraftLogic.mfitSummary(StrengthPlanUITests.mfitSessions(), ended: true)!)
             Button(StrengthPlanText.nextPlan) {}.buttonStyle(.ds(.primary))
             Button(StrengthPlanText.repeatPlan) {}.buttonStyle(.ds(.secondary))
         })

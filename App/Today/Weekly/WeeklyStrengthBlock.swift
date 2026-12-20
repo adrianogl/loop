@@ -49,6 +49,5 @@ struct WeeklyStrengthBlock: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
     }
 }

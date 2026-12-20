@@ -90,24 +90,3 @@ struct StrengthPlanField<Trailing: View>: View {
         .background(BrandColors.track, in: RoundedRectangle(cornerRadius: StrengthPlanUIConstants.innerRadius, style: .continuous))
     }
 }
-
-struct StrengthPlanCardHeader: View {
-    let left: String
-    let right: String
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            DSCardLabel(left)
-            Spacer(minLength: DSSpacing.s2)
-            Text(right).font(.footnote.weight(.medium)).foregroundStyle(BrandColors.dim)
-        }
-    }
-}
-
-struct StrengthPlanMeter: View {
-    let share: Double
-
-    var body: some View {
-        DSProgressBar(value: share, color: BrandColors.text.opacity(StrengthPlanUIConstants.meterOpacity), height: StrengthPlanUIConstants.meterHeight)
-    }
-}

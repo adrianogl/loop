@@ -34,7 +34,8 @@ struct NoticeBellButton: View {
         guard let app else { return NoticeLiveItems() }
         return NoticeInboxText.liveItems(
             update: app.appUpdate.update, showsUpdate: app.appUpdate.showsNotice,
-            installed: app.installNotice.card, showsInstalled: app.installNotice.showsCard
+            installed: app.installNotice.card, showsInstalled: app.installNotice.showsCard,
+            loopURL: app.appUpdate.loopURL, showsLoop: app.loopNotice.showsCard, storeError: app.storeError
         )
     }
 

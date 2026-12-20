@@ -113,15 +113,6 @@ enum StrengthPlanText {
         "\(objectiveName(plan.objective)) · \(join(weekdays(plan.weekdays).map { TrainerText.weekdayName($0 - 1) }))"
     }
 
-    static func cardPeriod(_ plan: StrengthPlan) -> String {
-        var parts = ["\(shortDate(plan.start)) a \(shortDate(plan.end))"]
-        let minutes = Set(plan.sessions.map(\.minutes))
-        if minutes.count == 1, let value = minutes.first { parts.append(self.minutes(value)) }
-        let places = Set(plan.sessions.map(\.place))
-        if places.count == 1, let place = places.first { parts.append(TrainerStrengthText.placeName(place).lowercased()) }
-        return parts.joined(separator: " · ")
-    }
-
     static func claudeFocusChanged(built: TrainerStrengthGroup, plan: TrainerStrengthGroup) -> String {
         "Montado para \(TrainerStrengthText.focusName(built).lowercased()). O plano agora pede \(TrainerStrengthText.focusName(plan).lowercased())."
     }

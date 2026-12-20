@@ -22,8 +22,6 @@ enum StrengthPlanUIConstants {
     static let hitSize: CGFloat = 44
     static let rowMinHeight: CGFloat = 44
     static let dayColumnWidth: CGFloat = 44
-    static let meterHeight: CGFloat = 6
-    static let meterOpacity = 0.75
     static let stepperSymbolMinus = "minus"
     static let stepperSymbolPlus = "plus"
     static let spacing: CGFloat = 10

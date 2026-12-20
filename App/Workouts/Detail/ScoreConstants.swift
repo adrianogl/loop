@@ -9,7 +9,6 @@ enum ScoreConstants {
     static let moderateThreshold = 60
     static let detailBadgeSize: CGFloat = 56
     static let rowInlineSize: CGFloat = 20
-    static let cardBadgeSize: CGFloat = 34
     static let perfectScore = 100
     static let perfectTitle = "Treino perfeito"
     static let perfectAccessibility = "treino perfeito"
@@ -28,7 +27,8 @@ enum ScoreConstants {
     static let fillDuration = 1.1
     static let rippleDuration = 1.2
     static let rippleSecondDelay = 0.25
-    static let rippleScale: CGFloat = 2.1
+    static let rippleOvalScale: CGFloat = 1.5
+    static let groupTitleFormat = "Nota %d"
     static let rippleOpacity = 0.8
     static let rippleLineWidth: CGFloat = 3
     static let celebratedRowsKey = "scoreCelebratedRows"

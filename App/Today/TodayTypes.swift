@@ -173,3 +173,25 @@ struct ReadinessPreviewSeen: Codable, Equatable {
     let score: Int
     let pending: [ReadinessComponent]
 }
+
+struct TodayAnswerWorkout: Equatable {
+    let name: String
+    var kilometers: Double?
+}
+
+struct TodayAnswerInput: Equatable {
+    var today: TodayAnswerWorkout?
+    var todayDone = false
+    var tomorrow: TodayAnswerWorkout?
+    var tomorrowStrength = false
+    var liveStrength: String?
+    var hasPlan = true
+    var stage: ReadinessStage = .final
+    var verdict: ReadinessVerdict?
+    var daysSinceLastRun: Int?
+}
+
+struct TodayAnswer: Equatable {
+    let primary: String
+    let secondary: String?
+}

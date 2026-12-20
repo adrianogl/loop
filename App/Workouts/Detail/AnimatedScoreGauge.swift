@@ -11,11 +11,12 @@ struct AnimatedScoreGauge: View, Animatable {
     }
 
     var body: some View {
-        DSScoreGauge(
-            score: Int((Double(score) * progress).rounded()),
-            size: size,
-            moderate: ScoreConstants.moderateThreshold,
-            hard: ScoreConstants.strongThreshold,
+        DSTrackOval(
+            state: .score(score),
+            width: size,
+            scale: .workout,
+            highlightsPerfect: progress >= 1,
+            progress: progress,
             accessibilityName: ScoreConstants.breakdownTitle
         )
         .accessibilityLabel("\(ScoreConstants.breakdownTitle) \(score) de 100")

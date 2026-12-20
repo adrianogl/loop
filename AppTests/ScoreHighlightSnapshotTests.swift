@@ -50,7 +50,10 @@ import WorkoutAnalysis
     }
 
     @Test func perfectSummaryShowsTitleAndLine() throws {
-        let card = ScoreSummaryCard(value: 100, rows: Self.fullRows, perfectLine: "4 de 4 blocos no alvo e mais eficiente que nos treinos iguais")
+        let card = VStack(alignment: .leading, spacing: 16) {
+            WorkoutScoreOval(score: 100)
+            ScoreSummaryCard(value: 100, rows: Self.fullRows)
+        }
         for scheme in [ColorScheme.light, .dark] {
             _ = try Self.render("perfect-summary-\(scheme)", card, scheme: scheme)
         }

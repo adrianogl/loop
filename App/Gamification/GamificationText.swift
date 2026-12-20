@@ -5,14 +5,12 @@ import LoopCore
 enum GamificationText {
     private typealias C = GamificationConstants
 
-    static let streakLabel = "Sequência"
     static let weekScoreLabel = "Nota da semana"
     static let execution = "Execução"
     static let volume = "Volume"
     static let strength = "Força"
     static let sleep = "Sono médio"
     static let missing = "—"
-    static let barsCaption = "Últimas 5 semanas. Azul: acima do esperado."
     static let achievementsTab = "Conquistas"
     static let nextLabel = "Próxima"
     static let emptyBoardTitle = "Sem bloco ativo"

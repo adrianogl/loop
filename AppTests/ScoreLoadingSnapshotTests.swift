@@ -15,8 +15,8 @@ import LoopCore
     @Test func loadingStatesRender() throws {
         let output = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"].map { URL(filePath: $0, directoryHint: .isDirectory) }
         let screen = VStack(alignment: .leading, spacing: 16) {
-            DSSectionTitle(WorkoutDetailConstants.sectionScore)
-            ScoreLoadingCard(pending: .weather, showsLabel: false)
+            DSSectionTitle(ScoreConstants.breakdownTitle)
+            DSTrackOval(state: .waiting, scale: .workout, accessibilityName: ScoreConstants.breakdownTitle)
             WorkoutRow(row: Self.row)
             HStack { Spacer(); ScoreLoadingBadge() }.brandCard()
         }

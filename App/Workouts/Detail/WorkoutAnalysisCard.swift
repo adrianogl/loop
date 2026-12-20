@@ -8,13 +8,11 @@ struct WorkoutAnalysisCard: View {
     let goalEntries: [WorkoutGoalEntry]
     var aboveExpected: [AboveExpectedSignal] = []
     var extraFacts: [String] = []
-    var framed = true
     var showsLabel = true
     @State private var showsAll = false
     @State private var coach: String?
     @State private var isGenerating = false
     @State private var timedOut = false
-    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private typealias C = WorkoutDetailConstants
 
@@ -47,7 +45,7 @@ struct WorkoutAnalysisCard: View {
             }
             detailedLink
         }
-        .brandCard(framed: framed)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: facts) { await generateCoach() }
     }
 
@@ -82,7 +80,7 @@ struct WorkoutAnalysisCard: View {
         NavigationLink {
             DetailedAnalysisView(activityId: activityId, goalEntries: goalEntries, extraFacts: extraFacts)
         } label: {
-            CardLinkFooter(title: DetailedScreenConstants.buttonTitle)
+            DSLaneLink(title: DetailedScreenConstants.buttonTitle)
         }
         .buttonStyle(.cardLink)
     }
@@ -126,19 +124,12 @@ struct WorkoutAnalysisCard: View {
         .frame(maxWidth: C.feedbackMaxWidth, alignment: .leading)
     }
 
-    @ViewBuilder
     private func row(_ entry: AnalysisEntry) -> some View {
-        if sizeClass == .regular {
-            HStack(alignment: .top, spacing: 12) {
-                tag(entry.tag).frame(width: C.tagColumnWidth, alignment: .leading)
-                content(entry)
-            }
-        } else {
-            VStack(alignment: .leading, spacing: 6) {
-                tag(entry.tag)
-                content(entry)
-            }
+        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s3) {
+            tag(entry.tag).frame(width: C.tagSymbolWidth, alignment: .leading)
+            content(entry)
         }
+        .accessibilityElement(children: .combine)
     }
 
     private func content(_ entry: AnalysisEntry) -> some View {
@@ -164,12 +155,15 @@ struct WorkoutAnalysisCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder
     private func tag(_ tag: AnalysisTag) -> some View {
-        switch tag {
-        case .fix: DSChip(text: C.tagFix, tone: .danger).fixedSize()
-        case .good: DSChip(text: C.tagGood, tone: .accent).fixedSize()
-        case .expected: DSChip(text: C.tagExpected, tone: .neutral).fixedSize()
+        let symbol: (text: String, color: Color, label: String) = switch tag {
+        case .fix: (C.tagFixSymbol, BrandColors.attentionText, C.tagFix)
+        case .good: (C.tagGoodSymbol, BrandColors.ready, C.tagGood)
+        case .expected: (C.tagExpectedSymbol, BrandColors.dim, C.tagExpected)
         }
+        return Text(symbol.text)
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(symbol.color)
+            .accessibilityLabel(symbol.label)
     }
 }

@@ -12,9 +12,11 @@ struct ReadinessHistoryChart: View {
         VStack(alignment: .leading, spacing: 8) {
             chart(scores)
                 .frame(height: C.height)
-            legend
+            Text(C.caption)
+                .font(.caption)
+                .foregroundStyle(BrandColors.dim)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .brandCard()
     }
 
     private func chart(_ scores: [Int?]) -> some View {
@@ -30,7 +32,7 @@ struct ReadinessHistoryChart: View {
                         yEnd: .value(C.scoreAxis, score)
                     )
                     .clipShape(RoundedRectangle(cornerRadius: C.barCorner))
-                        .foregroundStyle(ReadinessRuler.color(for: score).opacity(index == lastIndex ? 1 : C.pastOpacity))
+                        .foregroundStyle(index == lastIndex ? BrandColors.accentFill : ReadinessRuler.band(for: score))
                         .annotation(position: .top, spacing: 2) {
                             if index == lastIndex {
                                 Text("\(score)").font(.caption2.weight(.bold)).foregroundStyle(BrandColors.text)
@@ -82,19 +84,5 @@ struct ReadinessHistoryChart: View {
         guard lastIndex > 0 else { return [0] }
         let step = Double(lastIndex) / Double(C.labelCount - 1)
         return (0..<C.labelCount).map { Int((Double($0) * step).rounded()) }
-    }
-
-    private var legend: some View {
-        HStack(spacing: 12) {
-            swatch(BrandColors.ready, C.legendHard)
-            swatch(BrandColors.form, C.legendModerate)
-            swatch(BrandColors.rest, C.legendRest)
-        }
-        .font(.caption2)
-        .foregroundStyle(BrandColors.dim)
-    }
-
-    private func swatch(_ color: Color, _ text: String) -> some View {
-        DSLegendItem(text: text, color: color, mark: .square)
     }
 }

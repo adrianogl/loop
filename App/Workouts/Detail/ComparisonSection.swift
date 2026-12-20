@@ -36,7 +36,7 @@ struct ComparisonSection: View {
                     .padding(.top, 6)
             }
         }
-        .brandCard()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func line(_ name: String, _ pace: String, _ heartRate: String, _ target: String?, header: Bool, current: Bool) -> some View {

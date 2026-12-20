@@ -22,7 +22,7 @@ struct RouteMapView: View {
                     .buttonStyle(.plain)
             }
         }
-        .brandCard()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var coordinates: [CLLocationCoordinate2D] {

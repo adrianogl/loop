@@ -6,75 +6,100 @@ struct ReadinessHeroCard: View {
     var overload: OverloadAlert?
     var recovery: RecoveryEstimate?
     var legDay: StrengthLegDay?
+    var showsLink = true
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(AppModel.self) private var app
 
     private typealias C = TodayConstants
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: DSSpacing.s4) {
             if model.readinessStage == .final, app.watchKind == .appleWatch, model.summary.readiness != nil, model.summary.readinessRaw[.hrv] == nil {
                 DSNotice(tone: .info, title: C.appleBaselineTitle, text: C.appleBaselineText)
             }
-            DSCardLabel(C.readinessTitle)
             switch model.readinessStage {
             case .waiting, .missingNight: waitingContent
             case .preview: previewContent
             case .final: finalContent
             case .unavailable: unavailableContent
             }
-            if let stress = model.summary.supporting.stress {
-                Text(String(format: C.stressContextFormat, stress))
-                    .font(.caption)
-                    .foregroundStyle(BrandColors.dim)
-            }
             if let overload {
                 ReadinessOverloadLine(alert: overload)
             }
-            if let recovery {
-                ReadinessRecoveryStrip(estimate: recovery)
+            DSLaneGroup {
+                lanes
+                if let recovery {
+                    DSLane(title: RecoveryText.heroLabel(recovery), value: RecoveryText.heroState(recovery), style: .strong)
+                }
+                if showsLink {
+                    NavigationLink(value: TodayRoute.readiness) { DSLaneLink(title: C.readinessLink) }
+                        .buttonStyle(.cardLink)
+                }
             }
-            Spacer(minLength: 0)
-            NavigationLink(value: TodayRoute.readiness) { CardLinkFooter(title: CardLinkConstants.details) }
-                .buttonStyle(.cardLink)
+            if let stress = model.summary.supporting.stress {
+                footnote(String(format: C.stressContextFormat, stress))
+            }
         }
-        .brandCard(fillsHeight: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var gaugeSize: Double {
-        sizeClass == .regular ? C.heroGaugeSize : C.compactGaugeSize
+    private var ovalWidth: Double {
+        sizeClass == .regular ? DSTrackOvalConstants.heroWidth : DSTrackOvalConstants.regularWidth
+    }
+
+    @ViewBuilder
+    private var lanes: some View {
+        switch model.readinessStage {
+        case .waiting, .missingNight:
+            ReadinessFactorLanes(rows: model.waitingRows)
+            if let line = model.yesterdayLine {
+                DSLane(title: line, dimmed: true)
+            }
+        case .preview, .final:
+            ReadinessFactorLanes(rows: model.factorRows)
+            if model.readinessStage == .final, let legDay {
+                DSLane(title: StrengthText.legFactorTitle, detail: StrengthText.legFactorDetail(legDay))
+            }
+        case .unavailable:
+            EmptyView()
+        }
     }
 
     @ViewBuilder
     private var waitingContent: some View {
         let missing = model.readinessStage == .missingNight
         heading(
-            gauge: ScorePlaceholderGauge(size: gaugeSize),
+            oval: DSTrackOval(state: .waiting, width: ovalWidth),
             title: missing ? C.readinessMissingNight : C.readinessWaitingTitle,
+            titleColor: BrandColors.attentionText,
             note: missing ? C.readinessMissingNightNote : C.readinessWaitingNote
         )
-        ReadinessFactorList(rows: model.waitingRows)
         if let garmin = model.waitingGarminScore {
             footnote(String(format: C.garminWaitingFormat, garmin))
         }
         if let url = C.garminConnectURL {
-            Link(C.openGarminConnect, destination: url)
-                .buttonStyle(.ds(.secondary))
-        }
-        if let line = model.yesterdayLine {
-            footnote(line)
+            Link(destination: url) {
+                Text(C.openGarminConnect).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent)
+            }
         }
     }
 
     @ViewBuilder
     private var previewContent: some View {
         if let breakdown = model.summary.readiness {
-            heading(
-                gauge: DSScoreGauge(score: breakdown.score, size: gaugeSize, provisional: true),
-                title: ReadinessStageText.previewTitle(model.readinessPending),
-                note: ReadinessStageText.previewNote(model.readinessPending, bodyBatteryMissing: model.summary.supporting.bodyBattery == nil)
-            )
-            ReadinessFactorList(rows: model.factorRows)
+            HStack(alignment: .center, spacing: DSSpacing.s4) {
+                DSTrackOval(state: .preview(breakdown.score), width: ovalWidth)
+                VStack(alignment: .leading, spacing: DSSpacing.tight) {
+                    DSTrackOvalPreviewBadge()
+                    Text(ReadinessStageText.previewTitle(model.readinessPending))
+                        .font(.headline)
+                        .foregroundStyle(BrandColors.text)
+                    Text(ReadinessStageText.previewNote(model.readinessPending, bodyBatteryMissing: model.summary.supporting.bodyBattery == nil))
+                        .font(.subheadline)
+                        .foregroundStyle(BrandColors.dim)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             footnote(ReadinessStageText.previewFoot(model.readinessPending))
         }
     }
@@ -84,13 +109,10 @@ struct ReadinessHeroCard: View {
         if let breakdown = model.summary.readiness {
             let sentence = [model.readinessReason, legDay.map(StrengthText.legSentence)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
             heading(
-                gauge: DSScoreGauge(score: breakdown.score, size: gaugeSize),
+                oval: DSTrackOval(state: .score(breakdown.score), width: ovalWidth),
                 title: model.summary.verdict.flatMap { C.verdictPhrases[$0] } ?? "",
-                note: sentence,
-                emphasized: true
+                note: sentence
             )
-            ReadinessFactorList(rows: model.factorRows, neutral: true)
-            if let legDay { StrengthLegFactorRow(leg: legDay) }
             if let change = model.previewChange {
                 footnote(change)
             }
@@ -100,18 +122,11 @@ struct ReadinessHeroCard: View {
     @ViewBuilder
     private var unavailableContent: some View {
         if let score = model.fallbackScore {
-            HStack(alignment: .center, spacing: 18) {
-                DSScoreGauge(score: score, size: gaugeSize)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(C.verdictPhrases[readinessVerdict(score: score)] ?? "")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(BrandColors.text)
-                    Text(C.garminReadinessNote)
-                        .font(.subheadline)
-                        .foregroundStyle(BrandColors.dim)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            heading(
+                oval: DSTrackOval(state: .score(score), width: ovalWidth),
+                title: C.verdictPhrases[readinessVerdict(score: score)] ?? "",
+                note: C.garminReadinessNote
+            )
         } else {
             Text(C.readinessEmpty)
                 .font(.subheadline)
@@ -119,17 +134,18 @@ struct ReadinessHeroCard: View {
         }
     }
 
-    private func heading(gauge: some View, title: String, note: String, emphasized: Bool = false) -> some View {
-        HStack(alignment: .center, spacing: 18) {
-            gauge
-            VStack(alignment: .leading, spacing: 6) {
+    private func heading(oval: DSTrackOval, title: String, titleColor: Color = BrandColors.text, note: String) -> some View {
+        HStack(alignment: .center, spacing: DSSpacing.s4) {
+            oval
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(title)
-                    .font(emphasized ? .headline : .title3.weight(.semibold))
-                    .foregroundStyle(BrandColors.text)
+                    .font(.headline)
+                    .foregroundStyle(titleColor)
+                    .fixedSize(horizontal: false, vertical: true)
                 if !note.isEmpty {
                     Text(note)
                         .font(.subheadline)
-                        .foregroundStyle(emphasized ? BrandColors.text : BrandColors.text.opacity(0.85))
+                        .foregroundStyle(BrandColors.dim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -144,46 +160,17 @@ struct ReadinessHeroCard: View {
     }
 }
 
-private struct ReadinessFactorList: View {
-    let rows: [ReadinessFactorRowData]
-    var neutral = false
-
-    var body: some View {
-        let scale = ReadinessFactorScale.of(rows)
-        VStack(spacing: 8) {
-            ForEach(rows) { ReadinessFactorLine(row: $0, scale: scale, neutral: neutral) }
-            if !neutral, rows.contains(where: { $0.points != nil }) { ReadinessFactorAxis() }
-        }
-    }
-}
-
 private struct ReadinessOverloadLine: View {
     let alert: OverloadAlert
 
     var body: some View {
         let detail = OverloadText.flaggedLine(alert)
-        DSNotice(tone: .attention, title: OverloadText.headline(alert), text: detail.isEmpty ? OverloadConstants.advice : detail + "\n" + OverloadConstants.advice)
-    }
-}
-
-private struct ReadinessRecoveryStrip: View {
-    let estimate: RecoveryEstimate
-
-    var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            Divider().overlay(BrandColors.line)
-            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-                Text(RecoveryText.heroLabel(estimate))
-                    .font(.footnote)
-                    .foregroundStyle(BrandColors.text)
-                Spacer(minLength: DSSpacing.s2)
-                Text(RecoveryText.heroState(estimate))
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(BrandColors.text)
-            }
-            .padding(.top, DSSpacing.s1)
-            Text(RecoveryConstants.heroNote)
-                .font(.caption)
+            Text(String(format: TodayConstants.warningLineFormat, OverloadText.headline(alert)))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(BrandColors.attentionText)
+            Text(detail.isEmpty ? OverloadConstants.advice : detail + " " + OverloadConstants.advice)
+                .font(.footnote)
                 .foregroundStyle(BrandColors.dim)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -3,6 +3,7 @@ import SwiftUI
 struct BlockBarView: View {
     let bar: BlockBar?
     let color: Color
+    var striped = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -26,8 +27,7 @@ struct BlockBarView: View {
                         .offset(x: width * from)
                 }
                 if let actual = bar?.actual {
-                    Capsule()
-                        .fill(color)
+                    fill
                         .frame(width: width * (actual.upperBound - actual.lowerBound), height: WorkoutDetailConstants.barHeight)
                         .offset(x: width * actual.lowerBound)
                 }
@@ -42,5 +42,14 @@ struct BlockBarView: View {
         }
         .frame(height: WorkoutDetailConstants.bandHeight)
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var fill: some View {
+        if striped {
+            Capsule().dsStriped(color, stripe: BrandColors.intensityStripe)
+        } else {
+            Capsule().fill(color)
+        }
     }
 }

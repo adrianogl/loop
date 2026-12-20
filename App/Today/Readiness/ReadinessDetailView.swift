@@ -13,17 +13,20 @@ struct ReadinessDetailView: View {
     var body: some View {
         ScrollView { content }
             .background(BrandBackground())
+            .navigationTitle(C.detailTitle)
             .navigationBarTitleDisplayMode(.inline)
     }
 
     var content: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
-            section(C.detailScoreTitle)
-            scoreCard
+            Text(TodayText.readinessDate(scoreDay))
+                .font(.footnote)
+                .foregroundStyle(BrandColors.dim)
+                .padding(.bottom, DSSpacing.s2)
             if let overload = model.overload {
-                OverloadCard(alert: overload).padding(.top, DSSpacing.s4)
+                OverloadCard(alert: overload).padding(.bottom, DSSpacing.s5)
             }
+            scoreHeader
             factors
             if let history = model.summary.readinessHistory,
                history.compactMap(\.score).count >= ReadinessHistoryConstants.minimumScores {
@@ -38,12 +41,13 @@ struct ReadinessDetailView: View {
             explanation
         }
         .padding(.horizontal, BrandConstants.screenPadding)
+        .padding(.top, DSSpacing.s2)
         .padding(.bottom, 32)
     }
 
     private func section(_ title: String) -> some View {
         DSSectionTitle(title)
-            .padding(.top, DSSpacing.sectionTop)
+            .padding(.top, DSSpacing.sectionTop + DSSpacing.s1)
             .padding(.bottom, DSSpacing.sectionBottom)
     }
 
@@ -51,60 +55,33 @@ struct ReadinessDetailView: View {
         model.summary.readinessFromYesterday ? model.today.adding(days: -1) : model.today
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(TodayText.readinessDate(scoreDay))
-                .font(.subheadline)
-                .foregroundStyle(BrandColors.dim)
-            Text(C.detailTitle)
-                .font(.title2.bold())
-                .foregroundStyle(BrandColors.text)
-            if !stats.isEmpty {
-                DSStatGrid(items: stats).padding(.top, 12)
-            }
-        }
-    }
-
-    private var stats: [DSStatItem] {
-        [
-            (model.summary.readinessRaw[.hrv]?.today.map { "\(Int($0.rounded()))" }, C.detailHRVLabel),
-            (model.readinessDay.sleepSeconds.map(TodayText.sleepDuration), C.detailSleepLabel),
-            (model.readinessNormal.map { "\($0)" }, C.detailNormalLabel),
-            (model.readinessWeekAverage.map { "\($0)" }, C.detailWeekLabel),
-        ].compactMap { value, caption in value.map { DSStatItem(value: $0, caption: caption) } }
-    }
-
     private var isPreview: Bool { model.readinessStage == .preview }
 
+    private var ovalWidth: Double {
+        sizeClass == .regular ? DSTrackOvalConstants.heroWidth + DSTrackOvalConstants.compactWidth / 2 : DSTrackOvalConstants.heroWidth
+    }
+
     @ViewBuilder
-    private var scoreCard: some View {
+    private var scoreHeader: some View {
         let score = model.summary.readiness?.score ?? model.fallbackScore
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: DSSpacing.s4) {
             if let score {
-                HStack(alignment: .center, spacing: 18) {
-                    DSScoreGauge(score: score, size: sizeClass == .regular ? C.heroGaugeSize : C.compactGaugeSize, provisional: isPreview)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(isPreview ? ReadinessStageText.previewTitle(model.readinessPending) : C.verdictPhrases[model.summary.verdict ?? readinessVerdict(score: score)] ?? "")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(BrandColors.text)
-                        if model.summary.readiness == nil {
-                            Text(C.garminReadinessNote)
-                                .font(.subheadline)
-                                .foregroundStyle(BrandColors.dim)
-                                .fixedSize(horizontal: false, vertical: true)
-                        } else if isPreview {
-                            Text(ReadinessStageText.previewNote(model.readinessPending, bodyBatteryMissing: model.summary.supporting.bodyBattery == nil))
-                                .font(.subheadline)
-                                .foregroundStyle(BrandColors.text.opacity(0.85))
-                                .fixedSize(horizontal: false, vertical: true)
-                        } else if let reason = model.readinessReason, !reason.isEmpty {
-                            Text(reason)
-                                .font(.subheadline)
-                                .foregroundStyle(BrandColors.text.opacity(0.85))
-                                .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .center, spacing: DSSpacing.s4) {
+                    DSTrackOval(state: isPreview ? .preview(score) : .score(score), width: ovalWidth)
+                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                        if isPreview {
+                            DSTrackOvalPreviewBadge()
+                        } else {
+                            Text(C.verdictPhrases[model.summary.verdict ?? readinessVerdict(score: score)] ?? "")
+                                .font(.title3.weight(.semibold))
+                                .foregroundStyle(BrandColors.text)
+                        }
+                        ForEach(supportLines, id: \.self) { line in
+                            Text(line).font(.subheadline).foregroundStyle(BrandColors.dim)
                         }
                     }
                 }
+                headline
                 if !isPreview { ReadinessRuler(score: score, showsLabels: true) }
             } else {
                 Text(C.readinessEmpty)
@@ -113,26 +90,44 @@ struct ReadinessDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
+    }
+
+    @ViewBuilder
+    private var headline: some View {
+        if model.summary.readiness == nil {
+            DSAnswerHeadline(primary: C.garminReadinessNote, size: DSAnswerHeadlineConstants.detailSize)
+        } else if isPreview {
+            DSAnswerHeadline(
+                primary: ReadinessStageText.previewTitle(model.readinessPending) + ".",
+                secondary: ReadinessStageText.previewNote(model.readinessPending, bodyBatteryMissing: model.summary.supporting.bodyBattery == nil),
+                size: DSAnswerHeadlineConstants.detailSize
+            )
+        } else if let reason = model.readinessReason, !reason.isEmpty {
+            DSAnswerHeadline(primary: reason, size: DSAnswerHeadlineConstants.detailSize)
+        }
+    }
+
+    private var supportLines: [String] {
+        [
+            model.readinessWeekAverage.map { "\(C.detailWeekLabel) \($0)" },
+            model.readinessNormal.map { "\(C.detailNormalLabel) \($0)" },
+        ].compactMap { $0 }
     }
 
     @ViewBuilder
     private var factors: some View {
         let rows = model.factorRows
         if !rows.isEmpty {
-            section(C.detailFactorsTitle)
-            let scale = ReadinessFactorScale.of(rows)
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                    if index > 0 { Divider().overlay(BrandColors.line) }
-                    ReadinessFactorDetail(row: row, scale: scale)
-                }
+            section(C.detailFactorsGroup)
+            DSLaneGroup {
+                ReadinessFactorLanes(rows: rows, showsDetail: true)
                 if let stress = model.readinessDay.stress {
-                    Text(String(format: C.stressContextFormat, stress)).font(.caption).foregroundStyle(BrandColors.dim)
+                    DSLane(title: C.stressLane, value: "\(stress)", color: BrandColors.dim, dimmed: true)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .brandCard()
+            if isPreview {
+                Text(C.previewRulerNote).font(.caption).foregroundStyle(BrandColors.dim).padding(.top, DSSpacing.s2)
+            }
         }
     }
 
@@ -161,6 +156,5 @@ struct ReadinessDetailView: View {
             .buttonStyle(.ds(.text))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
     }
 }

@@ -248,20 +248,6 @@ import WorkoutAnalysis
             .map(row)
     }
 
-    var fitnessLines: [ChartLine] {
-        let fitness = summary.fitness
-        let history = fitness.history.suffix(C.fitnessHistoryDays)
-        var lines = [
-            ChartLine(name: "Fitness", colorKey: .fitness, dashed: false, points: history.map { ChartPoint(date: $0.day.chartDate, value: $0.fitness) }),
-            ChartLine(name: "Forma", colorKey: .form, dashed: false, points: history.map { ChartPoint(date: $0.day.chartDate, value: $0.form) }),
-        ]
-        guard let last = history.last, !fitness.projection.isEmpty else { return lines }
-        let projected = [last] + fitness.projection
-        lines.append(ChartLine(name: "Fitness projetado", colorKey: .fitness, dashed: true, points: projected.map { ChartPoint(date: $0.day.chartDate, value: $0.fitness) }))
-        lines.append(ChartLine(name: "Forma projetada", colorKey: .form, dashed: true, points: projected.map { ChartPoint(date: $0.day.chartDate, value: $0.form) }))
-        return lines
-    }
-
     private func row(_ factor: ReadinessFactor) -> ReadinessFactorRowData {
         let name = C.componentNames[factor.component] ?? factor.component.rawValue
         let raw = summary.readinessRaw[factor.component]

@@ -22,6 +22,8 @@ enum NoticeInboxViewConstants {
     static let planLink = DeepLinkConstants.trainerChanges
     static let liveUpdateId = "live-app-update"
     static let liveInstalledId = "live-installed"
+    static let liveLoopId = "live-loop-app"
+    static let liveStoreErrorId = "live-store-error"
     static let decisionLinkPrefixes = [DeepLinkConstants.more, DeepLinkConstants.legacySettings, DeepLinkConstants.trainerSend]
     static let decisionIdPrefixes = [ClaudeConstants.inboxNotificationId, TrainerSignalNotifierConstants.idPrefix]
     static let rowTextLines = 2

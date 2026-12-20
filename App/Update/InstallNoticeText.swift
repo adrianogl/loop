@@ -26,19 +26,12 @@ enum InstallNoticeText {
 
     static let installedToday = "instalada hoje"
     static let collapsedFallback = "Novidades desta versão"
-    static let expandedValue = "aberto"
-    static let collapsedValue = "fechado"
 
     static func collapsedLine(_ card: InstalledCard) -> String {
         guard let first = card.highlights.first else { return collapsedFallback }
         let more = card.highlights.count > 1 ? " e mais \(card.highlights.count - 1)" : ""
         return "Novidades: \(first.title.prefix(1).lowercased() + first.title.dropFirst())\(more)"
     }
-
-    static func collapsedLabel(_ card: InstalledCard) -> String {
-        "Versão \(card.version) instalada. \(collapsedLine(card))"
-    }
-    static let noHighlights = "Correções e ajustes internos. Detalhes em Mais › Sobre."
 
     static let dismiss = "Entendi"
 

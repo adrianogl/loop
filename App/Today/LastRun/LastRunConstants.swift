@@ -1,3 +1,5 @@
+import CoreGraphics
+
 enum LastRunConstants {
     static let windowDays = 60.0
     static let maxSimilar = 3
@@ -8,13 +10,9 @@ enum LastRunConstants {
     static let readinessLow = 50
     static let climbShown = 150.0
     static let minutesPerHour = 60
-    static let planGood = 0.9
     static let chartHeight: Double = 64
     static let chartPaddingRatio = 0.05
     static let zonesHeight: Double = 6
-    static let rowDistanceWidth: Double = 130
-    static let rowPaceWidth: Double = 48
-    static let rowHeartRateWidth: Double = 36
     static let secondsPerMinute = 60.0
     static let dateFormat = "EEE d/M"
     static let shortDateFormat = "d/M"
@@ -23,21 +21,31 @@ enum LastRunConstants {
     static let compactHeartRateFormat = "FC %d"
     static let compactPlanFormat = "%d%% do plano"
     static let compactReadingLines = 2
+    static let compactScoreSize: Double = 44
+    static let distanceTitle = "Distância"
+    static let paceTitle = "Pace"
+    static let blocksPaceTitle = "Pace dos blocos"
+    static let heartRateTitle = "FC média"
+    static let blocksHeartRateTitle = "FC dos blocos"
+    static let climbTitle = "Subida"
+    static let kmValueFormat = "%@ km"
+    static let climbValueFormat = "+%d m"
+    static let attentionPrefix = "! "
+    static let openWorkout = "Ver treino"
+    static let chartLegendLine = "— pace por km   - - FC"
+    static let heartRateDash: [CGFloat] = [4, 3]
+    static let compactDateSeparator = " · "
     static let minutesFormat = "%d min"
     static let hoursMinutesFormat = "%dh%02d"
     static let planFormat = "plano %@ km"
     static let percentFormat = "%d%%"
-    static let kmLabel = "km"
     static let paceLabel = "pace /km"
-    static let heartRateLabel = "FC média"
-    static let blocksPaceLabel = "pace blocos"
-    static let blocksHeartRateLabel = "FC blocos"
     static let climbLabel = "subida"
     static let climbFormat = "%d m"
     static let chartLegendPace = "pace por km"
     static let chartLegendHeartRate = "FC"
     static let fadeFormat = "queda no km %d"
-    static let chartTitle = "Pace e FC"
+    static let chartTitle = "Pace e FC por km"
     static let noSimilarFormat = "Sem outros treinos de %@ nos últimos 60 dias."
     static let rowFormat = "%@ km"
     static let rowClimbFormat = "%@ km · +%d m"

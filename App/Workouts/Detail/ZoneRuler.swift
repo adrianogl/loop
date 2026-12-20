@@ -18,7 +18,7 @@ struct ZoneRuler: View {
                     .padding(.top, 8)
             }
         }
-        .brandCard()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func bar(title: String?, zones: ZoneBar, range: ClosedRange<Int>) -> some View {
@@ -46,12 +46,11 @@ struct ZoneRuler: View {
             ZStack(alignment: .leading) {
                 ForEach(segments, id: \.zone) { segment in
                     let width = max(0, (segment.end - segment.start) * proxy.size.width)
-                    Rectangle()
-                        .fill(BrandColors.zone(segment.zone))
+                    ZoneShadeBar(zone: segment.zone)
                         .overlay {
                             Text("Z\(segment.zone)")
                                 .font(.caption2.weight(.semibold))
-                                .foregroundStyle(BrandColors.onAccent)
+                                .foregroundStyle(segment.zone >= WorkoutDetailConstants.zoneLightTextFrom ? BrandColors.background : BrandColors.text)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
                         }
