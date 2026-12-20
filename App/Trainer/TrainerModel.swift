@@ -45,6 +45,7 @@ import LoopCore
     @ObservationIgnored let watchPendingNotifier: WatchPendingNotifier
     @ObservationIgnored var hasGarminAccount: @MainActor () -> Bool = { false }
     @ObservationIgnored var historyReady: @MainActor () -> Bool = { true }
+    @ObservationIgnored var pullRemote: @MainActor () async -> Void = {}
     @ObservationIgnored let strengthPlanStore: StrengthPlanStore
     @ObservationIgnored let courseLibraryStore: CourseLibraryStore
     @ObservationIgnored let planEndScheduler: any NotificationScheduling
@@ -536,6 +537,7 @@ import LoopCore
         history = await loadHistory()
         if plan != nil { cycleHistory = await loadCycleHistory() }
         isLoaded = true
+        await syncBeforeRewriting()
         fillMissingWeeks()
         retitleWorkouts()
         migrateStrength()
@@ -551,6 +553,11 @@ import LoopCore
         }
         await checkStrengthPlanEnd()
         await refreshNotices()
+    }
+
+    private func syncBeforeRewriting() async {
+        await pullRemote()
+        reloadFromStore()
     }
 
     private func dropHeatLeftovers() async {
@@ -609,7 +616,7 @@ import LoopCore
 
     @discardableResult
     func autoAdjust() async -> [TrainerVersion] {
-        reloadFromStore()
+        await syncBeforeRewriting()
         guard plan != nil else {
             await refreshNotices()
             return []
