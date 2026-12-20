@@ -194,6 +194,30 @@ private final class FakeRecordsServer: HTTPTransport {
         #expect(model.plan?.versions.count == plan.versions.count + 1)
     }
 
+    @Test func staleDeviceFetchesTheServerPlanBeforeRewritingOnLoad() async throws {
+        let server = FakeRecordsServer()
+        let a = try Self.device(server, clock: Self.base.addingTimeInterval(60))
+        let b = try Self.device(server, clock: Self.base.addingTimeInterval(120))
+        var plan = TrainerStoreTests.plan()
+        plan.rulesVersion = nil
+        try a.store.save(plan)
+        try await a.sync()
+        try await b.sync()
+
+        let postponed = Self.edited(plan, summary: "longão adiado para domingo")
+        try a.store.save(postponed)
+        try await a.sync()
+
+        let model = TrainerModel(container: b.container, store: b.store, today: { Day(iso: "2027-06-01")! })
+        model.pullRemote = { _ = try? await b.sync() }
+        await model.load()
+        try await b.sync()
+        try await a.sync()
+
+        #expect(model.plan?.versions.contains { $0.summary == postponed.versions.last?.summary } == true)
+        #expect(a.store.load()?.versions.contains { $0.summary == postponed.versions.last?.summary } == true)
+    }
+
     @Test func modelPersistingPlanNotifiesSync() throws {
         let store = TrainerStore(
             url: FileManager.default.temporaryDirectory.appending(path: "trainer-model-\(UUID().uuidString).json"),
