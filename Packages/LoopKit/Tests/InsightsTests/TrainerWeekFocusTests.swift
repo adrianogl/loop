@@ -21,25 +21,21 @@ import LoopCore
         #expect(TrainerEngine.isWeekClosed([(.long, .done), (.optionalEasy, .planned)]))
     }
 
-    @Test func focusIsCurrentWeekWhileOpen() {
-        #expect(TrainerEngine.focusWeek(starts: weeks, current: monday, closed: []) == monday)
-    }
-
-    @Test func focusMovesToNextWeekWhenCurrentCloses() {
-        #expect(TrainerEngine.focusWeek(starts: weeks, current: monday, closed: [monday]) == monday.adding(days: 7))
+    @Test func focusIsCurrentWeekUntilTheNextStarts() {
+        #expect(TrainerEngine.focusWeek(starts: weeks, current: monday) == monday)
     }
 
     @Test func focusStaysOnLastWeekOfPlan() {
         let last = weeks.last!
-        #expect(TrainerEngine.focusWeek(starts: weeks, current: last, closed: [last]) == last)
+        #expect(TrainerEngine.focusWeek(starts: weeks, current: last) == last)
     }
 
     @Test func focusIsFirstWeekBeforePlanStarts() {
         let later = Array(weeks.dropFirst(2))
-        #expect(TrainerEngine.focusWeek(starts: later, current: monday, closed: []) == later.first)
+        #expect(TrainerEngine.focusWeek(starts: later, current: monday) == later.first)
     }
 
     @Test func focusIsLastWeekAfterPlanEnds() {
-        #expect(TrainerEngine.focusWeek(starts: weeks, current: monday.adding(days: 70), closed: []) == weeks.last)
+        #expect(TrainerEngine.focusWeek(starts: weeks, current: monday.adding(days: 70)) == weeks.last)
     }
 }

@@ -109,8 +109,8 @@ enum TrainerAdjustText {
         "até \(TrainerText.dayMonth(day))"
     }
 
-    static func postponeQuestion(_ postpone: TrainerLongPostpone) -> String {
-        "Não dá \(preposition(postpone.from)) \(weekdayName(postpone.from))?"
+    static func postponeQuestion(_ postpone: TrainerLongPostpone, today: Day) -> String {
+        postpone.from < today ? "Não deu para correr?" : "Não dá \(preposition(postpone.from)) \(weekdayName(postpone.from))?"
     }
 
     static func postponeButton(_ postpone: TrainerLongPostpone) -> String {

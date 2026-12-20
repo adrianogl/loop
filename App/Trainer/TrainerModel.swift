@@ -252,8 +252,7 @@ import LoopCore
     }
 
     private static func weekLayout(_ groups: [TrainerWeekGroup], day: Day) -> TrainerWeekLayout {
-        let closed = Set(groups.filter(\.isClosed).map(\.start))
-        guard let focus = TrainerEngine.focusWeek(starts: groups.map(\.start), current: day.weekStart, closed: closed) else {
+        guard let focus = TrainerEngine.focusWeek(starts: groups.map(\.start), current: day.weekStart) else {
             return TrainerWeekLayout()
         }
         return TrainerWeekLayout(
