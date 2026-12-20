@@ -1,11 +1,32 @@
 {
-  "versao": "1.110.1",
-  "build": 176,
-  "versao_app": "1.110.1",
+  "versao": "1.111.0",
+  "build": 177,
+  "versao_app": "1.111.0",
   "notas": [
-    "Semana fica aberta até segunda e longão de ontem vai para hoje"
+    "Texto âmbar e laranja legível no tema claro",
+    "Prontidão espera a noite e mostra prévia enquanto falta HRV ou sono"
   ],
   "historico": [
+    {
+      "versao": "1.111.0",
+      "notas": [
+        "Texto âmbar e laranja legível no tema claro",
+        "Prontidão espera a noite e mostra prévia enquanto falta HRV ou sono"
+      ],
+      "novidades": [
+        {
+          "titulo": "Texto mais legível no tema claro",
+          "detalhe": "Avisos, prazos de prova e números em âmbar e laranja ficaram mais escuros no tema claro, para ler melhor contra o fundo branco.",
+          "onde": "hoje"
+        },
+        {
+          "titulo": "Prontidão espera a noite",
+          "detalhe": "Enquanto o HRV ou o sono não chegam do Garmin, o Hoje mostra uma prévia em cinza em vez de uma nota que parece final.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-20"
+    },
     {
       "versao": "1.110.1",
       "notas": [
@@ -131,27 +152,18 @@
         }
       ],
       "data": "2026-12-18"
-    },
-    {
-      "versao": "1.104.2",
-      "notas": [
-        "Tira a marcação de semana alterada da faixa do plano"
-      ],
-      "novidades": [
-        {
-          "titulo": "Faixa do plano mais limpa",
-          "detalhe": "A faixa de semanas não marca mais as semanas alteradas no último ajuste. A semana atual fica sempre com a borda verde.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-18"
     }
   ],
   "novidades": [
     {
-      "titulo": "Semana aberta até segunda",
-      "detalhe": "A semana atual fica na aba Treinos até a próxima começar, para você reorganizar o que faltou. Se o longão de sábado passou sem corrida, dá para fazê-lo no domingo.",
-      "onde": "treinos"
+      "titulo": "Texto mais legível no tema claro",
+      "detalhe": "Avisos, prazos de prova e números em âmbar e laranja ficaram mais escuros no tema claro, para ler melhor contra o fundo branco.",
+      "onde": "hoje"
+    },
+    {
+      "titulo": "Prontidão espera a noite",
+      "detalhe": "Enquanto o HRV ou o sono não chegam do Garmin, o Hoje mostra uma prévia em cinza em vez de uma nota que parece final.",
+      "onde": "hoje"
     }
   ],
   "loop": {
