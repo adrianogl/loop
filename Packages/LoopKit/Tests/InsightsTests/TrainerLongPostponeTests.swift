@@ -36,8 +36,13 @@ import LoopCore
         #expect(TrainerEngine.postponableLong(plan(), week: monday, today: saturday, doneDays: []) == postpone)
     }
 
+    @Test func longMissedYesterdayCanStillGoToSunday() {
+        #expect(TrainerEngine.postponableLong(plan(), week: monday, today: sunday, doneDays: []) == postpone)
+    }
+
     @Test func postponeIsNotOfferedWhenTheLongPassedWasDoneOrSundayIsTaken() {
-        #expect(TrainerEngine.postponableLong(plan(), week: monday, today: sunday, doneDays: []) == nil)
+        #expect(TrainerEngine.postponableLong(plan(), week: monday, today: sunday.adding(days: 1), doneDays: []) == nil)
+        #expect(TrainerEngine.postponableLong(plan(), week: monday, today: sunday, doneDays: [saturday]) == nil)
         #expect(TrainerEngine.postponableLong(plan(), week: monday, today: monday, doneDays: [saturday]) == nil)
         #expect(TrainerEngine.postponableLong(plan(), week: monday, today: monday, doneDays: [sunday]) == nil)
         #expect(TrainerEngine.postponableLong(plan(sunday: .race), week: monday, today: monday, doneDays: []) == nil)

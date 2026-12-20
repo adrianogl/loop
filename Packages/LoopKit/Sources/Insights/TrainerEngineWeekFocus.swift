@@ -11,10 +11,8 @@ extension TrainerEngine {
         }
     }
 
-    public static func focusWeek(starts: [Day], current: Day, closed: Set<Day>) -> Day? {
+    public static func focusWeek(starts: [Day], current: Day) -> Day? {
         let sorted = starts.sorted()
-        guard let first = sorted.first(where: { $0 >= current }) else { return sorted.last }
-        guard first == current, closed.contains(current) else { return first }
-        return sorted.first { $0 > current } ?? current
+        return sorted.first { $0 >= current } ?? sorted.last
     }
 }

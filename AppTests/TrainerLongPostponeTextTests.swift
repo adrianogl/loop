@@ -16,13 +16,14 @@ import LoopCore
     }
 
     @Test func dayCardUsesTheRealDays() {
-        #expect(TrainerAdjustText.postponeQuestion(postpone) == "Não dá no sábado?")
+        #expect(TrainerAdjustText.postponeQuestion(postpone, today: saturday) == "Não dá no sábado?")
+        #expect(TrainerAdjustText.postponeQuestion(postpone, today: saturday.adding(days: 1)) == "Não deu para correr?")
         #expect(TrainerAdjustText.postponeButton(postpone) == "Fazer no domingo")
         #expect(TrainerAdjustText.postponeOnlyThisWeek(longDay: 6) == "Só nesta semana. O longão continua no sábado nas próximas.")
         #expect(TrainerAdjustText.postponeOnlyThisWeek(longDay: 5) == "Só nesta semana. O longão continua na sexta nas próximas.")
         #expect(TrainerAdjustText.postponeOnlyThisWeek(longDay: 7) == "Só nesta semana. O longão continua no domingo nas próximas.")
         let friday = TrainerLongPostpone(from: saturday.adding(days: -1), to: saturday)
-        #expect(TrainerAdjustText.postponeQuestion(friday) == "Não dá na sexta?")
+        #expect(TrainerAdjustText.postponeQuestion(friday, today: saturday.adding(days: -1)) == "Não dá na sexta?")
         #expect(TrainerAdjustText.postponeButton(friday) == "Fazer no sábado")
     }
 

@@ -62,6 +62,21 @@ private final class WeekCacheClock: @unchecked Sendable {
         #expect(model.weekLayout.focus?.rows.first { $0.workout.day == target }?.workout.kind == .long)
     }
 
+    @Test func currentWeekStaysInFocusUntilTheNextStarts() async throws {
+        let clock = WeekCacheClock(Self.monday)
+        let (model, _) = try Self.makeModel(clock: clock)
+        await Self.createPlan(model)
+        let long = try #require(Self.currentRows(model).first { $0.workout.kind == .long })
+        clock.day = long.workout.day.adding(days: 1)
+
+        #expect(model.weekLayout.focus?.start == Self.monday.weekStart)
+        #expect(model.postponableLong(on: long.workout.day) == TrainerLongPostpone(from: long.workout.day, to: clock.day))
+
+        clock.day = clock.day.adding(days: 1)
+
+        #expect(model.weekLayout.focus?.start == clock.day.weekStart)
+    }
+
     @Test func workoutEditShowsUpInTheWeek() async throws {
         let clock = WeekCacheClock(Self.monday)
         let (model, _) = try Self.makeModel(clock: clock)
