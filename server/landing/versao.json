@@ -1,11 +1,25 @@
 {
-  "versao": "1.112.0",
-  "build": 178,
-  "versao_app": "1.112.0",
+  "versao": "1.113.0",
+  "build": 179,
+  "versao_app": "1.113.0",
   "notas": [
-    "Redesenho contido com avisos no sino e cores por papel"
+    "Hoje e análise do treino na direção pista, com gel no longão"
   ],
   "historico": [
+    {
+      "versao": "1.113.0",
+      "notas": [
+        "Hoje e análise do treino na direção pista, com gel no longão"
+      ],
+      "novidades": [
+        {
+          "titulo": "Gel no longão e Hoje novo",
+          "detalhe": "O Hoje abre com uma frase sobre o dia e a nota numa volta de pista. Treinos longos mostram quantos géis levar e em que km.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-20"
+    },
     {
       "versao": "1.112.0",
       "notas": [
@@ -137,26 +151,12 @@
         }
       ],
       "data": "2026-12-19"
-    },
-    {
-      "versao": "1.105.0",
-      "notas": [
-        "Transforma o campo Treino no campo Etapas"
-      ],
-      "novidades": [
-        {
-          "titulo": "Campo Etapas no relógio",
-          "detalhe": "O campo de dados da corrida mostra todas as etapas do treino, com o resultado de cada tiro e quanto falta.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-19"
     }
   ],
   "novidades": [
     {
-      "titulo": "Telas mais limpas",
-      "detalhe": "O Hoje abre direto na prontidão, os avisos ficam no sino e a força mostra a semana com a origem de cada treino.",
+      "titulo": "Gel no longão e Hoje novo",
+      "detalhe": "O Hoje abre com uma frase sobre o dia e a nota numa volta de pista. Treinos longos mostram quantos géis levar e em que km.",
       "onde": "hoje"
     }
   ],
