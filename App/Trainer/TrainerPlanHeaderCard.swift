@@ -49,7 +49,7 @@ struct TrainerPlanHeaderCard: View {
             }
             Text(TrainerCycleText.suggestionLine(review, dated: plan.target.date != nil))
                 .font(.footnote)
-                .foregroundStyle(TrainerCycleConstants.color(for: review.verdict))
+                .foregroundStyle(TrainerCycleConstants.textColor(for: review.verdict))
         }
     }
 }
@@ -78,7 +78,7 @@ struct TrainerPlanGoalRow: View {
                 .padding(.top, 4)
                 Text(TrainerText.thresholdGap(current: plan.paces.threshold, needed: needed))
                     .font(.footnote)
-                    .foregroundStyle(plan.paces.threshold > needed ? BrandColors.attention : BrandColors.accent)
+                    .foregroundStyle(plan.paces.threshold > needed ? BrandColors.attentionText : BrandColors.accent)
                 if let entry = TrainerEngine.goalPaceThreshold(target: plan.target),
                    !TrainerEngine.goalPaceOpen(target: plan.target, paces: plan.paces) {
                     Text(TrainerText.goalPaceEntry(entry))

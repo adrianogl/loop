@@ -93,7 +93,7 @@ struct RacePlanCard: View {
                     Text(WorkoutFormat.clock(row.planned)).foregroundStyle(BrandColors.dim)
                     Text(WorkoutFormat.clock(row.done)).foregroundStyle(BrandColors.text)
                     Text(RacePlanComparisonBuilder.signedGap(row.delta)).foregroundStyle(color(row.delta))
-                    Text(RacePlanComparisonBuilder.signedGap(row.cumulative)).foregroundStyle(row.cumulative > 0 ? BrandColors.attention : BrandColors.accent)
+                    Text(RacePlanComparisonBuilder.signedGap(row.cumulative)).foregroundStyle(row.cumulative > 0 ? BrandColors.attentionText : BrandColors.accent)
                 }
                 .font(BrandFonts.number(13))
             }
@@ -102,7 +102,7 @@ struct RacePlanCard: View {
     }
 
     private func color(_ delta: Double) -> Color {
-        delta > C.evenTolerance ? BrandColors.attention : delta < -C.evenTolerance ? BrandColors.accent : BrandColors.dim
+        delta > C.evenTolerance ? BrandColors.attentionText : delta < -C.evenTolerance ? BrandColors.accent : BrandColors.dim
     }
 }
 

@@ -28,7 +28,7 @@ struct OverallStateCard: View {
                             Text("\(item.count)").font(BrandFonts.number(20))
                             Text(EvolutionText.tallyWords(item.trend, count: item.count)).font(.caption)
                         }
-                        .foregroundStyle(DSDelta.color(item.trend))
+                        .foregroundStyle(DSDelta.textColor(item.trend))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, C.tallyPadding)
                         .padding(.vertical, C.tallyVerticalPadding)
@@ -81,14 +81,14 @@ struct OverallStateCard: View {
                 if let delta = indicator.deltaText {
                     Text(delta)
                         .font(.footnote)
-                        .foregroundStyle(indicator.trend.shown.map(DSDelta.color) ?? BrandColors.dim)
+                        .foregroundStyle(indicator.trend.shown.map(DSDelta.textColor) ?? BrandColors.dim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if regular, let goal = indicator.goalText {
                     Spacer(minLength: 8)
                     Text(goal)
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(indicator.goalPending ? BrandColors.attention : BrandColors.accent)
+                        .foregroundStyle(indicator.goalPending ? BrandColors.attentionText : BrandColors.accent)
                 }
             }
         }

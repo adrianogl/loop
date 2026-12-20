@@ -92,7 +92,7 @@ struct TodayWorkoutCard: View {
 
     @ViewBuilder
     private var contextBox: some View {
-        let score = model.summary.readinessFromYesterday ? nil : model.summary.readiness?.score ?? model.fallbackScore
+        let score = model.todayScore
         if let context = TodayWorkoutContextBuilder.make(score: score) {
             TodayWorkoutContextView(context: context)
         }

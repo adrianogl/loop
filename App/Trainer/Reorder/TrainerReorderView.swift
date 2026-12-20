@@ -103,7 +103,7 @@ struct TrainerReorderView: View {
             }
             if let warning {
                 Label(warning.title, systemImage: C.warningSymbol)
-                    .font(.footnote).foregroundStyle(BrandColors.attention)
+                    .font(.footnote).foregroundStyle(BrandColors.attentionText)
                     .padding(.leading, C.dayColumnWidth + DSSpacing.s3)
             }
         }
@@ -222,7 +222,7 @@ struct TrainerReorderView: View {
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 ForEach(warnings) { warning in
                     VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                        (Text(warning.title + ". ").bold().foregroundColor(BrandColors.attention) + Text(warning.text))
+                        (Text(warning.title + ". ").bold().foregroundColor(BrandColors.attentionText) + Text(warning.text))
                             .font(.subheadline).foregroundStyle(BrandColors.text)
                             .fixedSize(horizontal: false, vertical: true)
                         if let fix = warning.fix {

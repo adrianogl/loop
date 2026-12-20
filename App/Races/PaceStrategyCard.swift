@@ -123,7 +123,7 @@ struct PaceStrategyCard: View {
                         color: BrandColors.text,
                         font: .subheadline,
                         manual: plan.manual,
-                        labelColor: plan.label == RacesConstants.climbLabel ? BrandColors.race : BrandColors.text
+                        labelColor: plan.label == RacesConstants.climbLabel ? BrandColors.raceText : BrandColors.text
                     )
                 }
                 .buttonStyle(.plain)

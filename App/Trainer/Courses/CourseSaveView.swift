@@ -126,7 +126,7 @@ struct CourseSaveView: View {
         VStack(alignment: .leading, spacing: 6) {
             Label(CourseSaveText.failedTitle, systemImage: "exclamationmark.triangle.fill")
                 .font(.headline)
-                .foregroundStyle(BrandColors.attention)
+                .foregroundStyle(BrandColors.attentionText)
             Text(CourseSaveText.failedText(course.name)).font(.subheadline).foregroundStyle(BrandColors.text)
                 .fixedSize(horizontal: false, vertical: true)
         }

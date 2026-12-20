@@ -15,7 +15,7 @@ struct SidebarRaceCard: View {
                 Text(TodayConstants.sidebarRaceTitle)
                     .font(.caption2.weight(.medium))
                     .textCase(.uppercase)
-                    .foregroundStyle(BrandColors.race)
+                    .foregroundStyle(BrandColors.raceText)
                 Text(race.name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(BrandColors.text)

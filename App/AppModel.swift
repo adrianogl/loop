@@ -568,6 +568,9 @@ import WorkoutAnalysis
         if summary.readinessMissingNight == true {
             return WatchReadiness(day: day.iso, score: nil, verdict: TodayConstants.watchMissingNight)
         }
+        if summary.readinessStage == .waiting || summary.readinessStage == .preview {
+            return WatchReadiness(day: day.iso, score: nil, verdict: TodayConstants.watchWaiting)
+        }
         if !summary.readinessFromYesterday, let score = summary.readiness?.score, let phrase = summary.verdict.flatMap({ TodayConstants.verdictPhrases[$0] }) {
             return WatchReadiness(day: day.iso, score: score, verdict: phrase)
         }
@@ -586,7 +589,7 @@ import WorkoutAnalysis
 
     func publishWatchReadiness(summary: TodaySummary?, day: Day) async {
         guard let summary else { return }
-        let wantsGarmin = (summary.readiness == nil || summary.readinessFromYesterday) && summary.readinessMissingNight != true
+        let wantsGarmin = summary.readinessStage == .unavailable || (summary.readinessStage == nil && summary.readiness == nil)
         let garmin = wantsGarmin ? await GarminReadinessCache.refresh(client: garminAccount.client, day: day, defaults: scope.defaults) : nil
         var readiness = Self.watchReadiness(summary: summary, day: day, garmin: garmin)
         let planned = await plannedForWatch(week: day.weekStart)

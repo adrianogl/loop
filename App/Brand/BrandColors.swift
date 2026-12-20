@@ -4,7 +4,6 @@ enum BrandColors {
     static let background = Color(light: 0xF3F4F0, dark: 0x0D1014)
     static let sidebar = Color(light: 0xEAEBE6, dark: 0x151A20)
     static let card = Color(light: 0xFFFFFF, dark: 0x181E26)
-    static let cardBorder = Color(light: 0x14181C, dark: 0xFFFFFF, lightOpacity: 0.08, darkOpacity: 0.10)
     static let accent = Color(pista: ThemedHex(light: 0x4E6A00, dark: 0xC8F05A), lilac: ThemedHex(light: 0x6237C2, dark: 0xC9A8FF))
     static let accentFill = Color(pista: ThemedHex(light: 0x9CC421, dark: 0xC8F05A), lilac: ThemedHex(light: 0xA88AF2, dark: 0xC9A8FF))
     static let onAccent = Color(pista: ThemedHex(light: 0x0D1014, dark: 0x0D1014), lilac: ThemedHex(light: 0x130D1F, dark: 0x130D1F))
@@ -15,6 +14,7 @@ enum BrandColors {
     static let neutralText = Color(light: 0x3F454C, dark: 0xC3CAD2)
     static let iconTile = Color(light: 0xDCDFD7, dark: 0x222A34)
     static let line = Color(light: 0x14181C, dark: 0xFFFFFF, lightOpacity: 0.09, darkOpacity: 0.10)
+    static let cardBorder = line
     static let iconBase = Color(hex: 0x0B0E12)
     static let iconAccent = Color(pista: ThemedHex(light: 0xC8F05A, dark: 0xC8F05A), lilac: ThemedHex(light: 0xC9A8FF, dark: 0xC9A8FF))
     static let iconRunner = Color(hex: 0xEDEFF2)
@@ -36,7 +36,10 @@ enum BrandColors {
     static let fitness = Color(light: 0x2069C5, dark: 0x5C9DF0)
     static let garmin = Color(light: 0x007CC3, dark: 0x3FA9F5)
     static let form = Color(light: 0xA27F00, dark: 0xE8C547)
-    static let rest = Color(light: 0xC52039, dark: 0xF05C72)
+    static let attentionText = Color(light: 0x976400, dark: 0xFFC24C)
+    static let raceText = Color(light: 0xB94F1A, dark: 0xFF8A4C)
+    static let formText = Color(light: 0x886B00, dark: 0xE8C547)
+    static let rest = danger
     static let strength = Color(pista: ThemedHex(light: 0x6820C5, dark: 0xB586F4), lilac: ThemedHex(light: 0x0E8C7E, dark: 0x5FD3C4))
     static let strengthGlow = Color(pista: ThemedHex(light: 0x6820C5, dark: 0xB586F4, lightOpacity: 0.15, darkOpacity: 0.15), lilac: ThemedHex(light: 0x0E8C7E, dark: 0x5FD3C4, lightOpacity: 0.15, darkOpacity: 0.15))
     static let marker = Color(light: 0x14181C, dark: 0xFFFFFF, lightOpacity: 0.35, darkOpacity: 0.35)

@@ -59,7 +59,7 @@ struct TrainerCycleRaceCard: View {
                 Spacer(minLength: 6)
                 Text(TrainerCycleText.raceDifference(seconds: seconds, goal: goal))
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(seconds <= goal ? BrandColors.accent : BrandColors.attention)
+                    .foregroundStyle(seconds <= goal ? BrandColors.accent : BrandColors.attentionText)
             }
         }
         .brandCard()
@@ -149,7 +149,7 @@ struct TrainerCycleKeyCard: View {
                 Text(TrainerCycleText.count(count))
                     .font(.caption)
                     .monospacedDigit()
-                    .foregroundStyle(below ? BrandColors.attention : BrandColors.dim)
+                    .foregroundStyle(below ? BrandColors.attentionText : BrandColors.dim)
             }
             Capsule()
                 .fill(BrandColors.track)
@@ -231,7 +231,7 @@ struct TrainerCycleFormCard: View {
     private func deltaColor(_ change: TrainerCycleChange) -> Color {
         let delta = (change.last - change.first).rounded()
         if delta < 0 { return BrandColors.accent }
-        if delta > 0 { return BrandColors.attention }
+        if delta > 0 { return BrandColors.attentionText }
         return BrandColors.dim
     }
 }

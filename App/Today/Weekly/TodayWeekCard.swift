@@ -25,7 +25,7 @@ struct TodayWeekCard: View {
                 if let percent = report.percent {
                     Text(String(format: C.percentFormat, percent))
                         .font(BrandFonts.number(22))
-                        .foregroundStyle((report.adherence ?? 0) >= TodayConstants.volumePercentGood ? BrandColors.accent : BrandColors.attention)
+                        .foregroundStyle((report.adherence ?? 0) >= TodayConstants.volumePercentGood ? BrandColors.accent : BrandColors.attentionText)
                 }
             }
             WeeklyDaysRow(days: report.days, compact: sizeClass != .regular, strength: strength)

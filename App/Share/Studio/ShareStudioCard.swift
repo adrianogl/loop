@@ -165,7 +165,7 @@ struct ShareStudioCard: View {
                 let delta = Int((last.pace - first.pace).rounded())
                 Text(String(format: delta <= 0 ? C.evolutionFasterFormat : C.evolutionSlowerFormat, abs(delta)))
                     .font(BrandFonts.number(44))
-                    .foregroundStyle(delta <= 0 ? BrandColors.accent : BrandColors.attention)
+                    .foregroundStyle(delta <= 0 ? BrandColors.accent : BrandColors.attentionText)
                 Text(evolutionSubtitle(first: first, last: last))
                     .font(.system(size: 13)).foregroundStyle(BrandColors.dim)
             }

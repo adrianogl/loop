@@ -63,6 +63,7 @@ import WorkoutAnalysis
 
     private func apply(_ result: TodayLoad) {
         summary = result.summary
+        ReadinessPreviewStore.record(result.summary, day: today)
         readinessDay = result.readinessDay
         lastRun = result.lastRun
         raceName = result.raceName
@@ -82,13 +83,64 @@ import WorkoutAnalysis
         TodayWorkoutPicker.pending(planned[today] ?? [], doneTitles: (weekRuns[today] ?? []).map(\.title)).first
     }
 
+    var readinessStage: ReadinessStage {
+        if let stage = summary.readinessStage { return stage }
+        if summary.readinessMissingNight == true { return .missingNight }
+        if summary.readinessFromYesterday { return .waiting }
+        return summary.readiness == nil ? .unavailable : .final
+    }
+
+    var readinessPending: [ReadinessComponent] {
+        summary.readinessPending ?? []
+    }
+
+    var todayScore: Int? {
+        switch readinessStage {
+        case .final: summary.readiness?.score
+        case .unavailable: garminReadiness?.score
+        case .waiting, .preview, .missingNight: nil
+        }
+    }
+
     var fallbackScore: Int? {
-        summary.readiness == nil ? garminReadiness?.score : nil
+        readinessStage == .unavailable ? garminReadiness?.score : nil
+    }
+
+    var waitingGarminScore: Int? {
+        readinessStage == .waiting ? garminReadiness?.score : nil
+    }
+
+    var yesterdayLine: String? {
+        guard readinessStage == .waiting || readinessStage == .missingNight,
+              let score = summary.readiness?.score else { return nil }
+        return ReadinessStageText.yesterdayLine(score: score, verdict: summary.verdict ?? readinessVerdict(score: score))
+    }
+
+    var previewChange: String? {
+        guard readinessStage == .final, let seen = ReadinessPreviewStore.seen(day: today), let score = summary.readiness?.score,
+              seen.score != score else { return nil }
+        return ReadinessStageText.previewChange(from: seen.score, to: score, arrived: seen.pending)
+    }
+
+    var waitingRows: [ReadinessFactorRowData] {
+        let status = readinessStage == .missingNight ? C.factorNotRecorded : C.factorPending
+        let support = summary.supporting
+        return C.factorOrder.map { component in
+            let value: String? = switch component {
+            case .hrv, .sleep: nil
+            case .load: support.acuteChronic.map { TodayText.decimal($0, fractionDigits: 2) }
+            case .bodyBattery: support.bodyBattery.map { "\($0)" }
+            }
+            return ReadinessFactorRowData(
+                component: component, name: C.componentNames[component] ?? component.rawValue, detail: value == nil ? status : "",
+                pointsText: value ?? status, points: nil, group: value == nil ? .missing : .baseline
+            )
+        }
     }
 
     func loadGarminReadiness(client: GarminAccountClient?) async {
         garminReadiness = GarminReadinessCache.cached(day: today)
-        guard summary.readiness == nil else { return }
+        guard readinessStage == .unavailable || readinessStage == .waiting else { return }
         let score = await GarminReadinessCache.refresh(client: client, day: today)
         guard !Task.isCancelled else { return }
         garminReadiness = score
@@ -214,6 +266,11 @@ import WorkoutAnalysis
         let name = C.componentNames[factor.component] ?? factor.component.rawValue
         let raw = summary.readinessRaw[factor.component]
         guard factor.todayScore != nil else {
+            if readinessStage == .preview {
+                return ReadinessFactorRowData(
+                    component: factor.component, name: name, detail: C.factorPendingDetail, pointsText: C.factorPending, points: nil, group: .missing
+                )
+            }
             return ReadinessFactorRowData(component: factor.component, name: name, detail: C.detailMissingValue, pointsText: nil, points: nil, group: .missing)
         }
         var parts: [String?] = [rawText(factor.component, raw?.today, includesLabel: true)]

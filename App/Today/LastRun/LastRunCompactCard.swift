@@ -28,7 +28,7 @@ struct LastRunCompactCard: View {
                         .lineLimit(1)
                     Text(LastRunBuilder.compactLine(lastRun, plannedKm: plannedKm))
                         .font(.caption)
-                        .foregroundStyle(lastRun.heartRateHigh == true ? BrandColors.attention : BrandColors.dim)
+                        .foregroundStyle(lastRun.heartRateHigh == true ? BrandColors.attentionText : BrandColors.dim)
                 }
                 Spacer(minLength: 0)
             }

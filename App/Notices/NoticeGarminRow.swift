@@ -14,7 +14,7 @@ struct NoticeGarminRow: View {
                 Text(NoticeInboxText.garmin).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.text)
                 Text(pending > 0 ? NoticeInboxText.garminPending(pending) : NoticeInboxText.garminCurrent)
                     .font(.caption)
-                    .foregroundStyle(pending > 0 ? BrandColors.attention : BrandColors.dim)
+                    .foregroundStyle(pending > 0 ? BrandColors.attentionText : BrandColors.dim)
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: DSSpacing.s2)

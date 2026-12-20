@@ -50,7 +50,7 @@ struct RaceCoursePointsCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(climbs.enumerated()), id: \.offset) { _, climb in
                     Label(String(format: C.climbFormat, km(climb.startKm), km(climb.endKm), Int(climb.gain.rounded())), systemImage: "arrow.up.right")
-                        .foregroundStyle(BrandColors.attention)
+                        .foregroundStyle(BrandColors.attentionText)
                 }
                 ForEach(water, id: \.self) { value in
                     Label(String(format: C.waterFormat, km(value)), systemImage: "drop.fill").foregroundStyle(BrandColors.fitness)

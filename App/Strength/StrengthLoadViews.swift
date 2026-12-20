@@ -22,7 +22,7 @@ struct StrengthLoadRow: View {
                 Text(StrengthText.weightLabel(series.current)).font(BrandFonts.number(17)).foregroundStyle(BrandColors.text)
                 Text(series.change.map(StrengthText.changeLabel) ?? StrengthText.firstRecord)
                     .font(.caption2)
-                    .foregroundStyle((series.change ?? 0) > 0 ? BrandColors.accent : (series.change ?? 0) < 0 ? BrandColors.attention : BrandColors.dim)
+                    .foregroundStyle((series.change ?? 0) > 0 ? BrandColors.accent : (series.change ?? 0) < 0 ? BrandColors.attentionText : BrandColors.dim)
             }
             .frame(width: 70, alignment: .trailing)
             CardLinkChevron()
@@ -153,7 +153,7 @@ struct StrengthLoadDetailContent: View {
                 HStack(alignment: .top, spacing: 8) {
                     stat(StrengthText.weightLabel(series.current), StrengthText.currentLoad)
                     if let change = series.change, let first = series.points.first {
-                        stat(StrengthText.changeLabel(change), StrengthText.sinceLabel(first.day), color: change < 0 ? BrandColors.attention : change > 0 ? BrandColors.accent : BrandColors.text)
+                        stat(StrengthText.changeLabel(change), StrengthText.sinceLabel(first.day), color: change < 0 ? BrandColors.attentionText : change > 0 ? BrandColors.accent : BrandColors.text)
                     }
                     if let record = series.record {
                         stat(StrengthText.weightLabel(record.top), StrengthText.recordLabel(record.day), color: series.isNewRecord ? BrandColors.record : BrandColors.text)

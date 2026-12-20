@@ -51,14 +51,14 @@ struct TodayOutlookCard: View {
                 Spacer()
                 Text(String(format: days == 1 ? C.outlookInOneDay : C.outlookInDaysFormat, days))
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(BrandColors.race)
+                    .foregroundStyle(BrandColors.raceText)
             }
             HStack(alignment: .firstTextBaseline) {
                 value(C.bulletGoal, race.goalSeconds, BrandColors.accent)
                 Spacer()
                 value(C.bulletToday, race.today, BrandColors.text)
                 Spacer()
-                value(C.bulletRaceDay, race.raceDay?.mid, BrandColors.race)
+                value(C.bulletRaceDay, race.raceDay?.mid, BrandColors.raceText)
             }
             GoalBulletChart(today: race.today, raceDay: race.raceDay?.mid, goal: race.goalSeconds, showsGap: true, compact: true)
         }
@@ -120,7 +120,7 @@ struct TodayOutlookCard: View {
                     if let status = TodayOutlookText.goalStatus(snapshot) {
                         Text(status.text)
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(status.good ? BrandColors.accent : BrandColors.attention)
+                            .foregroundStyle(status.good ? BrandColors.accent : BrandColors.attentionText)
                     }
                 }
                 .accessibilityElement(children: .combine)

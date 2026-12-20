@@ -2,6 +2,7 @@ import CoreGraphics
 
 enum DSSpacing {
     static let s1: CGFloat = 4
+    static let tight: CGFloat = 6
     static let s2: CGFloat = 8
     static let s3: CGFloat = 10
     static let s4: CGFloat = 14

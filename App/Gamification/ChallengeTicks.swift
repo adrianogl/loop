@@ -21,7 +21,7 @@ struct ChallengeTicks: View {
     private func color(_ state: PhaseChallengeTickState) -> Color {
         switch state {
         case .done: BrandColors.accent
-        case .failed: BrandColors.attention
+        case .failed: BrandColors.attentionText
         case .pending: BrandColors.dim
         }
     }

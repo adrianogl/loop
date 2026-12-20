@@ -119,7 +119,7 @@ struct TrainerDaysCards: View {
                         .font(.caption).foregroundStyle(BrandColors.accent)
                 } else {
                     Label(TrainerDaysText.warningsCount(hardWarnings.count), systemImage: "exclamationmark.triangle")
-                        .font(.caption).foregroundStyle(BrandColors.attention)
+                        .font(.caption).foregroundStyle(BrandColors.attentionText)
                 }
             }
             HStack(spacing: TrainerConstants.stripSpacing) {
@@ -135,7 +135,7 @@ struct TrainerDaysCards: View {
             ))
             .font(.caption).foregroundStyle(BrandColors.dim)
             ForEach(warnings, id: \.self) { warning in
-                Text(warning.text).font(.caption).foregroundStyle(warning.isSoft ? BrandColors.dim : BrandColors.attention)
+                Text(warning.text).font(.caption).foregroundStyle(warning.isSoft ? BrandColors.dim : BrandColors.attentionText)
             }
             HStack {
                 Text(showsStrength ? TrainerText.strengthGridHint : TrainerText.editGridHint)

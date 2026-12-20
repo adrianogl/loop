@@ -26,7 +26,7 @@ struct StrengthDayCard: View {
                 Text(subtitle).font(.footnote).foregroundStyle(BrandColors.dim)
             }
             if let note = model.note {
-                Text(note).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.attention)
+                Text(note).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.attentionText)
             }
             if model.showsLink {
                 CardLinkFooter(title: CardLinkConstants.workout).padding(.top, DSSpacing.s1)

@@ -21,7 +21,7 @@ struct ScoreInline: View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text("\(value)")
                 .font(BrandFonts.number(ScoreConstants.rowInlineSize))
-                .foregroundStyle(ScoreBadge.color(for: value))
+                .foregroundStyle(ScoreBadge.textColor(for: value))
             Text(ScoreConstants.badgeCaption)
                 .font(.caption2)
                 .foregroundStyle(BrandColors.dim)

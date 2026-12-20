@@ -18,6 +18,8 @@ No tema escuro, a saturação é 83% e a luminosidade 65%, menos na força, que 
 
 Zona usada como texto usa `BrandColors.zoneText`, com o mesmo matiz e luminosidade ajustada até 4,5:1 sobre o fundo do chip da zona (15% da cor sobre `#F3F4F0` no claro e sobre o card `#181E26` no escuro). No claro: Z1 `#1D5EB1`, Z2 `#147622`, Z3 `#596F13`, Z4 `#866010`, Z5 `#B61E35`. No escuro só a Z5 muda, para `#F1687C`; as outras já passam. Barras, chips de fundo e gráficos seguem `BrandColors.zones`.
 
+Atenção, prova e forma (`attention`, `race`, `form`) usadas como texto ou número usam `BrandColors.attentionText`, `raceText` e `formText`. No claro, as cores base (`#B87A00`, `#D45A1E`, `#A27F00`) não passam 4,5:1 em texto pequeno, e as variantes descem a luminosidade para `#976400`, `#B94F1A` e `#886B00`. No escuro, as variantes têm a mesma cor da base. Anéis, barras, gráficos, fundos, bordas e ícones seguem as cores base.
+
 Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0D1014`), sidebar (`#151A20`), card (`#181E26`) e tile de ícone (`#222A34`).
 
 ## Exceções

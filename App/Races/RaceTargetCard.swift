@@ -15,7 +15,7 @@ struct RaceTargetCard<Footer: View>: View {
                 Spacer()
                 Text(RacesText.countdownText(days: target.days))
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(BrandColors.race)
+                    .foregroundStyle(BrandColors.raceText)
             }
             Text(target.name)
                 .font(.headline)
@@ -37,7 +37,7 @@ struct RaceTargetCard<Footer: View>: View {
             }
             (Text(target.distanceText).foregroundStyle(BrandColors.dim)
                 + Text(target.gapText.map { C.captionSeparator + $0 } ?? "")
-                .foregroundStyle(target.gapBehind ? BrandColors.attention : BrandColors.accent))
+                .foregroundStyle(target.gapBehind ? BrandColors.attentionText : BrandColors.accent))
                 .font(.caption)
             footer.padding(.top, 4)
         }

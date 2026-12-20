@@ -101,7 +101,7 @@ struct TrainerDayRowView: View {
             } else if let status = TrainerText.status(for: row) {
                 Text(status.text)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(TrainerConstants.color(for: status.tone))
+                    .foregroundStyle(TrainerConstants.textColor(for: status.tone))
             }
         }
     }
@@ -313,7 +313,7 @@ struct TrainerChangeRow: View {
         HStack(alignment: .top, spacing: 8) {
             Text(style.symbol)
                 .font(.system(size: 12, weight: .heavy))
-                .foregroundStyle(color)
+                .foregroundStyle(TrainerConstants.textColor(for: style.tone))
                 .frame(width: TrainerConstants.changeSymbolSize, height: TrainerConstants.changeSymbolSize)
                 .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {

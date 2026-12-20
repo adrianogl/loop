@@ -88,7 +88,7 @@ struct DetailedKilometerChart: View {
                 .foregroundStyle(BrandColors.attention.opacity(C.ruleOpacity))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: C.ruleDash))
                 .annotation(position: .top, alignment: .leading, spacing: 2) {
-                    Text(String(format: C.fadeLabelFormat, fade)).font(.caption2).foregroundStyle(BrandColors.attention)
+                    Text(String(format: C.fadeLabelFormat, fade)).font(.caption2).foregroundStyle(BrandColors.attentionText)
                 }
         }
         ForEach(Array(visiblePauses.enumerated()), id: \.offset) { _, km in

@@ -23,6 +23,10 @@ enum TrainerCycleConstants {
         }
     }
 
+    static func textColor(for verdict: TrainerCycleVerdict) -> Color {
+        verdict == .decrease ? BrandColors.attentionText : color(for: verdict)
+    }
+
     static func symbol(for verdict: TrainerCycleVerdict) -> String {
         switch verdict {
         case .increase: "arrow.up"

@@ -68,7 +68,7 @@ struct DSDelta: View {
                 .minimumScaleFactor(0.85)
         }
         .font(font)
-        .foregroundStyle(trend.map(Self.color) ?? BrandColors.dim)
+        .foregroundStyle(trend.map(Self.textColor) ?? BrandColors.dim)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(trend.map { "\(Self.word($0)): \(text)" } ?? text)
     }
@@ -78,6 +78,13 @@ struct DSDelta: View {
         case .better: BrandColors.accent
         case .worse: BrandColors.attention
         case .same: BrandColors.neutralText
+        }
+    }
+
+    static func textColor(_ trend: DSTrend) -> Color {
+        switch trend {
+        case .worse: BrandColors.attentionText
+        default: color(trend)
         }
     }
 
@@ -107,7 +114,7 @@ struct DSTrendPill: View {
             Text(DSDelta.word(trend))
         }
         .font(.caption.weight(.bold))
-        .foregroundStyle(DSDelta.color(trend))
+        .foregroundStyle(DSDelta.textColor(trend))
         .padding(.horizontal, DSStatConstants.pillHorizontalPadding)
         .padding(.vertical, DSStatConstants.pillVerticalPadding)
         .background(DSDelta.color(trend).opacity(DSStatConstants.pillFillOpacity), in: Capsule())

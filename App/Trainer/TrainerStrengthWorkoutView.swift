@@ -245,7 +245,7 @@ private struct FlowRegions: View {
                         Spacer()
                         Image(systemName: on ? "checkmark.circle.fill" : "circle")
                     }
-                    .foregroundStyle(on ? BrandColors.attention : BrandColors.text)
+                    .foregroundStyle(on ? BrandColors.attentionText : BrandColors.text)
                     .padding(.vertical, 6)
                     .contentShape(Rectangle())
                 }

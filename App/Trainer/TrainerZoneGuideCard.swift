@@ -172,7 +172,7 @@ struct TrainerZoneGuideCard: View {
                     .foregroundStyle(BrandColors.race)
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: C.goalDash))
                     .annotation(position: .top, alignment: .trailing, spacing: 2) {
-                        Text(T.goalLine(abs(goal))).font(.caption2.weight(.semibold)).foregroundStyle(BrandColors.race)
+                        Text(T.goalLine(abs(goal))).font(.caption2.weight(.semibold)).foregroundStyle(BrandColors.raceText)
                     }
             }
         }
@@ -222,7 +222,7 @@ struct TrainerZoneGuideCard: View {
                 Text(C.averageNote)
                     + Text(C.greenWord).fontWeight(.semibold).foregroundStyle(BrandColors.accent)
                     + Text(C.insideNote)
-                    + Text(C.yellowWord).fontWeight(.semibold).foregroundStyle(BrandColors.attention)
+                    + Text(C.yellowWord).fontWeight(.semibold).foregroundStyle(BrandColors.attentionText)
                     + Text(C.outsideNote)
                 Text(C.tapNote)
             }
@@ -276,7 +276,7 @@ struct TrainerZoneGuideCard: View {
     }
 
     private func value(_ text: String, note: String?, has: Bool) -> some View {
-        let color = !has ? BrandColors.dim : note == nil ? BrandColors.accent : BrandColors.attention
+        let color = !has ? BrandColors.dim : note == nil ? BrandColors.accent : BrandColors.attentionText
         var line = Text(text).fontWeight(.bold).foregroundStyle(color)
         if let note { line = line + Text(" " + note).font(.caption2).foregroundStyle(color) }
         return line

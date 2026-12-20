@@ -22,7 +22,7 @@ struct ClaudeImportSheet: View {
                         Text(failure).font(.footnote).foregroundStyle(BrandColors.danger)
                     }
                     if let planNotice {
-                        Text(planNotice).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.attention)
+                        Text(planNotice).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.attentionText)
                     }
                     if let summary {
                         Text("\"\(summary)\"").font(.footnote).foregroundStyle(BrandColors.dim)
@@ -81,7 +81,7 @@ struct ClaudeImportSheet: View {
                     Text(ClaudeText.replacesNote).font(.caption.weight(.semibold)).foregroundStyle(ClaudeConstants.color)
                 }
                 ForEach(result.errors + result.warnings, id: \.self) { issue in
-                    Text(ClaudeText.issue(issue)).font(.caption).foregroundStyle(result.errors.contains(issue) ? BrandColors.danger : BrandColors.attention)
+                    Text(ClaudeText.issue(issue)).font(.caption).foregroundStyle(result.errors.contains(issue) ? BrandColors.danger : BrandColors.attentionText)
                 }
             }
         }

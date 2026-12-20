@@ -146,7 +146,7 @@ struct RaceEditorSheet: View {
     private func color(_ assessment: EditorAssessment) -> Color {
         switch assessment.level {
         case .easy: BrandColors.accent
-        case .challenging: BrandColors.form
+        case .challenging: BrandColors.formText
         case .aggressive: BrandColors.danger
         case nil: BrandColors.dim
         }

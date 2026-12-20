@@ -37,7 +37,7 @@ struct TrainerPaceEditCard: View {
                 if let manual {
                     Text("\(WorkoutFormat.clock(manual))/km · \(TrainerText.paceManual)")
                         .font(.caption)
-                        .foregroundStyle(BrandColors.attention)
+                        .foregroundStyle(BrandColors.attentionText)
                 } else {
                     Text("\(WorkoutFormat.clock(base))/km · \(TrainerText.paceFromHistory)")
                         .font(.caption)

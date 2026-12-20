@@ -125,7 +125,7 @@ struct WorkoutChatSheet: View {
                 Text(message.text).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
                 if message.unverified {
                     Label(C.unverified, systemImage: "exclamationmark.triangle")
-                        .font(.caption).foregroundStyle(BrandColors.attention)
+                        .font(.caption).foregroundStyle(BrandColors.attentionText)
                 }
                 if let accessory, let index = messages.firstIndex(where: { $0.id == message.id }),
                    let question = messages[..<index].last(where: { $0.role == .user }) {

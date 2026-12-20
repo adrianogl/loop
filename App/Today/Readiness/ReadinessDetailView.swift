@@ -74,21 +74,28 @@ struct ReadinessDetailView: View {
         ].compactMap { value, caption in value.map { DSStatItem(value: $0, caption: caption) } }
     }
 
+    private var isPreview: Bool { model.readinessStage == .preview }
+
     @ViewBuilder
     private var scoreCard: some View {
         let score = model.summary.readiness?.score ?? model.fallbackScore
         VStack(alignment: .leading, spacing: 14) {
             if let score {
                 HStack(alignment: .center, spacing: 18) {
-                    ScoreGauge(score: score, size: sizeClass == .regular ? C.heroGaugeSize : C.compactGaugeSize)
+                    DSScoreGauge(score: score, size: sizeClass == .regular ? C.heroGaugeSize : C.compactGaugeSize, provisional: isPreview)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(C.verdictPhrases[model.summary.verdict ?? readinessVerdict(score: score)] ?? "")
+                        Text(isPreview ? ReadinessStageText.previewTitle(model.readinessPending) : C.verdictPhrases[model.summary.verdict ?? readinessVerdict(score: score)] ?? "")
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(BrandColors.text)
                         if model.summary.readiness == nil {
                             Text(C.garminReadinessNote)
                                 .font(.subheadline)
                                 .foregroundStyle(BrandColors.dim)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } else if isPreview {
+                            Text(ReadinessStageText.previewNote(model.readinessPending, bodyBatteryMissing: model.summary.supporting.bodyBattery == nil))
+                                .font(.subheadline)
+                                .foregroundStyle(BrandColors.text.opacity(0.85))
                                 .fixedSize(horizontal: false, vertical: true)
                         } else if let reason = model.readinessReason, !reason.isEmpty {
                             Text(reason)
@@ -98,7 +105,7 @@ struct ReadinessDetailView: View {
                         }
                     }
                 }
-                ReadinessRuler(score: score, showsLabels: true)
+                if !isPreview { ReadinessRuler(score: score, showsLabels: true) }
             } else {
                 Text(C.readinessEmpty)
                     .font(.subheadline)

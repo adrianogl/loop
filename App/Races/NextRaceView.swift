@@ -122,7 +122,7 @@ struct NextRaceView: View {
                 Spacer()
                 Text(RacesText.countdownText(days: target.days))
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(BrandColors.race)
+                    .foregroundStyle(BrandColors.raceText)
             }
             HStack(alignment: .top, spacing: 16) {
                 heroValue(RacesConstants.predictionLabel, seconds: target.predictionSeconds, color: BrandColors.text)
@@ -133,7 +133,7 @@ struct NextRaceView: View {
             }
             let caption = [target.gapText, model.goalSummary?.goalPaceText].compactMap { $0 }.joined(separator: " · ")
             if !caption.isEmpty {
-                Text(caption).font(.caption.weight(.semibold)).foregroundStyle(target.gapBehind ? BrandColors.attention : BrandColors.accent)
+                Text(caption).font(.caption.weight(.semibold)).foregroundStyle(target.gapBehind ? BrandColors.attentionText : BrandColors.accent)
             }
             Text(model.goalSummary?.sentence ?? (info.goalSeconds == nil ? RacesConstants.noGoal : RacesConstants.noPredictionForGoal))
                 .font(.footnote)

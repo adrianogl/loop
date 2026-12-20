@@ -14,7 +14,7 @@ struct ZoneRuler: View {
             if let note = data.note {
                 Text(note)
                     .font(.footnote)
-                    .foregroundStyle(data.divergence == nil ? BrandColors.dim : BrandColors.attention)
+                    .foregroundStyle(data.divergence == nil ? BrandColors.dim : BrandColors.attentionText)
                     .padding(.top, 8)
             }
         }

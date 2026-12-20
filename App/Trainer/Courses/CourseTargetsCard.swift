@@ -53,7 +53,7 @@ struct CourseTargetsCard: View {
                         .frame(minWidth: CourseConstants.reviewPaceWidth, alignment: .trailing)
                     Text(CourseReviewText.mark(row.status) ?? "")
                         .font(.subheadline.weight(.bold))
-                        .foregroundStyle(row.status == .inTarget ? BrandColors.accent : BrandColors.attention)
+                        .foregroundStyle(row.status == .inTarget ? BrandColors.accent : BrandColors.attentionText)
                         .frame(width: CourseConstants.reviewMarkWidth)
                 }
                 .monospacedDigit()

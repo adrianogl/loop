@@ -40,7 +40,7 @@ struct TrainerDayView: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(workout.title).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
                 if workout.edited && workout.kind != .off {
-                    Text(isMoved(row) ? TrainerText.postponedTag : TrainerText.editedStatus).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.attention)
+                    Text(isMoved(row) ? TrainerText.postponedTag : TrainerText.editedStatus).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.attentionText)
                 }
             }
             Text(subtitle(workout)).font(.caption).foregroundStyle(BrandColors.dim)

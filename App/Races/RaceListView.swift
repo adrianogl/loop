@@ -285,7 +285,7 @@ private struct RaceRow: View {
                 Text(row.name).font(.headline).foregroundStyle(BrandColors.text).lineLimit(1)
                 Text(RacesConstants.rowCaption(row))
                     .font(.subheadline)
-                    .foregroundStyle(row.isUpcoming ? BrandColors.race : BrandColors.dim)
+                    .foregroundStyle(row.isUpcoming ? BrandColors.raceText : BrandColors.dim)
                     .lineLimit(1)
             }
             Spacer(minLength: 8)

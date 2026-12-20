@@ -38,7 +38,7 @@ struct RemoteSyncSection: View {
                 Text(C.quotaHint).font(.footnote).foregroundStyle(BrandColors.danger)
             }
             if model.tooLarge > 0 {
-                Text(C.tooLarge(model.tooLarge)).font(.footnote).foregroundStyle(BrandColors.attention)
+                Text(C.tooLarge(model.tooLarge)).font(.footnote).foregroundStyle(BrandColors.attentionText)
             }
             Button(C.syncNow) {
                 Task { await model.syncNow() }

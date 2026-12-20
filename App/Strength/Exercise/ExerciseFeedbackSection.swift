@@ -28,7 +28,7 @@ struct ExerciseFeedbackSection: View {
             case .chosen(let entry):
                 banner(tone: BrandColors.accent, title: ExerciseDetailText.chosen, detail: String(format: ExerciseDetailText.chosenFormat, ExerciseDetailText.shortDate(entry.createdAt)))
             case .rejected(let entry):
-                banner(tone: BrandColors.attention, title: String(format: ExerciseDetailText.rejectedFormat, ExerciseDetailText.shortDate(entry.createdAt)), detail: nil)
+                banner(tone: BrandColors.attentionText, title: String(format: ExerciseDetailText.rejectedFormat, ExerciseDetailText.shortDate(entry.createdAt)), detail: nil)
             }
         }
     }
@@ -121,7 +121,7 @@ struct ExerciseFeedbackSection: View {
     private var drawingNote: some View {
         let shape = RoundedRectangle(cornerRadius: DSRadius.medium, style: .continuous)
         return VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            (Text(ExerciseDetailText.noneMatchedTitle(searchedWger: model.alternativeSource == .wger)).bold().foregroundStyle(BrandColors.attention) + Text(" " + ExerciseDetailText.switchedToDrawing + " " + ExerciseDetailText.tellDifference).foregroundStyle(BrandColors.text))
+            (Text(ExerciseDetailText.noneMatchedTitle(searchedWger: model.alternativeSource == .wger)).bold().foregroundStyle(BrandColors.attentionText) + Text(" " + ExerciseDetailText.switchedToDrawing + " " + ExerciseDetailText.tellDifference).foregroundStyle(BrandColors.text))
                 .font(.footnote)
             TextField("", text: $model.suggestion, axis: .vertical)
                 .lineLimit(3...6)

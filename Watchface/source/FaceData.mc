@@ -19,6 +19,7 @@ class FaceData {
     var weekGoalKm = null;
     var readiness = null;
     var missingNight = false;
+    var waiting = false;
     var trainingStatus = null;
     var nextWeek = null;
     var eventStart = null;
@@ -63,6 +64,7 @@ class FaceData {
     private function readBridge() {
         readiness = null;
         missingNight = false;
+        waiting = false;
         trainingStatus = null;
         nextWeek = null;
         vo2Delta = null;
@@ -75,6 +77,7 @@ class FaceData {
             readiness = Application.Storage.getValue(StorageKeys.READINESS);
             var verdict = Application.Storage.getValue(StorageKeys.READINESS_VERDICT);
             missingNight = readiness == null && verdict instanceof String && verdict.equals(ReadinessBridge.MISSING_NIGHT);
+            waiting = readiness == null && verdict instanceof String && verdict.equals(ReadinessBridge.WAITING);
         }
         var face = Application.Storage.getValue(StorageKeys.FACE);
         if (!(face instanceof Dictionary)) {

@@ -19,6 +19,14 @@ enum DSTone {
         }
     }
 
+    var textColor: Color {
+        switch self {
+        case .attention: BrandColors.attentionText
+        case .race: BrandColors.raceText
+        default: color
+        }
+    }
+
     var fill: Color {
         switch self {
         case .accent: BrandColors.accentFill
@@ -41,7 +49,7 @@ struct DSChip: View {
         Text(text)
             .font(.caption.weight(.semibold))
             .lineLimit(1)
-            .foregroundStyle(style == .solid ? BrandColors.onAccent : tone.color)
+            .foregroundStyle(style == .solid ? BrandColors.onAccent : tone.textColor)
             .padding(.horizontal, DSChipConstants.horizontalPadding)
             .frame(height: DSChipConstants.height)
             .background(style == .solid ? tone.fill : tone.color.opacity(DSChipConstants.softOpacity), in: Capsule())
