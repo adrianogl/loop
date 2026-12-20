@@ -21,6 +21,16 @@ import Observation
 
     var earlier: [NoticeEntry] { entries.filter(\.isRead) }
 
+    var decisions: [NoticeEntry] { entries.filter(Self.needsDecision) }
+
+    var updates: [NoticeEntry] { entries.filter { !Self.needsDecision($0) } }
+
+    static func needsDecision(_ entry: NoticeEntry) -> Bool {
+        typealias C = NoticeInboxViewConstants
+        guard !entry.isRead else { return false }
+        return C.decisionLinkPrefixes.contains { entry.link.hasPrefix($0) } || C.decisionIdPrefixes.contains { entry.id.hasPrefix($0) }
+    }
+
     func reload() {
         let current = store.entries()
         if current != entries { entries = current }

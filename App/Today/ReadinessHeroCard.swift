@@ -86,9 +86,10 @@ struct ReadinessHeroCard: View {
             heading(
                 gauge: DSScoreGauge(score: breakdown.score, size: gaugeSize),
                 title: model.summary.verdict.flatMap { C.verdictPhrases[$0] } ?? "",
-                note: sentence
+                note: sentence,
+                emphasized: true
             )
-            ReadinessFactorList(rows: model.factorRows)
+            ReadinessFactorList(rows: model.factorRows, neutral: true)
             if let legDay { StrengthLegFactorRow(leg: legDay) }
             if let change = model.previewChange {
                 footnote(change)
@@ -118,17 +119,17 @@ struct ReadinessHeroCard: View {
         }
     }
 
-    private func heading(gauge: some View, title: String, note: String) -> some View {
+    private func heading(gauge: some View, title: String, note: String, emphasized: Bool = false) -> some View {
         HStack(alignment: .center, spacing: 18) {
             gauge
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
-                    .font(.title3.weight(.semibold))
+                    .font(emphasized ? .headline : .title3.weight(.semibold))
                     .foregroundStyle(BrandColors.text)
                 if !note.isEmpty {
                     Text(note)
                         .font(.subheadline)
-                        .foregroundStyle(BrandColors.text.opacity(0.85))
+                        .foregroundStyle(emphasized ? BrandColors.text : BrandColors.text.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -143,15 +144,15 @@ struct ReadinessHeroCard: View {
     }
 }
 
-
 private struct ReadinessFactorList: View {
     let rows: [ReadinessFactorRowData]
+    var neutral = false
 
     var body: some View {
         let scale = ReadinessFactorScale.of(rows)
         VStack(spacing: 8) {
-            ForEach(rows) { ReadinessFactorLine(row: $0, scale: scale) }
-            if rows.contains(where: { $0.points != nil }) { ReadinessFactorAxis() }
+            ForEach(rows) { ReadinessFactorLine(row: $0, scale: scale, neutral: neutral) }
+            if !neutral, rows.contains(where: { $0.points != nil }) { ReadinessFactorAxis() }
         }
     }
 }
@@ -168,26 +169,23 @@ private struct ReadinessOverloadLine: View {
 private struct ReadinessRecoveryStrip: View {
     let estimate: RecoveryEstimate
 
-    private typealias C = RecoveryConstants
-
     var body: some View {
-        let ready = estimate.remainingHours <= 0
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
             Divider().overlay(BrandColors.line)
-            HStack(alignment: .firstTextBaseline) {
-                if ready {
-                    Text(C.readyNowLine).foregroundStyle(BrandColors.accent)
-                } else {
-                    Text(String(format: C.readyLineFormat, RecoveryText.dayHour(estimate.readyAt))).foregroundStyle(BrandColors.text)
-                }
-                Spacer()
-                if !ready {
-                    Text("\(String(format: C.hoursRemainingFormat, estimate.remainingHours)) \(C.hoursRemainingUnit)")
-                        .foregroundStyle(BrandColors.dim)
-                }
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                Text(RecoveryText.heroLabel(estimate))
+                    .font(.footnote)
+                    .foregroundStyle(BrandColors.text)
+                Spacer(minLength: DSSpacing.s2)
+                Text(RecoveryText.heroState(estimate))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(BrandColors.text)
             }
-            .font(.footnote.weight(.semibold))
-            DSProgressBar(value: max(estimate.progress, 0.0001), color: ready ? BrandColors.readyFill : BrandColors.attention, height: C.stripHeight)
+            .padding(.top, DSSpacing.s1)
+            Text(RecoveryConstants.heroNote)
+                .font(.caption)
+                .foregroundStyle(BrandColors.dim)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }

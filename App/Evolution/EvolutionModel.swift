@@ -74,7 +74,7 @@ import LoopCore
         records = overview.records
         outlook = overview.outlook
         raceContext = overview.race
-        overallSentence = TemplateInsightNarrator.overallSentence(overview.overall.facts)
+        overallSentence = TemplateInsightNarrator.overallSentence(sentenceFacts)
         isLoaded = true
     }
 
@@ -85,9 +85,15 @@ import LoopCore
     }
 
     func refreshSentence() async {
-        let sentence = await makeInsightNarrator().overallSentence(overall.facts)
+        let sentence = await makeInsightNarrator().overallSentence(sentenceFacts)
         guard !Task.isCancelled, !sentence.isEmpty else { return }
         overallSentence = sentence
+    }
+
+    private var sentenceFacts: OverallFacts {
+        var facts = overall.facts
+        facts.worsenedNote = EvolutionText.worsenedNote(overall: overall, outlook: outlook)
+        return facts
     }
 
     var verdictTitle: String { EvolutionText.verdictTitle(overall.facts.verdict) }

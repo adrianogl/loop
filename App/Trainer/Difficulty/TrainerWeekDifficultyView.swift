@@ -1,20 +1,15 @@
 import Insights
 import SwiftUI
 
-struct TrainerWeekDifficultyScore: View {
+struct TrainerWeekLoadLine: View {
     let week: TrainerWeekDifficulty
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s1) {
-                Text("\(week.score)").font(BrandFonts.number(TrainerDifficultyConstants.weekScoreSize)).foregroundStyle(BrandColors.text)
-                Text(TrainerDifficultyConstants.weekOutOf).font(.footnote).foregroundStyle(BrandColors.dim)
-            }
-            if let planned = TrainerDifficultyText.weekPlanned(week) {
-                Text(planned).font(.caption).foregroundStyle(BrandColors.dim)
-            }
-        }
-        .accessibilityElement(children: .combine)
+        let score = Text("\(week.score)").fontWeight(.semibold)
+        Text("\(TrainerDifficultyConstants.loadLabel) \(score) \(TrainerDifficultyText.weekLoadTail(week))")
+            .font(.footnote)
+            .foregroundStyle(BrandColors.text)
+            .monospacedDigit()
     }
 }
 
@@ -28,7 +23,7 @@ struct TrainerWeekDifficultyChart: View {
                 ForEach(week.days) { day in
                     VStack(spacing: DSSpacing.s1 + 2) {
                         bar(day)
-                        Text(TrainerConstants.weekdayShort[day.day.isoWeekday - 1])
+                        Text(TrainerDifficultyText.dayLabel(day))
                             .font(.caption2.weight(day.isToday ? .semibold : .regular))
                             .foregroundStyle(day.isToday ? BrandColors.accent : BrandColors.dim)
                     }
@@ -38,16 +33,9 @@ struct TrainerWeekDifficultyChart: View {
             .padding(.horizontal, C.todayRingGap + C.todayLineWidth)
             .frame(height: C.weekChartHeight + C.labelHeight + DSSpacing.s1 + 2, alignment: .bottom)
             .accessibilityHidden(true)
-            DSFlowLayout(spacing: DSSpacing.s2) {
-                Text(C.legendTitle).font(.caption2).foregroundStyle(BrandColors.dim)
-                ForEach(C.intensityOrder.reversed(), id: \.self) { intensity in
-                    DSLegendItem(text: TrainerDifficultyText.intensityName(intensity), color: TrainerDifficultyStyle.fill(intensity), mark: .square)
-                }
-                DSLegendItem(text: C.upcomingLegend, color: BrandColors.dim, mark: .dashed)
-            }
             let sentence = TrainerDifficultyText.weekSentence(week)
             if !sentence.isEmpty {
-                Text(sentence).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+                Text(sentence).font(.footnote).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -57,13 +45,12 @@ struct TrainerWeekDifficultyChart: View {
         let C = TrainerDifficultyConstants.self
         let shape = RoundedRectangle(cornerRadius: C.weekBarRadius, style: .continuous)
         if let score = day.score, let intensity = day.intensity, day.state == .done || day.state == .upcoming {
-            let color = TrainerDifficultyStyle.fill(intensity)
             let height = max(C.minimumBarHeight, C.weekChartHeight * CGFloat(Double(score) / C.maxScore))
             Group {
                 if day.state == .done {
-                    shape.fill(color)
+                    TrainerIntensityFill(intensity: intensity, shape: shape)
                 } else {
-                    shape.strokeBorder(color, style: StrokeStyle(lineWidth: C.dashedLineWidth, dash: C.dashPattern))
+                    shape.strokeBorder(TrainerDifficultyStyle.fill(intensity), style: StrokeStyle(lineWidth: C.dashedLineWidth, dash: C.dashPattern))
                 }
             }
             .frame(height: height)

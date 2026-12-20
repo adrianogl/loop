@@ -32,7 +32,7 @@ struct TodayWorkoutCard: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: 12) {
-            header
+            if pick.today != nil { header }
             switch pick.today {
             case .garmin(let plan): garmin(plan)
             case .trainer(let row):
@@ -68,9 +68,7 @@ struct TodayWorkoutCard: View {
                 }
                 CardLinkChevron()
             case nil:
-                if pick.tomorrow != nil {
-                    Text(C.workoutTomorrow).font(.caption).foregroundStyle(BrandColors.dim)
-                }
+                EmptyView()
             }
         }
     }
@@ -99,23 +97,19 @@ struct TodayWorkoutCard: View {
     }
 
     private var rest: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
             Text(model.weekRuns[model.today]?.isEmpty == false ? C.runDoneTitle : TrainerText.restTitle).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
             switch pick.tomorrow {
             case .garmin(let plan):
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(C.workoutTomorrowPrefix): \(plan.title)").font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.text)
-                    if let estimate = PlanText.estimate(plan, fallback: trainer.easyPaceBand) {
-                        Text(estimate).font(.caption).foregroundStyle(BrandColors.dim)
-                    }
+                Text(PlanText.tomorrowLine(plan, fallback: trainer.easyPaceBand)).font(.subheadline).foregroundStyle(BrandColors.text)
+                if let steps = PlanText.stepsLine(plan.steps) {
+                    Text(steps).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
                 }
             case .trainer(let row):
                 let line = trainer.dayLine(row)
-                VStack(alignment: .leading, spacing: 2) {
-                    TrainerDayLineView(line: TrainerDayLine(title: "\(C.workoutTomorrowPrefix): \(line.title)", detail: line.detail, tags: line.tags), titleFont: .footnote)
-                }
+                TrainerDayLineView(line: TrainerDayLine(title: TodayText.tomorrow(line.title, detail: nil), detail: line.detail, tags: line.tags), titleFont: .subheadline)
             case nil:
-                Text(C.workoutNothingTomorrow).font(.footnote).foregroundStyle(BrandColors.dim)
+                Text(C.workoutNothingTomorrow).font(.subheadline).foregroundStyle(BrandColors.dim)
             }
         }
     }

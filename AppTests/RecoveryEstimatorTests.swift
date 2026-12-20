@@ -81,4 +81,26 @@ import LoopCore
         #expect(hours.weekday == 19)
         #expect(hours.weekend == 8)
     }
+
+    private func estimate(kind: SessionKind?, end: Date, now: Date, remaining: Int, readyAt: Date) -> RecoveryEstimate {
+        RecoveryEstimate(
+            title: "Rodagem", kind: kind, kilometers: 12, averageHeartRate: 144, end: end, now: now, hours: 24, readyAt: readyAt,
+            progress: remaining > 0 ? 0.5 : 1, remainingHours: remaining, upcoming: [], axisEnd: readyAt, advice: nil
+        )
+    }
+
+    @Test func heroLineNamesTheRunAndItsDay() throws {
+        let friday = try date(20, 7)
+        let sunday = try date(22, 13)
+        let done = estimate(kind: .easy, end: friday, now: sunday, remaining: 0, readyAt: try date(21, 7))
+        #expect(RecoveryText.heroLabel(done, calendar: Self.calendar) == "Recuperação da rodagem de sexta")
+        #expect(RecoveryText.heroState(done, calendar: Self.calendar) == "completa")
+
+        let pending = estimate(kind: .intervals, end: try date(22, 7), now: sunday, remaining: 6, readyAt: try date(22, 19))
+        #expect(RecoveryText.heroLabel(pending, calendar: Self.calendar) == "Recuperação do VO2 de hoje")
+        #expect(RecoveryText.heroState(pending, calendar: Self.calendar) == "termina dom. 19h")
+
+        let yesterday = estimate(kind: nil, end: try date(21, 18), now: sunday, remaining: 0, readyAt: sunday)
+        #expect(RecoveryText.heroLabel(yesterday, calendar: Self.calendar) == "Recuperação do treino de ontem")
+    }
 }

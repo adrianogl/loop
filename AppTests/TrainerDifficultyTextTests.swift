@@ -84,8 +84,10 @@ import LoopCore
             TrainerWeekDifficultyDay(day: day.adding(days: offset), state: entry.0, kind: entry.1, score: entry.2, intensity: entry.3, isToday: offset == 5)
         }
         let week = TrainerWeekDifficulty(score: 6, plannedScore: 6, average: 6, days: days)
-        #expect(TrainerDifficultyText.weekPlanned(week) == "prevista 6")
-        #expect(TrainerDifficultyText.weekSentence(week) == "Dois dias fortes (limiar e VO2), três leves e o longão leve de sábado. Carga 6, igual à média das últimas 8 semanas.")
+        #expect(TrainerDifficultyText.weekPlanned(week) == "previsto 6")
+        #expect(TrainerDifficultyText.weekLoadTail(week) == "de 10 · previsto 6")
+        #expect(days.map(TrainerDifficultyText.dayLabel) == ["seg L", "ter F", "qua L", "qui F", "sex L", "sáb L"])
+        #expect(TrainerDifficultyText.weekSentence(week) == "Dois dias fortes (limiar e VO2), três leves e o longão leve de sábado. Carga igual à média das últimas 8 semanas.")
     }
 
     @Test func weekComparesWithTheAverageOnlyWhenThereIsOne() {
@@ -94,9 +96,10 @@ import LoopCore
             TrainerWeekDifficultyDay(day: day.adding(days: 1), state: .missed, kind: .easy, score: nil, intensity: nil, isToday: false),
         ]
         #expect(TrainerDifficultyText.weekSentence(TrainerWeekDifficulty(score: 7, plannedScore: 6, average: 5, days: days))
-            == "Um dia moderado (limiar). Carga 7, acima da média das últimas 8 semanas (5).")
+            == "Um dia moderado (limiar). Carga acima da média das últimas 8 semanas (5).")
         #expect(TrainerDifficultyText.weekSentence(TrainerWeekDifficulty(score: 3, plannedScore: 6, average: nil, days: days)) == "Um dia moderado (limiar).")
+        #expect(days.map(TrainerDifficultyText.dayLabel) == ["seg M", "ter"])
         #expect(TrainerDifficultyText.weekSentence(TrainerWeekDifficulty(score: 3, plannedScore: 6, average: 5, days: days))
-            == "Um dia moderado (limiar). Carga 3, abaixo da média das últimas 8 semanas (5).")
+            == "Um dia moderado (limiar). Carga abaixo da média das últimas 8 semanas (5).")
     }
 }

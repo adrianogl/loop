@@ -22,14 +22,14 @@ struct TrainerIntensityPill: View {
     let intensity: TrainerIntensity
 
     var body: some View {
-        let color = TrainerDifficultyStyle.text(intensity)
         HStack(spacing: DSSpacing.s1 + 2) {
-            Circle().fill(TrainerDifficultyStyle.fill(intensity)).frame(width: TrainerDifficultyConstants.pillDot, height: TrainerDifficultyConstants.pillDot)
-            Text(TrainerDifficultyText.pillTitle(intensity)).font(.footnote.weight(.semibold)).foregroundStyle(color)
+            TrainerIntensityFill(intensity: intensity, shape: RoundedRectangle(cornerRadius: TrainerDifficultyConstants.pillSwatchRadius))
+                .frame(width: TrainerDifficultyConstants.pillDot, height: TrainerDifficultyConstants.pillDot)
+            Text(TrainerDifficultyText.pillTitle(intensity)).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.text)
         }
         .padding(.horizontal, DSChipConstants.horizontalPadding)
         .frame(height: DSChipConstants.height)
-        .background(color.opacity(DSChipConstants.softOpacity), in: Capsule())
+        .background(BrandColors.track, in: Capsule())
         .fixedSize()
     }
 }

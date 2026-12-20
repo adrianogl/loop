@@ -10,7 +10,6 @@ struct TrainerView: View {
     var header: AnyView?
     @State private var showsNewPlan = false
     @State private var toggledWeeks: Set<String> = []
-    @State private var highlightedWeek: String?
     @State private var showsPastWeeks = false
     @State private var showsUpcomingWeeks = false
     @State private var adjust: TrainerAdjustEntry?
@@ -21,27 +20,25 @@ struct TrainerView: View {
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    if let header { header } else { DSScreenHeader(title: TrainerText.title) }
-                    if !model.isSendingToGarmin, let failure = TrainerSendStore().lastFailure() {
-                        Button { DeepLinkCenter.shared.open(DeepLinkConstants.moreWatchURL) } label: {
-                            DSNotice(tone: .error, title: WeeklyPublishText.sendFailedTitle, text: WeeklyPublishText.sendFailed(failure))
-                        }
-                        .buttonStyle(.plain)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                if let header { header } else { DSScreenHeader(title: TrainerText.title) }
+                if !model.isSendingToGarmin, let failure = TrainerSendStore().lastFailure() {
+                    Button { DeepLinkCenter.shared.open(DeepLinkConstants.moreWatchURL) } label: {
+                        DSNotice(tone: .error, title: WeeklyPublishText.sendFailedTitle, text: WeeklyPublishText.sendFailed(failure))
                     }
-                    if let plan = model.plan {
-                        weekContent(plan, proxy: proxy)
-                    } else if model.isLoaded {
-                        noPlanStrength
-                        emptyState
-                    }
+                    .buttonStyle(.plain)
                 }
-                .padding(.horizontal, BrandConstants.screenPadding)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+                if let plan = model.plan {
+                    weekContent(plan)
+                } else if model.isLoaded {
+                    noPlanStrength
+                    emptyState
+                }
             }
+            .padding(.horizontal, BrandConstants.screenPadding)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
         .background(BrandBackground())
         .dsLargeTitle(header == nil ? TrainerText.title : WorkoutConstants.listTitle)
@@ -107,7 +104,7 @@ struct TrainerView: View {
     }
 
     @ViewBuilder
-    private func weekContent(_ plan: TrainerPlan, proxy: ScrollViewProxy) -> some View {
+    private func weekContent(_ plan: TrainerPlan) -> some View {
         if let upNext = model.upNext {
             TrainerUpNextCard(upNext: upNext, today: model.currentDay)
         }
@@ -128,8 +125,6 @@ struct TrainerView: View {
         TrainerPlanHeaderCard(
             plan: plan, cells: model.weekCells, weeksToTarget: model.weeksToTarget,
             weekProgress: TrainerText.weekProgress(index: model.currentWeekIndex, total: plan.weeks.count),
-            onToggleLight: { start in adjust = TrainerAdjustEntry(day: start, chip: .lighterWeek) },
-            onSelect: { start in select(start, proxy: proxy) },
             cycle: ended ? model.cycleReview : nil
         )
         if ended {
@@ -173,12 +168,7 @@ struct TrainerView: View {
         if let focus = layout.focus {
             weekSection(focus, timeline: timeline, collapseBefore: focus.isCurrent ? collapse : nil, nextId: upNext?.next.id)
         }
-        if !layout.upcoming.isEmpty {
-            weekGroupList(layout.upcoming, title: TrainerUpNextConstants.upcomingWeeksTitle, expanded: $showsUpcomingWeeks, timeline: timeline, nextId: upNext?.next.id)
-        }
-        if !layout.past.isEmpty {
-            weekGroupList(layout.past, title: TrainerUpNextConstants.pastWeeksTitle, expanded: $showsPastWeeks, timeline: timeline, boards: boards)
-        }
+        weekGroupLists(layout, timeline: timeline, boards: boards, nextId: upNext?.next.id)
         if model.saveFailed {
             DSNotice(tone: .error, text: TrainerText.saveError)
         }
@@ -197,10 +187,6 @@ struct TrainerView: View {
         .padding(.top, DSSpacing.s2)
     }
 
-    private func select(_ start: Day, proxy: ScrollViewProxy) {
-        reveal(start, proxy: proxy)
-    }
-
     private func isOpen(_ group: TrainerWeekGroup) -> Bool {
         let byDefault = group.id == model.weekLayout.focus?.id
         return byDefault != toggledWeeks.contains(group.id)
@@ -212,43 +198,45 @@ struct TrainerView: View {
         }
     }
 
-    private func reveal(_ start: Day, proxy: ScrollViewProxy) {
-        let layout = model.weekLayout
-        guard let group = model.weekGroups.first(where: { $0.start == start }) else { return }
-        if layout.past.contains(where: { $0.id == group.id }) { showsPastWeeks = true }
-        if layout.upcoming.contains(where: { $0.id == group.id }) { showsUpcomingWeeks = true }
-        setOpen(group, true)
-        withAnimation { proxy.scrollTo(group.id, anchor: .top) }
-        highlightedWeek = group.id
-        Task {
-            try? await Task.sleep(for: .seconds(TrainerConstants.highlightSeconds))
-            withAnimation { highlightedWeek = nil }
+    @ViewBuilder
+    private func weekGroupLists(_ layout: TrainerWeekLayout, timeline: [Int64: RunRecords], boards: [TrainerScoreboard], nextId: String?) -> some View {
+        let upcoming = layout.upcoming.isEmpty ? nil : WeekGroupToggle(title: TrainerUpNextConstants.upcomingWeeksTitle, count: layout.upcoming.count, expanded: $showsUpcomingWeeks)
+        let past = layout.past.isEmpty ? nil : WeekGroupToggle(title: TrainerUpNextConstants.pastWeeksTitle, count: layout.past.count, expanded: $showsPastWeeks)
+        if let upcoming, showsUpcomingWeeks {
+            weekGroupCard([upcoming])
+            ForEach(layout.upcoming) { group in
+                weekSection(group, timeline: timeline, nextId: nextId)
+            }
+            if let past { weekGroupCard([past]) }
+        } else {
+            let toggles = [upcoming, past].compactMap { $0 }
+            if !toggles.isEmpty { weekGroupCard(toggles) }
+        }
+        if past != nil, showsPastWeeks {
+            ForEach(layout.past) { group in
+                weekSection(group, timeline: timeline, board: boards.first { $0.start == group.start })
+            }
         }
     }
 
-    private func weekGroupList(_ groups: [TrainerWeekGroup], title: String, expanded: Binding<Bool>, timeline: [Int64: RunRecords], boards: [TrainerScoreboard] = [], nextId: String? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Divider().padding(.top, DSSpacing.s2)
-            Button { withAnimation { expanded.wrappedValue.toggle() } } label: {
-                HStack(spacing: 6) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(title).font(.subheadline).foregroundStyle(BrandColors.text)
-                        Text(TrainerUpNextText.weekCount(groups.count)).font(.caption).foregroundStyle(BrandColors.dim)
+    private func weekGroupCard(_ toggles: [WeekGroupToggle]) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            ForEach(Array(toggles.enumerated()), id: \.offset) { index, toggle in
+                if index > 0 { Divider().overlay(BrandColors.line) }
+                Button { withAnimation { toggle.expanded.wrappedValue.toggle() } } label: {
+                    HStack(spacing: DSSpacing.s2) {
+                        Text(TrainerUpNextText.weekGroupTitle(toggle.title, count: toggle.count)).font(.subheadline).foregroundStyle(BrandColors.text)
+                        Spacer()
+                        CardDisclosure(expanded: toggle.expanded.wrappedValue)
                     }
-                    Spacer()
-                    CardDisclosure(expanded: expanded.wrappedValue)
+                    .contentShape(Rectangle())
                 }
-                .padding(.horizontal, TrainerConstants.weekGroupPadding + 2)
-                .padding(.vertical, TrainerConstants.weekGroupPadding)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            if expanded.wrappedValue {
-                ForEach(groups) { group in
-                    weekSection(group, timeline: timeline, nextId: nextId, board: boards.first { $0.start == group.start })
-                }
+                .buttonStyle(.plain)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .brandCard()
+        .padding(.top, DSSpacing.s2)
     }
 
     private func weekSection(_ group: TrainerWeekGroup, timeline: [Int64: RunRecords], collapseBefore: Day? = nil, nextId: String? = nil, board: TrainerScoreboard? = nil) -> some View {
@@ -270,7 +258,6 @@ struct TrainerView: View {
                         }
                     }
                     Spacer(minLength: DSSpacing.s2)
-                    if let difficulty { TrainerWeekDifficultyScore(week: difficulty) }
                     CardDisclosure(expanded: open)
                 }
                 .padding(.horizontal, 2)
@@ -282,16 +269,11 @@ struct TrainerView: View {
                     adjust = TrainerAdjustEntry(day: group.start.mainISOWeekStart, chip: .lighterWeek)
                 }
             }
-            if open, let difficulty {
-                TrainerWeekDifficultyChart(week: difficulty)
-                    .brandCard()
-            }
             if open {
-                TrainerWeekRows(group: group, currentDay: model.currentDay, collapseBefore: collapseBefore, nextId: nextId, timeline: timeline)
+                TrainerWeekRows(group: group, currentDay: model.currentDay, collapseBefore: collapseBefore, nextId: nextId, difficulty: difficulty, timeline: timeline)
             }
         }
         .padding(TrainerConstants.weekGroupPadding)
-        .background(highlightedWeek == group.id ? BrandColors.accentGlow : Color.clear, in: RoundedRectangle(cornerRadius: TrainerConstants.weekGroupCorner, style: .continuous))
         .opacity(group.isPast ? 0.7 : 1)
         .id(group.id)
     }

@@ -61,10 +61,14 @@ import LoopCore
                         Text("54,0 de 73,3 km · 5 corridas").font(.caption).foregroundStyle(BrandColors.dim)
                     }
                     Spacer(minLength: DSSpacing.s2)
-                    TrainerWeekDifficultyScore(week: Self.week)
                     CardDisclosure(expanded: true)
                 }
-                TrainerWeekDifficultyChart(week: Self.week).brandCard()
+                VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                    TrainerWeekLoadLine(week: Self.week)
+                    TrainerWeekDifficultyChart(week: Self.week)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .brandCard()
             }, scheme: scheme)
         }
     }

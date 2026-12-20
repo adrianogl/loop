@@ -188,6 +188,20 @@ struct TrainerShapeBar: Identifiable, Equatable {
     var course: CourseSegmentKind?
 }
 
+struct TrainerUpNextHeadline: Equatable {
+    let title: String
+    let caption: String
+}
+
+struct TrainerPhaseShare: Identifiable, Equatable {
+    let phase: TrainerPhase
+    let name: String
+    let share: Double
+    let isCurrent: Bool
+
+    var id: TrainerPhase { phase }
+}
+
 struct TrainerWeekCell: Identifiable, Equatable {
     let id: Int
     let title: String

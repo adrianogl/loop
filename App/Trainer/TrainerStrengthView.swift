@@ -7,6 +7,7 @@ struct TrainerStrengthView: View {
     @State private var formRequest: StrengthPlanFormRequest?
     @State private var offersClaude = false
     @State private var showsClaudeRequest = false
+    @State private var claudePending = false
 
     private var model: TrainerModel { app.trainer }
     private var sessions: [TrainerStrengthSession] { model.strengthSessions.sorted { $0.weekday < $1.weekday } }
@@ -47,20 +48,19 @@ struct TrainerStrengthView: View {
                         onDismiss: { offersClaude = false }
                     )
                 }
-                planSection
-                if !model.isStrengthPlanEnded, model.suggestedStrength() != sessions, sessions.contains(where: { $0.source == .trainer }) {
+                section(TrainerStrengthText.weekSection, first: !hasTopCard)
+                TrainerStrengthWeekCard(rows: model.strengthWeekRows())
+                endedSection
+                if !claudePending, !model.isStrengthPlanEnded, model.suggestedStrength() != sessions, sessions.contains(where: { $0.source == .trainer }) {
                     suggestionCard
                 }
-                if sessions.contains(where: { $0.source == .trainer }) {
-                    section(ClaudeText.source)
-                }
-                TrainerClaudeStrengthPanel(showsActions: sessions.contains(where: { $0.source == .trainer }))
-                if sessions.contains(where: { $0.source == .mfit }) {
-                    Text(TrainerStrengthText.mfitReadOnly).font(.footnote).foregroundStyle(BrandColors.dim).padding(.horizontal, 2)
-                }
+                TrainerClaudeStrengthPanel(
+                    showsActions: sessions.contains(where: { $0.source == .trainer }), layout: .page,
+                    onEditPlan: model.strengthPlan != nil && !model.isStrengthPlanEnded ? { formRequest = .edit } : nil,
+                    onPendingChange: { claudePending = $0 }
+                )
+                TrainerStrengthSourcesCard(rows: sourceRows, onPlan: planAction)
                 if model.plan == nil {
-                    section(TrainerStrengthText.upcomingTitle)
-                    upcomingCard
                     Text(TrainerStrengthText.noPlanNote).font(.footnote).foregroundStyle(BrandColors.dim).padding(.horizontal, 2)
                 }
             }
@@ -85,38 +85,6 @@ struct TrainerStrengthView: View {
         .sheet(isPresented: $showsClaudeRequest) { ClaudeRequestSheet(race: model.claudeRaceTarget) }
     }
 
-    private var upcomingCard: some View {
-        let days = (0..<TrainerSendConstants.windowDays).map { model.currentDay.adding(days: $0) }
-        let entries = days.flatMap { day in model.trainerSessions(on: day).map { (day: day, session: $0) } }
-        return VStack(alignment: .leading, spacing: 4) {
-            if entries.isEmpty {
-                Text(TrainerStrengthText.upcomingEmpty).font(.footnote).foregroundStyle(BrandColors.dim)
-            }
-            ForEach(entries, id: \.session.id) { entry in
-                NavigationLink(value: TrainerRoute.strengthDay(entry.day.iso, entry.session.id)) {
-                    HStack(spacing: 10) {
-                        Text(TrainerText.weekdayName(entry.day.isoWeekday - 1))
-                            .font(.caption.weight(.bold)).foregroundStyle(BrandColors.text)
-                            .frame(width: TrainerConstants.dayDateWidth, alignment: .leading)
-                        if let workout = model.strengthWorkout(sessionId: entry.session.id, day: entry.day) {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(TrainerStrengthText.focusName(workout.group)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                                Text(TrainerStrengthText.meta(workout)).font(.caption).foregroundStyle(BrandColors.dim)
-                            }
-                        }
-                        Spacer(minLength: 6)
-                        if model.isClaudeDay(entry.day) { ClaudeSourceChip() }
-                        CardLinkChevron()
-                    }
-                    .padding(.vertical, 6)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.cardLink)
-            }
-        }
-        .brandCard()
-    }
-
     private func section(_ title: String, first: Bool = false) -> some View {
         DSSectionTitle(title)
             .padding(.top, first ? 4 : DSSpacing.sectionTop - TrainerStrengthConstants.rowSpacing)
@@ -124,54 +92,47 @@ struct TrainerStrengthView: View {
     }
 
     private var suggestionCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(TrainerStrengthText.suggestionTitle, systemImage: TrainerStrengthConstants.suggestionSymbol)
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(BrandColors.strength)
-            ForEach(model.suggestedStrength().filter { $0.source == .trainer }) { session in
-                Text("\(TrainerText.weekdayName(session.weekday - 1)) · \(TrainerStrengthText.focusName(session.group)) · \(TrainerStrengthText.caption(session))")
-                    .font(.footnote)
-                    .foregroundStyle(BrandColors.text)
-            }
-            Button(TrainerStrengthText.useSuggestion) {
-                Task { await model.saveStrength(model.suggestedStrength()) }
-            }
-            .buttonStyle(.ds(.secondary))
+        let suggested = model.suggestedStrength()
+        return TrainerStrengthPendingCard(
+            title: TrainerStrengthText.pendingSuggestion,
+            summary: TrainerStrengthText.suggestionSummary(suggested.filter { $0.source == .trainer }),
+            primary: TrainerStrengthText.useSuggestion,
+            onPrimary: { Task { await model.saveStrength(suggested) } }
+        ) {
+            Image(systemName: TrainerStrengthConstants.suggestionSymbol).foregroundStyle(BrandColors.strength)
         }
-        .padding(TrainerStrengthConstants.bannerPadding)
-        .background(BrandColors.strengthGlow, in: RoundedRectangle(cornerRadius: TrainerStrengthConstants.bannerCorner, style: .continuous))
     }
 
     @ViewBuilder
-    private var planSection: some View {
-        let today = model.currentDay
+    private var endedSection: some View {
         if let plan = model.strengthPlan, model.isStrengthPlanEnded {
             StrengthPlanEndedNotice(summary: StrengthPlanDraftLogic.endedSummary(plan, done: model.strengthPlanDone(plan)))
-                .padding(.top, 4)
-            mfitCard(ended: true)
             Button(StrengthPlanText.nextPlan) { formRequest = .new(plan.objective) }
                 .buttonStyle(.ds(.primary))
             Button(StrengthPlanText.repeatPlan) { Task { await model.repeatStrengthPlan() } }
                 .buttonStyle(.ds(.secondary))
-        } else if let plan = model.strengthPlan {
-            StrengthPlanCard(summary: StrengthPlanDraftLogic.cardSummary(plan, done: model.strengthPlanDone(plan), today: today)) {
-                formRequest = .edit
-            }
-            .padding(.top, 4)
-            mfitCard(ended: false)
-        } else {
-            mfitCard(ended: false)
-            Button(StrengthPlanText.newPlan) { formRequest = .new(.mobility) }
-                .buttonStyle(.ds(.secondary))
-                .padding(.top, 4)
         }
     }
 
-    @ViewBuilder
-    private func mfitCard(ended: Bool) -> some View {
-        if let summary = StrengthPlanDraftLogic.mfitSummary(model.mfitStrengthSessions, ended: ended) {
-            StrengthMFITCard(summary: summary)
-        }
+    private var hasTopCard: Bool {
+        StrengthLiveModel.shared.live != nil || StrengthLiveModel.shared.finished != nil
+            || WorkoutSender.today(trainer: model, day: model.currentDay) != nil || model.showsStrengthMigrationNotice || offersClaude
+    }
+
+    private var sourceRows: [TrainerStrengthSourceRow] {
+        let plan = TrainerStrengthSourceRow(
+            title: StrengthPlanText.cardLabel, detail: model.strengthPlan.map(StrengthPlanText.cardTitle),
+            value: TrainerStrengthText.planValue(model.strengthPlan, ended: model.isStrengthPlanEnded, today: model.currentDay)
+        )
+        let mfit = model.mfitStrengthSessions
+        guard !mfit.isEmpty else { return [plan] }
+        return [plan, TrainerStrengthSourceRow(title: StrengthPlanText.mfitLabel, detail: StrengthPlanText.mfitTitle(mfit), value: TrainerStrengthText.mfitValue(mfit))]
+    }
+
+    private var planAction: (() -> Void)? {
+        if model.strengthPlan == nil { return { formRequest = .new(.mobility) } }
+        if model.isStrengthPlanEnded { return nil }
+        return { formRequest = .edit }
     }
 }
 

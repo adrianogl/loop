@@ -32,7 +32,7 @@ struct StrengthPlanClaudeOffer: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        StrengthPlanNoticeBox(tint: ClaudeConstants.color) {
+        StrengthPlanNoticeBox(tint: BrandColors.dim) {
             Text(StrengthPlanText.claudeSavedTitle).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
             Text(StrengthPlanText.claudeSavedBody).font(.footnote).foregroundStyle(BrandColors.dim)
             HStack(spacing: DSSpacing.s5) {

@@ -15,6 +15,7 @@ struct EvolutionView: View {
 
     @State private var path: [MetricKind] = []
     @State private var strength = StrengthModel()
+    @State private var clock = Date.now
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -22,8 +23,9 @@ struct EvolutionView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         DSScreenHeader(title: EvolutionConstants.title) {
-                            SyncStatusPill()
-                            if model?.isStale == true || app.isRefreshing { RefreshingLabel() }
+                            if let sync = TodayText.syncText(app.syncStatus, isStale: model?.isStale == true || app.isRefreshing, now: clock) {
+                                Text(sync).font(.footnote).foregroundStyle(BrandColors.dim)
+                            }
                         } trailing: {
                             if let model, model.isLoaded {
                                 periodMenu(model)
@@ -79,6 +81,11 @@ struct EvolutionView: View {
             storedTab = EvolutionTab.stored(storedTab, opening: path)
         }
         .onChange(of: path) { _, value in pathData = NavigationRestoration.encode(value) }
+        .task(id: app.syncStatus) {
+            clock = .now
+            try? await Task.sleep(for: .seconds(TodayConstants.syncUpdatedNowSeconds))
+            clock = .now
+        }
         .task(id: app.mfitAccount.revision) {
             await strength.load(container: app.container, client: app.mfitAccount.client, plan: app.trainer.plan, garmin: app.garminAccount.client)
         }
@@ -114,7 +121,6 @@ struct EvolutionView: View {
             switch selectedTab {
             case .summary:
                 OverallStateCard(title: model.verdictTitle, sentence: model.overallSentence, indicators: model.indicators) { showsChat = true }
-                HeatmapCard(columns: model.heatmapColumns)
             case .running:
                 groupChips(model).id(EvolutionConstants.metricsAnchor)
                 groups(model)
@@ -122,6 +128,7 @@ struct EvolutionView: View {
                     RecordsCard(records: model.records, now: .now)
                 }
                 ZoneWeeksCard(weeks: model.zoneWeeks)
+                HeatmapCard(columns: model.heatmapColumns)
             case .achievements:
                 AchievementsSection(board: app.gamification.snapshot?.board, challenge: app.gamification.snapshot?.challenge, tally: app.gamification.challengeTally)
                     .task(id: app.dataToken) { await app.gamification.refresh(trainer: app.trainer, container: app.container) }

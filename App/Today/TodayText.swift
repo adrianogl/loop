@@ -28,6 +28,40 @@ enum TodayText {
         return magnitude
     }
 
+    static func subtitle(date: String, sync: SyncStatus, isStale: Bool, now: Date = .now) -> String {
+        guard let status = syncText(sync, isStale: isStale, now: now) else { return date }
+        return date + C.syncSeparator + status
+    }
+
+    static func syncText(_ sync: SyncStatus, isStale: Bool, now: Date) -> String? {
+        switch sync {
+        case .running(let progress):
+            let percent = Int((min(max(progress, 0), 1) * 100).rounded())
+            return percent > 0 ? String(format: C.syncingFormat, percent) : C.syncing
+        case .failed:
+            return C.syncFailed
+        case _ where isStale:
+            return C.syncRefreshing
+        case .finished(let date):
+            guard now.timeIntervalSince(date) >= C.syncUpdatedNowSeconds else { return C.syncUpdatedNow }
+            return String(format: C.syncUpdatedAtFormat, date.formatted(.dateTime.hour().minute().locale(WorkoutConstants.locale)))
+        case .idle:
+            return nil
+        }
+    }
+
+    static func tomorrow(_ title: String, detail: String?) -> String {
+        let lowered = title.prefix(1).lowercased() + title.dropFirst()
+        return String(format: C.workoutTomorrowFormat, [lowered, detail].compactMap { $0 }.joined(separator: C.planDetailSeparator))
+    }
+
+    static func volumeLink(_ series: VolumeSeries) -> String? {
+        guard series.points.count > 1 else { return nil }
+        typealias W = WeeklyReportConstants
+        let average = series.closedAverage.map { String(format: W.historyAverageFormat, decimal($0, fractionDigits: 0)) } ?? ""
+        return String(format: W.historyLinkFormat, series.points.count) + average
+    }
+
     static func monthPart(_ day: Day) -> String {
         if day.day <= C.earlyMonthLimit { return "início" }
         if day.day <= C.midMonthLimit { return "meados" }

@@ -1,4 +1,5 @@
 import Insights
+import Narrative
 import Testing
 @testable import loop
 
@@ -45,10 +46,22 @@ private func plain(_ text: String?) -> String? {
         #expect(plain(EvolutionText.indicatorChange(worse, format: .pace)) == "6 s/km mais lento")
     }
 
-    @Test func tallyAgreesInNumber() {
-        #expect(EvolutionText.tallyWords(.better, count: 1) == "melhorou")
-        #expect(EvolutionText.tallyWords(.better, count: 2) == "melhoraram")
-        #expect(EvolutionText.tallyWords(.worse, count: 1) == "piorou")
-        #expect(EvolutionText.tallyWords(.same, count: 3) == "estáveis")
+    @Test func worsenedNoteCitesWhatGotWorse() {
+        let facts = OverallFacts(verdict: .better, improved: 4, worsened: 2, total: 6, goalGapSeconds: nil, raceDayGapSeconds: nil)
+        let indicators = [
+            Indicator(kind: .vo2max, today: 57.4, delta: 0.7, goalGap: nil, trend: .better),
+            Indicator(kind: .zone2Pace, today: 300, delta: 4, goalGap: nil, trend: .worse),
+            Indicator(kind: .monthlyVolume, today: 150, delta: -30, goalGap: nil, trend: .worse),
+        ]
+        let note = EvolutionText.worsenedNote(overall: OverallState(indicators: indicators, facts: facts), outlook: TodaySummary.empty.race)
+        #expect(plain(note) == "O pace na Z2 ficou 4 s/km mais lento e o volume mensal caiu 30 km.")
+        let none = OverallState(indicators: [indicators[0]], facts: facts)
+        #expect(EvolutionText.worsenedNote(overall: none, outlook: TodaySummary.empty.race) == nil)
+    }
+
+    @Test func shortDeltaDropsDirectionWords() {
+        #expect(plain(EvolutionText.shortDelta(Indicator(kind: .zone2Pace, today: 300, delta: 4, goalGap: nil, trend: .worse), format: .pace)) == "4 s")
+        #expect(EvolutionText.shortDelta(Indicator(kind: .racePrediction, today: 5_457, delta: -86, goalGap: nil, trend: .better), format: .duration) == "1:26")
+        #expect(EvolutionText.shortDelta(Indicator(kind: .vo2max, today: 57.4, delta: 0.7, goalGap: nil, trend: .better), format: .number(decimals: 1, unit: "")) == "0,7")
     }
 }

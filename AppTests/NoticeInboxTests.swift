@@ -173,4 +173,41 @@ private final class NoticeClock: Sendable {
         #expect(NoticeInboxText.bellLabel(unread: 1) == "Avisos, 1 não lido")
         #expect(NoticeInboxText.bellLabel(unread: 3) == "Avisos, 3 não lidos")
     }
+
+    @Test func unreadActionsComeFirstAndTheRestIsForReading() {
+        let (store, _) = makeStore(at: date(day: 24, hour: 9))
+        store.record(id: "plan", title: "Plano atualizado", text: "Semana leve", link: DeepLinkConstants.trainerChanges, at: nil)
+        store.record(id: ClaudeConstants.inboxNotificationId, title: "2 treinos de força", text: "Revise", link: DeepLinkConstants.trainerStrength, at: nil)
+        store.record(id: "connection-strava", title: "Strava desconectado", text: "Entre de novo", link: DeepLinkConstants.more, at: nil)
+        store.record(id: TrainerSignalNotifierConstants.idPrefix + "hrv", title: "Sugestão do treinador", text: "Semana leve", link: DeepLinkConstants.trainerChanges, at: nil)
+        store.record(id: "mfit", title: "MFIT mudou", text: "Novo treino", link: DeepLinkConstants.trainerStrength, at: nil)
+        let model = NoticeInboxModel(store: store)
+        #expect(Set(model.decisions.map(\.id)) == [ClaudeConstants.inboxNotificationId, "connection-strava", TrainerSignalNotifierConstants.idPrefix + "hrv"])
+        #expect(Set(model.updates.map(\.id)) == ["plan", "mfit"])
+        model.open(model.decisions.first { $0.id == "connection-strava" }!)
+        #expect(model.updates.contains { $0.id == "connection-strava" })
+    }
+
+    @Test func versionAndInstalledNotesJoinTheInbox() {
+        let update = AppUpdate(latest: "1.111.0", installed: "1.110.1", highlights: [AppHighlight(title: "Texto mais legível no tema claro"), AppHighlight(title: "Prontidão espera a noite")])
+        let card = InstalledCard(version: "1.110.1", highlights: [AppHighlight(title: "Semana aberta até domingo")], day: "2026-12-20")
+        let live = NoticeInboxText.liveItems(update: update, showsUpdate: true, installed: card, showsInstalled: true)
+        #expect(live.decisions.map(\.title) == ["Versão 1.111.0"])
+        #expect(live.decisions.first?.text == "Texto mais legível no tema claro · Prontidão espera a noite. Instale pelo Mac.")
+        #expect(live.decisions.first?.link == DeepLinkConstants.moreAbout)
+        #expect(live.news.map(\.title) == ["Novo na 1.110.1"])
+        #expect(live.news.first?.text == "Novidades: semana aberta até domingo")
+        #expect(live.unreadCount == 2)
+
+        let dismissed = NoticeInboxText.liveItems(update: update, showsUpdate: false, installed: card, showsInstalled: false)
+        #expect(dismissed.decisions.count == 1)
+        #expect(dismissed.news.isEmpty)
+        #expect(dismissed.unreadCount == 0)
+        #expect(NoticeInboxText.liveItems(update: nil, showsUpdate: false, installed: nil, showsInstalled: false) == NoticeLiveItems())
+    }
+
+    @Test func badgeShowsTheCountUpToNine() {
+        #expect(NoticeInboxText.badge(2) == "2")
+        #expect(NoticeInboxText.badge(12) == "9+")
+    }
 }

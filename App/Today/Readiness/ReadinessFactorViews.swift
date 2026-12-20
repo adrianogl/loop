@@ -14,11 +14,17 @@ enum ReadinessFactorScale {
         guard let points, points < 0 else { return color(points) }
         return BrandColors.attentionText
     }
+
+    static func valueColor(_ points: Double?) -> Color {
+        guard let points else { return BrandColors.dim }
+        return points >= 0 ? BrandColors.ready : BrandColors.attentionText
+    }
 }
 
 struct ReadinessFactorBar: View {
     let points: Double?
     let scale: Double
+    var neutral = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -32,7 +38,7 @@ struct ReadinessFactorBar: View {
                     .frame(width: 1, height: TodayConstants.driverBarHeight + 6)
                     .offset(x: half)
                 Capsule()
-                    .fill(ReadinessFactorScale.color(points))
+                    .fill(neutral ? BrandColors.text : ReadinessFactorScale.color(points))
                     .frame(width: length)
                     .offset(x: isUp ? half : half - length)
             }
@@ -45,6 +51,7 @@ struct ReadinessFactorBar: View {
 struct ReadinessFactorLine: View {
     let row: ReadinessFactorRowData
     let scale: Double
+    var neutral = false
 
     private typealias C = TodayConstants
 
@@ -52,7 +59,7 @@ struct ReadinessFactorLine: View {
         HStack(spacing: 10) {
             Text(row.name)
                 .font(.footnote)
-                .foregroundStyle(BrandColors.dim)
+                .foregroundStyle(neutral ? BrandColors.text : BrandColors.dim)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: C.driverNameWidth, alignment: .leading)
@@ -62,16 +69,39 @@ struct ReadinessFactorLine: View {
                     .foregroundStyle(row.pointsText == C.factorPending ? BrandColors.attentionText : BrandColors.dim)
                     .frame(maxWidth: .infinity)
                     .background(Capsule().fill(BrandColors.track).frame(height: C.driverBarHeight + 10))
-                Color.clear.frame(width: C.driverValueWidth, height: 1)
+                Color.clear.frame(width: valueWidth, height: 1)
+            } else if neutral, let points = row.points {
+                ReadinessFactorBar(points: points, scale: scale, neutral: true)
+                ReadinessFactorArrowValue(points: points)
+                    .frame(width: valueWidth, alignment: .trailing)
             } else {
                 ReadinessFactorBar(points: row.points, scale: scale)
                 Text(row.valueText)
                     .font(BrandFonts.number(15))
                     .foregroundStyle(BrandColors.text)
-                    .frame(width: C.driverValueWidth, alignment: .trailing)
+                    .frame(width: valueWidth, alignment: .trailing)
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var valueWidth: Double { neutral ? C.driverArrowValueWidth : C.driverValueWidth }
+}
+
+struct ReadinessFactorArrowValue: View {
+    let points: Double
+
+    private typealias C = TodayConstants
+
+    var body: some View {
+        HStack(spacing: DSSpacing.s1) {
+            Image(systemName: points >= 0 ? C.driverUpSymbol : C.driverDownSymbol)
+                .font(.system(size: C.driverArrowSize))
+                .accessibilityLabel(points >= 0 ? C.driverUp : C.driverDown)
+            Text(TodayText.decimal(abs(points), fractionDigits: 1))
+                .font(BrandFonts.number(15))
+        }
+        .foregroundStyle(ReadinessFactorScale.valueColor(points))
     }
 }
 

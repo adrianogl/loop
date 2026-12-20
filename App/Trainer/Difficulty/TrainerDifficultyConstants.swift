@@ -8,7 +8,6 @@ enum TrainerDifficultyConstants {
     static let rowLabelWidth: CGFloat = 58
     static let plannedOpacity = 0.35
     static let blockScoreSize: CGFloat = 24
-    static let weekScoreSize: CGFloat = 30
     static let weekChartHeight: CGFloat = 110
     static let weekBarSpacing: CGFloat = 8
     static let weekBarRadius: CGFloat = 6
@@ -21,7 +20,8 @@ enum TrainerDifficultyConstants {
     static let todayRingGap: CGFloat = 2
     static let labelHeight: CGFloat = 14
     static let maxScore = 10.0
-    static let pillDot: CGFloat = 8
+    static let pillDot: CGFloat = 10
+    static let pillSwatchRadius: CGFloat = 2
     static let minimumZoneMinutes = 1
     static let percent = 100.0
 
@@ -31,13 +31,12 @@ enum TrainerDifficultyConstants {
     static let plannedLoadLabel = "Prevista"
     static let doneLoadLabel = "Feita"
     static let outOf = "/10"
-    static let weekOutOf = "/10 carga"
+    static let weekOutOfFormat = "de %d"
     static let separator = " · "
     static let noHeartRate = "sem FC"
     static let plannedIntensityFormat = "previsto %@"
     static let plannedLoadFormat = "prevista %d"
-    static let legendTitle = "altura = carga · cor = intensidade:"
-    static let upcomingLegend = "ainda vem"
+    static let weekPlannedFormat = "previsto %d"
     static let lightLongestFormat = "Quase tudo em Z%d, mas são %@: o treino mais longo da semana."
     static let lightFormat = "Quase tudo em Z%d: %@."
     static let aboveFormat = "%d min em Z%d ou acima, %d%% do tempo."
@@ -51,9 +50,9 @@ enum TrainerDifficultyConstants {
     static let heavierThanPlanned = "Custou mais que o previsto"
     static let easierThanPlanned = "Custou menos que o previsto"
     static let heatFormat = "Calor de %d °C, dia abafado."
-    static let averageSameFormat = "Carga %d, igual à média das últimas 8 semanas."
-    static let averageAboveFormat = "Carga %d, acima da média das últimas 8 semanas (%d)."
-    static let averageBelowFormat = "Carga %d, abaixo da média das últimas 8 semanas (%d)."
+    static let averageSame = "Carga igual à média das últimas 8 semanas."
+    static let averageAboveFormat = "Carga acima da média das últimas 8 semanas (%d)."
+    static let averageBelowFormat = "Carga abaixo da média das últimas 8 semanas (%d)."
     static let dayWord = "dia"
     static let daysWord = "dias"
     static let longFormat = "o longão %@ de %@"
@@ -62,6 +61,7 @@ enum TrainerDifficultyConstants {
     static let listLast = " e "
 
     static let intensityNames: [TrainerIntensity: String] = [.light: "leve", .moderate: "moderado", .hard: "forte"]
+    static let intensityLetters: [TrainerIntensity: String] = [.light: "L", .moderate: "M", .hard: "F"]
     static let intensityPlurals: [TrainerIntensity: String] = [.light: "leves", .moderate: "moderados", .hard: "fortes"]
     static let intensityOrder: [TrainerIntensity] = [.hard, .moderate, .light]
     static let namedIntensities: Set<TrainerIntensity> = [.hard, .moderate]

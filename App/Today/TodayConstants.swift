@@ -29,6 +29,14 @@ enum TodayConstants {
     static let ratioFormat = "%.2f"
 
     static let todayTitle = "Hoje"
+    static let syncSeparator = " · "
+    static let syncing = "sincronizando"
+    static let syncingFormat = "sincronizando %d%%"
+    static let syncFailed = "não sincronizou"
+    static let syncRefreshing = "atualizando"
+    static let syncUpdatedNow = "atualizado agora"
+    static let syncUpdatedAtFormat = "atualizado às %@"
+    static let syncUpdatedNowSeconds: TimeInterval = 60
     static let workoutZoomID = "hoje-treino"
     static let storeErrorTitle = "Não abriu o banco local"
     static let storeErrorFormat = "O app está usando memória: %@"
@@ -135,6 +143,10 @@ enum TodayConstants {
     static let placeholderDash: [CGFloat] = [2, 14]
     static let driverNameWidth: Double = 112
     static let driverValueWidth: Double = 44
+    static let driverArrowValueWidth: Double = 58
+    static let driverArrowSize: Double = 9
+    static let driverUpSymbol = "arrowtriangle.up.fill"
+    static let driverDownSymbol = "arrowtriangle.down.fill"
     static let driverBarHeight: Double = 8
     static let driverScaleMinimum = 10.0
     static let driverDown = "puxa para baixo"
@@ -204,8 +216,10 @@ enum TodayConstants {
     static let workoutSourceGarmin = "Garmin"
     static let workoutSourceTrainer = "seu treinador"
     static let workoutTitleFormat = "%@ · %@"
-    static let workoutTomorrow = "amanhã"
     static let workoutTomorrowPrefix = "Amanhã"
+    static let workoutTomorrowFormat = "Amanhã: %@"
+    static let planStepsSeparator = " + "
+    static let planRepeatStepFormat = "%d× %@"
     static let workoutNothingTomorrow = "Nada planejado para amanhã."
     static let runDoneTitle = "Corrida de hoje feita"
     static let planEstimateFormat = "%@ km · ~%@"

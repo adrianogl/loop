@@ -18,18 +18,18 @@ enum TrainerUpNextConstants {
     static let upcomingWeeksTitle = "Próximas semanas"
     static let goalTitle = "Objetivo"
     static let goalLineFormat = "Limiar %@, a meta pede ~%@"
+    static let attentionMark = "! "
+    static let onTrackMark = "✓ "
     static let predictionFormat = "previsão %@ %@"
     static let doneSymbol = "checkmark"
     static let cardSpacing: CGFloat = 10
-    static let barWidth: CGFloat = 4
+    static let headlineParts = 2
     static let pillHorizontalPadding: CGFloat = 10
     static let pillVerticalPadding: CGFloat = 4
-    static let collapsedVerticalPadding: CGFloat = 12
     static let accentStrokeOpacity = 0.6
     static let lookahead = 4
     static let accessorySymbol = "calendar"
     static let accessoryHint = "Abre o próximo treino"
     static let accessorySpacing: CGFloat = 10
     static let accessoryHorizontalPadding: CGFloat = 16
-    static let collapsedOpacity = 0.6
 }

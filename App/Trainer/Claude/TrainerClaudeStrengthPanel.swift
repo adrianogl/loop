@@ -7,6 +7,9 @@ import UIKit
 struct TrainerClaudeStrengthPanel: View {
     @Environment(AppModel.self) private var app
     var showsActions = true
+    var layout: TrainerClaudeStrengthLayout = .plan
+    var onEditPlan: (() -> Void)?
+    var onPendingChange: (Bool) -> Void = { _ in }
     @State private var showsRequest = false
     @State private var claudeImport: ClaudeImportState?
     @State private var inbox: ClaudeInbox?
@@ -16,14 +19,19 @@ struct TrainerClaudeStrengthPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TrainerStrengthConstants.rowSpacing) {
-            if let inbox, let preview = inboxPreview {
+            if let inbox, let preview = inboxPreview, Self.hasValid(preview) {
                 inboxCard(inbox, preview: preview)
             }
-            if showsActions {
+            if showsActions, layout == .plan {
                 Button(ClaudeText.askButton) { showsRequest = true }
                     .buttonStyle(.ds(.secondary))
                 Button(ClaudeText.pasteButton) { pasteFromClaude() }
                     .buttonStyle(.ds(.secondary))
+            }
+        }
+        .toolbar {
+            if layout == .page, showsActions || onEditPlan != nil || archivedPreview != nil {
+                ToolbarItem(placement: .topBarTrailing) { menu }
             }
         }
         .sheet(isPresented: $showsRequest) { ClaudeRequestSheet(race: model.claudeRaceTarget) }
@@ -32,8 +40,7 @@ struct TrainerClaudeStrengthPanel: View {
                 model.applyClaudeImport(state)
                 unscheduleReplacedMFIT(state.results)
                 if let inbox, state.id == inboxPreview?.id {
-                    ClaudeMailbox().markSeen(inbox)
-                    self.inbox = nil
+                    discard(inbox)
                 }
             }
         }
@@ -48,6 +55,43 @@ struct TrainerClaudeStrengthPanel: View {
         }
         inbox = ClaudeMailbox().unseen()
         inboxPreview = inbox.map { model.claudeInboxResults($0, race: race) }
+        onPendingChange(inboxPreview.map(Self.hasValid) ?? false)
+    }
+
+    static func hasValid(_ preview: ClaudeImportState) -> Bool {
+        preview.results.contains(where: \.isValid)
+    }
+
+    private var archivedPreview: ClaudeImportState? {
+        guard let preview = inboxPreview, !Self.hasValid(preview) else { return nil }
+        return preview
+    }
+
+    private var menu: some View {
+        Menu {
+            if showsActions {
+                Button(ClaudeText.askButton) { showsRequest = true }
+                Button(ClaudeText.pasteButton) { pasteFromClaude() }
+            }
+            if let onEditPlan {
+                Button(StrengthPlanText.editPlan, action: onEditPlan)
+            }
+            if let inbox, let preview = archivedPreview {
+                Divider()
+                Button(TrainerStrengthText.claudeArchivedReview) { claudeImport = preview }
+                Button(TrainerStrengthText.claudeArchivedDiscard, role: .destructive) { discard(inbox) }
+            }
+        } label: {
+            Image(systemName: TrainerStrengthConstants.menuSymbol)
+        }
+        .accessibilityLabel(TrainerStrengthText.menuLabel)
+    }
+
+    private func discard(_ inbox: ClaudeInbox) {
+        ClaudeMailbox().markSeen(inbox)
+        self.inbox = nil
+        inboxPreview = nil
+        onPendingChange(false)
     }
 
     private func pasteFromClaude() {
@@ -67,32 +111,17 @@ struct TrainerClaudeStrengthPanel: View {
 
     private func inboxCard(_ inbox: ClaudeInbox, preview: ClaudeImportState) -> some View {
         let valid = preview.results.filter(\.isValid).count
-        let shape = RoundedRectangle(cornerRadius: TrainerStrengthConstants.bannerCorner, style: .continuous)
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Label {
-                    Text(ClaudeText.inboxTitle).font(.subheadline.weight(.bold)).foregroundStyle(ClaudeConstants.color)
-                } icon: {
-                    BrandLogoView(service: .claude, size: ClaudeConstants.logoSize)
-                }
-                Spacer()
-                Text(inbox.savedAt.formatted(.relative(presentation: .named))).font(.caption).foregroundStyle(BrandColors.dim)
-            }
-            if let summary = preview.summary {
-                Text("\"\(summary)\"").font(.footnote).foregroundStyle(BrandColors.text)
-            }
-            Text(ClaudeText.inboxCount(total: preview.results.count, valid: valid))
-                .font(.caption).foregroundStyle(BrandColors.dim)
-            Button(ClaudeText.review) { claudeImport = preview }
-                .buttonStyle(.ds(.primary))
-            Button(ClaudeText.discard) {
-                ClaudeMailbox().markSeen(inbox)
-                self.inbox = nil
-            }
-            .buttonStyle(.ds(.secondary))
+        return TrainerStrengthPendingCard(
+            title: ClaudeText.inboxTitle,
+            summary: preview.summary.map { "\"\($0)\"" },
+            detail: ClaudeText.inboxCount(total: preview.results.count, valid: valid) + TrainerStrengthText.detailSeparator
+                + inbox.savedAt.formatted(.relative(presentation: .named)),
+            primary: ClaudeText.review,
+            onPrimary: { claudeImport = preview },
+            secondary: ClaudeText.discard,
+            onSecondary: { discard(inbox) }
+        ) {
+            BrandLogoView(service: .claude, size: ClaudeConstants.logoSize)
         }
-        .padding(TrainerStrengthConstants.bannerPadding)
-        .background(ClaudeConstants.color.opacity(TrainerStrengthConstants.bannerTint), in: shape)
-        .overlay(shape.strokeBorder(ClaudeConstants.color, lineWidth: TrainerStrengthConstants.bannerBorder))
     }
 }

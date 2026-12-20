@@ -4,9 +4,11 @@ import Foundation
 enum NoticeInboxViewConstants {
     static let bellSymbol = "bell"
     static let bellTapSize: CGFloat = 44
-    static let bellDotSize: CGFloat = 9
-    static let bellDotInset: CGFloat = 9
-    static let bellDotOutline: CGFloat = 1.5
+    static let bellBadgeHeight: CGFloat = 17
+    static let bellBadgePadding: CGFloat = 5
+    static let bellBadgeInset: CGFloat = 6
+    static let bellBadgeOutline: CGFloat = 1.5
+    static let bellBadgeMax = 9
     static let closeSymbol = "xmark"
     static let dotSize: CGFloat = 8
     static let rowSpacing: CGFloat = 12
@@ -18,6 +20,11 @@ enum NoticeInboxViewConstants {
     static let iconSize: CGFloat = 30
     static let toneFillOpacity = 0.16
     static let planLink = DeepLinkConstants.trainerChanges
+    static let liveUpdateId = "live-app-update"
+    static let liveInstalledId = "live-installed"
+    static let decisionLinkPrefixes = [DeepLinkConstants.more, DeepLinkConstants.legacySettings, DeepLinkConstants.trainerSend]
+    static let decisionIdPrefixes = [ClaudeConstants.inboxNotificationId, TrainerSignalNotifierConstants.idPrefix]
+    static let rowTextLines = 2
     static let locale = Locale(identifier: "pt_BR")
     static let recentDays = 6
     static let defaultIcon = NoticeIcon(linkPrefix: "", symbol: "bell", tone: .neutral)
@@ -25,6 +32,7 @@ enum NoticeInboxViewConstants {
         NoticeIcon(linkPrefix: DeepLinkConstants.trainerChanges, symbol: "calendar", tone: .neutral),
         NoticeIcon(linkPrefix: DeepLinkConstants.trainerStrength, symbol: "dumbbell", tone: .neutral),
         NoticeIcon(linkPrefix: BackgroundConstants.readinessDeepLink, symbol: "waveform.path.ecg", tone: .neutral),
+        NoticeIcon(linkPrefix: DeepLinkConstants.moreAbout, symbol: "sparkles", tone: .neutral),
         NoticeIcon(linkPrefix: DeepLinkConstants.more, symbol: "exclamationmark.triangle", tone: .danger),
         NoticeIcon(linkPrefix: DeepLinkConstants.legacySettings, symbol: "exclamationmark.triangle", tone: .danger),
         NoticeIcon(linkPrefix: DeepLinkConstants.workoutsPrefix, symbol: "star", tone: .record),

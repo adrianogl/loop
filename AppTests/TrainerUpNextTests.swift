@@ -81,7 +81,24 @@ struct TrainerUpNextTests {
         #expect(TrainerUpNextText.when(Self.today.adding(days: 2), today: Self.today) == "qui 3/12")
     }
 
+    @Test func headlineMovesTimeAndTagsToTheCaption() {
+        let line = TrainerDayLine(title: "Rodagem · 11 km · 57 min–1h00", detail: "4:50–5:04/km", tags: [
+            TrainerDayTag(text: "editado", style: .attention), TrainerDayTag(text: "+ Superiores", style: .strength),
+        ])
+        #expect(TrainerUpNextText.headline(line, showsDetail: false) == TrainerUpNextHeadline(title: "Rodagem · 11 km", caption: "57 min–1h00 · editado · + Superiores"))
+        #expect(TrainerUpNextText.headline(line, showsDetail: true).caption == "57 min–1h00 · 4:50–5:04/km · editado · + Superiores")
+        #expect(TrainerUpNextText.headline(TrainerDayLine(title: "Rodagem · 8 km", detail: "", tags: []), showsDetail: true) == TrainerUpNextHeadline(title: "Rodagem · 8 km", caption: ""))
+    }
+
+    @Test func stepSplitsLabelAndValue() {
+        let step = TrainerStepRow(id: 0, kind: .work, title: "6× 100 m · 3:40–3:46", detail: "", subtitle: "22–23 s", time: RunTimeRange(fastest: 22, slowest: 23))
+        #expect(TrainerUpNextText.stepParts(step) == ("6× 100 m", "3:40–3:46 · 22–23 s"))
+        #expect(TrainerUpNextText.stepParts(TrainerStepRow(id: 1, kind: .recovery, title: "Descanso parado · 1:00", detail: "")) == ("Descanso parado", "1:00"))
+        #expect(TrainerUpNextText.weekGroupTitle("Próximas semanas", count: 13) == "Próximas semanas · 13")
+    }
+
     @Test func goalLineShowsThresholdAndNeeded() {
-        #expect(TrainerUpNextText.goalLine(current: 248, needed: 237) == "Limiar 4:08, a meta pede ~3:57")
+        #expect(TrainerUpNextText.goalLine(current: 248, needed: 237, behind: true) == "! Limiar 4:08, a meta pede ~3:57")
+        #expect(TrainerUpNextText.goalLine(current: 230, needed: 237, behind: false) == "✓ Limiar 3:50, a meta pede ~3:57")
     }
 }

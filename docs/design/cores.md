@@ -2,6 +2,21 @@
 
 Vale para o app, os widgets, a landing, o e-mail semanal e os apps do relógio. As cores ficam em `App/Brand/BrandColors.swift`; landing, e-mail e Monkey C repetem os mesmos hex.
 
+## Um papel por família
+
+Cada família de cor tem um papel só, e uma cor não troca de papel entre telas.
+
+- **Acento** (`accent`, `accentFill`): só ação e "agora". Botão principal, aba ativa, link de ação e o dia de hoje nos gráficos.
+- **Estado** (bom, atenção, ruim: `ready`, `attention`, `danger`): sempre acompanhado de ícone ou forma (▲, !, ✕, ✓). A cor sozinha não carrega o estado, para quem não distingue cor e para o tema claro.
+- **Intensidade** (leve, moderado, forte): luminosidade de um tom neutro, fora das cores de estado (ver abaixo).
+- **Categoria** (corrida, força, prova, Claude: `fitness`, `strength`, `race`): só em selo ou ícone. Nunca pinta um número ou uma frase como se fosse estado.
+
+### Intensidade
+
+A intensidade do treino usa `BrandColors.intensityLight`, `intensityModerate` e `intensityHard`. No escuro, leve é escuro (`#4A525C`), moderado é médio (`#9AA3AD`) e forte é claro (`#E8ECEF`). No claro a escala inverte (`#C3C8CE`, `#8A929B`, `#2B3036`): forte é sempre o de maior contraste com o fundo. O forte leva listra diagonal (`DSStripes`, `Shape.dsStriped`) em `intensityStripe` (`#5D646C` no escuro, `#8A929B` no claro), para não depender só da luminosidade.
+
+Gráfico de intensidade não tem legenda colorida: cada barra leva embaixo a letra L, M ou F junto do dia. Onde a intensidade aparece como selo, o selo traz a palavra (leve, moderado, forte) ao lado de uma amostra neutra.
+
 ## Regra
 
 As cores de estado partem do verde do accent (matiz 76°) e giram pelo ângulo áureo (137,5°). Assim, cada cor nova cai no maior vão de matiz que sobrou e não fica parecida com as anteriores.
@@ -26,7 +41,7 @@ Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0
 
 - **Atenção** continua âmbar (`#FFC24C`, 40°) e não segue o passo 5. O passo 5 (43°) ficaria colado no dourado do recorde.
 - **Recorde** (inclusive o de força) é dourado com matiz 50° e luminosidade 1/φ (61,8%), mais amarelo que a atenção (ver `docs/regras/analise.md`).
-- **Intensidade moderada** (`BrandColors.difficultyModerate`, `#E8C547` no escuro, 47°) e **forte** (`difficultyHard`, `#FF9B4C`, 26,5°) ficam fora da sequência: o passo 5 (43°) já foi descartado pela atenção e o passo 6 (181°) não lê como esforço. Com leve na Z2, as três intensidades vão do verde ao laranja. No claro, as barras usam `#CCA519` e `#FF7100` e o texto desce para `#836A10` e `#B24F00` (`difficultyModerateText`, `difficultyHardText`), que passam 4,5:1 sobre o bloco interno.
+- **Intensidade** não usa matiz e fica fora da sequência: é cinza por luminosidade (ver "Intensidade" acima).
 - **Garmin** (`BrandColors.garmin`, `#007CC3` no claro e `#3FA9F5` no escuro) é cor de marca, fora da sequência áurea, e só marca dado que vem da Garmin.
 - **Tema lilás** troca só o accent e a força (verde-água). As demais cores são as mesmas do tema pista.
 

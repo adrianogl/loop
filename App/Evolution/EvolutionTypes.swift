@@ -75,6 +75,7 @@ struct IndicatorDumbbellData: Identifiable, Equatable {
     let todayText: String
     let windowed: Bool
     let deltaText: String?
+    var shortDeltaText: String?
     let trend: IndicatorTrend
     let goalText: String?
     let goalPending: Bool

@@ -123,6 +123,21 @@ enum PlanText {
         return String(format: TodayConstants.planEstimateFormat, TodayText.decimal(meters / WorkoutConstants.metersPerKilometer, fractionDigits: 1), WorkoutFormat.clock(seconds))
     }
 
+    static func tomorrowLine(_ plan: PlannedWorkout, fallback: PaceBand?) -> String {
+        TodayText.tomorrow(title(plan.title), detail: PlannedTimeEstimate.total(plan, fallback: fallback).map(RunTimeText.range))
+    }
+
+    static func stepsLine(_ steps: [PlannedStep]) -> String? {
+        let parts = steps.compactMap { step -> String? in
+            if step.repeats > 1, let work = step.children.first(where: { $0.kind == .active }) ?? step.children.first, let meters = work.meters {
+                return String(format: TodayConstants.planRepeatStepFormat, step.repeats, [distance(meters), target(work)].compactMap { $0 }.joined(separator: " "))
+            }
+            guard step.children.isEmpty, let meters = step.meters, step.kind != .rest, step.kind != .recovery else { return nil }
+            return [distance(meters), target(step)].compactMap { $0 }.joined(separator: " ")
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: TodayConstants.planStepsSeparator)
+    }
+
     static func stridesTitle(_ step: PlannedStep) -> String {
         String(format: TodayConstants.stridesTitleFormat, step.repeats, distance(step.children.first?.meters ?? 0))
     }

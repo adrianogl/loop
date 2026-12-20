@@ -193,6 +193,18 @@ enum GamificationText {
         return "\(day) \(heartRate)"
     }
 
+    static func compactLine(_ challenge: PhaseChallenge) -> String {
+        let ticks = challenge.ticks.map { tick in
+            let mark = switch tick.state {
+            case .done: C.tickDoneMark
+            case .failed: C.tickFailedMark
+            case .pending: ""
+            }
+            return mark + self.tick(tick, kind: challenge.kind)
+        }
+        return ([challengeTitle(challenge.phase)] + ticks).joined(separator: C.compactSeparator)
+    }
+
     static func headline(_ week: PlanWeekResult) -> String {
         let value = week.score?.value ?? 0
         let mood = value >= C.greatScore ? "Ótima semana" : value >= C.goodScore ? "Boa semana" : value >= C.fairScore ? "Semana regular" : "Semana abaixo do plano"

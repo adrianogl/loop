@@ -25,7 +25,6 @@ enum TrainerConstants {
     static let externalWeeksAhead = 2
     static let historyDays = 120
     static let deepAnalysisDays = 28
-    static let highlightSeconds = 1.2
     static let predictionDistances: [Double] = [5_000, 10_000, 21_097.5, 42_195]
     static let defaultDeadlineSeconds: TimeInterval = 90 * 86_400
     static let defaultRequestSeconds: TimeInterval = 3 * 86_400
@@ -35,6 +34,9 @@ enum TrainerConstants {
     static let dayDateWidth: CGFloat = 40
     static let dayRowCorner = DSRadius.card
     static let weekGroupPadding: CGFloat = 6
+    static let phaseGap: CGFloat = 3
+    static let phaseBarHeight: CGFloat = 6
+    static let phaseNameScale = 0.8
     static let weekGroupCorner = DSRadius.card + weekGroupPadding
     static let shapeHeight: CGFloat = 44
     static let shapeSpacing: CGFloat = 2

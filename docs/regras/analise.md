@@ -351,6 +351,8 @@ O texto do treinador é escrito pelo modelo do aparelho (Apple Intelligence) a p
 - Se o texto não passa na checagem, o app mostra o texto padrão montado dos fatos.
 - O texto aprovado vai pelo sync, cifrado, e os outros aparelhos usam o mesmo. Se dois aparelhos gerarem para os mesmos fatos, vale o mais recente (`GeneratedTextStore`, registro `narrative` no servidor).
 
+A frase do estado geral na Evolução › Resumo segue as mesmas regras de pessoa e número. O template (`TemplateInsightNarrator.overallSentence`) fala com "você": "Você melhorou em 4 de 6 indicadores.", "Você piorou em…" ou "Você se manteve estável no geral.". Quando algum indicador piorou, a frase cita até dois, com o número: "O pace na Z2 ficou 4 s/km mais lento." (`OverallFacts.worsenedNote`, montado em `EvolutionText.worsenedNote`). O texto do modelo que trouxer "atleta" ou "vocês" reprova e o app mostra o template.
+
 ## Força
 
 Arquivos: `Insights/Strength*.swift`. Testes: `InsightsTests/StrengthTests.swift`.

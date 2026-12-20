@@ -6,8 +6,12 @@ enum NoticeInboxText {
     static let title = "Avisos"
     static let markAllRead = "Marcar como lidos"
     static let close = "Fechar"
-    static let fresh = "Novos"
-    static let earlier = "Anteriores"
+    static let decisions = "Pede uma decisão"
+    static let updates = "Para saber"
+    static let updateTitleFormat = "Versão %@"
+    static let updateInstall = "Instale pelo Mac."
+    static let updateInstallFormat = "%@. Instale pelo Mac."
+    static let highlightSeparator = " · "
     static let empty = "Nenhum aviso nos últimos 30 dias."
     static let planSource = "Treinador"
     static let planLink = "Ver o que mudou"
@@ -28,6 +32,29 @@ enum NoticeInboxText {
         case 1: "\(title), 1 não lido"
         default: "\(title), \(count) não lidos"
         }
+    }
+
+    static func liveItems(update: AppUpdate?, showsUpdate: Bool, installed: InstalledCard?, showsInstalled: Bool, now: Date = .now) -> NoticeLiveItems {
+        var items = NoticeLiveItems()
+        if let update {
+            let highlights = update.highlights.map(\.title).joined(separator: highlightSeparator)
+            items.decisions.append(NoticeEntry(
+                id: C.liveUpdateId, title: String(format: updateTitleFormat, update.latest),
+                text: highlights.isEmpty ? updateInstall : String(format: updateInstallFormat, highlights),
+                link: DeepLinkConstants.moreAbout, deliveredAt: now, isRead: !showsUpdate
+            ))
+        }
+        if let installed, showsInstalled {
+            items.news.append(NoticeEntry(
+                id: C.liveInstalledId, title: InstallNoticeText.cardTitle(installed), text: InstallNoticeText.collapsedLine(installed),
+                link: installed.highlights.first?.url?.absoluteString ?? DeepLinkConstants.moreAbout, deliveredAt: now, isRead: false
+            ))
+        }
+        return items
+    }
+
+    static func badge(_ count: Int) -> String {
+        count > C.bellBadgeMax ? "\(C.bellBadgeMax)+" : "\(count)"
     }
 
     static func garminPending(_ count: Int) -> String {
