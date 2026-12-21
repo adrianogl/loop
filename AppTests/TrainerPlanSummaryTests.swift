@@ -94,7 +94,7 @@ import LoopCore
         ]
         let summary = TrainerPlanSummary.watch(records: records, weekStart: monday, weekIndex: 3, isApple: false, sending: false)
         #expect(summary.device == "Garmin")
-        #expect(summary.title == "Semana 3 no relógio")
+        #expect(summary.title == "Semana 3")
         #expect(summary.support == "3 treinos · seg 30/11 a sáb 5/12")
         #expect(summary.nextPublish == "após o longão de sáb\nou às 20h")
         #expect(summary.note == "Só a semana atual fica no relógio, de segunda a sábado (domingo entra se tiver treino). A semana anterior sai da Garmin quando a nova é publicada.")
@@ -112,7 +112,7 @@ import LoopCore
         let summary = TrainerPlanSummary.watch(
             records: ["a": record(monday.adding(days: 6))], weekStart: monday, weekIndex: nil, isApple: false, sending: true
         )
-        #expect(summary.title == "Semana de 30/11 no relógio")
+        #expect(summary.title == "Semana de 30/11")
         #expect(summary.support == "1 treino · seg 30/11 a dom 6/12 · enviando…")
     }
 

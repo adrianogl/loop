@@ -118,7 +118,7 @@ struct TrainerDaysCards: View {
         let hard = warnings.filter { !$0.isSoft }
         if hard.isEmpty && structure == suggested {
             DSLane(title: T.allRulesLane) {
-                Text(DSLaneConstants.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text)
+                Text(DSLaneConstants.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.accent)
             }
         } else {
             ForEach(hard, id: \.self) { warning in

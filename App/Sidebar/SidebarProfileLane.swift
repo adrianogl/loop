@@ -26,13 +26,12 @@ struct SidebarProfileLane: View {
                     .foregroundStyle(BrandColors.dim)
             }
             .padding(.vertical, DSLaneConstants.verticalPadding)
-            .padding(.horizontal, DSSpacing.s2)
-            .background(selected ? BrandColors.iconTile : Color.clear, in: .rect(cornerRadius: DSRadius.small))
+            .padding(.horizontal, SidebarConstants.rowPadding)
+            .background(selected ? BrandColors.iconTile : Color.clear, in: .rect(cornerRadius: SidebarConstants.rowRadius))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
-        .padding(.horizontal, DSSpacing.s2)
         .accessibilityLabel(ProfileText.openProfile)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

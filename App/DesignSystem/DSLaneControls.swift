@@ -9,7 +9,7 @@ struct DSLaneToggle: View {
         DSLane(title: title, detail: detail) {
             Toggle(title, isOn: $isOn)
                 .labelsHidden()
-                .tint(BrandColors.text)
+                .tint(BrandColors.accentFill)
                 .fixedSize()
                 .dsLaneControlAlignment()
         }
@@ -34,7 +34,7 @@ struct DSLaneCheck: View {
                 if checked {
                     Text(DSLaneConstants.checkMark)
                         .font(.subheadline.weight(.bold))
-                        .foregroundStyle(BrandColors.text)
+                        .foregroundStyle(BrandColors.accent)
                 }
             }
             .frame(minHeight: DSLaneConstants.minHeight)
@@ -88,7 +88,7 @@ struct DSLaneDate: View {
         DSLane(title: title) {
             picker
                 .labelsHidden()
-                .tint(BrandColors.text)
+                .tint(BrandColors.accent)
                 .fixedSize()
                 .dsLaneControlAlignment()
         }

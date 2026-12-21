@@ -86,9 +86,13 @@ enum WeeklyPublishText {
         }
     }
 
+    static func weekTitle(index: Int?, first: Day) -> String {
+        guard let index else { return "Semana de \(first.day)/\(first.month)" }
+        return "Semana \(index)"
+    }
+
     static func onWatchTitle(index: Int?, first: Day) -> String {
-        guard let index else { return "Semana de \(first.day)/\(first.month) no relógio" }
-        return "Semana \(index) no relógio"
+        "\(weekTitle(index: index, first: first)) no relógio"
     }
 
     static func noticeTitle(index: Int?, count: Int) -> String {
