@@ -6,69 +6,59 @@ struct AnalysisCard: View {
     var title = WorkoutDetailConstants.analysisTitle
     var expectedTitle = WorkoutDetailConstants.analysisExpected
     var showsLabel = true
-    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private typealias C = WorkoutDetailConstants
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
             if showsLabel || onDevice {
                 HStack {
-                    if showsLabel { DSCardLabel(title) }
+                    if showsLabel { DSSectionTitle(title) }
                     Spacer()
                     if onDevice { OnDeviceCaption() }
                 }
+                .padding(.bottom, DSSpacing.s2)
             }
-            if sizeClass == .regular {
-                HStack(alignment: .top, spacing: 16) {
-                    column(C.analysisNegative, BrandColors.rest, columns.negative)
-                    Divider().overlay(BrandColors.line)
-                    column(C.analysisPositive, BrandColors.accentFill, columns.positive)
-                    Divider().overlay(BrandColors.line)
-                    column(expectedTitle, BrandColors.dim, columns.expected)
+            DSLaneGroup {
+                if columns.negative.isEmpty, columns.positive.isEmpty, columns.expected.isEmpty {
+                    DSLane(title: C.analysisNone)
                 }
-            } else {
-                VStack(alignment: .leading, spacing: 14) {
-                    column(C.analysisNegative, BrandColors.rest, columns.negative)
-                    column(C.analysisPositive, BrandColors.accentFill, columns.positive)
-                    column(expectedTitle, BrandColors.dim, columns.expected)
-                }
+                ForEach(columns.negative) { item in lane(item, mark: C.analysisNegativeMark, color: BrandColors.attentionText) }
+                ForEach(columns.positive) { item in lane(item, mark: C.analysisPositiveMark, color: BrandColors.accent) }
+                ForEach(columns.expected) { item in lane(item, mark: C.analysisExpectedMark, color: BrandColors.dim) }
             }
         }
-        .brandCard()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func column(_ title: String, _ color: Color, _ items: [AnalysisItem]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 10, height: 10)
-                Text(title).font(.footnote.weight(.bold)).foregroundStyle(BrandColors.text)
-            }
-            if items.isEmpty {
-                Text(C.analysisNone).font(.subheadline).foregroundStyle(BrandColors.dim)
-            }
-            ForEach(items) { item in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.text)
-                        .font(.subheadline.weight(.semibold))
+    private func lane(_ item: AnalysisItem, mark: String, color: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s3) {
+            Text(mark)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(color)
+                .frame(width: C.analysisMarkWidth, alignment: .leading)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                Text(item.text)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(BrandColors.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let evidence = item.evidence {
+                    Text(evidence)
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(BrandColors.text)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let evidence = item.evidence {
-                        Text(evidence)
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(BrandColors.text)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
-                    }
-                    Text(item.why)
-                        .font(.caption)
-                        .foregroundStyle(BrandColors.dim)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
+                Text(item.why)
+                    .font(.caption)
+                    .foregroundStyle(BrandColors.dim)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .padding(.vertical, DSLaneConstants.verticalPadding)
+        .padding(.horizontal, DSLaneConstants.horizontalPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+        .accessibilityElement(children: .combine)
     }
 }

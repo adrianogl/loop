@@ -49,7 +49,6 @@ enum DetailedScreenConstants {
     static let lineWidth: CGFloat = 2.2
     static let ruleDash: [CGFloat] = [3, 3]
     static let ruleOpacity = 0.6
-    static let partialOpacity = 0.35
     static let barCornerRadius: CGFloat = 3
     static let glyphSize: CGFloat = 22
     static let badgeSize: CGFloat = 20

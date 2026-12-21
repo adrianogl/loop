@@ -38,14 +38,13 @@ struct DetailedFindingsCard: View {
                 }
             }
         }
-        .brandCard()
     }
 
     private func glyph(_ tone: DetailedTone) -> some View {
         let style: (symbol: String, color: Color) = switch tone {
-        case .fix: (C.fixSymbol, BrandColors.attention)
+        case .fix: (C.fixSymbol, BrandColors.attentionText)
         case .good: (C.goodSymbol, BrandColors.accent)
-        case .info: (C.infoSymbol, BrandColors.fitness)
+        case .info: (C.infoSymbol, BrandColors.dim)
         }
         return Image(systemName: style.symbol)
             .font(.caption.weight(.heavy))
@@ -67,9 +66,9 @@ struct DetailedRecommendationsCard: View {
                 HStack(alignment: .top, spacing: 8) {
                     Text("\(index + 1)")
                         .font(.caption2.weight(.heavy))
-                        .foregroundStyle(BrandColors.onAccent)
+                        .foregroundStyle(BrandColors.text)
                         .frame(width: C.badgeSize, height: C.badgeSize)
-                        .background(BrandColors.accentFill, in: Circle())
+                        .background(BrandColors.track, in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
                         Text(item.reason).font(.caption).foregroundStyle(BrandColors.dim)
@@ -78,7 +77,6 @@ struct DetailedRecommendationsCard: View {
                 }
             }
         }
-        .brandCard()
     }
 }
 
@@ -107,7 +105,6 @@ struct DetailedCoachCard: View {
         }
         .frame(maxWidth: C.contentMaxWidth, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
     }
 
     private func paragraph(_ text: String) -> some View {

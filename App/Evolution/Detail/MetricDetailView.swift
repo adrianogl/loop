@@ -23,20 +23,21 @@ struct MetricDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                periodPicker
+            VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                header
+                DSSegmentBar(options: periodOptions, selection: Binding(
+                    get: { model.period },
+                    set: { period in Task { await model.select(period: period) } }
+                ))
                 if model.series == nil {
                     BrandLoader(size: .regular).frame(maxWidth: .infinity).padding(.top, 40)
-                } else if !model.hasData {
-                    DSEmptyState(symbol: EvolutionConstants.detailNoDataSymbol, title: EvolutionConstants.detailNoDataTitle, text: EvolutionConstants.detailNoData)
-                        .brandCard()
-                } else {
+                } else if model.hasData {
                     content
                 }
             }
             .padding(.horizontal, BrandConstants.screenPadding)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.top, DSSpacing.s2)
+            .padding(.bottom, DSSpacing.s6)
         }
         .background(BrandBackground())
         .navigationTitle(model.name)
@@ -44,80 +45,57 @@ struct MetricDetailView: View {
         .task { await model.load() }
     }
 
-    private var periodPicker: some View {
-        Picker(EvolutionConstants.periodLabel, selection: Binding(
-            get: { model.period },
-            set: { period in Task { await model.select(period: period) } }
-        )) {
-            ForEach(MetricPeriodOption.options(planStart: model.planStart), id: \.period) { option in
-                Text(option.title).tag(option.period)
+    private var periodOptions: [DSSegmentOption<MetricPeriod>] {
+        MetricPeriodOption.options(planStart: model.planStart).map { DSSegmentOption(value: $0.period, title: $0.title) }
+    }
+
+    private var header: some View {
+        let sentence = MetricDetailText.sentence(model: model)
+        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text(model.hasData ? EvolutionText.value(model.stats?.current, EvolutionConstants.metricFormats[model.kind]) : DSTrackOvalConstants.placeholder)
+                .font(BrandFonts.number(MetricDetailConstants.numberSize))
+                .foregroundStyle(BrandColors.text)
+                .lineLimit(1)
+                .minimumScaleFactor(MetricDetailConstants.numberScale)
+            if model.series != nil {
+                DSAnswerHeadline(primary: sentence.primary, secondary: sentence.secondary, size: DSAnswerHeadlineConstants.detailSize)
             }
         }
-        .pickerStyle(.segmented)
     }
 
     @ViewBuilder
     private var content: some View {
-        statsCard
-        section(EvolutionConstants.detailChartTitle)
-        chartCard
-        if !model.monthly.isEmpty {
-            section(EvolutionConstants.detailMonthly)
-            monthlyCard
-        }
-    }
-
-    private func section(_ title: String) -> some View {
-        DSSectionTitle(title)
-            .padding(.top, DSSpacing.sectionTop - 12)
-            .padding(.bottom, DSSpacing.sectionBottom - 12)
-    }
-
-    private var statsCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top) {
+        chartBlock
+        VStack(alignment: .leading, spacing: 0) {
+            DSLaneGroup(title: MetricDetailConstants.periodTitle, first: true) {
                 ForEach(model.statCells) { cell in
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(cell.value)
-                            .font(BrandFonts.number(cell.title == EvolutionConstants.detailCurrent ? 26 : 20))
-                            .foregroundStyle(cell.title == EvolutionConstants.detailCurrent ? BrandColors.accent : BrandColors.text)
-                            .minimumScaleFactor(0.7)
-                            .lineLimit(1)
-                        Text(cell.title).font(.caption).foregroundStyle(BrandColors.dim)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    DSLane(title: cell.title, value: cell.value)
                 }
-            }
-            if let change = model.change {
-                DSDelta(
-                    text: change.trend == .same ? EvolutionConstants.noChange : change.text + EvolutionConstants.periodSuffix,
-                    trend: change.trend.shown,
-                    font: .subheadline.weight(.semibold)
-                )
-            }
-            if let raceDay = model.raceDayText {
-                HStack(spacing: 6) {
-                    Text(EvolutionConstants.detailRaceDay).font(.caption).foregroundStyle(BrandColors.dim)
-                    Text(raceDay).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent)
+                if let raceDay = model.raceDayText {
+                    DSLane(title: EvolutionConstants.detailRaceDay, value: raceDay)
                 }
-            }
-            if let lastYear = seriesSelection.lastYearLine(model.lastYearText, comparesGarmin: model.kind.comparesWithGarmin) {
-                (Text(EvolutionConstants.detailLastYear + ": ").foregroundStyle(BrandColors.dim) + Text(lastYear).foregroundStyle(BrandColors.text))
-                    .font(.caption)
+                if let lastYear = seriesSelection.lastYearLine(model.lastYearText, comparesGarmin: model.kind.comparesWithGarmin) {
+                    DSLane(title: EvolutionConstants.detailLastYear, detail: lastYear)
+                }
             }
             if model.kind.comparesWithGarmin, model.hasGarmin, showsGarminBlock {
                 garminBlock
             }
             if let reading = model.reading {
-                Divider().overlay(BrandColors.line)
-                Text(reading).font(.subheadline).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+                Text(reading).font(.subheadline).foregroundStyle(BrandColors.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, DSSpacing.s3)
+            }
+            if !model.monthly.isEmpty {
+                DSSectionTitle(EvolutionConstants.detailMonthly)
+                    .padding(.top, DSLaneConstants.groupTop)
+                    .padding(.bottom, DSLaneConstants.groupLabelBottom)
+                monthlyChart
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
     }
 
-    private var chartCard: some View {
+    private var chartBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
             if model.kind.comparesWithGarmin {
                 seriesToggles
@@ -126,25 +104,10 @@ struct MetricDetailView: View {
                 MetricChart(data: chart, style: .full)
             }
             if !model.kind.comparesWithGarmin {
-                DSFlowLayout(spacing: DSSpacing.s3) {
-                    DSLegendItem(text: EvolutionConstants.averageLabel, color: BrandColors.text)
-                    DSLegendItem(text: EvolutionConstants.projectionLabel, color: BrandColors.accent, mark: .dashed)
-                    DSLegendItem(text: EvolutionConstants.lastYearLabel, color: BrandColors.dim)
-                    if !(model.chart?.markers.isEmpty ?? true) {
-                        DSLegendItem(text: EvolutionConstants.raceLegend, color: BrandColors.race)
-                    }
-                }
-            }
-            if let markers = shownChart?.markers, !markers.isEmpty {
-                DSFlowLayout(spacing: 6) {
-                    ForEach(markers) { marker in
-                        DSChip(text: String(format: EvolutionConstants.raceMarkerFormat, marker.name, marker.date.formatted(.dateTime.month(.abbreviated).year(.twoDigits).locale(WorkoutConstants.locale))), tone: .race)
-                    }
-                }
+                Text(model.kind.comparesWithGarmin ? MetricDetailConstants.legendWithGarmin : MetricDetailConstants.legend).font(.caption).foregroundStyle(BrandColors.dim)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
         .opacity(model.isLoading ? 0.5 : 1)
     }
 
@@ -167,55 +130,27 @@ struct MetricDetailView: View {
     }
 
     private var garminBlock: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Divider().overlay(BrandColors.line)
+        typealias G = GarminComparisonConstants
+        return DSLaneGroup(title: G.todayLabel) {
             if seriesSelection.showsTodayComparison, let today = model.garminToday {
-                DSCardLabel(GarminComparisonConstants.todayLabel)
-                HStack(alignment: .top) {
-                    garminCell(value: today.loop, title: GarminComparisonConstants.loopName, color: BrandColors.accent)
-                    garminCell(value: today.garmin, title: GarminComparisonConstants.name, color: BrandColors.garmin)
-                    garminCell(value: today.gap, title: today.caption, color: BrandColors.text)
-                }
+                DSLane(title: G.loopName, value: today.loop)
+                DSLane(title: G.name, value: today.garmin, color: BrandColors.dim)
+                DSLane(title: today.caption, value: today.gap, style: .text)
             }
             if seriesSelection.showsTodayComparison, let range = model.garminRangeText {
-                Text(range).font(.subheadline).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+                DSLane(title: range)
             }
             if let lastYear = seriesSelection.lastYear(model.garminLastYear) {
-                garminLastYearLine(lastYear).font(.caption)
+                DSLane(title: G.lastYearTitle, value: [lastYear.loop, lastYear.garmin].compactMap { $0 }.joined(separator: G.separator), style: .text)
             }
         }
     }
 
-    private func garminCell(value: String, title: String, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(value)
-                .font(BrandFonts.number(20))
-                .foregroundStyle(color)
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-            Text(title).font(.caption).foregroundStyle(BrandColors.dim)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func garminLastYearLine(_ values: GarminLastYearValues) -> Text {
-        typealias G = GarminComparisonConstants
-        var text = Text(G.lastYearTitle + ": ").foregroundStyle(BrandColors.dim)
-        if let loop = values.loop {
-            text = text + Text(G.loopName + " ").foregroundStyle(BrandColors.dim) + Text(loop).foregroundStyle(BrandColors.accent)
-        }
-        if let garmin = values.garmin {
-            if values.loop != nil { text = text + Text(G.separator).foregroundStyle(BrandColors.dim) }
-            text = text + Text(G.name + " ").foregroundStyle(BrandColors.dim) + Text(garmin).foregroundStyle(BrandColors.garmin)
-        }
-        return text
-    }
-
-    private var monthlyCard: some View {
+    private var monthlyChart: some View {
         VStack(alignment: .leading, spacing: 8) {
             Chart(model.monthly) { month in
                 BarMark(x: .value("Mês", month.date, unit: .month), y: .value("Média", month.value))
-                    .foregroundStyle(BrandColors.fitness.opacity(0.8))
+                    .foregroundStyle(month.id == model.monthly.last?.id ? BrandColors.text : BrandColors.neutralBar)
                     .annotation(position: .top) {
                         Text(EvolutionText.value(month.value, EvolutionConstants.metricFormats[model.kind]))
                             .font(.caption2)
@@ -232,6 +167,5 @@ struct MetricDetailView: View {
             .frame(height: EvolutionConstants.monthlyChartHeight)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
     }
 }

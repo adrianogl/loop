@@ -1,67 +1,44 @@
 import SwiftUI
 import WorkoutAnalysis
 
-struct RaceTargetCard<Footer: View>: View {
+struct RaceTargetCard: View {
     let target: RaceTargetData
     var weather: RaceWeatherReading?
-    @ViewBuilder var footer: Footer
 
     private typealias C = RacesConstants
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
             HStack(alignment: .firstTextBaseline) {
-                DSCardLabel(String(format: C.targetLabelFormat, target.dateText))
-                Spacer()
-                Text(RacesText.countdownText(days: target.days))
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(BrandColors.raceText)
+                Text(target.name).font(.headline).foregroundStyle(BrandColors.text).lineLimit(2)
+                Spacer(minLength: DSSpacing.s2)
+                CardLinkChevron()
             }
-            Text(target.name)
-                .font(.headline)
-                .foregroundStyle(BrandColors.text)
-                .lineLimit(2)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(C.predictionLabel).foregroundStyle(BrandColors.dim)
-                Text(target.predictionSeconds.map(WorkoutFormat.clock) ?? "—").font(BrandFonts.number(C.targetClockFontSize)).foregroundStyle(BrandColors.text)
-                Spacer()
-                Text(C.goalLabel).foregroundStyle(BrandColors.dim)
-                Text(target.goalSeconds.map(WorkoutFormat.clock) ?? "—").font(BrandFonts.number(C.targetClockFontSize)).foregroundStyle(BrandColors.accent)
+            Text([target.dateText, target.distanceText, RacesText.countdownText(days: target.days)].joined(separator: C.captionSeparator))
+                .font(.caption).foregroundStyle(BrandColors.dim)
+            HStack(alignment: .lastTextBaseline, spacing: DSSpacing.s2) {
+                Text(target.predictionSeconds.map(WorkoutFormat.clock) ?? C.noValue)
+                    .font(BrandFonts.number(C.targetNumberSize)).foregroundStyle(BrandColors.text)
+                if let goal = target.goalSeconds {
+                    Text(C.arrow + WorkoutFormat.clock(goal))
+                        .font(BrandFonts.number(C.targetGoalSize)).foregroundStyle(BrandColors.dim)
+                }
             }
-            .font(.caption)
-            if let prediction = target.predictionSeconds, let goal = target.goalSeconds {
-                GoalPredictionBar(today: prediction, target: goal)
+            .lineLimit(1)
+            .minimumScaleFactor(C.numberScale)
+            if let gap = target.gapText {
+                Text(target.gapBehind ? C.attentionMark + gap : gap)
+                    .font(.subheadline)
+                    .foregroundStyle(target.gapBehind ? BrandColors.attentionText : BrandColors.text)
             }
             if let weather {
-                weatherBox(weather)
+                Text(RaceWeatherText.context(weather))
+                    .font(.caption).foregroundStyle(BrandColors.dim)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            (Text(target.distanceText).foregroundStyle(BrandColors.dim)
-                + Text(target.gapText.map { C.captionSeparator + $0 } ?? "")
-                .foregroundStyle(target.gapBehind ? BrandColors.attentionText : BrandColors.accent))
-                .font(.caption)
-            footer.padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard()
         .contentShape(Rectangle())
-    }
-
-    private func weatherBox(_ weather: RaceWeatherReading) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: RunWeatherBandConstants.symbol).font(.caption.weight(.semibold))
-                Text(RunWeatherText.degrees(weather.weather))
-                    .font(BrandFonts.number(C.targetClockFontSize))
-                Text(RunWeatherBandConstants.captionLabel).font(.footnote.weight(.semibold))
-            }
-            .foregroundStyle(BrandColors.dim)
-            Text(RaceWeatherText.context(weather))
-                .font(.caption)
-                .foregroundStyle(BrandColors.text.opacity(0.85))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(RunWeatherBandConstants.padding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BrandColors.dim.opacity(RunWeatherBandConstants.backgroundOpacity), in: .dsInner)
     }
 }

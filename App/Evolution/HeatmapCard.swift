@@ -10,7 +10,7 @@ struct HeatmapCard: View {
         let total = columns.flatMap { $0 }.reduce(0) { $0 + $1.kilometers }
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                DSCardLabel(C.heatmapTitle)
+                DSSectionTitle(C.heatmapTitle)
                 Spacer()
                 Text(String(format: C.heatmapTotalFormat, TodayText.decimal(total, fractionDigits: 0))).font(.caption).foregroundStyle(BrandColors.dim)
             }
@@ -48,7 +48,7 @@ struct HeatmapCard: View {
                 Text(C.heatmapLess)
                 ForEach(C.heatmapScaleSteps, id: \.self) { step in
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(step == 0 ? BrandColors.track : BrandColors.accentFill.opacity(C.heatmapMinimumOpacity + (1 - C.heatmapMinimumOpacity) * step))
+                        .fill(step == 0 ? BrandColors.track : BrandColors.text.opacity(C.heatmapMinimumOpacity + (1 - C.heatmapMinimumOpacity) * step))
                         .frame(width: C.heatmapScaleCell, height: C.heatmapScaleCell)
                 }
                 Text(C.heatmapMore)
@@ -56,7 +56,6 @@ struct HeatmapCard: View {
             .font(.caption2)
             .foregroundStyle(BrandColors.dim)
         }
-        .brandCard()
     }
 
     private func monthLabel(_ index: Int) -> String {
@@ -71,6 +70,6 @@ struct HeatmapCard: View {
     private func color(_ cell: HeatmapCell) -> Color {
         if cell.isFuture { return .clear }
         if cell.kilometers <= 0 { return BrandColors.track }
-        return BrandColors.accentFill.opacity(C.heatmapMinimumOpacity + (1 - C.heatmapMinimumOpacity) * cell.level)
+        return BrandColors.text.opacity(C.heatmapMinimumOpacity + (1 - C.heatmapMinimumOpacity) * cell.level)
     }
 }

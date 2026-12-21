@@ -6,11 +6,39 @@ import os
 enum RacesConstants {
     static let logger = Logger(subsystem: "loop", category: "Races")
     static let title = "Provas e metas"
-    static let predictionLabel = "previsão"
-    static let goalsTitle = "Metas"
     static let priorityFormat = "prova %@"
-    static let targetClockFontSize: Double = 15
-    static let heroClockFontSize: Double = 28
+    static let targetNumberSize: Double = 40
+    static let targetGoalSize: Double = 24
+    static let numberScale = 0.6
+    static let arrow = "→ "
+    static let attentionMark = "! "
+    static let noValue = "—"
+    static let decideTitle = "Para decidir"
+    static let record = "RP"
+    static let headlineInFormat = "%@ %@."
+    static let headlineCompletedFormat = "%d provas concluídas."
+    static let headlineCompletedOne = "1 prova concluída."
+    static let headlinePendingFormat = "%d provas para decidir."
+    static let headlinePendingOne = "1 prova para decidir."
+    static let manageGoals = "Gerenciar metas"
+    static let heroNumberSize: Double = 52
+    static let startFormat = "largada %@"
+    static let noGoalShort = "Sem meta cadastrada."
+    static let todayPredictionFormat = "A previsão de hoje é %@."
+    static let okMark = "▲"
+    static let dangerMark = "✕ "
+    static let activityTitle = "Atividade"
+    static let editSymbol = "pencil"
+    static let shareSymbol = "square.and.arrow.up"
+    static let moreSymbol = "ellipsis"
+    static let moreLabel = "Mais opções"
+    static let noResultSentence = "Sem resultado."
+    static let recordSentenceFormat = "Recorde pessoal nos %@."
+    static let resultDone = "Prova concluída."
+    static let raceDayStrategyTitle = "No dia · estratégia por km"
+    static let checklistAttentionMark = "atenção"
+    static let checklistMissingMark = "falta"
+    static let predictionGapFormat = "Previsão %@."
     static let shortDateFormat = "%02d/%02d"
     static let goalTarget = "da meta"
     static let eveTarget = "da previsão da véspera"
@@ -21,9 +49,6 @@ enum RacesConstants {
     static let captionSeparator = " · "
     static let readySection = "Estou pronto?"
     static let taperSection = "Semana da prova"
-    static let raceDaySection = "No dia"
-    static let howItWentSection = "Como foi"
-    static let targetLabelFormat = "Prova-alvo · %@"
     static let inDaysFormat = "em %d dias"
     static let inOneDay = "amanhã"
     static let raceToday = "hoje"
@@ -33,7 +58,6 @@ enum RacesConstants {
     static let splitsChartHeight: Double = 150
     static let splitsAverageFormat = "média %@/km"
     static let selectRace = "Escolha uma prova na lista."
-    static let pairWeights: [Double] = [1, 1]
     static let strategyBarsHeight: Double = 120
     static let upcomingTitle = "Próximas"
     static let completedTitle = "Concluídas"
@@ -49,16 +73,13 @@ enum RacesConstants {
     static let addSymbol = "plus"
     static let addRaceSymbol = "flag.checkered"
     static let addGoalSymbol = "target"
-    static let prText = "recorde pessoal"
     static let rowVerticalPadding: CGFloat = 12
-    static let listVerticalPadding: CGFloat = 2
 
     static func rowCaption(_ row: RaceRowData) -> String {
-        let extra = row.isPR ? prText : row.detailText
+        let extra = row.resultText == nil ? row.detailText : row.distanceText
         return [row.dateText, extra].compactMap { $0 }.joined(separator: captionSeparator)
     }
     static let editRace = "Editar"
-    static let prBadge = "PR"
     static let noResult = "sem resultado"
     static let blockAnchor = "prova-bloco"
     static let endAnchor = "prova-fim"
@@ -107,7 +128,6 @@ enum RacesConstants {
     static let raceDayLabel = "no dia da prova"
     static let noGoal = "Sem meta cadastrada. Edite a prova para definir uma."
 
-    static let strategyTitle = "Estratégia por km"
     static let targetPrefix = "alvo"
     static let targetSources: [StrategyTargetSource: String] = [
         .raceDayProjection: "projeção no dia",
@@ -122,8 +142,12 @@ enum RacesConstants {
     static let strategyNoTarget = "Sem previsão nem meta, não dá para montar a estratégia."
     static let clearManual = "Limpar paces manuais"
     static let recalculateAll = "Recalcular tudo"
-    static let paceEditorTitle = "Pace do km %d"
-    static let paceEditorSave = "Fixar"
+    static let paceEditorCaptionFormat = "km %d · %@ · plano %@"
+    static let paceEditorSaveFormat = "Fixar %@ no km %d"
+    static let paceEditorNumberSize: Double = 46
+    static let paceEditorWheelHeight: Double = 140
+    static let paceEditorHeight: Double = 440
+    static let strategyRowPadding: Double = 12
     static let paceEditorClear = "Soltar este km"
     static let cancel = "Cancelar"
     static let minPaceSeconds = 150
@@ -133,7 +157,7 @@ enum RacesConstants {
 
     static let blockTitle = "Bloco semana a semana"
     static let blockLegend = "sólido: feito · tracejado: projeção pela média das últimas 4 semanas"
-    static let blockLegendWithLong = "barras: km da semana (tracejado = projeção pela média de 4 semanas) · linha laranja: longão da semana"
+    static let blockLegendWithLong = "sólido: feito · tracejado: projeção pela média de 4 semanas · linha fina: longão da semana"
     static let blockChartHeight: Double = 90
     static let blockReadingFormat = "Semana %d de %d do bloco. Média de %@ km nas últimas 4 semanas; maior semana do bloco com %@ km. Longão mais longo de %@ km para um alvo de %@ km. As semanas que faltam são projeção, não plano."
     static let blockReadingBeforeFormat = "O bloco de 12 semanas começa em %d semanas. Média de %@ km nas últimas 4 semanas."
@@ -179,10 +203,8 @@ enum RacesConstants {
     static let goalDetail = "%@ · prioridade %@."
     static let goalMissing = "sem meta: a estratégia usa a projeção"
 
-    static let readingTitle = "Leitura do bloco"
     static let predictionChartTitle = "Previsão até a prova"
 
-    static let resultLabel = "resultado"
     static let noEvePrediction = "sem previsão da véspera"
     static let lessonTitle = "O que a prova ensinou"
     static let lessonNextTitle = "Para a próxima"

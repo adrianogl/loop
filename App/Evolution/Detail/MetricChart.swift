@@ -14,9 +14,9 @@ struct MetricChart: View {
     }
 
     private var selectsDays: Bool { isFull && data.comparesGarmin }
-    private var averageColor: Color { data.comparesGarmin ? BrandColors.accent : BrandColors.text }
+    private var averageColor: Color { BrandColors.text }
     private var lastYearColor: Color {
-        data.comparesGarmin ? BrandColors.accent.opacity(G.loopLastYearOpacity) : BrandColors.dim.opacity(0.55)
+        data.comparesGarmin ? BrandColors.text.opacity(G.loopLastYearOpacity) : BrandColors.dim.opacity(0.55)
     }
 
     private var reversed: Bool { EvolutionConstants.reversedAxis.contains(data.kind) }
@@ -33,7 +33,7 @@ struct MetricChart: View {
             }
             ForEach(Array(data.projectionBand.enumerated()), id: \.offset) { _, point in
                 AreaMark(x: .value("Dia", point.date), yStart: .value("Mínimo", point.low), yEnd: .value("Máximo", point.high))
-                    .foregroundStyle(BrandColors.accent.opacity(0.14))
+                    .foregroundStyle(BrandColors.text.opacity(0.10))
             }
             ForEach(Array(data.lastYear.enumerated()), id: \.offset) { _, point in
                 LineMark(x: .value("Dia", point.date), y: .value("Valor", point.value), series: .value("Série", EvolutionConstants.lastYearLabel))
@@ -42,12 +42,12 @@ struct MetricChart: View {
             }
             ForEach(Array(data.garminLastYear.enumerated()), id: \.offset) { _, point in
                 LineMark(x: .value("Dia", point.date), y: .value("Valor", point.value), series: .value("Série", G.garminLastYearLegend))
-                    .foregroundStyle(BrandColors.garmin.opacity(G.garminLastYearOpacity))
+                    .foregroundStyle(BrandColors.dim.opacity(G.garminLastYearOpacity))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: G.dash))
             }
             ForEach(Array(data.daily.enumerated()), id: \.offset) { _, point in
                 PointMark(x: .value("Dia", point.date), y: .value("Valor", point.value))
-                    .foregroundStyle(BrandColors.fitness.opacity(0.45))
+                    .foregroundStyle(BrandColors.dim.opacity(0.45))
                     .symbolSize(10)
             }
             ForEach(Array(data.average.enumerated()), id: \.offset) { _, point in
@@ -57,23 +57,23 @@ struct MetricChart: View {
             }
             ForEach(Array(data.garmin.enumerated()), id: \.offset) { _, point in
                 LineMark(x: .value("Dia", point.date), y: .value("Valor", point.value), series: .value("Série", G.garminLegend))
-                    .foregroundStyle(BrandColors.garmin)
-                    .lineStyle(StrokeStyle(lineWidth: 2, dash: G.dash))
+                    .foregroundStyle(BrandColors.dim)
+                    .lineStyle(StrokeStyle(lineWidth: MetricDetailConstants.garminLineWidth, lineCap: .round, dash: MetricDetailConstants.garminDash))
             }
             ForEach(Array(data.projection.enumerated()), id: \.offset) { _, point in
                 LineMark(x: .value("Dia", point.date), y: .value("Valor", point.value), series: .value("Série", EvolutionConstants.projectionLabel))
-                    .foregroundStyle(BrandColors.accent)
-                    .lineStyle(StrokeStyle(lineWidth: isFull ? 2 : 1.5, dash: [5, 4]))
+                    .foregroundStyle(BrandColors.text.opacity(MetricDetailConstants.projectionOpacity))
+                    .lineStyle(StrokeStyle(lineWidth: isFull ? 2 : 1.5, dash: MetricDetailConstants.projectionDash))
             }
             if isFull {
-                RuleMark(x: .value("Hoje", data.todayDate)).foregroundStyle(BrandColors.marker)
+                RuleMark(x: .value("Hoje", data.todayDate)).foregroundStyle(BrandColors.accent)
                 ForEach(data.markers) { marker in
                     RuleMark(x: .value("Prova", marker.date))
-                        .foregroundStyle(BrandColors.race.opacity(0.6))
+                        .foregroundStyle(BrandColors.dim.opacity(0.6))
                 }
                 if let point = data.raceDayPoint {
                     PointMark(x: .value("Prova", point.date), y: .value("Projetado", point.value))
-                        .foregroundStyle(BrandColors.accent)
+                        .foregroundStyle(BrandColors.text)
                         .symbolSize(70)
                 }
             }
@@ -85,12 +85,12 @@ struct MetricChart: View {
                     }
                 if let loop = selection.loop {
                     PointMark(x: .value("Selecionado", selection.date), y: .value("Valor", loop))
-                        .foregroundStyle(BrandColors.accent)
+                        .foregroundStyle(BrandColors.text)
                         .symbolSize(G.selectionPointSize)
                 }
                 if let garmin = selection.garmin {
                     PointMark(x: .value("Selecionado", selection.date), y: .value("Valor", garmin))
-                        .foregroundStyle(BrandColors.garmin)
+                        .foregroundStyle(BrandColors.dim)
                         .symbolSize(G.selectionPointSize)
                 }
             }

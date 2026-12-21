@@ -33,4 +33,9 @@ struct TodayGoalBlock: View {
         }
         .accessibilityElement(children: .combine)
     }
+
+    static func timeGoal(_ snapshot: GoalSnapshot) -> (snapshot: GoalSnapshot, today: Double, target: Double)? {
+        guard case .time(let progress) = snapshot.progress, progress.achievedOn == nil, let today = progress.todaySeconds, let target = snapshot.targetSeconds else { return nil }
+        return (snapshot, today, target)
+    }
 }

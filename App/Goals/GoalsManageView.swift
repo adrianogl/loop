@@ -8,13 +8,14 @@ struct GoalsManageView: View {
     var body: some View {
         Form {
             Section {
-                Stepper(value: $weeklyGoal, in: AppConstants.weeklyGoalRange, step: AppConstants.weeklyGoalStep) {
-                    HStack {
-                        Text(C.weeklyTitle)
-                        Spacer()
-                        Text(weeklyGoal > 0 ? String(format: C.weeklyKmFormat, weeklyGoal) : C.weeklyNone).foregroundStyle(BrandColors.dim)
-                    }
-                }
+                DSStepperLane(
+                    title: C.weeklyTitle,
+                    value: weeklyGoal > 0 ? String(format: C.weeklyKmFormat, weeklyGoal) : C.weeklyNone,
+                    canDecrement: weeklyGoal > AppConstants.weeklyGoalRange.lowerBound,
+                    canIncrement: weeklyGoal < AppConstants.weeklyGoalRange.upperBound,
+                    onDecrement: { weeklyGoal = max(weeklyGoal - AppConstants.weeklyGoalStep, AppConstants.weeklyGoalRange.lowerBound) },
+                    onIncrement: { weeklyGoal = min(weeklyGoal + AppConstants.weeklyGoalStep, AppConstants.weeklyGoalRange.upperBound) }
+                )
             } header: {
                 DSSectionTitle(C.weeklyTitle)
             } footer: {

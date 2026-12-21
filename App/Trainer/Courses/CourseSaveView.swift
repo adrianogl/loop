@@ -37,8 +37,6 @@ struct CourseSaveView: View {
             .toolbar {
                 if failed == nil {
                     ToolbarItem(placement: .cancellationAction) { Button(CourseText.cancel) { dismiss() } }
-                } else {
-                    ToolbarItem(placement: .confirmationAction) { Button(CourseSaveText.ok) { dismiss() } }
                 }
             }
         }
@@ -51,97 +49,91 @@ struct CourseSaveView: View {
             CourseSaveMap(points: points, approach: draft.span == .lap ? options.approach : nil)
             CourseAltitudeView(points: points, segments: CourseResolver.segments(points: points), kind: draft.kind)
         }
-        .brandCard()
-        spanCard
-        fieldsCard
-        Button {
-            Task { await save() }
-        } label: {
-            Text(saving ? CourseSaveText.saving : CourseSaveText.saveButton)
+        spanPicker
+        fields
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Button {
+                Task { await save() }
+            } label: {
+                Text(saving ? CourseSaveText.saving : CourseSaveText.saveButton)
+            }
+            .buttonStyle(.ds(.primary))
+            .disabled(saving || draft.name.trimmingCharacters(in: .whitespaces).isEmpty || points.count < 2)
+            Text(CourseSaveText.saveHint).font(.caption).foregroundStyle(BrandColors.dim)
         }
-        .buttonStyle(.ds(.primary))
-        .disabled(saving || draft.name.trimmingCharacters(in: .whitespaces).isEmpty || points.count < 2)
-        Text(CourseSaveText.saveHint).font(.caption).foregroundStyle(BrandColors.dim)
     }
 
-    private var spanCard: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            DSCardLabel(CourseSaveText.spanLabel).padding(.bottom, 6)
-            if let lap = options.lap {
-                spanRow(.lap, title: CourseSaveText.lapOption, meters: lap.last?.distance ?? 0, showsDivider: false)
-            }
-            spanRow(.whole, title: CourseSaveText.wholeOption, meters: options.track.last?.distance ?? 0, showsDivider: options.lap != nil)
-            if options.lap != nil {
+    @ViewBuilder
+    private var spanPicker: some View {
+        if let lap = options.lap {
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                DSSegmentBar(
+                    options: [
+                        DSSegmentOption(value: CourseSpan.lap, title: CourseSaveText.spanTitle(CourseSaveText.lapOption, meters: lap.last?.distance ?? 0)),
+                        DSSegmentOption(value: CourseSpan.whole, title: CourseSaveText.spanTitle(CourseSaveText.wholeOption, meters: options.track.last?.distance ?? 0)),
+                    ],
+                    selection: Binding(get: { draft.span }, set: { span in
+                        draft.span = span
+                        draft.kind = CourseSave.kind(CourseSave.points(options, span: span))
+                    })
+                )
                 Text(CourseSaveText.lapsNote(options.lapCount, hasApproach: options.approach != nil))
-                    .font(.caption).foregroundStyle(BrandColors.dim).padding(.top, 6)
-                    .lineLimit(nil)
+                    .font(.caption).foregroundStyle(BrandColors.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .brandCard()
     }
 
-    private func spanRow(_ span: CourseSpan, title: String, meters: Double, showsDivider: Bool) -> some View {
-        Button {
-            draft.span = span
-            draft.kind = CourseSave.kind(CourseSave.points(options, span: span))
-        } label: {
-            TrainerPlanRow(title: title, showsDivider: showsDivider) {
-                Text(CourseText.kilometers(meters)).font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit()
-                Image(systemName: "checkmark").font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.accent)
-                    .opacity(draft.span == span ? 1 : 0)
+    private var fields: some View {
+        DSLaneGroup {
+            DSLane(title: CourseSaveText.nameLabel) {
+                TextField(CourseSaveText.namePlaceholder, text: $draft.name)
+                    .textInputAutocapitalization(.words)
+                    .multilineTextAlignment(.trailing)
+                    .frame(minHeight: CourseSaveConstants.fieldHeight)
+                    .accessibilityLabel(CourseSaveText.nameLabel)
             }
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var fieldsCard: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            TextField(CourseSaveText.namePlaceholder, text: $draft.name)
-                .textInputAutocapitalization(.words)
-                .padding(.horizontal, 12)
-                .frame(minHeight: CourseSaveConstants.fieldHeight)
-                .background(BrandColors.iconTile, in: .dsInner)
-                .accessibilityLabel(CourseSaveText.nameLabel)
-                .padding(.bottom, 6)
-            TrainerPlanRow(title: CourseSaveText.kindLabel, showsDivider: false) {
+            DSLane(title: CourseSaveText.kindLabel) {
                 Picker(CourseSaveText.kindLabel, selection: $draft.kind) {
                     ForEach(CourseKind.allCases, id: \.self) { Text(CourseText.kindName($0)).tag($0) }
                 }
                 .pickerStyle(.menu)
+                .tint(BrandColors.text)
             }
-            TrainerPlanRow(title: CourseSaveText.bindingLabel) {
+            DSLane(title: CourseSaveText.bindingLabel) {
                 Picker(CourseSaveText.bindingLabel, selection: $draft.binding) {
                     Text(CourseText.none).tag(CourseWorkoutType?.none)
                     ForEach(model.planCourseTypes) { Text(CourseText.typeName($0)).tag(Optional($0)) }
                 }
                 .pickerStyle(.menu)
+                .tint(BrandColors.text)
             }
         }
-        .brandCard()
     }
 
     @ViewBuilder
     private func failure(_ course: SavedCourse) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label(CourseSaveText.failedTitle, systemImage: "exclamationmark.triangle.fill")
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text(CourseSaveText.attentionMark + CourseSaveText.failedTitle + ".")
                 .font(.headline)
                 .foregroundStyle(BrandColors.attentionText)
             Text(CourseSaveText.failedText(course.name)).font(.subheadline).foregroundStyle(BrandColors.text)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .brandCard()
-        .overlay(
-            RoundedRectangle(cornerRadius: BrandConstants.cardCornerRadius, style: .continuous)
-                .strokeBorder(BrandColors.attention.opacity(CourseSaveConstants.failedBorderOpacity), lineWidth: 1)
-        )
-        CourseSavedCard(course: course, bindings: CourseResolver.bindingLabels(course, library: model.courseLibrary))
-        ShareLink(item: CourseSave.gpx(course), preview: SharePreview(course.name + CourseSaveConstants.gpxExtension)) {
-            Label(CourseSaveText.exportButton, systemImage: "square.and.arrow.up")
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            ShareLink(item: CourseSave.gpx(course), preview: SharePreview(course.name + CourseSaveConstants.gpxExtension)) {
+                Text(CourseSaveText.exportButton)
+            }
+            .buttonStyle(.ds(.primary))
+            Text(CourseSaveText.exportHint).font(.caption).foregroundStyle(BrandColors.dim)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(CourseSaveText.appOnlyButton) { dismiss() }
+                .buttonStyle(.ds(.secondary))
         }
-        .buttonStyle(.ds(.secondary))
-        Text(CourseSaveText.exportHint).font(.caption).foregroundStyle(BrandColors.dim)
+        DSSectionTitle(CourseSaveText.savedTitle).padding(.top, DSSpacing.s3)
+        CourseSavedCard(course: course, bindings: CourseResolver.bindingLabels(course, library: model.courseLibrary))
         Text(CourseSaveText.appOnlyNote(course.name)).font(.caption).foregroundStyle(BrandColors.dim)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func save() async {
@@ -177,11 +169,11 @@ struct CourseSavedCard: View {
                 Spacer(minLength: 0)
             }
             DSFlowLayout(spacing: CourseConstants.pillSpacing) {
-                if course.origin == .appOnly { DSChip(text: CourseText.appOnly, tone: .attention) }
+                if course.origin == .appOnly { DSChip(text: CourseText.appOnly) }
                 if bindings.isEmpty {
                     DSChip(text: CourseText.noBinding)
                 } else {
-                    ForEach(bindings, id: \.self) { DSChip(text: $0, tone: .accent) }
+                    ForEach(bindings, id: \.self) { DSChip(text: $0) }
                 }
             }
         }

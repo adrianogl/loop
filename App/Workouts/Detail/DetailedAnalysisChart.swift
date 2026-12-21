@@ -15,11 +15,10 @@ struct DetailedKilometerChart: View {
                 heartRateChart
             }
             DSFlowLayout(spacing: DSSpacing.s3) {
-                legend(C.paceLegend, color: BrandColors.fitness)
-                legend(C.heartRateLegend, color: BrandColors.race)
+                legend(C.paceLegend, color: BrandColors.text)
+                legend(C.heartRateLegend, color: BrandColors.dim)
             }
         }
-        .brandCard()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(C.chartAccessibility)
     }
@@ -31,11 +30,11 @@ struct DetailedKilometerChart: View {
         return Chart {
             ForEach(analysis.splits) { split in
                 LineMark(x: .value("km", split.km), y: .value("pace", -split.paceSeconds))
-                    .foregroundStyle(BrandColors.fitness)
+                    .foregroundStyle(BrandColors.text)
                     .lineStyle(StrokeStyle(lineWidth: C.lineWidth))
                 PointMark(x: .value("km", split.km), y: .value("pace", -split.paceSeconds))
                     .symbolSize(24)
-                    .foregroundStyle(BrandColors.fitness)
+                    .foregroundStyle(BrandColors.text)
             }
             marks
         }
@@ -62,7 +61,7 @@ struct DetailedKilometerChart: View {
             ForEach(analysis.splits) { split in
                 if let heartRate = split.heartRate {
                     LineMark(x: .value("km", split.km), y: .value("FC", heartRate))
-                        .foregroundStyle(BrandColors.race)
+                        .foregroundStyle(BrandColors.dim)
                         .lineStyle(StrokeStyle(lineWidth: C.lineWidth))
                 }
             }
@@ -93,7 +92,7 @@ struct DetailedKilometerChart: View {
         }
         ForEach(Array(visiblePauses.enumerated()), id: \.offset) { _, km in
             RuleMark(x: .value("km", km))
-                .foregroundStyle(BrandColors.rest.opacity(C.ruleOpacity))
+                .foregroundStyle(BrandColors.dim.opacity(C.ruleOpacity))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: C.ruleDash))
         }
     }
@@ -128,23 +127,22 @@ struct DetailedSimilarChart: View {
             .chartYAxis(.hidden)
             .frame(height: C.similarChartHeight)
             DSFlowLayout(spacing: DSSpacing.s3) {
-                legend(C.legendClean, color: BrandColors.accentFill)
-                legend(C.legendComplete, color: BrandColors.fitness)
-                legend(C.legendPartial, color: BrandColors.fitness.opacity(C.partialOpacity))
-                legend(C.legendToday, color: BrandColors.attention)
+                legend(C.legendClean, color: BrandColors.zoneShade(1))
+                legend(C.legendComplete, color: BrandColors.zoneShade(2))
+                legend(C.legendPartial, color: BrandColors.zoneShade(3))
+                legend(C.legendToday, color: BrandColors.accentFill)
             }
         }
-        .brandCard()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(C.similarAccessibility)
     }
 
     private func color(_ role: SimilarBarRole) -> Color {
         switch role {
-        case .clean: BrandColors.accentFill
-        case .complete: BrandColors.fitness
-        case .partial: BrandColors.fitness.opacity(C.partialOpacity)
-        case .today: BrandColors.attention
+        case .clean: BrandColors.zoneShade(1)
+        case .complete: BrandColors.zoneShade(2)
+        case .partial: BrandColors.zoneShade(3)
+        case .today: BrandColors.accentFill
         }
     }
 

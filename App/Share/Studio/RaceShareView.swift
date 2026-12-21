@@ -13,14 +13,14 @@ struct RaceShareCard: View {
             Logo(showsTagline: false)
             Text("\(C.racePrefix) \(summary.info.priority.rawValue) · \(summary.info.name)".uppercased())
                 .font(.system(size: 12, weight: .semibold)).tracking(1.2)
-                .foregroundStyle(BrandColors.raceText)
+                .foregroundStyle(BrandColors.dim)
                 .lineLimit(1)
             Text(summary.resultSeconds.map(WorkoutFormat.clock) ?? "—")
                 .font(BrandFonts.number(64))
                 .foregroundStyle(BrandColors.text)
             Text(comparison)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(BrandColors.raceText)
+                .foregroundStyle(summary.isPR ? BrandColors.record : BrandColors.text)
             RaceSplitsChart(splits: summary.splits, goalPace: goalPace).frame(maxHeight: .infinity)
             if let halves {
                 Text(halves).font(.system(size: 14)).foregroundStyle(BrandColors.text)
@@ -39,7 +39,7 @@ struct RaceShareCard: View {
     }
 
     private var comparison: String {
-        [summary.resultVsGoalPhrase, summary.resultVsEvePhrase]
+        [summary.isPR ? RacesConstants.record : nil, summary.resultVsGoalPhrase, summary.resultVsEvePhrase]
             .compactMap { $0 }
             .joined(separator: " · ")
     }
@@ -69,7 +69,7 @@ struct RaceSplitsChart: View {
                 let barHeight = height(split.pace)
                 let rect = CGRect(x: slot * Double(index) + slot * 0.15, y: size.height - barHeight, width: slot * 0.7, height: barHeight)
                 let slower = goalPace.map { split.pace > $0 } ?? false
-                context.fill(Path(roundedRect: rect, cornerRadius: 2), with: .color(slower ? BrandColors.attention : BrandColors.accentFill))
+                context.fill(Path(roundedRect: rect, cornerRadius: 2), with: .color(slower ? BrandColors.neutralBar : BrandColors.text))
             }
             if let goalPace {
                 let y = size.height - height(goalPace)
@@ -105,13 +105,8 @@ struct RaceShareView: View {
                     exported = ExportedFile(url: url)
                 } label: {
                     Text(ShareStudioConstants.shareImage)
-                        .font(.system(size: ShareConstants.buttonFontSize, weight: .bold))
-                        .foregroundStyle(BrandColors.onAccent)
-                        .frame(maxWidth: .infinity)
-                        .padding(ShareConstants.buttonPadding)
-                        .background(BrandColors.accentFill, in: RoundedRectangle(cornerRadius: ShareConstants.buttonCornerRadius, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.ds(.primary))
                 HStack(spacing: 16) {
                     PhotosPicker(selection: $photoItem, matching: .images) {
                         Label(photo == nil ? ShareStudioConstants.choosePhoto : ShareStudioConstants.changePhoto, systemImage: "photo.on.rectangle")

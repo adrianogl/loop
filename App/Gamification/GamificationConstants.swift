@@ -41,10 +41,9 @@ enum GamificationConstants {
     static let badgeColumns = 3
     static let badgeSpacing: CGFloat = 10
     static let badgeIconSize: CGFloat = 64
-    static let badgeAspect: CGFloat = 36.0 / 52.0
-    static let badgeLine: CGFloat = 5
-    static let badgeFillOpacity = 0.12
-    static let progressHeight: CGFloat = 8
+    static let badgeLine: CGFloat = 3
+    static let earnedMark = "★"
+    static let boardNumberSize: CGFloat = 52
     static let secondsPerHour = 3_600
     static let secondsPerMinute = 60
     static let volumeShare = 0.8

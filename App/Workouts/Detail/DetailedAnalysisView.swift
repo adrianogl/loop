@@ -90,7 +90,6 @@ struct DetailedAnalysisView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
         .padding(.top, 12)
     }
 

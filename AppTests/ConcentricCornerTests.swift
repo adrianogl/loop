@@ -15,7 +15,6 @@ import Testing
 
     @Test func buttonsAndNoticesInsideCardsAreConcentric() {
         #expect(DSRadius.control == DSRadius.medium)
-        #expect(ShareConstants.buttonCornerRadius == DSRadius.control)
     }
 
     @Test func strengthScreensUseTheTokens() {

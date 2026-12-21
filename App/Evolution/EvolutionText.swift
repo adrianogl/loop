@@ -6,9 +6,6 @@ import Narrative
 enum EvolutionText {
     typealias C = EvolutionConstants
 
-    static let summaryTab = "Resumo"
-    static let runningTab = "Corrida"
-    static let strengthTab = "Força"
     static let achievementsTab = GamificationText.achievementsTab
 
     static func value(_ value: Double?, _ format: MetricValueFormat?) -> String {

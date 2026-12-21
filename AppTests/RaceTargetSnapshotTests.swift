@@ -17,7 +17,7 @@ import WorkoutAnalysis
             predictionSeconds: 2_396, goalSeconds: 2_400, gapText: "−0:04 da meta"
         )
         guard let output = Self.output else { return }
-        let content = RaceTargetCard(target: target, weather: weather) { CardLinkFooter(title: CardLinkConstants.race) }
+        let content = RaceTargetCard(target: target, weather: weather)
             .padding(16)
             .frame(width: 440)
             .background(BrandColors.background)

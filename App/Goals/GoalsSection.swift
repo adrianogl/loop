@@ -12,13 +12,13 @@ struct GoalsSection: View {
         let archived = goals.filter { $0.archived && $0.goalKind != nil }
         Section {
             if active.isEmpty {
-                DSEmptyState(symbol: C.emptySymbol, title: C.empty, text: C.emptyText)
+                Text(C.empty).font(.subheadline).foregroundStyle(BrandColors.dim)
             }
             ForEach(active) { goal in row(goal) }
             NavigationLink {
                 GoalEditorView(goalId: nil)
             } label: {
-                Label(C.newGoal, systemImage: "plus.circle.fill").foregroundStyle(BrandColors.accent)
+                Text(C.newGoalPlus).fontWeight(.semibold).foregroundStyle(BrandColors.accent)
             }
         } header: {
             DSSectionTitle(C.sectionTitle)

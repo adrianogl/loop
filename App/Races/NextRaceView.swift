@@ -4,7 +4,6 @@ import WorkoutAnalysis
 
 struct NextRaceView: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.horizontalSizeClass) private var sizeClass
     let raceId: UUID
     @State private var model: NextRaceModel?
     @State private var showsEditor = false
@@ -19,21 +18,17 @@ struct NextRaceView: View {
                 }
                 if let model, model.isLoaded, let info = model.info {
                     header(model, info: info)
-                    heroCard(model, info: info)
-                    DSSectionTitle(RacesConstants.readySection).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-                    pair {
+                    VStack(alignment: .leading, spacing: 0) {
                         RaceChecklistCard(items: model.checklist)
                         RaceBlockCard(block: model.block, today: model.today, reading: model.blockReading, longest: model.weeklyLongest)
                             .id(RacesConstants.blockAnchor)
+                        if let taper = model.taper {
+                            RaceTaperCard(plan: taper)
+                        }
+                        RaceDayCard(model: model, info: info, client: app.garminAccount.client)
+                        AskIntelligenceLink(title: WorkoutChatConstants.askRace) { showsChat = true }
+                            .padding(.top, DSSpacing.s3)
                     }
-                    if let taper = model.taper {
-                        DSSectionTitle(RacesConstants.taperSection).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-                        RaceTaperCard(plan: taper)
-                    }
-                    DSSectionTitle(RacesConstants.raceDaySection).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-                    RaceDayCard(model: model, info: info, client: app.garminAccount.client)
-                    AskIntelligenceButton(title: WorkoutChatConstants.askRace) { showsChat = true }
-                        .padding(.top, 8)
                     Color.clear.frame(height: 1).id(RacesConstants.endAnchor)
                 } else if model?.isLoaded == true {
                     Text(RacesConstants.emptyList).foregroundStyle(BrandColors.dim)
@@ -102,65 +97,25 @@ struct NextRaceView: View {
     }
 
     private func header(_ model: NextRaceModel, info: RaceInfo) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            DSCardLabel(String(format: RacesConstants.priorityFormat, info.priority.rawValue))
-            Text(info.name)
-                .font(.title2.weight(.bold))
-                .foregroundStyle(BrandColors.text)
-            let details = [RacesText.distanceText(info.distance), info.city, info.startTime.map { "largada \($0)" }].compactMap { $0 }
-            Text(details.joined(separator: " · "))
-                .font(.caption)
-                .foregroundStyle(BrandColors.dim)
-        }
-    }
-
-    private func heroCard(_ model: NextRaceModel, info: RaceInfo) -> some View {
         let target = RaceTargetBuilder.target(info, todayPrediction: model.outlook.today, raceDayPrediction: model.outlook.raceDay?.mid, today: model.today)
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                DSCardLabel("\(target.dateText) · \(target.distanceText)")
-                Spacer()
-                Text(RacesText.countdownText(days: target.days))
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(BrandColors.raceText)
-            }
-            HStack(alignment: .top, spacing: 16) {
-                heroValue(RacesConstants.predictionLabel, seconds: target.predictionSeconds, color: BrandColors.text)
-                heroValue(RacesConstants.goalLabel, seconds: target.goalSeconds, color: BrandColors.accent)
-            }
+        let sentence = RacesText.nextHeadline(target: target, summary: model.goalSummary, hasGoal: info.goalSeconds != nil)
+        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text(RacesText.nextCaption(info, dateText: target.dateText))
+                .font(.caption).foregroundStyle(BrandColors.dim)
+            Text(info.name)
+                .font(.headline).foregroundStyle(BrandColors.text)
+            Text(target.predictionSeconds.map(WorkoutFormat.clock) ?? RacesConstants.noValue)
+                .font(BrandFonts.number(RacesConstants.heroNumberSize))
+                .foregroundStyle(BrandColors.text)
+                .lineLimit(1)
+                .minimumScaleFactor(RacesConstants.numberScale)
+            Text(RacesText.goalLine(goal: target.goalSeconds, days: target.days))
+                .font(BrandFonts.number(RacesConstants.targetGoalSize))
+                .foregroundStyle(BrandColors.dim)
+            DSAnswerHeadline(primary: sentence.primary, secondary: sentence.secondary, size: DSAnswerHeadlineConstants.detailSize)
             if let weather = model.weather {
                 RaceWeatherLine(reading: weather)
             }
-            let caption = [target.gapText, model.goalSummary?.goalPaceText].compactMap { $0 }.joined(separator: " · ")
-            if !caption.isEmpty {
-                Text(caption).font(.caption.weight(.semibold)).foregroundStyle(target.gapBehind ? BrandColors.attentionText : BrandColors.accent)
-            }
-            Text(model.goalSummary?.sentence ?? (info.goalSeconds == nil ? RacesConstants.noGoal : RacesConstants.noPredictionForGoal))
-                .font(.footnote)
-                .foregroundStyle(BrandColors.text.opacity(0.85))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
-    }
-
-    private func heroValue(_ label: String, seconds: Double?, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption).foregroundStyle(BrandColors.dim)
-            Text(seconds.map(WorkoutFormat.clock) ?? "—")
-                .font(BrandFonts.number(RacesConstants.heroClockFontSize))
-                .foregroundStyle(color)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder
-    private func pair<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        if sizeClass == .regular {
-            ProportionalHStack(weights: RacesConstants.pairWeights, spacing: TodayConstants.rowSpacing) { content() }
-        } else {
-            VStack(alignment: .leading, spacing: TodayConstants.rowSpacing) { content() }
         }
     }
-
 }

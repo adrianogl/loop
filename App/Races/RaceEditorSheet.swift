@@ -85,7 +85,7 @@ struct RaceEditorSheet: View {
                         .font(.footnote)
                         .foregroundStyle(BrandColors.dim)
                     }
-                    Text(assessment.sentence)
+                    Text(mark(assessment) + assessment.sentence)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(color(assessment))
                     if let compared = assessment.comparedText {
@@ -116,19 +116,20 @@ struct RaceEditorSheet: View {
                     Button(RacesConstants.gpxRemove, role: .destructive) { model.removeGPX() }
                 }
                 if let error = model.gpxError {
-                    Text(error).font(.footnote).foregroundStyle(BrandColors.danger)
+                    Text(RacesConstants.dangerMark + error).font(.footnote).foregroundStyle(BrandColors.danger)
                 }
             }
             if let saveError {
-                Text(saveError).foregroundStyle(BrandColors.danger)
+                Text(RacesConstants.dangerMark + saveError).foregroundStyle(BrandColors.danger)
             }
             if !model.isNew {
                 Section {
-                    Button(RacesConstants.delete, role: .destructive) { confirmsDelete = true }
+                    Button(RacesConstants.dangerMark + RacesConstants.delete, role: .destructive) { confirmsDelete = true }
                 }
             }
         }
         .environment(\.locale, WorkoutConstants.locale)
+        .tint(BrandColors.accent)
         .fileImporter(isPresented: $importsGPX, allowedContentTypes: [UTType(filenameExtension: "gpx") ?? .xml, .xml]) { result in
             if case .success(let url) = result { model.importGPX(from: url) }
         }
@@ -146,9 +147,18 @@ struct RaceEditorSheet: View {
     private func color(_ assessment: EditorAssessment) -> Color {
         switch assessment.level {
         case .easy: BrandColors.accent
-        case .challenging: BrandColors.formText
+        case .challenging: BrandColors.attentionText
         case .aggressive: BrandColors.danger
         case nil: BrandColors.dim
+        }
+    }
+
+    private func mark(_ assessment: EditorAssessment) -> String {
+        switch assessment.level {
+        case .easy: RacesConstants.okMark + " "
+        case .challenging: RacesConstants.attentionMark
+        case .aggressive: RacesConstants.dangerMark
+        case nil: ""
         }
     }
 

@@ -18,6 +18,7 @@ struct ShareStudioView: View {
     @State private var exporting = false
     @State private var exported: ExportedFile?
     @State private var message: String?
+    @State private var failed = false
 
     private typealias C = ShareStudioConstants
 
@@ -61,14 +62,24 @@ struct ShareStudioView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: DSSpacing.s4) {
                     formatPicker
                     preview.frame(maxWidth: .infinity)
-                    actions
-                    if let message {
-                        Text(message).font(.footnote).foregroundStyle(BrandColors.dim)
+                    if usesAspect {
+                        DSSegmentBar(
+                            options: ShareAspect.allCases.map { DSSegmentOption(value: $0, title: C.aspectTitles[$0] ?? "") },
+                            selection: $aspect,
+                            neutral: true
+                        )
+                        .accessibilityLabel(C.aspectLabel)
                     }
                     options
+                    actions
+                    if let message {
+                        Text(failed ? C.failedMark + message : message)
+                            .font(.footnote)
+                            .foregroundStyle(failed ? BrandColors.danger : BrandColors.dim)
+                    }
                 }
                 .padding(.horizontal, BrandConstants.screenPadding)
                 .padding(.bottom, 32)
@@ -78,7 +89,7 @@ struct ShareStudioView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Pronto") { dismiss() }.tint(BrandColors.accent)
+                    Button(C.done) { dismiss() }.tint(BrandColors.accent)
                 }
             }
         }
@@ -106,14 +117,15 @@ struct ShareStudioView: View {
                     Button {
                         format = item
                         message = nil
+                        failed = false
                     } label: {
-                        Label(C.formatTitles[item] ?? item.rawValue, systemImage: C.formatSymbols[item] ?? "square")
+                        Text(C.formatTitles[item] ?? item.rawValue)
                             .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .foregroundStyle(item == current ? BrandColors.onAccent : BrandColors.text)
-                            .background(item == current ? BrandColors.accentFill : BrandColors.card, in: Capsule())
-                            .overlay(Capsule().strokeBorder(BrandColors.cardBorder, lineWidth: item == current ? 0 : 1))
+                            .padding(.horizontal, DSSpacing.s3)
+                            .frame(minHeight: C.chipHeight)
+                            .foregroundStyle(item == current ? BrandColors.onAccent : BrandColors.dim)
+                            .background(item == current ? BrandColors.accentFill : Color.clear, in: Capsule())
+                            .overlay(Capsule().strokeBorder(BrandColors.line, lineWidth: item == current ? 0 : 1))
                     }
                     .buttonStyle(.plain)
                 }
@@ -162,9 +174,9 @@ struct ShareStudioView: View {
     }
 
     private var actions: some View {
-        VStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
             if exporting {
-                HStack(spacing: 8) {
+                HStack(spacing: DSSpacing.s2) {
                     BrandLoader(size: .mini)
                     Text(C.generating).foregroundStyle(BrandColors.dim)
                 }
@@ -172,55 +184,39 @@ struct ShareStudioView: View {
             }
             if isAnimated {
                 primary(C.shareVideo) { try await ShareMediaExporter.video(source: source, settings: settings, photo: photo) }
-                HStack(spacing: 10) {
-                    secondary(C.shareGif) { try await ShareMediaExporter.gif(source: source, settings: settings, photo: photo) }
-                    secondary(C.shareImage) { try ShareMediaExporter.imageFile(source: source, settings: settings, photo: photo) }
-                }
+                secondary(C.shareGif) { try await ShareMediaExporter.gif(source: source, settings: settings, photo: photo) }
+                secondary(C.shareImage) { try ShareMediaExporter.imageFile(source: source, settings: settings, photo: photo) }
+            } else if isSticker {
+                Button(C.copySticker) { copySticker() }
+                    .buttonStyle(.ds(.primary))
+                secondary(C.shareImage) { try ShareMediaExporter.imageFile(source: source, settings: settings, photo: photo) }
             } else {
                 primary(C.shareImage) { try ShareMediaExporter.imageFile(source: source, settings: settings, photo: photo) }
-                if isSticker {
-                    Button(C.copySticker) { copySticker() }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(BrandColors.accent)
-                }
             }
         }
         .disabled(exporting)
     }
 
     private func primary(_ title: String, make: @escaping () async throws -> URL) -> some View {
-        Button { export(make) } label: {
-            Text(title)
-                .font(.system(size: ShareConstants.buttonFontSize, weight: .bold))
-                .foregroundStyle(BrandColors.onAccent)
-                .frame(maxWidth: .infinity)
-                .padding(ShareConstants.buttonPadding)
-                .background(BrandColors.accentFill, in: RoundedRectangle(cornerRadius: ShareConstants.buttonCornerRadius, style: .continuous))
-        }
-        .buttonStyle(.plain)
+        Button(title) { export(make) }
+            .buttonStyle(.ds(.primary))
     }
 
     private func secondary(_ title: String, make: @escaping () async throws -> URL) -> some View {
-        Button { export(make) } label: {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(BrandColors.text)
-                .frame(maxWidth: .infinity)
-                .padding(ShareConstants.buttonPadding)
-                .background(BrandColors.card, in: RoundedRectangle(cornerRadius: ShareConstants.buttonCornerRadius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: ShareConstants.buttonCornerRadius, style: .continuous).strokeBorder(BrandColors.cardBorder, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
+        Button { export(make) } label: { DSLaneLink(title: title) }
+            .buttonStyle(.cardLink)
     }
 
     private func export(_ make: @escaping () async throws -> URL) {
         exporting = true
         message = nil
+        failed = false
         Task {
             do {
                 exported = ExportedFile(url: try await make())
             } catch {
                 message = C.exportFailed
+                failed = true
             }
             exporting = false
         }
@@ -230,83 +226,67 @@ struct ShareStudioView: View {
         guard let data = ShareMediaExporter.image(source: source, settings: settings, photo: photo)?.pngData() else { return }
         UIPasteboard.general.setData(data, forPasteboardType: UTType.png.identifier)
         message = C.copiedSticker
+        failed = false
     }
 
-    @ViewBuilder
     private var options: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        DSLaneGroup {
+            if usesColoring {
+                DSLane(title: C.coloringLabel) {
+                    Picker(C.coloringLabel, selection: $coloring) {
+                        ForEach(colorings, id: \.self) { Text(C.coloringTitles[$0] ?? "").tag($0) }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(BrandColors.text)
+                }
+            }
             if acceptsPhoto {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(C.backgroundLabel).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.dim)
-                    HStack(spacing: 16) {
-                        PhotosPicker(selection: $photoItem, matching: .images) {
-                            Label(photo == nil ? C.choosePhoto : C.changePhoto, systemImage: "photo.on.rectangle")
-                        }
+                DSLane(title: C.backgroundLabel) {
+                    HStack(spacing: DSSpacing.s4) {
                         if photo != nil {
-                            Button(C.removePhoto, systemImage: "xmark.circle") {
+                            Button(C.removePhoto) {
                                 photo = nil
                                 photoItem = nil
                             }
+                            .foregroundStyle(BrandColors.dim)
                         }
+                        PhotosPicker(selection: $photoItem, matching: .images) {
+                            Text(photo == nil ? C.choosePhoto : C.changePhoto)
+                        }
+                        .foregroundStyle(BrandColors.accent)
                     }
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(BrandColors.accent)
+                    .frame(minHeight: C.chipHeight)
                 }
-            }
-            if usesAspect {
-                picker(C.aspectLabel, selection: $aspect, items: ShareAspect.allCases) { C.aspectTitles[$0] ?? "" }
-            }
-            if usesColoring {
-                picker(C.coloringLabel, selection: $coloring, items: colorings) { C.coloringTitles[$0] ?? "" }
             }
             if showsRoute {
-                VStack(alignment: .leading, spacing: 4) {
-                    Toggle(C.hidesEndsLabel, isOn: $hidesEnds).tint(BrandColors.accent)
-                    Text(C.hidesEndsFooter).font(.caption).foregroundStyle(BrandColors.dim)
+                DSLane(title: C.hidesEndsLabel, detail: C.hidesEndsFooter) {
+                    Toggle(C.hidesEndsLabel, isOn: $hidesEnds).labelsHidden().tint(BrandColors.accent)
                 }
-                .brandCard()
             }
             if usesFields {
-                DSCardLabel(C.fieldsLabel)
-                toggles
-            }
-        }
-    }
-
-    private func picker<Item: Hashable>(_ title: String, selection: Binding<Item>, items: [Item], label: @escaping (Item) -> String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.dim)
-            Picker(title, selection: selection) {
-                ForEach(items, id: \.self) { Text(label($0)).tag($0) }
-            }
-            .pickerStyle(.segmented)
-        }
-    }
-
-    private var toggles: some View {
-        let fields = availableShareFields(source.input)
-        let enabled = enabledFields
-        return VStack(spacing: 0) {
-            ForEach(Array(fields.enumerated()), id: \.element) { index, field in
-                Toggle(ShareConstants.fieldTitles[field] ?? field.rawValue, isOn: Binding(
-                    get: { enabled.contains(field) },
-                    set: { isOn in
-                        if field == .record {
-                            recordHidden = !isOn
-                            return
-                        }
-                        var updated = enabled
-                        if isOn { updated.insert(field) } else { updated.remove(field) }
-                        fieldsText = ShareField.encode(updated)
+                ForEach(availableShareFields(source.input), id: \.self) { field in
+                    DSLane(title: ShareConstants.fieldTitles[field] ?? field.rawValue) {
+                        Toggle(ShareConstants.fieldTitles[field] ?? field.rawValue, isOn: fieldBinding(field)).labelsHidden().tint(BrandColors.accent)
                     }
-                ))
-                .font(.subheadline)
-                .tint(BrandColors.accent)
-                .padding(.vertical, 6)
-                if index < fields.count - 1 { Divider().overlay(BrandColors.line) }
+                }
             }
         }
-        .brandCard()
+    }
+
+    private func fieldBinding(_ field: ShareField) -> Binding<Bool> {
+        Binding(
+            get: { enabledFields.contains(field) },
+            set: { isOn in
+                if field == .record {
+                    recordHidden = !isOn
+                    return
+                }
+                var updated = enabledFields
+                if isOn { updated.insert(field) } else { updated.remove(field) }
+                fieldsText = ShareField.encode(updated)
+            }
+        )
     }
 }
 

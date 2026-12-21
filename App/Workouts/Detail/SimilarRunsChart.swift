@@ -49,7 +49,7 @@ struct SimilarRunsChart: View {
                 VStack(spacing: 1) {
                     Text(point.row.dateText).foregroundStyle(point.row.isCurrent ? BrandColors.accent : BrandColors.dim)
                     if let heartRate = point.row.heartRateText {
-                        Text("\(heartRate) bpm").foregroundStyle(BrandColors.rest)
+                        Text("\(heartRate) bpm").foregroundStyle(BrandColors.dim)
                     }
                 }
                 .font(.caption2)

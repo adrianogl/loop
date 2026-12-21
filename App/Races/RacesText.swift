@@ -1,3 +1,4 @@
+import Insights
 import Foundation
 import Metrics
 import LoopCore
@@ -95,5 +96,65 @@ enum RacesText {
 
     static func grade(_ value: Double) -> String {
         TodayText.signed(value * 100, fractionDigits: 1) + "%"
+    }
+
+    static func candidateDetail(_ candidate: RaceCandidate) -> String {
+        var parts = [dateText(candidate.day), WorkoutListModel.distanceText(candidate.distance), WorkoutListModel.clockText(candidate.seconds)]
+        if let heartRate = candidate.averageHeartRate {
+            parts.append("\(heartRate) \(RacesConstants.candidateHeartRateUnit)")
+        }
+        return parts.joined(separator: RacesConstants.captionSeparator)
+    }
+
+    static func listHeadline(target: RaceTargetData?, completed: Int, pending: Int = 0) -> (primary: String, secondary: String?) {
+        if let target {
+            let gap = target.gapText.map { String(format: C.predictionGapFormat, $0) }
+            return (String(format: C.headlineInFormat, target.name, countdownText(days: target.days)), gap)
+        }
+        let completedText = completed == 1 ? C.headlineCompletedOne : String(format: C.headlineCompletedFormat, completed)
+        if pending > 0 {
+            return (pending == 1 ? C.headlinePendingOne : String(format: C.headlinePendingFormat, pending), completed > 0 ? completedText : nil)
+        }
+        if completed > 0 {
+            return (completedText, nil)
+        }
+        return (C.emptyTitle + ".", C.emptyList)
+    }
+
+    static func nextCaption(_ info: RaceInfo, dateText: String) -> String {
+        [String(format: C.priorityFormat, info.priority.rawValue), dateText, distanceText(info.distance), info.city, info.startTime.map { String(format: C.startFormat, $0) }]
+            .compactMap { $0 }.joined(separator: C.captionSeparator)
+    }
+
+    static func goalLine(goal: Double?, days: Int) -> String {
+        [goal.map { C.arrow + WorkoutFormat.clock($0) }, countdownText(days: days)].compactMap { $0 }.joined(separator: " ")
+    }
+
+    static func nextHeadline(target: RaceTargetData, summary: GoalSummary?, hasGoal: Bool) -> (primary: String, secondary: String?) {
+        guard hasGoal else {
+            return (C.noGoalShort, target.predictionSeconds.map { String(format: C.todayPredictionFormat, WorkoutFormat.clock($0)) })
+        }
+        guard let gap = target.gapText else { return (C.noPredictionForGoal, nil) }
+        return (gap.prefix(1).uppercased() + gap.dropFirst() + ".", summary?.sentence)
+    }
+
+    static func checklistTitle(_ items: [ChecklistItem]) -> String {
+        C.readySection + C.captionSeparator + String(format: C.checklistCountFormat, items.filter { $0.status == .ok }.count, items.count)
+    }
+
+    static func paceEditorCaption(_ plan: KmPlan) -> String {
+        String(format: C.paceEditorCaptionFormat, plan.index + 1, [plan.label, grade(plan.grade)].joined(separator: " "), WorkoutFormat.clock(plan.pace))
+    }
+
+    static func completedCaption(_ info: RaceInfo) -> String {
+        [String(format: C.priorityFormat, info.priority.rawValue), dateText(info.day), distanceText(info.distance)].joined(separator: C.captionSeparator)
+    }
+
+    static func completedHeadline(_ summary: CompletedRaceSummary) -> (primary: String, secondary: String?) {
+        guard summary.resultSeconds != nil else { return (C.noResultSentence, C.noActivity) }
+        let parts = [summary.resultVsGoalPhrase, summary.resultVsEvePhrase ?? summary.eveNote].compactMap { $0 }
+        let secondary = parts.isEmpty ? nil : parts.joined(separator: C.captionSeparator).prefix(1).uppercased() + parts.joined(separator: C.captionSeparator).dropFirst() + "."
+        if summary.isPR { return (String(format: C.recordSentenceFormat, distanceText(summary.info.distance)), secondary) }
+        return (secondary ?? C.resultDone, nil)
     }
 }

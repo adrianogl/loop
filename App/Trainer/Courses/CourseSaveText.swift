@@ -3,7 +3,6 @@ import Foundation
 enum CourseSaveText {
     static let link = "Salvar como percurso"
     static let title = "Novo percurso"
-    static let spanLabel = "Trecho"
     static let lapOption = "Volta completa"
     static let wholeOption = "Atividade inteira"
     static let nameLabel = "Nome"
@@ -13,11 +12,17 @@ enum CourseSaveText {
     static let saveButton = "Salvar no Garmin"
     static let saveHint = "Vira um curso no Garmin Connect e entra na sua lista de percursos."
     static let saving = "Salvando…"
-    static let ok = "OK"
+    static let attentionMark = "! "
+    static let appOnlyButton = "Salvar só no app"
+    static let savedTitle = "Depois de salvo"
     static let failedTitle = "Não deu para criar o curso no Garmin"
     static let exportButton = "Exportar GPX"
     static let exportHint = "Abre o menu de compartilhar: salve em Arquivos ou mande para o computador. No Garmin Connect: Treinos › Cursos › Importar."
     static let mapLabel = "Mapa do trecho escolhido"
+
+    static func spanTitle(_ title: String, meters: Double) -> String {
+        "\(title) · \(CourseText.kilometers(meters))"
+    }
 
     static func alreadySaved(_ name: String) -> String {
         "Já está na lista como \(name)."

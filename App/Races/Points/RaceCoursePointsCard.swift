@@ -22,23 +22,23 @@ struct RaceCoursePointsCard: View {
         let water = CoursePointsBuilder.water(waterText)
         let gels = CoursePointsBuilder.gels(distance: distance, targetSeconds: targetSeconds)
         VStack(alignment: .leading, spacing: 10) {
-            DSCardLabel(C.title)
+            DSSectionTitle(C.title)
             if let profile, profile.count >= 2 {
                 GeometryReader { proxy in
                     let x = { (km: Double) in proxy.size.width * km * 1_000 / max(distance, 1) }
                     ZStack(alignment: .topLeading) {
                         ForEach(Array(climbs.enumerated()), id: \.offset) { _, climb in
-                            Rectangle().fill(BrandColors.attention.opacity(0.18))
+                            Rectangle().fill(BrandColors.track)
                                 .frame(width: max(2, x(climb.endKm) - x(climb.startKm)), height: proxy.size.height)
                                 .offset(x: x(climb.startKm))
                         }
                         ElevationLine(values: profile.map(\.altitude))
                         ForEach(water, id: \.self) { km in
-                            Image(systemName: "drop.fill").font(.caption).foregroundStyle(BrandColors.fitness)
+                            Image(systemName: "drop.fill").font(.caption).foregroundStyle(BrandColors.dim)
                                 .position(x: x(km), y: proxy.size.height - 8)
                         }
                         ForEach(gels, id: \.self) { km in
-                            Image(systemName: "bolt.fill").font(.caption).foregroundStyle(BrandColors.accent)
+                            Image(systemName: "bolt.fill").font(.caption).foregroundStyle(BrandColors.text)
                                 .position(x: x(km), y: 8)
                         }
                     }
@@ -47,19 +47,17 @@ struct RaceCoursePointsCard: View {
             } else {
                 Text(C.noProfile).font(.caption).foregroundStyle(BrandColors.dim)
             }
-            VStack(alignment: .leading, spacing: 4) {
+            DSLaneGroup {
                 ForEach(Array(climbs.enumerated()), id: \.offset) { _, climb in
-                    Label(String(format: C.climbFormat, km(climb.startKm), km(climb.endKm), Int(climb.gain.rounded())), systemImage: "arrow.up.right")
-                        .foregroundStyle(BrandColors.attentionText)
+                    DSLane(title: String(format: C.climbFormat, km(climb.startKm), km(climb.endKm), Int(climb.gain.rounded())))
                 }
                 ForEach(water, id: \.self) { value in
-                    Label(String(format: C.waterFormat, km(value)), systemImage: "drop.fill").foregroundStyle(BrandColors.fitness)
+                    DSLane(title: String(format: C.waterFormat, km(value)))
                 }
                 ForEach(gels, id: \.self) { value in
-                    Label(String(format: C.gelFormat, km(value)), systemImage: "bolt.fill").foregroundStyle(BrandColors.accent)
+                    DSLane(title: String(format: C.gelFormat, km(value)))
                 }
             }
-            .font(.caption)
             VStack(alignment: .leading, spacing: 4) {
                 Text(C.waterLabel).font(.caption2).foregroundStyle(BrandColors.dim)
                 TextField(C.waterPlaceholder, text: $waterText)

@@ -14,7 +14,6 @@ enum GamificationText {
     static let achievementsTab = "Conquistas"
     static let nextLabel = "Próxima"
     static let emptyBoardTitle = "Sem bloco ativo"
-    static let emptyBoard = "Crie um plano de corrida para ganhar selos do bloco: longões, treinos fortes no alvo, força em dia e semana leve respeitada."
     static let whyLabel = "Por que este"
     static let thisWeekLabel = "Esta semana"
     static let badgeNoticeTitle = "Selo novo"
@@ -23,17 +22,12 @@ enum GamificationText {
     static let challengesPrevious = "Semanas anteriores"
     static let challengesKinds = "Os três desafios"
     static let challengesKindsIntro = "O treinador escolhe um por semana, olhando as últimas 4 semanas. Não pede treino a mais: só os que já estão no plano."
-    static let challengesSeeAll = "Ver todos"
     static let challengesSeeAllLong = "Ver todos os desafios"
     static let challengesNone = "Nenhum desafio esta semana."
     static let challengesHistoryEmptyTitle = "Sem semanas fechadas"
     static let challengesHistoryEmpty = "O histórico começa nesta semana. Cada semana com desafio entra aqui quando fecha, no domingo."
     static let challengeDone = "Feito"
     static let challengeMissed = "Não feito"
-
-    static func thisWeekChallengeLabel(_ challenge: PhaseChallenge) -> String {
-        "\(thisWeekLabel) · \(daysLeft(challenge.daysLeft))"
-    }
 
     static func daysLeft(_ days: Int) -> String {
         days == 1 ? "1 dia" : "\(days) dias"
@@ -232,6 +226,24 @@ enum GamificationText {
         let minutes = Int((seconds / Double(C.secondsPerMinute)).rounded())
         return String(format: "%dh%02d", minutes / C.secondsPerMinute, minutes % C.secondsPerMinute)
     }
+
+    static func boardScore(_ board: PlanBadgeBoard) -> String {
+        "\(board.earnedCount) de \(board.badges.count)"
+    }
+
+    static func boardSentence(_ board: PlanBadgeBoard) -> String {
+        let count = board.earnedCount
+        return (count == 1 ? "1 selo" : "\(count) selos") + " no bloco \(board.name)."
+    }
+
+    static func boardNext(_ board: PlanBadgeBoard) -> String? {
+        board.next.map { "Próximo: \($0.title.prefix(1).lowercased() + $0.title.dropFirst())." }
+    }
+
+    static let emptyBoardScore = "0"
+    static let emptyBoardDetail = "Crie um plano de corrida para ganhar selos."
+    static let challengeThisWeekTitle = "Desafio da semana"
+    static let challengesAll = "Todos os desafios"
 
     static func blockLabel(_ board: PlanBadgeBoard) -> String {
         "Bloco \(board.name) · \(board.earnedCount) de \(board.badges.count)"

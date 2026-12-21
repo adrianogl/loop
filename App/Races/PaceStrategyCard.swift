@@ -10,7 +10,6 @@ struct PaceStrategyCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                DSCardLabel(RacesConstants.strategyTitle)
                 Spacer()
                 if let target = model.targetText {
                     Text(target)
@@ -32,7 +31,7 @@ struct PaceStrategyCard: View {
                     paceBars
                 }
                 if model.strategyState == .noGPX {
-                    notice(RacesConstants.strategyNoGPX)
+                    Text(RacesConstants.attentionMark + RacesConstants.strategyNoGPX).font(.footnote).foregroundStyle(BrandColors.attentionText)
                 } else {
                     altitude
                 }
@@ -45,7 +44,7 @@ struct PaceStrategyCard: View {
         }
         .sheet(item: $editing) { target in
             PaceEditor(plan: target.plan, model: model)
-                .presentationDetents([.height(320)])
+                .presentationDetents([.height(RacesConstants.paceEditorHeight)])
         }
     }
 
@@ -67,9 +66,9 @@ struct PaceStrategyCard: View {
         return Chart {
             ForEach(Array(sampled.enumerated()), id: \.offset) { _, point in
                 AreaMark(x: .value("Distância", point.distance), yStart: .value("Base", low), yEnd: .value("Altitude", point.altitude))
-                    .foregroundStyle(BrandColors.fitness.opacity(0.2))
+                    .foregroundStyle(BrandColors.track)
                 LineMark(x: .value("Distância", point.distance), y: .value("Altitude", point.altitude))
-                    .foregroundStyle(BrandColors.fitness)
+                    .foregroundStyle(BrandColors.dim)
             }
         }
         .chartYScale(domain: .automatic(includesZero: false))
@@ -86,7 +85,7 @@ struct PaceStrategyCard: View {
                 yStart: .value("Média", average),
                 yEnd: .value("Pace", plan.pace)
             )
-            .foregroundStyle(plan.pace > average ? BrandColors.attention : BrandColors.accentFill)
+            .foregroundStyle(plan.label == RacesConstants.climbLabel ? BrandColors.text : BrandColors.neutralBar)
             .opacity(plan.manual ? 1 : 0.85)
             .cornerRadius(2)
             RuleMark(y: .value("Média", average))
@@ -123,7 +122,7 @@ struct PaceStrategyCard: View {
                         color: BrandColors.text,
                         font: .subheadline,
                         manual: plan.manual,
-                        labelColor: plan.label == RacesConstants.climbLabel ? BrandColors.raceText : BrandColors.text
+                        labelColor: plan.label == RacesConstants.climbLabel ? BrandColors.text : BrandColors.dim
                     )
                 }
                 .buttonStyle(.plain)
@@ -137,12 +136,12 @@ struct PaceStrategyCard: View {
             Text(cells[0]).frame(width: 30, alignment: .leading)
             Text(cells[1]).foregroundStyle(labelColor ?? color).lineLimit(1).frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             Text(cells[2]).frame(width: 60, alignment: .trailing)
-            Text(cells[3]).fontWeight(.bold).foregroundStyle(manual ? BrandColors.accent : color).frame(width: 52, alignment: .trailing)
+            Text(cells[3]).fontWeight(.bold).underline(manual).foregroundStyle(color).frame(width: 52, alignment: .trailing)
             Text(cells[4]).foregroundStyle(BrandColors.dim).frame(width: 70, alignment: .trailing)
         }
         .font(font.monospacedDigit())
         .foregroundStyle(color)
-        .padding(.vertical, 5)
+        .padding(.vertical, RacesConstants.strategyRowPadding)
         .contentShape(Rectangle())
     }
 }
@@ -154,9 +153,13 @@ private struct PaceEditor: View {
     @State private var minutes = 5
     @State private var seconds = 0
 
+    private var chosen: Double { Double(minutes * 60 + seconds) }
+
     var body: some View {
-        VStack(spacing: 12) {
-            Text(String(format: RacesConstants.paceEditorTitle, plan.index + 1)).font(.headline)
+        VStack(spacing: DSSpacing.s3) {
+            Text(RacesText.paceEditorCaption(plan)).font(.caption).foregroundStyle(BrandColors.dim)
+            (Text(WorkoutFormat.clock(chosen)).font(BrandFonts.number(RacesConstants.paceEditorNumberSize)).foregroundStyle(BrandColors.text)
+                + Text(" " + WorkoutConstants.paceUnit).font(.subheadline).foregroundStyle(BrandColors.dim))
             HStack(spacing: 0) {
                 Picker("min", selection: $minutes) {
                     ForEach(RacesConstants.minPaceSeconds / 60...RacesConstants.maxPaceSeconds / 60, id: \.self) { Text("\($0)").tag($0) }
@@ -167,28 +170,29 @@ private struct PaceEditor: View {
                     ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).tag($0) }
                 }
                 .pickerStyle(.wheel)
-                Text(WorkoutConstants.paceUnit).foregroundStyle(BrandColors.dim)
             }
-            .frame(height: 140)
+            .frame(height: RacesConstants.paceEditorWheelHeight)
+            Button(String(format: RacesConstants.paceEditorSaveFormat, WorkoutFormat.clock(chosen), plan.index + 1)) {
+                model.setManualPace(chosen, at: plan.index)
+                dismiss()
+            }
+            .buttonStyle(.ds(.primary))
             HStack {
-                Button(RacesConstants.cancel) { dismiss() }
-                Spacer()
                 if plan.manual {
                     Button(RacesConstants.paceEditorClear) {
                         model.releaseManualPace(at: plan.index)
                         dismiss()
                     }
+                    .foregroundStyle(BrandColors.accent)
                 }
                 Spacer()
-                Button(RacesConstants.paceEditorSave) {
-                    model.setManualPace(Double(minutes * 60 + seconds), at: plan.index)
-                    dismiss()
-                }
-                .fontWeight(.semibold)
-                .foregroundStyle(BrandColors.accent)
+                Button(RacesConstants.cancel) { dismiss() }
+                    .foregroundStyle(BrandColors.dim)
             }
+            .font(.subheadline.weight(.semibold))
+            .frame(minHeight: DSButtonConstants.height)
         }
-        .padding(20)
+        .padding(DSSpacing.s5)
         .onAppear {
             let total = Int(plan.pace.rounded())
             minutes = min(max(total / 60, RacesConstants.minPaceSeconds / 60), RacesConstants.maxPaceSeconds / 60)

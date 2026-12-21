@@ -8,7 +8,7 @@ struct StrengthFrequencyBars: View {
         HStack(alignment: .bottom, spacing: 3) {
             ForEach(Array(counts.enumerated()), id: \.offset) { index, count in
                 RoundedRectangle(cornerRadius: 2)
-                    .fill(BrandColors.accentFill.opacity(index == counts.count - 1 ? 1 : 0.5))
+                    .fill(index == counts.count - 1 ? BrandColors.text : BrandColors.neutralBar)
                     .frame(height: max(2, StrengthConstants.freqHeight * CGFloat(count) / CGFloat(top)))
                     .frame(maxWidth: .infinity)
             }

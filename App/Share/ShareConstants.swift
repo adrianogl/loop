@@ -57,9 +57,6 @@ enum ShareConstants {
     static let previewStripWidth: CGFloat = 300
     static let previewCornerRadius: CGFloat = 20
     static let checkerSquare: CGFloat = 8
-    static let buttonCornerRadius = DSRadius.control
-    static let buttonPadding: CGFloat = 13
-    static let buttonFontSize: CGFloat = 15
     static let recordMark = "RP"
     static let recordMarkScale: CGFloat = 0.36
     static let recordMarkMinimum: CGFloat = 8

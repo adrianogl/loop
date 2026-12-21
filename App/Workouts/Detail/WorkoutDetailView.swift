@@ -193,8 +193,7 @@ struct WorkoutDetailView: View {
             TrainingEffectCard(effect: effect)
         }
         if let comparison = planCheck, !comparison.comparison.isEmpty {
-            section(C.sectionPlan)
-            PlanComparisonCard(rows: comparison.comparison, note: comparison.comparisonNote, showsLabel: false)
+            PlanComparisonCard(rows: comparison.comparison, note: comparison.comparisonNote, title: C.sectionPlan)
         }
         section(C.analysisTitle)
         WorkoutAnalysisCard(summary: model.analysisSummary, activityId: activityId, goalEntries: goalEntries, aboveExpected: model.aboveExpected, extraFacts: WorkoutCoachFacts.facts(model, goals: goalEntries, plan: planCheck), showsLabel: false)
@@ -265,7 +264,7 @@ struct WorkoutDetailView: View {
     }
 
     private var chatButton: some View {
-        AskIntelligenceButton(title: WorkoutChatConstants.ask) { showsChat = true }
+        AskIntelligenceLink(title: WorkoutChatConstants.ask, isPrimary: true) { showsChat = true }
     }
 
     private static func debugChatQuestion(defaults: UserDefaults = .standard) -> String? {
