@@ -8,14 +8,15 @@ export function newInstallCode(): string {
 
 export function normalizeInstallCode(input: string): string | undefined {
   const compact = input.toUpperCase().replace(/[^A-Z0-9]/g, '')
-  const body = compact.startsWith(INSTALL.prefix) ? compact.slice(INSTALL.prefix.length) : compact
+  const prefix = [INSTALL.prefix, ...INSTALL.legacyPrefixes].find((candidate) => compact.startsWith(candidate) && compact.length === candidate.length + INSTALL.length)
+  const body = prefix ? compact.slice(prefix.length) : compact
   if (body.length !== INSTALL.length || [...body].some((char) => !INSTALL.alphabet.includes(char))) return undefined
   return body
 }
 
 export function installCodeHash(code: string): string | undefined {
   const body = normalizeInstallCode(code)
-  return body === undefined ? undefined : createHash('sha256').update(`${INSTALL.prefix}:${body}`).digest('hex')
+  return body === undefined ? undefined : createHash('sha256').update(`${INSTALL.hashNamespace}:${body}`).digest('hex')
 }
 
 export function installLink(appUrl: string, code: string): string {

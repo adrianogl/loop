@@ -3,8 +3,8 @@ import { resendMailer } from '../src/mailer.js'
 import { installMail, inviteMail, inviteRequestMail, resetPasswordMail, verifyEmailMail } from '../src/mailTemplates.js'
 
 const link = 'https://loop.aglv.dev/x?token=abc'
-const installLink = 'https://loop.aglv.dev/instalar?codigo=TRN-4K7Q-M2'
-const invite = { name: 'Marina', inviter: 'Adriano', link, installCode: 'TRN-4K7Q-M2', installLink, message: `Oi, Marina! Adriano te convidou.\n${link}` }
+const installLink = 'https://loop.aglv.dev/instalar?codigo=LOOP-4K7Q-M2'
+const invite = { name: 'Marina', inviter: 'Adriano', link, installCode: 'LOOP-4K7Q-M2', installLink, message: `Oi, Marina! Adriano te convidou.\n${link}` }
 const request = { name: 'Marina', email: 'marina@exemplo.com', watch: 'Garmin', message: 'Quero testar', link }
 
 const cases = [
@@ -17,14 +17,14 @@ const cases = [
 describe('e-mail com código de instalação', () => {
   it('o convite mostra o código, instala primeiro e cria a conta depois', () => {
     const mail = inviteMail(invite)
-    expect(mail.html).toContain('TRN-4K7Q-M2')
+    expect(mail.html).toContain('LOOP-4K7Q-M2')
     expect(mail.html).toContain(`href="${installLink}"`)
     expect(mail.html.indexOf('>Instalar o loop</a>')).toBeLessThan(mail.html.indexOf('>Criar minha conta</a>'))
   })
 
   it('o reenvio do código leva só à instalação', () => {
-    const mail = installMail({ name: 'Marina', installCode: 'TRN-4K7Q-M2', installLink })
-    expect(mail.text).toContain('TRN-4K7Q-M2')
+    const mail = installMail({ name: 'Marina', installCode: 'LOOP-4K7Q-M2', installLink })
+    expect(mail.text).toContain('LOOP-4K7Q-M2')
     expect(mail.text).toContain(installLink)
     expect(mail.html).toContain('>Instalar o loop</a>')
     expect(mail.html).not.toContain('Criar minha conta')
