@@ -39,11 +39,11 @@ struct PredictionSeriesToggle: View {
     private var color: Color {
         guard isOn else { return BrandColors.dim.opacity(C.offMarkOpacity) }
         switch series {
-        case .loop: return BrandColors.accent
-        case .garmin: return BrandColors.garmin
-        case .loopLastYear: return BrandColors.accent.opacity(GarminComparisonConstants.loopLastYearOpacity)
-        case .garminLastYear: return BrandColors.garmin.opacity(GarminComparisonConstants.garminLastYearOpacity)
-        case .races: return BrandColors.race
+        case .loop: return BrandColors.text
+        case .garmin: return BrandColors.dim
+        case .loopLastYear: return BrandColors.text.opacity(GarminComparisonConstants.loopLastYearOpacity)
+        case .garminLastYear: return BrandColors.dim.opacity(GarminComparisonConstants.garminLastYearOpacity)
+        case .races: return BrandColors.dim
         }
     }
 

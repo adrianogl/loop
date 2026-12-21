@@ -16,7 +16,7 @@ import Testing
             record(5_000, 1_179, days: 300, source: "melhor trecho"), record(10_000, 2_433, days: 60, source: "corrida"),
             record(21_097.5, 5_310, days: 365, source: "melhor trecho"), record(42_195, 11_645, days: 3, source: "corrida"),
         ]
-        let view = RecordsCard(records: records, now: now)
+        let view = RecordLanes(records: records, now: now)
             .padding(16)
             .frame(width: 440)
             .background(BrandColors.background)

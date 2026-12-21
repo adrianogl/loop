@@ -111,6 +111,11 @@ struct MetricDetailLoad: Sendable {
     var garminLatest: Double? = nil
 }
 
+struct EvolutionRacesKey: Equatable {
+    let data: SyncDataToken
+    let records: [Date]
+}
+
 struct EvolutionLoadKey: Equatable {
     let data: SyncDataToken
     let trainerLoaded: Bool
@@ -156,35 +161,9 @@ struct PredictionRecordComparison: Equatable {
     let beats: Bool
 }
 
-enum EvolutionTab: String, CaseIterable, Identifiable {
-    case summary
+enum EvolutionRoute: Hashable, Codable {
+    case metric(MetricKind)
     case running
     case achievements
     case strength
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .summary: EvolutionText.summaryTab
-        case .running: EvolutionText.runningTab
-        case .achievements: EvolutionText.achievementsTab
-        case .strength: EvolutionText.strengthTab
-        }
-    }
-
-    static func available(strengthConnected: Bool) -> [EvolutionTab] {
-        allCases.filter { $0 != .strength || strengthConnected }
-    }
-
-    static func resolved(_ stored: String, strengthConnected: Bool) -> EvolutionTab {
-        guard let tab = EvolutionTab(rawValue: stored), available(strengthConnected: strengthConnected).contains(tab) else {
-            return .summary
-        }
-        return tab
-    }
-
-    static func stored(_ current: String, opening path: [MetricKind]) -> String {
-        path.isEmpty ? current : EvolutionTab.running.rawValue
-    }
 }

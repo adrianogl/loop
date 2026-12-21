@@ -58,15 +58,15 @@ struct GoalBulletChart: View {
                 }
             }
             if let today, let raceDay {
-                Capsule().fill(BrandColors.race.opacity(0.35))
+                Capsule().fill(BrandColors.neutralBar)
                     .frame(width: abs(x(raceDay) - x(today)), height: 4)
                     .position(x: (x(raceDay) + x(today)) / 2, y: trackY)
             }
             if let goal {
-                RoundedRectangle(cornerRadius: 2).fill(BrandColors.accent)
+                RoundedRectangle(cornerRadius: 2).fill(BrandColors.dim)
                     .frame(width: 4, height: 24)
                     .position(x: x(goal), y: trackY)
-                valueLabel(C.bulletGoal, WorkoutFormat.clock(goal), color: BrandColors.accent)
+                valueLabel(C.bulletGoal, WorkoutFormat.clock(goal), color: BrandColors.dim)
                     .position(x: clamp(x(goal), width), y: C.bulletAboveY)
             }
             if let today {
@@ -75,7 +75,7 @@ struct GoalBulletChart: View {
                     .position(x: x(today), y: trackY)
             }
             if let raceDay {
-                Circle().fill(BrandColors.race).frame(width: 14, height: 14)
+                Circle().fill(BrandColors.text).frame(width: 14, height: 14)
                     .overlay(Circle().strokeBorder(BrandColors.background, lineWidth: 2))
                     .position(x: x(raceDay), y: trackY)
             }
@@ -89,12 +89,12 @@ struct GoalBulletChart: View {
                 .frame(width: width, height: 4)
                 .position(x: width / 2, y: trackY)
             if let today, let raceDay {
-                Capsule().fill(BrandColors.race.opacity(0.35))
+                Capsule().fill(BrandColors.neutralBar)
                     .frame(width: abs(x(raceDay) - x(today)), height: 4)
                     .position(x: (x(raceDay) + x(today)) / 2, y: trackY)
             }
             if let goal {
-                RoundedRectangle(cornerRadius: 2).fill(BrandColors.accent)
+                RoundedRectangle(cornerRadius: 2).fill(BrandColors.dim)
                     .frame(width: 4, height: 18)
                     .position(x: x(goal), y: trackY)
             }
@@ -104,7 +104,7 @@ struct GoalBulletChart: View {
                     .position(x: x(today), y: trackY)
             }
             if let raceDay {
-                Circle().fill(BrandColors.race).frame(width: 14, height: 14)
+                Circle().fill(BrandColors.text).frame(width: 14, height: 14)
                     .overlay(Circle().strokeBorder(BrandColors.background, lineWidth: 2))
                     .position(x: x(raceDay), y: trackY)
             }
@@ -114,7 +114,7 @@ struct GoalBulletChart: View {
     @ViewBuilder
     private func labels(width: Double, x: (Double) -> Double, todayBelow: Bool) -> some View {
         if todayBelow, let today, let raceDay, WorkoutFormat.clock(today) == WorkoutFormat.clock(raceDay) {
-            valueLabel("\(todayLabel) \(C.bulletAnd) \(raceDayLabel)", WorkoutFormat.clock(raceDay), color: BrandColors.raceText)
+            valueLabel("\(todayLabel) \(C.bulletAnd) \(raceDayLabel)", WorkoutFormat.clock(raceDay), color: BrandColors.text)
                 .position(x: clamp(x(raceDay), width), y: C.bulletBelowY)
         } else if todayBelow {
             let positions = Self.labelPositions(today: today.map(x), raceDay: raceDay.map(x), width: width)
@@ -122,7 +122,7 @@ struct GoalBulletChart: View {
                 valueLabel(todayLabel, WorkoutFormat.clock(today), color: BrandColors.text).position(x: position, y: C.bulletBelowY)
             }
             if let raceDay, let position = positions.raceDay {
-                valueLabel(raceDayLabel, WorkoutFormat.clock(raceDay), color: BrandColors.raceText).position(x: position, y: C.bulletBelowY)
+                valueLabel(raceDayLabel, WorkoutFormat.clock(raceDay), color: BrandColors.text).position(x: position, y: C.bulletBelowY)
             }
         } else {
             if let today {
@@ -130,7 +130,7 @@ struct GoalBulletChart: View {
                     .position(x: clamp(x(today), width), y: C.bulletAboveY)
             }
             if let raceDay {
-                valueLabel(raceDayLabel, WorkoutFormat.clock(raceDay), color: BrandColors.raceText)
+                valueLabel(raceDayLabel, WorkoutFormat.clock(raceDay), color: BrandColors.text)
                     .position(x: clamp(x(raceDay), width), y: C.bulletBelowY)
             }
         }

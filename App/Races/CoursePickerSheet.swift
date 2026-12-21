@@ -32,7 +32,7 @@ struct CoursePickerSheet: View {
                         .scrollContentBackground(.hidden)
                     }
                 } else if failed {
-                    Text(RacesConstants.courseFailed).foregroundStyle(BrandColors.danger).padding()
+                    Text(RacesConstants.attentionMark + RacesConstants.courseFailed).foregroundStyle(BrandColors.attentionText).padding()
                 } else {
                     BrandLoader(size: .regular)
                 }

@@ -44,15 +44,6 @@ import UIKit
     @Test func screensRender() async throws {
         guard let dir = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] else { return }
         let output = URL(filePath: dir, directoryHint: .isDirectory)
-        let section = ScrollView {
-            VStack(alignment: .leading, spacing: TodayConstants.rowSpacing) {
-                DSSectionTitle(GamificationText.challengesTitle)
-                ChallengesSummaryCard(challenge: challenge, tally: tally)
-                ChallengesSummaryCard(challenge: nil, tally: PhaseChallengeTally(done: 0, missed: 0, streak: 0))
-            }
-            .padding(.horizontal, BrandConstants.screenPadding)
-        }
-        .background(BrandBackground())
         let page = NavigationStack {
             ChallengesPageContent(subtitle: GamificationText.challengesHeader(phase: .build, weekIndex: 5, weekCount: 18), challenge: challenge, weeks: weeks, tally: tally)
         }
@@ -61,7 +52,6 @@ import UIKit
         }
         let detail = NavigationStack { ChallengeDetailView(challenge: challenge, allLinkTally: tally) }
         for (name, scheme, width) in [("iphone-escuro", ColorScheme.dark, 440.0), ("ipad-claro", ColorScheme.light, 820.0)] {
-            try await capture(section, scheme: scheme, size: CGSize(width: width, height: 620), to: output.appending(path: "conquistas-\(name).png"))
             try await capture(page, scheme: scheme, size: CGSize(width: width, height: 1_500), to: output.appending(path: "pagina-\(name).png"))
             try await capture(empty, scheme: scheme, size: CGSize(width: width, height: 1_000), to: output.appending(path: "pagina-vazia-\(name).png"))
             try await capture(detail, scheme: scheme, size: CGSize(width: width, height: 760), to: output.appending(path: "detalhe-\(name).png"))

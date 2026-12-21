@@ -2,19 +2,19 @@ import Foundation
 import Insights
 
 enum EvolutionConstants {
+    static let debugRunningRoute = "corrida"
+    static let debugAchievementsRoute = "conquistas"
+    static let debugStrengthRoute = "forca"
     static let title = "Evolução"
     static let overallTitle = "Estado geral"
     static let verdictBetter = "Melhor que há 3 meses"
     static let verdictStable = "Estável"
     static let verdictWorse = "Pior que há 3 meses"
-    static let windowedSuffix = " · últimos 28 dias"
     static let predictionPrefix = "Previsão"
     static let emptyValue = "—"
     static let loadingCards = "Calculando as séries…"
     static let endAnchor = "evolucao-fim"
-    static let metricsAnchor = "evolucao-metricas"
     static let groupStorageKey = "evolucao-grupo"
-    static let tabStorageKey = "evolucao-aba"
     static let periodMenuHeight: Double = 34
     static let periodMenuPadding: Double = 12
     static let periodMenuSpacing: Double = 4
@@ -46,7 +46,6 @@ enum EvolutionConstants {
     static let aboveGoalFormat = "%@ acima da meta"
     static let belowGoalFormat = "%@ abaixo da meta"
 
-    static let overallWindow = "vs. 3 meses atrás"
     static let indicatorSubjects: [IndicatorKind: String] = [
         .racePrediction: "A previsão",
         .vo2max: "O VO2max",
@@ -61,15 +60,8 @@ enum EvolutionConstants {
     static let worsenedRoseFormat = "%@ subiu %@"
     static let worsenedJoiner = " e "
     static let worsenedLimit = 2
-    static let trendBetterSymbol = "arrowtriangle.up.fill"
-    static let trendWorseSymbol = "arrowtriangle.down.fill"
-    static let trendSameSymbol = "equal"
-    static let trendSymbolSize: Double = 9
-    static let indicatorValueSpacing: Double = 6
-    static let indicatorRowPadding: Double = 10
     static let lowerIsBetterIndicators: Set<IndicatorKind> = [.racePrediction, .zone2Pace, .thresholdPace]
     static let sparklineHeight: Double = 24
-    static let monthlyBarHeight: Double = 56
     static let predictionsGroupTitle = "Previsões e recordes"
     static let recordBeatFormat = "★ %@ abaixo do RP %@"
     static let recordAboveFormat = "%@ acima do RP %@"
@@ -89,7 +81,6 @@ enum EvolutionConstants {
     static let heatmapWeekdayFontSize: Double = 10
     static let heatmapMonthFormat = "MMM"
     static let heatmapTotalFormat = "%@ km · 26 semanas"
-    static let periodSuffix = " no período"
     static let noChange = "sem mudança"
     static let heatmapLess = "menos"
     static let heatmapMore = "mais"
@@ -189,16 +180,11 @@ enum EvolutionConstants {
     static let detailMinimum = "Mínimo"
     static let detailMaximum = "Máximo"
     static let detailRaceDay = "No dia da prova"
-    static let detailChartTitle = "Gráfico"
-    static let raceLegend = "prova"
-    static let raceMarkerFormat = "%@ · %@"
     static let detailMonthly = "Médias mensais"
     static let detailLastYear = "Mesmo período do ano anterior"
     static let detailLastYearFormat = "média de %@ há 12 meses, %@ que hoje"
     static let detailLastYearEqualFormat = "média de %@ há 12 meses, igual a hoje"
-    static let detailNoDataTitle = "Sem dados suficientes"
     static let detailNoData = "Ainda não há dados desta métrica no período escolhido."
-    static let detailNoDataSymbol = "chart.xyaxis.line"
     static let dailyLabel = "Diário"
     static let averageLabel = "média de 7 dias"
     static let projectionLabel = "projeção"

@@ -146,7 +146,6 @@ enum TodayConstants {
     static let driverDown = "puxa para baixo"
     static let driverUp = "puxa para cima"
     static let stressContextFormat = "Stress do dia %d · só contexto, não entra na nota"
-    static let compactCountdownFontSize: Double = 60
     static let bulletPaddingRatio = 0.25
     static let bulletToday = "hoje"
     static let bulletRaceDay = "no dia"

@@ -90,8 +90,10 @@ enum WorkoutDetailConstants {
     static let effectEmpty = "O Garmin não mandou o Training Effect deste treino."
     static let highZoneIndices = [3, 4]
     static let analysisTitle = "Análise"
-    static let analysisNegative = "O que foi negativo"
-    static let analysisPositive = "O que foi positivo"
+    static let analysisNegativeMark = "!"
+    static let analysisPositiveMark = "▲"
+    static let analysisExpectedMark = "="
+    static let analysisMarkWidth: Double = 14
     static let analysisExpected = "Dentro do esperado"
     static let analysisNone = "Nenhum"
     static let shareTitle = "Compartilhar"

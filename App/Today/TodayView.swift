@@ -312,17 +312,12 @@ struct TodayView: View {
 
     @ViewBuilder
     private func goalBlock(_ model: TodayModel) -> some View {
-        if let goal = model.goals.lazy.compactMap(Self.timeGoal).first {
+        if let goal = model.goals.lazy.compactMap(TodayGoalBlock.timeGoal).first {
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 blockLabel(TodayConstants.goalTitle)
                 TodayGoalBlock(snapshot: goal.snapshot, today: goal.today, target: goal.target)
             }
         }
-    }
-
-    private static func timeGoal(_ snapshot: GoalSnapshot) -> (snapshot: GoalSnapshot, today: Double, target: Double)? {
-        guard case .time(let progress) = snapshot.progress, progress.achievedOn == nil, let today = progress.todaySeconds, let target = snapshot.targetSeconds else { return nil }
-        return (snapshot, today, target)
     }
 
     private func blockLabel(_ text: String) -> some View {

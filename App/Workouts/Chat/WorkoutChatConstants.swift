@@ -1,10 +1,10 @@
 enum WorkoutChatConstants {
+    static let unavailable = "Ative a Apple Intelligence nos Ajustes do aparelho para conversar sobre o treino."
     static let folderName = "Conversations"
     static let indexName = "index.json"
     static let historyLimit = 12
     static let ask = "Perguntar sobre o treino"
     static let hasChat = "Tem conversa com a Apple Intelligence"
-    static let unavailable = "Ative a Apple Intelligence nos Ajustes do aparelho para conversar sobre o treino."
     static let placeholder = "Pergunte sobre este treino"
     static let onDevice = "Apple Intelligence · no aparelho"
     static let thinking = "pensando…"

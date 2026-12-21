@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct TodayTitleBar: ViewModifier {
+    let title: String
+
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     @ViewBuilder
@@ -9,7 +11,7 @@ struct TodayTitleBar: ViewModifier {
             content
         } else {
             content
-                .navigationTitle(TodayConstants.todayTitle)
+                .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbarVisibility(.visible, for: .navigationBar)
                 .toolbar {
@@ -21,7 +23,7 @@ struct TodayTitleBar: ViewModifier {
 }
 
 extension View {
-    func todayTitleBar() -> some View {
-        modifier(TodayTitleBar())
+    func todayTitleBar(_ title: String = TodayConstants.todayTitle) -> some View {
+        modifier(TodayTitleBar(title: title))
     }
 }

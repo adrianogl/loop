@@ -49,18 +49,6 @@ enum ShareStudioConstants {
         .blocks: "Blocos",
         .strip: "Faixa",
     ]
-    static let formatSymbols: [ShareFormat: String] = [
-        .animatedRoute: "point.bottomleft.forward.to.point.topright.scurvepath",
-        .animatedSquare: "square.on.square",
-        .photo: "photo",
-        .series: "chart.bar.fill",
-        .evolution: "chart.line.uptrend.xyaxis",
-        .record: "trophy.fill",
-        .sticker: "sparkles.rectangle.stack",
-        .card: "rectangle.portrait",
-        .blocks: "square.grid.3x1.below.line.grid.1x2",
-        .strip: "rectangle.split.3x1",
-    ]
     static let aspectTitles: [ShareAspect: String] = [.story: "9:16", .portrait: "4:5", .square: "1:1"]
     static let coloringTitles: [RouteColoring: String] = [.pace: "Pace", .zone: "Zona", .solid: "Uma cor"]
 
@@ -69,7 +57,6 @@ enum ShareStudioConstants {
     static let coloringLabel = "Cor do percurso"
     static let hidesEndsLabel = "Esconder começo e fim"
     static let hidesEndsFooter = "Corta 200 m do início e do fim do percurso, para não mostrar onde você mora."
-    static let fieldsLabel = "Mostrar"
     static let choosePhoto = "Escolher foto"
     static let changePhoto = "Trocar foto"
     static let shareVideo = "Compartilhar vídeo"
@@ -79,6 +66,9 @@ enum ShareStudioConstants {
     static let copiedSticker = "Adesivo copiado. Cole no Stories."
     static let generating = "Gerando…"
     static let exportFailed = "Não consegui gerar o arquivo."
+    static let failedMark = "✕ "
+    static let done = "Pronto"
+    static let chipHeight: Double = 44
     static let seriesInTargetFormat = "%d de %d no alvo"
     static let seriesTargetFormat = "alvo %@–%@"
     static let evolutionTitleFormat = "Mesmo treino · %d vezes"

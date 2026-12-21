@@ -38,41 +38,6 @@ struct StrengthWorkoutTags: View {
     }
 }
 
-struct StrengthLoadsCard: View {
-    let model: StrengthModel
-    var showsHeader = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if showsHeader {
-                DSCardLabel(StrengthText.loadsTitle).padding(.bottom, 4)
-            }
-            if model.loadSeries.isEmpty {
-                DSEmptyState(symbol: StrengthText.loadsEmptySymbol, title: StrengthText.loadsEmptyTitle, text: StrengthText.loadsEmpty)
-            }
-            ForEach(Array(model.loadSeries.prefix(StrengthConstants.loadsCardLimit).enumerated()), id: \.element.id) { index, series in
-                NavigationLink {
-                    StrengthLoadDetailView(model: model, key: series.key)
-                } label: {
-                    StrengthLoadRow(series: series)
-                }
-                .buttonStyle(.cardLink)
-                .overlay(alignment: .top) { if index > 0 { Divider().overlay(BrandColors.line) } }
-            }
-            if showsHeader ? !model.loadSeries.isEmpty : model.loadSeries.count > StrengthConstants.loadsCardLimit {
-                NavigationLink {
-                    StrengthLoadsView(model: model)
-                } label: {
-                    CardLinkFooter(title: showsHeader ? StrengthText.seeAllLoads : StrengthText.seeAll).padding(.top, 4)
-                }
-                .buttonStyle(.cardLink)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
-    }
-}
-
 struct StrengthLoadsView: View {
     let model: StrengthModel
 
@@ -207,7 +172,6 @@ struct StrengthLoadDetailContent: View {
         return StrengthConstants.chartSymbols[index % StrengthConstants.chartSymbols.count]
     }
 }
-
 
 struct StrengthRecordBadge: View {
     var body: some View {

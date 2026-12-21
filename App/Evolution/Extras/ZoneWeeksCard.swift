@@ -1,4 +1,4 @@
-import Charts
+import LoopCore
 import SwiftUI
 import WorkoutAnalysis
 
@@ -8,41 +8,63 @@ struct ZoneWeeksCard: View {
     private typealias C = EvolutionExtrasConstants
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            DSCardLabel(C.zonesTitle)
-            Chart {
-                ForEach(weeks, id: \.start) { week in
-                    ForEach(Array(week.seconds.enumerated()), id: \.offset) { zone, seconds in
-                        BarMark(
-                            x: .value("semana", week.start.chartDate, unit: .weekOfYear),
-                            y: .value("horas", seconds / 3_600)
-                        )
-                        .foregroundStyle(BrandColors.zone(zone + 1))
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSSectionTitle(C.zonesTitle)
+            if let share = EvolutionExtras.easyShare(weeks) {
+                Text(String(format: C.zonesFootFormat, Int((share * 100).rounded()), C.zoneWeeks))
+                    .font(.subheadline).foregroundStyle(BrandColors.text)
+            }
+            bars
+                .frame(height: C.chartHeight)
+                .accessibilityHidden(true)
+            HStack {
+                ForEach(axisWeeks, id: \.self) { day in
+                    Text(day.chartDate.formatted(.dateTime.day().month(.abbreviated).locale(WorkoutConstants.locale)))
+                    if day != axisWeeks.last { Spacer() }
+                }
+            }
+            .font(.caption2).foregroundStyle(BrandColors.dim)
+            HStack(spacing: DSSpacing.s3) {
+                ForEach(Array(C.zoneLabels.enumerated()), id: \.offset) { index, label in
+                    HStack(spacing: DSSpacing.s1) {
+                        ZoneShadeBar(zone: index + 1)
+                            .frame(width: DSLegendConstants.square, height: DSLegendConstants.square)
+                            .clipShape(RoundedRectangle(cornerRadius: C.legendCorner))
+                        Text(label).font(.caption2).foregroundStyle(BrandColors.dim)
                     }
                 }
             }
-            .chartXAxis {
-                AxisMarks(values: .stride(by: .weekOfYear, count: 2)) { _ in
-                    AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(WorkoutConstants.locale))
-                }
-            }
-            .frame(height: 150)
-            HStack(spacing: DSSpacing.s3) {
-                ForEach(Array(C.zoneLabels.enumerated()), id: \.offset) { index, label in
-                    DSLegendItem(text: label, color: BrandColors.zone(index + 1), mark: .square)
-                }
-            }
-            if let share = EvolutionExtras.easyShare(weeks) {
-                Text(String(format: C.zonesFootFormat, Int((share * 100).rounded()), C.zoneWeeks))
-                    .font(.caption).foregroundStyle(BrandColors.dim)
-            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .brandCard()
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }
 
-struct RecordsCard: View {
+extension ZoneWeeksCard {
+    private var axisWeeks: [Day] {
+        guard let first = weeks.first?.start, let last = weeks.last?.start else { return [] }
+        return first == last ? [first] : [first, last]
+    }
+
+    private var bars: some View {
+        let top = max(weeks.map { $0.seconds.reduce(0, +) }.max() ?? 1, 1)
+        return GeometryReader { proxy in
+            HStack(alignment: .bottom, spacing: C.barSpacing) {
+                ForEach(weeks, id: \.start) { week in
+                    VStack(spacing: 0) {
+                        ForEach(Array(week.seconds.enumerated().reversed()), id: \.offset) { zone, seconds in
+                            ZoneShadeBar(zone: zone + 1)
+                                .frame(height: proxy.size.height * seconds / top)
+                        }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: C.barCorner))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                }
+            }
+        }
+    }
+}
+
+struct RecordLanes: View {
     let records: [PersonalRecord]
     let now: Date
     @Environment(\.openURL) private var openURL
@@ -50,66 +72,32 @@ struct RecordsCard: View {
     private typealias C = EvolutionExtrasConstants
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            DSCardLabel(C.recordsTitle)
+        DSLaneGroup(title: C.recordsTitle) {
             if records.isEmpty {
-                DSEmptyState(symbol: C.recordsEmptySymbol, title: C.recordsEmptyTitle, text: C.recordsEmpty)
+                DSLane(title: C.recordsEmpty, dimmed: true)
             } else {
-                ForEach(Array(C.records.enumerated()), id: \.offset) { index, target in
-                    if index > 0 { Divider().overlay(BrandColors.line) }
+                ForEach(Array(C.records.enumerated()), id: \.offset) { _, target in
                     let record = EvolutionExtras.record(for: target.meters, in: records)
                     if let id = record?.activityId, let url = URL(string: DeepLink.workoutURL(id)) {
-                        Button { openURL(url) } label: { row(target.label, record: record) }
-                            .buttonStyle(.plain)
+                        Button { openURL(url) } label: { lane(target.label, record: record) }
+                            .buttonStyle(.cardLink)
                     } else {
-                        row(target.label, record: record)
+                        lane(target.label, record: record)
                     }
                 }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .brandCard()
     }
 
-    private func row(_ label: String, record: PersonalRecord?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            ZStack(alignment: .leading) {
-                ForEach(C.records.map(\.label), id: \.self) { Text($0).hidden() }
-                Text(label)
-            }
-            .font(.subheadline.weight(.semibold))
-            .lineLimit(1)
-            .fixedSize()
-            if let record {
-                let isRecent = now.timeIntervalSince(record.date) <= Double(C.recentDays) * C.secondsPerDay
-                ZStack(alignment: .leading) {
-                    Text(C.recordTimeTemplate).hidden()
-                    Text(WorkoutFormat.clock(record.seconds)).foregroundStyle(isRecent ? BrandColors.record : BrandColors.text)
-                }
-                .font(BrandFonts.number(18))
-                .lineLimit(1)
-                .fixedSize()
-                if let meters = record.meters, meters > 0 {
-                    Text(WorkoutListModel.paceText(secondsPerKilometer: record.seconds / (meters / WorkoutConstants.metersPerKilometer)))
-                        .font(BrandFonts.number(13))
-                        .foregroundStyle(BrandColors.dim)
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-                if isRecent {
-                    DSChip(text: C.newRecord, tone: .record, style: .solid)
-                }
-                Spacer(minLength: 4)
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text(dateText(record.date)).font(.caption).foregroundStyle(BrandColors.dim)
-                    Text(record.source).font(.caption2).foregroundStyle(BrandColors.dim).lineLimit(1)
-                }
-            } else {
-                Text(C.recordMissing).font(.footnote).foregroundStyle(BrandColors.dim)
-                Spacer(minLength: 0)
-            }
+    private func lane(_ label: String, record: PersonalRecord?) -> some View {
+        guard let record else {
+            return DSLane(title: label, value: C.recordMissing, color: BrandColors.dim, style: .text, dimmed: true)
         }
-        .foregroundStyle(BrandColors.text)
+        let isRecent = now.timeIntervalSince(record.date) <= Double(C.recentDays) * C.secondsPerDay
+        return DSLane(
+            title: label, detail: [record.source, dateText(record.date)].joined(separator: C.detailJoiner),
+            value: (isRecent ? C.recentMark : "") + WorkoutFormat.clock(record.seconds), color: isRecent ? BrandColors.record : BrandColors.text
+        )
     }
 
     private func dateText(_ date: Date) -> String {

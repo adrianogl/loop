@@ -59,7 +59,7 @@ struct GoalEditorView: View {
                     }
                     if let derived = GoalDraftParser.derived(draft) {
                         LabeledContent(draft.targetMode == .time ? C.derivedPaceLabel : C.derivedTimeLabel) {
-                            Text(derived).fontWeight(.semibold).foregroundStyle(BrandColors.accent).monospacedDigit()
+                            Text(derived).fontWeight(.semibold).foregroundStyle(BrandColors.text).monospacedDigit()
                         }
                     }
                     Toggle(C.hasDeadline, isOn: $draft.hasDeadline)
@@ -78,14 +78,14 @@ struct GoalEditorView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(C.kindScopes[draft.kind] ?? "")
                     if draft.kind == .time { Text(C.derivedHints[draft.targetMode] ?? "") }
-                    if let error { Text(error).foregroundStyle(BrandColors.danger) }
+                    if let error { Text(RacesConstants.dangerMark + error).foregroundStyle(BrandColors.danger) }
                 }
             }
             Section {
-                Button(C.save) { save() }.fontWeight(.semibold)
+                Button(C.save) { save() }.fontWeight(.semibold).foregroundStyle(BrandColors.accent)
                 if let goal {
                     Button(goal.archived ? C.unarchive : C.archive) { toggleArchive(goal) }
-                    Button(C.delete, role: .destructive) { confirmsDelete = true }
+                    Button(RacesConstants.dangerMark + C.delete, role: .destructive) { confirmsDelete = true }
                 }
             }
         }

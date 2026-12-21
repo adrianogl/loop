@@ -12,8 +12,18 @@ enum PlannedViewConstants {
     static let race = "Para a prova"
     static let comparison = "Planejado × feito"
     static let compareScoreFormat = "%d de %d"
-    static let planned = "plano"
-    static let done = "feito"
+    static let headerSeparator = " · "
+    static let heroNumberSize: Double = 52
+    static let kmUnit = "km"
+    static let markWidth: Double = 14
+    static let goodMark = "▲"
+    static let infoMark = "="
+    static let warnMark = "!"
+    static let badMark = "✕"
+    static let comparePlannedFormat = "plano %@"
+    static let compareSeparator = " · "
+    static let compareOkMark = "▲"
+    static let compareOffMark = "!"
     static let tomorrow = "amanhã"
     static let phaseColumn: CGFloat = 108
     static let repLabelColumn: CGFloat = 70
@@ -21,7 +31,6 @@ enum PlannedViewConstants {
     static let previousDateColumn: CGFloat = 64
     static let previousValueColumn: CGFloat = 64
     static let previousPaceColumn: CGFloat = 44
-    static let compareColumn: CGFloat = 86
     static let profileHeight: CGFloat = 44
     static let watchSize: CGFloat = 150
 }

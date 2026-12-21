@@ -9,35 +9,40 @@ struct GoalsListCard: View {
     private typealias C = GoalsConstants
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        DSLaneGroup(title: C.sectionTitle) {
             if snapshots.isEmpty && weeklyGoal == 0 {
-                DSEmptyState(symbol: C.emptySymbol, title: C.emptyTitle, text: C.emptyText)
+                DSLane(title: C.emptyTitle, dimmed: true) {
+                    Button(C.newGoal) { onOpen(.new) }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(BrandColors.accent)
+                        .frame(minHeight: DSButtonConstants.height)
+                }
             }
-            ForEach(Array(snapshots.enumerated()), id: \.element.id) { index, snapshot in
-                if index > 0 { Divider().overlay(BrandColors.line) }
-                Button { onOpen(.edit(snapshot.id)) } label: { row(snapshot) }
+            ForEach(snapshots, id: \.id) { snapshot in
+                Button { onOpen(.edit(snapshot.id)) } label: { GoalLane(snapshot: snapshot) }
                     .buttonStyle(.cardLink)
             }
             if weeklyGoal > 0 {
-                if !snapshots.isEmpty { Divider().overlay(BrandColors.line) }
                 Button { onOpen(.all) } label: {
-                    DSRow(title: C.weeklyTitle, accessory: .chevron) {
-                        Text(String(format: C.weeklyPerWeekFormat, weeklyGoal)).font(.caption).foregroundStyle(BrandColors.dim)
-                    }
+                    DSLane(title: C.weeklyTitle, value: String(format: C.weeklyKmFormat, weeklyGoal), showsChevron: true)
                 }
                 .buttonStyle(.cardLink)
             }
-            Button { onOpen(.all) } label: { CardLinkFooter(title: CardLinkConstants.goals) }
+            Button { onOpen(.all) } label: { DSLaneLink(title: RacesConstants.manageGoals) }
                 .buttonStyle(.cardLink)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
     }
+}
 
-    private func row(_ snapshot: GoalSnapshot) -> some View {
-        DSRow(title: GoalsText.title(snapshot), subtitle: GoalsText.subtitle(snapshot), accessory: .chevron) {
+struct GoalLane: View {
+    let snapshot: GoalSnapshot
+
+    var body: some View {
+        DSLane(title: GoalsText.title(snapshot), detail: GoalsText.subtitle(snapshot), showsChevron: true) {
             if let status = GoalsText.status(snapshot) {
-                GoalStatusChip(status: status)
+                Text(status.good ? status.text : RacesConstants.attentionMark + status.text)
+                    .font(.subheadline)
+                    .foregroundStyle(status.good ? BrandColors.dim : BrandColors.attentionText)
             }
         }
     }

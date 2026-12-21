@@ -25,13 +25,13 @@ import Testing
         let outlook = TodaySummary.empty.race
         var facts = overall.facts
         facts.worsenedNote = EvolutionText.worsenedNote(overall: overall, outlook: outlook)
-        let card = OverallStateCard(
-            title: EvolutionText.verdictTitle(facts.verdict), sentence: TemplateInsightNarrator.overallSentence(facts),
-            indicators: EvolutionText.dumbbells(overall: overall, outlook: outlook), onChat: {}
-        )
         let content = VStack(alignment: .leading, spacing: 8) {
             Text(TodayConstants.syncUpdatedNow).font(.footnote).foregroundStyle(BrandColors.dim)
-            card
+            DSAnswerHeadline(
+                primary: EvolutionSummaryText.headlinePrimary(EvolutionText.verdictTitle(facts.verdict)),
+                secondary: TemplateInsightNarrator.overallSentence(facts),
+                size: EvolutionSummaryConstants.headlineSize
+            )
         }
         .padding(.horizontal, BrandConstants.screenPadding)
         .padding(.vertical, 16)

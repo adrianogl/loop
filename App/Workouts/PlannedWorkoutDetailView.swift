@@ -49,7 +49,7 @@ struct PlannedWorkoutDetailView: View {
     }
 
     private var chatButton: some View {
-        AskIntelligenceButton(title: WorkoutChatConstants.askPlanned, secondary: true) { showsChat = true }
+        AskIntelligenceLink(title: WorkoutChatConstants.askPlanned) { showsChat = true }
     }
 
     private func rebuild() {
@@ -72,18 +72,19 @@ struct PlannedWorkoutDetailView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(dateText).font(.subheadline).foregroundStyle(BrandColors.dim)
-            HStack(spacing: 10) {
-                Text(PlanText.title(plan.title)).font(.title2.bold()).foregroundStyle(BrandColors.text)
-                if let tag = dayTag {
-                    DSChip(text: tag, tone: .accent, style: .solid)
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text([dateText, dayTag].compactMap { $0 }.joined(separator: C.headerSeparator))
+                .font(.caption).foregroundStyle(BrandColors.dim)
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                if let km = plan.estimatedMeters.map({ $0 / WorkoutConstants.metersPerKilometer }), km > 0 {
+                    Text(TodayText.decimal(km, fractionDigits: km.rounded() == km ? 0 : 1))
+                        .font(BrandFonts.number(C.heroNumberSize)).foregroundStyle(BrandColors.text)
+                    Text(C.kmUnit).font(.subheadline).foregroundStyle(BrandColors.dim)
                 }
-            }
-            HStack(spacing: 8) {
+                Text(PlanText.title(plan.title)).font(.headline).foregroundStyle(BrandColors.text)
                 PlannedBadge()
-                Text(WorkoutConstants.plannedDetailSubtitle).font(.subheadline).foregroundStyle(BrandColors.dim)
             }
+            Text(WorkoutConstants.plannedDetailSubtitle).font(.subheadline).foregroundStyle(BrandColors.dim)
         }
     }
 
@@ -173,7 +174,6 @@ struct PlannedWorkoutDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .brandCard()
     }
 
     private func summaryCard(_ briefing: PlannedBriefing) -> some View {
@@ -185,7 +185,6 @@ struct PlannedWorkoutDetailView: View {
             if chatContext != nil { chatButton }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .brandCard()
     }
 
     private func howCard(_ briefing: PlannedBriefing) -> some View {
@@ -199,7 +198,6 @@ struct PlannedWorkoutDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .brandCard()
     }
 
     @ViewBuilder
@@ -212,7 +210,6 @@ struct PlannedWorkoutDetailView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .brandCard()
         }
     }
 
@@ -224,7 +221,7 @@ struct PlannedWorkoutDetailView: View {
                     Text(rep.label).font(.subheadline.weight(.semibold)).frame(width: C.repLabelColumn, alignment: .leading)
                     Text(rep.pace).font(BrandFonts.number(16)).frame(width: C.repValueColumn, alignment: .leading)
                     if let heart = rep.heartRate {
-                        Text(heart).font(BrandFonts.number(14)).foregroundStyle(BrandColors.rest).frame(width: C.repValueColumn, alignment: .leading)
+                        Text(heart).font(BrandFonts.number(14)).foregroundStyle(BrandColors.dim).frame(width: C.repValueColumn, alignment: .leading)
                     }
                     Text(rep.note).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
                 }
@@ -235,7 +232,6 @@ struct PlannedWorkoutDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .brandCard()
     }
 
     private func expectCard(_ briefing: PlannedBriefing) -> some View {
@@ -256,7 +252,6 @@ struct PlannedWorkoutDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .brandCard()
     }
 
     private func previousCard(_ briefing: PlannedBriefing) -> some View {
@@ -269,7 +264,7 @@ struct PlannedWorkoutDetailView: View {
                     GeometryReader { proxy in
                         Capsule().fill(BrandColors.track)
                             .overlay(alignment: .leading) {
-                                Capsule().fill(BrandColors.accentFill).frame(width: proxy.size.width * run.kilometers / longest)
+                                Capsule().fill(BrandColors.neutralBar).frame(width: proxy.size.width * run.kilometers / longest)
                             }
                     }
                     .frame(height: 8)
@@ -283,14 +278,13 @@ struct PlannedWorkoutDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .brandCard()
     }
 
     private func listCard(_ items: [BriefingItem]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                HStack(alignment: .top, spacing: 10) {
-                    Circle().fill(color(item.tone)).frame(width: 8, height: 8).padding(.top, 6)
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(mark(item.tone)).font(.subheadline.weight(.bold)).foregroundStyle(color(item.tone)).frame(width: C.markWidth, alignment: .leading)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
                         Text(item.detail).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
@@ -299,7 +293,6 @@ struct PlannedWorkoutDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .brandCard()
     }
 
     @ViewBuilder
@@ -307,7 +300,6 @@ struct PlannedWorkoutDetailView: View {
         if let gel {
             GelSection(plan: gel)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .brandCard()
         }
     }
 
@@ -327,7 +319,6 @@ struct PlannedWorkoutDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .brandCard()
     }
 
     private func textCard(_ text: String) -> some View {
@@ -335,7 +326,6 @@ struct PlannedWorkoutDetailView: View {
             Text(text).font(.subheadline).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .brandCard()
     }
 
     private func comparisonCard(_ briefing: PlannedBriefing) -> some View {
@@ -354,10 +344,19 @@ struct PlannedWorkoutDetailView: View {
 
     private func color(_ tone: BriefingTone) -> Color {
         switch tone {
-        case .good: BrandColors.accentFill
-        case .info: BrandColors.fitness
-        case .warn: BrandColors.attention
-        case .bad: BrandColors.rest
+        case .good: BrandColors.accent
+        case .info: BrandColors.dim
+        case .warn: BrandColors.attentionText
+        case .bad: BrandColors.danger
+        }
+    }
+
+    private func mark(_ tone: BriefingTone) -> String {
+        switch tone {
+        case .good: C.goodMark
+        case .info: C.infoMark
+        case .warn: C.warnMark
+        case .bad: C.badMark
         }
     }
 
@@ -388,16 +387,7 @@ struct FlowTags: View {
 
     private var chips: some View {
         ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in
-            DSChip(text: tag.text, tone: tone(tag.tone))
-        }
-    }
-
-    private func tone(_ tone: BriefingTone) -> DSTone {
-        switch tone {
-        case .good: .accent
-        case .info: .fitness
-        case .warn: .attention
-        case .bad: .danger
+            DSChip(text: tag.text, tone: .neutral)
         }
     }
 }

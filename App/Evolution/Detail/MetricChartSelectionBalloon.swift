@@ -36,12 +36,12 @@ struct MetricChartSelectionBalloon: View {
         var text = Text("")
         if let loop {
             text = text + Text(G.loopName + " ").foregroundStyle(BrandColors.dim)
-                + Text(WorkoutListModel.clockText(loop)).foregroundStyle(BrandColors.accent)
+                + Text(WorkoutListModel.clockText(loop)).foregroundStyle(BrandColors.text)
         }
         if let garmin {
             if loop != nil { text = text + Text(G.separator).foregroundStyle(BrandColors.dim) }
             text = text + Text(G.name + " ").foregroundStyle(BrandColors.dim)
-                + Text(WorkoutListModel.clockText(garmin)).foregroundStyle(BrandColors.garmin)
+                + Text(WorkoutListModel.clockText(garmin)).foregroundStyle(BrandColors.dim)
         }
         return text
     }

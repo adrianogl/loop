@@ -10,7 +10,6 @@ enum CourseSaveConstants {
     static let fieldHeight: CGFloat = 44
     static let approachLineWidth: CGFloat = 3
     static let approachDash: [CGFloat] = [2, 6]
-    static let failedBorderOpacity = 0.35
 }
 
 extension UTType {

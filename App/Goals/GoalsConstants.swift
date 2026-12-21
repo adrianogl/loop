@@ -6,8 +6,6 @@ enum GoalsConstants {
     static let newGoal = "Nova meta"
     static let empty = "Nenhuma meta além do volume semanal"
     static let emptyTitle = "Nenhuma meta"
-    static let emptyText = "Cadastre um tempo numa distância ou um longão sem pausas para acompanhar nas análises."
-    static let emptySymbol = "target"
     static let footer = "As metas sincronizam entre os seus aparelhos e entram nas análises dos treinos."
     static let kindTitles: [GoalKind: String] = [.time: "Tempo numa distância", .continuousLong: "Longão sem pausas"]
     static let kindHints: [GoalKind: String] = [
@@ -57,7 +55,6 @@ enum GoalsConstants {
     static let weeklyTitle = "Volume semanal"
     static let weeklyNone = "sem meta"
     static let weeklyKmFormat = "%d km"
-    static let weeklyPerWeekFormat = "%d km por semana"
     static let weeklyFooter = "A meta semanal aparece no volume semanal e na semana de treino da Hoje."
     static let close = "Fechar"
     static let newGoalPlus = "+ Nova meta"
@@ -80,7 +77,6 @@ enum GoalsConstants {
     static let crossingUnreachable = "Na tendência atual, a meta não chega no horizonte de um ano."
     static let longCaptionFormat = "Maior trecho sem parar nos últimos longões, em km. A meta é %@ km a %@/km."
     static let longEmpty = "Ainda sem longões perto dessa distância."
-    static let barHeight: Double = 10
     static let runsHeight: Double = 64
     static let noDataHeightShare = 0.08
 }

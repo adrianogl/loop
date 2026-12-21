@@ -10,57 +10,49 @@ struct GarminRaceSuggestionsCard: View {
     let onKeep: (GarminRaceChange) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if !state.suggestions.isEmpty {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(state.suggestions.count == 1 ? C.suggestionTitleOne : String(format: C.suggestionTitleFormat, state.suggestions.count))
-                        .font(.headline)
-                        .foregroundStyle(BrandColors.text)
-                    Spacer()
-                    Text(C.source).font(.caption).foregroundStyle(BrandColors.dim)
-                }
-                ForEach(Array(state.suggestions.enumerated()), id: \.element.id) { index, event in
-                    if index > 0 { Divider().overlay(BrandColors.line) }
-                    suggestion(event)
-                }
+        if !state.suggestions.isEmpty {
+            DSLane(title: state.suggestions.count == 1 ? C.suggestionTitleOne : String(format: C.suggestionTitleFormat, state.suggestions.count)) {
+                DSChip(text: GarminComparisonConstants.name)
             }
-            if !state.changes.isEmpty {
-                if !state.suggestions.isEmpty { Divider().overlay(BrandColors.line) }
-                Text(C.changesTitle).font(.headline).foregroundStyle(BrandColors.text)
-                ForEach(state.changes) { item in changeRow(item) }
+            ForEach(state.suggestions) { event in
+                RaceDecisionLane(
+                    title: event.name, detail: [GarminRaceSuggestionBuilder.meta(event), event.courseId == nil ? C.noCourse : nil].compactMap { $0 }.joined(separator: C.separator),
+                    primary: C.add, onPrimary: { onAdd(event) }, secondary: C.ignore, onSecondary: { onIgnore(event) }
+                )
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
-    }
-
-    private func suggestion(_ event: GarminRaceEvent) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(event.name).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-            Text(GarminRaceSuggestionBuilder.meta(event)).font(.caption).foregroundStyle(BrandColors.dim)
-            if event.courseId == nil {
-                Text(C.noCourse).font(.caption).foregroundStyle(BrandColors.attentionText)
-            }
-            buttons(primary: C.add, { onAdd(event) }, secondary: C.ignore, { onIgnore(event) })
+        ForEach(state.changes) { change in
+            RaceDecisionLane(
+                title: change.raceName, detail: change.lines.joined(separator: C.separator),
+                primary: C.apply, onPrimary: { onApply(change) }, secondary: C.keep, onSecondary: { onKeep(change) }
+            )
         }
     }
+}
 
-    private func changeRow(_ change: GarminRaceChange) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(change.raceName).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-            ForEach(change.lines, id: \.self) { line in
-                Text(line).font(.caption).foregroundStyle(BrandColors.attentionText)
+struct RaceDecisionLane: View {
+    let title: String
+    let detail: String
+    let primary: String
+    let onPrimary: () -> Void
+    let secondary: String
+    let onSecondary: () -> Void
+
+    var body: some View {
+        DSLane(title: title, detail: detail) {
+            HStack(spacing: DSSpacing.s1) {
+                Button(primary, action: onPrimary)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(BrandColors.accent)
+                    .frame(minHeight: DSButtonConstants.height)
+                Text(RacesConstants.captionSeparator).foregroundStyle(BrandColors.dim)
+                Button(secondary, action: onSecondary)
+                    .font(.subheadline)
+                    .foregroundStyle(BrandColors.dim)
+                    .frame(minHeight: DSButtonConstants.height)
             }
-            buttons(primary: C.apply, { onApply(change) }, secondary: C.keep, { onKeep(change) })
+            .buttonStyle(.plain)
         }
-    }
-
-    private func buttons(primary: String, _ primaryAction: @escaping () -> Void, secondary: String, _ secondaryAction: @escaping () -> Void) -> some View {
-        HStack(spacing: 8) {
-            Button(primary, action: primaryAction)
-                .buttonStyle(.ds(.primary))
-            Button(secondary, action: secondaryAction)
-                .buttonStyle(.ds(.secondary))
-        }
+        .accessibilityElement(children: .contain)
     }
 }

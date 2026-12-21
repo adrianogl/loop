@@ -7,7 +7,6 @@ struct CompletedRaceView: View {
     let summary: CompletedRaceSummary
     let model: RaceListModel
     @State private var showsEditor = false
-    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showsPicker = false
     @State private var showsShare = false
     @State private var showsChat = false
@@ -18,27 +17,31 @@ struct CompletedRaceView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
                 header
-                section(RacesConstants.howItWentSection)
-                pair {
-                    resultCard
-                    if !summary.splits.isEmpty {
-                        splitsCard
-                    }
+                if summary.resultSeconds != nil {
+                    GoalBulletChart(
+                        today: summary.eveSeconds,
+                        raceDay: summary.resultSeconds,
+                        goal: summary.goalSeconds,
+                        todayLabel: RacesConstants.eveShort,
+                        raceDayLabel: RacesConstants.resultShort
+                    )
+                    .padding(.top, DSSpacing.s3)
+                }
+                activityLanes
+                if !summary.splits.isEmpty {
+                    splitsBlock
                 }
                 if summary.resultSeconds != nil, let comparison = RacePlanComparisonBuilder.build(splits: summary.splits, plan: plan) {
-                    section(RacePlanConstants.title)
-                    RacePlanCard(comparison: comparison, resultSeconds: summary.resultSeconds, eveSeconds: summary.eveSeconds) { showsPlanPicker = true }
-                }
-                section(RacesConstants.lessonTitle)
-                if summary.resultSeconds == nil {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(RacesConstants.lessonNoResult)
-                            .font(.footnote)
-                            .foregroundStyle(BrandColors.dim)
+                    DSSectionTitle(RacePlanConstants.title).padding(.top, DSLaneConstants.groupTop).padding(.bottom, DSSpacing.s2)
+                    VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                        RacePlanCard(comparison: comparison, resultSeconds: summary.resultSeconds, eveSeconds: summary.eveSeconds) { showsPlanPicker = true }
                     }
-                    .brandCard()
+                }
+                DSSectionTitle(RacesConstants.lessonTitle).padding(.top, DSLaneConstants.groupTop).padding(.bottom, DSSpacing.s2)
+                if summary.resultSeconds == nil {
+                    Text(RacesConstants.lessonNoResult).font(.subheadline).foregroundStyle(BrandColors.dim)
                 } else {
                     AnalysisCard(
                         columns: summary.lesson,
@@ -47,8 +50,11 @@ struct CompletedRaceView: View {
                         expectedTitle: RacesConstants.lessonNextTitle,
                         showsLabel: false
                     )
-                    AskIntelligenceButton(title: WorkoutChatConstants.askRace) { showsChat = true }
-                        .padding(.top, 8)
+                    Button(ShareStudioConstants.raceShareTitle) { showsShare = true }
+                        .buttonStyle(.ds(.primary))
+                        .padding(.top, DSSpacing.s5)
+                    AskIntelligenceLink(title: WorkoutChatConstants.askRace) { showsChat = true }
+                        .padding(.top, DSSpacing.s3)
                 }
             }
             .padding(.horizontal, BrandConstants.screenPadding)
@@ -57,12 +63,15 @@ struct CompletedRaceView: View {
         .background(BrandBackground())
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button(RacesConstants.editRace) { showsEditor = true }
-            }
-            if summary.resultSeconds != nil {
-                ToolbarItem(placement: .primaryAction) {
-                    Button { showsShare = true } label: { Label(ShareStudioConstants.raceShareTitle, systemImage: "square.and.arrow.up") }
+                Menu {
+                    Button(RacesConstants.editRace, systemImage: RacesConstants.editSymbol) { showsEditor = true }
+                    if summary.resultSeconds != nil {
+                        Button(ShareStudioConstants.raceShareTitle, systemImage: RacesConstants.shareSymbol) { showsShare = true }
+                    }
+                } label: {
+                    Image(systemName: RacesConstants.moreSymbol)
                 }
+                .accessibilityLabel(RacesConstants.moreLabel)
             }
         }
         .sheet(isPresented: $showsChat) {
@@ -97,93 +106,65 @@ struct CompletedRaceView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                DSCardLabel("\(String(format: RacesConstants.priorityFormat, summary.info.priority.rawValue)) · \(RacesText.dateText(summary.info.day))")
+        let sentence = RacesText.completedHeadline(summary)
+        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text(RacesText.completedCaption(summary.info))
+                .font(.caption).foregroundStyle(BrandColors.dim)
+            Text(summary.info.name)
+                .font(.headline).foregroundStyle(BrandColors.text)
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                Text(summary.resultSeconds.map(WorkoutFormat.clock) ?? DSTrackOvalConstants.placeholder)
+                    .font(BrandFonts.number(RacesConstants.heroNumberSize))
+                    .foregroundStyle(BrandColors.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(RacesConstants.numberScale)
                 if summary.isPR {
-                    DSChip(text: RacesConstants.prBadge, tone: .accent, style: .solid)
+                    DSChip(text: RacesConstants.record, tone: .record, style: .solid)
                 }
             }
-            Text(summary.info.name).font(.title2.weight(.bold)).foregroundStyle(BrandColors.text)
-            Text(RacesText.distanceText(summary.info.distance)).font(.caption).foregroundStyle(BrandColors.dim)
+            DSAnswerHeadline(primary: sentence.primary, secondary: sentence.secondary, size: DSAnswerHeadlineConstants.detailSize)
+            if summary.resultActivityId == nil {
+                Button(RacesConstants.chooseActivity) { showsPicker = true }
+                    .buttonStyle(.ds(.primary))
+                    .padding(.top, DSSpacing.s2)
+            }
         }
-    }
-
-    private var resultCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            DSCardLabel(RacesConstants.resultLabel)
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(summary.resultSeconds.map(WorkoutFormat.clock) ?? "—")
-                    .font(BrandFonts.number(TodayConstants.compactCountdownFontSize))
-                    .foregroundStyle(BrandColors.text)
-                Text(RacesText.distanceText(summary.info.distance)).foregroundStyle(BrandColors.dim)
-            }
-            if summary.resultSeconds != nil {
-                GoalBulletChart(
-                    today: summary.eveSeconds,
-                    raceDay: summary.resultSeconds,
-                    goal: summary.goalSeconds,
-                    todayLabel: RacesConstants.eveShort,
-                    raceDayLabel: RacesConstants.resultShort
-                )
-            }
-            let parts = [summary.resultVsGoalPhrase, summary.resultVsEvePhrase ?? summary.eveNote].compactMap { $0 }
-            if !parts.isEmpty {
-                Text(parts.joined(separator: " · ")).font(.footnote).foregroundStyle(BrandColors.text.opacity(0.85))
-            }
-            activityLink
-        }
-        .brandCard(fillsHeight: true)
     }
 
     @ViewBuilder
-    private var activityLink: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let activityId = summary.resultActivityId {
+    private var activityLanes: some View {
+        if let activityId = summary.resultActivityId {
+            DSLaneGroup(title: RacesConstants.activityTitle) {
                 if summary.resultIsSuggestion {
-                    Text(RacesConstants.suggestionNote).font(.caption).foregroundStyle(BrandColors.dim)
-                    HStack {
-                        actionButton(RacesConstants.useSuggestion) { model.linkResult(raceId: summary.info.id, activityId: activityId) }
-                        Spacer()
-                        actionButton(RacesConstants.chooseActivity) { showsPicker = true }
-                    }
+                    DSLane(title: RacesConstants.suggestionNote)
+                    laneAction(RacesConstants.useSuggestion) { model.linkResult(raceId: summary.info.id, activityId: activityId) }
+                    laneAction(RacesConstants.chooseActivity) { showsPicker = true }
                 } else {
-                    HStack(spacing: 16) {
-                        actionButton(RacesConstants.changeActivity) { showsPicker = true }
-                        actionButton(RacesConstants.unlinkActivity) { model.unlinkResult(raceId: summary.info.id) }
-                    }
-                    NavigationLink(value: activityId) { CardLinkFooter(title: CardLinkConstants.workout) }
+                    NavigationLink(value: activityId) { DSLaneLink(title: CardLinkConstants.workout) }
                         .buttonStyle(.cardLink)
+                    laneAction(RacesConstants.changeActivity) { showsPicker = true }
+                    laneAction(RacesConstants.unlinkActivity) { model.unlinkResult(raceId: summary.info.id) }
                 }
-            } else {
-                Text(RacesConstants.noActivity).font(.caption).foregroundStyle(BrandColors.dim)
-                actionButton(RacesConstants.chooseActivity) { showsPicker = true }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func section(_ title: String) -> some View {
-        DSSectionTitle(title).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
+    private func laneAction(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { DSLaneLink(title: title) }
+            .buttonStyle(.cardLink)
     }
 
-    private func actionButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(BrandColors.accent)
-    }
-
-    private var splitsCard: some View {
+    private var splitsBlock: some View {
         let average = summary.splits.map(\.pace).reduce(0, +) / Double(max(summary.splits.count, 1))
-        return VStack(alignment: .leading, spacing: 10) {
-            DSCardLabel(RacesConstants.splitsDivergingTitle)
+        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSSectionTitle(RacesConstants.splitsDivergingTitle).padding(.top, DSLaneConstants.groupTop)
             Chart(summary.splits) { split in
                 BarMark(
                     x: .value("Km", split.index + 1),
                     yStart: .value("Média", average),
                     yEnd: .value("Pace", split.pace)
                 )
-                .foregroundStyle(split.pace > average ? BrandColors.attention : BrandColors.accentFill)
+                .foregroundStyle(split.pace > average ? BrandColors.neutralBar : BrandColors.text)
                 .cornerRadius(2)
                 RuleMark(y: .value("Média", average))
                     .foregroundStyle(BrandColors.marker)
@@ -207,18 +188,7 @@ struct CompletedRaceView: View {
                 .font(.caption)
                 .foregroundStyle(BrandColors.dim)
         }
-        .brandCard(fillsHeight: true)
     }
-
-    @ViewBuilder
-    private func pair<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        if sizeClass == .regular {
-            ProportionalHStack(weights: RacesConstants.pairWeights, spacing: TodayConstants.rowSpacing) { content() }
-        } else {
-            VStack(alignment: .leading, spacing: TodayConstants.rowSpacing) { content() }
-        }
-    }
-
 }
 
 private struct ResultPickerSheet: View {
