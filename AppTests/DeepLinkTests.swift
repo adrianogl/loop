@@ -53,7 +53,8 @@ import Testing
     }
 
     @Test func planLinksFromMoreOpenThePlanTab() {
-        #expect(link(DeepLinkConstants.moreRun) == .trainer(.run))
+        #expect(link(DeepLinkConstants.moreRun) == .section(.trainer))
+        #expect(link(DeepLinkConstants.moreRun)?.trainerPath == [])
         #expect(link(DeepLinkConstants.moreStrength) == .trainer(.strengthPlan))
         #expect(link(DeepLinkConstants.moreCourses) == .trainer(.courses))
         #expect(link(DeepLinkConstants.moreHistory) == .trainer(.history))

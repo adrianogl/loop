@@ -34,7 +34,7 @@ struct PlanMoreMenu: View {
     var body: some View {
         Menu {
             if let plan = model.plan {
-                let summary = TrainerPlanSummary.run(plan, weekIndex: model.currentWeekIndex)
+                let summary = TrainerPlanSummary.run(plan)
                 if !model.cycleEnded {
                     item(C.editPlan, nil) { sheet = .editPlan }
                     item(C.days, summary.days) { sheet = .days }

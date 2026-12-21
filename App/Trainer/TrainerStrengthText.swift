@@ -70,8 +70,6 @@ enum TrainerStrengthText {
     static let noPlanNote = "Sem plano do treinador, os dias de corrida forte vêm dos treinos do Garmin (assessoria). Semana de recuperação e prova só entram com plano."
     static let weekTitle = "Força da semana"
     static let mfitDaysFormat = "%@ vêm do MFIT."
-    static let runPlanTitle = "Plano de corrida"
-    static let runPlanBody = "Sua corrida vem do Garmin. Crie um plano quando quiser que o treinador planeje a corrida também."
     static let createRunPlan = "Criar plano de corrida"
     static let suggestedLoadFormat = "%@ kg sugerida"
     static let baseFormat = "Base: %@, %@ kg em %@"

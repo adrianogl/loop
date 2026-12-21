@@ -19,7 +19,7 @@ enum DeepLink: Equatable {
         case (.trainer, DeepLinkConstants.dayPath) where parts.count > 1: self = .trainer(.day(parts[1]))
         case (.more, DeepLinkConstants.watchPath): self = .more(.watch)
         case (.more, DeepLinkConstants.aboutPath): self = .more(.about)
-        case (.more, DeepLinkConstants.runPath): self = .trainer(.run)
+        case (.more, DeepLinkConstants.runPath): self = .section(.trainer)
         case (.more, DeepLinkConstants.strengthPath): self = .trainer(.strengthPlan)
         case (.more, DeepLinkConstants.coursesPath): self = .trainer(.courses)
         case (.more, DeepLinkConstants.historyPath): self = .trainer(.history)

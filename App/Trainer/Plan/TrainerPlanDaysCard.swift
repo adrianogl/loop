@@ -2,51 +2,6 @@ import Insights
 import SwiftUI
 import LoopCore
 
-struct TrainerPlanDaysStrip: View {
-    let structure: [Int: TrainerDayKind]
-    let onChange: () -> Void
-
-    private typealias C = TrainerPlanScreenConstants
-    private typealias T = TrainerPlanScreenText
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: C.rowsTop) {
-            HStack(spacing: C.daySpacing) {
-                ForEach(WeekStart.current.isoWeekdays, id: \.self) { weekday in
-                    cell(weekday, kind: structure[weekday] ?? .off)
-                }
-            }
-            .padding(.top, C.rowsTop)
-            .accessibilityHidden(true)
-            HStack(alignment: .firstTextBaseline) {
-                Text(T.daysLegend).font(.caption).foregroundStyle(BrandColors.dim)
-                Spacer(minLength: DSSpacing.s2)
-                Button(T.changeDays, action: onChange)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(BrandColors.accent)
-                    .buttonStyle(.plain)
-                    .frame(minHeight: DSLaneConstants.minHeight)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func cell(_ weekday: Int, kind: TrainerDayKind) -> some View {
-        let shape = RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous)
-        let letter = Text(C.weekdayInitials[weekday - 1]).font(.footnote.weight(.bold))
-            .frame(maxWidth: .infinity, minHeight: C.dayCircle)
-        switch kind {
-        case .long:
-            letter.foregroundStyle(BrandColors.background).background(shape.dsStriped(BrandColors.intensityHard, stripe: BrandColors.intensityStripe))
-        case .off:
-            letter.foregroundStyle(BrandColors.dim)
-                .overlay(shape.stroke(BrandColors.dim, style: StrokeStyle(lineWidth: C.offLineWidth, dash: C.offDash)))
-        default:
-            letter.foregroundStyle(BrandColors.background).background(BrandColors.intensityHard, in: shape)
-        }
-    }
-}
-
 struct TrainerPlanDaysSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
