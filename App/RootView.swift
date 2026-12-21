@@ -120,7 +120,13 @@ struct RootView: View {
             List(AppSection.sidebarSections, selection: $sidebarSelection) { item in
                 Label(item.title, systemImage: item.systemImage)
                     .tag(item)
+                    .listRowBackground(
+                        RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous)
+                            .fill(item == sidebarSelection ? BrandColors.iconTile : Color.clear)
+                    )
             }
+            .scrollContentBackground(.hidden)
+            .background(BrandColors.background)
             .navigationTitle("")
             .safeAreaInset(edge: .top) {
                 HStack(alignment: .center, spacing: DSSpacing.s2) {

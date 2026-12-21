@@ -11,7 +11,7 @@ struct WorkoutPrescriptionCard: View {
         VStack(alignment: .leading, spacing: 12) {
             numbers
             if !workout.steps.isEmpty {
-                TrainerShapeChart(bars: TrainerText.shapeBars(workout.steps))
+                TrainerShapeChart(bars: TrainerText.shapeBars(workout.steps, in: workout))
                 TrainerStepList(rows: TrainerText.stepRows(workout), bands: bands)
             }
             if let rationale = prescription.rationale {

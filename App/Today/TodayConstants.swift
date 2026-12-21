@@ -4,8 +4,6 @@ import Foundation
 import Metrics
 
 enum TodayConstants {
-    static let planModerateLevel = 3
-    static let planHardLevel = 4
     static let appleBaselineTitle = "Primeiras semanas"
     static let appleBaselineText = "O HRV entra na prontidão depois de 14 noites com o Apple Watch. Até lá, a nota usa sono, FC de repouso e carga."
     static let logger = Logger(subsystem: "loop", category: "Today")

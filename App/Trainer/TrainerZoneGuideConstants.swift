@@ -27,7 +27,7 @@ enum TrainerZoneGuideConstants {
     static let tableTitle = "Alvo e seu"
     static let chartLegend = "faixa = alvo · linha = você · toque numa semana para ver"
     static let footnote = "Seu pace e sua FC: média das últimas 12 semanas."
-    static let bandOpacityNeutral = 0.35
+    static let bandOpacity = 0.3
     static let dimLineOpacity = 0.35
     static let bigNumberSize: CGFloat = 64
     static let modeOptions: [DSSegmentOption<TrainerZoneChartMode>] = [

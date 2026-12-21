@@ -8,7 +8,7 @@ struct ZonesBar: View {
             GeometryReader { proxy in
                 HStack(spacing: 2) {
                     ForEach(shares.filter { $0.share > 0 }, id: \.zone) { item in
-                        ZoneShadeBar(zone: item.zone)
+                        ZoneColorBar(zone: item.zone)
                             .frame(width: max(0, proxy.size.width * item.share - 2))
                     }
                 }
@@ -19,7 +19,7 @@ struct ZonesBar: View {
                 ForEach(shares, id: \.zone) { item in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 4) {
-                            ZoneShadeBar(zone: item.zone)
+                            ZoneColorBar(zone: item.zone)
                                 .frame(width: 6, height: 6)
                                 .clipShape(Circle())
                             Text("Z\(item.zone)")

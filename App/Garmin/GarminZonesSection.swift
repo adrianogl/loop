@@ -13,7 +13,7 @@ struct GarminZonesSection: View {
             DSLaneGroup(title: C.groupTitle(threshold)) {
                 ForEach(Array(model.ranges().enumerated()), id: \.element.name) { index, zone in
                     DSLane(title: zone.name) {
-                        ZoneShadeBar(zone: index + C.firstZone)
+                        ZoneColorBar(zone: index + C.firstZone)
                             .frame(width: C.swatchSize, height: C.swatchSize)
                             .clipShape(.rect(cornerRadius: C.swatchCorner))
                             .accessibilityHidden(true)

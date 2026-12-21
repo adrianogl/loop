@@ -140,7 +140,7 @@ struct LastRunCard: View {
             HStack(spacing: 2) {
                 ForEach(Array(shares.enumerated()), id: \.offset) { index, share in
                     if share > 0 {
-                        ZoneShadeBar(zone: index + 1).frame(width: max(proxy.size.width * share / total - 2, 1))
+                        ZoneColorBar(zone: index + 1).frame(width: max(proxy.size.width * share / total - 2, 1))
                     }
                 }
             }

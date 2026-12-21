@@ -62,6 +62,7 @@ struct TrainerWeekBoard: View {
                 .foregroundStyle(isToday ? BrandColors.accent : BrandColors.dim)
                 .frame(width: TrainerWeekBoardConstants.dayWidth, alignment: .leading)
             DSIntensityTick(intensity: row.workout.kind == .off ? nil : intensity(row))
+            typeDots(run: row.workout.kind != .off && row.hosted == nil, strength: !row.strength.isEmpty)
             T.title(row)
                 .font(.subheadline)
                 .lineLimit(2)
@@ -93,6 +94,7 @@ struct TrainerWeekBoard: View {
                 .font(.subheadline).foregroundStyle(BrandColors.dim)
                 .frame(width: TrainerWeekBoardConstants.dayWidth, alignment: .leading)
             DSIntensityTick(intensity: nil)
+            typeDots(run: !run.isStrength, strength: run.isStrength)
             Text(run.title).font(.subheadline).foregroundStyle(BrandColors.text).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let kilometers = run.kilometers {
@@ -108,6 +110,15 @@ struct TrainerWeekBoard: View {
         .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private func typeDots(run: Bool, strength: Bool) -> some View {
+        VStack(spacing: TrainerWeekBoardConstants.typeDotSpacing) {
+            if run { Circle().fill(BrandColors.fitness).frame(width: TrainerWeekBoardConstants.typeDot, height: TrainerWeekBoardConstants.typeDot) }
+            if strength { Circle().fill(BrandColors.strength).frame(width: TrainerWeekBoardConstants.typeDot, height: TrainerWeekBoardConstants.typeDot) }
+        }
+        .frame(width: TrainerWeekBoardConstants.typeDot)
+        .accessibilityHidden(true)
     }
 
     private func intensity(_ row: TrainerDayRow) -> TrainerIntensity? {

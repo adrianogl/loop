@@ -84,7 +84,19 @@ struct EvolutionSummaryView: View {
             DSLaneGroup(title: C.indicatorsTitle) {
                 ForEach(indicators) { indicator in
                     DSLane(title: indicator.name, detail: indicator.windowed ? C.windowed : nil) {
-                        valueWithDelta(indicator.todayText, change: indicator.shortDeltaText.map { ($0, indicator.trend) })
+                        HStack(alignment: .center, spacing: DSSpacing.s2) {
+                            if model.isStale {
+                                ProgressView().controlSize(.mini).tint(BrandColors.dim)
+                            }
+                            if indicator.today == nil {
+                                DSLaneValue(text: C.noIndicatorValue, color: BrandColors.dim, style: .text)
+                            } else {
+                                valueWithDelta(
+                                    indicator.todayText, change: indicator.shortDeltaText.map { ($0, indicator.trend) },
+                                    color: model.isStale ? BrandColors.dim : BrandColors.text
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -139,9 +151,9 @@ struct EvolutionSummaryView: View {
         }
     }
 
-    private func valueWithDelta(_ value: String, change: (text: String, trend: IndicatorTrend)?) -> some View {
+    private func valueWithDelta(_ value: String, change: (text: String, trend: IndicatorTrend)?, color: Color = BrandColors.text) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-            DSLaneValue(text: value)
+            DSLaneValue(text: value, color: color)
             if let change, let trend = change.trend.shown {
                 DSDelta(text: change.text, trend: trend)
             }

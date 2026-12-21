@@ -100,9 +100,9 @@ export const WEEKLY_EMAIL_TAGLINE = 'Treina. Analisa. Ajusta.'
 
 export const WEEKLY_EMAIL_ZONE_COLORS: Record<string, { background: string; text: string }> = {
   '1': { background: '#DAE6F6', text: '#295FA3' },
-  '2': { background: '#DAF6DE', text: '#1F7A2C' },
-  '3': { background: '#E8F1C8', text: '#566C12' },
-  '4': { background: '#FBEBC8', text: '#8A5A06' },
+  '2': { background: '#D9F1EC', text: '#0A6B60' },
+  '3': { background: '#F6EECF', text: '#7A5F00' },
+  '4': { background: '#FAE3D6', text: '#A3451A' },
   '5': { background: '#F6DADE', text: '#A3293B' },
 }
 export const WEEKLY_EMAIL_ZONE_NEUTRAL = { background: '#EAEBE6', text: '#5C636C' } as const

@@ -31,7 +31,7 @@ struct ShareTrackView: View {
                 segment.addLine(to: points[index])
                 context.stroke(segment, with: .color(colors[index]), style: stroke(lineWidth))
                 if striped[index] {
-                    context.stroke(segment, with: .color(BrandColors.intensityStripe), style: stripe(lineWidth))
+                    context.stroke(segment, with: .color(zonePalette.stripe), style: stripe(lineWidth))
                 }
             }
             let head = points[last]

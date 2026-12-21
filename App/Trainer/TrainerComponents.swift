@@ -51,8 +51,7 @@ struct TrainerShapeChart: View {
             let width = max(proxy.size.width - spacing - restBars * TrainerConstants.shapeRestWidth - turns * TrainerConstants.turnMarkWidth, 1)
             HStack(alignment: .bottom, spacing: TrainerConstants.shapeSpacing) {
                 ForEach(bars) { bar in
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(color(bar))
+                    shape(bar)
                         .frame(
                             width: bar.isRest ? TrainerConstants.shapeRestWidth : max(width * bar.meters / total, TrainerConstants.shapeMinimumWidth),
                             height: proxy.size.height * heightFraction(bar)
@@ -70,8 +69,18 @@ struct TrainerShapeChart: View {
         .frame(height: TrainerConstants.shapeHeight)
     }
 
+    @ViewBuilder
+    private func shape(_ bar: TrainerShapeBar) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 2)
+        if bar.course == nil, BrandColors.zoneStriped(bar.zone) {
+            shape.dsStriped(color(bar), stripe: BrandColors.zoneStripe)
+        } else {
+            shape.fill(color(bar))
+        }
+    }
+
     private func color(_ bar: TrainerShapeBar) -> Color {
-        guard let course = bar.course, !bar.isRest else { return TrainerConstants.color(for: bar.kind) }
+        guard let course = bar.course, !bar.isRest else { return bar.zone.map { BrandColors.zone($0) } ?? TrainerConstants.color(for: bar.kind) }
         return CourseConstants.color(for: course)
     }
 
@@ -119,7 +128,7 @@ struct TrainerStepList: View {
                 Text(row.title).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.text)
             } else {
                 RoundedRectangle(cornerRadius: 3)
-                    .fill(row.course.map(CourseConstants.color) ?? row.zone.map { BrandColors.zoneShade($0) } ?? TrainerConstants.color(for: row.kind))
+                    .fill(row.course.map(CourseConstants.color) ?? row.zone.map { BrandColors.zone($0) } ?? TrainerConstants.color(for: row.kind))
                     .frame(width: 10, height: 10)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.title).font(.footnote).foregroundStyle(BrandColors.text)
@@ -150,7 +159,7 @@ struct TrainerStepTimeList: View {
             ForEach(rows) { row in
                 HStack(spacing: DSSpacing.s2) {
                     RoundedRectangle(cornerRadius: TrainerConstants.stepTimeSquareCorner)
-                        .fill(row.zone.map { BrandColors.zoneShade($0) } ?? TrainerConstants.color(for: row.kind))
+                        .fill(row.zone.map { BrandColors.zone($0) } ?? TrainerConstants.color(for: row.kind))
                         .frame(width: TrainerConstants.stepTimeSquare, height: TrainerConstants.stepTimeSquare)
                     Text(row.title)
                         .font(.footnote)

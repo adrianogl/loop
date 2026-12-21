@@ -141,7 +141,7 @@ import WorkoutAnalysis
         for zone in 1...5 {
             #expect(ShareZonePalette.colors.color(zone) == BrandColors.zone(zone))
             #expect(ShareZonePalette.gray.color(zone) == BrandColors.zoneShade(zone))
-            #expect(!ShareZonePalette.colors.isStriped(zone))
+            #expect(ShareZonePalette.colors.isStriped(zone) == (zone == 5))
             #expect(ShareZonePalette.gray.isStriped(zone) == (zone == 5))
         }
     }

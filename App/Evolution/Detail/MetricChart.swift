@@ -4,6 +4,7 @@ import SwiftUI
 struct MetricChart: View {
     let data: MetricChartData
     let style: MetricChartStyle
+    var goal: Double?
     @State private var selectedDate: Date?
 
     private typealias G = GarminComparisonConstants
@@ -65,6 +66,24 @@ struct MetricChart: View {
                     .foregroundStyle(BrandColors.text.opacity(MetricDetailConstants.projectionOpacity))
                     .lineStyle(StrokeStyle(lineWidth: isFull ? 2 : 1.5, dash: MetricDetailConstants.projectionDash))
             }
+            if !isFull {
+                if let goal {
+                    RuleMark(y: .value("Meta", goal))
+                        .foregroundStyle(BrandColors.dim)
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: EvolutionConstants.featuredGoalDash))
+                        .annotation(position: .top, alignment: .leading, spacing: 2) {
+                            Text(EvolutionConstants.featuredGoalLabel).font(.caption2).foregroundStyle(BrandColors.dim)
+                        }
+                }
+                if let last = data.average.last {
+                    PointMark(x: .value("Dia", last.date), y: .value("Valor", last.value))
+                        .foregroundStyle(BrandColors.text)
+                        .symbolSize(EvolutionConstants.featuredTodayOutlineSize)
+                    PointMark(x: .value("Dia", last.date), y: .value("Valor", last.value))
+                        .foregroundStyle(BrandColors.accentFill)
+                        .symbolSize(EvolutionConstants.featuredTodaySize)
+                }
+            }
             if isFull {
                 RuleMark(x: .value("Hoje", data.todayDate)).foregroundStyle(BrandColors.accent)
                 ForEach(data.markers) { marker in
@@ -103,6 +122,11 @@ struct MetricChart: View {
                     AxisGridLine().foregroundStyle(BrandColors.line)
                     AxisValueLabel(format: .dateTime.month(.abbreviated).year(.twoDigits).locale(WorkoutConstants.locale))
                 }
+            } else {
+                AxisMarks(values: .stride(by: .month)) { _ in
+                    AxisValueLabel(format: .dateTime.month(.abbreviated).locale(WorkoutConstants.locale))
+                        .foregroundStyle(BrandColors.dim)
+                }
             }
         }
         .chartYAxis {
@@ -112,6 +136,15 @@ struct MetricChart: View {
                     AxisValueLabel {
                         if let number = value.as(Double.self) {
                             Text(EvolutionText.value(number, EvolutionConstants.metricFormats[data.kind]))
+                        }
+                    }
+                }
+            } else {
+                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
+                    AxisGridLine().foregroundStyle(BrandColors.line)
+                    AxisValueLabel {
+                        if let number = value.as(Double.self) {
+                            Text(EvolutionText.value(number, EvolutionConstants.metricFormats[data.kind])).foregroundStyle(BrandColors.dim)
                         }
                     }
                 }

@@ -52,7 +52,7 @@ struct WorkoutLane: View {
             if let score = row.score, score >= ScoreConstants.perfectScore {
                 ScoreInline(value: score)
             } else if let score = row.score {
-                Text("\(score)").font(BrandFonts.number(C.scoreSize)).foregroundStyle(BrandColors.text)
+                Text("\(score)").font(BrandFonts.number(C.scoreSize)).foregroundStyle(ScoreBadge.textColor(for: score))
             } else if row.scorePending {
                 ScoreLoadingInline()
             } else {

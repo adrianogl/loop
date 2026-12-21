@@ -63,10 +63,18 @@ enum BrandColors {
     ]
     static let zones = [
         Color(light: 0x2069C5, dark: 0x5C9DF0),
-        Color(light: 0x20C538, dark: 0x5CF071),
-        Color(light: 0x9CC421, dark: 0xC8F05A),
-        Color(light: 0xE0A21A, dark: 0xFFC24C),
+        Color(light: 0x0E8C7E, dark: 0x4CCFB0),
+        Color(light: 0xA27F00, dark: 0xE8C547),
+        Color(light: 0xD45A1E, dark: 0xFF8A4C),
         Color(light: 0xC52039, dark: 0xF05C72),
+    ]
+    static let zoneStripe = Color(light: 0xF3A3AF, dark: 0x7A2B38)
+    static let zoneLabels = [
+        Color(light: 0xFFFFFF, dark: 0x0D1014),
+        Color(light: 0x0D1014, dark: 0x0D1014),
+        Color(light: 0x0D1014, dark: 0x0D1014),
+        Color(light: 0x0D1014, dark: 0x0D1014),
+        Color(light: 0xFFFFFF, dark: 0x0D1014),
     ]
     static func zoneShade(_ number: Int?) -> Color {
         guard let number, zoneShades.indices.contains(number - 1) else { return neutralBar }
@@ -74,7 +82,12 @@ enum BrandColors {
     }
 
     static func zoneStriped(_ number: Int?) -> Bool {
-        (number ?? 0) >= zoneShades.count
+        (number ?? 0) >= zones.count
+    }
+
+    static func zoneLabel(_ number: Int?) -> Color {
+        guard let number, zoneLabels.indices.contains(number - 1) else { return text }
+        return zoneLabels[number - 1]
     }
 
     static func zone(_ number: Int?) -> Color {

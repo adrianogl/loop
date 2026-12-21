@@ -64,7 +64,7 @@ struct MoreView: View {
     private func entry<Label: View>(_ item: MoreItem, @ViewBuilder label: () -> Label) -> some View {
         if sizeClass == .regular {
             Button { selection = item } label: {
-                label().background(item == selection ? BrandColors.track : Color.clear, in: .rect(cornerRadius: DSRadius.small))
+                label().background(item == selection ? BrandColors.iconTile : Color.clear, in: .rect(cornerRadius: DSRadius.small))
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(item == selection ? .isSelected : [])
