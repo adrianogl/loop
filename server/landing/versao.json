@@ -1,13 +1,25 @@
 {
-  "versao": "1.115.0",
-  "build": 181,
-  "versao_app": "1.115.0",
+  "versao": "1.116.0",
+  "build": 182,
+  "versao_app": "1.116.0",
   "notas": [
-    "Entrada, confirmações e avisos na direção pista",
-    "Conta e ajustes na direção pista",
-    "Evolução e provas na direção pista"
+    "Leva todas as telas para a direção pista"
   ],
   "historico": [
+    {
+      "versao": "1.116.0",
+      "notas": [
+        "Leva todas as telas para a direção pista"
+      ],
+      "novidades": [
+        {
+          "titulo": "Todas as telas no mesmo padrão",
+          "detalhe": "As telas que faltavam seguem a nova linha, com o mesmo jeito de mostrar estado em todo o app. No Compartilhar, você escolhe se as zonas saem coloridas ou em cinza.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.115.0",
       "notas": [
@@ -151,37 +163,13 @@
         }
       ],
       "data": "2026-12-19"
-    },
-    {
-      "versao": "1.108.0",
-      "notas": [
-        "Separa a dificuldade em intensidade e carga"
-      ],
-      "novidades": [
-        {
-          "titulo": "Intensidade e carga",
-          "detalhe": "Cada treino e a semana mostram a intensidade (leve, moderado ou forte) e a carga de 1 a 10 em escala fixa, e o gráfico da semana usa a altura para a carga e a cor para a intensidade.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-19"
     }
   ],
   "novidades": [
     {
-      "titulo": "Entrada e confirmações novas",
-      "detalhe": "O login e o cadastro ficaram mais limpos, e excluir treino ou marcar semana leve mostra o que muda e dá 6 segundos para desfazer.",
+      "titulo": "Todas as telas no mesmo padrão",
+      "detalhe": "As telas que faltavam seguem a nova linha, com o mesmo jeito de mostrar estado em todo o app. No Compartilhar, você escolhe se as zonas saem coloridas ou em cinza.",
       "onde": "hoje"
-    },
-    {
-      "titulo": "Mais e ajustes de cara nova",
-      "detalhe": "Conta, conexões, relógio, avisos, aparência e percursos ficaram mais limpos, com o estado de cada conexão à vista e as ações raras no menu ⋯.",
-      "onde": "mais"
-    },
-    {
-      "titulo": "Evolução e provas mais diretas",
-      "detalhe": "A Evolução abre com a resposta e segue em raias: meta, previsões, indicadores e as últimas provas. Próxima prova, prova concluída e o detalhe do treino deixam de usar cor por categoria e mostram o estado com ícone.",
-      "onde": "evolucao"
     }
   ],
   "loop": {
