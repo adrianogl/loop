@@ -1,11 +1,39 @@
 {
-  "versao": "1.114.0",
-  "build": 180,
-  "versao_app": "1.114.0",
+  "versao": "1.115.0",
+  "build": 181,
+  "versao_app": "1.115.0",
   "notas": [
-    "Plano e força na direção pista"
+    "Entrada, confirmações e avisos na direção pista",
+    "Conta e ajustes na direção pista",
+    "Evolução e provas na direção pista"
   ],
   "historico": [
+    {
+      "versao": "1.115.0",
+      "notas": [
+        "Entrada, confirmações e avisos na direção pista",
+        "Conta e ajustes na direção pista",
+        "Evolução e provas na direção pista"
+      ],
+      "novidades": [
+        {
+          "titulo": "Entrada e confirmações novas",
+          "detalhe": "O login e o cadastro ficaram mais limpos, e excluir treino ou marcar semana leve mostra o que muda e dá 6 segundos para desfazer.",
+          "onde": "hoje"
+        },
+        {
+          "titulo": "Mais e ajustes de cara nova",
+          "detalhe": "Conta, conexões, relógio, avisos, aparência e percursos ficaram mais limpos, com o estado de cada conexão à vista e as ações raras no menu ⋯.",
+          "onde": "mais"
+        },
+        {
+          "titulo": "Evolução e provas mais diretas",
+          "detalhe": "A Evolução abre com a resposta e segue em raias: meta, previsões, indicadores e as últimas provas. Próxima prova, prova concluída e o detalhe do treino deixam de usar cor por categoria e mostram o estado com ícone.",
+          "onde": "evolucao"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.114.0",
       "notas": [
@@ -137,27 +165,23 @@
         }
       ],
       "data": "2026-12-19"
-    },
-    {
-      "versao": "1.107.0",
-      "notas": [
-        "Adiciona nota de dificuldade do treino e da semana"
-      ],
-      "novidades": [
-        {
-          "titulo": "Nota de dificuldade",
-          "detalhe": "Cada treino mostra quanto deve pesar antes e quanto custou depois, de 1 a 10, e a semana ganha a própria nota com um gráfico por dia.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-19"
     }
   ],
   "novidades": [
     {
-      "titulo": "Plano e Força de cara nova",
-      "detalhe": "O plano, o dia do treino e as telas de força seguem o mesmo visual do Hoje: uma frase no topo e raias no lugar de cartões.",
-      "onde": "treinos"
+      "titulo": "Entrada e confirmações novas",
+      "detalhe": "O login e o cadastro ficaram mais limpos, e excluir treino ou marcar semana leve mostra o que muda e dá 6 segundos para desfazer.",
+      "onde": "hoje"
+    },
+    {
+      "titulo": "Mais e ajustes de cara nova",
+      "detalhe": "Conta, conexões, relógio, avisos, aparência e percursos ficaram mais limpos, com o estado de cada conexão à vista e as ações raras no menu ⋯.",
+      "onde": "mais"
+    },
+    {
+      "titulo": "Evolução e provas mais diretas",
+      "detalhe": "A Evolução abre com a resposta e segue em raias: meta, previsões, indicadores e as últimas provas. Próxima prova, prova concluída e o detalhe do treino deixam de usar cor por categoria e mostram o estado com ícone.",
+      "onde": "evolucao"
     }
   ],
   "loop": {
