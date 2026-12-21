@@ -6,14 +6,12 @@ enum TrainerAdjustText {
     static let title = "Ajustar plano"
     static let close = "Fechar"
     static let dayStripLabel = "Qual dia?"
-    static let actionsLabel = "O que você quer fazer?"
     static let otherLabel = "Outra coisa?"
     static let placeholder = "Escreva o que mudou ou pergunte ao treinador"
     static let today = "hoje"
     static let done = "feito"
     static let ask = "Perguntar"
     static let requestChange = "Pedir mudança"
-    static let fieldNote = "Perguntar abre a conversa com o treinador, com ou sem texto. Pedir mudança monta a proposta com o antes × depois."
     static let weekButton = "Ajustar plano"
     static let weekHint = "Trocar dia, adiar longão, semana leve, dor, pouco tempo ou perguntar"
     static let dayButton = "Ajustar este dia"
@@ -37,8 +35,27 @@ enum TrainerAdjustText {
     static let recloseButton = "Refazer fechamento"
     static let noReclose = "O fechamento refeito não muda nenhum treino."
     static let chooseDays = "Escolha o que entra em cada dia."
+    static let chooseHint = "escolha o que entra"
+    static let seeProposal = "Ver proposta"
+    static let arrow = " → "
+    static let staysSuffix = " fica"
+    static let warningMark = "! "
+    static let selectedDayFormat = "%@ · %@"
     static let acceptDay = "Aceitar"
-    static let keepDay = "Manter o atual"
+    static let keepDay = "Manter"
+
+    static func selectedDay(_ cell: TrainerAdjustDayCell) -> String {
+        let weekday = TrainerText.weekdayShort(cell.day)
+        let name = weekday.prefix(1).uppercased() + weekday.dropFirst()
+        let detail = [cell.title, cell.detail].filter { !$0.isEmpty }.joined(separator: " ")
+        return String(format: selectedDayFormat, String(name), detail)
+    }
+
+    static func headline(_ summary: String) -> (primary: String, secondary: String?) {
+        guard let end = summary.range(of: ". ") else { return (summary, nil) }
+        let rest = String(summary[end.upperBound...]).trimmingCharacters(in: .whitespaces)
+        return (String(summary[..<end.lowerBound]) + ".", rest.isEmpty ? nil : rest)
+    }
 
     static func applyCount(_ accepted: Int, of total: Int) -> String {
         "Aplicar \(accepted) de \(total)"
@@ -66,23 +83,19 @@ enum TrainerAdjustText {
 
     static func groupTitle(_ group: TrainerAdjustGroup) -> String {
         switch group {
-        case .days: "Mudar dias"
-        case .load: "Ajustar a carga"
-        case .plan: "Mudar o plano"
+        case .days: "Dias"
+        case .load: "Carga"
+        case .plan: "Plano"
         }
     }
 
-    static func chipDetail(_ chip: TrainerAdjustChip, workout: TrainerWorkout?) -> String {
+    static func chipDetail(_ chip: TrainerAdjustChip, workout: TrainerWorkout?) -> String? {
         switch chip {
-        case .postponeWorkout: workout.map { "\(TrainerText.dayName($0)) vai para um dia livre" } ?? "O treino vai para um dia livre"
-        case .swapDay: "Troca com outro treino da semana"
-        case .postponeLong: "Passa para outro dia da semana"
-        case .reorderWeek: "Muda os treinos de dia na semana"
-        case .pain: "Alivia corrida e força"
-        case .littleTime: "Encurta o treino do dia"
-        case .lighterWeek: "Menos volume nesta semana"
-        case .paces: "Ritmos de cada zona"
-        case .goal: "Data, distância e tempo-alvo"
+        case .postponeWorkout: "para um dia livre"
+        case .swapDay: "com outro treino"
+        case .pain: "alivia corrida e força"
+        case .littleTime: "encurta o treino"
+        case .postponeLong, .reorderWeek, .lighterWeek, .paces, .goal: nil
         }
     }
 
@@ -176,6 +189,10 @@ enum TrainerAdjustText {
 
     static func movedTo(_ move: TrainerWorkoutMove) -> String {
         "Adiado para \(weekdayName(move.to))"
+    }
+
+    static func longMovedCaption(_ postpone: TrainerLongPostpone) -> String {
+        "Longão de \(weekdayName(postpone.from)) foi para \(weekdayName(postpone.to))"
     }
 
     static func restoreButton(_ postpone: TrainerLongPostpone) -> String {

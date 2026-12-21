@@ -1,0 +1,78 @@
+import Foundation
+import Insights
+import LoopCore
+import WorkoutAnalysis
+
+enum TrainerPlanPageText {
+    private typealias C = TrainerPlanPageConstants
+
+    static let sentenceJoiner = ". "
+    static let todayTitle = "Hoje"
+    static let nextTitle = "Próximo"
+    static let allWeeks = "Todas as semanas"
+    static let changesLane = "O que mudou no plano"
+    static let volumeDone = "Volume feito"
+    static let suggestion = "Próximo ciclo"
+    static let thisWeek = "Esta semana"
+    static let noRunInPlan = "Sem corrida no plano"
+    static let dash = "–"
+    static let noPlanHeadline = "Sem plano de corrida."
+    static let noPlanSecondary = "A força da semana continua aqui."
+    static let doneHint = "Os treinos feitos estão em Feitos."
+    static let weeksTitle = "Semanas"
+    static let thresholdOnTrack = "▲ no ritmo"
+    static let goalLane = "Objetivo"
+    static let weekNotFound = "Esta semana não está mais no plano."
+
+    static func capitalized(_ text: String) -> String {
+        text.prefix(1).uppercased() + text.dropFirst()
+    }
+
+    static func warning(_ text: String) -> String {
+        C.warningMark + text
+    }
+
+    static func goalHeadline(_ target: TrainerTarget) -> String {
+        TrainerText.targetTitle(target) + C.period
+    }
+
+    static func weeksLeft(_ weeks: Int) -> String {
+        weeks == 1 ? C.oneWeekLeft : String(format: C.weeksLeftFormat, weeks)
+    }
+
+    static func thresholdLine(current: Double, needed: Double) -> String {
+        String(format: C.thresholdLineFormat, WorkoutFormat.clock(current), WorkoutFormat.clock(needed))
+    }
+
+    static func thresholdGap(current: Double, needed: Double) -> String? {
+        let gap = Int(current.rounded()) - Int(needed.rounded())
+        return gap > 0 ? String(format: C.thresholdGapFormat, gap) : nil
+    }
+
+    static func version(_ version: TrainerVersion) -> String {
+        String(format: C.versionFormat, version.number, TrainerText.dayMonth(version.createdAt))
+    }
+
+    static func endedCaption(weeks: Int) -> String {
+        String(format: C.endedFormat, weeks)
+    }
+
+    static func endedSecondary(_ review: TrainerCycleReview, goalMeters: Double?) -> String? {
+        guard let value = TrainerCycleText.resultValue(review, goalMeters: goalMeters) else { return nil }
+        let caption = TrainerCycleText.resultCaption(review, goalMeters: goalMeters)
+        return [value, caption].compactMap { $0 }.joined(separator: C.captionJoiner) + C.period
+    }
+
+    static func strengthSessions(_ count: Int) -> String {
+        String(format: C.strengthSessionsFormat, count)
+    }
+
+    static func strengthWeekTitle(_ today: Day) -> String {
+        let start = today.weekStart
+        return C.strengthPrefix + TrainerText.weekTitle(index: nil, start: start).replacingOccurrences(of: C.weekOfPrefix, with: "")
+    }
+
+    static func weekCellTitle(_ cell: TrainerWeekCell) -> String {
+        cell.start.map { TrainerText.weekTitle(index: nil, start: $0).replacingOccurrences(of: C.weekOfPrefix, with: "") } ?? cell.title
+    }
+}

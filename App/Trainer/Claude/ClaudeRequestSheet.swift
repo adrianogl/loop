@@ -19,42 +19,42 @@ struct ClaudeRequestSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    section(ClaudeText.periodLabel, first: true)
-                    if let plan = app.trainer.claudeBuildingPlan {
-                        Text(ClaudeText.planPeriodLine(plan, first: app.trainer.claudePeriod(period, race: race).first))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(BrandColors.text)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .brandCard()
-                    } else {
-                        Picker(ClaudeText.periodLabel, selection: $period) {
-                            ForEach(ClaudeRequestPeriod.allCases) { Text(ClaudeText.periodName($0, race: race?.name)).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
+                VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                    if copied {
+                        DSAnswerHeadline(primary: ClaudeText.copiedShort, secondary: ClaudeText.copiedNext)
                     }
-                    VStack(alignment: .leading, spacing: 6) {
-                        DSCardLabel(ClaudeText.includesTitle)
+                    DSLaneGroup(first: true) {
+                        if let plan = app.trainer.claudeBuildingPlan {
+                            DSLane(title: ClaudeText.periodLabel, value: ClaudeText.periodName(period, race: race?.name), style: .text)
+                            DSLane(title: ClaudeText.strengthPlanLane, value: ClaudeText.planRange(plan), style: .text)
+                        } else {
+                            DSLane(title: ClaudeText.periodLabel) {
+                                Menu {
+                                    Picker(ClaudeText.periodLabel, selection: $period) {
+                                        ForEach(ClaudeRequestPeriod.allCases) { Text(ClaudeText.periodName($0, race: race?.name)).tag($0) }
+                                    }
+                                } label: {
+                                    Text(ClaudeText.periodName(period, race: race?.name) + ClaudeText.menuMark)
+                                        .font(.subheadline).foregroundStyle(BrandColors.text)
+                                }
+                            }
+                        }
+                    }
+                    DSLaneGroup(title: ClaudeText.includesTitle) {
                         ForEach(ClaudeText.includes, id: \.self) { line in
-                            Label(line, systemImage: "checkmark").font(.footnote).foregroundStyle(BrandColors.text)
+                            DSLane(title: line)
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .brandCard()
-                    section(ClaudeText.extraLabel)
+                    DSSectionTitle(ClaudeText.extraLabel).padding(.top, DSSpacing.s3)
                     TextField(ClaudeText.extraPlaceholder, text: $extra, axis: .vertical)
                         .lineLimit(2...4)
-                        .padding(10)
+                        .padding(DSSpacing.s3)
                         .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
-                        .brandCard()
-                    Button(ClaudeText.copy) {
+                    Button(copied ? ClaudeText.copyAgain : ClaudeText.copy) {
                         UIPasteboard.general.string = ClaudeContextBuilder.text(app.trainer.claudeContextInput(period, race: race), extra: extra)
                         copied = true
                     }
-                    .buttonStyle(.ds(.primary))
-                    if copied {
-                        Text(ClaudeText.copied).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.accent)
-                    }
+                    .buttonStyle(.ds(copied ? .secondary : .primary))
                 }
                 .padding(.horizontal, BrandConstants.screenPadding)
                 .padding(.top, 8)
@@ -67,11 +67,5 @@ struct ClaudeRequestSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(ClaudeText.close) { dismiss() } }
             }
         }
-    }
-
-    private func section(_ title: String, first: Bool = false) -> some View {
-        DSSectionTitle(title)
-            .padding(.top, first ? 4 : DSSpacing.sectionTop - 12)
-            .padding(.bottom, DSSpacing.sectionBottom - 12)
     }
 }

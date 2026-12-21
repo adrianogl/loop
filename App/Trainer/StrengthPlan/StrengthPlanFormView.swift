@@ -90,138 +90,139 @@ struct StrengthPlanFormContent: View {
     let onEnd: () -> Void
     @State private var pickingStart = false
     @State private var pickingUntil = false
+    @State private var showsObjectives = false
 
     private typealias C = StrengthPlanUIConstants
+    private typealias T = StrengthPlanText
 
     var body: some View {
         VStack(alignment: .leading, spacing: C.spacing) {
-            section(StrengthPlanText.objectiveTitle, first: true)
-            objectiveCard
-            section(StrengthPlanText.daysTitle)
-            daysCard
+            objectiveGroup
+            daysGroup
+            validityGroup
+            DSLaneGroup(title: T.builderTitle) {
+                DSSegmentBar(options: C.builderOrder.map { DSSegmentOption(value: $0, title: T.builderName($0)) }, selection: $draft.builder, neutral: true)
+                    .padding(.vertical, DSSpacing.s2)
+                Text(T.builderHint).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+            }
             if draft.sessions.contains(where: { $0.place == .home }) {
-                section(StrengthPlanText.homeEquipmentTitle)
                 StrengthHomeEquipmentCard()
             }
-            section(StrengthPlanText.validityTitle)
-            validityCard
-            section(StrengthPlanText.builderTitle)
-            builderCard
-            Button(draft.isNew ? StrengthPlanText.create : StrengthPlanText.save, action: onSubmit)
+            if let plan = StrengthPlanDraftLogic.plan(draft) {
+                Text(T.summarySentence(end: plan.end, planned: plan.plannedCount())).font(.subheadline).foregroundStyle(BrandColors.dim)
+                    .padding(.top, DSSpacing.s3)
+            }
+            Button(draft.isNew ? T.createPlan : T.save, action: onSubmit)
                 .buttonStyle(.ds(.primary))
                 .disabled(StrengthPlanDraftLogic.plan(draft) == nil)
                 .padding(.top, DSSpacing.s1)
-            if !draft.isNew { endSection }
-        }
-    }
-
-    private var objectiveCard: some View {
-        VStack(alignment: .leading, spacing: C.spacing) {
-            StrengthPlanOptionList(
-                options: C.objectiveOrder, selection: $draft.objective, name: StrengthPlanText.objectiveName, detail: StrengthPlanText.objectiveHint
-            )
-        }
-        .brandCard()
-    }
-
-    private var daysCard: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if draft.sessions.isEmpty {
-                Text(StrengthPlanText.noDays).font(.footnote).foregroundStyle(BrandColors.dim).padding(.bottom, DSSpacing.s2)
+            if !draft.isNew {
+                Button(T.endPlan, role: .destructive) { confirmingEnd = true }
+                    .buttonStyle(.ds(.destructive))
+                    .frame(maxWidth: .infinity)
             }
-            ForEach(Array(draft.sessions.enumerated()), id: \.element.id) { index, session in
-                if index > 0 { divider }
-                Button { onEditSession(session) } label: { row(session) }
-                    .buttonStyle(.plain)
+        }
+        .alert(T.endConfirmTitle, isPresented: $confirmingEnd) {
+            Button(T.endKeep, role: .cancel) {}
+            Button(T.endConfirm, role: .destructive, action: onEnd)
+        } message: {
+            Text(T.endConfirmBody)
+        }
+    }
+
+    private var objectiveGroup: some View {
+        DSLaneGroup(title: T.objectiveTitle, first: true) {
+            ForEach(showsObjectives ? C.objectiveOrder : [draft.objective], id: \.self) { option in
+                let selected = option == draft.objective
+                Button {
+                    draft.objective = option
+                    withAnimation(.snappy) { showsObjectives = false }
+                } label: {
+                    DSLane(title: T.objectiveName(option), detail: T.objectiveHint(option)) {
+                        if selected { Text(C.selectedMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text) }
+                    }
+                    .fontWeight(selected ? .bold : .regular)
+                }
+                .buttonStyle(.cardLink)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+            if !showsObjectives {
+                Button { withAnimation(.snappy) { showsObjectives = true } } label: {
+                    DSLane(title: C.objectiveOrder.filter { $0 != draft.objective }.map(T.objectiveName).joined(separator: T.listSeparator), dimmed: true, showsChevron: true)
+                }
+                .buttonStyle(.cardLink)
+            }
+        }
+    }
+
+    private var daysGroup: some View {
+        DSLaneGroup(title: T.daysTitle) {
+            if draft.sessions.isEmpty {
+                Text(T.warningMark + T.noDays).font(.footnote).foregroundStyle(BrandColors.attentionText)
+                    .padding(.vertical, DSSpacing.s2)
+            }
+            ForEach(draft.sessions) { session in
+                Button { onEditSession(session) } label: {
+                    HStack(spacing: DSLaneConstants.spacing) {
+                        Text(T.dayShort(session.weekday)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
+                            .frame(width: C.dayColumnWidth, alignment: .leading)
+                        Text(T.sessionLine(session)).font(.subheadline).foregroundStyle(BrandColors.text)
+                        Spacer(minLength: DSSpacing.s2)
+                        Text(T.minutes(session.minutes)).font(.subheadline.monospacedDigit()).foregroundStyle(BrandColors.dim)
+                        CardLinkChevron()
+                    }
+                    .frame(minHeight: C.rowMinHeight)
+                    .padding(.vertical, DSSpacing.s1)
+                    .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.cardLink)
             }
             if StrengthPlanDraftLogic.nextFreeWeekday(draft.sessions) != nil {
-                divider
-                Button(action: onAddDay) {
-                    Text(StrengthPlanText.addDay).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                        .frame(maxWidth: .infinity, minHeight: C.rowMinHeight, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                Button(T.addDay, action: onAddDay).buttonStyle(.ds(.text))
             }
         }
-        .brandCard()
     }
 
-    private var divider: some View {
-        Rectangle().fill(BrandColors.line).frame(height: 1)
-    }
-
-    private func row(_ session: TrainerStrengthSession) -> some View {
-        HStack(spacing: C.spacing) {
-            Text(StrengthPlanText.dayShort(session.weekday))
-                .font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.strength)
-                .frame(width: C.dayColumnWidth, alignment: .leading)
-            Text(StrengthPlanText.sessionLine(session)).font(.subheadline).foregroundStyle(BrandColors.text)
-            Spacer(minLength: DSSpacing.s2)
-            Text(StrengthPlanText.minutes(session.minutes)).font(.footnote).foregroundStyle(BrandColors.dim)
-        }
-        .frame(minHeight: C.rowMinHeight)
-        .contentShape(Rectangle())
-    }
-
-    private var validityCard: some View {
-        VStack(alignment: .leading, spacing: C.spacing) {
+    private var validityGroup: some View {
+        DSLaneGroup(title: T.validityTitle) {
             StrengthPlanSegmented(
-                options: C.validityOrder, selection: $draft.mode, name: StrengthPlanText.validityName,
+                options: C.validityOrder, selection: $draft.mode, name: T.validityName,
                 isEnabled: { $0 != .untilRace || draft.race != nil }
             )
+            .padding(.vertical, DSSpacing.s2)
             switch draft.mode {
             case .weeks:
-                StrengthPlanField(label: StrengthPlanText.durationLabel) { weeksStepper }
+                DSStepperLane(
+                    title: T.durationLabel, value: T.weeks(draft.weeks),
+                    canDecrement: draft.weeks > C.weeksRange.lowerBound, canIncrement: draft.weeks < C.weeksRange.upperBound,
+                    onDecrement: { draft.weeks -= 1 }, onIncrement: { draft.weeks += 1 }
+                )
             case .untilDate:
-                dateField(StrengthPlanText.untilLabel, day: draft.untilDate, expanded: $pickingUntil)
+                dateLane(T.untilLabel, day: draft.untilDate, expanded: $pickingUntil)
                 if pickingUntil {
                     picker(selection: $draft.untilDate, from: draft.start)
                 }
             case .untilRace:
-                StrengthPlanField(label: StrengthPlanText.raceLabel) {
-                    Text(draft.race.map(StrengthPlanText.raceValue) ?? "").font(.subheadline).foregroundStyle(BrandColors.dim)
-                }
+                DSLane(title: T.raceLabel, detail: nil, value: draft.race.map(T.raceValue) ?? T.noRace, style: .text)
             }
-            dateField(StrengthPlanText.startLabel, day: draft.start, expanded: $pickingStart)
+            dateLane(T.startLabel, day: draft.start, expanded: $pickingStart)
             if pickingStart {
                 picker(selection: startBinding, from: min(today, draft.start))
             }
-            if let plan = StrengthPlanDraftLogic.plan(draft) {
-                Text(StrengthPlanText.summary(end: plan.end, planned: plan.plannedCount())).font(.footnote).foregroundStyle(BrandColors.dim)
+            if let plan = StrengthPlanDraftLogic.plan(draft), draft.mode != .untilDate {
+                DSLane(title: T.endLabel, value: T.weekdayDate(plan.end), style: .text)
             }
         }
-        .brandCard()
     }
 
-    private var weeksStepper: some View {
-        HStack(spacing: 0) {
-            stepButton(C.stepperSymbolMinus, enabled: draft.weeks > C.weeksRange.lowerBound) { draft.weeks -= 1 }
-            Text(StrengthPlanText.weeks(draft.weeks)).font(.subheadline).foregroundStyle(BrandColors.dim).monospacedDigit()
-            stepButton(C.stepperSymbolPlus, enabled: draft.weeks < C.weeksRange.upperBound) { draft.weeks += 1 }
-        }
-    }
-
-    private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol).font(.caption.weight(.bold)).foregroundStyle(BrandColors.text)
-                .frame(width: C.segmentHeight, height: C.segmentHeight)
-                .background(BrandColors.track, in: Circle())
-                .frame(width: C.hitSize, height: C.hitSize)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
-        .opacity(enabled ? 1 : DSButtonConstants.disabledOpacity)
-    }
-
-    private func dateField(_ label: String, day: Day, expanded: Binding<Bool>) -> some View {
+    private func dateLane(_ label: String, day: Day, expanded: Binding<Bool>) -> some View {
         Button { expanded.wrappedValue.toggle() } label: {
-            StrengthPlanField(label: label) {
-                Text(StrengthPlanText.weekdayDate(day)).font(.subheadline).foregroundStyle(expanded.wrappedValue ? BrandColors.accent : BrandColors.dim)
+            DSLane(title: label) {
+                Text(T.weekdayDate(day)).font(.subheadline).foregroundStyle(expanded.wrappedValue ? BrandColors.accent : BrandColors.text)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardLink)
     }
 
     private var startBinding: Binding<Day> {
@@ -244,35 +245,5 @@ struct StrengthPlanFormContent: View {
         .datePickerStyle(.graphical)
         .tint(BrandColors.accent)
         .labelsHidden()
-    }
-
-    private var builderCard: some View {
-        VStack(alignment: .leading, spacing: C.spacing) {
-            StrengthPlanSegmented(options: C.builderOrder, selection: $draft.builder, name: StrengthPlanText.builderName)
-            Text(StrengthPlanText.builderHint).font(.footnote).foregroundStyle(BrandColors.dim)
-        }
-        .brandCard()
-    }
-
-    @ViewBuilder
-    private var endSection: some View {
-        if confirmingEnd {
-            DSNotice(tone: .error, title: StrengthPlanText.endConfirmTitle, text: StrengthPlanText.endConfirmBody) {
-                HStack(spacing: DSSpacing.s4) {
-                    Button(StrengthPlanText.endConfirm, role: .destructive, action: onEnd).buttonStyle(.ds(.destructive))
-                    Button(StrengthPlanText.endKeep) { confirmingEnd = false }.buttonStyle(.ds(.text))
-                }
-            }
-        } else {
-            Button(StrengthPlanText.endPlan, role: .destructive) { confirmingEnd = true }
-                .buttonStyle(.ds(.destructive))
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    private func section(_ title: String, first: Bool = false) -> some View {
-        DSSectionTitle(title)
-            .padding(.top, first ? DSSpacing.s1 : DSSpacing.sectionTop - C.spacing)
-            .padding(.bottom, DSSpacing.sectionBottom - C.spacing)
     }
 }

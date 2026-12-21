@@ -30,7 +30,6 @@ enum ClaudeText {
     static let backToGenerator = "Voltar ao gerador neste dia"
     static let whyTitle = "Por que, segundo o Claude"
     static let close = "Fechar"
-    static let estimatedFormat = "%d exercícios · %d min estimados"
     static let mcpGenerateFailed = "Não deu para gerar o token. Confira a conexão e tente de novo."
     static let mcpRevokeFailed = "Não deu para revogar o token. Confira a conexão e tente de novo."
     static let settingsTitle = "Claude"
@@ -43,6 +42,35 @@ enum ClaudeText {
     static let copyCommand = "Copiar comando"
     static let copyConfig = "Copiar configuração"
     static let copiedShort = "Copiado."
+    static let copiedNext = "Cole numa conversa com o Claude. Quando ele responder, use \"Colar treinos do Claude\" no menu da Força."
+    static let copyAgain = "Copiar de novo"
+    static let strengthPlanLane = "Plano de força"
+    static let menuMark = " ▾"
+    static let errorMark = "✕ "
+    static let warningMark = "! "
+    static let replacesShort = "troca o plano só neste dia"
+
+    static func planRange(_ plan: StrengthPlan) -> String {
+        String(format: "%02d/%02d a %02d/%02d", plan.start.day, plan.start.month, plan.end.day, plan.end.month)
+    }
+
+    static func importHeadline(valid: Int, total: Int, failed: Bool) -> String {
+        if failed || total == 0 { return "Não deu para ler." }
+        if valid == total { return total == 1 ? "1 treino pronto." : "\(total) treinos prontos." }
+        return "\(valid) de \(total) treinos prontos."
+    }
+
+    static func importDetail(_ results: [ClaudeDayResult], failed: Bool) -> String? {
+        if failed { return "O texto colado não é um pacote do Claude." }
+        let broken = results.filter { !$0.errors.isEmpty }.compactMap(\.day).map { TrainerConstants.weekdayFull[$0.isoWeekday - 1] }
+        guard !broken.isEmpty else { return nil }
+        let names = broken.joined(separator: ", ")
+        return names.prefix(1).uppercased() + names.dropFirst() + (broken.count == 1 ? " tem erro." : " têm erro.")
+    }
+
+    static func rowDetail(exercises: Int, replacesMFIT: Bool) -> String {
+        ([String(format: TrainerStrengthText.exercisesFormat, exercises)] + (replacesMFIT ? [replacesShort] : [])).joined(separator: " · ")
+    }
     static let tokenOnce = "O token aparece só agora. Se perder, gere outro."
     static let activeSinceFormat = "Token ativo desde %@."
     static let noToken = "Nenhum token ativo."
@@ -62,7 +90,6 @@ enum ClaudeText {
         return parts.joined(separator: " · ")
     }
     static let review = "Revisar e aplicar"
-    static let replacesNote = "Troca o treino do MFIT só neste dia e tira o do professor do Garmin."
     static let discard = "Descartar"
 
     static func codeCommand(token: String) -> String {
@@ -81,20 +108,6 @@ enum ClaudeText {
     static let errorsIntro = "O app recusou estes pontos. Corrija e devolva o JSON completo de novo, no mesmo formato:"
 
     static let planInstruction = "Plano com período fixo: monte um treino para cada dia de \"dias_do_treinador\" em todas as semanas do período, com o foco, os minutos e o local de cada dia. Não use \"substitui_mfit\"."
-
-    static func planObjective(_ objective: StrengthObjective) -> String {
-        switch objective {
-        case .mobility: "mobilidade para corrida"
-        case .strength: "força"
-        case .prevention: "prevenção"
-        case .performance: "performance na corrida"
-        case .maintenance: "manutenção"
-        }
-    }
-
-    static func planPeriodLine(_ plan: StrengthPlan, first: Day) -> String {
-        "Plano de \(planObjective(plan.objective)) · \(TrainerText.dayMonth(first)) a \(TrainerText.dayMonth(plan.end))"
-    }
 
     static func outsidePlanNotice(_ plan: StrengthPlan) -> String {
         "Dia fora do plano (\(TrainerText.dayMonth(plan.start)) a \(TrainerText.dayMonth(plan.end)), nos dias de força dele): esses treinos não serão aplicados."

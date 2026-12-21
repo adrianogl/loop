@@ -9,39 +9,41 @@ struct TrainerView: View {
     @Environment(AppModel.self) private var app
     var header: AnyView?
     @State private var showsNewPlan = false
-    @State private var toggledWeeks: Set<String> = []
-    @State private var showsPastWeeks = false
-    @State private var showsUpcomingWeeks = false
     @State private var adjust: TrainerAdjustEntry?
     @Query private var history: [ActivityRecord]
     @State private var recordTimeline = RecordTimelineCache()
     @AppStorage(TrainerMFITConstants.keptDefaultsKey, store: AccountScope.current.defaults) private var keptSwaps = ""
 
+    private typealias T = TrainerPlanPageText
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                if let header { header } else { DSScreenHeader(title: TrainerText.title) }
+            VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                if let header { header }
                 if !model.isSendingToGarmin, let failure = TrainerSendStore().lastFailure() {
                     Button { DeepLinkCenter.shared.open(DeepLinkConstants.moreWatchURL) } label: {
-                        DSNotice(tone: .error, title: WeeklyPublishText.sendFailedTitle, text: WeeklyPublishText.sendFailed(failure))
+                        TrainerWarningLine(text: WeeklyPublishText.sendFailedTitle + T.sentenceJoiner + WeeklyPublishText.sendFailed(failure))
                     }
                     .buttonStyle(.plain)
                 }
                 if let plan = model.plan {
-                    weekContent(plan)
+                    if model.cycleEnded {
+                        endedContent(plan)
+                    } else {
+                        weekContent(plan)
+                    }
                 } else if model.isLoaded {
-                    noPlanStrength
-                    emptyState
+                    noPlanContent
                 }
             }
             .padding(.horizontal, BrandConstants.screenPadding)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.top, DSSpacing.s2)
+            .padding(.bottom, DSSpacing.s6)
         }
         .background(BrandBackground())
-        .dsLargeTitle(header == nil ? TrainerText.title : WorkoutConstants.listTitle)
+        .navigationTitle(WorkoutConstants.listTitle)
+        .toolbarVisibility(.hidden, for: .navigationBar)
         .trainerDestinations()
         .sheet(isPresented: $showsNewPlan) { TrainerNewPlanView() }
         .sheet(item: $adjust) { TrainerAdjustView(entry: $0) }
@@ -64,50 +66,15 @@ struct TrainerView: View {
         return [String(plan?.versions.count ?? 0), String(plan?.strength.count ?? 0), model.currentDay.iso, String(app.garminAccount.isSignedIn)].joined(separator: "|")
     }
 
-    private var emptyState: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(TrainerStrengthText.runPlanTitle).font(.headline).foregroundStyle(BrandColors.text)
-            Text(TrainerStrengthText.runPlanBody).font(.footnote).foregroundStyle(BrandColors.dim)
-            Button(TrainerStrengthText.createRunPlan) { showsNewPlan = true }
-                .buttonStyle(.ds(.secondary))
-        }
-        .brandCard()
-    }
-
-    private var noPlanStrength: some View {
-        let sessions = model.strengthSessions.sorted { $0.weekday < $1.weekday }
-        let mfitDays = sessions.filter { $0.source == .mfit }.map { TrainerText.weekdayName($0.weekday - 1) }
-        return VStack(alignment: .leading, spacing: 8) {
-            DSCardLabel(TrainerStrengthText.weekTitle)
-            ForEach(sessions.filter { $0.source == .trainer }) { session in
-                HStack(spacing: 10) {
-                    Text(TrainerText.weekdayName(session.weekday - 1)).font(.caption.weight(.bold)).foregroundStyle(BrandColors.text)
-                        .frame(width: TrainerConstants.dayDateWidth, alignment: .leading)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(TrainerStrengthText.focusName(session.group)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                        Text(TrainerStrengthText.caption(session)).font(.caption).foregroundStyle(BrandColors.dim)
-                    }
-                    Spacer(minLength: 6)
-                    TrainerStrengthSourceChip(source: .trainer)
-                }
-            }
-            if !mfitDays.isEmpty {
-                Text(String(format: TrainerStrengthText.mfitDaysFormat, mfitDays.joined(separator: ", "))).font(.caption).foregroundStyle(BrandColors.dim)
-            }
-            if sessions.isEmpty {
-                DSEmptyState(symbol: "dumbbell", title: TrainerText.strengthCardEmptyTitle, text: TrainerText.strengthCardEmpty)
-            }
-            NavigationLink(value: TrainerRoute.strength) { CardLinkFooter(title: CardLinkConstants.strength) }
-                .buttonStyle(.cardLink)
-        }
-        .brandCard()
-    }
-
     @ViewBuilder
     private func weekContent(_ plan: TrainerPlan) -> some View {
-        if let upNext = model.upNext {
-            TrainerUpNextCard(upNext: upNext, today: model.currentDay)
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            if let progress = TrainerText.weekProgress(TrainerText.weekProgress(index: model.currentWeekIndex, total: plan.weeks.count), cells: model.weekCells) {
+                Text(T.capitalized(progress)).font(.footnote).foregroundStyle(BrandColors.dim)
+            }
+            DSAnswerHeadline(primary: T.goalHeadline(plan.target), secondary: model.weeksToTarget.map(T.weeksLeft))
         }
+        TrainerGoalLane(plan: plan)
         if let swap = model.legSwapSuggestion(kept: Set(keptSwaps.split(separator: ",").map(String.init))) {
             TrainerLegSwapCard(swap: swap) {
                 model.applyLegSwap(swap)
@@ -115,64 +82,28 @@ struct TrainerView: View {
                 keptSwaps = (keptSwaps.split(separator: ",").map(String.init) + [swap.quality.day.iso]).joined(separator: ",")
             }
         }
-        if model.showsCycleBanner, let review = model.cycleReview {
-            cycleBanner(review, dated: plan.target.date != nil)
-        }
-        if model.hasUnseenVersion, let version = model.latestVersion {
-            updatedBanner(version)
-        }
-        let ended = model.cycleEnded
-        TrainerPlanHeaderCard(
-            plan: plan, cells: model.weekCells, weeksToTarget: model.weeksToTarget,
-            weekProgress: TrainerText.weekProgress(index: model.currentWeekIndex, total: plan.weeks.count),
-            cycle: ended ? model.cycleReview : nil
-        )
-        if ended {
-            endedActions
-        } else {
-            activeContent(plan)
-        }
-    }
-
-    @ViewBuilder
-    private func activeContent(_ plan: TrainerPlan) -> some View {
         planBody(plan)
             .syncSkeleton(model.isAdjusting, height: SkeletonConstants.trainerWeekHeight)
     }
 
-    private var endedActions: some View {
-        Button(TrainerText.newPlanTitle) { showsNewPlan = true }
-            .buttonStyle(.ds(.secondary))
-    }
-
-    private func cycleBanner(_ review: TrainerCycleReview, dated: Bool) -> some View {
-        NavigationLink(value: TrainerRoute.cycle) { TrainerCycleBanner(review: review, dated: dated) }
-            .buttonStyle(.cardLink)
-    }
-
-    private func updatedBanner(_ version: TrainerVersion) -> some View {
-        NavigationLink(value: TrainerRoute.changes) {
-            DSNotice(tone: .success, title: TrainerText.updatedBanner, text: TrainerText.triggerText(version), trailing: CardLinkChevron())
-        }
-        .buttonStyle(.cardLink)
-    }
-
     @ViewBuilder
     private func planBody(_ plan: TrainerPlan) -> some View {
-        DSSectionTitle(TrainerText.upcoming).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
         let layout = model.weekLayout
-        let upNext = model.upNext
-        let collapse = TrainerUpNextFinder.collapseDay(upNext: upNext, today: model.currentDay)
-        let boards = model.scoreboards
         let timeline = recordTimeline.timeline(records: history)
         if let focus = layout.focus {
-            weekSection(focus, timeline: timeline, collapseBefore: focus.isCurrent ? collapse : nil, nextId: upNext?.next.id)
+            TrainerWeekBoard(group: focus, currentDay: model.currentDay, difficulty: model.weekDifficulty(focus), timeline: timeline)
         }
-        weekGroupLists(layout, timeline: timeline, boards: boards, nextId: upNext?.next.id)
+        if let upNext = model.upNext {
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                DSSectionTitle(upNext.next.workout.day == model.currentDay ? T.todayTitle : T.nextTitle)
+                TrainerUpNextCard(upNext: upNext, today: model.currentDay)
+            }
+        }
         if model.saveFailed {
-            DSNotice(tone: .error, text: TrainerText.saveError)
+            TrainerWarningLine(text: TrainerText.saveError)
         }
         adjustButton
+        linkLanes(plan, layout: layout)
     }
 
     private var adjustButton: some View {
@@ -184,98 +115,111 @@ struct TrainerView: View {
             Text(TrainerAdjustText.weekHint).font(.footnote).foregroundStyle(BrandColors.dim).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, DSSpacing.s2)
     }
 
-    private func isOpen(_ group: TrainerWeekGroup) -> Bool {
-        let byDefault = group.id == model.weekLayout.focus?.id
-        return byDefault != toggledWeeks.contains(group.id)
-    }
-
-    private func setOpen(_ group: TrainerWeekGroup, _ open: Bool) {
-        if isOpen(group) != open {
-            if toggledWeeks.contains(group.id) { toggledWeeks.remove(group.id) } else { toggledWeeks.insert(group.id) }
+    private func linkLanes(_ plan: TrainerPlan, layout: TrainerWeekLayout) -> some View {
+        DSLaneGroup {
+            if let next = layout.upcoming.first {
+                NavigationLink(value: TrainerRoute.week(next.start.iso)) {
+                    DSLane(title: next.title, value: TrainerText.weekCaption(plannedMeters: next.plannedKilometers.map { $0 * TrainerConstants.metersPerKilometer }), style: .text, showsChevron: true)
+                }
+                .buttonStyle(.cardLink)
+            }
+            NavigationLink(value: TrainerRoute.weeks) {
+                DSLane(title: T.allWeeks, value: "\(plan.weeks.count)", style: .text, showsChevron: true)
+            }
+            .buttonStyle(.cardLink)
+            if let challenge = app.gamification.snapshot?.challenge, app.gamification.snapshot?.isActive == true {
+                DSLane(title: GamificationText.challengeGoal(challenge), detail: GamificationText.compactLine(challenge))
+            }
+            if model.showsCycleBanner, model.cycleReview != nil {
+                NavigationLink(value: TrainerRoute.cycle) { DSLane(title: TrainerCycleText.analysisTitle, showsChevron: true) }
+                    .buttonStyle(.cardLink)
+            }
+            if let version = model.latestVersion {
+                NavigationLink(value: TrainerRoute.changes) {
+                    DSLane(title: T.changesLane, detail: model.hasUnseenVersion ? TrainerText.triggerText(version) : nil, value: T.version(version), style: .text, showsChevron: true)
+                }
+                .buttonStyle(.cardLink)
+            }
         }
     }
 
     @ViewBuilder
-    private func weekGroupLists(_ layout: TrainerWeekLayout, timeline: [Int64: RunRecords], boards: [TrainerScoreboard], nextId: String?) -> some View {
-        let upcoming = layout.upcoming.isEmpty ? nil : WeekGroupToggle(title: TrainerUpNextConstants.upcomingWeeksTitle, count: layout.upcoming.count, expanded: $showsUpcomingWeeks)
-        let past = layout.past.isEmpty ? nil : WeekGroupToggle(title: TrainerUpNextConstants.pastWeeksTitle, count: layout.past.count, expanded: $showsPastWeeks)
-        if let upcoming, showsUpcomingWeeks {
-            weekGroupCard([upcoming])
-            ForEach(layout.upcoming) { group in
-                weekSection(group, timeline: timeline, nextId: nextId)
-            }
-            if let past { weekGroupCard([past]) }
-        } else {
-            let toggles = [upcoming, past].compactMap { $0 }
-            if !toggles.isEmpty { weekGroupCard(toggles) }
+    private func endedContent(_ plan: TrainerPlan) -> some View {
+        let review = model.cycleReview
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text(T.endedCaption(weeks: plan.weeks.count)).font(.footnote).foregroundStyle(BrandColors.dim)
+            DSAnswerHeadline(primary: TrainerCycleText.bannerTitle, secondary: review.flatMap { T.endedSecondary($0, goalMeters: plan.target.distanceMeters) })
         }
-        if past != nil, showsPastWeeks {
-            ForEach(layout.past) { group in
-                weekSection(group, timeline: timeline, board: boards.first { $0.start == group.start })
-            }
-        }
-    }
-
-    private func weekGroupCard(_ toggles: [WeekGroupToggle]) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            ForEach(Array(toggles.enumerated()), id: \.offset) { index, toggle in
-                if index > 0 { Divider().overlay(BrandColors.line) }
-                Button { withAnimation { toggle.expanded.wrappedValue.toggle() } } label: {
-                    HStack(spacing: DSSpacing.s2) {
-                        Text(TrainerUpNextText.weekGroupTitle(toggle.title, count: toggle.count)).font(.subheadline).foregroundStyle(BrandColors.text)
-                        Spacer()
-                        CardDisclosure(expanded: toggle.expanded.wrappedValue)
-                    }
-                    .contentShape(Rectangle())
+        if let review {
+            DSLaneGroup {
+                if !review.weeks.isEmpty {
+                    DSLane(title: T.volumeDone, value: TrainerCycleText.volumeDone(review))
                 }
-                .buttonStyle(.plain)
+                DSLane(title: T.suggestion, value: TrainerCycleText.suggestionLine(review, dated: plan.target.date != nil), style: .strong)
+                NavigationLink(value: TrainerRoute.cycle) { DSLane(title: TrainerCycleText.analysisTitle, showsChevron: true) }
+                    .buttonStyle(.cardLink)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
-        .padding(.top, DSSpacing.s2)
+        Button(TrainerText.newPlanTitle) { showsNewPlan = true }
+            .buttonStyle(.ds(.primary))
+        DSLaneGroup(title: T.thisWeek) {
+            DSLane(title: T.noRunInPlan, value: T.dash, style: .text, dimmed: true)
+            NavigationLink(value: TrainerRoute.strength) {
+                DSLane(title: T.strengthSessions(model.strengthSessions.count), showsChevron: true)
+            }
+            .buttonStyle(.cardLink)
+        }
     }
 
-    private func weekSection(_ group: TrainerWeekGroup, timeline: [Int64: RunRecords], collapseBefore: Day? = nil, nextId: String? = nil, board: TrainerScoreboard? = nil) -> some View {
-        let open = isOpen(group)
-        let difficulty = model.weekDifficulty(group)
-        return VStack(alignment: .leading, spacing: 6) {
-            Button { setOpen(group, !open) } label: {
-                HStack(alignment: .top, spacing: 6) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(group.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                        TrainerWeekSummary(group: group)
-                        if let board {
-                            if let line = TrainerUpNextText.scoreboardLine(board) {
-                                Text(line).font(.caption).foregroundStyle(BrandColors.neutralText)
-                            }
-                            if let long = TrainerText.scoreboardLong(board) {
-                                Text(long).font(.caption).foregroundStyle(board.longClosed == true ? BrandColors.accent : BrandColors.attentionText)
+    private var noPlanContent: some View {
+        let sessions = model.strengthSessions.sorted { $0.weekday < $1.weekday }
+        let mfitDays = sessions.filter { $0.source == .mfit }.map { TrainerText.weekdayName($0.weekday - 1) }
+        return VStack(alignment: .leading, spacing: DSSpacing.s4) {
+            DSAnswerHeadline(primary: T.noPlanHeadline, secondary: sessions.isEmpty ? nil : T.noPlanSecondary)
+            if !sessions.isEmpty {
+                DSLaneGroup(title: T.strengthWeekTitle(model.currentDay)) {
+                    ForEach(sessions) { session in
+                        DSLane(title: TrainerText.weekdayName(session.weekday - 1), detail: session.source == .trainer ? TrainerStrengthText.caption(session) : nil) {
+                            HStack(spacing: DSSpacing.s2) {
+                                Text(session.source == .trainer ? TrainerStrengthText.focusName(session.group) : session.name)
+                                    .font(.subheadline).foregroundStyle(BrandColors.text)
+                                TrainerStrengthSourceChip(source: session.source)
                             }
                         }
                     }
+                }
+                HStack(alignment: .firstTextBaseline) {
+                    if !mfitDays.isEmpty {
+                        Text(String(format: TrainerStrengthText.mfitDaysFormat, mfitDays.joined(separator: ", "))).font(.footnote).foregroundStyle(BrandColors.dim)
+                    }
                     Spacer(minLength: DSSpacing.s2)
-                    CardDisclosure(expanded: open)
+                    NavigationLink(value: TrainerRoute.strength) { Text(CardLinkConstants.strength).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent) }
+                        .buttonStyle(.cardLink)
+                        .frame(minHeight: TrainerPlanPageConstants.linkHeight)
                 }
-                .padding(.horizontal, 2)
-                .contentShape(Rectangle())
+            } else {
+                Text(TrainerText.strengthCardEmpty).font(.footnote).foregroundStyle(BrandColors.dim)
             }
-            .buttonStyle(.plain)
-            .contextMenu {
-                Button(model.isLightWeek(group.start.mainISOWeekStart) ? TrainerText.unmarkLight : TrainerText.markLight) {
-                    adjust = TrainerAdjustEntry(day: group.start.mainISOWeekStart, chip: .lighterWeek)
-                }
-            }
-            if open {
-                TrainerWeekRows(group: group, currentDay: model.currentDay, collapseBefore: collapseBefore, nextId: nextId, difficulty: difficulty, timeline: timeline)
+            VStack(spacing: DSSpacing.s2) {
+                Button(TrainerStrengthText.createRunPlan) { showsNewPlan = true }
+                    .buttonStyle(.ds(.primary))
+                Text(T.doneHint).font(.footnote).foregroundStyle(BrandColors.dim).frame(maxWidth: .infinity)
             }
         }
-        .padding(TrainerConstants.weekGroupPadding)
-        .opacity(group.isPast ? 0.7 : 1)
-        .id(group.id)
+    }
+}
+
+struct TrainerWarningLine: View {
+    let text: String
+
+    var body: some View {
+        Text(TrainerPlanPageText.warning(text))
+            .font(.subheadline)
+            .foregroundStyle(BrandColors.attentionText)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -290,6 +234,8 @@ struct TrainerDestinations: ViewModifier {
             case .cycle: TrainerCycleView()
             case .goal: TrainerGoalView()
             case .strengthDay(let iso, let id): TrainerStrengthWorkoutView(iso: iso, sessionId: id)
+            case .weeks: TrainerWeeksView()
+            case .week(let iso): TrainerWeekPage(iso: iso)
             }
         }
     }

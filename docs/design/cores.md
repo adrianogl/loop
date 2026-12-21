@@ -17,7 +17,9 @@ A intensidade do treino usa `BrandColors.intensityLight`, `intensityModerate` e 
 
 A mesma escala marca as faixas de prontidão (descanso 0–39, moderado 40–69, forte 70+): a régua do detalhe da prontidão e as barras dos últimos 30 dias usam leve, moderado e forte, com a faixa escrita ao lado. A barra de hoje no histórico é `accentFill`, porque é o "agora". O número da nota no oval segue com a cor de estado do veredito.
 
-Tempo em zona de FC no detalhe do treino e no último treino (barra de zonas, faixas do gráfico de FC, régua de zonas e barras dos blocos) usa `BrandColors.zoneShades`, cinco degraus de luminosidade do mesmo cinza: no escuro `#353C44`, `#4A525C`, `#9AA3AD`, `#E8ECEF` e `#E8ECEF` listrado na Z5; no claro `#DCDFE3`, `#C3C8CE`, `#8A929B`, `#2B3036` e `#2B3036` listrado. O rótulo Zn vai escrito em cada trecho. Prescrição, chips de zona e gráficos do treinador seguem `BrandColors.zones`.
+Tempo em zona de FC no detalhe do treino e no último treino (barra de zonas, faixas do gráfico de FC, régua de zonas e barras dos blocos) usa `BrandColors.zoneShades`, cinco degraus de luminosidade do mesmo cinza: no escuro `#353C44`, `#4A525C`, `#9AA3AD`, `#E8ECEF` e `#E8ECEF` listrado na Z5; no claro `#DCDFE3`, `#C3C8CE`, `#8A929B`, `#2B3036` e `#2B3036` listrado. O rótulo Zn vai escrito em cada trecho. No Plano, a barrinha de intensidade de cada dia da semana e a forma do treino no Dia usam a escala de intensidade (aquecimento, recuperação e desaquecimento em `intensityLight`, contínuo em `intensityModerate`, tiro em `intensityHard`), e o quadrado de cada etapa usa `zoneShades`. Chips de zona são neutros: texto `dim` com contorno `line`, e o chip ativo de Zonas e ritmos fica em tinta (`text`) com contorno da mesma cor. O gráfico de Zonas e ritmos também não usa matiz: a faixa do alvo em `neutralBar` claro, a sua linha em tinta (mais forte na zona em foco) e o limiar da meta tracejado em `dim`. Fora do alvo aparece com ▼ e a nota em `attentionText`, nunca só pela cor.
+
+Na Força, o mapa corporal e a tabela de volume por grupo usam a mesma escala (`StrengthConstants.heat` = `intensityLight`, `intensityModerate`, `intensityHard`), com o número de séries escrito na célula. O gráfico de carga de um exercício fica em tinta: os treinos A, B... se distinguem pela forma do ponto (círculo, quadrado, triângulo, losango), e o recorde é uma linha tracejada em `dim` com rótulo. Subida de carga é ▲ em `accent`, queda é ▼ em `attentionText` e parado é = em `dim`. O recorde novo da Força é "▲ RP" em `accent`, sem o dourado.
 
 Gráfico de intensidade não tem legenda colorida: cada barra leva embaixo a letra L, M ou F junto do dia. Onde a intensidade aparece como selo, o selo traz a palavra (leve, moderado, forte) ao lado de uma amostra neutra.
 
@@ -35,7 +37,7 @@ As cores de estado partem do verde do accent (matiz 76°) e giram pelo ângulo �
 
 No tema escuro, a saturação é 83% e a luminosidade 65%, menos na força, que sobe para 74% porque o texto dela fica sobre o próprio fundo tingido (`strengthGlow`) e precisa manter 4,5:1. No tema claro, as cores usadas em texto descem a luminosidade até o contraste de 4,5:1 com o fundo branco.
 
-Zona usada como texto usa `BrandColors.zoneText`, com o mesmo matiz e luminosidade ajustada até 4,5:1 sobre o fundo do chip da zona (15% da cor sobre `#F3F4F0` no claro e sobre o card `#181E26` no escuro). No claro: Z1 `#1D5EB1`, Z2 `#147622`, Z3 `#596F13`, Z4 `#866010`, Z5 `#B61E35`. No escuro só a Z5 muda, para `#F1687C`; as outras já passam. Barras, chips de fundo e gráficos seguem `BrandColors.zones`.
+Zona usada como texto usa `BrandColors.zoneText`, com o mesmo matiz e luminosidade ajustada até 4,5:1 sobre o fundo do chip da zona (15% da cor sobre `#F3F4F0` no claro e sobre o card `#181E26` no escuro). No claro: Z1 `#1D5EB1`, Z2 `#147622`, Z3 `#596F13`, Z4 `#866010`, Z5 `#B61E35`. No escuro só a Z5 muda, para `#F1687C`; as outras já passam. Barras e gráficos que ainda separam zonas por cor seguem `BrandColors.zones`; chips de zona não usam matiz (ver acima).
 
 Atenção, prova e forma (`attention`, `race`, `form`) usadas como texto ou número usam `BrandColors.attentionText`, `raceText` e `formText`. No claro, as cores base (`#B87A00`, `#D45A1E`, `#A27F00`) não passam 4,5:1 em texto pequeno, e as variantes descem a luminosidade para `#976400`, `#B94F1A` e `#886B00`. No escuro, as variantes têm a mesma cor da base. Anéis, barras, gráficos, fundos, bordas e ícones seguem as cores base.
 
@@ -44,7 +46,7 @@ Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0
 ## Exceções
 
 - **Atenção** continua âmbar (`#FFC24C`, 40°) e não segue o passo 5. O passo 5 (43°) ficaria colado no dourado do recorde.
-- **Recorde** (inclusive o de força) é dourado com matiz 50° e luminosidade 1/φ (61,8%), mais amarelo que a atenção (ver `docs/regras/analise.md`).
+- **Recorde** é dourado com matiz 50° e luminosidade 1/φ (61,8%), mais amarelo que a atenção (ver `docs/regras/analise.md`).
 - **Intensidade** não usa matiz e fica fora da sequência: é cinza por luminosidade (ver "Intensidade" acima). Vale também para as faixas de prontidão e para o tempo em zona.
 - **Garmin** (`BrandColors.garmin`, `#007CC3` no claro e `#3FA9F5` no escuro) é cor de marca, fora da sequência áurea, e só marca dado que vem da Garmin.
 - **Tema lilás** troca só o accent e a força (verde-água). As demais cores são as mesmas do tema pista.

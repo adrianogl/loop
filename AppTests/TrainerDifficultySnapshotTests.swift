@@ -46,29 +46,17 @@ import LoopCore
     @Test func rendersTheThreePlaces() throws {
         for scheme in [ColorScheme.dark, .light] {
             let suffix = scheme == .dark ? "escuro" : "claro"
-            try Self.render("dificuldade-planejado-\(suffix)", VStack(alignment: .leading, spacing: 4) {
-                Text(Self.long.title).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
-                TrainerDifficultyBlock(difficulty: Self.planned).padding(.top, DSSpacing.s2)
-            }.brandCard(), scheme: scheme)
+            try Self.render("dificuldade-planejado-\(suffix)", DSAnswerHeadline(primary: TrainerDayScreenText.headline(Self.long), secondary: TrainerDayScreenText.difficulty(Self.planned)), scheme: scheme)
             try Self.render("dificuldade-feito-\(suffix)", VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 DSSectionTitle(TrainerDifficultyConstants.sectionTitle)
                 TrainerDifficultyDoneBlock(difficulty: Self.done, weather: RunWeather(temperature: 29, dewPoint: 21)).brandCard()
             }, scheme: scheme)
-            try Self.render("dificuldade-semana-\(suffix)", VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .top, spacing: 6) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(TrainerText.weekTitle(index: 5, start: Self.start)).font(.caption.weight(.medium)).tracking(1).textCase(.uppercase).foregroundStyle(BrandColors.dim)
-                        Text("54,0 de 73,3 km · 5 corridas").font(.caption).foregroundStyle(BrandColors.dim)
-                    }
-                    Spacer(minLength: DSSpacing.s2)
-                    CardDisclosure(expanded: true)
+            try Self.render("dificuldade-semana-\(suffix)", VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                HStack(spacing: DSSpacing.s2) {
+                    ForEach(Self.week.days, id: \.day) { DSIntensityTick(intensity: $0.intensity) }
                 }
-                VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                    TrainerWeekLoadLine(week: Self.week)
-                    TrainerWeekDifficultyChart(week: Self.week)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .brandCard()
+                Text(TrainerWeekBoardText.load(Self.week)).font(.footnote).foregroundStyle(BrandColors.dim)
+                DSIntensityLegend()
             }, scheme: scheme)
         }
     }

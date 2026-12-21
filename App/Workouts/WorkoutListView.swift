@@ -9,7 +9,7 @@ import LoopCore
 
 struct WorkoutListView: View {
     var showsCalendar = false
-    var onToggleCalendar: () -> Void = {}
+    var header: AnyView?
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var availableWidth: CGFloat = 0
@@ -204,89 +204,20 @@ struct WorkoutListView: View {
         let today = Day.today().iso
         return ScrollViewReader { proxy in
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 10) {
-                WorkoutsHeader(showsMonth: showsCalendar, onToggleMonth: onToggleCalendar)
-                if hasRuns {
-                    WorkoutKindFilterBar(selection: $kindFilter)
-                }
+            LazyVStack(alignment: .leading, spacing: DSSpacing.s3) {
+                if let header { header }
                 if showsCalendar {
                     calendarSection(weeks: weeks, plannedItems: plannedItems, visibility: visibility, selected: selected, today: today)
+                    if hasRuns {
+                        filterRow
+                    }
                 } else {
-                    if kindFilter == .strength, let program = strengthProgram {
-                        DSChip(text: StrengthText.programLabel(program.title, start: program.start.flatMap(Day.init(iso:)), end: program.end.flatMap(Day.init(iso:))) + WorkoutConstants.programSource)
-                    }
-                    if !plannedItems.isEmpty {
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.2)) { showsPlanned.toggle() }
-                        } label: {
-                            HStack(spacing: 6) {
-                                Text(String(format: WorkoutConstants.plannedHeaderFormat, WorkoutConstants.plannedTitle, plannedItems.count))
-                                    .font(.caption)
-                                    .foregroundStyle(BrandColors.dim)
-                                CardDisclosure(expanded: showsPlanned)
-                                Spacer()
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.top, 8)
-                        if showsPlanned {
-                            ForEach(WorkoutListModel.plannedGroups(plannedItems)) { group in
-                                Text(WorkoutListModel.weekLabel(group.start))
-                                    .font(.caption)
-                                    .foregroundStyle(BrandColors.dim)
-                                    .padding(.top, 4)
-                                ForEach(group.items) { item in plannedRow(item, today: today, selected: selected) }
-                            }
-                        } else {
-                            ForEach(plannedItems.filter { $0.day == today }) { item in
-                                plannedRow(item, today: today, selected: selected)
-                            }
-                        }
-                    }
-                    if weeks.isEmpty && model.showsSkeleton {
-                        FirstSyncView()
-                    } else if weeks.isEmpty && hasRuns {
-                        DSEmptyState(symbol: "line.3.horizontal.decrease", title: WorkoutConstants.emptyFilter, text: WorkoutConstants.emptyFilterText)
-                            .brandCard()
-                    } else if weeks.isEmpty {
-                        DSEmptyState(symbol: "figure.run", title: WorkoutConstants.emptyList, text: WorkoutConstants.emptyListText)
-                            .brandCard()
-                    }
-                    ForEach(weeks) { week in
-                        VStack(alignment: .leading, spacing: 10) {
-                            if week.id == weeks.first?.id && !plannedItems.isEmpty && showsPlanned {
-                                Text(WorkoutConstants.upcomingMarker)
-                                    .font(.caption2)
-                                    .foregroundStyle(BrandColors.dim)
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                            }
-                            HStack {
-                                Text(WorkoutListModel.weekLabel(week.start))
-                                Spacer()
-                                Text(WorkoutListModel.weekSummary(week))
-                            }
-                            .font(.caption)
-                            .foregroundStyle(BrandColors.dim)
-                            if let progress = week.plannedProgress {
-                                weekBar(progress)
-                            }
-                        }
-                        .padding(.top, 8)
-                        .id(week.id == weeks.first?.id ? WorkoutConstants.listTopAnchor : nil)
-                        if model.isRefreshing && week.start == Day.today().weekStart {
-                            SkeletonCards(heights: [SkeletonConstants.workoutRowHeight])
-                        }
-                        ForEach(week.rows) { row in
-                            link(.activity(row.activityId)) {
-                                WorkoutRow(row: row, isSelected: isSplit && selected == .activity(row.activityId), hasChat: (chatCounts[row.activityId] ?? 0) > 0, isFromPlan: visibility.fromPlanIds.contains(row.activityId), isNew: model.newActivityIds.contains(row.activityId))
-                            }
-                        }
-                    }
+                    doneSection(weeks, hasRuns: hasRuns, plannedItems: plannedItems, selected: selected, today: today)
                 }
             }
             .padding(.horizontal, BrandConstants.screenPadding)
-            .padding(.bottom, 24)
+            .padding(.top, DSSpacing.s2)
+            .padding(.bottom, DSSpacing.s6)
         }
         .brandRefreshable { await model.syncNow(.pull) }
         .background(BrandBackground())
@@ -296,8 +227,91 @@ struct WorkoutListView: View {
         .onAppear { scrollToLatest(proxy) }
         .onChange(of: weeks.first?.id) { scrollToLatest(proxy) }
         .onChange(of: plannedItems.map(\.id)) { scrollToLatest(proxy) }
-        .dsLargeTitle(WorkoutConstants.listTitle)
+        .navigationTitle(WorkoutConstants.listTitle)
+        .toolbarVisibility(.hidden, for: .navigationBar)
         }
+    }
+
+    private var filterRow: some View {
+        HStack {
+            Text(WorkoutLaneConstants.showFilter).font(.footnote).foregroundStyle(BrandColors.dim)
+            Spacer(minLength: DSSpacing.s2)
+            WorkoutKindFilterBar(selection: $kindFilter).fixedSize()
+        }
+        .padding(.top, DSSpacing.s2)
+    }
+
+    @ViewBuilder
+    private func doneSection(_ weeks: [WorkoutWeek], hasRuns: Bool, plannedItems: [WorkoutPlannedItem], selected: WorkoutSelection?, today: String) -> some View {
+        if weeks.isEmpty && model.showsSkeleton {
+            FirstSyncView()
+        } else if weeks.isEmpty && hasRuns {
+            DSAnswerHeadline(primary: WorkoutLaneConstants.filterEmptyTitle, secondary: WorkoutLaneConstants.filterEmptyText)
+            WorkoutKindFilterBar(selection: $kindFilter)
+        } else if weeks.isEmpty {
+            DSAnswerHeadline(primary: WorkoutLaneConstants.emptyTitle, secondary: WorkoutLaneConstants.emptyText)
+        } else {
+            let headline = WorkoutLaneText.listHeadline(weeks, today: Day.today())
+            DSAnswerHeadline(primary: headline.0, secondary: headline.1)
+            WorkoutKindFilterBar(selection: $kindFilter)
+        }
+        if kindFilter == .strength, let program = strengthProgram {
+            DSChip(text: StrengthText.programLabel(program.title, start: program.start.flatMap(Day.init(iso:)), end: program.end.flatMap(Day.init(iso:))) + WorkoutConstants.programSource)
+        }
+        if !plannedItems.isEmpty {
+            VStack(spacing: 0) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) { showsPlanned.toggle() }
+                } label: {
+                    HStack(spacing: DSSpacing.s2) {
+                        Text(WorkoutLaneText.plannedSummary(plannedItems, today: Day.today()))
+                            .font(.subheadline)
+                            .foregroundStyle(BrandColors.text)
+                            .lineLimit(1)
+                        Spacer(minLength: DSSpacing.s2)
+                        Text("\(plannedItems.count)").font(.caption).foregroundStyle(BrandColors.dim)
+                        CardDisclosure(expanded: showsPlanned)
+                    }
+                    .frame(minHeight: WorkoutLaneConstants.minHeight)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+                if showsPlanned {
+                    ForEach(WorkoutListModel.plannedGroups(plannedItems)) { group in
+                        weekHeader(WorkoutListModel.weekLabel(group.start), detail: nil)
+                        ForEach(group.items) { item in plannedRow(item, today: today, selected: selected) }
+                    }
+                }
+            }
+        }
+        ForEach(weeks) { week in
+            VStack(spacing: 0) {
+                weekHeader(WorkoutListModel.weekLabel(week.start), detail: WorkoutListModel.weekSummary(week))
+                    .id(week.id == weeks.first?.id ? WorkoutConstants.listTopAnchor : nil)
+                if model.isRefreshing && week.start == Day.today().weekStart {
+                    SkeletonCards(heights: [SkeletonConstants.workoutRowHeight])
+                }
+                ForEach(week.rows) { row in
+                    link(.activity(row.activityId)) {
+                        WorkoutLane(row: row, isSelected: isSplit && selected == .activity(row.activityId), hasChat: (chatCounts[row.activityId] ?? 0) > 0, isNew: model.newActivityIds.contains(row.activityId))
+                    }
+                }
+            }
+        }
+    }
+
+    private func weekHeader(_ title: String, detail: String?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
+            if let detail {
+                Text(detail).font(.caption).foregroundStyle(BrandColors.dim).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.top, DSSpacing.s3)
+        .padding(.bottom, DSSpacing.s2)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -315,36 +329,26 @@ struct WorkoutListView: View {
         let days = WorkoutCalendarModel.days(rows: rows, planned: calendarPlanned, mfitIds: mfitIds)
         let dayRows = rows.filter { $0.dayIso == calendarDay.iso }
         let dayPlanned = calendarPlanned.filter { $0.day == calendarDay.iso }
-        let summary = WorkoutCalendarModel.summary(rows: rows, month: calendarMonth)
+        let headline = WorkoutLaneText.monthHeadline(WorkoutCalendarModel.summary(rows: rows, month: calendarMonth), month: calendarMonth)
+        DSAnswerHeadline(primary: headline.0, secondary: headline.1)
         WorkoutCalendarView(month: $calendarMonth, selected: $calendarDay, days: days, today: Day.today())
             .onChange(of: calendarMonth) { _, month in
                 calendarDay = WorkoutCalendarModel.defaultSelection(month: month, today: Day.today())
             }
-        DSSectionTitle(WorkoutCalendarModel.dayTitle(calendarDay))
-        if dayRows.isEmpty && dayPlanned.isEmpty {
-            Text(WorkoutCalendarConstants.emptyDay).font(.footnote).foregroundStyle(BrandColors.dim).frame(maxWidth: .infinity, alignment: .leading).brandCard()
-        }
-        ForEach(dayPlanned) { item in plannedRow(item, today: today, selected: selected) }
-        ForEach(dayRows) { row in
-            link(.activity(row.activityId)) {
-                WorkoutRow(row: row, isSelected: isSplit && selected == .activity(row.activityId), hasChat: (chatCounts[row.activityId] ?? 0) > 0, isFromPlan: visibility.fromPlanIds.contains(row.activityId), isNew: model.newActivityIds.contains(row.activityId))
+        VStack(spacing: 0) {
+            weekHeader(WorkoutCalendarModel.dayTitle(calendarDay).lowercased(), detail: nil)
+            if dayRows.isEmpty && dayPlanned.isEmpty {
+                Text(WorkoutCalendarConstants.emptyDay).font(.footnote).foregroundStyle(BrandColors.dim)
+                    .frame(maxWidth: .infinity, minHeight: WorkoutLaneConstants.minHeight, alignment: .leading)
+                    .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
             }
-        }
-        DSSectionTitle(WorkoutCalendarConstants.monthLabel)
-        VStack(spacing: DSSpacing.s2) {
-            HStack {
-                Text(WorkoutCalendarConstants.runLabel).foregroundStyle(BrandColors.dim)
-                Spacer()
-                Text(String(format: WorkoutCalendarConstants.runSummaryFormat, WorkoutFormat.kilometers(summary.kilometers * WorkoutConstants.metersPerKilometer), summary.runs)).fontWeight(.semibold)
+            ForEach(dayRows) { row in
+                link(.activity(row.activityId)) {
+                    WorkoutLane(row: row, isSelected: isSplit && selected == .activity(row.activityId), hasChat: (chatCounts[row.activityId] ?? 0) > 0, isNew: model.newActivityIds.contains(row.activityId))
+                }
             }
-            HStack {
-                Text(WorkoutCalendarConstants.strengthLabel).foregroundStyle(BrandColors.dim)
-                Spacer()
-                Text(String(format: WorkoutCalendarConstants.strengthSummaryFormat, summary.strength)).fontWeight(.semibold)
-            }
+            ForEach(dayPlanned) { item in plannedRow(item, today: today, selected: selected) }
         }
-        .font(.subheadline)
-        .brandCard()
     }
 
     @ViewBuilder
@@ -352,18 +356,13 @@ struct WorkoutListView: View {
         switch item {
         case .run(let plan):
             link(.planned(plan.id)) {
-                PlannedWorkoutRow(plan: plan, isToday: plan.day == today, isSelected: selected == .planned(plan.id), fallback: model.trainer.easyPaceBand)
+                PlannedLane(item: item, isToday: plan.day == today, isSelected: selected == .planned(plan.id), fallback: model.trainer.easyPaceBand)
             }
         case .strength(let workout):
             link(.strength(workout.id)) {
-                StrengthPlannedRow(workout: workout, isToday: workout.day == today, isSelected: selected == .strength(workout.id))
+                PlannedLane(item: item, isToday: workout.day == today, isSelected: selected == .strength(workout.id))
             }
         }
-    }
-
-    private func weekBar(_ progress: Double) -> some View {
-        DSProgressBar(value: progress, height: WorkoutConstants.weekBarHeight)
-        .padding(.top, -4)
     }
 
     private func scrollToLatest(_ proxy: ScrollViewProxy) {

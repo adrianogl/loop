@@ -3,12 +3,12 @@ import SwiftUI
 
 enum TrainerCycleConstants {
     static let chartHeight: CGFloat = 72
+    static let headlineSize: CGFloat = 22
     static let barSpacing: CGFloat = 4
     static let barRadius: CGFloat = 2
     static let belowShare = 0.8
     static let iconSize: CGFloat = 38
     static let iconRadius: CGFloat = 10
-    static let iconFillOpacity = 0.10
     static let progressHeight: CGFloat = 4
     static let legendWidth: CGFloat = 9
     static let legendHeight: CGFloat = 4
@@ -40,6 +40,6 @@ enum TrainerCycleConstants {
     }
 
     static func shareColor(done: Double, total: Double) -> Color {
-        isBelow(done: done, total: total) ? BrandColors.attention : BrandColors.accentFill
+        isBelow(done: done, total: total) ? BrandColors.neutralBar : BrandColors.text
     }
 }

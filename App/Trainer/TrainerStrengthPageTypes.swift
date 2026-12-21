@@ -6,6 +6,8 @@ struct TrainerStrengthWeekRow: Identifiable, Equatable {
     let title: String
     let origin: String
     var route: TrainerRoute?
+    var isDone = false
+    var isToday = false
 }
 
 struct TrainerStrengthSourceRow: Identifiable, Equatable {

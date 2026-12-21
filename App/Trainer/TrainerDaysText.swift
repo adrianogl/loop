@@ -4,15 +4,33 @@ import Insights
 enum TrainerDaysText {
     static let runsTitle = "Corridas por semana"
     static let optionalTitle = "Treino opcional"
-    static let optionalHint = "Conta no volume da semana."
-    static let offTitle = "Dia off"
-    static let offHint = "Nunca entra corrida nesse dia. A força continua onde está."
     static let longTitle = "Dia do longão"
     static let suggestionTitle = "Sugestão"
-    static let allRules = "segue todas as regras"
     static let backToSuggestion = "Voltar à sugestão"
-    static let alternatingShort = "Lim/VO2"
     static let noKilometers = "—"
+    static let legend = "R rodagem · Q qualidade · L longão"
+    static let optionalLane = "Treino opcional · conta no volume"
+    static let offLane = "Dia off · nunca tem corrida"
+    static let allRulesLane = "Segue todas as regras"
+    static let checkMark = "✓"
+    static let warnedMark = "! "
+    static let noDay = "nenhum"
+
+    static func letter(_ kind: TrainerDayKind) -> String {
+        switch kind {
+        case .easy, .optionalEasy: "R"
+        case .threshold, .vo2max: "Q"
+        case .long: "L"
+        case .race: "P"
+        case .off: "off"
+        }
+    }
+
+    static func dayList(_ days: [Int], weekdays: [Int]) -> String {
+        let ordered = weekdays.filter(days.contains)
+        guard !ordered.isEmpty else { return noDay }
+        return ordered.map { TrainerText.weekdayName($0 - 1) }.joined(separator: ", ")
+    }
 
     static func runsDetail(runs: Int, optional: Bool) -> String {
         optional ? "\(runs - 1) fixas + 1 opcional" : "\(runs) fixas"
@@ -52,17 +70,17 @@ enum TrainerDaysText {
         return "\(place) Com \(suggestion.preference.runs) corridas, a semana chega a \(kilometers(suggestion.nextWeekMeters)) dos \(kilometers(suggestion.weekMeters)) do plano."
     }
 
-    static func extraDayWeek(_ meters: Double) -> String { "Semana \(kilometers(meters))" }
+    static let extraDayEasyTitle = "Rodagem"
+    static let extraDayLongTitle = "Longão"
+    static let extraDayWeekTitle = "Semana"
+    static func extraDayChange(_ current: Int, _ next: Int) -> String { "\(current) → \(next)" }
+    static func extraDayPair(_ current: Double, _ next: Double) -> String { "\(kilometers(current)) → \(kilometers(next))" }
 
     static func extraDayReason(_ suggestion: TrainerExtraDay) -> String {
         let minutes = Int((suggestion.currentEasySeconds / 60).rounded())
         return "Com \(kilometers(suggestion.weekMeters)) no plano, as rodagens já têm \(kilometers(suggestion.currentEasyMeters)), cerca de \(minutes) min."
     }
 
-    static func extraDayCurrent(_ runs: Int) -> String { "HOJE · \(runs) CORRIDAS" }
-    static func extraDayNext(_ runs: Int) -> String { "COM \(runs) CORRIDAS" }
-    static func extraDayEasy(_ meters: Double) -> String { "Rodagem \(kilometers(meters))" }
-    static func extraDayLong(_ meters: Double) -> String { "Longão \(kilometers(meters))" }
     static func extraDayKeep(_ runs: Int) -> String { "Manter \(runs)" }
     static func extraDayReview(_ runs: Int) -> String { "Ver com \(runs)" }
 

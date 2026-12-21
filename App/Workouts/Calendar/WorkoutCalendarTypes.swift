@@ -1,7 +1,7 @@
 import Foundation
 
 enum WorkoutListMode: String {
-    case week, calendar
+    case week, calendar, done
 }
 
 struct WorkoutCalendarDay: Equatable {
@@ -10,6 +10,7 @@ struct WorkoutCalendarDay: Equatable {
     var strength = false
     var mfit = false
     var kilometers: Double = 0
+    var plannedKilometers: Double = 0
 }
 
 struct WorkoutCalendarSummary: Equatable {

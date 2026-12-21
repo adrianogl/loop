@@ -6,6 +6,7 @@ struct WorkoutChatSheet: View {
     var store = WorkoutChatStore.shared
     var autoQuestion: String?
     var accessory: ((String, ChatMessage) -> AnyView)?
+    var style: WorkoutChatStyle = .bubbles
     @Environment(\.dismiss) private var dismiss
     @State private var messages: [ChatMessage] = []
     @State private var question = ""
@@ -112,8 +113,8 @@ struct WorkoutChatSheet: View {
         if message.role == .user {
             Text(message.text)
                 .padding(.horizontal, 12).padding(.vertical, 9)
-                .foregroundStyle(.white)
-                .background(BrandColors.fitness.opacity(0.85), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .foregroundStyle(style == .plain ? BrandColors.text : .white)
+                .background(style == .plain ? BrandColors.track : BrandColors.fitness.opacity(0.85), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.leading, 60)
         } else {
@@ -132,10 +133,10 @@ struct WorkoutChatSheet: View {
                     accessory(question.text, message)
                 }
             }
-            .padding(.horizontal, 12).padding(.vertical, 10)
-            .background(BrandColors.track, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(.horizontal, style == .plain ? 0 : 12).padding(.vertical, 10)
+            .background(style == .plain ? Color.clear : BrandColors.track, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.trailing, 40)
+            .padding(.trailing, style == .plain ? 0 : 40)
         }
     }
 

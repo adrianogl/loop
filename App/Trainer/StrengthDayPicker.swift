@@ -18,10 +18,11 @@ struct StrengthDayPicker: View {
                         Text(C.weekdayLetters[day - 1])
                             .font(.subheadline.weight(.bold))
                             .strikethrough(isBlocked)
-                            .foregroundStyle(selected ? BrandColors.onAccent : BrandColors.text)
+                            .foregroundStyle(selected ? BrandColors.background : BrandColors.text)
                             .frame(maxWidth: C.dayButtonSize)
                             .frame(height: C.dayButtonSize)
-                            .background(selected ? BrandColors.accentFill : BrandColors.track, in: Circle())
+                            .frame(minHeight: C.weekRowHeight)
+                            .background(selected ? BrandColors.text : BrandColors.track, in: Circle())
                             .frame(maxWidth: .infinity)
                             .contentShape(Rectangle())
                     }

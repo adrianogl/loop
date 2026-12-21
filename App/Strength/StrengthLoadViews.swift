@@ -6,28 +6,22 @@ struct StrengthLoadRow: View {
     let series: StrengthLoadSeries
 
     var body: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(series.name).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.text).lineLimit(2)
-                HStack(spacing: 4) {
-                    StrengthWorkoutTags(series: series)
-                    if series.isNewRecord { StrengthRecordBadge() }
-                }
-            }
-            Spacer(minLength: 6)
+        HStack(spacing: DSSpacing.s3) {
+            Text(series.name).font(.subheadline).foregroundStyle(BrandColors.text).lineLimit(2)
+            Spacer(minLength: DSSpacing.s2)
             if series.points.count > 1 {
-                StrengthSparkline(values: series.points.map(\.top), marksRecord: series.isNewRecord)
+                StrengthSparkline(values: series.points.map(\.top), color: BrandColors.text)
             }
-            VStack(alignment: .trailing, spacing: 1) {
-                Text(StrengthText.weightLabel(series.current)).font(BrandFonts.number(17)).foregroundStyle(BrandColors.text)
-                Text(series.change.map(StrengthText.changeLabel) ?? StrengthText.firstRecord)
-                    .font(.caption2)
-                    .foregroundStyle((series.change ?? 0) > 0 ? BrandColors.accent : (series.change ?? 0) < 0 ? BrandColors.attentionText : BrandColors.dim)
-            }
-            .frame(width: 70, alignment: .trailing)
+            Text(StrengthText.weightLabel(series.current)).font(BrandFonts.number(DSLaneConstants.valueSize)).foregroundStyle(BrandColors.text)
+                .lineLimit(1).fixedSize()
+            Text(StrengthText.changeMark(series.change))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle((series.change ?? 0) > 0 ? BrandColors.accent : (series.change ?? 0) < 0 ? BrandColors.attentionText : BrandColors.dim)
+                .frame(width: StrengthConstants.changeWidth, alignment: .trailing)
             CardLinkChevron()
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, DSLaneConstants.verticalPadding)
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
         .contentShape(Rectangle())
     }
 }
@@ -36,10 +30,9 @@ struct StrengthWorkoutTags: View {
     let series: StrengthLoadSeries
 
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(Array(series.workouts.enumerated()), id: \.offset) { index, title in
-                let color = StrengthConstants.workoutColors[index % StrengthConstants.workoutColors.count]
-                DSChip(text: title, tone: .custom(color))
+        HStack(spacing: DSSpacing.s1) {
+            ForEach(Array(series.workouts.enumerated()), id: \.offset) { _, title in
+                DSChip(text: title)
             }
         }
     }
@@ -84,37 +77,32 @@ struct StrengthLoadsView: View {
     let model: StrengthModel
 
     var body: some View {
+        let series = model.loadSeries
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                VStack(spacing: 0) {
-                    HStack(alignment: .firstTextBaseline) {
-                        DSCardLabel(StrengthText.loadsCardTitle)
-                        Spacer()
-                        Text(StrengthText.loadsSubtitle).font(.caption).foregroundStyle(BrandColors.dim)
-                    }
-                    .padding(.bottom, 4)
-                    if model.loadSeries.isEmpty {
-                        DSEmptyState(symbol: StrengthText.loadsEmptySymbol, title: StrengthText.loadsEmptyTitle, text: StrengthText.loadsEmpty)
-                    }
-                    ForEach(Array(model.loadSeries.enumerated()), id: \.element.id) { index, series in
-                        NavigationLink {
-                            StrengthLoadDetailView(model: model, key: series.key)
-                        } label: {
-                            StrengthLoadRow(series: series)
+            VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                if series.isEmpty {
+                    DSAnswerHeadline(primary: StrengthText.loadsEmptyHeadline, secondary: StrengthText.loadsEmptyDetail)
+                } else {
+                    DSAnswerHeadline(primary: StrengthText.loadsHeadline(series), secondary: StrengthText.loadsTopRise(series))
+                    DSLaneGroup(title: StrengthText.loadsSubtitleWatch) {
+                        ForEach(series) { item in
+                            NavigationLink {
+                                StrengthLoadDetailView(model: model, key: item.key)
+                            } label: {
+                                StrengthLoadRow(series: item)
+                            }
+                            .buttonStyle(.cardLink)
                         }
-                        .buttonStyle(.plain)
-                        .overlay(alignment: .top) { if index > 0 { Divider().overlay(BrandColors.line) } }
                     }
+                    Text(StrengthText.loadsNote).font(.caption).foregroundStyle(BrandColors.dim)
                 }
-                .brandCard()
-                Text(StrengthText.loadsNote).font(.caption).foregroundStyle(BrandColors.dim)
             }
             .padding(.horizontal, BrandConstants.screenPadding)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.top, DSSpacing.s2)
+            .padding(.bottom, DSSpacing.s6)
         }
         .background(BrandBackground())
-        .navigationTitle(StrengthText.loadsTitle)
+        .navigationTitle(StrengthText.loadsShortTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -133,7 +121,7 @@ struct StrengthLoadDetailView: View {
             }
         }
         .background(BrandBackground())
-        .navigationTitle(StrengthText.loadDetailTitle)
+        .navigationTitle(model.loadSeries(key: key)?.name ?? StrengthText.loadDetailTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -141,69 +129,57 @@ struct StrengthLoadDetailView: View {
 struct StrengthLoadDetailContent: View {
     let series: StrengthLoadSeries
 
+    private typealias T = StrengthText
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
-                    DSCardLabel(series.workouts.joined(separator: " · "))
-                    Spacer()
-                    if series.isNewRecord { StrengthRecordBadge() }
-                }
-                Text(series.name).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
-                HStack(alignment: .top, spacing: 8) {
-                    stat(StrengthText.weightLabel(series.current), StrengthText.currentLoad)
-                    if let change = series.change, let first = series.points.first {
-                        stat(StrengthText.changeLabel(change), StrengthText.sinceLabel(first.day), color: change < 0 ? BrandColors.attentionText : change > 0 ? BrandColors.accent : BrandColors.text)
-                    }
-                    if let record = series.record {
-                        stat(StrengthText.weightLabel(record.top), StrengthText.recordLabel(record.day), color: series.isNewRecord ? BrandColors.record : BrandColors.text)
-                    }
+        VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            StrengthWorkoutTags(series: series)
+            HStack(alignment: .lastTextBaseline, spacing: DSSpacing.s3) {
+                Text(T.weightLabel(series.current)).font(BrandFonts.number(StrengthConstants.bigNumberSize)).foregroundStyle(BrandColors.text)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                if let change = series.change, let first = series.points.first {
+                    Text(T.changeMark(change) + " " + T.sinceLabel(first.day))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(change > 0 ? BrandColors.accent : change < 0 ? BrandColors.attentionText : BrandColors.dim)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .brandCard()
-            section(StrengthText.loadChartTitle)
-            VStack(alignment: .leading, spacing: 8) {
-                chart(series)
-                DSLegendItem(text: StrengthText.loadChartLegend, color: color(series.workouts.first ?? "", in: series), mark: .square)
-            }
-            .brandCard()
-            section(StrengthText.records)
-            VStack(spacing: 0) {
-                ForEach(Array(series.points.reversed().enumerated()), id: \.element.id) { index, point in
-                    HStack(spacing: 10) {
-                        Text(StrengthText.dayLabel(point.day)).font(.caption).foregroundStyle(BrandColors.dim).frame(width: 74, alignment: .leading)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(point.workout).font(.caption.weight(.semibold)).foregroundStyle(color(point.workout, in: series))
-                            Text(point.fromWatch ? StrengthText.fromWatch : StrengthText.fromMFIT).font(.caption2).foregroundStyle(BrandColors.dim)
+            .accessibilityElement(children: .combine)
+            DSAnswerHeadline(primary: T.loadTrend(series), secondary: series.record.map { T.recordSentence($0.top, $0.day) })
+            chart(series).padding(.top, DSSpacing.s2)
+            legend(series)
+            DSLaneGroup(title: T.records) {
+                ForEach(series.points.reversed()) { point in
+                    DSLane(title: T.recordLine(point.day, workout: point.workout)) {
+                        HStack(spacing: DSSpacing.s2) {
+                            DSChip(text: point.fromWatch ? T.fromWatch : T.fromMFIT)
+                            Text(T.loadsList(point.loads)).font(.subheadline.monospacedDigit()).foregroundStyle(BrandColors.text)
+                            if series.isNewRecord && point.id == series.points.last?.id {
+                                Text(T.recordMark).font(.caption.weight(.bold)).foregroundStyle(BrandColors.accent)
+                            }
                         }
-                        Spacer()
-                        Text(StrengthText.loadsList(point.loads)).font(BrandFonts.number(14)).foregroundStyle(BrandColors.text)
-                        if series.isNewRecord && point.id == series.points.last?.id { StrengthRecordBadge() }
                     }
-                    .padding(.vertical, 8)
-                    .overlay(alignment: .top) { if index > 0 { Divider().overlay(BrandColors.line) } }
                 }
             }
-            .brandCard()
         }
     }
 
     private func chart(_ series: StrengthLoadSeries) -> some View {
-        Chart(series.points) { point in
-            LineMark(x: .value("Dia", point.day.chartDate), y: .value("Carga", point.top))
-                .foregroundStyle(BrandColors.dim.opacity(0.6))
-                .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
-            PointMark(x: .value("Dia", point.day.chartDate), y: .value("Carga", point.top))
-                .foregroundStyle(color(point.workout, in: series))
-                .symbolSize(70)
-            if series.isNewRecord && point.id == series.points.last?.id {
-                PointMark(x: .value("Dia", point.day.chartDate), y: .value("Carga", point.top))
-                    .symbol(Circle().strokeBorder(lineWidth: 2))
-                    .foregroundStyle(BrandColors.recordFill)
-                    .symbolSize(320)
-                    .annotation(position: .top, alignment: .trailing) {
-                        Text("\(StrengthText.recordBadge) \(StrengthText.weightLabel(point.top))").font(.caption2.weight(.bold)).foregroundStyle(BrandColors.record)
+        Chart {
+            ForEach(series.points) { point in
+                LineMark(x: .value(T.chartDay, point.day.chartDate), y: .value(T.chartLoad, point.top))
+                    .foregroundStyle(BrandColors.dim)
+                    .lineStyle(StrokeStyle(lineWidth: 1.5))
+                PointMark(x: .value(T.chartDay, point.day.chartDate), y: .value(T.chartLoad, point.top))
+                    .foregroundStyle(BrandColors.text)
+                    .symbol(symbol(point.workout, in: series))
+                    .symbolSize(StrengthConstants.pointSize)
+            }
+            if let record = series.record {
+                RuleMark(y: .value(T.chartLoad, record.top))
+                    .foregroundStyle(BrandColors.dim)
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: StrengthConstants.recordDash))
+                    .annotation(position: .top, alignment: .leading) {
+                        Text(T.recordChartLabel(record.top)).font(.caption2).foregroundStyle(BrandColors.dim)
                     }
             }
         }
@@ -212,26 +188,29 @@ struct StrengthLoadDetailContent: View {
         .frame(height: StrengthConstants.loadChartHeight)
     }
 
-    private func color(_ workout: String, in series: StrengthLoadSeries) -> Color {
+    private func legend(_ series: StrengthLoadSeries) -> some View {
+        HStack(spacing: DSSpacing.s3) {
+            ForEach(Array(series.workouts.enumerated()), id: \.offset) { index, workout in
+                HStack(spacing: DSSpacing.s1) {
+                    Image(systemName: StrengthConstants.workoutSymbols[index % StrengthConstants.workoutSymbols.count])
+                        .font(.caption2).foregroundStyle(BrandColors.text)
+                    Text(workout).font(.caption2).foregroundStyle(BrandColors.dim)
+                }
+            }
+            Text(T.loadChartLegend).font(.caption2).foregroundStyle(BrandColors.dim)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func symbol(_ workout: String, in series: StrengthLoadSeries) -> BasicChartSymbolShape {
         let index = series.workouts.firstIndex(of: workout) ?? 0
-        return StrengthConstants.workoutColors[index % StrengthConstants.workoutColors.count]
-    }
-
-    private func stat(_ value: String, _ label: String, color: Color = BrandColors.text) -> some View {
-        DSStat(value: value, label: label, color: color)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func section(_ title: String) -> some View {
-        DSSectionTitle(title)
-            .padding(.top, DSSpacing.sectionTop - 10)
-            .padding(.bottom, DSSpacing.sectionBottom - 10)
+        return StrengthConstants.chartSymbols[index % StrengthConstants.chartSymbols.count]
     }
 }
 
 
 struct StrengthRecordBadge: View {
     var body: some View {
-        DSChip(text: StrengthText.recordBadge, tone: .accent, style: .solid)
+        Text(StrengthText.recordMark).font(.caption.weight(.bold)).foregroundStyle(BrandColors.accent)
     }
 }

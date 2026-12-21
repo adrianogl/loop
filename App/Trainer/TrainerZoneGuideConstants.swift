@@ -1,36 +1,40 @@
 import SwiftUI
 
 enum TrainerZoneGuideConstants {
+    static let headlineSize: CGFloat = 22
     static let title = "Zonas e ritmos"
     static let paceMode = "Ritmo"
     static let heartRateMode = "FC"
-    static let modeGroup = "O que o gráfico mostra"
-    static let chartLabel = "MOSTRAR NO GRÁFICO"
-    static let thresholdLabel = "Limiar "
-    static let separator = " · "
     static let changeStart = "início"
-    static let changeEqual = "igual em 6 sem."
-    static let changeFormat = "%@%d s em 6 sem."
-    static let gapFormat = "faltam %d s para a meta"
-    static let onGoal = "na meta"
-    static let goalLine = "limiar da meta · %@"
-    static let paceBandLegend = "pace prescrito"
-    static let heartRateBandLegend = "faixa de FC da zona"
-    static let paceLineLegend = "seu ritmo médio"
-    static let heartRateLineLegend = "sua FC média"
-    static let goalLegend = "limiar da meta"
-    static let paceGroup = "PACE"
-    static let heartRateGroup = "FC"
-    static let zoneHeader = "Zona"
-    static let targetHeader = "Alvo"
-    static let yourPaceHeader = "Seu"
-    static let yourHeartRateHeader = "Sua"
-    static let averageNote = "Seu pace e sua FC: média dos treinos de cada zona nas últimas 12 semanas. "
-    static let greenWord = "Verde"
-    static let insideNote = " está dentro do alvo; "
-    static let yellowWord = "amarelo"
-    static let outsideNote = " diz quanto ficou fora."
-    static let tapNote = "Toque numa semana no gráfico para ver o alvo dela."
+    static let changeEqual = "= igual em 6 sem."
+    static let changeFormat = "%@ %d s em 6 sem."
+    static let fasterMark = "▲"
+    static let slowerMark = "▼"
+    static let gapFormat = "Faltam %d s para a meta."
+    static let onGoal = "Na meta."
+    static let noGoal = "Sem meta de limiar."
+    static let goalLine = "limiar da meta %@"
+    static let thresholdCaption = "limiar"
+    static let noThresholdValue = "–"
+    static let noThresholdHeadline = "Sem limiar do relógio ainda."
+    static let noThresholdDetail = "As zonas usam os paces do plano até ele chegar."
+    static let insideSuffix = " no alvo"
+    static let partsSeparator = "; "
+    static let listSeparator = ", "
+    static let lastSeparator = " e "
+    static let period = "."
+    static let insideMark = "✓"
+    static let outsideMark = "▼"
+    static let tableTitle = "Alvo e seu"
+    static let chartLegend = "faixa = alvo · linha = você · toque numa semana para ver"
+    static let footnote = "Seu pace e sua FC: média das últimas 12 semanas."
+    static let bandOpacityNeutral = 0.35
+    static let dimLineOpacity = 0.35
+    static let bigNumberSize: CGFloat = 64
+    static let modeOptions: [DSSegmentOption<TrainerZoneChartMode>] = [
+        DSSegmentOption(value: .pace, title: paceMode, isEnabled: true),
+        DSSegmentOption(value: .heartRate, title: heartRateMode, isEnabled: true),
+    ]
     static let noThreshold = "Sem limiar do relógio ainda: as faixas de FC aparecem depois do primeiro treino com FC."
     static let slower = "%d s lento"
     static let faster = "%d s rápido"
@@ -50,17 +54,11 @@ enum TrainerZoneGuideConstants {
     static let chartHeight: CGFloat = 200
     static let chipHeight: CGFloat = 44
     static let chipBorder: CGFloat = 1.5
-    static let bandOpacity = 0.22
     static let lineWidth: CGFloat = 2.5
     static let pointSize: CGFloat = 70
     static let goalDash: [CGFloat] = [5, 4]
-    static let modeHeight: CGFloat = 32
-    static let modePadding: CGFloat = 3
-    static let modeHorizontalPadding: CGFloat = 14
     static let selectionOpacity = 0.25
     static let paceAxisPadding = 3.0
     static let heartRateAxisPadding = 2.0
     static let axisStep = 5.0
-    static let compactScale = 0.9
-    static let tableFonts: [Font] = [.footnote, .caption, .caption2]
 }

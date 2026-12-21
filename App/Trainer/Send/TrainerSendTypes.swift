@@ -9,7 +9,7 @@ enum TrainerSendKind: String, Codable, CaseIterable {
     case run, strength
 }
 
-enum TrainerSendFilter: String, Codable, CaseIterable, Identifiable {
+enum TrainerSendFilter: String, Codable, CaseIterable, Identifiable, Sendable {
     case run, strength, both
 
     var id: String { rawValue }

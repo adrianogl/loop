@@ -1,6 +1,6 @@
 import Foundation
 
-enum TrainerZoneChartMode: Hashable {
+enum TrainerZoneChartMode: Hashable, Sendable {
     case pace, heartRate
 }
 

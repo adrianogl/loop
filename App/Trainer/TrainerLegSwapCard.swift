@@ -7,9 +7,9 @@ struct TrainerLegSwapCard: View {
 
     var body: some View {
         DSNotice(tone: .attention, title: TrainerMFITText.swapHeadline(swap), text: TrainerMFITText.swapBody(swap)) {
-            HStack(spacing: DSSpacing.s2) {
-                Button(TrainerMFITConstants.swapButton, action: onSwap).buttonStyle(.ds(.primary))
-                Button(TrainerMFITConstants.keepButton, action: onKeep).buttonStyle(.ds(.secondary))
+            VStack(spacing: DSSpacing.s1) {
+                Button(TrainerMFITConstants.swapButton, action: onSwap).buttonStyle(.ds(.secondary))
+                Button(TrainerMFITConstants.keepButton, action: onKeep).buttonStyle(.ds(.text)).frame(maxWidth: .infinity)
             }
         }
     }

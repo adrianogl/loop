@@ -20,7 +20,6 @@ enum TrainerSendText {
     static let removedFormat = "%d treinos que saíram do plano serão apagados do Garmin."
     static let sendOne = "Enviar 1 treino"
     static let sendFormat = "Enviar %d treinos"
-    static let runSection = "Corrida do treinador"
     static let upToDate = "Tudo já está no Garmin"
     static let sending = "Enviando…"
     static let resultFormat = "%d enviado(s), %d apagado(s)"
@@ -42,9 +41,30 @@ enum TrainerSendText {
         }
     }
     static let close = "Fechar"
-    static let mfitSection = "MFIT"
+    static let settingsSection = "O que vai para o relógio"
+    static let runLane = "Corridas do plano"
+    static let mfitLane = "Treinos do MFIT"
+    static let excludedStatus = "fica de fora"
+    static let currentMark = "✓ "
+    static let warningMark = "! "
+
+    static func countCaption(_ count: Int) -> String {
+        count == 1 ? "treino para enviar" : "treinos para enviar"
+    }
+
+    static func headline(new: Int, changed: Int, removed: Int, apple: Bool) -> String {
+        var parts: [String] = []
+        if new > 0 { parts.append(new == 1 ? "1 novo" : "\(new) novos") }
+        if changed > 0 { parts.append(changed == 1 ? "1 que mudou" : "\(changed) que mudaram") }
+        guard !parts.isEmpty || removed > 0 else { return apple ? appleUpToDate + "." : upToDate + "." }
+        var text = parts.joined(separator: " e ")
+        if removed > 0 {
+            let removedText = removed == 1 ? "1 sai do Garmin" : "\(removed) saem do Garmin"
+            text = text.isEmpty ? removedText : text + ". " + removedText
+        }
+        return text.prefix(1).uppercased() + text.dropFirst() + "."
+    }
     static let mfitToggle = "Enviar os treinos do MFIT"
-    static let mfitOffCaption = "Manda os treinos do professor da semana publicada."
     static let mfitHint = "Exercício do professor sem par no catálogo da Garmin vai com o nome dele, como exercício livre. Se o professor mudar o programa, os treinos já enviados são trocados."
     static let mfitChip = "MFIT"
 

@@ -18,84 +18,74 @@ struct TrainerReorderReviewView: View {
         let strength = model.reorderStrengthRows(draft, initial: initial)
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                    Text(T.reviewTitle).font(.title.bold()).foregroundStyle(BrandColors.text)
-                    Text(T.changedDays(rows.count) + " " + T.nextWeekNote).font(.subheadline).foregroundStyle(BrandColors.dim)
-                }
-                if !rows.isEmpty {
-                    VStack(spacing: 0) {
-                        line(label: "", before: T.before, after: T.after, header: true)
-                        ForEach(rows) { row in
-                            Divider().overlay(BrandColors.line)
-                            line(label: T.shortDay(row.day), before: row.before.title, after: row.after.title, header: false)
-                        }
-                    }
-                    .brandCard()
-                }
-                if !strength.isEmpty {
-                    DSCardLabel(T.strength)
-                    VStack(spacing: 0) {
-                        ForEach(Array(strength.enumerated()), id: \.element.id) { index, row in
-                            if index > 0 { Divider().overlay(BrandColors.line) }
-                            line(
-                                label: row.before.map(T.shortDay) ?? "", before: row.name, after: T.strengthPlace(row.after),
-                                header: false, afterColor: BrandColors.strength
-                            )
-                        }
-                    }
-                    .brandCard()
-                }
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    note(C.watchSymbol, T.watchNote)
-                    if strength.contains(where: { $0.after == nil }) { note(C.infoSymbol, T.strengthOutsideNote) }
+                    HStack(alignment: .lastTextBaseline) {
+                        Text("\(rows.count)").font(BrandFonts.number(C.countSize)).foregroundStyle(BrandColors.text)
+                        Spacer(minLength: DSSpacing.s2)
+                        VStack(alignment: .trailing, spacing: DSSpacing.s1) {
+                            Text(T.changedCaption(rows.count))
+                            if let index = model.plan?.weeks.first(where: { $0.start == draft.week })?.index {
+                                Text(T.weekLabel(index))
+                            }
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(BrandColors.dim)
+                    }
+                    .accessibilityElement(children: .combine)
+                    DSAnswerHeadline(primary: T.reviewHeadline(rows), secondary: T.nextWeekNote)
                 }
-                .padding(BrandConstants.cardPadding)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .brandCard()
+                if !rows.isEmpty || !strength.isEmpty {
+                    DSLaneGroup {
+                        ForEach(rows) { row in
+                            line(label: T.weekdayLabel(row.day), before: row.before.title, after: row.after.title)
+                        }
+                        ForEach(strength) { row in
+                            line(label: row.before.map(T.weekdayLabel) ?? "", before: T.strengthPrefix + row.name, after: T.strengthPlace(row.after))
+                        }
+                    }
+                }
+                if strength.contains(where: { $0.after == nil }) {
+                    Text(T.strengthOutsideNote).font(.caption).foregroundStyle(BrandColors.dim)
+                }
             }
             .padding(.horizontal, BrandConstants.screenPadding)
             .padding(.vertical, DSSpacing.s2)
         }
         .background(BrandBackground())
+        .navigationTitle(T.reviewTitle)
+        .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            Button(applying ? T.applying : T.apply) {
-                applying = true
-                Task {
-                    await model.saveReorder(draft)
-                    onApplied()
+            VStack(spacing: DSSpacing.s1) {
+                Button(applying ? T.applying : T.apply) {
+                    applying = true
+                    Task {
+                        await model.saveReorder(draft)
+                        onApplied()
+                    }
                 }
+                .buttonStyle(.ds(.primary))
+                .disabled(applying)
+                Text(T.watchNote).font(.caption).foregroundStyle(BrandColors.dim)
             }
-            .buttonStyle(.ds(.primary))
-            .disabled(applying)
             .padding(.horizontal, BrandConstants.screenPadding)
             .padding(.vertical, DSSpacing.s2)
             .background(BrandBackground())
         }
     }
 
-    private func line(label: String, before: String, after: String, header: Bool, afterColor: Color = BrandColors.text) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-            Text(label).font(.subheadline.bold()).foregroundStyle(BrandColors.text)
+    private func line(label: String, before: String, after: String) -> some View {
+        let unchanged = before == after
+        return HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+            Text(label).font(.subheadline).foregroundStyle(BrandColors.dim)
                 .frame(width: C.dayColumnWidth, alignment: .leading)
-            Text(before).font(header ? .footnote.weight(.semibold) : .subheadline)
-                .foregroundStyle(BrandColors.dim)
-                .strikethrough(!header)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(header ? "" : C.arrow).foregroundStyle(BrandColors.dim)
-            Text(after).font(header ? .footnote.weight(.semibold) : .subheadline.weight(.semibold))
-                .foregroundStyle(header ? BrandColors.dim : afterColor)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            (Text(before).foregroundStyle(unchanged ? BrandColors.text : BrandColors.dim)
+                + Text(unchanged ? T.stays : " " + C.arrow + " ").foregroundStyle(BrandColors.dim)
+                + Text(unchanged ? "" : after).fontWeight(.semibold).foregroundStyle(BrandColors.text))
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
-        .padding(.vertical, DSSpacing.s3)
-    }
-
-    private func note(_ symbol: String, _ text: String) -> some View {
-        Label {
-            Text(text).fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: symbol).foregroundStyle(BrandColors.dim)
-        }
-        .font(.subheadline)
-        .foregroundStyle(BrandColors.neutralText)
+        .padding(.vertical, DSLaneConstants.verticalPadding)
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
     }
 }

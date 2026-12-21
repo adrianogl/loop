@@ -7,9 +7,9 @@ struct StrengthBlockList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StrengthBlockRows(blocks: blocks, showsFirstDivider: false, workoutDay: workoutDay)
+            StrengthBlockRows(blocks: blocks, workoutDay: workoutDay)
         }
-        .brandCard()
+        .overlay(alignment: .bottom) { Rectangle().fill(BrandColors.line).frame(height: 1) }
     }
 }
 
@@ -31,23 +31,23 @@ struct StrengthBlockRows: View {
     }
 
     private func row(_ number: Int, _ block: StrengthBlock, divider: Bool) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text("\(number)").font(.footnote.weight(.bold)).foregroundStyle(BrandColors.accent).frame(width: 18, alignment: .leading)
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s3) {
+            Text("\(number)").font(.subheadline.monospacedDigit()).foregroundStyle(BrandColors.dim).frame(width: StrengthConstants.indexWidth, alignment: .leading)
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 ForEach(Array(block.exercises.enumerated()), id: \.offset) { _, exercise in
                     let input = ExerciseDetailInput.mfit(exercise, block: block, day: workoutDay)
                     Button { detail = input } label: {
-                        HStack(alignment: .center, spacing: 12) {
-                            ExerciseThumbnail(key: input.key, pattern: input.pattern)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(exercise.name).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text).multilineTextAlignment(.leading)
-                                if block.note == nil || exercise.weight != nil {
-                                    Text(StrengthText.setsLabel(block.sets, detail: exercise.detail, weight: exercise.weight)).font(.caption).foregroundStyle(BrandColors.dim)
-                                }
+                        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                            Text(exercise.name).font(.subheadline).foregroundStyle(BrandColors.text).multilineTextAlignment(.leading)
+                            Spacer(minLength: DSSpacing.s2)
+                            if block.note == nil || exercise.weight != nil {
+                                Text(StrengthText.setsLabel(block.sets, detail: exercise.detail, weight: exercise.weight))
+                                    .font(.subheadline.monospacedDigit()).foregroundStyle(BrandColors.text)
+                                    .multilineTextAlignment(.trailing)
                             }
-                            Spacer(minLength: 6)
-                            Image(systemName: StrengthConstants.openSymbol).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.dim.opacity(0.6)).accessibilityHidden(true)
+                            Image(systemName: StrengthConstants.openSymbol).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.dim).accessibilityHidden(true)
                         }
+                        .frame(minHeight: StrengthConstants.rowMinHeight)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -56,11 +56,10 @@ struct StrengthBlockRows: View {
                 if let note = block.note {
                     Text(StrengthText.setsLabel(block.sets, detail: note, weight: nil)).font(.caption).foregroundStyle(BrandColors.dim)
                 }
-                Text(StrengthText.restLabel(block.restSeconds)).font(.caption2).foregroundStyle(BrandColors.dim)
+                Text(StrengthText.restLabel(block.restSeconds)).font(.caption).foregroundStyle(BrandColors.dim)
             }
-            Spacer(minLength: 0)
         }
-        .padding(.vertical, 8)
-        .overlay(alignment: .top) { if divider { Divider().overlay(BrandColors.line) } }
+        .padding(.vertical, DSSpacing.s2)
+        .overlay(alignment: .top) { if divider { Rectangle().fill(BrandColors.line).frame(height: 1) } }
     }
 }

@@ -38,7 +38,6 @@ import Testing
 
     private static var page: some View {
         Group {
-            DSSectionTitle(TrainerStrengthText.weekSection)
             TrainerStrengthWeekCard(rows: week)
             TrainerStrengthPendingCard(
                 title: TrainerStrengthText.pendingSuggestion,

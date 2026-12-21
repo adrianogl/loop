@@ -7,21 +7,17 @@ struct TrainerVolumeSuggestionBox: View {
     let use: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(TrainerText.volumeSuggestionTitle(start: suggestion.startMeters, peak: suggestion.peakMeters))
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent).monospacedDigit()
-                Spacer()
-                if inUse {
-                    Text(TrainerText.volumeSuggestionInUse).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.accent)
-                } else {
-                    Button(TrainerText.volumeSuggestionUse, action: use).buttonStyle(DSButtonStyle(role: .text))
-                }
+        Button(action: use) {
+            DSLane(
+                title: TrainerText.volumeSuggestionTitle(start: suggestion.startMeters, peak: suggestion.peakMeters),
+                detail: TrainerText.volumeSuggestionReason(suggestion)
+            ) {
+                Text(inUse ? TrainerText.volumeSuggestionInUse : TrainerText.volumeSuggestionUse)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(inUse ? BrandColors.text : BrandColors.accent)
             }
-            Text(TrainerText.volumeSuggestionReason(suggestion)).font(.footnote).foregroundStyle(BrandColors.dim)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(BrandColors.accentGlow, in: RoundedRectangle(cornerRadius: TrainerConstants.suggestionRadius, style: .continuous))
+        .buttonStyle(.cardLink)
+        .disabled(inUse)
     }
 }

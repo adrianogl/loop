@@ -38,8 +38,8 @@ import LoopCore
         #expect(PlanText.estimate(Self.intervals, fallback: nil) == "6,4 km · 46–47 min")
         for scheme in [ColorScheme.light, .dark] {
             try Self.render("tempo-\(scheme == .dark ? "escuro" : "claro")", VStack(spacing: 12) {
-                TrainerDayRowView(row: row, isToday: true)
-                PlannedWorkoutRow(plan: Self.intervals, isToday: false)
+                DSLane(title: TrainerText.dayLine(row.workout, estimate: row.estimate).title)
+                PlannedLane(item: .run(Self.intervals), isToday: false)
             }, scheme: scheme)
         }
     }

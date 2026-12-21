@@ -89,6 +89,16 @@ enum StrengthPlanText {
         "\(TrainerText.weekdayShort(day)). \(shortDate(day))"
     }
 
+    static let createPlan = "Criar plano"
+    static let warningMark = "! "
+    static let listSeparator = " · "
+    static let endLabel = "Termina em"
+    static let noRace = "nenhuma"
+
+    static func summarySentence(end: Day, planned: Int) -> String {
+        "Termina em \(String(format: "%02d/%02d", end.day, end.month)), com \(planned) treinos."
+    }
+
     static func summary(end: Day, planned: Int) -> String {
         "Termina \(weekdayDate(end)) · \(planned) treinos"
     }

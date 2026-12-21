@@ -48,3 +48,7 @@ struct WorkoutChatContext: Sendable {
     let dayLine: String?
     let suggestions: [String]
 }
+
+enum WorkoutChatStyle {
+    case bubbles, plain
+}

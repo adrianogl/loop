@@ -18,13 +18,37 @@ enum TrainerZoneGuideText {
         guard let delta = TrainerZoneTrends.thresholdChange(trend, at: index) else { return C.changeStart }
         let seconds = Int(delta.rounded())
         guard seconds != 0 else { return C.changeEqual }
-        return String(format: C.changeFormat, seconds < 0 ? "−" : "+", abs(seconds))
+        return String(format: C.changeFormat, seconds < 0 ? C.fasterMark : C.slowerMark, abs(seconds))
     }
 
     static func gap(_ trend: TrainerZoneTrend, at index: Int) -> String? {
         guard let goal = trend.goalThreshold, trend.weeks.indices.contains(index) else { return nil }
         let seconds = Int((trend.weeks[index].threshold - goal).rounded())
         return seconds > 0 ? String(format: C.gapFormat, seconds) : C.onGoal
+    }
+
+    static func fitSummary(_ rows: [TrainerZoneRow], mode: TrainerZoneChartMode) -> String? {
+        let measured = rows.filter { mode == .pace ? $0.hasPace : $0.hasHeartRate }
+        let inside = measured.filter { (mode == .pace ? $0.paceNote : $0.heartRateNote) == nil }.compactMap { C.names[$0.zone] }
+        let outside = measured.compactMap { row -> String? in
+            guard let note = mode == .pace ? row.paceNote : row.heartRateNote, let name = C.names[row.zone] else { return nil }
+            return name + " " + note
+        }
+        var parts: [String] = []
+        if !inside.isEmpty { parts.append(joined(inside) + C.insideSuffix) }
+        if !outside.isEmpty { parts.append(joined(outside)) }
+        guard !parts.isEmpty else { return nil }
+        return parts.joined(separator: C.partsSeparator) + C.period
+    }
+
+    static func fitMark(_ note: String?, has: Bool) -> String {
+        guard has else { return "" }
+        return note == nil ? C.insideMark : C.outsideMark + " " + (note ?? "")
+    }
+
+    private static func joined(_ items: [String]) -> String {
+        guard items.count > 1 else { return items.first ?? "" }
+        return items.dropLast().joined(separator: C.listSeparator) + C.lastSeparator + (items.last ?? "")
     }
 
     static func goalLine(_ goal: Double) -> String {

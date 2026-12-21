@@ -1,6 +1,6 @@
 import Foundation
 
-enum TrainerDayTab: Hashable {
+enum TrainerDayTab: Hashable, Sendable {
     case planned
     case done
 }

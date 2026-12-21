@@ -44,7 +44,7 @@ import WorkoutAnalysis
 
     @Test func perfectRowShowsThePill() throws {
         for scheme in [ColorScheme.light, .dark] {
-            let size = try Self.render("perfect-row-\(scheme)", WorkoutRow(row: Self.perfectRow, isFromPlan: true), scheme: scheme)
+            let size = try Self.render("perfect-row-\(scheme)", WorkoutLane(row: Self.perfectRow), scheme: scheme)
             #expect(size.width == 390)
         }
     }

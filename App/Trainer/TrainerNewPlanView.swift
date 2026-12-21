@@ -35,12 +35,7 @@ struct TrainerNewPlanView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     section(TrainerText.goalLabel, first: true)
-                    Picker("", selection: $mode) {
-                        Text(TrainerText.targetRace).tag(TrainerTargetMode.race)
-                        Text(TrainerText.targetText).tag(TrainerTargetMode.text)
-                        Text(TrainerText.paceDistanceTarget).tag(TrainerTargetMode.paceDistance)
-                    }
-                    .pickerStyle(.segmented)
+                    DSSegmentBar(options: TrainerConstants.targetModeOptions, selection: $mode)
                     targetCard
                     section(TrainerText.volumeSection)
                     volumeCard
@@ -48,8 +43,8 @@ struct TrainerNewPlanView: View {
                     section(TrainerText.daysSection)
                     daysCards
                     section(followsStrengthPlan ? TrainerText.strengthLongSection : TrainerText.longModeTitle)
-                    if followsStrengthPlan { strengthLink }
                     TrainerLongModeCard(mode: longMode, suggestion: model.longSuggestion) { longMode = $0 }
+                    if followsStrengthPlan { strengthLink }
                     section(TrainerText.pacesSection)
                     if isEditing {
                         TrainerPaceEditCard(
@@ -69,9 +64,9 @@ struct TrainerNewPlanView: View {
                             Text(primaryTitle)
                         }
                     }
-                        .buttonStyle(.ds(.primary))
-                        .disabled(!canCreate || model.isWorking)
-                        .opacity(canCreate ? 1 : 0.5)
+                    .buttonStyle(.ds(.primary))
+                    .disabled(!canCreate || model.isWorking)
+                    .padding(.top, DSSpacing.s4)
                 }
                 .padding(.horizontal, BrandConstants.screenPadding)
                 .padding(.top, 8)
@@ -82,11 +77,6 @@ struct TrainerNewPlanView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(TrainerText.cancel) { dismiss() } }
-                if isEditing {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(TrainerText.save) { create() }.disabled(!canCreate || model.isWorking)
-                    }
-                }
             }
             .navigationDestination(for: TrainerRoute.self) { _ in TrainerStrengthView() }
         }
@@ -160,8 +150,10 @@ struct TrainerNewPlanView: View {
     private var strengthLink: some View {
         let sessions = model.strengthSessions
         return NavigationLink(value: TrainerRoute.strength) {
-            DSRow(title: TrainerText.strengthTitle, subtitle: sessions.isEmpty ? TrainerText.strengthCardEmpty : TrainerText.strengthSummary(sessions), accessory: .chevron)
-                .brandCard()
+            DSLane(
+                title: TrainerText.strengthTitle, value: sessions.isEmpty ? TrainerText.strengthCardEmpty : TrainerText.strengthSummary(sessions),
+                style: .text, showsChevron: true
+            )
         }
         .buttonStyle(.cardLink)
     }
@@ -260,26 +252,25 @@ struct TrainerNewPlanView: View {
         let weeks = model.previewWeeksToPeak(
             start: Double(start) * TrainerConstants.metersPerKilometer, peak: Double(peak) * TrainerConstants.metersPerKilometer
         )
-        return VStack(alignment: .leading, spacing: 8) {
-            suggestionBox
-            DSCardLabel(TrainerText.startTitle)
-            Stepper(
-                TrainerText.weeklyValue(start),
-                value: Binding(get: { start }, set: { startKilometers = $0 }),
-                in: TrainerConstants.weeklyKilometersRange
-            )
-            Text(TrainerText.normalAverage(model.normalVolume())).font(.footnote).foregroundStyle(BrandColors.dim)
-            DSCardLabel(TrainerText.peakTitle)
-            Stepper(
-                TrainerText.weeklyValue(peak),
-                value: Binding(get: { peak }, set: { peakKilometers = $0 }),
-                in: start...TrainerConstants.peakKilometersCeiling
-            )
+        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSLaneGroup {
+                DSStepperLane(
+                    title: TrainerText.startTitle, detail: TrainerText.normalAverage(model.normalVolume()), value: TrainerText.weeklyValue(start),
+                    canDecrement: start > TrainerConstants.weeklyKilometersRange.lowerBound,
+                    canIncrement: start < TrainerConstants.weeklyKilometersRange.upperBound,
+                    onDecrement: { startKilometers = start - 1 }, onIncrement: { startKilometers = start + 1 }
+                )
+                DSStepperLane(
+                    title: TrainerText.peakTitle, value: TrainerText.weeklyValue(peak),
+                    canDecrement: peak > start, canIncrement: peak < TrainerConstants.peakKilometersCeiling,
+                    onDecrement: { peakKilometers = peak - 1 }, onIncrement: { peakKilometers = peak + 1 }
+                )
+                suggestionBox
+            }
             Text(TrainerText.volumeSummary(start: start, peak: peak, weeks: weeks, dated: datedTarget))
-                .font(.footnote).foregroundStyle(BrandColors.dim)
-            Text(TrainerText.weeklyHint).font(.caption2).foregroundStyle(BrandColors.dim)
+                .font(.caption).foregroundStyle(BrandColors.dim)
+            Text(TrainerText.weeklyHint).font(.caption).foregroundStyle(BrandColors.dim)
         }
-        .brandCard()
     }
 
     private var races: [TrainerRaceOption] {
@@ -301,45 +292,55 @@ struct TrainerNewPlanView: View {
 
     @ViewBuilder
     private var targetCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
             switch mode {
             case .race:
-                DSCardLabel(TrainerText.raceLabel)
                 if races.isEmpty {
                     Text(TrainerText.noRaces).font(.footnote).foregroundStyle(BrandColors.dim)
                 } else {
-                    Picker(TrainerText.raceLabel, selection: $raceId) {
-                        ForEach(races) { race in
-                            Text(raceTitle(race)).tag(Optional(race.id))
+                    Menu {
+                        Picker(TrainerText.raceLabel, selection: $raceId) {
+                            ForEach(races) { race in
+                                Text(raceTitle(race)).tag(Optional(race.id))
+                            }
+                        }
+                    } label: {
+                        DSLaneGroup {
+                            DSLane(title: TrainerText.raceLabel, value: selectedRace.map(raceTitle) ?? "", style: .text, showsChevron: true)
                         }
                     }
-                    .pickerStyle(.menu)
-                    .tint(BrandColors.text)
+                    .buttonStyle(.plain)
                 }
             case .text:
-                DSCardLabel(TrainerText.textLabel)
                 TextField(TrainerText.textPlaceholder, text: $text, axis: .vertical)
                     .lineLimit(2...4)
-                    .padding(10)
-                    .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
+                    .padding(DSSpacing.s3)
+                    .background(BrandColors.card, in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous).strokeBorder(BrandColors.cardBorder, lineWidth: 1))
                 deadlineControls
             case .paceDistance:
-                DSCardLabel(TrainerText.goalPaceLabel)
-                Stepper(
-                    "\(WorkoutFormat.clock(Double(goalPace)))/km", value: $goalPace,
-                    in: TrainerConstants.goalPaceRange, step: TrainerConstants.goalPaceStep
-                )
-                DSCardLabel(TrainerText.distanceLabel)
-                Stepper("\(goalKilometers) km", value: $goalKilometers, in: TrainerConstants.goalDistanceRange)
+                DSLaneGroup {
+                    DSStepperLane(
+                        title: TrainerText.goalPaceLabel, value: WorkoutFormat.clock(Double(goalPace)),
+                        canDecrement: goalPace - TrainerConstants.goalPaceStep >= TrainerConstants.goalPaceRange.lowerBound,
+                        canIncrement: goalPace + TrainerConstants.goalPaceStep <= TrainerConstants.goalPaceRange.upperBound,
+                        onDecrement: { goalPace -= TrainerConstants.goalPaceStep }, onIncrement: { goalPace += TrainerConstants.goalPaceStep }
+                    )
+                    DSStepperLane(
+                        title: TrainerText.distanceLabel, value: TrainerText.weeklyValue(goalKilometers),
+                        canDecrement: goalKilometers > TrainerConstants.goalDistanceRange.lowerBound,
+                        canIncrement: goalKilometers < TrainerConstants.goalDistanceRange.upperBound,
+                        onDecrement: { goalKilometers -= 1 }, onIncrement: { goalKilometers += 1 }
+                    )
+                }
                 deadlineControls
             }
         }
-        .brandCard()
     }
 
     @ViewBuilder
     private var deadlineControls: some View {
-        Toggle(TrainerText.deadlineToggle, isOn: $hasDeadline).font(.footnote)
+        Toggle(TrainerText.deadlineToggle, isOn: $hasDeadline).font(.subheadline).tint(BrandColors.text)
         if hasDeadline {
             DatePicker(TrainerText.deadlineLabel, selection: $deadline, in: Date.now..., displayedComponents: .date)
                 .font(.footnote)
@@ -348,42 +349,33 @@ struct TrainerNewPlanView: View {
     }
 
     private var lightWeeksCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            DSCardLabel(TrainerText.lightWeeksTitle)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text(TrainerText.lightWeeksTitle).font(.subheadline).foregroundStyle(BrandColors.text)
+            DSFlowLayout(spacing: DSSpacing.s2) {
                 ForEach(model.previewLightWeekStarts(), id: \.iso) { start in
                     let marked = lightWeeks.contains(start)
-                    Button {
+                    DSFilterChip(title: TrainerText.dayMonth(start), isSelected: marked) {
                         if marked { lightWeeks.remove(start) } else { lightWeeks.insert(start) }
-                    } label: {
-                        Text(TrainerText.dayMonth(start))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(marked ? BrandColors.accent : BrandColors.dim)
-                            .padding(.vertical, 6)
-                            .frame(maxWidth: .infinity)
-                            .background(marked ? BrandColors.accentGlow : BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
                     }
-                    .buttonStyle(.plain)
                 }
             }
-            Text(TrainerText.lightWeeksHint).font(.caption2).foregroundStyle(BrandColors.dim)
+            Text(TrainerText.lightWeeksHint).font(.caption).foregroundStyle(BrandColors.dim)
         }
-        .brandCard()
+        .padding(.top, DSSpacing.s2)
     }
 
     private var pacesCard: some View {
         let paces = TrainerEngine.previewing(model.previewPaces(), overrides: paceOverrides)
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                paceTile(paces.easy, TrainerText.paceEasy, runs: paces.easyRuns)
-                paceTile(paces.threshold, TrainerText.paceThreshold, runs: paces.thresholdRuns)
-                paceTile(paces.vo2max, TrainerText.paceVo2, runs: paces.vo2Runs)
+        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSLaneGroup {
+                DSLane(title: TrainerText.paceLane(TrainerText.paceEasy, runs: paces.easyRuns), value: WorkoutFormat.clock(paces.easy))
+                DSLane(title: TrainerText.paceLane(TrainerText.paceThreshold, runs: paces.thresholdRuns), value: WorkoutFormat.clock(paces.threshold))
+                DSLane(title: TrainerText.paceLane(TrainerText.paceVo2, runs: paces.vo2Runs), value: WorkoutFormat.clock(paces.vo2max))
             }
             ForEach(sourceLines(paces), id: \.self) { line in
-                Text(line).font(.caption2).foregroundStyle(BrandColors.dim)
+                Text(line).font(.caption).foregroundStyle(BrandColors.dim)
             }
         }
-        .brandCard()
     }
 
     private func sourceLines(_ paces: TrainerPaces) -> [String] {
@@ -396,17 +388,6 @@ struct TrainerNewPlanView: View {
                 TrainerText.vo2Name, pace: paces.vo2max, source: paces.vo2Source, runs: paces.vo2WorkRuns, work: TrainerText.vo2Runs
             ),
         ].compactMap { $0 }
-    }
-
-    private func paceTile(_ seconds: Double, _ label: String, runs: Int) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(WorkoutFormat.clock(seconds)).font(BrandFonts.number(19)).foregroundStyle(BrandColors.text)
-            Text("\(label) · \(runs)").font(.caption2).foregroundStyle(BrandColors.dim)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BrandColors.track, in: .dsInner)
     }
 
     private func raceTitle(_ race: TrainerRaceOption) -> String {

@@ -17,7 +17,7 @@ import LoopCore
         let screen = VStack(alignment: .leading, spacing: 16) {
             DSSectionTitle(ScoreConstants.breakdownTitle)
             DSTrackOval(state: .waiting, scale: .workout, accessibilityName: ScoreConstants.breakdownTitle)
-            WorkoutRow(row: Self.row)
+            WorkoutLane(row: Self.row)
             HStack { Spacer(); ScoreLoadingBadge() }.brandCard()
         }
         for scheme in [ColorScheme.light, .dark] {

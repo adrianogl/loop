@@ -13,100 +13,87 @@ struct StrengthLiveSummaryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: C.cardSpacing) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T.summaryHeader(snapshot.startedAt)).font(.footnote).foregroundStyle(BrandColors.dim)
-                Text(snapshot.session.plan.title).font(.system(size: C.titleSize, weight: .heavy)).foregroundStyle(BrandColors.text)
-                HStack(spacing: 6) {
-                    DSChip(text: T.strength, tone: .strength)
-                    if let upload = snapshot.finish?.upload {
-                        DSChip(text: T.uploadChip(upload), tone: upload == .failed ? .attention : .neutral)
-                    }
+            HStack(spacing: DSSpacing.s2) {
+                DSChip(text: T.strength.lowercased())
+                Text(T.summaryCaption(snapshot.session.plan.title, start: snapshot.startedAt, duration: summary.durationSeconds))
+                    .font(.footnote).foregroundStyle(BrandColors.dim)
+            }
+            Text(T.volumeValue(summary.volume) + " " + T.kilogramUnit)
+                .font(BrandFonts.number(C.volumeSize))
+                .foregroundStyle(BrandColors.text)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            DSAnswerHeadline(primary: T.summaryHeadline(summary.volumeChange), secondary: T.summaryDetail(summary))
+            if let upload = snapshot.finish?.upload {
+                uploadLine(upload)
+            }
+            DSLaneGroup {
+                DSLane(title: T.duration, value: T.durationValue(summary.durationSeconds))
+                if let average = summary.averageHeartRate { DSLane(title: T.averageHRLane, value: "\(average)") }
+                DSLane(title: T.sets, value: "\(summary.setsDone) / \(summary.setsPlanned)")
+                if let offPlan = T.offPlan(summary.offPlan) {
+                    DSLane(title: T.warningMark + offPlan, dimmed: false)
                 }
             }
-            HStack(alignment: .top, spacing: 8) {
-                tile(T.volume, value: Text(T.volumeValue(summary.volume)), note: T.volumeChange(summary.volumeChange).map { Text($0).foregroundStyle(BrandColors.strength) })
-                tile(T.duration, value: Text(T.durationValue(summary.durationSeconds)), note: summary.averageHeartRate.map {
-                    Text(T.averageHR).foregroundStyle(BrandColors.dim) + Text("\($0)").foregroundStyle(BrandColors.rest)
-                })
-                tile(
-                    T.sets,
-                    value: Text("\(summary.setsDone)").foregroundStyle(BrandColors.strength) + Text("/\(summary.setsPlanned)").font(.system(size: 16, weight: .bold)).foregroundStyle(BrandColors.dim),
-                    note: T.offPlan(summary.offPlan).map { Text($0).foregroundStyle(BrandColors.attentionText) }
-                )
-            }
-            DSSectionTitle(T.exercises).padding(.top, 4)
+            DSSectionTitle(T.exercisesToCorrect).padding(.top, DSSpacing.s2)
             exercises
-            nextCard
+            nextSection
         }
     }
 
-    @ViewBuilder private var nextCard: some View {
+    @ViewBuilder private func uploadLine(_ upload: StrengthLiveUploadState) -> some View {
+        if upload == .failed {
+            HStack(spacing: DSSpacing.s2) {
+                Text(T.warningMark + T.uploadFailedLine).font(.footnote).foregroundStyle(BrandColors.attentionText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button(T.retry) { StrengthLiveModel.shared.uploadPending() }.buttonStyle(.ds(.text))
+            }
+        } else {
+            Text(T.uploadChip(upload)).font(.footnote).foregroundStyle(BrandColors.dim)
+        }
+    }
+
+    @ViewBuilder private var nextSection: some View {
         let loads = LiveStrengthReport.nextLoads(snapshot.session)
         if !loads.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(T.nextTitle(snapshot.session.plan.title, day: nextDay)).font(.footnote.weight(.bold)).foregroundStyle(BrandColors.accent)
+            DSLaneGroup(title: T.nextTitle(snapshot.session.plan.title, day: nextDay)) {
                 ForEach(loads) { load in
-                    HStack {
-                        Text(load.name).font(.footnote).foregroundStyle(BrandColors.text).lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text(T.nextLoad(load)).font(.footnote.monospacedDigit().bold())
-                            .foregroundStyle(load.rises ? BrandColors.strength : BrandColors.dim)
+                    DSLane(title: load.name) {
+                        Text(T.nextLoadMark(load)).font(.subheadline.monospacedDigit().weight(load.rises ? .semibold : .regular))
+                            .foregroundStyle(BrandColors.text)
                     }
                 }
-                Text(T.nextNote(rises: loads.contains(where: \.rises))).font(.caption).foregroundStyle(BrandColors.dim)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .brandCard()
+            Text(T.nextNote(rises: loads.contains(where: \.rises))).font(.caption).foregroundStyle(BrandColors.dim)
+                .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    private func tile(_ label: String, value: Text, note: Text?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption2).foregroundStyle(BrandColors.dim)
-            value.font(.system(size: 24, weight: .heavy, design: .rounded).monospacedDigit()).foregroundStyle(BrandColors.text)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            if let note { note.font(.caption2) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
     }
 
     private var exercises: some View {
         let items = summary.exercises
         return VStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                HStack(spacing: 10) {
-                    Text(item.change == .skipped ? T.none : "\(index + 1)").font(.footnote.bold())
-                        .foregroundStyle(item.change == .skipped ? BrandColors.dim : BrandColors.accent).frame(width: 18, alignment: .leading)
-                    Button { if !item.sets.isEmpty { correcting = item } } label: {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(item.name).font(.subheadline.weight(.semibold))
+                Button { if !item.sets.isEmpty { correcting = item } } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s3) {
+                        Text(item.change == .skipped ? T.none : "\(index + 1)").font(.subheadline.monospacedDigit())
+                            .foregroundStyle(BrandColors.dim).frame(width: C.markerWidth, alignment: .leading)
+                        VStack(alignment: .leading, spacing: DSLaneConstants.detailSpacing) {
+                            Text(item.name).font(.subheadline)
                                 .foregroundStyle(item.change == .skipped ? BrandColors.dim : BrandColors.text)
                             StrengthLiveSummaryLine(exercise: snapshot.session.plan.exercise(item.id), sets: item.sets).font(.caption)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        Spacer(minLength: DSSpacing.s2)
+                        Text(T.changeMark(item.change)).font(.subheadline.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(changeColor(item.change))
                     }
-                    .buttonStyle(.plain)
-                    Spacer(minLength: 8)
-                    switch item.change {
-                    case .asPlanned:
-                        Text(T.same).font(.footnote.monospacedDigit().bold()).foregroundStyle(BrandColors.dim)
-                    case .heavier:
-                        DSChip(text: T.change(item.change), tone: .strength)
-                    case .lighter, .fewerReps:
-                        DSChip(text: T.change(item.change), tone: .attention)
-                    case .skipped:
-                        DSChip(text: T.change(item.change), tone: .neutral)
-                    }
+                    .padding(.vertical, DSLaneConstants.verticalPadding)
+                    .contentShape(Rectangle())
                 }
-                .padding(.vertical, 10)
-                .overlay(alignment: .bottom) {
-                    if index < items.count - 1 { Rectangle().fill(BrandColors.line).frame(height: 1) }
-                }
+                .buttonStyle(.plain)
+                .disabled(item.sets.isEmpty)
+                .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
             }
         }
-        .brandCard()
         .sheet(item: $correcting) { item in
             if let exercise = snapshot.session.plan.exercise(item.id) {
                 StrengthLiveCorrectSheet(exercise: exercise, sets: item.sets) { index, reps, weight in
@@ -115,6 +102,14 @@ struct StrengthLiveSummaryView: View {
                 }
                 .presentationDetents([.height(C.correctSheetHeight)])
             }
+        }
+    }
+
+    private func changeColor(_ change: LiveStrengthChange) -> Color {
+        switch change {
+        case .heavier: BrandColors.accent
+        case .lighter, .fewerReps: BrandColors.attentionText
+        case .asPlanned, .skipped: BrandColors.dim
         }
     }
 }

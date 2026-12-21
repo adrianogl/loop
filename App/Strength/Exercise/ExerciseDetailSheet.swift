@@ -58,12 +58,12 @@ struct ExerciseDetailScreen: View {
     private var scroll: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                header
                 ExerciseMediaCarousel(model: model)
-                ExerciseFeedbackSection(model: model)
+                header
                 ExerciseLoadBlock(input: model.input, perHand: model.isPerHand)
                 steps
                 ExerciseNotesSection(model: model).id(ExerciseDetailConstants.notesAnchor)
+                ExerciseFeedbackSection(model: model)
             }
             .padding(.horizontal, BrandConstants.screenPadding)
             .padding(.top, DSSpacing.s6)
@@ -75,26 +75,25 @@ struct ExerciseDetailScreen: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(model.input.name).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
-            Text(ExerciseDetailText.header(model.input)).font(.footnote.monospacedDigit()).foregroundStyle(BrandColors.dim)
-        }
-        .padding(.horizontal, DSSpacing.s1)
+        DSAnswerHeadline(primary: model.input.name, secondary: ExerciseDetailText.headerSentence(model.input), size: ExerciseDetailConstants.headlineSize)
     }
 
     @ViewBuilder
     private var steps: some View {
         let items = model.steps
         if !items.isEmpty {
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+            DSLaneGroup(title: ExerciseDetailText.stepsTitle) {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, step in
-                    HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-                        Text("\(index + 1).").font(.subheadline.monospacedDigit()).foregroundStyle(BrandColors.dim.opacity(0.75))
-                        Text(step).font(.subheadline).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s3) {
+                        Text("\(index + 1)").font(.subheadline.monospacedDigit()).foregroundStyle(BrandColors.dim)
+                            .frame(width: ExerciseDetailConstants.indexWidth, alignment: .leading)
+                        Text(step).font(.subheadline).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
                     }
+                    .padding(.vertical, DSLaneConstants.verticalPadding)
+                    .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
                 }
             }
-            .padding(.horizontal, DSSpacing.s1)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(ExerciseDetailText.stepsTitle + ". " + items.joined(separator: " "))
         }
@@ -106,17 +105,14 @@ struct ExerciseLoadBlock: View {
     let perHand: Bool
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: DSRadius.medium, style: .continuous)
         if let suggestion = input.suggestedLoad {
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                HStack(alignment: .firstTextBaseline) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("\(TrainerStrengthText.kilograms(suggestion.weight)) kg").font(BrandFonts.number(22)).foregroundStyle(BrandColors.text)
-                        SuggestedLoadPill()
-                    }
-                    Spacer()
-                    if perHand {
-                        Text(ExerciseDetailText.perHand).font(.footnote).foregroundStyle(BrandColors.dim)
+                Text(ExerciseDetailText.suggestedCaption(perHand: perHand)).font(.caption).foregroundStyle(BrandColors.dim)
+                HStack(alignment: .lastTextBaseline, spacing: DSSpacing.s2) {
+                    Text("\(TrainerStrengthText.kilograms(suggestion.weight)) kg").font(BrandFonts.number(ExerciseDetailConstants.loadSize)).foregroundStyle(BrandColors.text)
+                    if let change = ExerciseDetailText.loadChange(suggestion) {
+                        Text(change).font(.subheadline.weight(.semibold))
+                            .foregroundStyle(suggestion.weight > suggestion.baseWeight ? BrandColors.accent : BrandColors.attentionText)
                     }
                 }
                 Text(TrainerStrengthText.baseLine(suggestion)).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
@@ -124,27 +120,14 @@ struct ExerciseLoadBlock: View {
                     Text(calculation).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, DSSpacing.s3)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(BrandColors.card, in: shape)
-            .overlay(shape.strokeBorder(BrandColors.cardBorder, lineWidth: 1))
+            .accessibilityElement(children: .combine)
         } else if input.showsFirstTime {
             Text(TrainerStrengthText.firstTime)
-                .font(.footnote)
+                .font(.subheadline)
                 .foregroundStyle(BrandColors.dim)
-                .padding(.horizontal, 12)
-                .padding(.vertical, DSSpacing.s3)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(BrandColors.card, in: shape)
-                .overlay(shape.strokeBorder(BrandColors.cardBorder, lineWidth: 1))
         }
-    }
-}
-
-struct SuggestedLoadPill: View {
-    var body: some View {
-        DSChip(text: ExerciseDetailText.suggestedPill, tone: .attention)
     }
 }
 

@@ -1,5 +1,6 @@
 import GarminAPI
 import Insights
+import LoopCore
 import SwiftUI
 
 struct StrengthWorkoutView: View {
@@ -9,30 +10,38 @@ struct StrengthWorkoutView: View {
     var body: some View {
         ScrollView {
             if let workout = model.workout(id: workoutId) {
-                VStack(alignment: .leading, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(workout.title).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
-                        Text(StrengthText.workoutSubtitle).font(.caption).foregroundStyle(BrandColors.dim)
+                VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                    Text(StrengthText.exercisesCount(workout.blocks.reduce(0) { $0 + $1.exercises.count }))
+                        .font(BrandFonts.number(StrengthConstants.bigNumberSize))
+                        .foregroundStyle(BrandColors.text)
+                    DSAnswerHeadline(primary: StrengthText.mfitHeadline(workout.title), secondary: StrengthText.inOrder + ".")
+                    DSLaneGroup {
+                        DSLane(title: StrengthText.workoutSubtitle) { DSChip(text: StrengthText.mfitChip) }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .brandCard()
-                    StrengthSection(title: StrengthText.musclesTitle)
-                    VStack(spacing: 8) {
-                        BodyMapView(levels: model.levels(for: workout), height: StrengthConstants.detailMapHeight)
-                        BodyMapLegend()
-                    }
-                    .brandCard()
-                    StrengthSection(title: StrengthText.inOrder)
                     StrengthBlockList(blocks: workout.blocks, workoutDay: workout.day)
+                    StrengthMusclesSection(levels: model.levels(for: workout))
                 }
                 .padding(.horizontal, BrandConstants.screenPadding)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+                .padding(.top, DSSpacing.s2)
+                .padding(.bottom, DSSpacing.s6)
             }
         }
         .background(BrandBackground())
-        .navigationTitle(StrengthText.workoutTitle)
+        .navigationTitle(model.workout(id: workoutId).flatMap { Day(iso: $0.day) }.map(StrengthText.dayTitle) ?? StrengthText.workoutTitle)
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct StrengthMusclesSection: View {
+    let levels: [MuscleGroup: Int]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSSectionTitle(StrengthText.musclesShort)
+            BodyMapView(levels: levels, height: StrengthConstants.detailMapHeight)
+            BodyMapLegend()
+        }
+        .padding(.top, DSSpacing.s4)
     }
 }
 
@@ -43,110 +52,126 @@ struct StrengthSessionView: View {
     var body: some View {
         ScrollView {
             if let session = model.session(id: sessionId) {
-                VStack(alignment: .leading, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        DSCardLabel(StrengthText.dayLabel(session.day))
-                        Text(session.title).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
-                        HStack(alignment: .top, spacing: 12) {
-                            stat(session.minutes, StrengthText.minutes)
-                            stat(session.averageHR, StrengthText.averageHR)
-                            stat(session.maxHR, StrengthText.maxHR)
-                            stat(session.effort, StrengthText.effort)
-                        }
-                        .padding(.top, 10)
+                let blocks = model.blocks(forSession: sessionId)
+                VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                    HStack(spacing: DSSpacing.s2) {
+                        DSChip(text: StrengthText.strengthChip)
+                        if !blocks.isEmpty { DSChip(text: StrengthText.mfitChip) }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .brandCard()
-                    let blocks = model.blocks(forSession: sessionId)
-                    if blocks.isEmpty {
-                        DSNotice(tone: .info, text: StrengthText.noWorkout)
-                    } else {
-                        StrengthSection(title: StrengthText.musclesTitle)
-                        VStack(spacing: 8) {
-                            BodyMapView(levels: model.levels(forSession: sessionId), height: StrengthConstants.detailMapHeight)
-                            BodyMapLegend()
+                    if let minutes = session.minutes {
+                        Text(String(format: StrengthText.minutesFormat, minutes))
+                            .font(BrandFonts.number(StrengthConstants.bigNumberSize))
+                            .foregroundStyle(BrandColors.text)
+                    }
+                    DSAnswerHeadline(
+                        primary: blocks.isEmpty ? StrengthText.doneNoMFIT : StrengthText.doneHeadline(session.title),
+                        secondary: blocks.isEmpty ? StrengthText.noMFITToCompare : session.effort.map(StrengthText.effortSentence)
+                    )
+                    DSLaneGroup {
+                        if let average = session.averageHR { DSLane(title: StrengthText.averageHRLane, value: "\(average)") }
+                        if let maximum = session.maxHR { DSLane(title: StrengthText.maxHRLane, value: "\(maximum)") }
+                        if let effort = session.effort {
+                            DSLane(title: StrengthText.effortLane) {
+                                HStack(spacing: DSSpacing.s2) {
+                                    DSIntensityTick(intensity: StrengthText.effortLevel(effort))
+                                    Text(StrengthText.effortValue(effort)).font(BrandFonts.number(DSLaneConstants.valueSize)).foregroundStyle(BrandColors.text)
+                                }
+                            }
                         }
-                        .brandCard()
-                        StrengthSection(title: StrengthText.sessionWorkout)
+                        if blocks.isEmpty { DSLane(title: StrengthText.noWorkoutLine, dimmed: true) }
+                    }
+                    if !blocks.isEmpty {
+                        DSSectionTitle(StrengthText.sessionWorkout).padding(.top, DSSpacing.s3)
                         StrengthBlockList(blocks: blocks, workoutDay: session.day.iso)
+                        StrengthMusclesSection(levels: model.levels(forSession: sessionId))
                     }
                 }
                 .padding(.horizontal, BrandConstants.screenPadding)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+                .padding(.top, DSSpacing.s2)
+                .padding(.bottom, DSSpacing.s6)
             }
         }
         .background(BrandBackground())
-        .navigationTitle(StrengthText.sessionTitle)
+        .navigationTitle(model.session(id: sessionId).map { StrengthText.dayTitle($0.day) } ?? StrengthText.sessionTitle)
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func stat(_ value: Int?, _ label: String) -> some View {
-        DSStat(value: value.map(String.init), label: label, size: .large)
     }
 }
 
 struct StrengthVolumeView: View {
     let model: StrengthModel
 
+    private typealias T = StrengthText
+    private typealias C = StrengthConstants
+
     var body: some View {
+        let rows = model.volumeRows
+        let weeks = Array(model.volumeWeekStarts.dropLast())
+        let last = rows.map { row in (row.group, Int(row.weekly.dropLast().last ?? 0), Int(row.weekly.dropLast().dropLast().last ?? 0)) }
+            .sorted { $0.1 > $1.1 }
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                VStack(spacing: 10) {
-                    HStack(alignment: .firstTextBaseline) {
-                        DSCardLabel(StrengthText.volumeCardTitle)
-                        Spacer()
-                        Text(String(format: StrengthText.volumeWeeksFormat, model.volumeWeekStarts.count)).font(.caption).foregroundStyle(BrandColors.dim)
-                    }
-                    HStack(spacing: 10) {
-                        Color.clear.frame(width: 86, height: 1)
-                        HStack(spacing: 3) {
-                            ForEach(model.volumeWeekStarts, id: \.self) { start in
-                                Text("\(start.day)/\(start.month)").font(.caption2).foregroundStyle(BrandColors.dim)
-                                    .lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                    Text(T.volumeTotalCaption).font(.caption).foregroundStyle(BrandColors.dim)
+                    Text("\(last.reduce(0) { $0 + $1.1 })").font(BrandFonts.number(C.bigNumberSize)).foregroundStyle(BrandColors.text)
+                }
+                .accessibilityElement(children: .combine)
+                if let top = last.first, let bottom = last.last, last.count > 1 {
+                    DSAnswerHeadline(primary: T.volumeTop(T.groupName(top.0), top.1), secondary: T.volumeBottom(T.groupName(bottom.0), bottom.1))
+                }
+                grid(rows, weeks: weeks)
+                DSLaneGroup(title: T.volumeLastWeekTitle) {
+                    ForEach(last, id: \.0) { group, value, previous in
+                        DSLane(title: T.groupName(group)) {
+                            HStack(spacing: DSSpacing.s2) {
+                                Text("\(value)").font(BrandFonts.number(DSLaneConstants.valueSize)).foregroundStyle(BrandColors.text)
+                                Text(T.trendMark(value, previous))
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(value > previous ? BrandColors.accent : value < previous ? BrandColors.attentionText : BrandColors.dim)
+                                    .frame(width: C.trendWidth)
                             }
                         }
-                        Text(StrengthText.volumeLastWeek).font(.caption2).foregroundStyle(BrandColors.dim)
-                            .frame(width: 28, alignment: .trailing)
-                    }
-                    ForEach(model.volumeRows) { row in
-                        HStack(spacing: 10) {
-                            Text(StrengthText.groupName(row.group)).font(.footnote).foregroundStyle(BrandColors.text)
-                                .frame(width: 86, alignment: .leading)
-                            spark(row.weekly)
-                            Text("\(Int(row.weekly.dropLast().last ?? 0))").font(BrandFonts.number(16)).foregroundStyle(BrandColors.text)
-                                .frame(width: 28, alignment: .trailing)
-                        }
-                    }
-                    HStack(spacing: DSSpacing.s3) {
-                        ForEach(Array(StrengthText.volumeLegend.enumerated()), id: \.offset) { index, label in
-                            DSLegendItem(text: label, color: StrengthConstants.heat[index], mark: .square)
-                        }
-                        Spacer(minLength: 0)
                     }
                 }
-                .brandCard()
+                HStack(spacing: DSSpacing.s3) {
+                    ForEach(Array(T.volumeLegend.enumerated()), id: \.offset) { index, label in
+                        DSLegendItem(text: label, color: C.heat[index], mark: .square)
+                    }
+                }
             }
             .padding(.horizontal, BrandConstants.screenPadding)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.top, DSSpacing.s2)
+            .padding(.bottom, DSSpacing.s6)
         }
         .background(BrandBackground())
-        .navigationTitle(StrengthText.volumeTitle)
+        .navigationTitle(T.volumeTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func spark(_ values: [Double]) -> some View {
-        let top = max(values.max() ?? 1, 1)
-        return HStack(alignment: .bottom, spacing: 3) {
-            ForEach(Array(values.enumerated()), id: \.offset) { _, value in
-                let level = StrengthMuscles.level(value, scale: .week)
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(level > 0 ? StrengthConstants.heat[level - 1] : StrengthConstants.muscleOff)
-                    .frame(height: max(2, StrengthConstants.sparkHeight * value / top))
-                    .frame(maxWidth: .infinity)
+    private func grid(_ rows: [StrengthVolumeRow], weeks: [Day]) -> some View {
+        Grid(horizontalSpacing: C.cellSpacing, verticalSpacing: C.cellSpacing) {
+            GridRow {
+                Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                ForEach(Array(weeks.enumerated()), id: \.offset) { index, start in
+                    Text(index == weeks.count - 1 ? T.volumeLastWeek : "\(start.day)/\(start.month)")
+                        .font(.caption2.weight(index == weeks.count - 1 ? .bold : .regular))
+                        .foregroundStyle(index == weeks.count - 1 ? BrandColors.accent : BrandColors.dim)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+            ForEach(rows) { row in
+                GridRow {
+                    Text(T.groupName(row.group)).font(.footnote).foregroundStyle(BrandColors.text).lineLimit(1)
+                        .gridColumnAlignment(.leading)
+                    ForEach(Array(row.weekly.dropLast().enumerated()), id: \.offset) { _, value in
+                        let level = StrengthMuscles.level(value, scale: .week)
+                        Text("\(Int(value))")
+                            .font(.caption.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(level > 0 ? C.heatText[level - 1] : BrandColors.text)
+                            .frame(maxWidth: .infinity, minHeight: C.cellHeight)
+                            .background(level > 0 ? C.heat[level - 1] : C.muscleOff, in: RoundedRectangle(cornerRadius: C.cellRadius, style: .continuous))
+                    }
+                }
             }
         }
-        .frame(height: StrengthConstants.sparkHeight, alignment: .bottom)
     }
 }

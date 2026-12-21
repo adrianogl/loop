@@ -6,26 +6,27 @@ struct TrainerAdjustDayStrip: View {
     @Binding var selected: Day?
 
     private typealias C = TrainerAdjustConstants
+    private typealias T = TrainerAdjustText
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: DSSpacing.s2) {
+                HStack(spacing: 0) {
                     ForEach(cells) { cell in
                         Button { selected = cell.day } label: { label(cell) }
                             .buttonStyle(.plain)
                             .disabled(!cell.isSelectable)
+                            .containerRelativeFrame(.horizontal, count: C.rulerColumns, spacing: 0)
                             .id(cell.id)
+                            .accessibilityLabel(cell.weekday + C.detailSeparator + cell.title)
                             .accessibilityAddTraits(cell.day == selected ? .isSelected : [])
                     }
                 }
-                .padding(.vertical, 2)
+                .scrollTargetLayout()
             }
+            .scrollTargetBehavior(.viewAligned)
             .onAppear {
-                if let selected { proxy.scrollTo(selected.iso, anchor: .center) }
-            }
-            .onChange(of: selected) { _, value in
-                if let value { withAnimation { proxy.scrollTo(value.iso, anchor: .center) } }
+                if let selected { proxy.scrollTo(selected.iso, anchor: .leading) }
             }
         }
     }
@@ -33,22 +34,19 @@ struct TrainerAdjustDayStrip: View {
     private func label(_ cell: TrainerAdjustDayCell) -> some View {
         let isSelected = cell.day == selected
         let shape = RoundedRectangle(cornerRadius: DSRadius.medium, style: .continuous)
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(cell.weekday)
-                .font(.caption2.weight(isSelected || cell.isToday ? .bold : .regular))
-                .foregroundStyle(isSelected ? BrandColors.accent : BrandColors.dim)
-            Text(cell.title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(BrandColors.text)
-            Text(cell.detail)
-                .font(.caption2)
-                .foregroundStyle(cell.isDone ? BrandColors.accent : BrandColors.dim)
+        return VStack(spacing: DSSpacing.s1) {
+            Text(cell.isToday ? T.today : TrainerText.weekdayShort(cell.day))
+                .font(.caption2.weight(cell.isToday ? .bold : .regular))
+                .foregroundStyle(cell.isToday ? BrandColors.accent : BrandColors.dim)
+            Text("\(cell.day.day)")
+                .font(BrandFonts.number(DSLaneConstants.valueSize))
+                .foregroundStyle(cell.isSelectable ? BrandColors.text : BrandColors.dim)
         }
-        .lineLimit(1)
-        .padding(.horizontal, DSSpacing.s3)
-        .frame(width: C.dayCellWidth, height: C.dayCellHeight, alignment: .leading)
-        .background(BrandColors.card, in: shape)
-        .overlay(shape.strokeBorder(isSelected ? BrandColors.accent : BrandColors.cardBorder, lineWidth: isSelected ? 2 : 1))
+        .frame(maxWidth: .infinity, minHeight: C.rulerCellHeight)
+        .overlay {
+            if isSelected { shape.strokeBorder(BrandColors.text, lineWidth: C.rulerSelectedBorder) }
+        }
+        .contentShape(shape)
         .opacity(cell.isSelectable ? 1 : C.unavailableDayOpacity)
     }
 }

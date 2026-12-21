@@ -4,9 +4,11 @@ import LoopCore
 
 enum TrainerReorderText {
     static let title = "Reorganizar semana"
-    static let support = "Arraste para trocar de dia. O treino continua igual e a mudança vale só para esta semana."
+    static let support = "Arraste para trocar de dia. O treino continua igual."
     static let cancel = "Cancelar"
-    static let undoAll = "Desfazer tudo"
+    static let undo = "Desfazer"
+    static let flagMark = "! "
+    static let cleanLine = "▲ Nenhum treino forte colado no outro, e nenhum na véspera do longão."
     static let outside = "Fora da semana"
     static let outsideNote = "Treino e força que ficarem aqui saem da semana: não vão ao relógio nem contam como perdidos."
     static let missedNote = "Treino que passou sem corrida continua contando como não feito se ficar aqui."
@@ -34,6 +36,9 @@ enum TrainerReorderText {
     static let removeFromWeek = "Tirar da semana"
     static let noDays = "Não há dia desta semana que ainda possa mudar."
     static let entry = "Reorganizar a semana"
+    static let stays = " fica"
+    static let noChange = "Nenhum treino de corrida muda de dia."
+    static let reviewHeadlineLimit = 3
 
     static func dayName(_ day: Day) -> String {
         let name = TrainerConstants.weekdayFull[TrainerText.weekday(day)]
@@ -52,8 +57,21 @@ enum TrainerReorderText {
         "não feito \(weekdayPreposition(day)) \(TrainerConstants.weekdayFull[TrainerText.weekday(day)])"
     }
 
-    static func changedDays(_ count: Int) -> String {
-        count == 1 ? "1 dia muda." : "\(count) dias mudam."
+    static func changedCaption(_ count: Int) -> String {
+        count == 1 ? "dia muda" : "dias mudam"
+    }
+
+    static func weekLabel(_ index: Int) -> String { "semana \(index)" }
+
+    static func weekdayLabel(_ day: Day) -> String { TrainerText.weekdayShort(day) }
+
+    static func reviewHeadline(_ rows: [TrainerAdjustRow]) -> String {
+        guard !rows.isEmpty else { return noChange }
+        let parts = rows.prefix(reviewHeadlineLimit).map { row in
+            "\(row.after.title) \(weekdayPreposition(row.day)) \(TrainerConstants.weekdayFull[TrainerText.weekday(row.day)])"
+        }
+        let text = parts.joined(separator: ", ")
+        return text.prefix(1).uppercased() + text.dropFirst() + "."
     }
 
     static func strengthTitle(_ name: String, minutes: Int) -> String {

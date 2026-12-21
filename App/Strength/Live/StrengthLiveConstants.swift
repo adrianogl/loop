@@ -34,7 +34,7 @@ enum StrengthLiveViewConstants {
     static let cardSpacing: CGFloat = 12
     static let check = "✓"
     static let sheetHeight: CGFloat = 260
-    static let weightSheetHeight: CGFloat = 420
+    static let weightSheetHeight: CGFloat = 460
     static let correctSheetHeight: CGFloat = 440
     static let editSymbol = "slider.horizontal.3"
     static let weightStep = 2.5
@@ -42,8 +42,15 @@ enum StrengthLiveViewConstants {
     static let dotSize: CGFloat = 8
     static let doingSize: CGFloat = 18
     static let toastBottom: CGFloat = 96
-    static let highlightOpacity: Double = 0.18
     static let later = "↻"
+    static let volumeSize: CGFloat = 56
+    static let sheetHeadlineSize: CGFloat = 22
+    static let stepperValueSize: CGFloat = 56
+    static let compactValueSize: CGFloat = 32
+    static let stepperUnitSize: CGFloat = 24
+    static let minusSymbol = "minus"
+    static let plusSymbol = "plus"
+    static let scopeOptions = [DSSegmentOption(value: false, title: StrengthLiveText.remainingShort), DSSegmentOption(value: true, title: StrengthLiveText.nextScope)]
 }
 
 enum StrengthWatchCardConstants {

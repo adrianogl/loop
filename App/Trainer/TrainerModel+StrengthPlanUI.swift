@@ -12,14 +12,16 @@ extension TrainerModel {
         return (0..<7).flatMap { offset -> [TrainerStrengthWeekRow] in
             let day = start.adding(days: offset)
             let weekday = TrainerText.weekdayName(day.isoWeekday - 1)
+            let isDone = history.strengthDoneDays.contains(day)
+            let isToday = day == currentDay
             let mfit = replacesMFIT(on: day) ? [] : mfitStrengthSessions.filter { $0.weekday == day.isoWeekday }.map {
-                TrainerStrengthWeekRow(id: "\(day.iso)-\($0.id)", weekday: weekday, title: TrainerStrengthText.weekTitle($0), origin: TrainerStrengthText.originMFIT)
+                TrainerStrengthWeekRow(id: "\(day.iso)-\($0.id)", weekday: weekday, title: TrainerStrengthText.weekTitle($0), origin: TrainerStrengthText.originMFIT, isDone: isDone, isToday: isToday)
             }
             let trainer = trainerSessions(on: day).map {
                 TrainerStrengthWeekRow(
                     id: "\(day.iso)-\($0.id)", weekday: weekday, title: TrainerStrengthText.weekTitle($0),
                     origin: isClaudeDay(day) ? ClaudeText.source : TrainerStrengthText.originPlan,
-                    route: .strengthDay(day.iso, $0.id)
+                    route: .strengthDay(day.iso, $0.id), isDone: isDone, isToday: isToday
                 )
             }
             return mfit + trainer

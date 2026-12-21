@@ -7,19 +7,24 @@ struct TrainerLongModeCard: View {
     let onSelect: (TrainerLongMode) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            DSCardLabel(TrainerText.longModeTitle)
-            Picker(TrainerText.longModeTitle, selection: Binding(get: { mode }, set: onSelect)) {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSLaneGroup {
                 ForEach(TrainerConstants.longModes, id: \.self) { option in
-                    Text(TrainerText.longModeName(option)).tag(option)
+                    Button { onSelect(option) } label: {
+                        DSLane(title: TrainerText.longModeName(option), detail: TrainerPlanScreenText.longModeDetail(option)) {
+                            if option == mode {
+                                Text(TrainerPlanScreenText.selectedMark).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
+                            }
+                        }
+                    }
+                    .buttonStyle(.cardLink)
+                    .accessibilityAddTraits(option == mode ? .isSelected : [])
                 }
             }
-            .pickerStyle(.segmented)
             if let suggestion {
-                Text(TrainerText.longSuggestion(suggestion)).font(.footnote).foregroundStyle(BrandColors.attentionText)
+                Text(TrainerText.longSuggestion(suggestion)).font(.footnote).foregroundStyle(BrandColors.dim)
             }
-            Text(TrainerText.longModeHint).font(.caption2).foregroundStyle(BrandColors.dim)
+            Text(TrainerText.longModeHint).font(.caption).foregroundStyle(BrandColors.dim)
         }
-        .brandCard()
     }
 }

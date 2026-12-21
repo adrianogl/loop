@@ -1,55 +1,58 @@
 import Insights
 import SwiftUI
 import LoopCore
-
-struct TrainerGoalLink: View {
-    let plan: TrainerPlan
-    let weekProgress: String?
-
-    var body: some View {
-        NavigationLink(value: TrainerRoute.goal) {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(TrainerText.targetTitle(plan.target)).font(.headline).foregroundStyle(BrandColors.text)
-                        Spacer(minLength: 6)
-                        if let weekProgress {
-                            Text(weekProgress).font(.caption).foregroundStyle(BrandColors.dim)
-                        }
-                    }
-                    if let needed = TrainerEngine.requiredThreshold(target: plan.target) {
-                        let behind = plan.paces.threshold > needed
-                        Text(TrainerUpNextText.goalLine(current: plan.paces.threshold, needed: needed, behind: behind))
-                            .font(.footnote)
-                            .foregroundStyle(behind ? BrandColors.attentionText : BrandColors.ready)
-                    }
-                }
-                CardLinkChevron()
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
+import WorkoutAnalysis
 
 struct TrainerGoalView: View {
     @Environment(AppModel.self) private var app
+    @State private var sheet: TrainerPlanSheet?
+
+    private typealias T = TrainerGoalText
 
     var body: some View {
         let model = app.trainer
         ScrollView {
             if let plan = model.plan {
-                TrainerPlanGoalRow(plan: plan, weeksToTarget: model.weeksToTarget,
-                                   weekProgress: TrainerText.weekProgress(index: model.currentWeekIndex, total: plan.weeks.count))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .brandCard()
-                    .padding(.horizontal, BrandConstants.screenPadding)
-                    .padding(.top, 8)
-                    .padding(.bottom, 24)
+                VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                    if let needed = TrainerEngine.requiredThreshold(target: plan.target) {
+                        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                            Text(T.thresholdCaption).font(.footnote).foregroundStyle(BrandColors.dim)
+                            Text(T.thresholds(current: plan.paces.threshold, needed: needed))
+                                .font(BrandFonts.number(TrainerGoalConstants.numberSize))
+                                .foregroundStyle(BrandColors.text)
+                                .lineLimit(1)
+                                .minimumScaleFactor(TrainerGoalConstants.scale)
+                            Text(T.sentence(plan: plan, needed: needed))
+                                .font(.subheadline)
+                                .foregroundStyle(plan.paces.threshold > needed ? BrandColors.attentionText : BrandColors.accent)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    DSLaneGroup {
+                        DSLane(title: T.goal, value: TrainerText.targetTitle(plan.target), style: .text)
+                        if let progress = TrainerText.weekProgress(index: model.currentWeekIndex, total: plan.weeks.count) {
+                            DSLane(title: T.week, value: TrainerPlanPageText.capitalized(progress), style: .text)
+                        }
+                        if let phase = model.weekCells.first(where: \.isCurrent)?.phase.flatMap(TrainerText.phaseName) {
+                            DSLane(title: T.phase, value: phase, style: .text)
+                        }
+                        Text(TrainerText.goalCaption(plan: plan, weeks: model.weeksToTarget))
+                            .font(.caption).foregroundStyle(BrandColors.dim)
+                            .padding(.vertical, DSSpacing.s2)
+                        Button { sheet = .zones } label: { DSLane(title: T.zones, showsChevron: true) }
+                            .buttonStyle(.cardLink)
+                    }
+                    Button(T.change) { sheet = .editPlan }
+                        .buttonStyle(.ds(.text))
+                }
+                .padding(.horizontal, BrandConstants.screenPadding)
+                .padding(.top, DSSpacing.s2)
+                .padding(.bottom, DSSpacing.s6)
             }
         }
         .background(BrandBackground())
         .navigationTitle(TrainerUpNextConstants.goalTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $sheet) { TrainerPlanSheetContent(sheet: $0) }
     }
 }

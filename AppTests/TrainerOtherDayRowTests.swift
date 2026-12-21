@@ -143,7 +143,6 @@ import WorkoutAnalysis
         #expect(Self.line(sunday).detail == "O longão de sábado foi feito aqui")
         #expect(sundayRuns.map(\.activityId) == [4])
         #expect(TrainerText.status(for: saturday)?.text == "feito dom ✓")
-        #expect(TrainerUpNextText.doneSummary(items) == "Seg a dom feitos · 43,5 km")
     }
 
     @Test func rendersTheWeekThroughTheWeekItems() throws {
@@ -152,9 +151,9 @@ import WorkoutAnalysis
             let content = VStack(spacing: 10) {
                 ForEach(items) { item in
                     switch item {
-                    case .planned(let row): TrainerDayRowView(row: row, isToday: false).fixedSize(horizontal: false, vertical: true)
-                    case .plannedDone(let row, let done): TrainerPlannedDoneCard(row: row, done: done, newIds: [])
-                    case .done(let row): WorkoutRow(row: row, isFromPlan: true, isNew: false)
+                    case .planned(let row), .plannedDone(let row, _):
+                        DSLane(title: TrainerText.dayName(row.workout), value: TrainerWeekBoardText.status(row, today: row.workout.day)?.text ?? "", style: .text)
+                    case .done(let row): WorkoutLane(row: row)
                     }
                 }
             }

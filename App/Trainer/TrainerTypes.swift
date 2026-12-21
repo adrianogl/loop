@@ -29,11 +29,6 @@ struct TrainerUpNext: Equatable {
     let following: TrainerDayRow?
 }
 
-struct TrainerWeekSplit {
-    let past: [TrainerWeekItem]
-    let upcoming: [TrainerWeekItem]
-}
-
 enum TrainerRoute: Hashable, Codable {
     case workout(Int64)
     case day(String)
@@ -42,9 +37,11 @@ enum TrainerRoute: Hashable, Codable {
     case cycle
     case goal
     case strengthDay(String, UUID)
+    case weeks
+    case week(String)
 }
 
-enum TrainerTargetMode: String, CaseIterable, Identifiable {
+enum TrainerTargetMode: String, CaseIterable, Identifiable, Sendable {
     case race
     case text
     case paceDistance
@@ -254,4 +251,18 @@ struct TrainerStrengthDraft: Identifiable {
 enum TrainerStrengthResult {
     case save(TrainerStrengthSession)
     case remove(UUID)
+}
+
+enum TrainerBoardTone: Equatable {
+    case done
+    case good
+    case attention
+    case dim
+}
+
+struct TrainerBoardStatus: Equatable {
+    let text: String
+    let tone: TrainerBoardTone
+    let isSymbol: Bool
+    var hidesDistance = false
 }

@@ -17,8 +17,8 @@ struct TrainerDayScreen: View {
         _tab = State(initialValue: tab)
         _activityId = State(initialValue: activityId)
         let day = Day(iso: iso)
-        let from = day.map(TrainerWeekRows.date) ?? .distantPast
-        let to = day.map { TrainerWeekRows.date($0.adding(days: 1)) } ?? .distantPast
+        let from = day.map(TrainerWeekBoard.date) ?? .distantPast
+        let to = day.map { TrainerWeekBoard.date($0.adding(days: 1)) } ?? .distantPast
         _records = Query(filter: #Predicate<ActivityRecord> { $0.start >= from && $0.start < to }, sort: \.start)
     }
 
@@ -61,17 +61,17 @@ struct TrainerDayScreen: View {
     }
 
     private func header(_ state: TrainerDayTabState) -> some View {
-        let C = TrainerDayScreenConstants.self
-        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            HStack(spacing: C.segmentSpacing) {
-                segment(TrainerDayScreenText.plannedTab, value: .planned, state: state, enabled: state.plannedEnabled)
-                segment(TrainerDayScreenText.doneTab, value: .done, state: state, enabled: state.doneEnabled)
-            }
-            .padding(C.trackPadding)
-            .background(BrandColors.card, in: RoundedRectangle(cornerRadius: C.trackRadius, style: .continuous))
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSSegmentBar(
+                options: [
+                    DSSegmentOption(value: TrainerDayTab.planned, title: TrainerDayScreenText.plannedTab, isEnabled: state.plannedEnabled),
+                    DSSegmentOption(value: TrainerDayTab.done, title: TrainerDayScreenText.doneTab, isEnabled: state.doneEnabled),
+                ],
+                selection: Binding(get: { state.tab }, set: { tab = $0 })
+            )
             if state.showsRunPicker {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: C.runChipSpacing) {
+                    HStack(spacing: TrainerDayScreenConstants.runChipSpacing) {
                         ForEach(state.runs) { run in
                             DSFilterChip(title: run.label, isSelected: run.activityId == state.activityId) {
                                 activityId = run.activityId
@@ -84,22 +84,5 @@ struct TrainerDayScreen: View {
         .padding(.horizontal, BrandConstants.screenPadding)
         .padding(.top, DSSpacing.s2)
         .padding(.bottom, DSSpacing.s1)
-    }
-
-    private func segment(_ title: String, value: TrainerDayTab, state: TrainerDayTabState, enabled: Bool) -> some View {
-        let C = TrainerDayScreenConstants.self
-        let selected = state.tab == value
-        return Button { tab = value } label: {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(selected ? BrandColors.onAccent : BrandColors.text)
-                .frame(maxWidth: .infinity, minHeight: C.segmentHeight)
-                .background(selected ? BrandColors.accentFill : Color.clear, in: RoundedRectangle(cornerRadius: C.segmentRadius, style: .continuous))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
-        .opacity(enabled ? 1 : C.disabledOpacity)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

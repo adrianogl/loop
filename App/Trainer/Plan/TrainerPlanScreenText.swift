@@ -9,6 +9,8 @@ enum TrainerPlanScreenText {
     static let daysSection = "Dias do plano"
     static let daysLegend = "Corrida · longão · folga"
     static let changeDays = "Mudar dias"
+    static let daysTitle = "Dias de corrida"
+    static let daysValidity = "Vale da próxima semana em diante."
     static let daysFooter = "Abre os mesmos cartões de dias do plano: corridas por semana, folgas e dia do longão. Vale da próxima semana em diante."
     static let publishSection = "Publicação no Garmin"
     static let publishFrom = "Publicar a semana a partir de"
@@ -45,6 +47,15 @@ enum TrainerPlanScreenText {
     static let markLight = "Marcar"
     static let unmarkLight = "Desmarcar"
     static let lightWeekMessage = "O plano é refeito dali em diante."
+    static let selectedMark = "✓"
+    static let lightLabel = "leve"
+    static let doneLabel = "feita"
+    static let nowLabel = "agora"
+    static let lightWeeksIntro = "Uma semana leve vira recuperação. O plano é refeito dali em diante."
+
+    static func longModeDetail(_ mode: TrainerLongMode) -> String {
+        mode == .blocks ? "pausas curtas entre trechos" : "sem pausa, no ritmo do longão"
+    }
 
     static func lightWeekQuestion(index: Int?, marking: Bool) -> String {
         let week = index.map(lightWeek) ?? "esta semana"

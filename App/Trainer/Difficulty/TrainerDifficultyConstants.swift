@@ -8,17 +8,6 @@ enum TrainerDifficultyConstants {
     static let rowLabelWidth: CGFloat = 58
     static let plannedOpacity = 0.35
     static let blockScoreSize: CGFloat = 24
-    static let weekChartHeight: CGFloat = 110
-    static let weekBarSpacing: CGFloat = 8
-    static let weekBarRadius: CGFloat = 6
-    static let restBarHeight: CGFloat = 6
-    static let restBarRadius: CGFloat = 3
-    static let minimumBarHeight: CGFloat = 10
-    static let dashedLineWidth: CGFloat = 2
-    static let dashPattern: [CGFloat] = [4, 3]
-    static let todayLineWidth: CGFloat = 2
-    static let todayRingGap: CGFloat = 2
-    static let labelHeight: CGFloat = 14
     static let maxScore = 10.0
     static let pillDot: CGFloat = 10
     static let pillSwatchRadius: CGFloat = 2

@@ -15,6 +15,12 @@ struct TrainerStrengthView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: TrainerStrengthConstants.rowSpacing) {
+                let weekRows = model.strengthWeekRows()
+                let headline = TrainerStrengthPageText.headline(weekRows, today: model.currentDay)
+                if StrengthLiveModel.shared.live == nil {
+                    DSAnswerHeadline(primary: headline.0, secondary: headline.1)
+                        .padding(.bottom, DSSpacing.s2)
+                }
                 if let live = StrengthLiveModel.shared.live {
                     StrengthLiveView(snapshot: live).padding(.bottom, DSSpacing.sectionTop)
                 } else if let finished = StrengthLiveModel.shared.finished {
@@ -24,7 +30,6 @@ struct TrainerStrengthView: View {
                     )
                         .padding(.bottom, DSSpacing.sectionTop)
                 } else if let today = WorkoutSender.today(trainer: model, day: model.currentDay) {
-                    section(StrengthLiveText.watchSection, first: true)
                     StrengthWatchCard(plan: today) { WorkoutSender.resend(trainer: model, today: model.currentDay) }
                         .padding(.bottom, DSSpacing.sectionTop - TrainerStrengthConstants.rowSpacing)
                 }
@@ -48,8 +53,8 @@ struct TrainerStrengthView: View {
                         onDismiss: { offersClaude = false }
                     )
                 }
-                section(TrainerStrengthText.weekSection, first: !hasTopCard)
-                TrainerStrengthWeekCard(rows: model.strengthWeekRows())
+                TrainerStrengthWeekCard(rows: weekRows)
+                    .padding(.top, DSSpacing.s2)
                 endedSection
                 if !claudePending, !model.isStrengthPlanEnded, model.suggestedStrength() != sessions, sessions.contains(where: { $0.source == .trainer }) {
                     suggestionCard
@@ -71,7 +76,7 @@ struct TrainerStrengthView: View {
         .overlay(alignment: .bottom) { StrengthLiveToast().animation(.snappy, value: StrengthLiveModel.shared.notice) }
         .background(BrandBackground())
         .navigationBarTitleDisplayMode(.inline)
-        .navigationTitle(TrainerText.strengthTitle)
+        .navigationTitle(TrainerConstants.strengthTitle)
         .sheet(item: $formRequest) { request in
             StrengthPlanFormView(draft: model.strengthPlanDraft(for: request), today: model.currentDay, onSave: { plan in
                 Task {
@@ -83,12 +88,6 @@ struct TrainerStrengthView: View {
             })
         }
         .sheet(isPresented: $showsClaudeRequest) { ClaudeRequestSheet(race: model.claudeRaceTarget) }
-    }
-
-    private func section(_ title: String, first: Bool = false) -> some View {
-        DSSectionTitle(title)
-            .padding(.top, first ? 4 : DSSpacing.sectionTop - TrainerStrengthConstants.rowSpacing)
-            .padding(.bottom, DSSpacing.sectionBottom - TrainerStrengthConstants.rowSpacing)
     }
 
     private var suggestionCard: some View {
@@ -114,11 +113,6 @@ struct TrainerStrengthView: View {
         }
     }
 
-    private var hasTopCard: Bool {
-        StrengthLiveModel.shared.live != nil || StrengthLiveModel.shared.finished != nil
-            || WorkoutSender.today(trainer: model, day: model.currentDay) != nil || model.showsStrengthMigrationNotice || offersClaude
-    }
-
     private var sourceRows: [TrainerStrengthSourceRow] {
         let plan = TrainerStrengthSourceRow(
             title: StrengthPlanText.cardLabel, detail: model.strengthPlan.map(StrengthPlanText.cardTitle),
@@ -140,7 +134,7 @@ struct TrainerStrengthSourceChip: View {
     let source: TrainerStrengthSource
 
     var body: some View {
-        DSChip(text: TrainerStrengthText.chipName(source), tone: source == .trainer ? .strength : .fitness)
+        DSChip(text: TrainerStrengthText.chipName(source))
     }
 }
 
@@ -161,15 +155,27 @@ struct TrainerStrengthEditView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        StrengthDayPicker(weekday: $session.weekday, blocked: blockedDays)
-                        StrengthFocusChips(selection: $session.group)
-                        segmented(TrainerStrengthText.intensityLabel, selection: $session.intensity, options: TrainerStrengthConstants.intensityOrder, name: TrainerStrengthText.intensityName)
-                        segmented(TrainerStrengthText.durationLabel, selection: $session.minutes, options: TrainerStrengthConstants.minuteOptions) { String(format: TrainerStrengthText.minutesFormat, $0) }
-                        segmented(TrainerStrengthText.placeLabel, selection: $session.place, options: TrainerStrengthConstants.placeOrder, name: TrainerStrengthText.placeName)
+                VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                    StrengthDayPicker(weekday: $session.weekday, blocked: blockedDays)
+                    StrengthFocusChips(selection: $session.group)
+                    DSLaneGroup(title: TrainerStrengthText.intensityLabel) {
+                        ForEach(TrainerStrengthConstants.intensityOrder, id: \.self) { intensity in
+                            let selected = intensity == session.intensity
+                            Button { session.intensity = intensity } label: {
+                                DSLane(title: TrainerStrengthText.intensityLane(intensity)) {
+                                    HStack(spacing: DSSpacing.s2) {
+                                        DSIntensityTick(intensity: TrainerStrengthText.tickIntensity(intensity))
+                                        if selected { Text(TrainerStrengthText.selectedMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text) }
+                                    }
+                                }
+                                .fontWeight(selected ? .bold : .regular)
+                            }
+                            .buttonStyle(.cardLink)
+                            .accessibilityAddTraits(selected ? .isSelected : [])
+                        }
                     }
-                    .brandCard()
+                    segmented(TrainerStrengthText.durationLabel, selection: $session.minutes, options: TrainerStrengthConstants.minuteOptions) { String(format: TrainerStrengthText.minutesFormat, $0) }
+                    segmented(TrainerStrengthText.placeLabel, selection: $session.place, options: TrainerStrengthConstants.placeOrder, name: TrainerStrengthText.placeName)
                     Button(TrainerStrengthText.save) {
                         session.legLoad = StrengthSessions.legLoad(group: session.group, intensity: session.intensity)
                         session.name = TrainerStrengthText.focusName(session.group)
@@ -183,7 +189,8 @@ struct TrainerStrengthEditView: View {
                             onResult(.remove(session.id))
                             dismiss()
                         }
-                        .buttonStyle(.ds(.secondary))
+                        .buttonStyle(.ds(.destructive))
+                        .frame(maxWidth: .infinity)
                     }
                 }
                 .padding(.horizontal, BrandConstants.screenPadding)
@@ -199,13 +206,10 @@ struct TrainerStrengthEditView: View {
         }
     }
 
-    private func segmented<Value: Hashable>(_ title: String, selection: Binding<Value>, options: [Value], name: @escaping (Value) -> String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+    private func segmented<Value: Hashable & Sendable>(_ title: String, selection: Binding<Value>, options: [Value], name: @escaping (Value) -> String) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
             Text(title).font(.caption.weight(.bold)).foregroundStyle(BrandColors.dim)
-            Picker(title, selection: selection) {
-                ForEach(options, id: \.self) { Text(name($0)).tag($0) }
-            }
-            .pickerStyle(.segmented)
+            DSSegmentBar(options: options.map { DSSegmentOption(value: $0, title: name($0)) }, selection: selection, neutral: true)
         }
     }
 }
