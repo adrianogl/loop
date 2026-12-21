@@ -87,13 +87,10 @@ struct AccountSettingsView: View {
                 DSLaneAction(title: C.signOut) { Task { await model.signOut() } }
                 DSLaneAction(title: C.deleteAccount, role: .destructive) { confirmsDelete = true }
             }
-            .confirmationDialog(C.deleteConfirmTitle, isPresented: $confirmsDelete, titleVisibility: .visible) {
-                Button(C.deleteAccount, role: .destructive) { Task { _ = await model.deleteAccount() } }
-                Button(C.cancel, role: .cancel) {}
-            } message: {
-                Text(C.deleteConfirmText)
+            .dsConfirmation(isPresented: $confirmsDelete, content: C.deleteConfirmation) { Task { _ = await model.deleteAccount() } }
+            if let status = AccountEntryText.status(error: model.errorMessage, notice: model.notice) {
+                DSStatusLine(tone: status.tone, text: status.text)
             }
-            AccountStatusLine(error: model.errorMessage, notice: model.notice)
             Text(C.deleteNote).font(.footnote).foregroundStyle(BrandColors.dim)
         }
     }

@@ -48,9 +48,9 @@ struct SummaryHeader: View {
                 }
             }
             if isPerfect {
-                DSAnswerHeadline(primary: ScoreConstants.perfectTitle + ".", secondary: perfectLine, size: DSAnswerHeadlineConstants.detailSize)
+                DSAnswerHeadline(primary: ScoreConstants.perfectTitle + ".", secondary: perfectLine, level: .subpage)
             } else if let headline, !headline.isEmpty {
-                DSAnswerHeadline(primary: headline, size: DSAnswerHeadlineConstants.detailSize)
+                DSAnswerHeadline(primary: headline, level: .subpage)
             }
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 grid

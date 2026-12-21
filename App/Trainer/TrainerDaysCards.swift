@@ -31,9 +31,7 @@ struct TrainerDaysCards: View {
                     onDecrement: { preference = TrainerDaysPlanner.settingRuns(preference, runs: preference.runs - 1) },
                     onIncrement: { preference = TrainerDaysPlanner.settingRuns(preference, runs: preference.runs + 1) }
                 )
-                DSLane(title: T.optionalLane) {
-                    Toggle(T.optionalTitle, isOn: $preference.optional).labelsHidden().tint(BrandColors.text).fixedSize()
-                }
+                DSLaneToggle(title: T.optionalLane, isOn: $preference.optional)
                 offLane
                 longLane
                 rulesLane
@@ -120,7 +118,7 @@ struct TrainerDaysCards: View {
         let hard = warnings.filter { !$0.isSoft }
         if hard.isEmpty && structure == suggested {
             DSLane(title: T.allRulesLane) {
-                Text(T.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text)
+                Text(DSLaneConstants.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text)
             }
         } else {
             ForEach(hard, id: \.self) { warning in

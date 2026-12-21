@@ -11,7 +11,7 @@ struct CourseMapView: View {
     var body: some View {
         let coordinates = points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
         Map(initialPosition: .rect(Self.frame(coordinates)), interactionModes: []) {
-            ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
+            ForEach(Array(Self.pieces(points: points, segments: segments).enumerated()), id: \.offset) { _, piece in
                 MapPolyline(coordinates: piece.coordinates)
                     .stroke(CourseConstants.color(for: piece.kind), style: StrokeStyle(lineWidth: CourseConstants.lineWidth(for: piece.kind), lineCap: .round, lineJoin: .round))
             }
@@ -39,7 +39,7 @@ struct CourseMapView: View {
         .accessibilityLabel(CourseText.mapLabel)
     }
 
-    private var pieces: [(kind: CourseSegmentKind, coordinates: [CLLocationCoordinate2D])] {
+    static func pieces(points: [GarminCoursePoint], segments: [CourseSegment]) -> [(kind: CourseSegmentKind, coordinates: [CLLocationCoordinate2D])] {
         var result: [(kind: CourseSegmentKind, coordinates: [CLLocationCoordinate2D])] = []
         for point in points {
             let kind = CourseSegments.segment(at: point.distance, segments)?.kind ?? .flat

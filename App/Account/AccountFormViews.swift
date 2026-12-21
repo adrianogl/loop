@@ -17,29 +17,3 @@ struct AccountPrimaryButton: View {
         .disabled(disabled || isWorking)
     }
 }
-
-struct AccountMessage: View {
-    let error: String?
-    let notice: String?
-
-    var body: some View {
-        if let error {
-            DSNotice(tone: .error, text: error)
-        } else if let notice {
-            DSNotice(tone: .success, text: notice)
-        }
-    }
-}
-
-struct AccountStatusLine: View {
-    let error: String?
-    let notice: String?
-
-    var body: some View {
-        if let error {
-            DSStatusLine(tone: .bad, text: error)
-        } else if let notice {
-            DSStatusLine(tone: nil, text: notice)
-        }
-    }
-}

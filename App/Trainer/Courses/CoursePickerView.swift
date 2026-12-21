@@ -37,17 +37,9 @@ struct CoursePickerView: View {
     }
 
     private func option(_ name: String, detail: String?, checked: Bool, choice: CoursePickerChoice) -> some View {
-        Button {
+        DSLaneCheck(title: name, detail: detail, checked: checked) {
             onPick(choice)
             dismiss()
-        } label: {
-            DSLane(title: name, detail: detail) {
-                if checked {
-                    Text(CourseText.checkedMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text)
-                }
-            }
         }
-        .buttonStyle(.cardLink)
-        .accessibilityAddTraits(checked ? .isSelected : [])
     }
 }

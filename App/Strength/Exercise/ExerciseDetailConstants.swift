@@ -11,7 +11,6 @@ enum ExerciseDetailConstants {
     static let dotSize: CGFloat = 6
     static let minTarget: CGFloat = 44
     static let loadSize: CGFloat = 56
-    static let headlineSize: CGFloat = 22
     static let indexWidth: CGFloat = 26
     static let imagesFolder = "Images"
     static let wgerAnimatedExtension = "gif"

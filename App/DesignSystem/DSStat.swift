@@ -58,9 +58,7 @@ struct DSDelta: View {
     var body: some View {
         HStack(spacing: DSStatConstants.deltaIconSpacing) {
             if let trend {
-                Image(systemName: Self.symbol(trend))
-                    .font(font)
-                    .imageScale(.small)
+                Text(Self.symbol(trend))
                     .accessibilityHidden(true)
             }
             Text(text)

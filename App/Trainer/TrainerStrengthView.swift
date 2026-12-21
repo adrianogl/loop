@@ -98,7 +98,7 @@ struct TrainerStrengthView: View {
             primary: TrainerStrengthText.useSuggestion,
             onPrimary: { Task { await model.saveStrength(suggested) } }
         ) {
-            Image(systemName: TrainerStrengthConstants.suggestionSymbol).foregroundStyle(BrandColors.strength)
+            Image(systemName: TrainerStrengthConstants.suggestionSymbol).foregroundStyle(BrandColors.dim)
         }
     }
 
@@ -165,7 +165,7 @@ struct TrainerStrengthEditView: View {
                                 DSLane(title: TrainerStrengthText.intensityLane(intensity)) {
                                     HStack(spacing: DSSpacing.s2) {
                                         DSIntensityTick(intensity: TrainerStrengthText.tickIntensity(intensity))
-                                        if selected { Text(TrainerStrengthText.selectedMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text) }
+                                        if selected { Text(DSLaneConstants.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text) }
                                     }
                                 }
                                 .fontWeight(selected ? .bold : .regular)

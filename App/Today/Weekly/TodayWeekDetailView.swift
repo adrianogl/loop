@@ -22,10 +22,10 @@ struct TodayWeekDetailView: View {
                     .foregroundStyle(BrandColors.dim)
                     .padding(.bottom, DSSpacing.s2)
                 if let display { scoreHeader(display) }
-                DSAnswerHeadline(primary: WeeklyReportText.answer(display: display, report: shown), secondary: shown.text, size: DSAnswerHeadlineConstants.detailSize)
+                DSAnswerHeadline(primary: WeeklyReportText.answer(display: display, report: shown), secondary: shown.text, level: .subpage)
                     .padding(.vertical, DSSpacing.s4)
                 WeekVolumeHeadline(report: shown)
-                WeeklyDaysRow(days: shown.days, compact: sizeClass != .regular, strength: strength?.weekSummary(start: shown.start)?.titles ?? [:], neutral: true)
+                WeeklyDaysRow(days: shown.days, compact: sizeClass != .regular, strength: strength?.weekSummary(start: shown.start)?.titles ?? [:])
                     .padding(.top, DSSpacing.s3)
                 if !shown.note.isEmpty {
                     Text(String(format: C.warningFormat, shown.note))
@@ -50,7 +50,7 @@ struct TodayWeekDetailView: View {
                     DSLaneGroup(title: WeeklyReportText.groupTitle(current, isClosed: false)) {
                         WeekVolumeHeadline(report: current, size: C.secondaryNumberSize)
                             .padding(.vertical, DSSpacing.s3)
-                        WeeklyDaysRow(days: current.days, compact: sizeClass != .regular, strength: strength?.weekSummary(start: current.start)?.titles ?? [:], neutral: true)
+                        WeeklyDaysRow(days: current.days, compact: sizeClass != .regular, strength: strength?.weekSummary(start: current.start)?.titles ?? [:])
                             .padding(.bottom, DSSpacing.s3)
                     }
                 }

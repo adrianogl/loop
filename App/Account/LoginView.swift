@@ -14,7 +14,7 @@ struct LoginView: View {
         DSAnswerHeadline(primary: E.loginHeadline, secondary: E.loginHeadlineDetail)
             .padding(.top, E.headlineTop - E.sectionSpacing)
         if model.errorMessage == nil, let notice = model.notice {
-            DSResultLine(tone: .good, text: notice)
+            DSStatusLine(tone: .good, text: notice)
         }
         DSLaneGroup {
             DSFieldLane(label: C.emailLabel, placeholder: E.emailPlaceholder, text: $email, content: .username, keyboard: .emailAddress)
@@ -28,7 +28,9 @@ struct LoginView: View {
                     .accessibilityLabel(C.forgotLink)
             }
         }
-        AccountEntryMessage(error: model.errorMessage)
+        if let status = AccountEntryText.status(error: model.errorMessage) {
+            DSStatusLine(tone: status.tone, text: status.text)
+        }
         AccountPrimaryButton(title: C.enter, isWorking: model.isWorking, disabled: email.isEmpty || password.isEmpty) {
             Task { _ = await model.login(email: email, password: password) }
         }

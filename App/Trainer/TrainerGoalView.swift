@@ -22,9 +22,10 @@ struct TrainerGoalView: View {
                                 .foregroundStyle(BrandColors.text)
                                 .lineLimit(1)
                                 .minimumScaleFactor(TrainerGoalConstants.scale)
-                            Text(T.sentence(plan: plan, needed: needed))
+                            let tone: DSStateTone = plan.paces.threshold > needed ? .attention : .good
+                            Text(tone.mark + DSStateBadgeConstants.separator + T.sentence(plan: plan, needed: needed))
                                 .font(.subheadline)
-                                .foregroundStyle(plan.paces.threshold > needed ? BrandColors.attentionText : BrandColors.accent)
+                                .foregroundStyle(tone.color)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }

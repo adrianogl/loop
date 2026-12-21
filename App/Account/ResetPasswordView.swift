@@ -18,7 +18,9 @@ struct ResetPasswordView: View {
             DSFieldLane(label: C.newPasswordLabel, placeholder: E.minimumPlaceholder, text: $password, secure: true, content: .newPassword, isInvalid: message == C.shortPassword)
             DSFieldLane(label: E.confirmShort, placeholder: E.repeatPlaceholder, text: $confirmation, secure: true, content: .newPassword, isInvalid: message == C.mismatch)
         }
-        AccountEntryMessage(error: message)
+        if let status = AccountEntryText.status(error: message) {
+            DSStatusLine(tone: status.tone, text: status.text)
+        }
         AccountPrimaryButton(title: C.savePassword, isWorking: model.isWorking, disabled: password.isEmpty) {
             submit()
         }

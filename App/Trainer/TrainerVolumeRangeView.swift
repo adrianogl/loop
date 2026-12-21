@@ -12,7 +12,7 @@ struct TrainerVolumeRangeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            DSCardLabel(TrainerDaysText.volumeRangeTitle)
+            DSSectionTitle(TrainerDaysText.volumeRangeTitle)
             VStack(spacing: K.rowSpacing) {
                 ForEach(rows) { row in
                     Button { select(row.runs) } label: { line(row) }

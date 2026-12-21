@@ -2,8 +2,12 @@ import Foundation
 import Insights
 import Metrics
 import os
+import Storage
 
 enum RacesConstants {
+    static let keepRace = "Manter a prova"
+    static let deleteConfirmation = DSConfirmContent(title: deleteConfirm, confirmTitle: delete, keepTitle: keepRace, style: .destructive)
+
     static let logger = Logger(subsystem: "loop", category: "Races")
     static let title = "Provas e metas"
     static let priorityFormat = "prova %@"
@@ -25,7 +29,7 @@ enum RacesConstants {
     static let startFormat = "largada %@"
     static let noGoalShort = "Sem meta cadastrada."
     static let todayPredictionFormat = "A previsão de hoje é %@."
-    static let okMark = "▲"
+    static let okMark = "✓"
     static let dangerMark = "✕ "
     static let activityTitle = "Atividade"
     static let editSymbol = "pencil"
@@ -231,6 +235,8 @@ enum RacesConstants {
     static let fieldGoal = "Meta (h:mm:ss)"
     static let fieldPriority = "Prioridade"
     static let fieldCity = "Cidade"
+    static let distanceOptions = RaceDistanceOption.allCases.map { DSSegmentOption(value: $0, title: distanceTitles[$0] ?? "") }
+    static let priorityOptions = RacePriority.allCases.map { DSSegmentOption(value: $0, title: $0.rawValue) }
     static let gpxImport = "Importar GPX"
     static let courseImport = "Importar percurso do Garmin"
     static let courseTitle = "Percursos do Garmin"

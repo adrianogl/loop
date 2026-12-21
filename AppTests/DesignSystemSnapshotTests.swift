@@ -25,19 +25,16 @@ import Testing
                 DSChip(text: "Sobrecarga", tone: .danger)
             }
             HStack(spacing: 6) {
-                DSChip(text: "Força", tone: .strength)
-                DSChip(text: "Prova A", tone: .race)
-                DSChip(text: "Forma", tone: .fitness)
-                DSChip(text: "Claude", tone: .claude)
+                DSChip(text: "Força")
             }
             DSSectionTitle("Avisos")
-            DSNotice(tone: .success, title: "Ciclo concluído", text: "Meia de Floripa em 1:42:10, 2 min abaixo da meta.", trailing: CardLinkBadge())
-            DSNotice(tone: .attention, title: "Carga alta", text: "Aguda 38% acima da crônica. Faça a rodagem leve hoje.")
-            DSNotice(tone: .error, text: "Garmin desconectado. Entre de novo em Ajustes › Garmin.")
-            DSNotice(tone: .info, title: "Noite sem dados", text: "O relógio não registrou o sono.")
+            DSStatusLine(tone: .good, title: "Ciclo concluído", text: "Meia de Floripa em 1:42:10, 2 min abaixo da meta.")
+            DSStatusLine(tone: .attention, title: "Carga alta", text: "Aguda 38% acima da crônica. Faça a rodagem leve hoje.")
+            DSStatusLine(tone: .bad, text: "Garmin desconectado. Entre de novo em Ajustes › Garmin.")
+            DSStatusLine(tone: nil, title: "Noite sem dados", text: "O relógio não registrou o sono.")
             DSSectionTitle("Estados")
             VStack(alignment: .leading) {
-                DSCardLabel("Provas")
+                DSSectionTitle("Provas")
                 DSEmptyState(symbol: "flag.checkered", title: "Nenhuma prova cadastrada", text: "Cadastre a próxima prova para ver a previsão e a estratégia.", actionTitle: "Nova prova") {}
             }
             .brandCard()

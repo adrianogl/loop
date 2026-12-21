@@ -16,15 +16,13 @@ struct StrengthLiveWeightSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            DSAnswerHeadline(primary: exercise.name, secondary: T.setsLeftSentence(setsLeft, last: exercise.last.compactMap(\.weight).last), size: C.sheetHeadlineSize)
+            DSAnswerHeadline(primary: exercise.name, secondary: T.setsLeftSentence(setsLeft, last: exercise.last.compactMap(\.weight).last), level: .subpage)
             StrengthLiveStepper(value: bodyweight ? nil : weight, unit: bodyweight ? T.noLoad : T.kilogramUnit, format: T.kilograms) { delta in
                 weight = max(weight + delta * C.weightStep, 0)
             }
             .disabled(bodyweight)
             DSLaneGroup {
-                DSLane(title: T.bodyweightToggle, detail: bodyweight ? T.bodyweightNote : nil) {
-                    Toggle(T.bodyweightToggle, isOn: $bodyweight).labelsHidden().tint(BrandColors.text).fixedSize()
-                }
+                DSLaneToggle(title: T.bodyweightToggle, detail: bodyweight ? T.bodyweightNote : nil, isOn: $bodyweight)
                 DSLane(title: T.appliesTo) {
                     DSSegmentBar(options: C.scopeOptions, selection: $nextOnly, neutral: true).fixedSize()
                 }
@@ -58,7 +56,7 @@ struct StrengthLiveCorrectSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            DSAnswerHeadline(primary: exercise.name, secondary: T.correctionLine(set: index + 1, done: LiveStrengthLive.setText(sets[index], bodyweight: exercise.bodyweight)), size: C.sheetHeadlineSize)
+            DSAnswerHeadline(primary: exercise.name, secondary: T.correctionLine(set: index + 1, done: LiveStrengthLive.setText(sets[index], bodyweight: exercise.bodyweight)), level: .subpage)
             if sets.count > 1 {
                 DSSegmentBar(options: sets.indices.map { DSSegmentOption(value: $0, title: "\($0 + 1)") }, selection: $index, neutral: true)
             }

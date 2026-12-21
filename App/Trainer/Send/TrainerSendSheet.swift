@@ -123,27 +123,17 @@ struct TrainerSendSheet: View {
     private func watchSettings(hasProgram: Bool, mfitCount: Int) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             DSLaneGroup(title: TrainerSendText.settingsSection) {
-                DSLane(title: TrainerSendText.runLane) {
-                    Toggle(TrainerSendText.runToggle, isOn: Binding(get: { settings.runFromTrainer }, set: { value in
-                        settings.runFromTrainer = value
+                DSLaneToggle(title: TrainerSendText.runLane, isOn: Binding(get: { settings.runFromTrainer }, set: { value in
+                    settings.runFromTrainer = value
+                    store.save(settings)
+                    Task { await app.trainer.checkWatchPending() }
+                }))
+                if hasProgram {
+                    DSLaneToggle(title: TrainerSendText.mfitLane, detail: settings.sendsMFIT ? TrainerSendText.mfitCaption(count: mfitCount) : nil, isOn: Binding(get: { settings.sendsMFIT }, set: { value in
+                        settings.includesMFIT = value
                         store.save(settings)
                         Task { await app.trainer.checkWatchPending() }
                     }))
-                    .labelsHidden()
-                    .tint(BrandColors.text)
-                    .fixedSize()
-                }
-                if hasProgram {
-                    DSLane(title: TrainerSendText.mfitLane, detail: settings.sendsMFIT ? TrainerSendText.mfitCaption(count: mfitCount) : nil) {
-                        Toggle(TrainerSendText.mfitToggle, isOn: Binding(get: { settings.sendsMFIT }, set: { value in
-                            settings.includesMFIT = value
-                            store.save(settings)
-                            Task { await app.trainer.checkWatchPending() }
-                        }))
-                        .labelsHidden()
-                        .tint(BrandColors.text)
-                        .fixedSize()
-                    }
                 }
                 Menu {
                     Picker(TrainerSendText.autoLabel, selection: Binding(get: { settings.auto }, set: { value in

@@ -28,7 +28,6 @@ enum BrandColors {
     static let race = Color(light: 0xD45A1E, dark: 0xFF8A4C)
     static let danger = Color(light: 0xC52039, dark: 0xF05C72)
     static let accentGlow = Color(pista: ThemedHex(light: 0x9CC421, dark: 0xC8F05A, lightOpacity: 0.14, darkOpacity: 0.10), lilac: ThemedHex(light: 0xA88AF2, dark: 0xC9A8FF, lightOpacity: 0.16, darkOpacity: 0.12))
-    static let raceGlow = Color(light: 0xD45A1E, dark: 0xFF8A4C, lightOpacity: 0.07, darkOpacity: 0.08)
     static let attention = Color(light: 0xB87A00, dark: 0xFFC24C)
     static let record = Color(light: 0x8A7300, dark: 0xFFDF3C)
     static let recordFill = Color(light: 0xF9D006, dark: 0xFFDF3C)
@@ -64,19 +63,6 @@ enum BrandColors {
         Color(light: 0xE0A21A, dark: 0xFFC24C),
         Color(light: 0xC52039, dark: 0xF05C72),
     ]
-    static let zoneTexts = [
-        Color(light: 0x1D5EB1, dark: 0x5C9DF0),
-        Color(light: 0x147622, dark: 0x5CF071),
-        Color(light: 0x596F13, dark: 0xC8F05A),
-        Color(light: 0x866010, dark: 0xFFC24C),
-        Color(light: 0xB61E35, dark: 0xF1687C),
-    ]
-
-    static func zoneText(_ number: Int?) -> Color {
-        guard let number, zoneTexts.indices.contains(number - 1) else { return neutralBar }
-        return zoneTexts[number - 1]
-    }
-
     static func zoneShade(_ number: Int?) -> Color {
         guard let number, zoneShades.indices.contains(number - 1) else { return neutralBar }
         return zoneShades[number - 1]

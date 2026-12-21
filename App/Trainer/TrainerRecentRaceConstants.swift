@@ -21,7 +21,6 @@ enum TrainerRecentRaceConstants {
     static let period = "."
     static let secondsStep = 5
     static let secondsMax = 55
-    static let headlineSize: CGFloat = 20
     static let distanceOptions = distances.map { DSSegmentOption(value: $0.meters, title: $0.title) }
     static let apply = "Usar este tempo"
     static let applied = "Atualizar ritmos"

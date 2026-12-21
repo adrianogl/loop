@@ -11,8 +11,8 @@ struct TrainerRecentRaceCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DSAnswerHeadline(primary: C.title + C.period, secondary: C.text, size: C.headlineSize)
-            DSSegmentBar(options: C.distanceOptions, selection: $meters)
+            DSAnswerHeadline(primary: C.title + C.period, secondary: C.text, level: .subpage)
+            DSSegmentBar(options: C.distanceOptions, selection: $meters, neutral: true)
             DSLaneGroup {
                 DSStepperLane(
                     title: C.minutesLabel, value: String(format: C.timeFormat, minutes, seconds),

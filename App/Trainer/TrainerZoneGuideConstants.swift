@@ -1,7 +1,6 @@
 import SwiftUI
 
 enum TrainerZoneGuideConstants {
-    static let headlineSize: CGFloat = 22
     static let title = "Zonas e ritmos"
     static let paceMode = "Ritmo"
     static let heartRateMode = "FC"

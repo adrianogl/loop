@@ -14,6 +14,7 @@ import UIKit
         store.record(id: ClaudeConstants.inboxNotificationId, title: "2 treinos de força do Claude", text: "Prontos para revisar e aplicar no Treinador.", link: DeepLinkConstants.trainerStrength, at: now.addingTimeInterval(-3_600))
         store.record(id: "strava", title: "Strava desconectado", text: "Entre de novo em Ajustes para continuar enviando as corridas.", link: DeepLinkConstants.more, at: now.addingTimeInterval(-1_800))
         store.record(id: "plan", title: "Plano atualizado", text: "Semana leve antecipada: HRV, FC de repouso e sono fora do seu normal.", link: DeepLinkConstants.trainerChanges, at: now.addingTimeInterval(-600))
+        store.record(id: "plan-day", title: "Treino de hoje mudou", text: "Longão 20 km: 2 × (2 + 5 km) + (2 + 4 km) a 4:46–5:05.", link: DeepLinkConstants.trainerChanges, at: now.addingTimeInterval(-300))
         return NoticeInboxModel(store: store)
     }
 

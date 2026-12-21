@@ -78,7 +78,7 @@ struct TrainerCycleContent: View {
                         }
                     }
                     let banner = TrainerAdjustText.headline(TrainerCycleText.banner(review, dated: dated))
-                    DSAnswerHeadline(primary: banner.primary, secondary: banner.secondary, size: TrainerCycleConstants.headlineSize)
+                    DSAnswerHeadline(primary: banner.primary, secondary: banner.secondary, level: .subpage)
                 }
             }
             DSSectionTitle(TrainerCycleText.nextTitle).padding(.top, DSSpacing.s4)

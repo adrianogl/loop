@@ -128,18 +128,10 @@ struct StrengthPlanFormContent: View {
     private var objectiveGroup: some View {
         DSLaneGroup(title: T.objectiveTitle, first: true) {
             ForEach(showsObjectives ? C.objectiveOrder : [draft.objective], id: \.self) { option in
-                let selected = option == draft.objective
-                Button {
+                DSLaneCheck(title: T.objectiveName(option), detail: T.objectiveHint(option), checked: option == draft.objective) {
                     draft.objective = option
                     withAnimation(.snappy) { showsObjectives = false }
-                } label: {
-                    DSLane(title: T.objectiveName(option), detail: T.objectiveHint(option)) {
-                        if selected { Text(C.selectedMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text) }
-                    }
-                    .fontWeight(selected ? .bold : .regular)
                 }
-                .buttonStyle(.cardLink)
-                .accessibilityAddTraits(selected ? .isSelected : [])
             }
             if !showsObjectives {
                 Button { withAnimation(.snappy) { showsObjectives = true } } label: {

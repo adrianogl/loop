@@ -10,26 +10,22 @@ struct GoalsSection: View {
     var body: some View {
         let active = goals.filter { !$0.archived && $0.goalKind != nil }
         let archived = goals.filter { $0.archived && $0.goalKind != nil }
-        Section {
+        DSLaneGroup(title: C.sectionTitle) {
             if active.isEmpty {
-                Text(C.empty).font(.subheadline).foregroundStyle(BrandColors.dim)
+                DSLane(title: C.empty, dimmed: true)
             }
             ForEach(active) { goal in row(goal) }
             NavigationLink {
                 GoalEditorView(goalId: nil)
             } label: {
-                Text(C.newGoalPlus).fontWeight(.semibold).foregroundStyle(BrandColors.accent)
+                DSLaneLink(title: C.newGoal)
             }
-        } header: {
-            DSSectionTitle(C.sectionTitle)
-        } footer: {
-            Text(C.footer)
+            .buttonStyle(.cardLink)
         }
+        Text(C.footer).font(.footnote).foregroundStyle(BrandColors.dim)
         if !archived.isEmpty {
-            Section {
+            DSLaneGroup(title: C.archivedTitle) {
                 ForEach(archived) { goal in row(goal) }
-            } header: {
-                DSSectionTitle(C.archivedTitle)
             }
         }
     }
@@ -38,11 +34,8 @@ struct GoalsSection: View {
         NavigationLink {
             GoalEditorView(goalId: goal.id)
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(GoalsText.title(goal)).font(.body.weight(.semibold)).foregroundStyle(BrandColors.text)
-                Text(GoalsText.line(goal)).font(.caption).foregroundStyle(BrandColors.dim)
-                Text(C.kindScopes[goal.goalKind ?? .time] ?? "").font(.caption).foregroundStyle(BrandColors.dim)
-            }
+            DSLane(title: GoalsText.title(goal), detail: [GoalsText.line(goal), C.kindScopes[goal.goalKind ?? .time] ?? ""].joined(separator: C.rowDetailSeparator), showsChevron: true)
         }
+        .buttonStyle(.cardLink)
     }
 }

@@ -84,7 +84,7 @@ struct PlannedWorkoutDetailView: View {
                 Text(PlanText.title(plan.title)).font(.headline).foregroundStyle(BrandColors.text)
                 PlannedBadge()
             }
-            Text(WorkoutConstants.plannedDetailSubtitle).font(.subheadline).foregroundStyle(BrandColors.dim)
+            DSAnswerHeadline(primary: PlanText.title(plan.title) + C.sentenceEnd, secondary: PlanText.estimate(plan, fallback: app.trainer.easyPaceBand).map { $0 + C.onWatchSuffix } ?? WorkoutConstants.plannedDetailSubtitle, level: .subpage)
         }
     }
 
@@ -165,15 +165,11 @@ struct PlannedWorkoutDetailView: View {
     }
 
     private func statsRow(_ stats: [BriefingStat]) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: sizeClass == .regular ? max(stats.count, 1) : 2), alignment: .leading, spacing: 12) {
+        DSLaneGroup {
             ForEach(Array(stats.enumerated()), id: \.offset) { _, stat in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(stat.value).font(BrandFonts.number(26)).foregroundStyle(BrandColors.text).lineLimit(1).minimumScaleFactor(0.7)
-                    Text(stat.label).font(.caption).foregroundStyle(BrandColors.dim)
-                }
+                DSLane(title: stat.label, value: stat.value)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private func summaryCard(_ briefing: PlannedBriefing) -> some View {
@@ -408,8 +404,8 @@ struct ElevationLine: View {
             area.addLine(to: CGPoint(x: size.width, y: size.height))
             area.addLine(to: CGPoint(x: 0, y: size.height))
             area.closeSubpath()
-            context.fill(area, with: .color(BrandColors.fitness.opacity(0.18)))
-            context.stroke(path, with: .color(BrandColors.fitness), lineWidth: 2)
+            context.fill(area, with: .color(BrandColors.intensityLight.opacity(PlannedViewConstants.altitudeFillOpacity)))
+            context.stroke(path, with: .color(BrandColors.intensityModerate), lineWidth: 2)
         }
         .accessibilityHidden(true)
     }

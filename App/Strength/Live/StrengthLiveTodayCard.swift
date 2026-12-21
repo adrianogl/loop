@@ -22,13 +22,10 @@ struct StrengthLiveTodayCard: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(snapshot.session.plan.title).font(.headline.weight(.bold)).foregroundStyle(BrandColors.text)
                         Spacer()
-                        DSChip(text: T.onWatch, tone: .strength)
+                        DSChip(text: T.onWatch)
                     }
                     StrengthLiveStatsContent(startedAt: snapshot.startedAt, card: card)
-                }
-                .brandCard()
-                if let now {
-                    VStack(alignment: .leading, spacing: C.cardSpacing) {
+                    if let now {
                         HStack(alignment: .top, spacing: 10) {
                             Text(now.marker).font(.footnote.bold()).foregroundStyle(BrandColors.accent).frame(width: C.markerWidth, alignment: .leading)
                             VStack(alignment: .leading, spacing: 2) {
@@ -36,10 +33,12 @@ struct StrengthLiveTodayCard: View {
                                 Text(T.nowSetLine(card: card, now: now)).font(.caption).foregroundStyle(BrandColors.dim)
                             }
                         }
+                        .padding(.top, DSLaneConstants.verticalPadding)
+                        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
                         StrengthLiveMomentBand(card: card)
                     }
-                    .brandCard()
                 }
+                .brandCard()
             }
         }
         .buttonStyle(.plain)

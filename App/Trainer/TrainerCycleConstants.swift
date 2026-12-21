@@ -3,7 +3,6 @@ import SwiftUI
 
 enum TrainerCycleConstants {
     static let chartHeight: CGFloat = 72
-    static let headlineSize: CGFloat = 22
     static let barSpacing: CGFloat = 4
     static let barRadius: CGFloat = 2
     static let belowShare = 0.8

@@ -59,7 +59,7 @@ struct DSConfirmSheetBody: View {
                 Text(subtitle).font(.footnote).foregroundStyle(BrandColors.dim)
             }
             if content.irreversible {
-                DSResultLine(tone: .bad, text: C.irreversible)
+                DSStatusLine(tone: .bad, text: C.irreversible)
             }
         }
     }
@@ -70,7 +70,7 @@ struct DSConfirmSheetBody: View {
         case .plain:
             Text(row.value).font(.footnote).foregroundStyle(BrandColors.dim).multilineTextAlignment(.trailing)
         case .attention:
-            Text(DSResultTone.attention.mark + DSResultLineConstants.separator + row.value)
+            Text(DSStateTone.attention.mark + DSStateBadgeConstants.separator + row.value)
                 .font(.footnote)
                 .foregroundStyle(BrandColors.attentionText)
                 .multilineTextAlignment(.trailing)
@@ -132,8 +132,25 @@ struct DSConfirmationModifier: ViewModifier {
     }
 }
 
+struct DSItemConfirmationModifier<Item>: ViewModifier {
+    @Binding var item: Item?
+    let content: DSConfirmContent
+    let onConfirm: (Item) -> Void
+    @State private var pending = DSPendingConfirmation<Item>()
+
+    func body(content view: Content) -> some View {
+        view.sheet(isPresented: Binding(get: { item != nil }, set: { if !$0 { item = nil } }), onDismiss: { pending.run(onConfirm) }) {
+            DSConfirmSheet(content: content) { pending.confirm(item) }
+        }
+    }
+}
+
 extension View {
     func dsConfirmation(isPresented: Binding<Bool>, content: DSConfirmContent, onConfirm: @escaping () -> Void) -> some View {
         modifier(DSConfirmationModifier(isPresented: isPresented, content: content, onConfirm: onConfirm))
+    }
+
+    func dsConfirmation<Item>(item: Binding<Item?>, content: DSConfirmContent, onConfirm: @escaping (Item) -> Void) -> some View {
+        modifier(DSItemConfirmationModifier(item: item, content: content, onConfirm: onConfirm))
     }
 }

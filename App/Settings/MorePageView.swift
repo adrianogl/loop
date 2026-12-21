@@ -51,12 +51,7 @@ struct LocalDataSection: View {
             DSLane(title: LocalDataText.dataRow, value: model.storeError == nil ? MoreText.dataStored : MoreText.dataInMemory, color: BrandColors.dim, style: .text)
             DSLaneAction(title: LocalDataText.delete, role: .destructive) { confirmsDelete = true }
             .disabled(model.syncStatus.isRunning)
-            .confirmationDialog(LocalDataText.confirmTitle, isPresented: $confirmsDelete, titleVisibility: .visible) {
-                Button(LocalDataText.confirm, role: .destructive) { deleteData() }
-                Button(LocalDataText.cancel, role: .cancel) {}
-            } message: {
-                Text(LocalDataText.confirmMessage)
-            }
+            .dsConfirmation(isPresented: $confirmsDelete, content: LocalDataText.confirmation) { deleteData() }
         }
         if let deleteMessage {
             DSStatusLine(tone: nil, text: deleteMessage)

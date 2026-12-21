@@ -13,16 +13,12 @@ struct WorkoutRecordsCard: View {
             if hits.count == 1, let hit = hits.first {
                 single(hit)
             } else {
-                VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                DSLaneGroup {
                     ForEach(Array(hits.enumerated()), id: \.offset) { _, hit in row(hit) }
                 }
-                .padding(DSSpacing.s4)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.medium, style: .continuous))
             }
         }
-        .brandCard()
-        .recordCard(true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func single(_ hit: RecordHit) -> some View {
@@ -65,8 +61,6 @@ struct WorkoutRecordsCard: View {
                 }
             }
         }
-        .padding(DSSpacing.s4)
-        .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.medium, style: .continuous))
     }
 
     private func row(_ hit: RecordHit) -> some View {
@@ -84,5 +78,7 @@ struct WorkoutRecordsCard: View {
                 .foregroundStyle(BrandColors.dim)
                 .multilineTextAlignment(.trailing)
         }
+        .padding(.vertical, DSLaneConstants.verticalPadding)
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
     }
 }

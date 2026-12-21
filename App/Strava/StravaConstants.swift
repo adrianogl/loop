@@ -1,6 +1,8 @@
 import Foundation
 
 enum StravaConstants {
+    static let disconnectConfirmation = DSConfirmContent(title: disconnectTitle, subtitle: disconnectMessage, confirmTitle: disconnect, style: .neutral)
+
     static let signature = "via https://loop.aglv.dev"
     static let callbackScheme = AppConstants.urlScheme
     static let comparisonWindowDays = 42.0
@@ -15,7 +17,6 @@ enum StravaConstants {
     static let paceBeatSeconds = 1.0
     static let longerBeatKm = 0.1
 
-    static let sectionTitle = "Strava"
     static let accountGroup = "Conta"
     static let stateRow = "Estado"
     static let summaryGroup = "Resumo nas corridas"
@@ -27,7 +28,6 @@ enum StravaConstants {
     static let connect = "Conectar com o Strava"
     static let connecting = "Conectando…"
     static let disconnect = "Desconectar"
-    static let cancel = "Cancelar"
     static let disconnectTitle = "Desconectar o Strava?"
     static let disconnectMessage = "As corridas que já estão no app ficam. O resumo deixa de ir para o Strava até você conectar de novo."
     static let toggleTitle = "Escrever o resumo"

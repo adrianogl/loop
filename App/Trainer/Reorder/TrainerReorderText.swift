@@ -8,7 +8,7 @@ enum TrainerReorderText {
     static let cancel = "Cancelar"
     static let undo = "Desfazer"
     static let flagMark = "! "
-    static let cleanLine = "▲ Nenhum treino forte colado no outro, e nenhum na véspera do longão."
+    static let cleanLine = "✓ Nenhum treino forte colado no outro, e nenhum na véspera do longão."
     static let outside = "Fora da semana"
     static let outsideNote = "Treino e força que ficarem aqui saem da semana: não vão ao relógio nem contam como perdidos."
     static let missedNote = "Treino que passou sem corrida continua contando como não feito se ficar aqui."

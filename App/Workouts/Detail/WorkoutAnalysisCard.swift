@@ -18,7 +18,7 @@ struct WorkoutAnalysisCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if showsLabel { DSCardLabel(C.analysisTitle) }
+            if showsLabel { DSSectionTitle(C.analysisTitle) }
             if !summary.feedback.isEmpty || summary.next != nil {
                 feedback
                 Divider().overlay(BrandColors.line)
@@ -26,7 +26,7 @@ struct WorkoutAnalysisCard: View {
             if !aboveExpected.isEmpty {
                 AboveExpectedGroup(signals: aboveExpected)
             }
-            if summary.entries.isEmpty {
+            if summary.entries.isEmpty && aboveExpected.isEmpty {
                 Text(C.analysisNone).font(.subheadline).foregroundStyle(BrandColors.dim)
             }
             VStack(alignment: .leading, spacing: 0) {

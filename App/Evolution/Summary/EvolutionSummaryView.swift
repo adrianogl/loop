@@ -22,7 +22,7 @@ struct EvolutionSummaryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            DSAnswerHeadline(primary: T.headlinePrimary(model.verdictTitle), secondary: model.overallSentence, size: C.headlineSize)
+            DSAnswerHeadline(primary: T.headlinePrimary(model.verdictTitle), secondary: model.overallSentence)
             goalGroup
             predictionsGroup
             indicatorsGroup

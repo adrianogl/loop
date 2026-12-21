@@ -12,47 +12,30 @@ struct RacePlanCard: View {
     private typealias C = RacePlanConstants
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                stat(resultSeconds.map(WorkoutFormat.clock) ?? "—", C.yourTime)
-                stat(comparison.planSeconds.map(WorkoutFormat.clock) ?? "—", comparison.sourceName == nil ? C.appStrategyLabel : C.paceProLabel)
-                stat(eveSeconds.map(WorkoutFormat.clock) ?? "—", C.eveLabel)
-            }
-            Text(comparison.verdict).font(.subheadline).foregroundStyle(BrandColors.text)
+        Text(comparison.verdict).font(.subheadline).foregroundStyle(BrandColors.text)
+            .fixedSize(horizontal: false, vertical: true)
+        DSLaneGroup {
+            DSLane(title: C.yourTime, value: resultSeconds.map(WorkoutFormat.clock) ?? C.missing)
+            DSLane(title: comparison.sourceName == nil ? C.appStrategyLabel : C.paceProLabel, value: comparison.planSeconds.map(WorkoutFormat.clock) ?? C.missing)
+            DSLane(title: C.eveLabel, value: eveSeconds.map(WorkoutFormat.clock) ?? C.missing)
             Button(action: onChange) {
-                HStack {
-                    Text(C.planPrefix).foregroundStyle(BrandColors.dim)
-                    + Text(comparison.sourceName ?? C.useAppStrategy).foregroundStyle(BrandColors.text).bold()
-                    Spacer()
-                    Text(C.change).foregroundStyle(BrandColors.accent).fontWeight(.semibold)
+                DSLane(title: C.planPrefix + (comparison.sourceName ?? C.useAppStrategy)) {
+                    Text(C.change).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent)
                 }
-                .font(.caption)
-                .padding(10)
-                .background(BrandColors.track, in: .dsInner)
+                .frame(minHeight: DSLaneConstants.minHeight)
             }
             .buttonStyle(.plain)
         }
-        .brandCard()
-        VStack(alignment: .leading, spacing: 10) {
-            DSCardLabel(C.cumulativeTitle)
-            chart
-        }
-        .brandCard()
-        VStack(alignment: .leading, spacing: 10) {
-            DSCardLabel(C.tableTitle)
-            table
-        }
-        .brandCard()
-    }
-
-    private func stat(_ value: String, _ label: String) -> some View {
-        DSStat(value: value, label: label, size: .large)
+        DSSectionTitle(C.cumulativeTitle).padding(.top, DSLaneConstants.groupTop)
+        chart
+        DSSectionTitle(C.tableTitle).padding(.top, DSLaneConstants.groupTop)
+        table
     }
 
     private var chart: some View {
         Chart(comparison.rows) { row in
             BarMark(x: .value("Km", "\(row.index + 1)"), y: .value("Diferença", row.cumulative))
-                .foregroundStyle(row.cumulative > 0 ? BrandColors.attention : BrandColors.accentFill)
+                .foregroundStyle(row.cumulative > 0 ? BrandColors.attention : BrandColors.neutralBar)
                 .cornerRadius(3)
             RuleMark(y: .value("Plano", 0)).foregroundStyle(BrandColors.marker)
         }
@@ -93,7 +76,7 @@ struct RacePlanCard: View {
                     Text(WorkoutFormat.clock(row.planned)).foregroundStyle(BrandColors.dim)
                     Text(WorkoutFormat.clock(row.done)).foregroundStyle(BrandColors.text)
                     Text(RacePlanComparisonBuilder.signedGap(row.delta)).foregroundStyle(color(row.delta))
-                    Text(RacePlanComparisonBuilder.signedGap(row.cumulative)).foregroundStyle(row.cumulative > 0 ? BrandColors.attentionText : BrandColors.accent)
+                    Text((row.cumulative > 0 ? DSStateTone.attention.mark : C.aheadMark) + DSStateBadgeConstants.separator + RacePlanComparisonBuilder.signedGap(row.cumulative)).foregroundStyle(row.cumulative > 0 ? BrandColors.attentionText : BrandColors.ready)
                 }
                 .font(BrandFonts.number(13))
             }
@@ -102,7 +85,7 @@ struct RacePlanCard: View {
     }
 
     private func color(_ delta: Double) -> Color {
-        delta > C.evenTolerance ? BrandColors.attentionText : delta < -C.evenTolerance ? BrandColors.accent : BrandColors.dim
+        delta > C.evenTolerance ? BrandColors.attentionText : delta < -C.evenTolerance ? BrandColors.ready : BrandColors.dim
     }
 }
 
@@ -114,30 +97,22 @@ struct RacePlanPickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Button { onPick(0); dismiss() } label: {
-                    row(RacePlanConstants.useAppStrategy, detail: nil, isOn: selected == nil)
-                }
-                ForEach(summaries) { summary in
-                    Button { onPick(summary.id); dismiss() } label: {
-                        row(summary.name, detail: [RacesText.distanceText(summary.distance), summary.goalSeconds.map(WorkoutFormat.clock)].compactMap { $0 }.joined(separator: " · "), isOn: selected == summary.id)
+            ScrollView {
+                DSLaneGroup {
+                    DSLaneCheck(title: RacePlanConstants.useAppStrategy, checked: selected == nil) { onPick(0); dismiss() }
+                    ForEach(summaries) { summary in
+                        DSLaneCheck(title: summary.name, detail: [RacesText.distanceText(summary.distance), summary.goalSeconds.map(WorkoutFormat.clock)].compactMap { $0 }.joined(separator: RacePlanConstants.detailSeparator), checked: selected == summary.id) {
+                            onPick(summary.id)
+                            dismiss()
+                        }
                     }
                 }
+                .padding(.horizontal, BrandConstants.screenPadding)
             }
+            .background(BrandColors.background)
             .navigationTitle(RacePlanConstants.pickerTitle)
             .navigationBarTitleDisplayMode(.inline)
         }
         .presentationDetents([.medium])
-    }
-
-    private func row(_ title: String, detail: String?, isOn: Bool) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).foregroundStyle(BrandColors.text)
-                if let detail { Text(detail).font(.caption).foregroundStyle(BrandColors.dim) }
-            }
-            Spacer()
-            if isOn { Image(systemName: "checkmark").foregroundStyle(BrandColors.accent) }
-        }
     }
 }

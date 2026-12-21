@@ -11,47 +11,40 @@ struct WorkoutPrescriptionCard: View {
         VStack(alignment: .leading, spacing: 12) {
             numbers
             if !workout.steps.isEmpty {
-                Divider().overlay(BrandColors.line)
                 TrainerShapeChart(bars: TrainerText.shapeBars(workout.steps))
                 TrainerStepList(rows: TrainerText.stepRows(workout), bands: bands)
             }
             if let rationale = prescription.rationale {
-                Divider().overlay(BrandColors.line)
                 why(rationale)
             }
-            dayLink
+            DSLaneGroup { dayLink }
         }
-        .brandCard()
     }
 
     @ViewBuilder
     private var dayLink: some View {
         if let onShowDay {
-            Button(action: onShowDay) { CardLinkFooter(title: WorkoutPrescriptionText.dayLink) }
+            Button(action: onShowDay) { DSLaneLink(title: WorkoutPrescriptionText.dayLink) }
                 .buttonStyle(.cardLink)
         } else {
             NavigationLink { TrainerDayView(iso: prescription.iso) } label: {
-                CardLinkFooter(title: WorkoutPrescriptionText.dayLink)
+                DSLaneLink(title: WorkoutPrescriptionText.dayLink)
             }
             .buttonStyle(.cardLink)
         }
     }
 
     private var numbers: some View {
-        HStack(alignment: .top, spacing: 12) {
+        DSLaneGroup {
             ForEach(prescription.numbers) { item in
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(item.value).font(BrandFonts.number(17)).foregroundStyle(BrandColors.text).lineLimit(1).minimumScaleFactor(0.7)
-                    Text(item.label).font(.caption2).foregroundStyle(BrandColors.dim)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                DSLane(title: item.label, value: item.value)
             }
         }
     }
 
     private func why(_ rationale: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            DSCardLabel(WorkoutPrescriptionText.whyLabel)
+            Text(WorkoutPrescriptionText.whyLabel).font(.footnote).foregroundStyle(BrandColors.dim)
             Text(rationale).font(.footnote).foregroundStyle(BrandColors.text)
             if let method = prescription.methodLine {
                 Text(method).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.dim)

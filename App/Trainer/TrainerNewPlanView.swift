@@ -35,7 +35,7 @@ struct TrainerNewPlanView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     section(TrainerText.goalLabel, first: true)
-                    DSSegmentBar(options: TrainerConstants.targetModeOptions, selection: $mode)
+                    DSSegmentBar(options: TrainerConstants.targetModeOptions, selection: $mode, neutral: true)
                     targetCard
                     section(TrainerText.volumeSection)
                     volumeCard
@@ -340,11 +340,12 @@ struct TrainerNewPlanView: View {
 
     @ViewBuilder
     private var deadlineControls: some View {
-        Toggle(TrainerText.deadlineToggle, isOn: $hasDeadline).font(.subheadline).tint(BrandColors.text)
-        if hasDeadline {
-            DatePicker(TrainerText.deadlineLabel, selection: $deadline, in: Date.now..., displayedComponents: .date)
-                .font(.footnote)
-                .environment(\.locale, TrainerConstants.locale)
+        DSLaneGroup {
+            DSLaneToggle(title: TrainerText.deadlineToggle, isOn: $hasDeadline)
+            if hasDeadline {
+                DSLaneDate(title: TrainerText.deadlineLabel, selection: $deadline, range: Date.now...)
+                    .environment(\.locale, TrainerConstants.locale)
+            }
         }
     }
 

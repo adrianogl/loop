@@ -13,14 +13,20 @@ struct NewInviteSheet: View {
     var body: some View {
         NavigationStack {
             TrainerPlanPageFrame(title: C.newInvite) {
-                DSTextField(label: C.nameLabel, text: $name, content: .name)
+                DSLaneGroup {
+                    DSFieldLane(placeholder: C.nameLabel, text: $name, content: .name)
+                }
                 DSSectionTitle(C.channelLabel).padding(.top, DSSpacing.s2)
                 DSSegmentBar(options: InviteChannel.allCases.map { DSSegmentOption(value: $0, title: $0.title) }, selection: $channel, neutral: true)
                 if channel == .email {
-                    DSTextField(label: C.emailLabel, text: $email, content: .emailAddress, keyboard: .emailAddress)
+                    DSLaneGroup {
+                        DSFieldLane(placeholder: C.emailLabel, text: $email, content: .emailAddress, keyboard: .emailAddress)
+                    }
                 }
                 Text(C.hint).font(.footnote).foregroundStyle(BrandColors.dim)
-                AccountStatusLine(error: model.errorMessage, notice: nil)
+                if let status = AccountEntryText.status(error: model.errorMessage) {
+                    DSStatusLine(tone: status.tone, text: status.text)
+                }
                 Button(channel == .email ? C.send : C.create) {
                     Task { if await model.create(name: name, channel: channel, email: email) { dismiss() } }
                 }

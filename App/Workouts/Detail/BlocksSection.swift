@@ -72,7 +72,7 @@ struct BlocksSection: View {
 
     private func elevationLine(_ elevation: KilometerElevation) -> some View {
         HStack(spacing: 8) {
-            Text(String(format: WorkoutDetailConstants.climbFormat, elevation.climb)).fontWeight(.semibold).foregroundStyle(BrandColors.fitness)
+            Text(String(format: WorkoutDetailConstants.climbFormat, elevation.climb)).fontWeight(.semibold).foregroundStyle(BrandColors.text)
             Text(String(format: WorkoutDetailConstants.descentFormat, elevation.descent)).fontWeight(.semibold).foregroundStyle(BrandColors.dim)
             Text(WorkoutDetailConstants.flatPaceLabel).foregroundStyle(BrandColors.dim)
                 + Text(" " + elevation.flatPace).fontWeight(.semibold).foregroundStyle(BrandColors.text)
@@ -84,7 +84,7 @@ struct BlocksSection: View {
     private func windLine(_ wind: KilometerWind) -> some View {
         HStack(spacing: 6) {
             Image(systemName: wind.headwind ? WorkoutDetailConstants.headwindSymbol : WorkoutDetailConstants.tailwindSymbol)
-                .foregroundStyle(wind.headwind ? BrandColors.attention : BrandColors.accent)
+                .foregroundStyle(wind.headwind ? BrandColors.attentionText : BrandColors.dim)
             Text("\(wind.headwind ? WorkoutDetailConstants.headwindLabel : WorkoutDetailConstants.tailwindLabel), \(wind.speedText)")
                 .foregroundStyle(BrandColors.dim)
             Text(wind.calmPace + " " + WorkoutDetailConstants.calmPaceLabel).fontWeight(.semibold).foregroundStyle(BrandColors.text)
@@ -144,9 +144,9 @@ struct BlocksSection: View {
                 .lineLimit(1)
                 .frame(width: WorkoutDetailConstants.heartRateColumnWidth, alignment: .trailing)
             if showsTarget {
-                Circle()
-                    .fill(statusColor(block.status))
-                    .frame(width: 8, height: 8)
+                Text(statusMark(block.status))
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(statusColor(block.status))
                     .frame(width: WorkoutDetailConstants.dotColumnWidth)
             }
         }
@@ -155,7 +155,7 @@ struct BlocksSection: View {
     private func heartRateText(_ block: WorkoutBlock) -> Text {
         guard let heartRate = block.avgHeartRate else { return Text(WorkoutDetailConstants.missingValue) }
         guard let zone = block.dominantZone else { return Text(String(format: WorkoutDetailConstants.heartRateFormat, heartRate)) }
-        return Text("\(heartRate) ") + Text(ZoneText.short(zone)).fontWeight(.bold).foregroundStyle(BrandColors.zoneText(zone))
+        return Text("\(heartRate) ") + Text(ZoneText.short(zone)).fontWeight(.bold).foregroundStyle(BrandColors.dim)
     }
 
     @ViewBuilder
@@ -225,7 +225,7 @@ struct BlocksSection: View {
                 }
                 HStack(spacing: 5) {
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(BrandColors.zones[4])
+                        .fill(BrandColors.zoneShade(5))
                         .frame(width: 14, height: 8)
                     Text(WorkoutDetailConstants.legendActual)
                 }
@@ -252,9 +252,17 @@ struct BlocksSection: View {
 
     private func statusColor(_ status: BlockStatus) -> Color {
         switch status {
-        case .inTarget: BrandColors.accent
-        case .faster, .slower, .aboveTarget, .belowTarget, .incomplete: BrandColors.race
-        case .noTarget, .notExecuted: BrandColors.dim.opacity(0.5)
+        case .inTarget: BrandColors.ready
+        case .faster, .slower, .aboveTarget, .belowTarget, .incomplete: BrandColors.attentionText
+        case .noTarget, .notExecuted: BrandColors.dim
+        }
+    }
+
+    private func statusMark(_ status: BlockStatus) -> String {
+        switch status {
+        case .inTarget: DSStateTone.good.mark
+        case .faster, .slower, .aboveTarget, .belowTarget, .incomplete: DSStateTone.attention.mark
+        case .noTarget, .notExecuted: DSStateTone.neutral.mark
         }
     }
 

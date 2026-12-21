@@ -1,6 +1,8 @@
 import Foundation
 
 enum GarminAccountConstants {
+    static let disconnectConfirmation = DSConfirmContent(title: disconnectTitle, subtitle: disconnectMessage, confirmTitle: disconnect, style: .neutral)
+
     static let sectionTitle = "Conta Garmin"
     static let footer = "A senha vai para o servidor do loop, que entra na Garmin por você e não guarda a senha, só a sessão cifrada. Conectada uma vez, vale em todos os seus aparelhos."
     static let loginExpired = "O código venceu. Entre de novo para receber outro."
@@ -11,7 +13,6 @@ enum GarminAccountConstants {
     static let signingIn = "Entrando…"
     static let confirmCode = "Confirmar código"
     static let disconnect = "Desconectar"
-    static let cancel = "Cancelar"
     static let disconnectTitle = "Desconectar o Garmin?"
     static let disconnectMessage = "Os dados que já estão no app ficam. O sync com o Garmin para até você conectar de novo."
     static let codeSentFormat = "O Garmin mandou um código por %@."

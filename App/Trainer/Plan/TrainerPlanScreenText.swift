@@ -59,7 +59,6 @@ enum TrainerPlanScreenText {
     static let sendDetail = "Ver o que vai para o relógio"
     static let cycleAnalysis = "Análise do ciclo"
     static let close = "Fechar"
-    static let selectedMark = "✓"
     static let lightLabel = "leve"
     static let doneLabel = "feita"
     static let nowLabel = "agora"

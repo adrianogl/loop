@@ -204,11 +204,11 @@ struct TrainerAdjustView: View {
     }
 
     private var period: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DatePicker(T.from, selection: $from, in: TrainerWeekBoard.date(today)..., displayedComponents: .date).font(.footnote)
-            Toggle(T.untilToggle, isOn: $hasUntil).font(.footnote)
+        DSLaneGroup {
+            DSLaneDate(title: T.from, selection: $from, range: TrainerWeekBoard.date(today)...)
+            DSLaneToggle(title: T.untilToggle, isOn: $hasUntil)
             if hasUntil {
-                DatePicker(T.until, selection: $until, in: from..., displayedComponents: .date).font(.footnote)
+                DSLaneDate(title: T.until, selection: $until, range: from...)
             }
         }
         .environment(\.locale, TrainerConstants.locale)

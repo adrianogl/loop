@@ -27,7 +27,9 @@ struct ForgotPasswordView: View {
             DSLaneGroup {
                 DSFieldLane(label: C.emailLabel, placeholder: E.emailPlaceholder, text: $email, content: .username, keyboard: .emailAddress)
             }
-            AccountEntryMessage(error: model.errorMessage)
+            if let status = AccountEntryText.status(error: model.errorMessage) {
+                DSStatusLine(tone: status.tone, text: status.text)
+            }
             AccountPrimaryButton(title: C.sendLink, isWorking: model.isWorking, disabled: email.isEmpty) {
                 Task { sent = await model.forgotPassword(email: email) }
             }

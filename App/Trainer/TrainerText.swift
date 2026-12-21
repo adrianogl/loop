@@ -4,6 +4,9 @@ import LoopCore
 import WorkoutAnalysis
 
 enum TrainerText {
+    static let keepPlan = "Manter o plano"
+    static let deleteConfirmation = DSConfirmContent(title: deleteTitle, subtitle: deleteMessage, irreversible: true, confirmTitle: deleteConfirm, keepTitle: keepPlan, style: .destructive)
+
     static let planTitle = "Plano"
     static let changesShortcut = "Mudanças do plano"
     private typealias C = TrainerConstants

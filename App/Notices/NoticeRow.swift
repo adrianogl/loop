@@ -51,7 +51,6 @@ struct NoticeRow: View {
         case .neutral: BrandColors.text
         case .danger: BrandColors.danger
         case .record: BrandColors.record
-        case .race: BrandColors.race
         }
     }
 

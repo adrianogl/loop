@@ -17,7 +17,7 @@ struct PlannedShape: View {
                 ForEach(Array(flat.enumerated()), id: \.offset) { index, step in
                     let level = PlanText.level(step, zones: zones)
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(BrandColors.zone(level))
+                        .fill(PlanText.intensityColor(level))
                         .frame(width: max(1.5, proxy.size.width * weights[index] / total - 1.5), height: proxy.size.height * Double(level) / 5)
                 }
             }
@@ -53,7 +53,7 @@ struct PlannedStepsList: View {
 
     private func row(_ step: PlannedStep, prefix: String?, repeated: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            RoundedRectangle(cornerRadius: 3).fill(BrandColors.zone(PlanText.level(step, zones: zones))).frame(width: 10, height: 10)
+            RoundedRectangle(cornerRadius: 3).fill(BrandColors.zoneShade(PlanText.level(step, zones: zones))).frame(width: 10, height: 10)
             VStack(alignment: .leading, spacing: 2) {
                 Text([prefix, TodayConstants.planStepNames[step.kind]].compactMap { $0 }.joined(separator: " "))
                     .font(.footnote)
@@ -74,7 +74,7 @@ struct PlannedStepsList: View {
     private func stridesRow(_ step: PlannedStep) -> some View {
         let work = step.children.first ?? step
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
-            RoundedRectangle(cornerRadius: 3).fill(BrandColors.zone(PlanText.level(work, zones: zones))).frame(width: 10, height: 10)
+            RoundedRectangle(cornerRadius: 3).fill(BrandColors.zoneShade(PlanText.level(work, zones: zones))).frame(width: 10, height: 10)
             VStack(alignment: .leading, spacing: 2) {
                 Text(PlanText.stridesTitle(step)).font(.footnote).foregroundStyle(BrandColors.text)
                 Text(TodayConstants.stridesWalkBack).font(.caption).foregroundStyle(BrandColors.dim)
@@ -200,6 +200,12 @@ enum PlanText {
             return zones.zone(step) ?? TodayConstants.restLevel
         }
         return TodayConstants.planShapeLevels[step.kind] ?? 2
+    }
+
+    static func intensityColor(_ level: Int) -> Color {
+        if level >= TodayConstants.planHardLevel { return BrandColors.intensityHard }
+        if level >= TodayConstants.planModerateLevel { return BrandColors.intensityModerate }
+        return BrandColors.intensityLight
     }
 
     static func weight(_ step: PlannedStep) -> Double {

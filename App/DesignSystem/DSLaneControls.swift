@@ -77,3 +77,29 @@ struct DSQuote: View {
             }
     }
 }
+
+struct DSLaneDate: View {
+    let title: String
+    @Binding var selection: Date
+    var range: PartialRangeFrom<Date>?
+    var components: DatePickerComponents = .date
+
+    var body: some View {
+        DSLane(title: title) {
+            picker
+                .labelsHidden()
+                .tint(BrandColors.text)
+                .fixedSize()
+                .dsLaneControlAlignment()
+        }
+    }
+
+    @ViewBuilder
+    private var picker: some View {
+        if let range {
+            DatePicker(title, selection: $selection, in: range, displayedComponents: components)
+        } else {
+            DatePicker(title, selection: $selection, displayedComponents: components)
+        }
+    }
+}

@@ -6,7 +6,7 @@ struct StrengthDayCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: StrengthPlanUIConstants.spacing) {
             HStack(alignment: .center, spacing: DSSpacing.s2) {
-                DSCardLabel(StrengthPlanText.strengthLabel)
+                Text(StrengthPlanText.strengthLabel).font(.caption).foregroundStyle(BrandColors.dim)
                 Text(StrengthPlanText.labelSeparator).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.dim)
                 if model.isClaude {
                     ClaudeSourceChip()

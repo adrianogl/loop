@@ -12,6 +12,15 @@ enum DSStateTone: Equatable {
         }
     }
 
+    var spokenName: String? {
+        switch self {
+        case .good: DSStateBadgeConstants.goodSpoken
+        case .attention: DSStateBadgeConstants.attentionSpoken
+        case .bad: DSStateBadgeConstants.badSpoken
+        case .neutral: nil
+        }
+    }
+
     var color: Color {
         switch self {
         case .good: BrandColors.accent

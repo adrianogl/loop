@@ -198,6 +198,10 @@ enum StrengthLiveText {
     static let watchHintSuffix = " › START. Esta tela vira o acompanhamento ao vivo."
     static let watchPendingHint = "Abra o loop no relógio com o iPhone por perto. O treino chega em alguns segundos."
     static let watchResend = "Enviar de novo"
+    static let watchGroup = "No relógio"
+    static let watchBadgeReady = "pronto"
+    static let watchBadgePending = "falta chegar"
+    static let watchBadgeNone = "sem relógio"
     static let watchChoose = "Escolher relógio"
     static let watchNone = "Escolha o relógio para receber o treino e acompanhar as séries aqui"
 

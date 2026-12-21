@@ -1,5 +1,5 @@
 enum NoticeTone {
-    case neutral, danger, record, race
+    case neutral, danger, record
 }
 
 struct NoticeIcon {

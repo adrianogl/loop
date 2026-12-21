@@ -2,6 +2,9 @@ import Foundation
 import os
 
 enum AccountConstants {
+    static let keepAccount = "Manter a conta"
+    static let deleteConfirmation = DSConfirmContent(title: deleteConfirmTitle, subtitle: deleteConfirmText, confirmTitle: deleteAccount, keepTitle: keepAccount, style: .destructive)
+
     static let logger = Logger(subsystem: "loop", category: "Account")
     static let keychainAccount = "account-session"
     static let userDefaultsKey = "accountUser"
@@ -44,7 +47,6 @@ enum AccountConstants {
     static let unverified = "E-mail não confirmado."
     static let resend = "Reenviar confirmação"
     static let resent = "Enviamos o link de novo."
-    static let cancel = "Cancelar"
 
     static func seen(_ date: Date) -> String { "visto em " + date.formatted(date: .abbreviated, time: .shortened) }
 

@@ -18,15 +18,8 @@ enum GamificationConstants {
     static let analysesDefaultsKey = "gamification.analyses"
     static let ceilingsDefaultsKey = "gamification.ceilings"
     static let challengeWeeksDefaultsKey = "gamification.challengeWeeks"
-    static let challengeDoneSymbol = "checkmark"
-    static let challengeMissedSymbol = "xmark"
-    static let challengeEmptySymbol = "flag"
-    static let challengeKindSymbols: [PhaseChallengeKind: String] = [.easyHeartRate: "heart", .qualityOnTarget: "bolt", .longComplete: "flag"]
-    static let challengeResultSize: CGFloat = 28
-    static let challengeKindTileSize: CGFloat = 36
-    static let challengeRowPadding: CGFloat = 12
-    static let challengeStatColumns = 3
-    static let challengeAllLinkBorderOpacity = 0.35
+    static let scoreSize: CGFloat = 52
+    static let scoreTotalSize: CGFloat = 30
     static let noticeIdPrefix = "plan-badge-"
     static let noticeLink = "loop://evolucao"
     static let noticeRecentDays = 3
@@ -35,9 +28,6 @@ enum GamificationConstants {
     static let barsHeight: CGFloat = 44
     static let barSpacing: CGFloat = 5
     static let barRadius: CGFloat = 4
-    static let tickHeight: CGFloat = 30
-    static let tickSpacing: CGFloat = 6
-    static let tickFillOpacity = 0.16
     static let badgeColumns = 3
     static let badgeSpacing: CGFloat = 10
     static let badgeIconSize: CGFloat = 64

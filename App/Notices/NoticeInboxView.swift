@@ -12,27 +12,31 @@ struct NoticeInboxView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                HStack {
-                    Button(NoticeInboxText.markAllRead) { markAllRead() }
-                        .font(.subheadline.weight(.semibold))
-                        .buttonStyle(.bordered)
-                        .buttonBorderShape(.capsule)
-                        .tint(BrandColors.accent)
-                        .disabled(inbox.unreadCount + live.unreadCount == 0)
-                    Spacer(minLength: DSSpacing.s2)
-                    Button { dismiss() } label: {
-                        Image(systemName: C.closeSymbol).font(.subheadline.weight(.bold))
+                ZStack {
+                    Text(NoticeInboxText.title)
+                        .font(.headline)
+                        .foregroundStyle(BrandColors.text)
+                        .accessibilityAddTraits(.isHeader)
+                    HStack {
+                        Button { dismiss() } label: {
+                            Image(systemName: C.closeSymbol).font(.subheadline.weight(.bold))
+                                .foregroundStyle(BrandColors.text)
+                                .frame(width: C.bellTapSize, height: C.bellTapSize)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(NoticeInboxText.close)
+                        Spacer(minLength: DSSpacing.s2)
+                        if inbox.unreadCount + live.unreadCount > 0 {
+                            Button(NoticeInboxText.markAllRead) { markAllRead() }
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(BrandColors.accent)
+                                .buttonStyle(.plain)
+                                .frame(minHeight: C.bellTapSize)
+                        }
                     }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.circle)
-                    .tint(BrandColors.text)
-                    .accessibilityLabel(NoticeInboxText.close)
                 }
-                .padding(.top, DSSpacing.s5)
-                Text(NoticeInboxText.title)
-                    .font(BrandFonts.largeTitle)
-                    .foregroundStyle(BrandColors.text)
-                    .accessibilityAddTraits(.isHeader)
+                .padding(.top, DSSpacing.s3)
                 if inbox.entries.isEmpty, live.decisions.isEmpty, live.news.isEmpty {
                     Text(NoticeInboxText.empty).font(.subheadline).foregroundStyle(BrandColors.dim)
                 }
@@ -64,23 +68,20 @@ struct NoticeInboxView: View {
             let plans = highlightsPlan ? entries.filter { $0.link == C.planLink && !$0.isRead } : []
             let rows = entries.filter { !plans.contains($0) }
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                DSSectionTitle(title).padding(.top, DSSpacing.s2)
+                DSSectionTitle(title + C.titleSeparator + "\(entries.count)").padding(.top, DSSpacing.s2)
                 ForEach(plans) { entry in
-                    NoticePlanCard(entry: entry) { open(entry) } status: { garminStatus }
+                    NoticePlanCard(entry: entry, isPrimary: entry.id == plans.first?.id) { open(entry) } status: { garminStatus }
                 }
                 if !rows.isEmpty {
-                    VStack(spacing: 0) {
-                        ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
-                            if index > 0 { Divider().overlay(BrandColors.line).padding(.leading, C.rowDividerInset) }
-                            Button { open(entry) } label: { NoticeRow(entry: entry) }
-                                .buttonStyle(.cardLink)
+                    DSLaneGroup {
+                        ForEach(rows) { entry in
+                            Button { open(entry) } label: {
+                                NoticeRow(entry: entry)
+                                    .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+                            }
+                            .buttonStyle(.cardLink)
                         }
                     }
-                    .padding(.horizontal, DSSpacing.s4)
-                    .padding(.vertical, DSSpacing.s1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(BrandColors.card, in: RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous).strokeBorder(BrandColors.cardBorder, lineWidth: 1))
                 }
             }
         }

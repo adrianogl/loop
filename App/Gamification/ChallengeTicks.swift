@@ -1,36 +1,24 @@
 import Insights
 import SwiftUI
 
-struct ChallengeTicks: View {
+struct ChallengeTickLanes: View {
     let challenge: PhaseChallenge
 
-    private typealias C = GamificationConstants
-
     var body: some View {
-        HStack(spacing: C.tickSpacing) {
-            ForEach(challenge.ticks) { tick in
-                Text(GamificationText.tick(tick, kind: challenge.kind))
-                    .font(.caption.weight(tick.state == .done ? .bold : .regular))
+        ForEach(challenge.ticks) { tick in
+            DSLane(title: TrainerText.weekdayShort(tick.day).capitalized) {
+                Text(GamificationText.tickValue(tick))
+                    .font(BrandFonts.number(DSLaneConstants.valueSize))
                     .foregroundStyle(color(tick.state))
-                    .frame(maxWidth: .infinity, minHeight: C.tickHeight)
-                    .background(fill(tick.state), in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
             }
         }
     }
 
     private func color(_ state: PhaseChallengeTickState) -> Color {
         switch state {
-        case .done: BrandColors.accent
-        case .failed: BrandColors.attentionText
+        case .done: BrandColors.ready
+        case .failed: BrandColors.danger
         case .pending: BrandColors.dim
-        }
-    }
-
-    private func fill(_ state: PhaseChallengeTickState) -> Color {
-        switch state {
-        case .done: BrandColors.accentFill.opacity(C.tickFillOpacity)
-        case .failed: BrandColors.attention.opacity(C.tickFillOpacity)
-        case .pending: BrandColors.track
         }
     }
 }

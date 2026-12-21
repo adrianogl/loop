@@ -6,7 +6,6 @@ enum TrainerSendText {
     static let title = "Enviar ao Garmin"
     static let empty = "Nada para enviar nesses dias."
     static let runFromAdvisory = "A corrida vem da assessoria. Ligue \"Corrida do treinador\" quando passar a seguir o treinador."
-    static let runToggle = "Enviar as corridas do plano"
     static let runIgnoresAdvisory = "Ligado, as corridas da assessoria (Treinus) saem do Hoje, de Treinos e do mostrador. No Garmin elas continuam até você desconectar a Treinus."
     static let autoLabel = "Envio automático"
     static let autoHint = "Ligado, o app manda sozinho quando o plano mudar. Só a semana publicada fica no relógio: a próxima entra depois do último treino da semana ou no horário de Mais › Corrida."
@@ -64,7 +63,6 @@ enum TrainerSendText {
         }
         return text.prefix(1).uppercased() + text.dropFirst() + "."
     }
-    static let mfitToggle = "Enviar os treinos do MFIT"
     static let mfitHint = "Exercício do professor sem par no catálogo da Garmin vai com o nome dele, como exercício livre. Se o professor mudar o programa, os treinos já enviados são trocados."
     static let mfitChip = "MFIT"
 

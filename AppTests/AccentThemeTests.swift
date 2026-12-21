@@ -26,7 +26,7 @@ import Testing
                 let content = VStack(alignment: .leading, spacing: 14) {
                     AccentThemePicker(selection: .constant(theme.rawValue))
                     AccentThemePreview()
-                    DSNotice(tone: .success, title: "Ciclo concluído", text: "Meia de Floripa em 1:42:10.", trailing: CardLinkBadge())
+                    DSStatusLine(tone: .good, title: "Ciclo concluído", text: "Meia de Floripa em 1:42:10.")
                 }
                 .padding(16)
                 .frame(width: 390)

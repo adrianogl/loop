@@ -4,6 +4,9 @@ import Metrics
 import LoopCore
 
 enum CourseText {
+    static let keepCourse = "Manter o percurso"
+    static let deleteConfirmation = DSConfirmContent(title: delete + "?", subtitle: deleteMessage, confirmTitle: delete, keepTitle: keepCourse, style: .destructive)
+
     static let title = "Percursos"
     static let rowTitle = "Percursos"
     static let intro = "Cursos do Garmin que você mais usa. O ritmo dos treinos vinculados é ajustado à altimetria. Na prova vale o Pace Pro."
@@ -31,7 +34,6 @@ enum CourseText {
     static let startHint = "Largue no ponto verde, no sentido da seta."
     static let chosenForDay = "escolhido para este dia"
     static let mapLabel = "Mapa do percurso com o trajeto colorido por subida, plano e descida"
-    static let checkedMark = "✓"
     static let dayTitleSeparator = " · "
     static let altitudeNote = "O ritmo de cada trecho se ajusta à altimetria do percurso."
 

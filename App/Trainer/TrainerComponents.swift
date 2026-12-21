@@ -13,7 +13,7 @@ struct TrainerDayTagView: View {
     private var tone: DSTone {
         switch tag.style {
         case .plain: .neutral
-        case .strength: .strength
+        case .strength: .neutral
         case .attention: .attention
         }
     }

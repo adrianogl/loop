@@ -23,19 +23,18 @@ struct CourseTargetsCard: View {
             }
             if groups.count > 1, !expanded, let next = groups.dropFirst().first {
                 Button { withAnimation { expanded = true } } label: {
-                    CardLinkFooter(title: CourseReviewText.showLap(next.lap))
+                    DSLaneLink(title: CourseReviewText.showLap(next.lap))
                 }
                 .buttonStyle(.plain)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
     }
 
     private func lap(_ lap: Int, rows: [CourseReviewRow]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                DSCardLabel(CourseReviewText.lapTitle(lap))
+                DSSectionTitle(CourseReviewText.lapTitle(lap))
                 Spacer(minLength: 8)
                 Text(CourseReviewText.header).font(.caption2).foregroundStyle(BrandColors.dim)
             }
@@ -53,11 +52,12 @@ struct CourseTargetsCard: View {
                         .frame(minWidth: CourseConstants.reviewPaceWidth, alignment: .trailing)
                     Text(CourseReviewText.mark(row.status) ?? "")
                         .font(.subheadline.weight(.bold))
-                        .foregroundStyle(row.status == .inTarget ? BrandColors.accent : BrandColors.attentionText)
+                        .foregroundStyle(row.status == .inTarget ? BrandColors.ready : BrandColors.attentionText)
                         .frame(width: CourseConstants.reviewMarkWidth)
                 }
                 .monospacedDigit()
-                .padding(.vertical, 6)
+                .padding(.vertical, DSLaneConstants.verticalPadding)
+                .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
             }
         }
     }

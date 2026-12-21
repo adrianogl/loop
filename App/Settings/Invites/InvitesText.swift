@@ -3,6 +3,14 @@ import RemoteSync
 import SwiftUI
 
 enum InvitesText {
+    static func removeConfirmation(_ name: String?) -> DSConfirmContent {
+        DSConfirmContent(title: String(format: InvitesConstants.removeTitle, name ?? ""), subtitle: InvitesConstants.removeText, confirmTitle: InvitesConstants.removeAction, keepTitle: InvitesConstants.keep, style: .destructive)
+    }
+
+    static func deleteConfirmation(_ name: String?) -> DSConfirmContent {
+        DSConfirmContent(title: String(format: InvitesConstants.deleteTitle, name ?? ""), subtitle: InvitesConstants.deleteText, confirmTitle: InvitesConstants.deleteConfirm, keepTitle: InvitesConstants.keep, style: .destructive)
+    }
+
     private typealias C = InvitesConstants
 
     static func day(_ date: Date) -> String {

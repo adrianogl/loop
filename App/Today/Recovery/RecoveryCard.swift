@@ -41,10 +41,10 @@ struct RecoveryCard: View {
             if estimate.remainingHours > 0 {
                 (Text(String(format: C.hoursRemainingFormat, estimate.remainingHours)).font(BrandFonts.number(30)).foregroundStyle(BrandColors.text)
                     + Text(" " + C.hoursRemainingUnit).font(.caption).foregroundStyle(BrandColors.dim))
-                (Text(C.readyCaption + " ").foregroundStyle(BrandColors.dim) + Text(RecoveryText.dayHour(estimate.readyAt)).bold().foregroundStyle(BrandColors.accent))
+                (Text(C.readyCaption + " ").foregroundStyle(BrandColors.dim) + Text(RecoveryText.dayHour(estimate.readyAt)).bold().foregroundStyle(BrandColors.text))
                     .font(.caption)
             } else {
-                Text(C.readyNow).font(BrandFonts.number(24)).foregroundStyle(BrandColors.accent)
+                Text(DSStateTone.good.mark + DSStateBadgeConstants.separator + C.readyNow).font(BrandFonts.number(24)).foregroundStyle(BrandColors.ready)
                 Text(C.readyCaption).font(.caption).foregroundStyle(BrandColors.dim)
             }
         }
@@ -58,11 +58,11 @@ struct RecoveryCard: View {
             ZStack(alignment: .topLeading) {
                 Capsule().fill(BrandColors.track).frame(height: C.timelineHeight)
                 Capsule()
-                    .fill(estimate.progress >= 1 ? BrandColors.accentFill : BrandColors.attention)
+                    .fill(BrandColors.text)
                     .frame(width: max(width * estimate.position(of: estimate.now), C.timelineHeight), height: C.timelineHeight)
                 pin(x: width * estimate.position(of: estimate.now), color: BrandColors.text, label: C.nowLabel, width: width)
                 if estimate.remainingHours > 0 {
-                    pin(x: width * estimate.position(of: estimate.readyAt), color: BrandColors.accent, label: String(format: C.readyLabelFormat, RecoveryText.dayHour(estimate.readyAt)), width: width)
+                    pin(x: width * estimate.position(of: estimate.readyAt), color: BrandColors.dim, label: String(format: C.readyLabelFormat, RecoveryText.dayHour(estimate.readyAt)), width: width)
                 }
             }
         }

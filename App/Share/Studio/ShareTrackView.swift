@@ -7,6 +7,7 @@ struct ShareTrackView: View {
     let progress: Double
     let lineWidth: CGFloat
     var solidColor: Color = BrandColors.iconAccent
+    var zonePalette: ShareZonePalette = .colors
     var shadow = false
 
     var body: some View {
@@ -22,12 +23,16 @@ struct ShareTrackView: View {
             base.addLines(points)
             context.stroke(base, with: .color(.white.opacity(0.14)), style: stroke(lineWidth))
             let colors = segmentColors()
+            let striped = stripedSegments()
             let last = max(1, Int(Double(points.count - 1) * min(max(progress, 0), 1)))
             for index in 1...last {
                 var segment = Path()
                 segment.move(to: points[index - 1])
                 segment.addLine(to: points[index])
                 context.stroke(segment, with: .color(colors[index]), style: stroke(lineWidth))
+                if striped[index] {
+                    context.stroke(segment, with: .color(BrandColors.intensityStripe), style: stripe(lineWidth))
+                }
             }
             let head = points[last]
             let side = lineWidth * 2.4
@@ -42,6 +47,15 @@ struct ShareTrackView: View {
         StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
     }
 
+    private func stripe(_ width: CGFloat) -> StrokeStyle {
+        StrokeStyle(lineWidth: width, lineCap: .butt, dash: [width * ShareStudioConstants.stripeDashRatio, width])
+    }
+
+    private func stripedSegments() -> [Bool] {
+        guard coloring == .zone else { return track.map { _ in false } }
+        return ShareTrackBuilder.zones(track, floors: zoneFloors).map(zonePalette.isStriped)
+    }
+
     private func segmentColors() -> [Color] {
         switch coloring {
         case .solid:
@@ -49,7 +63,7 @@ struct ShareTrackView: View {
         case .pace:
             return ShareTrackBuilder.paceLevels(track).map(Self.paceColor)
         case .zone:
-            return ShareTrackBuilder.zones(track, floors: zoneFloors).map { BrandColors.zone($0) }
+            return ShareTrackBuilder.zones(track, floors: zoneFloors).map(zonePalette.color)
         }
     }
 

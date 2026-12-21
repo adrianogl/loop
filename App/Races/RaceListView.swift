@@ -166,7 +166,7 @@ struct RaceListView: View {
     @ViewBuilder
     private func content(_ model: RaceListModel) -> some View {
         let headline = RacesText.listHeadline(target: model.target, completed: model.completed.count, pending: model.garmin.suggestions.count + model.garmin.changes.count + model.candidates.count)
-        DSAnswerHeadline(primary: headline.primary, secondary: headline.secondary, size: EvolutionSummaryConstants.headlineSize)
+        DSAnswerHeadline(primary: headline.primary, secondary: headline.secondary)
             .padding(.bottom, DSSpacing.s2)
         if model.upcoming.isEmpty && model.completed.isEmpty && model.candidates.isEmpty {
             Button(RacesConstants.emptyAction) { showsEditor = true }

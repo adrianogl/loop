@@ -50,14 +50,9 @@ struct CourseDetailView: View {
                 }
             }
         }
-        .confirmationDialog(CourseText.delete, isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button(CourseText.delete, role: .destructive) {
-                model.removeCourse(courseId)
-                dismiss()
-            }
-            Button(CourseText.cancel, role: .cancel) {}
-        } message: {
-            Text(CourseText.deleteMessage)
+        .dsConfirmation(isPresented: $confirmsDelete, content: CourseText.deleteConfirmation) {
+            model.removeCourse(courseId)
+            dismiss()
         }
     }
 

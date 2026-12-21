@@ -15,7 +15,7 @@ struct WeeklyStrengthBlock: View {
             if sources.count > 1 || sources.contains(where: { $0.source == .trainer }) {
                 Text(sources.map { "\(TrainerStrengthText.sourceName($0.source)) \($0.done) de \($0.planned)" }.joined(separator: " · "))
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(BrandColors.strength)
+                    .foregroundStyle(BrandColors.dim)
             }
             if !summary.groups.isEmpty {
                 let top = max(summary.groups.first?.sets ?? 1, 1)
@@ -40,12 +40,10 @@ struct WeeklyStrengthBlock: View {
                     StrengthRecordBadge()
                     Text(StrengthText.reportRecord(record)).font(.footnote).foregroundStyle(BrandColors.text)
                 }
-                .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
             }
             ForEach(summary.missed, id: \.self) { missed in
-                DSNotice(tone: .attention, text: missed)
+                DSStatusLine(tone: .attention, text: missed)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

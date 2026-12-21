@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum DSTone {
-    case neutral, accent, attention, danger, strength, race, fitness, claude, record
+    case neutral, accent, attention, danger, record
     case custom(Color)
 
     var color: Color {
@@ -10,10 +10,6 @@ enum DSTone {
         case .accent: BrandColors.accent
         case .attention: BrandColors.attention
         case .danger: BrandColors.danger
-        case .strength: BrandColors.strength
-        case .race: BrandColors.race
-        case .fitness: BrandColors.fitness
-        case .claude: ClaudeConstants.color
         case .record: BrandColors.record
         case .custom(let color): color
         }
@@ -22,7 +18,6 @@ enum DSTone {
     var textColor: Color {
         switch self {
         case .attention: BrandColors.attentionText
-        case .race: BrandColors.raceText
         default: color
         }
     }

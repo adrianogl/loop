@@ -3,7 +3,6 @@ import CoreGraphics
 
 enum ClaudeConstants {
     static let storeKey = "claudeStrengthWorkouts"
-    static let color = Color(hex: 0xD97757)
     static let logoSize: CGFloat = 18
     static let dayColumnWidth: CGFloat = 40
     static let readinessDays = 7

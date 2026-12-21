@@ -90,11 +90,11 @@ struct WatchKindPicker: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                 .font(.title3)
-                .foregroundStyle(isSelected ? BrandColors.accentFill : BrandColors.dim)
+                .foregroundStyle(isSelected ? BrandColors.text : BrandColors.dim)
         }
         .padding(DSSpacing.s3)
         .background(BrandColors.card, in: shape)
-        .overlay(shape.stroke(isSelected ? BrandColors.accentFill : BrandColors.cardBorder, lineWidth: isSelected ? 2 : 1))
+        .overlay(shape.stroke(isSelected ? BrandColors.text : BrandColors.cardBorder, lineWidth: isSelected ? 2 : 1))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }

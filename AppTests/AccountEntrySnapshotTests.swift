@@ -60,9 +60,15 @@ private final class SilentTransport: HTTPTransport {
         }
         try render("primeiro-sync") { FirstSyncView() }
         try render("mensagens") {
-            AccountEntryMessage(error: AccountConstants.invalidCredentials)
-            AccountEntryMessage(error: AccountConstants.offline)
-            AccountEntryMessage(error: nil, notice: AccountConstants.passwordReset)
+            if let status = AccountEntryText.status(error: AccountConstants.invalidCredentials) {
+                DSStatusLine(tone: status.tone, text: status.text)
+            }
+            if let status = AccountEntryText.status(error: AccountConstants.offline) {
+                DSStatusLine(tone: status.tone, text: status.text)
+            }
+            if let status = AccountEntryText.status(error: nil, notice: AccountConstants.passwordReset) {
+                DSStatusLine(tone: status.tone, text: status.text)
+            }
         }
     }
 

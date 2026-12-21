@@ -29,14 +29,14 @@ struct TrainerZoneGuideCard: View {
                 let index = min(selection ?? trend.weeks.count - 1, trend.weeks.count - 1)
                 let rows = T.rows(trend, week: trend.weeks[index])
                 header(trend, index: index)
-                DSAnswerHeadline(primary: T.gap(trend, at: index) ?? C.noGoal, secondary: T.fitSummary(rows, mode: mode), size: C.headlineSize)
+                DSAnswerHeadline(primary: T.gap(trend, at: index) ?? C.noGoal, secondary: T.fitSummary(rows, mode: mode), level: .subpage)
                 DSSegmentBar(options: C.modeOptions, selection: $mode)
                 chartBlock(trend, index: index)
                 table(rows)
             } else if trend != nil {
                 emptyHeader
             } else {
-                ProgressView().frame(maxWidth: .infinity)
+                BrandLoader(size: .mini).frame(maxWidth: .infinity)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -62,7 +62,7 @@ struct TrainerZoneGuideCard: View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
             Text(C.thresholdCaption).font(.caption).foregroundStyle(BrandColors.dim)
             Text(C.noThresholdValue).font(BrandFonts.number(C.bigNumberSize)).foregroundStyle(BrandColors.dim)
-            DSAnswerHeadline(primary: C.noThresholdHeadline, secondary: C.noThresholdDetail, size: C.headlineSize)
+            DSAnswerHeadline(primary: C.noThresholdHeadline, secondary: C.noThresholdDetail, level: .subpage)
         }
     }
 
