@@ -8,5 +8,9 @@ if [ ! -d "$ORIGEM" ]; then
   exit 0
 fi
 mkdir -p "${DESTINO:?}"
-cp "$ORIGEM"/*.webp "$DESTINO"/
+cp "$ORIGEM"/[0-9t]*.webp "$DESTINO"/
 echo "Fotos do relógio copiadas para $DESTINO"
+if [ -f "$ORIGEM/autor.webp" ]; then
+  cp "$ORIGEM/autor.webp" "$(dirname "$DESTINO")/autor.webp"
+  echo "Foto do autor copiada"
+fi
