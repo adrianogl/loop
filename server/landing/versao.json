@@ -1,11 +1,25 @@
 {
-  "versao": "1.113.0",
-  "build": 179,
-  "versao_app": "1.113.0",
+  "versao": "1.114.0",
+  "build": 180,
+  "versao_app": "1.114.0",
   "notas": [
-    "Hoje e análise do treino na direção pista, com gel no longão"
+    "Plano e força na direção pista"
   ],
   "historico": [
+    {
+      "versao": "1.114.0",
+      "notas": [
+        "Plano e força na direção pista"
+      ],
+      "novidades": [
+        {
+          "titulo": "Plano e Força de cara nova",
+          "detalhe": "O plano, o dia do treino e as telas de força seguem o mesmo visual do Hoje: uma frase no topo e raias no lugar de cartões.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-20"
+    },
     {
       "versao": "1.113.0",
       "notas": [
@@ -137,27 +151,13 @@
         }
       ],
       "data": "2026-12-19"
-    },
-    {
-      "versao": "1.106.0",
-      "notas": [
-        "Acelera a progressão do longão em blocos"
-      ],
-      "novidades": [
-        {
-          "titulo": "Longão em blocos mais rápido",
-          "detalhe": "O longão chega ao contínuo em menos etapas. Cada longão bom sobe uma etapa, um muito bom sobe duas, e o da semana leve também conta.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-19"
     }
   ],
   "novidades": [
     {
-      "titulo": "Gel no longão e Hoje novo",
-      "detalhe": "O Hoje abre com uma frase sobre o dia e a nota numa volta de pista. Treinos longos mostram quantos géis levar e em que km.",
-      "onde": "hoje"
+      "titulo": "Plano e Força de cara nova",
+      "detalhe": "O plano, o dia do treino e as telas de força seguem o mesmo visual do Hoje: uma frase no topo e raias no lugar de cartões.",
+      "onde": "treinos"
     }
   ],
   "loop": {
