@@ -42,6 +42,7 @@ enum PlannedBriefingConstants {
     static let summaryLongestFormat = " É o mais longo do bloco até agora: %@ km."
     static let summaryIntervalsFormat = "Intervalado de %d × %@. Mire %@/km nos tiros e trote leve nas recuperações."
     static let summaryTempoFormat = "Treino contínuo forte: segure %@/km sem passar do limite rápido da faixa."
+    static let summaryAccelerationsFormat = " Os %d × %@ no fim são acelerações curtas para soltar a passada, não tiros."
     static let summaryEasy = "Rodagem leve: volume com pouco desgaste. Fique no pace alvo mesmo se sentir que dá para mais."
     static let summaryReadyFormat = " Pela sua prontidão de hoje (%d), dá para fazer completo."
     static let summaryCarefulFormat = " Prontidão %d: faça o planejado, sem forçar além do alvo."

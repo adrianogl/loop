@@ -41,6 +41,14 @@ public struct PlannedStep: Sendable, Equatable {
         return work.kind == .active && back.kind == .recovery && back.target == nil && back.meters == meters
     }
 
+    public var isAccelerations: Bool {
+        guard repeats > 1 else { return false }
+        let work = children.filter { $0.kind == .active || $0.kind == .other }
+        guard !work.isEmpty, work.allSatisfy({ $0.children.isEmpty && ($0.meters ?? .infinity) <= PlannedStepConstants.stridesMaxMeters }) else { return false }
+        let total = work.compactMap(\.meters).reduce(0, +) * Double(repeats)
+        return total <= PlannedStepConstants.stridesMaxTotalMeters
+    }
+
     public static func activeBlocks(_ steps: [PlannedStep]) -> Int {
         let flat = steps.flatMap(\.flattened)
         return flat.indices.filter { index in
