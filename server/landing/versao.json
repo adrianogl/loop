@@ -1,11 +1,23 @@
 {
-  "versao": "1.124.2",
-  "build": 192,
-  "versao_app": "1.123.0",
+  "versao": "1.124.3",
+  "build": 193,
+  "versao_app": "1.124.3",
   "notas": [
-    "Importa o percurso da prova por link de rota do Strava"
+    "Tira o editar de trás da foto no iPad e arredonda o destaque da prova"
   ],
   "historico": [
+    {
+      "versao": "1.124.3",
+      "notas": [
+        "Tira o editar de trás da foto no iPad e arredonda o destaque da prova"
+      ],
+      "novidades": [
+        {
+          "titulo": "Tira o editar de trás da foto no iPad e arredonda o destaque da prova"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.123.0",
       "notas": [
@@ -157,27 +169,11 @@
         }
       ],
       "data": "2026-12-21"
-    },
-    {
-      "versao": "1.114.0",
-      "notas": [
-        "Plano e força na direção pista"
-      ],
-      "novidades": [
-        {
-          "titulo": "Plano e Força de cara nova",
-          "detalhe": "O plano, o dia do treino e as telas de força seguem o mesmo visual do Hoje: uma frase no topo e raias no lugar de cartões.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-20"
     }
   ],
   "novidades": [
     {
-      "titulo": "Percurso da prova pelo Strava",
-      "detalhe": "No cadastro da prova, cole o link de uma rota do Strava para trazer o percurso com a altimetria, como no GPX e nos percursos do Garmin.",
-      "onde": "provas"
+      "titulo": "Tira o editar de trás da foto no iPad e arredonda o destaque da prova"
     }
   ],
   "loop": {
