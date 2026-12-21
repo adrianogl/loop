@@ -1,6 +1,6 @@
 {
-  "versao": "1.123.0",
-  "build": 189,
+  "versao": "1.124.0",
+  "build": 190,
   "versao_app": "1.123.0",
   "notas": [
     "Importa o percurso da prova por link de rota do Strava"
