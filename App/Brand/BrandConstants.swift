@@ -10,5 +10,4 @@ enum BrandConstants {
     static let cardPadding: CGFloat = 14
     static let screenPadding: CGFloat = 16
     static let glowRadius: CGFloat = 380
-    static let sidebarLogoPadding: CGFloat = 20
 }

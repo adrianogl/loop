@@ -137,6 +137,7 @@ enum TodayConstants {
     ]
 
     static let sidebarRaceTitle = "Prova-alvo"
+    static let titleWordmarkSize: CGFloat = 26
 
     static let rowSpacing: Double = 12
     static let twoColumnMinWidth: Double = 600

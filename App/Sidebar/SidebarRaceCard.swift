@@ -24,7 +24,7 @@ struct SidebarRaceCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, DSLaneConstants.verticalPadding)
             .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
-            .padding(.horizontal, DSSpacing.s4)
+            .padding(.horizontal, DSSpacing.s2)
             .id(races.count)
         }
     }

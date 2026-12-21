@@ -39,10 +39,6 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable, Codable {
         self = section
     }
 
-    static var sidebarSections: [AppSection] { allCases.filter { $0 != .trainer && $0 != .more } }
-
-    static var sidebarDestinations: [AppSection] { sidebarSections + [.more] }
-
     var title: String {
         switch self {
         case .today: "Hoje"

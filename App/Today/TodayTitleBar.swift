@@ -2,6 +2,7 @@ import SwiftUI
 
 struct TodayTitleBar: ViewModifier {
     let title: String
+    let showsWordmark: Bool
 
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -16,6 +17,16 @@ struct TodayTitleBar: ViewModifier {
                 .toolbarVisibility(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+                    if showsWordmark {
+                        ToolbarItem(placement: .topBarLeading) {
+                            LoopWordmark(size: TodayConstants.titleWordmarkSize)
+                                .fixedSize()
+                                .introLandingTarget()
+                                .accessibilityLabel(title)
+                                .accessibilityAddTraits(.isHeader)
+                        }
+                        .sharedBackgroundVisibility(.hidden)
+                    }
                     ToolbarItem(placement: .topBarTrailing) { NoticeBellButton() }
                 }
         }
@@ -23,7 +34,7 @@ struct TodayTitleBar: ViewModifier {
 }
 
 extension View {
-    func todayTitleBar(_ title: String = TodayConstants.todayTitle) -> some View {
-        modifier(TodayTitleBar(title: title))
+    func todayTitleBar(_ title: String = TodayConstants.todayTitle, showsWordmark: Bool = false) -> some View {
+        modifier(TodayTitleBar(title: title, showsWordmark: showsWordmark))
     }
 }
