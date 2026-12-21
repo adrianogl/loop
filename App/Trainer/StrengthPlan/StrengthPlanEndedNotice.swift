@@ -32,7 +32,7 @@ struct StrengthPlanClaudeOffer: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        StrengthPlanNoticeBox(tint: BrandColors.dim) {
+        StrengthPlanNoticeBox {
             Text(StrengthPlanText.claudeSavedTitle).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
             Text(StrengthPlanText.claudeSavedBody).font(.footnote).foregroundStyle(BrandColors.dim)
             HStack(spacing: DSSpacing.s5) {
@@ -44,18 +44,14 @@ struct StrengthPlanClaudeOffer: View {
 }
 
 struct StrengthPlanNoticeBox<Content: View>: View {
-    var tint: Color = BrandColors.attention
     @ViewBuilder var content: Content
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: StrengthPlanUIConstants.innerRadius, style: .continuous)
         VStack(alignment: .leading, spacing: DSSpacing.s1) {
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, StrengthPlanUIConstants.fieldPadding)
         .padding(.vertical, StrengthPlanUIConstants.spacing)
-        .background(tint.opacity(DSNoticeConstants.fillOpacity), in: shape)
-        .overlay(shape.strokeBorder(tint.opacity(DSNoticeConstants.borderOpacity), lineWidth: 1))
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
     }
 }

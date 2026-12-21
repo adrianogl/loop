@@ -29,8 +29,7 @@ import Testing
             Text(TodayConstants.syncUpdatedNow).font(.footnote).foregroundStyle(BrandColors.dim)
             DSAnswerHeadline(
                 primary: EvolutionSummaryText.headlinePrimary(EvolutionText.verdictTitle(facts.verdict)),
-                secondary: TemplateInsightNarrator.overallSentence(facts),
-                size: EvolutionSummaryConstants.headlineSize
+                secondary: TemplateInsightNarrator.overallSentence(facts)
             )
         }
         .padding(.horizontal, BrandConstants.screenPadding)

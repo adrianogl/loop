@@ -97,7 +97,9 @@ struct GarminKeyPage: View {
                 DSStateBadge(tone: model.hasKey ? .good : .neutral, text: model.hasKey ? MoreText.garminKeySaved : MoreText.garminKeyMissing)
             }
         }
-        DSTextField(label: T.keyPlaceholder, text: $pastedKey, secure: true)
+        DSLaneGroup {
+            DSFieldLane(placeholder: T.keyPlaceholder, text: $pastedKey, secure: true)
+        }
         Button(T.saveKey) { saveKey() }
             .buttonStyle(.ds(.primary))
             .disabled(pastedKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

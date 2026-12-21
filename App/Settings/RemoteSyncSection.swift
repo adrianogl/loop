@@ -100,23 +100,13 @@ struct RemoteSyncSection: View {
                     }
                 }
             }
-            .confirmationDialog(C.watchRegenerateTitle, isPresented: $confirmsRegenerate, titleVisibility: .visible) {
-                Button(C.watchRegenerate, role: .destructive) {
-                    revealedWatchToken = nil
-                    Task { await model.generateWatchToken() }
-                }
-                Button(C.cancel, role: .cancel) {}
-            } message: {
-                Text(C.watchRegenerateMessage)
+            .dsConfirmation(isPresented: $confirmsRegenerate, content: C.watchRegenerateConfirmation) {
+                revealedWatchToken = nil
+                Task { await model.generateWatchToken() }
             }
-            .confirmationDialog(C.watchRevokeTitle, isPresented: $confirmsRevoke, titleVisibility: .visible) {
-                Button(C.watchRevoke, role: .destructive) {
-                    revealedWatchToken = nil
-                    Task { await model.revokeWatchToken() }
-                }
-                Button(C.cancel, role: .cancel) {}
-            } message: {
-                Text(C.watchRevokeMessage)
+            .dsConfirmation(isPresented: $confirmsRevoke, content: C.watchRevokeConfirmation) {
+                revealedWatchToken = nil
+                Task { await model.revokeWatchToken() }
             }
     }
 

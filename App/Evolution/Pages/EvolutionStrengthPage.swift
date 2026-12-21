@@ -13,7 +13,7 @@ struct EvolutionStrengthPage: View {
                     (Text(T.averageLabel(model.averagePerWeek)).font(BrandFonts.number(C.numberSize)).foregroundStyle(BrandColors.text)
                         + Text(C.perWeekSuffix).font(.title3).foregroundStyle(BrandColors.dim))
                     if !model.loadSeries.isEmpty {
-                        DSAnswerHeadline(primary: T.loadsHeadline(model.loadSeries), secondary: T.loadsTopRise(model.loadSeries), size: DSAnswerHeadlineConstants.detailSize)
+                        DSAnswerHeadline(primary: T.loadsHeadline(model.loadSeries), secondary: T.loadsTopRise(model.loadSeries), level: .subpage)
                     }
                     StrengthFrequencyBars(counts: model.weeklyCounts)
                     Text(C.frequencyCaption).font(.caption).foregroundStyle(BrandColors.dim)

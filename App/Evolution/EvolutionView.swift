@@ -36,8 +36,8 @@ struct EvolutionView: View {
                             )
                             Color.clear.frame(height: 1).id(EvolutionConstants.endAnchor)
                         } else if app.showsSkeleton {
-                            DSAnswerHeadline(primary: EvolutionSummaryConstants.firstSyncPrimary, secondary: EvolutionSummaryConstants.firstSyncSecondary, size: EvolutionSummaryConstants.headlineSize)
-                            FirstSyncView()
+                            DSAnswerHeadline(primary: EvolutionSummaryConstants.firstSyncPrimary, secondary: EvolutionSummaryConstants.firstSyncSecondary)
+                            SkeletonCards(heights: SkeletonConstants.evolutionHeights)
                         } else {
                             SkeletonCards(heights: SkeletonConstants.evolutionHeights)
                         }

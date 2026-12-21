@@ -19,7 +19,6 @@ enum TrainerAdjustConstants {
     static let unavailableDayOpacity = 0.45
     static let resultAnchor = "result"
     static let buttonSymbol = "slider.horizontal.3"
-    static let selectedMark = "✓"
     static let detailSeparator = " · "
     static let expandedBar: CGFloat = 2
     static let laneMinHeight: CGFloat = 44

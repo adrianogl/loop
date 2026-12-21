@@ -43,7 +43,9 @@ struct SignupView: View {
                 }
             }
         }
-        AccountEntryMessage(error: message)
+        if let status = AccountEntryText.status(error: message) {
+            DSStatusLine(tone: status.tone, text: status.text)
+        }
         Button(E.continueLabel, action: proceed)
             .buttonStyle(.ds(.primary))
             .disabled(name.isEmpty || email.isEmpty)
@@ -57,7 +59,9 @@ struct SignupView: View {
             DSFieldLane(label: C.passwordLabel, placeholder: E.newPasswordPlaceholder, text: $password, secure: true, content: .newPassword, isInvalid: message == C.shortPassword)
             DSFieldLane(label: E.confirmShort, placeholder: E.repeatPlaceholder, text: $confirmation, secure: true, content: .newPassword, isInvalid: message == C.mismatch)
         }
-        AccountEntryMessage(error: message)
+        if let status = AccountEntryText.status(error: message) {
+            DSStatusLine(tone: status.tone, text: status.text)
+        }
         AccountPrimaryButton(title: C.create, isWorking: model.isWorking, disabled: password.isEmpty) {
             submit()
         }

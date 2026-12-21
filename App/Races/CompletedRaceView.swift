@@ -122,7 +122,7 @@ struct CompletedRaceView: View {
                     DSChip(text: RacesConstants.record, tone: .record, style: .solid)
                 }
             }
-            DSAnswerHeadline(primary: sentence.primary, secondary: sentence.secondary, size: DSAnswerHeadlineConstants.detailSize)
+            DSAnswerHeadline(primary: sentence.primary, secondary: sentence.secondary, level: .subpage)
             if summary.resultActivityId == nil {
                 Button(RacesConstants.chooseActivity) { showsPicker = true }
                     .buttonStyle(.ds(.primary))
@@ -143,7 +143,7 @@ struct CompletedRaceView: View {
                     NavigationLink(value: activityId) { DSLaneLink(title: CardLinkConstants.workout) }
                         .buttonStyle(.cardLink)
                     laneAction(RacesConstants.changeActivity) { showsPicker = true }
-                    laneAction(RacesConstants.unlinkActivity) { model.unlinkResult(raceId: summary.info.id) }
+                    DSLaneAction(title: RacesConstants.unlinkActivity, role: .destructive) { model.unlinkResult(raceId: summary.info.id) }
                 }
             }
         }
@@ -220,7 +220,7 @@ private struct ResultPickerSheet: View {
                                         Text(option.durationText).font(BrandFonts.number(14)).foregroundStyle(BrandColors.dim)
                                     }
                                     if option.isLinked {
-                                        Image(systemName: "checkmark").foregroundStyle(BrandColors.accent)
+                                        Text(DSLaneConstants.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text)
                                     }
                                 }
                             }

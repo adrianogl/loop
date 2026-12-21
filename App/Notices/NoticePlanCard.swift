@@ -4,6 +4,7 @@ struct NoticePlanCard<Status: View>: View {
     private typealias C = NoticeInboxViewConstants
 
     let entry: NoticeEntry
+    var isPrimary = true
     let onOpen: () -> Void
     @ViewBuilder var status: Status
 
@@ -29,17 +30,20 @@ struct NoticePlanCard<Status: View>: View {
             .onTapGesture(perform: onOpen)
             .accessibilityElement(children: .combine)
             status
-            Button(action: onOpen) {
-                CardLinkFooter(title: NoticeInboxText.planLink)
+            if isPrimary {
+                Button(NoticeInboxText.planLink, action: onOpen)
+                    .buttonStyle(.ds(.primary))
+            } else {
+                Button(action: onOpen) { DSLaneLink(title: NoticeInboxText.planLink) }
+                    .buttonStyle(.cardLink)
             }
-            .buttonStyle(.cardLink)
         }
         .brandCard()
     }
 }
 
 extension NoticePlanCard where Status == EmptyView {
-    init(entry: NoticeEntry, onOpen: @escaping () -> Void) {
-        self.init(entry: entry, onOpen: onOpen) { EmptyView() }
+    init(entry: NoticeEntry, isPrimary: Bool = true, onOpen: @escaping () -> Void) {
+        self.init(entry: entry, isPrimary: isPrimary, onOpen: onOpen) { EmptyView() }
     }
 }

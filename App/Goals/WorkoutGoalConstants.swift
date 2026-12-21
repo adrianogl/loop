@@ -1,4 +1,5 @@
 enum WorkoutGoalConstants {
+    static let lineSeparator = "\n"
     static let cardTitle = "Meta"
     static let timeMatchLow = 0.99
     static let timeMatchHigh = 1.05

@@ -14,7 +14,7 @@ struct LastRunCard: View {
             Text(dateLine).font(.footnote).foregroundStyle(BrandColors.dim).padding(.bottom, DSSpacing.s2)
             header
             if let reading = lastRun.evolution ?? lastRun.reading {
-                DSAnswerHeadline(primary: reading, size: DSAnswerHeadlineConstants.detailSize)
+                DSAnswerHeadline(primary: reading, level: .subpage)
                     .padding(.vertical, DSSpacing.s4)
             }
             DSLaneGroup {

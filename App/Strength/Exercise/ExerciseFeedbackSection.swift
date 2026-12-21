@@ -19,7 +19,7 @@ struct ExerciseFeedbackSection: View {
     @ViewBuilder
     private var verdictOrQuestion: some View {
         if model.suggestionSaved {
-            DSNotice(tone: .success, title: ExerciseDetailText.suggestionSaved, text: ExerciseDetailText.savedHint)
+            DSStatusLine(tone: .good, title: ExerciseDetailText.suggestionSaved, text: ExerciseDetailText.savedHint)
         } else if let current = model.current {
             switch model.verdict(for: current) {
             case .unrated: question

@@ -56,19 +56,6 @@ struct AccountEntryFooter: View {
     }
 }
 
-struct AccountEntryMessage: View {
-    let error: String?
-    var notice: String?
-
-    var body: some View {
-        if let error {
-            DSResultLine(tone: AccountEntryText.tone(for: error), text: error)
-        } else if let notice {
-            DSResultLine(tone: .good, text: notice)
-        }
-    }
-}
-
 struct AccountEntryScroll<Content: View>: View {
     @ViewBuilder var content: Content
 

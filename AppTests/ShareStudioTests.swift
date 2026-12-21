@@ -136,4 +136,30 @@ import WorkoutAnalysis
             #expect(plain != withPhoto, "formato \(format.rawValue)")
         }
     }
+
+    @Test func zonePaletteColorsEachZoneByChoice() {
+        for zone in 1...5 {
+            #expect(ShareZonePalette.colors.color(zone) == BrandColors.zone(zone))
+            #expect(ShareZonePalette.gray.color(zone) == BrandColors.zoneShade(zone))
+            #expect(!ShareZonePalette.colors.isStriped(zone))
+            #expect(ShareZonePalette.gray.isStriped(zone) == (zone == 5))
+        }
+    }
+
+    @Test func zonePaletteSnapshots() throws {
+        guard let dir = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] else { return }
+        let white = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
+        }
+        for palette in ShareZonePalette.allCases {
+            for (name, format, photo) in [("rota", ShareFormat.animatedRoute, nil), ("serie", .series, nil), ("rota-foto-clara", .animatedRoute, white), ("serie-foto-clara", .series, white)] as [(String, ShareFormat, UIImage?)] {
+                var settings = Self.settings(format)
+                settings.coloring = .zone
+                settings.zonePalette = palette
+                let image = try #require(ShareMediaExporter.image(source: Self.source(), settings: settings, photo: photo, scale: 2))
+                try image.pngData()?.write(to: URL(filePath: dir).appending(path: "share-\(name)-\(palette.rawValue).png"))
+            }
+        }
+    }
 }

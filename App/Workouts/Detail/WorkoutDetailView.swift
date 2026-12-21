@@ -13,7 +13,7 @@ struct WorkoutDetailView: View {
     @State private var goalEntries: [WorkoutGoalEntry] = []
     @State private var showsChat = false
     @State private var stravaSending = false
-    @State private var stravaFeedback: String?
+    @State private var stravaFeedback: StravaSendResult?
     @State private var confirmsDelete = false
     @State private var savesCourse = false
     @State private var saveOptions: CourseSaveOptions?
@@ -55,12 +55,12 @@ struct WorkoutDetailView: View {
             guard model?.scorePending != nil else { return }
             Task { await load() }
         }
-        .alert(StravaConstants.sectionTitle, isPresented: Binding(get: { stravaFeedback != nil }, set: { if !$0 { stravaFeedback = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(stravaFeedback ?? "")
-        }
         .activityDeletion(activityId, isPresented: $confirmsDelete)
+        .safeAreaInset(edge: .bottom) {
+            if let stravaFeedback {
+                ActivityDeleteFailureBar(tone: stravaFeedback.isSuccess ? .good : .attention, text: stravaFeedback.message) { self.stravaFeedback = nil }
+            }
+        }
         .sheet(isPresented: $savesCourse) {
             if let model, let summary = model.summary, let saveOptions {
                 CourseSaveView(
@@ -102,7 +102,7 @@ struct WorkoutDetailView: View {
         } else {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
                 DSTrackOval(state: .empty, width: DSTrackOvalConstants.compactWidth, accessibilityName: WorkoutDetailConstants.notFoundTitle)
-                DSAnswerHeadline(primary: WorkoutDetailConstants.notFoundTitle + ".", secondary: WorkoutDetailConstants.notFoundText, size: DSAnswerHeadlineConstants.detailSize)
+                DSAnswerHeadline(primary: WorkoutDetailConstants.notFoundTitle + ".", secondary: WorkoutDetailConstants.notFoundText, level: .subpage)
             }
             .padding(.top, DSSpacing.s6)
         }
@@ -135,7 +135,7 @@ struct WorkoutDetailView: View {
                     .id(WorkoutDetailSection.blocks)
             }
             if model.structureMissing {
-                DSNotice(tone: .attention, title: C.structureMissingTitle, text: C.structureMissingText)
+                DSStatusLine(tone: .attention, title: C.structureMissingTitle, text: C.structureMissingText)
             }
             if !model.blocks.isEmpty {
                 BlocksSection(blocks: model.blocks, bars: model.bars, kilometers: model.kilometers, kilometerBars: model.kilometerBars, showsTarget: model.hasPrescription)
@@ -237,7 +237,7 @@ struct WorkoutDetailView: View {
                 Button(app.strava.ledger.isSent(activityId) ? StravaConstants.resendButton : StravaConstants.sendButton, systemImage: "arrow.up.forward.app") {
                     Task {
                         stravaSending = true
-                        stravaFeedback = await app.strava.send(activityId: activityId).message
+                        stravaFeedback = await app.strava.send(activityId: activityId)
                         stravaSending = false
                     }
                 }

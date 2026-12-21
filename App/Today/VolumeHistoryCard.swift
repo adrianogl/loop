@@ -24,7 +24,7 @@ struct VolumeHistoryCard: View {
 
     private var legend: some View {
         HStack(spacing: 10) {
-            legendItem(C.volumeLegendDone, BrandColors.accentFill, dashed: false)
+            legendItem(C.volumeLegendDone, BrandColors.text, dashed: false)
             legendItem(C.volumeLegendPlanned, BrandColors.dim, dashed: true)
             legendItem(C.volumeLegendBelow, BrandColors.attention, dashed: false)
         }
@@ -58,7 +58,7 @@ struct VolumeHistoryCard: View {
             }
             ForEach(points) { point in
                 LineMark(x: .value("Semana", label(point.start)), y: .value("km", point.kilometers), series: .value("Linha", "done"))
-                    .foregroundStyle(BrandColors.accentFill)
+                    .foregroundStyle(BrandColors.text)
                     .lineStyle(StrokeStyle(lineWidth: C.volumeLineWidth, lineCap: .round, lineJoin: .round))
                 PointMark(x: .value("Semana", label(point.start)), y: .value("km", point.kilometers))
                     .foregroundStyle(pointColor(point))
@@ -80,10 +80,10 @@ struct VolumeHistoryCard: View {
             }
             if goal > 0 {
                 RuleMark(y: .value(C.volumeGoalLabel, Double(goal)))
-                    .foregroundStyle(BrandColors.accent)
+                    .foregroundStyle(BrandColors.dim)
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                     .annotation(position: .top, alignment: .trailing) {
-                        Text("\(C.volumeGoalLabel) \(goal) km").font(.caption2.weight(.bold)).foregroundStyle(BrandColors.accent)
+                        Text("\(C.volumeGoalLabel) \(goal) km").font(.caption2.weight(.bold)).foregroundStyle(BrandColors.dim)
                     }
             }
             if series.average4Weeks > 0 && planned.isEmpty {
@@ -157,12 +157,12 @@ struct VolumeHistoryCard: View {
     }
 
     private func pointColor(_ point: VolumePoint) -> Color {
-        guard let ratio = point.ratio else { return BrandColors.accentFill }
-        return ratio >= C.volumePercentGood ? BrandColors.accentFill : BrandColors.attention
+        guard let ratio = point.ratio else { return BrandColors.text }
+        return ratio >= C.volumePercentGood ? BrandColors.text : BrandColors.attention
     }
 
     private func percentColor(_ point: VolumePoint) -> Color {
-        (point.ratio ?? 0) >= C.volumePercentGood ? BrandColors.accent : BrandColors.attentionText
+        (point.ratio ?? 0) >= C.volumePercentGood ? BrandColors.dim : BrandColors.attentionText
     }
 
     private func accessibility(_ series: VolumeSeries) -> String {

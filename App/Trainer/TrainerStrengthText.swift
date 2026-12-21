@@ -22,7 +22,6 @@ enum TrainerStrengthText {
     static let swapNone = "Sem alternativa para esse exercício com o local e a dor marcados."
     static let use = "Usar"
     static let warningMark = "! "
-    static let selectedMark = "✓"
 
     static func intensityLane(_ intensity: TrainerStrengthIntensity) -> String {
         let letter = ["L", "M", "F"][TrainerStrengthConstants.intensityOrder.firstIndex(of: intensity) ?? 0]

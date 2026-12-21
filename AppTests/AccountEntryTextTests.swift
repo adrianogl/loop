@@ -10,6 +10,17 @@ import Testing
         #expect(AccountEntryText.tone(for: AccountConstants.rateLimited) == .attention)
     }
 
+    @Test func statusPrefersTheErrorOverTheNotice() {
+        let failed = AccountEntryText.status(error: AccountConstants.invalidCredentials, notice: "Enviado")
+        #expect(failed?.tone == .bad)
+        #expect(failed?.text == AccountConstants.invalidCredentials)
+        #expect(AccountEntryText.status(error: AccountConstants.offline)?.tone == .attention)
+        let sent = AccountEntryText.status(error: nil, notice: "Enviado")
+        #expect(sent?.tone == .good)
+        #expect(sent?.text == "Enviado")
+        #expect(AccountEntryText.status(error: nil) == nil)
+    }
+
     @Test func identityErrorsGoBackToTheFirstStep() {
         #expect(AccountEntryText.identityMessages.contains(AccountConstants.inviteRequired))
         #expect(AccountEntryText.identityMessages.contains(AccountConstants.emailTaken))

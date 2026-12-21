@@ -113,8 +113,8 @@ struct WorkoutChatSheet: View {
         if message.role == .user {
             Text(message.text)
                 .padding(.horizontal, 12).padding(.vertical, 9)
-                .foregroundStyle(style == .plain ? BrandColors.text : .white)
-                .background(style == .plain ? BrandColors.track : BrandColors.fitness.opacity(0.85), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .foregroundStyle(BrandColors.text)
+                .background(BrandColors.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.leading, 60)
         } else {

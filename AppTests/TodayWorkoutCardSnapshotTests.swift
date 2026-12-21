@@ -21,7 +21,7 @@ import LoopCore
     private static func card(_ context: TodayWorkoutContext?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                DSCardLabel(String(format: TodayConstants.workoutTitleFormat, TodayConstants.planTitle, TodayConstants.workoutSourceTrainer))
+                DSSectionTitle(String(format: TodayConstants.workoutTitleFormat, TodayConstants.planTitle, TodayConstants.workoutSourceTrainer))
                 Spacer()
                 if let estimate = PlanText.estimate(plan, fallback: PaceBand(fastest: 330, slowest: 350)) {
                     Text(estimate).font(.caption).foregroundStyle(BrandColors.dim)

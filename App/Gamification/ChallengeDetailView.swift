@@ -11,24 +11,26 @@ struct ChallengeDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: TodayConstants.rowSpacing) {
-                Text(T.challengeGoal(challenge))
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(BrandColors.text)
-                VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                    Text(T.whyLabel).font(.footnote).foregroundStyle(BrandColors.dim)
-                    Text(T.challengeWhy(challenge)).font(.body).foregroundStyle(BrandColors.text)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                    (Text("\(T.challengeDoneCount(challenge))").font(BrandFonts.number(C.scoreSize)).foregroundStyle(BrandColors.text)
+                        + Text(T.challengeScoreSeparator + "\(challenge.ticks.count)").font(BrandFonts.number(C.scoreTotalSize)).foregroundStyle(BrandColors.dim))
+                    Text(T.challengeScoreNote(challenge))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(T.challengeDoneCount(challenge) == challenge.ticks.count ? BrandColors.ready : BrandColors.dim)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .brandCard()
-                VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    DSCardLabel(weekLabel)
-                    ChallengeTicks(challenge: challenge)
-                    Text(T.challengeRule(challenge.kind)).font(.footnote).foregroundStyle(BrandColors.dim)
+                DSAnswerHeadline(primary: T.challengeGoal(challenge), level: .subpage)
+                DSLaneGroup(title: weekLabel) {
+                    ChallengeTickLanes(challenge: challenge)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .brandCard()
-                if let allLinkTally { allLink(allLinkTally) }
+                Text(T.challengeRule(challenge.kind)).font(.footnote).foregroundStyle(BrandColors.dim)
+                    .padding(.top, DSSpacing.s2)
+                DSSectionTitle(T.whyLabel)
+                    .padding(.top, DSLaneConstants.groupTop)
+                    .padding(.bottom, DSLaneConstants.groupLabelBottom)
+                Text(T.challengeWhy(challenge)).font(.subheadline).foregroundStyle(BrandColors.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let allLinkTally { allLink(allLinkTally).padding(.top, DSLaneConstants.groupTop) }
             }
             .padding(.horizontal, BrandConstants.screenPadding)
             .padding(.top, 8)
@@ -43,19 +45,9 @@ struct ChallengeDetailView: View {
         NavigationLink {
             ChallengesPage()
         } label: {
-            HStack(spacing: DSSpacing.s3) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T.challengesSeeAllLong).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                    Text(T.tally(tally)).font(.caption).foregroundStyle(BrandColors.dim)
-                }
-                Spacer(minLength: DSSpacing.s2)
-                CardLinkChevron()
+            DSLaneGroup {
+                DSLaneLink(title: T.challengesSeeAllLong, trailing: T.tally(tally))
             }
-            .brandCard()
-            .overlay(
-                RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous)
-                    .strokeBorder(BrandColors.accent.opacity(C.challengeAllLinkBorderOpacity), lineWidth: 1)
-            )
         }
         .buttonStyle(.cardLink)
     }

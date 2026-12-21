@@ -15,7 +15,7 @@ struct ReadinessHeroCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
             if model.readinessStage == .final, app.watchKind == .appleWatch, model.summary.readiness != nil, model.summary.readinessRaw[.hrv] == nil {
-                DSNotice(tone: .info, title: C.appleBaselineTitle, text: C.appleBaselineText)
+                DSStatusLine(tone: nil, title: C.appleBaselineTitle, text: C.appleBaselineText)
             }
             switch model.readinessStage {
             case .waiting, .missingNight: waitingContent

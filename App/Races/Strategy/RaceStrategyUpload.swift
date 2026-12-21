@@ -42,9 +42,9 @@ struct RaceStrategyUploadButton: View {
             .buttonStyle(.ds(.primary))
             .disabled(sending || client == nil || strategy.isEmpty)
             if let sent {
-                DSNotice(tone: sent ? .success : .error, text: sent ? C.sent : C.failed)
+                DSStatusLine(tone: sent ? .good : .bad, text: sent ? C.sent : C.failed)
             } else if client == nil {
-                DSNotice(tone: .attention, text: C.needsLogin)
+                DSStatusLine(tone: .attention, text: C.needsLogin)
             } else {
                 Text(String(format: C.detailFormat, strategy.count, Int(C.bandSeconds)))
                     .font(.caption)
@@ -52,12 +52,7 @@ struct RaceStrategyUploadButton: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .confirmationDialog(C.confirmTitle, isPresented: $confirming, titleVisibility: .visible) {
-            Button(C.confirmAction) { send() }
-            Button(RacesConstants.cancel, role: .cancel) {}
-        } message: {
-            Text(String(format: C.confirmMessageFormat, RacesText.dateText(info.day)))
-        }
+        .dsConfirmation(isPresented: $confirming, content: DSConfirmContent(title: C.confirmTitle, subtitle: String(format: C.confirmMessageFormat, RacesText.dateText(info.day)), confirmTitle: C.confirmAction, style: .primary)) { send() }
     }
 
     private func send() {

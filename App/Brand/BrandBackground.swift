@@ -10,12 +10,6 @@ struct BrandBackground: View {
                 startRadius: 0,
                 endRadius: BrandConstants.glowRadius
             )
-            RadialGradient(
-                colors: [BrandColors.raceGlow, .clear],
-                center: UnitPoint(x: 0.85, y: 0.6),
-                startRadius: 0,
-                endRadius: BrandConstants.glowRadius
-            )
         }
         .ignoresSafeArea()
     }

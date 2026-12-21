@@ -98,7 +98,7 @@ struct EvolutionRunningPage: View {
                 .foregroundStyle(BrandColors.text)
                 .lineLimit(1)
                 .minimumScaleFactor(C.featuredScale)
-            DSAnswerHeadline(primary: sentence.primary, secondary: sentence.secondary, size: DSAnswerHeadlineConstants.detailSize)
+            DSAnswerHeadline(primary: sentence.primary, secondary: sentence.secondary, level: .subpage)
             if kind == .monthlyVolume, !card.monthly.isEmpty {
                 MonthlyBars(monthly: card.monthly).frame(height: EvolutionConstants.featuredChartHeight)
             } else if !card.chart.isEmpty {

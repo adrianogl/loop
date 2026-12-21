@@ -35,3 +35,17 @@ struct DSConfirmContent: Equatable {
     var keepTitle = DSConfirmSheetConstants.back
     let style: DSConfirmStyle
 }
+
+struct DSPendingConfirmation<Item> {
+    private(set) var item: Item?
+
+    mutating func confirm(_ item: Item?) {
+        self.item = item
+    }
+
+    mutating func run(_ action: (Item) -> Void) {
+        guard let item else { return }
+        self.item = nil
+        action(item)
+    }
+}

@@ -2,6 +2,9 @@ import Foundation
 import os
 
 enum RemoteSyncSettingsConstants {
+    static let watchRegenerateConfirmation = DSConfirmContent(title: watchRegenerateTitle, subtitle: watchRegenerateMessage, confirmTitle: watchRegenerate, style: .neutral)
+    static let watchRevokeConfirmation = DSConfirmContent(title: watchRevokeTitle, subtitle: watchRevokeMessage, confirmTitle: watchRevoke, style: .neutral)
+
     static let logger = Logger(subsystem: "loop", category: "RemoteSync")
     static let sectionTitle = "Sincronização"
     static let accountNote = "Tudo o que você cadastra aparece nos aparelhos em que você entrar com esta conta."
@@ -19,7 +22,6 @@ enum RemoteSyncSettingsConstants {
     static let noTokenBadge = "sem token"
     static let watchSteps = ["Abra o Garmin Connect no iPhone", "Mostrador loop › Configurações", "Cole em Token do relógio e salve"]
     static let clipboardLifetime: TimeInterval = 120
-    static let cancel = "Cancelar"
     static let watchNeedsSync = "Ligue a sincronização entre aparelhos para gerar o token do relógio."
     static let watchInstructions = "No app Garmin Connect, abra o mostrador loop > Configurações e cole o token em Token do relógio."
     static let watchOffDescription = "Gere um token para o mostrador loop mostrar a prontidão de hoje."

@@ -24,12 +24,7 @@ struct StravaSection: View {
                 }
             }
         }
-        .confirmationDialog(C.disconnectTitle, isPresented: $confirmsDisconnect, titleVisibility: .visible) {
-            Button(C.disconnect, role: .destructive) { Task { await model.disconnect() } }
-            Button(C.cancel, role: .cancel) {}
-        } message: {
-            Text(C.disconnectMessage)
-        }
+        .dsConfirmation(isPresented: $confirmsDisconnect, content: C.disconnectConfirmation) { Task { await model.disconnect() } }
         if model.status.connected {
             DSLaneGroup(title: C.summaryGroup) {
                 DSLaneToggle(title: C.toggleTitle, isOn: Binding(

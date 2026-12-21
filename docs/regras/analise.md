@@ -109,6 +109,8 @@ Compara o treino com a média dos treinos iguais usados na nota (até 4). Precis
 | FC no mesmo ritmo | FC média dos blocos ativos pelo menos 3 bpm menor que a média dos treinos iguais, com velocidade igual ou até 2% menor | `aboveExpectedHeartRateMargin`, `sameSpeedTolerance` |
 | Queda de FC na recuperação | queda média do pico do bloco até a recuperação de pelo menos 25 bpm e 5 bpm maior que a média dos treinos iguais | `goodRecoveryDrop`, `aboveExpectedRecoveryMargin` |
 
+No detalhe do treino, o grupo tem a seta ↗ em `ready` no título e uma raia por sinal, com as barras dos últimos treinos iguais e de hoje em cinza (hoje é a mais clara).
+
 Quando um sinal aparece, o item equivalente sai do grupo "bom": "FC menor que antes" no primeiro, "Boa recuperação" no segundo.
 
 ## Subida e descida
@@ -418,7 +420,7 @@ O app só analisa a fundo (pausas, queda de pace, blocos no alvo) as corridas do
 
 De 0 a 100. Parte sem dado sai e os pesos das outras são redistribuídos. O título da nota é "Ótima semana" (≥ 85), "Boa semana" (≥ 70), "Semana regular" (≥ 50) ou "Semana abaixo do plano", seguido do primeiro problema: longão encurtado, treino forte fora do alvo, força atrasada ou volume abaixo do plano.
 
-Histórico das últimas 5 semanas em barras. **Acima do esperado** (azul, a cor do grupo "Acima do esperado" do treino): nota pelo menos 10 pontos acima da média das até 4 semanas anteriores, com pelo menos 2 para comparar (`aboveExpectedMargin`, `aboveExpectedMinimumWeeks`), a mesma lógica de comparação do treino. A nota fica no topo da tela Semana e vai no e-mail da semana (`closed.weekScore`).
+Histórico das últimas 5 semanas em barras. **Acima do esperado** (▲ em `ready`, a mesma cor da seta ↗ do grupo "Acima do esperado" do treino): nota pelo menos 10 pontos acima da média das até 4 semanas anteriores, com pelo menos 2 para comparar (`aboveExpectedMargin`, `aboveExpectedMinimumWeeks`), a mesma lógica de comparação do treino. A nota fica no topo da tela Semana e vai no e-mail da semana (`closed.weekScore`).
 
 ### Conquistas
 

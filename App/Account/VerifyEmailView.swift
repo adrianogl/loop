@@ -30,7 +30,9 @@ struct VerifyEmailView: View {
                 TrackStateMark(state: .pending)
                 DSAnswerHeadline(primary: E.expired, secondary: model.isSignedIn ? E.expiredDetail : C.expiredText)
                 if model.isSignedIn {
-                    AccountEntryMessage(error: nil, notice: model.notice)
+                    if let status = AccountEntryText.status(error: nil, notice: model.notice) {
+                        DSStatusLine(tone: status.tone, text: status.text)
+                    }
                     AccountPrimaryButton(title: C.resend, isWorking: model.isWorking) {
                         Task { await model.resendVerification() }
                     }

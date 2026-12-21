@@ -16,13 +16,13 @@ struct CourseImportView: View {
     var body: some View {
         TrainerPlanPageFrame(title: CourseText.importTitle) {
             content
+            if addFailed {
+                DSStatusLine(tone: .bad, text: CourseText.importFailed)
+            }
         }
         .task { await load() }
         .sheet(item: $picked) { course in
             nicknameSheet(course)
-        }
-        .alert(CourseText.importFailed, isPresented: $addFailed) {
-            Button(CourseText.cancel, role: .cancel) {}
         }
     }
 
@@ -59,7 +59,7 @@ struct CourseImportView: View {
                 Text(CourseText.importEmpty).font(.footnote).foregroundStyle(BrandColors.dim)
             }
         } else {
-            ProgressView().frame(maxWidth: .infinity)
+            BrandLoader(size: .mini).frame(maxWidth: .infinity)
         }
     }
 
@@ -67,7 +67,9 @@ struct CourseImportView: View {
         NavigationStack {
             TrainerPlanPageFrame(title: CourseText.nicknameSheetTitle) {
                 Text(CourseText.garminSummary(meters: course.meters, gain: course.elevationGain)).font(.footnote).foregroundStyle(BrandColors.dim)
-                DSTextField(label: CourseText.nicknameLabel, text: $name)
+                DSLaneGroup {
+                    DSFieldLane(placeholder: CourseText.nicknameLabel, text: $name)
+                }
                 Button(CourseText.add) {
                     picked = nil
                     Task { await add(course) }
@@ -96,6 +98,7 @@ struct CourseImportView: View {
     private func add(_ summary: GarminCourseSummary) async {
         guard let client = app.garminAccount.client else { return }
         adding = true
+        addFailed = false
         defer { adding = false }
         let nickname = name.trimmingCharacters(in: .whitespacesAndNewlines)
         do {

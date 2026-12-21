@@ -53,13 +53,14 @@ struct ActivityDeleteModifier: ViewModifier {
 }
 
 struct ActivityDeleteFailureBar: View {
+    var tone: DSStateTone = .bad
     let text: String
     let close: () -> Void
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: DSUndoBarConstants.corner, style: .continuous)
         Button(action: close) {
-            DSResultLine(tone: .bad, text: text)
+            DSStatusLine(tone: tone, text: text)
                 .padding(DSUndoBarConstants.horizontalPadding)
                 .frame(minHeight: DSUndoBarConstants.minTap)
                 .background(BrandColors.card, in: shape)

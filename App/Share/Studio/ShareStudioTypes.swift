@@ -1,4 +1,5 @@
 import CoreGraphics
+import SwiftUI
 import FITReader
 import Foundation
 import UIKit
@@ -20,6 +21,23 @@ enum RouteColoring: String, CaseIterable, Identifiable {
     case pace, zone, solid
 
     var id: String { rawValue }
+}
+
+enum ShareZonePalette: String, CaseIterable, Identifiable, Sendable {
+    case colors, gray
+
+    var id: String { rawValue }
+
+    func color(_ zone: Int?) -> Color {
+        switch self {
+        case .colors: BrandColors.zone(zone)
+        case .gray: BrandColors.zoneShade(zone)
+        }
+    }
+
+    func isStriped(_ zone: Int?) -> Bool {
+        self == .gray && BrandColors.zoneStriped(zone)
+    }
 }
 
 struct TrackPoint: Equatable, Sendable {
@@ -66,4 +84,5 @@ struct ShareSettings: Equatable {
     var coloring: RouteColoring
     var hidesEnds: Bool
     var fields: Set<ShareField>
+    var zonePalette: ShareZonePalette = .colors
 }

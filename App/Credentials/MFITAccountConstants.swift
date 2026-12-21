@@ -1,6 +1,8 @@
 import Foundation
 
 enum MFITAccountConstants {
+    static let disconnectConfirmation = DSConfirmContent(title: disconnectTitle, subtitle: disconnectMessage, confirmTitle: disconnect, style: .neutral)
+
     static let sectionTitle = "Conta MFIT"
     static let footer = "A senha vai direto para o MFIT e não fica salva. O app guarda só o acesso, no Keychain deste aparelho, e lê os treinos que o professor monta."
     static let emailPlaceholder = "E-mail do MFIT"
@@ -8,7 +10,6 @@ enum MFITAccountConstants {
     static let signIn = "Entrar"
     static let signingIn = "Entrando…"
     static let disconnect = "Desconectar"
-    static let cancel = "Cancelar"
     static let disconnectTitle = "Desconectar o MFIT?"
     static let disconnectMessage = "Os treinos que já estão no app ficam. Os treinos novos do professor param de chegar até você conectar de novo."
     static let stateRow = "Estado"

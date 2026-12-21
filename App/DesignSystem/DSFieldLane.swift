@@ -52,6 +52,14 @@ extension DSFieldLane where Trailing == DSFieldLaneLabel {
     }
 }
 
+extension DSFieldLane where Trailing == EmptyView {
+    init(placeholder: String, text: Binding<String>, secure: Bool = false, content: UITextContentType? = nil, keyboard: UIKeyboardType = .default, isInvalid: Bool = false) {
+        self.init(label: placeholder, placeholder: placeholder, text: text, secure: secure, content: content, keyboard: keyboard, isInvalid: isInvalid) {
+            EmptyView()
+        }
+    }
+}
+
 struct DSFieldLaneLabel: View {
     let text: String
 

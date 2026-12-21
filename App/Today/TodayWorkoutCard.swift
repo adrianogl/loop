@@ -46,7 +46,7 @@ struct TodayWorkoutCard: View {
             case nil: rest
             }
             if let advice = StrengthLegAdvice.text(pick.today, leg: legDay) {
-                DSNotice(tone: .attention, text: advice)
+                DSStatusLine(tone: .attention, text: advice)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -55,7 +55,7 @@ struct TodayWorkoutCard: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            DSCardLabel(title)
+            Text(title).font(.caption).foregroundStyle(BrandColors.dim)
             Spacer()
             switch pick.today {
             case .garmin(let plan):

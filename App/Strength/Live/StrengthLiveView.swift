@@ -114,19 +114,19 @@ struct StrengthLiveStatsContent: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 stat(T.time) { Text(startedAt, style: .timer).foregroundStyle(BrandColors.text) }
-                stat(T.heartRate) { Text(card.heartRate.map(String.init) ?? T.none).foregroundStyle(BrandColors.rest) }
+                stat(T.heartRate) { Text(card.heartRate.map(String.init) ?? T.none).foregroundStyle(BrandColors.text) }
                 stat(T.sets) {
-                    (Text("\(card.setsDone)").foregroundStyle(BrandColors.strength) + Text("/\(card.setsTotal)").font(.system(size: 15, weight: .bold)).foregroundStyle(BrandColors.dim))
+                    (Text("\(card.setsDone)").foregroundStyle(BrandColors.text) + Text("/\(card.setsTotal)").font(.system(size: 15, weight: .bold)).foregroundStyle(BrandColors.dim))
                 }
             }
-            DSProgressBar(value: card.setsTotal > 0 ? Double(card.setsDone) / Double(card.setsTotal) : 0, color: BrandColors.strength, height: StrengthLiveViewConstants.barHeight)
+            DSProgressBar(value: card.setsTotal > 0 ? Double(card.setsDone) / Double(card.setsTotal) : 0, color: BrandColors.text, height: StrengthLiveViewConstants.barHeight)
         }
     }
 
     private func stat(_ label: String, @ViewBuilder value: () -> Text) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label).font(.caption2).foregroundStyle(BrandColors.dim)
-            value().font(.system(size: C.statSize, weight: .heavy, design: .rounded).monospacedDigit())
+            value().font(BrandFonts.number(C.statSize))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -185,7 +185,7 @@ struct StrengthLiveNowCard: View {
             if setsDone > 0 { confirmsSkip = true } else { StrengthLiveModel.shared.request(.skip, exerciseId: now.exercise.id) }
         } label: {
             HStack(spacing: 8) {
-                if sending { ProgressView() }
+                if sending { BrandLoader(size: .mini) }
                 Text(sending ? T.sending : T.skipAction).font(.subheadline.weight(.semibold))
             }
             .frame(maxWidth: .infinity, minHeight: 44)
@@ -255,7 +255,7 @@ struct StrengthLiveNowCard: View {
 
 
     private func roundRow(_ number: Text, cells: [Text], last: Text, header: Bool = false) -> some View {
-        let value: Font = header ? .caption2 : .system(size: C.planSize, weight: .bold, design: .rounded).monospacedDigit()
+        let value: Font = header ? .caption2 : BrandFonts.number(C.planSize)
         return HStack(spacing: 8) {
             number.font(header ? .caption2 : .footnote.monospacedDigit().bold()).frame(width: C.numberWidth, alignment: .leading)
             ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
@@ -283,7 +283,7 @@ struct StrengthLiveNowCard: View {
         case .done:
             row(
                 number: Text(C.check + " \(setRow.number)").foregroundStyle(BrandColors.dim),
-                done: doneText(setRow).font(.system(size: C.doneSize, weight: .heavy, design: .rounded).monospacedDigit()),
+                done: doneText(setRow).font(BrandFonts.number(C.doneSize)),
                 plan: Text(setRow.plan).foregroundStyle(BrandColors.dim),
                 last: last.foregroundStyle(BrandColors.dim)
             )
@@ -316,7 +316,7 @@ struct StrengthLiveNowCard: View {
     }
 
     private func row(number: Text, done: Text, plan: Text, last: Text, header: Bool = false) -> some View {
-        let value: Font = header ? .caption2 : .system(size: C.planSize, weight: .bold, design: .rounded).monospacedDigit()
+        let value: Font = header ? .caption2 : BrandFonts.number(C.planSize)
         return HStack(spacing: 8) {
             number.font(header ? .caption2 : .footnote.monospacedDigit().bold()).frame(width: C.numberWidth, alignment: .leading)
             (header ? done.font(.caption2) : done).frame(maxWidth: .infinity, alignment: .leading)
@@ -337,7 +337,7 @@ struct StrengthLiveSkipSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            DSAnswerHeadline(primary: T.skipQuestion(name), secondary: T.skipLater, size: C.sheetHeadlineSize)
+            DSAnswerHeadline(primary: T.skipQuestion(name), secondary: T.skipLater, level: .subpage)
             Text(T.skipConfirmation(done: done, rounds: rounds) + ". " + T.skipExplanation(remaining: max(rounds - done, 0)))
                 .font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
             Button(T.skipAction, action: onSkip).buttonStyle(.ds(.secondary))
@@ -444,7 +444,7 @@ struct StrengthLiveList: View {
     @ViewBuilder private func trailing(_ item: LiveStrengthItem, progress: String) -> some View {
         if item.state == .skipped, StrengthLiveModel.shared.pendingCommand?.exerciseId == item.exercise.id {
             HStack(spacing: 6) {
-                ProgressView().controlSize(.small)
+                BrandLoader(size: .mini)
                 Text(T.sending).font(.caption).foregroundStyle(BrandColors.dim)
             }
         } else if item.state == .skipped {
@@ -497,7 +497,7 @@ struct StrengthLiveMomentBand: View {
     var body: some View {
         switch card.moment {
         case .resting, .restOver, .paused:
-            let color = card.moment == .resting ? BrandColors.fitness : card.moment == .restOver ? BrandColors.accent : BrandColors.dim
+            let color = card.moment == .resting ? BrandColors.text : card.moment == .restOver ? BrandColors.accent : BrandColors.dim
             HStack {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(card.moment == .resting ? T.rest : card.moment == .restOver ? T.restOver : T.paused)
@@ -513,8 +513,8 @@ struct StrengthLiveMomentBand: View {
                             Text("+") + Text(timerInterval: ends...Date.distantFuture, countsDown: false)
                         }
                     }
-                    .font(.system(size: C.restSize, weight: .heavy, design: .rounded).monospacedDigit())
-                    .foregroundStyle(card.moment == .resting ? BrandColors.fitness : BrandColors.attentionText)
+                    .font(BrandFonts.number(C.restSize))
+                    .foregroundStyle(card.moment == .resting ? BrandColors.text : BrandColors.attentionText)
                     .multilineTextAlignment(.trailing)
                     .fixedSize()
                 }
@@ -526,7 +526,7 @@ struct StrengthLiveMomentBand: View {
             HStack(spacing: 6) {
                 Circle().fill(BrandColors.accent).frame(width: C.dotSize, height: C.dotSize)
                 (Text(T.doing).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent)
-                    + Text("  " + T.doingMain(card.target)).font(.system(size: C.doingSize, weight: .heavy, design: .rounded).monospacedDigit()).foregroundStyle(BrandColors.text)
+                    + Text("  " + T.doingMain(card.target)).font(BrandFonts.number(C.doingSize)).foregroundStyle(BrandColors.text)
                     + Text(T.doingDetail(card.target, last: card.last)).font(.caption).foregroundStyle(BrandColors.dim))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)

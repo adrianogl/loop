@@ -12,10 +12,14 @@ struct ZoneRuler: View {
                     .padding(.top, 10)
             }
             if let note = data.note {
-                Text(note)
-                    .font(.footnote)
-                    .foregroundStyle(data.divergence == nil ? BrandColors.dim : BrandColors.attentionText)
-                    .padding(.top, 8)
+                Group {
+                    if data.divergence == nil {
+                        Text(note).font(.footnote).foregroundStyle(BrandColors.dim)
+                    } else {
+                        DSStatusLine(tone: .attention, text: note)
+                    }
+                }
+                .padding(.top, 8)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

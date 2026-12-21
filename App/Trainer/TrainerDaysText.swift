@@ -3,7 +3,6 @@ import Insights
 
 enum TrainerDaysText {
     static let runsTitle = "Corridas por semana"
-    static let optionalTitle = "Treino opcional"
     static let longTitle = "Dia do longão"
     static let suggestionTitle = "Sugestão"
     static let backToSuggestion = "Voltar à sugestão"
@@ -12,7 +11,6 @@ enum TrainerDaysText {
     static let optionalLane = "Treino opcional · conta no volume"
     static let offLane = "Dia off · nunca tem corrida"
     static let allRulesLane = "Segue todas as regras"
-    static let checkMark = "✓"
     static let warnedMark = "! "
     static let noDay = "nenhum"
 

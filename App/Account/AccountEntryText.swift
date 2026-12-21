@@ -12,8 +12,14 @@ enum AccountEntryText {
         C.inviteRequired, C.emailTaken, C.invalidEmail, C.invalidName, C.legacyUnavailable,
     ]
 
-    static func tone(for message: String) -> DSResultTone {
+    static func tone(for message: String) -> DSStateTone {
         badMessages.contains(message) ? .bad : .attention
+    }
+
+    static func status(error: String?, notice: String? = nil) -> (tone: DSStateTone, text: String)? {
+        if let error { return (tone(for: error), error) }
+        if let notice { return (.good, notice) }
+        return nil
     }
 
     static func step(_ step: AccountSignupStep) -> String {

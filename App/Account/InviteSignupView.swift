@@ -69,7 +69,9 @@ struct InviteSignupView: View {
             DSFieldLane(label: C.passwordLabel, placeholder: E.newPasswordPlaceholder, text: $password, secure: true, content: .newPassword, isInvalid: message == C.shortPassword)
             DSFieldLane(label: E.confirmShort, placeholder: E.repeatPlaceholder, text: $confirmation, secure: true, content: .newPassword, isInvalid: message == C.mismatch)
         }
-        AccountEntryMessage(error: message)
+        if let status = AccountEntryText.status(error: message) {
+            DSStatusLine(tone: status.tone, text: status.text)
+        }
         AccountPrimaryButton(title: C.create, isWorking: model.isWorking, disabled: name.isEmpty || password.isEmpty || preview.email == nil) {
             submit(email: preview.email ?? "")
         }

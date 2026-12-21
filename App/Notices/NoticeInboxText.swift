@@ -4,7 +4,7 @@ enum NoticeInboxText {
     private typealias C = NoticeInboxViewConstants
 
     static let title = "Avisos"
-    static let markAllRead = "Marcar como lidos"
+    static let markAllRead = "Ler todos"
     static let close = "Fechar"
     static let decisions = "Pede uma decisão"
     static let updates = "Para saber"

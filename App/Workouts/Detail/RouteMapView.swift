@@ -35,12 +35,12 @@ struct RouteMapView: View {
         let points = coordinates
         return Map(initialPosition: .rect(Self.frame(points)), interactionModes: []) {
             MapPolyline(coordinates: points)
-                .stroke(BrandColors.accent, style: StrokeStyle(lineWidth: WorkoutDetailConstants.routeLineWidth, lineCap: .round, lineJoin: .round))
+                .stroke(BrandColors.text, style: StrokeStyle(lineWidth: WorkoutDetailConstants.routeLineWidth, lineCap: .round, lineJoin: .round))
             if let start = points.first {
-                Annotation("", coordinate: start) { marker(BrandColors.accent) }
+                Annotation("", coordinate: start) { marker(BrandColors.text) }
             }
             if let end = points.last, points.count > 1 {
-                Annotation("", coordinate: end) { marker(BrandColors.race) }
+                Annotation("", coordinate: end) { marker(BrandColors.dim) }
             }
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))

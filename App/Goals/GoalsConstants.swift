@@ -1,9 +1,16 @@
 import Storage
 
 enum GoalsConstants {
+    static let keepGoal = "Manter a meta"
+    static let deleteConfirmation = DSConfirmContent(title: deleteQuestion, confirmTitle: delete, keepTitle: keepGoal, style: .destructive)
+
     static let sectionTitle = "Metas"
     static let archivedTitle = "Arquivadas"
     static let newGoal = "Nova meta"
+    static let rowDetailSeparator = "\n"
+    static let kindOptions = GoalKind.allCases.map { DSSegmentOption(value: $0, title: kindTitles[$0] ?? "") }
+    static let distanceOptions = distances.map { DSSegmentOption(value: $0.km, title: $0.label) }
+    static let targetModeOptions = GoalTargetMode.allCases.map { DSSegmentOption(value: $0, title: targetModeTitles[$0] ?? "") }
     static let empty = "Nenhuma meta além do volume semanal"
     static let emptyTitle = "Nenhuma meta"
     static let footer = "As metas sincronizam entre os seus aparelhos e entram nas análises dos treinos."
@@ -57,7 +64,6 @@ enum GoalsConstants {
     static let weeklyKmFormat = "%d km"
     static let weeklyFooter = "A meta semanal aparece no volume semanal e na semana de treino da Hoje."
     static let close = "Fechar"
-    static let newGoalPlus = "+ Nova meta"
 
     static let cardTitle = "Metas"
     static let cardCountFormat = "%d ativas"

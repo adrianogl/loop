@@ -28,7 +28,6 @@ enum EvolutionSummaryConstants {
     static let firstSyncSecondary = "Trazendo 180 dias da Garmin."
     static let racesShown = 3
     static let blockSpacing: Double = 22
-    static let headlineSize: Double = 25
     static let racesURL = "loop://provas"
     static let goalDistanceTolerance = 0.02
     static let predictionKinds: [MetricKind] = [.prediction5k, .prediction10k, .predictionHalf, .predictionFull]

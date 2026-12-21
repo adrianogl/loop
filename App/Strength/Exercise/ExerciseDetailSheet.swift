@@ -75,7 +75,7 @@ struct ExerciseDetailScreen: View {
     }
 
     private var header: some View {
-        DSAnswerHeadline(primary: model.input.name, secondary: ExerciseDetailText.headerSentence(model.input), size: ExerciseDetailConstants.headlineSize)
+        DSAnswerHeadline(primary: model.input.name, secondary: ExerciseDetailText.headerSentence(model.input), level: .subpage)
     }
 
     @ViewBuilder

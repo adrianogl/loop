@@ -1,7 +1,6 @@
 import CoreGraphics
 
 enum TrainerChangesConstants {
-    static let headlineSize: CGFloat = 22
     static let quoteBar: CGFloat = 3
     static let space = " "
     static let separator = " · "

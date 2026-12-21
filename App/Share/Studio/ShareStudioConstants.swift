@@ -7,6 +7,7 @@ enum ShareStudioConstants {
     static let aspectDefaultsKey = "shareStudioAspect"
     static let coloringDefaultsKey = "shareStudioColoring"
     static let hidesEndsDefaultsKey = "shareStudioHidesEnds"
+    static let zonePaletteDefaultsKey = "shareStudioZonePalette"
 
     static let privacyTrimMeters = 200.0
     static let privacyMinimumDistance = 1_000.0
@@ -55,6 +56,14 @@ enum ShareStudioConstants {
     static let formatLabel = "Formato"
     static let aspectLabel = "Proporção"
     static let coloringLabel = "Cor do percurso"
+    static let zonePaletteLabel = "Cor das zonas"
+    static let zonePaletteOptions = [
+        DSSegmentOption(value: ShareZonePalette.colors, title: "Cores"),
+        DSSegmentOption(value: ShareZonePalette.gray, title: "Cinza"),
+    ]
+    static let zonePaletteWidth: CGFloat = 170
+    static let outOfTargetOpacity = 0.5
+    static let stripeDashRatio: CGFloat = 0.6
     static let hidesEndsLabel = "Esconder começo e fim"
     static let hidesEndsFooter = "Corta 200 m do início e do fim do percurso, para não mostrar onde você mora."
     static let choosePhoto = "Escolher foto"

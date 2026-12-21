@@ -34,6 +34,7 @@ A conta vai direto no CSS. O card do app desenhado no iPhone e no iPad (`.app-ca
 
 - Padding maior ou igual ao raio externo: as curvas ficam longe uma da outra e o elemento usa o próprio token.
 - Cápsulas, círculos, chips e barras de gráfico ficam fora da regra.
+- A faixa de desfazer (`DSUndoBar`) flutua sobre a tela com o raio do card (`DSRadius.card`), porque o texto pode quebrar em duas linhas e a cápsula ficaria deformada.
 - Sheets e telas seguem o canto do aparelho pelo sistema.
 
 Testes: `AppTests/ConcentricCornerTests.swift`.

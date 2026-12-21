@@ -48,85 +48,84 @@ struct RaceEditorSheet: View {
 
     private func form(_ model: RaceEditorModel) -> some View {
         @Bindable var model = model
-        return Form {
-            Section {
-                TextField(RacesConstants.fieldName, text: $model.name)
-                DatePicker(RacesConstants.fieldDate, selection: $model.date, displayedComponents: .date)
-                Toggle(RacesConstants.fieldHasStart, isOn: $model.hasStartTime)
-                if model.hasStartTime {
-                    DatePicker(RacesConstants.fieldStart, selection: $model.startTime, displayedComponents: .hourAndMinute)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                DSLaneGroup(first: true) {
+                    DSFieldLane(placeholder: RacesConstants.fieldName, text: $model.name)
+                    DSLaneDate(title: RacesConstants.fieldDate, selection: $model.date)
+                    DSLaneToggle(title: RacesConstants.fieldHasStart, isOn: $model.hasStartTime)
+                    if model.hasStartTime {
+                        DSLaneDate(title: RacesConstants.fieldStart, selection: $model.startTime, components: .hourAndMinute)
+                    }
+                    DSFieldLane(placeholder: RacesConstants.fieldCity, text: $model.city)
                 }
-                TextField(RacesConstants.fieldCity, text: $model.city)
-            }
-            Section(RacesConstants.fieldDistance) {
-                Picker(RacesConstants.fieldDistance, selection: $model.distanceOption) {
-                    ForEach(RaceDistanceOption.allCases) { option in
-                        Text(RacesConstants.distanceTitles[option] ?? "").tag(option)
+                DSLaneGroup(title: RacesConstants.fieldDistance) {
+                    DSSegmentBar(options: RacesConstants.distanceOptions, selection: $model.distanceOption, neutral: true)
+                        .padding(.vertical, DSSpacing.s2)
+                    if model.distanceOption == .other {
+                        DSFieldLane(placeholder: RacesConstants.fieldCustomKm, text: $model.customKm, keyboard: .decimalPad)
                     }
                 }
-                .pickerStyle(.segmented)
-                if model.distanceOption == .other {
-                    TextField(RacesConstants.fieldCustomKm, text: $model.customKm)
-                        .keyboardType(.decimalPad)
+                DSLaneGroup {
+                    DSFieldLane(placeholder: RacesConstants.fieldGoal, text: $model.goalText, keyboard: .numbersAndPunctuation)
                 }
-            }
-            Section {
-                TextField(RacesConstants.fieldGoal, text: $model.goalText)
-                    .keyboardType(.numbersAndPunctuation)
                 if let assessment = model.assessment {
-                    Text(String(format: RacesConstants.targetPaceFormat, assessment.targetPaceText))
-                        .font(.footnote)
-                    if assessment.referenceSeconds > 0, let goal = model.goalSeconds {
-                        Text(String(
-                            format: RacesConstants.currentPredictionFormat,
-                            TodayText.goalClock(assessment.referenceSeconds),
-                            RacesText.signedClock(goal, minus: assessment.referenceSeconds) ?? ""
-                        ))
-                        .font(.footnote)
-                        .foregroundStyle(BrandColors.dim)
-                    }
-                    Text(mark(assessment) + assessment.sentence)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(color(assessment))
-                    if let compared = assessment.comparedText {
-                        Text(compared)
-                            .font(.caption2)
+                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                        Text(String(format: RacesConstants.targetPaceFormat, assessment.targetPaceText))
+                            .font(.footnote)
+                            .foregroundStyle(BrandColors.text)
+                        if assessment.referenceSeconds > 0, let goal = model.goalSeconds {
+                            Text(String(
+                                format: RacesConstants.currentPredictionFormat,
+                                TodayText.goalClock(assessment.referenceSeconds),
+                                RacesText.signedClock(goal, minus: assessment.referenceSeconds) ?? ""
+                            ))
+                            .font(.footnote)
                             .foregroundStyle(BrandColors.dim)
+                        }
+                        Text(mark(assessment) + assessment.sentence)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(color(assessment))
+                        if let compared = assessment.comparedText {
+                            Text(compared)
+                                .font(.caption2)
+                                .foregroundStyle(BrandColors.dim)
+                        }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-            }
-            .task(id: model.evaluationKey) {
-                try? await Task.sleep(for: .milliseconds(300))
-                guard !Task.isCancelled else { return }
-                await model.evaluate()
-            }
-            Section(RacesConstants.fieldPriority) {
-                Picker(RacesConstants.fieldPriority, selection: $model.priority) {
-                    ForEach(RacePriority.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                DSLaneGroup(title: RacesConstants.fieldPriority) {
+                    DSSegmentBar(options: RacesConstants.priorityOptions, selection: $model.priority, neutral: true)
+                        .padding(.vertical, DSSpacing.s2)
                 }
-                .pickerStyle(.segmented)
-            }
-            Section {
-                if app.garminAccount.isSignedIn {
-                    Button(RacesConstants.courseImport) { picksCourse = true }
-                }
-                Button(model.gpxData == nil ? RacesConstants.gpxImport : RacesConstants.gpxReplace) { importsGPX = true }
-                if let summary = model.gpxSummary {
-                    Text(summary).font(.footnote).foregroundStyle(BrandColors.dim)
-                    Button(RacesConstants.gpxRemove, role: .destructive) { model.removeGPX() }
+                DSLaneGroup {
+                    if app.garminAccount.isSignedIn {
+                        DSLaneAction(title: RacesConstants.courseImport) { picksCourse = true }
+                    }
+                    DSLaneAction(title: model.gpxData == nil ? RacesConstants.gpxImport : RacesConstants.gpxReplace, detail: model.gpxSummary) { importsGPX = true }
+                    if model.gpxSummary != nil {
+                        DSLaneAction(title: RacesConstants.gpxRemove, role: .destructive) { model.removeGPX() }
+                    }
                 }
                 if let error = model.gpxError {
-                    Text(RacesConstants.dangerMark + error).font(.footnote).foregroundStyle(BrandColors.danger)
+                    DSStatusLine(tone: .bad, text: error)
+                }
+                if let saveError {
+                    DSStatusLine(tone: .bad, text: saveError)
+                }
+                if !model.isNew {
+                    DSLaneGroup {
+                        DSLaneAction(title: RacesConstants.delete, role: .destructive) { confirmsDelete = true }
+                    }
                 }
             }
-            if let saveError {
-                Text(RacesConstants.dangerMark + saveError).foregroundStyle(BrandColors.danger)
-            }
-            if !model.isNew {
-                Section {
-                    Button(RacesConstants.dangerMark + RacesConstants.delete, role: .destructive) { confirmsDelete = true }
-                }
-            }
+            .padding(.horizontal, BrandConstants.screenPadding)
+            .padding(.bottom, DSSpacing.s6)
+        }
+        .task(id: model.evaluationKey) {
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            await model.evaluate()
         }
         .environment(\.locale, WorkoutConstants.locale)
         .tint(BrandColors.accent)
@@ -136,17 +135,15 @@ struct RaceEditorSheet: View {
         .sheet(isPresented: $picksCourse) {
             CoursePickerSheet(client: app.garminAccount.client) { data in model.importGPX(data: data) }
         }
-        .confirmationDialog(RacesConstants.deleteConfirm, isPresented: $confirmsDelete) {
-            Button(RacesConstants.delete, role: .destructive) {
-                try? model.delete()
-                dismiss()
-            }
+        .dsConfirmation(isPresented: $confirmsDelete, content: RacesConstants.deleteConfirmation) {
+            try? model.delete()
+            dismiss()
         }
     }
 
     private func color(_ assessment: EditorAssessment) -> Color {
         switch assessment.level {
-        case .easy: BrandColors.accent
+        case .easy: BrandColors.ready
         case .challenging: BrandColors.attentionText
         case .aggressive: BrandColors.danger
         case nil: BrandColors.dim

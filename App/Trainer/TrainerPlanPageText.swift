@@ -20,7 +20,7 @@ enum TrainerPlanPageText {
     static let noPlanSecondary = "A força da semana continua aqui."
     static let doneHint = "Os treinos feitos estão em Feitos."
     static let weeksTitle = "Semanas"
-    static let thresholdOnTrack = "▲ no ritmo"
+    static let thresholdOnTrack = "✓ no ritmo"
     static let goalLane = "Objetivo"
     static let weekNotFound = "Esta semana não está mais no plano."
 

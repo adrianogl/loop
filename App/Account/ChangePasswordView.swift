@@ -13,9 +13,11 @@ struct ChangePasswordView: View {
 
     var body: some View {
         TrainerPlanPageFrame(title: C.changePasswordTitle) {
-            DSTextField(label: C.currentPasswordLabel, text: $current, secure: true, content: .password)
-            DSTextField(label: C.newPasswordLabel, text: $next, secure: true, content: .newPassword)
-            DSTextField(label: C.confirmNewLabel, text: $confirmation, secure: true, content: .newPassword)
+            DSLaneGroup {
+                DSFieldLane(placeholder: C.currentPasswordLabel, text: $current, secure: true, content: .password)
+                DSFieldLane(placeholder: C.newPasswordLabel, text: $next, secure: true, content: .newPassword)
+                DSFieldLane(placeholder: C.confirmNewLabel, text: $confirmation, secure: true, content: .newPassword)
+            }
             Text(C.newPasswordHint).font(.footnote).foregroundStyle(BrandColors.dim)
             DSLaneGroup {
                 DSLaneToggle(title: C.endOthers, isOn: $endOthers)
@@ -23,7 +25,9 @@ struct ChangePasswordView: View {
             Button(C.savePassword) { submit() }
                 .buttonStyle(.ds(.primary))
                 .disabled(current.isEmpty || next.isEmpty || model.isWorking)
-            AccountStatusLine(error: localError ?? model.errorMessage, notice: nil)
+            if let status = AccountEntryText.status(error: localError ?? model.errorMessage) {
+                DSStatusLine(tone: status.tone, text: status.text)
+            }
         }
     }
 

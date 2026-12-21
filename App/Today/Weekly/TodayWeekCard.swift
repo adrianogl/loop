@@ -14,7 +14,7 @@ struct TodayWeekCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
             WeekVolumeHeadline(report: report)
-            WeeklyDaysRow(days: report.days, compact: sizeClass != .regular, strength: strength, neutral: true)
+            WeeklyDaysRow(days: report.days, compact: sizeClass != .regular, strength: strength)
             ForEach(warnings, id: \.self) { warning in
                 Text(String(format: C.warningFormat, warning))
                     .font(.subheadline)

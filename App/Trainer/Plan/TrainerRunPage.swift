@@ -60,20 +60,10 @@ struct TrainerRunPage: View {
                 }
             }
         }
-        .confirmationDialog(TrainerText.deleteTitle, isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button(TrainerText.deleteConfirm, role: .destructive) {
-                Task { await model.deletePlanAndSentWorkouts(client: app.garminAccount.client, appleWatch: app.watchKind == .appleWatch) }
-            }
-            Button(TrainerText.cancel, role: .cancel) {}
-        } message: {
-            Text(TrainerText.deleteMessage)
+        .dsConfirmation(isPresented: $confirmsDelete, content: TrainerText.deleteConfirmation) {
+            Task { await model.deletePlanAndSentWorkouts(client: app.garminAccount.client, appleWatch: app.watchKind == .appleWatch) }
         }
-        .confirmationDialog(TrainerCycleText.endTitle, isPresented: $confirmsEnd, titleVisibility: .visible) {
-            Button(TrainerCycleText.endConfirm, role: .destructive) { Task { await model.endCycle() } }
-            Button(TrainerText.cancel, role: .cancel) {}
-        } message: {
-            Text(TrainerCycleText.endMessage(weeks: model.finishedWeekCount))
-        }
+        .dsConfirmation(isPresented: $confirmsEnd, content: TrainerCycleText.endConfirmation(weeks: model.finishedWeekCount)) { Task { await model.endCycle() } }
         .sheet(item: $sheet) { TrainerPlanSheetContent(sheet: $0) }
         .task { if !model.isLoaded { await model.load() } }
     }

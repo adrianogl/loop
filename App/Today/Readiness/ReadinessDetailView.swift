@@ -95,15 +95,15 @@ struct ReadinessDetailView: View {
     @ViewBuilder
     private var headline: some View {
         if model.summary.readiness == nil {
-            DSAnswerHeadline(primary: C.garminReadinessNote, size: DSAnswerHeadlineConstants.detailSize)
+            DSAnswerHeadline(primary: C.garminReadinessNote, level: .subpage)
         } else if isPreview {
             DSAnswerHeadline(
                 primary: ReadinessStageText.previewTitle(model.readinessPending) + ".",
                 secondary: ReadinessStageText.previewNote(model.readinessPending, bodyBatteryMissing: model.summary.supporting.bodyBattery == nil),
-                size: DSAnswerHeadlineConstants.detailSize
+                level: .subpage
             )
         } else if let reason = model.readinessReason, !reason.isEmpty {
-            DSAnswerHeadline(primary: reason, size: DSAnswerHeadlineConstants.detailSize)
+            DSAnswerHeadline(primary: reason, level: .subpage)
         }
     }
 

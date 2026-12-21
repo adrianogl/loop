@@ -112,7 +112,7 @@ struct NextRaceView: View {
             Text(RacesText.goalLine(goal: target.goalSeconds, days: target.days))
                 .font(BrandFonts.number(RacesConstants.targetGoalSize))
                 .foregroundStyle(BrandColors.dim)
-            DSAnswerHeadline(primary: sentence.primary, secondary: sentence.secondary, size: DSAnswerHeadlineConstants.detailSize)
+            DSAnswerHeadline(primary: sentence.primary, secondary: sentence.secondary, level: .subpage)
             if let weather = model.weather {
                 RaceWeatherLine(reading: weather)
             }

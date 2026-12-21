@@ -27,7 +27,7 @@ struct TrainerChangesView: View {
                             .multilineTextAlignment(.trailing)
                         }
                         .accessibilityElement(children: .combine)
-                        DSAnswerHeadline(primary: T.headline(current), secondary: current.summary, size: TrainerChangesConstants.headlineSize)
+                        DSAnswerHeadline(primary: T.headline(current), secondary: current.summary, level: .subpage)
                         if case .request(let request) = current.trigger, !request.text.isEmpty {
                             Text(request.text)
                                 .font(.footnote.italic())

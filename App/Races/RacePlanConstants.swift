@@ -1,6 +1,9 @@
 import SwiftUI
 
 enum RacePlanConstants {
+    static let missing = "—"
+    static let aheadMark = "▲"
+    static let detailSeparator = " · "
     static let cacheFileName = "pacepro.json"
     static let choiceDefaultsKey = "paceProChoice"
     static let title = "Plano × feito"

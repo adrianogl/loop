@@ -8,7 +8,7 @@ struct MoreAppearancePage: View {
     var body: some View {
         TrainerPlanPageFrame(title: MoreText.appearance) {
             DSSectionTitle(AccentThemeConstants.modeTitle)
-            DSSegmentBar(options: AppearanceOption.allCases.map { DSSegmentOption(value: $0.rawValue, title: $0.title) }, selection: $appearance)
+            DSSegmentBar(options: AppearanceOption.allCases.map { DSSegmentOption(value: $0.rawValue, title: $0.title) }, selection: $appearance, neutral: true)
             footer(AccentThemeConstants.modeFooter)
             DSLaneGroup(title: AccentThemeConstants.colorTitle) {
                 AccentThemePicker(selection: $accentTheme)

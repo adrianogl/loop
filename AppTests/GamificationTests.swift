@@ -123,7 +123,6 @@ import WorkoutAnalysis
             daysLeft: 4
         )
 
-        #expect(GamificationText.challengeLabel(challenge) == "Desafio da base · 4 dias")
         #expect(GamificationText.challengeGoal(challenge) == "3 rodagens em Z2 sem passar de 155 bpm")
         #expect(GamificationText.challengeWhy(challenge) == "Nas últimas 4 semanas, 5 de 9 rodagens passaram da Z2. O treinador escolheu este desafio para a fase de base.")
         #expect(GamificationText.tick(challenge.ticks[0], kind: .easyHeartRate) == "seg 148")

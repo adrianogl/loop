@@ -58,7 +58,7 @@ struct MetricDetailView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(MetricDetailConstants.numberScale)
             if model.series != nil {
-                DSAnswerHeadline(primary: sentence.primary, secondary: sentence.secondary, size: DSAnswerHeadlineConstants.detailSize)
+                DSAnswerHeadline(primary: sentence.primary, secondary: sentence.secondary, level: .subpage)
             }
         }
     }

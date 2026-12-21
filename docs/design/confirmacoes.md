@@ -6,18 +6,18 @@ Vale para o app. A pergunta que escolhe o padrão é se a ação volta atrás.
 
 | Padrão | Quando | Peça |
 | --- | --- | --- |
-| Destrutivo isolado | Não dá para desfazer: apagar conta, remover convidado, apagar dados locais, apagar o plano, excluir treino gravado pelo loop | `DSConfirmSheet` com `style: .destructive` |
-| Desfazer | A ação volta atrás: semana leve, apagar prova, meta, percurso e convite, excluir treino que veio do Garmin | `dsUndoBar` com `DSUndoItem` |
+| Destrutivo isolado | Não dá para desfazer, ou mexe na conta, no Garmin ou no servidor: apagar conta, remover ou apagar convite, apagar dados locais, apagar o plano, apagar prova, meta e percurso, excluir treino gravado pelo loop | `DSConfirmSheet` com `style: .destructive` |
+| Desfazer | A ação volta atrás e fica no aparelho: semana leve, excluir treino que veio do Garmin | `dsUndoBar` com `DSUndoItem` |
 | Confirmação curta | A ação pausa ou troca algo: desconectar Garmin, Strava e MFIT, tokens do relógio, encerrar ciclo e plano de força | `DSConfirmSheet` com `style: .neutral` |
 
-- O sheet troca o parágrafo por raias: o que sai, o que fica e o que para (`DSConfirmRow`, com `tone: .attention` para "! para").
+- O sheet troca o parágrafo por raias: o que sai, o que fica e o que para (`DSConfirmRow`, com `tone: .attention` para "! para"). Quando a ação não tem o que listar, o texto que explica o efeito vai no subtítulo.
 - No destrutivo, a opção segura vem primeiro e tem nome ("Manter a conta", não "Cancelar"). O botão vermelho fica sozinho no fim, com contorno.
 - Só a confirmação que é a ação principal da tela usa botão verde (`style: .primary`), como enviar a estratégia ao Garmin.
 - A faixa de desfazer fica 6 segundos com o tempo num traço fino. O que vai ao servidor roda no `commit`, quando a faixa fecha ou a tela some; desfazer antes disso não chama o servidor.
 
 ## Resultado
 
-O resultado aparece onde a ação foi feita, como linha com ícone (`DSResultLine`): ▲ deu certo em `accent`, ! em `attentionText` quando basta esperar, ✕ em `danger` quando é com a pessoa. Nada para a tela com um alerta de OK.
+O resultado aparece onde a ação foi feita, como linha com marca (`DSStatusLine`): ✓ deu certo em `accent`, ! em `attentionText` quando basta esperar, ✕ em `danger` quando é com a pessoa. Com `title`, a primeira linha leva a marca e o título e o texto vem embaixo em `dim`. Resultado de ação que não tem lugar na tela, como enviar ao Strava, aparece na faixa de baixo (`ActivityDeleteFailureBar`) com o mesmo tom. Nada para a tela com um alerta de OK.
 
 ## Entrada
 

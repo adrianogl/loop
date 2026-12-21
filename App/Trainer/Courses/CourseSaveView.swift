@@ -194,8 +194,10 @@ struct CourseSaveMap: View {
                 MapPolyline(coordinates: approachCoordinates)
                     .stroke(BrandColors.dim, style: StrokeStyle(lineWidth: CourseSaveConstants.approachLineWidth, lineCap: .round, dash: CourseSaveConstants.approachDash))
             }
-            MapPolyline(coordinates: coordinates)
-                .stroke(BrandColors.accent, style: StrokeStyle(lineWidth: CourseConstants.mapLineWidth, lineCap: .round, lineJoin: .round))
+            ForEach(Array(CourseMapView.pieces(points: points, segments: CourseResolver.segments(points: points)).enumerated()), id: \.offset) { _, piece in
+                MapPolyline(coordinates: piece.coordinates)
+                    .stroke(CourseConstants.color(for: piece.kind), style: StrokeStyle(lineWidth: CourseConstants.lineWidth(for: piece.kind), lineCap: .round, lineJoin: .round))
+            }
             if let start = coordinates.first {
                 Annotation("", coordinate: start) {
                     Circle()

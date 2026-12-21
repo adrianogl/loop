@@ -30,18 +30,15 @@ struct MFITAccountSection: View {
                 }
             }
         }
-        .confirmationDialog(C.disconnectTitle, isPresented: $confirmsDisconnect, titleVisibility: .visible) {
-            Button(C.disconnect, role: .destructive) { model.signOut() }
-            Button(C.cancel, role: .cancel) {}
-        } message: {
-            Text(C.disconnectMessage)
-        }
+        .dsConfirmation(isPresented: $confirmsDisconnect, content: C.disconnectConfirmation) { model.signOut() }
         .task(id: model.revision) {
             reloadProgram()
         }
         if !model.isSignedIn {
-            DSTextField(label: C.emailPlaceholder, text: $email, content: .username, keyboard: .emailAddress)
-            DSTextField(label: C.passwordPlaceholder, text: $password, secure: true, content: .password)
+            DSLaneGroup {
+                DSFieldLane(placeholder: C.emailPlaceholder, text: $email, content: .username, keyboard: .emailAddress)
+                DSFieldLane(placeholder: C.passwordPlaceholder, text: $password, secure: true, content: .password)
+            }
             Button(model.isWorking ? C.signingIn : C.signIn) {
                 Task {
                     await model.signIn(email: email, password: password)

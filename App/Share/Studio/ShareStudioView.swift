@@ -10,6 +10,7 @@ struct ShareStudioView: View {
     @AppStorage(ShareStudioConstants.aspectDefaultsKey) private var aspect: ShareAspect = .story
     @AppStorage(ShareStudioConstants.coloringDefaultsKey) private var coloring: RouteColoring = .pace
     @AppStorage(ShareStudioConstants.hidesEndsDefaultsKey) private var hidesEnds = true
+    @AppStorage(ShareStudioConstants.zonePaletteDefaultsKey) private var zonePalette: ShareZonePalette = .colors
     @AppStorage(ShareConstants.fieldsDefaultsKey) private var fieldsText = ShareField.encode(ShareField.defaultEnabled)
     @AppStorage(ShareConstants.recordHiddenDefaultsKey) private var recordHidden = false
     @State private var photoItem: PhotosPickerItem?
@@ -42,7 +43,11 @@ struct ShareStudioView: View {
 
     private var settings: ShareSettings {
         let usedColoring = colorings.contains(coloring) ? coloring : .pace
-        return ShareSettings(format: current, aspect: aspect, coloring: usedColoring, hidesEnds: hidesEnds, fields: enabledFields)
+        return ShareSettings(format: current, aspect: aspect, coloring: usedColoring, hidesEnds: hidesEnds, fields: enabledFields, zonePalette: zonePalette)
+    }
+
+    private var showsZonePalette: Bool {
+        (usesColoring && settings.coloring == .zone) || (current == .series && source.series.contains { $0.zone != nil })
     }
 
     private var enabledFields: Set<ShareField> {
@@ -93,7 +98,7 @@ struct ShareStudioView: View {
                 }
             }
         }
-        .task(id: "\(current.rawValue)|\(aspect.rawValue)|\(hidesEnds)|\(fieldsText)|\(recordHidden)|\(photo?.hash ?? 0)") {
+        .task(id: "\(current.rawValue)|\(aspect.rawValue)|\(zonePalette.rawValue)|\(hidesEnds)|\(fieldsText)|\(recordHidden)|\(photo?.hash ?? 0)") {
             staticPreview = isAnimated ? nil : ShareMediaExporter.image(source: source, settings: settings, photo: photo, scale: 2)
             #if DEBUG
             ShareDebugExport.runIfRequested(input: source.input, enabled: settings.fields)
@@ -240,6 +245,12 @@ struct ShareStudioView: View {
                     .tint(BrandColors.text)
                 }
             }
+            if showsZonePalette {
+                DSLane(title: C.zonePaletteLabel) {
+                    DSSegmentBar(options: C.zonePaletteOptions, selection: $zonePalette, neutral: true)
+                        .frame(width: C.zonePaletteWidth)
+                }
+            }
             if acceptsPhoto {
                 DSLane(title: C.backgroundLabel) {
                     HStack(spacing: DSSpacing.s4) {
@@ -260,15 +271,11 @@ struct ShareStudioView: View {
                 }
             }
             if showsRoute {
-                DSLane(title: C.hidesEndsLabel, detail: C.hidesEndsFooter) {
-                    Toggle(C.hidesEndsLabel, isOn: $hidesEnds).labelsHidden().tint(BrandColors.accent)
-                }
+                DSLaneToggle(title: C.hidesEndsLabel, detail: C.hidesEndsFooter, isOn: $hidesEnds)
             }
             if usesFields {
                 ForEach(availableShareFields(source.input), id: \.self) { field in
-                    DSLane(title: ShareConstants.fieldTitles[field] ?? field.rawValue) {
-                        Toggle(ShareConstants.fieldTitles[field] ?? field.rawValue, isOn: fieldBinding(field)).labelsHidden().tint(BrandColors.accent)
-                    }
+                    DSLaneToggle(title: ShareConstants.fieldTitles[field] ?? field.rawValue, isOn: fieldBinding(field))
                 }
             }
         }

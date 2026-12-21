@@ -3,6 +3,10 @@ import Insights
 import WorkoutAnalysis
 
 enum TrainerCycleText {
+    static func endConfirmation(weeks: Int) -> DSConfirmContent {
+        DSConfirmContent(title: endTitle, subtitle: endMessage(weeks: weeks), confirmTitle: endConfirm, style: .neutral)
+    }
+
     static let bannerTitle = "Ciclo concluído."
     static let analysisTitle = "Análise do ciclo"
     static let nextTitle = "Próximo ciclo"

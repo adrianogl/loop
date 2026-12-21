@@ -23,83 +23,79 @@ struct GoalEditorView: View {
     }
 
     var body: some View {
-        Form {
-            if goalId == nil {
-                Section {
-                    Picker(C.kindLabel, selection: $draft.kind) {
-                        ForEach(GoalKind.allCases, id: \.self) { kind in
-                            Text(C.kindTitles[kind] ?? "").tag(kind)
-                        }
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                if goalId == nil {
+                    DSLaneGroup(title: C.kindLabel, first: true) {
+                        DSSegmentBar(options: C.kindOptions, selection: $draft.kind, neutral: true)
+                            .padding(.vertical, DSSpacing.s2)
                     }
-                    .pickerStyle(.segmented)
-                    Text(C.kindHints[draft.kind] ?? "").font(.caption).foregroundStyle(BrandColors.dim)
-                } header: {
-                    DSSectionTitle(C.kindLabel)
+                    Text(C.kindHints[draft.kind] ?? "").font(.footnote).foregroundStyle(BrandColors.dim)
                 }
-            }
-            Section {
-                switch draft.kind {
-                case .time:
-                    Picker(C.distanceLabel, selection: $draft.distanceKm) {
-                        ForEach(C.distances, id: \.km) { item in Text(item.label).tag(item.km) }
-                    }
-                    Picker(C.targetLabel, selection: $draft.targetMode) {
-                        ForEach(GoalTargetMode.allCases, id: \.self) { mode in Text(C.targetModeTitles[mode] ?? "").tag(mode) }
-                    }
-                    .pickerStyle(.segmented)
-                    switch draft.targetMode {
-                    case .time:
-                        LabeledContent(C.timeLabel) {
-                            TextField(C.timePlaceholder, text: $draft.time).multilineTextAlignment(.trailing).keyboardType(.numbersAndPunctuation)
-                        }
-                    case .pace:
-                        LabeledContent(C.paceLabel) {
-                            TextField(C.pacePlaceholder, text: $draft.targetPace).multilineTextAlignment(.trailing).keyboardType(.numbersAndPunctuation)
-                        }
-                    }
-                    if let derived = GoalDraftParser.derived(draft) {
-                        LabeledContent(draft.targetMode == .time ? C.derivedPaceLabel : C.derivedTimeLabel) {
-                            Text(derived).fontWeight(.semibold).foregroundStyle(BrandColors.text).monospacedDigit()
-                        }
-                    }
-                    Toggle(C.hasDeadline, isOn: $draft.hasDeadline)
-                    if draft.hasDeadline {
-                        DatePicker(C.deadlineLabel, selection: $draft.deadline, in: Date.now..., displayedComponents: .date)
-                    }
-                case .continuousLong:
-                    LabeledContent(C.longDistanceLabel) {
-                        TextField(C.longDistancePlaceholder, text: $draft.longDistance).multilineTextAlignment(.trailing).keyboardType(.decimalPad)
-                    }
-                    LabeledContent(C.paceLabel) {
-                        TextField(C.pacePlaceholder, text: $draft.pace).multilineTextAlignment(.trailing).keyboardType(.numbersAndPunctuation)
-                    }
-                }
-            } footer: {
-                VStack(alignment: .leading, spacing: 4) {
+                fields
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
                     Text(C.kindScopes[draft.kind] ?? "")
                     if draft.kind == .time { Text(C.derivedHints[draft.targetMode] ?? "") }
-                    if let error { Text(RacesConstants.dangerMark + error).foregroundStyle(BrandColors.danger) }
                 }
-            }
-            Section {
-                Button(C.save) { save() }.fontWeight(.semibold).foregroundStyle(BrandColors.accent)
+                .font(.footnote)
+                .foregroundStyle(BrandColors.dim)
+                .fixedSize(horizontal: false, vertical: true)
+                if let error { DSStatusLine(tone: .bad, text: error) }
+                Button(C.save) { save() }
+                    .buttonStyle(.ds(.primary))
+                    .padding(.top, DSSpacing.s4)
                 if let goal {
-                    Button(goal.archived ? C.unarchive : C.archive) { toggleArchive(goal) }
-                    Button(RacesConstants.dangerMark + C.delete, role: .destructive) { confirmsDelete = true }
+                    DSLaneGroup {
+                        DSLaneAction(title: goal.archived ? C.unarchive : C.archive) { toggleArchive(goal) }
+                        DSLaneAction(title: C.delete, role: .destructive) { confirmsDelete = true }
+                    }
                 }
             }
+            .padding(.horizontal, BrandConstants.screenPadding)
+            .padding(.bottom, DSSpacing.s6)
         }
-        .scrollContentBackground(.hidden)
+        .environment(\.locale, WorkoutConstants.locale)
         .background(BrandBackground())
         .navigationTitle(goalId == nil ? C.editorTitleNew : C.editorTitleEdit)
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog(C.deleteQuestion, isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button(C.delete, role: .destructive) { delete() }
-        }
+        .dsConfirmation(isPresented: $confirmsDelete, content: C.deleteConfirmation) { delete() }
         .onAppear {
             guard !loaded else { return }
             loaded = true
             draft = GoalDraftParser.draft(goal)
+        }
+    }
+
+    @ViewBuilder
+    private var fields: some View {
+        switch draft.kind {
+        case .time:
+            DSLaneGroup(title: C.distanceLabel, first: goalId != nil) {
+                DSSegmentBar(options: C.distanceOptions, selection: $draft.distanceKm, neutral: true)
+                    .padding(.vertical, DSSpacing.s2)
+            }
+            DSLaneGroup(title: C.targetLabel) {
+                DSSegmentBar(options: C.targetModeOptions, selection: $draft.targetMode, neutral: true)
+                    .padding(.vertical, DSSpacing.s2)
+                switch draft.targetMode {
+                case .time:
+                    DSFieldLane(label: C.timeLabel, placeholder: C.timePlaceholder, text: $draft.time, keyboard: .numbersAndPunctuation)
+                case .pace:
+                    DSFieldLane(label: C.paceLabel, placeholder: C.pacePlaceholder, text: $draft.targetPace, keyboard: .numbersAndPunctuation)
+                }
+                if let derived = GoalDraftParser.derived(draft) {
+                    DSLane(title: draft.targetMode == .time ? C.derivedPaceLabel : C.derivedTimeLabel, value: derived)
+                }
+                DSLaneToggle(title: C.hasDeadline, isOn: $draft.hasDeadline)
+                if draft.hasDeadline {
+                    DSLaneDate(title: C.deadlineLabel, selection: $draft.deadline, range: Date.now...)
+                }
+            }
+        case .continuousLong:
+            DSLaneGroup(first: goalId != nil) {
+                DSFieldLane(label: C.longDistanceLabel, placeholder: C.longDistancePlaceholder, text: $draft.longDistance, keyboard: .decimalPad)
+                DSFieldLane(label: C.paceLabel, placeholder: C.pacePlaceholder, text: $draft.pace, keyboard: .numbersAndPunctuation)
+            }
         }
     }
 

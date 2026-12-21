@@ -77,7 +77,7 @@ struct ShareStudioCard: View {
         VStack(alignment: .leading, spacing: 14) {
             Logo(showsTagline: false)
             if settings.fields.contains(.title) { title(color: BrandColors.text) }
-            ShareTrackView(track: track, coloring: settings.coloring, zoneFloors: source.zoneFloors, progress: progress, lineWidth: 6)
+            ShareTrackView(track: track, coloring: settings.coloring, zoneFloors: source.zoneFloors, progress: progress, lineWidth: 6, zonePalette: settings.zonePalette)
                 .frame(maxHeight: .infinity)
             stats(color: BrandColors.text, size: 30)
             if settings.aspect != .square {
@@ -95,7 +95,7 @@ struct ShareStudioCard: View {
                 Spacer(minLength: 0)
                 BrandIcon(size: 28)
             }
-            ShareTrackView(track: track, coloring: settings.coloring, zoneFloors: source.zoneFloors, progress: progress, lineWidth: 7)
+            ShareTrackView(track: track, coloring: settings.coloring, zoneFloors: source.zoneFloors, progress: progress, lineWidth: 7, zonePalette: settings.zonePalette)
                 .frame(maxHeight: .infinity)
             stats(color: BrandColors.text, size: 28)
         }
@@ -143,7 +143,7 @@ struct ShareStudioCard: View {
             if let summary = source.seriesSummary {
                 Text(summary).font(.system(size: 13)).foregroundStyle(BrandColors.dim)
             }
-            ShareSeriesChart(bars: bars).frame(maxHeight: .infinity)
+            ShareSeriesChart(bars: bars, zonePalette: settings.zonePalette).frame(maxHeight: .infinity)
             if let line = source.feedbackLine {
                 Text(line).font(.system(size: 14)).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
             }
@@ -234,6 +234,7 @@ struct ShareStudioCard: View {
 
 struct ShareSeriesChart: View {
     let bars: [SeriesBar]
+    var zonePalette: ShareZonePalette = .colors
 
     var body: some View {
         Canvas { context, size in
@@ -254,8 +255,16 @@ struct ShareSeriesChart: View {
                 let x = slot * (Double(index) + 0.5) - width / 2
                 let top = y(bar.pace)
                 let rect = CGRect(x: x, y: top, width: width, height: size.height * 0.9 - top)
-                let color = bar.zone.map { BrandColors.zone($0).opacity(bar.inTarget ? 1 : 0.5) } ?? (bar.inTarget ? BrandColors.accentFill : BrandColors.attention)
-                context.fill(Path(roundedRect: rect, cornerRadius: 4), with: .color(color))
+                let opacity = bar.inTarget ? 1 : ShareStudioConstants.outOfTargetOpacity
+                let color = bar.zone.map { zonePalette.color($0).opacity(opacity) } ?? (bar.inTarget ? BrandColors.accentFill : BrandColors.attention)
+                let shape = Path(roundedRect: rect, cornerRadius: 4)
+                context.fill(shape, with: .color(color))
+                if zonePalette.isStriped(bar.zone) {
+                    context.drawLayer { layer in
+                        layer.clip(to: shape)
+                        layer.stroke(DSStripes().path(in: rect), with: .color(BrandColors.intensityStripe.opacity(opacity)), lineWidth: DSStripesConstants.lineWidth)
+                    }
+                }
                 context.draw(
                     Text(bar.label).font(.system(size: 10)).foregroundStyle(BrandColors.dim),
                     at: CGPoint(x: x + width / 2, y: size.height * 0.96)

@@ -12,8 +12,8 @@ import Testing
             Text(WatchKindConstants.choiceText).foregroundStyle(BrandColors.dim)
             WatchKindPicker(selection: .constant(.appleWatch))
             Button(WatchKindConstants.continueLabel) {}.buttonStyle(.ds(.primary))
-            DSNotice(tone: .info, title: TodayConstants.appleBaselineTitle, text: TodayConstants.appleBaselineText)
-            DSNotice(tone: .info, title: TrainerRecentRaceConstants.title, text: TrainerRecentRaceConstants.text)
+            DSStatusLine(tone: nil, title: TodayConstants.appleBaselineTitle, text: TodayConstants.appleBaselineText)
+            DSStatusLine(tone: nil, title: TrainerRecentRaceConstants.title, text: TrainerRecentRaceConstants.text)
         }
         .padding(20).frame(width: 390).background(BrandColors.background).environment(\.colorScheme, .dark)
         let renderer = ImageRenderer(content: view)

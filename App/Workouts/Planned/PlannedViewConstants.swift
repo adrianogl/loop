@@ -1,6 +1,9 @@
 import CoreGraphics
 
 enum PlannedViewConstants {
+    static let sentenceEnd = "."
+    static let onWatchSuffix = " no relógio."
+    static let altitudeFillOpacity = 0.5
     static let summary = "Resumo"
     static let how = "Como fazer"
     static let reps = "Alvo de cada tiro"
@@ -22,7 +25,7 @@ enum PlannedViewConstants {
     static let badMark = "✕"
     static let comparePlannedFormat = "plano %@"
     static let compareSeparator = " · "
-    static let compareOkMark = "▲"
+    static let compareOkMark = "✓"
     static let compareOffMark = "!"
     static let tomorrow = "amanhã"
     static let phaseColumn: CGFloat = 108

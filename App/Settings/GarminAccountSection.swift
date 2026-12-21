@@ -26,21 +26,20 @@ struct GarminAccountSection: View {
                 }
             }
         }
-        .confirmationDialog(C.disconnectTitle, isPresented: $confirmsDisconnect, titleVisibility: .visible) {
-            Button(C.disconnect, role: .destructive) { model.signOut() }
-            Button(C.cancel, role: .cancel) {}
-        } message: {
-            Text(C.disconnectMessage)
-        }
+        .dsConfirmation(isPresented: $confirmsDisconnect, content: C.disconnectConfirmation) { model.signOut() }
         if !model.isSignedIn {
             if case .needsCode = model.phase {
-                DSTextField(label: C.codePlaceholder, text: $code, content: .oneTimeCode, keyboard: .numberPad)
+                DSLaneGroup {
+                    DSFieldLane(placeholder: C.codePlaceholder, text: $code, content: .oneTimeCode, keyboard: .numberPad)
+                }
                 Button(C.confirmCode) { Task { await model.verify(code: code) } }
                     .buttonStyle(.ds(.primary))
                     .disabled(code.trimmingCharacters(in: .whitespaces).isEmpty)
             } else {
-                DSTextField(label: C.emailPlaceholder, text: $email, content: .username, keyboard: .emailAddress)
-                DSTextField(label: C.passwordPlaceholder, text: $password, secure: true, content: .password)
+                DSLaneGroup {
+                    DSFieldLane(placeholder: C.emailPlaceholder, text: $email, content: .username, keyboard: .emailAddress)
+                    DSFieldLane(placeholder: C.passwordPlaceholder, text: $password, secure: true, content: .password)
+                }
                 Button(model.phase == .working ? C.signingIn : C.signIn) {
                     Task {
                         await model.signIn(email: email, password: password)

@@ -13,7 +13,7 @@ import Testing
         let suggestion = TrainerVolumeSuggestion(startMeters: 55_000, peakMeters: 68_000, limit: .growth, base: base)
         let card = VStack(alignment: .leading, spacing: 8) {
             TrainerVolumeSuggestionBox(suggestion: suggestion, inUse: false) {}
-            DSCardLabel(TrainerText.startTitle)
+            DSSectionTitle(TrainerText.startTitle)
             Stepper(TrainerText.weeklyValue(60), value: .constant(60), in: 0...200)
             Text(TrainerText.normalAverage(base)).font(.footnote).foregroundStyle(BrandColors.dim)
         }

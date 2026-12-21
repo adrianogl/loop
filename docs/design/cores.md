@@ -7,9 +7,32 @@ Vale para o app, os widgets, a landing, o e-mail semanal e os apps do relógio. 
 Cada família de cor tem um papel só, e uma cor não troca de papel entre telas.
 
 - **Acento** (`accent`, `accentFill`): só ação e "agora". Botão principal, aba ativa, link de ação e o dia de hoje nos gráficos.
-- **Estado** (bom, atenção, ruim: `ready`, `attention`, `danger`): sempre acompanhado de ícone ou forma (▲, !, ✕, ✓). A cor sozinha não carrega o estado, para quem não distingue cor e para o tema claro.
+- **Estado** (bom, atenção, ruim: `ready`, `attention`, `danger`): sempre acompanhado de marca. A cor sozinha não carrega o estado, para quem não distingue cor e para o tema claro.
 - **Intensidade** (leve, moderado, forte): luminosidade de um tom neutro, fora das cores de estado (ver abaixo).
-- **Categoria** (corrida, força, prova, Claude: `fitness`, `strength`, `race`): só em selo ou ícone. Nunca pinta um número ou uma frase como se fosse estado.
+- **Categoria** (corrida, força, prova, Claude: `fitness`, `strength`, `race`): só em ícone pequeno. Nunca pinta um número, uma frase, um selo ou uma barra como se fosse estado.
+
+`DSChip` só tem os tons `neutral`, `accent`, `attention`, `danger` e `record`. Força, prova e Claude aparecem como chip neutro com o nome escrito.
+
+### Marcas
+
+| Marca | Quando | Cor |
+| --- | --- | --- |
+| ✓ | feito, conectado, selecionado, deu certo, no alvo | `accent` ou `ready` |
+| ▲ ▼ | só comparação: melhor ou pior que o plano, que antes ou que os parecidos | `accent`/`ready` e `attentionText` |
+| ↗ | só "Acima do esperado" no detalhe do treino (`arrow.up.right`), com barras em `zoneShade(2)` para os últimos e `zoneShade(4)` para hoje | `ready` |
+| = | igual, sem alvo, desconectado | `dim` |
+| ! | atenção: fora do alvo, pendente, falta chegar | `attentionText` |
+| ✕ | erro ou perdido | `danger` |
+
+`DSStateBadge`, `DSStatusLine`, `DSDelta` e as listas de escolha (`DSLaneCheck`, `DSLaneConstants.checkMark`) usam esta tabela. Os blocos do detalhe do treino trocam o ponto colorido por ✓, ! ou =. O acumulado da prova concluída usa ▲ à frente do plano e ! atrás.
+
+### Controles segmentados
+
+`DSSegmentBar` em `accent` troca de tela ou de modo (Semana, Plano, Força; Ritmo e FC). Escolha de valor (tipo de meta, distância, prioridade, aparência, trecho do percurso) usa `neutral: true`, com o selecionado em tinta.
+
+### Avisos, desafios e semana
+
+A caixa de avisos lista raias com linha em cima, sem card em volta; o título da seção leva a contagem. O aviso de recorde fica dourado (`record`) e o de erro em `danger`; prova e plano usam ícone neutro. No desafio, cada dia é uma raia com ✓ em `ready`, ✕ em `danger` ou "pendente" em `dim`, e o placar fica em tinta. Na semana, volume feito, pontos e legenda ficam em `text`, a meta em `dim` e só a projeção em `accent`; o chip de força dos dias é `dim` sobre `track`.
 
 ### Intensidade
 
@@ -49,7 +72,9 @@ As cores de estado partem do verde do accent (matiz 76°) e giram pelo ângulo �
 
 No tema escuro, a saturação é 83% e a luminosidade 65%, menos na força, que sobe para 74% porque o texto dela fica sobre o próprio fundo tingido (`strengthGlow`) e precisa manter 4,5:1. No tema claro, as cores usadas em texto descem a luminosidade até o contraste de 4,5:1 com o fundo branco.
 
-Zona usada como texto usa `BrandColors.zoneText`, com o mesmo matiz e luminosidade ajustada até 4,5:1 sobre o fundo do chip da zona (15% da cor sobre `#F3F4F0` no claro e sobre o card `#181E26` no escuro). No claro: Z1 `#1D5EB1`, Z2 `#147622`, Z3 `#596F13`, Z4 `#866010`, Z5 `#B61E35`. No escuro só a Z5 muda, para `#F1687C`; as outras já passam. Barras e gráficos que ainda separam zonas por cor seguem `BrandColors.zones`; chips de zona não usam matiz (ver acima).
+Zona escrita (Z1 a Z5 ao lado da FC dos blocos) fica em `dim`. Barras e gráficos que ainda separam zonas por cor seguem `BrandColors.zones`; chips de zona não usam matiz (ver acima).
+
+O cartão exportado no Compartilhar pinta as zonas (percurso por Zona e barras da série) com cor ou luminosidade, escolhida na hora na raia "Cor das zonas": Cores usa `BrandColors.zones`, Cinza usa `zoneShades` com a Z5 listrada.
 
 Atenção, prova e forma (`attention`, `race`, `form`) usadas como texto ou número usam `BrandColors.attentionText`, `raceText` e `formText`. No claro, as cores base (`#B87A00`, `#D45A1E`, `#A27F00`) não passam 4,5:1 em texto pequeno, e as variantes descem a luminosidade para `#976400`, `#B94F1A` e `#886B00`. No escuro, as variantes têm a mesma cor da base. Anéis, barras, gráficos, fundos, bordas e ícones seguem as cores base.
 

@@ -5,7 +5,6 @@ struct WeeklyDaysRow: View {
     let days: [WeeklyDay]
     let compact: Bool
     var strength: [Day: String] = [:]
-    var neutral = false
 
     private typealias C = WeeklyReportConstants
 
@@ -47,10 +46,10 @@ struct WeeklyDaysRow: View {
             .font(.caption2.weight(.semibold))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .foregroundStyle(BrandColors.strength)
+            .foregroundStyle(BrandColors.dim)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 3)
-            .background(title == nil ? Color.clear : BrandColors.strength.opacity(0.14), in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
+            .background(title == nil ? Color.clear : BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
     }
 
     private func bars(_ day: WeeklyDay, scale: Double) -> some View {
@@ -73,8 +72,7 @@ struct WeeklyDaysRow: View {
     }
 
     private func fill(_ day: WeeklyDay) -> Color {
-        if neutral { return day.state == .partial ? BrandColors.text.opacity(C.partialNeutralOpacity) : BrandColors.text }
-        return day.state == .partial ? BrandColors.attention : BrandColors.accentFill
+        day.state == .partial ? BrandColors.text.opacity(C.partialNeutralOpacity) : BrandColors.text
     }
 
     private func accessibility(_ day: WeeklyDay) -> String {

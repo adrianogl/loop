@@ -30,31 +30,15 @@ struct InvitesView: View {
                         .accessibilityLabel(C.newInvite)
                 }
             }
-            .confirmationDialog(
-                String(format: C.removeTitle, removing?.name ?? ""),
-                isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-                titleVisibility: .visible
-            ) {
-                Button(C.removeAction, role: .destructive) {
-                    if let user = removing { Task { await model.remove(user) } }
-                }
-                Button(C.keep, role: .cancel) {}
-            } message: {
-                Text(C.removeText)
+            .dsConfirmation(item: $removing, content: InvitesText.removeConfirmation(removing?.name)) { user in
+                Task { await model.remove(user) }
             }
-            .confirmationDialog(
-                String(format: C.deleteTitle, deleting?.name ?? ""),
-                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                titleVisibility: .visible
-            ) {
-                Button(C.deleteConfirm, role: .destructive) {
-                    if let invite = deleting { Task { await model.delete(invite) } }
-                }
-                Button(C.keep, role: .cancel) {}
-            } message: {
-                Text(C.deleteText)
+            .dsConfirmation(item: $deleting, content: InvitesText.deleteConfirmation(deleting?.name)) { invite in
+                Task { await model.delete(invite) }
             }
-        AccountStatusLine(error: model.errorMessage, notice: nil)
+        if let status = AccountEntryText.status(error: model.errorMessage) {
+            DSStatusLine(tone: status.tone, text: status.text)
+        }
         if let snapshot = model.snapshot {
             requests(snapshot.requests)
             invites(snapshot.invites)
@@ -70,7 +54,7 @@ struct InvitesView: View {
         return HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s5) {
             counter("\(overview?.accounts ?? 0)/\(overview?.maxAccounts ?? 0)", C.accounts, tint: BrandColors.text)
             counter("\(overview?.pendingInvites ?? 0)", C.pending, tint: BrandColors.text)
-            counter("\(requests)", requests == 1 ? C.requestOne : C.requestMany, tint: requests > 0 ? BrandColors.attentionText : BrandColors.text)
+            counter((requests > 0 ? DSStateTone.attention.mark + DSStateBadgeConstants.separator : "") + "\(requests)", requests == 1 ? C.requestOne : C.requestMany, tint: requests > 0 ? BrandColors.attentionText : BrandColors.text)
             Spacer(minLength: 0)
         }
         .redacted(reason: model.snapshot == nil ? .placeholder : [])

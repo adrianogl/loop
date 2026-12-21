@@ -17,7 +17,6 @@ enum StrengthPlanUIConstants {
     static let rowMinHeight: CGFloat = 44
     static let dayColumnWidth: CGFloat = 44
     static let spacing: CGFloat = 10
-    static let fieldPadding: CGFloat = 12
     static let selectedMark = "✓"
     static let unselectedMark = "○"
 }

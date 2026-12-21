@@ -17,9 +17,9 @@ struct EvolutionAchievementsPage: View {
                         .font(BrandFonts.number(C.boardNumberSize))
                         .foregroundStyle(BrandColors.text)
                     if let board {
-                        DSAnswerHeadline(primary: T.boardSentence(board), secondary: T.boardNext(board), size: DSAnswerHeadlineConstants.detailSize)
+                        DSAnswerHeadline(primary: T.boardSentence(board), secondary: T.boardNext(board), level: .subpage)
                     } else {
-                        DSAnswerHeadline(primary: T.emptyBoardTitle + ".", secondary: T.emptyBoardDetail, size: DSAnswerHeadlineConstants.detailSize)
+                        DSAnswerHeadline(primary: T.emptyBoardTitle + ".", secondary: T.emptyBoardDetail, level: .subpage)
                     }
                 }
                 if let board {
