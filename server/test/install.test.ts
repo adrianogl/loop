@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { adminCreateInviteRoute, adminDeleteUserRoute, adminInviteActionRoute, adminOverviewRoute } from '../src/adminRoutes.js'
 import { signupRoute } from '../src/authRoutes.js'
@@ -62,12 +63,19 @@ beforeEach(async () => {
 })
 
 describe('código de instalação', () => {
-  it('tem o formato TRN-XXXX-XX e aceita minúscula e sem hífen', () => {
+  it('tem o formato LOOP-XXXX-XX e aceita minúscula e sem hífen', () => {
     const code = newInstallCode()
-    expect(code).toMatch(/^TRN-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{2}$/)
+    expect(code).toMatch(/^LOOP-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{2}$/)
     expect(normalizeInstallCode(code.toLowerCase().replace(/-/g, ''))).toBe(normalizeInstallCode(code))
-    expect(normalizeInstallCode(code.slice(4).replace('-', ''))).toBe(normalizeInstallCode(code))
-    expect(installCodeHash('TRN-0OIL-11')).toBeUndefined()
+    expect(normalizeInstallCode(code.slice(5).replace('-', ''))).toBe(normalizeInstallCode(code))
+    expect(installCodeHash('LOOP-0OIL-11')).toBeUndefined()
+  })
+
+  it('códigos TRN já enviados continuam valendo com o mesmo hash', () => {
+    const stored = createHash('sha256').update('TRN:4K7QM2').digest('hex')
+    expect(installCodeHash('TRN-4K7Q-M2')).toBe(stored)
+    expect(installCodeHash('LOOP-4K7Q-M2')).toBe(stored)
+    expect(normalizeInstallCode('TRN2A3')).toBe('TRN2A3')
   })
 
   it('o convite por e-mail leva o código e o link da página de instalação', async () => {

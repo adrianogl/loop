@@ -211,7 +211,9 @@ export const WATCH_RUN_QUERY = 'run'
 export const INSTALL = {
   path: '/instalar',
   query: 'codigo',
-  prefix: 'TRN',
+  prefix: 'LOOP',
+  legacyPrefixes: ['TRN'],
+  hashNamespace: 'TRN',
   alphabet: '23456789ABCDEFGHJKMNPQRSTUVWXYZ',
   length: 6,
   groupAt: 4,
