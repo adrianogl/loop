@@ -1,11 +1,25 @@
 {
-  "versao": "1.121.0",
-  "build": 187,
-  "versao_app": "1.121.0",
+  "versao": "1.122.0",
+  "build": 188,
+  "versao_app": "1.122.0",
   "notas": [
-    "Abas no topo que viram barra lateral no iPad"
+    "Barra flutuante no iPad e estado ligado em verde"
   ],
   "historico": [
+    {
+      "versao": "1.122.0",
+      "notas": [
+        "Barra flutuante no iPad e estado ligado em verde"
+      ],
+      "novidades": [
+        {
+          "titulo": "Barra nova no iPad e controles em verde",
+          "detalhe": "No iPad a barra lateral flutua, com o ícone e o nome do app no topo e os itens alinhados. Toggles ligados, itens escolhidos e datas selecionadas ficam em verde.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.121.0",
       "notas": [
@@ -157,26 +171,12 @@
         }
       ],
       "data": "2026-12-20"
-    },
-    {
-      "versao": "1.112.0",
-      "notas": [
-        "Redesenho contido com avisos no sino e cores por papel"
-      ],
-      "novidades": [
-        {
-          "titulo": "Telas mais limpas",
-          "detalhe": "O Hoje abre direto na prontidão, os avisos ficam no sino e a força mostra a semana com a origem de cada treino.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-20"
     }
   ],
   "novidades": [
     {
-      "titulo": "Nova navegação no iPad",
-      "detalhe": "As abas ficam no topo e abrem uma barra lateral com a prontidão, atalhos do Plano, a semana e a prova-alvo. No iPhone, o topo do Hoje mostra o nome do app.",
+      "titulo": "Barra nova no iPad e controles em verde",
+      "detalhe": "No iPad a barra lateral flutua, com o ícone e o nome do app no topo e os itens alinhados. Toggles ligados, itens escolhidos e datas selecionadas ficam em verde.",
       "onde": "hoje"
     }
   ],
