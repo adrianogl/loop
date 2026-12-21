@@ -1,5 +1,4 @@
 enum WorkoutPrescriptionText {
-    static let sectionTitle = "Prescrição"
     static let plannedLabel = "planejado"
     static let repsPaceLabel = "pace dos tiros"
     static let paceLabel = "pace"
