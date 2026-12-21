@@ -1,29 +1,5 @@
 import SwiftUI
 
-struct TrainerPlanCardHeader: View {
-    let label: String
-    let info: String?
-    let title: String
-    let support: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: TrainerPlanScreenConstants.cardSpacing) {
-            HStack(alignment: .firstTextBaseline) {
-                DSCardLabel(label)
-                Spacer(minLength: 6)
-                if let info {
-                    Text(info).font(.caption).foregroundStyle(BrandColors.dim)
-                }
-            }
-            Text(title).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
-                .fixedSize(horizontal: false, vertical: true)
-            if let support {
-                Text(support).font(.footnote).foregroundStyle(BrandColors.dim)
-            }
-        }
-    }
-}
-
 struct TrainerPlanRow<Trailing: View>: View {
     let title: String
     var showsChevron = false

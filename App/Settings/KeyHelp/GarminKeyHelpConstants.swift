@@ -41,6 +41,8 @@ enum GarminKeyHelpConstants {
     static let paper = Color.white.opacity(0.06)
     static let field = Color.white.opacity(0.10)
     static let illustrationRadius: CGFloat = 10
-    static let numberSize: CGFloat = 26
+    static let stepsTitle = "Passo a passo"
+
+    static func stepTitle(_ step: GarminKeyHelpStep) -> String { "\(step.number). \(step.title)" }
     static let tapSize: CGFloat = 14
 }

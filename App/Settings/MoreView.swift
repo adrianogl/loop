@@ -40,35 +40,21 @@ struct MoreView: View {
     }
 
     private var itemList: some View {
-        List {
-            if let url = model.appUpdate.loopURL {
-                Section {
-                    LoopMoreRow(url: url)
-                        .listRowBackground(BrandColors.card)
-                } header: {
-                    sectionHeader(LoopNoticeText.label)
-                }
-            }
-            ForEach(MoreSection.allCases) { section in
-                Section {
-                    ForEach(section.items.filter(isVisible)) { item in
-                        if sizeClass == .regular {
-                            Button { selection = item } label: { itemRow(item) }
-                                .buttonStyle(.plain)
-                                .listRowBackground(item == selection ? BrandColors.accentFill.opacity(0.18) : BrandColors.card)
-                        } else {
-                            NavigationLink(value: item) { itemRow(item) }
-                                .listRowBackground(BrandColors.card)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                entry(.account) { MoreAccountHeader(user: model.account.user, detail: accountDetail) }
+                ForEach(MoreSection.allCases) { section in
+                    DSLaneGroup(title: section.title) {
+                        ForEach(section.items.filter(isVisible)) { item in
+                            entry(item) { lane(item) }
                         }
                     }
-                } header: {
-                    sectionHeader(section.title)
                 }
             }
+            .padding(.horizontal, BrandConstants.screenPadding)
+            .padding(.top, DSSpacing.s2)
+            .padding(.bottom, DSSpacing.s6)
         }
-        .scrollContentBackground(.hidden)
-        .contentMargins(.top, sizeClass == .regular ? nil : DSSpacing.s2, for: .scrollContent)
-        .contentMargins(.horizontal, sizeClass == .regular ? nil : BrandConstants.screenPadding, for: .scrollContent)
         .background(BrandBackground())
         .task { await model.account.refresh() }
         .task { if !trainer.isLoaded { await trainer.load() } }
@@ -76,59 +62,49 @@ struct MoreView: View {
     }
 
     @ViewBuilder
-    private func sectionHeader(_ title: String) -> some View {
-        DSSectionTitle(title)
-            .textCase(nil)
+    private func entry<Label: View>(_ item: MoreItem, @ViewBuilder label: () -> Label) -> some View {
+        if sizeClass == .regular {
+            Button { selection = item } label: {
+                label().background(item == selection ? BrandColors.track : Color.clear, in: .rect(cornerRadius: DSRadius.small))
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(item == selection ? .isSelected : [])
+        } else {
+            NavigationLink(value: item) { label() }
+                .buttonStyle(.plain)
+        }
     }
 
     private func isVisible(_ item: MoreItem) -> Bool {
         item != .garmin || model.watchKind?.usesGarmin != false
     }
 
-    private func itemRow(_ item: MoreItem) -> some View {
-        HStack(spacing: 12) {
-            itemIcon(item)
-            if item == .week {
-                Text(item.title).font(.body.weight(.semibold)).foregroundStyle(BrandColors.text)
-                Spacer(minLength: 0)
-                Text(status(item)).font(.subheadline).foregroundStyle(BrandColors.dim).lineLimit(1)
-            } else {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.title).font(.body.weight(.semibold)).foregroundStyle(BrandColors.text)
-                    Text(status(item)).font(.caption).foregroundStyle(BrandColors.dim).lineLimit(1)
-                }
-                Spacer(minLength: 0)
-            }
-            if let color = dotColor(item) {
-                Circle()
-                    .fill(color)
-                    .frame(width: AppConstants.moreStatusDotSize, height: AppConstants.moreStatusDotSize)
-                    .accessibilityHidden(true)
-            }
-        }
-        .contentShape(Rectangle())
-    }
-
     @ViewBuilder
-    private func itemIcon(_ item: MoreItem) -> some View {
-        if let brand = item.brand {
-            BrandLogoView(service: brand)
+    private func lane(_ item: MoreItem) -> some View {
+        if let badge = badge(item) {
+            DSLane(title: item.title, detail: connectionDetail(item), showsChevron: true) {
+                DSStateBadge(tone: badge.tone, text: badge.text)
+            }
         } else {
-            Image(systemName: item.systemImage)
-                .font(.system(size: MoreConstants.iconSymbolSize, weight: .semibold))
-                .foregroundStyle(BrandColors.text)
-                .frame(width: AppConstants.moreIconSize, height: AppConstants.moreIconSize)
-                .background(BrandColors.iconTile, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
-                .accessibilityHidden(true)
+            DSLane(title: item.title, detail: status(item), showsChevron: true)
         }
     }
 
-    private func dotColor(_ item: MoreItem) -> Color? {
-        switch model.moreConnectionState(item) {
-        case .connected: BrandColors.accent
-        case .attention: BrandColors.attention
-        case .off, nil: nil
+    private func badge(_ item: MoreItem) -> MoreBadge? {
+        if item == .claude { return MoreStatus.claudeBadge(hasToken: model.remoteSync.mcpTokenCreatedAt != nil) }
+        return model.moreConnectionState(item).map(MoreStatus.badge)
+    }
+
+    private func connectionDetail(_ item: MoreItem) -> String? {
+        switch item {
+        case .garmin: garminStatus
+        case .strava: model.strava.status.connected && model.strava.status.enabled ? T.stravaSummaryOn : nil
+        default: nil
         }
+    }
+
+    private var accountDetail: String? {
+        MoreStatus.account(syncTitle: model.remoteSync.isEnabled ? T.synced : nil, devices: model.account.sessions.count, admin: model.account.user?.isAdmin == true)
     }
 
     private func status(_ item: MoreItem) -> String {
@@ -142,7 +118,7 @@ struct MoreView: View {
         case .mfit: model.mfitAccount.isSignedIn ? MFITAccountConstants.statusConnected : MFITAccountConstants.statusDisconnected
         case .strava: model.strava.status.connected ? (model.strava.status.enabled ? StravaConstants.statusConnectedWithSummary : StravaConstants.statusConnected) : StravaConstants.statusDisconnected
         case .claude: model.remoteSync.mcpTokenCreatedAt == nil ? T.tokenMissing : T.tokenActive
-        case .account: model.account.user.map { "\($0.name) · \($0.email)" } ?? AccountConstants.accountTitle
+        case .account: accountDetail ?? AccountConstants.accountTitle
         case .notice: noticeStatus
         case .appearance: [AppearanceOption(rawValue: appearance)?.title ?? "", AccentTheme.stored(accentTheme).title].joined(separator: T.separator)
         case .week: WeekStartText.option(model.week.start)

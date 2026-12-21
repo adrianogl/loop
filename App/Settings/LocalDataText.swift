@@ -1,6 +1,7 @@
 enum LocalDataText {
     static let sectionTitle = "Neste aparelho"
     static let delete = "Apagar dados locais"
+    static let dataRow = "Dados locais"
     static let confirmTitle = "Apagar todos os dados locais?"
     static let confirm = "Apagar"
     static let cancel = "Cancelar"

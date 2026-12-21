@@ -5,12 +5,20 @@ struct FailureView: View {
     var onKeyHelp: (() -> Void)?
 
     var body: some View {
-        DSNotice(tone: .error, text: failure.message) {
+        VStack(alignment: .leading, spacing: 0) {
+            DSStatusLine(tone: .bad, text: failure.message)
             if failure.suggestsNewKey {
-                Link(FailureViewConstants.newKey, destination: AppConstants.createKeyURL).buttonStyle(.ds(.text))
+                Link(FailureViewConstants.newKey, destination: AppConstants.createKeyURL)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(BrandColors.accent)
+                    .frame(minHeight: DSLaneConstants.minHeight)
             }
             if failure.needsKeyHelp, let onKeyHelp {
-                Button(GarminKeyHelpConstants.openLink, action: onKeyHelp).buttonStyle(.ds(.text))
+                Button(GarminKeyHelpConstants.openLink, action: onKeyHelp)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(BrandColors.accent)
+                    .buttonStyle(.plain)
+                    .frame(minHeight: DSLaneConstants.minHeight)
             }
         }
     }

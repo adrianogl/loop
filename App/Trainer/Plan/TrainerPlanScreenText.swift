@@ -4,10 +4,25 @@ import LoopCore
 import WorkoutAnalysis
 
 enum TrainerPlanScreenText {
-    static let subtitle = "O que o treinador usa para montar a semana. Para mudar algo pontual, use Ajustar plano na aba Treinos."
+    static let subtitle = "Para mudar algo pontual, use Ajustar plano na aba Treinos."
+    static let planGroup = "Plano"
+    static let currentCycle = "Ciclo atual"
+    static let noChanges = "nenhuma"
+    static let buildGroup = "Como o treinador monta a semana"
+    static let goalRow = "Meta"
+    static let weekRow = "Semana"
+    static let noPlan = "nenhum"
+    static let strengthPlanGroup = "Plano de força"
+    static let trainingsGroup = "Treinos"
+    static let painValue = "ajustar o plano"
+    static let noStrengthPlan = "Plano do treinador"
+    static let watchGroup = "Seu relógio"
+    static let onWatchGroup = "No relógio"
+    static let appleSendGroup = "Treinos no Apple Watch"
+    static let onWatchRow = "No relógio"
     static let runLabel = "Corrida"
     static let daysSection = "Dias do plano"
-    static let daysLegend = "Corrida · longão · folga"
+    static let daysLegend = "▮ corrida · ▨ longão · ┆ folga"
     static let changeDays = "Mudar dias"
     static let daysTitle = "Dias de corrida"
     static let daysValidity = "Vale da próxima semana em diante."
@@ -62,7 +77,6 @@ enum TrainerPlanScreenText {
         return marking ? "Marcar \(week) como semana leve?" : "Desmarcar \(week) como semana leve?"
     }
 
-    static func publishLabel(_ device: String) -> String { "Publicação \(device)" }
     static func until(_ day: Day) -> String { "até \(StrengthPlanText.shortDate(day))" }
     static func ended(_ day: Day) -> String { "terminou \(StrengthPlanText.shortDate(day))" }
     static func threshold(_ pace: Double) -> String { "limiar \(WorkoutFormat.clock(pace))/km" }

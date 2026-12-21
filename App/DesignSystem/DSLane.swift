@@ -6,11 +6,13 @@ struct DSLane<Trailing: View>: View {
     var dimmed = false
     var isLink = false
     var showsChevron = false
+    var tint: Color?
     @ViewBuilder var trailing: Trailing
 
     private typealias C = DSLaneConstants
 
     private var titleColor: Color {
+        if let tint { return tint }
         if isLink { return BrandColors.accent }
         return dimmed ? BrandColors.dim : BrandColors.text
     }
@@ -19,7 +21,7 @@ struct DSLane<Trailing: View>: View {
         HStack(alignment: .firstTextBaseline, spacing: C.spacing) {
             VStack(alignment: .leading, spacing: C.detailSpacing) {
                 Text(title)
-                    .font(isLink ? .subheadline.weight(.semibold) : .subheadline)
+                    .font(isLink || tint != nil ? .subheadline.weight(.semibold) : .subheadline)
                     .foregroundStyle(titleColor)
                     .fixedSize(horizontal: false, vertical: true)
                 if let detail, !detail.isEmpty {

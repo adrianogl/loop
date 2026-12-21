@@ -12,30 +12,19 @@ struct ChangePasswordView: View {
     private typealias C = AccountConstants
 
     var body: some View {
-        Form {
-            Section {
-                SecureField(C.currentPasswordLabel, text: $current).textContentType(.password)
+        TrainerPlanPageFrame(title: C.changePasswordTitle) {
+            DSTextField(label: C.currentPasswordLabel, text: $current, secure: true, content: .password)
+            DSTextField(label: C.newPasswordLabel, text: $next, secure: true, content: .newPassword)
+            DSTextField(label: C.confirmNewLabel, text: $confirmation, secure: true, content: .newPassword)
+            Text(C.newPasswordHint).font(.footnote).foregroundStyle(BrandColors.dim)
+            DSLaneGroup {
+                DSLaneToggle(title: C.endOthers, isOn: $endOthers)
             }
-            Section {
-                SecureField(C.newPasswordLabel, text: $next).textContentType(.newPassword)
-                SecureField(C.confirmNewLabel, text: $confirmation).textContentType(.newPassword)
-            } footer: {
-                Text(C.newPasswordHint)
-            }
-            Section {
-                Toggle(C.endOthers, isOn: $endOthers)
-            }
-            Section {
-                Button(C.savePassword) { submit() }
-                    .disabled(current.isEmpty || next.isEmpty || model.isWorking)
-            } footer: {
-                AccountMessage(error: localError ?? model.errorMessage, notice: nil)
-            }
+            Button(C.savePassword) { submit() }
+                .buttonStyle(.ds(.primary))
+                .disabled(current.isEmpty || next.isEmpty || model.isWorking)
+            AccountStatusLine(error: localError ?? model.errorMessage, notice: nil)
         }
-        .scrollContentBackground(.hidden)
-        .background(BrandBackground())
-        .navigationTitle(C.changePasswordTitle)
-        .toolbarTitleDisplayMode(.inline)
     }
 
     private func submit() {

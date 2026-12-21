@@ -13,7 +13,7 @@ struct CourseMapView: View {
         Map(initialPosition: .rect(Self.frame(coordinates)), interactionModes: []) {
             ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
                 MapPolyline(coordinates: piece.coordinates)
-                    .stroke(CourseConstants.color(for: piece.kind), style: StrokeStyle(lineWidth: CourseConstants.mapLineWidth, lineCap: .round, lineJoin: .round))
+                    .stroke(CourseConstants.color(for: piece.kind), style: StrokeStyle(lineWidth: CourseConstants.lineWidth(for: piece.kind), lineCap: .round, lineJoin: .round))
             }
             if let arrow {
                 Annotation("", coordinate: arrow.coordinate) {

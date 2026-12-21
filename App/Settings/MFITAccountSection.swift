@@ -14,61 +14,64 @@ struct MFITAccountSection: View {
     private let schedule = StrengthSchedule()
 
     var body: some View {
-        Section {
+        DSLaneGroup(title: C.sectionTitle, first: true) {
+            DSLane(title: C.stateRow) {
+                DSStateBadge(tone: model.isSignedIn ? .good : .neutral, text: model.isSignedIn ? MoreText.badgeConnected : MoreText.badgeDisconnected)
+            }
+        }
+        .toolbar {
             if model.isSignedIn {
-                LabeledContent(C.sectionTitle) {
-                    Text(C.connected).foregroundStyle(BrandColors.accent)
-                }
-                Button(C.disconnect, role: .destructive) { confirmsDisconnect = true }
-                    .confirmationDialog(C.disconnectTitle, isPresented: $confirmsDisconnect, titleVisibility: .visible) {
-                        Button(C.disconnect, role: .destructive) { model.signOut() }
-                        Button(C.cancel, role: .cancel) {}
-                    } message: {
-                        Text(C.disconnectMessage)
-                    }
-            } else {
-                TextField(C.emailPlaceholder, text: $email)
-                    .textContentType(.username)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                SecureField(C.passwordPlaceholder, text: $password)
-                    .textContentType(.password)
-                Button(model.isWorking ? C.signingIn : C.signIn) {
-                    Task {
-                        await model.signIn(email: email, password: password)
-                        password = ""
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button(C.disconnect, role: .destructive) { confirmsDisconnect = true }
+                    } label: {
+                        Image(systemName: TrainerPlanScreenConstants.menuSymbol)
                     }
                 }
-                .disabled(model.isWorking || email.isEmpty || password.isEmpty)
             }
-            if let message = model.message {
-                DSNotice(tone: .error, text: message)
-            }
-        } header: {
-            DSSectionTitle(C.sectionTitle)
-        } footer: {
-            Text(C.footer)
+        }
+        .confirmationDialog(C.disconnectTitle, isPresented: $confirmsDisconnect, titleVisibility: .visible) {
+            Button(C.disconnect, role: .destructive) { model.signOut() }
+            Button(C.cancel, role: .cancel) {}
+        } message: {
+            Text(C.disconnectMessage)
         }
         .task(id: model.revision) {
             reloadProgram()
         }
+        if !model.isSignedIn {
+            DSTextField(label: C.emailPlaceholder, text: $email, content: .username, keyboard: .emailAddress)
+            DSTextField(label: C.passwordPlaceholder, text: $password, secure: true, content: .password)
+            Button(model.isWorking ? C.signingIn : C.signIn) {
+                Task {
+                    await model.signIn(email: email, password: password)
+                    password = ""
+                }
+            }
+            .buttonStyle(.ds(.primary))
+            .disabled(model.isWorking || email.isEmpty || password.isEmpty)
+        }
+        if let message = model.message {
+            DSStatusLine(tone: .bad, text: message)
+        }
         if model.isSignedIn, let program, !program.workouts.isEmpty {
-            Section {
+            DSLaneGroup(title: C.daysTitle) {
                 ForEach(program.workouts) { workout in
-                    Picker(workout.title, selection: dayBinding(workout)) {
-                        Text(C.noDay).tag(StrengthConstants.noWeekday)
-                        ForEach(WeekStart.current.isoWeekdays.map { $0 - 1 }, id: \.self) { index in
-                            Text(C.weekdayNames[index]).tag(index)
+                    DSLane(title: workout.title) {
+                        Picker(workout.title, selection: dayBinding(workout)) {
+                            Text(C.noDay).tag(StrengthConstants.noWeekday)
+                            ForEach(WeekStart.current.isoWeekdays.map { $0 - 1 }, id: \.self) { index in
+                                Text(C.weekdayNames[index]).tag(index)
+                            }
                         }
+                        .labelsHidden()
+                        .tint(days[workout.id] == StrengthConstants.noWeekday ? BrandColors.dim : BrandColors.text)
                     }
                 }
-            } header: {
-                DSSectionTitle(C.daysTitle)
-            } footer: {
-                Text(C.daysFooter)
             }
+            Text(C.daysFooter).font(.footnote).foregroundStyle(BrandColors.dim)
         }
+        Text(C.footer).font(.footnote).foregroundStyle(BrandColors.dim)
     }
 
     private func dayBinding(_ workout: MFITWorkout) -> Binding<Int> {

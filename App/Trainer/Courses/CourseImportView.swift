@@ -14,21 +14,12 @@ struct CourseImportView: View {
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: CourseConstants.cardSpacing) {
-                content
-            }
-            .padding(.horizontal, BrandConstants.screenPadding)
-            .padding(.top, 8)
+        TrainerPlanPageFrame(title: CourseText.importTitle) {
+            content
         }
-        .background(BrandBackground())
-        .navigationTitle(CourseText.importTitle)
-        .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
-        .alert(CourseText.nicknameLabel, isPresented: Binding(get: { picked != nil }, set: { if !$0 { picked = nil } })) {
-            TextField(CourseText.nicknameLabel, text: $name)
-            Button(CourseText.add) { if let picked { Task { await add(picked) } } }
-            Button(CourseText.cancel, role: .cancel) {}
+        .sheet(item: $picked) { course in
+            nicknameSheet(course)
         }
         .alert(CourseText.importFailed, isPresented: $addFailed) {
             Button(CourseText.cancel, role: .cancel) {}
@@ -38,36 +29,57 @@ struct CourseImportView: View {
     @ViewBuilder
     private var content: some View {
         if app.garminAccount.client == nil {
-            Text(CourseText.importNoAccount).font(.footnote).foregroundStyle(BrandColors.dim)
+            DSStatusLine(tone: .attention, text: CourseText.importNoAccount)
         } else if failed {
-            Text(CourseText.importFailed).font(.footnote).foregroundStyle(BrandColors.dim)
+            DSStatusLine(tone: .bad, text: CourseText.importFailed, actionTitle: CourseText.retry) {
+                failed = false
+                Task { await load() }
+            }
         } else if let courses {
             let added = Set(model.courseLibrary.courses.compactMap(\.garminCourseId))
             let available = courses.filter { !added.contains($0.id) }
-            if available.isEmpty {
-                Text(CourseText.importEmpty).font(.footnote).foregroundStyle(BrandColors.dim)
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(available.enumerated()), id: \.element.id) { index, course in
+            if !available.isEmpty {
+                DSLaneGroup(title: CourseText.importGroup, first: true) {
+                    ForEach(available) { course in
                         Button {
                             name = course.name
                             picked = course
                         } label: {
-                            TrainerPlanRow(title: course.name, showsDivider: index > 0) {
-                                Text(CourseText.garminSummary(meters: course.meters, gain: course.elevationGain))
-                                    .font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit()
-                                Image(systemName: "plus.circle.fill").foregroundStyle(BrandColors.accent)
+                            DSLane(title: course.name, detail: CourseText.garminSummary(meters: course.meters, gain: course.elevationGain)) {
+                                Text(CourseText.add).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent)
                             }
+                            .frame(minHeight: DSLaneConstants.minHeight)
                         }
                         .buttonStyle(.plain)
                         .disabled(adding)
                     }
                 }
-                .brandCard()
+            }
+            if available.isEmpty {
+                Text(CourseText.importEmpty).font(.footnote).foregroundStyle(BrandColors.dim)
             }
         } else {
             ProgressView().frame(maxWidth: .infinity)
         }
+    }
+
+    private func nicknameSheet(_ course: GarminCourseSummary) -> some View {
+        NavigationStack {
+            TrainerPlanPageFrame(title: CourseText.nicknameSheetTitle) {
+                Text(CourseText.garminSummary(meters: course.meters, gain: course.elevationGain)).font(.footnote).foregroundStyle(BrandColors.dim)
+                DSTextField(label: CourseText.nicknameLabel, text: $name)
+                Button(CourseText.add) {
+                    picked = nil
+                    Task { await add(course) }
+                }
+                .buttonStyle(.ds(.primary))
+                .disabled(adding)
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(CourseText.cancel) { picked = nil } }
+            }
+        }
+        .presentationDetents([.medium])
     }
 
     private func load() async {

@@ -2,7 +2,7 @@ import Insights
 import SwiftUI
 import LoopCore
 
-struct TrainerPlanWatchCard: View {
+struct TrainerPlanWatchLanes: View {
     @Environment(AppModel.self) private var app
     let onOpen: (TrainerPlanSheet) -> Void
     @State private var settings = TrainerSendStore().settings()
@@ -14,34 +14,28 @@ struct TrainerPlanWatchCard: View {
     var body: some View {
         let isApple = app.watchKind == .appleWatch
         let summary = watchSummary(isApple: isApple)
-        VStack(alignment: .leading, spacing: 0) {
-            TrainerPlanCardHeader(label: T.publishLabel(summary.device), info: nil, title: summary.title, support: summary.support)
-                .padding(.bottom, TrainerPlanScreenConstants.rowsTop)
-            TrainerPlanRow(title: WeeklyPublishText.nextPublishTitle, value: summary.nextPublish)
-            if !isApple {
-                let toggles = TrainerPlanSummary.toggles(settings)
-                TrainerPlanRow(title: T.runToggle) {
-                    Toggle(T.runToggle, isOn: Binding(get: { toggles.run }, set: { apply(run: $0) }))
-                        .labelsHidden().tint(BrandColors.accentFill)
-                }
-                TrainerPlanRow(title: T.strengthToggle) {
-                    Toggle(T.strengthToggle, isOn: Binding(get: { toggles.strength }, set: { apply(strength: $0) }))
-                        .labelsHidden().tint(BrandColors.accentFill)
-                }
+        DSLaneGroup(title: isApple ? T.appleSendGroup : T.publishSection) {
+            ForEach(TrainerPlanSummary.watchRows(summary), id: \.self) { row in
+                DSLane(title: row.title, detail: row.detail, value: row.value, color: BrandColors.dim, style: .text)
             }
-            Text(app.garminAccount.client == nil && !isApple ? TrainerSendText.needsLogin : summary.note)
-                .font(.caption).foregroundStyle(BrandColors.dim)
-                .padding(.top, TrainerPlanScreenConstants.rowsTop)
-            Button { onOpen(.send) } label: { CardLinkFooter(title: T.sendDetail) }
-                .buttonStyle(.cardLink)
-                .padding(.top, TrainerPlanScreenConstants.rowsTop)
+            let toggles = TrainerPlanSummary.toggles(settings)
+            if TrainerPlanSummary.showsSendToggles(isApple: isApple) {
+                DSLaneToggle(title: T.runToggle, isOn: Binding(get: { toggles.run }, set: { apply(run: $0) }))
+                DSLaneToggle(title: T.strengthToggle, isOn: Binding(get: { toggles.strength }, set: { apply(strength: $0) }))
+            }
         }
         .id(revision)
-        .brandCard()
         .onChange(of: model.isSendingToGarmin) {
             settings = TrainerSendStore().settings()
             revision += 1
         }
+        Text(app.garminAccount.client == nil && !isApple ? TrainerSendText.needsLogin : summary.note)
+            .font(.footnote).foregroundStyle(BrandColors.dim)
+        Button(T.sendDetail) { onOpen(.send) }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(BrandColors.accent)
+            .buttonStyle(.plain)
+            .frame(minHeight: DSLaneConstants.minHeight)
     }
 
     private func watchSummary(isApple: Bool) -> TrainerPlanWatchSummary {

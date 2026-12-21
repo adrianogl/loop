@@ -65,11 +65,11 @@ import LoopCore
     }
 
     @Test func moreHasFourSectionsWithoutGoals() {
-        #expect(MoreSection.allCases.map(\.title) == ["Treino", "Relógio", "Conexões", "Conta e app"])
+        #expect(MoreSection.allCases.map(\.title) == ["Plano", "Relógio", "Conexões", "App"])
         #expect(MoreSection.training.items == [.run, .strength, .courses, .history])
         #expect(MoreSection.watch.items == [.watch])
         #expect(MoreSection.connections.items == [.garmin, .strava, .mfit, .claude])
-        #expect(MoreSection.app.items == [.account, .notice, .appearance, .week, .about])
+        #expect(MoreSection.app.items == [.notice, .appearance, .week, .about])
         #expect(MoreItem.allCases.count == 14)
         #expect(MoreItem(rawValue: "goals") == nil)
     }

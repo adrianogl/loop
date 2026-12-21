@@ -25,6 +25,12 @@ struct TrainerPlanWatchSummary: Equatable {
     let note: String
 }
 
+struct TrainerWatchLaneRow: Equatable, Hashable {
+    let title: String
+    var detail: String? = nil
+    let value: String
+}
+
 struct TrainerPlanHistorySummary: Equatable {
     let changes: String?
     let changeCount: Int

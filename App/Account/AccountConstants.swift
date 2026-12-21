@@ -40,7 +40,11 @@ enum AccountConstants {
     static let endOthers = "Encerrar outras sessões"
     static let savePassword = "Salvar nova senha"
     static let passwordChanged = "Senha alterada."
-    static let sessionsTitle = "Sessões ativas"
+    static let profileSection = "Dados"
+    static let securitySection = "Segurança"
+    static let exitSection = "Saída"
+    static let verified = "confirmado"
+    static let activeSession = "sessão ativa"
     static let thisDevice = "Este aparelho"
     static let endSession = "Encerrar"
     static let signOut = "Sair"
@@ -52,6 +56,8 @@ enum AccountConstants {
     static let resend = "Reenviar confirmação"
     static let resent = "Enviamos o link de novo."
     static let cancel = "Cancelar"
+
+    static func seen(_ date: Date) -> String { "visto em " + date.formatted(date: .abbreviated, time: .shortened) }
 
     static let mismatch = "As senhas não são iguais."
     static let shortPassword = "A senha precisa de pelo menos 10 caracteres."

@@ -6,43 +6,25 @@ struct MoreAppearancePage: View {
     @AppStorage(AppIconConstants.defaultsKey, store: .standard) private var iconStyle = AppIconStyle.system.rawValue
 
     var body: some View {
-        MoreForm(title: MoreText.appearance) {
-            Section {
-                Picker(AccentThemeConstants.modeTitle, selection: $appearance) {
-                    ForEach(AppearanceOption.allCases) { option in
-                        Text(option.title).tag(option.rawValue)
-                    }
-                }
-                .pickerStyle(.segmented)
-            } header: {
-                DSSectionTitle(AccentThemeConstants.modeTitle)
-            } footer: {
-                Text(AccentThemeConstants.modeFooter)
-            }
-            Section {
+        TrainerPlanPageFrame(title: MoreText.appearance) {
+            DSSectionTitle(AccentThemeConstants.modeTitle)
+            DSSegmentBar(options: AppearanceOption.allCases.map { DSSegmentOption(value: $0.rawValue, title: $0.title) }, selection: $appearance)
+            footer(AccentThemeConstants.modeFooter)
+            DSLaneGroup(title: AccentThemeConstants.colorTitle) {
                 AccentThemePicker(selection: $accentTheme)
                     .onChange(of: accentTheme) { _, raw in AppIconSwitcher.apply(AccentTheme.stored(raw), style: AppIconStyle.stored(iconStyle)) }
-                    .dsCardRow()
-            } header: {
-                DSSectionTitle(AccentThemeConstants.colorTitle)
-            } footer: {
-                Text(AccentThemeConstants.colorFooter)
             }
-            Section {
-                AppIconStylePicker(selection: $iconStyle, theme: AccentTheme.stored(accentTheme))
-                    .onChange(of: iconStyle) { _, raw in AppIconSwitcher.apply(AccentTheme.stored(accentTheme), style: AppIconStyle.stored(raw)) }
-                    .dsCardRow()
-            } header: {
-                DSSectionTitle(AppIconConstants.sectionTitle)
-            } footer: {
-                Text(AppIconConstants.sectionFooter)
-            }
-            Section {
-                AccentThemePreview()
-                    .dsCardRow()
-            } header: {
-                DSSectionTitle(AccentThemeConstants.previewTitle)
-            }
+            footer(AccentThemeConstants.colorFooter)
+            DSSectionTitle(AppIconConstants.sectionTitle).padding(.top, DSSpacing.s3)
+            AppIconStylePicker(selection: $iconStyle, theme: AccentTheme.stored(accentTheme))
+                .onChange(of: iconStyle) { _, raw in AppIconSwitcher.apply(AccentTheme.stored(accentTheme), style: AppIconStyle.stored(raw)) }
+            footer(AppIconConstants.sectionFooter)
+            DSSectionTitle(AccentThemeConstants.previewTitle).padding(.top, DSSpacing.s3)
+            AccentThemePreview()
         }
+    }
+
+    private func footer(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(BrandColors.dim)
     }
 }

@@ -5,7 +5,7 @@ struct MoreAboutPage: View {
 
     var body: some View {
         let info = AppBuildInfo()
-        MoreForm(title: MoreText.about) {
+        TrainerPlanPageFrame(title: MoreText.about) {
             SettingsVersionSection(summary: model.appUpdate.summary, build: info.build)
             LicensesSection()
             if let line = info.footerLine() {
@@ -14,8 +14,7 @@ struct MoreAboutPage: View {
                     .foregroundStyle(BrandColors.dim)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 12, trailing: 0))
+                    .padding(.top, DSSpacing.s3)
             }
         }
     }

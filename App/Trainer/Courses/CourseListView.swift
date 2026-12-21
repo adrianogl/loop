@@ -8,25 +8,24 @@ struct CourseListView: View {
 
     var body: some View {
         TrainerPlanPageFrame(title: CourseText.title) {
-            Text(library.courses.isEmpty ? CourseText.empty : CourseText.intro).font(.footnote).foregroundStyle(BrandColors.dim)
+            Text(library.courses.isEmpty ? CourseText.empty : CourseText.intro).font(.subheadline).foregroundStyle(BrandColors.text)
             ForEach(library.courses) { course in
                 NavigationLink { CourseDetailView(courseId: course.id) } label: {
                     CourseCardView(course: course, bindings: CourseResolver.bindingLabels(course, library: library))
                 }
                 .buttonStyle(.cardLink)
             }
-            if !library.courses.isEmpty { bindingsCard }
             NavigationLink { CourseImportView() } label: {
-                HStack {
-                    Text(CourseText.addFromGarmin).font(.subheadline.weight(.semibold))
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right").font(.subheadline.weight(.bold))
-                }
-                .foregroundStyle(BrandColors.accent)
-                .contentShape(Rectangle())
+                Text(CourseText.addFromGarmin)
             }
-            .buttonStyle(.cardLink)
-            .brandCard()
+            .buttonStyle(.ds(.primary))
+            if !library.courses.isEmpty { bindings }
+        }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                NavigationLink { CourseImportView() } label: { Image(systemName: CourseConstants.addSymbol) }
+                    .accessibilityLabel(CourseText.addFromGarmin)
+            }
         }
         .task {
             guard let client = app.garminAccount.client else { return }
@@ -34,19 +33,21 @@ struct CourseListView: View {
         }
     }
 
-    private var bindingsCard: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            DSCardLabel(CourseText.bindingsLabel).padding(.bottom, 6)
+    @ViewBuilder
+    private var bindings: some View {
+        DSLaneGroup(title: CourseText.byTypeGroup) {
             ForEach(model.planCourseTypes) { type in
                 NavigationLink {
                     CoursePickerView(title: CourseText.typeName(type), courses: library.courses, selected: library.typeBindings[type]) { choice in
                         model.bindCourse(choice.courseId, type: type)
                     }
                 } label: {
-                    TrainerPlanRow(title: CourseText.typeName(type), value: library.course(library.typeBindings[type])?.name ?? CourseText.rowValueNone, showsChevron: true)
+                    bindingLane(CourseText.typeName(type), course: library.course(library.typeBindings[type]))
                 }
                 .buttonStyle(.plain)
             }
+        }
+        DSLaneGroup(title: CourseText.byDayGroup) {
             ForEach(library.dayBindings) { binding in
                 NavigationLink {
                     CoursePickerView(title: CourseText.dayBindingTitle(binding), courses: library.courses, selected: binding.courseId, showsDefault: true) { choice in
@@ -57,19 +58,22 @@ struct CourseListView: View {
                         }
                     }
                 } label: {
-                    TrainerPlanRow(title: CourseText.dayBindingTitle(binding), value: library.course(binding.courseId)?.name ?? CourseText.rowValueNone, showsChevron: true)
+                    bindingLane(CourseText.dayBindingTitle(binding), course: library.course(binding.courseId))
                 }
                 .buttonStyle(.plain)
             }
             if !model.planCourseDays.isEmpty {
                 NavigationLink { CourseDayBindingView() } label: {
-                    TrainerPlanRow(title: CourseText.addDayBinding, value: nil, showsChevron: true)
+                    DSLaneLink(title: CourseText.addDayBinding)
                 }
                 .buttonStyle(.plain)
             }
-            Text(CourseText.raceNote).font(.caption).foregroundStyle(BrandColors.dim).padding(.top, 6)
         }
-        .brandCard()
+        Text(CourseText.raceNote).font(.footnote).foregroundStyle(BrandColors.dim)
+    }
+
+    private func bindingLane(_ title: String, course: SavedCourse?) -> some View {
+        DSLane(title: title, value: course?.name ?? CourseText.rowValueNone, color: course == nil ? BrandColors.dim : BrandColors.text, style: .text, showsChevron: true)
     }
 }
 
@@ -79,9 +83,9 @@ struct CourseDayBindingView: View {
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                ForEach(Array(model.planCourseDays.enumerated()), id: \.offset) { index, day in
+        TrainerPlanPageFrame(title: CourseText.chooseDayTitle) {
+            DSLaneGroup(first: true) {
+                ForEach(Array(model.planCourseDays.enumerated()), id: \.offset) { _, day in
                     NavigationLink {
                         CoursePickerView(
                             title: CourseText.dayPickerRow(day.weekday, type: day.type), courses: model.courseLibrary.courses, selected: nil
@@ -89,17 +93,11 @@ struct CourseDayBindingView: View {
                             model.bindCourse(choice.courseId, weekday: day.weekday, type: day.type)
                         }
                     } label: {
-                        TrainerPlanRow(title: CourseText.dayPickerRow(day.weekday, type: day.type), value: nil, showsChevron: true, showsDivider: index > 0)
+                        DSLane(title: CourseText.dayPickerRow(day.weekday, type: day.type), showsChevron: true)
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .brandCard()
-            .padding(.horizontal, BrandConstants.screenPadding)
-            .padding(.top, 8)
         }
-        .background(BrandBackground())
-        .navigationTitle(CourseText.chooseDayTitle)
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

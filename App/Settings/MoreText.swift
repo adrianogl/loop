@@ -1,10 +1,10 @@
 import Foundation
 
 enum MoreText {
-    static let trainingSection = "Treino"
+    static let trainingSection = "Plano"
     static let watchSection = "Relógio"
     static let connectionsSection = "Conexões"
-    static let appSection = "Conta e app"
+    static let appSection = "App"
     static let run = "Corrida"
     static let strength = "Força"
     static let history = "Histórico do plano"
@@ -18,6 +18,14 @@ enum MoreText {
     static let week = WeekStartText.title
     static let about = "Sobre"
     static let separator = " · "
+    static let synced = "sincronizado"
+    static let admin = "admin"
+    static let stravaSummaryOn = "resumo nas corridas ligado"
+    static let badgeConnected = "conectado"
+    static let badgeReconnect = "entrar de novo"
+    static let badgeDisconnected = "desconectado"
+    static let badgeTokenActive = "token ativo"
+    static let badgeTokenMissing = "sem token"
     static let attention = "Conexão precisa de atenção"
     static let tokenActive = "Token ativo"
     static let tokenMissing = "Sem token"
@@ -30,6 +38,7 @@ enum MoreText {
     static let storeErrorTitle = "Não abriu o banco local"
     static let storeErrorFormat = "O app está usando memória: %@"
     static let storeSectionTitle = "Banco local"
+    static let sentenceEnd = ". "
     static let noRunPlan = "Sem plano de corrida"
     static let cycleEnded = "ciclo encerrado"
     static let noStrengthPlan = "Sem plano de força"
@@ -48,6 +57,7 @@ enum MoreText {
     static let emailsSection = "E-mails"
     static let historyEmpty = "Ainda não há mudanças nem ciclos anteriores. O histórico aparece quando o plano muda."
 
+    static func devices(_ count: Int) -> String { count == 1 ? "1 aparelho" : "\(count) aparelhos" }
     static func strengthPerWeek(_ count: Int) -> String { "\(count)×/sem" }
     static func courses(_ count: Int) -> String { count == 1 ? "1 percurso" : "\(count) percursos" }
     static func bindings(_ count: Int) -> String { count == 1 ? "1 vínculo" : "\(count) vínculos" }

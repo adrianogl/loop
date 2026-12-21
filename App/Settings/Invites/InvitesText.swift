@@ -40,13 +40,15 @@ enum InvitesText {
         }
     }
 
-    static func tint(_ status: InviteStatus) -> Color {
+    static func tone(_ status: InviteStatus) -> DSStateTone {
         switch status {
-        case .pending: BrandColors.accent
-        case .accepted, .canceled: BrandColors.dim
-        case .expired: BrandColors.danger
+        case .pending: .attention
+        case .accepted: .good
+        case .expired, .canceled: .neutral
         }
     }
+
+    static func quoted(_ message: String) -> String { "“\(message)”" }
 
     static func person(_ user: AdminUser) -> String {
         let seen = user.lastSeenAt.map { String(format: C.seenFormat, relative($0)) } ?? C.neverSeen

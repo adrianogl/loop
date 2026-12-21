@@ -11,7 +11,7 @@ enum MFITAccountConstants {
     static let cancel = "Cancelar"
     static let disconnectTitle = "Desconectar o MFIT?"
     static let disconnectMessage = "Os treinos que já estão no app ficam. Os treinos novos do professor param de chegar até você conectar de novo."
-    static let connected = "Conectado"
+    static let stateRow = "Estado"
     static let invalidCredentials = "E-mail ou senha incorretos."
     static let failed = "Não conectou ao MFIT. Tente de novo mais tarde."
     static let statusConnected = "Conectado"

@@ -1,3 +1,5 @@
+import CoreGraphics
+
 enum InvitesConstants {
     static let title = "Convites"
     static let summary = "Pedidos, convites e pessoas"
@@ -10,10 +12,8 @@ enum InvitesConstants {
     static let peopleTitle = "Pessoas"
     static let noRequests = "Nenhum pedido novo"
     static let noRequestsText = "Os pedidos de acesso aparecem aqui."
-    static let noRequestsSymbol = "tray"
     static let noInvites = "Nenhum convite ainda"
     static let noInvitesText = "Os convites que você criar aparecem aqui."
-    static let noInvitesSymbol = "envelope"
     static let inviteAction = "Convidar"
     static let declineAction = "Recusar"
     static let renewAction = "Renovar e reenviar"
@@ -60,4 +60,10 @@ enum InvitesConstants {
     static let seenFormat = "visto %@"
     static let neverSeen = "nunca entrou"
     static let adminBadge = "admin"
+    static let addSymbol = "plus"
+    static let moreMark = "⋯"
+    static let counterSize: CGFloat = 26
+    static let codeSize: CGFloat = 40
+    static let messageTitle = "Mensagem"
+    static let shareSymbol = "square.and.arrow.up"
 }

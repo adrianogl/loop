@@ -18,11 +18,11 @@ struct CoursePickerView: View {
                     Text(subtitle).font(.headline).foregroundStyle(BrandColors.text)
                 }
                 DSLaneGroup {
-                    if showsDefault { option(CourseText.defaultOption, detail: nil, checked: isDefault, choice: .standard) }
+                    option(CourseText.noneOption, detail: nil, checked: !isDefault && selected == nil, choice: .none)
+                    if showsDefault { option(CourseText.defaultOption, detail: CourseText.defaultDetail, checked: isDefault, choice: .standard) }
                     ForEach(courses) { course in
                         option(course.name, detail: CourseText.summary(course), checked: !isDefault && selected == course.id, choice: .course(course.id))
                     }
-                    option(CourseText.noneOption, detail: nil, checked: !isDefault && selected == nil, choice: .none)
                 }
                 if let footnote {
                     Text(footnote).font(.footnote).foregroundStyle(BrandColors.dim)

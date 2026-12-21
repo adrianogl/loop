@@ -10,49 +10,52 @@ struct GarminAccountSection: View {
     private typealias C = GarminAccountConstants
 
     var body: some View {
-        Section {
+        DSLaneGroup(title: C.sectionTitle, first: true) {
+            DSLane(title: GarminSettingsText.stateRow) {
+                DSStateBadge(tone: model.isSignedIn ? .good : .bad, text: model.isSignedIn ? MoreText.badgeConnected : MoreText.badgeDisconnected)
+            }
+        }
+        .toolbar {
             if model.isSignedIn {
-                LabeledContent(C.sectionTitle) {
-                    Text(C.connected).foregroundStyle(BrandColors.accent)
-                }
-                Button(C.disconnect, role: .destructive) { confirmsDisconnect = true }
-                    .confirmationDialog(C.disconnectTitle, isPresented: $confirmsDisconnect, titleVisibility: .visible) {
-                        Button(C.disconnect, role: .destructive) { model.signOut() }
-                        Button(C.cancel, role: .cancel) {}
-                    } message: {
-                        Text(C.disconnectMessage)
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button(C.disconnect, role: .destructive) { confirmsDisconnect = true }
+                    } label: {
+                        Image(systemName: TrainerPlanScreenConstants.menuSymbol)
                     }
-            } else if case .needsCode = model.phase {
-                TextField(C.codePlaceholder, text: $code)
-                    .keyboardType(.numberPad)
-                    .textContentType(.oneTimeCode)
-                Button(C.confirmCode) {
-                    Task { await model.verify(code: code) }
                 }
-                .disabled(code.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .confirmationDialog(C.disconnectTitle, isPresented: $confirmsDisconnect, titleVisibility: .visible) {
+            Button(C.disconnect, role: .destructive) { model.signOut() }
+            Button(C.cancel, role: .cancel) {}
+        } message: {
+            Text(C.disconnectMessage)
+        }
+        if !model.isSignedIn {
+            if case .needsCode = model.phase {
+                DSTextField(label: C.codePlaceholder, text: $code, content: .oneTimeCode, keyboard: .numberPad)
+                Button(C.confirmCode) { Task { await model.verify(code: code) } }
+                    .buttonStyle(.ds(.primary))
+                    .disabled(code.trimmingCharacters(in: .whitespaces).isEmpty)
             } else {
-                TextField(C.emailPlaceholder, text: $email)
-                    .textContentType(.username)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                SecureField(C.passwordPlaceholder, text: $password)
-                    .textContentType(.password)
+                DSTextField(label: C.emailPlaceholder, text: $email, content: .username, keyboard: .emailAddress)
+                DSTextField(label: C.passwordPlaceholder, text: $password, secure: true, content: .password)
                 Button(model.phase == .working ? C.signingIn : C.signIn) {
                     Task {
                         await model.signIn(email: email, password: password)
                         password = ""
                     }
                 }
+                .buttonStyle(.ds(.primary))
                 .disabled(model.phase == .working || email.isEmpty || password.isEmpty)
             }
-            if let message = model.message {
-                DSNotice(tone: model.messageIsInfo ? .info : .error, text: message)
-            }
-        } header: {
-            DSSectionTitle(C.sectionTitle)
-        } footer: {
-            Text(C.footer)
+        }
+        if let message = model.message {
+            DSStatusLine(tone: model.messageIsInfo ? nil : .bad, text: message)
+        }
+        if !model.isSignedIn {
+            Text(C.footer).font(.footnote).foregroundStyle(BrandColors.dim)
         }
     }
 }

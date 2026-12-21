@@ -29,6 +29,12 @@ Na Evolução e nas Provas, os gráficos ficam em tinta. As barras mensais e as 
 
 Gráfico de intensidade não tem legenda colorida: cada barra leva embaixo a letra L, M ou F junto do dia. Onde a intensidade aparece como selo, o selo traz a palavra (leve, moderado, forte) ao lado de uma amostra neutra.
 
+### Ajustes e percursos
+
+Nas páginas de configuração, estado vai num selo de texto com marca (`DSStateBadge`, `DSStatusLine`): ✓ em `accent` para conectado, ativo ou em dia; ! em `attentionText` para entrar de novo, pedido pendente ou versão nova; ✕ em `danger` para falha; = em `dim` para desconectado, sem token ou expirado. Toggle ligado fica em tinta (`text`), não no accent, e o ✓ das listas de escolha também. O accent fica para o link de ação e para o ✓ de estado bom. Ação destrutiva (sair, apagar conta, excluir) é texto em `danger`, sem fundo.
+
+O mapa e a altimetria dos percursos usam luminosidade, sem matiz: subida em `intensityHard` e com linha mais grossa, plano em `intensityModerate` e descida em `intensityLight`, com a legenda escrita embaixo. A mesma escala vale no percurso do Dia. A miniatura do card do percurso é em tinta (`text`), e os chips de vínculo e de origem são neutros.
+
 ## Regra
 
 As cores de estado partem do verde do accent (matiz 76°) e giram pelo ângulo áureo (137,5°). Assim, cada cor nova cai no maior vão de matiz que sobrou e não fica parecida com as anteriores.

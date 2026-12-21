@@ -8,7 +8,14 @@ enum CourseText {
     static let rowTitle = "Percursos"
     static let intro = "Cursos do Garmin que você mais usa. O ritmo dos treinos vinculados é ajustado à altimetria. Na prova vale o Pace Pro."
     static let empty = "Nenhum percurso ainda. Adicione um curso do Garmin para ajustar o ritmo dos treinos à altimetria."
-    static let bindingsLabel = "Vínculos"
+    static let byTypeGroup = "Por tipo de treino"
+    static let byDayGroup = "Por dia da semana"
+    static let defaultDetail = "o do tipo de treino"
+    static let legendClimb = "subida"
+    static let legendFlat = "plano"
+    static let legendDescent = "descida"
+    static let gainFormat = "+%d m"
+    static let nicknameSheetTitle = "Apelido do percurso"
     static let noBinding = "Sem vínculo"
     static let none = "nenhum"
     static let noneOption = "Nenhum"
@@ -33,13 +40,15 @@ enum CourseText {
     }
     static let chooseDayTitle = "Dia da semana"
     static let importTitle = "Cursos do Garmin"
-    static let importEmpty = "Todos os cursos do Garmin já estão na lista."
+    static let importEmpty = "Todos os cursos do Garmin já estão em Percursos."
+    static let importGroup = "No Garmin, fora da lista"
     static let importNoAccount = "Conecte a conta Garmin em Mais › Garmin para importar cursos."
     static let importFailed = "Não deu para carregar os cursos do Garmin."
     static let nicknameLabel = "Apelido"
     static let typeLabel = "Tipo"
     static let originLabel = "Origem"
     static let add = "Adicionar"
+    static let retry = "Tentar de novo"
     static let save = "Salvar"
     static let cancel = "Cancelar"
     static let delete = "Excluir percurso"
@@ -93,6 +102,8 @@ enum CourseText {
     static func summary(_ course: SavedCourse) -> String {
         "\(kindName(course.kind)) · \(kilometers(course.meters)) · ↑ \(Int(course.gain.rounded())) m"
     }
+
+    static func gain(_ meters: Double) -> String { String(format: gainFormat, Int(meters.rounded())) }
 
     static func garminSummary(meters: Double?, gain: Double?) -> String {
         [meters.map(kilometers), gain.map { "↑ \(Int($0.rounded())) m" }].compactMap { $0 }.joined(separator: " · ")

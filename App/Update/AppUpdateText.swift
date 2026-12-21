@@ -20,10 +20,6 @@ enum AppUpdateText {
         "Abrir \(section.title)"
     }
 
-    static func link(_ section: AppSection) -> String {
-        "\(section.title) ›"
-    }
-
     static let openSettings = "Ver em Mais › Sobre"
     static let dismiss = "Agora não"
 }

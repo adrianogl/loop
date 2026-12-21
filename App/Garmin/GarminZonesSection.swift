@@ -6,35 +6,43 @@ struct GarminZonesSection: View {
     private typealias C = GarminZonesConstants
 
     var body: some View {
-        Section {
-            Toggle(C.toggle, isOn: $model.enabled)
-            if let threshold = model.threshold {
-                LabeledContent(C.threshold, value: String(format: C.bpmFormat, threshold))
-                ForEach(model.ranges(), id: \.name) { zone in
-                    LabeledContent(zone.name, value: zone.text)
-                        .monospacedDigit()
-                }
-                if model.enabled {
-                    if model.failed {
-                        Button(action: retry) {
-                            LabeledContent {
-                                Text(C.retry)
-                            } label: {
-                                Text(C.failed).foregroundStyle(BrandColors.danger)
-                            }
-                        }
-                        .disabled(model.isWorking)
-                    } else {
-                        LabeledContent(C.updated, value: model.updatedAt.map { $0.formatted(.relative(presentation: .named)) } ?? C.never)
+        DSLaneGroup {
+            DSLaneToggle(title: C.toggle, isOn: $model.enabled)
+        }
+        if let threshold = model.threshold {
+            DSLaneGroup(title: C.groupTitle(threshold)) {
+                ForEach(Array(model.ranges().enumerated()), id: \.element.name) { index, zone in
+                    DSLane(title: zone.name) {
+                        ZoneShadeBar(zone: index + C.firstZone)
+                            .frame(width: C.swatchSize, height: C.swatchSize)
+                            .clipShape(.rect(cornerRadius: C.swatchCorner))
+                            .accessibilityHidden(true)
+                        DSLaneValue(text: zone.text)
                     }
                 }
-            } else {
-                Text(C.noThreshold).foregroundStyle(BrandColors.dim)
             }
-        } header: {
-            DSSectionTitle(C.sectionTitle)
-        } footer: {
-            Text(C.note)
+            if model.enabled {
+                DSLaneGroup(title: C.garminGroup) {
+                    if model.failed {
+                        DSLane(title: C.updatedShort) { DSStateBadge(tone: .bad, text: C.failedBadge) }
+                    } else {
+                        DSLane(title: C.updatedShort) {
+                            DSStateBadge(tone: model.updatedAt == nil ? .neutral : .good, text: model.updatedAt.map { $0.formatted(.relative(presentation: .named)) } ?? C.never)
+                        }
+                    }
+                }
+                if model.failed {
+                    Button(C.retry, action: retry)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(BrandColors.accent)
+                        .buttonStyle(.plain)
+                        .frame(minHeight: DSLaneConstants.minHeight)
+                        .disabled(model.isWorking)
+                }
+            }
+        } else {
+            DSStatusLine(tone: nil, text: C.noThreshold)
         }
+        Text(C.note).font(.footnote).foregroundStyle(BrandColors.dim)
     }
 }
