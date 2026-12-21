@@ -66,6 +66,7 @@ struct RaceListView: View {
                                 .background(BrandBackground())
                         }
                     }
+                    .rootCornersClearance()
                 }
             } else if embedded {
                 listScroll
@@ -77,6 +78,7 @@ struct RaceListView: View {
                         .navigationDestination(for: RaceRoute.self) { route in destination(route) }
                         .navigationDestination(for: Int64.self) { activityId in WorkoutDetailView(activityId: activityId) }
                 }
+                .rootCornersClearance(!path.isEmpty)
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
@@ -151,11 +153,11 @@ struct RaceListView: View {
     }
 
     @ViewBuilder
-    private func link<Label: View>(_ route: RaceRoute, @ViewBuilder label: () -> Label) -> some View {
+    private func link<Label: View>(_ route: RaceRoute, radius: CGFloat = DSRadius.small, @ViewBuilder label: () -> Label) -> some View {
         if isSplit {
             Button { selection = route } label: {
                 label()
-                    .background(currentRoute == route ? BrandColors.track : Color.clear)
+                    .background(currentRoute == route ? BrandColors.track : Color.clear, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
                     .accessibilityAddTraits(currentRoute == route ? .isSelected : [])
             }
             .buttonStyle(.cardLink)
@@ -175,7 +177,7 @@ struct RaceListView: View {
                 .buttonStyle(.ds(.primary))
         }
         if let target = model.target {
-            link(.next(target.id)) {
+            link(.next(target.id), radius: DSRadius.card) {
                 RaceTargetCard(target: target, weather: model.targetWeather)
             }
         }

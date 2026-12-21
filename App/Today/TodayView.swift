@@ -85,6 +85,7 @@ struct TodayView: View {
                 }
             }
         }
+        .rootCornersClearance(!path.isEmpty)
         .task(id: app.dataToken) {
             await Task.yield()
             if model == nil {

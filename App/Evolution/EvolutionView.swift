@@ -62,6 +62,7 @@ struct EvolutionView: View {
                 if let model { destination(route, model: model) }
             }
         }
+        .rootCornersClearance(!path.isEmpty)
         .sheet(isPresented: $showsChat) {
             if let model {
                 WorkoutChatSheet(activityId: WorkoutChatConstants.evolutionKey, context: chatContext(model), store: .evolution)
