@@ -45,4 +45,28 @@ import Testing
             }
         }
     }
+
+    @Test func landsOnTheReadinessOval() throws {
+        let width = DSTrackOvalConstants.regularWidth
+        let oval = CGRect(x: 24, y: 160, width: width, height: width * DSTrackOvalConstants.heightRatio)
+        let timeline = IntroTimeline(hasLanding: true)
+        let lanes = IntroTrackLanes(oval: oval)
+        #expect(lanes.outer.midX == oval.midX)
+        #expect(lanes.outer.width == oval.width - lanes.outerLineWidth)
+        for (name, time) in [("4-cresce", timeline.flyStart + 0.3), ("5-oval", timeline.landTime)] {
+            let view = ZStack(alignment: .topLeading) {
+                BrandColors.background
+                DSTrackOval(state: .score(68), width: width).offset(x: oval.minX, y: oval.minY)
+                IntroFrame(time: time, timeline: timeline, geometry: IntroGeometry(size: Self.size), landing: nil, oval: oval)
+            }
+            .frame(width: Self.size.width, height: Self.size.height)
+            .environment(\.colorScheme, .dark)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 2
+            let data = try #require(renderer.uiImage?.pngData())
+            if let output = Self.output {
+                try data.write(to: output.appending(path: "intro-\(name).png"))
+            }
+        }
+    }
 }

@@ -7,22 +7,50 @@ struct WatchChoiceView: View {
     private typealias C = WatchKindConstants
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                Logo(showsTagline: true).padding(.top, 32)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(C.choiceTitle).font(BrandFonts.largeTitle).foregroundStyle(BrandColors.text)
-                    Text(C.choiceText).foregroundStyle(BrandColors.dim)
+        AccountEntryScroll {
+            AccountEntryWordmark()
+                .padding(.top, C.choiceTop)
+            DSAnswerHeadline(primary: C.choiceTitle, secondary: C.choiceText)
+            VStack(spacing: DSSpacing.s2) {
+                ForEach(WatchKind.allCases) { kind in
+                    WatchChoiceOption(kind: kind, isSelected: selection == kind) { selection = kind }
                 }
-                WatchKindPicker(selection: $selection)
-                Button(C.continueLabel) { onChoose(selection) }.buttonStyle(.ds(.primary))
-                Text(C.choiceFooter).font(.footnote).foregroundStyle(BrandColors.dim)
             }
-            .frame(maxWidth: AccountConstants.formMaxWidth)
-            .padding(.horizontal, 24)
-            .frame(maxWidth: .infinity)
+            Button(C.continueLabel) { onChoose(selection) }.buttonStyle(.ds(.primary))
+            Text(C.choiceFooter).font(.caption).foregroundStyle(BrandColors.dim)
         }
-        .background(BrandBackground())
+    }
+}
+
+struct WatchChoiceOption: View {
+    let kind: WatchKind
+    let isSelected: Bool
+    let select: () -> Void
+
+    private typealias C = WatchKindConstants
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: BrandConstants.cardCornerRadius, style: .continuous)
+        Button(action: select) {
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                HStack {
+                    Text(kind.title).font(.body.weight(.semibold)).foregroundStyle(BrandColors.text)
+                    Spacer()
+                    Circle()
+                        .strokeBorder(isSelected ? BrandColors.text : BrandColors.dim, lineWidth: isSelected ? C.radioSelectedLine : C.radioLine)
+                        .frame(width: C.radioSize, height: C.radioSize)
+                }
+                Text(kind.detail).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(BrandConstants.cardPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(BrandColors.card, in: shape)
+            .overlay(shape.strokeBorder(isSelected ? BrandColors.text : BrandColors.cardBorder, lineWidth: isSelected ? C.selectedBorder : 1))
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }
 

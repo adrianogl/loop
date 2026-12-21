@@ -36,6 +36,7 @@ struct TrainerPlanSheetContent: View {
 struct TrainerPlanLightWeeksSheet: View {
     @Environment(AppModel.self) private var app
     @State private var pending: Day?
+    @State private var undo: DSUndoItem?
 
     private typealias T = TrainerPlanScreenText
     private var model: TrainerModel { app.trainer }
@@ -46,42 +47,54 @@ struct TrainerPlanLightWeeksSheet: View {
             DSLaneGroup {
                 ForEach(model.weekCells.filter { !$0.isRace }) { cell in
                     if let start = cell.start, !cell.isPast {
-                        Button { pending = start } label: { lane(cell) }
+                        Button { toggle(start) } label: { lane(cell, isLight: isLight(cell)) }
                             .buttonStyle(.cardLink)
+                            .disabled(pending != nil && pending != start)
                     } else {
-                        lane(cell)
+                        lane(cell, isLight: cell.isLight)
                     }
                 }
             }
         }
-        .confirmationDialog(confirmTitle, isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), titleVisibility: .visible) {
-            if let start = pending {
-                Button(model.isLightWeek(start) ? T.unmarkLight : T.markLight) {
-                    Task { await model.toggleLightWeek(start) }
-                }
-            }
-            Button(TrainerText.cancel, role: .cancel) {}
-        } message: {
-            Text(T.lightWeekMessage)
-        }
+        .dsUndoBar($undo)
     }
 
-    private func lane(_ cell: TrainerWeekCell) -> some View {
+    private func isLight(_ cell: TrainerWeekCell) -> Bool {
+        guard let start = cell.start, start == pending else { return cell.isLight }
+        return !cell.isLight
+    }
+
+    private func toggle(_ start: Day) {
+        if pending == start {
+            undo?.undo()
+            undo = nil
+            return
+        }
+        let marking = !model.isLightWeek(start)
+        let index = model.plan?.weeks.first { $0.start == start }?.index
+        pending = start
+        undo = DSUndoItem(
+            text: T.lightWeekDone(index: index, marking: marking),
+            undo: { pending = nil },
+            commit: {
+                Task {
+                    await model.toggleLightWeek(start)
+                    if pending == start { pending = nil }
+                }
+            }
+        )
+    }
+
+    private func lane(_ cell: TrainerWeekCell, isLight: Bool) -> some View {
         DSLane(title: TrainerWeeksText.title(cell), detail: cell.isPast ? T.doneLabel : nil, dimmed: cell.isPast) {
             HStack(spacing: DSSpacing.s2) {
                 Text(cell.kilometers).font(BrandFonts.number(DSLaneConstants.valueSize)).foregroundStyle(cell.isPast ? BrandColors.dim : BrandColors.text)
-                Text(cell.isLight ? T.lightLabel : (cell.isCurrent ? T.nowLabel : TrainerPlanPageText.dash))
+                Text(isLight ? T.lightLabel : (cell.isCurrent ? T.nowLabel : TrainerPlanPageText.dash))
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(cell.isCurrent && !cell.isLight ? BrandColors.accent : (cell.isLight ? BrandColors.text : BrandColors.dim))
+                    .foregroundStyle(cell.isCurrent && !isLight ? BrandColors.accent : (isLight ? BrandColors.text : BrandColors.dim))
                     .frame(minWidth: TrainerWeeksConstants.statusWidth, alignment: .trailing)
             }
         }
-    }
-
-    private var confirmTitle: String {
-        guard let start = pending else { return "" }
-        let index = model.plan?.weeks.first { $0.start == start }?.index
-        return T.lightWeekQuestion(index: index, marking: !model.isLightWeek(start))
     }
 }
 

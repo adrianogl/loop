@@ -9,27 +9,23 @@ struct ResetPasswordView: View {
     @State private var localError: String?
 
     private typealias C = AccountConstants
+    private typealias E = AccountEntryConstants
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(C.resetTitle).font(BrandFonts.largeTitle).foregroundStyle(BrandColors.text)
-                Text(C.resetSubtitle).foregroundStyle(BrandColors.dim)
-            }
-            DSTextField(label: C.newPasswordLabel, text: $password, secure: true, content: .newPassword)
-            Text(C.passwordHint).font(.caption).foregroundStyle(BrandColors.dim)
-            DSTextField(label: C.confirmNewLabel, text: $confirmation, secure: true, content: .newPassword)
-            AccountMessage(error: localError ?? model.errorMessage, notice: nil)
-            AccountPrimaryButton(title: C.savePassword, isWorking: model.isWorking, disabled: password.isEmpty) {
-                submit()
-            }
-            Button(C.backToLogin, action: close)
-                .font(.subheadline)
-                .foregroundStyle(BrandColors.accent)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 8)
+        AccountEntryWordmark()
+        DSAnswerHeadline(primary: E.resetHeadline, secondary: E.resetHeadlineDetail)
+        DSLaneGroup {
+            DSFieldLane(label: C.newPasswordLabel, placeholder: E.minimumPlaceholder, text: $password, secure: true, content: .newPassword, isInvalid: message == C.shortPassword)
+            DSFieldLane(label: E.confirmShort, placeholder: E.repeatPlaceholder, text: $confirmation, secure: true, content: .newPassword, isInvalid: message == C.mismatch)
         }
+        AccountEntryMessage(error: message)
+        AccountPrimaryButton(title: C.savePassword, isWorking: model.isWorking, disabled: password.isEmpty) {
+            submit()
+        }
+        AccountEntryFooter(prompt: E.changedMind, link: C.backToLogin, action: close)
     }
+
+    private var message: String? { localError ?? model.errorMessage }
 
     private func submit() {
         localError = AccountPasswordRule.problem(password: password, confirmation: confirmation)

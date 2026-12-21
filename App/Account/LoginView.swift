@@ -7,29 +7,31 @@ struct LoginView: View {
     @State private var password = ""
 
     private typealias C = AccountConstants
+    private typealias E = AccountEntryConstants
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(C.loginTitle).font(BrandFonts.largeTitle).foregroundStyle(BrandColors.text)
-                Text(C.loginSubtitle).foregroundStyle(BrandColors.dim)
-            }
-            DSTextField(label: C.emailLabel, text: $email, content: .username, keyboard: .emailAddress)
-            DSTextField(label: C.passwordLabel, text: $password, secure: true, content: .password)
-            Button(C.forgotLink) { screen = .forgot }
-                .buttonStyle(.ds(.text))
-                .frame(maxWidth: .infinity, alignment: .trailing)
-            AccountMessage(error: model.errorMessage, notice: model.notice)
-            AccountPrimaryButton(title: C.enter, isWorking: model.isWorking, disabled: email.isEmpty || password.isEmpty) {
-                Task { _ = await model.login(email: email, password: password) }
-            }
-            HStack(spacing: 4) {
-                Text(C.noAccount).foregroundStyle(BrandColors.dim)
-                Button(C.create) { screen = .signup }.buttonStyle(.ds(.text))
-            }
-            .font(.subheadline)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 8)
+        AccountEntryWordmark(large: true)
+        DSAnswerHeadline(primary: E.loginHeadline, secondary: E.loginHeadlineDetail)
+            .padding(.top, E.headlineTop - E.sectionSpacing)
+        if model.errorMessage == nil, let notice = model.notice {
+            DSResultLine(tone: .good, text: notice)
         }
+        DSLaneGroup {
+            DSFieldLane(label: C.emailLabel, placeholder: E.emailPlaceholder, text: $email, content: .username, keyboard: .emailAddress)
+            DSFieldLane(label: C.passwordLabel, placeholder: E.passwordPlaceholder, text: $password, secure: true, content: .password) {
+                Button(E.forgotShort) { screen = .forgot }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(BrandColors.accent)
+                    .buttonStyle(.plain)
+                    .frame(minWidth: E.minTap, minHeight: E.minTap)
+                    .contentShape(Rectangle())
+                    .accessibilityLabel(C.forgotLink)
+            }
+        }
+        AccountEntryMessage(error: model.errorMessage)
+        AccountPrimaryButton(title: C.enter, isWorking: model.isWorking, disabled: email.isEmpty || password.isEmpty) {
+            Task { _ = await model.login(email: email, password: password) }
+        }
+        AccountEntryFooter(prompt: C.noAccount, link: C.create) { screen = .signup }
     }
 }

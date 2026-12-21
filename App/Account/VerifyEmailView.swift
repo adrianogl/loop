@@ -7,42 +7,44 @@ struct VerifyEmailView: View {
     @State private var state = VerifyState.checking
 
     private typealias C = AccountConstants
+    private typealias E = AccountEntryConstants
+
+    init(model: AccountModel, token: String, close: @escaping () -> Void, state: VerifyState = .checking) {
+        self.model = model
+        self.token = token
+        self.close = close
+        _state = State(initialValue: state)
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        Group {
             switch state {
             case .checking:
-                DSLoadingState(title: C.verifying)
+                TrackStateMark(state: .spinning)
+                DSAnswerHeadline(primary: E.verifying)
             case .verified:
-                badge("checkmark", tint: BrandColors.accent)
-                Text(C.verifiedTitle).font(BrandFonts.largeTitle).foregroundStyle(BrandColors.text)
-                Text(C.verifiedText).foregroundStyle(BrandColors.dim)
+                TrackStateMark(state: .done)
+                DSAnswerHeadline(primary: E.verified, secondary: E.verifiedDetail)
                 AccountPrimaryButton(title: C.continueLabel, action: close)
             case .expired:
-                badge("exclamationmark", tint: BrandColors.attention)
-                Text(C.expiredTitle).font(BrandFonts.largeTitle).foregroundStyle(BrandColors.text)
-                Text(C.expiredText).foregroundStyle(BrandColors.dim)
+                TrackStateMark(state: .pending)
+                DSAnswerHeadline(primary: E.expired, secondary: model.isSignedIn ? E.expiredDetail : C.expiredText)
                 if model.isSignedIn {
-                    AccountMessage(error: nil, notice: model.notice)
-                    Button(C.resend) { Task { await model.resendVerification() } }
-                        .buttonStyle(.ds(.secondary))
+                    AccountEntryMessage(error: nil, notice: model.notice)
+                    AccountPrimaryButton(title: C.resend, isWorking: model.isWorking) {
+                        Task { await model.resendVerification() }
+                    }
+                    Button(C.close, action: close)
+                        .buttonStyle(.ds(.text))
+                        .frame(minHeight: E.minTap)
+                } else {
+                    AccountPrimaryButton(title: C.close, action: close)
                 }
-                Button(C.close, action: close)
-                    .buttonStyle(.ds(.text))
-                    .frame(maxWidth: .infinity)
             }
         }
         .task {
             guard state == .checking else { return }
             state = await model.verifyEmail(token: token) ? .verified : .expired
         }
-    }
-
-    private func badge(_ symbol: String, tint: Color) -> some View {
-        Image(systemName: symbol)
-            .font(.system(size: 28, weight: .bold))
-            .foregroundStyle(tint)
-            .frame(width: 64, height: 64)
-            .background(tint.opacity(0.14), in: Circle())
     }
 }

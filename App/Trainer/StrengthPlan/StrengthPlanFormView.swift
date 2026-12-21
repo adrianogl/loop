@@ -122,12 +122,7 @@ struct StrengthPlanFormContent: View {
                     .frame(maxWidth: .infinity)
             }
         }
-        .alert(T.endConfirmTitle, isPresented: $confirmingEnd) {
-            Button(T.endKeep, role: .cancel) {}
-            Button(T.endConfirm, role: .destructive, action: onEnd)
-        } message: {
-            Text(T.endConfirmBody)
-        }
+        .dsConfirmation(isPresented: $confirmingEnd, content: T.endConfirmation, onConfirm: onEnd)
     }
 
     private var objectiveGroup: some View {

@@ -37,6 +37,16 @@ struct IntroTrackLanes: Equatable {
         runnerDiameter = word.runnerDiameter
     }
 
+    init(oval: CGRect) {
+        let line = oval.width * DSTrackOvalConstants.lineRatio
+        let laneInset = oval.width * DSTrackOvalConstants.laneInsetRatio
+        outer = oval.insetBy(dx: line / 2, dy: line / 2)
+        inner = oval.insetBy(dx: laneInset, dy: laneInset)
+        outerLineWidth = line
+        innerLineWidth = DSTrackOvalConstants.laneLine
+        runnerDiameter = line
+    }
+
     static func interpolate(_ from: IntroTrackLanes, _ to: IntroTrackLanes, _ progress: Double) -> IntroTrackLanes {
         let amount = CGFloat(progress)
         var lanes = from

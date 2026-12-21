@@ -1,0 +1,60 @@
+import CoreGraphics
+
+enum AccountEntryConstants {
+    static let wordmarkLarge: CGFloat = 46
+    static let wordmarkSmall: CGFloat = 26
+    static let headlineTop: CGFloat = 22
+    static let largeMarkTop: CGFloat = 36
+    static let smallMarkTop: CGFloat = 8
+    static let sectionSpacing: CGFloat = 16
+    static let sheetTop: CGFloat = 20
+    static let minTap: CGFloat = 44
+    static let topBarHeight: CGFloat = 44
+    static let horizontalPadding: CGFloat = 20
+    static let bottomPadding: CGFloat = 32
+    static let signupSteps = 2
+
+    static let loginHeadline = "Bom te ver."
+    static let loginHeadlineDetail = "Entre para ver o seu dia."
+    static let emailPlaceholder = "seu e-mail"
+    static let passwordPlaceholder = "sua senha"
+    static let forgotShort = "Esqueci"
+    static let signupHeadline = "Cadastro por convite."
+    static let signupHeadlineDetail = "Use o e-mail que recebeu."
+    static let namePlaceholder = "como quer ser chamado"
+    static let inviteEmailPlaceholder = "e-mail do convite"
+    static let legacyLane = "Provas deste aparelho"
+    static let legacyValue = "entram na conta"
+    static let passwordHeadline = "Escolha uma senha."
+    static let passwordHeadlineDetail = "Mínimo de 10 caracteres."
+    static let newPasswordPlaceholder = "nova senha"
+    static let repeatPlaceholder = "repita a senha"
+    static let minimumPlaceholder = "mínimo de 10 caracteres"
+    static let confirmShort = "Confirmar"
+    static let continueLabel = "Continuar"
+    static let stepFormat = "%d de %d"
+    static let back = "Voltar"
+    static let backSymbol = "chevron.left"
+    static let forgotHeadline = "Esqueceu a senha?"
+    static let forgotHeadlineDetail = "O link chega no e-mail e vale 30 minutos."
+    static let remembered = "Lembrou?"
+    static let sentHeadline = "Confira seu e-mail."
+    static let sentHeadlineDetail = "Se o e-mail tiver conta confirmada, o link chega em seguida."
+    static let inviteFromFormat = "%@ te convidou."
+    static let inviteFallback = "Você recebeu um convite."
+    static let inviteHeadlineDetail = "Escolha uma senha para entrar."
+    static let inviteValidUntil = "Convite vale até"
+    static let inviteEmailValue = "o do convite · fixo"
+    static let inviteLoading = "Abrindo o convite."
+    static let inviteExpired = "Convite vencido."
+    static let inviteExpiredDetail = "Peça um novo a quem convidou."
+    static let inviteSignedIn = "Você já tem conta."
+    static let verifying = "Confirmando o e-mail."
+    static let verified = "E-mail confirmado."
+    static let verifiedDetail = "Agora dá para recuperar a senha por ele."
+    static let expired = "Link expirado."
+    static let expiredDetail = "O link vale por 24 horas. Mande outro."
+    static let resetHeadline = "Escolha a nova senha."
+    static let resetHeadlineDetail = "O link vale por 30 minutos."
+    static let changedMind = "Mudou de ideia?"
+}

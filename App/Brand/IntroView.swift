@@ -23,7 +23,8 @@ struct IntroView: View {
                     time: start.map { context.date.timeIntervalSince($0) } ?? 0,
                     timeline: timeline,
                     geometry: IntroGeometry(size: proxy.size),
-                    landing: hasLanding == false ? nil : landing(in: proxy)
+                    landing: hasLanding == false ? nil : local(IntroLanding.shared.wordmarkFrame, in: proxy),
+                    oval: hasLanding == false ? nil : local(IntroLanding.shared.ovalFrame, in: proxy)
                 )
             }
         }
@@ -43,12 +44,14 @@ struct IntroView: View {
     }
 
     private var landingIsVisible: Bool {
-        guard let frame = IntroLanding.shared.wordmarkFrame, !frame.isEmpty else { return false }
-        return bounds.intersects(frame)
+        [IntroLanding.shared.ovalFrame, IntroLanding.shared.wordmarkFrame].contains { frame in
+            guard let frame, !frame.isEmpty else { return false }
+            return bounds.intersects(frame)
+        }
     }
 
-    private func landing(in proxy: GeometryProxy) -> CGRect? {
-        guard let frame = IntroLanding.shared.wordmarkFrame, !frame.isEmpty else { return nil }
+    private func local(_ target: CGRect?, in proxy: GeometryProxy) -> CGRect? {
+        guard let frame = target, !frame.isEmpty else { return nil }
         let area = proxy.frame(in: .global)
         guard area.intersects(frame) else { return nil }
         return frame.offsetBy(dx: -area.minX, dy: -area.minY)
@@ -89,6 +92,7 @@ struct IntroFrame: View {
     let timeline: IntroTimeline
     let geometry: IntroGeometry
     let landing: CGRect?
+    var oval: CGRect?
 
     private typealias C = IntroConstants
 
@@ -97,7 +101,7 @@ struct IntroFrame: View {
         ZStack {
             BrandColors.background.opacity(1 - reveal)
             Canvas { context, _ in draw(in: &context) }
-                .opacity(landing == nil ? 1 - reveal : 1)
+                .opacity(landing != nil && oval == nil ? 1 : 1 - reveal)
         }
     }
 
@@ -112,10 +116,11 @@ struct IntroFrame: View {
             leadWidth: leadSize.width, trailWidth: trailSize.width,
             textHeight: max(leadSize.height, trailSize.height), baseline: lead.firstBaseline(in: leadSize)
         ))
-        if let landing {
-            context.concatenate(IntroGeometry.flight(from: word.frame, to: landing, progress: timeline.fly(time)))
+        let fly = timeline.fly(time)
+        if let landing, oval == nil {
+            context.concatenate(IntroGeometry.flight(from: word.frame, to: landing, progress: fly))
         }
-        let letters = timeline.letters(time)
+        let letters = timeline.letters(time) * (oval == nil ? 1 : 1 - fly)
         if letters > 0 {
             let slide = C.letterSlide * CGFloat(1 - letters)
             var text = context
@@ -123,7 +128,10 @@ struct IntroFrame: View {
             text.draw(lead, in: CGRect(origin: word.leadOrigin.applying(CGAffineTransform(translationX: slide, y: 0)), size: leadSize))
             text.draw(trail, in: CGRect(origin: word.trailOrigin.applying(CGAffineTransform(translationX: -slide, y: 0)), size: trailSize))
         }
-        let lanes = IntroTrackLanes.interpolate(IntroTrackLanes(geometry: geometry), IntroTrackLanes(word: word.lanes), timeline.shrink(time))
+        var lanes = IntroTrackLanes.interpolate(IntroTrackLanes(geometry: geometry), IntroTrackLanes(word: word.lanes), timeline.shrink(time))
+        if let oval {
+            lanes = IntroTrackLanes.interpolate(lanes, IntroTrackLanes(oval: oval), fly)
+        }
         IntroTrack.draw(in: &context, lanes: lanes, lap: timeline.lap(time), runner: timeline.runner(time))
     }
 }
