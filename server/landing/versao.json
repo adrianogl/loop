@@ -1,11 +1,25 @@
 {
-  "versao": "1.118.0",
-  "build": 184,
-  "versao_app": "1.118.0",
+  "versao": "1.119.0",
+  "build": 185,
+  "versao_app": "1.119.0",
   "notas": [
-    "Tira o brilho do ícone e o tema lilás"
+    "Dá cor às zonas de FC e ao tipo de atividade"
   ],
   "historico": [
+    {
+      "versao": "1.119.0",
+      "notas": [
+        "Dá cor às zonas de FC e ao tipo de atividade"
+      ],
+      "novidades": [
+        {
+          "titulo": "Zonas e atividades com cor",
+          "detalhe": "As zonas de FC passam a ter uma cor cada, da Z1 azul à Z5 vermelha listrada, no Hoje, no Plano, no detalhe do treino, na Evolução e no compartilhar. Corrida fica em azul e força em lilás na semana e no mapa de dias, e a nota em Feitos ganha a cor da faixa.",
+          "onde": "evolucao"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.118.0",
       "notas": [
@@ -159,27 +173,13 @@
         }
       ],
       "data": "2026-12-20"
-    },
-    {
-      "versao": "1.110.0",
-      "notas": [
-        "Título grande nativo, cards neutros e háptico nas ações do plano"
-      ],
-      "novidades": [
-        {
-          "titulo": "Visual mais limpo e retorno tátil",
-          "detalhe": "As telas ganharam o título grande do iOS, textos sem caixa alta e cards mais neutros. Ao enviar, reorganizar ou adiar treinos, o iPhone vibra para confirmar ou avisar de erro.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-20"
     }
   ],
   "novidades": [
     {
-      "titulo": "Ícone sem brilho",
-      "detalhe": "O ícone e a logo ficam com o fundo chapado, sem o brilho verde. A cor de destaque lilás saiu; o app usa só o verde da pista.",
-      "onde": "mais"
+      "titulo": "Zonas e atividades com cor",
+      "detalhe": "As zonas de FC passam a ter uma cor cada, da Z1 azul à Z5 vermelha listrada, no Hoje, no Plano, no detalhe do treino, na Evolução e no compartilhar. Corrida fica em azul e força em lilás na semana e no mapa de dias, e a nota em Feitos ganha a cor da faixa.",
+      "onde": "evolucao"
     }
   ],
   "loop": {
