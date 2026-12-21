@@ -1,13 +1,25 @@
 {
-  "versao": "1.117.0",
-  "build": 183,
-  "versao_app": "1.117.0",
+  "versao": "1.118.0",
+  "build": 184,
+  "versao_app": "1.118.0",
   "notas": [
-    "Perfil Você com foto e aba Plano no lugar de Treinos",
-    "Melhora o contraste do tema claro e tira o \"=\" dos estados neutros",
-    "Tira o HTML dos nomes de exercício vindos do MFIT"
+    "Tira o brilho do ícone e o tema lilás"
   ],
   "historico": [
+    {
+      "versao": "1.118.0",
+      "notas": [
+        "Tira o brilho do ícone e o tema lilás"
+      ],
+      "novidades": [
+        {
+          "titulo": "Ícone sem brilho",
+          "detalhe": "O ícone e a logo ficam com o fundo chapado, sem o brilho verde. A cor de destaque lilás saiu; o app usa só o verde da pista.",
+          "onde": "mais"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.117.0",
       "notas": [
@@ -161,35 +173,13 @@
         }
       ],
       "data": "2026-12-20"
-    },
-    {
-      "versao": "1.109.1",
-      "notas": [
-        "Busca o plano do servidor antes de refazer ao abrir"
-      ],
-      "novidades": [
-        {
-          "titulo": "Edições do plano não se perdem entre aparelhos",
-          "detalhe": "Ao abrir, o app busca o plano do servidor antes de refazer qualquer coisa. Um aparelho parado há dias não desfaz mais o que você mudou no outro, como um longão adiado.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-20"
     }
   ],
   "novidades": [
     {
-      "titulo": "Seu perfil com foto",
-      "detalhe": "A última aba agora é Você, com a sua foto ou as iniciais. Os ajustes de corrida, força e percursos ficam no menu ⋯ do Plano.",
+      "titulo": "Ícone sem brilho",
+      "detalhe": "O ícone e a logo ficam com o fundo chapado, sem o brilho verde. A cor de destaque lilás saiu; o app usa só o verde da pista.",
       "onde": "mais"
-    },
-    {
-      "titulo": "Melhora o contraste do tema claro e tira o \"=\" dos estados neutros"
-    },
-    {
-      "titulo": "Nomes de exercício sem código",
-      "detalhe": "Nas cargas da força, exercícios combinados do MFIT aparecem como \"Prancha Copenhagen + Oblíquo\", sem o <br/> no nome.",
-      "onde": "treinador/forca"
     }
   ],
   "loop": {
