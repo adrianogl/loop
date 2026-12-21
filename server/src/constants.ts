@@ -197,6 +197,13 @@ export const STRAVA_RUNS_MAX_PAGES = 10
 export const STRAVA_RUNS_DEFAULT_DAYS = 365
 export const STRAVA_RUNS_MAX_DAYS = 400
 export const STRAVA_GARMIN_MARK = 'garmin'
+export const STRAVA_ROUTE_HOSTS = ['strava.com', 'www.strava.com'] as const
+export const STRAVA_SHORT_LINK_HOSTS = ['strava.app.link'] as const
+export const STRAVA_ROUTE_ID_PATTERN = /routes(?:\/|%2F)(\d{1,20})/i
+export const STRAVA_ROUTE_ID_ONLY = /^\d{1,20}$/
+export const STRAVA_SHORT_LINK_MAX_HOPS = 3
+export const STRAVA_SHORT_LINK_MAX_BYTES = 200_000
+export const STRAVA_GPX_CONTENT_TYPE = 'application/gpx+xml'
 export const STRAVA_STREAM_KEYS = ['time', 'distance', 'latlng', 'altitude', 'heartrate', 'cadence', 'velocity_smooth'] as const
 
 export const WATCH_RUN_QUERY = 'run'

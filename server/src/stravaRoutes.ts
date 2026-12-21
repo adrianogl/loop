@@ -3,6 +3,7 @@ import { dataKeyFromEnv } from './cipher.js'
 import {
   STRAVA_APP_REDIRECT,
   STRAVA_FORMAT,
+  STRAVA_GPX_CONTENT_TYPE,
   STRAVA_MAX_TEXT_LENGTH,
   STRAVA_REQUIRED_SCOPES,
   STRAVA_ROUTE,
@@ -33,6 +34,7 @@ import {
   listRuns, runStreams,
 } from './strava.js'
 import { StravaError } from './stravaError.js'
+import { resolveRouteId, routeGpx } from './stravaRouteGpx.js'
 import type { StravaDescribeStatus, StravaEnv } from './types.js'
 
 export function stravaEnvFromProcess(): StravaEnv {
@@ -266,5 +268,23 @@ export function stravaRunStreamsRoute(request: Request, sql: Sql, env: StravaEnv
       return failure(409, 'strava_not_connected')
     }
     return json(200, { streams: await runStreams(ready.fetcher, link.accessToken, id) })
+  })
+}
+
+export function stravaRouteGpxRoute(request: Request, sql: Sql, env: StravaEnv = stravaEnvFromProcess()): Promise<Response> {
+  return withStrava(request, sql, env, 'route-gpx', async (accountId, ready) => {
+    const link = await freshLink(sql, ready, accountId)
+    if (link === undefined) {
+      return failure(409, 'strava_not_connected')
+    }
+    const routeId = await resolveRouteId(ready.fetcher, new URL(request.url).searchParams.get('link') ?? '')
+    if (routeId === undefined) {
+      return failure(400, 'invalid_route_link')
+    }
+    const gpx = await routeGpx(ready.fetcher, link.accessToken, routeId)
+    if (gpx === undefined) {
+      return failure(404, 'strava_route_unavailable')
+    }
+    return new Response(gpx, { status: 200, headers: { 'content-type': STRAVA_GPX_CONTENT_TYPE, 'cache-control': 'no-store' } })
   })
 }

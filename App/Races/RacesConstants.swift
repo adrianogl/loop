@@ -158,6 +158,8 @@ enum RacesConstants {
     static let maxPaceSeconds = 600
     static let climbLabel = "subida"
     static let altitudeChartHeight: Double = 50
+    static let altitudeChartSamples = 200
+    static let altitudeChartFloor: Double = 5
 
     static let blockTitle = "Bloco semana a semana"
     static let blockLegend = "sólido: feito · tracejado: projeção pela média das últimas 4 semanas"
@@ -239,6 +241,22 @@ enum RacesConstants {
     static let priorityOptions = RacePriority.allCases.map { DSSegmentOption(value: $0, title: $0.rawValue) }
     static let gpxImport = "Importar GPX"
     static let courseImport = "Importar percurso do Garmin"
+    static let stravaRouteImport = "Importar percurso do Strava"
+    static let stravaRouteTitle = "Percurso do Strava"
+    static let stravaRouteField = "Link da rota"
+    static let stravaRoutePlaceholder = "strava.com/routes/…"
+    static let stravaRouteHint = "No Strava: rota › Compartilhar › Copiar link. Vale o link do site e o curto do app (strava.app.link)."
+    static let stravaRouteUse = "Usar este percurso"
+    static let stravaRouteUnnamed = "Rota do Strava"
+    static let stravaRouteKm = "km"
+    static let stravaRouteGain = "m de subida"
+    static let stravaRoutePoints = "pontos"
+    static let stravaRouteGainFormat = "+%d"
+    static let stravaRouteInvalid = "Esse link não é de uma rota do Strava."
+    static let stravaRouteUnavailable = "Rota privada ou removida. Peça para quem criou deixar pública, ou exporte o GPX e use “Importar GPX”."
+    static let stravaRouteExpired = "A sessão do Strava expirou. Conecte de novo em Você › Strava."
+    static let stravaRouteFailed = "Não carregou a rota. Tente de novo em instantes."
+    static let stravaRouteDebounce: Duration = .milliseconds(400)
     static let courseTitle = "Percursos do Garmin"
     static let courseEmpty = "Nenhum percurso no Garmin Connect. Crie um em Treinos e planejamento > Percursos."
     static let courseFailed = "Não carregou os percursos. Confira a conta Garmin em Mais › Garmin."

@@ -30,3 +30,18 @@ import Testing
         try gpxProfile(Data(xml.utf8))
     }
 }
+
+@Test func gpxNameReadsTheFirstNonEmptyName() {
+    let xml = """
+    <gpx><metadata><name> </name></metadata><trk><name>Meia da cidade</name><trkseg>
+    <trkpt lat="0.0" lon="0.0"><ele>10</ele></trkpt>
+    </trkseg></trk></gpx>
+    """
+    #expect(gpxName(Data(xml.utf8)) == "Meia da cidade")
+    #expect(gpxName(Data("<gpx></gpx>".utf8)) == nil)
+}
+
+@Test func elevationGainSumsOnlyTheClimbs() {
+    let profile: [(distance: Double, altitude: Double)] = [(0, 10), (100, 15), (200, 12), (300, 20)]
+    #expect(elevationGain(profile) == 13)
+}

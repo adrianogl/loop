@@ -59,22 +59,7 @@ struct PaceStrategyCard: View {
     }
 
     private var altitude: some View {
-        let points = model.profile ?? []
-        let step = max(1, points.count / 200)
-        let sampled = stride(from: 0, to: points.count, by: step).map { points[$0] }
-        let low = (sampled.map(\.altitude).min() ?? 0) - 5
-        return Chart {
-            ForEach(Array(sampled.enumerated()), id: \.offset) { _, point in
-                AreaMark(x: .value("Distância", point.distance), yStart: .value("Base", low), yEnd: .value("Altitude", point.altitude))
-                    .foregroundStyle(BrandColors.track)
-                LineMark(x: .value("Distância", point.distance), y: .value("Altitude", point.altitude))
-                    .foregroundStyle(BrandColors.dim)
-            }
-        }
-        .chartYScale(domain: .automatic(includesZero: false))
-        .chartXAxis(.hidden)
-        .chartYAxis(.hidden)
-        .frame(height: RacesConstants.altitudeChartHeight)
+        RaceAltitudeChart(points: model.profile ?? [])
     }
 
     private var paceBars: some View {

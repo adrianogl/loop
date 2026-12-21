@@ -63,6 +63,15 @@ public struct StravaClient: Sendable {
         return streams
     }
 
+    public func routeGPX(link: String) async throws -> Data {
+        let encoded = link.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        let data = try await send("GET", "api/v1/strava/route-gpx", query: "link=\(encoded)")
+        if (try? JSONDecoder().decode(StravaDescribeBody.self, from: data))?.status == StravaRunMatchingConstants.retryLater {
+            throw StravaLinkError.retryLater
+        }
+        return data
+    }
+
     private func status(from data: Data) throws -> StravaStatus {
         let body = try JSONDecoder().decode(StravaStatusBody.self, from: data)
         return StravaStatus(connected: body.connected, athleteName: body.athleteName ?? "", format: body.format ?? "B", enabled: body.enabled ?? false)
@@ -92,6 +101,8 @@ public struct StravaClient: Sendable {
         case "strava_not_connected": return .notConnected
         case "strava_session_expired": return .sessionExpired
         case "strava_unavailable", "storage_unavailable": return .unavailable
+        case "invalid_route_link": return .invalidRouteLink
+        case "strava_route_unavailable": return .routeUnavailable
         default: return status == 401 ? .unauthorized : .server(status: status)
         }
     }
