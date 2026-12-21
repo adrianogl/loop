@@ -38,7 +38,7 @@ struct DSFieldLane<Trailing: View>: View {
         } else {
             TextField(label, text: $text, prompt: prompt)
                 .keyboardType(keyboard)
-                .textInputAutocapitalization(keyboard == .emailAddress ? .never : .words)
+                .textInputAutocapitalization(keyboard == .emailAddress || keyboard == .URL ? .never : .words)
                 .autocorrectionDisabled()
         }
     }

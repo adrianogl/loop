@@ -12,6 +12,7 @@ struct RaceEditorSheet: View {
     @State private var model: RaceEditorModel?
     @State private var importsGPX = false
     @State private var picksCourse = false
+    @State private var picksStravaRoute = false
     @State private var confirmsDelete = false
     @State private var saveError: String?
 
@@ -102,6 +103,9 @@ struct RaceEditorSheet: View {
                     if app.garminAccount.isSignedIn {
                         DSLaneAction(title: RacesConstants.courseImport) { picksCourse = true }
                     }
+                    if app.strava.isConnected {
+                        DSLaneAction(title: RacesConstants.stravaRouteImport) { picksStravaRoute = true }
+                    }
                     DSLaneAction(title: model.gpxData == nil ? RacesConstants.gpxImport : RacesConstants.gpxReplace, detail: model.gpxSummary) { importsGPX = true }
                     if model.gpxSummary != nil {
                         DSLaneAction(title: RacesConstants.gpxRemove, role: .destructive) { model.removeGPX() }
@@ -134,6 +138,9 @@ struct RaceEditorSheet: View {
         }
         .sheet(isPresented: $picksCourse) {
             CoursePickerSheet(client: app.garminAccount.client) { data in model.importGPX(data: data) }
+        }
+        .sheet(isPresented: $picksStravaRoute) {
+            StravaRouteSheet(client: app.strava.link?()) { data in Task { await model.importCourse(data: data) } }
         }
         .dsConfirmation(isPresented: $confirmsDelete, content: RacesConstants.deleteConfirmation) {
             try? model.delete()

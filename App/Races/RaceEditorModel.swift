@@ -105,10 +105,13 @@ import WorkoutAnalysis
         }
         priority = .c
         guard let id = event.courseId, let client, let data = try? await GarminCourses.gpx(client: client, id: id) else { return }
+        await importCourse(data: data)
+    }
+
+    func importCourse(data: Data) async {
         setGPX(data)
-        if city.isEmpty, let start = gpxStart(data), let found = await Self.cityName(lat: start.lat, lon: start.lon) {
-            city = found
-        }
+        guard gpxData != nil, city.isEmpty, let start = gpxStart(data), let found = await Self.cityName(lat: start.lat, lon: start.lon) else { return }
+        city = found
     }
 
     private static func cityName(lat: Double, lon: Double) async -> String? {

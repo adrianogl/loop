@@ -56,4 +56,22 @@ import Testing
         #expect(StravaClient.error(status: 409, body: Data(#"{"error":"strava_session_expired"}"#.utf8)) == .sessionExpired)
         #expect(StravaClient.error(status: 401, body: Data()) == .unauthorized)
     }
+
+    @Test func routeGPXSendsTheEncodedLinkAndReturnsTheFile() async throws {
+        let gpx = "<gpx><rte><name>Rota</name></rte></gpx>"
+        let transport = ScriptedTransport([.json(200, gpx), .json(200, #"{"status":"retry_later"}"#)])
+        let link = "https://www.strava.com/routes/3564996948083718362?utm_medium=web&x=1"
+
+        let data = try await client(transport).routeGPX(link: link)
+        await #expect(throws: StravaLinkError.retryLater) { try await client(transport).routeGPX(link: link) }
+
+        #expect(String(decoding: data, as: UTF8.self) == gpx)
+        let query = URLComponents(url: try #require(transport.requests.first?.url), resolvingAgainstBaseURL: false)?.queryItems
+        #expect(query?.first { $0.name == "link" }?.value == link)
+    }
+
+    @Test func routeErrorsMapToLinkErrors() {
+        #expect(StravaClient.error(status: 400, body: Data(#"{"error":"invalid_route_link"}"#.utf8)) == .invalidRouteLink)
+        #expect(StravaClient.error(status: 404, body: Data(#"{"error":"strava_route_unavailable"}"#.utf8)) == .routeUnavailable)
+    }
 }

@@ -19,6 +19,21 @@ enum StrategyState: Equatable, Sendable {
     case noTarget
 }
 
+struct StravaRoutePreview: Equatable {
+    let data: Data
+    let name: String
+    let meters: Double
+    let elevationGain: Double
+    let profile: [GPXPoint]
+}
+
+enum StravaRouteState: Equatable {
+    case idle
+    case loading
+    case ready(StravaRoutePreview)
+    case failed(String)
+}
+
 enum RaceDistanceOption: String, CaseIterable, Identifiable {
     case five, ten, half, full, other
 

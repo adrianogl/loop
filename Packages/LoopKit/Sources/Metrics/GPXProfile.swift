@@ -91,3 +91,42 @@ public func gpxStart(_ data: Data) -> Coordinate? {
     guard parser.parse(), let first = delegate.points.first else { return nil }
     return Coordinate(lat: first.latitude, lon: first.longitude)
 }
+
+private final class GPXNameDelegate: NSObject, XMLParserDelegate {
+    var name: String?
+    private var inside = false
+    private var text = ""
+
+    func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName: String?, attributes: [String: String]) {
+        if elementName == "name" {
+            inside = true
+            text = ""
+        }
+    }
+
+    func parser(_ parser: XMLParser, foundCharacters string: String) {
+        if inside { text += string }
+    }
+
+    func parser(_ parser: XMLParser, didEndElement elementName: String, namespaceURI: String?, qualifiedName: String?) {
+        guard elementName == "name" else { return }
+        inside = false
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty {
+            name = trimmed
+            parser.abortParsing()
+        }
+    }
+}
+
+public func gpxName(_ data: Data) -> String? {
+    let delegate = GPXNameDelegate()
+    let parser = XMLParser(data: data)
+    parser.delegate = delegate
+    parser.parse()
+    return delegate.name
+}
+
+public func elevationGain(_ profile: [(distance: Double, altitude: Double)]) -> Double {
+    zip(profile, profile.dropFirst()).reduce(0) { total, pair in total + max(0, pair.1.altitude - pair.0.altitude) }
+}

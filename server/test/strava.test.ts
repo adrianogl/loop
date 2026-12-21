@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { open } from '../src/cipher.js'
 import type { Sql } from '../src/db.js'
 import { signState } from '../src/strava.js'
-import { stravaCallbackRoute, stravaConnectRoute, stravaDescribeRoute, stravaRunsRoute, stravaRunStreamsRoute, stravaStatusRoute } from '../src/stravaRoutes.js'
+import { stravaCallbackRoute, stravaConnectRoute, stravaDescribeRoute, stravaRouteGpxRoute, stravaRunsRoute, stravaRunStreamsRoute, stravaStatusRoute } from '../src/stravaRoutes.js'
 import { createAccountRoute } from '../src/routes.js'
 import { accountIdFromAuthorization } from '../src/auth.js'
 import type { StravaEnv } from '../src/types.js'
@@ -50,6 +50,18 @@ function stravaFake(): { fake: Fake; fetcher: typeof fetch } {
         expires_at: fake.tokenExpiresAt,
         athlete: { id: 4242, firstname: 'Adriano', lastname: 'G' },
       })
+    }
+    if (url.includes('/export_gpx')) {
+      return new Response('<gpx><rte><name>Rota</name></rte></gpx>', { status: 200 })
+    }
+    if (url.startsWith('https://strava.app.link/redirect')) {
+      return new Response(null, { status: 302, headers: { location: 'https://strava.app.link/second' } })
+    }
+    if (url.startsWith('https://strava.app.link/second')) {
+      return new Response(null, { status: 302, headers: { location: 'https://www.strava.com/routes/3564996948083718362?share=1' } })
+    }
+    if (url.startsWith('https://strava.app.link/page')) {
+      return new Response('<meta content="strava://routes/3564996948083718362">', { status: 200 })
     }
     if (url.endsWith('/oauth/deauthorize')) {
       return Response.json({})
@@ -398,5 +410,75 @@ describe('séries da corrida do Strava', () => {
     await connect(fetcher)
 
     expect((await streams(fetcher, '?id=abc')).status).toBe(400)
+  })
+})
+
+describe('GPX de rota do Strava', () => {
+  const routeId = '3564996948083718362'
+  const webLink = `https://www.strava.com/routes/${routeId}?utm_medium=web_embed&utm_source=route_embed&strava_deeplink_url=strava%3A%2F%2Froutes%2F${routeId}&_branch_match_id=1`
+
+  function routeGpx(fetcher: typeof fetch, link: string): Promise<Response> {
+    return stravaRouteGpxRoute(makeRequest('GET', `/api/v1/strava/route-gpx?link=${encodeURIComponent(link)}`, { token }), sql, env(fetcher))
+  }
+
+  it('baixa o GPX pelo link do site, sem perder precisão no id', async () => {
+    const { fake, fetcher } = stravaFake()
+    await connect(fetcher)
+
+    const response = await routeGpx(fetcher, webLink)
+    const call = fake.calls.find((item) => item.url.includes('/export_gpx'))
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toBe('application/gpx+xml')
+    expect(await response.text()).toContain('<name>Rota</name>')
+    expect(call?.url).toBe(`https://www.strava.com/api/v3/routes/${routeId}/export_gpx`)
+  })
+
+  it('aceita id puro, link do app e link sem esquema', async () => {
+    const { fake, fetcher } = stravaFake()
+    await connect(fetcher)
+
+    for (const link of [routeId, `strava://routes/${routeId}`, `strava.com/routes/${routeId}`]) {
+      expect((await routeGpx(fetcher, link)).status).toBe(200)
+    }
+    expect(fake.calls.filter((item) => item.url.includes('/export_gpx')).every((item) => item.url.includes(`/routes/${routeId}/`))).toBe(true)
+  })
+
+  it('segue o link curto pelos redirects e pela página', async () => {
+    const { fetcher } = stravaFake()
+    await connect(fetcher)
+
+    expect((await routeGpx(fetcher, 'https://strava.app.link/redirect')).status).toBe(200)
+    expect((await routeGpx(fetcher, 'https://strava.app.link/page')).status).toBe(200)
+  })
+
+  it('recusa link que não é de rota e não busca fora do Strava', async () => {
+    const { fake, fetcher } = stravaFake()
+    await connect(fetcher)
+    const before = fake.calls.length
+
+    for (const link of ['https://www.strava.com/activities/123', 'https://exemplo.com/routes/123', 'texto qualquer', '']) {
+      const response = await routeGpx(fetcher, link)
+      expect(response.status).toBe(400)
+      expect(await response.json()).toEqual({ error: 'invalid_route_link' })
+    }
+    expect(fake.calls.length).toBe(before)
+  })
+
+  it('separa rota privada, sessão expirada e conta sem Strava', async () => {
+    const { fake, fetcher } = stravaFake()
+    const notConnected = await routeGpx(fetcher, routeId)
+    await connect(fetcher)
+    fake.status[`GET /api/v3/routes/${routeId}/export_gpx`] = 404
+    const missing = await routeGpx(fetcher, routeId)
+    fake.status[`GET /api/v3/routes/${routeId}/export_gpx`] = 403
+    const privateRoute = await routeGpx(fetcher, routeId)
+    fake.status[`GET /api/v3/routes/${routeId}/export_gpx`] = 401
+    const expired = await routeGpx(fetcher, routeId)
+
+    expect(notConnected.status).toBe(409)
+    expect(await missing.json()).toEqual({ error: 'strava_route_unavailable' })
+    expect(privateRoute.status).toBe(404)
+    expect(await expired.json()).toEqual({ error: 'strava_session_expired' })
   })
 })

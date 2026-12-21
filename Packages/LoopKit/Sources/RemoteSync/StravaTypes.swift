@@ -48,6 +48,8 @@ public enum StravaLinkError: Error, Equatable {
     case unavailable
     case unauthorized
     case retryLater
+    case invalidRouteLink
+    case routeUnavailable
     case server(status: Int)
 }
 
