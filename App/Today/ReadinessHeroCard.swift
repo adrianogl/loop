@@ -89,6 +89,7 @@ struct ReadinessHeroCard: View {
         if let breakdown = model.summary.readiness {
             HStack(alignment: .center, spacing: DSSpacing.s4) {
                 DSTrackOval(state: .preview(breakdown.score), width: ovalWidth)
+                    .introLandingOval()
                 VStack(alignment: .leading, spacing: DSSpacing.tight) {
                     DSTrackOvalPreviewBadge()
                     Text(ReadinessStageText.previewTitle(model.readinessPending))
@@ -136,7 +137,7 @@ struct ReadinessHeroCard: View {
 
     private func heading(oval: DSTrackOval, title: String, titleColor: Color = BrandColors.text, note: String) -> some View {
         HStack(alignment: .center, spacing: DSSpacing.s4) {
-            oval
+            oval.introLandingOval()
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(title)
                     .font(.headline)

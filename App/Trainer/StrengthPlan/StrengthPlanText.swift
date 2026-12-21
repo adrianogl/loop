@@ -24,10 +24,23 @@ enum StrengthPlanText {
     static let nextPlan = "Montar próximo plano"
     static let repeatPlan = "Repetir o mesmo plano"
     static let endPlan = "Encerrar plano"
-    static let endConfirmTitle = "Encerrar o plano agora?"
-    static let endConfirmBody = "Os dias dele deixam de gerar treino. O MFIT continua igual."
+    static let endConfirmTitle = "Encerrar o plano de força agora?"
+    static let endDaysLabel = "Dias do plano"
+    static let endDaysValue = "deixam de gerar treino"
+    static let endMFITLabel = "MFIT"
+    static let endMFITValue = "continua igual"
     static let endConfirm = "Encerrar"
     static let endKeep = "Voltar"
+    static let endConfirmation = DSConfirmContent(
+        title: endConfirmTitle,
+        groups: [DSConfirmGroup(rows: [
+            DSConfirmRow(label: endDaysLabel, value: endDaysValue, tone: .attention),
+            DSConfirmRow(label: endMFITLabel, value: endMFITValue),
+        ])],
+        confirmTitle: endConfirm,
+        keepTitle: endKeep,
+        style: .neutral
+    )
     static let adjust = "Ajustar"
     static let ok = "Ok"
     static let mfitLabel = "MFIT"

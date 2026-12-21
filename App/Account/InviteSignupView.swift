@@ -13,21 +13,32 @@ struct InviteSignupView: View {
     @State private var localError: String?
 
     private typealias C = AccountConstants
+    private typealias E = AccountEntryConstants
+
+    init(model: AccountModel, token: String, close: @escaping () -> Void, preview: InvitePreview? = nil, loaded: Bool = false) {
+        self.model = model
+        self.token = token
+        self.close = close
+        _preview = State(initialValue: preview)
+        _loaded = State(initialValue: loaded)
+        _name = State(initialValue: preview?.name ?? "")
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        Group {
             if model.isSignedIn {
-                Text(C.inviteSignedInTitle).font(BrandFonts.largeTitle).foregroundStyle(BrandColors.text)
-                Text(C.inviteSignedInText).foregroundStyle(BrandColors.dim)
+                TrackStateMark(state: .done)
+                DSAnswerHeadline(primary: E.inviteSignedIn, secondary: C.inviteSignedInText)
                 AccountPrimaryButton(title: C.close, action: close)
             } else if let preview {
                 form(preview)
             } else if loaded {
-                Text(C.inviteExpiredTitle).font(BrandFonts.largeTitle).foregroundStyle(BrandColors.text)
-                Text(model.errorMessage ?? C.invalidInvite).foregroundStyle(BrandColors.dim)
-                AccountPrimaryButton(title: C.close, action: close)
+                TrackStateMark(state: .pending)
+                DSAnswerHeadline(primary: E.inviteExpired, secondary: expiredDetail)
+                Button(C.close, action: close).buttonStyle(.ds(.secondary))
             } else {
-                DSLoadingState(title: C.loadingInvite)
+                TrackStateMark(state: .spinning)
+                DSAnswerHeadline(primary: E.inviteLoading)
             }
         }
         .task {
@@ -38,35 +49,33 @@ struct InviteSignupView: View {
         }
     }
 
+    private var expiredDetail: String {
+        guard let error = model.errorMessage, error != C.invalidInvite else { return E.inviteExpiredDetail }
+        return error
+    }
+
     @ViewBuilder
     private func form(_ preview: InvitePreview) -> some View {
-        if let inviter = preview.inviterName {
-            DSChip(text: String(format: C.inviteFromFormat, inviter), tone: .accent)
-        }
-        VStack(alignment: .leading, spacing: 6) {
-            Text(C.signupTitle).font(BrandFonts.largeTitle).foregroundStyle(BrandColors.text)
-            Text(String(format: C.inviteSubtitleFormat, preview.expiresAt.formatted(.dateTime.day().month(.twoDigits))))
-                .foregroundStyle(BrandColors.dim)
-        }
-        DSTextField(label: C.nameLabel, text: $name, content: .name)
-        if let email = preview.email {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(C.emailLabel).font(.footnote).foregroundStyle(BrandColors.dim)
-                Text(email)
-                    .foregroundStyle(BrandColors.dim)
-                    .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity, minHeight: C.fieldHeight, alignment: .leading)
-                    .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
+        AccountEntryWordmark()
+        DSAnswerHeadline(primary: AccountEntryText.invite(from: preview.inviterName), secondary: E.inviteHeadlineDetail)
+        DSLaneGroup {
+            DSLane(title: E.inviteValidUntil, value: preview.expiresAt.formatted(.dateTime.day(.twoDigits).month(.twoDigits)))
+            if preview.email != nil {
+                DSLane(title: C.emailLabel) {
+                    Text(E.inviteEmailValue).font(.footnote).foregroundStyle(BrandColors.dim)
+                }
             }
+            DSFieldLane(label: C.nameLabel, placeholder: E.namePlaceholder, text: $name, content: .name)
+            DSFieldLane(label: C.passwordLabel, placeholder: E.newPasswordPlaceholder, text: $password, secure: true, content: .newPassword, isInvalid: message == C.shortPassword)
+            DSFieldLane(label: E.confirmShort, placeholder: E.repeatPlaceholder, text: $confirmation, secure: true, content: .newPassword, isInvalid: message == C.mismatch)
         }
-        DSTextField(label: C.passwordLabel, text: $password, secure: true, content: .newPassword)
-        Text(C.passwordHint).font(.caption).foregroundStyle(BrandColors.dim)
-        DSTextField(label: C.confirmLabel, text: $confirmation, secure: true, content: .newPassword)
-        AccountMessage(error: localError ?? model.errorMessage, notice: nil)
+        AccountEntryMessage(error: message)
         AccountPrimaryButton(title: C.create, isWorking: model.isWorking, disabled: name.isEmpty || password.isEmpty || preview.email == nil) {
             submit(email: preview.email ?? "")
         }
     }
+
+    private var message: String? { localError ?? model.errorMessage }
 
     private func submit(email: String) {
         localError = AccountPasswordRule.problem(password: password, confirmation: confirmation)

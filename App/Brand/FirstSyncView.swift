@@ -1,22 +1,19 @@
 import SwiftUI
 
 struct FirstSyncView: View {
+    private typealias C = FirstSyncConstants
+
     var body: some View {
-        VStack(spacing: FirstSyncConstants.spacing) {
-            BrandLoader(size: .large)
-                .padding(BrandLoaderConstants.large.ringGap)
-            Text(FirstSyncConstants.title)
-                .font(.headline)
-                .foregroundStyle(BrandColors.text)
-                .multilineTextAlignment(.center)
-            Text(FirstSyncConstants.detail)
-                .font(.footnote)
-                .foregroundStyle(BrandColors.dim)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: FirstSyncConstants.detailMaxWidth)
+        VStack(alignment: .leading, spacing: C.spacing) {
+            Text(C.status).font(.caption).foregroundStyle(BrandColors.dim)
+            DSAnswerHeadline(primary: C.title, secondary: C.detail)
+            TrackStateMark(state: .spinning)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, C.markPadding)
+            Text(C.duration).font(.footnote).foregroundStyle(BrandColors.dim)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, FirstSyncConstants.verticalPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, C.contentPadding)
         .accessibilityElement(children: .combine)
     }
 }

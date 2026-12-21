@@ -7,30 +7,31 @@ struct ForgotPasswordView: View {
     @State private var sent = false
 
     private typealias C = AccountConstants
+    private typealias E = AccountEntryConstants
+
+    init(model: AccountModel, screen: Binding<AccountScreen>, sent: Bool = false) {
+        self.model = model
+        _screen = screen
+        _sent = State(initialValue: sent)
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            if sent {
-                Image(systemName: "envelope.badge")
-                    .font(.system(size: 44))
-                    .foregroundStyle(BrandColors.accent)
-                Text(C.forgotSentTitle).font(BrandFonts.largeTitle).foregroundStyle(BrandColors.text)
-                Text(C.forgotSentText).foregroundStyle(BrandColors.dim)
-            } else {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(C.forgotTitle).font(BrandFonts.largeTitle).foregroundStyle(BrandColors.text)
-                    Text(C.forgotSubtitle).foregroundStyle(BrandColors.dim)
-                }
-                DSTextField(label: C.emailLabel, text: $email, content: .username, keyboard: .emailAddress)
-                AccountMessage(error: model.errorMessage, notice: nil)
-                AccountPrimaryButton(title: C.sendLink, isWorking: model.isWorking, disabled: email.isEmpty) {
-                    Task { sent = await model.forgotPassword(email: email) }
-                }
+        AccountEntryTopBar { screen = .login }
+        if sent {
+            TrackStateMark(state: .done, width: TrackStateMarkConstants.smallWidth)
+            DSAnswerHeadline(primary: E.sentHeadline, secondary: E.sentHeadlineDetail)
+            Button(C.backToLogin) { screen = .login }.buttonStyle(.ds(.primary))
+        } else {
+            AccountEntryWordmark()
+            DSAnswerHeadline(primary: E.forgotHeadline, secondary: E.forgotHeadlineDetail)
+            DSLaneGroup {
+                DSFieldLane(label: C.emailLabel, placeholder: E.emailPlaceholder, text: $email, content: .username, keyboard: .emailAddress)
             }
-            Button(C.backToLogin) { screen = .login }
-                .buttonStyle(.ds(.text))
-                .frame(maxWidth: .infinity)
-                .padding(.top, 8)
+            AccountEntryMessage(error: model.errorMessage)
+            AccountPrimaryButton(title: C.sendLink, isWorking: model.isWorking, disabled: email.isEmpty) {
+                Task { sent = await model.forgotPassword(email: email) }
+            }
+            AccountEntryFooter(prompt: E.remembered, link: C.backToLogin) { screen = .login }
         }
     }
 }

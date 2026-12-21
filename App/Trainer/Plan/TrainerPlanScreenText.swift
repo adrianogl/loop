@@ -59,9 +59,6 @@ enum TrainerPlanScreenText {
     static let sendDetail = "Ver o que vai para o relógio"
     static let cycleAnalysis = "Análise do ciclo"
     static let close = "Fechar"
-    static let markLight = "Marcar"
-    static let unmarkLight = "Desmarcar"
-    static let lightWeekMessage = "O plano é refeito dali em diante."
     static let selectedMark = "✓"
     static let lightLabel = "leve"
     static let doneLabel = "feita"
@@ -72,9 +69,9 @@ enum TrainerPlanScreenText {
         mode == .blocks ? "pausas curtas entre trechos" : "sem pausa, no ritmo do longão"
     }
 
-    static func lightWeekQuestion(index: Int?, marking: Bool) -> String {
-        let week = index.map(lightWeek) ?? "esta semana"
-        return marking ? "Marcar \(week) como semana leve?" : "Desmarcar \(week) como semana leve?"
+    static func lightWeekDone(index: Int?, marking: Bool) -> String {
+        let week = index.map { "Semana \($0)" } ?? "Esta semana"
+        return marking ? "\(week) leve. Plano refeito dali em diante." : "\(week) sem semana leve. Plano refeito dali em diante."
     }
 
     static func until(_ day: Day) -> String { "até \(StrengthPlanText.shortDate(day))" }

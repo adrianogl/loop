@@ -176,9 +176,10 @@ import LoopCore
         #expect(runOn.runFromTrainer)
     }
 
-    @Test func lightWeekQuestionNamesTheWeek() {
-        #expect(TrainerPlanScreenText.lightWeekQuestion(index: 6, marking: true) == "Marcar S6 como semana leve?")
-        #expect(TrainerPlanScreenText.lightWeekQuestion(index: 6, marking: false) == "Desmarcar S6 como semana leve?")
+    @Test func lightWeekUndoNamesTheWeek() {
+        #expect(TrainerPlanScreenText.lightWeekDone(index: 7, marking: true) == "Semana 7 leve. Plano refeito dali em diante.")
+        #expect(TrainerPlanScreenText.lightWeekDone(index: 7, marking: false) == "Semana 7 sem semana leve. Plano refeito dali em diante.")
+        #expect(TrainerPlanScreenText.lightWeekDone(index: nil, marking: true) == "Esta semana leve. Plano refeito dali em diante.")
     }
 
     @Test func historyCountsChangesOfThisWeekOnly() {
