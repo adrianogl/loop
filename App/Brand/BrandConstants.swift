@@ -6,8 +6,6 @@ enum BrandConstants {
     static let taglineFontSize: CGFloat = 12
     static let logoIconSize: CGFloat = 40
     static let iconCornerRatio: CGFloat = 0.26
-    static let iconGlowOpacity = 0.35
-    static let iconGlowRadius: CGFloat = 14
     static let cardCornerRadius = DSRadius.card
     static let cardPadding: CGFloat = 14
     static let screenPadding: CGFloat = 16

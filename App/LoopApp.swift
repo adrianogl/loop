@@ -6,7 +6,6 @@ struct LoopApp: App {
     @State private var session: AppSession
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppConstants.appearanceDefaultsKey) private var appearance = AppearanceOption.system.rawValue
-    @AppStorage(AccentThemeConstants.defaultsKey) private var accentTheme = AccentTheme.pista.rawValue
     @AppStorage(AppIconConstants.defaultsKey) private var iconStyle = AppIconStyle.system.rawValue
 
     init() {
@@ -25,8 +24,7 @@ struct LoopApp: App {
         WindowGroup {
             SessionRootView(session: session)
                 .preferredColorScheme(AppearanceOption(rawValue: appearance)?.colorScheme)
-                .environment(\.accentTheme, AccentTheme.stored(accentTheme))
-                .task { AppIconSwitcher.apply(AccentTheme.stored(accentTheme), style: AppIconStyle.stored(iconStyle)) }
+                .task { AppIconSwitcher.apply(AppIconStyle.stored(iconStyle)) }
                 .tint(BrandColors.accent)
         }
         .onChange(of: scenePhase, initial: true) { _, phase in

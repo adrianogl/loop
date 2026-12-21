@@ -12,7 +12,6 @@ struct MoreView: View {
     @AppStorage(WorkoutNoticeConstants.enabledKey) private var workoutNoticeEnabled = WorkoutNoticeConstants.defaultEnabled
     @AppStorage(BackgroundConstants.noticeMinimumMinutesDefaultsKey) private var noticeMinimumMinutes = BackgroundConstants.defaultMinimumMinutes
     @AppStorage(AppConstants.appearanceDefaultsKey, store: .standard) private var appearance = AppearanceOption.system.rawValue
-    @AppStorage(AccentThemeConstants.defaultsKey, store: .standard) private var accentTheme = AccentTheme.pista.rawValue
 
     private typealias T = MoreText
     private var trainer: TrainerModel { model.trainer }
@@ -116,7 +115,7 @@ struct MoreView: View {
         case .claude: model.remoteSync.mcpTokenCreatedAt == nil ? T.tokenMissing : T.tokenActive
         case .account: accountDetail ?? AccountConstants.accountTitle
         case .notice: noticeStatus
-        case .appearance: [AppearanceOption(rawValue: appearance)?.title ?? "", AccentTheme.stored(accentTheme).title].joined(separator: T.separator)
+        case .appearance: AppearanceOption(rawValue: appearance)?.title ?? ""
         case .week: WeekStartText.option(model.week.start)
         case .about: MoreStatus.about(version: model.appUpdate.summary.installed, build: AppBuildInfo().build)
         }

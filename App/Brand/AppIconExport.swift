@@ -5,9 +5,9 @@ import UniformTypeIdentifiers
 
 @MainActor
 enum AppIconExport {
-    static func png(theme: AccentTheme = .pista) -> Data? {
+    static func png() -> Data? {
         let side = ShareConstants.appIconPixels
-        let renderer = ImageRenderer(content: AppIconArt(side: side).environment(\.colorScheme, .dark).environment(\.accentTheme, theme))
+        let renderer = ImageRenderer(content: AppIconArt(side: side).environment(\.colorScheme, .dark))
         renderer.scale = 1
         renderer.isOpaque = true
         guard let rendered = renderer.cgImage,
@@ -39,12 +39,6 @@ private struct AppIconArt: View {
     var body: some View {
         ZStack {
             BrandColors.iconBase
-            RadialGradient(
-                colors: [BrandColors.iconAccent.opacity(BrandConstants.iconGlowOpacity), BrandColors.iconBase],
-                center: UnitPoint(x: 0.5, y: 0.4),
-                startRadius: 0,
-                endRadius: side * 0.7
-            )
             TrackGlyph(size: side)
         }
         .frame(width: side, height: side)

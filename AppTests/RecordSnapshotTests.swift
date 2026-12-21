@@ -60,8 +60,8 @@ import WorkoutAnalysis
         return source
     }
 
-    private static let looks: [(suffix: String, scheme: ColorScheme, theme: AccentTheme)] = [
-        ("", .dark, .pista), ("-claro", .light, .pista), ("-lilas", .dark, .lilac), ("-lilas-claro", .light, .lilac),
+    private static let looks: [(suffix: String, scheme: ColorScheme)] = [
+        ("", .dark), ("-claro", .light),
     ]
 
     private static func render(_ name: String, _ view: some View, width: CGFloat = 390, height: CGFloat? = nil) throws {
@@ -72,7 +72,6 @@ import WorkoutAnalysis
                 .frame(width: width, height: height)
                 .background(BrandColors.background)
                 .environment(\.colorScheme, look.scheme)
-                .environment(\.accentTheme, look.theme)
             let renderer = ImageRenderer(content: content)
             renderer.scale = 2
             let image = try #require(renderer.uiImage)

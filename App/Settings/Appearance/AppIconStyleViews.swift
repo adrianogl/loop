@@ -2,13 +2,12 @@ import SwiftUI
 
 struct AppIconStylePicker: View {
     @Binding var selection: String
-    let theme: AccentTheme
 
     var body: some View {
         HStack(spacing: DSSpacing.s2) {
             ForEach(AppIconStyle.allCases) { style in
                 Button { selection = style.rawValue } label: {
-                    AppIconStyleCard(style: style, theme: theme, isSelected: AppIconStyle.stored(selection) == style)
+                    AppIconStyleCard(style: style, isSelected: AppIconStyle.stored(selection) == style)
                 }
                 .buttonStyle(.cardLink)
             }
@@ -18,7 +17,6 @@ struct AppIconStylePicker: View {
 
 struct AppIconStyleCard: View {
     let style: AppIconStyle
-    let theme: AccentTheme
     let isSelected: Bool
 
     private typealias C = AppIconConstants
@@ -57,17 +55,16 @@ struct AppIconStyleCard: View {
 
     @ViewBuilder
     private var icon: some View {
-        let names = AppIconSwitcher.previewNames(for: theme)
         switch style {
         case .system:
             ZStack {
-                Image(names.light).resizable()
-                Image(names.dark).resizable().mask(DiagonalHalf())
+                Image(C.lightPreview).resizable()
+                Image(C.darkPreview).resizable().mask(DiagonalHalf())
             }
         case .light:
-            Image(names.light).resizable()
+            Image(C.lightPreview).resizable()
         case .dark:
-            Image(names.dark).resizable()
+            Image(C.darkPreview).resizable()
         }
     }
 }

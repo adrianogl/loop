@@ -68,11 +68,11 @@ As cores de estado partem do verde do accent (matiz 76°) e giram pelo ângulo �
 
 | Passo | Matiz | Cor | Escuro | Claro |
 | --- | --- | --- | --- | --- |
-| 0 | 76° | accent (tema pista) | `#C8F05A` | `#4E6A00` |
+| 0 | 76° | accent | `#C8F05A` | `#4E6A00` |
 | 1 | 213° | fitness, Z1 | `#5C9DF0` | `#2069C5` |
 | 2 | 351° | perigo, descanso, Z5 | `#F05C72` | `#C52039` |
 | 3 | 128° | Z2 | `#5CF071` | `#20C538` |
-| 4 | 266° | força (tema pista) | `#B586F4` | `#6820C5` |
+| 4 | 266° | força | `#B586F4` | `#6820C5` |
 
 No tema escuro, a saturação é 83% e a luminosidade 65%, menos na força, que sobe para 74% porque o texto dela fica sobre o próprio fundo tingido (`strengthGlow`) e precisa manter 4,5:1. No tema claro, as cores usadas em texto descem a luminosidade até o contraste de 4,5:1 com o fundo branco.
 
@@ -90,6 +90,5 @@ Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0
 - **Recorde** é dourado com matiz 50° e luminosidade 1/φ (61,8%), mais amarelo que a atenção (ver `docs/regras/analise.md`).
 - **Intensidade** não usa matiz e fica fora da sequência: é cinza por luminosidade (ver "Intensidade" acima). Vale também para as faixas de prontidão e para o tempo em zona.
 - **Garmin** (`BrandColors.garmin`, `#007CC3` no claro e `#3FA9F5` no escuro) é cor de marca, fora da sequência áurea, e só marca dado que vem da Garmin.
-- **Tema lilás** troca só o accent e a força (verde-água). As demais cores são as mesmas do tema pista.
 
 Cor nova de estado usa o próximo passo livre da sequência. Para mudar uma cor existente, troque o hex em todos os lugares: `BrandColors`, `server/landing`, `server/src/weeklyEmailConstants.ts` e `Constants.mc` do Watchface, ForcaApp e EtapasField.

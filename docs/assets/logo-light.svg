@@ -1,17 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="160" viewBox="0 0 360 160" role="img" aria-labelledby="t">
   <title id="t">loop — Treina. Analisa. Ajusta.</title>
-  <defs>
-    <radialGradient id="lightg" cx="0.5" cy="0.4" r="0.7">
-      <stop offset="0" stop-color="#C8F05A" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#0B0E12"/>
-    </radialGradient>
-    <filter id="lightglow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="9"/>
-    </filter>
-  </defs>
   <rect x="24" y="24" width="112" height="112" rx="29.1" fill="#0B0E12"/>
-  <rect x="24" y="24" width="112" height="112" rx="29.1" fill="url(#lightg)"/>
-  <rect x="24.5" y="24.5" width="111" height="111" rx="28.6" fill="none" stroke="#C8F05A" stroke-opacity="0.35"/>
   <g transform="translate(24 24) scale(1.12)"><rect x="15" y="26" width="70" height="48" rx="24" fill="none" stroke="#C8F05A" stroke-width="6"/><rect x="24" y="35" width="52" height="30" rx="15" fill="none" stroke="#C8F05A" stroke-opacity="0.35" stroke-width="2.5"/><circle cx="76" cy="31" r="5" fill="#EDEFF2"/></g>
   <g transform="translate(0 -6)" fill="none" stroke-width="8">
     <rect x="181" y="53" width="64" height="46" rx="8" fill="#0B0D10" stroke="none"/>
