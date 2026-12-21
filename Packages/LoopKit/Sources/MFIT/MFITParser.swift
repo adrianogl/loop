@@ -133,7 +133,7 @@ public enum MFITParser {
 
     static func loads(_ progress: [MFITProgressDTO], workoutId: Int64) -> [MFITLoadRecord] {
         progress.flatMap { exercise -> [MFITLoadRecord] in
-            guard let name = clean(exercise.exerciseName) else { return [] }
+            guard let name = name(exercise.exerciseName) else { return [] }
             return (exercise.dataView ?? []).compactMap { entry in
                 guard let date = entry.data else { return nil }
                 let loads = (entry.cargas ?? []).filter { $0 > 0 }
@@ -143,9 +143,18 @@ public enum MFITParser {
         }
     }
 
+    static func name(_ text: String?) -> String? {
+        guard let text else { return nil }
+        let parts = text.replacingOccurrences(of: C.htmlBreakPattern, with: "\n", options: [.regularExpression, .caseInsensitive])
+            .split(separator: "\n").compactMap { clean(String($0)) }
+        return parts.isEmpty ? nil : parts.joined(separator: C.nameSeparator)
+    }
+
     static func clean(_ text: String?) -> String? {
         guard let text else { return nil }
-        let collapsed = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        var plain = text.replacingOccurrences(of: C.htmlTagPattern, with: " ", options: .regularExpression)
+        for (entity, character) in C.htmlEntities { plain = plain.replacingOccurrences(of: entity, with: character) }
+        let collapsed = plain.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return collapsed.isEmpty ? nil : collapsed
     }
 }

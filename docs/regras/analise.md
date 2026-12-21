@@ -360,6 +360,7 @@ A frase do estado geral na Evolução › Resumo segue as mesmas regras de pesso
 Arquivos: `Insights/Strength*.swift`. Testes: `InsightsTests/StrengthTests.swift`.
 
 - Os treinos de força vêm do MFIT. A Garmin só completa a FC e a duração.
+- Nomes e textos do MFIT chegam sem tags HTML e com as entidades (`&amp;`, `&lt;`) convertidas. Na carga por exercício, o `<br/>` que separa os exercícios de um biset vira " + " ("Prancha Copenhagen + Oblíquo Alternando com Wall Ball"). Parse em `MFIT/MFITParser.swift`, testes em `MFITTests/MFITTests.swift`.
 - Séries por grupo muscular: o músculo principal conta 1 série e o secundário conta 0,5.
 - Nível da sessão: 5 e 10 séries por grupo. Nível da semana: 7 e 15.
 - Dia de pernas: pelo menos 50% das séries em pernas.
