@@ -28,6 +28,10 @@ enum BrandColors {
     static let race = Color(light: 0xD45A1E, dark: 0xFF8A4C)
     static let danger = Color(light: 0xC52039, dark: 0xF05C72)
     static let accentGlow = Color(pista: ThemedHex(light: 0x9CC421, dark: 0xC8F05A, lightOpacity: 0.14, darkOpacity: 0.10), lilac: ThemedHex(light: 0xA88AF2, dark: 0xC9A8FF, lightOpacity: 0.16, darkOpacity: 0.12))
+    static let chipSelectedFill = Color(pista: ThemedHex(light: 0x9CC421, dark: 0xC8F05A, darkOpacity: 0.10), lilac: ThemedHex(light: 0xA88AF2, dark: 0xC9A8FF, darkOpacity: 0.12))
+    static let chipSelectedText = Color(pista: ThemedHex(light: 0x0D1014, dark: 0xC8F05A), lilac: ThemedHex(light: 0x130D1F, dark: 0xC9A8FF))
+    static let heatmapEmptyBorder = Color(light: 0x14181C, dark: 0xFFFFFF, lightOpacity: 0.16, darkOpacity: 0)
+    static let spinnerTrack = Color(light: 0x14181C, dark: 0xE8ECEF, lightOpacity: 0.22, darkOpacity: 0.12)
     static let attention = Color(light: 0xB87A00, dark: 0xFFC24C)
     static let record = Color(light: 0x8A7300, dark: 0xFFDF3C)
     static let recordFill = Color(light: 0xF9D006, dark: 0xFFDF3C)
@@ -50,9 +54,9 @@ enum BrandColors {
     static let intensityHard = Color(light: 0x2B3036, dark: 0xE8ECEF)
     static let intensityStripe = Color(light: 0x8A929B, dark: 0x5D646C)
     static let zoneShades = [
-        Color(light: 0xDCDFE3, dark: 0x353C44),
-        Color(light: 0xC3C8CE, dark: 0x4A525C),
-        Color(light: 0x8A929B, dark: 0x9AA3AD),
+        Color(light: 0x858D96, dark: 0x353C44),
+        Color(light: 0x666E77, dark: 0x4A525C),
+        Color(light: 0x4A525B, dark: 0x9AA3AD),
         Color(light: 0x2B3036, dark: 0xE8ECEF),
         Color(light: 0x2B3036, dark: 0xE8ECEF),
     ]

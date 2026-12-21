@@ -12,6 +12,10 @@ enum DSStateTone: Equatable {
         }
     }
 
+    func marked(_ text: String) -> String {
+        mark.isEmpty ? text : mark + DSStateBadgeConstants.separator + text
+    }
+
     var spokenName: String? {
         switch self {
         case .good: DSStateBadgeConstants.goodSpoken

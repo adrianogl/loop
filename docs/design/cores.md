@@ -11,6 +11,8 @@ Cada família de cor tem um papel só, e uma cor não troca de papel entre telas
 - **Intensidade** (leve, moderado, forte): luminosidade de um tom neutro, fora das cores de estado (ver abaixo).
 - **Categoria** (corrida, força, prova, Claude: `fitness`, `strength`, `race`): só em ícone pequeno. Nunca pinta um número, uma frase, um selo ou uma barra como se fosse estado.
 
+O chip de filtro selecionado (`DSFilterChip`) usa `chipSelectedFill` com texto `chipSelectedText`: no claro, o fundo cheio do accent com tinta escura (9:1); no escuro, o accent a 10% com texto no accent. O anel de nota sendo calculada (`ScoreSpinner`) é `accent` sobre `spinnerTrack`.
+
 `DSChip` só tem os tons `neutral`, `accent`, `attention`, `danger` e `record`. Força, prova e Claude aparecem como chip neutro com o nome escrito.
 
 ### Marcas
@@ -20,11 +22,13 @@ Cada família de cor tem um papel só, e uma cor não troca de papel entre telas
 | ✓ | feito, conectado, selecionado, deu certo, no alvo | `accent` ou `ready` |
 | ▲ ▼ | só comparação: melhor ou pior que o plano, que antes ou que os parecidos | `accent`/`ready` e `attentionText` |
 | ↗ | só "Acima do esperado" no detalhe do treino (`arrow.up.right`), com barras em `zoneShade(2)` para os últimos e `zoneShade(4)` para hoje | `ready` |
-| = | igual, sem alvo, desconectado | `dim` |
+| = | só comparação estável: igual ao plano, a antes ou aos parecidos | `dim` |
 | ! | atenção: fora do alvo, pendente, falta chegar | `attentionText` |
 | ✕ | erro ou perdido | `danger` |
 
-`DSStateBadge`, `DSStatusLine`, `DSDelta` e as listas de escolha (`DSLaneCheck`, `DSLaneConstants.checkMark`) usam esta tabela. Os blocos do detalhe do treino trocam o ponto colorido por ✓, ! ou =. O acumulado da prova concluída usa ▲ à frente do plano e ! atrás.
+Estado neutro que não é comparação (desconectado, sem token, sem alvo, pulado, aviso informativo) vai sem marca, só o texto em `dim`: o tom `neutral` do `DSStateTone` não tem marca.
+
+`DSStateBadge`, `DSStatusLine`, `DSDelta` e as listas de escolha (`DSLaneCheck`, `DSLaneConstants.checkMark`) usam esta tabela. Os blocos do detalhe do treino trocam o ponto colorido por ✓ ou !, e o bloco sem alvo fica sem marca. O acumulado da prova concluída usa ▲ à frente do plano e ! atrás.
 
 ### Controles segmentados
 
@@ -40,11 +44,11 @@ A intensidade do treino usa `BrandColors.intensityLight`, `intensityModerate` e 
 
 A mesma escala marca as faixas de prontidão (descanso 0–39, moderado 40–69, forte 70+): a régua do detalhe da prontidão e as barras dos últimos 30 dias usam leve, moderado e forte, com a faixa escrita ao lado. A barra de hoje no histórico é `accentFill`, porque é o "agora". O número da nota no oval segue com a cor de estado do veredito.
 
-Tempo em zona de FC no detalhe do treino e no último treino (barra de zonas, faixas do gráfico de FC, régua de zonas e barras dos blocos) usa `BrandColors.zoneShades`, cinco degraus de luminosidade do mesmo cinza: no escuro `#353C44`, `#4A525C`, `#9AA3AD`, `#E8ECEF` e `#E8ECEF` listrado na Z5; no claro `#DCDFE3`, `#C3C8CE`, `#8A929B`, `#2B3036` e `#2B3036` listrado. O rótulo Zn vai escrito em cada trecho. No Plano, a barrinha de intensidade de cada dia da semana e a forma do treino no Dia usam a escala de intensidade (aquecimento, recuperação e desaquecimento em `intensityLight`, contínuo em `intensityModerate`, tiro em `intensityHard`), e o quadrado de cada etapa usa `zoneShades`. Chips de zona são neutros: texto `dim` com contorno `line`, e o chip ativo de Zonas e ritmos fica em tinta (`text`) com contorno da mesma cor. O gráfico de Zonas e ritmos também não usa matiz: a faixa do alvo em `neutralBar` claro, a sua linha em tinta (mais forte na zona em foco) e o limiar da meta tracejado em `dim`. Fora do alvo aparece com ▼ e a nota em `attentionText`, nunca só pela cor.
+Tempo em zona de FC no detalhe do treino e no último treino (barra de zonas, faixas do gráfico de FC, régua de zonas e barras dos blocos) usa `BrandColors.zoneShades`, cinco degraus de luminosidade do mesmo cinza: no escuro `#353C44`, `#4A525C`, `#9AA3AD`, `#E8ECEF` e `#E8ECEF` listrado na Z5; no claro `#858D96`, `#666E77`, `#4A525B`, `#2B3036` e `#2B3036` listrado. No claro, todo degrau tem contraste de pelo menos 3:1 com o fundo. O rótulo Zn vai escrito em cada trecho. No Plano, a barrinha de intensidade de cada dia da semana e a forma do treino no Dia usam a escala de intensidade (aquecimento, recuperação e desaquecimento em `intensityLight`, contínuo em `intensityModerate`, tiro em `intensityHard`), e o quadrado de cada etapa usa `zoneShades`. Chips de zona são neutros: texto `dim` com contorno `line`, e o chip ativo de Zonas e ritmos fica em tinta (`text`) com contorno da mesma cor. O gráfico de Zonas e ritmos também não usa matiz: a faixa do alvo em `neutralBar` claro, a sua linha em tinta (mais forte na zona em foco) e o limiar da meta tracejado em `dim`. Fora do alvo aparece com ▼ e a nota em `attentionText`, nunca só pela cor.
 
 Na Força, o mapa corporal e a tabela de volume por grupo usam a mesma escala (`StrengthConstants.heat` = `intensityLight`, `intensityModerate`, `intensityHard`), com o número de séries escrito na célula. O gráfico de carga de um exercício fica em tinta: os treinos A, B... se distinguem pela forma do ponto (círculo, quadrado, triângulo, losango), e o recorde é uma linha tracejada em `dim` com rótulo. Subida de carga é ▲ em `accent`, queda é ▼ em `attentionText` e parado é = em `dim`. O recorde novo da Força é "▲ RP" em `accent`, sem o dourado.
 
-Na Evolução, o tempo em zona por semana (`ZoneWeeksCard`) empilha as zonas com `ZoneShadeBar`, na mesma escala de `zoneShades` do detalhe do treino, com a Z5 listrada no gráfico e na legenda. O mapa de dias (`HeatmapCard`) é `text` com opacidade pelo km do dia, sem verde. Os selos de Conquistas (`BadgeIcon`) são o oval de pista: ganho com contorno em `text` e ★, faltando tracejado em `dim`; nenhum selo usa a cor da categoria. Recorde recente nas raias de recordes leva ★ e `record`.
+Na Evolução, o tempo em zona por semana (`ZoneWeeksCard`) empilha as zonas com `ZoneShadeBar`, na mesma escala de `zoneShades` do detalhe do treino, com a Z5 listrada no gráfico e na legenda. O mapa de dias (`HeatmapCard`) é `text` com opacidade pelo km do dia, sem verde: de 25% a 100% no escuro e de 50% a 100% no claro, para o dia mais leve manter 3:1 com o fundo. Dia sem atividade é `track` com contorno `heatmapEmptyBorder` no claro. Os selos de Conquistas (`BadgeIcon`) são o oval de pista: ganho com contorno em `text` e ★, faltando tracejado em `dim`; nenhum selo usa a cor da categoria. Recorde recente nas raias de recordes leva ★ e `record`.
 
 Nas Provas, o bloco semana a semana (`RaceBlockCard`) usa barras `neutralBar` para o feito, `track` tracejado para a projeção, linha fina em `text` para o longão e só o hoje em `accent`. A régua véspera × resultado × meta (`GoalBulletChart`) fica em cinza: trilho `neutralBar`, resultado em ponto `text`, véspera e meta em `dim`. O cartão de compartilhar prova não usa o laranja de prova: a linha da prova é `dim` e a comparação fica em `text`, ou em `record` quando é RP.
 
@@ -54,7 +58,7 @@ Gráfico de intensidade não tem legenda colorida: cada barra leva embaixo a let
 
 ### Ajustes e percursos
 
-Nas páginas de configuração, estado vai num selo de texto com marca (`DSStateBadge`, `DSStatusLine`): ✓ em `accent` para conectado, ativo ou em dia; ! em `attentionText` para entrar de novo, pedido pendente ou versão nova; ✕ em `danger` para falha; = em `dim` para desconectado, sem token ou expirado. Toggle ligado fica em tinta (`text`), não no accent, e o ✓ das listas de escolha também. O accent fica para o link de ação e para o ✓ de estado bom. Ação destrutiva (sair, apagar conta, excluir) é texto em `danger`, sem fundo.
+Nas páginas de configuração, estado vai num selo de texto com marca (`DSStateBadge`, `DSStatusLine`): ✓ em `accent` para conectado, ativo ou em dia; ! em `attentionText` para entrar de novo, pedido pendente ou versão nova; ✕ em `danger` para falha; desconectado, sem token ou expirado ficam sem marca, em `dim`, porque não são erro. Toggle ligado fica em tinta (`text`), não no accent, e o ✓ das listas de escolha também. O accent fica para o link de ação e para o ✓ de estado bom. Ação destrutiva (sair, apagar conta, excluir) é texto em `danger`, sem fundo.
 
 O mapa e a altimetria dos percursos usam luminosidade, sem matiz: subida em `intensityHard` e com linha mais grossa, plano em `intensityModerate` e descida em `intensityLight`, com a legenda escrita embaixo. A mesma escala vale no percurso do Dia. A miniatura do card do percurso é em tinta (`text`), e os chips de vínculo e de origem são neutros.
 

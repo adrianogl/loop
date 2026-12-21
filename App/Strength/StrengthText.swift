@@ -251,7 +251,7 @@ enum StrengthText {
     static let effortLane = "Esforço"
     static let doneNoMFIT = "Força feita."
     static let noMFITToCompare = "Sem treino do MFIT para comparar."
-    static let noWorkoutLine = "= Esta sessão não casou com nenhum treino do MFIT."
+    static let noWorkoutLine = "Esta sessão não casou com nenhum treino do MFIT."
 
     static func dayTitle(_ day: Day) -> String {
         let name = weekday(day)

@@ -10,7 +10,6 @@ enum TrainerWeekBoardConstants {
     static let separator = " · "
     static let strengthJoiner = " + "
     static let attention = "! "
-    static let neutral = "= "
     static let kilometerSuffix = " km"
     static let loadFormat = "Carga %d de 10"
     static let loadPlannedFormat = "Carga %d de 10 · previsto %d"

@@ -43,7 +43,6 @@ enum StravaImportText {
     static func mark(_ part: String) -> String {
         switch part {
         case noHeartRate: DSStateTone.attention.mark + DSStateBadgeConstants.separator + part
-        case noGps: DSStateTone.neutral.mark + DSStateBadgeConstants.separator + part
         default: part
         }
     }
