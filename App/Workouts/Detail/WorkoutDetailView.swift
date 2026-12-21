@@ -18,6 +18,7 @@ struct WorkoutDetailView: View {
     @State private var savesCourse = false
     @State private var saveOptions: CourseSaveOptions?
     @State private var savedCourseName: String?
+    @State private var showsScoreCriteria = false
     @Environment(AppModel.self) private var app
 
     var body: some View {
@@ -25,7 +26,7 @@ struct WorkoutDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if let model {
-                        content(model)
+                        content(model, proxy: proxy)
                     } else {
                         BrandLoader(size: .regular).frame(maxWidth: .infinity).padding(.vertical, 24)
                     }
@@ -87,7 +88,7 @@ struct WorkoutDetailView: View {
     }
 
     @ViewBuilder
-    private func content(_ model: WorkoutDetailModel) -> some View {
+    private func content(_ model: WorkoutDetailModel, proxy: ScrollViewProxy) -> some View {
         if let summary = model.summary {
             if model.isRun {
                 SummaryHeader(
@@ -96,7 +97,7 @@ struct WorkoutDetailView: View {
                     isFreeRun: model.isFreeRun, freeRunHeadline: model.freeRunHeadline
                 )
                 .padding(.top, DSSpacing.s2)
-                runSections(model)
+                runSections(model, proxy: proxy)
             } else {
                 SimpleWorkoutDetail(summary: summary, zoneShares: model.zoneShares)
             }
@@ -110,73 +111,30 @@ struct WorkoutDetailView: View {
     }
 
     @ViewBuilder
-    private func runSections(_ model: WorkoutDetailModel) -> some View {
+    private func runSections(_ model: WorkoutDetailModel, proxy: ScrollViewProxy) -> some View {
+        let plannedRow = WorkoutPrescriptionBuilder.plannedRow(model.localDay.flatMap(app.trainer.row(for:)), row: app.trainer.row(for:))
+        let difficulty = plannedRow.flatMap { $0.run?.activityId == activityId ? app.trainer.difficulty(for: $0) : nil }
+        let prescription = WorkoutPrescriptionBuilder.prescription(row: plannedRow, activityId: activityId, isRun: model.isRun, doneMeters: model.meters)
+        let comparedPlan = planCheck.flatMap { $0.comparison.isEmpty ? nil : $0 }
+        let hasPlanDay = prescription != nil || difficulty != nil || comparedPlan != nil
+        let groups = availableGroups(model, hasPlanDay: hasPlanDay)
         VStack(alignment: .leading, spacing: TodayConstants.rowSpacing) {
-            let C = WorkoutDetailConstants.self
-            howItWent(model)
-            let plannedRow = WorkoutPrescriptionBuilder.plannedRow(model.localDay.flatMap(app.trainer.row(for:)), row: app.trainer.row(for:))
-            if let plannedRow, plannedRow.run?.activityId == activityId, let difficulty = app.trainer.difficulty(for: plannedRow) {
-                section(TrainerDifficultyConstants.sectionTitle)
-                TrainerDifficultyDoneBlock(difficulty: difficulty, weather: model.weather)
+            summarySection(model)
+            if groups.count > 1 {
+                groupChips(groups, isFreeRun: !hasPlanDay && !model.hasPrescription, proxy: proxy)
+                    .padding(.top, DSSpacing.s2)
             }
-            if let prescription = WorkoutPrescriptionBuilder.prescription(row: plannedRow, activityId: activityId, isRun: model.isRun, doneMeters: model.meters) {
-                section(WorkoutPrescriptionText.sectionTitle)
-                WorkoutPrescriptionCard(prescription: prescription, bands: app.trainer.planZones.bands, onShowDay: onShowPlanned)
+            if groups.contains(.planGroup) {
+                planGroup(model, hasPlanDay: hasPlanDay) {
+                    WorkoutPlanDayCard(
+                        prescription: prescription, bands: app.trainer.planZones.bands, plan: comparedPlan,
+                        difficulty: difficulty, weather: model.weather, onShowDay: onShowPlanned
+                    )
+                }
             }
-            if !model.recordHits.isEmpty {
-                section(RecordText.section(model.recordHits.count))
-                WorkoutRecordsCard(hits: model.recordHits, steps: model.recordSteps, activityId: activityId)
-            }
-            if !goalEntries.isEmpty {
-                section(C.sectionGoal)
-                WorkoutGoalCard(entries: goalEntries, showsLabel: false)
-            }
-            if !model.blocks.isEmpty || model.structureMissing {
-                section(model.hasPrescription ? C.sectionBlocks : C.sectionSplits)
-                    .id(WorkoutDetailSection.blocks)
-            }
-            if model.structureMissing {
-                DSStatusLine(tone: .attention, title: C.structureMissingTitle, text: C.structureMissingText)
-            }
-            if !model.blocks.isEmpty {
-                BlocksSection(blocks: model.blocks, bars: model.bars, kilometers: model.kilometers, kilometerBars: model.kilometerBars, showsTarget: model.hasPrescription)
-            }
-            if !model.heartRate.isEmpty {
-                section(C.sectionHeartRate).id(WorkoutDetailSection.heartRate)
-                HeartRateChart(series: model.heartRate, bands: model.zoneBands, spans: model.activeSpans)
-            }
-            if let ruler = model.ruler {
-                section(C.sectionZones).id(WorkoutDetailSection.zones)
-                ZoneRuler(data: ruler)
-            } else if !model.zoneShares.isEmpty {
-                section(C.sectionZones).id(WorkoutDetailSection.zones)
-                ZonesBar(shares: model.zoneShares)
-            }
-            if !model.route.isEmpty {
-                section(C.sectionRoute).id(WorkoutDetailSection.route)
-                RouteMapView(
-                    route: model.route, altitude: model.altitude, savedCourseName: savedCourseName,
-                    onSaveCourse: model.track.count > 1 ? {
-                        saveOptions = CourseSave.options(track: model.track)
-                        savesCourse = true
-                    } : nil
-                )
-            }
-            if let review = model.courseReview {
-                section(CourseReviewText.section)
-                CourseTargetsCard(review: review)
-            }
-            if model.comparison != nil, !model.comparisonRows.isEmpty {
-                section(C.sectionComparison).id(WorkoutDetailSection.comparison)
-                ComparisonSection(
-                    title: C.comparisonHeader,
-                    rows: model.comparisonRows,
-                    evolution: model.evolutionText,
-                    evolutionOnDevice: model.reading.evolutionOnDevice,
-                    notice: model.comparisonNotice,
-                    showsTarget: model.hasPrescription
-                )
-            }
+            if groups.contains(.bodyGroup) { bodyGroup(model) }
+            if groups.contains(.routeGroup) { routeGroup(model) }
+            if groups.contains(.historyGroup) { historyGroup(model) }
             if model.chatContext != nil {
                 chatButton
                     .padding(.top, 8)
@@ -185,22 +143,147 @@ struct WorkoutDetailView: View {
     }
 
     @ViewBuilder
-    private func howItWent(_ model: WorkoutDetailModel) -> some View {
-        let C = WorkoutDetailConstants.self
-        if model.scorePending == nil, let score = model.score, !model.scoreRows.isEmpty {
-            ScoreSummaryCard(value: score.value, rows: model.scoreRows)
-        }
+    private func summarySection(_ model: WorkoutDetailModel) -> some View {
+        section(WorkoutDetailConstants.analysisTitle)
+        WorkoutAnalysisCard(summary: model.analysisSummary, activityId: activityId, goalEntries: goalEntries, aboveExpected: model.aboveExpected, extraFacts: WorkoutCoachFacts.facts(model, goals: goalEntries, plan: planCheck), showsLabel: false)
         if !model.freeRunLanes.isEmpty {
             FreeRunEfficiencyCard(lanes: model.freeRunLanes)
         }
+        if !model.recordHits.isEmpty {
+            section(RecordText.section(model.recordHits.count))
+            WorkoutRecordsCard(hits: model.recordHits, steps: model.recordSteps, activityId: activityId)
+        }
+        if model.scorePending == nil, let score = model.score, !model.scoreRows.isEmpty {
+            scoreCriteria(value: score.value, rows: model.scoreRows)
+        }
+    }
+
+    private func scoreCriteria(value: Int, rows: [ScoreRowData]) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSLaneGroup {
+                Button {
+                    withAnimation(.snappy) { showsScoreCriteria.toggle() }
+                } label: {
+                    DSLane(title: WorkoutDetailConstants.scoreDisclosureTitle) {
+                        CardDisclosure(expanded: showsScoreCriteria)
+                    }
+                }
+                .buttonStyle(.cardLink)
+                .accessibilityAddTraits(showsScoreCriteria ? .isSelected : [])
+            }
+            if showsScoreCriteria {
+                ScoreSummaryCard(value: value, rows: rows, showsLabel: false)
+            }
+        }
+    }
+
+    private func availableGroups(_ model: WorkoutDetailModel, hasPlanDay: Bool) -> [WorkoutDetailSection] {
+        var groups: [WorkoutDetailSection] = []
+        if hasPlanDay || !model.blocks.isEmpty || model.structureMissing { groups.append(.planGroup) }
+        if !model.heartRate.isEmpty || model.ruler != nil || !model.zoneShares.isEmpty || model.trainingEffect != nil { groups.append(.bodyGroup) }
+        if !model.route.isEmpty || model.courseReview != nil { groups.append(.routeGroup) }
+        if (model.comparison != nil && !model.comparisonRows.isEmpty) || !goalEntries.isEmpty { groups.append(.historyGroup) }
+        return groups
+    }
+
+    private func groupChips(_ groups: [WorkoutDetailSection], isFreeRun: Bool, proxy: ScrollViewProxy) -> some View {
+        let C = WorkoutDetailConstants.self
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: C.chipSpacing) {
+                ForEach(groups, id: \.self) { group in
+                    DSFilterChip(title: group == .planGroup && isFreeRun ? C.sectionSplits : C.groupChips[group] ?? "") {
+                        withAnimation(.snappy) { proxy.scrollTo(group, anchor: .top) }
+                    }
+                }
+            }
+        }
+        .scrollClipDisabled()
+    }
+
+    @ViewBuilder
+    private func planGroup(_ model: WorkoutDetailModel, hasPlanDay: Bool, @ViewBuilder card: () -> some View) -> some View {
+        let C = WorkoutDetailConstants.self
+        if hasPlanDay {
+            groupTitle(C.groupPlan).id(WorkoutDetailSection.planGroup)
+            card()
+            if !model.blocks.isEmpty || model.structureMissing {
+                section(model.hasPrescription ? C.sectionBlocks : C.sectionSplits)
+                    .id(WorkoutDetailSection.blocks)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                groupTitle(model.hasPrescription ? C.sectionBlocks : C.sectionSplits)
+                    .id(WorkoutDetailSection.blocks)
+            }
+            .id(WorkoutDetailSection.planGroup)
+        }
+        if model.structureMissing {
+            DSStatusLine(tone: .attention, title: C.structureMissingTitle, text: C.structureMissingText)
+        }
+        if !model.blocks.isEmpty {
+            BlocksSection(blocks: model.blocks, bars: model.bars, kilometers: model.kilometers, kilometerBars: model.kilometerBars, showsTarget: model.hasPrescription)
+        }
+    }
+
+    @ViewBuilder
+    private func bodyGroup(_ model: WorkoutDetailModel) -> some View {
+        let C = WorkoutDetailConstants.self
+        groupTitle(C.groupBody).id(WorkoutDetailSection.bodyGroup)
+        if !model.heartRate.isEmpty {
+            subsection(C.sectionHeartRate).id(WorkoutDetailSection.heartRate)
+            HeartRateChart(series: model.heartRate, bands: model.zoneBands, spans: model.activeSpans)
+        }
+        if let ruler = model.ruler {
+            section(C.sectionZones).id(WorkoutDetailSection.zones)
+            ZoneRuler(data: ruler)
+        } else if !model.zoneShares.isEmpty {
+            section(C.sectionZones).id(WorkoutDetailSection.zones)
+            ZonesBar(shares: model.zoneShares)
+        }
         if let effect = model.trainingEffect {
-            TrainingEffectCard(effect: effect)
+            section(C.effectTitle)
+            TrainingEffectCard(effect: effect, showsLabel: false)
         }
-        if let comparison = planCheck, !comparison.comparison.isEmpty {
-            PlanComparisonCard(rows: comparison.comparison, note: comparison.comparisonNote, title: C.sectionPlan)
+    }
+
+    @ViewBuilder
+    private func routeGroup(_ model: WorkoutDetailModel) -> some View {
+        groupTitle(WorkoutDetailConstants.groupRoute).id(WorkoutDetailSection.routeGroup)
+        if !model.route.isEmpty {
+            RouteMapView(
+                route: model.route, altitude: model.altitude, savedCourseName: savedCourseName,
+                onSaveCourse: model.track.count > 1 ? {
+                    saveOptions = CourseSave.options(track: model.track)
+                    savesCourse = true
+                } : nil
+            )
+            .id(WorkoutDetailSection.route)
         }
-        section(C.analysisTitle)
-        WorkoutAnalysisCard(summary: model.analysisSummary, activityId: activityId, goalEntries: goalEntries, aboveExpected: model.aboveExpected, extraFacts: WorkoutCoachFacts.facts(model, goals: goalEntries, plan: planCheck), showsLabel: false)
+        if let review = model.courseReview {
+            section(CourseReviewText.section)
+            CourseTargetsCard(review: review)
+        }
+    }
+
+    @ViewBuilder
+    private func historyGroup(_ model: WorkoutDetailModel) -> some View {
+        let C = WorkoutDetailConstants.self
+        groupTitle(C.groupHistory).id(WorkoutDetailSection.historyGroup)
+        if model.comparison != nil, !model.comparisonRows.isEmpty {
+            subsection(C.sectionComparison).id(WorkoutDetailSection.comparison)
+            ComparisonSection(
+                title: C.comparisonHeader,
+                rows: model.comparisonRows,
+                evolution: model.evolutionText,
+                evolutionOnDevice: model.reading.evolutionOnDevice,
+                notice: model.comparisonNotice,
+                showsTarget: model.hasPrescription
+            )
+        }
+        if !goalEntries.isEmpty {
+            section(C.sectionGoal)
+            WorkoutGoalCard(entries: goalEntries, showsLabel: false)
+        }
     }
 
     private func load() async {
@@ -228,6 +311,20 @@ struct WorkoutDetailView: View {
         DSSectionTitle(title)
             .padding(.top, DSSpacing.sectionTop - TodayConstants.rowSpacing)
             .padding(.bottom, DSSpacing.sectionBottom - TodayConstants.rowSpacing)
+    }
+
+    private func subsection(_ title: String) -> some View {
+        DSSectionTitle(title)
+            .padding(.bottom, DSSpacing.sectionBottom - TodayConstants.rowSpacing)
+    }
+
+    private func groupTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.title3.weight(.bold))
+            .foregroundStyle(BrandColors.text)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, WorkoutDetailConstants.groupTop - TodayConstants.rowSpacing)
     }
 
     private var actionsMenu: some View {

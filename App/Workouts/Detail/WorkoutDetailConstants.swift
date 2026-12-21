@@ -106,6 +106,19 @@ enum WorkoutDetailConstants {
     static let sectionRoute = "Percurso"
     static let sectionGoal = "Meta"
     static let sectionComparison = "Treinos parecidos"
+    static let groupPlan = "Plano do dia"
+    static let groupBody = "Corpo"
+    static let groupRoute = "Percurso"
+    static let groupHistory = "Histórico"
+    static let groupChips: [WorkoutDetailSection: String] = [
+        .planGroup: "Plano",
+        .bodyGroup: "Corpo",
+        .routeGroup: "Percurso",
+        .historyGroup: "Histórico",
+    ]
+    static let groupTop: CGFloat = 28
+    static let chipSpacing: CGFloat = 6
+    static let scoreDisclosureTitle = "Como a nota foi calculada"
     static let comparisonHeader = "Treino"
     static let structureMissingTitle = "Estrutura do treino ainda não baixada"
     static let structureMissingText = "Os blocos abaixo são os quilômetros do registro. A próxima sincronização baixa a estrutura e refaz a leitura."
