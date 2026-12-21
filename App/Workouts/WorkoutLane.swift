@@ -55,6 +55,8 @@ struct WorkoutLane: View {
                 Text("\(score)").font(BrandFonts.number(C.scoreSize)).foregroundStyle(ScoreBadge.textColor(for: score))
             } else if row.scorePending {
                 ScoreLoadingInline()
+            } else if row.isFreeRun {
+                DSChip(text: FreeRunConstants.chip)
             } else {
                 CardLinkChevron()
             }

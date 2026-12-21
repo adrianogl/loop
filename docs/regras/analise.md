@@ -252,6 +252,20 @@ Comparação com até 4 treinos iguais (`maxComparisons`). Treino planejado é i
 
 Corrida sem treino planejado compara só com corridas também sem treino planejado e que não são prova, com distância até 20% diferente, nos últimos 90 dias.
 
+### Corrida livre
+
+Corrida livre é a corrida sem treino prescrito (sem nome de treino e sem passos na prescrição do FIT) que não é prova (`RaceIndex.category(of:)`, em `Insights/RunCategory.swift`). Ela não tem nota de 0 a 100: o app não calcula a nota e, onde a nota apareceria (lista de Feitos, Hoje › último treino), mostra o chip neutro "livre". Nota guardada antes dessa regra continua no banco, mas não aparece nem entra em conta nenhuma.
+
+| Regra | Valor | Onde |
+| --- | --- | --- |
+| Comparação | as mesmas corridas parecidas da nota: corridas livres com distância até 20% diferente, nos últimos 90 dias, até 4 | `WorkoutAnalysisContext.comparisonCandidates` |
+| Eficiência | velocidade (com o ajuste do vento) ÷ FC média, contra a mediana das corridas parecidas, a mesma conta do custo da nota | `freeRunEfficiency`, `WorkoutAnalysis/FreeRunEfficiency.swift` |
+| Resultado | ▲ mais eficiente, ▼ menos eficiente ou = estável quando a diferença fica dentro de 2% | `FreeRunEfficiencyConstants.stableShare` |
+| FC no mesmo ritmo | a FC média da corrida contra a FC que as corridas parecidas teriam no mesmo ritmo (velocidade ÷ eficiência mediana) | `expectedHeartRate` |
+
+- **Detalhe:** a data leva "· corrida livre" e a frase-resposta é distância e pace ("8,0 km a 5:31/km."), mais a diferença de FC contra as corridas parecidas ("FC 6 bpm acima das corridas parecidas."). Embaixo, a raia "Eficiência" diz contra quantas corridas a comparação foi feita ("contra 4 corridas livres de 7 a 9 km nos últimos 90 dias") e a raia "FC no mesmo ritmo" mostra as duas FCs. Sem corrida parecida ou sem FC, sai a comparação e a frase fica com distância, pace e a FC média, quando houver.
+- **Aviso de corrida nova e resumo no Strava:** a linha de eficiência ("▼ 5% menos eficiente") entra no lugar de "nota X". Sem comparação, sai só a nota.
+
 ### Nota de prova
 
 Uma corrida é prova quando é o resultado de uma prova cadastrada ou, se a prova ainda não tem resultado e não foi desvinculada à mão, quando cai no dia dela, inclusive hoje, com distância até 10% diferente da prova (`RaceIndex.race(for:)`). Essa margem vale só para a nota; o vínculo automático (`autoLinkRaces`) continua com 4% e só liga depois do dia. Prova tem regra própria (`scoreRace`, em `WorkoutScoreRace.swift`), mesmo quando tem nome de treino:
@@ -380,7 +394,7 @@ O e-mail da semana leva a análise da semana fechada em até quatro seções, mo
 
 - **Status do dia:** o mesmo do card Semana do Hoje (`WeeklyReportBuilder`). Feito (≥ 90% do km planejado do dia), parcial (abaixo disso), faltou (planejado sem corrida antes do dia da publicação), a fazer (`upcoming`: planejado sem corrida no dia da publicação ou depois, como a força de domingo quando a semana fecha no sábado), folga e extra (corrida em dia sem planejado). Dia a fazer não aparece em "O que não fechou" e o km dele sai do planejado na conta do volume (90% e "Faltaram X km").
 - **Força da semana fechada:** cada atividade de força casa com no máximo uma sessão planejada. Primeiro com uma sessão do mesmo dia; a que sobra casa com a sessão pendente mais próxima da semana, e o feito mostra o dia em que foi ("qui · 40 min · FC 98"). Sessão sem atividade no dia da publicação ou depois fica a fazer (`upcoming`) e não conta como não feita. O resumo, a análise e o `closed.strength` usam essa mesma contagem.
-- **O que foi bem:** volume com ≥ 90% do planejado ("Corrida quase completa: 66,6 de 68 km", ou "Volume completo" a partir de 100%), com "e as N corridas feitas" quando o número de corridas alcança o planejado; sem plano, o total e o número de corridas. Limiar e VO2 com status feito ficam "no alvo". Longão feito. Melhor nota da semana com o tipo e o dia. Força completa quando todas as sessões planejadas tiveram atividade de força no dia.
+- **O que foi bem:** volume com ≥ 90% do planejado ("Corrida quase completa: 66,6 de 68 km", ou "Volume completo" a partir de 100%), com "e as N corridas feitas" quando o número de corridas alcança o planejado; sem plano, o total e o número de corridas. Limiar e VO2 com status feito ficam "no alvo". Longão feito. Melhor nota da semana com o tipo e o dia, entre os treinos prescritos e as provas. Força completa quando todas as sessões planejadas tiveram atividade de força no dia.
 - **O que não fechou:** "Nenhuma corrida na semana" sem corrida. Dias que faltaram, pelo tipo e dia. Longão parcial ("parou no km X") e outro dia parcial com feito e planejado. Volume abaixo de 90% do planejado só aparece quando nenhum dia faltou. Força: quantas sessões planejadas ficaram sem atividade.
 - **Carga e recuperação:** prontidão média dos dias da semana, HRV média da semana contra a faixa equilibrada do Garmin (`hrvBalancedLow`–`hrvBalancedUpper` do último dia que tem a faixa), sono médio das noites com sono registrado. Carga aguda: soma da carga de treino (`activityTrainingLoad`) da semana contra a da semana anterior; variação abaixo de 3% é "estável". O ACWR no domingo (`acuteChronicRatio`) fica "dentro do limite" até 1,3, o mesmo limite de `signalLoadRatio` da semana leve por sinais. Dado que falta tira só a frase dele.
 - **O que muda na semana N de T:** (T = semanas do plano) o resumo da versão do plano criada no fechamento, quando ela mudou treinos; o volume da semana nova contra o planejado da fechada ("sobe para", "desce para", ou "se mantém em" com diferença abaixo de 0,5 km); e o longão quando o título muda.
@@ -414,7 +428,7 @@ O app só analisa a fundo (pausas, queda de pace, blocos no alvo) as corridas do
 
 | Parte | Peso | Como |
 | --- | --- | --- |
-| Execução | 40% | média das notas dos treinos da semana |
+| Execução | 40% | média das notas dos treinos prescritos e das provas da semana. Corrida livre não entra (`TrainerRun.isFree`) |
 | Volume | 25% | feito ÷ planejado, limitado a 100% |
 | Força | 20% | sessões feitas ÷ planejadas, limitado a 100% |
 | Sono | 15% | média das noites da semana (mínimo 3) contra a média dos 60 dias anteriores (mínimo 14), a mesma referência do sinal de sono da semana leve. Sem déficit, 100; cada 45 min abaixo tira 50 pontos |

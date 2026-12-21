@@ -92,7 +92,8 @@ struct WorkoutDetailView: View {
             if model.isRun {
                 SummaryHeader(
                     summary: summary, weather: model.weather, score: model.score?.value, scorePending: model.scorePending,
-                    headline: model.evolutionText, perfectLine: model.perfectLine, activityId: activityId
+                    headline: model.evolutionText, perfectLine: model.perfectLine, activityId: activityId,
+                    isFreeRun: model.isFreeRun, freeRunHeadline: model.freeRunHeadline
                 )
                 .padding(.top, DSSpacing.s2)
                 runSections(model)
@@ -188,6 +189,9 @@ struct WorkoutDetailView: View {
         let C = WorkoutDetailConstants.self
         if model.scorePending == nil, let score = model.score, !model.scoreRows.isEmpty {
             ScoreSummaryCard(value: score.value, rows: model.scoreRows)
+        }
+        if !model.freeRunLanes.isEmpty {
+            FreeRunEfficiencyCard(lanes: model.freeRunLanes)
         }
         if let effect = model.trainingEffect {
             TrainingEffectCard(effect: effect)

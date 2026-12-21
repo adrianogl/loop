@@ -1,4 +1,5 @@
 import Foundation
+import WorkoutAnalysis
 
 struct StravaBlockStep: Equatable, Sendable {
     let set: Int
@@ -22,6 +23,8 @@ struct StravaSummaryInput: Equatable, Sendable {
     var paceSeconds: Double?
     var heartRate: Double?
     var score: Int?
+    var isFreeRun = false
+    var efficiency: FreeRunEfficiency?
     var fadeKm: Int?
     var similar: [StravaSimilar] = []
 }

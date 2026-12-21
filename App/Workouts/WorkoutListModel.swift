@@ -6,13 +6,13 @@ import LoopCore
 import WorkoutAnalysis
 
 enum WorkoutListModel {
-    static func rows(records: [ActivityRecord], goals: [GoalSnapshot] = [], timeline: [Int64: RunRecords]? = nil) -> [WorkoutRowData] {
+    static func rows(records: [ActivityRecord], goals: [GoalSnapshot] = [], timeline: [Int64: RunRecords]? = nil, races: RaceIndex = RaceIndex()) -> [WorkoutRowData] {
         let timeline = timeline ?? PersonalRecords.timeline(PersonalRecords.runEfforts(records))
         return records
             .filter { ActivityTypeKey.isRun($0.typeKey) || ActivityTypeKey.isStrength($0.typeKey) }
             .sorted { $0.start > $1.start }
             .map { record in
-                var data = row(record)
+                var data = row(record, races: races)
                 guard !data.isStrength else { return data }
                 data.recordPill = RecordText.pill(timeline[record.activityId]?.records ?? [])
                 data.goalPill = RecordText.goalPill(WorkoutNoticeGoals.metGoals(record: record, goals: goals).count)
@@ -20,10 +20,10 @@ enum WorkoutListModel {
             }
     }
 
-    static func weeks(records: [ActivityRecord], goals: [GoalSnapshot] = [], plannedKilometers: [Day: Double] = [:]) -> [WorkoutWeek] {
+    static func weeks(records: [ActivityRecord], goals: [GoalSnapshot] = [], plannedKilometers: [Day: Double] = [:], races: RaceIndex = RaceIndex()) -> [WorkoutWeek] {
         var order: [Day] = []
         var grouped: [Day: [WorkoutRowData]] = [:]
-        for row in rows(records: records, goals: goals) {
+        for row in rows(records: records, goals: goals, races: races) {
             if grouped[row.weekStart] == nil { order.append(row.weekStart) }
             grouped[row.weekStart, default: []].append(row)
         }
@@ -145,10 +145,11 @@ enum WorkoutListModel {
             : String(format: WorkoutConstants.weekSummaryFormat, km, week.runCount)
     }
 
-    static func row(_ record: ActivityRecord) -> WorkoutRowData {
+    static func row(_ record: ActivityRecord, races: RaceIndex = RaceIndex()) -> WorkoutRowData {
         let distance = record.distance.flatMap { $0 > 0 ? $0 : nil }
         let duration = movingSeconds(record)
         let isRun = ActivityTypeKey.isRun(record.typeKey)
+        let isFreeRun = races.isFreeRun(record)
         return WorkoutRowData(
             activityId: record.activityId,
             title: record.displayTitle,
@@ -159,12 +160,13 @@ enum WorkoutListModel {
             durationText: duration.map(clockText),
             paceText: isRun ? pace(distance: distance, duration: duration).map { paceText(secondsPerKilometer: $0) } : nil,
             hasPrescription: record.workoutName != nil,
-            score: isRun ? record.scoreValue : nil,
+            score: isRun && !isFreeRun ? record.scoreValue : nil,
             kilometers: distance.map { $0 / WorkoutConstants.metersPerKilometer },
             zoneShares: zoneShares(record.zoneSeconds),
             weekStart: Day.today(now: record.start).weekStart,
             isStrength: ActivityTypeKey.isStrength(record.typeKey),
-            scorePending: isRun && ScoreReadiness.pending(record) != nil
+            scorePending: isRun && ScoreReadiness.pending(record) != nil,
+            isFreeRun: isFreeRun
         )
     }
 

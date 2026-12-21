@@ -75,6 +75,8 @@ struct LastRunCard: View {
                 DSTrackOval(state: .waiting, scale: .workout, accessibilityName: ScoreConstants.breakdownTitle)
             } else if let score = lastRun.score {
                 DSTrackOval(state: .score(score), scale: .workout, highlightsPerfect: true, accessibilityName: ScoreConstants.breakdownTitle)
+            } else if lastRun.isFreeRun == true {
+                DSChip(text: FreeRunConstants.chip)
             }
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(LastRunBuilder.compactTitle(lastRun))

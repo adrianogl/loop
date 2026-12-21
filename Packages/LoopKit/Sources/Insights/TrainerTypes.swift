@@ -768,8 +768,9 @@ public struct TrainerRun: Sendable, Equatable {
     public var crossingStops: Int?
     public var driftPercent: Double?
     public var zoneSeconds: [Double]?
+    public var isFree: Bool
 
-    public init(activityId: Int64, day: Day, meters: Double, seconds: Double, kind: RunKind, averageHeartRate: Double? = nil, fadeKm: Int? = nil, driftPercent: Double? = nil, pauses: Int? = nil, firstPauseKm: Int? = nil, pausesExcludeRests: Bool = false, crossingStops: Int? = nil, activeOnTarget: Int? = nil, activeTotal: Int? = nil, activeOnTargetMeters: Double? = nil, activeMeters: Double? = nil, workPaceSeconds: Double? = nil, workFractioned: Bool = false, score: Int? = nil, blocksPaceSeconds: Double? = nil, blocksHeartRate: Double? = nil, zoneSeconds: [Double]? = nil) {
+    public init(activityId: Int64, day: Day, meters: Double, seconds: Double, kind: RunKind, averageHeartRate: Double? = nil, fadeKm: Int? = nil, driftPercent: Double? = nil, pauses: Int? = nil, firstPauseKm: Int? = nil, pausesExcludeRests: Bool = false, crossingStops: Int? = nil, activeOnTarget: Int? = nil, activeTotal: Int? = nil, activeOnTargetMeters: Double? = nil, activeMeters: Double? = nil, workPaceSeconds: Double? = nil, workFractioned: Bool = false, score: Int? = nil, blocksPaceSeconds: Double? = nil, blocksHeartRate: Double? = nil, zoneSeconds: [Double]? = nil, isFree: Bool = false) {
         self.activityId = activityId
         self.day = day
         self.meters = meters
@@ -792,6 +793,7 @@ public struct TrainerRun: Sendable, Equatable {
         self.blocksPaceSeconds = blocksPaceSeconds
         self.blocksHeartRate = blocksHeartRate
         self.zoneSeconds = zoneSeconds
+        self.isFree = isFree
     }
 
     public var blocksOffTarget: Bool {

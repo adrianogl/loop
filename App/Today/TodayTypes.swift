@@ -49,6 +49,7 @@ struct LastRunSummary: Equatable, Sendable, Codable {
     var reading: String? = nil
     var scorePending = false
     var isBlocks: Bool? = nil
+    var isFreeRun: Bool? = nil
 }
 
 struct TodayGoalStatus: Equatable {

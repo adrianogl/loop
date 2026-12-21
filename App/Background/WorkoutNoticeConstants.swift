@@ -33,6 +33,7 @@ enum WorkoutNoticeConstants {
     static let firstStageDurationFormat = "%@."
     static let firstStageSuffix = " A nota chega em seguida."
     static let titleScoreFormat = "%@ · nota %d"
+    static let titleEfficiencyFormat = "%@ · %@"
     static let fallbackName = "Corrida"
     static let statsFormat = "%@ km · %@/km"
     static let heartRateFormat = " · FC média %d"

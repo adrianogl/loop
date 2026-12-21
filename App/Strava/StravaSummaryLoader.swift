@@ -26,11 +26,13 @@ enum StravaSummaryLoader {
         else { return nil }
         let input = input(record: record, records: records, in: context)
         guard let text = StravaSummaryBuilder.text(input) else { return nil }
-        return StravaPayload(activityId: activityId, start: record.start, elapsedSeconds: elapsed, distanceMeters: meters, text: text, scored: input.score != nil)
+        return StravaPayload(activityId: activityId, start: record.start, elapsedSeconds: elapsed, distanceMeters: meters, text: text, scored: input.score != nil || input.isFreeRun)
     }
 
     static func input(record: ActivityRecord, records: [ActivityRecord], in context: ModelContext) -> StravaSummaryInput {
         let analysis = WorkoutAnalysisContext.build(record: record, records: records, in: context)
+        let pending = ScoreReadiness.pending(record) != nil
+        let isFreeRun = !pending && record.fitProcessed && analysis.isFreeRun
         let kind = LastRunBuilder.kind(of: record)
         let steps = analysis.blocks
             .filter { $0.kind == .active && !$0.laps.isEmpty }
@@ -55,7 +57,9 @@ enum StravaSummaryLoader {
             kilometers: (record.distance ?? 0) / WorkoutConstants.metersPerKilometer,
             paceSeconds: LastRunBuilder.paceSeconds(record),
             heartRate: LastRunBuilder.heartRate(record),
-            score: ScoreReadiness.pending(record) != nil ? nil : record.scoreValue ?? analysis.score?.value,
+            score: pending || isFreeRun ? nil : record.scoreValue ?? analysis.score?.value,
+            isFreeRun: isFreeRun,
+            efficiency: pending ? nil : analysis.efficiency,
             fadeKm: detailedAnalysis(record: record, history: records, daily: [])?.fadeKm,
             similar: similar
         )

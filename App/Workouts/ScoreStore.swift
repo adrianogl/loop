@@ -100,8 +100,10 @@ enum ScoreStore {
             let analysis = WorkoutAnalysisContext.build(record: record, records: records, inputs: resolved)
             let score = analysis.score
             record.analysisData = WorkoutAnalysisStore.encode(analysis)
-            record.scoreValue = score?.value
-            record.scoreData = score.flatMap { try? JSONEncoder().encode($0) }
+            if !analysis.isFreeRun {
+                record.scoreValue = score?.value
+                record.scoreData = score.flatMap { try? JSONEncoder().encode($0) }
+            }
             record.scoreKey = key
             changed = true
         }

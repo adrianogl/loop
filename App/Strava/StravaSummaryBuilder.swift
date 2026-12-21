@@ -26,7 +26,9 @@ enum StravaSummaryBuilder {
         } else {
             return nil
         }
-        let scored = input.score.map { String(format: C.scoreFormat, body, $0) } ?? body
+        let scored = input.score.map { String(format: C.scoreFormat, body, $0) }
+            ?? input.efficiency.map { String(format: C.efficiencyFormat, body, FreeRunText.trend($0)) }
+            ?? body
         return String(format: C.headlineFormat, title(input), scored)
     }
 

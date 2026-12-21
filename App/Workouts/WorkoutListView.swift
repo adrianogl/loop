@@ -14,6 +14,7 @@ struct WorkoutListView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var availableWidth: CGFloat = 0
     @Query(sort: \ActivityRecord.start, order: .reverse) private var records: [ActivityRecord]
+    @Query(filter: #Predicate<RaceRecord> { $0.deletedAt == nil }) private var raceRecords: [RaceRecord]
     @SceneStorage(NavigationRestorationConstants.workoutsPathKey) private var pathData = Data()
     @SceneStorage(NavigationRestorationConstants.workoutsSelectionKey) private var selectionData = Data()
     @State private var appliedRestoration = false
@@ -49,7 +50,7 @@ struct WorkoutListView: View {
     }
 
     var body: some View {
-        let allWeeks = weeksCache.weeks(records: records, goals: activeGoals, plannedKilometers: plannedWeeks)
+        let allWeeks = weeksCache.weeks(records: records, goals: activeGoals, plannedKilometers: plannedWeeks, races: raceIndex(raceRecords, withStrategies: false))
         let weeks = WorkoutListModel.filtered(allWeeks, by: kindFilter)
         let visibility = WorkoutListModel.visiblePlanned(planned: planned, rows: allWeeks.flatMap(\.rows).filter { !$0.isStrength }, from: Day.today().iso)
         let doneDays = strengthDoneDays.union(allWeeks.flatMap(\.rows).filter(\.isStrength).map(\.dayIso))

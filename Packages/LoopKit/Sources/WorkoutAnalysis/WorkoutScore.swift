@@ -178,7 +178,7 @@ func costItem(_ blocks: [WorkoutBlock], previous: [WorkoutOccurrence], hasHeartR
     guard hasHeartRate, let current = efficiency(blocks) else { return absent(.cost, .noHeartRate) }
     let references = previous.compactMap { efficiency($0.blocks) }.sorted()
     guard !references.isEmpty else { return absent(.cost, .noHistory) }
-    let reference = median(references)
+    let reference = sortedMedian(references)
     guard reference > 0, current.isFinite else { return absent(.cost, .noHistory) }
     let ratio = current / reference - 1
     let share = min(max(AnalysisConstants.costMedianShare + ratio / (2 * AnalysisConstants.costSaturation), 0), 1)
@@ -188,7 +188,11 @@ func costItem(_ blocks: [WorkoutBlock], previous: [WorkoutOccurrence], hasHeartR
     return ScoreItem(part: .cost, points: share * AnalysisConstants.costWeight, maximum: AnalysisConstants.costWeight, reason: reason)
 }
 
-private func efficiency(_ blocks: [WorkoutBlock]) -> Double? {
+func efficiency(_ blocks: [WorkoutBlock]) -> Double? {
+    efficiencyParts(blocks).map { $0.speed / $0.heartRate }
+}
+
+func efficiencyParts(_ blocks: [WorkoutBlock]) -> (speed: Double, heartRate: Double)? {
     let prescribed = blocks.contains { $0.prescribed != nil }
     let measured = blocks.filter { block in
         (!prescribed || (block.kind == .active && block.prescribed != nil))
@@ -198,10 +202,10 @@ private func efficiency(_ blocks: [WorkoutBlock]) -> Double? {
     guard seconds > 0 else { return nil }
     let distance = measured.reduce(0) { $0 + WeatherAdjustment.mildSpeed($1.distance, factor: $1.conditionsFactor) }
     let heartRate = measured.reduce(0) { $0 + Double($1.avgHeartRate ?? 0) * $1.seconds } / seconds
-    return (distance / seconds) / heartRate
+    return (distance / seconds, heartRate)
 }
 
-private func median(_ sorted: [Double]) -> Double {
+func sortedMedian(_ sorted: [Double]) -> Double {
     let middle = sorted.count / 2
     return sorted.count.isMultiple(of: 2) ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
 }

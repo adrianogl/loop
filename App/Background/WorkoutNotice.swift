@@ -21,17 +21,22 @@ enum WorkoutNotice {
         guard ScoreReadiness.pending(record) == nil else { return .waiting }
         guard record.fitProcessed else { return .unavailable }
         let analysis = WorkoutAnalysisContext.build(record: record, records: records, in: context)
-        guard let score = analysis.score?.value else { return .unavailable }
+        let score = analysis.score?.value
+        guard score != nil || (analysis.isFreeRun && !analysis.blocks.isEmpty) else { return .unavailable }
         let opening = WorkoutFeedback.summary(assessment: analysis.assessment, blocks: analysis.blocks, workoutName: record.workoutName).feedback.first
         let goals = (try? goalSnapshots(context: context, today: Day.today())) ?? []
         PersonalRecords.refreshEfforts(in: context)
         let highlights = PersonalRecords.timeline(PersonalRecords.runEfforts(records))[record.activityId] ?? .empty
-        return .ready(content(record: record, score: score, opening: opening, goals: goals, records: highlights))
+        return .ready(content(record: record, score: score, efficiency: analysis.efficiency, opening: opening, goals: goals, records: highlights))
     }
 
-    static func content(record: ActivityRecord, score: Int?, opening: String?, goals: [GoalSnapshot] = [], records: RunRecords = .empty) -> WorkoutNoticeContent {
+    static func content(
+        record: ActivityRecord, score: Int?, efficiency: FreeRunEfficiency? = nil, opening: String?, goals: [GoalSnapshot] = [], records: RunRecords = .empty
+    ) -> WorkoutNoticeContent {
         let name = record.workoutName.map(WorkoutTitle.clean) ?? (record.name.isEmpty ? C.fallbackName : record.name)
-        let named = score.map { String(format: C.titleScoreFormat, name, $0) } ?? name
+        let named = score.map { String(format: C.titleScoreFormat, name, $0) }
+            ?? efficiency.map { String(format: C.titleEfficiencyFormat, name, FreeRunText.trend($0)) }
+            ?? name
         var body = opening ?? stats(record)
         let goal = WorkoutNoticeGoals.evaluate(record: record, goals: goals)
         let met = goal?.metGoals ?? []

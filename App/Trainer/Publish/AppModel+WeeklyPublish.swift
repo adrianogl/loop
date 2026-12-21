@@ -124,7 +124,8 @@ extension AppModel {
         let version = closedIndex.flatMap { index in plan?.versions.last { $0.trigger == .weekEnded(index) } }
         let reason = WeeklyEmailBuilder.reason(version)
         let records = Self.activities(container: container, from: closed.adding(days: -C.loadDays), days: C.loadDays + C.daysPerWeek + 1)
-        let closedRuns = Self.closedRuns(records, start: closed)
+        let races = (try? raceIndex(in: ModelContext(container), withStrategies: false)) ?? RaceIndex()
+        let closedRuns = Self.closedRuns(records, start: closed, races: races)
         let publishedOn = Day.today(now: pending.publishedAt)
         let strengthDays = WeeklyEmailClosedBuilder.strengthDays(
             planned: plannedStrength(closed), done: Self.strengthActivities(records, start: closed), publishedOn: publishedOn
@@ -244,12 +245,12 @@ extension AppModel {
         return day
     }
 
-    nonisolated private static func closedRuns(_ records: [ActivityRecord], start: Day) -> [WeeklyClosedRun] {
+    nonisolated private static func closedRuns(_ records: [ActivityRecord], start: Day, races: RaceIndex) -> [WeeklyClosedRun] {
         records.filter { ActivityTypeKey.isRun($0.typeKey) }.compactMap { record in
             guard let day = inWeek(record, start: start) else { return nil }
             return WeeklyClosedRun(
                 day: day, kilometers: (record.distance ?? 0) / C.metersPerKilometer, paceSeconds: LastRunBuilder.paceSeconds(record),
-                heartRate: LastRunBuilder.heartRate(record).map { Int($0.rounded()) }, score: record.scoreValue
+                heartRate: LastRunBuilder.heartRate(record).map { Int($0.rounded()) }, score: races.countedScore(record)
             )
         }
     }

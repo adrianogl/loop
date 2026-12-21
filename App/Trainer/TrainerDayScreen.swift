@@ -9,6 +9,7 @@ struct TrainerDayScreen: View {
     @Environment(AppModel.self) private var app
     let iso: String
     @Query private var records: [ActivityRecord]
+    @Query(filter: #Predicate<RaceRecord> { $0.deletedAt == nil }) private var raceRecords: [RaceRecord]
     @State private var tab: TrainerDayTab
     @State private var activityId: Int64?
 
@@ -35,9 +36,10 @@ struct TrainerDayScreen: View {
     }
 
     private var runs: [TrainerDayRun] {
-        records
+        let races = raceIndex(raceRecords, withStrategies: false)
+        return records
             .filter { ActivityTypeKey.isRun($0.typeKey) }
-            .map(WorkoutListModel.row)
+            .map { WorkoutListModel.row($0, races: races) }
             .filter { $0.dayIso == iso }
             .map(TrainerDayTabs.run)
     }

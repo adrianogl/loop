@@ -9,17 +9,19 @@ struct SummaryHeader: View {
     var headline: String?
     var perfectLine: String?
     var activityId: Int64?
+    var isFreeRun = false
+    var freeRunHeadline: FreeRunHeadline?
     var showsOval = true
 
     private typealias C = SummaryHeaderConstants
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
-            Text(summary.dateText)
+            Text(isFreeRun ? summary.dateText + FreeRunConstants.dateSuffix : summary.dateText)
                 .font(.footnote)
                 .foregroundStyle(BrandColors.dim)
             HStack(alignment: .center, spacing: DSSpacing.s4) {
-                if showsOval {
+                if showsOval, score != nil || scorePending != nil {
                     VStack(spacing: DSSpacing.s1) {
                         oval
                         if score != nil, scorePending == nil {
@@ -47,7 +49,9 @@ struct SummaryHeader: View {
                     }
                 }
             }
-            if isPerfect {
+            if let freeRunHeadline {
+                DSAnswerHeadline(primary: freeRunHeadline.primary, secondary: freeRunHeadline.secondary, level: .subpage)
+            } else if isPerfect {
                 DSAnswerHeadline(primary: ScoreConstants.perfectTitle + ".", secondary: perfectLine, level: .subpage)
             } else if let headline, !headline.isEmpty {
                 DSAnswerHeadline(primary: headline, level: .subpage)
