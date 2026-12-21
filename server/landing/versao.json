@@ -1,12 +1,25 @@
 {
-  "versao": "1.120.0",
-  "build": 186,
-  "versao_app": "1.120.0",
+  "versao": "1.121.0",
+  "build": 187,
+  "versao_app": "1.121.0",
   "notas": [
-    "Troca a nota da corrida livre pela eficiência",
-    "Inclui a meta tracejada no domínio do gráfico de pace de limiar"
+    "Abas no topo que viram barra lateral no iPad"
   ],
   "historico": [
+    {
+      "versao": "1.121.0",
+      "notas": [
+        "Abas no topo que viram barra lateral no iPad"
+      ],
+      "novidades": [
+        {
+          "titulo": "Nova navegação no iPad",
+          "detalhe": "As abas ficam no topo e abrem uma barra lateral com a prontidão, atalhos do Plano, a semana e a prova-alvo. No iPhone, o topo do Hoje mostra o nome do app.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.120.0",
       "notas": [
@@ -158,36 +171,13 @@
         }
       ],
       "data": "2026-12-20"
-    },
-    {
-      "versao": "1.111.0",
-      "notas": [
-        "Texto âmbar e laranja legível no tema claro",
-        "Prontidão espera a noite e mostra prévia enquanto falta HRV ou sono"
-      ],
-      "novidades": [
-        {
-          "titulo": "Texto mais legível no tema claro",
-          "detalhe": "Avisos, prazos de prova e números em âmbar e laranja ficaram mais escuros no tema claro, para ler melhor contra o fundo branco.",
-          "onde": "hoje"
-        },
-        {
-          "titulo": "Prontidão espera a noite",
-          "detalhe": "Enquanto o HRV ou o sono não chegam do Garmin, o Hoje mostra uma prévia em cinza em vez de uma nota que parece final.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-20"
     }
   ],
   "novidades": [
     {
-      "titulo": "Corrida livre sem nota",
-      "detalhe": "Corrida sem treino do plano não recebe mais nota de 0 a 100. Ela mostra se você ficou mais ou menos eficiente que nas corridas livres parecidas e não entra na nota da semana.",
-      "onde": "treinos"
-    },
-    {
-      "titulo": "Inclui a meta tracejada no domínio do gráfico de pace de limiar"
+      "titulo": "Nova navegação no iPad",
+      "detalhe": "As abas ficam no topo e abrem uma barra lateral com a prontidão, atalhos do Plano, a semana e a prova-alvo. No iPhone, o topo do Hoje mostra o nome do app.",
+      "onde": "hoje"
     }
   ],
   "loop": {
