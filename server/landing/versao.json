@@ -1,11 +1,37 @@
 {
-  "versao": "1.116.0",
-  "build": 182,
-  "versao_app": "1.116.0",
+  "versao": "1.117.0",
+  "build": 183,
+  "versao_app": "1.117.0",
   "notas": [
-    "Leva todas as telas para a direção pista"
+    "Perfil Você com foto e aba Plano no lugar de Treinos",
+    "Melhora o contraste do tema claro e tira o \"=\" dos estados neutros",
+    "Tira o HTML dos nomes de exercício vindos do MFIT"
   ],
   "historico": [
+    {
+      "versao": "1.117.0",
+      "notas": [
+        "Perfil Você com foto e aba Plano no lugar de Treinos",
+        "Melhora o contraste do tema claro e tira o \"=\" dos estados neutros",
+        "Tira o HTML dos nomes de exercício vindos do MFIT"
+      ],
+      "novidades": [
+        {
+          "titulo": "Seu perfil com foto",
+          "detalhe": "A última aba agora é Você, com a sua foto ou as iniciais. Os ajustes de corrida, força e percursos ficam no menu ⋯ do Plano.",
+          "onde": "mais"
+        },
+        {
+          "titulo": "Melhora o contraste do tema claro e tira o \"=\" dos estados neutros"
+        },
+        {
+          "titulo": "Nomes de exercício sem código",
+          "detalhe": "Nas cargas da força, exercícios combinados do MFIT aparecem como \"Prancha Copenhagen + Oblíquo\", sem o <br/> no nome.",
+          "onde": "treinador/forca"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.116.0",
       "notas": [
@@ -149,27 +175,21 @@
         }
       ],
       "data": "2026-12-20"
-    },
-    {
-      "versao": "1.109.0",
-      "notas": [
-        "Barra de abas encolhe ao rolar e mostra o próximo treino"
-      ],
-      "novidades": [
-        {
-          "titulo": "Próximo treino na barra",
-          "detalhe": "A barra de abas encolhe quando você rola a tela, e uma faixa logo acima mostra o próximo treino em qualquer aba. Tocar na faixa abre o treino.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-19"
     }
   ],
   "novidades": [
     {
-      "titulo": "Todas as telas no mesmo padrão",
-      "detalhe": "As telas que faltavam seguem a nova linha, com o mesmo jeito de mostrar estado em todo o app. No Compartilhar, você escolhe se as zonas saem coloridas ou em cinza.",
-      "onde": "hoje"
+      "titulo": "Seu perfil com foto",
+      "detalhe": "A última aba agora é Você, com a sua foto ou as iniciais. Os ajustes de corrida, força e percursos ficam no menu ⋯ do Plano.",
+      "onde": "mais"
+    },
+    {
+      "titulo": "Melhora o contraste do tema claro e tira o \"=\" dos estados neutros"
+    },
+    {
+      "titulo": "Nomes de exercício sem código",
+      "detalhe": "Nas cargas da força, exercícios combinados do MFIT aparecem como \"Prancha Copenhagen + Oblíquo\", sem o <br/> no nome.",
+      "onde": "treinador/forca"
     }
   ],
   "loop": {
