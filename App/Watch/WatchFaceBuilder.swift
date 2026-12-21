@@ -9,13 +9,13 @@ import LoopCore
 enum WatchFaceBuilder {
     private typealias C = WatchFaceConstants
 
-    static func face(context: ModelContext, summary: TodaySummary, today: Day, planned: [PlannedWorkout], weeklyGoalKm: Int, events: [WatchEvent]? = nil, trainingStatus: String? = nil, nextWeek: String? = nil, run: WatchFaceRun? = nil, sendsDoneKm: Bool = true, layout: WatchFaceLayout = .standard, badge: WatchFaceBadge? = nil) -> WatchFace? {
+    static func face(context: ModelContext, summary: TodaySummary, today: Day, planned: [PlannedWorkout], weeklyGoalKm: Int, events: [WatchEvent]? = nil, trainingStatus: String? = nil, nextWeek: String? = nil, run: WatchFaceRun? = nil, sendsDoneKm: Bool = true, layout: WatchFaceLayout = .standard, badge: WatchFaceBadge? = nil, plannedCache: [String: Double] = [:], plan: [Day: Double] = [:]) -> WatchFace? {
         let race = try? targetRace(in: context, today: today)
         let goal = race == nil ? goalLine(goalSnapshots: (try? goalSnapshots(context: context, today: today)) ?? [], today: today) : nil
         let todayPlan = planned.first { $0.day == today.iso }
         let face = WatchFace(
             vo2Delta: vo2Delta(context: context, today: today),
-            weekPlannedKm: weekPlannedKm(planned, today: today),
+            weekPlannedKm: weekPlannedKm(planned, today: today, cache: plannedCache, plan: plan),
             weekDoneKm: sendsDoneKm ? weekDoneKm(context: context, today: today) : nil,
             weekGoalKm: weeklyGoalKm > 0 ? Double(weeklyGoalKm) : nil,
             workout: todayPlan?.title,
@@ -96,12 +96,13 @@ enum WatchFaceBuilder {
         return ((last - first) * C.vo2Precision).rounded() / C.vo2Precision
     }
 
-    static func weekPlannedKm(_ planned: [PlannedWorkout], today: Day) -> Double? {
+    static func weekPlannedKm(_ planned: [PlannedWorkout], today: Day, cache: [String: Double] = [:], plan: [Day: Double] = [:]) -> Double? {
         let start = today.weekStart
         let days = Set((0..<C.daysPerWeek).map { start.adding(days: $0).iso })
-        let meters = planned.filter { days.contains($0.day) }.compactMap(\.estimatedMeters)
-        guard !meters.isEmpty else { return nil }
-        return (meters.reduce(0, +) / C.metersPerKm * C.weekKmPrecision).rounded() / C.weekKmPrecision
+        let garmin = planned.filter { days.contains($0.day) }.compactMap(\.estimatedMeters).reduce(0, +) / C.metersPerKm
+        let weeks = TodayModel.plannedWeeks(starts: [], current: start, garminCurrent: garmin, cache: cache, plan: plan)
+        guard let kilometers = weeks[start] else { return nil }
+        return (kilometers * C.weekKmPrecision).rounded() / C.weekKmPrecision
     }
 
     static func weekDoneKm(context: ModelContext, today: Day) -> Double {

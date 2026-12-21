@@ -29,6 +29,19 @@ import WorkoutAnalysis
         #expect(WatchFaceBuilder.weekPlannedKm([], today: Self.today) == nil)
     }
 
+    @Test func weekPlannedKmPrefersThePlanThenTheCacheOverWhatIsLeftOnGarmin() throws {
+        let week = Self.today.weekStart
+        let leftOnGarmin = [Self.plan(week.adding(days: 6), meters: 20_000)]
+
+        #expect(WatchFaceBuilder.weekPlannedKm(leftOnGarmin, today: Self.today, cache: [week.iso: 60], plan: [week: 75.46]) == 75.5)
+        #expect(WatchFaceBuilder.weekPlannedKm(leftOnGarmin, today: Self.today, cache: [week.iso: 60]) == 60)
+        #expect(WatchFaceBuilder.weekPlannedKm(leftOnGarmin, today: Self.today) == 20)
+        #expect(WatchFaceBuilder.weekPlannedKm([], today: Self.today, plan: [week.adding(days: 7): 40]) == nil)
+        let context = ModelContext(try TrainingSchema.container(inMemory: true))
+        let face = WatchFaceBuilder.face(context: context, summary: .empty, today: Self.today, planned: leftOnGarmin, weeklyGoalKm: 0, plan: [week: 75])
+        #expect(face?.weekPlannedKm == 75)
+    }
+
     @Test func weekDoneKmCountsRunsSinceTheChosenFirstDay() throws {
         let container = try TrainingSchema.container(inMemory: true)
         let context = ModelContext(container)

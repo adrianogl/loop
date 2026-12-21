@@ -610,10 +610,13 @@ import WorkoutAnalysis
         let layout = WatchFaceLayoutStore(defaults: scope.defaults).layout()
         let gamification = GamificationStore(defaults: scope.defaults)
         let badge = WatchFaceBuilder.badge(earned: gamification.badges(), streak: PlanStreak.summary(gamification.weeks()).current, today: day)
+        let plannedCache = (scope.defaults.dictionary(forKey: AppConstants.plannedWeeksDefaultsKey) as? [String: Double]) ?? [:]
+        let plan = trainer.sentPlanKilometers
         readiness.face = await Task.detached(priority: .utility) {
             WatchFaceBuilder.face(
                 context: ModelContext(container), summary: summary, today: day, planned: planned, weeklyGoalKm: weeklyGoal,
-                events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run, sendsDoneKm: sendsDoneKm, layout: layout, badge: badge
+                events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run, sendsDoneKm: sendsDoneKm, layout: layout, badge: badge,
+                plannedCache: plannedCache, plan: plan
             )
         }.value
         guard readiness.score != nil || readiness.face != nil else { return }
