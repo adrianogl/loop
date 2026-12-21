@@ -30,3 +30,16 @@ struct AccountMessage: View {
         }
     }
 }
+
+struct AccountStatusLine: View {
+    let error: String?
+    let notice: String?
+
+    var body: some View {
+        if let error {
+            DSStatusLine(tone: .bad, text: error)
+        } else if let notice {
+            DSStatusLine(tone: nil, text: notice)
+        }
+    }
+}

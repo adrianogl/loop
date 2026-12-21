@@ -127,6 +127,17 @@ import LoopCore
         #expect(summary.note == "Os treinos vão para o app Exercício do Apple Watch.")
     }
 
+    @Test func appleWatchShowsWhatIsOnTheWatchAndTheNextPublishWithoutToggles() {
+        let summary = TrainerPlanSummary.watch(records: [:], weekStart: monday, weekIndex: 2, isApple: true, sending: false)
+        let rows = TrainerPlanSummary.watchRows(summary)
+        #expect(rows.map(\.title) == ["No relógio", "Próxima publicação"])
+        #expect(rows[0].value == summary.title)
+        #expect(rows[0].detail == "nenhum treino · seg 30/11 a sáb 5/12")
+        #expect(rows[1].value == summary.nextPublish)
+        #expect(!TrainerPlanSummary.showsSendToggles(isApple: true))
+        #expect(TrainerPlanSummary.showsSendToggles(isApple: false))
+    }
+
     @Test func togglesReadTheSendSettings() {
         #expect(TrainerPlanSummary.toggles(TrainerSendSettings()) == TrainerWatchToggles(run: false, strength: false))
         #expect(TrainerPlanSummary.toggles(TrainerSendSettings(runFromTrainer: true, auto: .both)) == TrainerWatchToggles(run: true, strength: true))

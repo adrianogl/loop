@@ -12,42 +12,44 @@ struct CourseDetailView: View {
     private var course: SavedCourse? { model.courseLibrary.course(courseId) }
 
     var body: some View {
-        ScrollView {
+        TrainerPlanPageFrame(title: course?.name ?? CourseText.title) {
             if let course {
-                VStack(alignment: .leading, spacing: CourseConstants.cardSpacing) {
-                    CourseCardView(course: course, bindings: CourseResolver.bindingLabels(course, library: model.courseLibrary))
-                    VStack(spacing: 0) {
-                        TrainerPlanRow(title: CourseText.nicknameLabel, showsDivider: false) {
-                            TextField(CourseText.nicknameLabel, text: $name)
-                                .multilineTextAlignment(.trailing)
-                                .foregroundStyle(BrandColors.text)
-                                .onSubmit { rename() }
-                        }
-                        TrainerPlanRow(title: CourseText.typeLabel) {
-                            Picker(CourseText.typeLabel, selection: Binding(get: { course.kind }, set: { kind in
-                                var updated = course
-                                updated.kind = kind
-                                model.updateCourse(updated)
-                            })) {
-                                ForEach(CourseKind.allCases, id: \.self) { Text(CourseText.kindName($0)).tag($0) }
-                            }
-                            .labelsHidden()
-                        }
-                        TrainerPlanRow(title: CourseText.originLabel, value: course.origin == .garmin ? CourseText.garmin : CourseText.appOnly)
+                header(course)
+                DSLaneGroup(title: CourseText.sectionTitle) {
+                    DSLane(title: CourseText.nicknameLabel) {
+                        TextField(CourseText.nicknameLabel, text: $name)
+                            .multilineTextAlignment(.trailing)
+                            .foregroundStyle(BrandColors.text)
+                            .onSubmit { rename() }
                     }
-                    .brandCard()
-                    Button(CourseText.delete, role: .destructive) { confirmsDelete = true }
-                        .buttonStyle(.ds(.destructive))
+                    DSLane(title: CourseText.typeLabel) {
+                        Picker(CourseText.typeLabel, selection: Binding(get: { course.kind }, set: { kind in
+                            var updated = course
+                            updated.kind = kind
+                            model.updateCourse(updated)
+                        })) {
+                            ForEach(CourseKind.allCases, id: \.self) { Text(CourseText.kindName($0)).tag($0) }
+                        }
+                        .labelsHidden()
+                        .tint(BrandColors.text)
+                    }
+                    DSLane(title: CourseText.originLabel) {
+                        DSChip(text: course.origin == .garmin ? CourseText.garmin : CourseText.appOnly)
+                    }
                 }
-                .padding(.horizontal, BrandConstants.screenPadding)
-                .padding(.top, 8)
                 .onAppear { name = course.name }
                 .onDisappear { rename() }
             }
         }
-        .background(BrandBackground())
-        .navigationTitle(course?.name ?? CourseText.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Button(CourseText.delete, role: .destructive) { confirmsDelete = true }
+                } label: {
+                    Image(systemName: TrainerPlanScreenConstants.menuSymbol)
+                }
+            }
+        }
         .confirmationDialog(CourseText.delete, isPresented: $confirmsDelete, titleVisibility: .visible) {
             Button(CourseText.delete, role: .destructive) {
                 model.removeCourse(courseId)
@@ -56,6 +58,37 @@ struct CourseDetailView: View {
             Button(CourseText.cancel, role: .cancel) {}
         } message: {
             Text(CourseText.deleteMessage)
+        }
+    }
+
+    @ViewBuilder
+    private func header(_ course: SavedCourse) -> some View {
+        let points = CourseResolver.measured(course)
+        let segments = CourseResolver.segments(course)
+        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+            Text(CourseText.kilometers(course.meters)).font(BrandFonts.number(CourseConstants.distanceSize)).foregroundStyle(BrandColors.text)
+            Text(CourseText.gain(course.gain)).font(.subheadline).foregroundStyle(BrandColors.dim)
+        }
+        Text(CourseText.kindName(course.kind)).font(.subheadline).foregroundStyle(BrandColors.dim)
+        if points.count > 1 {
+            CourseMapView(points: points, segments: segments)
+            CourseAltitudeView(points: points, segments: segments, kind: course.kind)
+            HStack(spacing: DSSpacing.s4) {
+                legend(CourseText.legendClimb, kind: .climb)
+                legend(CourseText.legendFlat, kind: .flat)
+                legend(CourseText.legendDescent, kind: .descent)
+            }
+            .font(.caption)
+            .foregroundStyle(BrandColors.dim)
+        }
+    }
+
+    private func legend(_ title: String, kind: CourseSegmentKind) -> some View {
+        HStack(spacing: DSSpacing.s1) {
+            Capsule().fill(CourseConstants.color(for: kind))
+                .frame(width: CourseConstants.legendSwatchWidth, height: kind == .climb ? CourseConstants.legendSwatchHeight * 2 : CourseConstants.legendSwatchHeight)
+                .accessibilityHidden(true)
+            Text(title)
         }
     }
 

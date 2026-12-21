@@ -12,37 +12,42 @@ struct TrainerPlanStrengthCard: View {
         let plan = model.strengthPlan
         let ended = model.isStrengthPlanEnded
         let summary = TrainerPlanSummary.strength(plan: plan, ended: ended, sessions: model.strengthSessions)
-        VStack(alignment: .leading, spacing: 0) {
-            TrainerPlanCardHeader(label: T.strengthLabel, info: summary.validity, title: summary.title, support: summary.support)
-                .padding(.bottom, TrainerPlanScreenConstants.rowsTop)
+        DSLaneGroup(title: T.strengthPlanGroup, first: true) {
+            if plan != nil {
+                DSLane(title: summary.title, value: summary.validity ?? "", color: BrandColors.dim, style: .text)
+            } else {
+                DSLane(title: T.noStrengthPlan, value: T.noPlan, color: BrandColors.dim, style: .text)
+            }
             if let trainer = summary.trainer {
-                TrainerPlanRow(title: T.trainerRow, value: trainer)
+                DSLane(title: T.trainerRow, value: trainer, color: BrandColors.dim, style: .text)
             }
             if let mfit = summary.mfit {
-                TrainerPlanRow(title: T.mfitRow, value: mfit, brand: .mfit)
+                DSLane(title: T.mfitRow, value: mfit, color: BrandColors.dim, style: .text)
             }
-            if let plan, !ended {
-                TrainerPlanRow(title: T.builderRow) {
-                    Picker(T.builderRow, selection: Binding(get: { plan.builder }, set: { builder in
-                        Task { await model.setStrengthBuilder(builder) }
-                    })) {
-                        ForEach(TrainerPlanScreenConstants.builders, id: \.self) { Text(StrengthPlanText.builderName($0)).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .fixedSize()
-                }
-            }
-            TrainerClaudeStrengthPanel(showsActions: plan?.builder == .claude && !ended)
-                .padding(.bottom, TrainerPlanScreenConstants.rowsTop)
-            NavigationLink(value: TrainerRoute.strength) { TrainerPlanRow(title: T.strengthDetail, value: nil, showsChevron: true) }
-                .buttonStyle(.plain)
-            Button { onOpen(.adjust(TrainerAdjustEntry(chip: .pain))) } label: { TrainerPlanRow(title: TrainerStrengthText.painButton, value: nil, showsChevron: true) }
-                .buttonStyle(.plain)
-            Button { onOpen(.strengthForm(formRequest(plan, ended: ended))) } label: { CardLinkFooter(title: footerTitle(plan, ended: ended)) }
-                .buttonStyle(.cardLink)
-                .padding(.top, TrainerPlanScreenConstants.cardSpacing)
         }
-        .brandCard()
+        if let support = summary.support {
+            Text(support).font(.footnote).foregroundStyle(BrandColors.dim)
+        }
+        if let plan, !ended {
+            DSSectionTitle(T.builderRow).padding(.top, DSSpacing.s2)
+            DSSegmentBar(
+                options: TrainerPlanScreenConstants.builders.map { DSSegmentOption(value: $0, title: StrengthPlanText.builderName($0)) },
+                selection: Binding(get: { plan.builder }, set: { builder in Task { await model.setStrengthBuilder(builder) } }),
+                neutral: true
+            )
+        }
+        TrainerClaudeStrengthPanel(showsActions: plan?.builder == .claude && !ended)
+        DSLaneGroup(title: T.trainingsGroup) {
+            NavigationLink(value: TrainerRoute.strength) { DSLane(title: T.strengthDetail, showsChevron: true) }
+                .buttonStyle(.plain)
+            Button { onOpen(.adjust(TrainerAdjustEntry(chip: .pain))) } label: {
+                DSLane(title: TrainerStrengthText.painButton, value: T.painValue, color: BrandColors.dim, style: .text, showsChevron: true)
+            }
+            .buttonStyle(.plain)
+        }
+        Button(footerTitle(plan, ended: ended)) { onOpen(.strengthForm(formRequest(plan, ended: ended))) }
+            .buttonStyle(.ds(.primary))
+            .padding(.top, DSSpacing.s2)
     }
 
     private func formRequest(_ plan: StrengthPlan?, ended: Bool) -> StrengthPlanFormRequest {

@@ -7,42 +7,54 @@ struct StravaSection: View {
     private typealias C = StravaConstants
 
     var body: some View {
-        Section {
+        DSLaneGroup(title: C.accountGroup, first: true) {
+            DSLane(title: C.stateRow, detail: model.status.connected && !model.status.athleteName.isEmpty ? model.status.athleteName : nil) {
+                DSStateBadge(tone: model.status.connected ? .good : .neutral, text: model.status.connected ? MoreText.badgeConnected : MoreText.badgeDisconnected)
+            }
+        }
+        .toolbar {
             if model.status.connected {
-                LabeledContent(C.sectionTitle) {
-                    Text(model.status.athleteName.isEmpty ? C.connectedAnonymous : String(format: C.connectedFormat, model.status.athleteName))
-                        .foregroundStyle(BrandColors.accent)
-                        .multilineTextAlignment(.trailing)
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button(C.disconnect, role: .destructive) { confirmsDisconnect = true }
+                    } label: {
+                        Image(systemName: TrainerPlanScreenConstants.menuSymbol)
+                    }
+                    .disabled(model.phase == .working)
                 }
-                Toggle(C.toggleTitle, isOn: Binding(
+            }
+        }
+        .confirmationDialog(C.disconnectTitle, isPresented: $confirmsDisconnect, titleVisibility: .visible) {
+            Button(C.disconnect, role: .destructive) { Task { await model.disconnect() } }
+            Button(C.cancel, role: .cancel) {}
+        } message: {
+            Text(C.disconnectMessage)
+        }
+        if model.status.connected {
+            DSLaneGroup(title: C.summaryGroup) {
+                DSLaneToggle(title: C.toggleTitle, isOn: Binding(
                     get: { model.status.enabled },
                     set: { value in Task { await model.setEnabled(value) } }
                 ))
-                LabeledContent(C.formatTitle) { Text(C.formatName).foregroundStyle(BrandColors.dim) }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(C.exampleTitle).font(.caption).foregroundStyle(BrandColors.dim)
-                    Text(C.example).font(.footnote).foregroundStyle(BrandColors.text)
+                DSLane(title: C.formatTitle, value: C.formatName, color: BrandColors.dim, style: .text)
+                DSQuote(text: C.example).padding(.vertical, DSSpacing.s3)
+            }
+            Text(C.exampleTitle).font(.caption).foregroundStyle(BrandColors.dim)
+            DSLaneGroup(title: C.importGroup) {
+                NavigationLink { StravaImportView(model: model) } label: {
+                    DSLane(title: StravaImportText.title, showsChevron: true)
                 }
-                NavigationLink(StravaImportText.title) { StravaImportView(model: model) }
-                Button(C.disconnect, role: .destructive) { confirmsDisconnect = true }
-                    .disabled(model.phase == .working)
-                    .confirmationDialog(C.disconnectTitle, isPresented: $confirmsDisconnect, titleVisibility: .visible) {
-                        Button(C.disconnect, role: .destructive) { Task { await model.disconnect() } }
-                        Button(C.cancel, role: .cancel) {}
-                    } message: {
-                        Text(C.disconnectMessage)
-                    }
-            } else {
-                Button(model.phase == .working ? C.connecting : C.connect) { Task { await model.connect() } }
-                    .disabled(model.phase == .working)
+                .buttonStyle(.plain)
             }
-            if let message = model.message {
-                DSNotice(tone: .error, text: message)
-            }
-        } header: {
-            DSSectionTitle(C.formTitle)
-        } footer: {
-            Text(C.footer)
+        } else {
+            Text(C.connectIntro).font(.subheadline).foregroundStyle(BrandColors.text)
+            Button(model.phase == .working ? C.connecting : C.connect) { Task { await model.connect() } }
+                .buttonStyle(.ds(.primary))
+                .disabled(model.phase == .working)
         }
+        if let message = model.message {
+            DSStatusLine(tone: .bad, text: message)
+        }
+        Text(C.footer).font(.footnote).foregroundStyle(BrandColors.dim)
     }
 }

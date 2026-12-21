@@ -16,101 +16,108 @@ struct RemoteSyncSection: View {
             if model.isEnabled {
                 watchSection
             } else {
-                Section {
-                    Text(C.watchNeedsSync).foregroundStyle(BrandColors.dim)
+                DSStatusLine(tone: .attention, text: C.watchNeedsSync)
+                DSLaneGroup(title: C.tokenGroup) {
+                    DSLane(title: C.stateRow) { DSStateBadge(tone: .neutral, text: C.noTokenBadge) }
                 }
             }
         }
     }
 
     private var accountSection: some View {
-        Section {
-            LabeledContent {
-                Text(statusDetail).foregroundStyle(BrandColors.dim)
-            } label: {
-                Label {
-                    Text(statusTitle)
-                } icon: {
-                    Circle().fill(statusColor).frame(width: 8, height: 8)
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSLaneGroup(title: C.sectionTitle) {
+                DSLane(title: C.stateRow, detail: statusDetail) { DSStateBadge(tone: statusTone, text: C.badge(statusTitle)) }
+                if model.status == .failed(.quotaExceeded) {
+                    DSStatusLine(tone: nil, text: C.quotaHint).padding(.bottom, DSSpacing.s2)
                 }
+                if model.tooLarge > 0 {
+                    DSStatusLine(tone: .attention, text: C.tooLarge(model.tooLarge)).padding(.bottom, DSSpacing.s2)
+                }
+                DSLaneAction(title: C.syncNow) { Task { await model.syncNow() } }
+                    .disabled(model.status == .syncing)
             }
-            if model.status == .failed(.quotaExceeded) {
-                Text(C.quotaHint).font(.footnote).foregroundStyle(BrandColors.danger)
-            }
-            if model.tooLarge > 0 {
-                Text(C.tooLarge(model.tooLarge)).font(.footnote).foregroundStyle(BrandColors.attentionText)
-            }
-            Button(C.syncNow) {
-                Task { await model.syncNow() }
-            }
-            .disabled(model.status == .syncing)
-        } header: {
-            DSSectionTitle(C.sectionTitle)
-        } footer: {
-            Text(C.accountNote)
+            Text(C.accountNote).font(.footnote).foregroundStyle(BrandColors.dim)
         }
     }
 
+    @ViewBuilder
     private var watchSection: some View {
-        Section {
+        DSLaneGroup(title: C.tokenGroup, first: true) {
+            DSLane(title: C.stateRow) {
+                DSStateBadge(tone: model.hasWatchToken ? .good : .neutral, text: model.hasWatchToken ? C.activeBadge : C.noTokenBadge)
+            }
             if model.hasWatchToken {
                 if let revealedWatchToken {
-                    Text(revealedWatchToken)
-                        .font(.system(.footnote, design: .monospaced))
-                        .textSelection(.enabled)
-                    Button(C.watchHide) { self.revealedWatchToken = nil }
+                    DSLane(title: revealedWatchToken) {
+                        Button(C.watchHide) { self.revealedWatchToken = nil }
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent).buttonStyle(.plain)
+                            .frame(minHeight: DSLaneConstants.minHeight)
+                    }
+                    .textSelection(.enabled)
                 } else {
-                    Button {
-                        Task { revealedWatchToken = await model.revealWatchToken() }
-                    } label: {
-                        LabeledContent(C.watchShow, value: C.showKeyHint)
+                    DSLane(title: C.maskedToken, detail: C.showKeyDetail) {
+                        Button(C.watchShowShort) { Task { revealedWatchToken = await model.revealWatchToken() } }
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent).buttonStyle(.plain)
+                            .frame(minHeight: DSLaneConstants.minHeight)
                     }
                 }
-                Button(C.watchCopy) {
-                    Task { await model.copyWatchToken() }
+            }
+        }
+        if model.hasWatchToken {
+            Button(C.watchCopy) { Task { await model.copyWatchToken() } }
+                .buttonStyle(.ds(.primary))
+        } else {
+            Text(C.watchOffDescription).font(.footnote).foregroundStyle(BrandColors.dim)
+            Button(model.isWorking ? C.watchGenerating : C.watchGenerate) { Task { await model.generateWatchToken() } }
+                .buttonStyle(.ds(.primary))
+                .disabled(model.isWorking)
+        }
+        if let message = model.watchMessage {
+            DSStatusLine(tone: nil, text: message)
+        }
+        if let error = model.watchError {
+            DSStatusLine(tone: .bad, text: error)
+        }
+        if model.hasWatchToken {
+            DSLaneGroup(title: C.howToGroup) {
+                ForEach(Array(C.watchSteps.enumerated()), id: \.offset) { index, step in
+                    DSLane(title: C.step(index + 1, step))
                 }
-                WatchCalendarRow()
-                Button(C.watchRegenerate) { confirmsRegenerate = true }
-                    .disabled(model.isWorking)
-                    .confirmationDialog(C.watchRegenerateTitle, isPresented: $confirmsRegenerate, titleVisibility: .visible) {
-                        Button(C.watchRegenerate, role: .destructive) {
-                            revealedWatchToken = nil
-                            Task { await model.generateWatchToken() }
+            }
+        }
+        Text(C.watchNote).font(.footnote).foregroundStyle(BrandColors.dim)
+            .toolbar {
+                if model.hasWatchToken {
+                    ToolbarItem(placement: .primaryAction) {
+                        Menu {
+                            Button(C.watchRegenerate) { confirmsRegenerate = true }
+                            Button(C.watchRevoke, role: .destructive) { confirmsRevoke = true }
+                        } label: {
+                            Image(systemName: TrainerPlanScreenConstants.menuSymbol)
                         }
-                        Button(C.cancel, role: .cancel) {}
-                    } message: {
-                        Text(C.watchRegenerateMessage)
+                        .disabled(model.isWorking)
                     }
-                Button(C.watchRevoke, role: .destructive) { confirmsRevoke = true }
-                    .disabled(model.isWorking)
-                    .confirmationDialog(C.watchRevokeTitle, isPresented: $confirmsRevoke, titleVisibility: .visible) {
-                        Button(C.watchRevoke, role: .destructive) {
-                            revealedWatchToken = nil
-                            Task { await model.revokeWatchToken() }
-                        }
-                        Button(C.cancel, role: .cancel) {}
-                    } message: {
-                        Text(C.watchRevokeMessage)
-                    }
-            } else {
-                Text(C.watchOffDescription)
-                    .foregroundStyle(BrandColors.dim)
-                Button(model.isWorking ? C.watchGenerating : C.watchGenerate) {
+                }
+            }
+            .confirmationDialog(C.watchRegenerateTitle, isPresented: $confirmsRegenerate, titleVisibility: .visible) {
+                Button(C.watchRegenerate, role: .destructive) {
+                    revealedWatchToken = nil
                     Task { await model.generateWatchToken() }
                 }
-                .disabled(model.isWorking)
+                Button(C.cancel, role: .cancel) {}
+            } message: {
+                Text(C.watchRegenerateMessage)
             }
-            if let message = model.watchMessage {
-                Text(message).font(.footnote).foregroundStyle(BrandColors.dim)
+            .confirmationDialog(C.watchRevokeTitle, isPresented: $confirmsRevoke, titleVisibility: .visible) {
+                Button(C.watchRevoke, role: .destructive) {
+                    revealedWatchToken = nil
+                    Task { await model.revokeWatchToken() }
+                }
+                Button(C.cancel, role: .cancel) {}
+            } message: {
+                Text(C.watchRevokeMessage)
             }
-            if let error = model.watchError {
-                Text(error).font(.footnote).foregroundStyle(BrandColors.danger)
-            }
-        } header: {
-            DSSectionTitle(C.watchSectionTitle)
-        } footer: {
-            Text(C.watchNote)
-        }
     }
 
     private var statusTitle: String {
@@ -122,18 +129,18 @@ struct RemoteSyncSection: View {
         }
     }
 
-    private var statusDetail: String {
-        guard model.status == .idle else { return "" }
+    private var statusDetail: String? {
+        guard model.status == .idle else { return nil }
         guard let lastSync = model.lastSync else { return C.neverSynced }
         return C.relative(lastSync)
     }
 
-    private var statusColor: Color {
+    private var statusTone: DSStateTone {
         switch model.status {
-        case .off, .idle: BrandColors.accent
-        case .syncing: BrandColors.dim
-        case .waitingForNetwork: BrandColors.attention
-        case .failed: BrandColors.danger
+        case .off, .idle: .good
+        case .syncing: .neutral
+        case .waitingForNetwork: .attention
+        case .failed: .bad
         }
     }
 }

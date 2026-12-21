@@ -12,40 +12,23 @@ struct NewInviteSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    TextField(C.nameLabel, text: $name)
-                        .textContentType(.name)
-                    Picker(C.channelLabel, selection: $channel) {
-                        ForEach(InviteChannel.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    if channel == .email {
-                        TextField(C.emailLabel, text: $email)
-                            .keyboardType(.emailAddress)
-                            .textContentType(.emailAddress)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                    }
-                } footer: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        AccountMessage(error: model.errorMessage, notice: nil)
-                        Text(C.hint)
-                    }
+            TrainerPlanPageFrame(title: C.newInvite) {
+                DSTextField(label: C.nameLabel, text: $name, content: .name)
+                DSSectionTitle(C.channelLabel).padding(.top, DSSpacing.s2)
+                DSSegmentBar(options: InviteChannel.allCases.map { DSSegmentOption(value: $0, title: $0.title) }, selection: $channel, neutral: true)
+                if channel == .email {
+                    DSTextField(label: C.emailLabel, text: $email, content: .emailAddress, keyboard: .emailAddress)
                 }
+                Text(C.hint).font(.footnote).foregroundStyle(BrandColors.dim)
+                AccountStatusLine(error: model.errorMessage, notice: nil)
+                Button(channel == .email ? C.send : C.create) {
+                    Task { if await model.create(name: name, channel: channel, email: email) { dismiss() } }
+                }
+                .buttonStyle(.ds(.primary))
+                .disabled(!canSend || model.isWorking)
             }
-            .scrollContentBackground(.hidden)
-            .background(BrandBackground())
-            .navigationTitle(C.newInvite)
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(C.cancel) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(channel == .email ? C.send : C.create) {
-                        Task { if await model.create(name: name, channel: channel, email: email) { dismiss() } }
-                    }
-                    .disabled(!canSend || model.isWorking)
-                }
             }
         }
     }

@@ -43,6 +43,29 @@ enum MoreStatus {
         return connected ? .connected : .off
     }
 
+    static func badge(_ state: MoreConnectionState) -> MoreBadge {
+        switch state {
+        case .connected: MoreBadge(tone: .good, text: T.badgeConnected)
+        case .attention: MoreBadge(tone: .attention, text: T.badgeReconnect)
+        case .off: MoreBadge(tone: .neutral, text: T.badgeDisconnected)
+        }
+    }
+
+    static func claudeBadge(hasToken: Bool) -> MoreBadge {
+        hasToken ? MoreBadge(tone: .good, text: T.badgeTokenActive) : MoreBadge(tone: .neutral, text: T.badgeTokenMissing)
+    }
+
+    static func account(syncTitle: String?, devices: Int, admin: Bool) -> String? {
+        let parts = [syncTitle, devices > 0 ? T.devices(devices) : nil, admin ? T.admin : nil].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: T.separator)
+    }
+
+    static func initials(_ name: String?) -> String {
+        let words = (name ?? "").split(whereSeparator: \.isWhitespace)
+        let letters = [words.first, words.count > 1 ? words.last : nil].compactMap { $0?.first }
+        return letters.isEmpty ? MoreConstants.initialsFallback : String(letters).uppercased()
+    }
+
     static func needsAttention(_ states: [MoreConnectionState]) -> Bool {
         states.contains(.attention)
     }

@@ -6,9 +6,9 @@ struct TrainerHistoryPage: View {
     var body: some View {
         TrainerPlanPageFrame(title: MoreText.history) {
             if app.trainer.plan == nil, app.trainer.cycleSummaries.isEmpty {
-                Text(MoreText.historyEmpty).font(.footnote).foregroundStyle(BrandColors.dim)
+                Text(MoreText.historyEmpty).font(.subheadline).foregroundStyle(BrandColors.text)
             }
-            TrainerPlanHistoryCard(startsExpanded: true)
+            TrainerPlanHistoryLanes()
         }
         .task { if !app.trainer.isLoaded { await app.trainer.load() } }
     }

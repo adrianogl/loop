@@ -9,4 +9,10 @@ enum DSLaneConstants {
     static let groupTop: CGFloat = 22
     static let groupLabelBottom: CGFloat = 4
     static let chevron = "chevron.right"
+    static let checkMark = "✓"
+    static let minHeight: CGFloat = 44
+    static let quoteInset: CGFloat = 12
+    static let quoteVertical: CGFloat = 4
+    static let controlBaselineOffset: CGFloat = 5
+    static let quoteRule: CGFloat = 2
 }

@@ -9,24 +9,30 @@ enum RemoteSyncSettingsConstants {
     static let syncing = "Sincronizando…"
     static let neverSynced = "ainda não sincronizou"
     static let syncNow = "Sincronizar agora"
-    static let showKeyHint = "Face ID"
+    static let showKeyDetail = "pede Face ID"
+    static let watchShowShort = "Mostrar"
+    static let maskedToken = "•••• •••• •••• ••••"
+    static let stateRow = "Estado"
+    static let tokenGroup = "Token"
+    static let howToGroup = "Como usar"
+    static let activeBadge = "ativo"
+    static let noTokenBadge = "sem token"
+    static let watchSteps = ["Abra o Garmin Connect no iPhone", "Mostrador loop › Configurações", "Cole em Token do relógio e salve"]
     static let clipboardLifetime: TimeInterval = 120
     static let cancel = "Cancelar"
-    static let watchSectionTitle = "Token do mostrador"
     static let watchNeedsSync = "Ligue a sincronização entre aparelhos para gerar o token do relógio."
+    static let watchInstructions = "No app Garmin Connect, abra o mostrador loop > Configurações e cole o token em Token do relógio."
     static let watchOffDescription = "Gere um token para o mostrador loop mostrar a prontidão de hoje."
     static let watchGenerate = "Gerar token do relógio"
     static let watchGenerating = "Gerando…"
     static let watchRegenerate = "Gerar outro"
     static let watchRegenerateTitle = "Gerar outro token?"
     static let watchRegenerateMessage = "O token atual para de funcionar. Cole o novo no mostrador."
-    static let watchShow = "Mostrar token"
     static let watchHide = "Esconder token"
     static let watchCopy = "Copiar token"
     static let watchRevoke = "Revogar"
     static let watchRevokeTitle = "Revogar o token do relógio?"
     static let watchRevokeMessage = "O mostrador volta a mostrar \"--\" na prontidão até você gerar outro token."
-    static let watchInstructions = "No app Garmin Connect, abra o mostrador loop > Configurações e cole o token em Token do relógio."
     static let watchTokenCopied = "Token copiado. Ele some da área de transferência em 2 minutos. Cole no app Garmin Connect, em loop > Configurações > Token do relógio."
     static let watchRevoked = "Token revogado. O mostrador para de receber a prontidão."
     static let watchGenerateFailed = "Não gerou o token. Confira a conexão e tente de novo."
@@ -44,6 +50,9 @@ enum RemoteSyncSettingsConstants {
     static let problemQuota = "Sync parado: espaço do servidor esgotado"
     static let quotaHint = "O servidor não aceita mais dados desta conta. As mudanças ficam neste aparelho. Apague provas antigas com GPX ou os dados do servidor e ative de novo."
 
+
+    static func badge(_ text: String) -> String { text.prefix(1).lowercased() + text.dropFirst() }
+    static func step(_ number: Int, _ text: String) -> String { "\(number). \(text)" }
 
     static func tooLarge(_ count: Int) -> String {
         count == 1 ? "1 prova grande demais para sincronizar" : "\(count) provas grandes demais para sincronizar"

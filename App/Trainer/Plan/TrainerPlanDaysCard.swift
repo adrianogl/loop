@@ -2,7 +2,7 @@ import Insights
 import SwiftUI
 import LoopCore
 
-struct TrainerPlanDaysCard: View {
+struct TrainerPlanDaysStrip: View {
     let structure: [Int: TrainerDayKind]
     let onChange: () -> Void
 
@@ -10,33 +10,39 @@ struct TrainerPlanDaysCard: View {
     private typealias T = TrainerPlanScreenText
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T.daysLegend).font(.caption).foregroundStyle(BrandColors.dim)
-                .padding(.bottom, C.rowsTop)
+        VStack(alignment: .leading, spacing: C.rowsTop) {
             HStack(spacing: C.daySpacing) {
                 ForEach(WeekStart.current.isoWeekdays, id: \.self) { weekday in
-                    circle(weekday, kind: structure[weekday] ?? .off)
+                    cell(weekday, kind: structure[weekday] ?? .off)
                 }
             }
-            .padding(.bottom, C.rowsTop)
-            Button(action: onChange) { TrainerPlanRow(title: T.changeDays, value: nil, showsChevron: true) }
-                .buttonStyle(.plain)
+            .padding(.top, C.rowsTop)
+            .accessibilityHidden(true)
+            HStack(alignment: .firstTextBaseline) {
+                Text(T.daysLegend).font(.caption).foregroundStyle(BrandColors.dim)
+                Spacer(minLength: DSSpacing.s2)
+                Button(T.changeDays, action: onChange)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(BrandColors.accent)
+                    .buttonStyle(.plain)
+                    .frame(minHeight: DSLaneConstants.minHeight)
+            }
         }
-        .brandCard()
     }
 
     @ViewBuilder
-    private func circle(_ weekday: Int, kind: TrainerDayKind) -> some View {
+    private func cell(_ weekday: Int, kind: TrainerDayKind) -> some View {
+        let shape = RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous)
         let letter = Text(C.weekdayInitials[weekday - 1]).font(.footnote.weight(.bold))
-            .frame(width: C.dayCircle, height: C.dayCircle)
+            .frame(maxWidth: .infinity, minHeight: C.dayCircle)
         switch kind {
         case .long:
-            letter.foregroundStyle(BrandColors.onAccent).background(BrandColors.accentFill, in: Circle())
+            letter.foregroundStyle(BrandColors.background).background(shape.dsStriped(BrandColors.intensityHard, stripe: BrandColors.intensityStripe))
         case .off:
             letter.foregroundStyle(BrandColors.dim)
-                .overlay(Circle().stroke(BrandColors.dim, style: StrokeStyle(lineWidth: C.offLineWidth, dash: C.offDash)))
+                .overlay(shape.stroke(BrandColors.dim, style: StrokeStyle(lineWidth: C.offLineWidth, dash: C.offDash)))
         default:
-            letter.foregroundStyle(BrandColors.neutralText).background(BrandColors.iconTile, in: Circle())
+            letter.foregroundStyle(BrandColors.background).background(BrandColors.intensityHard, in: shape)
         }
     }
 }

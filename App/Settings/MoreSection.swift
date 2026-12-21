@@ -13,6 +13,6 @@ enum MoreSection: String, CaseIterable, Identifiable {
     }
 
     var items: [MoreItem] {
-        MoreItem.allCases.filter { $0.section == self }
+        MoreItem.allCases.filter { $0.section == self && $0 != .account }
     }
 }

@@ -11,71 +11,65 @@ struct StravaImportView: View {
     private typealias T = StravaImportText
 
     var body: some View {
-        Form {
-            Section {
-                Text(T.intro).font(.footnote).foregroundStyle(BrandColors.dim)
-                switch state {
-                case .loading:
-                    DSLoadingState(title: T.loading)
-                case .failed(let message):
-                    DSErrorState(title: T.failedTitle, text: message) { Task { await load() } }
-                case .ready where runs.isEmpty:
-                    DSEmptyState(symbol: T.emptySymbol, title: T.emptyTitle, text: T.empty)
-                case .ready:
-                    ForEach(runs) { run in row(run) }
-                }
-                if let feedback {
-                    Text(feedback).font(.footnote).foregroundStyle(BrandColors.dim)
-                }
-            } footer: {
-                Text(T.footer)
+        TrainerPlanPageFrame(title: T.title) {
+            Text(T.intro).font(.subheadline).foregroundStyle(BrandColors.text)
+            switch state {
+            case .loading:
+                DSStatusLine(tone: nil, text: T.loading)
+            case .failed(let message):
+                DSStatusLine(tone: .bad, text: T.failedTitle + MoreText.sentenceEnd + message, actionTitle: T.retry) { Task { await load() } }
+            case .ready where runs.isEmpty:
+                Text(T.emptyTitle).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
+                Text(T.empty).font(.footnote).foregroundStyle(BrandColors.dim)
+            case .ready:
+                ForEach(runs) { run in row(run) }
+            }
+            if let feedback {
+                DSStatusLine(tone: nil, text: feedback)
             }
             if state == .ready, runs.count > 1 {
-                Section {
-                    Button(T.importAll(runs.count)) { Task { await importRuns(runs) } }
-                        .disabled(!working.isEmpty)
-                }
+                Button(T.importAll(runs.count)) { Task { await importRuns(runs) } }
+                    .buttonStyle(.ds(.primary))
+                    .disabled(!working.isEmpty)
             }
+            Text(T.footer).font(.footnote).foregroundStyle(BrandColors.dim)
         }
-        .scrollContentBackground(.hidden)
-        .background(BrandBackground())
-        .navigationTitle(T.title)
-        .toolbarTitleDisplayMode(.inline)
         .task { await load() }
         .refreshable { await load() }
     }
 
     private func row(_ run: StravaRunCandidate) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(T.runTitle(run)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                    Spacer()
-                    Text(T.distance(run)).font(.subheadline).foregroundStyle(BrandColors.text).monospacedDigit()
-                }
-                HStack(spacing: 4) {
-                    ForEach(Array(T.detail(run).enumerated()), id: \.offset) { index, part in
-                        if index > 0 { Text("·").foregroundStyle(BrandColors.dim) }
-                        Text(part).foregroundStyle(part == T.noHeartRate ? BrandColors.attentionText : BrandColors.dim)
-                    }
-                }
-                .font(.footnote)
-                .monospacedDigit()
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T.runTitle(run)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
+                Spacer(minLength: DSSpacing.s2)
+                Text(T.distance(run)).font(BrandFonts.number(DSLaneConstants.valueSize)).foregroundStyle(BrandColors.text)
             }
-            HStack(spacing: 8) {
+            HStack(spacing: DSSpacing.s1) {
+                ForEach(Array(T.detail(run).enumerated()), id: \.offset) { index, part in
+                    if index > 0 { Text(MoreText.separator).foregroundStyle(BrandColors.dim) }
+                    Text(T.mark(part)).foregroundStyle(T.isWarning(part) ? BrandColors.attentionText : BrandColors.dim)
+                        .fontWeight(T.isWarning(part) ? .semibold : .regular)
+                }
+            }
+            .font(.footnote)
+            .monospacedDigit()
+            HStack(spacing: DSSpacing.s5) {
                 if working.contains(run.id) {
-                    ProgressView()
                     Text(T.importing).font(.footnote).foregroundStyle(BrandColors.dim)
                 } else {
                     Button(T.importButton) { Task { await importRuns([run]) } }
-                        .buttonStyle(.ds(.primary))
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent)
                     Button(T.ignoreButton) { Task { await ignore(run) } }
-                        .buttonStyle(.ds(.secondary))
+                        .font(.subheadline).foregroundStyle(BrandColors.dim)
                 }
             }
+            .buttonStyle(.plain)
+            .frame(minHeight: DSLaneConstants.minHeight)
             .disabled(!working.isEmpty && !working.contains(run.id))
         }
-        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .brandCard()
     }
 
     private func load() async {

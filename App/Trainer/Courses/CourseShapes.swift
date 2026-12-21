@@ -49,7 +49,7 @@ struct CourseThumbnail: View {
 
     var body: some View {
         CourseTracePath(points: course.points)
-            .stroke(BrandColors.accent, style: StrokeStyle(lineWidth: CourseConstants.thumbnailLineWidth, lineCap: .round, lineJoin: .round))
+            .stroke(BrandColors.text, style: StrokeStyle(lineWidth: CourseConstants.thumbnailLineWidth, lineCap: .round, lineJoin: .round))
             .padding(CourseConstants.thumbnailInset)
             .frame(width: CourseConstants.thumbnailSize, height: CourseConstants.thumbnailSize)
             .background(BrandColors.iconTile, in: .dsInner)
@@ -83,9 +83,9 @@ struct CourseCardView: View {
                 if bindings.isEmpty {
                     DSChip(text: CourseText.noBinding)
                 } else {
-                    ForEach(bindings, id: \.self) { DSChip(text: $0, tone: .accent) }
+                    ForEach(bindings, id: \.self) { DSChip(text: $0) }
                 }
-                if course.origin == .appOnly { DSChip(text: CourseText.appOnly, tone: .attention) }
+                if course.origin == .appOnly { DSChip(text: CourseText.appOnly) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

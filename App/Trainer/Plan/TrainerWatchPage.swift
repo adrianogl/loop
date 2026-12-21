@@ -5,28 +5,39 @@ struct TrainerWatchPage: View {
     @State private var sheet: TrainerPlanSheet?
     @State private var revision = 0
 
+    private typealias T = TrainerPlanScreenText
+
     var body: some View {
         TrainerPlanPageFrame(title: WatchKindConstants.settingsTitle) {
-            WatchKindPicker(selection: Binding(get: { app.watchKind ?? .garmin }, set: { app.chooseWatch($0) }))
+            DSLaneGroup(title: T.watchGroup, first: true) {
+                ForEach(WatchKind.allCases) { kind in
+                    DSLaneCheck(title: kind.title, detail: kind.detail, checked: (app.watchKind ?? .garmin) == kind) {
+                        app.chooseWatch(kind)
+                    }
+                }
+            }
             Text(WatchKindConstants.settingsFooter).font(.footnote).foregroundStyle(BrandColors.dim)
-                .padding(.horizontal, DSSpacing.s1)
-            TrainerPlanWatchCard { sheet = $0 }
+            TrainerPlanWatchLanes { sheet = $0 }
                 .id(revision)
             if app.watchKind?.usesGarmin != false {
-                NavigationLink(value: MorePage.watchToken) {
-                    TrainerPlanRow(
-                        title: MoreText.watchTokenRow, value: app.remoteSync.hasWatchToken ? MoreText.tokenActive : MoreText.tokenMissing,
-                        showsChevron: true, showsDivider: false
-                    )
+                DSLaneGroup(title: T.onWatchGroup) {
+                    NavigationLink(value: MorePage.watchToken) {
+                        DSLane(title: MoreText.watchTokenRow, showsChevron: true) {
+                            DSStateBadge(
+                                tone: app.remoteSync.hasWatchToken ? .good : .neutral,
+                                text: app.remoteSync.hasWatchToken ? RemoteSyncSettingsConstants.activeBadge : RemoteSyncSettingsConstants.noTokenBadge
+                            )
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    if app.remoteSync.isEnabled, app.remoteSync.hasWatchToken {
+                        WatchCalendarRow()
+                    }
                 }
-                .buttonStyle(.plain)
-                .brandCard()
-                DSSectionTitle(WatchFaceLayoutText.section)
-                    .padding(.top, DSSpacing.sectionTop - 10)
-                    .padding(.horizontal, DSSpacing.s1)
-                WatchFaceLayoutCard()
+                DSLaneGroup(title: WatchFaceLayoutText.section) {
+                    WatchFaceLayoutLanes()
+                }
                 Text(WatchFaceLayoutText.note).font(.footnote).foregroundStyle(BrandColors.dim)
-                    .padding(.horizontal, DSSpacing.s1)
             }
         }
         .sheet(item: $sheet, onDismiss: { revision += 1 }) { TrainerPlanSheetContent(sheet: $0) }

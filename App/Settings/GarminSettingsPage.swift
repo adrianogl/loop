@@ -10,42 +10,48 @@ struct GarminSettingsPage: View {
     private typealias T = GarminSettingsText
 
     var body: some View {
-        MoreForm(title: MoreText.garmin) {
+        TrainerPlanPageFrame(title: MoreText.garmin) {
             GarminAccountSection(model: model.garminAccount)
             syncSection
-            Section {
+            DSLaneGroup(title: MoreText.garminOnWatch) {
                 NavigationLink(value: MorePage.garminZones) {
-                    LabeledContent(MoreText.garminZonesRow, value: model.garminZones.enabled ? MoreText.garminZonesOn : MoreText.garminZonesOff)
+                    DSLane(title: MoreText.garminZonesRow, value: model.garminZones.enabled ? MoreText.garminZonesOn : MoreText.garminZonesOff, color: BrandColors.dim, style: .text, showsChevron: true)
                 }
+                .buttonStyle(.plain)
                 NavigationLink(value: MorePage.garminKey) {
-                    LabeledContent(MoreText.garminKeyRow, value: model.hasKey ? MoreText.garminKeySaved : MoreText.garminKeyMissing)
+                    DSLane(title: MoreText.garminKeyRow, showsChevron: true) {
+                        DSStateBadge(tone: model.hasKey ? .good : .neutral, text: model.hasKey ? MoreText.garminKeySaved : MoreText.garminKeyMissing)
+                    }
                 }
-            } header: {
-                DSSectionTitle(MoreText.garminOnWatch)
+                .buttonStyle(.plain)
             }
         }
         .task { model.garminZones.load(container: model.container) }
         .sheet(isPresented: $showsKeyHelp) { GarminKeyHelpView() }
     }
 
+    @ViewBuilder
     private var syncSection: some View {
-        Section {
+        DSLaneGroup(title: T.syncTitle) {
             if case .running(let progress) = model.syncStatus {
-                ProgressView(value: progress) {
-                    Text(T.syncing(progress))
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T.percent(progress)).font(BrandFonts.number(GarminSettingsText.percentSize)).foregroundStyle(BrandColors.text)
+                    Spacer(minLength: DSSpacing.s2)
+                    Button(T.cancel) { model.cancelSync() }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent).buttonStyle(.plain)
+                        .frame(minHeight: DSLaneConstants.minHeight)
                 }
-                Button(T.cancel, role: .cancel) { model.cancelSync() }
-            } else {
-                Button(T.syncNow) {
-                    Task { await model.syncNow(.settings) }
-                }
+                DSProgressBar(value: progress, color: BrandColors.text)
+                Text(T.syncingDetail).font(.caption).foregroundStyle(BrandColors.dim).padding(.vertical, DSSpacing.s2)
             }
-            if case .failed(let failure) = model.syncStatus {
-                FailureView(failure: failure) { showsKeyHelp = true }
-            }
-            LabeledContent(T.lastSync, value: lastSyncText)
-        } header: {
-            DSSectionTitle(T.syncTitle)
+            DSLane(title: T.lastSync, value: lastSyncText, color: BrandColors.dim, style: .text)
+        }
+        if case .failed(let failure) = model.syncStatus {
+            FailureView(failure: failure) { showsKeyHelp = true }
+        }
+        if !model.syncStatus.isRunning {
+            Button(T.syncNow) { Task { await model.syncNow(.settings) } }
+                .buttonStyle(.ds(.primary))
         }
     }
 
@@ -59,7 +65,7 @@ struct GarminZonesPage: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        MoreForm(title: MoreText.garminZonesRow) {
+        TrainerPlanPageFrame(title: MoreText.garminZonesRow) {
             GarminZonesSection(model: model.garminZones) {
                 Task { await model.garminZones.sync(container: model.container, client: model.garminAccount.client) }
             }
@@ -77,55 +83,57 @@ struct GarminKeyPage: View {
     private typealias T = GarminSettingsText
 
     var body: some View {
-        MoreForm(title: MoreText.garminKeyRow) {
+        TrainerPlanPageFrame(title: MoreText.garminKeyRow) {
             keySection
             connectionSection
         }
         .sheet(isPresented: $showsKeyHelp) { GarminKeyHelpView() }
     }
 
+    @ViewBuilder
     private var keySection: some View {
-        Section {
-            SecureField(T.keyPlaceholder, text: $pastedKey)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            Button(T.saveKey) { saveKey() }
-                .disabled(pastedKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            if let keyMessage {
-                Text(keyMessage).font(.footnote).foregroundStyle(BrandColors.dim)
+        DSLaneGroup(title: T.keyGroup, first: true) {
+            DSLane(title: T.stateRow, detail: model.hasKey ? T.keyStoredShort : nil) {
+                DSStateBadge(tone: model.hasKey ? .good : .neutral, text: model.hasKey ? MoreText.garminKeySaved : MoreText.garminKeyMissing)
             }
-        } footer: {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(model.hasKey ? T.keyStored : T.keyMissing)
-                Button(GarminKeyHelpConstants.openLink) { showsKeyHelp = true }
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(BrandColors.accent)
+        }
+        DSTextField(label: T.keyPlaceholder, text: $pastedKey, secure: true)
+        Button(T.saveKey) { saveKey() }
+            .buttonStyle(.ds(.primary))
+            .disabled(pastedKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        if let keyMessage {
+            DSStatusLine(tone: keyMessage == T.keySaved ? nil : .bad, text: keyMessage)
+        }
+        Button(GarminKeyHelpConstants.openLink) { showsKeyHelp = true }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(BrandColors.accent)
+            .buttonStyle(.plain)
+            .frame(minHeight: DSLaneConstants.minHeight)
+    }
+
+    @ViewBuilder
+    private var connectionSection: some View {
+        DSLaneGroup(title: T.connectionTitle) {
+            Button { Task { await model.testConnection() } } label: {
+                DSLane(title: T.testConnection, tint: BrandColors.accent) { connectionValue }
             }
+            .buttonStyle(.plain)
+            .disabled(model.connectionStatus == .testing)
+        }
+        if case .failed(let failure) = model.connectionStatus {
+            FailureView(failure: failure) { showsKeyHelp = true }
         }
     }
 
-    private var connectionSection: some View {
-        Section {
-            Button(T.testConnection) {
-                Task { await model.testConnection() }
-            }
-            .disabled(model.connectionStatus == .testing)
-            switch model.connectionStatus {
-            case .untested:
-                EmptyView()
-            case .testing:
-                HStack(spacing: 8) {
-                    ProgressView()
-                    Text(T.testing).foregroundStyle(BrandColors.dim)
-                }
-            case .connected(let date):
-                Label(T.connectedAt(date), systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(BrandColors.accent)
-            case .failed(let failure):
-                FailureView(failure: failure) { showsKeyHelp = true }
-            }
-        } header: {
-            DSSectionTitle(T.connectionTitle)
+    @ViewBuilder
+    private var connectionValue: some View {
+        switch model.connectionStatus {
+        case .untested, .failed:
+            EmptyView()
+        case .testing:
+            Text(T.testing).font(.subheadline).foregroundStyle(BrandColors.dim)
+        case .connected(let date):
+            DSStateBadge(tone: .good, text: T.connectedAt(date))
         }
     }
 

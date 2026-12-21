@@ -14,7 +14,6 @@ enum GarminAccountConstants {
     static let cancel = "Cancelar"
     static let disconnectTitle = "Desconectar o Garmin?"
     static let disconnectMessage = "Os dados que já estão no app ficam. O sync com o Garmin para até você conectar de novo."
-    static let connected = "Conectado"
     static let codeSentFormat = "O Garmin mandou um código por %@."
     static let methodNames = ["email": "e-mail", "sms": "SMS"]
     static let invalidCredentials = "E-mail ou senha incorretos."

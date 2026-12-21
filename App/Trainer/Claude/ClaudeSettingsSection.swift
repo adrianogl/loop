@@ -7,49 +7,62 @@ struct ClaudeSettingsSection: View {
     @State private var copied: String?
 
     var body: some View {
-        Section {
-            Text(ClaudeText.settingsIntro).font(.footnote).foregroundStyle(BrandColors.dim)
-            if model.status == .off {
-                Text(ClaudeText.needsSync).font(.footnote).foregroundStyle(BrandColors.attentionText)
+        Text(ClaudeText.settingsIntro).font(.subheadline).foregroundStyle(BrandColors.text)
+        if model.status == .off {
+            DSStatusLine(tone: .attention, text: ClaudeText.needsSync)
+        }
+        DSLaneGroup(title: ClaudeText.tokenGroup) {
+            DSLane(title: ClaudeText.stateRow, detail: model.mcpTokenCreatedAt.map(ClaudeText.since)) {
+                DSStateBadge(tone: model.mcpTokenCreatedAt == nil ? .neutral : .good, text: model.mcpTokenCreatedAt == nil ? ClaudeText.noTokenBadge : ClaudeText.activeBadge)
             }
-            if let token {
-                snippet(ClaudeText.codeTitle, ClaudeText.codeCommand(token: token), button: ClaudeText.copyCommand)
-                snippet(ClaudeText.desktopTitle, ClaudeText.desktopConfig(token: token), button: ClaudeText.copyConfig)
-                Text(ClaudeText.tokenOnce).font(.caption).foregroundStyle(BrandColors.attentionText)
-            } else if let created = model.mcpTokenCreatedAt {
-                Text(String(format: ClaudeText.activeSinceFormat, created.formatted(date: .abbreviated, time: .shortened)))
-                    .font(.footnote).foregroundStyle(BrandColors.text)
-            } else {
-                Text(ClaudeText.noToken).font(.footnote).foregroundStyle(BrandColors.dim)
-            }
-            Button(model.mcpTokenCreatedAt == nil ? ClaudeText.generateToken : ClaudeText.regenerateToken) {
-                Task { token = await model.generateMcpToken() }
-            }
-            .disabled(model.isWorking || model.status == .off)
+        }
+        .toolbar {
             if model.mcpTokenCreatedAt != nil {
-                Button(ClaudeText.revokeToken, role: .destructive) {
-                    Task {
-                        await model.revokeMcpToken()
-                        token = nil
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button(ClaudeText.regenerateToken) { Task { token = await model.generateMcpToken() } }
+                            .disabled(model.status == .off)
+                        Button(ClaudeText.revokeToken, role: .destructive) {
+                            Task {
+                                await model.revokeMcpToken()
+                                token = nil
+                            }
+                        }
+                    } label: {
+                        Image(systemName: TrainerPlanScreenConstants.menuSymbol)
                     }
+                    .disabled(model.isWorking)
                 }
-                .disabled(model.isWorking)
             }
-            if let error = model.mcpError {
-                Text(error).font(.footnote).foregroundStyle(BrandColors.danger)
-            }
+        }
+        if let token {
+            snippet(ClaudeText.codeTitle, ClaudeText.codeCommand(token: token), button: ClaudeText.copyCommand)
+            snippet(ClaudeText.desktopTitle, ClaudeText.desktopConfig(token: token), button: ClaudeText.copyConfig)
+            DSStatusLine(tone: .attention, text: ClaudeText.tokenOnce)
+        }
+        if model.mcpTokenCreatedAt == nil {
+            Button(ClaudeText.generateToken) { Task { token = await model.generateMcpToken() } }
+                .buttonStyle(.ds(.primary))
+                .disabled(model.isWorking || model.status == .off)
+        }
+        if let error = model.mcpError {
+            DSStatusLine(tone: .bad, text: error)
         }
     }
 
     private func snippet(_ title: String, _ text: String, button: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.caption.weight(.bold)).foregroundStyle(BrandColors.dim)
-            Text(text).font(.system(.caption2, design: .monospaced)).foregroundStyle(BrandColors.text).textSelection(.enabled)
-            Button(copied == title ? ClaudeText.copiedShort : button) {
-                UIPasteboard.general.string = text
-                copied = title
+        DSLaneGroup(title: title) {
+            VStack(alignment: .leading, spacing: 0) {
+                DSQuote(text: text, monospaced: true).padding(.top, DSSpacing.s3)
+                Button(copied == title ? ClaudeText.copiedShort : button) {
+                    UIPasteboard.general.string = text
+                    copied = title
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(copied == title ? BrandColors.dim : BrandColors.accent)
+                .buttonStyle(.plain)
+                .frame(minHeight: DSLaneConstants.minHeight)
             }
-            .font(.footnote.weight(.semibold))
         }
     }
 }

@@ -1,20 +1,5 @@
 import SwiftUI
 
-extension View {
-    func dsBrandForm() -> some View {
-        scrollContentBackground(.hidden)
-            .background(BrandBackground())
-            .toggleStyle(DSBrandToggleStyle())
-            .tint(BrandColors.accent)
-    }
-
-    func dsCardRow() -> some View {
-        listRowInsets(EdgeInsets(top: DSSpacing.s1, leading: DSSpacing.s1, bottom: DSSpacing.s1, trailing: DSSpacing.s1))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-    }
-}
-
 struct DSTextField: View {
     let label: String
     @Binding var text: String
@@ -42,11 +27,5 @@ struct DSTextField: View {
             .overlay(RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous).strokeBorder(BrandColors.cardBorder))
             .accessibilityLabel(label)
         }
-    }
-}
-
-struct DSBrandToggleStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Toggle(configuration).toggleStyle(.switch).tint(BrandColors.accentFill)
     }
 }

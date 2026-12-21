@@ -1,0 +1,39 @@
+import SwiftUI
+
+struct TrainerPlanHistoryLanes: View {
+    @Environment(AppModel.self) private var app
+
+    private typealias T = TrainerPlanScreenText
+    private var model: TrainerModel { app.trainer }
+
+    var body: some View {
+        let summary = TrainerPlanSummary.history(
+            versions: model.plan?.versions ?? [], weekStart: model.currentDay.weekStart,
+            hasCycleAnalysis: model.cycleReview != nil, previousCycles: model.cycleSummaries.count
+        )
+        if model.plan != nil || summary.hasCycleAnalysis {
+            DSLaneGroup(title: currentTitle, first: true) {
+                if model.plan != nil {
+                    NavigationLink(value: TrainerRoute.changes) {
+                        DSLane(title: TrainerText.changesShortcut, value: summary.changes ?? T.noChanges, color: BrandColors.dim, style: .text, showsChevron: true)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if summary.hasCycleAnalysis {
+                    NavigationLink(value: TrainerRoute.cycle) { DSLane(title: T.cycleAnalysis, showsChevron: true) }
+                        .buttonStyle(.plain)
+                }
+            }
+        }
+        if summary.previousCycles > 0 {
+            DSLaneGroup(title: TrainerCycleText.previousTitle) {
+                ForEach(model.cycleSummaries) { TrainerCycleSummaryRow(summary: $0) }
+            }
+        }
+    }
+
+    private var currentTitle: String {
+        let progress = model.plan.flatMap { TrainerText.weekProgress(index: model.currentWeekIndex, total: $0.weeks.count) }
+        return [T.currentCycle, progress].compactMap { $0 }.joined(separator: MoreText.separator)
+    }
+}

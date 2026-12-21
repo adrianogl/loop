@@ -28,7 +28,6 @@ enum StravaImportText {
         Day(iso: run.localDayISO).map { "\(TrainerText.weekdayShort($0)) \(TrainerText.dayMonth($0))" } ?? run.localDayISO
     }
     static let emptyTitle = "Nenhuma corrida para importar"
-    static let emptySymbol = "figure.run"
     static let failedTitle = "Não buscou no Strava"
     static let empty = "Nenhuma corrida do Strava sem par no Garmin nos últimos 12 meses."
     static let loading = "Buscando no Strava…"
@@ -37,6 +36,17 @@ enum StravaImportText {
     static let noHeartRate = "sem FC"
     static let gps = "GPS"
     static let noGps = "sem GPS"
+    static let retry = "Tentar de novo"
+
+    static func isWarning(_ part: String) -> Bool { part == noHeartRate }
+
+    static func mark(_ part: String) -> String {
+        switch part {
+        case noHeartRate: DSStateTone.attention.mark + DSStateBadgeConstants.separator + part
+        case noGps: DSStateTone.neutral.mark + DSStateBadgeConstants.separator + part
+        default: part
+        }
+    }
 
     static func runTitle(_ run: StravaRunCandidate) -> String {
         run.name.isEmpty ? day(run) : "\(day(run)) · \(run.name)"

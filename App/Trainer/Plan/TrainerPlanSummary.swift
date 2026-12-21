@@ -77,6 +77,15 @@ enum TrainerPlanSummary {
         )
     }
 
+    static func watchRows(_ summary: TrainerPlanWatchSummary) -> [TrainerWatchLaneRow] {
+        [
+            TrainerWatchLaneRow(title: T.onWatchRow, detail: summary.support, value: summary.title),
+            TrainerWatchLaneRow(title: WeeklyPublishText.nextPublishTitle, value: summary.nextPublish),
+        ]
+    }
+
+    static func showsSendToggles(isApple: Bool) -> Bool { !isApple }
+
     static func toggles(_ settings: TrainerSendSettings) -> TrainerWatchToggles {
         let kinds = settings.auto?.kinds ?? []
         return TrainerWatchToggles(run: settings.runFromTrainer && kinds.contains(.run), strength: kinds.contains(.strength))

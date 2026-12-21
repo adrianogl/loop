@@ -13,27 +13,22 @@ struct MoreNoticePage: View {
     private typealias T = MoreNoticeText
 
     var body: some View {
-        MoreForm(title: MoreText.notice) {
+        TrainerPlanPageFrame(title: MoreText.notice) {
             if let notice = WeekStartText.notice(model.week.garmin) {
-                Section {
-                    DSNotice(tone: .attention, title: notice.title, text: notice.text) {
-                        Button(WeekStartText.action(model.week.garmin, start: model.week.start)) { Task { await model.week.resolveGarmin() } }
-                            .buttonStyle(DSButtonStyle(role: .text))
-                    }
-                    .dsCardRow()
+                DSStatusLine(tone: .attention, text: notice.title + MoreText.sentenceEnd + notice.text, actionTitle: WeekStartText.action(model.week.garmin, start: model.week.start)) {
+                    Task { await model.week.resolveGarmin() }
                 }
             }
             timesSection
             silenceSection
             ForEach(NoticeGroup.allCases, id: \.self) { group in
-                Section {
+                DSLaneGroup(title: T.groupTitle(group)) {
                     ForEach(NotificationPreferences.kinds(in: group), id: \.self) { kind in
-                        toggle(kind)
+                        DSLaneToggle(title: T.title(kind), detail: T.detail(kind), isOn: Binding(get: { isOn(kind) }, set: { apply(kind, $0) }))
                     }
-                } header: {
-                    DSSectionTitle(T.groupTitle(group))
-                } footer: {
-                    if group == .workoutDay { Text(T.workoutDayFooter) }
+                }
+                if group == .workoutDay {
+                    Text(T.workoutDayFooter).font(.footnote).foregroundStyle(BrandColors.dim)
                 }
             }
             emailSection
@@ -42,65 +37,49 @@ struct MoreNoticePage: View {
         .task { await model.week.checkGarmin() }
     }
 
-    private func toggle(_ kind: NoticeKind) -> some View {
-        Toggle(isOn: Binding(get: { isOn(kind) }, set: { apply(kind, $0) })) {
-            label(T.title(kind), detail: T.detail(kind))
+    private func timeLane(_ title: String, minutes: Int, enabled: Bool, set: @escaping (Int) -> Void) -> some View {
+        DSLane(title: title) {
+            DatePicker(title, selection: minutesBinding(minutes, set: set), displayedComponents: .hourAndMinute)
+                .labelsHidden()
+                .tint(BrandColors.text)
+                .dsLaneControlAlignment()
         }
-    }
-
-    private func label(_ title: String, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-            Text(detail).font(.caption).foregroundStyle(.secondary)
-        }
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : DSButtonConstants.disabledOpacity)
     }
 
     private var timesSection: some View {
-        Section {
-            DatePicker(T.minimumTime, selection: minutesBinding(noticeMinimumMinutes) { noticeMinimumMinutes = $0 }, displayedComponents: .hourAndMinute)
-                .disabled(!isOn(.morning))
-            DatePicker(T.eveTime, selection: minutesBinding(eveMinutes) { applyEve($0) }, displayedComponents: .hourAndMinute)
-                .disabled(!isOn(.watchPending))
-        } header: {
-            DSSectionTitle(T.timesSection)
-        } footer: {
-            Text(T.timesFooter)
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSLaneGroup(title: T.timesSection, first: true) {
+                timeLane(T.minimumTime, minutes: noticeMinimumMinutes, enabled: isOn(.morning)) { noticeMinimumMinutes = $0 }
+                timeLane(T.eveTime, minutes: eveMinutes, enabled: isOn(.watchPending)) { applyEve($0) }
+            }
+            Text(T.timesFooter).font(.footnote).foregroundStyle(BrandColors.dim)
         }
     }
 
     private var silenceSection: some View {
-        Section {
-            Toggle(T.silenceToggle, isOn: Binding(get: { silence.enabled }, set: { applySilence(enabled: $0) }))
-            DatePicker(T.silenceFrom, selection: minutesBinding(silence.start) { applySilence(start: $0) }, displayedComponents: .hourAndMinute)
-                .disabled(!silence.enabled)
-            DatePicker(T.silenceUntil, selection: minutesBinding(silence.end) { applySilence(end: $0) }, displayedComponents: .hourAndMinute)
-                .disabled(!silence.enabled)
-        } header: {
-            DSSectionTitle(T.silenceSection)
-        } footer: {
-            Text(T.silenceFooter)
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSLaneGroup(title: T.silenceSection) {
+                DSLaneToggle(title: T.silenceToggle, isOn: Binding(get: { silence.enabled }, set: { applySilence(enabled: $0) }))
+                timeLane(T.silenceFrom, minutes: silence.start, enabled: silence.enabled) { applySilence(start: $0) }
+                timeLane(T.silenceUntil, minutes: silence.end, enabled: silence.enabled) { applySilence(end: $0) }
+            }
+            Text(T.silenceFooter).font(.footnote).foregroundStyle(BrandColors.dim)
         }
     }
 
     private var emailSection: some View {
-        Section {
-            Toggle(isOn: Binding(get: { emailOn }, set: { applyEmail($0) })) {
-                label(WeeklyPublishText.emailToggle, detail: T.weeklyEmailDetail(weekday: publishWeekday))
-            }
+        DSLaneGroup(title: MoreText.emailsSection) {
+            DSLaneToggle(title: WeeklyPublishText.emailToggle, detail: T.weeklyEmailDetail(weekday: publishWeekday), isOn: Binding(get: { emailOn }, set: { applyEmail($0) }))
             if emailOn || planEmailOn, WeeklyPublishStore().emailUnverified {
-                HStack(spacing: 8) {
-                    Text(WeeklyPublishText.confirmEmail).font(.caption).foregroundStyle(BrandColors.attentionText)
-                    Spacer(minLength: 6)
-                    Button(AccountConstants.resend) { Task { await model.account.resendVerification() } }
-                        .font(.caption.weight(.semibold)).buttonStyle(.borderless)
+                DSStatusLine(tone: .attention, text: WeeklyPublishText.confirmEmail, actionTitle: AccountConstants.resend) {
+                    Task { await model.account.resendVerification() }
                 }
+                .padding(.bottom, DSSpacing.s2)
             }
-            Toggle(isOn: Binding(get: { planEmailOn }, set: { applyPlanEmail($0) })) {
-                label(T.planEmailToggle, detail: T.planEmailDetail)
-            }
-            label(T.accountEmails, detail: T.accountEmailsDetail)
-        } header: {
-            DSSectionTitle(MoreText.emailsSection)
+            DSLaneToggle(title: T.planEmailToggle, detail: T.planEmailDetail, isOn: Binding(get: { planEmailOn }, set: { applyPlanEmail($0) }))
+            DSLane(title: T.accountEmails, detail: T.accountEmailsDetail)
         }
     }
 

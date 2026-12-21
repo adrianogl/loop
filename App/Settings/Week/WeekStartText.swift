@@ -6,6 +6,12 @@ enum WeekStartText {
     static let startSection = "Começa em"
     static let footer = "Vale para o plano, o placar, os gráficos, a publicação no Garmin, o e-mail da semana e o km da semana no mostrador. Os outros aparelhos da conta recebem a mesma opção."
     static let garminSection = "Conta Garmin"
+    static let garminFirstDay = "Primeiro dia no Garmin"
+    static let checkingBadge = "conferindo"
+    static let adjustingBadge = "ajustando"
+    static let differentBadge = "diferente"
+    static let unreadableBadge = "sem resposta"
+    static let notConnectedBadge = "não conectado"
     static let checking = "Conferindo a conta Garmin…"
     static let adjusting = "Ajustando a conta Garmin…"
     static let adjustingDetail = "Logo depois de trocar a opção"
@@ -66,6 +72,8 @@ enum WeekStartText {
         guard now.timeIntervalSince(date) > WeekStartConstants.recentCheckSeconds else { return checkedRecently }
         return String(format: checkedAtFormat, date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(WorkoutConstants.locale)))
     }
+
+    static func badge(_ text: String) -> String { text.prefix(1).lowercased() + text.dropFirst() }
 
     static func stripLabels(_ start: WeekStart) -> [String] {
         start.ordered(TrainerConstants.weekdayShort).map { $0.uppercased() }

@@ -10,5 +10,4 @@ enum LoopNoticeConstants {
     static let deepLink = DeepLinkConstants.today
     static let dismissedAtDefaultsKey = "loopNotice.dismissedAt"
     static let firstSeenDefaultsKey = "loopNotice.firstSeen"
-    static let moreIcon = "arrow.down.app.fill"
 }

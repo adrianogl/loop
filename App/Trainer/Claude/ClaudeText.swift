@@ -71,9 +71,12 @@ enum ClaudeText {
     static func rowDetail(exercises: Int, replacesMFIT: Bool) -> String {
         ([String(format: TrainerStrengthText.exercisesFormat, exercises)] + (replacesMFIT ? [replacesShort] : [])).joined(separator: " · ")
     }
+    static func since(_ date: Date) -> String { "desde " + date.formatted(date: .abbreviated, time: .omitted) }
     static let tokenOnce = "O token aparece só agora. Se perder, gere outro."
-    static let activeSinceFormat = "Token ativo desde %@."
-    static let noToken = "Nenhum token ativo."
+    static let tokenGroup = "Token"
+    static let stateRow = "Estado"
+    static let activeBadge = "ativo"
+    static let noTokenBadge = "nenhum token"
     static let needsSync = "Ative a sincronização com o servidor em Mais › Conta para usar o Claude."
     static let inboxTitle = "O Claude enviou treinos"
     static func apply(_ days: Int) -> String {

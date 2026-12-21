@@ -16,23 +16,10 @@ struct MorePageView: View {
         case .appearance: MoreAppearancePage()
         case .week: MoreWeekPage()
         case .about: MoreAboutPage()
-        case .account:
-            MoreForm(title: item.title) {
-                AccountSettingsView(model: model.account) {
-                    RemoteSyncSection(model: model.remoteSync, part: .sync)
-                    if model.account.user?.isAdmin == true {
-                        Section {
-                            NavigationLink(value: MorePage.invites) {
-                                LabeledContent(MoreText.invitesRow, value: InvitesConstants.summary)
-                            }
-                        }
-                    }
-                    LocalDataSection()
-                }
-            }
-        case .strava: MoreForm(title: item.title) { StravaSection(model: model.strava) }
-        case .mfit: MoreForm(title: item.title) { MFITAccountSection(model: model.mfitAccount) }
-        case .claude: MoreForm(title: item.title) { ClaudeSettingsSection(model: model.remoteSync) }
+        case .account: AccountSettingsView()
+        case .strava: TrainerPlanPageFrame(title: item.title) { StravaSection(model: model.strava) }
+        case .mfit: TrainerPlanPageFrame(title: item.title) { MFITAccountSection(model: model.mfitAccount) }
+        case .claude: TrainerPlanPageFrame(title: item.title) { ClaudeSettingsSection(model: model.remoteSync) }
         }
     }
 }
@@ -46,22 +33,11 @@ struct MoreSubpageView: View {
         case .garminZones: GarminZonesPage()
         case .garminKey: GarminKeyPage()
         case .watchToken:
-            MoreForm(title: MoreText.watchTokenRow) { RemoteSyncSection(model: model.remoteSync, part: .watch) }
+            TrainerPlanPageFrame(title: MoreText.watchTokenRow) { RemoteSyncSection(model: model.remoteSync, part: .watch) }
         case .invites:
-            MoreForm(title: InvitesConstants.title) { InvitesView(account: model.account) }
+            InvitesView(account: model.account)
+        case .license: MoreLicensePage()
         }
-    }
-}
-
-struct MoreForm<Content: View>: View {
-    let title: String
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        Form { content.listRowBackground(BrandColors.card) }
-            .dsBrandForm()
-            .navigationTitle(title)
-            .toolbarTitleDisplayMode(.inline)
     }
 }
 
@@ -71,28 +47,24 @@ struct LocalDataSection: View {
     @State private var deleteMessage: String?
 
     var body: some View {
-        Section {
-            Button(LocalDataText.delete, role: .destructive) { confirmsDelete = true }
-                .disabled(model.syncStatus.isRunning)
-                .confirmationDialog(LocalDataText.confirmTitle, isPresented: $confirmsDelete, titleVisibility: .visible) {
-                    Button(LocalDataText.confirm, role: .destructive) { deleteData() }
-                    Button(LocalDataText.cancel, role: .cancel) {}
-                } message: {
-                    Text(LocalDataText.confirmMessage)
-                }
-            if let deleteMessage {
-                Text(deleteMessage).font(.footnote).foregroundStyle(BrandColors.dim)
+        DSLaneGroup(title: LocalDataText.sectionTitle) {
+            DSLane(title: LocalDataText.dataRow, value: model.storeError == nil ? MoreText.dataStored : MoreText.dataInMemory, color: BrandColors.dim, style: .text)
+            DSLaneAction(title: LocalDataText.delete, role: .destructive) { confirmsDelete = true }
+            .disabled(model.syncStatus.isRunning)
+            .confirmationDialog(LocalDataText.confirmTitle, isPresented: $confirmsDelete, titleVisibility: .visible) {
+                Button(LocalDataText.confirm, role: .destructive) { deleteData() }
+                Button(LocalDataText.cancel, role: .cancel) {}
+            } message: {
+                Text(LocalDataText.confirmMessage)
             }
-        } header: {
-            DSSectionTitle(LocalDataText.sectionTitle)
-        } footer: {
-            Text(model.storeError == nil ? MoreText.dataStored : MoreText.dataInMemory)
+        }
+        if let deleteMessage {
+            DSStatusLine(tone: nil, text: deleteMessage)
         }
         if let storeError = model.storeError {
-            Section {
-                DSNotice(tone: .error, title: MoreText.storeErrorTitle, text: String(format: MoreText.storeErrorFormat, storeError))
-            } header: {
-                DSSectionTitle(MoreText.storeSectionTitle)
+            DSLaneGroup(title: MoreText.storeSectionTitle) {
+                DSStatusLine(tone: .bad, text: MoreText.storeErrorTitle + MoreText.sentenceEnd + String(format: MoreText.storeErrorFormat, storeError))
+                    .padding(.vertical, DSSpacing.s2)
             }
         }
     }

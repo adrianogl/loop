@@ -7,35 +7,38 @@ struct SettingsVersionSection: View {
     private typealias T = SettingsVersionText
 
     var body: some View {
-        Section {
-            row(T.installed, T.installedValue(version: summary.installed, build: build), highlighted: false)
-            if let latest = T.latestValue(summary) {
-                row(T.latest, latest, highlighted: summary.hasUpdate)
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text(T.installedTitle).font(.caption).foregroundStyle(BrandColors.dim)
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                Text(summary.installed).font(BrandFonts.number(T.versionSize)).foregroundStyle(BrandColors.text)
+                if !build.isEmpty {
+                    Text(T.build(build)).font(.subheadline).foregroundStyle(BrandColors.dim)
+                }
+            }
+            if summary.hasUpdate, let latest = summary.latest {
+                DSStateBadge(tone: .attention, text: T.released(latest))
+                Text(T.installHint).font(.footnote).foregroundStyle(BrandColors.dim)
+            } else {
+                DSStateBadge(tone: .good, text: T.upToDate)
             }
             ForEach(summary.entries) { entry in
-                VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                    Text(T.entryTitle(entry)).font(.footnote).foregroundStyle(BrandColors.dim)
-                    ForEach(entry.highlights, id: \.self) { highlight in
-                        AppHighlightRow(highlight: highlight, showsLink: true) { DeepLinkCenter.shared.open($0) }
-                    }
+                DSLaneGroup(title: T.entryTitle(entry)) {
+                    ForEach(entry.highlights, id: \.self) { highlightLane($0) }
                 }
-                .padding(.vertical, DSSpacing.s1)
-                .listRowBackground(BrandColors.card)
             }
-        } header: {
-            DSSectionTitle(T.title)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func row(_ label: String, _ value: String, highlighted: Bool) -> some View {
-        HStack {
-            Text(label).foregroundStyle(BrandColors.text)
-            Spacer()
-            Text(value)
-                .foregroundStyle(highlighted ? BrandColors.attentionText : BrandColors.dim)
-                .fontWeight(highlighted ? .semibold : .regular)
-                .multilineTextAlignment(.trailing)
+    @ViewBuilder
+    private func highlightLane(_ highlight: AppHighlight) -> some View {
+        if let url = highlight.url {
+            Button { DeepLinkCenter.shared.open(url) } label: {
+                DSLane(title: highlight.title, detail: highlight.detail, showsChevron: true)
+            }
+            .buttonStyle(.plain)
+        } else {
+            DSLane(title: highlight.title, detail: highlight.detail)
         }
-        .listRowBackground(BrandColors.card)
     }
 }

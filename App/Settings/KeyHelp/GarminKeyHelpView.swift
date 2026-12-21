@@ -23,16 +23,12 @@ struct GarminKeyHelpView: View {
 
 struct GarminKeyHelpContent: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "key.fill")
-                    .font(.title3)
-                    .foregroundStyle(BrandColors.onAccent)
-                    .frame(width: 40, height: 40)
-                    .background(BrandColors.accent, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
-                Text(C.intro).font(.subheadline).foregroundStyle(BrandColors.text)
+        VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            Text(C.intro).font(.subheadline).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+            DSLaneGroup {
+                ForEach(C.facts, id: \.self) { DSLane(title: $0) }
             }
-            VStack(alignment: .leading, spacing: 16) {
+            DSLaneGroup(title: C.stepsTitle) {
                 ForEach(C.steps) { step in stepRow(step) }
             }
             Text(C.caption).font(.caption2).foregroundStyle(BrandColors.dim)
@@ -40,31 +36,14 @@ struct GarminKeyHelpContent: View {
                 Label(C.openButton, systemImage: "arrow.up.forward.app")
             }
             .buttonStyle(.ds(.primary))
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(C.facts, id: \.self) { fact in
-                    Label {
-                        Text(fact).font(.footnote).foregroundStyle(BrandColors.text)
-                    } icon: {
-                        Image(systemName: "checkmark").foregroundStyle(BrandColors.accent)
-                    }
-                }
-            }
-            .brandCard()
         }
     }
 
     private func stepRow(_ step: GarminKeyHelpStep) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text("\(step.number)")
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(BrandColors.accent)
-                .frame(width: C.numberSize, height: C.numberSize)
-                .background(BrandColors.accentGlow, in: Circle())
-            VStack(alignment: .leading, spacing: 4) {
-                Text(step.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                Text(step.detail).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
-                GarminKeyHelpIllustrationView(illustration: step.illustration).padding(.top, 4)
-            }
+        VStack(alignment: .leading, spacing: 0) {
+            DSLane(title: C.stepTitle(step), detail: step.detail)
+            GarminKeyHelpIllustrationView(illustration: step.illustration)
+                .padding(.bottom, DSSpacing.s3)
         }
     }
 }

@@ -13,25 +13,37 @@ struct TrainerRunPage: View {
 
     var body: some View {
         TrainerPlanPageFrame(title: MoreText.run) {
-            Text(T.subtitle).font(.footnote).foregroundStyle(BrandColors.dim)
             if let plan = model.plan {
-                TrainerPlanRunCard(summary: TrainerPlanSummary.run(plan, weekIndex: model.currentWeekIndex), ended: model.cycleEnded) { sheet = $0 }
+                planLanes(TrainerPlanSummary.run(plan, weekIndex: model.currentWeekIndex))
+                if plan.endedOn == nil {
+                    DSLaneGroup(title: T.daysSection) {
+                        TrainerPlanDaysStrip(structure: plan.structure) { sheet = .days }
+                    }
+                }
             } else if model.isLoaded {
-                TrainerPlanEmptyRunCard { sheet = .newPlan }
-            }
-            if let plan = model.plan, plan.endedOn == nil {
-                section(T.daysSection)
-                TrainerPlanDaysCard(structure: plan.structure) { sheet = .days }
-                footer(T.daysFooter)
+                DSLaneGroup(title: T.planGroup, first: true) {
+                    DSLane(title: TrainerStrengthText.runPlanTitle, value: T.noPlan, color: BrandColors.dim, style: .text)
+                }
+                Text(TrainerStrengthText.runPlanBody).font(.subheadline).foregroundStyle(BrandColors.text)
+                Button(TrainerStrengthText.createRunPlan) { sheet = .newPlan }
+                    .buttonStyle(.ds(.primary))
             }
             if app.watchKind?.usesGarmin != false {
-                section(T.publishSection)
-                TrainerPlanRow(title: T.publishFrom, showsDivider: false) {
-                    DatePicker(T.publishFrom, selection: publishTime, displayedComponents: .hourAndMinute)
-                        .labelsHidden()
+                DSLaneGroup(title: T.publishSection) {
+                    DSLane(title: T.publishFrom) {
+                        DatePicker(T.publishFrom, selection: publishTime, displayedComponents: .hourAndMinute)
+                            .labelsHidden()
+                            .tint(BrandColors.text)
+                            .dsLaneControlAlignment()
+                    }
                 }
-                .brandCard()
                 footer(T.publishFooter)
+            }
+            if model.plan != nil {
+                Button(model.cycleEnded ? T.newRun : T.editRun) { sheet = model.cycleEnded ? .newPlan : .editPlan }
+                    .buttonStyle(.ds(.primary))
+                    .padding(.top, DSSpacing.s2)
+                footer(T.subtitle)
             }
         }
         .toolbar {
@@ -66,15 +78,31 @@ struct TrainerRunPage: View {
         .task { if !model.isLoaded { await model.load() } }
     }
 
-    private func section(_ title: String) -> some View {
-        DSSectionTitle(title)
-            .padding(.top, DSSpacing.sectionTop - 10)
-            .padding(.horizontal, DSSpacing.s1)
+    @ViewBuilder
+    private func planLanes(_ summary: TrainerPlanRunSummary) -> some View {
+        DSLaneGroup(title: T.planGroup, first: true) {
+            DSLane(title: T.goalRow, value: summary.title, style: .text)
+            if let support = summary.support {
+                DSLane(title: T.weekRow, value: support, color: BrandColors.dim, style: .text)
+            }
+        }
+        DSLaneGroup(title: T.buildGroup) {
+            row(T.runDays, summary.days, .editPlan)
+            row(T.long, summary.long, .longMode)
+            row(T.zones, summary.zones, .zones)
+            row(T.lightWeeks, summary.lightWeeks, .lightWeeks)
+        }
+    }
+
+    private func row(_ title: String, _ value: String, _ target: TrainerPlanSheet) -> some View {
+        Button { sheet = target } label: {
+            DSLane(title: title, value: value, color: BrandColors.dim, style: .text, showsChevron: true)
+        }
+        .buttonStyle(.plain)
     }
 
     private func footer(_ text: String) -> some View {
         Text(text).font(.footnote).foregroundStyle(BrandColors.dim)
-            .padding(.horizontal, DSSpacing.s1)
     }
 
     private var publishTime: Binding<Date> {

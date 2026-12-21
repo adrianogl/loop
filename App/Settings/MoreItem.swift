@@ -32,30 +32,4 @@ enum MoreItem: String, CaseIterable, Identifiable, Hashable, Codable {
         case .about: MoreText.about
         }
     }
-
-    var systemImage: String {
-        switch self {
-        case .run: "figure.run"
-        case .strength: "dumbbell.fill"
-        case .courses: "point.topleft.down.to.point.bottomright.curvepath"
-        case .history: "clock.arrow.circlepath"
-        case .watch: "applewatch"
-        case .garmin, .strava, .mfit, .claude: brand?.systemImage ?? ""
-        case .account: "person.crop.circle.fill"
-        case .notice: "bell.fill"
-        case .appearance: "circle.lefthalf.filled"
-        case .week: "calendar"
-        case .about: "info.circle.fill"
-        }
-    }
-
-    var brand: BrandService? {
-        switch self {
-        case .garmin: .garmin
-        case .strava: .strava
-        case .mfit: .mfit
-        case .claude: .claude
-        default: nil
-        }
-    }
 }

@@ -14,103 +14,112 @@ struct InvitesView: View {
     }
 
     var body: some View {
-        Group {
-            Section {
-                counters
-                Button(C.newInvite) { showsNew = true }
-                    .font(.headline)
-            } footer: {
-                AccountMessage(error: model.errorMessage, notice: nil)
+        TrainerPlanPageFrame(title: C.title) { content }
+            .refreshable { await model.load() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        counters
+            .task { await model.load() }
+            .sheet(isPresented: $showsNew) { NewInviteSheet(model: model) }
+            .sheet(item: $model.delivery) { delivery in InviteDeliverySheet(delivery: delivery) }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { showsNew = true } label: { Image(systemName: C.addSymbol) }
+                        .accessibilityLabel(C.newInvite)
+                }
             }
-            if let snapshot = model.snapshot {
-                requests(snapshot.requests)
-                invites(snapshot.invites)
-                people(snapshot.users)
+            .confirmationDialog(
+                String(format: C.removeTitle, removing?.name ?? ""),
+                isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button(C.removeAction, role: .destructive) {
+                    if let user = removing { Task { await model.remove(user) } }
+                }
+                Button(C.keep, role: .cancel) {}
+            } message: {
+                Text(C.removeText)
             }
+            .confirmationDialog(
+                String(format: C.deleteTitle, deleting?.name ?? ""),
+                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button(C.deleteConfirm, role: .destructive) {
+                    if let invite = deleting { Task { await model.delete(invite) } }
+                }
+                Button(C.keep, role: .cancel) {}
+            } message: {
+                Text(C.deleteText)
+            }
+        AccountStatusLine(error: model.errorMessage, notice: nil)
+        if let snapshot = model.snapshot {
+            requests(snapshot.requests)
+            invites(snapshot.invites)
+            people(snapshot.users)
         }
-        .task { await model.load() }
-        .refreshable { await model.load() }
-        .sheet(isPresented: $showsNew) { NewInviteSheet(model: model) }
-        .sheet(item: $model.delivery) { delivery in InviteDeliverySheet(delivery: delivery) }
-        .confirmationDialog(
-            String(format: C.removeTitle, removing?.name ?? ""),
-            isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button(C.removeAction, role: .destructive) {
-                if let user = removing { Task { await model.remove(user) } }
-            }
-            Button(C.keep, role: .cancel) {}
-        } message: {
-            Text(C.removeText)
-        }
-        .confirmationDialog(
-            String(format: C.deleteTitle, deleting?.name ?? ""),
-            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button(C.deleteConfirm, role: .destructive) {
-                if let invite = deleting { Task { await model.delete(invite) } }
-            }
-            Button(C.keep, role: .cancel) {}
-        } message: {
-            Text(C.deleteText)
-        }
+        Button(C.newInvite) { showsNew = true }
+            .buttonStyle(.ds(.primary))
     }
 
     private var counters: some View {
         let overview = model.snapshot?.overview
         let requests = model.snapshot?.requests.count ?? 0
-        return HStack(spacing: 8) {
+        return HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s5) {
             counter("\(overview?.accounts ?? 0)/\(overview?.maxAccounts ?? 0)", C.accounts, tint: BrandColors.text)
             counter("\(overview?.pendingInvites ?? 0)", C.pending, tint: BrandColors.text)
             counter("\(requests)", requests == 1 ? C.requestOne : C.requestMany, tint: requests > 0 ? BrandColors.attentionText : BrandColors.text)
+            Spacer(minLength: 0)
         }
         .redacted(reason: model.snapshot == nil ? .placeholder : [])
     }
 
     private func counter(_ value: String, _ label: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(BrandFonts.number(20)).foregroundStyle(tint)
+        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s1) {
+            Text(value).font(BrandFonts.number(C.counterSize)).foregroundStyle(tint)
             Text(label).font(.caption).foregroundStyle(BrandColors.dim)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(BrandColors.track, in: .dsInner)
     }
 
+    @ViewBuilder
     private func requests(_ items: [AdminInviteRequest]) -> some View {
-        Section {
-            if items.isEmpty {
-                DSEmptyState(symbol: C.noRequestsSymbol, title: C.noRequests, text: C.noRequestsText)
-            }
-            ForEach(items) { request in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(request.name).font(.body.weight(.semibold))
-                    Text([request.email, request.watch, InvitesText.relative(request.createdAt)].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.caption).foregroundStyle(BrandColors.dim)
-                    if !request.message.isEmpty {
-                        Text("“\(request.message)”").font(.subheadline).foregroundStyle(BrandColors.dim)
-                    }
-                    HStack {
-                        Button(C.inviteAction) { Task { await model.invite(request) } }
-                            .buttonStyle(.ds(.primary))
-                        Button(C.declineAction) { Task { await model.decline(request) } }
-                            .buttonStyle(.ds(.secondary))
-                    }
-                    .disabled(model.isWorking)
+        DSSectionTitle(C.requestsTitle).padding(.top, DSSpacing.s2)
+        if items.isEmpty {
+            DSStatusLine(tone: nil, text: C.noRequests + MoreText.sentenceEnd + C.noRequestsText)
+        }
+        ForEach(items) { request in
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(request.name).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
+                    Spacer(minLength: DSSpacing.s2)
+                    Text(InvitesText.relative(request.createdAt)).font(.caption).foregroundStyle(BrandColors.dim)
                 }
-                .padding(.vertical, 4)
+                Text([request.email, request.watch].filter { !$0.isEmpty }.joined(separator: MoreText.separator))
+                    .font(.caption).foregroundStyle(BrandColors.dim)
+                if !request.message.isEmpty {
+                    Text(InvitesText.quoted(request.message)).font(.subheadline).foregroundStyle(BrandColors.text)
+                }
+                HStack(spacing: DSSpacing.s5) {
+                    Button(C.inviteAction) { Task { await model.invite(request) } }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.accent)
+                    Button(C.declineAction) { Task { await model.decline(request) } }
+                        .font(.subheadline).foregroundStyle(BrandColors.dim)
+                }
+                .buttonStyle(.plain)
+                .frame(minHeight: DSLaneConstants.minHeight)
+                .disabled(model.isWorking)
             }
-        } header: {
-            DSSectionTitle(C.requestsTitle)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .brandCard()
         }
     }
 
     private func invites(_ items: [AdminInvite]) -> some View {
-        Section {
+        DSLaneGroup(title: C.invitesTitle) {
             if items.isEmpty {
-                DSEmptyState(symbol: C.noInvitesSymbol, title: C.noInvites, text: C.noInvitesText)
+                DSLane(title: C.noInvites, detail: C.noInvitesText)
             }
             ForEach(items) { invite in
                 Menu {
@@ -127,40 +136,32 @@ struct InvitesView: View {
                         Button(C.deleteAction, role: .destructive) { deleting = invite }
                     }
                 } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(invite.name).font(.body.weight(.semibold)).foregroundStyle(BrandColors.text)
-                            Text(([invite.channel.title, InvitesText.detail(invite)] + [InvitesText.downloads(invite)].compactMap { $0 }).joined(separator: " · ")).font(.caption).foregroundStyle(BrandColors.dim)
-                        }
-                        Spacer()
-                        Text(InvitesText.status(invite.status))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(InvitesText.tint(invite.status))
+                    DSLane(title: invite.name, detail: ([invite.channel.title, InvitesText.detail(invite)] + [InvitesText.downloads(invite)].compactMap { $0 }).joined(separator: MoreText.separator)) {
+                        DSStateBadge(tone: InvitesText.tone(invite.status), text: InvitesText.status(invite.status).lowercased())
+                        Text(C.moreMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.dim)
                     }
                 }
+                .buttonStyle(.plain)
             }
-        } header: {
-            DSSectionTitle(C.invitesTitle)
         }
     }
 
     private func people(_ users: [AdminUser]) -> some View {
-        Section {
+        DSLaneGroup(title: C.peopleTitle) {
             ForEach(users) { user in
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(user.admin ? "\(user.name) · \(C.adminBadge)" : user.name).font(.body.weight(.semibold))
-                        Text(InvitesText.person(user)).font(.caption).foregroundStyle(BrandColors.dim)
-                    }
-                    Spacer()
-                    if !user.admin {
+                if user.admin {
+                    DSLane(title: user.name, detail: InvitesText.person(user), value: C.adminBadge, color: BrandColors.dim, style: .text)
+                } else {
+                    Menu {
                         Button(C.removeAction, role: .destructive) { removing = user }
-                            .font(.subheadline)
+                    } label: {
+                        DSLane(title: user.name, detail: InvitesText.person(user)) {
+                            Text(C.moreMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.dim)
+                        }
                     }
+                    .buttonStyle(.plain)
                 }
             }
-        } header: {
-            DSSectionTitle(C.peopleTitle)
         }
     }
 }

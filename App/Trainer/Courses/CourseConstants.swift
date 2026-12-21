@@ -12,6 +12,11 @@ enum CourseConstants {
     static let summaryMinimumScale: CGFloat = 0.85
     static let mapHeight: CGFloat = 190
     static let mapLineWidth: CGFloat = 5
+    static let mapClimbLineWidth: CGFloat = 7
+    static let distanceSize: CGFloat = 40
+    static let addSymbol = "plus"
+    static let legendSwatchWidth: CGFloat = 14
+    static let legendSwatchHeight: CGFloat = 3
     static let altitudeHeight: CGFloat = 56
     static let altitudeBarHeight: CGFloat = 3
     static let altitudeBarGap: CGFloat = 2
@@ -32,9 +37,9 @@ enum CourseConstants {
 
     static func color(for kind: CourseSegmentKind) -> Color {
         switch kind {
-        case .flat: BrandColors.accent
-        case .climb: BrandColors.attention
-        case .descent: BrandColors.fitness
+        case .flat: BrandColors.intensityModerate
+        case .climb: BrandColors.intensityHard
+        case .descent: BrandColors.intensityLight
         }
     }
 
@@ -44,6 +49,10 @@ enum CourseConstants {
         case .climb: color(for: CourseSegmentKind.climb)
         case .descent: color(for: CourseSegmentKind.descent)
         }
+    }
+
+    static func lineWidth(for kind: CourseSegmentKind) -> CGFloat {
+        kind == .climb ? mapClimbLineWidth : mapLineWidth
     }
 
     static func shapeHeight(for kind: CourseSegmentKind) -> Double {

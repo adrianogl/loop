@@ -83,4 +83,24 @@ import LoopCore
         #expect(!MoreStatus.needsAttention([.connected, .off]))
         #expect(MoreStatus.needsAttention([.connected, .attention]))
     }
+
+    @Test func connectionBadgeCarriesAMarkForEachState() {
+        #expect(MoreStatus.badge(.connected) == MoreBadge(tone: .good, text: "conectado"))
+        #expect(MoreStatus.badge(.attention) == MoreBadge(tone: .attention, text: "entrar de novo"))
+        #expect(MoreStatus.badge(.off) == MoreBadge(tone: .neutral, text: "desconectado"))
+        #expect(MoreStatus.claudeBadge(hasToken: true).tone == .good)
+        #expect(MoreStatus.claudeBadge(hasToken: false).tone == .neutral)
+    }
+
+    @Test func accountHeaderJoinsSyncDevicesAndAdmin() {
+        #expect(MoreStatus.account(syncTitle: nil, devices: 0, admin: false) == nil)
+        #expect(MoreStatus.account(syncTitle: "sincronizado", devices: 2, admin: true) == "sincronizado · 2 aparelhos · admin")
+    }
+
+    @Test func initialsUseFirstAndLastName() {
+        #expect(MoreStatus.initials("Ana Maria Souza") == "AS")
+        #expect(MoreStatus.initials("ana") == "A")
+        #expect(MoreStatus.initials(nil) == "?")
+        #expect(MoreStatus.initials("  ") == "?")
+    }
 }
