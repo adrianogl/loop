@@ -9,11 +9,15 @@ import {
   WATCH_RUN_QUERY,
   WATCH_TOKEN_ROUTE,
   MCP_TOKEN_ROUTE,
+  PHOTO_CONTENT_TYPE,
+  PHOTO_MAX_BYTES,
+  PHOTO_ROUTE,
 } from './constants.js'
 import { dataKeyFromEnv } from './cipher.js'
 import { limitsFromEnv } from './limits.js'
 import type { Sql } from './db.js'
 import { pullChanges, pushRecords } from './merge.js'
+import { deletePhoto, isJpeg, loadPhoto, savePhoto } from './photos.js'
 import { clientIpHash } from './rateLimit.js'
 import { hasPlain, openPlainRecords, sealPlainRecords } from './recordPayload.js'
 import { recordRequest } from './requestLog.js'
@@ -263,4 +267,71 @@ export async function getWatchReadinessRoute(request: Request, sql: Sql, dataKey
     logFailure(`GET ${WATCH_READINESS_ROUTE}`, undefined, error)
     return uncached(500, { error: 'internal_error' })
   }
+}
+
+async function readPhoto(request: Request): Promise<Uint8Array | undefined> {
+  const declared = Number(request.headers.get('content-length') ?? 0)
+  if (declared > PHOTO_MAX_BYTES) {
+    return undefined
+  }
+  const bytes = new Uint8Array(await request.arrayBuffer())
+  return bytes.byteLength > PHOTO_MAX_BYTES ? undefined : bytes
+}
+
+function isPhotoType(request: Request): boolean {
+  return request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() === PHOTO_CONTENT_TYPE
+}
+
+export function putPhotoRoute(request: Request, sql: Sql, dataKey: Buffer | undefined = dataKeyFromEnv(process.env)): Promise<Response> {
+  return handled(PHOTO_ROUTE, request, sql, async (accountId) => {
+    if (!(await accountExists(sql, accountId))) {
+      return { response: failure(401, 'unauthorized') }
+    }
+    if (!isPhotoType(request)) {
+      return { response: failure(415, 'invalid_photo_type') }
+    }
+    const bytes = await readPhoto(request)
+    if (bytes === undefined) {
+      return { response: failure(413, 'photo_too_large') }
+    }
+    if (!isJpeg(bytes)) {
+      return { response: failure(400, 'invalid_photo') }
+    }
+    if (dataKey === undefined) {
+      return { response: failure(503, 'storage_unavailable') }
+    }
+    await savePhoto(sql, dataKey, accountId, bytes)
+    return { response: noContent() }
+  })
+}
+
+export function getPhotoRoute(request: Request, sql: Sql, dataKey: Buffer | undefined = dataKeyFromEnv(process.env)): Promise<Response> {
+  return handled(PHOTO_ROUTE, request, sql, async (accountId) => {
+    if (!(await accountExists(sql, accountId))) {
+      return { response: failure(401, 'unauthorized') }
+    }
+    if (dataKey === undefined) {
+      return { response: failure(503, 'storage_unavailable') }
+    }
+    const photo = await loadPhoto(sql, dataKey, accountId)
+    if (photo === undefined) {
+      return { response: uncached(404, { error: 'no_photo' }) }
+    }
+    return {
+      response: new Response(new Uint8Array(photo), {
+        status: 200,
+        headers: { 'content-type': PHOTO_CONTENT_TYPE, 'cache-control': 'private, no-store' },
+      }),
+    }
+  })
+}
+
+export function deletePhotoRoute(request: Request, sql: Sql): Promise<Response> {
+  return handled(PHOTO_ROUTE, request, sql, async (accountId) => {
+    if (!(await accountExists(sql, accountId))) {
+      return { response: failure(401, 'unauthorized') }
+    }
+    await deletePhoto(sql, accountId)
+    return { response: noContent() }
+  })
 }

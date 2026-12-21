@@ -6,10 +6,6 @@ struct MorePageView: View {
 
     var body: some View {
         switch item {
-        case .run: TrainerRunPage()
-        case .strength: TrainerStrengthPage()
-        case .courses: CourseListView()
-        case .history: TrainerHistoryPage()
         case .watch: TrainerWatchPage()
         case .garmin: GarminSettingsPage()
         case .notice: MoreNoticePage()

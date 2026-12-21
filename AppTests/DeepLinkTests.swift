@@ -52,6 +52,20 @@ import Testing
         #expect(link(DeepLink.workoutURL(5))?.trainerPath == [.workout(5)])
     }
 
+    @Test func planLinksFromMoreOpenThePlanTab() {
+        #expect(link(DeepLinkConstants.moreRun) == .trainer(.run))
+        #expect(link(DeepLinkConstants.moreStrength) == .trainer(.strengthPlan))
+        #expect(link(DeepLinkConstants.moreCourses) == .trainer(.courses))
+        #expect(link(DeepLinkConstants.moreHistory) == .trainer(.history))
+        for url in [DeepLinkConstants.moreRun, DeepLinkConstants.moreStrength, DeepLinkConstants.moreCourses, DeepLinkConstants.moreHistory] {
+            #expect(link(url)?.section == .workouts)
+            #expect(link(url)?.moreItem == nil)
+        }
+        #expect(link(DeepLinkConstants.moreStrength)?.trainerPath == [.strengthPlan])
+        #expect(link(DeepLinkConstants.moreRun) != link(DeepLinkConstants.trainerStrength))
+        #expect(link("loop://mais/inexistente") == .section(.more))
+    }
+
     @Test func centerKeepsTheLinkUntilTheScreenTakesIt() {
         let center = DeepLinkCenter()
         center.open(URL(string: DeepLink.workoutURL(7))!)

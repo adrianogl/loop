@@ -33,6 +33,7 @@ enum BrandColors {
     static let heatmapEmptyBorder = Color(light: 0x14181C, dark: 0xFFFFFF, lightOpacity: 0.16, darkOpacity: 0)
     static let spinnerTrack = Color(light: 0x14181C, dark: 0xE8ECEF, lightOpacity: 0.22, darkOpacity: 0.12)
     static let attention = Color(light: 0xB87A00, dark: 0xFFC24C)
+    static let avatar = Color(light: 0xDCDFE3, dark: 0x2A3038)
     static let record = Color(light: 0x8A7300, dark: 0xFFDF3C)
     static let recordFill = Color(light: 0xF9D006, dark: 0xFFDF3C)
     static let recordGlow = Color(light: 0xF9D006, dark: 0xFFDF3C, lightOpacity: 0.14, darkOpacity: 0.12)

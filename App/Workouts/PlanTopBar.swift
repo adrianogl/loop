@@ -25,6 +25,8 @@ struct PlanMoreMenu: View {
     let onRoute: (TrainerRoute) -> Void
     @Environment(AppModel.self) private var app
     @State private var sheet: TrainerPlanSheet?
+    @State private var confirmsDelete = false
+    @State private var confirmsEnd = false
 
     private typealias C = PlanTopBarConstants
     private var model: TrainerModel { app.trainer }
@@ -41,7 +43,11 @@ struct PlanMoreMenu: View {
                     item(C.lightWeeks, summary.lightWeeks) { sheet = .lightWeeks }
                     item(C.goal, nil) { onRoute(.goal) }
                 }
+                links
                 item(C.send, nil) { sheet = .send }
+                if app.watchKind?.usesGarmin != false {
+                    item(C.publish, PlanMenuModel.publishTime(minutes: WeeklyPublishStore().publishMinutes)) { sheet = .publishTime }
+                }
                 if !model.cycleEnded, let week = model.currentWeekIndex, let start = plan.weeks.first(where: { $0.index == week })?.start {
                     item(model.isLightWeek(start) ? C.unmarkLight(week) : C.markLight(week), nil) {
                         sheet = .adjust(TrainerAdjustEntry(day: start, chip: .lighterWeek))
@@ -51,10 +57,19 @@ struct PlanMoreMenu: View {
                 if model.cycleReview != nil {
                     item(model.cycleEnded ? C.cycle : C.previousCycle, nil) { onRoute(.cycle) }
                 }
+                previousCycles
                 item(C.newPlan, nil) { sheet = .newPlan }
+                Section {
+                    if !model.cycleEnded {
+                        item(TrainerCycleText.endMenu, nil) { confirmsEnd = true }
+                    }
+                    Button(TrainerText.deleteMenu, role: .destructive) { confirmsDelete = true }
+                }
             } else {
                 item(C.createPlan, nil) { sheet = .newPlan }
+                links
                 item(C.send, nil) { sheet = .send }
+                previousCycles
             }
         } label: {
             Image(systemName: C.menuSymbol)
@@ -65,6 +80,28 @@ struct PlanMoreMenu: View {
         }
         .accessibilityLabel(C.menuLabel)
         .sheet(item: $sheet) { TrainerPlanSheetContent(sheet: $0) }
+        .dsConfirmation(isPresented: $confirmsDelete, content: TrainerText.deleteConfirmation) {
+            Task { await model.deletePlanAndSentWorkouts(client: app.garminAccount.client, appleWatch: app.watchKind == .appleWatch) }
+        }
+        .dsConfirmation(isPresented: $confirmsEnd, content: TrainerCycleText.endConfirmation(weeks: model.finishedWeekCount)) { Task { await model.endCycle() } }
+    }
+
+    @ViewBuilder
+    private var links: some View {
+        let entries = PlanMenuModel.links(
+            strengthPlan: model.strengthPlan, strengthEnded: model.isStrengthPlanEnded,
+            strengthSessions: model.strengthSessions, courses: model.courseLibrary
+        )
+        ForEach(entries, id: \.title) { link in
+            item(link.title, link.subtitle) { onRoute(link.route) }
+        }
+    }
+
+    @ViewBuilder
+    private var previousCycles: some View {
+        if let link = PlanMenuModel.previousCycles(model.cycleSummaries.count) {
+            item(link.title, link.subtitle) { onRoute(link.route) }
+        }
     }
 
     private func item(_ title: String, _ subtitle: String?, action: @escaping () -> Void) -> some View {

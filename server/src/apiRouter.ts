@@ -27,12 +27,15 @@ import {
   createAccountRoute,
   deleteAccountRoute,
   deleteMcpTokenRoute,
+  deletePhotoRoute,
   deleteWatchTokenRoute,
+  getPhotoRoute,
   getWatchReadinessRoute,
   pullChangesRoute,
   pushChangesRoute,
   putWatchReadinessRoute,
   putMcpTokenRoute,
+  putPhotoRoute,
   putWatchTokenRoute,
 } from './routes.js'
 import { planChangeEmailRoute } from './planChangeEmailRoutes.js'
@@ -42,6 +45,7 @@ type Handler = (request: Request, sql: Sql) => Promise<Response>
 
 const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   account: { POST: (request, sql) => createAccountRoute(request, sql), DELETE: deleteAccountRoute },
+  'account/photo': { GET: (request, sql) => getPhotoRoute(request, sql), PUT: (request, sql) => putPhotoRoute(request, sql), DELETE: deletePhotoRoute },
   changes: { GET: pullChangesRoute, POST: (request, sql) => pushChangesRoute(request, sql) },
   'watch/token': { PUT: putWatchTokenRoute, DELETE: deleteWatchTokenRoute },
   'mcp/token': { PUT: putMcpTokenRoute, DELETE: deleteMcpTokenRoute },

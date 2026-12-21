@@ -47,6 +47,7 @@ import WorkoutAnalysis
     let exerciseNotes: ExerciseNotesStore
     let strengthPlanStore: StrengthPlanStore
     let snapshots: ScreenSnapshotStore
+    let profilePhoto: ProfilePhotoModel
     let appUpdate = AppUpdateModel(scheduler: UserNotificationScheduler())
     let installExpiry = InstallExpiryModel()
     let loopNotice = LoopNoticeModel()
@@ -181,6 +182,7 @@ import WorkoutAnalysis
         self.garminZones = GarminZonesModel(defaults: remoteDefaults)
         self.week = WeekStartModel(defaults: remoteDefaults)
         self.snapshots = snapshots
+        self.profilePhoto = ProfilePhotoModel(fileURL: scope.supportFolder.appending(path: ProfileConstants.fileName), defaults: scope.defaults)
         remoteSync.accountToken = { [weak self] in self?.account.token }
         remoteSync.readinessProvider = { [weak self] in self?.todayWatchReadiness() }
         remoteSync.trainerChanged = { [weak self] in
@@ -225,6 +227,10 @@ import WorkoutAnalysis
         strava.link = { [weak self] in
             guard let self, let token = self.account.token else { return nil }
             return StravaClient(baseURL: remoteBaseURL, token: token, transport: transport)
+        }
+        profilePhoto.client = { [weak self] in
+            guard let self, let token = self.account.token else { return nil }
+            return AuthClient(baseURL: remoteBaseURL, token: token, transport: transport)
         }
         strava.imported = { [weak self] ids in await self?.didImportExternalRuns(ids) }
         StravaNotificationHandler.shared.handle = { [weak self] action, runId in await self?.strava.handleNotification(action: action, runId: runId) }

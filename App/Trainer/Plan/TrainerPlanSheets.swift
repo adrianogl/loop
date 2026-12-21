@@ -22,6 +22,7 @@ struct TrainerPlanSheetContent: View {
         case .lightWeeks: TrainerPlanLightWeeksSheet()
         case .send: TrainerSendSheet()
         case .days: TrainerPlanDaysSheet()
+        case .publishTime: TrainerPlanSheetFrame(title: TrainerPlanScreenText.publishSection) { TrainerPublishTimeLanes() }
         case .adjust(let entry): TrainerAdjustView(entry: entry)
         case .strengthForm(let request):
             StrengthPlanFormView(draft: model.strengthPlanDraft(for: request), today: model.currentDay, onSave: { plan in

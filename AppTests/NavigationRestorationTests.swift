@@ -76,14 +76,19 @@ import Testing
 
     @Test func savedSettingsTabOpensMore() {
         #expect(NavigationRestoration.section("settings", allowed: AppConstants.compactTabs) == .more)
-        #expect(NavigationRestoration.section("settings", allowed: AppSection.sidebarSections) == .more)
+        #expect(NavigationRestoration.section("settings", allowed: AppSection.sidebarDestinations) == .more)
+        #expect(NavigationRestoration.section(AppSection.more.rawValue, allowed: AppSection.sidebarDestinations) == .more)
+        #expect(NavigationRestoration.section(AppSection.workouts.rawValue, allowed: AppSection.sidebarDestinations) == .workouts)
         #expect(NavigationRestoration.section(AppSection.more.rawValue, allowed: AppConstants.compactTabs) == .more)
     }
 
     @Test func tabsFollowTheNewOrder() {
         #expect(AppConstants.compactTabs == [.today, .workouts, .evolution, .races, .more])
-        #expect(AppSection.sidebarSections == AppConstants.compactTabs)
-        #expect(AppConstants.compactTabs.map(\.systemImage) == ["gauge.with.needle", "calendar", "chart.line.uptrend.xyaxis", "medal", "ellipsis.circle"])
+        #expect(AppSection.sidebarSections == [.today, .workouts, .evolution, .races])
+        #expect(AppSection.sidebarDestinations == AppConstants.compactTabs)
+        #expect(AppConstants.compactTabs.map(\.title) == ["Hoje", "Plano", "Evolução", "Provas", "Você"])
+        #expect(AppConstants.compactTabs.map(\.systemImage) == ["gauge.with.needle", "calendar", "chart.line.uptrend.xyaxis", "medal", "person.crop.circle"])
+        #expect(AppSection(path: "treinos") == .workouts)
         #expect(AppSection(path: "ajustes") == .more)
         #expect(AppSection(path: "mais") == .more)
     }

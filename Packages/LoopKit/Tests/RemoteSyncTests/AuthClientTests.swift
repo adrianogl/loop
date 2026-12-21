@@ -89,4 +89,30 @@ import Testing
         #expect(AuthClient.error(status: 401, body: Data()) == .unauthorized)
         #expect(AuthClient.error(status: 500, body: Data()) == .server(status: 500))
     }
+
+    @Test func profilePhotoSendsJPEGAndReadsItBack() async throws {
+        let transport = ScriptedTransport([.json(204, ""), .json(200, "jpeg"), .json(404, #"{"error":"no_photo"}"#), .json(204, "")])
+        let client = AuthClient(baseURL: Self.baseURL, token: "sessao", transport: transport)
+
+        try await client.putProfilePhoto(Data([0xFF, 0xD8, 0xFF]))
+        let photo = try await client.profilePhoto()
+        let missing = try await client.profilePhoto()
+        try await client.deleteProfilePhoto()
+
+        let requests = transport.requests
+        #expect(requests.map(\.httpMethod) == ["PUT", "GET", "GET", "DELETE"])
+        #expect(requests.allSatisfy { $0.url?.path == "/api/v1/account/photo" })
+        #expect(requests[0].value(forHTTPHeaderField: "Content-Type") == "image/jpeg")
+        #expect(requests[0].httpBody == Data([0xFF, 0xD8, 0xFF]))
+        #expect(photo == Data("jpeg".utf8))
+        #expect(missing == nil)
+    }
+
+    @Test func profilePhotoFailsWhenTheServerHasNoPhotoRoute() async throws {
+        let transport = ScriptedTransport([.json(404, #"{"error":"not_found"}"#)])
+
+        await #expect(throws: AuthError.server(status: 404)) {
+            _ = try await AuthClient(baseURL: Self.baseURL, token: "sessao", transport: transport).profilePhoto()
+        }
+    }
 }

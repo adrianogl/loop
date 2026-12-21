@@ -64,13 +64,13 @@ import LoopCore
         #expect(GoalsText.status(goal) == nil)
     }
 
-    @Test func moreHasFourSectionsWithoutGoals() {
-        #expect(MoreSection.allCases.map(\.title) == ["Plano", "Relógio", "Conexões", "App"])
-        #expect(MoreSection.training.items == [.run, .strength, .courses, .history])
+    @Test func profileHasThreeSectionsWithoutPlan() {
+        #expect(MoreSection.allCases.map(\.title) == ["Relógio", "Conexões", "App"])
         #expect(MoreSection.watch.items == [.watch])
         #expect(MoreSection.connections.items == [.garmin, .strava, .mfit, .claude])
-        #expect(MoreSection.app.items == [.notice, .appearance, .week, .about])
-        #expect(MoreItem.allCases.count == 14)
+        #expect(MoreSection.app.items == [.account, .notice, .appearance, .week, .about])
+        #expect(MoreItem.allCases.count == 10)
+        #expect(MoreItem(rawValue: "run") == nil)
         #expect(MoreItem(rawValue: "goals") == nil)
     }
 }

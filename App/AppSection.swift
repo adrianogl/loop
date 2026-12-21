@@ -39,16 +39,18 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable, Codable {
         self = section
     }
 
-    static var sidebarSections: [AppSection] { allCases.filter { $0 != .trainer } }
+    static var sidebarSections: [AppSection] { allCases.filter { $0 != .trainer && $0 != .more } }
+
+    static var sidebarDestinations: [AppSection] { sidebarSections + [.more] }
 
     var title: String {
         switch self {
         case .today: "Hoje"
         case .evolution: "Evolução"
-        case .workouts: "Treinos"
+        case .workouts: "Plano"
         case .races: "Provas"
         case .trainer: "Treinador"
-        case .more: "Mais"
+        case .more: "Você"
         }
     }
 
@@ -59,7 +61,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable, Codable {
         case .workouts: "calendar"
         case .races: "medal"
         case .trainer: "figure.run.square.stack"
-        case .more: "ellipsis.circle"
+        case .more: "person.crop.circle"
         }
     }
 }

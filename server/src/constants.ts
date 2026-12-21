@@ -213,3 +213,8 @@ export const INSTALL = {
   blobPrefix: 'ipa/',
   filePattern: /(?:trAIning|loop)-(\d+\.\d+\.\d+)\.ipa$/,
 } as const
+export const PHOTO_ROUTE = 'account/photo'
+export const PHOTO_CONTEXT_PREFIX = 'photo'
+export const PHOTO_CONTENT_TYPE = 'image/jpeg'
+export const PHOTO_MAX_BYTES = 300 * 1024
+export const PHOTO_JPEG_MAGIC = [0xff, 0xd8, 0xff] as const

@@ -39,7 +39,6 @@ enum AppConstants {
     static let weeklyGoalRange = 0...200
     static let weeklyGoalStep = 5
     static let moreListWidth: Double = 320
-    static let moreStatusDotSize: Double = 8
     static let moreIconSize: Double = 30
     static let compactTabs: [AppSection] = [.today, .workouts, .evolution, .races, .more]
     static let legacySectionPaths: [String: AppSection] = ["ajustes": .more]
