@@ -22,6 +22,10 @@ struct MetricChart: View {
 
     private var reversed: Bool { EvolutionConstants.reversedAxis.contains(data.kind) }
     private var isFull: Bool { style == .full }
+    private var yDomain: ClosedRange<Double>? {
+        guard !isFull else { return nil }
+        return MetricChartDomain.extended(values: (data.average + data.daily).map(\.value), goal: goal)
+    }
 
     var body: some View {
         Chart {
@@ -115,7 +119,7 @@ struct MetricChart: View {
             }
         }
         .chartXSelection(value: selectsDays ? $selectedDate : .constant(nil))
-        .chartYScale(domain: .automatic(includesZero: false, reversed: reversed))
+        .modifier(MetricChartYScale(domain: yDomain, reversed: reversed))
         .chartXAxis {
             if isFull {
                 AxisMarks(values: .automatic(desiredCount: 4)) { _ in
