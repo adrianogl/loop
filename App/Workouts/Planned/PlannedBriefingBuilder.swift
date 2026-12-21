@@ -40,7 +40,7 @@ enum PlannedBriefingBuilder {
 
     static func kind(_ plan: PlannedWorkout) -> PlannedKind {
         let repeats = plan.steps.contains { step in
-            step.repeats > 1 && step.children.contains { $0.kind == .active || $0.kind == .other }
+            step.repeats > 1 && !step.isAccelerations && step.children.contains { $0.kind == .active || $0.kind == .other }
         }
         if repeats { return .intervals }
         if (plan.estimatedMeters ?? 0) >= C.longMeters || (plan.estimatedSeconds ?? 0) >= C.longSeconds { return .long }
@@ -62,7 +62,7 @@ enum PlannedBriefingBuilder {
     }
 
     static func paceTarget(_ plan: PlannedWorkout) -> (fast: Double, slow: Double)? {
-        for step in plan.steps.filter({ !$0.isStrides }).flatMap(\.flattened) where step.kind == .active || step.kind == .other {
+        for step in plan.steps.filter({ !$0.isAccelerations }).flatMap(\.flattened) where step.kind == .active || step.kind == .other {
             if case .pace(let fastest, let slowest) = step.target { return (fastest, slowest) }
         }
         return nil
@@ -97,13 +97,17 @@ enum PlannedBriefingBuilder {
                 text += String(format: C.summaryLongestFormat, km(kilometers))
             }
         case .intervals:
-            let group = plan.steps.first { $0.repeats > 1 && !$0.children.isEmpty && !$0.isStrides }
+            let group = plan.steps.first { $0.repeats > 1 && !$0.children.isEmpty && !$0.isAccelerations }
             let size = group?.children.first { $0.kind == .active || $0.kind == .other }.flatMap(sizeText) ?? ""
             text = String(format: C.summaryIntervalsFormat, group?.repeats ?? 0, size, target.map { clock(mid($0)) } ?? "—")
         case .tempo:
             text = String(format: C.summaryTempoFormat, target.map { clock(mid($0)) } ?? "—")
         case .easy:
             text = C.summaryEasy
+            if let strides = plan.steps.first(where: \.isAccelerations),
+               let size = strides.children.first(where: { $0.kind == .active || $0.kind == .other }).flatMap(sizeText) {
+                text += String(format: C.summaryAccelerationsFormat, strides.repeats, size)
+            }
         }
         if let readiness = input.readiness {
             let format = readiness >= C.readinessGood ? C.summaryReadyFormat : readiness >= C.readinessLow ? C.summaryCarefulFormat : C.summaryLowFormat
@@ -198,7 +202,7 @@ enum PlannedBriefingBuilder {
     }
 
     private static func reps(_ plan: PlannedWorkout, target: (fast: Double, slow: Double)?, maxHeart: Double?) -> [BriefingRep] {
-        guard let target, let group = plan.steps.first(where: { $0.repeats > 1 && !$0.children.isEmpty && !$0.isStrides }) else { return [] }
+        guard let target, let group = plan.steps.first(where: { $0.repeats > 1 && !$0.children.isEmpty && !$0.isAccelerations }) else { return [] }
         let count = group.repeats
         let middle = mid(target)
         let early = middle + (target.slow - middle) / 2
@@ -273,7 +277,7 @@ enum PlannedBriefingBuilder {
             let easy = (target?.slow ?? 300) + C.reducedEasyPaceExtra
             reduced = String(format: C.planBLongFormat, km((kilometers * C.reducedLongShare).rounded()), clock(easy))
         case .intervals:
-            let count = plan.steps.first { $0.repeats > 1 && !$0.isStrides }?.repeats ?? 0
+            let count = plan.steps.first { $0.repeats > 1 && !$0.isAccelerations }?.repeats ?? 0
             reduced = String(format: C.planBIntervalsFormat, max(1, Int((Double(count) * C.reducedRepsShare).rounded())), count)
         case .tempo, .easy:
             reduced = C.planBDefault

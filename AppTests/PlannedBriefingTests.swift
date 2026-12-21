@@ -128,6 +128,26 @@ import WorkoutAnalysis
         #expect(!briefing.stats.contains { $0.label.hasPrefix("pace da meta") })
     }
 
+    @Test func easyRunWithStridesStaysAnEasyRun() {
+        let plan = PlannedWorkout(
+            id: 3, day: "2026-12-21", title: "Rodagem 11 km", estimatedSeconds: 3_540, estimatedMeters: 11_000,
+            steps: [
+                PlannedStep(kind: .other, meters: 10_400, target: .pace(fastest: 290, slowest: 304)),
+                PlannedStep(kind: .other, repeats: 6, children: [
+                    PlannedStep(kind: .active, meters: 100, target: .pace(fastest: 220, slowest: 226)),
+                    PlannedStep(kind: .rest, seconds: 60),
+                ]),
+            ]
+        )
+        let briefing = PlannedBriefingBuilder.briefing(Self.input(plan))
+
+        #expect(briefing.kind == .easy)
+        #expect(briefing.reps.isEmpty)
+        #expect(briefing.summary.hasPrefix(PlannedBriefingConstants.summaryEasy))
+        #expect(briefing.summary.contains("6 × 100 m no fim são acelerações"))
+        #expect(PlannedBriefingBuilder.paceTarget(plan)?.fast == 290)
+    }
+
     @Test func classifiesPlans() {
         #expect(PlannedBriefingBuilder.kind(Self.long) == .long)
         #expect(PlannedBriefingBuilder.kind(Self.intervals) == .intervals)
