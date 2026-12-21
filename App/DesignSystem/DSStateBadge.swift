@@ -5,7 +5,7 @@ struct DSStateBadge: View {
     let text: String
 
     var body: some View {
-        Text(tone.mark + DSStateBadgeConstants.separator + text)
+        Text(tone.marked(text))
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(tone.color)
             .multilineTextAlignment(.trailing)
@@ -55,7 +55,7 @@ struct DSStatusLine: View {
     }
 
     private func marked(_ line: String) -> String {
-        tone.map { $0.mark + DSStateBadgeConstants.separator + line } ?? line
+        tone?.marked(line) ?? line
     }
 
     private func spoken(_ line: String) -> String {

@@ -4,7 +4,7 @@ enum DSStateBadgeConstants {
     static let goodMark = "✓"
     static let attentionMark = "!"
     static let badMark = "✕"
-    static let neutralMark = "="
+    static let neutralMark = ""
     static let goodSpoken = "Feito"
     static let attentionSpoken = "Atenção"
     static let badSpoken = "Erro"

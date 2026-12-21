@@ -11,10 +11,10 @@ struct ScoreSpinner: View {
         TimelineView(.animation(paused: reduceMotion)) { context in
             ZStack {
                 Circle()
-                    .stroke(BrandColors.text.opacity(C.trackOpacity), lineWidth: lineWidth)
+                    .stroke(BrandColors.spinnerTrack, lineWidth: lineWidth)
                 Circle()
                     .trim(from: 0, to: C.arcLength)
-                    .stroke(BrandColors.accentFill, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .stroke(BrandColors.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                     .rotationEffect(.degrees(reduceMotion ? 0 : angle(context.date)))
             }
         }

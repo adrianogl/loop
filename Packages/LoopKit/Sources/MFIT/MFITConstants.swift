@@ -29,4 +29,10 @@ public enum MFITConstants {
     static let setsLeadPattern = #"^\s*\d+\s*s[ée]ries?\s*(de\s+)?"#
     static let setsTailPattern = #"\s*(com|sem)\s+.*$"#
     static let minuteWords: Set<String> = ["min", "minutos"]
+    static let htmlBreakPattern = #"<br\s*/?>"#
+    static let htmlTagPattern = #"<[^>]*>"#
+    static let htmlEntities: [(entity: String, character: String)] = [
+        ("&nbsp;", " "), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&apos;", "'"), ("&amp;", "&"),
+    ]
+    static let nameSeparator = " + "
 }

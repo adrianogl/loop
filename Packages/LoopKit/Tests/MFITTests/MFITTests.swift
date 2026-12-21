@@ -175,6 +175,21 @@ private final class TokenRoutedTransport: HTTPTransport {
         #expect(records[0].key == "supino inclinado com barra")
     }
 
+    @Test func loadNamesComeWithoutHTMLFromMFIT() async throws {
+        let progress = #"""
+        [
+         {"dataView":[{"data":{"year":2026,"month":11,"day":23},"cargas":[30.0]}],"exerciseName":"Prancha Copenhagen<br/>Oblíquo Alternando com Wall Ball<br/>"},
+         {"dataView":[{"data":{"year":2026,"month":11,"day":23},"cargas":[20.0]}],"exerciseName":"Remada <b>baixa</b> &amp; puxada &lt;polia&gt;"}
+        ]
+        """#
+        let transport = FixtureTransport(routes: ["/v2/client/workout/progress?id=2001": (200, Data(progress.utf8))])
+        let records = try await MFITClient(token: "t", transport: transport).loadRecords(workoutIds: [2001])
+
+        #expect(records.map(\.exercise) == ["Prancha Copenhagen + Oblíquo Alternando com Wall Ball", "Remada baixa & puxada <polia>"])
+        #expect(records[0].key == "prancha copenhagen + obliquo alternando com wall ball")
+        #expect(MFITParser.clean("Prancha<br>Copenhagen") == "Prancha Copenhagen")
+    }
+
     @Test func exerciseKeyIgnoresCaseAccentsAndTags() {
         #expect(MFITParser.exerciseKey("Flexão de braços no solo (PVP)") == MFITParser.exerciseKey("flexão de braços no solo "))
         #expect(MFITParser.exerciseKey("Agachamento Livre ( TPH )") == "agachamento livre")

@@ -360,6 +360,7 @@ A frase do estado geral na Evolução › Resumo segue as mesmas regras de pesso
 Arquivos: `Insights/Strength*.swift`. Testes: `InsightsTests/StrengthTests.swift`.
 
 - Os treinos de força vêm do MFIT. A Garmin só completa a FC e a duração.
+- Nomes e textos do MFIT chegam sem tags HTML e com as entidades (`&amp;`, `&lt;`) convertidas. Na carga por exercício, o `<br/>` que separa os exercícios de um biset vira " + " ("Prancha Copenhagen + Oblíquo Alternando com Wall Ball"). Parse em `MFIT/MFITParser.swift`, testes em `MFITTests/MFITTests.swift`.
 - Séries por grupo muscular: o músculo principal conta 1 série e o secundário conta 0,5.
 - Nível da sessão: 5 e 10 séries por grupo. Nível da semana: 7 e 15.
 - Dia de pernas: pelo menos 50% das séries em pernas.
@@ -367,7 +368,7 @@ Arquivos: `Insights/Strength*.swift`. Testes: `InsightsTests/StrengthTests.swift
 
 ## Km planejado da semana
 
-Arquivos: `App/Workouts/WorkoutListModel.swift` (`plannedKilometers`, Treinos › Feitos) e `App/Today/TodayModel.swift` (`plannedWeeks`, card Semana do Hoje, gráfico de volume e e-mail da semana). Testes: `AppTests/WorkoutListModelTests.swift` e `AppTests/WeeklyPublishTests.swift`.
+Arquivos: `App/Workouts/WorkoutListModel.swift` (`plannedKilometers`, Treinos › Feitos), `App/Today/TodayModel.swift` (`plannedWeeks`, card Semana do Hoje, gráfico de volume e e-mail da semana) e `App/Watch/WatchFaceBuilder.swift` (`weekPlannedKm`, km da semana no mostrador, que reaproveita `plannedWeeks`). Testes: `AppTests/WorkoutListModelTests.swift`, `AppTests/WeeklyPublishTests.swift` e `AppTests/WatchFaceBuilderTests.swift`.
 
 O "X de Y km" da semana usa, nesta ordem: o total do plano do treinador para a semana (`sentPlanKilometers`, plano ativo com envio da corrida pelo treinador); o planejado guardado quando a semana fechou ou entrou no histórico (`plannedWeeklyKmFromSteps`); e, sem os dois, a soma dos treinos de corrida da semana no calendário do Garmin. O calendário só cobre a semana que ainda não tem valor guardado, porque o Garmin apaga treino já feito e a soma do que sobrou deixaria o planejado menor que o da semana.
 

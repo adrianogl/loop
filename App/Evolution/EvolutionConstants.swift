@@ -30,6 +30,7 @@ enum EvolutionConstants {
     static let heatmapCellSpacing: Double = 2
     static let heatmapLegend = "km por dia nas últimas 26 semanas"
     static let heatmapMinimumOpacity = 0.25
+    static let heatmapMinimumOpacityLight = 0.5
     static let defaultPeriod = MetricPeriod.sixMonths
     static let minusSign = "\u{2212}"
     static let perKilometerSuffix = "\u{2060}/\u{2060}km"

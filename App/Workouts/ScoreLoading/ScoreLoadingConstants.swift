@@ -3,7 +3,6 @@ import Foundation
 enum ScoreLoadingConstants {
     static let arcLength = 0.22
     static let turnSeconds = 1.1
-    static let trackOpacity = 0.12
     static let inlineSize = 14.0
     static let inlineLine = 2.2
     static let badgeSize = 26.0

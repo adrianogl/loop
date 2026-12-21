@@ -9,11 +9,11 @@ struct DSFilterChip: View {
         Button(action: action) {
             Text(title)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(isSelected ? BrandColors.accent : BrandColors.text.opacity(DSFilterChipConstants.idleTextOpacity))
+                .foregroundStyle(isSelected ? BrandColors.chipSelectedText : BrandColors.text.opacity(DSFilterChipConstants.idleTextOpacity))
                 .lineLimit(1)
                 .padding(.horizontal, DSFilterChipConstants.horizontalPadding)
                 .frame(height: DSFilterChipConstants.height)
-                .background(isSelected ? BrandColors.accentGlow : BrandColors.track, in: Capsule())
+                .background(isSelected ? BrandColors.chipSelectedFill : BrandColors.track, in: Capsule())
                 .overlay(Capsule().strokeBorder(isSelected ? BrandColors.accentFill.opacity(DSFilterChipConstants.selectedBorderOpacity) : BrandColors.line, lineWidth: 1))
                 .contentShape(Capsule())
         }

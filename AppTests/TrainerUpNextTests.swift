@@ -50,7 +50,7 @@ struct TrainerUpNextTests {
     @Test func boardStatusUsesSymbolsAndWords() {
         #expect(TrainerWeekBoardText.status(row("2026-11-30", status: .done), today: Self.today)?.text == "✓")
         #expect(TrainerWeekBoardText.status(row("2026-11-30", status: .missed), today: Self.today)?.text == "! " + TrainerText.missedStatus)
-        #expect(TrainerWeekBoardText.status(row("2026-11-30", status: .skipped), today: Self.today)?.text == "= " + TrainerText.skippedStatus)
+        #expect(TrainerWeekBoardText.status(row("2026-11-30", status: .skipped), today: Self.today)?.text == TrainerText.skippedStatus)
         #expect(TrainerWeekBoardText.status(row("2026-12-01", status: .today), today: Self.today)?.tone == .good)
         #expect(TrainerWeekBoardText.status(row("2026-12-02"), today: Self.today) == nil)
         #expect(TrainerWeekBoardText.status(row("2026-12-01", kind: .off), today: Self.today)?.text == TrainerText.todayStatus)

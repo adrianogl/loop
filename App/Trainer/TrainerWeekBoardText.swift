@@ -34,7 +34,7 @@ enum TrainerWeekBoardText {
         case .partial: return TrainerBoardStatus(text: C.attention + TrainerText.distance(row.run?.meters ?? 0), tone: .attention, isSymbol: false, hidesDistance: true)
         case .offTarget: return TrainerBoardStatus(text: C.attention + TrainerText.offTargetStatus, tone: .attention, isSymbol: false)
         case .missed: return TrainerBoardStatus(text: C.attention + TrainerText.missedStatus, tone: .attention, isSymbol: false, hidesDistance: true)
-        case .skipped: return TrainerBoardStatus(text: C.neutral + TrainerText.skippedStatus, tone: .dim, isSymbol: false, hidesDistance: true)
+        case .skipped: return TrainerBoardStatus(text: TrainerText.skippedStatus, tone: .dim, isSymbol: false, hidesDistance: true)
         case .today: return TrainerBoardStatus(text: TrainerText.todayStatus, tone: .good, isSymbol: false)
         case .planned: return nil
         }
