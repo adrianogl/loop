@@ -1,11 +1,25 @@
 {
-  "versao": "1.122.0",
-  "build": 188,
-  "versao_app": "1.122.0",
+  "versao": "1.123.0",
+  "build": 189,
+  "versao_app": "1.123.0",
   "notas": [
-    "Barra flutuante no iPad e estado ligado em verde"
+    "Importa o percurso da prova por link de rota do Strava"
   ],
   "historico": [
+    {
+      "versao": "1.123.0",
+      "notas": [
+        "Importa o percurso da prova por link de rota do Strava"
+      ],
+      "novidades": [
+        {
+          "titulo": "Percurso da prova pelo Strava",
+          "detalhe": "No cadastro da prova, cole o link de uma rota do Strava para trazer o percurso com a altimetria, como no GPX e nos percursos do Garmin.",
+          "onde": "provas"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.122.0",
       "notas": [
@@ -157,27 +171,13 @@
         }
       ],
       "data": "2026-12-20"
-    },
-    {
-      "versao": "1.113.0",
-      "notas": [
-        "Hoje e análise do treino na direção pista, com gel no longão"
-      ],
-      "novidades": [
-        {
-          "titulo": "Gel no longão e Hoje novo",
-          "detalhe": "O Hoje abre com uma frase sobre o dia e a nota numa volta de pista. Treinos longos mostram quantos géis levar e em que km.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-20"
     }
   ],
   "novidades": [
     {
-      "titulo": "Barra nova no iPad e controles em verde",
-      "detalhe": "No iPad a barra lateral flutua, com o ícone e o nome do app no topo e os itens alinhados. Toggles ligados, itens escolhidos e datas selecionadas ficam em verde.",
-      "onde": "hoje"
+      "titulo": "Percurso da prova pelo Strava",
+      "detalhe": "No cadastro da prova, cole o link de uma rota do Strava para trazer o percurso com a altimetria, como no GPX e nos percursos do Garmin.",
+      "onde": "provas"
     }
   ],
   "loop": {
