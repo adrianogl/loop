@@ -15,6 +15,7 @@ struct WorkoutsHubView: View {
             NavigationStack(path: $trainerPath) {
                 TrainerView(header: AnyView(bar))
             }
+            .rootCornersClearance(!trainerPath.isEmpty)
         } else {
             WorkoutListView(showsCalendar: screen == .month, header: AnyView(bar))
         }

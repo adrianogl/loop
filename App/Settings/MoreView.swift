@@ -28,6 +28,7 @@ struct MoreView: View {
                     MorePageView(item: selection)
                         .moreDestinations()
                 }
+                .rootCornersClearance()
                 .id(selection)
             }
             .onChange(of: selection) { path = NavigationPath() }

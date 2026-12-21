@@ -73,12 +73,14 @@ struct WorkoutListView: View {
                                 .background(BrandBackground())
                         }
                     }
+                    .rootCornersClearance()
                 }
             } else {
                 NavigationStack(path: $path) {
                     list(weeks, hasRuns: !allWeeks.isEmpty, visibility: visibility, plannedItems: plannedItems)
                         .navigationDestination(for: WorkoutSelection.self) { item in destination(item) }
                 }
+                .rootCornersClearance(!path.isEmpty)
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
