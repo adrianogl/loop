@@ -1,11 +1,25 @@
 {
-  "versao": "1.125.0",
-  "build": 194,
-  "versao_app": "1.125.0",
+  "versao": "1.125.1",
+  "build": 195,
+  "versao_app": "1.125.1",
   "notas": [
-    "Organiza o treino realizado em resumo, plano, corpo, percurso e histórico"
+    "Trata os strides da rodagem como acelerações no treino planejado"
   ],
   "historico": [
+    {
+      "versao": "1.125.1",
+      "notas": [
+        "Trata os strides da rodagem como acelerações no treino planejado"
+      ],
+      "novidades": [
+        {
+          "titulo": "Rodagem com strides",
+          "detalhe": "O treino planejado deixa de tratar os 6 × 100 m do fim da rodagem como tiros. O resumo e o pace alvo passam a ser os da rodagem.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.125.0",
       "notas": [
@@ -143,26 +157,12 @@
         }
       ],
       "data": "2026-12-21"
-    },
-    {
-      "versao": "1.116.0",
-      "notas": [
-        "Leva todas as telas para a direção pista"
-      ],
-      "novidades": [
-        {
-          "titulo": "Todas as telas no mesmo padrão",
-          "detalhe": "As telas que faltavam seguem a nova linha, com o mesmo jeito de mostrar estado em todo o app. No Compartilhar, você escolhe se as zonas saem coloridas ou em cinza.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-21"
     }
   ],
   "novidades": [
     {
-      "titulo": "Treino realizado mais organizado",
-      "detalhe": "A página do treino começa pela análise e junta o resto em Plano do dia, Corpo, Percurso e Histórico, com atalhos no topo para pular direto a cada grupo.",
+      "titulo": "Rodagem com strides",
+      "detalhe": "O treino planejado deixa de tratar os 6 × 100 m do fim da rodagem como tiros. O resumo e o pace alvo passam a ser os da rodagem.",
       "onde": "treinos"
     }
   ],
