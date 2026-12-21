@@ -49,8 +49,10 @@ struct RaceListView: View {
         Group {
             if isSplit {
                 HStack(spacing: 0) {
-                    listScroll
-                        .frame(width: WorkoutConstants.listWidth)
+                    NavigationStack {
+                        listScroll.toolbarVisibility(.hidden, for: .navigationBar)
+                    }
+                    .frame(width: WorkoutConstants.listWidth)
                     Divider().overlay(BrandColors.line)
                     NavigationStack {
                         if let route = currentRoute {

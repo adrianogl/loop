@@ -19,8 +19,10 @@ struct MoreView: View {
     var body: some View {
         if sizeClass == .regular {
             HStack(spacing: 0) {
-                itemList
-                    .frame(width: AppConstants.moreListWidth)
+                NavigationStack {
+                    itemList.toolbarVisibility(.hidden, for: .navigationBar)
+                }
+                .frame(width: AppConstants.moreListWidth)
                 Divider().overlay(BrandColors.line)
                 NavigationStack(path: $path) {
                     MorePageView(item: selection)

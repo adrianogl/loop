@@ -57,8 +57,10 @@ struct WorkoutListView: View {
         Group {
             if isSplit {
                 HStack(spacing: 0) {
-                    list(weeks, hasRuns: !allWeeks.isEmpty, visibility: visibility, plannedItems: plannedItems)
-                        .frame(width: WorkoutConstants.listWidth)
+                    NavigationStack {
+                        list(weeks, hasRuns: !allWeeks.isEmpty, visibility: visibility, plannedItems: plannedItems)
+                    }
+                    .frame(width: WorkoutConstants.listWidth)
                     Divider().overlay(BrandColors.line)
                     NavigationStack {
                         if let current = current(weeks) {

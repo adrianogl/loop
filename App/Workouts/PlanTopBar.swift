@@ -6,13 +6,15 @@ struct PlanTopBar: View {
     let onSelect: (WorkoutsScreen) -> Void
     let onRoute: (TrainerRoute) -> Void
 
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
     private typealias C = PlanTopBarConstants
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
             HStack(spacing: DSSpacing.s1) {
                 Spacer(minLength: 0)
-                NoticeBellButton()
+                if sizeClass != .regular { NoticeBellButton() }
                 PlanMoreMenu(onRoute: onRoute)
             }
             DSSegmentBar(options: C.modes, selection: Binding(get: { screen }, set: onSelect))

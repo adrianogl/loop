@@ -1,6 +1,5 @@
 enum NavigationRestorationConstants {
     static let sectionKey = "restoration.section"
-    static let sidebarKey = "restoration.sidebar"
     static let todayPathKey = "restoration.todayPath"
     static let workoutsPathKey = "restoration.workoutsPath"
     static let workoutsSelectionKey = "restoration.workoutsSelection"
