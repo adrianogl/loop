@@ -363,6 +363,12 @@ Arquivos: `Insights/Strength*.swift`. Testes: `InsightsTests/StrengthTests.swift
 - Dia de pernas: pelo menos 50% das séries em pernas.
 - Aviso quando limiar, VO2 ou longão cai no dia seguinte a um dia de pernas.
 
+## Km planejado da semana
+
+Arquivos: `App/Workouts/WorkoutListModel.swift` (`plannedKilometers`, Treinos › Feitos) e `App/Today/TodayModel.swift` (`plannedWeeks`, card Semana do Hoje, gráfico de volume e e-mail da semana). Testes: `AppTests/WorkoutListModelTests.swift` e `AppTests/WeeklyPublishTests.swift`.
+
+O "X de Y km" da semana usa, nesta ordem: o total do plano do treinador para a semana (`sentPlanKilometers`, plano ativo com envio da corrida pelo treinador); o planejado guardado quando a semana fechou ou entrou no histórico (`plannedWeeklyKmFromSteps`); e, sem os dois, a soma dos treinos de corrida da semana no calendário do Garmin. O calendário só cobre a semana que ainda não tem valor guardado, porque o Garmin apaga treino já feito e a soma do que sobrou deixaria o planejado menor que o da semana.
+
 ## Análise da semana no e-mail
 
 Arquivos: `Insights/WeeklyReview*.swift`, montado em `App/Trainer/Publish/WeeklyEmailClosedBuilder.swift`. Testes: `InsightsTests/WeeklyReviewTests.swift` e `AppTests/WeeklyEmailTests.swift`.

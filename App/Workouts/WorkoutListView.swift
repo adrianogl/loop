@@ -159,7 +159,7 @@ struct WorkoutListView: View {
 
     private func updatePlannedWeeks() {
         let cached = model.scope.defaults.dictionary(forKey: AppConstants.plannedWeeksDefaultsKey) as? [String: Double] ?? [:]
-        plannedWeeks = WorkoutListModel.plannedKilometers(planned: planned, cached: cached)
+        plannedWeeks = WorkoutListModel.plannedKilometers(planned: planned, cached: cached, plan: model.trainer.sentPlanKilometers)
     }
 
     private func dropMissingPlanned() {
