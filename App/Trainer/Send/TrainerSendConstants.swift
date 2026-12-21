@@ -26,4 +26,6 @@ enum TrainerSendConstants {
     static let mfitKeyPrefix = "mfit|"
     static let mfitFallbackCategory = "TOTAL_BODY"
     static let mfitDaysWithoutEnd = 28
+    static let countSize: CGFloat = 64
+    static let filterOptions = TrainerSendFilter.allCases.map { DSSegmentOption(value: $0, title: TrainerSendText.filterName($0)) }
 }

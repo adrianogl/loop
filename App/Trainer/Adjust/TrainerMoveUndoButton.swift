@@ -3,14 +3,13 @@ import SwiftUI
 
 struct TrainerMoveUndoButton: View {
     let move: TrainerWorkoutMove
+    let caption: String
     @State private var adjust: TrainerAdjustEntry?
 
     var body: some View {
-        Button(TrainerAdjustText.undoMove) {
+        TrainerUndoLane(caption: caption, action: TrainerAdjustText.undoMove) {
             adjust = TrainerAdjustEntry(day: move.to, chip: .postponeWorkout)
         }
-        .buttonStyle(.ds(.text))
-        .frame(maxWidth: .infinity, alignment: .trailing)
         .sheet(item: $adjust) { TrainerAdjustView(entry: $0) }
     }
 }

@@ -14,13 +14,15 @@ enum TrainerStrengthConstants {
     static let intensityOrder: [TrainerStrengthIntensity] = [.light, .moderate, .heavy]
     static let placeOrder: [StrengthPlace] = [.gym, .home, .bodyweight]
     static let regionOrder: [BodyRegion] = [.knee, .calfAchilles, .lowerBack, .hip, .shoulder]
-    static let swapSymbol = "arrow.triangle.2.circlepath"
-    static let painSymbol = "bandage"
     static let suggestionSymbol = "sparkles"
     static let menuSymbol = "ellipsis"
     static let weekRowHeight: CGFloat = 44
     static let rowSpacing: CGFloat = 10
     static let workoutTitle = "Força"
+    static let moreSymbol = "ellipsis"
+    static let bigNumberSize: CGFloat = 64
+    static let indexWidth: CGFloat = 26
+    static let swapMark = "↻"
     static let exercisesTitle = "Exercícios"
     static let bannerCorner = DSRadius.card
     static let bannerPadding = BrandConstants.cardPadding

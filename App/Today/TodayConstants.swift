@@ -104,7 +104,6 @@ enum TodayConstants {
     static let goalUnreachable = "Na tendência atual, a meta não é alcançada."
 
     static let lastRunTitle = "Último treino"
-    static let strengthTodayTitle = "Força de hoje"
     static let lastRunNoComparison = "Sem treinos parecidos para comparar."
     static let lastRunDistance = "distância"
     static let lastRunPace = "pace"
@@ -170,7 +169,6 @@ enum TodayConstants {
     static let bulletGapBehind = "faltam %@ no dia"
     static let bulletGapAhead = "%@ abaixo da meta no dia"
     static let calendarDash: [CGFloat] = [4, 3]
-    static let zoneStripHeight: Double = 4
     static let volumeChartHeight: Double = 190
     static let volumeThisWeek = "esta semana"
     static let volumeClosesFormat = "esta semana · fecha em ~%@"

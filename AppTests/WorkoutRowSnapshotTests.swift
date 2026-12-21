@@ -45,7 +45,7 @@ import LoopCore
     }
 
     @Test func rowKeepsDateAndMetricsOnOneLine() throws {
-        let row = WorkoutRow(row: Self.row(), isSelected: true, isFromPlan: true)
+        let row = WorkoutLane(row: Self.row(), isSelected: true)
         let light = try Self.render("workout-row-light", row, scheme: .light)
         let dark = try Self.render("workout-row-dark", row, scheme: .dark)
         let large = try Self.render("workout-row-xl", row, scheme: .light, size: .xLarge)
@@ -54,7 +54,7 @@ import LoopCore
     }
 
     @Test func rowWithLongTitleAndNoScore() throws {
-        let row = WorkoutRow(row: Self.row(title: "Limiar 4 × 2 km com aquecimento longo e desaquecimento", score: nil))
+        let row = WorkoutLane(row: Self.row(title: "Limiar 4 × 2 km com aquecimento longo e desaquecimento", score: nil))
         _ = try Self.render("workout-row-long", row, scheme: .light)
     }
 }

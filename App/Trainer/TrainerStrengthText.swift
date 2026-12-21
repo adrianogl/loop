@@ -21,6 +21,43 @@ enum TrainerStrengthText {
     static let swapTitleFormat = "Trocar %@"
     static let swapNone = "Sem alternativa para esse exercício com o local e a dor marcados."
     static let use = "Usar"
+    static let warningMark = "! "
+    static let selectedMark = "✓"
+
+    static func intensityLane(_ intensity: TrainerStrengthIntensity) -> String {
+        let letter = ["L", "M", "F"][TrainerStrengthConstants.intensityOrder.firstIndex(of: intensity) ?? 0]
+        return letter + " · " + intensityName(intensity).lowercased()
+    }
+
+    static func tickIntensity(_ intensity: TrainerStrengthIntensity) -> TrainerIntensity {
+        switch intensity {
+        case .light: .light
+        case .moderate: .moderate
+        case .heavy: .hard
+        }
+    }
+    static let markedLabel = "✓ marcado"
+    static let unmarkedMark = "○"
+    static let moreLabel = "Mais opções"
+    static let restDetailFormat = "descanso %d s"
+
+    static func dayTitle(_ day: Day) -> String {
+        let weekday = TrainerText.weekdayShort(day)
+        return weekday.prefix(1).uppercased() + weekday.dropFirst() + " \(day.day)"
+    }
+
+    static func dayHeadline(_ workout: GeneratedStrengthWorkout) -> String {
+        "\(focusName(workout.group)) \(placePhrase(workout.place))."
+    }
+
+    static func exercisesCount(_ count: Int) -> String {
+        String(format: exercisesFormat, count) + "."
+    }
+
+    static func rowDetail(_ exercise: GeneratedExercise) -> String {
+        if let replaced = exercise.replacedName { return String(format: replacedFormat, replaced) }
+        return String(format: restDetailFormat, exercise.restSeconds)
+    }
     static let cancel = "Cancelar"
     static let keepOriginal = "Manter original"
     static let ok = "Ok"
@@ -40,7 +77,6 @@ enum TrainerStrengthText {
     static let suggestedLoadFormat = "%@ kg sugerida"
     static let baseFormat = "Base: %@, %@ kg em %@"
     static let firstTime = "Primeira vez: comece leve e registre a carga"
-    static let restShortFormat = "%d s ›"
     static let weekSection = "Esta semana"
     static let detailSeparator = " · "
     static let weekEmpty = "Nenhum treino de força nesta semana."
@@ -108,6 +144,14 @@ enum TrainerStrengthText {
         case .light: "Leve"
         case .moderate: "Moderada"
         case .heavy: "Pesada"
+        }
+    }
+
+    static func placePhrase(_ place: StrengthPlace) -> String {
+        switch place {
+        case .gym: "na academia"
+        case .home: "em casa"
+        case .bodyweight: "só com o peso do corpo"
         }
     }
 

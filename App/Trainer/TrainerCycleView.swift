@@ -24,9 +24,9 @@ struct TrainerCycleView: View {
                 .padding(.bottom, 24)
             } else {
                 Text(TrainerCycleText.unavailable)
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(BrandColors.dim)
-                    .brandCard()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, BrandConstants.screenPadding)
                     .padding(.top, 8)
             }
@@ -68,53 +68,50 @@ struct TrainerCycleContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TrainerPlanGoalRow(plan: plan).brandCard()
-            DSSectionTitle(TrainerCycleText.nextTitle).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
+            if let value = TrainerCycleText.resultValue(review, goalMeters: plan.target.distanceMeters) {
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                    HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s3) {
+                        Text(value).font(BrandFonts.number(TrainerGoalConstants.numberSize)).foregroundStyle(BrandColors.text)
+                            .lineLimit(1).minimumScaleFactor(TrainerGoalConstants.scale)
+                        if let caption = TrainerCycleText.resultCaption(review, goalMeters: plan.target.distanceMeters) {
+                            Text(caption).font(.footnote).foregroundStyle(BrandColors.dim)
+                        }
+                    }
+                    let banner = TrainerAdjustText.headline(TrainerCycleText.banner(review, dated: dated))
+                    DSAnswerHeadline(primary: banner.primary, secondary: banner.secondary, size: TrainerCycleConstants.headlineSize)
+                }
+            }
+            DSSectionTitle(TrainerCycleText.nextTitle).padding(.top, DSSpacing.s4)
             TrainerCycleSuggestionCard(review: review, dated: dated, ended: ended, onSuggestion: onSuggestion, onOther: onOther)
             if let extraDay {
                 TrainerExtraDayCard(suggestion: extraDay, currentRuns: plan.dayPreference.runs, keep: onKeepDays, review: onMoreDays)
             }
-            if let seconds = review.raceSeconds {
-                DSSectionTitle(TrainerCycleText.raceTitle).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-                TrainerCycleRaceCard(seconds: seconds, goal: review.goalSeconds)
-            }
             if !review.weeks.isEmpty {
-                DSSectionTitle(TrainerCycleText.volumeTitle).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-                TrainerCycleVolumeCard(review: review)
-                DSSectionTitle(TrainerCycleText.keyTitle).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-                TrainerCycleKeyCard(review: review)
+                TrainerCycleVolumeSection(review: review)
+                TrainerCycleKeySection(review: review)
             }
-            DSSectionTitle(TrainerCycleText.bodyTitle).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-            TrainerCycleBodyCard(review: review)
+            TrainerCycleBodySection(review: review)
             if !review.predictions.isEmpty {
-                DSSectionTitle(TrainerCycleText.formTitle).padding(.top, DSSpacing.sectionTop).padding(.bottom, DSSpacing.sectionBottom)
-                TrainerCycleFormCard(predictions: review.predictions)
+                TrainerCycleFormSection(predictions: review.predictions)
             }
             rule
         }
     }
 
     private var rule: some View {
-        Button { withAnimation { showsRule.toggle() } } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(TrainerCycleText.ruleTitle).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                        Text(TrainerCycleText.ruleSubtitle).font(.caption).foregroundStyle(BrandColors.dim)
-                    }
-                    Spacer(minLength: 6)
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Button { withAnimation { showsRule.toggle() } } label: {
+                DSLane(title: TrainerCycleText.ruleTitle, detail: TrainerCycleText.ruleSubtitle) {
                     CardDisclosure(expanded: showsRule)
                 }
-                if showsRule {
-                    ForEach(TrainerCycleText.ruleLines, id: \.self) { line in
-                        Text(line).font(.footnote).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
-                    }
+            }
+            .buttonStyle(.cardLink)
+            if showsRule {
+                ForEach(TrainerCycleText.ruleLines, id: \.self) { line in
+                    Text(line).font(.footnote).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .brandCard()
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .padding(.top, 16)
+        .padding(.top, DSSpacing.s4)
     }
 }

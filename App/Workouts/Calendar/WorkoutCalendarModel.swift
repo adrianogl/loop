@@ -55,6 +55,7 @@ enum WorkoutCalendarModel {
             switch item {
             case .run(let plan):
                 result[plan.day, default: WorkoutCalendarDay()].plannedRun = true
+                result[plan.day, default: WorkoutCalendarDay()].plannedKilometers += (plan.estimatedMeters ?? 0) / WorkoutConstants.metersPerKilometer
             case .strength(let workout):
                 if mfitIds.contains(key(workout)) {
                     result[workout.day, default: WorkoutCalendarDay()].mfit = true
@@ -75,6 +76,10 @@ enum WorkoutCalendarModel {
 
     static func title(_ month: Day) -> String {
         format(month, C.monthFormat).capitalizedFirst
+    }
+
+    static func monthName(_ month: Day) -> String {
+        format(month, C.monthNameFormat).capitalizedFirst
     }
 
     static func dayTitle(_ day: Day) -> String {

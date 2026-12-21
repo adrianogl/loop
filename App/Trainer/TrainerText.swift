@@ -13,7 +13,6 @@ enum TrainerText {
     static let emptyTitle = "Nenhum plano ainda"
     static let emptyBody = "O treinador monta duas semanas de treino por distância, com a estrutura da sua semana, e revê o plano a cada semana e depois de treinos fora do previsto."
     static let upcoming = "Semanas"
-    static let updatedBanner = "Plano atualizado"
     static let signalPrefixes = ["Semana mais leve: ", "Semana leve antecipada: "]
     static let signalSuffix = "fora do seu normal."
     static let deleteMenu = "Apagar plano"
@@ -26,10 +25,7 @@ enum TrainerText {
         (.general, "base geral"), (.base, "base"), (.build, "construção"), (.specific, "específico"), (.taper, "polimento"),
     ]
     static let restTitle = "Folga"
-    static let strengthDayTitle = "Força do dia"
     static let goalLabel = "Objetivo"
-    static let thresholdNowLabel = "limiar hoje"
-    static let thresholdNeededLabel = "limiar que a meta pede"
     static let thresholdGapFormat = "O limiar precisa cair %d s/km até a prova."
     static let goalPaceEntryFormat = "O pace-alvo entra quando o limiar chegar a %@."
     static let thresholdReady = "Seu limiar já está no ritmo que a meta pede."
@@ -47,7 +43,6 @@ enum TrainerText {
     static let goalPaceLabel = "Pace-alvo"
     static let trotTitle = "Trote"
     static let methodPrefix = "Método"
-    static let paceDistanceTarget = "Pace por distância"
     static let distanceLabel = "Distância-alvo"
     static let lightWeeksTitle = "Semanas leves"
     static let lightWeeksHint = "Uma semana leve vira recuperação e o ciclo de 4 semanas recomeça a partir dela."
@@ -62,7 +57,6 @@ enum TrainerText {
     static let whyTitle = "Por que este treino"
     static let numbersTitle = "Números"
     static let doneTitle = "O que você fez"
-    static let structureTitle = "Estrutura"
     static let turnTitle = "Meia-volta: vire aqui"
     static let turnTailTitle = "Volta leve"
     static let outTitle = "Ida"
@@ -89,9 +83,7 @@ enum TrainerText {
     static let restLabel = "Descanso parado"
     static let totalDistanceLabel = "Distância"
     static let swapTitle = "Trocar de dia"
-    static let editGridHint = "Toque num dia para trocar o tipo."
     static let swapEmpty = "Não há outro dia livre nesta semana para trocar."
-    static let swapHint = "Escolha outro dia para trocar os dois treinos de lugar."
     static let revertButton = "↺ Voltar à sugestão do treinador"
 
     static func paceKindName(_ kind: TrainerPaceKind, goal: Bool) -> String {
@@ -113,18 +105,19 @@ enum TrainerText {
         return Array(lines.prefix(C.previewLineLimit)) + ["e mais \(lines.count - C.previewLineLimit)"]
     }
 
-    static func editHeading(_ workout: TrainerWorkout) -> String {
-        "\(kindName(workout.kind)) · \(C.weekdayFull[weekday(workout.day)]), \(workout.day.day)"
+    static func editCaption(_ workout: TrainerWorkout, warmup: Double?) -> String {
+        let base = "\(kindName(workout.kind)) · \(weekdayShort(workout.day)) \(workout.day.day)"
+        guard let warmup, warmup > 0 else { return base }
+        return base + " · aquecimento \(distance(warmup))"
     }
 
-    static func editTotal(total: Double, warmup: Double?) -> String {
-        guard let warmup, warmup > 0 else { return "Total: \(distance(total))." }
-        return "Total: \(distance(total)) com \(distance(warmup)) de aquecimento."
+    static func swapChip(_ day: Day, workout: TrainerWorkout?) -> String {
+        let label = "\(weekdayShort(day)) \(day.day)"
+        guard let workout else { return label }
+        return label + " · " + kindName(workout.kind).lowercased()
     }
 
-    static func swapChip(_ day: Day) -> String {
-        "\(weekdayShort(day)) \(day.day)"
-    }
+    static func warningLine(_ text: String) -> String { "! " + text }
     static let plannedLabel = "Planejado"
     static let doneLabel = "Feito"
     static let paceLabel = "Pace"
@@ -151,7 +144,6 @@ enum TrainerText {
     static let targetText = "Meta em texto"
     static let raceLabel = "Prova"
     static let noRaces = "Nenhuma prova cadastrada. Cadastre uma em Provas ou use a meta em texto."
-    static let textLabel = "Meta"
     static let textPlaceholder = "Ex.: fechar o longão de 18 km sem parar"
     static let deadlineToggle = "Tem prazo"
     static let deadlineLabel = "Prazo"
@@ -215,6 +207,7 @@ enum TrainerText {
     static let volumeSuggestionUse = "Usar"
     static let volumeSuggestionInUse = "✓ em uso"
     static func weeklyValue(_ kilometers: Int) -> String { "\(kilometers) km" }
+    static func paceLane(_ label: String, runs: Int) -> String { label.prefix(1).uppercased() + label.dropFirst() + " · \(runs) corridas" }
     static func volumeSummary(start: Int, peak: Int, weeks: Int, dated: Bool) -> String {
         guard peak > start else {
             return dated ? "Mantém \(start) km, com recuperação a cada 4 semanas." : "Mantém \(start) km em ciclos de 4 semanas."
@@ -231,7 +224,6 @@ enum TrainerText {
     static let saveError = "Não deu para salvar o plano neste aparelho."
     static let goalFormat = "meta %@"
     static let strengthTitle = "Treinos de força"
-    static let strengthCardEmptyTitle = "Sem força na semana"
     static let strengthCardEmpty = "Cadastre a musculação para ver os dias de força no plano."
     static let strengthWeekTitle = "Sua semana de força"
     static let strengthSource = "da Garmin · 4 semanas"
@@ -246,7 +238,6 @@ enum TrainerText {
     static let strengthNameLabel = "Nome"
     static let strengthNone = "Sem força"
     static let strengthNote = "O treinador não muda a musculação, e a corrida não muda por causa dela."
-    static let strengthGridHint = "A força vem do que a Garmin mostrou nas últimas 4 semanas. Toque para ajustar."
 
     static func kindName(_ kind: TrainerDayKind) -> String {
         switch kind {
@@ -254,18 +245,6 @@ enum TrainerText {
         case .threshold: "Limiar"
         case .vo2max: "VO2 máx"
         case .optionalEasy: "Opcional"
-        case .long: "Longão"
-        case .off: "Folga"
-        case .race: "Prova"
-        }
-    }
-
-    static func kindShort(_ kind: TrainerDayKind) -> String {
-        switch kind {
-        case .easy: "Rod."
-        case .threshold: "Limiar"
-        case .vo2max: "VO2"
-        case .optionalEasy: "Opc."
         case .long: "Longão"
         case .off: "Folga"
         case .race: "Prova"
@@ -714,10 +693,6 @@ enum TrainerText {
               let end = version.summary.range(of: signalSuffix)
         else { return nil }
         return String(version.summary[..<end.upperBound])
-    }
-
-    static func versionTitle(_ version: TrainerVersion) -> String {
-        "Versão \(version.number) · \(dateOnly(version.createdAt))"
     }
 
     static func groupName(_ group: TrainerStrengthGroup) -> String {

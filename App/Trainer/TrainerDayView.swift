@@ -12,7 +12,7 @@ struct TrainerDayView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: DSSpacing.s4) {
                 if let row = app.trainer.row(for: iso) {
                     content(row)
                 }
@@ -36,41 +36,36 @@ struct TrainerDayView: View {
     private func content(_ row: TrainerDayRow) -> some View {
         let course = row.run == nil && row.hosted == nil ? app.trainer.resolvedCourse(for: row.workout) : nil
         let workout = CourseResolver.coursed(row.workout, course)
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(workout.title).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
-                if workout.edited && workout.kind != .off {
-                    Text(isMoved(row) ? TrainerText.postponedTag : TrainerText.editedStatus).font(.caption.weight(.semibold)).foregroundStyle(BrandColors.attentionText)
+        let difficulty = app.trainer.difficulty(for: row)
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            if workout.kind != .off {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s3) {
+                    Text(TrainerText.distance(workout.totalMeters))
+                        .font(BrandFonts.number(TrainerDayScreenConstants.distanceSize))
+                        .foregroundStyle(BrandColors.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(TrainerDayScreenConstants.scale)
+                    if let estimate = app.trainer.timeEstimate(workout, run: row.run) {
+                        Text(RunTimeText.range(estimate)).font(BrandFonts.number(TrainerDayScreenConstants.timeSize)).foregroundStyle(BrandColors.dim)
+                    }
+                    Spacer(minLength: 0)
+                    Text(subtitle(workout)).font(.caption).foregroundStyle(BrandColors.dim).multilineTextAlignment(.trailing)
                 }
             }
-            Text(subtitle(workout)).font(.caption).foregroundStyle(BrandColors.dim)
+            DSAnswerHeadline(primary: TrainerDayScreenText.headline(workout), secondary: difficulty.map(TrainerDayScreenText.difficulty))
+            if workout.edited && workout.kind != .off {
+                Text(TrainerDayScreenText.warning(isMoved(row) ? TrainerText.postponedTag : TrainerText.editedStatus)).font(.footnote).foregroundStyle(BrandColors.attentionText)
+            }
             if let note = TrainerText.otherDayNote(row.workout, run: row.run, hosted: row.hosted) {
-                Text(note).font(.caption).foregroundStyle(BrandColors.dim)
+                Text(note).font(.footnote).foregroundStyle(BrandColors.dim)
             }
-            if workout.kind != .off {
-                numbers(workout, estimate: app.trainer.timeEstimate(workout, run: row.run), course: course)
-                    .padding(.top, 8)
+            if let note = workout.note, !note.isEmpty {
+                Text(TrainerText.notePrefix + TrainerDayScreenText.labelSeparator + note).font(.footnote).foregroundStyle(BrandColors.dim)
             }
-            if let difficulty = app.trainer.difficulty(for: row) {
-                TrainerDifficultyBlock(difficulty: difficulty)
-                    .padding(.top, DSSpacing.s2)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
-        if let course {
-            section(CourseText.sectionTitle)
-            CourseDayCard(resolved: course) { choosingCourse = true }
-        } else if row.run == nil, row.hosted == nil, CourseResolver.type(of: row.workout) != nil, !app.trainer.courseLibrary.courses.isEmpty {
-            Button { choosingCourse = true } label: {
-                TrainerPlanRow(title: CourseText.sectionTitle, value: CourseText.rowValueNone, showsChevron: true, showsDivider: false)
-            }
-            .buttonStyle(.plain)
-            .brandCard()
         }
         if !workout.steps.isEmpty {
-            section(TrainerText.structureTitle)
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                DSSectionTitle(TrainerDayScreenText.stepsTitle)
                 TrainerShapeChart(bars: course == nil ? TrainerText.shapeBars(workout.steps) : CourseStructure.bars(workout.steps))
                 TrainerStepList(
                     rows: course.map { CourseStructure.rows(workout, kind: $0.course.kind, bands: app.trainer.planZones.bands) } ?? TrainerText.stepRows(workout),
@@ -80,50 +75,54 @@ struct TrainerDayView: View {
                     Text(TodayConstants.stridesNote).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .brandCard()
         }
         if row.run == nil, let gel = app.trainer.gelPlan(workout, run: row.run) {
-            section(GelPlanText.sectionTitle(gel))
-            GelSection(plan: gel).brandCard()
+            DSSectionTitle(GelPlanText.sectionTitle(gel))
+            GelSection(plan: gel)
         }
-        section(TrainerText.whyTitle)
-        VStack(alignment: .leading, spacing: 8) {
-            Text(workout.rationale).font(.footnote).foregroundStyle(BrandColors.text)
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSSectionTitle(TrainerText.whyTitle)
+            Text(workout.rationale).font(.footnote).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
             if let method = workout.method {
-                Text(TrainerText.methodLine(method)).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.dim)
+                Text(TrainerText.methodLine(method)).font(.footnote).foregroundStyle(BrandColors.dim)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .brandCard()
-        if !row.strength.isEmpty {
-            section(TrainerText.strengthDayTitle)
-            ForEach(row.strength) { line in
-                strengthCard(line)
-            }
+        if let course {
+            CourseDayCard(resolved: course) { choosingCourse = true }
         }
-        if let run = row.run {
-            section(TrainerText.doneTitle)
-            runCard(run, sameDay: run.day == row.workout.day)
+        DSLaneGroup {
+            if course == nil, row.run == nil, row.hosted == nil, CourseResolver.type(of: row.workout) != nil, !app.trainer.courseLibrary.courses.isEmpty {
+                Button { choosingCourse = true } label: {
+                    DSLane(title: CourseText.sectionTitle, value: CourseText.rowValueNone, style: .text, showsChevron: true)
+                }
+                .buttonStyle(.cardLink)
+            }
+            ForEach(row.strength) { line in
+                strengthLane(line)
+            }
+            if let run = row.run {
+                workoutLink(run.activityId, sameDay: run.day == row.workout.day) {
+                    DSLane(title: TrainerText.doneTitle, detail: TrainerDayScreenText.run(run), value: TrainerText.distance(run.meters), showsChevron: true)
+                }
+            }
         }
         if row.run == nil, let postpone = app.trainer.postponableLong(on: row.workout.day) {
             TrainerLongPostponeCard(postpone: postpone, longDay: app.trainer.plan?.dayPreference.longDay ?? postpone.from.isoWeekday, today: app.trainer.currentDay) {
                 adjust = TrainerAdjustEntry(day: postpone.from, chip: .postponeLong)
             }
-            .padding(.top, DSSpacing.s2)
         } else if row.run == nil, app.trainer.movableWorkout(on: row.workout.day) != nil {
             TrainerMoveCard(day: row.workout.day, today: app.trainer.currentDay) {
                 adjust = TrainerAdjustEntry(day: row.workout.day, chip: .postponeWorkout)
             } onReorder: {
                 adjust = TrainerAdjustEntry(day: row.workout.day, chip: .reorderWeek)
             }
-            .padding(.top, DSSpacing.s2)
         }
         if app.trainer.canEdit(row) {
             Button { adjust = TrainerAdjustEntry(day: row.workout.day) } label: {
-                TrainerPlanRow(title: TrainerAdjustText.dayButton, value: nil, showsChevron: true, showsDivider: false)
+                Label(TrainerAdjustText.dayButton, systemImage: TrainerAdjustConstants.buttonSymbol)
             }
-            .buttonStyle(.plain)
-            .brandCard()
+            .buttonStyle(.ds(.primary))
             .padding(.top, DSSpacing.s2)
         }
     }
@@ -132,66 +131,39 @@ struct TrainerDayView: View {
         row.postponed?.isMovedHere ?? false
     }
 
-    private func section(_ title: String) -> some View {
-        DSSectionTitle(title)
-            .padding(.top, DSSpacing.sectionTop - TrainerConstants.detailSpacing)
-            .padding(.bottom, DSSpacing.sectionBottom - TrainerConstants.detailSpacing)
-    }
-
     @ViewBuilder
-    private func strengthCard(_ line: TrainerStrengthLine) -> some View {
-        let card = StrengthDayCard(model: app.trainer.strengthDayCard(line, day: Day(iso: iso) ?? app.trainer.currentDay))
+    private func strengthLane(_ line: TrainerStrengthLine) -> some View {
+        let model = app.trainer.strengthDayCard(line, day: Day(iso: iso) ?? app.trainer.currentDay)
+        let lane = DSLane(title: TrainerDayScreenText.strength(model.title), detail: model.subtitle, showsChevron: line.source == .trainer) {
+            HStack(spacing: DSSpacing.s2) {
+                if model.isDone { Text(TrainerDayScreenText.doneMark).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text) }
+                DSChip(text: TrainerDayScreenText.source(model))
+            }
+        }
         if line.source == .trainer {
-            NavigationLink { TrainerStrengthWorkoutView(iso: iso, sessionId: line.id) } label: { card }
+            NavigationLink { TrainerStrengthWorkoutView(iso: iso, sessionId: line.id) } label: { lane }
                 .buttonStyle(.cardLink)
         } else {
-            card
+            lane
         }
     }
 
     private func subtitle(_ workout: TrainerWorkout) -> String {
-        var parts = [TrainerText.distance(workout.totalMeters)]
-        if let index = app.trainer.weekIndex(of: workout.day) { parts.append("semana \(index) do plano") }
+        var parts: [String] = []
+        if let index = app.trainer.weekIndex(of: workout.day) { parts.append(TrainerDayScreenText.week(index)) }
         if let plan = app.trainer.plan, plan.longMode == .blocks, workout.kind == .long, workout.day >= app.trainer.currentDay {
             parts.append(TrainerText.longStageCaption(stage: plan.longStage))
         }
-        return parts.joined(separator: " · ")
-    }
-
-    private func numbers(_ workout: TrainerWorkout, estimate: RunTimeRange?, course: ResolvedCourse?) -> some View {
-        var items = [(TrainerText.distance(workout.totalMeters), TrainerText.plannedLabel)]
-        if let range = TrainerText.paceRange(low: workout.paceLow, high: workout.paceHigh) {
-            items.append((course == nil ? range : range.replacingOccurrences(of: CourseConstants.paceSuffix, with: ""), course == nil ? TrainerText.paceLabel : CourseText.paceInPlan))
-        }
-        if let estimate { items.append((RunTimeText.range(estimate), course.map { CourseText.timeOn($0.course) } ?? RunTimeConstants.label)) }
-        if let note = workout.note, !note.isEmpty { items.append((note, TrainerText.notePrefix)) }
-        return HStack(alignment: .top, spacing: 12) {
-            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(item.0).font(BrandFonts.number(17)).foregroundStyle(BrandColors.text).lineLimit(2).minimumScaleFactor(0.7)
-                    Text(item.1).font(.caption2).foregroundStyle(BrandColors.dim)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    private func runCard(_ run: TrainerRun, sameDay: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            TrainerRunStats(run: run)
-            workoutLink(run.activityId, sameDay: sameDay)
-                .padding(.top, 4)
-        }
-        .brandCard()
+        return parts.joined(separator: TrainerDayScreenText.labelSeparator)
     }
 
     @ViewBuilder
-    private func workoutLink(_ activityId: Int64, sameDay: Bool) -> some View {
+    private func workoutLink<Label: View>(_ activityId: Int64, sameDay: Bool, @ViewBuilder label: () -> Label) -> some View {
         if let onShowDone, sameDay {
-            Button { onShowDone(activityId) } label: { CardLinkFooter(title: CardLinkConstants.workout) }
+            Button { onShowDone(activityId) } label: { label() }
                 .buttonStyle(.cardLink)
         } else {
-            NavigationLink { WorkoutDetailView(activityId: activityId) } label: { CardLinkFooter(title: CardLinkConstants.workout) }
+            NavigationLink { WorkoutDetailView(activityId: activityId) } label: { label() }
                 .buttonStyle(.cardLink)
         }
     }

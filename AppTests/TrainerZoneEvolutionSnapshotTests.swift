@@ -101,22 +101,17 @@ import LoopCore
         let days = [0, 2, 4, 5].map { monday.adding(days: $0) }
         let warning = try #require(TrainerEngine.swapWarning(plan: plan, day: monday.adding(days: 3), other: monday.adding(days: 4), candidates: days))
         let card = VStack(alignment: .leading, spacing: 8) {
-            DSCardLabel(TrainerText.swapTitle)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: TrainerConstants.swapColumns), spacing: 6) {
+            DSSectionTitle(TrainerText.swapTitle)
+            DSFlowLayout(spacing: 8) {
                 ForEach(days, id: \.iso) { day in
-                    let chosen = day == monday.adding(days: 4)
-                    Text(TrainerText.swapChip(day))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(chosen ? BrandColors.accent : BrandColors.dim)
-                        .padding(.vertical, 6)
-                        .frame(maxWidth: .infinity)
-                        .background(chosen ? BrandColors.accentGlow : BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
+                    DSFilterChip(title: TrainerText.swapChip(day, workout: plan.workouts.first { $0.day == day }), isSelected: day == monday.adding(days: 4)) {}
                 }
             }
-            DSNotice(tone: .attention, title: warning.title, text: warning.text)
-            Text(TrainerText.swapHint).font(.caption2).foregroundStyle(BrandColors.dim)
+            (Text(TrainerText.warningLine(warning.title)).fontWeight(.semibold) + Text(" " + warning.text))
+                .font(.footnote)
+                .foregroundStyle(BrandColors.attentionText)
         }
-        .brandCard()
+        .padding()
         try TrainerDaysVolumeSnapshotTests.save(card, name: "troca-vespera-longao")
     }
 

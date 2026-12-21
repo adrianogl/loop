@@ -1,10 +1,10 @@
+import Charts
 import CoreGraphics
 import Insights
 import SwiftUI
 import LoopCore
 
 enum StrengthConstants {
-    static let detailRowSpacing: CGFloat = 10
     static let openSymbol = "chevron.right"
     static let typeKey = "strength_training"
     static let programFileName = "strength-mfit.json"
@@ -18,8 +18,15 @@ enum StrengthConstants {
     static let backOffset: CGFloat = 724
     static let detailMapHeight: CGFloat = 220
     static let freqHeight: CGFloat = 44
-    static let sparkHeight: CGFloat = 26
-    static let heat: [Color] = [Color(hex: 0xF2C94C), Color(hex: 0xF2994A), Color(hex: 0xEB5757)]
+    static let heat: [Color] = [BrandColors.intensityLight, BrandColors.intensityModerate, BrandColors.intensityHard]
+    static let heatText: [Color] = [BrandColors.text, Color(light: 0x14181C, dark: 0x0D1014), Color(light: 0xF3F4F0, dark: 0x0D1014)]
+    static let bigNumberSize: CGFloat = 64
+    static let indexWidth: CGFloat = 26
+    static let rowMinHeight: CGFloat = 44
+    static let trendWidth: CGFloat = 16
+    static let cellSpacing: CGFloat = 4
+    static let cellHeight: CGFloat = 28
+    static let cellRadius: CGFloat = 6
     static let muscleOff = Color(light: 0xC9CED6, dark: 0x3A4350)
     static let bodySkin = Color(light: 0xE3E6EA, dark: 0x262E38)
     static let skinSlugs: Set<String> = ["head", "hair", "neck", "hands", "feet", "ankles", "knees"]
@@ -43,7 +50,11 @@ enum StrengthConstants {
     static let sparkWidth: CGFloat = 84
     static let sparkLineHeight: CGFloat = 26
     static let loadChartHeight: CGFloat = 200
-    static let workoutColors: [Color] = [Color(light: 0x6820C5, dark: 0xB586F4), Color(light: 0x1E9E90, dark: 0x5FD3C6), Color(light: 0xC27A12, dark: 0xF2B04A), Color(light: 0x4E6A00, dark: 0xC8F05A)]
+    static let chartSymbols: [BasicChartSymbolShape] = [.circle, .square, .triangle, .diamond]
+    static let workoutSymbols = ["circle.fill", "square.fill", "triangle.fill", "diamond.fill"]
+    static let pointSize: CGFloat = 60
+    static let recordDash: [CGFloat] = [4, 3]
+    static let changeWidth: CGFloat = 52
     static let syntheticIdFactor: Int64 = 100_000
     static let syntheticEpoch = Day(year: 2000, month: 1, day: 1)
 }

@@ -126,38 +126,3 @@ struct ExerciseMediaCarousel: View {
         }
     }
 }
-
-struct ExerciseThumbnail: View {
-    let key: ExerciseKey
-    let pattern: MovementPattern?
-    @Environment(\.exerciseFeedbackStore) private var feedbackStore
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: ExerciseDetailConstants.thumbnailCorner, style: .continuous)
-        Group {
-            if let media = firstMedia {
-                if media.source == .drawing, let pattern = media.pattern {
-                    ExercisePatternFigure(pattern: pattern, progress: 1)
-                        .scaleEffect(ExerciseDetailConstants.thumbnailDrawingScale)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(BrandColors.track)
-                } else if let image = media.frames.first.flatMap(ExerciseImageLoader.image) {
-                    Image(uiImage: image).resizable().scaledToFill().background(Color.white)
-                } else {
-                    BrandColors.track
-                }
-            } else {
-                BrandColors.track
-            }
-        }
-        .frame(width: ExerciseDetailConstants.thumbnailSize, height: ExerciseDetailConstants.thumbnailSize)
-        .clipShape(shape)
-        .accessibilityHidden(true)
-    }
-
-    private var firstMedia: ExerciseMedia? {
-        let catalog = ExerciseMediaCatalog.shared
-        if let preferred = feedbackStore?.preferredMediaId(for: key), let media = catalog.media(withId: preferred) { return media }
-        return catalog.media(for: key, fallback: pattern).first
-    }
-}

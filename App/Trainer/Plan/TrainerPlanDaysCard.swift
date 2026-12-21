@@ -54,9 +54,9 @@ struct TrainerPlanDaysSheet: View {
 
     var body: some View {
         NavigationStack {
-            TrainerPlanPageFrame(title: T.changeDays) {
-                Text(T.daysFooter).font(.footnote).foregroundStyle(BrandColors.dim)
+            TrainerPlanPageFrame(title: T.daysTitle) {
                 if loaded, let plan = model.plan { cards(plan) }
+                Text(T.daysValidity).font(.footnote).foregroundStyle(BrandColors.dim)
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(TrainerText.cancel) { dismiss() } }

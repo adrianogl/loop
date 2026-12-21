@@ -24,13 +24,13 @@ struct StrengthFocusChips: View {
         return Button { selection = group } label: {
             Text(TrainerStrengthText.focusName(group))
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(selected ? BrandColors.onAccent : BrandColors.text)
+                .foregroundStyle(selected ? BrandColors.background : BrandColors.text)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
                 .padding(.horizontal, DSSpacing.s2)
                 .frame(maxWidth: .infinity, minHeight: C.dayButtonSize)
-                .background(selected ? BrandColors.accentFill : BrandColors.track, in: RoundedRectangle(cornerRadius: C.chipRadius, style: .continuous))
+                .background(selected ? BrandColors.text : BrandColors.track, in: RoundedRectangle(cornerRadius: C.chipRadius, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

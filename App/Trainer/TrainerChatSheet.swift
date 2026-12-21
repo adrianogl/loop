@@ -15,28 +15,47 @@ struct TrainerChatSheet: View {
                 context: TrainerChatContextBuilder.context(plan: plan, history: app.trainer.history, today: app.trainer.currentDay),
                 store: .trainer,
                 autoQuestion: autoQuestion,
-                accessory: { question, answer in AnyView(actions(question: question, answer: answer, plan: plan)) }
+                accessory: { question, answer in AnyView(actions(question: question, answer: answer, plan: plan)) },
+                style: .plain
             )
         }
     }
 
     private func actions(question: String, answer: ChatMessage, plan: TrainerPlan) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(TrainerChatActions.detect(question: question, answer: answer.text, plan: plan, today: app.trainer.currentDay), id: \.self) { action in
-                switch action {
-                case .swap(let value):
-                    Button(TrainerChatActions.label(for: value)) {
-                        dismiss()
-                        onSwap(value)
+        let detected = TrainerChatActions.detect(question: question, answer: answer.text, plan: plan, today: app.trainer.currentDay)
+        let swaps = detected.compactMap { action -> TrainerChatSwap? in
+            if case .swap(let value) = action { return value }
+            return nil
+        }
+        let request = detected.compactMap { action -> TrainerRequestPrefill? in
+            if case .request(let value) = action { return value }
+            return nil
+        }.first
+        let rows = swaps.first.flatMap { app.trainer.swapProposal($0)?.rows } ?? []
+        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            if !rows.isEmpty {
+                DSLaneGroup {
+                    ForEach(rows) { row in
+                        TrainerAdjustChangeLine(row: row)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, DSLaneConstants.verticalPadding)
+                            .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
                     }
-                    .buttonStyle(.ds(.secondary))
-                case .request(let value):
-                    Button(TrainerChatConstants.requestLabel) {
-                        dismiss()
-                        onRequest(value)
-                    }
-                    .buttonStyle(.ds(.secondary))
                 }
+            }
+            if let request {
+                Button(TrainerChatConstants.requestLabel) {
+                    dismiss()
+                    onRequest(request)
+                }
+                .buttonStyle(.ds(.primary))
+            }
+            ForEach(swaps, id: \.self) { value in
+                Button(TrainerChatActions.label(for: value)) {
+                    dismiss()
+                    onSwap(value)
+                }
+                .buttonStyle(.ds(request == nil ? .primary : .text))
             }
         }
     }

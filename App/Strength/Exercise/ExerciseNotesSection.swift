@@ -17,10 +17,9 @@ struct ExerciseNotesSection: View {
     }
 
     private var list: some View {
-        let shape = RoundedRectangle(cornerRadius: DSRadius.medium, style: .continuous)
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(ExerciseDetailText.notesTitle).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.dim)
+                DSSectionTitle(ExerciseDetailText.notesTitle)
                 Spacer()
                 Button { model.addNote() } label: {
                     Text(ExerciseDetailText.addNote)
@@ -31,7 +30,6 @@ struct ExerciseNotesSection: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, 12)
             ForEach(model.notes) { note in
                 item(text: note.text, caption: ExerciseDetailText.shortDate(note.createdAt), dimmed: false)
                     .contentShape(Rectangle())
@@ -47,18 +45,15 @@ struct ExerciseNotesSection: View {
                 item(text: mfit, caption: ExerciseDetailText.mfitLabel, dimmed: true)
             }
         }
-        .background(BrandColors.card, in: shape)
-        .overlay(shape.strokeBorder(BrandColors.cardBorder, lineWidth: 1))
     }
 
     private func item(text: String, caption: String, dimmed: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(text).font(.subheadline).foregroundStyle(dimmed ? BrandColors.dim : BrandColors.text).fixedSize(horizontal: false, vertical: true)
-            Text(caption).font(.caption).foregroundStyle(BrandColors.dim.opacity(0.75))
+            Text(caption).font(.caption).foregroundStyle(BrandColors.dim)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
+        .padding(.vertical, DSLaneConstants.verticalPadding)
         .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
     }
 

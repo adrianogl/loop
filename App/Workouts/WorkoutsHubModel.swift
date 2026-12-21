@@ -3,11 +3,19 @@ import Foundation
 enum WorkoutsHubModel {
     static func screen(modeRaw: String, hasPlan: Bool, hasTrainerRoute: Bool) -> WorkoutsScreen {
         if hasTrainerRoute { return .week }
-        if WorkoutListMode(rawValue: modeRaw) == .calendar { return .month }
-        return hasPlan ? .week : .done
+        switch WorkoutListMode(rawValue: modeRaw) {
+        case .calendar: return .month
+        case .done: return .done
+        case .week: return .week
+        case nil: return hasPlan ? .week : .done
+        }
     }
 
-    static func toggledMode(from screen: WorkoutsScreen) -> WorkoutListMode {
-        screen == .month ? .week : .calendar
+    static func mode(for screen: WorkoutsScreen) -> WorkoutListMode {
+        switch screen {
+        case .week: .week
+        case .month: .calendar
+        case .done: .done
+        }
     }
 }

@@ -28,9 +28,9 @@ import LoopCore
     }
 
     @Test func summaryShowsTheChangeAndTheGapToTheGoal() {
-        #expect(TrainerZoneGuideText.change(trend, at: 11) == "−6 s em 6 sem.")
+        #expect(TrainerZoneGuideText.change(trend, at: 11) == "▲ 6 s em 6 sem.")
         #expect(TrainerZoneGuideText.change(trend, at: 3) == "início")
-        #expect(TrainerZoneGuideText.gap(trend, at: 11) == "faltam 15 s para a meta")
+        #expect(TrainerZoneGuideText.gap(trend, at: 11) == "Faltam 15 s para a meta.")
         var open = trend
         open.goalThreshold = nil
         #expect(TrainerZoneGuideText.gap(open, at: 11) == nil)

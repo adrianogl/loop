@@ -14,18 +14,21 @@ enum StrengthText {
     static let workoutSubtitle = "Montado pelo seu professor no MFIT"
     static let inOrder = "Na ordem do professor"
     static let sessionTitle = "Força"
-    static let musclesTitle = "Músculos trabalhados"
     static let sessionWorkout = "Treino do professor"
     static let effort = "esforço"
-        static let noWorkout = "Esta sessão não casou com nenhum treino do MFIT."
     static let volumeTitle = "Volume por grupo"
-    static let volumeCardTitle = "Séries por semana"
-    static let volumeWeeksFormat = "%d semanas"
     static let volumeLastWeek = "últ."
     static let volumeLegend = ["até 6", "7 a 14", "15 ou mais"]
-    static let loadsCardTitle = "Exercícios"
+    static let volumeTotalCaption = "séries na última semana"
+    static let volumeLastWeekTitle = "Última semana"
+
+    static func volumeTop(_ group: String, _ value: Int) -> String { "\(group) no topo, com \(value)." }
+    static func volumeBottom(_ group: String, _ value: Int) -> String { "\(group) com \(value)." }
+
+    static func trendMark(_ value: Int, _ previous: Int) -> String {
+        value > previous ? "▲" : value < previous ? "▼" : "="
+    }
     static let loadDetailTitle = "Carga"
-    static let loadChartTitle = "Gráfico"
     static let loadChartLegend = "maior carga do dia"
     static let historyTitle = "Sessões de força"
     static let perWeekTitle = "Sessões por semana"
@@ -44,17 +47,13 @@ enum StrengthText {
     static let section = "Força"
     static let groupsLink = "Ver as 6 semanas"
     static let loadsTitle = "Evolução de carga"
-    static let loadsSubtitle = "maior carga do dia · MFIT"
     static let loadsEmptyTitle = "Nenhuma carga registrada"
     static let loadsEmpty = "Registre o peso das séries no MFIT e ele aparece aqui."
     static let loadsEmptySymbol = "scalemass"
     static let loadsNote = "Exercícios sem carga registrada, como prancha e flexão, não entram na lista."
     static let seeAll = "Ver todas as cargas"
     static let firstRecord = "1º registro"
-    static let currentLoad = "atual"
-    static let recordLoad = "recorde"
     static let records = "Registros"
-    static let recordBadge = "recorde"
     static let fromWatch = "relógio"
     static let fromMFIT = "MFIT"
     static let weekdays = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
@@ -160,16 +159,55 @@ enum StrengthText {
         return "\(weightLabel(last.top))\(workout), \(weightLabel(last.top - best.top)) acima do recorde anterior (\(weightLabel(best.top)), \(best.day.day)/\(best.day.month))."
     }
 
+    static let loadsShortTitle = "Cargas"
+    static let loadsSubtitleWatch = "Maior carga do dia · MFIT e relógio"
+    static let loadsEmptyHeadline = "Nenhuma carga registrada."
+    static let loadsEmptyDetail = "Registre o peso das séries no MFIT ou no relógio."
+    static let recordMark = "▲ RP"
+    static let chartDay = "Dia"
+    static let chartLoad = "Carga"
+    static let firstRecordShort = "1º reg."
+
+    static func changeMark(_ change: Double?) -> String {
+        guard let change else { return firstRecordShort }
+        let amount = weightLabel(abs(change)).replacingOccurrences(of: " kg", with: "")
+        return (change > 0 ? "▲ " : change < 0 ? "▼ " : "= ") + amount
+    }
+
+    static func loadsHeadline(_ series: [StrengthLoadSeries]) -> String {
+        let rising = series.filter { ($0.change ?? 0) > 0 }.count
+        return "Carga subiu em \(rising) de \(series.count)."
+    }
+
+    static func loadsTopRise(_ series: [StrengthLoadSeries]) -> String? {
+        guard let top = series.max(by: { ($0.change ?? 0) < ($1.change ?? 0) }), let change = top.change, change > 0 else { return nil }
+        return "Maior alta: \(top.name.lowercased()), +\(weightLabel(change))."
+    }
+
+    static func loadTrend(_ series: StrengthLoadSeries) -> String {
+        guard let first = series.points.first, let last = series.points.last, let change = series.change else { return firstRecord.prefix(1).uppercased() + firstRecord.dropFirst() + "." }
+        let weeks = max(first.day.days(until: last.day) / 7, 1)
+        if change > 0 { return "Subindo há \(weeks) \(weeks == 1 ? "semana" : "semanas")." }
+        if change < 0 { return "Abaixo do início, \(sinceLabel(first.day))." }
+        return "Estável \(sinceLabel(first.day))."
+    }
+
+    static func recordSentence(_ top: Double, _ day: Day) -> String {
+        "Recorde, \(weightLabel(top)) em \(day.day)/\(day.month)."
+    }
+
+    static func recordChartLabel(_ top: Double) -> String { "recorde \(weightLabel(top))" }
+
+    static func recordLine(_ day: Day, workout: String) -> String {
+        String(format: "%02d/%02d", day.day, day.month) + " · " + workout
+    }
+
     static func changeLabel(_ change: Double) -> String {
         (change > 0 ? "+" : change < 0 ? "−" : "±") + weightLabel(abs(change))
     }
 
     static func sinceLabel(_ day: Day) -> String {
         "desde \(day.day)/\(day.month)"
-    }
-
-    static func recordLabel(_ day: Day) -> String {
-        "\(recordLoad) · \(day.day)/\(day.month)"
     }
 
     static func loadsList(_ loads: [Double]) -> String {
@@ -207,6 +245,42 @@ enum StrengthText {
         case .adductors: "Adutores"
         case .calves: "Panturrilha"
         }
+    }
+
+    static let mfitChip = "MFIT"
+    static let strengthChip = "força"
+    static let musclesShort = "Músculos"
+    static let minutesFormat = "%d min"
+    static let averageHRLane = "FC média"
+    static let maxHRLane = "FC máx"
+    static let effortLane = "Esforço"
+    static let doneNoMFIT = "Força feita."
+    static let noMFITToCompare = "Sem treino do MFIT para comparar."
+    static let noWorkoutLine = "= Esta sessão não casou com nenhum treino do MFIT."
+
+    static func dayTitle(_ day: Day) -> String {
+        let name = weekday(day)
+        return name.prefix(1).uppercased() + name.dropFirst() + " \(day.day)"
+    }
+
+    static func exercisesCount(_ count: Int) -> String {
+        count == 1 ? "1 exercício" : "\(count) exercícios"
+    }
+
+    static func mfitHeadline(_ title: String) -> String { "\(title), do MFIT." }
+
+    static func doneHeadline(_ title: String) -> String { "\(title) feito." }
+
+    static func effortLevel(_ effort: Int) -> TrainerIntensity {
+        effort <= 3 ? .light : effort <= 6 ? .moderate : .hard
+    }
+
+    static func effortValue(_ effort: Int) -> String {
+        "\(effort) · " + ["L", "M", "F"][effortLevel(effort).rawValue]
+    }
+
+    static func effortSentence(_ effort: Int) -> String {
+        "Esforço " + ["leve", "moderado", "forte"][effortLevel(effort).rawValue] + "."
     }
 
     static func dayLabel(_ day: Day) -> String {

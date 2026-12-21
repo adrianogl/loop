@@ -8,11 +8,11 @@ enum ExerciseDetailConstants {
     static let notesAnchor = "exerciseNotes"
     static let landscapeMediaHeight: CGFloat = 220
     static let mediaCorner = DSRadius.card
-    static let thumbnailSize: CGFloat = 44
-    static let thumbnailCorner: CGFloat = 10
     static let dotSize: CGFloat = 6
     static let minTarget: CGFloat = 44
-    static let thumbnailDrawingScale: CGFloat = 1.5
+    static let loadSize: CGFloat = 56
+    static let headlineSize: CGFloat = 22
+    static let indexWidth: CGFloat = 26
     static let imagesFolder = "Images"
     static let wgerAnimatedExtension = "gif"
     static let editorMinHeight: CGFloat = 84

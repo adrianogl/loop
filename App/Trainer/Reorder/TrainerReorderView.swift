@@ -22,23 +22,22 @@ struct TrainerReorderView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                        Text(T.title).font(.title.bold()).foregroundStyle(BrandColors.text)
-                        Text(T.support).font(.subheadline).foregroundStyle(BrandColors.dim)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    Text(T.support).font(.subheadline).foregroundStyle(BrandColors.dim)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let draft {
                         week(draft)
                         status(draft)
                         outside(draft)
                     } else {
-                        DSNotice(tone: .info, text: T.noDays)
+                        Text(T.noDays).font(.subheadline).foregroundStyle(BrandColors.dim)
                     }
                 }
                 .padding(.horizontal, BrandConstants.screenPadding)
                 .padding(.vertical, DSSpacing.s2)
             }
             .background(BrandBackground())
+            .navigationTitle(T.title)
+            .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) {
                 if draft != nil {
                     Button(T.review) { showsReview = true }
@@ -52,7 +51,7 @@ struct TrainerReorderView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T.cancel) { dismiss() } }
                 if draft != initial {
-                    ToolbarItem(placement: .primaryAction) { Button(T.undoAll) { draft = initial } }
+                    ToolbarItem(placement: .primaryAction) { Button(T.undo) { draft = initial } }
                 }
             }
             .navigationDestination(isPresented: $showsReview) {
@@ -71,43 +70,53 @@ struct TrainerReorderView: View {
     private func week(_ draft: TrainerReorderDraft) -> some View {
         let warnings = model.reorderWarnings(draft)
         let flagged = Set(warnings.flatMap { [$0.first, $0.second] })
-        return VStack(spacing: 0) {
-            ForEach(Array((0..<TrainerAdjustConstants.daysPerWeek).enumerated()), id: \.offset) { index, offset in
+        return DSLaneGroup {
+            ForEach(0..<TrainerAdjustConstants.daysPerWeek, id: \.self) { offset in
                 let day = draft.week.adding(days: offset)
-                if index > 0 { Divider().overlay(BrandColors.line) }
-                row(day, draft: draft, flagged: flagged.contains(day), warning: warnings.first { $0.first == day })
+                row(day, draft: draft, flagged: flagged.contains(day))
             }
         }
-        .brandCard()
     }
 
     @ViewBuilder
-    private func row(_ day: Day, draft: TrainerReorderDraft, flagged: Bool, warning: TrainerReorderWarning?) -> some View {
+    private func row(_ day: Day, draft: TrainerReorderDraft, flagged: Bool) -> some View {
         let editable = draft.days.contains(day)
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            HStack(spacing: DSSpacing.s3) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T.shortDay(day)).font(.subheadline.bold())
-                        .foregroundStyle(day == draft.today ? BrandColors.accent : BrandColors.text)
-                    Text(day == draft.today ? T.today : TrainerText.dayMonth(day)).font(.caption).foregroundStyle(BrandColors.dim)
-                }
+        let highlighted = target == day
+        let source = draft.slots[day]
+        let changed = editable && initial?.slots[day] != source
+        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s3) {
+            Text(T.shortDay(day))
+                .font(.subheadline.weight(day == draft.today ? .bold : .regular))
+                .foregroundStyle(day == draft.today ? BrandColors.accent : BrandColors.dim)
                 .frame(width: C.dayColumnWidth, alignment: .leading)
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 if editable {
-                    slot(day, draft: draft, flagged: flagged)
+                    slot(day, draft: draft, source: source, changed: changed, flagged: flagged)
                 } else {
                     fixed(day, draft: draft)
                 }
+                let strength = draft.strength(on: day)
+                if !strength.isEmpty {
+                    HStack(spacing: DSSpacing.s2) {
+                        ForEach(strength) { strengthChip($0, draft: draft) }
+                    }
+                }
             }
-            ForEach(draft.strength(on: day)) { item in
-                strengthChip(item, draft: draft).padding(.leading, C.dayColumnWidth + DSSpacing.s3)
-            }
-            if let warning {
-                Label(warning.title, systemImage: C.warningSymbol)
-                    .font(.footnote).foregroundStyle(BrandColors.attentionText)
-                    .padding(.leading, C.dayColumnWidth + DSSpacing.s3)
+            Spacer(minLength: DSSpacing.s2)
+            if editable, source != nil {
+                Image(systemName: C.gripSymbol).foregroundStyle(BrandColors.dim).accessibilityHidden(true)
             }
         }
-        .padding(.vertical, DSSpacing.s2)
+        .padding(.vertical, DSLaneConstants.verticalPadding)
+        .padding(.horizontal, DSSpacing.s2)
+        .frame(minHeight: C.rowMinHeight)
+        .background(changed ? BrandColors.track : Color.clear, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
+        .overlay {
+            if highlighted {
+                RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous).strokeBorder(BrandColors.text, lineWidth: C.dropHighlightWidth)
+            }
+        }
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
         .opacity(editable || day >= draft.today ? 1 : C.pastOpacity)
         .contentShape(Rectangle())
         .dropDestination(for: String.self) { items, _ in
@@ -118,65 +127,30 @@ struct TrainerReorderView: View {
     }
 
     @ViewBuilder
-    private func slot(_ day: Day, draft: TrainerReorderDraft, flagged: Bool) -> some View {
-        let highlighted = target == day
-        if let workout = draft.workout(on: day), let source = draft.slots[day] {
-            workoutTile(workout, source: source, changed: initial?.slots[day] != source, flagged: flagged, highlighted: highlighted, draft: draft)
+    private func slot(_ day: Day, draft: TrainerReorderDraft, source: Day?, changed: Bool, flagged: Bool) -> some View {
+        if let workout = draft.workout(on: day), let source {
+            let tags = [source != workout.day ? T.origin(source) : nil, changed ? C.changedTag : nil].compactMap { $0 }
+            (Text(flagged ? T.flagMark : "").foregroundStyle(BrandColors.attentionText)
+                + Text(workout.title).foregroundStyle(BrandColors.text)
+                + Text(tags.isEmpty ? "" : C.tagSeparator + tags.joined(separator: C.tagSeparator)).font(.caption).foregroundStyle(BrandColors.dim))
+                .font(.subheadline.weight(C.hardKinds.contains(workout.kind) ? .semibold : .regular))
+                .draggable(TrainerReorderItem.workout(source).payload) {
+                    Text(workout.title).font(.subheadline.weight(.semibold)).padding(DSSpacing.s3)
+                        .background(BrandColors.card, in: RoundedRectangle(cornerRadius: DSRadius.medium))
+                }
+                .contextMenu { workoutMenu(source, draft: draft) }
         } else {
             Text(T.rest).font(.subheadline).foregroundStyle(BrandColors.dim)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(DSSpacing.s3)
-                .overlay(RoundedRectangle(cornerRadius: DSRadius.medium).stroke(
-                    highlighted ? BrandColors.accent : BrandColors.line, style: StrokeStyle(lineWidth: C.trayLineWidth, dash: C.trayDash)
-                ))
         }
     }
 
     private func fixed(_ day: Day, draft: TrainerReorderDraft) -> some View {
         let workout = model.plan?.workouts.first { $0.day == day }
         let done = model.doneDays.contains(day)
-        return HStack {
-            Text(workout.map { draft.missed.contains(day) && draft.slot(of: day) != nil ? T.rest : $0.title } ?? T.rest)
-                .font(.subheadline).foregroundStyle(done ? BrandColors.text : BrandColors.dim)
-            Spacer()
-            if done {
-                Label(T.done, systemImage: C.doneSymbol).font(.caption).foregroundStyle(BrandColors.accent)
-            }
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func workoutTile(
-        _ workout: TrainerWorkout, source: Day, changed: Bool, flagged: Bool, highlighted: Bool, draft: TrainerReorderDraft
-    ) -> some View {
-        let hard = C.hardKinds.contains(workout.kind)
-        let detail = [hard ? T.hard : T.light, source != workout.day ? T.origin(source) : nil].compactMap { $0 }.joined(separator: " · ")
-        let stroke = flagged ? BrandColors.attention : highlighted || changed ? BrandColors.accent : Color.clear
-        return HStack(spacing: DSSpacing.s3) {
-            RoundedRectangle(cornerRadius: C.kindBarWidth / 2)
-                .fill(hard ? BrandColors.race : BrandColors.zone(2))
-                .frame(width: C.kindBarWidth, height: C.kindBarHeight)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(workout.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                Text(detail).font(.caption).foregroundStyle(BrandColors.dim)
-            }
-            Spacer(minLength: DSSpacing.s2)
-            if changed {
-                Text(C.changedTag).font(.caption2.weight(.semibold)).foregroundStyle(BrandColors.onAccent)
-                    .padding(.horizontal, DSSpacing.s2).padding(.vertical, 2)
-                    .background(BrandColors.accentFill, in: RoundedRectangle(cornerRadius: DSRadius.small))
-            }
-            Image(systemName: C.gripSymbol).foregroundStyle(BrandColors.dim).accessibilityHidden(true)
-        }
-        .padding(DSSpacing.s3)
-        .background(BrandColors.iconTile, in: RoundedRectangle(cornerRadius: DSRadius.medium))
-        .overlay(RoundedRectangle(cornerRadius: DSRadius.medium).stroke(stroke, lineWidth: C.dropHighlightWidth))
-        .draggable(TrainerReorderItem.workout(source).payload) {
-            Text(workout.title).font(.subheadline.weight(.semibold)).padding(DSSpacing.s3)
-                .background(BrandColors.iconTile, in: RoundedRectangle(cornerRadius: DSRadius.medium))
-        }
-        .contextMenu { workoutMenu(source, draft: draft) }
-        .accessibilityElement(children: .combine)
+        return (Text(workout.map { draft.missed.contains(day) && draft.slot(of: day) != nil ? T.rest : $0.title } ?? T.rest)
+            + Text(done ? C.tagSeparator + C.doneMark + " " + T.done : "").font(.caption))
+            .font(.subheadline)
+            .foregroundStyle(BrandColors.dim)
     }
 
     @ViewBuilder
@@ -192,50 +166,48 @@ struct TrainerReorderView: View {
     }
 
     private func strengthChip(_ item: TrainerReorderStrength, draft: TrainerReorderDraft) -> some View {
-        HStack(spacing: DSSpacing.s2) {
-            Text(T.strengthTitle(item.session.name, minutes: item.session.minutes))
-            Image(systemName: C.gripSymbol).font(.caption).accessibilityHidden(true)
-        }
-        .font(.footnote)
-        .foregroundStyle(BrandColors.strength)
-        .padding(.horizontal, DSSpacing.s3).padding(.vertical, DSSpacing.s2)
-        .background(BrandColors.strengthGlow, in: RoundedRectangle(cornerRadius: DSRadius.control))
-        .draggable(TrainerReorderItem.strength(item.id).payload)
-        .contextMenu {
-            Menu(T.moveTo) {
-                ForEach(draft.strengthDays.filter { $0 != item.day }, id: \.self) { day in
-                    Button(T.moveOption(day)) { self.draft?.placeStrength(item.id, on: day) }
+        Text(T.strengthTitle(item.session.name, minutes: item.session.minutes))
+            .font(.caption)
+            .foregroundStyle(BrandColors.dim)
+            .padding(.horizontal, DSSpacing.s2)
+            .padding(.vertical, DSSpacing.s1)
+            .overlay(Capsule().strokeBorder(BrandColors.line, lineWidth: 1))
+            .draggable(TrainerReorderItem.strength(item.id).payload)
+            .contextMenu {
+                Menu(T.moveTo) {
+                    ForEach(draft.strengthDays.filter { $0 != item.day }, id: \.self) { day in
+                        Button(T.moveOption(day)) { self.draft?.placeStrength(item.id, on: day) }
+                    }
+                }
+                if item.day != nil {
+                    Button(T.removeFromWeek, systemImage: C.traySymbol) { self.draft?.placeStrength(item.id, on: nil) }
                 }
             }
-            if item.day != nil {
-                Button(T.removeFromWeek, systemImage: C.traySymbol) { self.draft?.placeStrength(item.id, on: nil) }
-            }
-        }
     }
 
     @ViewBuilder
     private func status(_ draft: TrainerReorderDraft) -> some View {
         let warnings = model.reorderWarnings(draft)
         if warnings.isEmpty {
-            if draft != initial { DSNotice(tone: .success, text: T.clean) }
+            if draft != initial {
+                Text(T.cleanLine).font(.footnote).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+            }
         } else {
-            VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 ForEach(warnings) { warning in
-                    VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                        (Text(warning.title + ". ").bold().foregroundColor(BrandColors.attentionText) + Text(warning.text))
-                            .font(.subheadline).foregroundStyle(BrandColors.text)
+                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                        (Text(T.flagMark + warning.title + ". ").fontWeight(.semibold).foregroundStyle(BrandColors.attentionText)
+                            + Text(warning.text).foregroundStyle(BrandColors.text))
+                            .font(.footnote)
                             .fixedSize(horizontal: false, vertical: true)
                         if let fix = warning.fix {
                             Button(fix.label) { self.draft?.place(fix.source, on: fix.target) }
-                                .buttonStyle(.ds(.secondary))
+                                .buttonStyle(.ds(.text))
                         }
                     }
                 }
-                Text(T.warningFootnote).font(.footnote).foregroundStyle(BrandColors.dim)
+                Text(T.warningFootnote).font(.caption).foregroundStyle(BrandColors.dim)
             }
-            .padding(BrandConstants.cardPadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(BrandColors.attention.opacity(C.warningOpacity), in: RoundedRectangle(cornerRadius: DSRadius.card))
         }
     }
 
@@ -243,7 +215,7 @@ struct TrainerReorderView: View {
         let workouts = draft.trayWorkouts()
         let strength = draft.strengthOutside
         return VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DSCardLabel(T.outside)
+            DSSectionTitle(T.outside)
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 if workouts.isEmpty && strength.isEmpty {
                     Text(T.emptyOutside).font(.footnote).foregroundStyle(BrandColors.dim)
@@ -263,7 +235,7 @@ struct TrainerReorderView: View {
             .padding(BrandConstants.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(RoundedRectangle(cornerRadius: DSRadius.card).stroke(
-                target == draft.week.adding(days: -1) ? BrandColors.accent : BrandColors.line,
+                target == draft.week.adding(days: -1) ? BrandColors.text : BrandColors.line,
                 style: StrokeStyle(lineWidth: C.trayLineWidth, dash: C.trayDash)
             ))
             .dropDestination(for: String.self) { items, _ in
@@ -276,12 +248,8 @@ struct TrainerReorderView: View {
     }
 
     private func trayTile(_ workout: TrainerWorkout, draft: TrainerReorderDraft) -> some View {
-        let hard = C.hardKinds.contains(workout.kind)
         let detail = draft.missed.contains(workout.day) ? T.missed(workout.day) : T.origin(workout.day)
         return HStack(spacing: DSSpacing.s3) {
-            RoundedRectangle(cornerRadius: C.kindBarWidth / 2)
-                .fill(hard ? BrandColors.race : BrandColors.zone(2))
-                .frame(width: C.kindBarWidth, height: C.kindBarHeight)
             VStack(alignment: .leading, spacing: 0) {
                 Text(workout.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
                 Text(detail).font(.caption).foregroundStyle(BrandColors.dim)
@@ -289,8 +257,8 @@ struct TrainerReorderView: View {
             Spacer(minLength: DSSpacing.s2)
             Image(systemName: C.gripSymbol).foregroundStyle(BrandColors.dim).accessibilityHidden(true)
         }
-        .padding(DSSpacing.s3)
-        .background(BrandColors.iconTile, in: RoundedRectangle(cornerRadius: DSRadius.medium))
+        .frame(minHeight: C.rowMinHeight)
+        .contentShape(Rectangle())
         .draggable(TrainerReorderItem.workout(workout.day).payload)
         .contextMenu { workoutMenu(workout.day, draft: draft) }
     }

@@ -18,27 +18,28 @@ struct TrainerEditWorkoutView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: DSSpacing.s4) {
                     if let workout, let draft {
-                        Text(TrainerText.editHeading(workout)).font(.title2.weight(.bold)).foregroundStyle(BrandColors.text)
-                        valuesCard(workout, draft)
-                        swapCard(workout)
+                        let edited = TrainerEngine.applying(draft, to: workout)
+                        header(workout, edited: edited, draft: draft)
+                        values(draft)
+                        swapSection(workout)
                         if workout.edited {
                             Button(TrainerText.revertButton) { revert(workout) }
-                                .buttonStyle(.ds(.secondary))
+                                .buttonStyle(.ds(.text))
                         }
                     }
                 }
                 .padding(.horizontal, BrandConstants.screenPadding)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+                .padding(.top, DSSpacing.s2)
+                .padding(.bottom, DSSpacing.s6)
             }
             .background(BrandBackground())
             .navigationTitle(TrainerText.editWorkoutTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(TrainerText.cancel) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(TrainerText.save) { save() }.disabled(draft == nil) }
+                ToolbarItem(placement: .confirmationAction) { Button(TrainerText.save) { save() }.disabled(!hasChanges) }
             }
         }
         .task {
@@ -47,79 +48,93 @@ struct TrainerEditWorkoutView: View {
         }
     }
 
-    private func valuesCard(_ workout: TrainerWorkout, _ draft: TrainerWorkoutDraft) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            DSCardLabel(draft.isQuality ? TrainerText.seriesTitle : TrainerText.workoutEditTitle)
-            if draft.isQuality {
-                Stepper(
-                    "\(TrainerText.repeatsLabel) · \(draft.repeats)",
-                    value: Binding(get: { draft.repeats }, set: { self.draft?.repeats = $0 }),
-                    in: TrainerEngine.editRepeatsRange
-                )
-                Stepper(
-                    "\(TrainerText.blockLabel) · \(TrainerText.distance(draft.blockMeters))",
-                    onIncrement: { self.draft?.blockMeters = TrainerEngine.nextBlockMeters(draft.blockMeters, up: true) },
-                    onDecrement: { self.draft?.blockMeters = TrainerEngine.nextBlockMeters(draft.blockMeters, up: false) }
-                )
-                Stepper(
-                    "\(TrainerText.paceLabel) · \(qualityPace(draft.pace))",
-                    value: Binding(get: { draft.pace }, set: { self.draft?.pace = $0 }),
-                    in: TrainerEngine.editPaceRange, step: TrainerEngine.editPaceStepSeconds
-                )
-                Stepper(
-                    "\(TrainerText.restLabel) · \(WorkoutFormat.clock(draft.restSeconds))",
-                    value: Binding(get: { draft.restSeconds }, set: { self.draft?.restSeconds = $0 }),
-                    in: TrainerEngine.editRestRange, step: TrainerEngine.editRestStepSeconds
-                )
-            } else {
-                Stepper(
-                    "\(TrainerText.totalDistanceLabel) · \(TrainerText.distance(draft.totalMeters))",
-                    value: Binding(get: { draft.totalMeters }, set: { self.draft?.totalMeters = $0 }),
-                    in: TrainerEngine.editDistanceRange, step: TrainerEngine.editDistanceStepMeters
-                )
-                Stepper(
-                    "\(TrainerText.paceLabel) · \(TrainerText.pace(draft.pace))",
-                    value: Binding(get: { draft.pace }, set: { self.draft?.pace = $0 }),
-                    in: TrainerEngine.editPaceRange, step: TrainerEngine.editPaceStepSeconds
-                )
-            }
-            let edited = TrainerEngine.applying(draft, to: workout)
-            Text(TrainerText.editTotal(total: edited.totalMeters, warmup: draft.isQuality ? warmupMeters(edited) : nil))
-                .font(.footnote)
-                .foregroundStyle(BrandColors.dim)
-        }
-        .brandCard()
+    private var hasChanges: Bool {
+        guard let workout, let draft else { return false }
+        return swapWith != nil || TrainerEngine.draft(of: workout) != draft
     }
 
-    private func swapCard(_ workout: TrainerWorkout) -> some View {
+    private func header(_ workout: TrainerWorkout, edited: TrainerWorkout, draft: TrainerWorkoutDraft) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
+            Text(TrainerText.distance(edited.totalMeters))
+                .font(BrandFonts.number(TrainerConstants.editTotalSize))
+                .foregroundStyle(BrandColors.text)
+                .contentTransition(.numericText())
+            Text(TrainerText.editCaption(workout, warmup: draft.isQuality ? warmupMeters(edited) : nil))
+                .font(.subheadline)
+                .foregroundStyle(BrandColors.dim)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func values(_ draft: TrainerWorkoutDraft) -> some View {
+        DSLaneGroup(title: draft.isQuality ? TrainerText.seriesTitle : TrainerText.workoutEditTitle, first: true) {
+            if draft.isQuality {
+                DSStepperLane(
+                    title: TrainerText.repeatsLabel, value: "\(draft.repeats)",
+                    canDecrement: draft.repeats > TrainerEngine.editRepeatsRange.lowerBound,
+                    canIncrement: draft.repeats < TrainerEngine.editRepeatsRange.upperBound,
+                    onDecrement: { self.draft?.repeats -= 1 }, onIncrement: { self.draft?.repeats += 1 }
+                )
+                DSStepperLane(
+                    title: TrainerText.blockLabel, value: TrainerText.distance(draft.blockMeters),
+                    onDecrement: { self.draft?.blockMeters = TrainerEngine.nextBlockMeters(draft.blockMeters, up: false) },
+                    onIncrement: { self.draft?.blockMeters = TrainerEngine.nextBlockMeters(draft.blockMeters, up: true) }
+                )
+                DSStepperLane(
+                    title: TrainerText.restLabel, value: WorkoutFormat.clock(draft.restSeconds),
+                    canDecrement: draft.restSeconds - TrainerEngine.editRestStepSeconds >= TrainerEngine.editRestRange.lowerBound,
+                    canIncrement: draft.restSeconds + TrainerEngine.editRestStepSeconds <= TrainerEngine.editRestRange.upperBound,
+                    onDecrement: { self.draft?.restSeconds -= TrainerEngine.editRestStepSeconds },
+                    onIncrement: { self.draft?.restSeconds += TrainerEngine.editRestStepSeconds }
+                )
+                paceLane(draft, value: qualityPace(draft.pace))
+            } else {
+                DSStepperLane(
+                    title: TrainerText.totalDistanceLabel, value: TrainerText.distance(draft.totalMeters),
+                    canDecrement: draft.totalMeters - TrainerEngine.editDistanceStepMeters >= TrainerEngine.editDistanceRange.lowerBound,
+                    canIncrement: draft.totalMeters + TrainerEngine.editDistanceStepMeters <= TrainerEngine.editDistanceRange.upperBound,
+                    onDecrement: { self.draft?.totalMeters -= TrainerEngine.editDistanceStepMeters },
+                    onIncrement: { self.draft?.totalMeters += TrainerEngine.editDistanceStepMeters }
+                )
+                paceLane(draft, value: TrainerText.pace(draft.pace))
+            }
+        }
+    }
+
+    private func paceLane(_ draft: TrainerWorkoutDraft, value: String) -> some View {
+        DSStepperLane(
+            title: TrainerText.paceLabel, value: value,
+            canDecrement: draft.pace - TrainerEngine.editPaceStepSeconds >= TrainerEngine.editPaceRange.lowerBound,
+            canIncrement: draft.pace + TrainerEngine.editPaceStepSeconds <= TrainerEngine.editPaceRange.upperBound,
+            onDecrement: { self.draft?.pace -= TrainerEngine.editPaceStepSeconds },
+            onIncrement: { self.draft?.pace += TrainerEngine.editPaceStepSeconds }
+        )
+    }
+
+    private func swapSection(_ workout: TrainerWorkout) -> some View {
         let days = model.swapCandidates(for: workout.day)
-        return VStack(alignment: .leading, spacing: 8) {
-            DSCardLabel(TrainerText.swapTitle)
+        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSSectionTitle(TrainerText.swapTitle)
             if days.isEmpty {
                 Text(TrainerText.swapEmpty).font(.footnote).foregroundStyle(BrandColors.dim)
             } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: TrainerConstants.swapColumns), spacing: 6) {
+                DSFlowLayout(spacing: DSSpacing.s2) {
                     ForEach(days, id: \.iso) { day in
                         let chosen = swapWith == day
-                        Button { swapWith = chosen ? nil : day } label: {
-                            Text(TrainerText.swapChip(day))
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(chosen ? BrandColors.accent : BrandColors.dim)
-                                .padding(.vertical, 6)
-                                .frame(maxWidth: .infinity)
-                                .background(chosen ? BrandColors.accentGlow : BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
+                        DSFilterChip(title: TrainerText.swapChip(day, workout: model.row(for: day.iso)?.workout), isSelected: chosen) {
+                            swapWith = chosen ? nil : day
                         }
-                        .buttonStyle(.plain)
                     }
                 }
                 if let swapWith, let plan = model.plan,
                    let warning = TrainerEngine.swapWarning(plan: plan, day: workout.day, other: swapWith, candidates: days) {
-                    DSNotice(tone: .attention, title: warning.title, text: warning.text)
+                    (Text(TrainerText.warningLine(warning.title)).fontWeight(.semibold) + Text(" " + warning.text))
+                        .font(.footnote)
+                        .foregroundStyle(BrandColors.attentionText)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(TrainerText.swapHint).font(.caption2).foregroundStyle(BrandColors.dim)
             }
         }
-        .brandCard()
     }
 
     private func qualityPace(_ pace: Double) -> String {

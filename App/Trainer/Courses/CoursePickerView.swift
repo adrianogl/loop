@@ -7,20 +7,29 @@ struct CoursePickerView: View {
     let selected: String?
     var showsDefault = false
     var isDefault = false
+    var subtitle: String?
+    var footnote: String?
     let onPick: (CoursePickerChoice) -> Void
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) {
-                if showsDefault { option(CourseText.defaultOption, detail: nil, checked: isDefault, choice: .standard) }
-                option(CourseText.noneOption, detail: nil, checked: !isDefault && selected == nil, choice: .none)
-                ForEach(courses) { course in
-                    option(course.name, detail: CourseText.summary(course), checked: !isDefault && selected == course.id, choice: .course(course.id))
+            VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                if let subtitle {
+                    Text(subtitle).font(.headline).foregroundStyle(BrandColors.text)
+                }
+                DSLaneGroup {
+                    if showsDefault { option(CourseText.defaultOption, detail: nil, checked: isDefault, choice: .standard) }
+                    ForEach(courses) { course in
+                        option(course.name, detail: CourseText.summary(course), checked: !isDefault && selected == course.id, choice: .course(course.id))
+                    }
+                    option(CourseText.noneOption, detail: nil, checked: !isDefault && selected == nil, choice: .none)
+                }
+                if let footnote {
+                    Text(footnote).font(.footnote).foregroundStyle(BrandColors.dim)
                 }
             }
-            .brandCard()
             .padding(.horizontal, BrandConstants.screenPadding)
-            .padding(.top, 8)
+            .padding(.top, DSSpacing.s2)
         }
         .background(BrandBackground())
         .navigationTitle(title)
@@ -32,11 +41,13 @@ struct CoursePickerView: View {
             onPick(choice)
             dismiss()
         } label: {
-            TrainerPlanRow(title: name, showsDivider: choice != (showsDefault ? .standard : .none)) {
-                if let detail { Text(detail).font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit() }
-                if checked { Image(systemName: "checkmark").font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.accent) }
+            DSLane(title: name, detail: detail) {
+                if checked {
+                    Text(CourseText.checkedMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text)
+                }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardLink)
+        .accessibilityAddTraits(checked ? .isSelected : [])
     }
 }

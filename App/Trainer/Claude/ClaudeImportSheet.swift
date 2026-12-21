@@ -17,40 +17,46 @@ struct ClaudeImportSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                    DSAnswerHeadline(primary: ClaudeText.importHeadline(valid: validCount, total: results.count, failed: failure != nil), secondary: ClaudeText.importDetail(results, failed: failure != nil))
                     if let failure {
-                        Text(failure).font(.footnote).foregroundStyle(BrandColors.danger)
+                        Text(ClaudeText.errorMark + failure).font(.footnote).foregroundStyle(BrandColors.danger)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     if let planNotice {
-                        Text(planNotice).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.attentionText)
+                        Text(ClaudeText.warningMark + planNotice).font(.footnote).foregroundStyle(BrandColors.attentionText)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     if let summary {
-                        Text("\"\(summary)\"").font(.footnote).foregroundStyle(BrandColors.dim)
+                        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                            DSChip(text: ClaudeText.settingsTitle)
+                            Text("\"\(summary)\"").font(.subheadline).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     if !results.isEmpty {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(Array(results.enumerated()), id: \.offset) { index, result in
-                                if index > 0 { Divider().overlay(BrandColors.line) }
-                                row(result).padding(.vertical, 8)
+                        DSLaneGroup {
+                            ForEach(Array(results.enumerated()), id: \.offset) { _, result in
+                                row(result)
                             }
                         }
-                        .brandCard()
-                        Button(ClaudeText.apply(validCount)) {
-                            onApply()
-                            message = ClaudeText.applied
-                        }
-                        .buttonStyle(.ds(.primary))
-                        .disabled(validCount == 0 || message == ClaudeText.applied)
-                        if results.contains(where: { !$0.errors.isEmpty }) {
-                            Button(ClaudeText.copyErrors) {
-                                UIPasteboard.general.string = ClaudeContextBuilder.errorsMessage(results)
-                                message = ClaudeText.errorsCopied
+                        if validCount > 0 {
+                            Button(ClaudeText.apply(validCount)) {
+                                onApply()
+                                message = ClaudeText.applied
                             }
-                            .buttonStyle(.ds(.secondary))
+                            .buttonStyle(.ds(.primary))
+                            .disabled(message == ClaudeText.applied)
                         }
                     }
+                    if failure != nil || results.contains(where: { !$0.errors.isEmpty }) {
+                        Button(ClaudeText.copyErrors) {
+                            UIPasteboard.general.string = failure ?? ClaudeContextBuilder.errorsMessage(results)
+                            message = ClaudeText.errorsCopied
+                        }
+                        .buttonStyle(.ds(validCount == 0 ? .primary : .text))
+                    }
                     if let message {
-                        Text(message).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.accent)
+                        Text(message).font(.footnote).foregroundStyle(BrandColors.dim)
                     }
                 }
                 .padding(.horizontal, BrandConstants.screenPadding)
@@ -67,24 +73,31 @@ struct ClaudeImportSheet: View {
     }
 
     private func row(_ result: ClaudeDayResult) -> some View {
-        let symbol = !result.errors.isEmpty ? "xmark.circle.fill" : result.warnings.isEmpty ? "checkmark.circle.fill" : "exclamationmark.circle.fill"
-        let color = !result.errors.isEmpty ? BrandColors.danger : result.warnings.isEmpty ? BrandColors.accent : BrandColors.attention
-        return HStack(alignment: .top, spacing: 10) {
-            Image(systemName: symbol).foregroundStyle(color)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title(result)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                if let workout = result.workout {
-                    Text(String(format: ClaudeText.estimatedFormat, workout.exercises.count, Int(workout.estimatedMinutes.rounded())))
+        HStack(alignment: .firstTextBaseline, spacing: DSLaneConstants.spacing) {
+            Text(result.day.map(TrainerText.weekdayShort) ?? result.rawDay).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
+                .frame(width: ClaudeConstants.dayColumnWidth, alignment: .leading)
+            VStack(alignment: .leading, spacing: DSLaneConstants.detailSpacing) {
+                Text(result.workout.map { TrainerStrengthText.focusName($0.group) } ?? result.rawDay).font(.subheadline).foregroundStyle(BrandColors.text)
+                ForEach(result.errors, id: \.self) { issue in
+                    Text(ClaudeText.errorMark + ClaudeText.issue(issue)).font(.caption).foregroundStyle(BrandColors.danger)
+                }
+                ForEach(result.warnings, id: \.self) { issue in
+                    Text(ClaudeText.warningMark + ClaudeText.issue(issue)).font(.caption).foregroundStyle(BrandColors.attentionText)
+                }
+                if result.errors.isEmpty, let workout = result.workout {
+                    Text(ClaudeText.rowDetail(exercises: workout.exercises.count, replacesMFIT: result.replacesMFIT))
                         .font(.caption).foregroundStyle(BrandColors.dim)
                 }
-                if result.replacesMFIT, result.isValid {
-                    Text(ClaudeText.replacesNote).font(.caption.weight(.semibold)).foregroundStyle(ClaudeConstants.color)
-                }
-                ForEach(result.errors + result.warnings, id: \.self) { issue in
-                    Text(ClaudeText.issue(issue)).font(.caption).foregroundStyle(result.errors.contains(issue) ? BrandColors.danger : BrandColors.attentionText)
-                }
+            }
+            Spacer(minLength: DSSpacing.s2)
+            if let workout = result.workout {
+                Text(String(format: TrainerStrengthText.minutesFormat, Int(workout.estimatedMinutes.rounded())))
+                    .font(.subheadline.monospacedDigit()).foregroundStyle(result.errors.isEmpty ? BrandColors.text : BrandColors.dim)
             }
         }
+        .padding(.vertical, DSLaneConstants.verticalPadding)
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+        .accessibilityElement(children: .combine)
     }
 
     private func title(_ result: ClaudeDayResult) -> String {

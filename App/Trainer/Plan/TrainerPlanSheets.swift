@@ -42,9 +42,17 @@ struct TrainerPlanLightWeeksSheet: View {
 
     var body: some View {
         TrainerPlanSheetFrame(title: TrainerText.lightWeeksTitle) {
-            Text(TrainerText.lightWeeksHint).font(.footnote).foregroundStyle(BrandColors.dim)
-            TrainerWeekStrip(cells: model.weekCells, onToggleLight: { pending = $0 }, onSelect: { pending = $0 })
-                .brandCard()
+            Text(T.lightWeeksIntro).font(.subheadline).foregroundStyle(BrandColors.dim)
+            DSLaneGroup {
+                ForEach(model.weekCells.filter { !$0.isRace }) { cell in
+                    if let start = cell.start, !cell.isPast {
+                        Button { pending = start } label: { lane(cell) }
+                            .buttonStyle(.cardLink)
+                    } else {
+                        lane(cell)
+                    }
+                }
+            }
         }
         .confirmationDialog(confirmTitle, isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), titleVisibility: .visible) {
             if let start = pending {
@@ -55,6 +63,18 @@ struct TrainerPlanLightWeeksSheet: View {
             Button(TrainerText.cancel, role: .cancel) {}
         } message: {
             Text(T.lightWeekMessage)
+        }
+    }
+
+    private func lane(_ cell: TrainerWeekCell) -> some View {
+        DSLane(title: TrainerWeeksText.title(cell), detail: cell.isPast ? T.doneLabel : nil, dimmed: cell.isPast) {
+            HStack(spacing: DSSpacing.s2) {
+                Text(cell.kilometers).font(BrandFonts.number(DSLaneConstants.valueSize)).foregroundStyle(cell.isPast ? BrandColors.dim : BrandColors.text)
+                Text(cell.isLight ? T.lightLabel : (cell.isCurrent ? T.nowLabel : TrainerPlanPageText.dash))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(cell.isCurrent && !cell.isLight ? BrandColors.accent : (cell.isLight ? BrandColors.text : BrandColors.dim))
+                    .frame(minWidth: TrainerWeeksConstants.statusWidth, alignment: .trailing)
+            }
         }
     }
 
@@ -79,7 +99,7 @@ struct TrainerPlanZonesSheet: View {
             )
             .task(id: model.zoneTrendKey) { trend = await model.zoneTrend() }
             Button(TrainerPlanScreenText.editPaces) { showsEdit = true }
-                .buttonStyle(.ds(.secondary))
+                .buttonStyle(.ds(.text))
         }
         .sheet(isPresented: $showsEdit) { TrainerNewPlanView(isEditing: true) }
     }

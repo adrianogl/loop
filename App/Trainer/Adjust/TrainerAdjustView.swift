@@ -24,6 +24,7 @@ struct TrainerAdjustView: View {
     @State private var moveFrom: Day?
     @State private var moveTo: Day?
     @State private var keptDays: Set<Day> = []
+    @State private var showsProposal = false
     @FocusState private var focused: Bool
 
     private typealias T = TrainerAdjustText
@@ -35,37 +36,22 @@ struct TrainerAdjustView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s4) {
                     header
-                    if proposal == nil, !applying, let week = model.reclosableWeek() { recloseNotice(week) }
-                    dayStrip
-                    VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                        DSCardLabel(T.actionsLabel)
-                        TrainerAdjustActionGroups(selected: chip, workout: moveOrigin.flatMap(model.movableWorkout(on:)), onSelect: select)
+                    if showsProposal, let proposal {
+                        let headline = T.headline(proposal.summary)
+                        DSAnswerHeadline(primary: headline.primary, secondary: headline.secondary)
+                        TrainerAdjustProposalCard(proposal: proposal, showsWatchNote: showsWatchNote, keptDays: $keptDays)
+                        if case .request = proposal.action { period }
+                    } else {
+                        if proposal == nil, !applying, let week = model.reclosableWeek() { recloseNotice(week) }
+                        dayStrip
+                        TrainerAdjustActionGroups(selected: chip, workout: moveOrigin.flatMap(model.movableWorkout(on:)), onSelect: select) {
+                            expanded
+                        }
+                        if chip == nil { status }
+                        field
                     }
-                    VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                        if chip == .postponeWorkout { moveTargets }
-                        if chip == .pain {
-                            Button { sheet = .pain } label: {
-                                TrainerPlanRow(title: T.painRegions, value: nil, showsChevron: true, showsDivider: false)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        if let notice {
-                            DSNotice(tone: .attention, text: notice)
-                        }
-                        if model.isWorking && proposal == nil {
-                            HStack(spacing: DSSpacing.s2) {
-                                BrandLoader(size: .mini)
-                                Text(T.thinking).font(.footnote).foregroundStyle(BrandColors.dim)
-                            }
-                        }
-                        if let proposal {
-                            TrainerAdjustProposalCard(proposal: proposal, showsWatchNote: showsWatchNote, keptDays: $keptDays)
-                            if case .request = proposal.action { period }
-                        }
-                    }
-                    .id(C.resultAnchor)
-                    field
                 }
+                .id(C.resultAnchor)
                 .padding(.horizontal, BrandConstants.screenPadding)
                 .padding(.top, DSSpacing.s5)
                 .padding(.bottom, DSSpacing.s6)
@@ -76,13 +62,10 @@ struct TrainerAdjustView: View {
             }
             .onChange(of: proposal) { _, value in
                 keptDays = []
-                if value != nil { withAnimation { proxy.scrollTo(C.resultAnchor, anchor: .bottom) } }
+                if value == nil { showsProposal = false }
             }
-            .onChange(of: moveFrom) { _, value in
-                if value != nil { withAnimation { proxy.scrollTo(C.resultAnchor, anchor: .bottom) } }
-            }
-            .onChange(of: notice) { _, value in
-                if value != nil { withAnimation { proxy.scrollTo(C.resultAnchor, anchor: .bottom) } }
+            .onChange(of: showsProposal) { _, _ in
+                proxy.scrollTo(C.resultAnchor, anchor: .top)
             }
         }
         .presentationDragIndicator(.visible)
@@ -101,17 +84,51 @@ struct TrainerAdjustView: View {
 
     private var header: some View {
         HStack {
-            Text(T.title).font(.title2.weight(.heavy)).foregroundStyle(BrandColors.text)
+            Text(T.title).font(.headline).foregroundStyle(BrandColors.text)
             Spacer()
             Button(T.close) { dismiss() }.buttonStyle(.ds(.text)).fixedSize()
         }
     }
 
     private func recloseNotice(_ week: TrainerWeek) -> some View {
-        DSNotice(tone: .attention, text: T.recloseNotice(week.index)) {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
+            Text(T.warningMark + T.recloseNotice(week.index))
+                .font(.footnote)
+                .foregroundStyle(BrandColors.attentionText)
+                .fixedSize(horizontal: false, vertical: true)
             Button(T.recloseButton) { proposeReclose() }
-                .buttonStyle(.ds(.secondary))
+                .buttonStyle(.ds(.text))
                 .disabled(model.isWorking)
+        }
+    }
+
+    @ViewBuilder
+    private var expanded: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            if chip == .postponeWorkout { moveTargets }
+            if chip == .pain {
+                Button { sheet = .pain } label: {
+                    DSLane(title: T.painRegions, showsChevron: true)
+                }
+                .buttonStyle(.cardLink)
+            }
+            status
+        }
+    }
+
+    @ViewBuilder
+    private var status: some View {
+        if let notice {
+            Text(T.warningMark + notice)
+                .font(.footnote)
+                .foregroundStyle(BrandColors.attentionText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if model.isWorking && proposal == nil {
+            HStack(spacing: DSSpacing.s2) {
+                BrandLoader(size: .mini)
+                Text(T.thinking).font(.footnote).foregroundStyle(BrandColors.dim)
+            }
         }
     }
 
@@ -130,7 +147,7 @@ struct TrainerAdjustView: View {
 
     private var field: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DSCardLabel(T.otherLabel)
+            DSSectionTitle(T.otherLabel)
             TextField(T.placeholder, text: $text, axis: .vertical)
                 .lineLimit(1...4)
                 .focused($focused)
@@ -141,16 +158,17 @@ struct TrainerAdjustView: View {
                 .frame(minHeight: C.fieldHeight)
                 .background(BrandColors.card, in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous).strokeBorder(BrandColors.cardBorder, lineWidth: 1))
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DSSpacing.s2), count: C.fieldButtonColumns), spacing: DSSpacing.s2) {
+            HStack {
                 Button { send(.ask) } label: { Label(T.ask, systemImage: C.askSymbol) }
-                    .buttonStyle(.ds(.outline))
+                    .buttonStyle(.ds(.text))
                     .disabled(applying)
+                Spacer(minLength: DSSpacing.s3)
                 Button(T.requestChange) { send(.change) }
-                    .buttonStyle(.ds(.primary))
+                    .buttonStyle(.ds(.text))
                     .disabled(!canRequest || applying)
             }
-            Text(T.fieldNote).font(.caption).foregroundStyle(BrandColors.dim)
         }
+        .padding(.top, DSSpacing.s2)
     }
 
     @ViewBuilder
@@ -158,8 +176,11 @@ struct TrainerAdjustView: View {
         let cells = model.adjustDayCells()
         if cells.contains(where: \.isSelectable) {
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                DSCardLabel(T.dayStripLabel)
+                DSSectionTitle(T.dayStripLabel)
                 TrainerAdjustDayStrip(cells: cells, selected: $selectedDay)
+                if let cell = cells.first(where: { $0.day == selectedDay }) {
+                    Text(T.selectedDay(cell)).font(.caption).foregroundStyle(BrandColors.dim)
+                }
             }
         }
     }
@@ -169,7 +190,7 @@ struct TrainerAdjustView: View {
         if let moveFrom, let workout = model.movableWorkout(on: moveFrom) {
             let targets = model.moveTargets(from: moveFrom)
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                DSCardLabel(T.moveTargetsLabel(workout))
+                Text(T.moveTargetsLabel(workout)).font(.subheadline).foregroundStyle(BrandColors.text)
                 DSFlowLayout(spacing: DSSpacing.s2) {
                     ForEach(targets, id: \.day.iso) { target in
                         DSFilterChip(title: T.moveTargetChip(target), isSelected: moveTo == target.day) { proposeMove(from: moveFrom, to: target.day) }
@@ -177,37 +198,42 @@ struct TrainerAdjustView: View {
                             .opacity(target.available ? 1 : DSButtonConstants.disabledOpacity)
                     }
                 }
-                Text(T.moveTargetsNote).font(.footnote).foregroundStyle(BrandColors.dim)
+                Text(T.moveTargetsNote).font(.caption).foregroundStyle(BrandColors.dim)
             }
         }
     }
 
     private var period: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DatePicker(T.from, selection: $from, in: TrainerWeekRows.date(today)..., displayedComponents: .date).font(.footnote)
+            DatePicker(T.from, selection: $from, in: TrainerWeekBoard.date(today)..., displayedComponents: .date).font(.footnote)
             Toggle(T.untilToggle, isOn: $hasUntil).font(.footnote)
             if hasUntil {
                 DatePicker(T.until, selection: $until, in: from..., displayedComponents: .date).font(.footnote)
             }
         }
         .environment(\.locale, TrainerConstants.locale)
-        .brandCard()
     }
 
+    @ViewBuilder
     private func actions(_ proposal: TrainerAdjustProposal) -> some View {
-        HStack(spacing: DSSpacing.s3) {
-            if !applying {
-                Button(T.discard) { discard() }
-                    .buttonStyle(.ds(.secondary))
-            }
-            Button { apply(proposal) } label: {
-                HStack(spacing: DSSpacing.s2) {
-                    if applying || model.isWorking { BrandLoader(size: .mini) }
-                    Text(applying ? T.applying : applyTitle(proposal))
+        VStack(spacing: DSSpacing.s1) {
+            if showsProposal {
+                Button { apply(proposal) } label: {
+                    HStack(spacing: DSSpacing.s2) {
+                        if applying || model.isWorking { BrandLoader(size: .mini) }
+                        Text(applying ? T.applying : applyTitle(proposal))
+                    }
                 }
+                .buttonStyle(.ds(.primary))
+                .disabled(applying || model.isWorking)
+                if !applying {
+                    Button(T.discard) { discard() }
+                        .buttonStyle(.ds(.text))
+                }
+            } else {
+                Button(T.seeProposal) { showsProposal = true }
+                    .buttonStyle(.ds(.primary))
             }
-            .buttonStyle(.ds(.primary))
-            .disabled(applying || model.isWorking)
         }
         .padding(.horizontal, BrandConstants.screenPadding)
         .padding(.vertical, DSSpacing.s2)
@@ -247,7 +273,7 @@ struct TrainerAdjustView: View {
         planAtOpen = model.plan
         showsWatchNote = TrainerSendStore().settings().auto != nil
         selectedDay = TrainerAdjustRouter.preselectedDay(requested: entry.day, adjustable: model.adjustableDays(), today: today)
-        from = TrainerWeekRows.date(TrainerAdjustRouter.requestFrom(selectedDay: selectedDay, today: today))
+        from = TrainerWeekBoard.date(TrainerAdjustRouter.requestFrom(selectedDay: selectedDay, today: today))
         if let preset = entry.chip { select(preset) }
     }
 
@@ -391,6 +417,7 @@ struct TrainerAdjustView: View {
     private func discard() {
         previewTask?.cancel()
         proposal = nil
+        showsProposal = false
     }
 
     private func applyTitle(_ proposal: TrainerAdjustProposal) -> String {

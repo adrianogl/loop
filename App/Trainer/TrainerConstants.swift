@@ -28,9 +28,7 @@ enum TrainerConstants {
     static let predictionDistances: [Double] = [5_000, 10_000, 21_097.5, 42_195]
     static let defaultDeadlineSeconds: TimeInterval = 90 * 86_400
     static let defaultRequestSeconds: TimeInterval = 3 * 86_400
-    static let stripCellWidth: CGFloat = 64
     static let stripSpacing: CGFloat = 4
-    static let dayBarWidth: CGFloat = 6
     static let dayDateWidth: CGFloat = 40
     static let dayRowCorner = DSRadius.card
     static let weekGroupPadding: CGFloat = 6
@@ -47,7 +45,6 @@ enum TrainerConstants {
     static let stepTimeSquareCorner: CGFloat = 2
     static let shapeMinimumWidth: CGFloat = 3
     static let shapeRestWidth: CGFloat = 6
-    static let changeSymbolSize: CGFloat = 24
     static let goalIconSize: CGFloat = 38
     static let weekdayCount = 7
     static let metersPerKilometer = 1_000.0
@@ -55,13 +52,17 @@ enum TrainerConstants {
     static let lightWeekChoices = 12
     static let goalPaceRange = 150...480
     static let goalPaceStep = 5
-    static let suggestionRadius: CGFloat = 12
     static let goalPaceDefault = 240
     static let goalDistanceRange = 3...100
     static let goalDistanceDefault = 21
     static let peakKilometersCeiling = 200
     static let previewLineLimit = 6
-    static let swapColumns = 4
+    static let editTotalSize: CGFloat = 64
+    static let targetModeOptions: [DSSegmentOption<TrainerTargetMode>] = [
+        DSSegmentOption(value: .race, title: "Prova"),
+        DSSegmentOption(value: .text, title: "Texto"),
+        DSSegmentOption(value: .paceDistance, title: "Pace"),
+    ]
     static let paceKinds: [TrainerPaceKind] = [.easy, .long, .threshold, .vo2max, .race]
     static let editableKinds: [TrainerDayKind] = [.easy, .threshold, .vo2max, .optionalEasy, .long, .off]
     static let weekdayShort = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
@@ -110,10 +111,9 @@ enum TrainerConstants {
 
     static func color(for step: TrainerStepKind) -> Color {
         switch step {
-        case .warmup: BrandColors.zones[1]
-        case .work: BrandColors.attention
-        case .recovery, .cooldown: BrandColors.fitness
-        case .steady: BrandColors.accentFill
+        case .warmup, .recovery, .cooldown: BrandColors.intensityLight
+        case .steady: BrandColors.intensityModerate
+        case .work: BrandColors.intensityHard
         }
     }
 

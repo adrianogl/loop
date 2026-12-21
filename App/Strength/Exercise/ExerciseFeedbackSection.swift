@@ -24,9 +24,9 @@ struct ExerciseFeedbackSection: View {
             switch model.verdict(for: current) {
             case .unrated: question
             case .matched(let entry):
-                banner(tone: BrandColors.accent, title: String(format: ExerciseDetailText.confirmedFormat, ExerciseDetailText.shortDate(entry.createdAt)), detail: nil)
+                banner(tone: BrandColors.text, title: String(format: ExerciseDetailText.confirmedFormat, ExerciseDetailText.shortDate(entry.createdAt)), detail: nil)
             case .chosen(let entry):
-                banner(tone: BrandColors.accent, title: ExerciseDetailText.chosen, detail: String(format: ExerciseDetailText.chosenFormat, ExerciseDetailText.shortDate(entry.createdAt)))
+                banner(tone: BrandColors.text, title: ExerciseDetailText.chosen, detail: String(format: ExerciseDetailText.chosenFormat, ExerciseDetailText.shortDate(entry.createdAt)))
             case .rejected(let entry):
                 banner(tone: BrandColors.attentionText, title: String(format: ExerciseDetailText.rejectedFormat, ExerciseDetailText.shortDate(entry.createdAt)), detail: nil)
             }
@@ -34,19 +34,33 @@ struct ExerciseFeedbackSection: View {
     }
 
     private var question: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            Text(ExerciseDetailText.question).font(.footnote).foregroundStyle(BrandColors.dim).padding(.horizontal, DSSpacing.s1)
+        ViewThatFits(in: .horizontal) {
             HStack(spacing: DSSpacing.s2) {
-                choiceButton(ExerciseDetailText.matches) { model.markMatches() }
-                choiceButton(ExerciseDetailText.doesNotMatch) { model.markDoesNotMatch() }
+                Text(ExerciseDetailText.question).font(.footnote).foregroundStyle(BrandColors.dim)
+                Spacer(minLength: 0)
+                questionLinks
             }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(ExerciseDetailText.question).font(.footnote).foregroundStyle(BrandColors.dim)
+                questionLinks
+            }
+        }
+        .padding(.top, DSSpacing.s2)
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+    }
+
+    private var questionLinks: some View {
+        HStack(spacing: DSSpacing.s1) {
+            Button(ExerciseDetailText.questionYes) { model.markMatches() }.buttonStyle(.ds(.text)).accessibilityLabel(ExerciseDetailText.matches)
+            Text(ExerciseDetailText.linkSeparator).font(.footnote).foregroundStyle(BrandColors.dim).accessibilityHidden(true)
+            Button(ExerciseDetailText.questionNo) { model.markDoesNotMatch() }.buttonStyle(.ds(.text)).accessibilityLabel(ExerciseDetailText.doesNotMatch)
         }
     }
 
     private func banner(tone: Color, title: String, detail: String?) -> some View {
         let shape = RoundedRectangle(cornerRadius: DSRadius.medium, style: .continuous)
         return HStack(alignment: .center, spacing: DSSpacing.s2) {
-            Image(systemName: tone == BrandColors.accent ? "checkmark" : "xmark").font(.footnote.weight(.bold)).foregroundStyle(tone)
+            Image(systemName: tone == BrandColors.text ? "checkmark" : "xmark").font(.footnote.weight(.bold)).foregroundStyle(tone)
             (Text(title).bold().foregroundStyle(tone) + Text(detail.map { " " + $0 } ?? "").foregroundStyle(BrandColors.text))
                 .font(.footnote)
                 .fixedSize(horizontal: false, vertical: true)

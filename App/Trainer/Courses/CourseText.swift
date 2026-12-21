@@ -23,9 +23,14 @@ enum CourseText {
     static let change = "Trocar"
     static let startHint = "Largue no ponto verde, no sentido da seta."
     static let chosenForDay = "escolhido para este dia"
-    static let paceInPlan = "Pace no plano"
     static let mapLabel = "Mapa do percurso com o trajeto colorido por subida, plano e descida"
-    static let chooseTitle = "Escolher percurso"
+    static let checkedMark = "✓"
+    static let dayTitleSeparator = " · "
+    static let altitudeNote = "O ritmo de cada trecho se ajusta à altimetria do percurso."
+
+    static func dayTitle(_ day: Day) -> String {
+        sectionTitle + dayTitleSeparator + TrainerText.weekdayShort(day) + " \(day.day)"
+    }
     static let chooseDayTitle = "Dia da semana"
     static let importTitle = "Cursos do Garmin"
     static let importEmpty = "Todos os cursos do Garmin já estão na lista."
@@ -107,10 +112,6 @@ enum CourseText {
         case .day(let binding): "padrão de \(dayBindingTitle(binding).lowercased())"
         case .type(let type): "padrão \(type == .mediumLong ? "da" : "do") \(typeName(type).lowercased())"
         }
-    }
-
-    static func timeOn(_ course: SavedCourse) -> String {
-        "Tempo na \(course.name)"
     }
 
     static func altimetry(variation: Double, kind: CourseKind) -> String {

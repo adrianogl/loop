@@ -137,9 +137,9 @@ import UIKit
 
     @Test func trainer_input_header_with_suggestion_follows_mock() {
         let exercise = GeneratedExercise(exerciseId: "DEADLIFT/SINGLE_LEG_ROMANIAN_DEADLIFT_WITH_DUMBBELL", name: "Terra com uma perna", category: "DEADLIFT", exerciseName: nil, sets: 3, reps: 10, seconds: nil, restSeconds: 60, weight: 8, perSide: true, suggestedLoad: Self.singleLegDeadlift.suggestedLoad)
-        #expect(ExerciseDetailText.header(.trainer(exercise, day: nil)) == "3 × 10 por lado · descanso 60 s")
+        #expect(ExerciseDetailText.headerSentence(.trainer(exercise, day: nil)) == "3 × 10 por lado, descanso 60 s.")
         let plain = GeneratedExercise(exerciseId: "SQUAT/GOBLET_SQUAT", name: "Agachamento goblet", category: "SQUAT", exerciseName: nil, sets: 3, reps: 10, seconds: nil, restSeconds: 60, weight: 16, perSide: false)
-        #expect(ExerciseDetailText.header(.trainer(plain, day: nil)) == "3 × 10 · 16 kg · descanso 60 s")
+        #expect(ExerciseDetailText.headerSentence(.trainer(plain, day: nil)) == "3 × 10 · 16 kg, descanso 60 s.")
     }
 
     @Test func row_dose_has_no_per_side_suffix() {

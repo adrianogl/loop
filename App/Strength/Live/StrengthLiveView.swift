@@ -14,21 +14,25 @@ struct StrengthLiveView: View {
         let card = LiveStrengthLive.card(session: snapshot.session, status: snapshot.status)
         let model = StrengthLiveModel.shared
         VStack(alignment: .leading, spacing: C.cardSpacing) {
-            header
-            StrengthLiveStats(startedAt: snapshot.startedAt, card: card)
+            header(connected: model.watchConnected)
             if let now = screen.now {
-                DSSectionTitle(T.now).padding(.top, 4)
+                DSAnswerHeadline(primary: T.nowHeadline(card: card, now: now), secondary: T.nowTarget(now))
                 StrengthLiveNowCard(now: now, card: card, connected: model.watchConnected, onEdit: { editing = $0 })
             }
+            if !model.watchConnected {
+                Text(T.warningMark + T.disconnected).font(.footnote).foregroundStyle(BrandColors.attentionText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            StrengthLiveStatsRow(startedAt: snapshot.startedAt, card: card)
             let upcoming = screen.items.filter { $0.state == .pending }
             let later = screen.items.filter { $0.state == .skipped }
             let finished = screen.items.filter { $0.state == .done || $0.state == .leftOut }
             if !upcoming.isEmpty {
-                DSSectionTitle(T.upcoming).padding(.top, 4)
+                DSSectionTitle(T.upcomingCount(done: finished.count, total: screen.items.count + (screen.now == nil ? 0 : 1))).padding(.top, DSSpacing.s2)
                 StrengthLiveList(items: upcoming, connected: model.watchConnected, onEdit: { editing = $0 })
             }
             if !later.isEmpty {
-                DSCardLabel(T.later).padding(.top, 4)
+                DSSectionTitle(T.later).padding(.top, DSSpacing.s2)
                 StrengthLiveList(items: later, connected: model.watchConnected, onEdit: { editing = $0 })
             }
             if !finished.isEmpty {
@@ -36,22 +40,19 @@ struct StrengthLiveView: View {
                     withAnimation(.snappy) { showsDone.toggle() }
                 } label: {
                     HStack {
-                        DSCardLabel(T.doneSection(finished.count, total: screen.items.count + (screen.now == nil ? 0 : 1)))
+                        Text(T.doneSection(finished.count, total: screen.items.count + (screen.now == nil ? 0 : 1)))
+                            .font(.subheadline).foregroundStyle(BrandColors.text)
                         Spacer()
-                        Image(systemName: showsDone ? "chevron.up" : "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(BrandColors.dim)
+                        CardDisclosure(expanded: showsDone)
                     }
+                    .frame(minHeight: C.stepperSize)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 4)
+                .padding(.top, DSSpacing.s2)
                 if showsDone {
                     StrengthLiveList(items: finished, connected: model.watchConnected, onEdit: nil)
                 }
-            }
-            if !model.watchConnected {
-                Text(T.disconnected).font(.caption).foregroundStyle(BrandColors.dim)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 12).padding(.vertical, 9)
-                    .overlay(RoundedRectangle(cornerRadius: DSRadius.medium).strokeBorder(BrandColors.line, style: StrokeStyle(lineWidth: 1, dash: [4])))
             }
         }
         .sheet(item: $editing) { exercise in
@@ -69,24 +70,39 @@ struct StrengthLiveView: View {
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(T.header(snapshot.startedAt)).font(.footnote).foregroundStyle(BrandColors.dim)
-            HStack(alignment: .firstTextBaseline) {
-                Text(snapshot.session.plan.title).font(.system(size: C.titleSize, weight: .heavy)).foregroundStyle(BrandColors.text)
-                Spacer()
-                DSChip(text: T.onWatch, tone: .strength)
-            }
+    private func header(connected: Bool) -> some View {
+        HStack(spacing: DSSpacing.s2) {
+            Text(T.startedAt(snapshot.startedAt)).font(.footnote).foregroundStyle(BrandColors.dim)
+            DSChip(text: connected ? T.liveOnWatch : T.watchAway)
+            Spacer(minLength: 0)
         }
     }
 }
 
-struct StrengthLiveStats: View {
+struct StrengthLiveStatsRow: View {
     let startedAt: Date
     let card: LiveStrengthCard
 
     var body: some View {
-        StrengthLiveStatsContent(startedAt: startedAt, card: card).brandCard()
+        HStack(alignment: .top, spacing: DSSpacing.s3) {
+            stat(T.time.lowercased()) { Text(startedAt, style: .timer) }
+            stat(T.heartRate) { Text(card.heartRate.map(String.init) ?? T.none) }
+            stat(T.sets.lowercased()) {
+                Text("\(card.setsDone)") + Text(" /\(card.setsTotal)").font(.subheadline).foregroundStyle(BrandColors.dim)
+            }
+        }
+        .padding(.vertical, DSSpacing.s3)
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+    }
+
+    private func stat(_ label: String, @ViewBuilder value: () -> Text) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(label).font(.caption).foregroundStyle(BrandColors.dim)
+            value().font(BrandFonts.number(C.statSize)).foregroundStyle(BrandColors.text)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -132,27 +148,22 @@ struct StrengthLiveNowCard: View {
                     roundHeader(round)
                 } else {
                     Button { onEdit(now.exercise) } label: {
-                        HStack(alignment: .top, spacing: 10) {
-                            Text(now.marker).font(.footnote.bold()).foregroundStyle(BrandColors.accent).frame(width: C.markerWidth, alignment: .leading)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(now.exercise.name).font(.headline).foregroundStyle(BrandColors.text)
-                                Text(T.nowSetLine(card: card, now: now)).font(.caption).foregroundStyle(BrandColors.dim)
-                            }
+                        HStack(spacing: DSSpacing.s2) {
+                            Text(T.nowSetLine(card: card, now: now)).font(.footnote).foregroundStyle(BrandColors.dim)
                             Spacer(minLength: 0)
                             Image(systemName: C.editSymbol).font(.footnote).foregroundStyle(BrandColors.dim)
                         }
+                        .frame(minHeight: C.stepperSize)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(T.editWeight(now.exercise.name))
                 }
                 restBox
             }
-            .brandCard()
-            DSSectionTitle(now.round == nil ? T.setsSection : T.roundsSection).padding(.top, 4)
             Group {
                 if let round = now.round { roundTable(round) } else { table }
             }
-            .brandCard()
             skipButton
         }
         .sheet(isPresented: $confirmsSkip) {
@@ -174,13 +185,14 @@ struct StrengthLiveNowCard: View {
             if setsDone > 0 { confirmsSkip = true } else { StrengthLiveModel.shared.request(.skip, exerciseId: now.exercise.id) }
         } label: {
             HStack(spacing: 8) {
-                if sending { ProgressView().tint(BrandColors.attention) }
+                if sending { ProgressView() }
                 Text(sending ? T.sending : T.skipAction).font(.subheadline.weight(.semibold))
             }
             .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(BrandColors.attentionText)
+        .foregroundStyle(BrandColors.text)
+        .overlay(RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous).stroke(BrandColors.line, lineWidth: 1))
         .disabled(!connected || StrengthLiveModel.shared.pendingCommand != nil)
         .opacity(connected ? 1 : C.pendingOpacity)
     }
@@ -192,7 +204,7 @@ struct StrengthLiveNowCard: View {
     private func roundHeader(_ round: LiveStrengthRound) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
-                Text(round.letter).font(.footnote.bold()).foregroundStyle(BrandColors.strength).frame(width: C.markerWidth, alignment: .leading)
+                Text(round.letter).font(.footnote.bold()).foregroundStyle(BrandColors.dim).frame(width: C.markerWidth, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T.roundTitle(round.letter, number: round.number, rounds: now.rounds)).font(.headline).foregroundStyle(BrandColors.text)
                     Text(T.roundSubtitle(round.markers, rest: now.restSeconds)).font(.caption).foregroundStyle(BrandColors.dim)
@@ -201,7 +213,7 @@ struct StrengthLiveNowCard: View {
             ForEach(Array(zip(round.markers, round.exercises)), id: \.1.id) { marker, exercise in
                 Button { onEdit(exercise) } label: {
                     HStack(alignment: .top, spacing: 10) {
-                        Text(marker).font(.footnote.bold()).foregroundStyle(BrandColors.accent).frame(width: C.markerWidth, alignment: .leading)
+                        Text(marker).font(.footnote.bold()).foregroundStyle(BrandColors.dim).frame(width: C.markerWidth, alignment: .leading)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(exercise.name).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
                             Text(T.roundExerciseLine(exercise)).font(.caption).foregroundStyle(BrandColors.dim)
@@ -223,24 +235,24 @@ struct StrengthLiveNowCard: View {
             ForEach(round.rows) { row in
                 switch row.state {
                 case .done:
-                    roundRow(Text(C.check + " \(row.number)").foregroundStyle(BrandColors.strength), cells: row.cells.map { Text($0).foregroundStyle(BrandColors.text) }, last: Text(row.last ?? T.none).foregroundStyle(BrandColors.dim))
+                    roundRow(Text(C.check + " \(row.number)").foregroundStyle(BrandColors.dim), cells: row.cells.map { Text($0).foregroundStyle(BrandColors.text) }, last: Text(row.last ?? T.none).foregroundStyle(BrandColors.dim))
                         .padding(.vertical, C.rowPadding)
                         .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
                 case .next:
-                    roundRow(Text("\(row.number)"), cells: row.cells.map { Text($0) }, last: Text(row.last ?? T.none).foregroundStyle(BrandColors.dim))
-                        .foregroundStyle(BrandColors.accent)
-                        .padding(.vertical, C.rowPadding - 1)
-                        .padding(.horizontal, 8)
-                        .overlay(RoundedRectangle(cornerRadius: DSRadius.medium).stroke(BrandColors.accent, lineWidth: 1))
-                        .padding(.horizontal, -8)
+                    roundRow(Text("\(row.number)"), cells: row.cells.enumerated().map { index, cell in index == 0 ? Text(T.nowMark).foregroundStyle(BrandColors.accent) : Text(cell) }, last: Text(row.last ?? T.none).foregroundStyle(BrandColors.dim))
+                        .foregroundStyle(BrandColors.text)
+                        .padding(.vertical, C.rowPadding)
+                        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
                 case .pending:
                     roundRow(Text("\(row.number)"), cells: row.cells.map { Text($0) }, last: Text(row.last ?? T.none))
-                        .foregroundStyle(BrandColors.dim.opacity(C.pendingOpacity))
+                        .foregroundStyle(BrandColors.dim)
                         .padding(.vertical, C.rowPadding)
+                        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
                 }
             }
         }
     }
+
 
     private func roundRow(_ number: Text, cells: [Text], last: Text, header: Bool = false) -> some View {
         let value: Font = header ? .caption2 : .system(size: C.planSize, weight: .bold, design: .rounded).monospacedDigit()
@@ -270,7 +282,7 @@ struct StrengthLiveNowCard: View {
         switch setRow.state {
         case .done:
             row(
-                number: Text(C.check + " \(setRow.number)").foregroundStyle(BrandColors.strength),
+                number: Text(C.check + " \(setRow.number)").foregroundStyle(BrandColors.dim),
                 done: doneText(setRow).font(.system(size: C.doneSize, weight: .heavy, design: .rounded).monospacedDigit()),
                 plan: Text(setRow.plan).foregroundStyle(BrandColors.dim),
                 last: last.foregroundStyle(BrandColors.dim)
@@ -279,19 +291,18 @@ struct StrengthLiveNowCard: View {
             .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
         case .next:
             row(
-                number: Text("\(setRow.number)").foregroundStyle(BrandColors.accent),
-                done: Text(T.next).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.accent),
-                plan: Text(setRow.plan).foregroundStyle(BrandColors.accent),
+                number: Text("\(setRow.number)").foregroundStyle(BrandColors.text),
+                done: Text(T.nowMark).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.accent),
+                plan: Text(setRow.plan).foregroundStyle(BrandColors.text),
                 last: last.foregroundStyle(BrandColors.dim)
             )
-            .padding(.vertical, C.rowPadding - 1)
-            .padding(.horizontal, 8)
-            .overlay(RoundedRectangle(cornerRadius: DSRadius.medium).stroke(BrandColors.accent, lineWidth: 1))
-            .padding(.horizontal, -8)
+            .padding(.vertical, C.rowPadding)
+            .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
         case .pending:
             row(number: Text("\(setRow.number)"), done: Text(T.none), plan: Text(setRow.plan), last: last)
-                .foregroundStyle(BrandColors.dim.opacity(C.pendingOpacity))
+                .foregroundStyle(BrandColors.dim)
                 .padding(.vertical, C.rowPadding)
+                .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
         }
     }
 
@@ -325,19 +336,12 @@ struct StrengthLiveSkipSheet: View {
     let onCancel: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(name).font(.headline).foregroundStyle(BrandColors.text)
-            Text(T.skipConfirmation(done: done, rounds: rounds)).font(.footnote).foregroundStyle(BrandColors.dim).padding(.bottom, 8)
-            Button(action: onSkip) {
-                Text(T.skipAction).font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading).padding(.horizontal, 14)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(BrandColors.attentionText)
-            .background(BrandColors.attention.opacity(C.restBoxOpacity), in: .rect(cornerRadius: DSRadius.control))
-            Text(T.skipExplanation(remaining: max(rounds - done, 0))).font(.caption).foregroundStyle(BrandColors.dim).padding(.horizontal, 4)
-            Button(T.cancel, action: onCancel)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .foregroundStyle(BrandColors.dim)
+        VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            DSAnswerHeadline(primary: T.skipQuestion(name), secondary: T.skipLater, size: C.sheetHeadlineSize)
+            Text(T.skipConfirmation(done: done, rounds: rounds) + ". " + T.skipExplanation(remaining: max(rounds - done, 0)))
+                .font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+            Button(T.skipAction, action: onSkip).buttonStyle(.ds(.secondary))
+            Button(T.cancel, action: onCancel).buttonStyle(.ds(.text))
         }
         .padding(.horizontal, DSSpacing.s5)
         .padding(.top, DSSpacing.s6)
@@ -373,7 +377,7 @@ struct StrengthLiveList: View {
                 .padding(.vertical, 10)
                 .background {
                     if group.contains(where: { StrengthLiveModel.shared.highlighted == $0.exercise.id }) {
-                        RoundedRectangle(cornerRadius: DSRadius.medium).fill(BrandColors.strength.opacity(C.highlightOpacity)).padding(.horizontal, -8)
+                        RoundedRectangle(cornerRadius: DSRadius.medium).fill(BrandColors.track).padding(.horizontal, -8)
                     }
                 }
                 .overlay(alignment: .bottom) {
@@ -381,7 +385,7 @@ struct StrengthLiveList: View {
                 }
             }
         }
-        .brandCard()
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
     }
 
     private func row(_ item: LiveStrengthItem) -> some View {
@@ -406,14 +410,14 @@ struct StrengthLiveList: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(T.supersetHeader(letter, rounds: first.rounds, rest: first.restSeconds))
-                    .font(.caption.weight(.bold)).foregroundStyle(state == .skipped ? BrandColors.attentionText : BrandColors.strength)
+                    .font(.caption.weight(.bold)).foregroundStyle(state == .skipped ? BrandColors.attentionText : BrandColors.dim)
                 Spacer(minLength: 8)
                 trailing(first, progress: "\(done)/\(first.rounds)")
             }
             ForEach(items) { item in
                 HStack(spacing: 10) {
                     Text(item.marker).font(.footnote.bold())
-                        .foregroundStyle(state == .done ? BrandColors.strength : state == .leftOut ? BrandColors.dim : BrandColors.accent)
+                        .foregroundStyle(BrandColors.dim)
                         .frame(width: C.markerWidth, alignment: .leading)
                     editable(item) {
                         VStack(alignment: .leading, spacing: 0) {
@@ -452,7 +456,7 @@ struct StrengthLiveList: View {
             DSChip(text: T.leftOut, tone: .neutral)
         } else {
             Text(progress).font(.footnote.monospacedDigit().bold())
-                .foregroundStyle(item.state == .done ? BrandColors.strength : BrandColors.dim)
+                .foregroundStyle(BrandColors.dim)
         }
     }
 
@@ -464,17 +468,8 @@ struct StrengthLiveList: View {
         }
     }
 
-    private func markerColor(_ item: LiveStrengthItem) -> Color {
-        switch item.state {
-        case .done: BrandColors.strength
-        case .skipped: BrandColors.attention
-        case .leftOut: BrandColors.dim
-        case .pending: BrandColors.accent
-        }
-    }
-
     private func markerTextColor(_ item: LiveStrengthItem) -> Color {
-        item.state == .skipped ? BrandColors.attentionText : markerColor(item)
+        item.state == .skipped ? BrandColors.attentionText : BrandColors.dim
     }
 }
 
@@ -487,7 +482,7 @@ struct StrengthLiveToast: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .background(BrandColors.card, in: Capsule())
-                .overlay(Capsule().stroke(BrandColors.strength, lineWidth: 1))
+                .overlay(Capsule().stroke(BrandColors.line, lineWidth: 1))
                 .padding(.horizontal, DSSpacing.s5)
                 .padding(.bottom, C.toastBottom)
                 .transition(.move(edge: .bottom).combined(with: .opacity))

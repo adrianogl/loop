@@ -31,7 +31,6 @@ enum ExerciseDetailText {
     static let saveFailed = "Não salvou. Tente de novo."
     static let noAlternatives = "Sem outras imagens deste movimento aqui."
     static let mfitLabel = "MFIT · obs. da série, só leitura"
-    static let suggestedPill = "sugerida"
     static let perHand = "por mão"
     static let publicDomain = "free-exercise-db · domínio público"
     static let wger = "wger"
@@ -49,8 +48,23 @@ enum ExerciseDetailText {
     static let firstTimeStepFormat = "menos %d%% por ser a primeira vez = %@ kg, arredondado para baixo"
     static let stepSeparator = " → "
 
-    static func header(_ input: ExerciseDetailInput) -> String {
-        [input.dose, input.suggestedLoad == nil ? input.load : nil, input.rest].compactMap { $0 }.joined(separator: " · ")
+    static let questionYes = "✓ Sim"
+    static let linkSeparator = "·"
+    static let questionNo = "✕ Não"
+
+    static func suggestedCaption(perHand: Bool) -> String {
+        perHand ? "carga sugerida · " + ExerciseDetailText.perHand : "carga sugerida"
+    }
+
+    static func loadChange(_ suggestion: SuggestedLoad) -> String? {
+        let delta = suggestion.weight - suggestion.baseWeight
+        guard delta != 0 else { return nil }
+        return (delta > 0 ? "▲ " : "▼ ") + TrainerStrengthText.kilograms(abs(delta))
+    }
+
+    static func headerSentence(_ input: ExerciseDetailInput) -> String {
+        let parts = [input.dose, input.suggestedLoad == nil ? input.load : nil].compactMap { $0 }.joined(separator: " · ")
+        return [parts.isEmpty ? nil : parts, input.rest].compactMap { $0 }.joined(separator: ", ") + "."
     }
 
     static func noneMatchedTitle(searchedWger: Bool) -> String {

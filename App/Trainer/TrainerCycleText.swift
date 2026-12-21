@@ -4,9 +4,7 @@ import WorkoutAnalysis
 
 enum TrainerCycleText {
     static let bannerTitle = "Ciclo concluído."
-    static let openAnalysis = "Ver análise do ciclo"
     static let analysisTitle = "Análise do ciclo"
-    static let resultTitle = "Resultado do ciclo"
     static let nextTitle = "Próximo ciclo"
     static let raceTitle = "Prova"
     static let volumeTitle = "Volume"
@@ -24,9 +22,6 @@ enum TrainerCycleText {
     static let ruleSubtitle = "Volume cumprido, prontidão e forma"
     static let unavailable = "A análise deste ciclo não está mais disponível."
     static let noReadiness = "Sem dados de prontidão neste ciclo"
-    static let chartDone = "feito"
-    static let chartPlanned = "previsto"
-    static let chartBelow = "abaixo de 80%"
     static let keyLong = "Longões"
     static let keyThreshold = "Limiar"
     static let keyVo2 = "VO2 máx"
@@ -125,6 +120,37 @@ enum TrainerCycleText {
         }
         if let seconds = summary.resultSeconds { line += " · \(WorkoutFormat.clock(seconds))" }
         return line
+    }
+
+    static let warnedMark = "! "
+    static let sameForm = "= sem mudança"
+    static let belowSuffix = " abaixo de 80% do previsto"
+
+    static func volumeHeading(_ review: TrainerCycleReview) -> String {
+        volumeTitle + " · " + volumeDone(review)
+    }
+
+    static func belowLine(_ weeks: [Int]) -> String {
+        let list = weeks.map { "S\($0)" }.joined(separator: ", ")
+        return warnedMark + list + belowSuffix
+    }
+
+    static func keyLongWithLongest(_ meters: Double) -> String {
+        "\(keyLong) · maior \(km(meters)) km"
+    }
+
+    static func formLine(_ change: TrainerCycleChange) -> String {
+        "\(distanceName(change.meters)) \(WorkoutFormat.clock(change.first)) → \(WorkoutFormat.clock(change.last))"
+    }
+
+    static func formDelta(_ change: TrainerCycleChange) -> String {
+        let delta = change.last - change.first
+        if delta.rounded() == 0 { return sameForm }
+        return "\(delta < 0 ? "▲" : "▼") \(deltaClock(abs(delta)))"
+    }
+
+    private static func deltaClock(_ seconds: Double) -> String {
+        seconds < 60 ? "\(Int(seconds.rounded())) s" : WorkoutFormat.clock(seconds)
     }
 
     static func count(_ count: TrainerCycleCount) -> String {

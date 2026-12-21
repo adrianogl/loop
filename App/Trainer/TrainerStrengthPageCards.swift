@@ -3,13 +3,14 @@ import SwiftUI
 struct TrainerStrengthWeekCard: View {
     let rows: [TrainerStrengthWeekRow]
 
+    private typealias T = TrainerStrengthPageText
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        DSLaneGroup(title: T.weekTitle(rows), first: true) {
             if rows.isEmpty {
-                Text(TrainerStrengthText.weekEmpty).font(.footnote).foregroundStyle(BrandColors.dim)
+                DSLane(title: TrainerStrengthText.weekEmpty, dimmed: true)
             }
-            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                if index > 0 { Divider().overlay(BrandColors.line) }
+            ForEach(rows) { row in
                 if let route = row.route {
                     NavigationLink(value: route) { line(row, linked: true) }
                         .buttonStyle(.cardLink)
@@ -18,26 +19,29 @@ struct TrainerStrengthWeekCard: View {
                 }
             }
         }
-        .brandCard()
     }
 
     private func line(_ row: TrainerStrengthWeekRow, linked: Bool) -> some View {
         HStack(spacing: DSSpacing.s2) {
             Text(row.weekday)
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(BrandColors.text)
+                .font(.subheadline.weight(row.isToday ? .semibold : .regular))
+                .foregroundStyle(row.isToday ? BrandColors.accent : BrandColors.dim)
                 .frame(width: TrainerConstants.dayDateWidth, alignment: .leading)
-            Text(row.title)
-                .font(.subheadline)
-                .foregroundStyle(BrandColors.text)
-                .lineLimit(1)
-            Spacer(minLength: DSSpacing.s2)
+            Text(row.title).font(.subheadline).foregroundStyle(BrandColors.text).lineLimit(1)
             DSChip(text: row.origin)
+            Spacer(minLength: DSSpacing.s2)
+            if let status = T.status(row) {
+                Text(status)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(row.isToday && !row.isDone ? BrandColors.accent : BrandColors.text)
+            }
             if linked { CardLinkChevron() }
         }
-        .padding(.vertical, DSSpacing.s1)
+        .padding(.horizontal, DSLaneConstants.horizontalPadding)
         .frame(minHeight: TrainerStrengthConstants.weekRowHeight)
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -83,9 +87,8 @@ struct TrainerStrengthSourcesCard: View {
     var onPlan: (() -> Void)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        DSLaneGroup(title: TrainerStrengthPageText.sourcesTitle) {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                if index > 0 { Divider().overlay(BrandColors.line) }
                 if index == 0, let onPlan {
                     Button(action: onPlan) { line(row, linked: true) }
                         .buttonStyle(.cardLink)
@@ -94,23 +97,9 @@ struct TrainerStrengthSourcesCard: View {
                 }
             }
         }
-        .brandCard()
     }
 
     private func line(_ row: TrainerStrengthSourceRow, linked: Bool) -> some View {
-        HStack(spacing: DSSpacing.s2) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.title).font(.subheadline).foregroundStyle(BrandColors.text)
-                if let detail = row.detail {
-                    Text(detail).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Spacer(minLength: DSSpacing.s2)
-            Text(row.value).font(.footnote).foregroundStyle(BrandColors.dim).lineLimit(1).layoutPriority(1)
-            if linked { CardLinkChevron() }
-        }
-        .padding(.vertical, DSSpacing.s1)
-        .frame(minHeight: TrainerStrengthConstants.weekRowHeight)
-        .contentShape(Rectangle())
+        DSLane(title: row.title, detail: row.detail, value: row.value, color: BrandColors.dim, style: .text, showsChevron: linked)
     }
 }

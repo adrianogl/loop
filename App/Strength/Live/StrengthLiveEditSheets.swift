@@ -15,29 +15,29 @@ struct StrengthLiveWeightSheet: View {
     @State private var nextOnly = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(exercise.name).font(.headline).foregroundStyle(BrandColors.text)
-                Text(T.setsLeft(setsLeft, last: exercise.last.compactMap(\.weight).last)).font(.caption).foregroundStyle(BrandColors.dim)
-            }
-            Toggle(T.bodyweightToggle, isOn: $bodyweight).tint(BrandColors.accentFill)
+        VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            DSAnswerHeadline(primary: exercise.name, secondary: T.setsLeftSentence(setsLeft, last: exercise.last.compactMap(\.weight).last), size: C.sheetHeadlineSize)
             StrengthLiveStepper(value: bodyweight ? nil : weight, unit: bodyweight ? T.noLoad : T.kilogramUnit, format: T.kilograms) { delta in
                 weight = max(weight + delta * C.weightStep, 0)
             }
             .disabled(bodyweight)
-            .opacity(bodyweight ? C.pendingOpacity : 1)
-            Picker("", selection: $nextOnly) {
-                Text(T.remainingScope).tag(false)
-                Text(T.nextScope).tag(true)
+            DSLaneGroup {
+                DSLane(title: T.bodyweightToggle, detail: bodyweight ? T.bodyweightNote : nil) {
+                    Toggle(T.bodyweightToggle, isOn: $bodyweight).labelsHidden().tint(BrandColors.text).fixedSize()
+                }
+                DSLane(title: T.appliesTo) {
+                    DSSegmentBar(options: C.scopeOptions, selection: $nextOnly, neutral: true).fixedSize()
+                }
             }
-            .pickerStyle(.segmented)
-            if bodyweight { Text(T.bodyweightNote).font(.caption).foregroundStyle(BrandColors.dim) }
             Button { onSend(bodyweight ? nil : weight, bodyweight, nextOnly) } label: {
                 Text(T.sendToWatch)
             }
             .buttonStyle(.ds(.primary))
             .disabled(!connected)
-            if !connected { Text(T.disconnected).font(.caption).foregroundStyle(BrandColors.dim) }
+            if !connected {
+                Text(T.warningMark + T.disconnectedSingle).font(.footnote).foregroundStyle(BrandColors.attentionText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.horizontal, DSSpacing.s5)
         .padding(.top, DSSpacing.s6)
@@ -57,23 +57,19 @@ struct StrengthLiveCorrectSheet: View {
     @State private var weight: Double = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T.correctionTitle(exercise.name, set: index + 1)).font(.headline).foregroundStyle(BrandColors.text)
-                Text(T.doneColumn + " " + LiveStrengthLive.setText(sets[index], bodyweight: exercise.bodyweight)).font(.caption).foregroundStyle(BrandColors.dim)
-            }
+        VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            DSAnswerHeadline(primary: exercise.name, secondary: T.correctionLine(set: index + 1, done: LiveStrengthLive.setText(sets[index], bodyweight: exercise.bodyweight)), size: C.sheetHeadlineSize)
             if sets.count > 1 {
-                Picker("", selection: $index) {
-                    ForEach(sets.indices, id: \.self) { Text("\($0 + 1)").tag($0) }
+                DSSegmentBar(options: sets.indices.map { DSSegmentOption(value: $0, title: "\($0 + 1)") }, selection: $index, neutral: true)
+            }
+            HStack(spacing: DSSpacing.s3) {
+                StrengthLiveStepper(value: Double(reps), unit: T.repsUnit, format: { String(Int($0)) }, compact: true) { delta in
+                    reps = max(reps + Int(delta), 0)
                 }
-                .pickerStyle(.segmented)
-            }
-            StrengthLiveStepper(value: Double(reps), unit: T.repsUnit, format: { String(Int($0)) }) { delta in
-                reps = max(reps + Int(delta), 0)
-            }
-            if !exercise.bodyweight {
-                StrengthLiveStepper(value: weight, unit: T.kilogramUnit, format: T.kilograms) { delta in
-                    weight = max(weight + delta * C.weightStep, 0)
+                if !exercise.bodyweight {
+                    StrengthLiveStepper(value: weight, unit: T.kilogramUnit, format: T.kilograms, compact: true) { delta in
+                        weight = max(weight + delta * C.weightStep, 0)
+                    }
                 }
             }
             Button { onSave(index, reps, exercise.bodyweight ? nil : weight) } label: {
@@ -98,29 +94,40 @@ struct StrengthLiveStepper: View {
     let value: Double?
     let unit: String
     let format: (Double) -> String
+    var compact = false
     let onStep: (Double) -> Void
 
     var body: some View {
-        HStack {
-            button("minus", delta: -1)
-            Spacer()
-            VStack(spacing: 0) {
-                Text(value.map(format) ?? T.bodyweightShort).font(.system(size: 34, weight: .heavy, design: .rounded).monospacedDigit()).foregroundStyle(BrandColors.text)
-                Text(unit).font(.caption).foregroundStyle(BrandColors.dim)
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
+            if compact { Text(unit).font(.caption).foregroundStyle(BrandColors.dim) }
+            HStack {
+                button(C.minusSymbol, delta: -1)
+                Spacer(minLength: DSSpacing.s1)
+                HStack(alignment: .lastTextBaseline, spacing: DSSpacing.s1) {
+                    Text(value.map(format) ?? T.noLoad)
+                        .font(BrandFonts.number(value == nil ? C.stepperUnitSize : compact ? C.compactValueSize : C.stepperValueSize))
+                        .foregroundStyle(BrandColors.text)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    if !compact, value != nil { Text(unit).font(.subheadline).foregroundStyle(BrandColors.dim) }
+                }
+                Spacer(minLength: DSSpacing.s1)
+                button(C.plusSymbol, delta: 1)
             }
-            Spacer()
-            button("plus", delta: 1)
         }
-        .padding(8)
-        .background(BrandColors.card, in: .rect(cornerRadius: DSRadius.medium))
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(value.map(format).map { $0 + " " + unit } ?? T.noLoad)
+        .accessibilityAdjustableAction { direction in
+            onStep(direction == .increment ? 1 : -1)
+        }
     }
 
     private func button(_ symbol: String, delta: Double) -> some View {
         Button { onStep(delta) } label: {
             Image(systemName: symbol).font(.title3.weight(.semibold)).frame(width: C.stepperSize, height: C.stepperSize)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .foregroundStyle(BrandColors.text)
-        .background(BrandColors.line, in: .rect(cornerRadius: DSRadius.small))
+        .overlay(RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous).stroke(BrandColors.line, lineWidth: 1))
     }
 }

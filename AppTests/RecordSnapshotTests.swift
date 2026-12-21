@@ -94,9 +94,9 @@ import WorkoutAnalysis
         #expect(Self.fiveHit.count == 1)
         #expect(Self.steps.count == 4)
         try Self.render("record-list", VStack(spacing: 12) {
-            WorkoutRow(row: Self.row(records: Self.fiveHit, goals: 0))
-            WorkoutRow(row: Self.row(records: Self.hits, goals: 2))
-            WorkoutRow(row: Self.row(records: [], goals: 1))
+            WorkoutLane(row: Self.row(records: Self.fiveHit, goals: 0))
+            WorkoutLane(row: Self.row(records: Self.hits, goals: 2))
+            WorkoutLane(row: Self.row(records: [], goals: 1))
         })
         try Self.render("record-detail-single", WorkoutRecordsCard(hits: Self.fiveHit, steps: Self.steps, activityId: 4))
         try Self.render("record-detail-multi", WorkoutRecordsCard(hits: Self.hits, steps: Self.steps, activityId: 4))

@@ -32,47 +32,51 @@ struct TrainerSendSheet: View {
         let pending = items.filter { !excluded.contains($0.key) && TrainerSendBuilder.status($0, records: records) != .current }
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: TrainerSendConstants.rowSpacing) {
-                    Picker(TrainerSendText.title, selection: $filter) {
-                        ForEach(TrainerSendFilter.allCases) { Text(TrainerSendText.filterName($0)).tag($0) }
+                VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                    let statuses = items.filter { !excluded.contains($0.key) }.map { TrainerSendBuilder.status($0, records: records) }
+                    let last = TrainerSendWindow.shownLast(weekStart: weekStart, days: items.map(\.day))
+                    HStack(alignment: .lastTextBaseline) {
+                        Text("\(pending.count)").font(BrandFonts.number(TrainerSendConstants.countSize)).foregroundStyle(BrandColors.text)
+                        Spacer(minLength: DSSpacing.s2)
+                        VStack(alignment: .trailing, spacing: DSSpacing.s1) {
+                            Text(TrainerSendText.countCaption(pending.count))
+                            Text(WeeklyPublishText.cardRange(app.trainer.currentDay, last))
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(BrandColors.dim)
                     }
-                    .pickerStyle(.segmented)
+                    .accessibilityElement(children: .combine)
+                    DSAnswerHeadline(
+                        primary: TrainerSendText.headline(
+                            new: statuses.filter { $0 == .new }.count, changed: statuses.filter { $0 == .changed }.count, removed: stale.count,
+                            apple: isApple
+                        ),
+                        secondary: message
+                    )
+                    DSSegmentBar(options: TrainerSendConstants.filterOptions, selection: $filter)
                     if filter != .strength, !effective.runFromTrainer {
                         Text(TrainerSendText.runFromAdvisory).font(.footnote).foregroundStyle(BrandColors.dim)
                     }
-                    section(TrainerSendText.windowLabel(first: app.trainer.currentDay, last: TrainerSendWindow.shownLast(weekStart: weekStart, days: items.map(\.day))))
-                    VStack(alignment: .leading, spacing: 0) {
-                        if items.isEmpty {
-                            Text(TrainerSendText.empty).font(.footnote).foregroundStyle(BrandColors.dim).padding(.vertical, 8)
-                        }
-                        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                            if index > 0 { Divider().overlay(BrandColors.line) }
+                    DSLaneGroup {
+                        ForEach(items) { item in
                             row(item, status: TrainerSendBuilder.status(item, records: records))
                         }
                     }
-                    .brandCard()
-                    if !stale.isEmpty {
-                        Text(TrainerSendText.removed(stale.count)).font(.footnote).foregroundStyle(BrandColors.attentionText)
+                    if items.isEmpty {
+                        Text(TrainerSendText.empty).font(.footnote).foregroundStyle(BrandColors.dim)
                     }
-                    Text(isApple ? TrainerSendText.appleOnlyApp : !StrengthPlanEndNotifier.runsOnPhone ? TrainerSendText.phoneOnly : app.garminAccount.client == nil ? TrainerSendText.needsLogin : TrainerSendText.onlyApp)
-                        .font(.caption).foregroundStyle(BrandColors.dim)
+                    if !stale.isEmpty {
+                        Text(TrainerSendText.warningMark + TrainerSendText.removed(stale.count)).font(.footnote).foregroundStyle(BrandColors.attentionText)
+                    }
                     Button(buttonTitle(pending.count + stale.count)) {
                         send(pending, stale: stale)
                     }
                     .buttonStyle(.ds(.primary))
                     .disabled(sending || app.trainer.isSendingToGarmin || (!isApple && (app.garminAccount.client == nil || !StrengthPlanEndNotifier.runsOnPhone)) || pending.count + stale.count == 0)
-                    if let message {
-                        Text(message).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.accent)
-                    }
+                    Text(isApple ? TrainerSendText.appleOnlyApp : !StrengthPlanEndNotifier.runsOnPhone ? TrainerSendText.phoneOnly : app.garminAccount.client == nil ? TrainerSendText.needsLogin : TrainerSendText.onlyApp)
+                        .font(.caption).foregroundStyle(BrandColors.dim)
                     if app.watchKind != .appleWatch {
-                        section(TrainerSendText.runSection)
-                        runCard
-                        if program != nil {
-                            section(TrainerSendText.mfitSection)
-                            mfitCard(count: items.filter(\.isMFIT).count)
-                        }
-                        section(TrainerSendText.autoLabel)
-                        autoCard
+                        watchSettings(hasProgram: program != nil, mfitCount: items.filter(\.isMFIT).count)
                     }
                 }
                 .id(revision)
@@ -96,83 +100,71 @@ struct TrainerSendSheet: View {
 
     private func row(_ item: TrainerSendItem, status: TrainerSendStatus) -> some View {
         let included = !excluded.contains(item.key)
-        let color = item.isMFIT ? BrandColors.fitness : item.kind == .strength ? BrandColors.strength : BrandColors.accentFill
+        let statusText = !included ? TrainerSendText.excludedStatus
+            : status == .current ? TrainerSendText.currentMark + (app.watchKind == .appleWatch ? TrainerSendText.appleStatusCurrent : TrainerSendText.statusCurrent)
+            : TrainerSendText.status(status)
         return Button {
             if included { excluded.insert(item.key) } else { excluded.remove(item.key) }
         } label: {
-            HStack(spacing: 10) {
-                Image(systemName: included ? "checkmark.square.fill" : "square")
-                    .foregroundStyle(included ? color : BrandColors.dim)
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 6) {
-                        Text("\(TrainerText.weekdayName(item.day.isoWeekday - 1)) · \(item.title)")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                        if item.isMFIT { DSChip(text: TrainerSendText.mfitChip, tone: .fitness) }
+            DSLane(title: TrainerText.weekdayName(item.day.isoWeekday - 1) + " " + item.title, dimmed: !included) {
+                HStack(spacing: DSSpacing.s2) {
+                    if item.isMFIT { DSChip(text: TrainerSendText.mfitChip) }
+                    Text(statusText)
+                        .font(.caption.weight(status == .current || !included ? .regular : .bold))
+                        .foregroundStyle(status == .current || !included ? BrandColors.dim : BrandColors.text)
+                }
+            }
+        }
+        .buttonStyle(.cardLink)
+        .disabled(status == .current)
+        .accessibilityAddTraits(included && status != .current ? .isSelected : [])
+    }
+
+    private func watchSettings(hasProgram: Bool, mfitCount: Int) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSLaneGroup(title: TrainerSendText.settingsSection) {
+                DSLane(title: TrainerSendText.runLane) {
+                    Toggle(TrainerSendText.runToggle, isOn: Binding(get: { settings.runFromTrainer }, set: { value in
+                        settings.runFromTrainer = value
+                        store.save(settings)
+                        Task { await app.trainer.checkWatchPending() }
+                    }))
+                    .labelsHidden()
+                    .tint(BrandColors.text)
+                    .fixedSize()
+                }
+                if hasProgram {
+                    DSLane(title: TrainerSendText.mfitLane, detail: settings.sendsMFIT ? TrainerSendText.mfitCaption(count: mfitCount) : nil) {
+                        Toggle(TrainerSendText.mfitToggle, isOn: Binding(get: { settings.sendsMFIT }, set: { value in
+                            settings.includesMFIT = value
+                            store.save(settings)
+                            Task { await app.trainer.checkWatchPending() }
+                        }))
+                        .labelsHidden()
+                        .tint(BrandColors.text)
+                        .fixedSize()
                     }
                 }
-                Spacer(minLength: 6)
-                Text(status == .current && app.watchKind == .appleWatch ? TrainerSendText.appleStatusCurrent : TrainerSendText.status(status))
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(status == .current ? BrandColors.accent : status == .changed ? BrandColors.attentionText : BrandColors.fitness)
-            }
-            .padding(.vertical, 9)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(status == .current)
-    }
-
-    private func section(_ title: String) -> some View {
-        DSSectionTitle(title)
-            .padding(.top, DSSpacing.sectionTop - TrainerSendConstants.rowSpacing)
-            .padding(.bottom, DSSpacing.sectionBottom - TrainerSendConstants.rowSpacing)
-    }
-
-    private var runCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Toggle(TrainerSendText.runToggle, isOn: Binding(get: { settings.runFromTrainer }, set: { value in
-                settings.runFromTrainer = value
-                store.save(settings)
-                Task { await app.trainer.checkWatchPending() }
-            }))
-            .tint(BrandColors.accentFill)
-            Text(TrainerSendText.runIgnoresAdvisory).font(.caption).foregroundStyle(BrandColors.dim)
-        }
-        .brandCard()
-    }
-
-    private func mfitCard(count: Int) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Toggle(isOn: Binding(get: { settings.sendsMFIT }, set: { value in
-                settings.includesMFIT = value
-                store.save(settings)
-                Task { await app.trainer.checkWatchPending() }
-            })) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(TrainerSendText.mfitToggle)
-                    Text(settings.sendsMFIT ? TrainerSendText.mfitCaption(count: count) : TrainerSendText.mfitOffCaption)
-                        .font(.caption).foregroundStyle(BrandColors.dim)
+                Menu {
+                    Picker(TrainerSendText.autoLabel, selection: Binding(get: { settings.auto }, set: { value in
+                        settings.auto = value
+                        store.save(settings)
+                    })) {
+                        Text(TrainerSendText.autoName(nil)).tag(TrainerSendFilter?.none)
+                        ForEach(TrainerSendFilter.allCases) { Text(TrainerSendText.autoName($0)).tag(TrainerSendFilter?.some($0)) }
+                    }
+                } label: {
+                    DSLane(title: TrainerSendText.autoLabel, value: TrainerSendText.autoName(settings.auto).lowercased(), style: .text, showsChevron: true)
                 }
+                .buttonStyle(.plain)
             }
-            .tint(BrandColors.accentFill)
-            Text(TrainerSendText.mfitHint).font(.caption).foregroundStyle(BrandColors.dim)
-        }
-        .brandCard()
-    }
-
-    private var autoCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Picker(TrainerSendText.autoLabel, selection: Binding(get: { settings.auto }, set: { value in
-                settings.auto = value
-                store.save(settings)
-            })) {
-                Text(TrainerSendText.autoName(nil)).tag(TrainerSendFilter?.none)
-                ForEach(TrainerSendFilter.allCases) { Text(TrainerSendText.autoName($0)).tag(TrainerSendFilter?.some($0)) }
+            Text(TrainerSendText.runIgnoresAdvisory).font(.caption).foregroundStyle(BrandColors.dim)
+            if hasProgram {
+                Text(TrainerSendText.mfitHint).font(.caption).foregroundStyle(BrandColors.dim)
             }
-            .pickerStyle(.segmented)
             Text(TrainerSendText.autoHint).font(.caption).foregroundStyle(BrandColors.dim)
         }
-        .brandCard()
+        .padding(.top, DSSpacing.s3)
     }
 
     private func buttonTitle(_ count: Int) -> String {

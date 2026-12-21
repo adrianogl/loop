@@ -102,15 +102,13 @@ import LoopCore
             beforePeakMeters: 76_000, afterPeakMeters: 84_000, resultSeconds: 5_712
         )
         let size = try Self.render("trainer-ended", VStack(alignment: .leading, spacing: 10) {
-            TrainerCycleBanner(review: review, dated: true)
-            TrainerPlanHeaderCard(
-                plan: plan, cells: Self.cells(), weeksToTarget: nil, weekProgress: nil, cycle: review
-            )
-            Button(TrainerCycleText.openAnalysis) {}.buttonStyle(.ds(.primary))
-            Button(TrainerText.newPlanTitle) {}.buttonStyle(.ds(.secondary))
-            DSSectionTitle(TrainerCycleText.previousTitle)
-            TrainerCycleSummaryRow(summary: summary)
+            DSAnswerHeadline(primary: TrainerCycleText.bannerTitle, secondary: TrainerPlanPageText.endedSecondary(review, goalMeters: plan.target.distanceMeters))
+            Button(TrainerText.newPlanTitle) {}.buttonStyle(.ds(.primary))
+            DSLaneGroup(title: TrainerCycleText.previousTitle) {
+                TrainerCycleSummaryRow(summary: summary)
+            }
         })
-        #expect(size.height > size.width)
+        #expect(size.height > 0)
+        #expect(TrainerPlanPageText.endedSecondary(review, goalMeters: plan.target.distanceMeters)?.hasSuffix(".") == true)
     }
 }

@@ -11,10 +11,10 @@ struct ZoneChip: View {
             .font(.caption2.weight(.bold))
             .monospacedDigit()
             .lineLimit(1)
-            .foregroundStyle(BrandColors.zoneText(zone))
+            .foregroundStyle(BrandColors.dim)
             .padding(.horizontal, DSChipConstants.horizontalPadding)
             .frame(height: DSChipConstants.height)
-            .background(BrandColors.zone(zone).opacity(DSChipConstants.softOpacity), in: Capsule())
+            .overlay(Capsule().strokeBorder(BrandColors.line, lineWidth: 1))
             .fixedSize()
     }
 }

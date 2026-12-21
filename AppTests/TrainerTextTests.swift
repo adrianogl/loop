@@ -227,8 +227,9 @@ import LoopCore
             TrainerChange(kind: .unchanged, title: "Treino editado mantido", reason: ""),
         ]
         #expect(TrainerText.previewLines(changes) == ["Pace do limiar: 4:06/km → 4:02/km", "Semana 3"])
-        #expect(TrainerText.editTotal(total: 11_000, warmup: 3_000) == "Total: 11 km com 3 km de aquecimento.")
-        #expect(TrainerText.editTotal(total: 8_500, warmup: nil) == "Total: 8,5 km.")
+        let threshold = TrainerWorkout(day: Day(iso: "2026-12-22")!, kind: .threshold, title: "", totalMeters: 13_000, steps: [], rationale: "")
+        #expect(TrainerText.editCaption(threshold, warmup: 3_000) == "Limiar · ter 22 · aquecimento 3 km")
+        #expect(TrainerText.editCaption(threshold, warmup: nil) == "Limiar · ter 22")
     }
 
     private static let day = Day(iso: "2026-11-17")!
