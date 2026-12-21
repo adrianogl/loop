@@ -41,7 +41,7 @@ struct MoreNoticePage: View {
         DSLane(title: title) {
             DatePicker(title, selection: minutesBinding(minutes, set: set), displayedComponents: .hourAndMinute)
                 .labelsHidden()
-                .tint(BrandColors.text)
+                .tint(BrandColors.accent)
                 .dsLaneControlAlignment()
         }
         .disabled(!enabled)

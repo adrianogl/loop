@@ -11,14 +11,16 @@ struct RootView: View {
     @State private var appliedRestoration = false
     @State private var section = AppSection.today
     @State private var todayPath: [TodayRoute] = []
-    @State private var sidebarOpen = false
+    @SceneStorage(SidebarConstants.openKey) private var sidebarOpen = true
     @State private var tabCustomization = TabViewCustomization()
     @State private var trainerPath: [TrainerRoute] = []
     @State private var morePath = NavigationPath()
     @State private var moreSelection = MoreView.initialItem()
 
     var body: some View {
-        tabView
+        GeometryReader { proxy in
+            shell(width: proxy.size.width)
+        }
         .environment(\.planZones, model.trainer.planZones)
         .environment(\.calendar, model.week.start.calendar)
         .onAppear { applyRestoration() }
@@ -50,30 +52,57 @@ struct RootView: View {
 
     private var isRegular: Bool { sizeClass == .regular }
 
+    private var panelShown: Bool { isRegular && sidebarOpen }
+
+    private func shell(width: CGFloat) -> some View {
+        let pushes = width >= SidebarConstants.pushMinWidth
+        return ZStack(alignment: .leading) {
+            BrandColors.background.ignoresSafeArea()
+            tabView
+                .padding(.leading, panelShown && pushes ? SidebarConstants.panelWidth + SidebarConstants.panelInset : 0)
+            if panelShown && !pushes {
+                Color.black.opacity(SidebarConstants.scrimOpacity)
+                    .ignoresSafeArea()
+                    .onTapGesture { setSidebar(false) }
+                    .accessibilityHidden(true)
+                    .transition(.opacity)
+            }
+            if panelShown {
+                SidebarPanel(section: $section, close: { setSidebar(false) }, open: openShortcut)
+                    .onChange(of: section) { if !pushes { setSidebar(false) } }
+                    .transition(.move(edge: .leading).combined(with: .opacity))
+            }
+        }
+    }
+
+    private func setSidebar(_ open: Bool) {
+        withAnimation(reduceMotion ? nil : .smooth) { sidebarOpen = open }
+    }
+
     private var tabView: some View {
         TabView(selection: $section) {
             ForEach(AppConstants.compactTabs) { item in
                 Tab(value: item) {
-                    screen(for: item).modifier(TabBarPlacementReader(sidebarOpen: $sidebarOpen))
+                    screen(for: item).toolbarVisibility(panelShown ? .hidden : .automatic, for: .tabBar)
                 } label: {
                     tabLabel(item)
                 }
-                .badge(item == .today && isRegular && sidebarOpen ? model.todayReadinessScore ?? 0 : 0)
                 .customizationID(item.rawValue)
                 .customizationBehavior(.disabled, for: .sidebar, .tabBar)
                 .defaultVisibility(item == .more && isRegular ? .hidden : .automatic, for: .sidebar, .tabBar)
             }
         }
-        .tabViewStyle(.sidebarAdaptable)
+        .tabViewStyle(.tabBarOnly)
         .tabViewCustomization($tabCustomization)
-        .tabViewSidebarHeader { SidebarHeader() }
-        .tabViewSidebarFooter { SidebarFooter(open: openShortcut) }
-        .tabViewSidebarBottomBar {
-            SidebarProfileLane(selected: section == .more) { section = .more }
-        }
         .overlay(alignment: .top) {
             if isRegular {
-                RootTopCorners(showsWordmark: section == .today && !sidebarOpen) { section = .more }
+                RootTopCorners(
+                    showsToggle: !sidebarOpen,
+                    showsWordmark: section == .today && !sidebarOpen,
+                    showsProfile: section != .more,
+                    openPanel: { setSidebar(true) },
+                    openProfile: { section = .more }
+                )
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)

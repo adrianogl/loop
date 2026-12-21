@@ -165,7 +165,7 @@ struct TrainerStrengthEditView: View {
                                 DSLane(title: TrainerStrengthText.intensityLane(intensity)) {
                                     HStack(spacing: DSSpacing.s2) {
                                         DSIntensityTick(intensity: TrainerStrengthText.tickIntensity(intensity))
-                                        if selected { Text(DSLaneConstants.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text) }
+                                        if selected { Text(DSLaneConstants.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.accent) }
                                     }
                                 }
                                 .fontWeight(selected ? .bold : .regular)

@@ -60,7 +60,7 @@ enum TrainerPlanSummary {
         ]
         if sending { support.append(T.sending) }
         return TrainerPlanWatchSummary(
-            device: isApple ? T.appleWatch : T.garmin, title: WeeklyPublishText.onWatchTitle(index: weekIndex, first: weekStart),
+            device: isApple ? T.appleWatch : T.garmin, title: WeeklyPublishText.weekTitle(index: weekIndex, first: weekStart),
             support: support.joined(separator: " · "), nextPublish: WeeklyPublishText.nextPublish(
                 WeeklyPublishRule.anchor(closed: weekStart, lastRun: lastRun ?? WeeklyPublishRule.lastRun(plan: nil, closed: weekStart)), minutes: publishMinutes
             ),

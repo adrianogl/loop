@@ -39,7 +39,7 @@ struct TrainerAdjustActionGroups<Expanded: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: DSSpacing.s2)
                 if isSelected {
-                    Text(DSLaneConstants.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text)
+                    Text(DSLaneConstants.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.accent)
                 } else {
                     CardLinkChevron()
                 }

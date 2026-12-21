@@ -11,7 +11,7 @@ struct SidebarRaceCard: View {
     var body: some View {
         let today = Day.today()
         if let race = try? targetRace(in: context, today: today), let day = Day(iso: race.day) {
-            VStack(alignment: .leading, spacing: 4) {
+            SidebarCard {
                 DSSectionTitle(TodayConstants.sidebarRaceTitle)
                 Text(race.name)
                     .font(.subheadline.weight(.semibold))
@@ -21,10 +21,6 @@ struct SidebarRaceCard: View {
                     .font(.caption)
                     .foregroundStyle(BrandColors.dim)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, DSLaneConstants.verticalPadding)
-            .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
-            .padding(.horizontal, DSSpacing.s2)
             .id(races.count)
         }
     }

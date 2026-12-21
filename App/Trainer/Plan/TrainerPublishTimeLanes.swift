@@ -11,7 +11,7 @@ struct TrainerPublishTimeLanes: View {
             DSLane(title: T.publishFrom) {
                 DatePicker(T.publishFrom, selection: publishTime, displayedComponents: .hourAndMinute)
                     .labelsHidden()
-                    .tint(BrandColors.text)
+                    .tint(BrandColors.accent)
                     .dsLaneControlAlignment()
             }
         }

@@ -1,7 +1,10 @@
 import SwiftUI
 
 struct RootTopCorners: View {
+    let showsToggle: Bool
     let showsWordmark: Bool
+    let showsProfile: Bool
+    let openPanel: () -> Void
     let openProfile: () -> Void
     @Environment(AppModel.self) private var model
 
@@ -9,6 +12,10 @@ struct RootTopCorners: View {
 
     var body: some View {
         HStack(spacing: DSSpacing.s2) {
+            if showsToggle {
+                SidebarToggleButton(isOpen: false, action: openPanel)
+                    .transition(.opacity)
+            }
             if showsWordmark {
                 LoopWordmark(size: C.cornerWordmarkSize)
                     .introLandingTarget()
@@ -17,26 +24,18 @@ struct RootTopCorners: View {
             }
             Spacer(minLength: 0)
             NoticeBellButton()
-            Button(action: openProfile) {
-                ProfileAvatar(image: model.profilePhoto.image, name: model.account.user?.name, size: ProfileConstants.smallSize, attention: model.moreNeedsAttention)
+            if showsProfile {
+                Button(action: openProfile) {
+                    ProfileAvatar(image: model.profilePhoto.image, name: model.account.user?.name, size: ProfileConstants.smallSize, attention: model.moreNeedsAttention)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(ProfileText.openProfile)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(ProfileText.openProfile)
         }
         .frame(height: C.cornerHeight)
         .padding(.horizontal, BrandConstants.screenPadding)
         .padding(.top, C.cornerTop)
         .animation(.smooth, value: showsWordmark)
-    }
-}
-
-struct TabBarPlacementReader: ViewModifier {
-    @Binding var sidebarOpen: Bool
-    @Environment(\.tabBarPlacement) private var placement
-
-    func body(content: Content) -> some View {
-        content.onChange(of: placement, initial: true) { _, value in
-            sidebarOpen = value == .sidebar
-        }
+        .animation(.smooth, value: showsToggle)
     }
 }

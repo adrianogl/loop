@@ -220,7 +220,7 @@ private struct ResultPickerSheet: View {
                                         Text(option.durationText).font(BrandFonts.number(14)).foregroundStyle(BrandColors.dim)
                                     }
                                     if option.isLinked {
-                                        Text(DSLaneConstants.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.text)
+                                        Text(DSLaneConstants.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.accent)
                                     }
                                 }
                             }

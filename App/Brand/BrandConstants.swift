@@ -9,5 +9,6 @@ enum BrandConstants {
     static let cardCornerRadius = DSRadius.card
     static let cardPadding: CGFloat = 14
     static let screenPadding: CGFloat = 16
+    static let readableWidth: CGFloat = 680
     static let glowRadius: CGFloat = 380
 }

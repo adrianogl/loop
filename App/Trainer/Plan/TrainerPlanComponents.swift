@@ -48,6 +48,8 @@ struct TrainerPlanPageFrame<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) { content }
+                .frame(maxWidth: BrandConstants.readableWidth)
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, BrandConstants.screenPadding)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
