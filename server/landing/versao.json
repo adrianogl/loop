@@ -1,11 +1,30 @@
 {
-  "versao": "1.119.0",
-  "build": 185,
-  "versao_app": "1.119.0",
+  "versao": "1.120.0",
+  "build": 186,
+  "versao_app": "1.120.0",
   "notas": [
-    "Dá cor às zonas de FC e ao tipo de atividade"
+    "Troca a nota da corrida livre pela eficiência",
+    "Inclui a meta tracejada no domínio do gráfico de pace de limiar"
   ],
   "historico": [
+    {
+      "versao": "1.120.0",
+      "notas": [
+        "Troca a nota da corrida livre pela eficiência",
+        "Inclui a meta tracejada no domínio do gráfico de pace de limiar"
+      ],
+      "novidades": [
+        {
+          "titulo": "Corrida livre sem nota",
+          "detalhe": "Corrida sem treino do plano não recebe mais nota de 0 a 100. Ela mostra se você ficou mais ou menos eficiente que nas corridas livres parecidas e não entra na nota da semana.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Inclui a meta tracejada no domínio do gráfico de pace de limiar"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.119.0",
       "notas": [
@@ -159,27 +178,16 @@
         }
       ],
       "data": "2026-12-20"
-    },
-    {
-      "versao": "1.110.1",
-      "notas": [
-        "Semana fica aberta até segunda e longão de ontem vai para hoje"
-      ],
-      "novidades": [
-        {
-          "titulo": "Semana aberta até segunda",
-          "detalhe": "A semana atual fica na aba Treinos até a próxima começar, para você reorganizar o que faltou. Se o longão de sábado passou sem corrida, dá para fazê-lo no domingo.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-20"
     }
   ],
   "novidades": [
     {
-      "titulo": "Zonas e atividades com cor",
-      "detalhe": "As zonas de FC passam a ter uma cor cada, da Z1 azul à Z5 vermelha listrada, no Hoje, no Plano, no detalhe do treino, na Evolução e no compartilhar. Corrida fica em azul e força em lilás na semana e no mapa de dias, e a nota em Feitos ganha a cor da faixa.",
-      "onde": "evolucao"
+      "titulo": "Corrida livre sem nota",
+      "detalhe": "Corrida sem treino do plano não recebe mais nota de 0 a 100. Ela mostra se você ficou mais ou menos eficiente que nas corridas livres parecidas e não entra na nota da semana.",
+      "onde": "treinos"
+    },
+    {
+      "titulo": "Inclui a meta tracejada no domínio do gráfico de pace de limiar"
     }
   ],
   "loop": {
