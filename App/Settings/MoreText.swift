@@ -4,7 +4,6 @@ enum MoreText {
     static let watchSection = "Relógio"
     static let connectionsSection = "Conexões"
     static let appSection = "App"
-    static let run = "Corrida"
     static let strength = "Força"
     static let history = "Histórico do plano"
     static let garmin = "Garmin"

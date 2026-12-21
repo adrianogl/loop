@@ -55,6 +55,13 @@ import Testing
         #expect(NavigationRestoration.encode(decoded) == NavigationRestoration.encode(path))
     }
 
+    @Test func savedPathWithRemovedRouteFallsBackToRoot() {
+        let saved = Data(#"[{"changes":{}},{"run":{}}]"#.utf8)
+        let path: [TrainerRoute] = NavigationRestoration.decodePath(saved)
+        #expect(path.isEmpty)
+        #expect(NavigationRestoration.section(AppSection.workouts.rawValue, allowed: AppConstants.compactTabs) == .workouts)
+    }
+
     @Test func invalidDataFallsBackToRoot() {
         let garbage = Data("nao e json".utf8)
         let today: [TodayRoute] = NavigationRestoration.decodePath(garbage)

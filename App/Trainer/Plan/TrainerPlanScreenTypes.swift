@@ -1,8 +1,6 @@
 import Foundation
 
 struct TrainerPlanRunSummary: Equatable {
-    let title: String
-    let support: String?
     let days: String
     let long: String
     let zones: String

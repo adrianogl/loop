@@ -7,14 +7,7 @@ enum TrainerPlanSummary {
     private typealias T = TrainerPlanScreenText
     private typealias C = TrainerPlanScreenConstants
 
-    static func run(_ plan: TrainerPlan, weekIndex: Int?) -> TrainerPlanRunSummary {
-        var support: [String] = []
-        if let progress = TrainerText.weekProgress(index: weekIndex, total: plan.weeks.count) {
-            support.append(progress.prefix(1).uppercased() + progress.dropFirst())
-        }
-        if let seconds = plan.target.goalSeconds {
-            support.append(String(format: TrainerText.goalFormat, WorkoutFormat.clock(seconds)))
-        }
+    static func run(_ plan: TrainerPlan) -> TrainerPlanRunSummary {
         let days = WeekStart.current.isoWeekdays
             .filter { plan.structure[$0].map(C.runningKinds.contains) ?? false }
             .map { TrainerText.weekdayName($0 - 1) }
@@ -24,8 +17,6 @@ enum TrainerPlanSummary {
             .filter { plan.lightWeeks.contains($0.start) || plan.earlyLightWeeks[$0.start] != nil }
             .map { T.lightWeek($0.index) }
         return TrainerPlanRunSummary(
-            title: TrainerText.targetTitle(plan.target),
-            support: support.isEmpty ? nil : support.joined(separator: " · "),
             days: days.joined(separator: ", "),
             long: long.joined(separator: " · "),
             zones: T.threshold(plan.paces.threshold),

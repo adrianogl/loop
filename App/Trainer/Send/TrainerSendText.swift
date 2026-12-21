@@ -8,7 +8,7 @@ enum TrainerSendText {
     static let runFromAdvisory = "A corrida vem da assessoria. Ligue \"Corrida do treinador\" quando passar a seguir o treinador."
     static let runIgnoresAdvisory = "Ligado, as corridas da assessoria (Treinus) saem do Hoje, de Treinos e do mostrador. No Garmin elas continuam até você desconectar a Treinus."
     static let autoLabel = "Envio automático"
-    static let autoHint = "Ligado, o app manda sozinho quando o plano mudar. Só a semana publicada fica no relógio: a próxima entra depois do último treino da semana ou no horário de Mais › Corrida."
+    static let autoHint = "Ligado, o app manda sozinho quando o plano mudar. Só a semana publicada fica no relógio: a próxima entra depois do último treino da semana ou no horário de publicação, no menu ⋯ do Plano."
     static let onlyApp = "Só treinos criados pelo app são trocados ou apagados no Garmin."
     static let needsLogin = "Entre na conta Garmin em Mais › Garmin para enviar."
     static let phoneOnly = "O envio ao Garmin sai do iPhone. No iPad, o plano só aparece."

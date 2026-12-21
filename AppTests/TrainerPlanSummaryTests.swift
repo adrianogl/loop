@@ -37,23 +37,19 @@ import LoopCore
         Calendar.current.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: hour, minute: minute))!
     }
 
-    @Test func runCardListsGoalDaysLongZonesAndLightWeeks() {
-        let summary = TrainerPlanSummary.run(plan(), weekIndex: 6)
-        #expect(summary.title == "Meia maratona · 4 de janeiro")
-        #expect(summary.support == "Semana 6 de 14 · meta 1:29:00")
+    @Test func runCardListsDaysLongZonesAndLightWeeks() {
+        let summary = TrainerPlanSummary.run(plan())
         #expect(summary.days == "ter, qua, sex, sáb")
         #expect(summary.long == "contínuo · ida e volta")
         #expect(summary.zones == "limiar 4:13/km")
         #expect(summary.lightWeeks == "S8, S12")
     }
 
-    @Test func runCardWithoutWeekOrLightWeeks() {
+    @Test func runCardWithoutLightWeeks() {
         var plan = plan()
         plan.lightWeeks = []
         plan.earlyLightWeeks = [:]
-        plan.target.goalSeconds = nil
-        let summary = TrainerPlanSummary.run(plan, weekIndex: nil)
-        #expect(summary.support == nil)
+        let summary = TrainerPlanSummary.run(plan)
         #expect(summary.lightWeeks == "nenhuma")
     }
 
