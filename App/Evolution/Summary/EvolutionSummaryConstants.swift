@@ -6,6 +6,7 @@ enum EvolutionSummaryConstants {
     static let predictionsTitle = "Previsões"
     static let indicatorsTitle = "Indicadores · vs. 3 meses atrás"
     static let racesTitle = "Provas e recordes"
+    static let noIndicatorValue = "sem dado"
     static let moreTitle = "Mais"
     static let allRaces = "Todas as provas e metas"
     static let running = "Corrida"

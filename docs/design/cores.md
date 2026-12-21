@@ -8,8 +8,9 @@ Cada família de cor tem um papel só, e uma cor não troca de papel entre telas
 
 - **Acento** (`accent`, `accentFill`): só ação e "agora". Botão principal, aba ativa, link de ação e o dia de hoje nos gráficos.
 - **Estado** (bom, atenção, ruim: `ready`, `attention`, `danger`): sempre acompanhado de marca. A cor sozinha não carrega o estado, para quem não distingue cor e para o tema claro.
+- **Zona de FC** (`BrandColors.zones`, Z1 a Z5): uma cor por zona em todo gráfico e barra que separa zonas (ver "Zonas" abaixo).
 - **Intensidade** (leve, moderado, forte): luminosidade de um tom neutro, fora das cores de estado (ver abaixo).
-- **Categoria** (corrida, força, prova, Claude: `fitness`, `strength`, `race`): só em ícone pequeno. Nunca pinta um número, uma frase, um selo ou uma barra como se fosse estado.
+- **Tipo de atividade** (corrida em `fitness`, força em `strength`): em ponto de tipo, barra da semana e mapa de atividades. Prova e Claude (`race`) continuam só em ícone pequeno. Tipo nunca pinta um número, uma frase ou um selo como se fosse estado.
 
 O chip de filtro selecionado (`DSFilterChip`) usa `chipSelectedFill` com texto `chipSelectedText`: no claro, o fundo cheio do accent com tinta escura (9:1); no escuro, o accent a 10% com texto no accent. O anel de nota sendo calculada (`ScoreSpinner`) é `accent` sobre `spinnerTrack`.
 
@@ -21,7 +22,7 @@ O chip de filtro selecionado (`DSFilterChip`) usa `chipSelectedFill` com texto `
 | --- | --- | --- |
 | ✓ | feito, conectado, selecionado, deu certo, no alvo | `accent` ou `ready` |
 | ▲ ▼ | só comparação: melhor ou pior que o plano, que antes ou que os parecidos | `accent`/`ready` e `attentionText` |
-| ↗ | só "Acima do esperado" no detalhe do treino (`arrow.up.right`), com barras em `zoneShade(2)` para os últimos e `zoneShade(4)` para hoje | `ready` |
+| ↗ | só "Acima do esperado" no detalhe do treino (`arrow.up.right`), com barras cinza em `zoneShade(2)` para os últimos e `zoneShade(4)` para hoje | `ready` |
 | = | só comparação estável: igual ao plano, a antes ou aos parecidos | `dim` |
 | ! | atenção: fora do alvo, pendente, falta chegar | `attentionText` |
 | ✕ | erro ou perdido | `danger` |
@@ -36,7 +37,7 @@ Estado neutro que não é comparação (desconectado, sem token, sem alvo, pulad
 
 ### Avisos, desafios e semana
 
-A caixa de avisos lista raias com linha em cima, sem card em volta; o título da seção leva a contagem. O aviso de recorde fica dourado (`record`) e o de erro em `danger`; prova e plano usam ícone neutro. No desafio, cada dia é uma raia com ✓ em `ready`, ✕ em `danger` ou "pendente" em `dim`, e o placar fica em tinta. Na semana, volume feito, pontos e legenda ficam em `text`, a meta em `dim` e só a projeção em `accent`; o chip de força dos dias é `dim` sobre `track`.
+A caixa de avisos lista raias com linha em cima, sem card em volta; o título da seção leva a contagem. O aviso de recorde fica dourado (`record`) e o de erro em `danger`; prova e plano usam ícone neutro. No desafio, cada dia é uma raia com ✓ em `ready`, ✕ em `danger` ou "pendente" em `dim`, e o placar fica em tinta. Na semana do Hoje, a barra do km feito é `fitness` (parcial a 55%), a meta é o contorno tracejado e o chip de força dos dias tem o texto em `strength` sobre `track`. No quadro da semana do Plano, cada dia leva o ponto de tipo antes do nome: `fitness` para corrida e `strength` para força, os dois empilhados quando o dia tem os dois. A nota nas listas (Feitos e a semana do Plano) usa a cor da faixa do `ScoreBadge`: `accent` de 80 para cima, `attentionText` de 60 a 79 e `rest` abaixo.
 
 ### Intensidade
 
@@ -44,15 +45,33 @@ A intensidade do treino usa `BrandColors.intensityLight`, `intensityModerate` e 
 
 A mesma escala marca as faixas de prontidão (descanso 0–39, moderado 40–69, forte 70+): a régua do detalhe da prontidão e as barras dos últimos 30 dias usam leve, moderado e forte, com a faixa escrita ao lado. A barra de hoje no histórico é `accentFill`, porque é o "agora". O número da nota no oval segue com a cor de estado do veredito.
 
-Tempo em zona de FC no detalhe do treino e no último treino (barra de zonas, faixas do gráfico de FC, régua de zonas e barras dos blocos) usa `BrandColors.zoneShades`, cinco degraus de luminosidade do mesmo cinza: no escuro `#353C44`, `#4A525C`, `#9AA3AD`, `#E8ECEF` e `#E8ECEF` listrado na Z5; no claro `#858D96`, `#666E77`, `#4A525B`, `#2B3036` e `#2B3036` listrado. No claro, todo degrau tem contraste de pelo menos 3:1 com o fundo. O rótulo Zn vai escrito em cada trecho. No Plano, a barrinha de intensidade de cada dia da semana e a forma do treino no Dia usam a escala de intensidade (aquecimento, recuperação e desaquecimento em `intensityLight`, contínuo em `intensityModerate`, tiro em `intensityHard`), e o quadrado de cada etapa usa `zoneShades`. Chips de zona são neutros: texto `dim` com contorno `line`, e o chip ativo de Zonas e ritmos fica em tinta (`text`) com contorno da mesma cor. O gráfico de Zonas e ritmos também não usa matiz: a faixa do alvo em `neutralBar` claro, a sua linha em tinta (mais forte na zona em foco) e o limiar da meta tracejado em `dim`. Fora do alvo aparece com ▼ e a nota em `attentionText`, nunca só pela cor.
+### Zonas
+
+Zona de FC usa `BrandColors.zones`, uma cor por zona, nos dois temas. A Z5 é listrada (`zoneStripe`), para não depender só da cor, e o rótulo Zn vai escrito em cada trecho em `zoneLabel(n)`.
+
+| Zona | Escuro | Claro | Contraste com o fundo (escuro / claro) |
+| --- | --- | --- | --- |
+| Z1 | `#5C9DF0` | `#2069C5` | 6,8:1 / 4,9:1 |
+| Z2 | `#4CCFB0` | `#0E8C7E` | 9,9:1 / 3,8:1 |
+| Z3 | `#E8C547` | `#A27F00` | 11,4:1 / 3,4:1 |
+| Z4 | `#FF8A4C` | `#D45A1E` | 8,2:1 / 3,6:1 |
+| Z5, listrada | `#F05C72` sobre `#7A2B38` | `#C52039` sobre `#F3A3AF` | 5,9:1 / 5,2:1 |
+
+Todas passam de 3:1 com o fundo (`#0D1014` e `#F3F4F0`), o mínimo para gráfico. O rótulo Zn dentro da barra é `#0D1014` no escuro; no claro, branco sobre Z1 e Z5 e `#0D1014` sobre Z2 a Z4, sempre acima de 4,5:1.
+
+A escala vale no tempo em zona do detalhe e do último treino (barra de zonas, faixas do gráfico de FC, régua de zonas e barras dos blocos), nas zonas do Garmin, na pilha de tempo em zona por semana da Evolução (`ZoneWeeksCard`, com a legenda), na faixa-alvo do gráfico de Zonas e ritmos, no quadrado de cada etapa e no desenho do treino. O desenho do treino no Plano pinta cada etapa pela zona-alvo (`TrainerZones.zone`); sem zona, aquecimento, recuperação e desaquecimento usam Z1, contínuo usa Z2 e tiro usa Z4. O desenho de treino do Garmin no Hoje usa o nível da etapa como zona. No gráfico de Zonas e ritmos, a faixa do alvo é a cor da zona a 30%, a sua linha fica em tinta (mais forte na zona em foco) e o limiar da meta tracejado em `dim`. Chips de zona são neutros: texto `dim` com contorno `line`, e o chip ativo fica em tinta (`text`). Fora do alvo aparece com ▼ e a nota em `attentionText`, nunca só pela cor.
+
+`zoneShades` (cinco degraus de cinza, Z5 listrada em `intensityStripe`) fica só para a opção Cinza do compartilhar e para as barras de comparação, que não são zona: o ↗ "Acima do esperado" e as categorias da análise detalhada.
+
+Na barrinha de intensidade de cada dia do quadro da semana, a intensidade (leve, moderado, forte) segue a escala de luminosidade.
 
 Na Força, o mapa corporal e a tabela de volume por grupo usam a mesma escala (`StrengthConstants.heat` = `intensityLight`, `intensityModerate`, `intensityHard`), com o número de séries escrito na célula. O gráfico de carga de um exercício fica em tinta: os treinos A, B... se distinguem pela forma do ponto (círculo, quadrado, triângulo, losango), e o recorde é uma linha tracejada em `dim` com rótulo. Subida de carga é ▲ em `accent`, queda é ▼ em `attentionText` e parado é = em `dim`. O recorde novo da Força é "▲ RP" em `accent`, sem o dourado.
 
-Na Evolução, o tempo em zona por semana (`ZoneWeeksCard`) empilha as zonas com `ZoneShadeBar`, na mesma escala de `zoneShades` do detalhe do treino, com a Z5 listrada no gráfico e na legenda. O mapa de dias (`HeatmapCard`) é `text` com opacidade pelo km do dia, sem verde: de 25% a 100% no escuro e de 50% a 100% no claro, para o dia mais leve manter 3:1 com o fundo. Dia sem atividade é `track` com contorno `heatmapEmptyBorder` no claro. Os selos de Conquistas (`BadgeIcon`) são o oval de pista: ganho com contorno em `text` e ★, faltando tracejado em `dim`; nenhum selo usa a cor da categoria. Recorde recente nas raias de recordes leva ★ e `record`.
+Na Evolução, o tempo em zona por semana (`ZoneWeeksCard`) empilha as zonas com `ZoneColorBar`, na escala de `zones`, com a Z5 listrada no gráfico e na legenda. O mapa de dias (`HeatmapCard`) pinta o dia com corrida em `fitness`, com opacidade pelo km do dia (de 25% a 100% no escuro e de 50% a 100% no claro), e o dia só de força em `strength` cheio. A legenda escreve "corrida, mais forte com mais km" e "só força". Dia sem atividade é `track` com contorno `heatmapEmptyBorder` no claro. Os selos de Conquistas (`BadgeIcon`) são o oval de pista: ganho com contorno em `text` e ★, faltando tracejado em `dim`; nenhum selo usa a cor da categoria. Recorde recente nas raias de recordes leva ★ e `record`.
 
 Nas Provas, o bloco semana a semana (`RaceBlockCard`) usa barras `neutralBar` para o feito, `track` tracejado para a projeção, linha fina em `text` para o longão e só o hoje em `accent`. A régua véspera × resultado × meta (`GoalBulletChart`) fica em cinza: trilho `neutralBar`, resultado em ponto `text`, véspera e meta em `dim`. O cartão de compartilhar prova não usa o laranja de prova: a linha da prova é `dim` e a comparação fica em `text`, ou em `record` quando é RP.
 
-Na Evolução e nas Provas, os gráficos ficam em tinta. As barras mensais e as de força por semana são `neutralBar`, com a barra atual em `text`; as sparklines das raias são `dim`; no gráfico da métrica a média é `text`, a projeção é tracejada em `text` a 70% e a linha da Garmin é pontilhada e mais fina em `dim` e só o dia de hoje é `accent`. A estratégia por km da prova usa `neutralBar` e a subida em `text`, e o pace fixado à mão é sublinhado, não verde. As parciais da prova concluída usam `text` para os km abaixo da média e `neutralBar` para os acima. Variação de indicador e checklist de prova seguem o estado com ícone: ▲ em `accent`, ! ou ▼ em `attentionText` e = em `dim`. Nos treinos contra os parecidos da análise detalhada, as categorias viram `zoneShades` 1 a 3 e só hoje fica em `accentFill`.
+Na Evolução e nas Provas, os gráficos ficam em tinta. As barras mensais e as de força por semana são `neutralBar`, com a barra atual em `text`; as sparklines das raias são `dim`; no gráfico em destaque da Corrida, o eixo de valor fica à esquerda e os meses embaixo, em `dim`, a meta de limiar (quando há plano) é tracejada em `dim` e o ponto de hoje é `accentFill` com contorno em `text`; no gráfico da métrica a média é `text`, a projeção é tracejada em `text` a 70% e a linha da Garmin é pontilhada e mais fina em `dim` e só o dia de hoje é `accent`. A estratégia por km da prova usa `neutralBar` e a subida em `text`, e o pace fixado à mão é sublinhado, não verde. As parciais da prova concluída usam `text` para os km abaixo da média e `neutralBar` para os acima. Variação de indicador e checklist de prova seguem o estado com ícone: ▲ em `accent`, ! ou ▼ em `attentionText` e = em `dim`. Nos treinos contra os parecidos da análise detalhada, as categorias viram `zoneShades` 1 a 3 e só hoje fica em `accentFill`. Nos indicadores da Evolução, enquanto o app recalcula, o último valor fica em `dim` com o indicador girando e volta para `text` no fim; sem nenhum dado, a raia escreve "sem dado" em `dim`.
 
 Gráfico de intensidade não tem legenda colorida: cada barra leva embaixo a letra L, M ou F junto do dia. Onde a intensidade aparece como selo, o selo traz a palavra (leve, moderado, forte) ao lado de uma amostra neutra.
 
@@ -69,26 +88,26 @@ As cores de estado partem do verde do accent (matiz 76°) e giram pelo ângulo �
 | Passo | Matiz | Cor | Escuro | Claro |
 | --- | --- | --- | --- | --- |
 | 0 | 76° | accent | `#C8F05A` | `#4E6A00` |
-| 1 | 213° | fitness, Z1 | `#5C9DF0` | `#2069C5` |
+| 1 | 213° | fitness (corrida), Z1 | `#5C9DF0` | `#2069C5` |
 | 2 | 351° | perigo, descanso, Z5 | `#F05C72` | `#C52039` |
-| 3 | 128° | Z2 | `#5CF071` | `#20C538` |
 | 4 | 266° | força | `#B586F4` | `#6820C5` |
 
 No tema escuro, a saturação é 83% e a luminosidade 65%, menos na força, que sobe para 74% porque o texto dela fica sobre o próprio fundo tingido (`strengthGlow`) e precisa manter 4,5:1. No tema claro, as cores usadas em texto descem a luminosidade até o contraste de 4,5:1 com o fundo branco.
 
-Zona escrita (Z1 a Z5 ao lado da FC dos blocos) fica em `dim`. Barras e gráficos que ainda separam zonas por cor seguem `BrandColors.zones`; chips de zona não usam matiz (ver acima).
+Zona escrita (Z1 a Z5 ao lado da FC dos blocos) fica em `dim`. A escala de zonas fica fora da sequência (ver Exceções); chips de zona não usam matiz.
 
-O cartão exportado no Compartilhar pinta as zonas (percurso por Zona e barras da série) com cor ou luminosidade, escolhida na hora na raia "Cor das zonas": Cores usa `BrandColors.zones`, Cinza usa `zoneShades` com a Z5 listrada.
+O cartão exportado no Compartilhar pinta as zonas (percurso por Zona e barras da série) com cor ou luminosidade, escolhida na hora na raia "Cor das zonas": Cores usa `BrandColors.zones` com a Z5 listrada em `zoneStripe`, Cinza usa `zoneShades` com a Z5 listrada em `intensityStripe`.
 
 Atenção, prova e forma (`attention`, `race`, `form`) usadas como texto ou número usam `BrandColors.attentionText`, `raceText` e `formText`. No claro, as cores base (`#B87A00`, `#D45A1E`, `#A27F00`) não passam 4,5:1 em texto pequeno, e as variantes descem a luminosidade para `#976400`, `#B94F1A` e `#886B00`. No escuro, as variantes têm a mesma cor da base. Anéis, barras, gráficos, fundos, bordas e ícones seguem as cores base.
 
-Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0D1014`), sidebar (`#151A20`), card (`#181E26`) e tile de ícone (`#222A34`).
+Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0D1014`), sidebar (`#151A20`), card (`#181E26`) e tile de ícone (`#222A34`). No iPad, a barra lateral e as colunas do Mais usam o mesmo `background`, sem o brilho do accent no topo, separadas por `line`; o item ativo fica em `iconTile` com o texto em `text`.
 
 ## Exceções
 
 - **Atenção** continua âmbar (`#FFC24C`, 40°) e não segue o passo 5. O passo 5 (43°) ficaria colado no dourado do recorde.
 - **Recorde** é dourado com matiz 50° e luminosidade 1/φ (61,8%), mais amarelo que a atenção (ver `docs/regras/analise.md`).
-- **Intensidade** não usa matiz e fica fora da sequência: é cinza por luminosidade (ver "Intensidade" acima). Vale também para as faixas de prontidão e para o tempo em zona.
+- **Intensidade** não usa matiz e fica fora da sequência: é cinza por luminosidade (ver "Intensidade" acima). Vale também para as faixas de prontidão.
+- **Zonas** ficam fora da sequência áurea. Z1 repete o azul de `fitness`, Z3 o amarelo de `form`, Z4 o laranja de `race` e Z5 o vermelho de `danger`; a Z2 (`#4CCFB0` no escuro, `#0E8C7E` no claro) é a única nova, e o passo 3 da sequência (128°, o verde da Z2 antiga) ficou livre. Z1 e corrida dividem o azul: na mesma tela, a legenda separa.
 - **Garmin** (`BrandColors.garmin`, `#007CC3` no claro e `#3FA9F5` no escuro) é cor de marca, fora da sequência áurea, e só marca dado que vem da Garmin.
 
-Cor nova de estado usa o próximo passo livre da sequência. Para mudar uma cor existente, troque o hex em todos os lugares: `BrandColors`, `server/landing`, `server/src/weeklyEmailConstants.ts` e `Constants.mc` do Watchface, ForcaApp e EtapasField.
+Cor nova de estado usa o próximo passo livre da sequência. Para mudar uma cor existente, troque o hex em todos os lugares: `BrandColors`, `server/landing`, `server/src/weeklyEmailConstants.ts` e `Constants.mc` do Watchface, ForcaApp e EtapasField. Os apps do relógio não desenham zona por cor. O e-mail semanal pinta o chip de zona com um fundo claro do mesmo matiz e o texto escuro (`WEEKLY_EMAIL_ZONE_COLORS`, acima de 4,5:1).

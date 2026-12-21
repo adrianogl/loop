@@ -27,7 +27,7 @@ struct SidebarProfileLane: View {
             }
             .padding(.vertical, DSLaneConstants.verticalPadding)
             .padding(.horizontal, DSSpacing.s2)
-            .background(selected ? BrandColors.track : Color.clear, in: .rect(cornerRadius: DSRadius.small))
+            .background(selected ? BrandColors.iconTile : Color.clear, in: .rect(cornerRadius: DSRadius.small))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

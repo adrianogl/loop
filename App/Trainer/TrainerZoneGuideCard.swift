@@ -112,7 +112,7 @@ struct TrainerZoneGuideCard: View {
                     x: .value(C.weekAxis, band.index), yStart: .value(C.valueAxis, band.low), yEnd: .value(C.valueAxis, band.high),
                     series: .value(C.valueAxis, "band-\(band.zone)")
                 )
-                .foregroundStyle(BrandColors.neutralBar.opacity(C.bandOpacityNeutral))
+                .foregroundStyle(BrandColors.zone(band.zone).opacity(C.bandOpacity))
             }
             RuleMark(x: .value(C.weekAxis, index))
                 .foregroundStyle(BrandColors.text.opacity(C.selectionOpacity))

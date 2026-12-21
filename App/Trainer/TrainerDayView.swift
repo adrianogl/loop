@@ -66,7 +66,7 @@ struct TrainerDayView: View {
         if !workout.steps.isEmpty {
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 DSSectionTitle(TrainerDayScreenText.stepsTitle)
-                TrainerShapeChart(bars: course == nil ? TrainerText.shapeBars(workout.steps) : CourseStructure.bars(workout.steps))
+                TrainerShapeChart(bars: course == nil ? TrainerText.shapeBars(workout.steps, in: workout) : CourseStructure.bars(workout.steps))
                 TrainerStepList(
                     rows: course.map { CourseStructure.rows(workout, kind: $0.course.kind, bands: app.trainer.planZones.bands) } ?? TrainerText.stepRows(workout),
                     bands: app.trainer.planZones.bands

@@ -27,7 +27,7 @@ struct ZoneWeeksCard: View {
             HStack(spacing: DSSpacing.s3) {
                 ForEach(Array(C.zoneLabels.enumerated()), id: \.offset) { index, label in
                     HStack(spacing: DSSpacing.s1) {
-                        ZoneShadeBar(zone: index + 1)
+                        ZoneColorBar(zone: index + 1)
                             .frame(width: DSLegendConstants.square, height: DSLegendConstants.square)
                             .clipShape(RoundedRectangle(cornerRadius: C.legendCorner))
                         Text(label).font(.caption2).foregroundStyle(BrandColors.dim)
@@ -52,7 +52,7 @@ extension ZoneWeeksCard {
                 ForEach(weeks, id: \.start) { week in
                     VStack(spacing: 0) {
                         ForEach(Array(week.seconds.enumerated().reversed()), id: \.offset) { zone, seconds in
-                            ZoneShadeBar(zone: zone + 1)
+                            ZoneColorBar(zone: zone + 1)
                                 .frame(height: proxy.size.height * seconds / top)
                         }
                     }

@@ -131,7 +131,7 @@ struct BlocksSection: View {
             label(block, indent: indent)
                 .padding(.leading, indent)
                 .frame(width: WorkoutDetailConstants.labelColumnWidth, alignment: .leading)
-            BlockBarView(bar: bar, color: BrandColors.zoneShade(block.dominantZone), striped: BrandColors.zoneStriped(block.dominantZone))
+            BlockBarView(bar: bar, color: BrandColors.zone(block.dominantZone), striped: BrandColors.zoneStriped(block.dominantZone))
             Text(isRecovery ? WorkoutListModel.clockText(block.seconds) : bar?.valueText ?? "—")
                 .font(BrandFonts.number(indent > 0 || isRecovery ? 14 : 15))
                 .foregroundStyle(indent > 0 || isRecovery ? BrandColors.dim : BrandColors.text)
@@ -225,7 +225,7 @@ struct BlocksSection: View {
                 }
                 HStack(spacing: 5) {
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(BrandColors.zoneShade(5))
+                        .fill(BrandColors.text)
                         .frame(width: 14, height: 8)
                     Text(WorkoutDetailConstants.legendActual)
                 }

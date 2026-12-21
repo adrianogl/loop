@@ -3,7 +3,6 @@ import Foundation
 import WorkoutAnalysis
 
 enum WorkoutDetailConstants {
-    static let zoneLightTextFrom = 3
     static let effectSummaryTitle = "Efeito"
     static let tagSymbolWidth: Double = 14
     static let tagFixSymbol = "!"

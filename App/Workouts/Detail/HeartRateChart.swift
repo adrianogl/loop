@@ -15,7 +15,7 @@ struct HeartRateChart: View {
                         yStart: .value("de", band.low),
                         yEnd: .value("até", band.high)
                     )
-                    .foregroundStyle(BrandColors.zoneShade(band.zone).opacity(WorkoutDetailConstants.zoneBandOpacity))
+                    .foregroundStyle(BrandColors.zone(band.zone).opacity(WorkoutDetailConstants.zoneBandOpacity))
                 }
                 ForEach(Array(spans.enumerated()), id: \.offset) { _, span in
                     RectangleMark(
@@ -88,9 +88,9 @@ struct HeartRateChart: View {
     @ViewBuilder
     private func swatch(_ zone: Int) -> some View {
         if BrandColors.zoneStriped(zone) {
-            RoundedRectangle(cornerRadius: 2).dsStriped(BrandColors.zoneShade(zone), stripe: BrandColors.intensityStripe)
+            RoundedRectangle(cornerRadius: 2).dsStriped(BrandColors.zone(zone), stripe: BrandColors.zoneStripe)
         } else {
-            RoundedRectangle(cornerRadius: 2).fill(BrandColors.zoneShade(zone))
+            RoundedRectangle(cornerRadius: 2).fill(BrandColors.zone(zone))
         }
     }
 
@@ -102,7 +102,7 @@ struct HeartRateChart: View {
                let bottom = proxy.position(forY: band.low) {
                 let plot = geometry[anchor]
                 DSStripes()
-                    .stroke(BrandColors.intensityStripe, lineWidth: DSStripesConstants.lineWidth)
+                    .stroke(BrandColors.zoneStripe, lineWidth: DSStripesConstants.lineWidth)
                     .opacity(WorkoutDetailConstants.zoneStripeOpacity)
                     .frame(width: plot.width, height: max(0, bottom - top))
                     .clipped()

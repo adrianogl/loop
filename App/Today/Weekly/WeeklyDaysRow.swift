@@ -46,7 +46,7 @@ struct WeeklyDaysRow: View {
             .font(.caption2.weight(.semibold))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .foregroundStyle(BrandColors.dim)
+            .foregroundStyle(BrandColors.strength)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 3)
             .background(title == nil ? Color.clear : BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
@@ -72,7 +72,7 @@ struct WeeklyDaysRow: View {
     }
 
     private func fill(_ day: WeeklyDay) -> Color {
-        day.state == .partial ? BrandColors.text.opacity(C.partialNeutralOpacity) : BrandColors.text
+        day.state == .partial ? BrandColors.fitness.opacity(C.partialNeutralOpacity) : BrandColors.fitness
     }
 
     private func accessibility(_ day: WeeklyDay) -> String {

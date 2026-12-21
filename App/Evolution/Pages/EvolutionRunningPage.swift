@@ -3,6 +3,7 @@ import SwiftUI
 
 struct EvolutionRunningPage: View {
     let model: EvolutionModel
+    @Environment(AppModel.self) private var app
     @SceneStorage(EvolutionRunningConstants.groupStorageKey) private var selectedGroupTitle = EvolutionConstants.metricGroups.first?.title ?? ""
 
     private typealias C = EvolutionRunningConstants
@@ -102,7 +103,7 @@ struct EvolutionRunningPage: View {
             if kind == .monthlyVolume, !card.monthly.isEmpty {
                 MonthlyBars(monthly: card.monthly).frame(height: EvolutionConstants.featuredChartHeight)
             } else if !card.chart.isEmpty {
-                MetricChart(data: card.chart, style: .featured)
+                MetricChart(data: card.chart, style: .featured, goal: kind == .thresholdPace ? app.trainer.plan.flatMap { TrainerZoneTrends.goalThreshold($0.target) } : nil)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

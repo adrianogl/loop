@@ -66,7 +66,7 @@ import LoopCore
         let trainer = VStack(alignment: .leading, spacing: 10) {
             Text(workout.title).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
             VStack(alignment: .leading, spacing: 10) {
-                TrainerShapeChart(bars: TrainerText.shapeBars(workout.steps))
+                TrainerShapeChart(bars: TrainerText.shapeBars(workout.steps, in: workout))
                 TrainerStepList(rows: TrainerText.stepRows(workout))
                 Text(TodayConstants.stridesNote).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
             }

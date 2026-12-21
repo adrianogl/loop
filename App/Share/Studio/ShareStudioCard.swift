@@ -262,7 +262,7 @@ struct ShareSeriesChart: View {
                 if zonePalette.isStriped(bar.zone) {
                     context.drawLayer { layer in
                         layer.clip(to: shape)
-                        layer.stroke(DSStripes().path(in: rect), with: .color(BrandColors.intensityStripe.opacity(opacity)), lineWidth: DSStripesConstants.lineWidth)
+                        layer.stroke(DSStripes().path(in: rect), with: .color(zonePalette.stripe.opacity(opacity)), lineWidth: DSStripesConstants.lineWidth)
                     }
                 }
                 context.draw(

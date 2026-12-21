@@ -36,7 +36,14 @@ enum ShareZonePalette: String, CaseIterable, Identifiable, Sendable {
     }
 
     func isStriped(_ zone: Int?) -> Bool {
-        self == .gray && BrandColors.zoneStriped(zone)
+        BrandColors.zoneStriped(zone)
+    }
+
+    var stripe: Color {
+        switch self {
+        case .colors: BrandColors.zoneStripe
+        case .gray: BrandColors.intensityStripe
+        }
     }
 }
 

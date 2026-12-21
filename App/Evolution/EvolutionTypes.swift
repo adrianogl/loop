@@ -27,6 +27,7 @@ struct EvolutionOverview: Sendable, Codable {
     let markers: [RaceMarker]
     let zoneWeeks: [ZoneWeek]
     let records: [PersonalRecord]
+    var strengthDays: Set<Day>?
 }
 
 struct MetricCardData: Sendable, Identifiable, Codable {
@@ -152,6 +153,7 @@ struct HeatmapCell: Identifiable, Equatable {
     let kilometers: Double
     let level: Double
     let isFuture: Bool
+    var isStrength = false
 
     var id: Day { day }
 }

@@ -45,19 +45,20 @@ struct HeatmapCard: View {
                     }
                 }
             }
-            HStack {
+            HStack(spacing: C.heatmapLegendSpacing) {
                 Spacer()
-                Text(C.heatmapLess)
-                ForEach(C.heatmapScaleSteps, id: \.self) { step in
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(step == 0 ? BrandColors.track : shade(step))
-                        .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(step == 0 ? BrandColors.heatmapEmptyBorder : .clear, lineWidth: 1))
-                        .frame(width: C.heatmapScaleCell, height: C.heatmapScaleCell)
-                }
-                Text(C.heatmapMore)
+                legend(BrandColors.fitness, C.heatmapRunLegend)
+                legend(BrandColors.strength, C.heatmapStrengthLegend)
             }
             .font(.caption2)
             .foregroundStyle(BrandColors.dim)
+        }
+    }
+
+    private func legend(_ color: Color, _ text: String) -> some View {
+        HStack(spacing: C.heatmapLegendSwatchSpacing) {
+            RoundedRectangle(cornerRadius: 2).fill(color).frame(width: C.heatmapScaleCell, height: C.heatmapScaleCell)
+            Text(text)
         }
     }
 
@@ -72,16 +73,16 @@ struct HeatmapCard: View {
 
     private func color(_ cell: HeatmapCell) -> Color {
         if cell.isFuture { return .clear }
-        if cell.kilometers <= 0 { return BrandColors.track }
-        return shade(cell.level)
+        if cell.kilometers > 0 { return shade(cell.level) }
+        return cell.isStrength ? BrandColors.strength : BrandColors.track
     }
 
     private func shade(_ level: Double) -> Color {
         let minimum = colorScheme == .light ? C.heatmapMinimumOpacityLight : C.heatmapMinimumOpacity
-        return BrandColors.text.opacity(minimum + (1 - minimum) * level)
+        return BrandColors.fitness.opacity(minimum + (1 - minimum) * level)
     }
 
     private func emptyBorder(_ cell: HeatmapCell) -> Color {
-        !cell.isFuture && cell.kilometers <= 0 ? BrandColors.heatmapEmptyBorder : .clear
+        !cell.isFuture && cell.kilometers <= 0 && !cell.isStrength ? BrandColors.heatmapEmptyBorder : .clear
     }
 }

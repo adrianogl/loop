@@ -83,9 +83,14 @@ enum EvolutionConstants {
     static let heatmapMonthFormat = "MMM"
     static let heatmapTotalFormat = "%@ km · 26 semanas"
     static let noChange = "sem mudança"
-    static let heatmapLess = "menos"
-    static let heatmapMore = "mais"
-    static let heatmapScaleSteps = [0.0, 0.3, 0.55, 0.8, 1.0]
+    static let featuredGoalLabel = "meta"
+    static let featuredGoalDash: [CGFloat] = [4, 4]
+    static let featuredTodaySize: CGFloat = 40
+    static let featuredTodayOutlineSize: CGFloat = 80
+    static let heatmapRunLegend = "corrida, mais forte com mais km"
+    static let heatmapStrengthLegend = "só força"
+    static let heatmapLegendSpacing: Double = 12
+    static let heatmapLegendSwatchSpacing: Double = 4
     static let heatmapScaleCell: Double = 10
 
     static let periodTitles: [MetricPeriod: String] = [

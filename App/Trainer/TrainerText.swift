@@ -598,16 +598,19 @@ enum TrainerText {
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 
-    static func shapeBars(_ steps: [TrainerStep]) -> [TrainerShapeBar] {
+    static func shapeBars(_ steps: [TrainerStep], in workout: TrainerWorkout? = nil) -> [TrainerShapeBar] {
         var bars: [TrainerShapeBar] = []
         var lastPace: [Double?] = []
-        func append(_ kind: TrainerStepKind, _ meters: Double, isRest: Bool = false, turnsAfter: Bool = false, pace: [Double?] = []) {
+        func append(_ kind: TrainerStepKind, _ meters: Double, isRest: Bool = false, turnsAfter: Bool = false, pace: [Double?] = [], zone: Int? = nil) {
             defer { lastPace = pace }
-            if kind == .steady, !isRest, let last = bars.last, last.kind == .steady, !last.isRest, !last.turnsAfter, pace == lastPace {
-                bars[bars.count - 1] = TrainerShapeBar(id: last.id, kind: kind, meters: last.meters + meters, isRest: false, turnsAfter: turnsAfter)
+            if kind == .steady, !isRest, let last = bars.last, last.kind == .steady, !last.isRest, !last.turnsAfter, pace == lastPace, zone == last.zone {
+                bars[bars.count - 1] = TrainerShapeBar(id: last.id, kind: kind, meters: last.meters + meters, isRest: false, turnsAfter: turnsAfter, zone: zone)
                 return
             }
-            bars.append(TrainerShapeBar(id: bars.count, kind: kind, meters: meters, isRest: isRest, turnsAfter: turnsAfter))
+            bars.append(TrainerShapeBar(id: bars.count, kind: kind, meters: meters, isRest: isRest, turnsAfter: turnsAfter, zone: zone))
+        }
+        func zone(_ step: TrainerStep) -> Int? {
+            workout.flatMap { TrainerZones.zone(step, in: $0) }
         }
         var index = 0
         while index < steps.count {
@@ -615,8 +618,8 @@ enum TrainerText {
             let next = index + 1 < steps.count ? steps[index + 1] : nil
             if step.kind == .work, step.repeats > 1, let next, next.kind == .recovery {
                 for repeatIndex in 0..<step.repeats {
-                    append(.work, step.meters, turnsAfter: step.turnsAfter == true && repeatIndex == step.repeats - 1)
-                    if repeatIndex < step.repeats - 1 || next.isStrides { append(.recovery, next.meters, isRest: next.restSeconds != nil) }
+                    append(.work, step.meters, turnsAfter: step.turnsAfter == true && repeatIndex == step.repeats - 1, zone: zone(step))
+                    if repeatIndex < step.repeats - 1 || next.isStrides { append(.recovery, next.meters, isRest: next.restSeconds != nil, zone: zone(next)) }
                 }
                 index += 2
             } else {
@@ -624,7 +627,7 @@ enum TrainerText {
                 for repeatIndex in 0..<count {
                     append(
                         step.kind, step.meters, isRest: step.restSeconds != nil, turnsAfter: step.turnsAfter == true && repeatIndex == count - 1,
-                        pace: [step.paceLow, step.paceHigh]
+                        pace: [step.paceLow, step.paceHigh], zone: zone(step)
                     )
                 }
                 index += 1

@@ -111,9 +111,9 @@ enum TrainerConstants {
 
     static func color(for step: TrainerStepKind) -> Color {
         switch step {
-        case .warmup, .recovery, .cooldown: BrandColors.intensityLight
-        case .steady: BrandColors.intensityModerate
-        case .work: BrandColors.intensityHard
+        case .warmup, .recovery, .cooldown: BrandColors.zone(1)
+        case .steady: BrandColors.zone(2)
+        case .work: BrandColors.zone(4)
         }
     }
 

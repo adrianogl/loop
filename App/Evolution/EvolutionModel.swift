@@ -25,6 +25,7 @@ import LoopCore
     private(set) var period: MetricPeriod
     let planStart: Day?
     private(set) var heatmap: [Day: Double] = [:]
+    private(set) var strengthDays: Set<Day> = []
     private(set) var zoneWeeks: [ZoneWeek] = []
     private(set) var records: [PersonalRecord] = []
     private(set) var isLoaded = false
@@ -70,6 +71,7 @@ import LoopCore
         self.overview = overview
         overall = overview.overall
         heatmap = overview.heatmap
+        strengthDays = overview.strengthDays ?? []
         zoneWeeks = overview.zoneWeeks
         records = overview.records
         outlook = overview.outlook
@@ -110,7 +112,7 @@ import LoopCore
             (0..<7).map { weekday in
                 let day = first.adding(days: week * 7 + weekday)
                 let km = heatmap[day] ?? 0
-                return HeatmapCell(day: day, kilometers: km, level: km / peak, isFuture: day > today)
+                return HeatmapCell(day: day, kilometers: km, level: km / peak, isFuture: day > today, isStrength: strengthDays.contains(day))
             }
         }
     }
@@ -148,11 +150,15 @@ import LoopCore
             priority: target?.priorityLevel.rawValue
         )
         let heatmap = (try? activityHeatmap(context: context, today: today, weeks: C.heatmapWeeks)) ?? [:]
-        let runs = ((try? context.fetch(FetchDescriptor<ActivityRecord>())) ?? []).filter { ActivityTypeKey.isRun($0.typeKey) && $0.hasStart }
+        let activities = ((try? context.fetch(FetchDescriptor<ActivityRecord>())) ?? []).filter(\.hasStart)
+        let runs = activities.filter { ActivityTypeKey.isRun($0.typeKey) }
+        let heatmapStart = today.weekStart.adding(days: -(C.heatmapWeeks - 1) * 7)
+        let strengthDays = Set(activities.filter { ActivityTypeKey.isStrength($0.typeKey) }.map { Day.today(now: $0.start) }.filter { $0 >= heatmapStart })
         return EvolutionOverview(
             overall: overall, heatmap: heatmap, outlook: outlook, race: race, markers: raceMarkers(context: context),
             zoneWeeks: EvolutionExtras.zoneWeeks(runs, today: today),
-            records: EvolutionExtras.records(runs)
+            records: EvolutionExtras.records(runs),
+            strengthDays: strengthDays
         )
     }
 

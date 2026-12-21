@@ -47,7 +47,7 @@ struct BlockBarView: View {
     @ViewBuilder
     private var fill: some View {
         if striped {
-            Capsule().dsStriped(color, stripe: BrandColors.intensityStripe)
+            Capsule().dsStriped(color, stripe: BrandColors.zoneStripe)
         } else {
             Capsule().fill(color)
         }

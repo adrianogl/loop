@@ -50,11 +50,11 @@ struct ZoneRuler: View {
             ZStack(alignment: .leading) {
                 ForEach(segments, id: \.zone) { segment in
                     let width = max(0, (segment.end - segment.start) * proxy.size.width)
-                    ZoneShadeBar(zone: segment.zone)
+                    ZoneColorBar(zone: segment.zone)
                         .overlay {
                             Text("Z\(segment.zone)")
                                 .font(.caption2.weight(.semibold))
-                                .foregroundStyle(segment.zone >= WorkoutDetailConstants.zoneLightTextFrom ? BrandColors.background : BrandColors.text)
+                                .foregroundStyle(BrandColors.zoneLabel(segment.zone))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
                         }

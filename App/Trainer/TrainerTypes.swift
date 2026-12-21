@@ -186,6 +186,7 @@ struct TrainerShapeBar: Identifiable, Equatable {
     var isRest = false
     var turnsAfter = false
     var course: CourseSegmentKind?
+    var zone: Int?
 }
 
 struct TrainerUpNextHeadline: Equatable {
