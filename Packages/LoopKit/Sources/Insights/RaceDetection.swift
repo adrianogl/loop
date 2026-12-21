@@ -69,14 +69,18 @@ public func autoLinkRaces(in context: ModelContext, today: Day) throws {
     if changed { try context.save() }
 }
 
-public func raceIndex(in context: ModelContext) throws -> RaceIndex {
+public func raceIndex(in context: ModelContext, withStrategies: Bool = true) throws -> RaceIndex {
     let races = try context.fetch(FetchDescriptor<RaceRecord>(predicate: #Predicate { $0.deletedAt == nil }))
+    return raceIndex(races, withStrategies: withStrategies)
+}
+
+public func raceIndex(_ races: [RaceRecord], withStrategies: Bool = true) -> RaceIndex {
     var index = RaceIndex()
-    for race in races {
+    for race in races where race.deletedAt == nil {
         if let id = race.resultActivityId {
-            index.results[id] = raceTarget(race)
+            index.results[id] = raceTarget(race, withStrategy: withStrategies)
         } else if !race.manuallyUnlinked, race.distance > 0, let day = Day(iso: race.day) {
-            index.pending[day, default: []].append(raceTarget(race))
+            index.pending[day, default: []].append(raceTarget(race, withStrategy: withStrategies))
         }
     }
     return index
@@ -96,8 +100,8 @@ extension RaceIndex {
     }
 }
 
-private func raceTarget(_ race: RaceRecord) -> RaceTarget {
-    let strategy = race.frozenTargetSeconds.map {
+private func raceTarget(_ race: RaceRecord, withStrategy: Bool) -> RaceTarget {
+    let strategy = race.frozenTargetSeconds.flatMap { withStrategy ? $0 : nil }.map {
         paceStrategy(goalSeconds: $0, distance: race.distance, profile: race.gpxData.flatMap { try? gpxProfile($0) }, manual: race.manualPaces)
     } ?? []
     return RaceTarget(
@@ -152,7 +156,7 @@ private func runDay(_ activity: ActivityRecord) -> Day {
     activity.localDay.flatMap(Day.init(iso:)) ?? activityDay(activity)
 }
 
-private func isUnstructured(_ run: ActivityRecord) -> Bool {
+func isUnstructured(_ run: ActivityRecord) -> Bool {
     guard run.workoutName == nil else { return false }
     guard let structure = structure(of: run) else { return true }
     return !hasPrescription(structure)

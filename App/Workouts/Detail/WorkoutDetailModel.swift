@@ -50,6 +50,9 @@ import WorkoutAnalysis
     private(set) var score: WorkoutScore?
     private(set) var scorePending: ScorePending?
     private(set) var scoreRows: [ScoreRowData] = []
+    private(set) var isFreeRun = false
+    private(set) var freeRunHeadline: FreeRunHeadline?
+    private(set) var freeRunLanes: [FreeRunLane] = []
     private(set) var perfectLine: String?
     private(set) var aboveExpected: [AboveExpectedSignal] = []
     private(set) var trainingEffect: TrainingEffectData?
@@ -63,7 +66,7 @@ import WorkoutAnalysis
         let analysis = precomputed ?? WorkoutAnalysisStore.stored(record) ?? WorkoutAnalysisContext.build(record: record, records: records, in: context)
         isRun = analysis.isRun
         hasPrescription = analysis.hasPrescription
-        summary = Self.summary(record, isRun: isRun, hasPrescription: hasPrescription, records: records)
+        summary = Self.summary(record, isRun: isRun, hasPrescription: hasPrescription, isFreeRun: analysis.isFreeRun, records: records)
         weather = isRun ? record.runWeather : nil
         if isRun {
             let efforts = PersonalRecords.runEfforts(records)
@@ -107,7 +110,14 @@ import WorkoutAnalysis
         activeSpans = hasPrescription ? ChartData.activeSpans(blocks) : []
 
         scorePending = ScoreReadiness.pending(record)
-        score = scorePending == nil ? analysis.score : nil
+        isFreeRun = analysis.isFreeRun
+        score = scorePending == nil && !isFreeRun ? analysis.score : nil
+        if isFreeRun, scorePending == nil {
+            freeRunHeadline = FreeRunText.headline(
+                meters: record.distance, seconds: WorkoutListModel.movingSeconds(record), heartRate: record.averageHR, efficiency: analysis.efficiency
+            )
+            freeRunLanes = FreeRunText.lanes(analysis.efficiency)
+        }
         scoreRows = score.map(ScoreRows.rows) ?? []
         perfectLine = score.flatMap { ScoreRows.perfectLine($0, blocks: analysis.blocks) }
         aboveExpected = analysis.aboveExpected
@@ -249,9 +259,9 @@ import WorkoutAnalysis
             .compactMap(\.activityTrainingLoad)
     }
 
-    private static func summary(_ record: ActivityRecord, isRun: Bool, hasPrescription: Bool, records: [ActivityRecord]) -> WorkoutSummary {
+    private static func summary(_ record: ActivityRecord, isRun: Bool, hasPrescription: Bool, isFreeRun: Bool, records: [ActivityRecord]) -> WorkoutSummary {
         let row = WorkoutListModel.row(record)
-        let kind = hasPrescription ? WorkoutConstants.plannedKind : isRun ? "Corrida livre" : record.name
+        let kind = hasPrescription ? WorkoutConstants.plannedKind : isFreeRun ? nil : isRun ? "Corrida livre" : record.name
         let subtitle = [kind == row.title ? nil : kind, record.locationName].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         return WorkoutSummary(
             title: row.title,

@@ -65,6 +65,7 @@ enum StravaConstants {
     static let setsSharedSizeFormat = "%@ × %@"
     static let headlineFormat = "%@ | %@"
     static let scoreFormat = "%@ · nota %d"
+    static let efficiencyFormat = "%@ · %@"
     static let volumeFormat = "%@ km @ %@/km"
     static let blocksFormat = "%@ @ %@/km"
     static let paceBestFormat = "Melhor %@ das últimas 6 semanas: %d s/km mais rápido que em %@."

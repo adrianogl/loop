@@ -232,7 +232,7 @@ import WorkoutAnalysis
         #expect(model.scoreRows[0].pointsText == "50/50")
     }
 
-    @Test func freeRunScoreHasOnlyCost() throws {
+    @Test func freeRunHasNoScoreAndShowsEfficiency() throws {
         let container = try TrainingSchema.container(inMemory: true)
         let context = container.mainContext
         context.insert(HeartRateZonesRecord(sport: "DEFAULT", zone1Floor: 100, zone2Floor: 120, zone3Floor: 140, zone4Floor: 160, zone5Floor: 175, maxHeartRate: 190))
@@ -242,9 +242,12 @@ import WorkoutAnalysis
 
         let model = WorkoutDetailModel(activityId: 1, context: context)
 
-        #expect(model.score != nil)
-        #expect(model.scoreRows.map(\.part) == [.cost])
-        #expect(model.scoreRows[0].maximum == 25)
+        #expect(model.isFreeRun)
+        #expect(model.score == nil)
+        #expect(model.scoreRows.isEmpty)
+        #expect(model.freeRunHeadline?.primary == "5,0 km a 5:30/km.")
+        #expect(model.freeRunLanes.map(\.value) == ["▲ 3% mais eficiente", "150"])
+        #expect(model.freeRunLanes.first?.detail == "contra 1 corrida livre de 5 km nos últimos 90 dias")
     }
 
     private func easyRunModel(activeTarget: StepTarget, threshold: Int?) throws -> WorkoutDetailModel {

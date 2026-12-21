@@ -89,7 +89,9 @@ import WorkoutAnalysis
         let race = try #require(stored.first { $0.activityId == 1 })
         #expect(race.scoreKey != nil)
         #expect(race.scoreValue == nil)
-        #expect(stored.first { $0.activityId == 2 }?.scoreValue != nil)
+        let free = try #require(stored.first { $0.activityId == 2 })
+        #expect(free.scoreValue == nil)
+        #expect(WorkoutAnalysisStore.stored(free)?.isFreeRun == true)
     }
 
     @Test func todaysRaceScoresAgainstGoalWithoutFreeRuns() async throws {
@@ -128,7 +130,9 @@ import WorkoutAnalysis
         await ScoreStore.refresh(container: container, ids: nil, paceProStore: Self.emptyPacePro())
 
         let stored = try ModelContext(container).fetch(FetchDescriptor<ActivityRecord>())
-        #expect(stored.first { $0.activityId == 1 }?.scoreValue != nil)
+        let run = try #require(stored.first { $0.activityId == 1 })
+        #expect(WorkoutAnalysisStore.stored(run)?.isFreeRun == true)
+        #expect(WorkoutAnalysisStore.stored(run)?.efficiency?.comparisons == 1)
     }
 
     @Test func raceScoreUsesOnlyEarlierRaceResults() async throws {

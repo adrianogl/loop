@@ -12,6 +12,7 @@ struct TrainerWeekBoard: View {
     let timeline: [Int64: RunRecords]
     @Environment(AppModel.self) private var app
     @Query private var records: [ActivityRecord]
+    @Query(filter: #Predicate<RaceRecord> { $0.deletedAt == nil }) private var raceRecords: [RaceRecord]
 
     private typealias T = TrainerWeekBoardText
 
@@ -26,7 +27,7 @@ struct TrainerWeekBoard: View {
     }
 
     var body: some View {
-        let done = WorkoutListModel.rows(records: records, timeline: timeline)
+        let done = WorkoutListModel.rows(records: records, timeline: timeline, races: raceIndex(raceRecords, withStrategies: false))
         let items = TrainerWeekItems.items(rows: group.rows, done: done)
         VStack(alignment: .leading, spacing: 0) {
             DSLaneGroup(title: group.title) {

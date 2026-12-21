@@ -103,6 +103,24 @@ import WorkoutAnalysis
         #expect(score?.value == 79)
     }
 
+    @Test func weekScoreLeavesFreeRunsOut() {
+        let runs = [
+            TrainerRun(activityId: 1, day: monday, meters: 5_000, seconds: 1_500, kind: .easy, score: 90),
+            TrainerRun(activityId: 2, day: monday.adding(days: 2), meters: 5_000, seconds: 1_500, kind: .easy, score: 10, isFree: true),
+        ]
+        let score = PlanStreak.score(start: monday, runs: runs, planned: 10_000, done: 10_000, strengthDone: 0, strengthPlanned: 0, history: TrainerHistory(runs: runs))
+
+        #expect(score?.execution == 90)
+    }
+
+    @Test func weekWithOnlyFreeRunsHasNoExecution() {
+        let runs = [TrainerRun(activityId: 1, day: monday, meters: 5_000, seconds: 1_500, kind: .easy, score: 30, isFree: true)]
+        let score = PlanStreak.score(start: monday, runs: runs, planned: 10_000, done: 5_000, strengthDone: 0, strengthPlanned: 0, history: TrainerHistory(runs: runs))
+
+        #expect(score?.execution == nil)
+        #expect(score?.value == 50)
+    }
+
     @Test func sleepComparesWithTheReadinessBaseline() {
         var sleep: [Day: Int] = [:]
         for offset in 1...30 { sleep[monday.adding(days: -offset)] = 8 * 3_600 }

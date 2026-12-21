@@ -368,12 +368,13 @@ import WorkoutAnalysis
         let lower = start.chartDate
         let upper = start.adding(days: 7).chartDate
         let descriptor = FetchDescriptor<ActivityRecord>(predicate: #Predicate { $0.start >= lower && $0.start < upper })
+        let races = (try? raceIndex(in: context, withStrategies: false)) ?? RaceIndex()
         return ((try? context.fetch(descriptor)) ?? []).filter { ActivityTypeKey.isRun($0.typeKey) }.map { record in
             let target = LastRunBuilder.blocksOnTarget(record)
             return ReportRun(
                 title: record.displayTitle,
                 kilometers: (record.distance ?? 0) / WorkoutConstants.metersPerKilometer,
-                score: record.scoreValue,
+                score: races.countedScore(record),
                 day: record.localDay ?? Day.today(now: record.start).iso,
                 kind: LastRunBuilder.kind(of: record),
                 paceSeconds: LastRunBuilder.paceSeconds(record),
@@ -412,6 +413,7 @@ import WorkoutAnalysis
             sortBy: [SortDescriptor(\.start)]
         )
         let records = ((try? context.fetch(descriptor)) ?? []).filter { ActivityTypeKey.isRun($0.typeKey) }
+        let races = (try? raceIndex(in: context, withStrategies: false)) ?? RaceIndex()
         var result: [Day: [WeekRun]] = [:]
         for record in records {
             let total = record.zoneSeconds.reduce(0, +)
@@ -419,7 +421,7 @@ import WorkoutAnalysis
                 activityId: record.activityId,
                 title: record.displayTitle,
                 kilometers: (record.distance ?? 0) / WorkoutConstants.metersPerKilometer,
-                score: record.scoreValue,
+                score: races.countedScore(record),
                 zoneShares: total > 0 ? record.zoneSeconds.map { $0 / total } : []
             )
             result[Day.today(now: record.start), default: []].append(run)
@@ -466,7 +468,7 @@ import WorkoutAnalysis
             evolution: reading?.evolution,
             evolutionOnDevice: reading?.evolutionOnDevice ?? false,
             notice: hasComparison ? analysis.comparisonNotice : nil,
-            score: scorePending ? nil : record.scoreValue ?? analysis.score?.value,
+            score: scorePending || analysis.isFreeRun ? nil : record.scoreValue ?? analysis.score?.value,
             day: Day(iso: dayIso),
             kind: kind,
             place: record.locationName,
@@ -490,6 +492,7 @@ import WorkoutAnalysis
         )
         summary.scorePending = scorePending
         summary.isBlocks = blockWork(record) != nil
+        summary.isFreeRun = analysis.isFreeRun
         return summary
     }
 

@@ -18,6 +18,7 @@ struct WorkoutRowData: Identifiable, Hashable {
     let weekStart: Day
     var isStrength = false
     var scorePending = false
+    var isFreeRun = false
     var recordPill: String?
     var goalPill: String?
 

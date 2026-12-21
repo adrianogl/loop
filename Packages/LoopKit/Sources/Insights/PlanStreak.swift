@@ -156,7 +156,7 @@ public enum PlanStreak {
     static func score(
         start: Day, runs: [TrainerRun], planned: Double, done: Double, strengthDone: Int, strengthPlanned: Int, history: TrainerHistory
     ) -> PlanWeekScore? {
-        let scores = runs.compactMap(\.score)
+        let scores = runs.filter { !$0.isFree }.compactMap(\.score)
         let execution = scores.isEmpty ? nil : Double(scores.reduce(0, +)) / Double(scores.count)
         let volume = planned > 0 ? min(1, done / planned) * C.fullScore : nil
         let strength = strengthPlanned > 0 ? min(1, Double(strengthDone) / Double(strengthPlanned)) * C.fullScore : nil

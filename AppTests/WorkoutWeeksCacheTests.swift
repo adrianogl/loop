@@ -7,7 +7,7 @@ import LoopCore
 @MainActor
 @Suite struct WorkoutWeeksCacheTests {
     private func run(_ id: Int64, daysAgo: Double, score: Int? = nil) -> ActivityRecord {
-        let record = ActivityRecord(activityId: id, typeKey: "running", name: "Corrida", start: Date(timeIntervalSince1970: 1_800_000_000 - daysAgo * 86_400), distance: 10_000, duration: 3_000)
+        let record = ActivityRecord(activityId: id, typeKey: "running", name: "Corrida", start: Date(timeIntervalSince1970: 1_800_000_000 - daysAgo * 86_400), distance: 10_000, duration: 3_000, workoutName: "Rodagem")
         record.scoreValue = score
         return record
     }

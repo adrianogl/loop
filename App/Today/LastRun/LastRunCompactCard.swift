@@ -17,6 +17,8 @@ struct LastRunCompactCard: View {
                         .font(BrandFonts.number(L.compactScoreSize))
                         .foregroundStyle(ScoreBadge.textColor(for: score))
                         .accessibilityLabel("\(ScoreConstants.badgeCaption) \(score)")
+                } else if lastRun.isFreeRun == true {
+                    DSChip(text: FreeRunConstants.chip)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(LastRunBuilder.compactTitle(lastRun) + L.compactDateSeparator + lastRun.dateText)
