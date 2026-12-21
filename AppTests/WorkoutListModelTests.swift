@@ -201,7 +201,7 @@ import WorkoutAnalysis
         #expect(Set(WorkoutListModel.filtered(weeks, by: .run).flatMap(\.rows).map(\.activityId)) == [1, 2, 3, 4])
     }
 
-    @Test func sumsPlannedKilometersPerWeekOverCache() {
+    @Test func sumsGarminPlannedKilometersWhenWeekHasNoPlanNorCache() {
         let plans = [
             PlannedWorkout(id: 1, day: "2026-11-10", title: "Limiar", estimatedSeconds: nil, estimatedMeters: 9_000, steps: []),
             PlannedWorkout(id: 2, day: "2026-11-14", title: "Longão", estimatedSeconds: nil, estimatedMeters: 18_500, steps: []),
@@ -209,10 +209,32 @@ import WorkoutAnalysis
         ]
         let weeks = WorkoutListModel.plannedKilometers(
             planned: plans,
-            cached: ["2026-11-09": 20, "2026-11-02": 40.5, "2026-10-26": 0]
+            cached: ["2026-11-02": 40.5, "2026-10-26": 0]
         )
 
         #expect(weeks == [Day(iso: "2026-11-09")!: 27.5, Day(iso: "2026-11-02")!: 40.5])
+    }
+
+    @Test func trainerPlanKeepsWeekPlannedWhenGarminCalendarIsPartial() {
+        let remaining = [
+            PlannedWorkout(id: 2, day: "2026-11-14", title: "Longão", estimatedSeconds: nil, estimatedMeters: 20_000, steps: []),
+        ]
+        let weeks = WorkoutListModel.plannedKilometers(
+            planned: remaining,
+            cached: ["2026-11-09": 30],
+            plan: [Day(iso: "2026-11-09")!: 72, Day(iso: "2026-11-16")!: 0]
+        )
+
+        #expect(weeks == [Day(iso: "2026-11-09")!: 72])
+    }
+
+    @Test func closedWeekCacheKeepsPlannedWhenGarminCalendarIsPartial() {
+        let remaining = [
+            PlannedWorkout(id: 2, day: "2026-11-14", title: "Longão", estimatedSeconds: nil, estimatedMeters: 20_000, steps: []),
+        ]
+        let weeks = WorkoutListModel.plannedKilometers(planned: remaining, cached: ["2026-11-09": 68])
+
+        #expect(weeks == [Day(iso: "2026-11-09")!: 68])
     }
 
     @Test func weekSummaryShowsDoneOverPlanned() throws {

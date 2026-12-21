@@ -65,17 +65,16 @@ enum WorkoutListModel {
         }
     }
 
-    static func plannedKilometers(planned: [PlannedWorkout], cached: [String: Double]) -> [Day: Double] {
+    static func plannedKilometers(planned: [PlannedWorkout], cached: [String: Double], plan: [Day: Double] = [:]) -> [Day: Double] {
         var weeks: [Day: Double] = [:]
+        for workout in planned {
+            guard let start = Day(iso: workout.day)?.weekStart, let meters = workout.estimatedMeters, meters > 0 else { continue }
+            weeks[start, default: 0] += meters / WorkoutConstants.metersPerKilometer
+        }
         for (iso, km) in cached where km > 0 {
             if let start = Day(iso: iso) { weeks[start] = km }
         }
-        var fetched: [Day: Double] = [:]
-        for plan in planned {
-            guard let start = Day(iso: plan.day)?.weekStart, let meters = plan.estimatedMeters, meters > 0 else { continue }
-            fetched[start, default: 0] += meters / WorkoutConstants.metersPerKilometer
-        }
-        weeks.merge(fetched) { _, new in new }
+        weeks.merge(plan.filter { $0.value > 0 }) { _, trainer in trainer }
         return weeks
     }
 
