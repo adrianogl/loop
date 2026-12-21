@@ -1,11 +1,25 @@
 {
-  "versao": "1.124.3",
-  "build": 193,
-  "versao_app": "1.124.3",
+  "versao": "1.125.0",
+  "build": 194,
+  "versao_app": "1.125.0",
   "notas": [
-    "Tira o editar de trás da foto no iPad e arredonda o destaque da prova"
+    "Organiza o treino realizado em resumo, plano, corpo, percurso e histórico"
   ],
   "historico": [
+    {
+      "versao": "1.125.0",
+      "notas": [
+        "Organiza o treino realizado em resumo, plano, corpo, percurso e histórico"
+      ],
+      "novidades": [
+        {
+          "titulo": "Treino realizado mais organizado",
+          "detalhe": "A página do treino começa pela análise e junta o resto em Plano do dia, Corpo, Percurso e Histórico, com atalhos no topo para pular direto a cada grupo.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.124.3",
       "notas": [
@@ -143,37 +157,13 @@
         }
       ],
       "data": "2026-12-21"
-    },
-    {
-      "versao": "1.115.0",
-      "notas": [
-        "Entrada, confirmações e avisos na direção pista",
-        "Conta e ajustes na direção pista",
-        "Evolução e provas na direção pista"
-      ],
-      "novidades": [
-        {
-          "titulo": "Entrada e confirmações novas",
-          "detalhe": "O login e o cadastro ficaram mais limpos, e excluir treino ou marcar semana leve mostra o que muda e dá 6 segundos para desfazer.",
-          "onde": "hoje"
-        },
-        {
-          "titulo": "Mais e ajustes de cara nova",
-          "detalhe": "Conta, conexões, relógio, avisos, aparência e percursos ficaram mais limpos, com o estado de cada conexão à vista e as ações raras no menu ⋯.",
-          "onde": "mais"
-        },
-        {
-          "titulo": "Evolução e provas mais diretas",
-          "detalhe": "A Evolução abre com a resposta e segue em raias: meta, previsões, indicadores e as últimas provas. Próxima prova, prova concluída e o detalhe do treino deixam de usar cor por categoria e mostram o estado com ícone.",
-          "onde": "evolucao"
-        }
-      ],
-      "data": "2026-12-21"
     }
   ],
   "novidades": [
     {
-      "titulo": "Tira o editar de trás da foto no iPad e arredonda o destaque da prova"
+      "titulo": "Treino realizado mais organizado",
+      "detalhe": "A página do treino começa pela análise e junta o resto em Plano do dia, Corpo, Percurso e Histórico, com atalhos no topo para pular direto a cada grupo.",
+      "onde": "treinos"
     }
   ],
   "loop": {
