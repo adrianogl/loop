@@ -62,6 +62,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: loop
         INFOPLIST_KEY_NSHealthShareUsageDescription: "O app lê do Apple Saúde os treinos, rotas, frequência cardíaca, HRV, FC de repouso e sono para analisar os treinos e calcular a prontidão. Os dados ficam neste iPhone."
         CODE_SIGN_ENTITLEMENTS: App/loop.entitlements
+        INFOPLIST_KEY_NSCameraUsageDescription: "O app usa a câmera só quando você escolhe tirar uma foto para o seu perfil."
         INFOPLIST_KEY_NSFaceIDUsageDescription: "O app pede o Face ID para mostrar ou copiar a chave de sincronização entre aparelhos."
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"

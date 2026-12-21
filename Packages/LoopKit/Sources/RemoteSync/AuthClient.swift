@@ -76,11 +76,36 @@ public struct AuthClient: Sendable {
         _ = try await send("DELETE", C.accountPath, accepted: [204])
     }
 
+    public func profilePhoto() async throws -> Data? {
+        let (data, status) = try await sendRaw("GET", C.photoPath)
+        if status == 200 { return data }
+        if status == 404, (try? JSONDecoder().decode(AuthErrorBody.self, from: data))?.error == C.noPhotoCode { return nil }
+        throw Self.error(status: status, body: data)
+    }
+
+    public func putProfilePhoto(_ jpeg: Data) async throws {
+        _ = try await send("PUT", C.photoPath, data: jpeg, contentType: C.photoContentType, accepted: [204])
+    }
+
+    public func deleteProfilePhoto() async throws {
+        _ = try await send("DELETE", C.photoPath, accepted: [204])
+    }
+
     func send(_ method: String, _ path: String, body: [String: String]? = nil, accepted: Set<Int> = [200]) async throws -> Data {
         try await send(method, path, data: try body.map { try JSONEncoder().encode($0) }, accepted: accepted)
     }
 
-    func send(_ method: String, _ path: String, query: [URLQueryItem] = [], data: Data? = nil, accepted: Set<Int> = [200]) async throws -> Data {
+    func send(
+        _ method: String, _ path: String, query: [URLQueryItem] = [], data: Data? = nil, contentType: String = "application/json", accepted: Set<Int> = [200]
+    ) async throws -> Data {
+        let (responseData, status) = try await sendRaw(method, path, query: query, data: data, contentType: contentType)
+        guard accepted.contains(status) else { throw Self.error(status: status, body: responseData) }
+        return responseData
+    }
+
+    private func sendRaw(
+        _ method: String, _ path: String, query: [URLQueryItem] = [], data: Data? = nil, contentType: String = "application/json"
+    ) async throws -> (Data, Int) {
         var url = baseURL.appending(path: path)
         if !query.isEmpty { url.append(queryItems: query) }
         var request = URLRequest(url: url)
@@ -90,11 +115,10 @@ public struct AuthClient: Sendable {
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         if let data {
             request.httpBody = data
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue(contentType, forHTTPHeaderField: "Content-Type")
         }
         let (responseData, response) = try await transport.send(request)
-        guard accepted.contains(response.statusCode) else { throw Self.error(status: response.statusCode, body: responseData) }
-        return responseData
+        return (responseData, response.statusCode)
     }
 
     func decode<Value: Decodable>(_ data: Data) throws -> Value {

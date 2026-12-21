@@ -1,7 +1,7 @@
 import CoreGraphics
 
 enum MoreConstants {
-    static let defaultItem = MoreItem.run
+    static let defaultItem = MoreItem.watch
     static let initialsFallback = "?"
     static let monogramSize: CGFloat = 52
     static let monogramFont: CGFloat = 20

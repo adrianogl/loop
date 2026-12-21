@@ -42,7 +42,7 @@ struct MoreView: View {
     private var itemList: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                entry(.account) { MoreAccountHeader(user: model.account.user, detail: accountDetail) }
+                ProfileHeader()
                 ForEach(MoreSection.allCases) { section in
                     DSLaneGroup(title: section.title) {
                         ForEach(section.items.filter(isVisible)) { item in
@@ -109,10 +109,6 @@ struct MoreView: View {
 
     private func status(_ item: MoreItem) -> String {
         switch item {
-        case .run: MoreStatus.run(plan: trainer.plan, weekIndex: trainer.currentWeekIndex, ended: trainer.cycleEnded)
-        case .strength: MoreStatus.strength(plan: trainer.strengthPlan, ended: trainer.isStrengthPlanEnded, sessions: trainer.strengthSessions)
-        case .courses: MoreStatus.courses(trainer.courseLibrary)
-        case .history: MoreStatus.history(historySummary)
         case .watch: MoreStatus.watch(kind: model.watchKind, onWatch: onWatchTitle)
         case .garmin: garminStatus
         case .mfit: model.mfitAccount.isSignedIn ? MFITAccountConstants.statusConnected : MFITAccountConstants.statusDisconnected
@@ -124,13 +120,6 @@ struct MoreView: View {
         case .week: WeekStartText.option(model.week.start)
         case .about: MoreStatus.about(version: model.appUpdate.summary.installed, build: AppBuildInfo().build)
         }
-    }
-
-    private var historySummary: TrainerPlanHistorySummary {
-        TrainerPlanSummary.history(
-            versions: trainer.plan?.versions ?? [], weekStart: trainer.currentDay.weekStart,
-            hasCycleAnalysis: trainer.cycleReview != nil, previousCycles: trainer.cycleSummaries.count
-        )
     }
 
     private var onWatchTitle: String? {

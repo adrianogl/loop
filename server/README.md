@@ -34,6 +34,9 @@ Todas exigem `Authorization: Bearer <32 bytes em base64url sem padding>`. A cont
 | --- | --- |
 | `POST /api/v1/account` | 201 `{"created":true}`, 200 `{"created":false}`, 429 depois de 10 contas novas por IP em uma hora ou com `MAX_ACCOUNTS` atingido |
 | `DELETE /api/v1/account` | 204; 401 se a conta não existe |
+| `PUT /api/v1/account/photo` | Corpo: os bytes do JPEG, com `Content-Type: image/jpeg`, até 300 KB (o app envia 512 × 512). 204; troca a foto anterior. A foto fica cifrada com `DATA_KEY` em `account_photos.sealed` e é apagada junto com a conta. 415 `invalid_photo_type`, 400 `invalid_photo` (não começa com a assinatura JPEG), 413 `photo_too_large`, 503 `storage_unavailable` sem `DATA_KEY` |
+| `GET /api/v1/account/photo` | 200 com os bytes do JPEG da própria conta e `Cache-Control: private, no-store`; 404 `no_photo` sem foto. Não existe rota que devolva a foto de outra conta |
+| `DELETE /api/v1/account/photo` | 204, com ou sem foto |
 | `GET /api/v1/changes?since=<seq>` | `{"records":[...],"cursor":n,"hasMore":bool}`, em ordem de `seq`, até 500 registros e 3 MB de payload por página (sempre pelo menos 1) |
 | `POST /api/v1/changes` | `{"cursor":n,"ignored":[{"kind","id"}]}`; até 100 registros, payload até 1 MB, corpo até 4 MB; 413 `quota_exceeded` acima de `MAX_ACCOUNT_BYTES` (push que não aumenta o uso, como tombstone, sempre passa) |
 | `PUT /api/v1/watch/token` | Corpo `{"tokenHash":"<sha256 hex minúsculo dos 32 bytes do token do relógio>"}`. 204; troca o token anterior da conta (um por conta). 400 `invalid_token_hash`, 409 `token_conflict` se o hash já é de outra conta |

@@ -11,7 +11,7 @@ struct AccountSettingsView: View {
     var body: some View {
         TrainerPlanPageFrame(title: C.accountTitle) {
             HStack(spacing: MoreConstants.headerSpacing) {
-                MoreMonogram(name: model.user?.name)
+                ProfileAvatar(image: app.profilePhoto.image, name: model.user?.name, size: ProfileConstants.mediumSize)
                 VStack(alignment: .leading, spacing: DSLaneConstants.detailSpacing) {
                     Text(C.accountTitle).font(.headline).foregroundStyle(BrandColors.text)
                     if let detail = MoreStatus.account(syncTitle: nil, devices: model.sessions.count, admin: model.user?.isAdmin == true) {

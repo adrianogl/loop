@@ -39,6 +39,10 @@ enum TrainerRoute: Hashable, Codable {
     case strengthDay(String, UUID)
     case weeks
     case week(String)
+    case run
+    case strengthPlan
+    case courses
+    case history
 }
 
 enum TrainerTargetMode: String, CaseIterable, Identifiable, Sendable {

@@ -5,6 +5,7 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @SceneStorage(NavigationRestorationConstants.sectionKey) private var sectionRaw = AppSection.today.rawValue
     @SceneStorage(NavigationRestorationConstants.sidebarKey) private var sidebarRaw = AppSection.today.rawValue
     @SceneStorage(NavigationRestorationConstants.todayPathKey) private var todayPathData = Data()
@@ -51,6 +52,9 @@ struct RootView: View {
         .task(id: model.account.token) {
             await model.strava.refreshStatus()
         }
+        .task(id: model.account.token) {
+            await model.profilePhoto.refresh()
+        }
         .onOpenURL { url in
             if WatchLink.shared.handles(url) { return }
             if model.strava.handles(url) {
@@ -76,16 +80,34 @@ struct RootView: View {
                 Tab(value: item) {
                     screen(for: item)
                 } label: {
-                    Label(item.title, systemImage: item.systemImage)
-                        .symbolEffect(.bounce, options: .nonRepeating, isActive: !reduceMotion && section == item)
+                    tabLabel(item)
                 }
-                .badge(item == .more && model.moreNeedsAttention ? Text(RootConstants.attentionBadge) : nil)
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .sensoryFeedback(.success, trigger: model.trainer.successPulse)
         .sensoryFeedback(.error, trigger: model.trainer.failurePulse)
         .modifier(UpNextAccessoryModifier(upNext: section == .today ? nil : model.trainer.upNext, today: model.trainer.currentDay, open: openUpNext))
+    }
+
+    @ViewBuilder
+    private func tabLabel(_ item: AppSection) -> some View {
+        if item == .more {
+            Label {
+                Text(item.title)
+            } icon: {
+                Image(uiImage: ProfilePhoto.tabIcon(
+                    photo: model.profilePhoto.image,
+                    initials: MoreStatus.initials(model.account.user?.name),
+                    attention: model.moreNeedsAttention,
+                    traits: UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light)
+                ))
+                .renderingMode(.original)
+            }
+        } else {
+            Label(item.title, systemImage: item.systemImage)
+                .symbolEffect(.bounce, options: .nonRepeating, isActive: !reduceMotion && section == item)
+        }
     }
 
     private func openUpNext(_ row: TrainerDayRow) {
@@ -96,17 +118,8 @@ struct RootView: View {
     private var splitView: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             List(AppSection.sidebarSections, selection: $sidebarSelection) { item in
-                HStack {
-                    Label(item.title, systemImage: item.systemImage)
-                    if item == .more, model.moreNeedsAttention {
-                        Spacer(minLength: 0)
-                        Circle()
-                            .fill(BrandColors.attention)
-                            .frame(width: AppConstants.moreStatusDotSize, height: AppConstants.moreStatusDotSize)
-                            .accessibilityLabel(MoreText.attention)
-                    }
-                }
-                .tag(item)
+                Label(item.title, systemImage: item.systemImage)
+                    .tag(item)
             }
             .navigationTitle("")
             .safeAreaInset(edge: .top) {
@@ -118,7 +131,12 @@ struct RootView: View {
                 .padding(.horizontal, BrandConstants.sidebarLogoPadding)
                 .padding(.vertical, 8)
             }
-            .safeAreaInset(edge: .bottom) { SidebarRaceCard() }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 0) {
+                    SidebarRaceCard()
+                    SidebarProfileLane(selected: sidebarSelection == .more) { sidebarSelection = .more }
+                }
+            }
         } detail: {
             HStack(spacing: 0) { screen(for: sidebarSelection ?? .today) }
         }
@@ -140,7 +158,7 @@ struct RootView: View {
         appliedRestoration = true
         let context = ModelContext(model.container)
         section = NavigationRestoration.section(sectionRaw, allowed: AppConstants.compactTabs)
-        sidebarSelection = NavigationRestoration.section(sidebarRaw, allowed: AppSection.sidebarSections)
+        sidebarSelection = NavigationRestoration.section(sidebarRaw, allowed: AppSection.sidebarDestinations)
         todayPath = NavigationRestoration.validPrefix(NavigationRestoration.decodePath(todayPathData)) { (route: TodayRoute) in
             if case .workout(let id) = route { return NavigationRestoration.hasActivity(id, in: context) }
             if case .planned = route { return false }

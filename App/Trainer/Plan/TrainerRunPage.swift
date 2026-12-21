@@ -6,7 +6,6 @@ struct TrainerRunPage: View {
     @State private var sheet: TrainerPlanSheet?
     @State private var confirmsDelete = false
     @State private var confirmsEnd = false
-    @State private var publishMinutes = WeeklyPublishStore().publishMinutes
 
     private typealias T = TrainerPlanScreenText
     private var model: TrainerModel { app.trainer }
@@ -29,15 +28,7 @@ struct TrainerRunPage: View {
                     .buttonStyle(.ds(.primary))
             }
             if app.watchKind?.usesGarmin != false {
-                DSLaneGroup(title: T.publishSection) {
-                    DSLane(title: T.publishFrom) {
-                        DatePicker(T.publishFrom, selection: publishTime, displayedComponents: .hourAndMinute)
-                            .labelsHidden()
-                            .tint(BrandColors.text)
-                            .dsLaneControlAlignment()
-                    }
-                }
-                footer(T.publishFooter)
+                TrainerPublishTimeLanes()
             }
             if model.plan != nil {
                 Button(model.cycleEnded ? T.newRun : T.editRun) { sheet = model.cycleEnded ? .newPlan : .editPlan }
@@ -93,17 +84,5 @@ struct TrainerRunPage: View {
 
     private func footer(_ text: String) -> some View {
         Text(text).font(.footnote).foregroundStyle(BrandColors.dim)
-    }
-
-    private var publishTime: Binding<Date> {
-        Binding {
-            Calendar.current.date(byAdding: .minute, value: publishMinutes, to: Calendar.current.startOfDay(for: .now)) ?? .now
-        } set: { date in
-            let components = Calendar.current.dateComponents([.hour, .minute], from: date)
-            let minutes = (components.hour ?? 0) * WeeklyPublishConstants.minutesPerHour + (components.minute ?? 0)
-            WeeklyPublishStore(defaults: model.defaults).setPublishMinutes(minutes)
-            publishMinutes = minutes
-            app.remoteSync.scheduleSync()
-        }
     }
 }

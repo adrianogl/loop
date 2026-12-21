@@ -29,6 +29,7 @@ enum BrandColors {
     static let danger = Color(light: 0xC52039, dark: 0xF05C72)
     static let accentGlow = Color(pista: ThemedHex(light: 0x9CC421, dark: 0xC8F05A, lightOpacity: 0.14, darkOpacity: 0.10), lilac: ThemedHex(light: 0xA88AF2, dark: 0xC9A8FF, lightOpacity: 0.16, darkOpacity: 0.12))
     static let attention = Color(light: 0xB87A00, dark: 0xFFC24C)
+    static let avatar = Color(light: 0xDCDFE3, dark: 0x2A3038)
     static let record = Color(light: 0x8A7300, dark: 0xFFDF3C)
     static let recordFill = Color(light: 0xF9D006, dark: 0xFFDF3C)
     static let recordGlow = Color(light: 0xF9D006, dark: 0xFFDF3C, lightOpacity: 0.14, darkOpacity: 0.12)
