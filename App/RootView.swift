@@ -73,7 +73,7 @@ struct RootView: View {
                     .transition(.opacity)
             }
             if panelShown {
-                SidebarPanel(section: panelSection, close: { setSidebar(false) }, open: openFromPanel)
+                SidebarPanel(section: panelSection, close: { setSidebar(false) })
                     .highPriorityGesture(closeDrag, isEnabled: !isRegular)
                     .accessibilityAddTraits(isRegular ? [] : .isModal)
                     .accessibilityAction(.escape) { setSidebar(false) }
@@ -100,11 +100,6 @@ struct RootView: View {
         DragGesture(minimumDistance: SidebarConstants.closeDragDistance).onEnded { value in
             if value.translation.width < -abs(value.translation.height) { setSidebar(false) }
         }
-    }
-
-    private func openFromPanel(_ url: String) {
-        openShortcut(url)
-        if !isRegular { setSidebar(false) }
     }
 
     private var tabView: some View {
@@ -163,11 +158,6 @@ struct RootView: View {
 
     private func openUpNext(_ row: TrainerDayRow) {
         guard let url = URL(string: DeepLink.trainerDayURL(row.id)) else { return }
-        DeepLinkCenter.shared.open(url)
-    }
-
-    private func openShortcut(_ url: String) {
-        guard let url = URL(string: url) else { return }
         DeepLinkCenter.shared.open(url)
     }
 

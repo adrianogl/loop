@@ -13,7 +13,6 @@ enum SidebarConstants {
     static let rowIconWidth: CGFloat = 24
     static let groupSpacing: CGFloat = 20
     static let cardOpacity = 0.7
-    static let sectionTitleBottom: CGFloat = 6
     static let scrimOpacity = 0.15
     static let closeDragDistance: CGFloat = 40
     static let pushMinWidth: CGFloat = 1000
@@ -26,18 +25,16 @@ enum SidebarConstants {
     static let cornerWordmarkSize: CGFloat = 22
     static let cornerHeight: CGFloat = 44
     static let cornerTop: CGFloat = 10
-    static let planTitle = "Plano"
     static let weekTitle = "Esta semana"
     static let panelLabel = "Barra lateral"
     static let showPanel = "Mostrar barra lateral"
     static let hidePanel = "Ocultar barra lateral"
     static let openKey = "sidebarOpen"
-    static let shortcuts = [
-        SidebarShortcut(title: "Semana", systemImage: "calendar.day.timeline.left", url: "loop://treinador"),
-        SidebarShortcut(title: "Força", systemImage: "dumbbell", url: DeepLinkConstants.trainerStrength),
-        SidebarShortcut(title: "Percursos", systemImage: "map", url: DeepLinkConstants.moreCourses),
-    ]
     static let sections: [AppSection] = [.today, .workouts, .evolution, .races]
+    static func title(_ section: AppSection) -> String {
+        section == .races ? RacesConstants.title : section.title
+    }
+
     static let progressHeight: CGFloat = 6
     static let doneKinds: Set<TrainerDayStatus> = [.done, .partial, .offTarget]
 }
