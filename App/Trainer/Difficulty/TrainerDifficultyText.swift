@@ -9,18 +9,23 @@ enum TrainerDifficultyText {
         C.intensityNames[intensity] ?? ""
     }
 
-    static func pillTitle(_ intensity: TrainerIntensity) -> String {
-        capitalized(intensityName(intensity))
-    }
-
     static func plannedIntensity(_ difficulty: TrainerWorkoutDifficulty) -> String {
         difficulty.hasHeartRate || !difficulty.ran
             ? String(format: C.plannedIntensityFormat, intensityName(difficulty.plannedIntensity))
             : C.noHeartRate
     }
 
-    static func doneLoadCaption(_ difficulty: TrainerWorkoutDifficulty) -> String {
-        C.outOf + C.separator + (difficulty.hasHeartRate ? String(format: C.plannedLoadFormat, difficulty.plannedScore) : C.noHeartRate)
+    static func loadCaption(_ intensity: TrainerIntensity) -> String {
+        String(format: C.loadCaptionFormat, intensityName(intensity))
+    }
+
+    static func loadAccessibility(_ score: Int, caption: String) -> String {
+        String(format: C.loadAccessibilityFormat, caption, score)
+    }
+
+    static func doneNote(_ difficulty: TrainerWorkoutDifficulty) -> String? {
+        guard difficulty.hasHeartRate else { return C.noHeartRate }
+        return difficulty.doneIntensity == difficulty.plannedIntensity ? nil : plannedIntensity(difficulty)
     }
 
     static func duration(_ minutes: Double) -> String {

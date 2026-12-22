@@ -7,6 +7,7 @@ import LoopCore
 
 struct TrainerDayScreen: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.horizontalSizeClass) private var sizeClass
     let iso: String
     @Query private var records: [ActivityRecord]
     @Query(filter: #Predicate<RaceRecord> { $0.deletedAt == nil }) private var raceRecords: [RaceRecord]
@@ -71,6 +72,7 @@ struct TrainerDayScreen: View {
                 ],
                 selection: Binding(get: { state.tab }, set: { tab = $0 })
             )
+            .frame(maxWidth: sizeClass == .regular ? TrainerDayScreenConstants.tabsMaximumWidth : .infinity)
             if state.showsRunPicker {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: TrainerDayScreenConstants.runChipSpacing) {
@@ -83,6 +85,7 @@ struct TrainerDayScreen: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, BrandConstants.screenPadding)
         .padding(.top, DSSpacing.s2)
         .padding(.bottom, DSSpacing.s1)

@@ -41,8 +41,6 @@ enum TrainerConstants {
     static let turnMarkWidth: CGFloat = 2
     static let turnRowPadding: CGFloat = 10
     static let turnRowRadius: CGFloat = 12
-    static let stepTimeSquare: CGFloat = 8
-    static let stepTimeSquareCorner: CGFloat = 2
     static let shapeMinimumWidth: CGFloat = 3
     static let shapeRestWidth: CGFloat = 6
     static let goalIconSize: CGFloat = 38

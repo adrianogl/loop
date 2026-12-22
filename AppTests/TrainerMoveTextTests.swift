@@ -19,13 +19,6 @@ import LoopCore
         )
     }
 
-    @Test func dayCardAsksByPastOrFutureDay() {
-        #expect(TrainerAdjustText.moveQuestion(wednesday, today: thursday) == "Não deu para correr?")
-        #expect(TrainerAdjustText.moveQuestion(friday, today: thursday) == "Não vai dar na sexta?")
-        #expect(TrainerAdjustText.moveButton == "Fazer em outro dia")
-        #expect(TrainerAdjustText.chip(.postponeWorkout) == "Adiar treino")
-    }
-
     @Test func proposalTextsMatchTheMock() {
         #expect(TrainerAdjustText.moveTargetsLabel(workout(wednesday, .easy)) == "Rodagem 9 km de quarta vai para")
         #expect(TrainerAdjustText.moveTargetChip(TrainerMoveTarget(day: sunday, kind: .off, title: "Folga", available: true)) == "Dom 6 · folga")

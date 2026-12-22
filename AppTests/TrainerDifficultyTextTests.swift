@@ -22,7 +22,7 @@ import LoopCore
         difficulty.lighter = TrainerDifficultyComparison(workout: workout(.easy, meters: 10_000, offset: 1), score: 3)
         difficulty.heavier = TrainerDifficultyComparison(workout: workout(.threshold, meters: 11_000, offset: 2), score: 7)
         #expect(difficulty.plannedScore == 6)
-        #expect(TrainerDifficultyText.pillTitle(difficulty.plannedIntensity) == "Leve")
+        #expect(TrainerDifficultyText.loadCaption(difficulty.plannedIntensity) == "carga, leve")
         #expect(TrainerDifficultyText.plannedContext(difficulty) == "Quase tudo em Z2, mas são 1h40: o treino mais longo da semana. Uma rodagem de 10 km tem carga 3; um limiar de 11 km, 7.")
     }
 
@@ -44,7 +44,7 @@ import LoopCore
         difficulty.doneScore = 7
         difficulty.reason = TrainerDifficultyReason(zone: 3, doneMinutes: 34, plannedMinutes: 8)
         #expect(TrainerDifficultyText.plannedIntensity(difficulty) == "previsto leve")
-        #expect(TrainerDifficultyText.doneLoadCaption(difficulty) == "/10 · prevista 6")
+        #expect(TrainerDifficultyText.doneNote(difficulty) == "previsto leve")
         #expect(TrainerDifficultyText.doneContext(difficulty, weather: nil) == "Mais forte que o previsto: 34 min em Z3 contra 8 previstos.")
         let muggy = RunWeather(temperature: 29.2, dewPoint: 21)
         #expect(TrainerDifficultyText.doneContext(difficulty, weather: muggy) == "Mais forte que o previsto: 34 min em Z3 contra 8 previstos. Calor de 29 °C, dia abafado.")
@@ -71,7 +71,7 @@ import LoopCore
         var difficulty = planned([0, 50, 0, 0, 0])
         difficulty.ran = true
         #expect(TrainerDifficultyText.plannedIntensity(difficulty) == "sem FC")
-        #expect(TrainerDifficultyText.doneLoadCaption(difficulty) == "/10 · sem FC")
+        #expect(TrainerDifficultyText.doneNote(difficulty) == "sem FC")
         #expect(TrainerDifficultyText.doneContext(difficulty, weather: nil) == nil)
     }
 

@@ -16,6 +16,12 @@ enum RunWeatherText {
         String(format: C.degreeFormat, Int(weather.temperature.rounded()))
     }
 
+    static func line(_ weather: RunWeather) -> String {
+        let temperature = String(format: C.lineDegreeFormat, Int(weather.temperature.rounded()))
+        guard let summary = summary(weather) else { return temperature + C.sentenceEnd }
+        return temperature + C.lineSeparator + summary.prefix(1).lowercased() + summary.dropFirst()
+    }
+
     static func summary(_ weather: RunWeather) -> String? {
         var sentences = [opening(weather)].compactMap { $0 }
         if let speed = weather.windSpeed, let from = weather.windFrom, speed * C.kmhPerMs >= C.windShownKmh {

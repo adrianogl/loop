@@ -14,6 +14,7 @@ enum WorkoutConstants {
     static let plannedBadge = "Planejado"
     static let strengthSetsFormat = "%d séries"
     static let newBadge = "novo"
+    static let freeRunKind = "Corrida livre"
     static let plannedKind = "Treino planejado"
     static let plannedDetailSubtitle = "Planejado no Garmin Connect"
     static let plannedDays = 6

@@ -54,32 +54,16 @@ struct StrengthSessionView: View {
             if let session = model.session(id: sessionId) {
                 let blocks = model.blocks(forSession: sessionId)
                 VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                    HStack(spacing: DSSpacing.s2) {
-                        DSChip(text: StrengthText.strengthChip)
-                        if !blocks.isEmpty { DSChip(text: StrengthText.mfitChip) }
-                    }
-                    if let minutes = session.minutes {
-                        Text(String(format: StrengthText.minutesFormat, minutes))
-                            .font(BrandFonts.number(StrengthConstants.bigNumberSize))
-                            .foregroundStyle(BrandColors.text)
-                    }
                     DSAnswerHeadline(
                         primary: blocks.isEmpty ? StrengthText.doneNoMFIT : StrengthText.doneHeadline(session.title),
                         secondary: blocks.isEmpty ? StrengthText.noMFITToCompare : session.effort.map(StrengthText.effortSentence)
                     )
-                    DSLaneGroup {
-                        if let average = session.averageHR { DSLane(title: StrengthText.averageHRLane, value: "\(average)") }
-                        if let maximum = session.maxHR { DSLane(title: StrengthText.maxHRLane, value: "\(maximum)") }
-                        if let effort = session.effort {
-                            DSLane(title: StrengthText.effortLane) {
-                                HStack(spacing: DSSpacing.s2) {
-                                    DSIntensityTick(intensity: StrengthText.effortLevel(effort))
-                                    Text(StrengthText.effortValue(effort)).font(BrandFonts.number(DSLaneConstants.valueSize)).foregroundStyle(BrandColors.text)
-                                }
-                            }
-                        }
-                        if blocks.isEmpty { DSLane(title: StrengthText.noWorkoutLine, dimmed: true) }
-                    }
+                    let numbers = StrengthText.sessionNumbers(session, exercises: blocks.reduce(0) { $0 + $1.exercises.count })
+                    if !numbers.isEmpty { DSStatGrid(items: numbers, columns: max(numbers.count, DSStatConstants.gridColumns)).dsRuled() }
+                    Text(blocks.isEmpty ? StrengthText.noWorkoutLine : StrengthText.sessionSource)
+                        .font(.footnote)
+                        .foregroundStyle(BrandColors.dim)
+                        .fixedSize(horizontal: false, vertical: true)
                     if !blocks.isEmpty {
                         DSSectionTitle(StrengthText.sessionWorkout).padding(.top, DSSpacing.s3)
                         StrengthBlockList(blocks: blocks, workoutDay: session.day.iso)

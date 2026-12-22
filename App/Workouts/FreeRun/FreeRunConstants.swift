@@ -1,6 +1,5 @@
 enum FreeRunConstants {
     static let chip = "livre"
-    static let dateSuffix = " · corrida livre"
     static let headlineFormat = "%@ km a %@/km."
     static let heartRateAboveFormat = "FC %d bpm acima das corridas parecidas."
     static let heartRateBelowFormat = "FC %d bpm abaixo das corridas parecidas."

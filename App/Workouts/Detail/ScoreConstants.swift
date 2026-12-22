@@ -28,7 +28,6 @@ enum ScoreConstants {
     static let rippleDuration = 1.2
     static let rippleSecondDelay = 0.25
     static let rippleOvalScale: CGFloat = 1.5
-    static let groupTitleFormat = "Nota %d"
     static let rippleOpacity = 0.8
     static let rippleLineWidth: CGFloat = 3
     static let celebratedRowsKey = "scoreCelebratedRows"

@@ -10,11 +10,11 @@ import WorkoutAnalysis
     private static func render(_ name: String, run: SyntheticRun, workoutName: String) throws {
         let blocks = buildBlocks(run.structure, zones: SyntheticRun.zones)
         let kilometers = kilometerSplits(of: blocks, samples: run.samples, zones: SyntheticRun.zones)
-        let bars = BlockBarScale.bars(blocks, kilometers: kilometers, zones: SyntheticRun.zones)
+        let bars = BlockBarScale.bars(blocks, zones: SyntheticRun.zones)
         for (device, width) in [("iphone", 440.0), ("ipad", 1_032)] {
             for scheme in [ColorScheme.light, .dark] {
                 let view = BlocksSection(
-                    blocks: blocks, bars: bars.blocks, kilometers: kilometers, kilometerBars: bars.kilometers, showsTarget: true, workoutName: workoutName
+                    blocks: blocks, bars: bars, kilometers: kilometers, showsTarget: true, workoutName: workoutName
                 )
                 .padding(BrandConstants.screenPadding)
                 .frame(width: width)

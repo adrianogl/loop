@@ -1,0 +1,27 @@
+import CoreGraphics
+
+enum TrainerStageConstants {
+    static let barWidth: CGFloat = 10
+    static let barHeight: CGFloat = 34
+    static let barRadius: CGFloat = 3
+    static let restBarHeight: CGFloat = 16
+    static let rowPadding: CGFloat = 10
+    static let valueSize: CGFloat = 20
+    static let chartHeight: CGFloat = 60
+
+    static let times = "×"
+    static let each = " cada"
+    static let oneKilometer = "1 km"
+    static let paceUnit = "/km"
+    static let clockMark = ":"
+    static let partSeparator = " · "
+    static let listSeparator = ", "
+    static let heartRatePrefix = "FC "
+    static let restBetweenFormat = "%@ parado entre eles"
+    static let jogBetweenFormat = "%@ de trote entre eles"
+    static let longPauseFormat = "%@ parado entre eles, água e gel"
+    static let atPaceFormat = " a %@"
+    static let seriesNames = [
+        "Limiar": " no limiar", "VO2 máx": " em VO2", "Pace-alvo": " no pace-alvo", "Ritmo de prova": " no ritmo de prova", "Longão": " em ritmo de longão",
+    ]
+}

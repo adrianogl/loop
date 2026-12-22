@@ -78,6 +78,34 @@ extension TrainerText {
         paceRange(low: low, high: high)?.replacingOccurrences(of: "/km", with: "")
     }
 
+    static func daySummary(_ workout: TrainerWorkout) -> String? {
+        guard workout.kind != .off else { return nil }
+        let main = workout.steps.filter(\.isMainWork)
+        if let target = mainTarget(workout), !main.isEmpty {
+            return groupedBlocks(main).map { "\(blockCount($0.count)) \(distance($0.meters))" }.joined(separator: blockSeparator) + " " + target.pace + "."
+        }
+        let detail = dayDetail(workout, pauses: TrainerEngine.plannedPauses(of: workout) > 0)
+        guard !detail.isEmpty else { return nil }
+        return (detail.first?.isNumber == true && detail.hasSuffix("/km") ? "A \(detail)" : detail) + "."
+    }
+
+    static func mainNumber(_ workout: TrainerWorkout) -> DSStatItem? {
+        let meters = workout.steps.filter(\.isMainWork).reduce(0) { $0 + $1.meters * Double($1.repeats) }
+        guard meters > 0, let target = mainTarget(workout) else { return nil }
+        return DSStatItem(value: distance(meters), caption: target.caption)
+    }
+
+    private static func mainTarget(_ workout: TrainerWorkout) -> (pace: String, caption: String)? {
+        switch workout.kind {
+        case .threshold where workout.method == .racePace: ("no ritmo de prova", "no ritmo de prova")
+        case .threshold: ("no pace de limiar", "no limiar")
+        case .vo2max where workout.method == .goalPace: ("no pace da meta", "no pace da meta")
+        case .vo2max where workout.variant == .hills: ("em subida", "em subida")
+        case .vo2max: ("no pace de VO2", "em VO2")
+        default: nil
+        }
+    }
+
     private static func dayDetail(_ workout: TrainerWorkout, pauses: Bool) -> String {
         let main = workout.steps.filter(\.isMainWork)
         if pauses {

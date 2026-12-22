@@ -15,7 +15,7 @@ enum StridesSummaryBuilder {
         return status(speed: block.avgSpeed, target: block.prescribed?.target)
     }
 
-    static func summary(_ positions: [Int], blocks: [WorkoutBlock], bars: [BlockBar]) -> StridesSummary? {
+    static func summary(_ positions: [Int], blocks: [WorkoutBlock]) -> StridesSummary? {
         let valid = positions.filter { blocks.indices.contains($0) }
         let strides = valid.filter { isStride(blocks[$0]) }
         guard let first = strides.first else { return nil }
@@ -43,7 +43,7 @@ enum StridesSummaryBuilder {
             status: executed.isEmpty ? .notExecuted : status(speed: speed, target: target),
             paces: paces,
             note: recoveryText(recovery) + C.rule,
-            bar: bar(strides, bars: bars, speed: speed)
+            bar: BlockBarScale.speedBar(target: target, speed: speed)
         )
     }
 
@@ -67,13 +67,5 @@ enum StridesSummaryBuilder {
     private static func recoveryText(_ recovery: WorkoutBlock?) -> String {
         guard let step = recovery?.prescribed, let size = BlockNaming.durationText(step.duration) else { return "" }
         return String(format: C.recoveryFormat, size, step.intensity == .rest ? C.walking : C.jogging)
-    }
-
-    private static func bar(_ strides: [Int], bars: [BlockBar], speed: Double?) -> BlockBar? {
-        let chosen = strides.compactMap { bars.indices.contains($0) ? bars[$0] : nil }
-        guard let first = chosen.first else { return nil }
-        let actuals = chosen.compactMap(\.actual)
-        let actual = actuals.isEmpty ? nil : (actuals.map(\.lowerBound).min() ?? 0)...(actuals.map(\.upperBound).max() ?? 0)
-        return BlockBar(metric: first.metric, band: first.band, actual: actual, valueText: WorkoutListModel.paceClock(metersPerSecond: speed))
     }
 }

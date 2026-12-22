@@ -35,7 +35,6 @@ enum TrainerReorderText {
     static let moveTo = "Mover para"
     static let removeFromWeek = "Tirar da semana"
     static let noDays = "Não há dia desta semana que ainda possa mudar."
-    static let entry = "Reorganizar a semana"
     static let stays = " fica"
     static let noChange = "Nenhum treino de corrida muda de dia."
     static let reviewHeadlineLimit = 3

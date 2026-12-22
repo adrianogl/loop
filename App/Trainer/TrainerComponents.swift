@@ -41,6 +41,8 @@ struct TrainerDayLineView: View {
 
 struct TrainerShapeChart: View {
     let bars: [TrainerShapeBar]
+    var height: CGFloat = TrainerConstants.shapeHeight
+    var alignment: VerticalAlignment = .bottom
 
     var body: some View {
         let total = max(bars.filter { !$0.isRest }.map(\.meters).reduce(0, +), 1)
@@ -49,7 +51,7 @@ struct TrainerShapeChart: View {
         GeometryReader { proxy in
             let spacing = TrainerConstants.shapeSpacing * Double(max(bars.count - 1, 0) + Int(turns) * 2)
             let width = max(proxy.size.width - spacing - restBars * TrainerConstants.shapeRestWidth - turns * TrainerConstants.turnMarkWidth, 1)
-            HStack(alignment: .bottom, spacing: TrainerConstants.shapeSpacing) {
+            HStack(alignment: alignment, spacing: TrainerConstants.shapeSpacing) {
                 ForEach(bars) { bar in
                     shape(bar)
                         .frame(
@@ -64,9 +66,9 @@ struct TrainerShapeChart: View {
                     }
                 }
             }
-            .frame(maxHeight: .infinity, alignment: .bottom)
+            .frame(maxHeight: .infinity, alignment: Alignment(horizontal: .leading, vertical: alignment))
         }
-        .frame(height: TrainerConstants.shapeHeight)
+        .frame(height: height)
     }
 
     @ViewBuilder
@@ -89,92 +91,3 @@ struct TrainerShapeChart: View {
         return CourseConstants.shapeHeight(for: course)
     }
 }
-
-struct TrainerStepList: View {
-    let rows: [TrainerStepRow]
-    var bands: [TrainerZoneBand] = []
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ForEach(rows) { row in
-                if row.isTurn {
-                    turnRow(row)
-                } else {
-                    stepRow(row)
-                }
-            }
-        }
-    }
-
-    private func turnRow(_ row: TrainerStepRow) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "arrow.uturn.backward").font(.caption.weight(.bold))
-            Text(row.title).font(.footnote.weight(.semibold))
-            Spacer(minLength: 6)
-            Text(row.detail).font(.footnote.weight(.semibold)).monospacedDigit()
-        }
-        .foregroundStyle(BrandColors.accent)
-        .padding(.horizontal, TrainerConstants.turnRowPadding)
-        .padding(.vertical, 8)
-        .background(BrandColors.accentGlow, in: RoundedRectangle(cornerRadius: TrainerConstants.turnRowRadius, style: .continuous))
-        .padding(.vertical, 4)
-    }
-
-    @ViewBuilder
-    private func stepRow(_ row: TrainerStepRow) -> some View {
-        HStack(spacing: 8) {
-            if row.isHeader {
-                Image(systemName: "repeat").font(.caption2.weight(.semibold)).foregroundStyle(BrandColors.dim)
-                Text(row.title).font(.footnote.weight(.semibold)).foregroundStyle(BrandColors.text)
-            } else {
-                RoundedRectangle(cornerRadius: 3)
-                    .fill(row.course.map(CourseConstants.color) ?? row.zone.map { BrandColors.zone($0) } ?? TrainerConstants.color(for: row.kind))
-                    .frame(width: 10, height: 10)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(row.title).font(.footnote).foregroundStyle(BrandColors.text)
-                    if let subtitle = row.subtitle {
-                        Text(subtitle).font(.caption).foregroundStyle(BrandColors.dim)
-                    }
-                }
-            }
-            Spacer(minLength: 6)
-            Text(row.detail).font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit()
-            if let zone = row.zone, !row.isHeader {
-                ZoneChip(zone: zone, band: bands.first { $0.zone == zone })
-            }
-        }
-        .padding(.leading, row.isNested ? TrainerConstants.nestedStepInset : 0)
-        .padding(.vertical, 7)
-        if row.id != rows.last?.id && !row.isHeader && !(rows.first { $0.id == row.id + 1 }?.isTurn ?? false) {
-            Divider().overlay(BrandColors.line)
-        }
-    }
-}
-
-struct TrainerStepTimeList: View {
-    let rows: [TrainerStepRow]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            ForEach(rows) { row in
-                HStack(spacing: DSSpacing.s2) {
-                    RoundedRectangle(cornerRadius: TrainerConstants.stepTimeSquareCorner)
-                        .fill(row.zone.map { BrandColors.zone($0) } ?? TrainerConstants.color(for: row.kind))
-                        .frame(width: TrainerConstants.stepTimeSquare, height: TrainerConstants.stepTimeSquare)
-                    Text(row.title)
-                        .font(.footnote)
-                        .foregroundStyle(BrandColors.text)
-                        .lineLimit(1)
-                    Spacer(minLength: DSSpacing.s2)
-                    if row.time != nil, let subtitle = row.subtitle {
-                        Text(subtitle).font(.caption).foregroundStyle(BrandColors.dim).monospacedDigit()
-                    }
-                }
-            }
-        }
-        .padding(DSSpacing.s3)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BrandColors.track, in: .dsInner)
-    }
-}
-

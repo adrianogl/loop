@@ -1,12 +1,10 @@
 import SwiftUI
 
 struct ScoreSummaryCard: View {
-    let value: Int
     let rows: [ScoreRowData]
-    var showsLabel = true
 
     var body: some View {
-        DSLaneGroup(title: showsLabel ? String(format: ScoreConstants.groupTitleFormat, value) : nil) {
+        DSLaneGroup {
             ForEach(rows) { row in
                 if row.isIncluded {
                     DSLane(title: row.name, detail: row.reasonText, value: row.pointsText ?? "", color: row.points < row.maximum ? BrandColors.text : BrandColors.ready)

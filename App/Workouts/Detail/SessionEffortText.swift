@@ -109,41 +109,6 @@ enum SessionEffortText {
         delta == 0 ? C.equal : String(format: delta > 0 ? more : less, abs(delta))
     }
 
-    static func groups(_ review: SessionEffortReview) -> [EffortGroupRow] {
-        let zones = review.groups.compactMap(\.zone)
-        let mixesEffort = zones.contains { $0 <= C.easyZone } && zones.contains { $0 > C.easyZone }
-        return review.groups.map { group in
-            let status = group.sameStatus ? status(group.status)
-                : (text: String(format: C.partOnTargetFormat, group.onTarget, group.completed), tone: EffortTone.attention)
-            return EffortGroupRow(
-                title: groupTitle(group, named: mixesEffort), target: target(group.target).map { String(format: C.targetFormat, $0) },
-                pace: WorkoutFormat.clock(group.paceSeconds), heartRate: group.heartRate.map(String.init) ?? C.missing,
-                status: status.text, tone: status.tone
-            )
-        }
-    }
-
-    private static func groupTitle(_ group: SessionEffortGroup, named: Bool) -> String {
-        let size = BlockNaming.durationText(group.size) ?? C.blockNoun
-        if group.completed < group.total { return String(format: C.groupPartialFormat, group.completed, group.total, size) }
-        if group.total > 1 { return String(format: C.groupRepeatFormat, group.total, size) }
-        guard named, let zone = group.zone else { return size }
-        let easy = zone <= C.easyZone
-        let word = size == C.singleKilometer ? (easy ? C.easySingular : C.hardSingular) : (easy ? C.easyPlural : C.hardPlural)
-        return "\(size) \(word)"
-    }
-
-    private static func status(_ status: BlockStatus) -> (text: String, tone: EffortTone) {
-        switch status {
-        case .inTarget: (C.onTarget, .good)
-        case .slower: (C.slowerWord, .attention)
-        case .faster: (C.fasterWord, .attention)
-        case .aboveTarget: (C.heartRateAbove, .attention)
-        case .belowTarget: (C.heartRateBelow, .attention)
-        case .noTarget, .incomplete, .notExecuted: (C.noTarget, .neutral)
-        }
-    }
-
     static func target(_ target: StepTarget) -> String? {
         switch target {
         case let .speed(low, high):
@@ -191,11 +156,11 @@ enum SessionEffortText {
             .compactMap { $0 }.joined(separator: C.markSeparator)
     }
 
-    static func timeTitle(_ kind: SessionEffortKind) -> String {
+    static func timeScope(_ kind: SessionEffortKind) -> String? {
         switch kind {
-        case .continuous, .shortRepeats: C.timeTitle
-        case .equalBlocks: C.blocksTimeTitle
-        case .differentBlocks: C.partsTimeTitle
+        case .continuous, .shortRepeats: nil
+        case .equalBlocks: C.timeByBlock
+        case .differentBlocks: C.timeByPart
         }
     }
 

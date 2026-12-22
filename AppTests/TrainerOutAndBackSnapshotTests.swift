@@ -23,7 +23,7 @@ import LoopCore
             Text(workout.title).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
             VStack(alignment: .leading, spacing: 10) {
                 TrainerShapeChart(bars: TrainerText.shapeBars(workout.steps, in: workout))
-                TrainerStepList(rows: TrainerText.stepRows(workout))
+                TrainerStageList(rows: TrainerStageText.rows(TrainerText.stepRows(workout), bands: []))
             }
             .brandCard()
         }

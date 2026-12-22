@@ -5,39 +5,35 @@ import WorkoutAnalysis
 
 enum BlockBarScale {
     static func bars(_ blocks: [WorkoutBlock], zones: HeartRateZones?) -> [BlockBar] {
-        let raw = blocks.map { block -> (metric: BlockMetric, band: ClosedRange<Double>?, actual: ClosedRange<Double>?, flat: ClosedRange<Double>?) in
+        let free = blocks.filter { band($0, zones: zones) == nil }
+        let domains = Dictionary(grouping: free, by: metric).mapValues { items in
+            domain(items.flatMap { [value($0), flatSpeed($0)].compactMap { $0 } })
+        }
+        return blocks.map { block in
             let metric = metric(block)
-            return (metric, band(block, metric: metric, zones: zones), actual(block, metric: metric), metric == .speed ? flatSpeed(block) : nil)
-        }
-        let domains = Dictionary(grouping: raw, by: \.metric).mapValues { items in
-            let targeted = items.filter { $0.band != nil }
-            let source = targeted.isEmpty ? items : targeted
-            return domain(source.flatMap { [$0.band, $0.actual, $0.flat].compactMap { $0 } }, padding: targeted.isEmpty ? WorkoutDetailConstants.barDomainPadding : WorkoutDetailConstants.targetDomainPadding)
-        }
-        return zip(blocks, raw).map { block, item in
-            let domain = domains[item.metric] ?? 0...1
-            return BlockBar(
-                metric: item.metric,
-                band: item.band.map { normalize($0, in: domain) },
-                actual: item.actual.map { widen(normalize($0, in: domain)) },
-                valueText: valueText(block, metric: item.metric),
-                flat: item.flat.map { widen(normalize($0, in: domain)) }
-            )
+            let band = band(block, zones: zones)
+            return bar(metric, band: band, value: value(block), flat: metric == .speed ? flatSpeed(block) : nil, domain: band.map(centered) ?? domains[metric] ?? 0...1)
         }
     }
 
-    static func bars(_ blocks: [WorkoutBlock], kilometers: BlockKilometers, zones: HeartRateZones?) -> ScaledBars {
-        let positions = kilometers.keys.sorted()
-        var remaining = bars(blocks + positions.flatMap { kilometers[$0] ?? [] }, zones: zones)[...]
-        let blockBars = Array(remaining.prefix(blocks.count))
-        remaining = remaining.dropFirst(blocks.count)
-        var kilometerBars: [Int: [BlockBar]] = [:]
-        for position in positions {
-            let count = kilometers[position]?.count ?? 0
-            kilometerBars[position] = Array(remaining.prefix(count))
-            remaining = remaining.dropFirst(count)
-        }
-        return ScaledBars(blocks: blockBars, kilometers: kilometerBars)
+    static func speedBar(target: StepTarget?, speed: Double?) -> BlockBar? {
+        guard case let .speed(low, high)? = target, let band = ordered(low, high) else { return nil }
+        return bar(.speed, band: band, value: speed, flat: nil, domain: centered(band))
+    }
+
+    private static func bar(_ metric: BlockMetric, band: ClosedRange<Double>?, value: Double?, flat: Double?, domain: ClosedRange<Double>) -> BlockBar {
+        BlockBar(
+            metric: metric,
+            band: band.map { position($0.lowerBound, in: domain)...position($0.upperBound, in: domain) },
+            actual: value.map { position($0, in: domain) },
+            flat: flat.map { position($0, in: domain) }
+        )
+    }
+
+    private static func centered(_ band: ClosedRange<Double>) -> ClosedRange<Double> {
+        let center = (band.lowerBound + band.upperBound) / 2
+        let half = max((band.upperBound - band.lowerBound) / 2, center * WorkoutDetailConstants.minimumBandRatio) / WorkoutDetailConstants.bandShare
+        return (center - half)...(center + half)
     }
 
     private static func metric(_ block: WorkoutBlock) -> BlockMetric {
@@ -47,7 +43,7 @@ enum BlockBarScale {
         }
     }
 
-    private static func band(_ block: WorkoutBlock, metric: BlockMetric, zones: HeartRateZones?) -> ClosedRange<Double>? {
+    private static func band(_ block: WorkoutBlock, zones: HeartRateZones?) -> ClosedRange<Double>? {
         switch block.prescribed?.target {
         case let .speed(low, high):
             return ordered(low, high)
@@ -65,37 +61,19 @@ enum BlockBarScale {
         }
     }
 
-    private static func actual(_ block: WorkoutBlock, metric: BlockMetric) -> ClosedRange<Double>? {
-        let values: [Double]
-        switch metric {
-        case .speed:
-            values = block.laps.compactMap { lap in
-                let speed = lap.avgSpeed ?? (lap.timerSeconds > 0 ? lap.distance / lap.timerSeconds : 0)
-                return lap.distance > 0 && speed > 0 ? speed : nil
-            }
-            if values.isEmpty { return block.avgSpeed.map { $0...$0 } }
-        case .heartRate:
-            values = block.laps.compactMap { $0.avgHeartRate.map(Double.init) }
-            if values.isEmpty { return block.avgHeartRate.map { Double($0)...Double($0) } }
+    private static func value(_ block: WorkoutBlock) -> Double? {
+        switch metric(block) {
+        case .speed: block.avgSpeed
+        case .heartRate: block.avgHeartRate.map(Double.init)
         }
-        guard let low = values.min(), let high = values.max() else { return nil }
-        return low...high
     }
 
-    static func flatSpeed(_ block: WorkoutBlock) -> ClosedRange<Double>? {
+    static func flatSpeed(_ block: WorkoutBlock) -> Double? {
         guard block.laps.count == 1, let lap = block.laps.first, hasElevation(lap), lap.distance > 0, lap.timerSeconds > 0,
               let flat = flatPace(lap) else { return nil }
         let speed = lap.avgSpeed ?? lap.distance / lap.timerSeconds
         guard speed > 0, abs(flat - WorkoutConstants.metersPerKilometer / speed) >= WorkoutDetailConstants.flatMinimumGap else { return nil }
-        let flatSpeed = WorkoutConstants.metersPerKilometer / flat
-        return flatSpeed...flatSpeed
-    }
-
-    private static func valueText(_ block: WorkoutBlock, metric: BlockMetric) -> String? {
-        switch metric {
-        case .speed: WorkoutListModel.paceClock(metersPerSecond: block.avgSpeed)
-        case .heartRate: block.avgHeartRate.map { "\($0)" }
-        }
+        return WorkoutConstants.metersPerKilometer / flat
     }
 
     private static func ordered(_ a: Double, _ b: Double) -> ClosedRange<Double>? {
@@ -103,29 +81,14 @@ enum BlockBarScale {
         return min(a, b)...max(a, b)
     }
 
-    private static func domain(_ ranges: [ClosedRange<Double>], padding ratio: Double) -> ClosedRange<Double> {
-        guard let low = ranges.map(\.lowerBound).min(), let high = ranges.map(\.upperBound).max() else { return 0...1 }
-        let span = max(high - low, abs(high) * 0.05, 0.1)
-        let padding = span * ratio
+    private static func domain(_ values: [Double]) -> ClosedRange<Double> {
+        guard let low = values.min(), let high = values.max() else { return 0...1 }
+        let span = max(high - low, high * WorkoutDetailConstants.minimumSpanRatio)
+        let padding = span * WorkoutDetailConstants.barDomainPadding
         return (low - padding)...(low + span + padding)
     }
 
-    private static func normalize(_ range: ClosedRange<Double>, in domain: ClosedRange<Double>) -> ClosedRange<Double> {
-        let width = domain.upperBound - domain.lowerBound
-        let low = (range.lowerBound - domain.lowerBound) / width
-        let high = (range.upperBound - domain.lowerBound) / width
-        return clamp(low)...clamp(high)
-    }
-
-    private static func widen(_ range: ClosedRange<Double>) -> ClosedRange<Double> {
-        let minimum = WorkoutDetailConstants.barMinimumWidth
-        guard range.upperBound - range.lowerBound < minimum else { return range }
-        let center = (range.lowerBound + range.upperBound) / 2
-        let low = clamp(min(center - minimum / 2, 1 - minimum))
-        return low...min(1, low + minimum)
-    }
-
-    private static func clamp(_ value: Double) -> Double {
-        min(1, max(0, value))
+    private static func position(_ value: Double, in domain: ClosedRange<Double>) -> Double {
+        min(1, max(0, (value - domain.lowerBound) / (domain.upperBound - domain.lowerBound)))
     }
 }

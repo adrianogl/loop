@@ -16,7 +16,7 @@ import WorkoutAnalysis
     private typealias C = DetailedScreenConstants
     private typealias T = DetailedScreenText
 
-    init(activityId: Int64, goalEntries: [WorkoutGoalEntry], context: ModelContext) {
+    init(activityId: Int64, goalEntries: [WorkoutGoalEntry], plannedMeters: Double?, context: ModelContext) {
         let records = (try? context.fetch(FetchDescriptor<ActivityRecord>(sortBy: [SortDescriptor(\.start, order: .reverse)]))) ?? []
         defer { isLoaded = true }
         guard let record = records.first(where: { $0.activityId == activityId }) else { return }
@@ -29,7 +29,8 @@ import WorkoutAnalysis
             daily: daily,
             goals: notes,
             longGoalKm: goals.filter { $0.goalKind == .continuousLong }.map(\.distanceKm).min(),
-            raceGoalKms: goals.filter { $0.goalKind == .time }.map(\.distanceKm)
+            raceGoalKms: goals.filter { $0.goalKind == .time }.map(\.distanceKm),
+            plannedMeters: plannedMeters
         )
         caption = analysis.map { T.caption($0, title: record.displayTitle) } ?? ""
     }

@@ -3,30 +3,28 @@ import WorkoutAnalysis
 
 struct TrainingEffectCard: View {
     let effect: TrainingEffectData
-    var showsLabel = true
 
     private typealias C = WorkoutDetailConstants
 
     var body: some View {
-        DSLaneGroup(title: showsLabel ? C.effectTitle : nil) {
-            DSLane(title: C.effectSummaryTitle, value: effect.label.flatMap { C.effectLabels[$0] } ?? C.effectFallback, style: .strong)
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSSectionTitle(C.effectTitle, trailing: effect.label.flatMap { C.effectLabels[$0] })
             if effect.aerobic == nil && effect.anaerobic == nil {
-                DSLane(title: C.effectEmpty, dimmed: true)
+                Text(C.effectEmpty).font(.footnote).foregroundStyle(BrandColors.dim)
             }
-            if let aerobic = effect.aerobic {
-                DSLane(title: C.effectAerobicShort, detail: level(aerobic), value: TodayText.decimal(aerobic, fractionDigits: 1))
-            }
-            if let anaerobic = effect.anaerobic {
-                DSLane(title: C.effectAnaerobicShort, detail: level(anaerobic), value: TodayText.decimal(anaerobic, fractionDigits: 1))
-            }
-            if let seconds = effect.highZoneSeconds {
-                DSLane(title: C.effectHighZones, value: WorkoutFormat.clock(seconds))
-            }
+            if !items.isEmpty { DSNumberRow(items: items) }
         }
     }
 
-    private func level(_ value: Double) -> String {
-        let index = min(max(Int(value), 0), C.effectLevels.count - 1)
-        return C.effectLevels[index]
+    private var items: [DSStatItem] {
+        [
+            effect.aerobic.map { DSStatItem(value: TodayText.decimal($0, fractionDigits: 1), caption: caption(C.effectAerobicShort, $0)) },
+            effect.anaerobic.map { DSStatItem(value: TodayText.decimal($0, fractionDigits: 1), caption: caption(C.effectAnaerobicShort, $0)) },
+            effect.highZoneSeconds.map { DSStatItem(value: WorkoutFormat.clock($0), caption: C.effectHighZones) },
+        ].compactMap { $0 }
+    }
+
+    private func caption(_ name: String, _ value: Double) -> String {
+        name + "\n" + C.effectLevels[min(max(Int(value), 0), C.effectLevels.count - 1)]
     }
 }

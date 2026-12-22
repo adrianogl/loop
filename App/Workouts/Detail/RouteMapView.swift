@@ -2,10 +2,13 @@ import Charts
 import FITReader
 import MapKit
 import SwiftUI
+import WorkoutAnalysis
 
 struct RouteMapView: View {
     let route: [Coordinate]
     let altitude: [(t: Double, meters: Double)]
+    var meters: Double?
+    var stops: [WorkoutStop] = []
     var savedCourseName: String?
     var onSaveCourse: (() -> Void)?
 
@@ -15,10 +18,11 @@ struct RouteMapView: View {
             if altitude.count > 1 {
                 altitudeChart
             }
+            if !stops.isEmpty { RouteStopsList(stops: stops) }
             if let savedCourseName {
                 Text(CourseSaveText.alreadySaved(savedCourseName)).font(.footnote).foregroundStyle(BrandColors.dim)
             } else if let onSaveCourse {
-                Button(action: onSaveCourse) { CardLinkFooter(title: CourseSaveText.link) }
+                Button(action: onSaveCourse) { DSTextLink(title: CourseSaveText.link, color: BrandColors.text) }
                     .buttonStyle(.plain)
             }
         }
@@ -42,12 +46,18 @@ struct RouteMapView: View {
             if let end = points.last, points.count > 1 {
                 Annotation("", coordinate: end) { marker(BrandColors.dim) }
             }
+            ForEach(WorkoutStops.pins(stops), id: \.numbers) { pin in
+                Annotation("", coordinate: CLLocationCoordinate2D(latitude: pin.latitude, longitude: pin.longitude)) {
+                    RouteStopPin(stops: stops.filter { pin.numbers.contains($0.number) })
+                }
+            }
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
         .frame(height: WorkoutDetailConstants.mapHeight)
         .clipShape(.dsInner)
         .allowsHitTesting(false)
-        .accessibilityLabel("Mapa do percurso")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(RouteStopsText.map(stops))
     }
 
     private func marker(_ color: Color) -> some View {
@@ -61,28 +71,50 @@ struct RouteMapView: View {
         let values = altitude.map { $0.meters }
         let low = (values.min() ?? 0) - WorkoutDetailConstants.altitudeDomainPadding
         let high = (values.max() ?? 0) + WorkoutDetailConstants.altitudeDomainPadding
+        let title = String(format: WorkoutDetailConstants.altitudeFormat, Int((values.max() ?? 0) - (values.min() ?? 0)))
         return VStack(alignment: .leading, spacing: 4) {
-            Text("Altimetria · \(Int((values.max() ?? 0) - (values.min() ?? 0))) m de variação")
+            Text(title)
                 .font(.caption2)
                 .foregroundStyle(BrandColors.dim)
-            Chart(Array(altitude.enumerated()), id: \.offset) { _, point in
-                AreaMark(
-                    x: .value("min", point.t / WorkoutDetailConstants.secondsPerMinute),
-                    yStart: .value("base", low),
-                    yEnd: .value("m", point.meters)
-                )
-                .foregroundStyle(BrandColors.dim.opacity(WorkoutDetailConstants.altitudeFillOpacity))
-                LineMark(
-                    x: .value("min", point.t / WorkoutDetailConstants.secondsPerMinute),
-                    y: .value("m", point.meters)
-                )
-                .foregroundStyle(BrandColors.dim)
-                .lineStyle(StrokeStyle(lineWidth: 1))
+            Chart {
+                ForEach(Array(altitude.enumerated()), id: \.offset) { _, point in
+                    AreaMark(
+                        x: .value("min", point.t / WorkoutDetailConstants.secondsPerMinute),
+                        yStart: .value("base", low),
+                        yEnd: .value("m", point.meters)
+                    )
+                    .foregroundStyle(BrandColors.dim.opacity(WorkoutDetailConstants.altitudeFillOpacity))
+                    LineMark(
+                        x: .value("min", point.t / WorkoutDetailConstants.secondsPerMinute),
+                        y: .value("m", point.meters)
+                    )
+                    .foregroundStyle(BrandColors.dim)
+                    .lineStyle(StrokeStyle(lineWidth: 1))
+                }
+                ForEach(stops, id: \.number) { stop in
+                    if let start = stop.startSeconds {
+                        RuleMark(x: .value("parada", start / WorkoutDetailConstants.secondsPerMinute))
+                            .foregroundStyle(RouteStopPin.color(stop.reason))
+                            .lineStyle(StrokeStyle(lineWidth: RouteStopsConstants.ruleWidth, dash: RouteStopPin.isOutlined(stop.reason) ? RouteStopsConstants.ruleDash : []))
+                    }
+                }
             }
             .chartYScale(domain: low...high)
             .chartXAxis(.hidden)
             .chartYAxis(.hidden)
             .frame(height: WorkoutDetailConstants.altitudeHeight)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(title)
+            if let meters {
+                HStack {
+                    Text(WorkoutDetailConstants.altitudeStart)
+                    Spacer()
+                    Text(WorkoutListModel.distanceText(meters))
+                }
+                .font(.caption2)
+                .foregroundStyle(BrandColors.dim)
+                .accessibilityHidden(true)
+            }
         }
     }
 

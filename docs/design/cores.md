@@ -59,11 +59,13 @@ Zona de FC usa `BrandColors.zones`, uma cor por zona, nos dois temas. A Z5 é li
 
 Todas passam de 3:1 com o fundo (`#0D1014` e `#F3F4F0`), o mínimo para gráfico. O rótulo Zn dentro da barra é `#0D1014` no escuro; no claro, branco sobre Z1 e Z5 e `#0D1014` sobre Z2 a Z4, sempre acima de 4,5:1.
 
-A escala vale no tempo em zona do detalhe e do último treino (barra de zonas, faixas do gráfico de FC, régua de zonas e barras dos blocos), nas zonas do Garmin, na pilha de tempo em zona por semana da página Corrida (`ZoneWeeksCard`, com a legenda), nas barras de Tempo por zona da Evolução (`EvolutionZonesView`), na faixa-alvo do gráfico de Zonas e ritmos, no quadrado de cada etapa e no desenho do treino. O desenho do treino no Plano pinta cada etapa pela zona-alvo (`TrainerZones.zone`); sem zona, aquecimento, recuperação e desaquecimento usam Z1, contínuo usa Z2 e tiro usa Z4. O desenho de treino do Garmin no Hoje usa o nível da etapa como zona. No gráfico de Zonas e ritmos, a faixa do alvo é a cor da zona a 30%, a sua linha fica em tinta (mais forte na zona em foco) e o limiar da meta tracejado em `dim`. Chips de zona são neutros: texto `dim` com contorno `line`, e o chip ativo fica em tinta (`text`). Fora do alvo aparece com ↘ e a nota em `attentionText`, nunca só pela cor.
+A escala vale no tempo em zona do detalhe e do último treino (barra de zonas, faixas do gráfico de FC, régua de zonas), nas zonas do Garmin, na pilha de tempo em zona por semana da página Corrida (`ZoneWeeksCard`, com a legenda), nas barras de Tempo por zona da Evolução (`EvolutionZonesView`), na faixa-alvo do gráfico de Zonas e ritmos, no quadrado de cada etapa e no desenho do treino. O desenho do treino no Plano pinta cada etapa pela zona-alvo (`TrainerZones.zone`); sem zona, aquecimento, recuperação e desaquecimento usam Z1, contínuo usa Z2 e tiro usa Z4. O desenho de treino do Garmin no Hoje usa o nível da etapa como zona. No gráfico de Zonas e ritmos, a faixa do alvo é a cor da zona a 30%, a sua linha fica em tinta (mais forte na zona em foco) e o limiar da meta tracejado em `dim`. Chips de zona são neutros: texto `dim` com contorno `line`, e o chip ativo fica em tinta (`text`). Fora do alvo aparece com ↘ e a nota em `attentionText`, nunca só pela cor.
 
 `zoneShades` (cinco degraus de cinza, Z5 listrada em `intensityStripe`) fica só para a opção Cinza do compartilhar e para as barras de comparação, que não são zona: o ↗ "Acima do esperado" e as categorias da análise detalhada.
 
-No quadro da semana, a carga de cada treino é uma barra de 10 segmentos na cor do texto, com a prevista a 35% de opacidade quando aparece junto da feita. A intensidade não aparece no quadro.
+No quadro da semana, a carga de cada treino é uma barra de 10 segmentos na cor do texto, com a prevista a 35% de opacidade quando aparece junto da feita. A intensidade não aparece no quadro. No detalhe do treino, a barra da carga é `accentFill`, com a prevista a 50% de opacidade.
+
+Nos blocos do treino feito, a faixa do alvo é `accentFill` com opacidade, centrada em cada linha, e o ritmo feito é uma marca em `text`. O estado vem do ✓ ou do !, não da cor da barra.
 
 Na Força, o mapa corporal e a tabela de volume por grupo usam a mesma escala (`StrengthConstants.heat` = `intensityLight`, `intensityModerate`, `intensityHard`), com o número de séries escrito na célula. O gráfico de carga de um exercício fica em tinta: os treinos A, B... se distinguem pela forma do ponto (círculo, quadrado, triângulo, losango), e o recorde é uma linha tracejada em `dim` com rótulo. Subida de carga é ↗ em `accent`, queda é ↘ em `attentionText` e parado é = em `dim`. O recorde novo da Força é "↗ RP" em `accent`, sem o dourado.
 
@@ -79,7 +81,18 @@ Gráfico de intensidade não tem legenda colorida: cada barra leva embaixo a let
 
 Nas páginas de configuração, estado vai num selo de texto com marca (`DSStateBadge`, `DSStatusLine`): ✓ em `accent` para conectado, ativo ou em dia; ! em `attentionText` para entrar de novo, pedido pendente ou versão nova; ✕ em `danger` para falha; desconectado, sem token ou expirado ficam sem marca, em `dim`, porque não são erro. Estado ligado ou escolhido fica verde: o toggle ligado em `accentFill` e, onde a cor vira texto, `accent` (o ✓ das listas de escolha, o dia e a hora selecionados nos seletores de data e hora). O lima do `accentFill` não tem contraste como texto no claro, por isso o texto usa `accent`. Valor de menu, segmentado de escolha de valor e chips de zona continuam em tinta. O accent também marca o link de ação e o ✓ de estado bom. Ação destrutiva (sair, apagar conta, excluir) é texto em `danger`, sem fundo. No perfil (Você), o avatar sem foto mostra as iniciais em `text` sobre `avatar` (`#2A3038` no escuro, `#DCDFE3` no claro), o botão de câmera sobre a foto é `accentFill` com ícone `onAccent` e o ponto de conexão com problema no avatar é `attention`.
 
-O mapa e a altimetria dos percursos usam luminosidade, sem matiz: subida em `intensityHard` e com linha mais grossa, plano em `intensityModerate` e descida em `intensityLight`, com a legenda escrita embaixo. A mesma escala vale no percurso do Dia. A miniatura do card do percurso é em tinta (`text`), e os chips de vínculo e de origem são neutros.
+O mapa e a altimetria dos percursos usam luminosidade, sem matiz: subida em `intensityHard` e com linha mais grossa, plano em `intensityModerate` e descida em `intensityLight`, com a legenda escrita embaixo. A mesma escala vale no percurso do Dia.
+
+As paradas do treino feito usam três marcadores numerados no mapa, na lista e na altimetria, e a lista sempre escreve o motivo:
+
+| Motivo | Marcador | Altimetria |
+| --- | --- | --- |
+| Descanso do treino | cheio em `fitness` (azul) | linha azul |
+| Cruzamento ou lugar onde costuma parar | cheio em `text` (branco no escuro, preto no claro) | linha em `text` |
+| Sem motivo identificado | fundo da tela com contorno em `text` | linha tracejada em `text` |
+
+Um marcador com paradas de motivos diferentes é dividido entre as cores.
+ A miniatura do card do percurso é em tinta (`text`), e os chips de vínculo e de origem são neutros.
 
 ## Regra
 

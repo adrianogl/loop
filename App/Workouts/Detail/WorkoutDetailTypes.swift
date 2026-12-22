@@ -7,7 +7,6 @@ import WorkoutAnalysis
 struct WorkoutSummary: Equatable {
     let title: String
     let dateText: String
-    let subtitle: String
     let distanceText: String?
     let durationText: String?
     let paceText: String?
@@ -19,6 +18,9 @@ struct WorkoutSummary: Equatable {
     var maxHeartRateText: String? = nil
     var loadCaption = TrainingLoadConstants.plain
     var paceSeconds: Double? = nil
+    var place: String? = nil
+    var timeText: String? = nil
+    var kind: String? = nil
 }
 
 struct ComparisonRow: Identifiable, Equatable, Sendable, Codable {
@@ -41,14 +43,8 @@ enum BlockMetric: Equatable {
 struct BlockBar: Equatable {
     let metric: BlockMetric
     let band: ClosedRange<Double>?
-    let actual: ClosedRange<Double>?
-    let valueText: String?
-    var flat: ClosedRange<Double>? = nil
-}
-
-struct ScaledBars: Equatable {
-    let blocks: [BlockBar]
-    let kilometers: [Int: [BlockBar]]
+    let actual: Double?
+    var flat: Double? = nil
 }
 
 struct ZoneShare: Equatable {

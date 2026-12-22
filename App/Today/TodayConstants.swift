@@ -101,7 +101,6 @@ enum TodayConstants {
     static let predictionEmpty = "Ainda sem esforços suficientes para prever."
     static let predictionBandPrefix = "faixa"
     static let predictionYearAgoPrefix = "há 12 meses"
-    static let goalPrefix = "meta"
 
     static let lastRunTitle = "Último treino"
     static let lastRunNoComparison = "Sem treinos parecidos para comparar."
