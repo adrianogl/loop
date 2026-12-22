@@ -50,9 +50,17 @@ enum BlockNaming {
     static func kilometerLabel(_ rows: [WorkoutBlock], index: Int) -> String? {
         guard index > 0, index == rows.count - 1 else { return nil }
         let covered = rows.reduce(0) { $0 + $1.distance } - Double(index) * WorkoutConstants.metersPerKilometer
-        let meters = Int((covered / C.partialRounding).rounded() * C.partialRounding)
+        let meters = rounded(covered)
         guard meters > 0, Double(meters) < WorkoutConstants.metersPerKilometer else { return nil }
-        return String(format: C.lastPartialFormat, meters)
+        return lastPart(covered)
+    }
+
+    static func lastPart(_ meters: Double) -> String {
+        String(format: C.lastPartialFormat, rounded(meters))
+    }
+
+    private static func rounded(_ meters: Double) -> Int {
+        Int((meters / C.partialRounding).rounded() * C.partialRounding)
     }
 
     private static func singleMainPosition(_ blocks: [WorkoutBlock]) -> Int? {

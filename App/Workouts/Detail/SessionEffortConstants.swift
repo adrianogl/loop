@@ -103,6 +103,11 @@ enum SessionEffortConstants {
     static let watchAboveFormat = "As zonas do seu relógio estão %d bpm acima das calculadas pelo limiar."
     static let watchEffectFormat = " Por elas, este treino teria %d%% em Z%d."
 
+    static let kilometerMarkFormat = "Km %d"
+    static let markSeparator = " · "
+    static let markHighlightOpacity = 0.1
+    static let markMinimumScale = 0.7
+
     static let chartHeight: CGFloat = 150
     static let stackedTypeSize = DynamicTypeSize.xxLarge
     static let toggleWidth: CGFloat = 164

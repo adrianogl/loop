@@ -76,26 +76,6 @@ func heartRatePoints(_ slices: [SessionEffortSlice], origin: Double) -> [Session
     slices.compactMap { slice in slice.heartRate.map { SessionEffortPoint(x: slice.x - origin, value: Double($0)) } }
 }
 
-func kilometerPoints(_ slices: [SessionEffortSlice], origin: Double) -> [SessionEffortPoint] {
-    guard let from = slices.first?.distance else { return [] }
-    let rows = Dictionary(grouping: slices) { Int(($0.distance - from) / AnalysisConstants.metersPerKilometer) }
-    return rows.keys.sorted().compactMap { key in
-        guard let row = rows[key], row.reduce(0, { $0 + $1.meters }) >= AnalysisConstants.minimumPartialSplit, let value = pace(row) else { return nil }
-        return SessionEffortPoint(x: (start(row, origin: origin) + end(row, origin: origin)) / 2, value: value)
-    }
-}
-
-func blockTrace(_ main: SessionEffortBlock, slices: [SessionEffortSlice], origin: Double) -> [SessionEffortPoint] {
-    if main.block.distance >= AnalysisConstants.splitBlockMinimumDistance {
-        let points = kilometerPoints(slices, origin: origin)
-        if points.count > 1 { return points }
-    }
-    return [
-        SessionEffortPoint(x: start(slices, origin: origin), value: main.paceSeconds),
-        SessionEffortPoint(x: end(slices, origin: origin), value: main.paceSeconds),
-    ]
-}
-
 func paceBand(_ target: StepTarget, from: Double, to: Double) -> SessionEffortBand? {
     guard case let .speed(low, high) = target, low > 0, high > 0 else { return nil }
     return SessionEffortBand(from: from, to: to, low: AnalysisConstants.metersPerKilometer / high, high: AnalysisConstants.metersPerKilometer / low)
