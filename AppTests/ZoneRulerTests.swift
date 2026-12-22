@@ -82,7 +82,7 @@ import LoopCore
         #expect(ruler.watch.floors == [110, 130, 140, 150, 160])
         #expect(ruler.thresholdHeartRate == 170)
         #expect(ruler.divergence == -13)
-        #expect(ruler.note == "Zonas do relógio 13 bpm abaixo do limiar")
+        #expect(ruler.note == "As zonas do seu relógio estão 13 bpm abaixo das calculadas pelo limiar. Por elas, este treino teria 47% em Z4.")
     }
 
     @Test func rulerAndBlocksUseTheThresholdOfTheDay() throws {
@@ -130,8 +130,8 @@ import LoopCore
         ))
 
         #expect(below.divergence == -9)
-        #expect(below.note == "Zonas do relógio 9 bpm abaixo do limiar")
-        #expect(above.note == "Zonas do relógio 4 bpm acima do limiar")
+        #expect(below.note == "As zonas do seu relógio estão 9 bpm abaixo das calculadas pelo limiar. Por elas, este treino teria 47% em Z4.")
+        #expect(above.note == "As zonas do seu relógio estão 4 bpm acima das calculadas pelo limiar. Por elas, este treino teria 47% em Z4.")
         #expect(close.divergence == nil)
         #expect(close.note == nil)
     }

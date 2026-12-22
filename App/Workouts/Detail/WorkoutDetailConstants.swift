@@ -42,19 +42,14 @@ enum WorkoutDetailConstants {
     static let comparisonValueWidth: CGFloat = 58
     static let maxChartPoints = 600
     static let secondsPerMinute = 60.0
-    static let heartRateDomainPadding = 5.0
     static let altitudeDomainPadding = 3.0
     static let routeFramePadding = 0.18
     static let routeMinimumSpan = 400.0
     static let mapHeight: CGFloat = 220
     static let altitudeHeight: CGFloat = 64
-    static let heartRateChartHeight: CGFloat = 200
     static let routeLineWidth: CGFloat = 3.5
     static let routeMarkerSize: CGFloat = 12
     static let zoneBarHeight: CGFloat = 12
-    static let zoneBandOpacity = 0.12
-    static let zoneStripeOpacity = 0.35
-    static let activeBlockOpacity = 0.09
     static let altitudeFillOpacity = 0.25
     static let zoneCount = 5
     static let onDeviceCaption = "texto gerado no aparelho"
@@ -67,8 +62,6 @@ enum WorkoutDetailConstants {
     static let rulerWatchTitle = "Relógio (Garmin)"
     static let rulerThresholdTitle = "Pelo limiar (%d bpm)"
     static let rulerMissingThreshold = "sem FC de limiar no Garmin"
-    static let rulerDivergenceBelow = "Zonas do relógio %d bpm abaixo do limiar"
-    static let rulerDivergenceAbove = "Zonas do relógio %d bpm acima do limiar"
     static let rulerTimeSeparator = " · "
 
     static let effectTitle = "Efeito esperado do treino"
@@ -102,18 +95,16 @@ enum WorkoutDetailConstants {
     static let actionsSymbol = "ellipsis.circle"
     static let sectionBlocks = "Blocos × prescrito"
     static let sectionSplits = "Parciais"
-    static let sectionHeartRate = "Frequência cardíaca"
     static let sectionZones = "Tempo em zona de FC"
     static let sectionRoute = "Percurso"
     static let sectionGoal = "Meta"
     static let sectionComparison = "Treinos parecidos"
     static let groupPlan = "Plano do dia"
-    static let groupBody = "Corpo"
     static let groupRoute = "Percurso"
     static let groupHistory = "Histórico"
     static let groupChips: [WorkoutDetailSection: String] = [
         .planGroup: "Plano",
-        .bodyGroup: "Corpo",
+        .effortGroup: SessionEffortConstants.title,
         .routeGroup: "Percurso",
         .historyGroup: "Histórico",
     ]

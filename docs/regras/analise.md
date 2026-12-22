@@ -113,6 +113,31 @@ No detalhe do treino, o grupo tem a seta ↗ em `ready` no título e uma raia po
 
 Quando um sinal aparece, o item equivalente sai do grupo "bom": "FC menor que antes" no primeiro, "Boa recuperação" no segundo.
 
+## Esforço
+
+Arquivos: `WorkoutAnalysis/SessionEffort*.swift`; na tela, `App/Workouts/Detail/SessionEffort*.swift`. Testes: `WorkoutAnalysisTests/SessionEffortTests.swift` e, no app, `SessionEffortTextTests.swift`, `SessionEffortSnapshotTests.swift`.
+
+A seção "Esforço" do detalhe da corrida (atalho "Esforço") mostra uma frase, a comparação, o gráfico "Ao longo do treino" (Ritmo ou FC, um por vez) e o tempo na FC alvo. Ela só compara o começo com o fim quando a distância e o alvo são os mesmos. Aquecimento, recuperação, volta leve e strides ficam fora; passo ativo de até 100 m solto conta como stride quando há bloco maior.
+
+| Caso | Quando | O que mostra |
+| --- | --- | --- |
+| Contínua | um bloco ativo, ou blocos seguidos com o mesmo alvo, distâncias diferentes e sem descanso entre eles; também a corrida sem plano | 1ª × 2ª metade em distância, a partir de 3 km. Ritmo sem as pausas; o 1º km fica fora da FC da 1ª metade. Bloco contínuo parado antes do fim compara as metades do que foi feito |
+| Blocos iguais | 2 ou mais blocos com a mesma distância e o mesmo alvo | primeiro × último bloco completo. Com menos de dois completos, diz isso e não compara |
+| Tiros curtos | todos os blocos de até 2 min e iguais (400 m, subidas de 200 m) | ritmo e FC máxima do primeiro × último tiro. Sem faixa de FC e sem tempo na FC alvo; abre no gráfico de ritmo |
+| Blocos diferentes | distância ou alvo muda | uma linha por grupo de mesma distância e alvo, com ritmo, FC, alvo e resultado, sem comparar os grupos. Grupo com resultados diferentes diz "2 de 3 no alvo". Acima de 4 grupos, só a frase com quantos trechos ficaram no alvo. Bloco de até 2 min fica sem FC e fora do tempo na FC alvo; quando todos são curtos, mostra a FC máxima |
+
+| Regra | Valor | Constante |
+| --- | --- | --- |
+| Ritmo parecido | diferença menor que 3 s/km, o mesmo limite do efeito de subida. De 3 a menos de 6 s/km, "um pouco" mais lento ou mais rápido | `paceNoticeable`, `paceClear` |
+| FC estável | diferença menor que 3 bpm, o mesmo limite de "FC subindo" | `heartRateNoticeable` |
+| "Do primeiro ao último" | só quando todos os blocos completos ficam dentro de 6 s/km; senão a frase fala só do primeiro e do último | `paceClear` |
+| FC alvo do bloco | alvo de FC do passo ou, com alvo de pace, a zona do ritmo mais próximo (`TrainerZones.zone(forPace:)`, com os ritmos atuais do treinador) nas zonas pelo limiar do dia. Sem zona conhecida, não há faixa nem tempo na FC alvo | `updateEffort` |
+| VO2 | alvo de pace na Z5 é julgado só pelo ritmo: a FC demora a chegar à Z5 mesmo em tiros de 1,5 km. Sem faixa de FC e sem tempo na FC alvo, e a seção abre no gráfico de ritmo. Passo com alvo de FC explícito mantém a faixa | `paceOnlyZone` |
+| Tempo na FC alvo | abaixo, no alvo e acima, só dos blocos completos (na contínua, do que foi feito) e sem as pausas | `targetTime` |
+| Gráfico | eixo pelo tempo de corrida, com cada parada de mais de 10 s entre amostras contada como 10 s. Bloco de 3 km ou mais tem um ponto por km; menor, um traço no ritmo médio. Para cima é mais rápido | `sessionEffortSlices`, `blockTrace` |
+
+A frase nunca atribui causa. "Ver zonas em detalhe" abre o tempo em zona pelo relógio e pelo limiar; quando as zonas do relógio divergem, o aviso diz de quantos bpm e em que zona do relógio o treino teria ficado mais tempo.
+
 ## Subida e descida
 
 Arquivos: `WorkoutAnalysis/Elevation*.swift`. Testes: `WorkoutAnalysisTests/ElevationPaceTests.swift`.

@@ -30,8 +30,9 @@ import WorkoutAnalysis
     private(set) var route: [Coordinate] = []
     private(set) var heartRate: [(t: Double, bpm: Int)] = []
     private(set) var altitude: [(t: Double, meters: Double)] = []
-    private(set) var zoneBands: [ZoneBand] = []
-    private(set) var activeSpans: [BlockSpan] = []
+    private(set) var effort: SessionEffortReview?
+    @ObservationIgnored private var samples: [FITSample] = []
+    @ObservationIgnored private var zones: HeartRateZones?
     private(set) var zoneShares: [ZoneShare] = []
     private(set) var ruler: ZoneRulerData?
     private(set) var shareInput: WorkoutShareInput?
@@ -107,8 +108,9 @@ import WorkoutAnalysis
         let fullHeartRate = ChartData.heartRateSeries(samples)
         heartRate = ChartData.thinned(fullHeartRate, limit: WorkoutDetailConstants.maxChartPoints) { Double($0.bpm) }
         altitude = ChartData.thinned(ChartData.altitudeSeries(samples), limit: WorkoutDetailConstants.maxChartPoints) { $0.meters }
-        zoneBands = ChartData.zoneBands(analysis.zones, ceiling: Double(fullHeartRate.map { $0.bpm }.max() ?? 0))
-        activeSpans = hasPrescription ? ChartData.activeSpans(blocks) : []
+        self.samples = samples
+        zones = analysis.zones
+        updateEffort(paces: nil)
 
         scorePending = ScoreReadiness.pending(record)
         isFreeRun = analysis.isFreeRun
@@ -172,6 +174,12 @@ import WorkoutAnalysis
             source.recordSteps = recordSteps
             source.recordActivityId = activityId
             return source
+        }
+    }
+
+    func updateEffort(paces: TrainerPaces?) {
+        effort = reviewSessionEffort(blocks: blocks, samples: samples, zones: zones) { pace in
+            paces.map { TrainerZones.zone(forPace: pace, paces: $0) }
         }
     }
 

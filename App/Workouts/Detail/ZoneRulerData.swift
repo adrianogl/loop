@@ -42,8 +42,7 @@ extension ZoneRulerData {
     var note: String? {
         guard thresholdHeartRate != nil else { return WorkoutDetailConstants.rulerMissingThreshold }
         guard let divergence else { return nil }
-        let format = divergence < 0 ? WorkoutDetailConstants.rulerDivergenceBelow : WorkoutDetailConstants.rulerDivergenceAbove
-        return String(format: format, abs(divergence))
+        return SessionEffortText.watchNote(divergence: divergence, seconds: watch.seconds)
     }
 }
 

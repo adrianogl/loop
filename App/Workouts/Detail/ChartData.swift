@@ -23,23 +23,6 @@ enum ChartData {
         return clean.map { $0 / total }
     }
 
-    static func zoneBands(_ zones: HeartRateZones?, ceiling: Double) -> [ZoneBand] {
-        guard let floors = zones?.floors, !floors.isEmpty else { return [] }
-        let top = max(ceiling, Double(zones?.maxHeartRate ?? 0), Double(floors.last ?? 0))
-        return floors.enumerated().map { index, floor in
-            let high = index + 1 < floors.count ? Double(floors[index + 1]) : top
-            return ZoneBand(zone: index + 1, low: Double(floor), high: high)
-        }
-    }
-
-    static func activeSpans(_ blocks: [WorkoutBlock]) -> [BlockSpan] {
-        blocks.filter { $0.kind == .active }.flatMap { block in
-            block.laps.compactMap { lap in
-                lap.timerSeconds > 0 ? BlockSpan(start: lap.startOffset, end: lap.startOffset + lap.timerSeconds) : nil
-            }
-        }
-    }
-
     static func thinned<Element>(_ items: [Element], limit: Int, value: (Element) -> Double) -> [Element] {
         guard limit >= 2, items.count > limit else { return items }
         let buckets = limit / 2
