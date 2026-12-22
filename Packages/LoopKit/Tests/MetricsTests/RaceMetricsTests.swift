@@ -217,7 +217,7 @@ private func total(_ p: [KmPlan], _ distance: Double) -> Double {
     let threshold = Effort(distance: 10_000, seconds: 2_400, day: today, kind: .threshold)
     let race = Effort(distance: 21_097.5, seconds: 5_600, day: today, kind: .race)
     let target = 42_195.0
-    let expected = (0.5 * riegel(seconds: 2_400, from: 10_000, to: target) + riegel(seconds: 5_600, from: 21_097.5, to: target)) / 1.5
+    let expected = (0.5 * raceEquivalent(seconds: 2_400, from: 10_000, to: target) + raceEquivalent(seconds: 5_600, from: 21_097.5, to: target)) / 1.5
     let p = predict(distance: target, efforts: [threshold, race], on: today)
     #expect(p != nil && abs(p! - expected) < 1e-6)
 }

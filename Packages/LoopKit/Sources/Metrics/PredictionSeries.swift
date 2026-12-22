@@ -19,7 +19,7 @@ public func predictions(distance: Double, efforts: [Effort], on days: [Day]) -> 
                 : windows[position].window.minimum(on: day)
             if let found { best.append(found) }
         }
-        if let seconds = weightedPrediction(best, target: distance, on: day) { series.append((day, seconds)) }
+        if let seconds = blendedPrediction(best.sorted { ($1.day, $0.kind.rawValue) < ($0.day, $1.kind.rawValue) }, target: distance, on: day) { series.append((day, seconds)) }
     }
     return series
 }
@@ -31,20 +31,9 @@ private func predictionCandidate(_ effort: Effort, index: Int, target: Double) -
     return PredictionCandidate(
         effort: effort,
         index: index,
-        predicted: riegel(seconds: effort.seconds, from: effort.distance, to: target),
+        predicted: raceEquivalent(seconds: effort.seconds, from: effort.distance, to: target),
         window: effort.kind == .race ? RaceConstants.raceEffortWindowDays : RaceConstants.effortWindowDays
     )
-}
-
-private func weightedPrediction(_ best: [Effort], target: Double, on day: Day) -> Double? {
-    var weighted = 0.0
-    var totalWeight = 0.0
-    for effort in best.sorted(by: { ($1.day, $0.kind.rawValue) < ($0.day, $1.kind.rawValue) }) {
-        guard let weight = predictionWeight(effort, on: day, target: target) else { continue }
-        weighted += weight * riegel(seconds: effort.seconds, from: effort.distance, to: target)
-        totalWeight += weight
-    }
-    return totalWeight > 0 ? weighted / totalWeight : nil
 }
 
 private func isActive(_ candidate: PredictionCandidate, on day: Day) -> Bool {
