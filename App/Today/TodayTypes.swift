@@ -52,11 +52,6 @@ struct LastRunSummary: Equatable, Sendable, Codable {
     var isFreeRun: Bool? = nil
 }
 
-struct TodayGoalStatus: Equatable {
-    let text: String
-    let good: Bool
-}
-
 struct ReadinessDay: Equatable, Sendable, Codable {
     var sleepSeconds: Int?
     var stress: Int?
@@ -72,11 +67,7 @@ struct TodayLoad: Sendable, Codable {
     let reportRuns: [ReportRun]
     let currentRuns: [ReportRun]
     let signals: [DailySignal]
-    let goals: [GoalSnapshot]
-}
-
-struct TodayWorkoutContext: Equatable {
-    let readiness: String
+    let goals: [GoalStanding]
 }
 
 struct WeekRun: Identifiable, Equatable, Sendable, Codable {
@@ -172,4 +163,5 @@ struct TodayAnswerInput: Equatable {
 struct TodayAnswer: Equatable {
     let primary: String
     let secondary: String?
+    var tellsReadiness = false
 }

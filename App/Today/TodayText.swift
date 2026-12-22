@@ -50,13 +50,6 @@ enum TodayText {
         return String(format: C.workoutTomorrowFormat, [lowered, detail].compactMap { $0 }.joined(separator: C.planDetailSeparator))
     }
 
-    static func volumeLink(_ series: VolumeSeries) -> String? {
-        guard series.points.count > 1 else { return nil }
-        typealias W = WeeklyReportConstants
-        let average = series.closedAverage.map { String(format: W.historyAverageFormat, decimal($0, fractionDigits: 0)) } ?? ""
-        return String(format: W.historyLinkFormat, series.points.count) + average
-    }
-
     static func countdown(days: Int?, priority: String?) -> String? {
         guard let days else { return nil }
         if days == 0 { return "prova \(priority ?? "") hoje".replacingOccurrences(of: "  ", with: " ") }

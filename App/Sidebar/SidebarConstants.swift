@@ -35,6 +35,15 @@ enum SidebarConstants {
         section == .races ? RacesConstants.title : section.title
     }
 
-    static let progressHeight: CGFloat = 6
+    static let cardSpacing: CGFloat = 12
+    static let goalTop: CGFloat = 8
+    static let raceTitle = "Prova-alvo"
+    static let raceDateFormat = "%d de %@"
+    static let raceDistanceFormat = "%@ km"
+    static let today = "hoje"
+    static let dayUnit = " dia"
+    static let daysUnit = " dias"
+    static let workoutsFormat = "%d de %d treinos"
+    static let nextFormat = "%@ · %@, %@"
     static let doneKinds: Set<TrainerDayStatus> = [.done, .partial, .offTarget]
 }

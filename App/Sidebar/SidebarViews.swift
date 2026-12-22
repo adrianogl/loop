@@ -19,10 +19,12 @@ struct SidebarPanel: View {
                                        selected: section == item) { section = item }
                         }
                     }
-                    if let summary = SidebarWeekText.summary(model.trainer) {
-                        SidebarWeekCard(summary: summary)
+                    VStack(alignment: .leading, spacing: C.cardSpacing) {
+                        if let summary = SidebarWeekText.summary(model.trainer) {
+                            SidebarWeekCard(summary: summary)
+                        }
+                        SidebarGoalCards()
                     }
-                    SidebarRaceCard()
                 }
                 .padding(.top, C.groupSpacing)
                 .padding(.bottom, C.panelPadding)
@@ -121,24 +123,15 @@ struct SidebarWeekCard: View {
 
     var body: some View {
         SidebarCard {
-            DSSectionTitle(C.weekTitle)
-            Text(SidebarWeekText.kilometers(summary))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(BrandColors.text)
-                .monospacedDigit()
-            Capsule().fill(BrandColors.line)
-                .frame(height: C.progressHeight)
-                .overlay(alignment: .leading) {
-                    GeometryReader { proxy in
-                        Capsule().fill(BrandColors.accent).frame(width: proxy.size.width * summary.progress)
-                    }
-                }
-            Text(SidebarWeekText.workouts(summary))
-                .font(.caption)
-                .foregroundStyle(BrandColors.dim)
+            DSSectionHeader(title: C.weekTitle, trailing: SidebarWeekText.workouts(summary))
+            WeekKilometers(
+                done: summary.doneMeters / WorkoutConstants.metersPerKilometer, planned: summary.plannedMeters / WorkoutConstants.metersPerKilometer
+            )
+            DSWeekBars(bars: summary.bars, doneColor: BrandColors.accentFill, height: DSWeekBarsConstants.compactHeight, showsKilometers: false)
+                .padding(.vertical, DSSpacing.s1)
             if let next = summary.next {
                 Text(next)
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundStyle(BrandColors.dim)
                     .lineLimit(2)
             }

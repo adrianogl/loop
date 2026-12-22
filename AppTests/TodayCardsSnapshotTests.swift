@@ -48,14 +48,6 @@ import LoopCore
         )
     }
 
-    private static var series: VolumeSeries {
-        let kilometers: [Double] = [48, 61, 58, 50, 63, 57, 47, 54]
-        let points = kilometers.enumerated().map { index, km in
-            VolumePoint(start: monday.adding(days: (index - 7) * 7), kilometers: km, plannedKm: 60, isCurrent: index == kilometers.count - 1)
-        }
-        return VolumeSeries(points: points, average4Weeks: 55, adherence: 0.86, projectedKm: nil)
-    }
-
     private static func model() async throws -> TodayModel {
         let directory = FileManager.default.temporaryDirectory.appending(path: "today-cards-\(UUID().uuidString)", directoryHint: .isDirectory)
         let store = ScreenSnapshotStore(directory: directory)
@@ -86,7 +78,7 @@ import LoopCore
     }
 
     @Test func weekCardWithoutChartOrInnerCard() throws {
-        let card = TodayWeekCard(report: Self.report, isClosed: true, series: Self.series, warnings: ["VO2 no dia seguinte à força de pernas de quarta."])
+        let card = TodayWeekCard(report: Self.report, today: Self.today, warnings: ["VO2 no dia seguinte à força de pernas de quarta."])
         try Self.write(card, name: "today-week-card")
     }
 

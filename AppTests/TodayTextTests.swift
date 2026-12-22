@@ -35,11 +35,4 @@ import LoopCore
         #expect(PlanText.stepsLine(steps) == "10,4 km 4:50–5:04/km + 6× 100 m 3:40–3:46/km")
         #expect(PlanText.stepsLine([]) == nil)
     }
-
-    @Test func volumeLinkAveragesClosedWeeks() {
-        let start = Day(iso: "2026-10-26")!
-        let points = [50.0, 60, 70].enumerated().map { VolumePoint(start: start.adding(days: $0.offset * 7), kilometers: $0.element, plannedKm: nil, isCurrent: $0.offset == 2) }
-        #expect(TodayText.volumeLink(VolumeSeries(points: points, average4Weeks: 0, adherence: nil, projectedKm: nil)) == "Últimas 3 semanas · média 55 km")
-        #expect(TodayText.volumeLink(VolumeSeries(points: Array(points.prefix(1)), average4Weeks: 0, adherence: nil, projectedKm: nil)) == nil)
-    }
 }

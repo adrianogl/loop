@@ -40,9 +40,8 @@ enum RecoveryConstants {
     static let readyLabelFormat = "pronto · %@"
     static let hourFormat = "%dh"
     static let hourMinuteFormat = "%dh%02d"
-    static let heroLabelFormat = "Recuperação %@ %@ de %@"
-    static let heroComplete = "completa"
-    static let heroPendingFormat = "termina %@"
+    static let heroCompleteFormat = "Recuperado %@ %@ de %@"
+    static let heroPendingFormat = "Recuperado %@ %@ %@"
     static let heroNote = "Mede o tempo desde o último treino. A nota mede o corpo hoje."
     static let yesterdayWord = "ontem"
     static let statusSymbols: [RecoveryStatus: String] = [.relaxed: "✓", .recovered: "✓", .almost: "!", .early: "✕"]

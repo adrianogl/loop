@@ -6,32 +6,29 @@ private typealias C = DetailedCoachConstants
 private typealias T = DetailedCoachText
 
 public enum DetailedCoach {
-    public static func sections(for analysis: DetailedAnalysis) -> [DetailedCoachSection] {
-        let facts: [DetailedCoachPart: [String]] = [
-            .workout: workoutFacts(analysis),
-            .context: contextFacts(analysis),
-            .history: [DetailedFindingKind.startPace, .readiness, .weekLoad].compactMap { analysis.finding($0)?.text },
-            .positive: analysis.findings.filter { $0.tone == .good && $0.kind != .completion }.map(\.text),
-            .next: analysis.recommendations.map { String(format: T.recommendation, $0.title, $0.reason) },
-        ]
-        return DetailedCoachPart.allCases.compactMap { part in
-            facts[part].flatMap { $0.isEmpty ? nil : DetailedCoachSection(part: part, facts: $0) }
+    public static let instructions = C.instructions
+
+    public static func facts(for analysis: DetailedAnalysis) -> [String] {
+        workoutFacts(analysis)
+    }
+
+    public static func generate(_ facts: [String]) async -> String? {
+        await CoachFeedback.rewrite(facts: facts, instructions: C.instructions, limits: C.limits)
+    }
+
+    public static func generate(_ facts: [String], generator: any FeedbackGenerator) async -> String? {
+        await CoachFeedback.rewrite(facts: facts, instructions: C.instructions, limits: C.limits, generator: generator)
+    }
+
+    private static func completionFact(_ analysis: DetailedAnalysis) -> String? {
+        analysis.plannedMeters.map { planned in
+            String(format: T.completion, DetailedFormat.kilometers(analysis.current.kilometers), DetailedFormat.kilometers(planned / 1_000))
         }
-    }
-
-    public static func generate(_ section: DetailedCoachSection) async -> String? {
-        await CoachFeedback.rewrite(facts: section.facts, instructions: C.instructions(for: section.part), limits: C.limits(for: section.part))
-    }
-
-    public static func generate(_ section: DetailedCoachSection, generator: any FeedbackGenerator) async -> String? {
-        await CoachFeedback.rewrite(
-            facts: section.facts, instructions: C.instructions(for: section.part), limits: C.limits(for: section.part), generator: generator
-        )
     }
 
     private static func workoutFacts(_ analysis: DetailedAnalysis) -> [String] {
         if let work = analysis.work { return blockFacts(analysis, work: work) }
-        var facts = [analysis.finding(.completion)?.text].compactMap { $0 }
+        var facts = [completionFact(analysis)].compactMap { $0 }
         let paces = analysis.splits.map(\.paceSeconds)
         if let mean = average(paces) {
             facts.append(String(format: T.paceAverage, DetailedFormat.pace(mean), paces.count))
@@ -47,12 +44,15 @@ public enum DetailedCoach {
         if let first = heartRates.first, let last = heartRates.last, heartRates.count > 1 {
             facts.append(String(format: T.heartRateRange, DetailedFormat.whole(first), DetailedFormat.whole(last)))
         }
-        facts += [DetailedFindingKind.fadeKm, .hrDrift, .pauses, .repsConsistency].compactMap { analysis.finding($0)?.text }
+        if let drift = analysis.kpis.driftPercent {
+            facts.append(DetailedFormat.whole(drift) >= 1 ? String(format: T.drift, DetailedFormat.whole(drift)) : T.driftNone)
+        }
+        facts += [DetailedFindingKind.pauses, .repsConsistency].compactMap { analysis.finding($0)?.text }
         return facts + elevationFacts(analysis.splits)
     }
 
     private static func blockFacts(_ analysis: DetailedAnalysis, work: BlockWork) -> [String] {
-        var facts = [analysis.finding(.completion)?.text].compactMap { $0 }
+        var facts = [completionFact(analysis)].compactMap { $0 }
         if let prescribed = work.prescribedMeters, prescribed > 0 {
             facts.append(String(format: T.workDone, DetailedFormat.kilometers(work.meters / 1_000), DetailedFormat.kilometers(prescribed / 1_000)))
         }
@@ -120,27 +120,5 @@ public enum DetailedCoach {
                 DetailedFormat.pace(split.paceSeconds), DetailedFormat.pace(split.levelPace)
             )
         }
-    }
-
-    private static func contextFacts(_ analysis: DetailedAnalysis) -> [String] {
-        guard !analysis.similar.isEmpty else { return [] }
-        let kpis = analysis.kpis
-        var facts = [String(format: T.comparedWith, analysis.similar.count, analysis.windowDays)]
-        if let percent = kpis.completionPercent, let mean = kpis.completionAverage {
-            facts.append(String(format: T.completionVersus, DetailedFormat.whole(percent), DetailedFormat.whole(mean)))
-        }
-        if let pace = kpis.workPace, let mean = kpis.workPaceAverage {
-            facts.append(String(format: T.workPaceVersus, DetailedFormat.pace(pace), DetailedFormat.pace(mean)))
-        }
-        if let heartRate = kpis.workHeartRate, let mean = kpis.workHeartRateAverage {
-            facts.append(String(format: T.workHeartRateVersus, DetailedFormat.whole(heartRate), DetailedFormat.whole(mean)))
-        }
-        if let fade = kpis.fadeKm, let mean = kpis.fadeKmAverage {
-            facts.append(String(format: T.fadeVersus, fade, DetailedFormat.whole(mean)))
-        }
-        if let drift = kpis.driftPercent, let mean = kpis.driftAverage {
-            facts.append(String(format: T.driftVersus, DetailedFormat.whole(drift), DetailedFormat.whole(mean)))
-        }
-        return facts
     }
 }

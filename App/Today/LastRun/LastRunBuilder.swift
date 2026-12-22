@@ -121,6 +121,14 @@ enum LastRunBuilder {
         return text
     }
 
+    static func relativeDay(_ run: LastRunSummary, today: Day) -> String {
+        switch run.day.map({ $0.days(until: today) }) {
+        case 0: C.relativeToday
+        case 1: C.relativeYesterday
+        default: run.dateText
+        }
+    }
+
     static func compactTitle(_ run: LastRunSummary) -> String {
         let name = run.kind.flatMap { C.kindTitles[$0] } ?? run.title
         guard let km = run.kilometers else { return name }

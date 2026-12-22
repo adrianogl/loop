@@ -29,11 +29,12 @@ public struct TemplateInsightNarrator: InsightNarrator {
             .sorted { abs($0.1) > abs($1.1) }
             .prefix(Constants.topFactorCount)
         guard let first = top.first else { return nil }
-        var text = "\(capitalized(name(first.0))) \(direction(first.1)) \(Constants.normalSuffix)"
-        if top.count > 1, let second = top.last {
-            text += ", \(name(second.0)) \(direction(second.1))"
+        let head = capitalized(name(first.0))
+        guard top.count > 1, let second = top.last else { return "\(head) \(direction(first.1)) \(Constants.normalSuffix)." }
+        if (first.1 > 0) == (second.1 > 0) {
+            return "\(head)\(Constants.joiner)\(name(second.0)) \(direction(first.1)) \(Constants.normalSuffix)."
         }
-        return text + "."
+        return "\(head) \(direction(first.1)) \(Constants.normalSuffix), \(name(second.0)) \(direction(second.1))."
     }
 
     public static func overallSentence(_ facts: OverallFacts) -> String {

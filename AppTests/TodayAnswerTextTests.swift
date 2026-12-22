@@ -5,13 +5,13 @@ import Metrics
 @Suite struct TodayAnswerTextTests {
     @Test func pendingRunPairsTheDistanceWithTheReadiness() {
         let input = TodayAnswerInput(today: TodayAnswerWorkout(name: "Longão", kilometers: 20), verdict: .moderate)
-        #expect(TodayAnswerText.answer(input) == TodayAnswer(primary: "Longão hoje, 20 km.", secondary: "Pede treino moderado."))
+        #expect(TodayAnswerText.answer(input) == TodayAnswer(primary: "Longão hoje, 20 km.", secondary: "Pede treino moderado.", tellsReadiness: true))
     }
 
     @Test func nameWithDistanceDoesNotRepeatTheKilometers() {
         let input = TodayAnswerInput(today: TodayAnswerWorkout(name: "Limiar 9 km", kilometers: 9), verdict: .hard)
         #expect(TodayAnswerText.answer(input).primary == "Limiar 9 km hoje.")
-        #expect(TodayAnswerText.answer(input).secondary == "Pronto para forte.")
+        #expect(TodayAnswerText.answer(input).secondary == "Pode treinar forte.")
     }
 
     @Test func readinessStageDrivesTheSecondPart() {
@@ -21,6 +21,11 @@ import Metrics
         #expect(TodayAnswerText.answer(TodayAnswerInput(today: today, stage: .preview, verdict: .rest)).secondary == "Prévia: deve dar descanso.")
         #expect(TodayAnswerText.answer(TodayAnswerInput(today: today, stage: .preview)).secondary == nil)
         #expect(TodayAnswerText.answer(TodayAnswerInput(today: today, verdict: .rest)).primary == "Rodagem hoje, 10,5 km.")
+    }
+
+    @Test func withoutVerdictTheCardStillTellsTheReadiness() {
+        let input = TodayAnswerInput(today: TodayAnswerWorkout(name: "Rodagem", kilometers: 10), stage: .unavailable)
+        #expect(TodayAnswerText.answer(input).tellsReadiness == false)
     }
 
     @Test func doneRunPointsToTomorrow() {

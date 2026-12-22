@@ -82,7 +82,7 @@ import Testing
 
     @Test func todayCardLine() throws {
         let card = VStack(alignment: .leading, spacing: 12) {
-            DSSectionTitle(String(format: TodayConstants.workoutTitleFormat, TodayConstants.planTitle, TodayConstants.workoutSourceTrainer))
+            DSSectionTitle(TodayConstants.planTitle)
             Text("Longão · 20 km").font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
             GelTodayLine(plan: GelPlanTextTests.pauses)
         }

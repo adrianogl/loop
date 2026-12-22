@@ -73,6 +73,6 @@ import WorkoutAnalysis
             evolution: nil, evolutionOnDevice: false, notice: nil, score: nil, kind: .easy, fadeKm: nil
         )
         run.isFreeRun = true
-        #expect(try Self.render("livre-hoje", LastRunCompactCard(lastRun: run)).width == 390)
+        #expect(try Self.render("livre-hoje", LastRunCompactCard(lastRun: run, today: Day(iso: "2026-12-14")!)).width == 390)
     }
 }

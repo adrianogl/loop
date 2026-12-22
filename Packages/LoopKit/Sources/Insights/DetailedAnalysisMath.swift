@@ -12,6 +12,7 @@ func detailedSplits(_ samples: [FITSample]) -> [DetailedSplit] {
     var startDistance: Double?
     var previousTime = 0.0
     var previousDistance = 0.0
+    var startSeconds = 0.0
     var seconds = 0.0
     var heartRates: [Double] = []
     var elevation = ElevationCounter()
@@ -23,6 +24,7 @@ func detailedSplits(_ samples: [FITSample]) -> [DetailedSplit] {
         let distance = sample.distance ?? integrated
         guard let start = startDistance else {
             startDistance = distance
+            startSeconds = sample.t
             previousTime = sample.t
             previousDistance = distance
             sample.heartRate.map { heartRates.append(Double($0)) }
@@ -38,12 +40,16 @@ func detailedSplits(_ samples: [FITSample]) -> [DetailedSplit] {
         let covered = distance - start
         guard covered >= C.metersPerKilometer else { continue }
         if seconds > 0 {
-            rows.append(DetailedSplit(
+            var row = DetailedSplit(
                 km: rows.count + 1, paceSeconds: (seconds * C.metersPerKilometer / covered * 10).rounded() / 10, heartRate: average(heartRates),
                 climb: elevation.climb, descent: elevation.descent
-            ))
+            )
+            row.startSeconds = startSeconds
+            row.endSeconds = sample.t
+            rows.append(row)
         }
         startDistance = distance
+        startSeconds = sample.t
         seconds = 0
         heartRates = []
         elevation.restart()

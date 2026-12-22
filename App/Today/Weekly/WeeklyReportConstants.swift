@@ -41,8 +41,6 @@ enum WeeklyReportConstants {
     static let offOpacity = 0.55
     static let partialNeutralOpacity = 0.45
     static let warningFormat = "! %@"
-    static let historyLinkFormat = "Últimas %d semanas"
-    static let historyAverageFormat = " · média %@ km"
     static let barHeight: Double = 10
     static let markerWidth: Double = 2
     static let shortTitleFormat = "Semana %@–%@"
@@ -58,7 +56,6 @@ enum WeeklyReportConstants {
     static let runsSingularFormat = "%d corrida"
     static let runsPluralFormat = "%d corridas"
     static let groupTitleFormat = "%@ · %@"
-    static let weekLink = "Ver semana"
     static let secondaryNumberSize: Double = 36
     static let aboveExpected = "↗\u{FE0E} acima do esperado"
     static let runsTitle = "Corridas"

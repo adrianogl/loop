@@ -356,11 +356,19 @@ Cores: leve usa a Z2; moderado e forte são exceções da sequência áurea (ver
 
 ## Análise detalhada
 
-Arquivos: `Insights/DetailedAnalysis*.swift`. Testes: `InsightsTests/DetailedAnalysisTests.swift`, `DetailedCoachTests.swift`.
+Arquivos: `Insights/DetailedAnalysis*.swift`, `DetailedComparison*.swift`, `DetailedKilometers*.swift`, `DetailedCoach*.swift`. Tela: `App/Workouts/Detail/Detailed*.swift`. Testes: `InsightsTests/DetailedAnalysisTests.swift`, `DetailedComparisonTests.swift`, `DetailedBlocksTests.swift`, `DetailedCoachTests.swift`.
 
 | Regra | Valor |
 | --- | --- |
 | Treinos parecidos | até 8, nos últimos 90 dias |
+| Fora do padrão | treino parecido com pace a 10% ou mais da mediana dos parecidos, com pelo menos 3 deles. Aparece no gráfico com losango vazado e a data na legenda, e não entra na média nem na contagem do cabeçalho |
+| Título | o resultado contra a média dos parecidos. A métrica que mais mudou, em passos de 5 s/km e 3 bpm, vai primeiro; dentro dos dois passos é "No seu padrão". "Mais rápido" e "mais baixa" como recorde pedem pelo menos 3 parecidos. Menos de 80% do planejado vira "Ficou abaixo do plano." |
+| Melhor ou pior | decidido depois de arredondar: pace no segundo, FC no bpm. Diferença zero é "igual à média". Pace mais lento em rodagem é neutro |
+| Distância | com treino prescrito, compara com o planejado; sem prescrição, com a média dos parecidos |
+| Km a km | barra mais alta é mais rápida (ou FC maior). Sem blocos, a cor é a zona do pace do treino; em blocos, aquecimento e desaquecimento usam Z2 e os blocos a zona do pace deles. Km com mais subida que descida e efeito de 10 s ou mais fica cinza, com o equivalente no plano. Km com a troca de bloco no meio e 5 s ou mais acima do pace dos blocos ganha a nota que explica |
+| Achado com dois números | vira duas barras e uma frase curta; os outros ficam só na frase. Achado de treino completo só aparece abaixo de 95%, porque o número da distância já mostra |
+| Semana antes do treino | "um pouco" entre 5% e 10%; acima de 20% pede ajuste |
+| Prontidão nos parecidos | só há diferença a partir de 5 pontos percentuais |
 | Queda a partir do km X | km pelo menos 8 s/km mais lento que a mediana dos km anteriores, confirmado por 4 s/km no resto; só depois do km 3. O pace de cada km conta só o tempo em movimento (amostras a mais de 0,5 m/s): pausa planejada entre blocos e parada curta com o relógio gravando não entram no km (`detailedSplits`) |
 | Tipos com regra de queda e de deriva | longão, rodagem, tempo e prova, só sem blocos (ver "Treino em blocos") |
 | Deriva normal | até 5%, medida a partir do km 4, ignorando o km 1 |
@@ -370,7 +378,8 @@ Arquivos: `Insights/DetailedAnalysis*.swift`. Testes: `InsightsTests/DetailedAna
 | Semana pesada | 20% acima da média das 4 semanas anteriores |
 | Completo / aceitável | 95% / 80% do planejado |
 | FC no mesmo ritmo | longão e rodagem, com pelo menos 3 treinos |
-| Limites da tela | até 5 itens e 3 recomendações |
+| Limites da tela | até 6 itens e 3 recomendações |
+| Texto do treinador | recebe só os fatos do próprio treino (blocos ou km), sem histórico, prontidão nem metas, e a instrução de não inventar causa. Sem o modelo, mostra os mesmos fatos em texto corrido |
 | Recomendação de gel | só em treino de pelo menos 15 km, feitos ou planejados, quando houve queda; o gel vai 1 km antes da queda |
 
 ### Treino em blocos
@@ -391,7 +400,7 @@ Treino de qualidade com blocos é julgado pelos blocos. Da corrida inteira, só 
 | Texto do treinador | por bloco: distância, pace, faixa-alvo e status, FC média e máxima; queda de FC em cada recuperação (pico do bloco até a média da recuperação); aquecimento e desaquecimento separados; km de trabalho feitos contra os prescritos | `DetailedCoach.blockFacts` |
 | Perda de ritmo e deriva | dentro de cada bloco, com os critérios de "Perda de ritmo" e "Deriva cardíaca" da análise do treino (3 voltas cheias ou mais) | `blockLapFindings` |
 | Fora do texto | pace médio de todos os km, faixa por km, FC do primeiro ao último km, queda e deriva da corrida inteira. `fadeKm` e a deriva ficam vazios, e o card do treinador não mostra queda | `PreparedRun` |
-| Treinos parecidos | compara pace e FC dos blocos, só com parecidos que também têm blocos. No Hoje e no resumo do Strava, treino com blocos só se compara com treino com blocos, e corrida sem blocos só com corrida sem blocos | `DetailedKPIs.workPace`, `workHeartRate`, `LastRunBuilder.sameBase` |
+| Treinos parecidos | compara pace e FC dos blocos, só com parecidos que também têm blocos. No Hoje e no resumo do Strava, treino com blocos só se compara com treino com blocos, e corrida sem blocos só com corrida sem blocos | `DetailedRunPoint`, `LastRunBuilder.sameBase` |
 | Fim do treino | no Planejado × feito, fim contra começo do último bloco ativo (terço final contra o primeiro terço das amostras do bloco). Sem blocos, os últimos 20% contra o meio da corrida | `lastBlockFade` |
 | Pace e FC na tela | card Feito do treinador ("Pace nos blocos", "FC nos blocos"), comparação do Treinador × beta, contexto do chat, Planejado × feito, último treino do Hoje e comparação com os parecidos, clima do texto do treino, e-mail e card da semana, "FC menor" do resumo no Strava. O cabeçalho do treino, a lista e o aviso pós-treino continuam com o total | `TrainerRun.blocksPaceSeconds`, `LastRunBuilder.paceSeconds`, `LastRunBuilder.heartRate` |
 | No alvo na semana | limiar e VO2 contam no alvo no card e no e-mail da semana com 90% do km e o dia no alvo pela mesma conta do status do treinador. Dia de qualidade fora do alvo não entra em "O que foi bem" | `WeeklyReportBuilder.blocksOffTarget`, `WeeklyReviewDay.offTarget` |
@@ -401,7 +410,7 @@ Testes: `WorkoutAnalysisTests/BlockWorkTests.swift`, `WorkoutKindClassifierTests
 
 ## Texto gerado no aparelho
 
-O texto do treinador é escrito pelo modelo do aparelho (Apple Intelligence) a partir dos fatos da análise. Além dos achados, os fatos trazem nota e partes, efeito do treino segundo o relógio, planejado × feito, clima e vento, carga comparada com os últimos 90 dias, treinos parecidos, metas, prontidão do dia, condição de performance no início, km da semana até o treino e dias desde o último treino forte (`WorkoutCoachFacts`). A análise detalhada recebe os mesmos fatos na parte "O treino". Arquivos: `Narrative/CoachFeedback*.swift`, `Narrative/NarrativeCheck.swift`. Testes: `NarrativeTests/CoachFeedbackTests.swift`, `NarratorTests.swift`.
+O texto do treinador é escrito pelo modelo do aparelho (Apple Intelligence) a partir dos fatos da análise. Além dos achados, os fatos trazem nota e partes, efeito do treino segundo o relógio, planejado × feito, clima e vento, carga comparada com os últimos 90 dias, treinos parecidos, metas, prontidão do dia, condição de performance no início, km da semana até o treino e dias desde o último treino forte (`WorkoutCoachFacts`). A análise detalhada não usa esses fatos: o texto dela recebe só os do próprio treino. Arquivos: `Narrative/CoachFeedback*.swift`, `Narrative/NarrativeCheck.swift`. Testes: `NarrativeTests/CoachFeedbackTests.swift`, `NarratorTests.swift`.
 
 - O texto só usa números que estão nos fatos e no mesmo formato. Um ritmo como `4:53` conta como um número só.
 - "Hora", "minuto" e "segundo" só passam se estiverem nos fatos.

@@ -93,14 +93,12 @@ import LoopCore
         let friday = try date(20, 7)
         let sunday = try date(22, 13)
         let done = estimate(kind: .easy, end: friday, now: sunday, remaining: 0, readyAt: try date(21, 7))
-        #expect(RecoveryText.heroLabel(done, calendar: Self.calendar) == "Recuperação da rodagem de sexta")
-        #expect(RecoveryText.heroState(done, calendar: Self.calendar) == "completa")
+        #expect(RecoveryText.heroLine(done, calendar: Self.calendar) == "Recuperado da rodagem de sexta")
 
         let pending = estimate(kind: .intervals, end: try date(22, 7), now: sunday, remaining: 6, readyAt: try date(22, 19))
-        #expect(RecoveryText.heroLabel(pending, calendar: Self.calendar) == "Recuperação do VO2 de hoje")
-        #expect(RecoveryText.heroState(pending, calendar: Self.calendar) == "termina dom. 19h")
+        #expect(RecoveryText.heroLine(pending, calendar: Self.calendar) == "Recuperado do VO2 dom. 19h")
 
         let yesterday = estimate(kind: nil, end: try date(21, 18), now: sunday, remaining: 0, readyAt: sunday)
-        #expect(RecoveryText.heroLabel(yesterday, calendar: Self.calendar) == "Recuperação do treino de ontem")
+        #expect(RecoveryText.heroLine(yesterday, calendar: Self.calendar) == "Recuperado do treino de ontem")
     }
 }

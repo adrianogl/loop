@@ -6,7 +6,7 @@ struct ReadinessHeroCard: View {
     var overload: OverloadAlert?
     var recovery: RecoveryEstimate?
     var legDay: StrengthLegDay?
-    var showsLink = true
+    var titleTellsReadiness = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(AppModel.self) private var app
 
@@ -26,37 +26,41 @@ struct ReadinessHeroCard: View {
             if let overload {
                 ReadinessOverloadLine(alert: overload)
             }
-            DSLaneGroup {
-                lanes
-                if let recovery {
-                    DSLane(title: RecoveryText.heroLabel(recovery), value: RecoveryText.heroState(recovery), style: .strong)
-                }
-                if showsLink {
-                    NavigationLink(value: TodayRoute.readiness) { DSLaneLink(title: C.readinessLink) }
-                        .buttonStyle(.cardLink)
-                }
-            }
-            if let stress = model.summary.supporting.stress {
-                footnote(String(format: C.stressContextFormat, stress))
+            VStack(alignment: .leading, spacing: 0) {
+                factors
+                NavigationLink(value: TodayRoute.readiness) { recoveryLink }
+                    .buttonStyle(.cardLink)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var ovalWidth: Double {
-        sizeClass == .regular ? DSTrackOvalConstants.heroWidth : DSTrackOvalConstants.regularWidth
+        sizeClass == .regular ? DSTrackOvalConstants.heroWidth : DSTrackOvalConstants.compactWidth
+    }
+
+    private var recoveryLink: some View {
+        HStack(spacing: DSSpacing.s2) {
+            Text(recovery.map { RecoveryText.heroLine($0) } ?? C.readinessLink)
+                .font(.footnote)
+                .foregroundStyle(BrandColors.dim)
+            Spacer(minLength: DSSpacing.s2)
+            CardLinkChevron()
+        }
+        .frame(minHeight: C.recoveryLinkHeight)
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder
-    private var lanes: some View {
+    private var factors: some View {
         switch model.readinessStage {
         case .waiting, .missingNight:
-            ReadinessFactorLanes(rows: model.waitingRows)
+            ReadinessFactorColumns(rows: model.waitingRows)
             if let line = model.yesterdayLine {
                 DSLane(title: line, dimmed: true)
             }
         case .preview, .final:
-            ReadinessFactorLanes(rows: model.factorRows)
+            ReadinessFactorColumns(rows: model.factorRows)
             if model.readinessStage == .final, let legDay {
                 DSLane(title: StrengthText.legFactorTitle, detail: StrengthText.legFactorDetail(legDay))
             }
@@ -111,7 +115,7 @@ struct ReadinessHeroCard: View {
             let sentence = [model.readinessReason, legDay.map(StrengthText.legSentence)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
             heading(
                 oval: DSTrackOval(state: .score(breakdown.score), width: ovalWidth),
-                title: model.summary.verdict.flatMap { C.verdictPhrases[$0] } ?? "",
+                title: titleTellsReadiness ? nil : model.summary.verdict.flatMap { C.verdictPhrases[$0] },
                 note: sentence
             )
             if let change = model.previewChange {
@@ -125,7 +129,7 @@ struct ReadinessHeroCard: View {
         if let score = model.fallbackScore {
             heading(
                 oval: DSTrackOval(state: .score(score), width: ovalWidth),
-                title: C.verdictPhrases[readinessVerdict(score: score)] ?? "",
+                title: titleTellsReadiness ? nil : C.verdictPhrases[readinessVerdict(score: score)],
                 note: C.garminReadinessNote
             )
         } else {
@@ -135,18 +139,20 @@ struct ReadinessHeroCard: View {
         }
     }
 
-    private func heading(oval: DSTrackOval, title: String, titleColor: Color = BrandColors.text, note: String) -> some View {
+    private func heading(oval: DSTrackOval, title: String?, titleColor: Color = BrandColors.text, note: String) -> some View {
         HStack(alignment: .center, spacing: DSSpacing.s4) {
             oval.introLandingOval()
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(titleColor)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let title {
+                    Text(title)
+                        .font(.headline)
+                        .foregroundStyle(titleColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if !note.isEmpty {
                     Text(note)
-                        .font(.subheadline)
-                        .foregroundStyle(BrandColors.dim)
+                        .font(title == nil ? .callout : .subheadline)
+                        .foregroundStyle(title == nil ? BrandColors.text : BrandColors.dim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

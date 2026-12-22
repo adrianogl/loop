@@ -17,13 +17,20 @@ enum DetailedAnalysisConstants {
     static let recentDays = 7
     static let baselineWeeks = 4
     static let heavyWeekPercent = 20.0
+    static let warmWeekPercent = 10.0
+    static let evenWeekPercent = 5.0
+    static let readinessStep = 5
+    static let fewReadinessRuns = 2
+    static let pausesListed = 4
+    static let rhythmMinimumKm = 6
+    static let rhythmStep = 3
     static let driftMinimumKm = 4
     static let driftFixPercent = 5.0
     static let heartRateStep = 2.0
     static let completeRatio = 95.0
     static let acceptableRatio = 80.0
     static let metersPerKilometer = 1_000.0
-    static let maxFindings = 5
+    static let maxFindings = 6
     static let maxRecommendations = 3
     static let fadeKinds: [RunKind] = [.long, .easy, .tempo, .race]
     static let driftKinds: [RunKind] = [.long, .easy, .tempo, .race]
@@ -41,6 +48,7 @@ enum DetailedEvidenceKey {
     static let fadeKm = "fadeKm"
     static let baselinePace = "baselinePace"
     static let slowdown = "slowdown"
+    static let secondHalfPace = "secondHalfPace"
     static let similarFadeKm = "similarFadeKm"
     static let drift = "drift"
     static let driftAverage = "driftAverage"
@@ -49,7 +57,6 @@ enum DetailedEvidenceKey {
     static let fastTotal = "fastTotal"
     static let slowFaded = "slowFaded"
     static let slowTotal = "slowTotal"
-    static let slowStartPace = "slowStartPace"
     static let lowMean = "lowMean"
     static let highMean = "highMean"
     static let lowCount = "lowCount"

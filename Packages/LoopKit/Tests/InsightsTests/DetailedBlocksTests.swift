@@ -7,8 +7,8 @@ import Testing
         try #require(thresholdBlockScenario().analysis())
     }
 
-    private func facts(_ part: DetailedCoachPart) throws -> [String] {
-        try DetailedCoach.sections(for: analysis()).first { $0.part == part }?.facts ?? []
+    private func facts() throws -> [String] {
+        try DetailedCoach.facts(for: analysis())
     }
 
     @Test func blockWorkoutHasNoWholeRunFadeOrDrift() throws {
@@ -16,26 +16,42 @@ import Testing
 
         #expect(analysis.kind == .tempo)
         #expect(analysis.fadeKm == nil)
-        #expect(analysis.kpis.fadeKm == nil)
-        #expect(analysis.kpis.fadeKmAverage == nil)
         #expect(analysis.kpis.driftPercent == nil)
         #expect(analysis.kpis.driftAverage == nil)
         #expect(analysis.finding(.fadeKm) == nil)
         #expect(analysis.finding(.hrDrift) == nil)
     }
 
-    @Test func kpisCompareBlockPaceAndHeartRateWithSimilarSessions() throws {
-        let kpis = try analysis().kpis
+    @Test func comparisonUsesTheBlocks() throws {
+        let analysis = try analysis()
+        let comparison = try #require(analysis.comparison)
 
-        #expect(kpis.workPace == 248)
-        #expect(kpis.workPaceAverage == 250)
-        #expect(kpis.workHeartRateAverage == 170)
-        let heartRate = try #require(kpis.workHeartRate)
-        #expect(heartRate > 166 && heartRate < 170)
+        #expect(comparison.usesBlocks)
+        #expect(comparison.metric(.pace)?.value == 248)
+        #expect(comparison.metric(.pace)?.average == 250)
+        #expect(comparison.metric(.heartRate)?.average == 170)
+        #expect(comparison.headline.primary == "FC mais baixa que nos seus limiares.")
+        #expect(comparison.headline.secondary == "167 bpm nos blocos, contra 170 de média.")
+        #expect(analysis.similar.map { $0.pace?.rounded() } == [250, 250])
+    }
+
+    @Test func timedRestsDoNotHideThePlannedDistance() throws {
+        let distance = try #require(analysis().comparison?.metric(.distance))
+
+        #expect(distance.planned == 9)
+        #expect(distance.tone == .better)
+    }
+
+    @Test func kilometersFollowTheBlocks() throws {
+        let rows = try analysis().kilometers(paces: nil)
+
+        #expect(rows.map(\.segment) == [.warmup, .warmup, .warmup, .work, .work, .work, .work, .work, .work])
+        #expect(rows.map(\.zone) == [2, 2, 2, 4, 4, 4, 4, 4, 4])
+        #expect(rows.filter(\.hasBreak).map(\.id) == [7, 9])
     }
 
     @Test func workoutFactsDescribeEachBlockAndRecovery() throws {
-        let facts = try facts(.workout)
+        let facts = try facts()
 
         #expect(facts.contains("Você fez 6,0 de 6,0 km de trabalho nos blocos."))
         #expect(facts.contains("Aquecimento: 3,0 km a 4:55/km, FC média de 140 bpm."))
@@ -47,17 +63,10 @@ import Testing
     }
 
     @Test func workoutFactsLeaveOutWholeRunAverages() throws {
-        let facts = try facts(.workout)
+        let facts = try facts()
 
         #expect(!facts.contains { $0.hasPrefix("O pace médio foi") })
         #expect(!facts.contains { $0.contains("do primeiro ao último km") })
         #expect(!facts.contains { $0.hasPrefix("Do km") })
-    }
-
-    @Test func contextComparesBlocksInsteadOfFade() throws {
-        let facts = try facts(.context)
-
-        #expect(facts.contains("O pace nos blocos foi de 4:08/km; nos parecidos, a média foi 4:10/km."))
-        #expect(!facts.contains { $0.contains("começou a cair") || $0.contains("deriva") })
     }
 }

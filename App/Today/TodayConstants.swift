@@ -37,18 +37,26 @@ enum TodayConstants {
     static let storeErrorFormat = "O app está usando memória: %@"
     static let readinessTitle = "Prontidão"
     static let readinessLink = "Ver prontidão"
-    static let goalTitle = "Meta"
-    static let goalTargetFormat = "→ %@"
-    static let goalBigSize: Double = 44
-    static let goalTargetSize: Double = 24
-    static let goalBarHeight: Double = 5
-    static let phaseTitle = "Esta fase"
-    static let streakLane = "Sequência no plano"
-    static let streakValueFormat = "%d sem"
+    static let recoveryLinkHeight: Double = 44
+    static let goalsTitle = "Metas"
+    static let weekTitle = "Esta semana"
+    static let weekChallengeFormat = "desafio %d/%d"
+    static let weekPlannedFormat = " de %@ km"
+    static let weekUnit = " km"
+    static let weekLinkInset: Double = 14
+    static let weekNumberSize: Double = 28
+    static let weekUnitSize: Double = 17
+    static let workoutDone = "feito"
+    static let workoutRepeatFormat = "%d × %@"
+    static let workoutSeriesFormat = "%@ × %@"
+    static let workoutSeriesMark = "×"
+    static let workoutRestFormat = "desc. %@"
+    static let workoutFullMinuteSuffix = ":00"
+    static let workoutMinuteSuffix = " min"
+    static let sectionTopPadding: Double = 8
     static let tomorrowTitle = "Amanhã"
     static let todayBlockTitle = "Hoje"
     static let headlineTopSpacing: Double = 6
-    static let blockSpacing: Double = 22
     static let warningLineFormat = "! %@"
     static let warningTitleFormat = "! %@. %@"
     static let readinessEmpty = "Sem dados de recuperação de hoje."
@@ -128,16 +136,12 @@ enum TodayConstants {
         .load: "Carga da semana",
     ]
 
-    static let sidebarRaceTitle = "Prova-alvo"
-
     static let rowSpacing: Double = 12
-    static let twoColumnMinWidth: Double = 600
     static let driverArrowSize: Double = 9
     static let driverUpSymbol = "arrow.up.right"
     static let driverDownSymbol = "arrow.down.right"
     static let driverDown = "puxa para baixo"
     static let driverUp = "puxa para cima"
-    static let stressContextFormat = "Stress do dia %d · só contexto, não entra na nota"
     static let bulletPaddingRatio = 0.25
     static let bulletToday = "hoje"
     static let bulletRaceDay = "no dia"
@@ -183,13 +187,7 @@ enum TodayConstants {
     static let adherenceGood = 0.95
     static let adherenceFormat = "%d%%"
     static let volumeWeekFormat = "d MMM"
-    static let outlookPredictionLabels = ["5 km", "10 km", "21,1 km", "42,2 km"]
-    static let outlookGoalTodayFormat = "hoje %@"
-    static let outlookLongRunsFormat = "%d de %d longões"
     static let planTitle = "Treino de hoje"
-    static let workoutSourceGarmin = "Garmin"
-    static let workoutSourceTrainer = "seu treinador"
-    static let workoutTitleFormat = "%@ · %@"
     static let workoutTomorrowPrefix = "Amanhã"
     static let workoutTomorrowFormat = "Amanhã: %@"
     static let planStepsSeparator = " + "
@@ -215,6 +213,5 @@ enum TodayConstants {
     static let planShapeDefaultPace = 330.0
     static let restLevel = 1
     static let planDetailSeparator = " · "
-    static let workoutContextReadiness = "Prontidão"
     static let planShapeLevels: [PlannedStepKind: Int] = [.warmup: 2, .active: 4, .recovery: 1, .cooldown: 1, .rest: 1, .other: 2]
 }

@@ -16,14 +16,13 @@ enum RecoveryText {
         return String(format: C.nextKilometersFormat, next.title, TodayText.decimal(km, fractionDigits: km.rounded() == km ? 0 : 1))
     }
 
-    static func heroLabel(_ estimate: RecoveryEstimate, calendar: Calendar = .current) -> String {
+    static func heroLine(_ estimate: RecoveryEstimate, calendar: Calendar = .current) -> String {
         let article = estimate.kind.flatMap { C.kindArticle[$0] } ?? C.fallbackArticle
         let noun = estimate.kind.flatMap { C.kindNoun[$0] } ?? C.fallbackNoun
-        return String(format: C.heroLabelFormat, article, noun, dayName(estimate.end, now: estimate.now, calendar: calendar))
-    }
-
-    static func heroState(_ estimate: RecoveryEstimate, calendar: Calendar = .current) -> String {
-        estimate.remainingHours <= 0 ? C.heroComplete : String(format: C.heroPendingFormat, dayHour(estimate.readyAt, calendar: calendar))
+        guard estimate.remainingHours <= 0 else {
+            return String(format: C.heroPendingFormat, article, noun, dayHour(estimate.readyAt, calendar: calendar))
+        }
+        return String(format: C.heroCompleteFormat, article, noun, dayName(estimate.end, now: estimate.now, calendar: calendar))
     }
 
     private static func dayName(_ date: Date, now: Date, calendar: Calendar) -> String {

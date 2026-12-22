@@ -20,14 +20,14 @@ struct PreparedRun {
     let work: BlockWork?
     let blockFindings: [Finding]
 
-    init(_ record: ActivityRecord) {
+    init(_ record: ActivityRecord, plannedMeters planned: Double? = nil) {
         self.record = record
         day = Self.day(of: record)
         let samples = SampleStore.samples(record)
         let runSamples = Self.stridesStart(record).map { start in samples.filter { $0.t < start } } ?? samples
         splits = detailedSplits(runSamples)
         continuity = runContinuity(samples)
-        plannedMeters = Self.plannedMeters(record)
+        plannedMeters = planned ?? Self.plannedMeters(record)
         work = blockWork(record)
         if let work {
             fadeKm = nil
@@ -41,6 +41,18 @@ struct PreparedRun {
             blockFindings = []
         }
         meters = record.distance ?? continuity?.totalMeters ?? 0
+    }
+
+    func point(usesBlocks: Bool) -> DetailedRunPoint {
+        DetailedRunPoint(
+            activityId: record.activityId, day: day, pace: usesBlocks ? work?.paceSeconds : wholePace,
+            heartRate: usesBlocks ? work?.heartRate : record.averageHR ?? averageHeartRate, kilometers: meters / C.metersPerKilometer
+        )
+    }
+
+    private var wholePace: Double? {
+        guard let seconds = record.movingDuration ?? record.duration, seconds > 0, meters > 0 else { return averagePace }
+        return seconds * C.metersPerKilometer / meters
     }
 
     var averagePace: Double? { average(splits.map(\.paceSeconds)) }
@@ -64,7 +76,7 @@ struct PreparedRun {
             switch (step.duration, step.target) {
             case let (.distance(meters), _): meters
             case let (.time(seconds), .speed(low, high)): seconds * (low + high) / 2
-            default: nil
+            default: [.rest, .recovery].contains(step.intensity) ? 0 : nil
             }
         }
         var total = 0.0
@@ -103,9 +115,10 @@ public func detailedAnalysis(
     daily: [DailyRecord],
     goals: [DetailedGoalNote] = [],
     longGoalKm: Double? = nil,
-    raceGoalKms: [Double] = []
+    raceGoalKms: [Double] = [],
+    plannedMeters: Double? = nil
 ) -> DetailedAnalysis? {
-    let current = PreparedRun(record)
+    let current = PreparedRun(record, plannedMeters: plannedMeters)
     guard !current.splits.isEmpty else { return nil }
     let kind = classifyRun(record, longGoalKm: longGoalKm, raceGoalKms: raceGoalKms)
     let windowStart = current.day.adding(days: -C.windowDays)
@@ -114,7 +127,15 @@ public func detailedAnalysis(
         .filter { $0.start < record.start && PreparedRun.day(of: $0) >= windowStart && classifyRun($0, longGoalKm: longGoalKm, raceGoalKms: raceGoalKms) == kind }
         .sorted { $0.start > $1.start }
         .prefix(C.maxSimilar)
-    let similar = Array(similarRecords.reversed()).map(PreparedRun.init)
+    let usesBlocks = current.work != nil
+    let candidates = similarRecords.reversed().map { PreparedRun($0) }
+    let outliers = paceOutliers(candidates.map { $0.point(usesBlocks: usesBlocks).pace })
+    let similar = zip(candidates, outliers).filter { !$0.1 }.map(\.0)
+    let points = zip(candidates, outliers).map { run, isOutlier in
+        var point = run.point(usesBlocks: usesBlocks)
+        point.isOutlier = isOutlier
+        return point
+    }
     let reference = median(similar.map(\.meters).filter { $0 > 0 })
     func percent(_ run: PreparedRun) -> Double? {
         guard run.meters > 0 else { return nil }
@@ -130,25 +151,22 @@ public func detailedAnalysis(
     let fadeApplies = C.fadeKinds.contains(kind)
     let driftApplies = C.driftKinds.contains(kind)
     let kpis = DetailedKPIs(
-        completionPercent: context.currentPercent,
-        completionAverage: average(context.knownSimilarPercents).map(rounded),
-        fadeKm: fadeApplies ? current.fadeKm : nil,
-        fadeKmAverage: fadeApplies ? average(similar.compactMap { $0.fadeKm.map(Double.init) }).map(rounded) : nil,
         driftPercent: driftApplies ? current.drift.map(rounded) : nil,
-        driftAverage: driftApplies ? average(similar.compactMap(\.drift)).map(rounded) : nil,
-        workPace: current.work.map { rounded($0.paceSeconds) },
-        workPaceAverage: current.work == nil ? nil : average(similar.compactMap { $0.work?.paceSeconds }).map(rounded),
-        workHeartRate: current.work?.heartRate.map(rounded),
-        workHeartRateAverage: current.work == nil ? nil : average(similar.compactMap { $0.work?.heartRate }).map(rounded)
+        driftAverage: driftApplies ? average(similar.compactMap(\.drift)).map(rounded) : nil
     )
+    let point = current.point(usesBlocks: usesBlocks)
     return DetailedAnalysis(
         kind: kind,
         kpis: kpis,
         splits: current.splits,
         fadeKm: fadeApplies ? current.fadeKm : nil,
         pauseKilometers: (current.continuity?.pauses ?? []).map { $0.startMeters / C.metersPerKilometer },
-        current: point(current, percent: context.currentPercent),
-        similar: zip(similar, context.similarPercents).map { point($0, percent: $1) },
+        current: point,
+        similar: points,
+        comparison: detailedComparison(
+            kind: kind, current: point, similar: points, plannedMeters: current.plannedMeters, usesBlocks: usesBlocks, windowDays: C.windowDays
+        ),
+        plannedMeters: current.plannedMeters,
         windowDays: C.windowDays,
         readinessDays: readiness.keys.compactMap(Day.init(iso:)).filter { $0 >= windowStart && $0 <= current.day }.count,
         findings: findings,
@@ -164,17 +182,6 @@ private func blockLapFindings(_ blocks: [WorkoutBlock], samples: [FITSample]) ->
     return (assessment.negatives + assessment.attention + assessment.positives)
         .filter { C.blockLapKinds.contains($0.kind) }
         .sorted { ($0.blockOrdinal ?? 0) < ($1.blockOrdinal ?? 0) }
-}
-
-private func point(_ run: PreparedRun, percent: Double?) -> DetailedRunPoint {
-    DetailedRunPoint(
-        activityId: run.record.activityId,
-        start: run.record.start,
-        percentOfDistance: percent,
-        fadeKm: run.fadeKm,
-        isComplete: (percent ?? 0) >= C.completeRatio,
-        pauseCount: run.continuity?.pauses.count
-    )
 }
 
 private func rounded(_ value: Double) -> Double {

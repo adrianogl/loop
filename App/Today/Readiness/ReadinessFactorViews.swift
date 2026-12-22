@@ -10,13 +10,14 @@ enum ReadinessFactorScale {
 struct ReadinessFactorArrowValue: View {
     let points: Double
     var size: Double = 15
+    var arrowSize: Double = TodayConstants.driverArrowSize
 
     private typealias C = TodayConstants
 
     var body: some View {
         HStack(spacing: DSSpacing.s1) {
             Image(systemName: points >= 0 ? C.driverUpSymbol : C.driverDownSymbol)
-                .font(.system(size: C.driverArrowSize))
+                .font(.system(size: arrowSize, weight: .semibold))
                 .accessibilityLabel(points >= 0 ? C.driverUp : C.driverDown)
             Text(TodayText.decimal(abs(points), fractionDigits: 1))
                 .font(BrandFonts.number(size))
