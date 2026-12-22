@@ -1,11 +1,25 @@
 {
-  "versao": "1.126.1",
-  "build": 198,
-  "versao_app": "1.126.1",
+  "versao": "1.126.2",
+  "build": 199,
+  "versao_app": "1.126.2",
   "notas": [
-    "Mostra o ritmo com mais pontos e corrige o último trecho"
+    "Tira a lista de voltas repetida e usa os km do relógio nos blocos"
   ],
   "historico": [
+    {
+      "versao": "1.126.2",
+      "notas": [
+        "Tira a lista de voltas repetida e usa os km do relógio nos blocos"
+      ],
+      "novidades": [
+        {
+          "titulo": "Blocos sem informação repetida",
+          "detalhe": "O bloco dividido por km não abre mais a mesma lista duas vezes, o alvo fica sempre visível e os km batem com o relógio.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-22"
+    },
     {
       "versao": "1.126.1",
       "notas": [
@@ -135,30 +149,12 @@
         }
       ],
       "data": "2026-12-21"
-    },
-    {
-      "versao": "1.120.0",
-      "notas": [
-        "Troca a nota da corrida livre pela eficiência",
-        "Inclui a meta tracejada no domínio do gráfico de pace de limiar"
-      ],
-      "novidades": [
-        {
-          "titulo": "Corrida livre sem nota",
-          "detalhe": "Corrida sem treino do plano não recebe mais nota de 0 a 100. Ela mostra se você ficou mais ou menos eficiente que nas corridas livres parecidas e não entra na nota da semana.",
-          "onde": "treinos"
-        },
-        {
-          "titulo": "Inclui a meta tracejada no domínio do gráfico de pace de limiar"
-        }
-      ],
-      "data": "2026-12-21"
     }
   ],
   "novidades": [
     {
-      "titulo": "Gráfico de ritmo mais detalhado",
-      "detalhe": "O ritmo aparece a cada 100 m, e tocar no gráfico mostra o ritmo e a FC de cada km. O último trecho passa a bater com o relógio.",
+      "titulo": "Blocos sem informação repetida",
+      "detalhe": "O bloco dividido por km não abre mais a mesma lista duas vezes, o alvo fica sempre visível e os km batem com o relógio.",
       "onde": "treinos"
     }
   ],
