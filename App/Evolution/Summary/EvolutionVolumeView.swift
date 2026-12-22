@@ -33,7 +33,7 @@ struct EvolutionVolumeView: View {
                 Spacer(minLength: DSSpacing.s2)
                 DSSegmentBar(
                     options: EvolutionVolumeSpan.allCases.map { DSSegmentOption(value: $0, title: C.spanTitles[$0] ?? "") },
-                    selection: $span, neutral: true
+                    selection: $span
                 )
                 .frame(width: C.pickerWidth)
             }
