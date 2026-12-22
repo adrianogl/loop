@@ -1,11 +1,25 @@
 {
-  "versao": "1.126.2",
-  "build": 199,
-  "versao_app": "1.126.2",
+  "versao": "1.126.3",
+  "build": 200,
+  "versao_app": "1.126.3",
   "notas": [
-    "Tira a lista de voltas repetida e usa os km do relógio nos blocos"
+    "Mostra a meta de uma hora como 1:00:00"
   ],
   "historico": [
+    {
+      "versao": "1.126.3",
+      "notas": [
+        "Mostra a meta de uma hora como 1:00:00"
+      ],
+      "novidades": [
+        {
+          "titulo": "Meta de prova por extenso",
+          "detalhe": "Uma meta de 1 hora aparecia como 1:00 e parecia 1 minuto. Agora mostra 1:00:00 em Provas, no Hoje e no relatório da semana.",
+          "onde": "provas"
+        }
+      ],
+      "data": "2026-12-22"
+    },
     {
       "versao": "1.126.2",
       "notas": [
@@ -135,27 +149,13 @@
         }
       ],
       "data": "2026-12-21"
-    },
-    {
-      "versao": "1.121.0",
-      "notas": [
-        "Abas no topo que viram barra lateral no iPad"
-      ],
-      "novidades": [
-        {
-          "titulo": "Nova navegação no iPad",
-          "detalhe": "As abas ficam no topo e abrem uma barra lateral com a prontidão, atalhos do Plano, a semana e a prova-alvo. No iPhone, o topo do Hoje mostra o nome do app.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-21"
     }
   ],
   "novidades": [
     {
-      "titulo": "Blocos sem informação repetida",
-      "detalhe": "O bloco dividido por km não abre mais a mesma lista duas vezes, o alvo fica sempre visível e os km batem com o relógio.",
-      "onde": "treinos"
+      "titulo": "Meta de prova por extenso",
+      "detalhe": "Uma meta de 1 hora aparecia como 1:00 e parecia 1 minuto. Agora mostra 1:00:00 em Provas, no Hoje e no relatório da semana.",
+      "onde": "provas"
     }
   ],
   "loop": {
