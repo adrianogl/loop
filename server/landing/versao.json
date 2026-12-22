@@ -1,11 +1,25 @@
 {
-  "versao": "1.132.0",
-  "build": 207,
-  "versao_app": "1.132.0",
+  "versao": "1.133.0",
+  "build": 208,
+  "versao_app": "1.133.0",
   "notas": [
-    "Abre o menu lateral no iPhone e ajusta o plano"
+    "Mostra os treinos planejados no mês"
   ],
   "historico": [
+    {
+      "versao": "1.133.0",
+      "notas": [
+        "Mostra os treinos planejados no mês"
+      ],
+      "novidades": [
+        {
+          "titulo": "Treinos planejados no Mês",
+          "detalhe": "O calendário mostra os próximos treinos da semana em tom mais fraco. Toque no dia para ver o que está previsto.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-22"
+    },
     {
       "versao": "1.132.0",
       "notas": [
@@ -137,26 +151,12 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.126.1",
-      "notas": [
-        "Mostra o ritmo com mais pontos e corrige o último trecho"
-      ],
-      "novidades": [
-        {
-          "titulo": "Gráfico de ritmo mais detalhado",
-          "detalhe": "O ritmo aparece a cada 100 m, e tocar no gráfico mostra o ritmo e a FC de cada km. O último trecho passa a bater com o relógio.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Menu lateral no iPhone",
-      "detalhe": "Arraste da borda esquerda para abrir as seções e os atalhos do plano. O verde do tema claro também ficou mais vivo.",
+      "titulo": "Treinos planejados no Mês",
+      "detalhe": "O calendário mostra os próximos treinos da semana em tom mais fraco. Toque no dia para ver o que está previsto.",
       "onde": "treinos"
     }
   ],
