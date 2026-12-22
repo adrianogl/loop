@@ -52,7 +52,7 @@ struct PlanMoreMenu: View {
                 if app.watchKind?.usesGarmin != false {
                     item(C.publish, PlanMenuModel.publishTime(minutes: WeeklyPublishStore().publishMinutes)) { sheet = .publishTime }
                 }
-                if !model.cycleEnded, let week = model.currentWeekIndex, let start = plan.weeks.first(where: { $0.index == week })?.start {
+                if !model.cycleEnded, let week = model.visibleWeekIndex, let start = plan.weeks.first(where: { $0.index == week })?.start {
                     item(model.isLightWeek(start) ? C.unmarkLight(week) : C.markLight(week), nil) {
                         sheet = .adjust(TrainerAdjustEntry(day: start, chip: .lighterWeek))
                     }

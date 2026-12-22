@@ -7,12 +7,12 @@ enum PlanChangeEmailBuilder {
 
     static func email(
         before: [TrainerWorkout], after: TrainerPlan, versions: [TrainerVersion], kind explicit: PlanChangeKind?, today: Day, now: Date,
-        timeZone: TimeZone = .current, id: () -> UUID = UUID.init
+        timeZone: TimeZone = .current, isVisible: (Day) -> Bool = { _ in true }, id: () -> UUID = UUID.init
     ) -> PlanChangeEmail? {
         guard after.endedOn == nil else { return nil }
         let eventful = versions.compactMap { version in kind(version).map { (version, $0) } }.last
         guard let kind = explicit ?? eventful?.1 else { return nil }
-        let changes = changes(before: before, after: after.workouts, from: today)
+        let changes = changes(before: before, after: after.workouts, from: today).filter { Day(iso: $0.day).map(isVisible) ?? true }
         guard !changes.isEmpty else { return nil }
         let source = explicit == nil ? eventful?.0 : versions.last
         return PlanChangeEmail(

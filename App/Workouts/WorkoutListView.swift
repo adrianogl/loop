@@ -322,7 +322,7 @@ struct WorkoutListView: View {
     @ViewBuilder
     private func calendarSection(weeks: [WorkoutWeek], plannedItems: [WorkoutPlannedItem], visibility: PlannedVisibility, selected: WorkoutSelection?, today: String) -> some View {
         let rows = weeks.flatMap(\.rows)
-        let range = WorkoutCalendarModel.plannedRange(month: calendarMonth, today: Day.today())
+        let range = WorkoutCalendarModel.plannedRange(month: calendarMonth, today: Day.today(), last: model.trainer.calendarLast)
         let mfitMonth = range.map { StrengthSchedule().workouts(strengthProgram, from: $0.lowerBound, through: $0.upperBound) } ?? []
         let trainerMonth = range.map { month in
             trainerPlanned.map(\.workout).filter { Day(iso: $0.day).map(month.contains) ?? false }
@@ -340,6 +340,9 @@ struct WorkoutListView: View {
             .onChange(of: calendarMonth) { _, month in
                 calendarDay = WorkoutCalendarModel.defaultSelection(month: month, today: Day.today())
             }
+        if let notice = model.trainer.nextWeekNotice, WorkoutCalendarModel.shows(notice.start, month: calendarMonth) {
+            Text(TrainerVisibleWeekText.calendar(notice)).font(.footnote).foregroundStyle(BrandColors.dim)
+        }
         VStack(spacing: 0) {
             weekHeader(WorkoutCalendarModel.dayTitle(calendarDay).lowercased(), detail: nil)
             if dayRows.isEmpty && dayPlanned.isEmpty {

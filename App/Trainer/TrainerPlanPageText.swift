@@ -9,7 +9,7 @@ enum TrainerPlanPageText {
     static let sentenceJoiner = ". "
     static let todayTitle = "Hoje"
     static let nextTitle = "Próximo"
-    static let allWeeks = "Todas as semanas"
+    static let cycleWeeks = "Semanas do ciclo"
     static let changesLane = "O que mudou no plano"
     static let volumeDone = "Volume feito"
     static let suggestion = "Próximo ciclo"
@@ -19,7 +19,6 @@ enum TrainerPlanPageText {
     static let noPlanHeadline = "Sem plano de corrida."
     static let noPlanSecondary = "A força da semana continua aqui."
     static let doneHint = "Os treinos feitos estão em Feitos."
-    static let weeksTitle = "Semanas"
     static let thresholdOnTrack = "✓ no ritmo"
     static let goalLane = "Objetivo"
     static let weekNotFound = "Esta semana não está mais no plano."
@@ -73,6 +72,10 @@ enum TrainerPlanPageText {
     }
 
     static func weekCellTitle(_ cell: TrainerWeekCell) -> String {
-        cell.start.map { TrainerText.weekTitle(index: nil, start: $0).replacingOccurrences(of: C.weekOfPrefix, with: "") } ?? cell.title
+        cell.start.map(weekRange) ?? cell.title
+    }
+
+    static func weekRange(_ start: Day) -> String {
+        TrainerText.weekTitle(index: nil, start: start).replacingOccurrences(of: C.weekOfPrefix, with: "")
     }
 }

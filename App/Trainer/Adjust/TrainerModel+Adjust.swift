@@ -7,21 +7,21 @@ extension TrainerModel {
         guard let plan else { return [] }
         let today = currentDay
         return plan.workouts
-            .filter { $0.day >= today && today.days(until: $0.day) < TrainerAdjustConstants.dayWindow && TrainerEngine.isEditable($0) }
+            .filter { $0.day >= today && today.days(until: $0.day) < TrainerAdjustConstants.dayWindow && TrainerEngine.isEditable($0) && isVisible($0.day) }
             .filter { workout in !history.runs.contains { $0.day == workout.day } }
             .map(\.day)
             .sorted()
     }
 
     func adjustDayCells() -> [TrainerAdjustDayCell] {
-        TrainerAdjustRouter.dayCells(workouts: plan?.workouts ?? [], adjustable: adjustableDays(), done: doneDays, today: currentDay)
+        TrainerAdjustRouter.dayCells(workouts: visibleWorkouts, adjustable: adjustableDays(), done: doneDays, today: currentDay, isVisible: isVisible)
     }
 
     func requestProposal(_ request: TrainerRequest) async -> TrainerAdjustProposal? {
         guard let preview = await previewAdjust(.request(request)) else { return nil }
         return TrainerAdjustRouter.proposal(
             action: .request(request), before: preview.before, after: preview.after, today: currentDay,
-            fallback: TrainerText.categoryTitle(request.category)
+            fallback: TrainerText.categoryTitle(request.category), isVisible: isVisible
         )
     }
 
@@ -29,7 +29,7 @@ extension TrainerModel {
         guard let preview = await previewAdjust(.lightWeek(start)), preview.after != preview.before else { return nil }
         return TrainerAdjustRouter.proposal(
             action: .lightWeek(start), before: preview.before, after: preview.after, today: currentDay,
-            fallback: TrainerAdjustText.chip(.lighterWeek)
+            fallback: TrainerAdjustText.chip(.lighterWeek), isVisible: isVisible
         )
     }
 

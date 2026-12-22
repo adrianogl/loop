@@ -14,7 +14,7 @@ enum TrainerText {
     static let title = "Treinador"
     static let cardCreate = "Criar plano"
     static let emptyTitle = "Nenhum plano ainda"
-    static let emptyBody = "O treinador monta duas semanas de treino por distância, com a estrutura da sua semana, e revê o plano a cada semana e depois de treinos fora do previsto."
+    static let emptyBody = "O treinador monta uma semana de treino por vez, por distância e com a estrutura da sua semana. A próxima sai no fechamento da atual, já ajustada pelo que você fez."
     static let upcoming = "Semanas"
     static let signalPrefixes = ["Semana mais leve: ", "Semana leve antecipada: "]
     static let signalSuffix = "fora do seu normal."

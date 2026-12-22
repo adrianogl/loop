@@ -51,7 +51,7 @@ struct TrainerNewPlanView: View {
                             history: model.previewPaces(), racePace: target().flatMap { TrainerEngine.racePace($0) },
                             isGoal: mode == .paceDistance, overrides: $paceOverrides
                         )
-                        TrainerEditPreviewCard(lines: TrainerText.previewLines(preview))
+                        TrainerEditPreviewCard(lines: model.previewLines(preview))
                     } else {
                         if model.previewPaces().easyRuns == 0 {
                             TrainerRecentRaceCard(overrides: $paceOverrides)

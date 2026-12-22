@@ -6,9 +6,9 @@ import WorkoutAnalysis
 enum TrainerChatContextBuilder {
     private typealias C = TrainerChatConstants
 
-    static func context(plan: TrainerPlan, history: TrainerHistory, today: Day, pauses: MFITPauses = .none) -> WorkoutChatContext {
+    static func context(plan: TrainerPlan, history: TrainerHistory, today: Day, pauses: MFITPauses = .none, isVisible: (Day) -> Bool = { _ in true }) -> WorkoutChatContext {
         let upcoming = plan.workouts
-            .filter { $0.day >= today && $0.day < today.adding(days: C.upcomingDays) }
+            .filter { $0.day >= today && $0.day < today.adding(days: C.upcomingDays) && isVisible($0.day) }
             .sorted { $0.day < $1.day }
         var facts = [goalLine(plan, today: today), weekLine(plan, today: today), pacesLine(plan.paces)]
         if let summary = TrainerEngine.goalPaceSummary(target: plan.target, paces: plan.paces) { facts.append(summary) }
@@ -18,6 +18,7 @@ enum TrainerChatContextBuilder {
         facts.append(C.upcomingHeader)
         facts += upcoming.map(dayLine)
         facts.append(C.rules)
+        if plan.workouts.contains(where: { $0.day >= today && !isVisible($0.day) }) { facts.append(TrainerVisibleWeekText.chatRule) }
         return WorkoutChatContext(
             copy: C.copy,
             title: C.title,

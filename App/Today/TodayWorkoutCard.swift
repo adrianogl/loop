@@ -111,7 +111,7 @@ struct TodayWorkoutCard: View {
                 let line = trainer.dayLine(row)
                 TrainerDayLineView(line: TrainerDayLine(title: TodayText.tomorrow(line.title, detail: nil), detail: line.detail, tags: line.tags), titleFont: .subheadline)
             case nil:
-                Text(C.workoutNothingTomorrow).font(.subheadline).foregroundStyle(BrandColors.dim)
+                Text(trainer.isHiddenDay(model.today.adding(days: 1).iso) ? TrainerVisibleWeekText.hiddenTomorrow : C.workoutNothingTomorrow).font(.subheadline).foregroundStyle(BrandColors.dim)
             }
         }
     }

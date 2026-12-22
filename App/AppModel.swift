@@ -200,6 +200,7 @@ import WorkoutAnalysis
                 Task { await self.week.reloadFromDefaults() }
                 self.mfitAccount.reloadFromStore()
                 self.reloadMFITPauses()
+                self.trainer.reloadPublishedWeek()
                 self.hasKey = self.currentKey() != nil
             }
         }
@@ -616,7 +617,7 @@ import WorkoutAnalysis
             status = WatchFaceBuilder.trainingStatusKey(try? await TrainingStatus.phrase(client: client, day: day))
         }
         let trainingStatus = status
-        let nextWeek = WatchFaceBuilder.nextWeekText(plan: trainer.plan, today: day)
+        let nextWeek = WatchFaceBuilder.nextWeekText(plan: trainer.plan, today: day, released: trainer.releasedWeekStart)
         let run = WatchFaceBuilder.run(
             plan: planned.first { $0.day == day.iso }, workout: trainer.plan?.workouts.first { $0.day == day },
             record: TrainerSendStore().records()[TrainerSendConstants.runKeyPrefix + day.iso], today: day
