@@ -1,11 +1,32 @@
 {
-  "versao": "1.125.2",
-  "build": 196,
-  "versao_app": "1.125.2",
+  "versao": "1.126.0",
+  "build": 197,
+  "versao_app": "1.126.0",
   "notas": [
-    "Ignora os strides do fim da rodagem na queda e no pace por km"
+    "Troca a seção Corpo por Esforço, com ritmo e FC",
+    "Agrupa os strides do fim e busca o clima assim que o treino chega"
   ],
   "historico": [
+    {
+      "versao": "1.126.0",
+      "notas": [
+        "Troca a seção Corpo por Esforço, com ritmo e FC",
+        "Agrupa os strides do fim e busca o clima assim que o treino chega"
+      ],
+      "novidades": [
+        {
+          "titulo": "Seção Esforço no treino",
+          "detalhe": "Mostra como ritmo e FC mudaram do começo ao fim, com um botão para alternar o gráfico. Blocos com alvos diferentes são comparados cada um com o próprio alvo.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Strides no fim e nota mais rápida",
+          "detalhe": "Os strides do fim da rodagem ficam numa linha só, com o pace de cada um, e as distâncias aparecem em km. A nota não fica mais horas esperando o clima: sem ele, sai em 1 hora e é refeita depois.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-22"
+    },
     {
       "versao": "1.125.2",
       "notas": [
@@ -133,27 +154,18 @@
         }
       ],
       "data": "2026-12-21"
-    },
-    {
-      "versao": "1.118.0",
-      "notas": [
-        "Tira o brilho do ícone e o tema lilás"
-      ],
-      "novidades": [
-        {
-          "titulo": "Ícone sem brilho",
-          "detalhe": "O ícone e a logo ficam com o fundo chapado, sem o brilho verde. A cor de destaque lilás saiu; o app usa só o verde da pista.",
-          "onde": "mais"
-        }
-      ],
-      "data": "2026-12-21"
     }
   ],
   "novidades": [
     {
-      "titulo": "Queda sem os strides",
-      "detalhe": "A rodagem com strides no fim deixa de marcar queda no último km, porque as voltas andando entre os strides saem da conta.",
-      "onde": "hoje"
+      "titulo": "Seção Esforço no treino",
+      "detalhe": "Mostra como ritmo e FC mudaram do começo ao fim, com um botão para alternar o gráfico. Blocos com alvos diferentes são comparados cada um com o próprio alvo.",
+      "onde": "treinos"
+    },
+    {
+      "titulo": "Strides no fim e nota mais rápida",
+      "detalhe": "Os strides do fim da rodagem ficam numa linha só, com o pace de cada um, e as distâncias aparecem em km. A nota não fica mais horas esperando o clima: sem ele, sai em 1 hora e é refeita depois.",
+      "onde": "treinos"
     }
   ],
   "loop": {
