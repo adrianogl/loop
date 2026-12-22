@@ -95,9 +95,9 @@ struct EvolutionZonesChart: View {
                             .frame(width: 1, height: proxy.size.height)
                             .offset(x: position(mark, in: proxy.size.width))
                     }
-                    ZoneColorBar(zone: index + 1)
+                    RoundedRectangle(cornerRadius: C.barCorner, style: .continuous)
+                        .fill(BrandColors.zone(index + 1))
                         .frame(width: position(now, in: proxy.size.width), height: C.barHeight)
-                        .clipShape(RoundedRectangle(cornerRadius: C.barCorner, style: .continuous))
                     if let before {
                         Rectangle().fill(BrandColors.text)
                             .frame(width: C.markerWidth, height: C.markerHeight)
