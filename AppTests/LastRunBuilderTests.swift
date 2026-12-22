@@ -53,6 +53,16 @@ import Testing
         #expect(LastRunBuilder.reading(kind: .easy, paceSeconds: 270, averageHeartRate: 150, fadeKm: nil, readiness: 70, reference: reference)?.hasPrefix("Pace 5 s/km") == false)
     }
 
+    @Test func readingUsesTheArticleOfTheKind() {
+        let reference = LastRunReference(dateText: "18/12", paceSeconds: 302, averageHeartRate: 144)
+
+        let easy = LastRunBuilder.reading(kind: .easy, paceSeconds: 296, averageHeartRate: 148, fadeKm: nil, readiness: nil, reference: reference)
+        let long = LastRunBuilder.reading(kind: .long, paceSeconds: 310, averageHeartRate: 148, fadeKm: nil, readiness: nil, reference: reference)
+
+        #expect(easy?.hasPrefix("Pace 6 s/km mais rápido que a rodagem de 18/12") == true)
+        #expect(long?.hasPrefix("Pace 8 s/km mais lento que o longão de 18/12") == true)
+    }
+
     @Test func chartNormalizesPaceInvertedAndHeartRate() {
         let splits = [
             LastRunSplit(km: 1, paceSeconds: 270, heartRate: 140),

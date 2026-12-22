@@ -93,14 +93,17 @@ enum LastRunBuilder {
     ) -> String? {
         guard let reference, let paceSeconds, let referencePace = reference.paceSeconds else { return nil }
         let name = C.kindNames[kind] ?? ""
+        let feminine = C.feminineKinds.contains(kind)
+        let article = feminine ? C.articles.feminine : C.articles.masculine
+        let contraction = feminine ? C.contractions.feminine : C.contractions.masculine
         let delta = Int((paceSeconds - referencePace).rounded())
         var text: String
         if abs(Double(delta)) <= C.paceSameSeconds {
-            text = String(format: C.samePaceFormat, name, reference.dateText)
+            text = String(format: C.samePaceFormat, contraction, name, reference.dateText)
         } else if delta < 0 {
-            text = String(format: C.fasterFormat, -delta, name, reference.dateText)
+            text = String(format: C.fasterFormat, -delta, article, name, reference.dateText)
         } else {
-            text = String(format: C.slowerFormat, delta, name, reference.dateText)
+            text = String(format: C.slowerFormat, delta, article, name, reference.dateText)
         }
         if let heartRate = averageHeartRate, let referenceHeartRate = reference.averageHeartRate {
             let difference = heartRate - referenceHeartRate

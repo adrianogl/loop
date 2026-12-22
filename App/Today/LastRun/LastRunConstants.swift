@@ -56,9 +56,12 @@ enum LastRunConstants {
     ]
     static let kindNames: [SessionKind: String] = [.long: "longão", .threshold: "limiar", .intervals: "VO2 máx", .easy: "rodagem", .race: "prova"]
 
-    static let samePaceFormat = "Mesmo pace do %@ de %@"
-    static let fasterFormat = "Pace %d s/km mais rápido que o %@ de %@"
-    static let slowerFormat = "Pace %d s/km mais lento que o %@ de %@"
+    static let feminineKinds: Set<SessionKind> = [.easy, .race]
+    static let articles = (feminine: "a", masculine: "o")
+    static let contractions = (feminine: "da", masculine: "do")
+    static let samePaceFormat = "Mesmo pace %@ %@ de %@"
+    static let fasterFormat = "Pace %d s/km mais rápido que %@ %@ de %@"
+    static let slowerFormat = "Pace %d s/km mais lento que %@ %@ de %@"
     static let heartRateHigher = ", com a FC %d bpm mais alta"
     static let heartRateLower = ", com a FC %d bpm mais baixa"
     static let heartRateSame = ", com FC parecida"
