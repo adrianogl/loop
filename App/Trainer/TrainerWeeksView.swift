@@ -16,9 +16,6 @@ struct TrainerWeeksView: View {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
                 TrainerPhaseProgress(cells: model.weekCells)
                 DSLaneGroup(first: true) {
-                    if let notice = model.nextWeekNotice {
-                        DSLane(title: TrainerWeeksText.title(notice), detail: notice.release, dimmed: true)
-                    }
                     ForEach(model.cycleCells) { cell in
                         if let start = cell.start, !cell.isPast || model.scoreboards.contains(where: { $0.start == start }) {
                             NavigationLink(value: TrainerRoute.week(start.iso)) { lane(cell) }

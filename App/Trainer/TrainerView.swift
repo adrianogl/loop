@@ -127,8 +127,6 @@ struct TrainerView: View {
         DSLaneGroup {
             if let closed = model.closedWeek {
                 TrainerClosedWeekCard(week: closed)
-            } else if let notice = model.nextWeekNotice {
-                TrainerNextWeekCard(notice: notice)
             }
             NavigationLink(value: TrainerRoute.weeks) {
                 DSLane(title: T.cycleWeeks, value: "\(plan.weeks.count)", style: .text, showsChevron: true)

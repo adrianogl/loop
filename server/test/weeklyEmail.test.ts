@@ -354,9 +354,9 @@ describe('texto do e-mail versão 2', () => {
 
     expect(mail.subject).toBe('Semana 2 de 14 fechada: 66,6 de 68 km · semana 3 de 14 no relógio')
     expect(mail.text).toContain('Semana 2 de 14 fechada. Semana 3 de 14 no relógio.')
-    expect(mail.html).toContain('Semana 2 de 14 fechada.<br><span style="color:#4E6A00">Semana 3 de 14 no relógio.</span>')
+    expect(mail.html).toContain('Semana 2 de 14 fechada.<br><span style="color:#6F9400">Semana 3 de 14 no relógio.</span>')
     expect(mail.html).toContain('<img src="https://loop.aglv.dev/email-logo.png" width="56" height="56" alt="loop"')
-    expect(mail.html).toContain('l<span style="color:#4E6A00">o</span>op')
+    expect(mail.html).toContain('l<span style="color:#6F9400">o</span>op')
     expect(mail.html).toContain('Treina. Analisa. Ajusta.')
     expect(mail.html).not.toContain('prefers-color-scheme')
     for (const part of [

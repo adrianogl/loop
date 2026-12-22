@@ -37,7 +37,7 @@ Estado neutro que não é comparação (desconectado, sem token, sem alvo, pulad
 
 ### Avisos, desafios e semana
 
-A caixa de avisos lista raias com linha em cima, sem card em volta; o título da seção leva a contagem. O aviso de recorde fica dourado (`record`) e o de erro em `danger`; prova e plano usam ícone neutro. No desafio, cada dia é uma raia com ✓ em `ready`, ✕ em `danger` ou "pendente" em `dim`, e o placar fica em tinta. Na semana do Hoje, a barra do km feito é `fitness` (parcial a 55%), a meta é o contorno tracejado e o chip de força dos dias tem o texto em `strength` sobre `track`. No bloco da carga da semana, a barra fica em tinta e o traço da média em `accent`. A nota nas listas (Mês e a semana do Plano) usa a cor da faixa do `ScoreBadge`: `accent` de 80 para cima, `attentionText` de 60 a 79 e `rest` abaixo.
+A caixa de avisos lista raias com linha em cima, sem card em volta; o título da seção leva a contagem. O aviso de recorde fica dourado (`record`) e o de erro em `danger`; prova e plano usam ícone neutro. No desafio, cada dia é uma raia com ✓ em `ready`, ✕ em `danger` ou "pendente" em `dim`, e o placar fica em tinta. Na semana do Hoje, a barra do km feito é `fitness` (parcial a 55%), a meta é o contorno tracejado e o chip de força dos dias tem o texto em `strength` sobre `track`. No bloco da carga da semana, a barra fica em tinta e o traço da média em `accentFill`, para se destacar da tinta no tema claro. A nota nas listas (Mês e a semana do Plano) usa a cor da faixa do `ScoreBadge`: `accent` de 80 para cima, `attentionText` de 60 a 79 e `rest` abaixo.
 
 ### Intensidade
 
@@ -87,12 +87,12 @@ As cores de estado partem do verde do accent (matiz 76°) e giram pelo ângulo �
 
 | Passo | Matiz | Cor | Escuro | Claro |
 | --- | --- | --- | --- | --- |
-| 0 | 76° | accent | `#C8F05A` | `#4E6A00` |
+| 0 | 76° | accent | `#C8F05A` | `#6F9400` |
 | 1 | 213° | fitness (corrida), Z1 | `#5C9DF0` | `#2069C5` |
 | 2 | 351° | perigo, descanso, Z5 | `#F05C72` | `#C52039` |
 | 4 | 266° | força | `#B586F4` | `#6820C5` |
 
-No tema escuro, a saturação é 83% e a luminosidade 65%, menos na força, que sobe para 74% porque o texto dela fica sobre o próprio fundo tingido (`strengthGlow`) e precisa manter 4,5:1. No tema claro, as cores usadas em texto descem a luminosidade até o contraste de 4,5:1 com o fundo branco.
+No tema escuro, a saturação é 83% e a luminosidade 65%, menos na força, que sobe para 74% porque o texto dela fica sobre o próprio fundo tingido (`strengthGlow`) e precisa manter 4,5:1. No tema claro, as cores usadas em texto descem a luminosidade até o contraste de 4,5:1 com o fundo branco. O accent é a exceção: fica em `#6F9400`, com 3,2:1 sobre o fundo, para ficar perto do lima de preenchimento (`#9CC421`). Com esse contraste, o accent serve para link, ícone e destaque curto; texto corrido fica em tinta ou `dim`.
 
 Zona escrita (Z1 a Z5 ao lado da FC dos blocos) fica em `dim`. A escala de zonas fica fora da sequência (ver Exceções); chips de zona não usam matiz.
 

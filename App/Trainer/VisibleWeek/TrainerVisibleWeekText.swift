@@ -13,21 +13,6 @@ enum TrainerVisibleWeekText {
     static let hiddenChanges = "As mudanças das próximas semanas aparecem quando cada uma sair."
     static let chatRule = "A próxima semana ainda não saiu para o atleta. Não descreva nem estime os treinos dela; diga que ela sai depois do fechamento desta."
 
-    static func release(_ anchor: WeeklyPublishAnchor, today: Day, minutes: Int) -> String {
-        let day = anchor.day == today ? C.today : WeeklyPublishText.onAnchorDay(anchor.day.isoWeekday).lowercased()
-        guard anchor.day >= today else { return String(format: C.releaseFormat, C.today) }
-        guard anchor.isRun else { return String(format: C.releaseTimeFormat, day, WeeklyPublishText.time(minutes)) }
-        return String(format: C.releaseRunFormat, day, anchor.isLong ? C.long : C.run)
-    }
-
-    static func title(_ notice: TrainerNextWeekNotice) -> String {
-        String(format: C.weekFormat, notice.index)
-    }
-
-    static func detail(_ notice: TrainerNextWeekNotice) -> String {
-        TrainerPlanPageText.capitalized(notice.release)
-    }
-
     static func title(_ week: TrainerClosedWeek) -> String {
         week.index.map { String(format: C.closedFormat, $0) } ?? C.closedFallback
     }

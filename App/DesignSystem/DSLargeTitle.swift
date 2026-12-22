@@ -26,6 +26,7 @@ struct DSLargeTitle: ViewModifier {
                 ToolbarItem(placement: .topBarLeading) { TabWordmark() }
                     .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) { NoticeBellButton() }
+                    .sharedBackgroundVisibility(.hidden)
             }
     }
 }

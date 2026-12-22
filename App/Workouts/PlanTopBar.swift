@@ -8,20 +8,35 @@ struct PlanTopBar: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
 
+    @Environment(\.sidebarPanelShown) private var sidebarPanelShown
+
     private typealias C = PlanTopBarConstants
+    private var clearsCorners: Bool { sidebarPanelShown || UIDevice.current.userInterfaceIdiom == .phone }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            HStack(spacing: DSSpacing.s1) {
-                if sizeClass != .regular { TabWordmark().padding(.leading, C.wordmarkLeading) }
-                Spacer(minLength: 0)
-                if sizeClass != .regular { NoticeBellButton() }
-                PlanMoreMenu(onRoute: onRoute)
+            if sizeClass == .regular {
+                if clearsCorners { Color.clear.frame(height: C.tapSize) }
+                HStack(spacing: DSSpacing.s1) {
+                    modes
+                    PlanMoreMenu(onRoute: onRoute)
+                }
+            } else {
+                HStack(spacing: DSSpacing.s1) {
+                    TabWordmark().padding(.leading, C.wordmarkLeading)
+                    Spacer(minLength: 0)
+                    NoticeBellButton()
+                    PlanMoreMenu(onRoute: onRoute)
+                }
+                modes
             }
-            DSSegmentBar(options: C.modes, selection: Binding(get: { screen }, set: onSelect))
         }
         .padding(.top, sizeClass == .regular ? 0 : C.compactTop)
         .padding(.bottom, DSSpacing.s2)
+    }
+
+    private var modes: some View {
+        DSSegmentBar(options: C.modes, selection: Binding(get: { screen }, set: onSelect))
     }
 }
 

@@ -10,12 +10,6 @@ struct TrainerVisibleWindow: Equatable, Sendable {
     }
 }
 
-struct TrainerNextWeekNotice: Equatable {
-    let index: Int
-    let start: Day
-    let release: String
-}
-
 struct TrainerClosedWeek: Equatable {
     let index: Int?
     let start: Day

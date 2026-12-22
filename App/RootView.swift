@@ -12,6 +12,7 @@ struct RootView: View {
     @State private var section = AppSection.today
     @State private var todayPath: [TodayRoute] = []
     @SceneStorage(SidebarConstants.openKey) private var sidebarOpen = true
+    @State private var drawerOpen = false
     @State private var tabCustomization = TabViewCustomization()
     @State private var trainerPath: [TrainerRoute] = []
     @State private var morePath = NavigationPath()
@@ -27,7 +28,10 @@ struct RootView: View {
         .fullScreenCover(isPresented: Binding(get: { model.watchKind == nil }, set: { _ in })) {
             WatchChoiceView { model.chooseWatch($0) }
         }
-        .onChange(of: sizeClass) { _, _ in morePath = NavigationPath() }
+        .onChange(of: sizeClass) { _, _ in
+            morePath = NavigationPath()
+            drawerOpen = false
+        }
         .onChange(of: section) { _, value in sectionRaw = value.rawValue }
         .onChange(of: todayPath) { _, value in todayPathData = NavigationRestoration.encode(value) }
         .task(id: model.account.token) {
@@ -52,7 +56,7 @@ struct RootView: View {
 
     private var isRegular: Bool { sizeClass == .regular }
 
-    private var panelShown: Bool { isRegular && sidebarOpen }
+    private var panelShown: Bool { isRegular ? sidebarOpen : drawerOpen }
 
     private func shell(width: CGFloat) -> some View {
         let pushes = width >= SidebarConstants.pushMinWidth
@@ -64,11 +68,15 @@ struct RootView: View {
                 Color.black.opacity(SidebarConstants.scrimOpacity)
                     .ignoresSafeArea()
                     .onTapGesture { setSidebar(false) }
+                    .simultaneousGesture(closeDrag, isEnabled: !isRegular)
                     .accessibilityHidden(true)
                     .transition(.opacity)
             }
             if panelShown {
-                SidebarPanel(section: $section, close: { setSidebar(false) }, open: openShortcut)
+                SidebarPanel(section: panelSection, close: { setSidebar(false) }, open: openFromPanel)
+                    .highPriorityGesture(closeDrag, isEnabled: !isRegular)
+                    .accessibilityAddTraits(isRegular ? [] : .isModal)
+                    .accessibilityAction(.escape) { setSidebar(false) }
                     .onChange(of: section) { if !pushes { setSidebar(false) } }
                     .transition(.move(edge: .leading).combined(with: .opacity))
             }
@@ -76,7 +84,27 @@ struct RootView: View {
     }
 
     private func setSidebar(_ open: Bool) {
-        withAnimation(reduceMotion ? nil : .smooth) { sidebarOpen = open }
+        withAnimation(reduceMotion ? nil : .smooth) {
+            if isRegular { sidebarOpen = open } else { drawerOpen = open }
+        }
+    }
+
+    private var panelSection: Binding<AppSection> {
+        Binding(get: { section }, set: { value in
+            section = value
+            if !isRegular { setSidebar(false) }
+        })
+    }
+
+    private var closeDrag: some Gesture {
+        DragGesture(minimumDistance: SidebarConstants.closeDragDistance).onEnded { value in
+            if value.translation.width < -abs(value.translation.height) { setSidebar(false) }
+        }
+    }
+
+    private func openFromPanel(_ url: String) {
+        openShortcut(url)
+        if !isRegular { setSidebar(false) }
     }
 
     private var tabView: some View {
@@ -92,7 +120,7 @@ struct RootView: View {
                 .defaultVisibility(item == .more && isRegular ? .hidden : .automatic, for: .sidebar, .tabBar)
             }
         }
-        .environment(\.sidebarPanelShown, panelShown)
+        .environment(\.sidebarPanelShown, isRegular && panelShown)
         .tabViewStyle(.tabBarOnly)
         .tabViewCustomization($tabCustomization)
         .overlay(alignment: .top) {
@@ -106,10 +134,11 @@ struct RootView: View {
                 )
             }
         }
+        .gesture(SidebarEdgeGesture(isEnabled: !isRegular && !drawerOpen) { setSidebar(true) })
         .tabBarMinimizeBehavior(.onScrollDown)
         .sensoryFeedback(.success, trigger: model.trainer.successPulse)
         .sensoryFeedback(.error, trigger: model.trainer.failurePulse)
-        .modifier(UpNextAccessoryModifier(upNext: section == .today || isRegular ? nil : model.trainer.upNext, today: model.trainer.currentDay, open: openUpNext))
+        .modifier(UpNextAccessoryModifier(upNext: section == .today || isRegular || drawerOpen ? nil : model.trainer.upNext, today: model.trainer.currentDay, open: openUpNext))
     }
 
     @ViewBuilder
@@ -173,6 +202,7 @@ struct RootView: View {
     private func follow() {
         applyRestoration()
         guard let link = DeepLinkCenter.shared.pending else { return }
+        drawerOpen = false
         open(link.section)
         switch link {
         case .readiness:

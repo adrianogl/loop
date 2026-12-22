@@ -1,13 +1,5 @@
 import SwiftUI
 
-struct TrainerNextWeekCard: View {
-    let notice: TrainerNextWeekNotice
-
-    var body: some View {
-        DSLane(title: TrainerVisibleWeekText.title(notice), detail: TrainerVisibleWeekText.detail(notice))
-    }
-}
-
 struct TrainerClosedWeekCard: View {
     let week: TrainerClosedWeek
 

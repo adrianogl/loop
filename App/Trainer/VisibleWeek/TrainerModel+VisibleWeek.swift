@@ -62,18 +62,6 @@ extension TrainerModel {
         return plan?.weeks.first { $0.start <= day && day < $0.start.adding(days: C.daysPerWeek) }?.index
     }
 
-    var nextWeekNotice: TrainerNextWeekNotice? {
-        guard hasActivePlan, !cycleEnded, let plan else { return nil }
-        let start = visibleWindow.weekStart
-        let next = start.adding(days: C.daysPerWeek)
-        guard let index = plan.week(displayedFrom: next)?.index else { return nil }
-        let anchor = WeeklyPublishRule.anchor(closed: start, lastRun: publishLastRun(closed: start))
-        let minutes = WeeklyPublishStore(defaults: defaults).publishMinutes
-        return TrainerNextWeekNotice(
-            index: index, start: next, release: TrainerVisibleWeekText.release(anchor, today: currentDay, minutes: minutes)
-        )
-    }
-
     var closedWeek: TrainerClosedWeek? {
         let start = currentDay.weekStart
         guard hasActivePlan, let plan, releasedWeekStart > start, let group = weekGroups.first(where: { $0.start == start }) else { return nil }
