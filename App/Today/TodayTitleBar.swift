@@ -2,7 +2,7 @@ import SwiftUI
 
 struct TodayTitleBar: ViewModifier {
     let title: String
-    let showsWordmark: Bool
+    let landsIntro: Bool
 
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -17,24 +17,29 @@ struct TodayTitleBar: ViewModifier {
                 .toolbarVisibility(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
-                    if showsWordmark {
-                        ToolbarItem(placement: .topBarLeading) {
-                            LoopWordmark(size: TodayConstants.titleWordmarkSize)
-                                .fixedSize()
-                                .introLandingTarget()
-                                .accessibilityLabel(title)
-                                .accessibilityAddTraits(.isHeader)
-                        }
-                        .sharedBackgroundVisibility(.hidden)
+                    ToolbarItem(placement: .topBarLeading) {
+                        wordmark
+                            .accessibilityLabel(title)
+                            .accessibilityAddTraits(.isHeader)
                     }
+                    .sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .topBarTrailing) { NoticeBellButton() }
                 }
+        }
+    }
+
+    @ViewBuilder
+    private var wordmark: some View {
+        if landsIntro {
+            TabWordmark().introLandingTarget()
+        } else {
+            TabWordmark()
         }
     }
 }
 
 extension View {
-    func todayTitleBar(_ title: String = TodayConstants.todayTitle, showsWordmark: Bool = false) -> some View {
-        modifier(TodayTitleBar(title: title, showsWordmark: showsWordmark))
+    func todayTitleBar(_ title: String = TodayConstants.todayTitle, landsIntro: Bool = false) -> some View {
+        modifier(TodayTitleBar(title: title, landsIntro: landsIntro))
     }
 }

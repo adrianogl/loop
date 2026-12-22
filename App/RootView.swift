@@ -98,7 +98,7 @@ struct RootView: View {
             if isRegular {
                 RootTopCorners(
                     showsToggle: !sidebarOpen,
-                    showsWordmark: section == .today && !sidebarOpen,
+                    showsWordmark: !sidebarOpen,
                     showsProfile: section != .more,
                     openPanel: { setSidebar(true) },
                     openProfile: { section = .more }
