@@ -188,15 +188,15 @@ private final class VisibleWeekClock: @unchecked Sendable {
         #expect(email == nil)
     }
 
-    @Test func calendarHasNoLimitAfterTheRace() async throws {
+    @Test func monthListsPlannedOnlyWithoutAnOngoingCycle() async throws {
         let clock = VisibleWeekClock(Self.monday)
         let model = try await Self.makeModel(clock: clock)
-        #expect(model.calendarLast == Self.monday.adding(days: 6))
+        #expect(!model.showsPlannedInMonth)
 
         clock.day = Self.monday.adding(days: 16 * 7 + 1)
 
         #expect(model.hasActivePlan)
-        #expect(model.calendarLast == nil)
+        #expect(model.showsPlannedInMonth)
     }
 
     @Test func todayDoesNotAnnounceAHiddenTomorrow() {
@@ -204,17 +204,6 @@ private final class VisibleWeekClock: @unchecked Sendable {
 
         #expect(TodayAnswerText.tomorrow(input) == "A próxima semana ainda não saiu.")
         #expect(TodayAnswerText.tomorrow(TodayAnswerInput()) == TodayAnswerText.tomorrowNothing)
-    }
-
-    @Test func calendarStopsAtTheVisibleWeek() {
-        let month = Day(iso: "2026-12-01")!
-        let today = Day(iso: "2026-12-22")!
-        let last = Day(iso: "2026-12-27")!
-
-        #expect(WorkoutCalendarModel.plannedRange(month: month, today: today, last: last) == today...last)
-        #expect(WorkoutCalendarModel.plannedRange(month: Day(iso: "2027-01-01")!, today: today, last: last) == nil)
-        #expect(WorkoutCalendarModel.shows(last.adding(days: 1), month: month))
-        #expect(!WorkoutCalendarModel.shows(last.adding(days: 1), month: Day(iso: "2027-02-01")!))
     }
 
     @Test func planPageSnapshots() async throws {
@@ -229,7 +218,8 @@ private final class VisibleWeekClock: @unchecked Sendable {
     private static func page(_ model: TrainerModel) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             if let group = model.weekLayout.focus {
-                DSLaneGroup(title: group.title) {
+                TrainerWeekLoadBlock(data: TrainerWeekLoadText.block(difficulty: model.weekDifficulty(group), doneKilometers: 0, plannedKilometers: group.plannedKilometers, showsAverage: true))
+                DSLaneGroup {
                     ForEach(group.rows) { row in
                         TrainerWeekLane(data: TrainerWeekBoardText.lane(row, runs: [], today: model.currentDay, difficulty: model.weekDifficulty(group)))
                     }

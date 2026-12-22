@@ -7,6 +7,7 @@ enum TrainerPlanPageText {
     private typealias C = TrainerPlanPageConstants
 
     static let sentenceJoiner = ". "
+    static let goalCard = "Meta"
     static let todayTitle = "Hoje"
     static let nextTitle = "Próximo"
     static let cycleWeeks = "Semanas do ciclo"
@@ -18,7 +19,7 @@ enum TrainerPlanPageText {
     static let dash = "–"
     static let noPlanHeadline = "Sem plano de corrida."
     static let noPlanSecondary = "A força da semana continua aqui."
-    static let doneHint = "Os treinos feitos estão em Feitos."
+    static let doneHint = "Os treinos feitos estão em Mês."
     static let thresholdOnTrack = "✓ no ritmo"
     static let goalLane = "Objetivo"
     static let weekNotFound = "Esta semana não está mais no plano."
@@ -31,12 +32,17 @@ enum TrainerPlanPageText {
         C.warningMark + text
     }
 
-    static func goalHeadline(_ target: TrainerTarget) -> String {
-        TrainerText.targetTitle(target) + C.period
+    static func goalCaption(weeksLeft: Int?) -> String {
+        guard let weeksLeft else { return goalCard }
+        return goalCard + C.separator + (weeksLeft == 1 ? C.oneWeekLeft : String(format: C.weeksLeftFormat, weeksLeft))
     }
 
-    static func weeksLeft(_ weeks: Int) -> String {
-        weeks == 1 ? C.oneWeekLeft : String(format: C.weeksLeftFormat, weeks)
+    static func weekHeadline(index: Int?) -> String {
+        index.map { String(format: C.weekFormat, $0) } ?? C.weekFallback
+    }
+
+    static func weekEyebrow(index: Int?, total: Int, cells: [TrainerWeekCell]) -> String? {
+        TrainerText.weekProgress(index.map { String(format: C.weekProgressFormat, $0, total) }, cells: cells)
     }
 
     static func thresholdLine(current: Double, needed: Double) -> String {
@@ -77,5 +83,9 @@ enum TrainerPlanPageText {
 
     static func weekRange(_ start: Day) -> String {
         TrainerText.weekTitle(index: nil, start: start).replacingOccurrences(of: C.weekOfPrefix, with: "")
+    }
+
+    static func weekSubheadline(_ start: Day) -> String {
+        (weekRange(start) + C.period).replacingOccurrences(of: C.space, with: C.noBreakSpace)
     }
 }

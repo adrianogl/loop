@@ -32,7 +32,7 @@ import Testing
                 plannedScore: offset == 0 ? 3 : score, doneScore: offset == 0 ? score : nil
             )
         }
-        return TrainerWeekDifficulty(score: 7, plannedScore: 7, average: nil, days: days)
+        return TrainerWeekDifficulty(score: 7, plannedScore: 7, average: 6, days: days)
     }
 
     private static var lanes: [TrainerWeekLaneData] {
@@ -47,6 +47,31 @@ import Testing
             (row(6, .long, 20_000, estimate: RunTimeRange(fastest: 5_830, slowest: 6_050)), []),
         ]
         return rows.map { TrainerWeekBoardText.lane($0.0, runs: $0.1, today: today, difficulty: difficulty) }
+    }
+
+    private static var block: TrainerWeekLoadData {
+        TrainerWeekLoadText.block(difficulty: difficulty, doneKilometers: 11.3, plannedKilometers: 72.6, showsAverage: true)
+    }
+
+    @Test func blockShowsLoadVolumeAndAverage() {
+        #expect(Self.block == TrainerWeekLoadData(score: 7, average: 6, planned: 7, kilometers: "11,3", plannedKilometers: "72,6"))
+        #expect(TrainerWeekLoadText.average(6) == "média das últimas 8 semanas: 6")
+    }
+
+    @Test func blockHidesTheAverageOfAPastWeek() {
+        #expect(TrainerWeekLoadText.block(difficulty: Self.difficulty, doneKilometers: 11.3, plannedKilometers: 72.6, showsAverage: false).average == nil)
+    }
+
+    @Test func blockWithoutPlanShowsOnlyTheVolume() {
+        let block = TrainerWeekLoadText.block(difficulty: nil, doneKilometers: 8, plannedKilometers: nil, showsAverage: true)
+        #expect(block == TrainerWeekLoadData(kilometers: "8,0"))
+        #expect(TrainerWeekLoadText.volumeSuffix(block) == " km")
+    }
+
+    @Test func markerSitsBetweenSegments() {
+        let width: CGFloat = 347
+        #expect(TrainerWeekLoadText.markerCenter(average: 6, width: width) == 208.5)
+        #expect(TrainerWeekLoadText.markerCenter(average: 10, width: width) == 345.5)
     }
 
     @Test func plannedLaneShowsEstimateAndLoad() {
@@ -99,14 +124,16 @@ import Testing
     @Test func rendersTheWeek() throws {
         for (scheme, suffix) in [(ColorScheme.dark, "escuro"), (.light, "claro")] {
             for width in [390.0, 820.0] {
-                let content = VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Self.lanes, id: \.day) { TrainerWeekLane(data: $0) }
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(TrainerWeekBoardText.load(Self.difficulty)).font(.footnote).foregroundStyle(BrandColors.dim)
-                        Spacer(minLength: DSSpacing.s2)
-                        Text(TrainerWeekBoardText.volume(doneKilometers: 11.3, planned: 72.6) ?? "").font(BrandFonts.number(TrainerWeekBoardConstants.volumeSize)).foregroundStyle(BrandColors.text)
+                var plan = TrainerStoreTests.plan()
+                plan.target = TrainerTarget(kind: .paceDistance, name: "4:00/km até 21 km", distanceMeters: 21_000, goalPace: 240)
+                plan.paces.threshold = 248
+                let content = VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                    TrainerGoalCard(plan: plan)
+                    DSAnswerHeadline(primary: TrainerPlanPageText.weekHeadline(index: 6), secondary: TrainerPlanPageText.weekSubheadline(Self.monday))
+                    VStack(alignment: .leading, spacing: 0) {
+                        TrainerWeekLoadBlock(data: Self.block)
+                        DSLaneGroup { ForEach(Self.lanes, id: \.day) { TrainerWeekLane(data: $0) } }
                     }
-                    .padding(.top, DSSpacing.s3)
                 }
                 .padding(BrandConstants.screenPadding)
                 .frame(width: width)

@@ -8,18 +8,14 @@ final class WorkoutWeeksCache {
     private var races: RaceIndex?
     private var weeks: [WorkoutWeek] = []
 
-    func weeks(records: [ActivityRecord], goals: [GoalSnapshot] = [], plannedKilometers: [Day: Double], races: RaceIndex = RaceIndex()) -> [WorkoutWeek] {
+    func weeks(records: [ActivityRecord], goals: [GoalSnapshot] = [], races: RaceIndex = RaceIndex()) -> [WorkoutWeek] {
         let current = Self.signature(records, goals: goals)
         if current != signature || races != self.races {
             weeks = PerformanceTrace.measure("semanas da lista") { WorkoutListModel.weeks(records: records, goals: goals, races: races) }
             signature = current
             self.races = races
         }
-        return weeks.map { week in
-            var planned = week
-            planned.plannedKilometers = plannedKilometers[week.start]
-            return planned
-        }
+        return weeks
     }
 
     static func signature(_ records: [ActivityRecord], goals: [GoalSnapshot] = []) -> Int {

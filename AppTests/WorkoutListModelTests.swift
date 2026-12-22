@@ -84,8 +84,6 @@ import WorkoutAnalysis
         #expect(weeks[0].runCount == 2)
         #expect(weeks[0].strengthCount == 1)
         #expect(weeks[1].rows.map(\.activityId) == [3])
-        #expect(WorkoutListModel.weekLabel(weeks[0].start) == "9–15 nov")
-        #expect(WorkoutListModel.weekSummary(weeks[0]) == "18,0 km · 2 corridas · 1 de força")
         #expect(weeks[0].rows[2].zoneShares == [0.2, 0.8, 0, 0, 0])
     }
 
@@ -165,103 +163,5 @@ import WorkoutAnalysis
             from: "2026-11-15"
         )
         #expect(result.visible.map(\.id) == [2])
-    }
-}
-
-@MainActor
-@Suite struct WorkoutKindFilterTests {
-    private let monday = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 11, day: 9, hour: 7))!
-
-    private func records(in container: ModelContainer) throws -> [ActivityRecord] {
-        let context = container.mainContext
-        context.insert(ActivityRecord(activityId: 1, typeKey: "running", name: "Rodagem leve", start: monday, distance: 6_000, duration: 2_100))
-        context.insert(ActivityRecord(activityId: 2, typeKey: "running", name: "Corrida", start: monday.addingTimeInterval(86_400), distance: 9_000, duration: 2_700, workoutName: "Limiar 3 x 2 km"))
-        context.insert(ActivityRecord(activityId: 3, typeKey: "running", name: "Longão", start: monday.addingTimeInterval(5 * 86_400), distance: 18_000, duration: 6_000))
-        context.insert(ActivityRecord(activityId: 4, typeKey: "running", name: "Prova 10 km", start: monday.addingTimeInterval(-2 * 86_400), distance: 10_000, duration: 2_700))
-        context.insert(ActivityRecord(activityId: 5, typeKey: "strength_training", name: "MMII", start: monday.addingTimeInterval(2 * 86_400), distance: 0, duration: 3_600))
-        try context.save()
-        return try context.fetch(FetchDescriptor<ActivityRecord>())
-    }
-
-    @Test func filtersRunsAndStrengthAndKeepsWeekTotals() throws {
-        let container = try TrainingSchema.container(inMemory: true)
-        let records = try records(in: container)
-        let weeks = WorkoutListModel.weeks(records: records)
-
-        #expect(WorkoutListModel.filtered(weeks, by: .all) == weeks)
-
-        let strength = WorkoutListModel.filtered(weeks, by: .strength)
-        try #require(strength.count == 1)
-        #expect(strength[0].rows.map(\.activityId) == [5])
-        #expect(strength[0].rows[0].isStrength)
-        #expect(strength[0].rows[0].distanceText == nil)
-        #expect(strength[0].kilometers == 33)
-        #expect(strength[0].runCount == 3)
-        #expect(strength[0].strengthCount == 1)
-        #expect(Set(WorkoutListModel.filtered(weeks, by: .run).flatMap(\.rows).map(\.activityId)) == [1, 2, 3, 4])
-    }
-
-    @Test func sumsGarminPlannedKilometersWhenWeekHasNoPlanNorCache() {
-        let plans = [
-            PlannedWorkout(id: 1, day: "2026-11-10", title: "Limiar", estimatedSeconds: nil, estimatedMeters: 9_000, steps: []),
-            PlannedWorkout(id: 2, day: "2026-11-14", title: "Longão", estimatedSeconds: nil, estimatedMeters: 18_500, steps: []),
-            PlannedWorkout(id: 3, day: "2026-11-12", title: "Força", estimatedSeconds: 2_400, estimatedMeters: nil, steps: []),
-        ]
-        let weeks = WorkoutListModel.plannedKilometers(
-            planned: plans,
-            cached: ["2026-11-02": 40.5, "2026-10-26": 0]
-        )
-
-        #expect(weeks == [Day(iso: "2026-11-09")!: 27.5, Day(iso: "2026-11-02")!: 40.5])
-    }
-
-    @Test func trainerPlanKeepsWeekPlannedWhenGarminCalendarIsPartial() {
-        let remaining = [
-            PlannedWorkout(id: 2, day: "2026-11-14", title: "Longão", estimatedSeconds: nil, estimatedMeters: 20_000, steps: []),
-        ]
-        let weeks = WorkoutListModel.plannedKilometers(
-            planned: remaining,
-            cached: ["2026-11-09": 30],
-            plan: [Day(iso: "2026-11-09")!: 72, Day(iso: "2026-11-16")!: 0]
-        )
-
-        #expect(weeks == [Day(iso: "2026-11-09")!: 72])
-    }
-
-    @Test func closedWeekCacheKeepsPlannedWhenGarminCalendarIsPartial() {
-        let remaining = [
-            PlannedWorkout(id: 2, day: "2026-11-14", title: "Longão", estimatedSeconds: nil, estimatedMeters: 20_000, steps: []),
-        ]
-        let weeks = WorkoutListModel.plannedKilometers(planned: remaining, cached: ["2026-11-09": 68])
-
-        #expect(weeks == [Day(iso: "2026-11-09")!: 68])
-    }
-
-    @Test func weekSummaryShowsDoneOverPlanned() throws {
-        let container = try TrainingSchema.container(inMemory: true)
-        let records = try records(in: container)
-        let weeks = WorkoutListModel.weeks(records: records, plannedKilometers: [Day(iso: "2026-11-09")!: 40])
-
-        try #require(weeks.count == 2)
-        #expect(WorkoutListModel.weekSummary(weeks[0]) == "33,0 de 40,0 km · 3 corridas · 1 de força")
-        #expect(weeks[0].plannedProgress == 33.0 / 40)
-        #expect(weeks[1].plannedProgress == nil)
-        #expect(WorkoutListModel.weekSummary(weeks[1]) == "10,0 km · 1 corrida")
-        #expect(WorkoutListModel.weekSummary(WorkoutWeek(start: weeks[0].start, kilometers: 0, rows: [], runCount: 0, strengthCount: 2)) == "2 de força")
-    }
-
-    @Test func trainerWeekSummaryCoversDoneAndFutureWeeks() throws {
-        let container = try TrainingSchema.container(inMemory: true)
-        let records = try records(in: container)
-        let start = Day(iso: "2026-11-09")!
-
-        let done = try #require(WorkoutListModel.week(start: start, records: records, plannedKilometers: 40))
-        #expect(WorkoutListModel.weekSummary(done) == "33,0 de 40,0 km · 3 corridas · 1 de força")
-
-        let future = try #require(WorkoutListModel.week(start: Day(iso: "2026-12-07")!, records: [], plannedKilometers: 54))
-        #expect(WorkoutListModel.weekSummary(future) == "0,0 de 54,0 km")
-        #expect(future.plannedProgress == 0)
-
-        #expect(WorkoutListModel.week(start: Day(iso: "2026-12-07")!, records: [], plannedKilometers: nil) == nil)
     }
 }

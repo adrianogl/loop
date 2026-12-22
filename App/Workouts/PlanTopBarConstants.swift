@@ -4,7 +4,6 @@ enum PlanTopBarConstants {
     static let modes: [DSSegmentOption<WorkoutsScreen>] = [
         DSSegmentOption(value: .week, title: "Semana"),
         DSSegmentOption(value: .month, title: "Mês"),
-        DSSegmentOption(value: .done, title: "Feitos"),
     ]
     static let menuSymbol = "ellipsis"
     static let menuLabel = "Mais opções do plano"

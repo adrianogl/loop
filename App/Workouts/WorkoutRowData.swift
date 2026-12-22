@@ -22,6 +22,7 @@ struct WorkoutRowData: Identifiable, Hashable {
     var recordPill: String?
     var goalPill: String?
     var movingSeconds: Double?
+    var averageHeartRate: Double?
 
     var id: Int64 { activityId }
 }
@@ -31,13 +32,7 @@ struct WorkoutWeek: Identifiable, Hashable {
     let kilometers: Double
     let rows: [WorkoutRowData]
     var runCount: Int
-    var plannedKilometers: Double?
     var strengthCount = 0
-
-    var plannedProgress: Double? {
-        guard let plannedKilometers, plannedKilometers > 0 else { return nil }
-        return min(kilometers / plannedKilometers, 1)
-    }
 
     var id: Day { start }
 }
@@ -75,17 +70,4 @@ enum WorkoutPlannedItem: Identifiable {
 struct PlannedVisibility: Equatable {
     let visible: [PlannedWorkout]
     let fromPlanIds: Set<Int64>
-}
-
-enum WorkoutKindFilter: String, CaseIterable, Identifiable {
-    case all, run, strength
-
-    var id: String { rawValue }
-}
-
-struct WorkoutPlannedWeek: Identifiable {
-    let start: Day
-    let items: [WorkoutPlannedItem]
-
-    var id: String { start.iso }
 }

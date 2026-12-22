@@ -20,7 +20,7 @@ enum WorkoutListModel {
             }
     }
 
-    static func weeks(records: [ActivityRecord], goals: [GoalSnapshot] = [], plannedKilometers: [Day: Double] = [:], races: RaceIndex = RaceIndex()) -> [WorkoutWeek] {
+    static func weeks(records: [ActivityRecord], goals: [GoalSnapshot] = [], races: RaceIndex = RaceIndex()) -> [WorkoutWeek] {
         var order: [Day] = []
         var grouped: [Day: [WorkoutRowData]] = [:]
         for row in rows(records: records, goals: goals, races: races) {
@@ -35,47 +35,9 @@ enum WorkoutListModel {
                 kilometers: runs.reduce(0) { $0 + ($1.kilometers ?? 0) },
                 rows: rows,
                 runCount: runs.count,
-                plannedKilometers: plannedKilometers[start],
                 strengthCount: rows.count - runs.count
             )
         }
-    }
-
-    static func week(start: Day, records: [ActivityRecord], plannedKilometers: Double?) -> WorkoutWeek? {
-        let planned = plannedKilometers.map { [start: $0] } ?? [:]
-        if let week = weeks(records: records, plannedKilometers: planned).first(where: { $0.start == start }) { return week }
-        guard let plannedKilometers, plannedKilometers > 0 else { return nil }
-        return WorkoutWeek(start: start, kilometers: 0, rows: [], runCount: 0, plannedKilometers: plannedKilometers)
-    }
-
-    static func filtered(_ weeks: [WorkoutWeek], by filter: WorkoutKindFilter) -> [WorkoutWeek] {
-        guard filter != .all else { return weeks }
-        return weeks.compactMap { week in
-            let rows = week.rows.filter { matches($0, filter: filter) }
-            guard !rows.isEmpty else { return nil }
-            return WorkoutWeek(start: week.start, kilometers: week.kilometers, rows: rows, runCount: week.runCount, plannedKilometers: week.plannedKilometers, strengthCount: week.strengthCount)
-        }
-    }
-
-    static func matches(_ row: WorkoutRowData, filter: WorkoutKindFilter) -> Bool {
-        switch filter {
-        case .all: true
-        case .run: !row.isStrength
-        case .strength: row.isStrength
-        }
-    }
-
-    static func plannedKilometers(planned: [PlannedWorkout], cached: [String: Double], plan: [Day: Double] = [:]) -> [Day: Double] {
-        var weeks: [Day: Double] = [:]
-        for workout in planned {
-            guard let start = Day(iso: workout.day)?.weekStart, let meters = workout.estimatedMeters, meters > 0 else { continue }
-            weeks[start, default: 0] += meters / WorkoutConstants.metersPerKilometer
-        }
-        for (iso, km) in cached where km > 0 {
-            if let start = Day(iso: iso) { weeks[start] = km }
-        }
-        weeks.merge(plan.filter { $0.value > 0 }) { _, trainer in trainer }
-        return weeks
     }
 
     static func visiblePlanned(planned: [PlannedWorkout], rows: [WorkoutRowData], from today: String = "") -> PlannedVisibility {
@@ -95,10 +57,9 @@ enum WorkoutListModel {
         return PlannedVisibility(visible: visible.sorted { $0.day > $1.day }, fromPlanIds: fromPlan)
     }
 
-    static func plannedItems(runs: [PlannedWorkout], strength: [StrengthWorkout], doneStrengthDays: Set<String>, filter: WorkoutKindFilter) -> [WorkoutPlannedItem] {
-        let runItems = filter == .strength ? [] : runs.map(WorkoutPlannedItem.run)
-        let strengthItems = filter == .run ? [] : strength.filter { !doneStrengthDays.contains($0.day) }.map(WorkoutPlannedItem.strength)
-        return (runItems + strengthItems).sorted { $0.day == $1.day ? $0.id < $1.id : $0.day > $1.day }
+    static func plannedItems(runs: [PlannedWorkout], strength: [StrengthWorkout], doneStrengthDays: Set<String>) -> [WorkoutPlannedItem] {
+        let strengthItems = strength.filter { !doneStrengthDays.contains($0.day) }.map(WorkoutPlannedItem.strength)
+        return (runs.map(WorkoutPlannedItem.run) + strengthItems).sorted { $0.day == $1.day ? $0.id < $1.id : $0.day > $1.day }
     }
 
     static func plannedEnd(today: Day, mfitEnd: String?, planEnd: Day?) -> Day {
@@ -106,43 +67,6 @@ enum WorkoutListModel {
         let maximum = today.adding(days: WorkoutConstants.plannedMaxDays)
         let latest = ([minimum, planEnd, mfitEnd.flatMap(Day.init(iso:))].compactMap { $0 }).max() ?? minimum
         return min(latest, maximum)
-    }
-
-    static func plannedGroups(_ items: [WorkoutPlannedItem]) -> [WorkoutPlannedWeek] {
-        Dictionary(grouping: items) { Day(iso: $0.day)?.weekStart ?? Day(year: 1970, month: 1, day: 1) }
-            .map { WorkoutPlannedWeek(start: $0.key, items: $0.value.sorted { $0.day == $1.day ? $0.id < $1.id : $0.day > $1.day }) }
-            .sorted { $0.start > $1.start }
-    }
-
-    static func weekLabel(_ start: Day) -> String {
-        let end = start.adding(days: 6)
-        let formatter = DateFormatter()
-        formatter.locale = WorkoutConstants.locale
-        formatter.dateFormat = start.month == end.month ? WorkoutConstants.weekDayFormat : WorkoutConstants.weekMonthFormat
-        let first = formatter.string(from: start.chartDate)
-        formatter.dateFormat = WorkoutConstants.weekMonthFormat
-        let last = formatter.string(from: end.chartDate)
-        return String(format: WorkoutConstants.weekRangeFormat, first, last).replacingOccurrences(of: ".", with: "")
-    }
-
-    static func weekSummary(_ week: WorkoutWeek) -> String {
-        guard week.runCount > 0 || week.plannedProgress != nil else { return String(format: WorkoutConstants.weekStrengthOnlyFormat, week.strengthCount) }
-        let runs = runSummary(week)
-        return week.strengthCount > 0 ? String(format: WorkoutConstants.weekStrengthFormat, runs, week.strengthCount) : runs
-    }
-
-    private static func runSummary(_ week: WorkoutWeek) -> String {
-        let km = TodayText.decimal(week.kilometers, fractionDigits: 1)
-        if week.plannedProgress != nil, let planned = week.plannedKilometers {
-            let plannedText = TodayText.decimal(planned, fractionDigits: 1)
-            if week.runCount == 0 { return String(format: WorkoutConstants.weekPlannedOnlyFormat, km, plannedText) }
-            return week.runCount == 1
-                ? String(format: WorkoutConstants.weekPlannedSingular, km, plannedText)
-                : String(format: WorkoutConstants.weekPlannedFormat, km, plannedText, week.runCount)
-        }
-        return week.runCount == 1
-            ? String(format: WorkoutConstants.weekSummarySingular, km)
-            : String(format: WorkoutConstants.weekSummaryFormat, km, week.runCount)
     }
 
     static func row(_ record: ActivityRecord, races: RaceIndex = RaceIndex()) -> WorkoutRowData {
@@ -167,7 +91,8 @@ enum WorkoutListModel {
             isStrength: ActivityTypeKey.isStrength(record.typeKey),
             scorePending: isRun && ScoreReadiness.pending(record) != nil,
             isFreeRun: isFreeRun,
-            movingSeconds: duration
+            movingSeconds: duration,
+            averageHeartRate: isRun ? record.averageHR.flatMap { $0 > 0 ? $0 : nil } : nil
         )
     }
 

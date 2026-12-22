@@ -4,33 +4,16 @@ enum WorkoutConstants {
     static let stravaTag = "Strava"
     static let listWidth: Double = 360
     static let splitMinWidth: CGFloat = 1000
-    static let weekRangeFormat = "%@–%@"
-    static let weekDayFormat = "d"
-    static let weekMonthFormat = "d MMM"
-    static let weekSummaryFormat = "%@ km · %d corridas"
-    static let weekSummarySingular = "%@ km · 1 corrida"
-    static let weekPlannedFormat = "%@ de %@ km · %d corridas"
-    static let weekPlannedOnlyFormat = "%@ de %@ km"
-    static let weekPlannedSingular = "%@ de %@ km · 1 corrida"
-    static let weekStrengthFormat = "%@ · %d de força"
-    static let weekStrengthOnlyFormat = "%d de força"
-    static let filterTitles: [WorkoutKindFilter: String] = [
-        .all: "Todos",
-        .run: "Corrida",
-        .strength: "Força",
-    ]
     static let emptyList = "Nenhum treino ainda"
     static let listTitle = "Treinos"
     static let selectWorkout = "Escolha um treino na lista."
     static let plannedTitle = "Planejados"
     static let fromPlan = "do plano"
     static let metricsSeparator = " · "
-    static let listTopAnchor = "workoutListTopAnchor"
     static let plannedToday = "hoje"
     static let plannedTag = "planejado"
     static let plannedBadge = "Planejado"
     static let strengthTag = "força"
-    static let programSource = " · professor no MFIT"
     static let strengthSetsFormat = "%d séries"
     static let newBadge = "novo"
     static let plannedKind = "Treino planejado"
@@ -44,6 +27,8 @@ enum WorkoutConstants {
     static let locale = Locale(identifier: "pt_BR")
     static let metersPerKilometer = 1_000.0
     static let paceUnit = "/km"
+    static let heartRateFormat = "%d bpm"
+    static let strengthTitle = "Força"
     static let distanceUnit = "km"
     static let scoreKeySeparator = "|"
     static let scoreKeyIdSeparator = ","

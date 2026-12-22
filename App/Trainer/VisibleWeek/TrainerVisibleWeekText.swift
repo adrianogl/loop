@@ -28,10 +28,6 @@ enum TrainerVisibleWeekText {
         TrainerPlanPageText.capitalized(notice.release)
     }
 
-    static func calendar(_ notice: TrainerNextWeekNotice) -> String {
-        String(format: C.calendarFormat, notice.index, notice.release)
-    }
-
     static func title(_ week: TrainerClosedWeek) -> String {
         week.index.map { String(format: C.closedFormat, $0) } ?? C.closedFallback
     }

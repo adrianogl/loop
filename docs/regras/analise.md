@@ -283,7 +283,7 @@ Corrida sem treino planejado compara só com corridas também sem treino planeja
 
 ### Corrida livre
 
-Corrida livre é a corrida sem treino prescrito (sem nome de treino e sem passos na prescrição do FIT) que não é prova (`RaceIndex.category(of:)`, em `Insights/RunCategory.swift`). Ela não tem nota de 0 a 100: o app não calcula a nota e, onde a nota apareceria (lista de Feitos, Hoje › último treino), mostra o chip neutro "livre". Nota guardada antes dessa regra continua no banco, mas não aparece nem entra em conta nenhuma.
+Corrida livre é a corrida sem treino prescrito (sem nome de treino e sem passos na prescrição do FIT) que não é prova (`RaceIndex.category(of:)`, em `Insights/RunCategory.swift`). Ela não tem nota de 0 a 100: o app não calcula a nota e, onde a nota apareceria (lista de treinos do Mês, Hoje › último treino), mostra o chip neutro "livre". Nota guardada antes dessa regra continua no banco, mas não aparece nem entra em conta nenhuma.
 
 | Regra | Valor | Onde |
 | --- | --- | --- |
@@ -337,7 +337,7 @@ Corrida sem FC (Strava sem relógio, sensor que falhou) fica só com a prevista:
 
 - Dia Planejado: bloco no card do treino com "Intensidade" (pílula), "Carga N/10" com a barra de 10 segmentos na cor do texto, o que define a intensidade ("Quase tudo em Z2, mas são 1h40: o treino mais longo da semana." ou "27 min em Z4 ou acima, 56% do tempo.") e a carga dos treinos do plano mais próximos abaixo e acima ("Uma rodagem de 10 km tem carga 3; um limiar de 11 km, 7.").
 - Dia Feito: seção "Dificuldade" com "Intensidade · previsto X" e a pílula da feita, "Carga N/10 · prevista M", as barras Prevista (35% de opacidade) e Feita, e o motivo. Aparece quando a corrida está casada com um treino do plano, a mesma condição da seção Prescrição.
-- Quadro da semana: barra de 10 segmentos embaixo do nome do treino. Treino a fazer mostra a carga prevista; treino feito mostra "prevista N" e "feita M". Corrida sem FC mostra só a prevista; dia perdido, folga e corrida fora do plano ficam sem barra. O rodapé traz "Carga da semana N/10 · previsto M".
+- Quadro da semana: barra de 10 segmentos embaixo do nome do treino. Treino a fazer mostra a carga prevista; treino feito mostra "prevista N" e "feita M". Corrida sem FC mostra só a prevista; dia perdido, folga e corrida fora do plano ficam sem barra. O valor vai ao lado da barra ("carga 7/10"). Acima do quadro, o bloco "Carga da semana" traz a carga N/10, os km feitos e planejados, a barra da semana, "prevista M" e um traço verde na média das últimas 8 semanas. A média só aparece com 4 semanas ou mais de dado e não aparece em semana passada.
 
 Cores: leve usa a Z2; moderado e forte são exceções da sequência áurea (ver `docs/design/cores.md`).
 
@@ -414,7 +414,7 @@ Arquivos: `Insights/Strength*.swift`. Testes: `InsightsTests/StrengthTests.swift
 
 ## Km planejado da semana
 
-Arquivos: `App/Workouts/WorkoutListModel.swift` (`plannedKilometers`, Treinos › Feitos), `App/Today/TodayModel.swift` (`plannedWeeks`, card Semana do Hoje, gráfico de volume e e-mail da semana) e `App/Watch/WatchFaceBuilder.swift` (`weekPlannedKm`, km da semana no mostrador, que reaproveita `plannedWeeks`). Testes: `AppTests/WorkoutListModelTests.swift`, `AppTests/WeeklyPublishTests.swift` e `AppTests/WatchFaceBuilderTests.swift`.
+Arquivos: `App/Today/TodayModel.swift` (`plannedWeeks`, card Semana do Hoje, gráfico de volume e e-mail da semana) e `App/Watch/WatchFaceBuilder.swift` (`weekPlannedKm`, km da semana no mostrador, que reaproveita `plannedWeeks`). Testes: `AppTests/WeeklyPublishTests.swift` e `AppTests/WatchFaceBuilderTests.swift`.
 
 O "X de Y km" da semana usa, nesta ordem: o total do plano do treinador para a semana (`sentPlanKilometers`, plano ativo com envio da corrida pelo treinador); o planejado guardado quando a semana fechou ou entrou no histórico (`plannedWeeklyKmFromSteps`); e, sem os dois, a soma dos treinos de corrida da semana no calendário do Garmin. O calendário só cobre a semana que ainda não tem valor guardado, porque o Garmin apaga treino já feito e a soma do que sobrou deixaria o planejado menor que o da semana.
 

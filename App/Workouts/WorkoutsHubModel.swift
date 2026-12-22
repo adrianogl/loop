@@ -5,9 +5,8 @@ enum WorkoutsHubModel {
         if hasTrainerRoute { return .week }
         switch WorkoutListMode(rawValue: modeRaw) {
         case .calendar: return .month
-        case .done: return .done
         case .week: return .week
-        case nil: return hasPlan ? .week : .done
+        case nil: return hasPlan ? .week : .month
         }
     }
 
@@ -15,7 +14,6 @@ enum WorkoutsHubModel {
         switch screen {
         case .week: .week
         case .month: .calendar
-        case .done: .done
         }
     }
 }

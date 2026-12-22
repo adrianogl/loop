@@ -55,7 +55,7 @@ import LoopCore
                 HStack(spacing: DSSpacing.s2) {
                     ForEach(Self.week.days, id: \.day) { DSIntensityTick(intensity: $0.intensity) }
                 }
-                Text(TrainerWeekBoardText.load(Self.week)).font(.footnote).foregroundStyle(BrandColors.dim)
+                TrainerWeekLoadBlock(data: TrainerWeekLoadText.block(difficulty: Self.week, doneKilometers: 11.3, plannedKilometers: 72.6, showsAverage: true))
             }, scheme: scheme)
         }
     }

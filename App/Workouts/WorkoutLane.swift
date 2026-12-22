@@ -16,6 +16,7 @@ struct WorkoutLane: View {
             VStack(alignment: .leading, spacing: C.lineSpacing) {
                 HStack(spacing: C.chipSpacing) {
                     Text(WorkoutLaneText.title(row)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text).lineLimit(1)
+                    WorkoutKindMark(isStrength: row.isStrength)
                     chips
                 }
                 if let metrics = WorkoutLaneText.metrics(row) {

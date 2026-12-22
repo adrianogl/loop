@@ -50,7 +50,7 @@ import LoopCore
         var plan = TrainerStoreTests.plan()
         plan.target = TrainerTarget(kind: .paceDistance, name: "", distanceMeters: 21_000, goalPace: 240)
         plan.paces.threshold = 250
-        try Self.write(NavigationStack { TrainerGoalLane(plan: plan) }, name: "treinos-objetivo")
+        try Self.write(NavigationStack { TrainerGoalCard(plan: plan, weeksToTarget: 11) }, name: "treinos-objetivo")
     }
 
     @Test func phaseProgressFillsReachedWeeks() {

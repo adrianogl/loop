@@ -17,7 +17,7 @@ struct WorkoutsHubView: View {
             }
             .rootCornersClearance(!trainerPath.isEmpty)
         } else {
-            WorkoutListView(showsCalendar: screen == .month, header: AnyView(bar))
+            WorkoutMonthView(header: AnyView(bar))
         }
     }
 
