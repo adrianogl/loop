@@ -1,11 +1,25 @@
 {
-  "versao": "1.135.0",
-  "build": 210,
-  "versao_app": "1.135.0",
+  "versao": "1.135.1",
+  "build": 211,
+  "versao_app": "1.135.1",
   "notas": [
-    "Refaz a evolução com gráficos e período único"
+    "Deixa o seletor de volume verde e a z5 lisa na evolução"
   ],
   "historico": [
+    {
+      "versao": "1.135.1",
+      "notas": [
+        "Deixa o seletor de volume verde e a z5 lisa na evolução"
+      ],
+      "novidades": [
+        {
+          "titulo": "Ajustes na Evolução",
+          "detalhe": "O seletor Semana e Mês do volume fica verde, como os outros do app, e a barra da Z5 fica lisa no Tempo por zona.",
+          "onde": "evolucao"
+        }
+      ],
+      "data": "2026-12-22"
+    },
     {
       "versao": "1.135.0",
       "notas": [
@@ -131,32 +145,12 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.127.0",
-      "notas": [
-        "Tira o filtro de período de trás da foto no iPad",
-        "Mostra a logo no topo das cinco abas"
-      ],
-      "novidades": [
-        {
-          "titulo": "Filtro da Evolução no iPad",
-          "detalhe": "Com a barra lateral aberta, o filtro de período ficava atrás do sino e da foto. Agora ele fica na linha do título.",
-          "onde": "evolucao"
-        },
-        {
-          "titulo": "Logo em todas as abas",
-          "detalhe": "A logo do loop fica no mesmo lugar em Hoje, Plano, Evolução, Provas e Você, no iPhone e no iPad.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Evolução em gráficos",
-      "detalhe": "Previsão por distância, calendário de corrida e força, volume contra a sua média e tempo por zona antes e agora. O período do topo vale para a página inteira.",
+      "titulo": "Ajustes na Evolução",
+      "detalhe": "O seletor Semana e Mês do volume fica verde, como os outros do app, e a barra da Z5 fica lisa no Tempo por zona.",
       "onde": "evolucao"
     }
   ],
