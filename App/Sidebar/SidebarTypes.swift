@@ -1,13 +1,5 @@
 import Foundation
 
-struct SidebarShortcut: Identifiable, Equatable {
-    let title: String
-    let systemImage: String
-    let url: String
-
-    var id: String { url }
-}
-
 struct SidebarWeekSummary: Equatable {
     let doneMeters: Double
     let plannedMeters: Double

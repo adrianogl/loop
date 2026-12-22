@@ -3,7 +3,6 @@ import SwiftUI
 struct SidebarPanel: View {
     @Binding var section: AppSection
     let close: () -> Void
-    let open: (String) -> Void
     @Environment(AppModel.self) private var model
 
     private typealias C = SidebarConstants
@@ -15,21 +14,9 @@ struct SidebarPanel: View {
                 VStack(alignment: .leading, spacing: C.groupSpacing) {
                     VStack(spacing: C.rowSpacing) {
                         ForEach(C.sections) { item in
-                            SidebarRow(title: item.title, systemImage: item.systemImage, iconColor: BrandColors.accent,
+                            SidebarRow(title: SidebarConstants.title(item), systemImage: item.systemImage, iconColor: BrandColors.accent,
                                        badge: item == .today ? model.todayReadinessScore.map(String.init) : nil,
                                        selected: section == item) { section = item }
-                        }
-                    }
-                    VStack(alignment: .leading, spacing: C.rowSpacing) {
-                        Text(C.planTitle)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(BrandColors.dim)
-                            .padding(.horizontal, C.rowPadding)
-                            .padding(.bottom, C.sectionTitleBottom)
-                            .accessibilityAddTraits(.isHeader)
-                        ForEach(C.shortcuts) { shortcut in
-                            SidebarRow(title: shortcut.title, systemImage: shortcut.systemImage, iconColor: BrandColors.text,
-                                       badge: nil, selected: false) { open(shortcut.url) }
                         }
                     }
                     if let summary = SidebarWeekText.summary(model.trainer) {
