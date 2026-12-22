@@ -138,4 +138,16 @@ import WorkoutAnalysis
         #expect(summary.feedback.first == "Treino cumprido: o bloco de 10,4 km saiu no alvo, com média de 4:54/km.")
         #expect(summary.entries.map(\.title).contains("Primeiro bloco de 10,4 km com deriva cardíaca"))
     }
+
+    @Test func targetShowsOnceForEachSequenceOfEqualBlocks() {
+        func block(_ kind: BlockKind, _ target: StepTarget) -> WorkoutBlock {
+            let step = PrescribedStep(index: 0, intensity: kind == .recovery ? .recovery : .active, duration: .distance(meters: 1_000), target: target)
+            return WorkoutBlock(kind: kind, ordinal: 1, label: "Bloco", prescribed: step, laps: [], seconds: 240, distance: 1_000, avgSpeed: 4, avgHeartRate: nil, maxHeartRate: nil, dominantZone: nil, status: .inTarget)
+        }
+        let slow = StepTarget.speed(low: 1_000 / 258, high: 1_000 / 252)
+        let fast = StepTarget.speed(low: 1_000 / 253, high: 1_000 / 247)
+        let blocks = [block(.active, slow), block(.recovery, .open), block(.active, slow), block(.recovery, .open), block(.active, fast)]
+
+        #expect(blocks.indices.map { BlockNaming.targetLabel(Array(blocks.indices), index: $0, blocks: blocks) } == ["alvo 4:12–4:18", nil, nil, nil, "alvo 4:07–4:13"])
+    }
 }

@@ -14,7 +14,8 @@ public func kilometerSplits(of blocks: [WorkoutBlock], samples: [FITSample], zon
         guard let firstLap = block.laps.first else { continue }
         let end = blocks[(position + 1)...].lazy.compactMap { $0.laps.first?.startOffset }.first ?? .infinity
         let window = points.filter { $0.t >= firstLap.startOffset && $0.t <= end }
-        let rows = split(window, start: firstLap.startOffset, kind: block.kind, prescribed: block.prescribed, zones: zones)
+        let rows = hasKilometerLaps(block) ? lapRows(block, points: window, zones: zones)
+            : split(window, start: firstLap.startOffset, kind: block.kind, prescribed: block.prescribed, zones: zones)
         if !rows.isEmpty { result[position] = rows }
     }
     return result
@@ -22,6 +23,28 @@ public func kilometerSplits(of blocks: [WorkoutBlock], samples: [FITSample], zon
 
 private func opensInKilometers(_ block: WorkoutBlock) -> Bool {
     block.distance >= AnalysisConstants.splitBlockMinimumDistance || block.seconds >= AnalysisConstants.splitBlockMinimumSeconds
+}
+
+func hasKilometerLaps(_ block: WorkoutBlock) -> Bool {
+    let kilometer = AnalysisConstants.metersPerKilometer
+    let tolerance = AnalysisConstants.kilometerLapTolerance
+    guard block.laps.count > 1, let last = block.laps.last, last.distance < kilometer + tolerance else { return false }
+    return block.laps.allSatisfy { $0.timerSeconds > 0 } && block.laps.dropLast().allSatisfy { abs($0.distance - kilometer) < tolerance }
+}
+
+private func lapRows(_ block: WorkoutBlock, points: [TrackPoint], zones: HeartRateZones?) -> [WorkoutBlock] {
+    var elevation = ElevationCounter()
+    return block.laps.enumerated().compactMap { index, lap in
+        let end = index + 1 < block.laps.count ? block.laps[index + 1].startOffset : .infinity
+        let window = points.filter { $0.t >= lap.startOffset && $0.t < end }
+        elevation.restart()
+        window.forEach { elevation.add($0.altitude) }
+        guard lap.distance >= AnalysisConstants.minimumPartialSplit else { return nil }
+        return kilometer(
+            ordinal: index + 1, kind: block.kind, start: lap.startOffset, seconds: lap.timerSeconds, distance: lap.distance,
+            heartRates: window.compactMap(\.heartRate), average: lap.avgHeartRate, elevation: elevation, prescribed: block.prescribed, zones: zones
+        )
+    }
 }
 
 private func trackPoints(_ samples: [FITSample]) -> [TrackPoint] {
@@ -91,12 +114,13 @@ private func kilometer(
     seconds: Double,
     distance: Double,
     heartRates: [Int],
+    average lapAverage: Int? = nil,
     elevation: ElevationCounter,
     prescribed: PrescribedStep?,
     zones: HeartRateZones?
 ) -> WorkoutBlock {
     let speed = seconds > 0 ? distance / seconds : nil
-    let average = heartRates.isEmpty ? nil : Int((Double(heartRates.reduce(0, +)) / Double(heartRates.count)).rounded())
+    let average = lapAverage ?? (heartRates.isEmpty ? nil : Int((Double(heartRates.reduce(0, +)) / Double(heartRates.count)).rounded()))
     let maximum = heartRates.max()
     let lap = LapSummary(
         startOffset: start, timerSeconds: seconds, distance: distance, avgSpeed: speed, avgHeartRate: average, maxHeartRate: maximum,

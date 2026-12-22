@@ -37,4 +37,8 @@ import WorkoutAnalysis
     @Test func rendersStridesInTheWarmupOfTheIntervals() throws {
         try Self.render("vo2", run: .vo2WithStrides, workoutName: "VO2 9 km")
     }
+
+    @Test func rendersTheTargetOfEqualBlocks() throws {
+        try Self.render("limiar", run: .equalBlocks, workoutName: "Limiar 12 km")
+    }
 }

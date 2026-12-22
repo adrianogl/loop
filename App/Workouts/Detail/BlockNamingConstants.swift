@@ -34,6 +34,7 @@ enum BlockNamingConstants {
         ("regenerativ", "regenerativo", false),
         ("prova", "prova", true),
     ]
+    static let targetFormat = "alvo %@"
     static let lastPartialFormat = "Últimos %d m"
     static let partialRounding = 10.0
     static let minuteUnit = "min"

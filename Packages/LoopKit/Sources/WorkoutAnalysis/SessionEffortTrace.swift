@@ -63,8 +63,7 @@ func kilometerMarks(_ slices: [SessionEffortSlice], origin: Double) -> [SessionE
 func lapMarks(_ main: SessionEffortBlock, slices: [SessionEffortSlice], origin: Double) -> [SessionEffortMark]? {
     let laps = main.block.laps
     let kilometer = AnalysisConstants.metersPerKilometer
-    guard laps.count > 1, laps.dropLast().allSatisfy({ abs($0.distance - kilometer) < C.wholeKilometerTolerance }),
-          let last = laps.last, last.distance < kilometer + C.wholeKilometerTolerance else { return nil }
+    guard hasKilometerLaps(main.block) else { return nil }
     return laps.enumerated().compactMap { index, lap in
         let inside = clipped(slices, from: lap.startOffset, to: index + 1 < laps.count ? laps[index + 1].startOffset : main.end)
         guard lap.distance >= AnalysisConstants.minimumPartialSplit, lap.timerSeconds > 0, !inside.isEmpty else { return nil }
