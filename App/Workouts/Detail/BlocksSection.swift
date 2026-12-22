@@ -37,7 +37,7 @@ struct BlocksSection: View {
     private func blockRows(_ positions: [Int], noun: BlockName?) -> some View {
         ForEach(Array(positions.enumerated()), id: \.element) { index, position in
             if index > 0 { Divider().overlay(BrandColors.line) }
-            row(position: position, block: blocks[position], noun: noun)
+            row(position: position, block: blocks[position], noun: noun, target: showsTarget ? BlockNaming.targetLabel(positions, index: index, blocks: blocks) : nil)
             let rows = kilometers[position] ?? []
             ForEach(Array(rows.enumerated()), id: \.offset) { kmIndex, kilometer in
                 let rowBars = kilometerBars[position] ?? []
@@ -119,13 +119,13 @@ struct BlocksSection: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func row(position: Int, block: WorkoutBlock, noun: BlockName?) -> some View {
+    private func row(position: Int, block: WorkoutBlock, noun: BlockName?, target: String?) -> some View {
         let bar = bars.indices.contains(position) ? bars[position] : nil
-        let canExpand = blocks.count > 1 && (block.laps.count > 1 || (showsTarget && block.prescribed != nil))
+        let canExpand = blocks.count > 1 && block.laps.count > 1 && (kilometers[position] ?? []).isEmpty
         let isRecovery = block.kind == .recovery
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 8) {
-                line(block, bar: bar, indent: 0, noun: noun)
+                line(block, bar: bar, indent: 0, noun: noun, target: target)
                 if canExpand { CardDisclosure(expanded: expanded.contains(position)) }
             }
             if block.prescribed == nil, let wind = KilometerWindBuilder.wind(block) {
@@ -203,12 +203,12 @@ struct BlocksSection: View {
         .foregroundStyle(BrandColors.dim)
     }
 
-    private func line(_ block: WorkoutBlock, bar: BlockBar?, indent: CGFloat, noun: BlockName? = nil, title: String? = nil) -> some View {
+    private func line(_ block: WorkoutBlock, bar: BlockBar?, indent: CGFloat, noun: BlockName? = nil, title: String? = nil, target: String? = nil) -> some View {
         let isRecovery = indent == 0 && block.kind == .recovery
         let isStride = StridesSummaryBuilder.isStride(block)
         let status = StridesSummaryBuilder.status(block)
         return HStack(spacing: 8) {
-            label(block, indent: indent, noun: noun, title: title)
+            label(block, indent: indent, noun: noun, title: title, target: target)
                 .padding(.leading, indent)
                 .frame(width: WorkoutDetailConstants.labelColumnWidth, alignment: .leading)
             if isStride {
@@ -243,7 +243,7 @@ struct BlocksSection: View {
     }
 
     @ViewBuilder
-    private func label(_ block: WorkoutBlock, indent: CGFloat, noun: BlockName?, title: String?) -> some View {
+    private func label(_ block: WorkoutBlock, indent: CGFloat, noun: BlockName?, title: String?, target: String?) -> some View {
         if indent > 0 {
             Text(title ?? shortLabel(block.label))
                 .font(.caption)
@@ -257,8 +257,8 @@ struct BlocksSection: View {
                 Text(name.title)
                     .font(isRecovery ? .caption : .footnote)
                     .foregroundStyle(isRecovery ? BrandColors.dim : BrandColors.text.opacity(0.85))
-                if let detail = name.detail {
-                    Text(detail)
+                ForEach([name.detail, target].compactMap { $0 }, id: \.self) { text in
+                    Text(text)
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(BrandColors.dim)
                 }
@@ -270,11 +270,6 @@ struct BlocksSection: View {
 
     private func details(_ block: WorkoutBlock) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            if showsTarget, let step = block.prescribed {
-                Text("Prescrito: \(prescription(step))")
-                    .font(.caption)
-                    .foregroundStyle(BrandColors.dim)
-            }
             ForEach(Array(block.laps.enumerated()), id: \.offset) { index, lap in
                 HStack {
                     Text("\(index + 1)")
@@ -351,46 +346,7 @@ struct BlocksSection: View {
         }
     }
 
-    private func prescription(_ step: PrescribedStep) -> String {
-        let duration: String? = switch step.duration {
-        case let .distance(meters): distance(meters)
-        case let .time(seconds): WorkoutListModel.clockText(seconds)
-        case .open, .repeatSteps: nil
-        }
-        let target: String? = switch step.target {
-        case let .speed(low, high):
-            range(
-                low: WorkoutListModel.paceClock(metersPerSecond: high),
-                high: WorkoutListModel.paceClock(metersPerSecond: low)
-            ).map { "\($0) \(WorkoutConstants.paceUnit)" }
-        case let .heartRateBpm(low, high): range(low: bound(low), high: bound(high)).map { "\($0) bpm" }
-        case let .heartRatePercentMax(low, high): range(low: bound(low), high: bound(high)).map { "\($0)% da FC máx" }
-        case let .heartRateZone(number): "Z\(number)"
-        case .open: nil
-        }
-        return [duration, target].compactMap { $0 }.joined(separator: " · ").ifEmpty("livre")
-    }
-
-    private func bound(_ value: Int) -> String? {
-        value > 0 ? "\(value)" : nil
-    }
-
-    private func range(low: String?, high: String?) -> String? {
-        switch (low, high) {
-        case let (low?, high?): "\(low)–\(high)"
-        case let (low?, nil): "a partir de \(low)"
-        case let (nil, high?): "até \(high)"
-        case (nil, nil): nil
-        }
-    }
-
     private func distance(_ meters: Double) -> String {
         WorkoutFormat.blockDistance(meters)
-    }
-}
-
-private extension String {
-    func ifEmpty(_ fallback: String) -> String {
-        isEmpty ? fallback : self
     }
 }

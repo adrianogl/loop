@@ -55,6 +55,13 @@ enum BlockNaming {
         return lastPart(covered)
     }
 
+    static func targetLabel(_ positions: [Int], index: Int, blocks: [WorkoutBlock]) -> String? {
+        let block = blocks[positions[index]]
+        guard block.kind != .recovery, let target = block.prescribed?.target, let text = SessionEffortText.target(target) else { return nil }
+        let previous = positions[..<index].last { blocks[$0].kind != .recovery }
+        return previous.map { blocks[$0].prescribed?.target } == target ? nil : String(format: C.targetFormat, text)
+    }
+
     static func lastPart(_ meters: Double) -> String {
         String(format: C.lastPartialFormat, rounded(meters))
     }

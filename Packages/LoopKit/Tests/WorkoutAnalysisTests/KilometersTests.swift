@@ -220,3 +220,29 @@ private let zones = HeartRateZones(floors: [100, 120, 140, 160, 175], maxHeartRa
     }
     #expect(blocks.contains { $0.laps.isEmpty && $0.status == .notExecuted })
 }
+
+@Test func watchKilometerLapsGiveTheRows() throws {
+    let target = StepTarget.speed(low: 1_000 / 304, high: 1_000 / 290)
+    let prescription = WorkoutPrescription(steps: [PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: 3_400), target: target)])
+    let seconds = [293.2, 289.6, 299.1, 118.6]
+    let meters = [1_000.0, 1_000, 1_000, 400]
+    var laps: [LapSummary] = []
+    var samples = [FITSample(t: 0, heartRate: 140, distance: 0)]
+    var start = 0.0
+    var covered = 0.0
+    for (index, duration) in seconds.enumerated() {
+        laps.append(LapSummary(stepIndex: 0, intensity: .active, startOffset: start, timerSeconds: duration, distance: meters[index], avgSpeed: meters[index] / duration, avgHeartRate: 145 + index))
+        for step in stride(from: 5.0, to: duration, by: 5) {
+            samples.append(FITSample(t: start + step, heartRate: 140, distance: covered + meters[index] * step / duration))
+        }
+        start += duration
+        covered += meters[index]
+    }
+    let blocks = buildBlocks(WorkoutStructure(prescription: prescription, laps: laps), zones: zones)
+    let rows = try #require(kilometerSplits(of: blocks, samples: samples, zones: zones)[0])
+
+    #expect(rows.map(\.seconds) == seconds)
+    #expect(rows.map(\.distance) == meters)
+    #expect(rows.map(\.avgHeartRate) == [145, 146, 147, 148])
+    #expect(rows.allSatisfy { $0.status == .inTarget })
+}
