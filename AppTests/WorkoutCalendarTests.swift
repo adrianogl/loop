@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 import SwiftUI
 import Testing
 import LoopCore
@@ -34,6 +35,36 @@ import LoopCore
         #expect(days["2026-11-20"] == WorkoutCalendarDay(ran: true, strength: true, kilometers: 12))
         #expect(days["2026-11-19"] == WorkoutCalendarDay(ran: false, strength: true))
         #expect(days["2026-11-21"] == nil)
+    }
+
+    private func planned(_ day: String, _ kind: TrainerDayKind, status: TrainerDayStatus = .planned, strength: [TrainerStrengthLine] = []) -> WorkoutPlannedItem {
+        let workout = TrainerWorkout(day: Day(iso: day)!, kind: kind, title: "", totalMeters: 10_000, steps: [], rationale: "")
+        return .trainer(TrainerDayRow(
+            workout: workout, status: status, run: nil, isChanged: false, strength: strength, estimate: RunTimeRange(fastest: 2_880, slowest: 3_060)
+        ))
+    }
+
+    @Test func plannedDaysMarkOnlyWhatIsStillMissing() {
+        let line = TrainerStrengthLine(id: UUID(), name: "Superiores", isDone: false)
+        let days = WorkoutCalendarModel.days(
+            rows: [row(1, "2026-12-22", km: 12)],
+            planned: [planned("2026-12-22", .threshold, status: .today, strength: [line]), planned("2026-12-24", .easy), planned("2026-12-25", .off, strength: [line])]
+        )
+        #expect(days["2026-12-22"] == WorkoutCalendarDay(ran: true, kilometers: 12, plannedStrength: true))
+        #expect(days["2026-12-24"] == WorkoutCalendarDay(plannedRun: true))
+        #expect(days["2026-12-25"] == WorkoutCalendarDay(plannedStrength: true))
+        #expect(WorkoutCalendarModel.kilometers(WorkoutCalendarModel.grid(month: december), month: december, info: days) == 12)
+        #expect(WorkoutCalendarText.accessibility(Day(iso: "2026-12-24")!, info: days["2026-12-24"]!) == "Quinta-feira, 24 de dezembro, corrida planejada")
+    }
+
+    @Test func plannedLaneNamesTheRunAndTheStrength() {
+        let line = TrainerStrengthLine(id: UUID(), name: "Superiores", isDone: false)
+        let both = planned("2026-12-24", .easy, strength: [line])
+        #expect(WorkoutLaneText.plannedTitle(both) == "Rodagem + Superiores")
+        #expect(WorkoutLaneText.plannedDetail(both, fallback: nil) == "10 km · 48–51 min")
+        let strengthOnly = planned("2026-12-25", .off, strength: [line])
+        #expect(WorkoutLaneText.plannedTitle(strengthOnly) == "Superiores")
+        #expect(WorkoutLaneText.plannedDetail(strengthOnly, fallback: nil) == nil)
     }
 
     @Test func weekTotalsCountOnlyTheMonthAndAddUpToIt() {
@@ -133,7 +164,8 @@ import LoopCore
             data.movingSeconds = km * 300
             return data
         } + [2, 4, 7, 9, 11].map { row(Int64(100 + $0), december.adding(days: $0 - 1).iso, km: nil, strength: true) }
-        let days = WorkoutCalendarModel.days(rows: rows)
+        let upcoming = [planned("2026-12-22", .threshold, status: .today)] + ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"].map { planned($0, .easy) }
+        let days = WorkoutCalendarModel.days(rows: rows, planned: upcoming)
         let today = Day(iso: "2026-12-22")!
         let period = Day(iso: "2026-12-07")!...Day(iso: "2026-12-18")!
         for (scheme, suffix) in [(ColorScheme.dark, "escuro"), (.light, "claro")] {
@@ -141,6 +173,8 @@ import LoopCore
                 WorkoutMonthHeader(month: .constant(december), kilometers: 196.3, today: today)
                 WorkoutCalendarView(month: december, period: .constant(period), days: days, today: today)
                 WorkoutPeriodHeader(period: period, summary: WorkoutCalendarModel.summary(WorkoutCalendarModel.rows(rows, in: period))) {}
+                PlannedLane(item: upcoming[0], isToday: true)
+                PlannedLane(item: upcoming[1], isToday: false)
             }
             .padding(16)
             .frame(width: 390)

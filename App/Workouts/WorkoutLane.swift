@@ -92,7 +92,8 @@ struct PlannedLane: View {
             VStack(alignment: .leading, spacing: C.lineSpacing) {
                 HStack(spacing: C.chipSpacing) {
                     Text(WorkoutLaneText.plannedTitle(item)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text).lineLimit(1)
-                    DSChip(text: WorkoutLaneText.plannedChip(item))
+                    if item.hasRun { WorkoutKindMark(isStrength: false, isPlanned: true) }
+                    if item.hasStrength { WorkoutKindMark(isStrength: true, isPlanned: true) }
                 }
                 if let detail = WorkoutLaneText.plannedDetail(item, fallback: fallback) {
                     Text(detail).font(.caption).foregroundStyle(BrandColors.dim).monospacedDigit().lineLimit(1)

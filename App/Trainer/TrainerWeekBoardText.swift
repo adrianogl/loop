@@ -43,6 +43,14 @@ enum TrainerWeekBoardText {
         return isPending ? day.plannedScore.map(TrainerWeekLaneLoad.planned) : nil
     }
 
+    static func hidingLinesAroundToday(_ lanes: [TrainerWeekLaneData]) -> [TrainerWeekLaneData] {
+        lanes.indices.map { index in
+            var lane = lanes[index]
+            lane.hidesTopLine = index > 0 && lanes[index - 1].isToday
+            return lane
+        }
+    }
+
     static func extraLane(_ run: WorkoutRowData, today: Day) -> TrainerWeekLaneData {
         TrainerWeekLaneData(
             day: Day(iso: run.dayIso) ?? run.weekStart,

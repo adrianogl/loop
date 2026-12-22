@@ -86,6 +86,7 @@ struct DSLaneValue: View {
 struct DSLaneGroup<Content: View>: View {
     var title: String?
     var first = false
+    var hidesBottomLine = false
     @ViewBuilder var content: Content
 
     private typealias C = DSLaneConstants
@@ -98,7 +99,9 @@ struct DSLaneGroup<Content: View>: View {
                     .padding(.bottom, C.groupLabelBottom)
             }
             VStack(alignment: .leading, spacing: 0) { content }
-                .overlay(alignment: .bottom) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+                .overlay(alignment: .bottom) {
+                    if !hidesBottomLine { Rectangle().fill(BrandColors.line).frame(height: 1) }
+                }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

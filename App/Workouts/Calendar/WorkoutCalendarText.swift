@@ -32,7 +32,9 @@ enum WorkoutCalendarText {
     static func accessibility(_ day: Day, info: WorkoutCalendarDay) -> String {
         var parts = [WorkoutCalendarModel.dayTitle(day)]
         if info.ran { parts.append([C.runLabel, total(info.kilometers).map { $0 + C.kilometerSuffix }].compactMap { $0 }.joined(separator: " ")) }
+        if info.plannedRun { parts.append(C.plannedRunLabel) }
         if info.strength { parts.append(C.strengthLabel) }
+        if info.plannedStrength { parts.append(C.plannedStrengthLabel) }
         return parts.joined(separator: C.separator)
     }
 }

@@ -1,6 +1,7 @@
 import Foundation
 import Insights
 import Storage
+import SwiftData
 import SwiftUI
 import Testing
 import LoopCore
@@ -21,6 +22,7 @@ private final class VisibleWeekClock: @unchecked Sendable {
 
     private static func makeModel(clock: VisibleWeekClock) async throws -> TrainerModel {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let defaults = UserDefaults(suiteName: "visible-week-" + UUID().uuidString)!
         let model = TrainerModel(
             container: try TrainingSchema.container(inMemory: true),
@@ -179,6 +181,46 @@ private final class VisibleWeekClock: @unchecked Sendable {
 
         #expect(model.hasActivePlan)
         #expect(model.showsPlannedInMonth)
+    }
+
+    @Test func monthShowsOnlyTheReleasedWeekFromTodayOn() async throws {
+        let clock = VisibleWeekClock(Self.monday)
+        let model = try await Self.makeModel(clock: clock)
+        let next = Self.monday.adding(days: 7)
+        #expect(model.plannedMonthRows.isEmpty)
+        await model.load()
+        let runDays = { model.visibleWorkouts.filter { $0.kind != .off && $0.day >= clock.day }.map(\.day).sorted() }
+        #expect(!model.plannedMonthRows.isEmpty)
+        #expect(model.plannedMonthRows.map(\.workout.day) == runDays())
+
+        clock.day = Self.monday.adding(days: 3)
+        #expect(model.plannedMonthRows.allSatisfy { $0.workout.day >= clock.day && $0.workout.day < next })
+
+        Self.publish(next, model)
+        #expect(model.plannedMonthRows.contains { $0.workout.day >= next })
+        #expect(model.plannedMonthRows.allSatisfy { $0.workout.day < next.adding(days: 7) })
+
+        clock.day = Self.monday.adding(days: 16 * 7 + 1)
+        #expect(model.plannedMonthRows.isEmpty)
+    }
+
+    @Test func monthDropsTheRunAlreadyDoneToday() async throws {
+        let clock = VisibleWeekClock(Self.monday)
+        let model = try await Self.makeModel(clock: clock)
+        await model.load()
+        let workout = try #require(model.visibleWorkouts.first { $0.kind != .off })
+        clock.day = workout.day
+        #expect(model.plannedMonthRows.contains { $0.workout.day == workout.day })
+
+        let context = ModelContext(model.container)
+        context.insert(ActivityRecord(
+            activityId: 1, typeKey: "running", name: "Corrida", start: TrainerWeekBoard.date(workout.day).addingTimeInterval(25_200),
+            distance: workout.totalMeters, duration: workout.totalMeters * 0.3, workoutName: nil
+        ))
+        try context.save()
+        await model.load()
+
+        #expect(!model.plannedMonthRows.contains { $0.workout.day == workout.day && $0.hasPendingRun })
     }
 
     @Test func todayDoesNotAnnounceAHiddenTomorrow() {
