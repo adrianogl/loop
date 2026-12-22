@@ -57,7 +57,7 @@ import WorkoutAnalysis
     private static func timeGoal(distanceKm: Double, seconds: Double) -> GoalSnapshot {
         GoalSnapshot(
             id: UUID(), kind: .time, distanceKm: distanceKm, targetSeconds: seconds, deadline: nil, paceSecondsPerKm: nil,
-            progress: .time(TimeGoalProgress(todaySeconds: nil, gapSeconds: nil, crossing: .noGoal, achievedOn: nil))
+            progress: .time(TimeGoalProgress(todaySeconds: nil, gapSeconds: nil, achievedOn: nil))
         )
     }
 

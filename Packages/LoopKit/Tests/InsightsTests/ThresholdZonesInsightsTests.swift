@@ -128,7 +128,7 @@ private func thresholdRun(id: Int64, daysAgo offset: Int, seconds: [Double], thr
         recent.samplesData = data
         let context = try makeContext([watchZones(), ThresholdHistoryRecord(sport: SyncConstants.fitThresholdSport, day: daysAgo(10).iso, heartRate: 160), recent])
 
-        let state = try overallState(context: context, today: fixtureToday)
+        let state = try overallState(context: context, today: fixtureToday, comparedWith: fixtureToday.adding(days: -90))
 
         let indicator = try #require(state.indicators.first { $0.kind == .zone2Pace })
         #expect(indicator.today != nil)

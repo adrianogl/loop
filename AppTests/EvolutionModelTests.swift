@@ -60,7 +60,7 @@ import LoopCore
         let oneYearStart = model.cardData[.restingHeartRate]?.chart.average.first?.date
 
         #expect(model.period == .oneYear)
-        #expect(model.isLoadingCards == false)
+        #expect(model.isLoadingPeriod == false)
         #expect(oneYearStart != nil && sixMonthsStart != nil)
         #expect((oneYearStart ?? .distantFuture) < (sixMonthsStart ?? .distantPast))
     }
@@ -140,5 +140,31 @@ import LoopCore
         #expect(columns.count == 26)
         #expect(columns.allSatisfy { $0.count == 7 })
         #expect(columns.flatMap { $0 }.contains { $0.kilometers > 0 })
+    }
+
+    @Test func openingPeriodFollowsThePlan() {
+        #expect(MetricPeriodOption.opening(planStart: Self.today.adding(days: -20)) == .plan)
+        #expect(MetricPeriodOption.opening(planStart: nil) == .sixMonths)
+    }
+
+    @Test func planPeriodRunsTheCalendarUntilTheRace() async throws {
+        let start = Self.today.adding(days: -20)
+        let model = EvolutionModel(container: try Self.store(), today: Self.today, period: .plan, planStart: start)
+        await model.load()
+
+        let cells = model.heatmapColumns.flatMap { $0 }
+        #expect(cells.first?.day == start.weekStart)
+        #expect(cells.filter(\.isRace).map(\.day) == [Self.today.adding(days: 34)])
+        #expect(model.heatmapWeeks == start.weekStart.days(until: Self.today.weekStart) / 7 + 1)
+        #expect(model.volume.weekly.bars.first?.start == start.weekStart)
+        #expect(model.overallPeriod == .plan)
+    }
+
+    @Test func choosingAPeriodKeepsItAcrossReloads() async throws {
+        let model = EvolutionModel(container: try Self.store(), today: Self.today)
+        #expect(!model.hasChosenPeriod)
+        await model.select(period: .oneYear)
+        #expect(model.hasChosenPeriod)
+        #expect(model.heatmapColumns.flatMap { $0 }.allSatisfy { !$0.isRace })
     }
 }

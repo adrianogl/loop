@@ -71,9 +71,6 @@ struct MetricDetailView: View {
                 ForEach(model.statCells) { cell in
                     DSLane(title: cell.title, value: cell.value)
                 }
-                if let raceDay = model.raceDayText {
-                    DSLane(title: EvolutionConstants.detailRaceDay, value: raceDay)
-                }
                 if let lastYear = seriesSelection.lastYearLine(model.lastYearText, comparesGarmin: model.kind.comparesWithGarmin) {
                     DSLane(title: EvolutionConstants.detailLastYear, detail: lastYear)
                 }

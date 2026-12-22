@@ -128,24 +128,21 @@ import WorkoutAnalysis
         let today = today
         let raceDay = day
         let outlook = await Task.detached(priority: .userInitiated) {
-            raceOutlook(distance: distance, raceDay: raceDay, goalSeconds: goal, efforts: efforts, today: today)
+            raceOutlook(distance: distance, goalSeconds: goal, efforts: efforts, today: today)
         }.value
         guard !Task.isCancelled else { return }
-        let reference: (Double, AssessmentReference)? = outlook.raceDay.map { ($0.mid, .raceDayProjection) }
-            ?? outlook.today.map { ($0, .todayPrediction) }
-        guard let reference else {
+        guard let prediction = outlook.today else {
             assessment = EditorAssessment(
                 targetPaceText: RacesText.goalPaceText(goalSeconds: goal, distance: distance),
-                reference: .todayPrediction, referenceSeconds: 0, level: nil, sentence: C.noPredictionForGoal
+                referenceSeconds: 0, level: nil, sentence: C.noPredictionForGoal
             )
             return
         }
         assessment = EditorAssessment(
             targetPaceText: RacesText.goalPaceText(goalSeconds: goal, distance: distance),
-            reference: reference.1,
-            referenceSeconds: reference.0,
-            level: assessGoal(goalSeconds: goal, predictionSeconds: reference.0),
-            sentence: RacesText.assessmentSentence(goalSeconds: goal, referenceSeconds: reference.0, reference: reference.1) ?? C.noPredictionForGoal
+            referenceSeconds: prediction,
+            level: assessGoal(goalSeconds: goal, predictionSeconds: prediction),
+            sentence: RacesText.assessmentSentence(goalSeconds: goal, predictionSeconds: prediction) ?? C.noPredictionForGoal
         )
     }
 

@@ -1,4 +1,3 @@
-import Projections
 import LoopCore
 
 public enum MetricKind: String, CaseIterable, Sendable, Codable {
@@ -21,6 +20,11 @@ public enum MetricPeriod: String, CaseIterable, Sendable, Codable {
         guard self == .plan else { return days.map { today.adding(days: 1 - $0) } }
         guard let planStart else { return Self.sixMonths.windowStart(today: today, planStart: nil) }
         return min(planStart, today)
+    }
+
+    public func comparisonDay(today: Day, planStart: Day?, firstRun: Day?) -> Day {
+        if let start = windowStart(today: today, planStart: planStart) { return start }
+        return firstRun.map { min($0.adding(days: InsightsConstants.volumeWindowDays), today) } ?? today
     }
 }
 
@@ -45,8 +49,6 @@ public struct MetricSeries: Sendable {
     public var points: [(Day, Double)]
     public var movingAverage7: [(Day, Double)]
     public var normalBand: ClosedRange<Double>?
-    public var projection: [ProjectionPoint]
-    public var raceDayValue: Double?
     public var stats: MetricStats
     public var monthly: [(Day, Double)]
     public var lastYear: [(Day, Double)]
@@ -57,8 +59,6 @@ public struct MetricSeries: Sendable {
         points: [(Day, Double)],
         movingAverage7: [(Day, Double)],
         normalBand: ClosedRange<Double>?,
-        projection: [ProjectionPoint],
-        raceDayValue: Double?,
         stats: MetricStats,
         monthly: [(Day, Double)],
         lastYear: [(Day, Double)],
@@ -68,8 +68,6 @@ public struct MetricSeries: Sendable {
         self.points = points
         self.movingAverage7 = movingAverage7
         self.normalBand = normalBand
-        self.projection = projection
-        self.raceDayValue = raceDayValue
         self.stats = stats
         self.monthly = monthly
         self.lastYear = lastYear

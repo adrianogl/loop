@@ -210,23 +210,11 @@ import WorkoutAnalysis
         readinessSentence = sentence
     }
 
-    var predictionContent: RacePredictionContent {
-        RacePredictionContent(
-            race: summary.race,
-            today: today,
-            countdownDays: summary.raceCountdownDays,
-            priority: summary.racePriority?.rawValue,
-            historyDays: C.predictionHistoryDays
-        )
-    }
-
     var raceTitle: String { summary.race.label }
 
     var raceDay: Day? {
         summary.raceCountdownDays.map { today.adding(days: $0) }
     }
-
-    var goalSentence: String? { predictionContent.goalSentence }
 
     var readinessReason: String? {
         summary.readiness.flatMap(TemplateInsightNarrator.readinessReason)
@@ -361,7 +349,7 @@ import WorkoutAnalysis
 
     private var race: ReportRace? {
         guard let name = raceName, let days = summary.raceCountdownDays else { return nil }
-        return WeeklyReportBuilder.race(name: name, days: days, today: today, predictionSeconds: summary.race.raceDay?.mid ?? summary.race.today)
+        return WeeklyReportBuilder.race(name: name, days: days, today: today, predictionSeconds: summary.race.today)
     }
 
     nonisolated private static func reportRuns(context: ModelContext, start: Day) -> [ReportRun] {

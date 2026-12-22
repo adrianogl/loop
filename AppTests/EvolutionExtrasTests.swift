@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 import Testing
 import LoopCore
 import WorkoutAnalysis
@@ -9,12 +10,12 @@ import WorkoutAnalysis
 
     @Test func zoneWeeksSumSecondsPerWeekAndEasyShare() {
         let today = Day.today(now: F.base)
-        let first = F.run(id: 1, daysAgo: 0, meters: 8_000)
-        first.zoneSeconds = [600, 1_800, 300, 200, 100]
-        let second = F.run(id: 2, daysAgo: 70, meters: 8_000)
-        second.zoneSeconds = [1_000, 1_000, 0, 0, 0]
+        let runs = [
+            ZoneSeconds(day: today, seconds: [600, 1_800, 300, 200, 100]),
+            ZoneSeconds(day: today.adding(days: -70), seconds: [1_000, 1_000, 0, 0, 0]),
+        ]
 
-        let weeks = EvolutionExtras.zoneWeeks([first, second], today: today)
+        let weeks = EvolutionExtras.zoneWeeks(runs, today: today)
 
         #expect(weeks.count == EvolutionExtrasConstants.zoneWeeks)
         #expect(weeks.last?.seconds == [600, 1_800, 300, 200, 100])

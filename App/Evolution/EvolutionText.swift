@@ -67,11 +67,12 @@ enum EvolutionText {
         return String(format: gap > 0 ? C.aboveGoalFormat : C.belowGoalFormat, amount)
     }
 
-    static func verdictTitle(_ verdict: OverallVerdict) -> String {
-        switch verdict {
-        case .better: C.verdictBetter
-        case .stable: C.verdictStable
-        case .worse: C.verdictWorse
+    static func verdictTitle(_ facts: OverallFacts, period: MetricPeriod) -> String {
+        guard facts.total > 0 else { return C.verdictUnknown }
+        switch facts.verdict {
+        case .better: return String(format: C.verdictBetterFormat, C.verdictReferences[period] ?? "")
+        case .stable: return String(format: C.verdictStableFormat, C.verdictStableReferences[period] ?? "")
+        case .worse: return String(format: C.verdictWorseFormat, C.verdictReferences[period] ?? "")
         }
     }
 

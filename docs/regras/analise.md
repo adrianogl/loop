@@ -211,6 +211,15 @@ Arquivos: `WorkoutAnalysis/AssessmentConditions.swift`.
 
 A versão 4 do processamento do FIT passou a guardar a cadência, o contato com o solo e a posição de cada bloco de 5 s. Só as corridas dos últimos 120 dias são processadas de novo (`SyncConstants.reprocessWindowDays`).
 
+### Tempo por zona no período
+
+Arquivos: `Insights/ZoneShift.swift`, `App/Evolution/Summary/EvolutionZonesView.swift`. Testes: `ZoneShiftTests`.
+
+- Mostra a parte do tempo de corrida em cada zona no período e no período anterior de mesmo tamanho. No Plano, a comparação é com os dias antes do plano.
+- As zonas são as calculadas pelo limiar (`thresholdZoneSeconds`), as mesmas do detalhe do treino. As do relógio mudam quando a FC de cada zona é alterada nele, e a comparação entre períodos mostraria essa troca. Sem FC de limiar calculada, todas as corridas usam as zonas do relógio (`runZoneSeconds`), sem misturar as duas fontes.
+- Sem histórico que cubra o período anterior inteiro, aparece só o período atual.
+- Mais tempo em Z1 e Z2 conta como melhora; mais tempo em Z3, Z4 e Z5, como piora. Diferença menor que 3 pontos percentuais entre os valores inteiros fica sem cor (`ZoneShiftConstants.minimumChange`).
+
 ### Previsão das provas
 
 Arquivos: `App/Races/Weather/`, `Reports/ReportBuilder.swift`. Testes: `AppTests/RunWeatherTests.swift`.
@@ -221,10 +230,12 @@ Arquivos: `App/Races/Weather/`, `Reports/ReportBuilder.swift`. Testes: `AppTests
 - **Fórmula de Riegel:** expoente 1,06 até a meia. De um esforço de até a meia para uma prova maior, sobe aos poucos até 1,08 na maratona, porque o 1,06 é otimista nessa distância (`raceEquivalent`, `marathonExponent`).
 - A Evolução mostra a previsão de 1 km, 3 km, 5 km, 10 km, meia maratona e maratona (`MetricKind.predictionKinds`), todas pela mesma fórmula. A de 1 km é a menos confiável, porque a fórmula extrapola mal para provas curtas.
 - Cada card de previsão compara com o RP da mesma distância (`EvolutionText.recordComparison`): mais rápido que o RP sai "★ 7 s abaixo do RP 3:38" em dourado, com a borda do card dourada; mais lento, "1 s acima do RP" em cinza; empate, "igual ao RP"; sem RP, "sem RP ainda".
-- Comparação com a Garmin (`GarminComparisonText`, `Insights/GarminPredictionComparison.swift`): só 5 km, 10 km, meia e maratona. A fonte é o Race Predictor da Garmin (`/metrics-service/metrics/racepredictions/daily`), um valor por dia, buscado a cada sync (dois anos na primeira vez, depois desde o último dia salvo menos 3). Diferença = Garmin − loop, em palavras: "17 s mais rápida que o loop", "mais lenta", "igual ao loop". No detalhe, a faixa do período usa a diferença dia a dia contra a média de 7 dias do loop, e o gráfico dessas quatro distâncias não mostra pontos diários nem projeção. A legenda desse gráfico são botões que ligam e desligam cada linha (loop, Garmin, loop há 1 ano, Garmin há 1 ano e provas). Ao abrir, só loop, Garmin e provas aparecem; a escolha fica salva e vale para as quatro distâncias, e a última linha ligada não pode ser desligada. Com a Garmin desligada, o card de cima esconde "Hoje: loop × Garmin" e a faixa do período, e a linha "Há 12 meses" só aparece com alguma linha de há 1 ano ligada, mostrando só as ligadas. O balão do toque também mostra só as linhas ligadas.
+- Comparação com a Garmin (`GarminComparisonText`, `Insights/GarminPredictionComparison.swift`): só 5 km, 10 km, meia e maratona. A fonte é o Race Predictor da Garmin (`/metrics-service/metrics/racepredictions/daily`), um valor por dia, buscado a cada sync (dois anos na primeira vez, depois desde o último dia salvo menos 3). Diferença = Garmin − loop, em palavras: "17 s mais rápida que o loop", "mais lenta", "igual ao loop". No detalhe, a faixa do período usa a diferença dia a dia contra a média de 7 dias do loop, e o gráfico dessas quatro distâncias não mostra pontos diários. A legenda desse gráfico são botões que ligam e desligam cada linha (loop, Garmin, loop há 1 ano, Garmin há 1 ano e provas). Ao abrir, só loop, Garmin e provas aparecem; a escolha fica salva e vale para as quatro distâncias, e a última linha ligada não pode ser desligada. Com a Garmin desligada, o card de cima esconde "Hoje: loop × Garmin" e a faixa do período, e a linha "Há 12 meses" só aparece com alguma linha de há 1 ano ligada, mostrando só as ligadas. O balão do toque também mostra só as linhas ligadas.
 - Prova com horário de largada e local (primeiro ponto do GPX ou a cidade, convertida em coordenada no aparelho) mostra o clima do dia nas horas da largada até a chegada prevista: graus, orvalho, horas e fonte, em cor neutra. O clima não muda a previsão nem o tempo-alvo.
 - Até 16 dias antes vale a previsão do tempo, guardada por 3 h. Antes disso, a média das mesmas horas e data nos últimos 5 anos, guardada por 24 h (`RaceWeatherConstants`).
 - A estratégia de ritmo por km usa sempre o tempo-alvo da prova.
+- O app não projeta a previsão até o dia da prova. Prova, meta, checklist, relógio e relatório da semana usam a previsão de hoje, e ela congela na véspera como tempo-alvo (`strategyTarget`, `freezeEveTargets`).
+- Na Evolução, a distância da prova-alvo vem primeiro e as outras em ordem crescente (`EvolutionDistances`). A linha vai do começo do período até hoje.
 
 ## Provas do Garmin
 
@@ -399,7 +410,9 @@ O texto do treinador é escrito pelo modelo do aparelho (Apple Intelligence) a p
 - Se o texto não passa na checagem, o app mostra o texto padrão montado dos fatos.
 - O texto aprovado vai pelo sync, cifrado, e os outros aparelhos usam o mesmo. Se dois aparelhos gerarem para os mesmos fatos, vale o mais recente (`GeneratedTextStore`, registro `narrative` no servidor).
 
-A frase do estado geral na Evolução › Resumo segue as mesmas regras de pessoa e número. O template (`TemplateInsightNarrator.overallSentence`) fala com "você": "Você melhorou em 4 de 6 indicadores.", "Você piorou em…" ou "Você se manteve estável no geral.". Quando algum indicador piorou, a frase cita até dois, com o número: "O pace na Z2 ficou 4 s/km mais lento." (`OverallFacts.worsenedNote`, montado em `EvolutionText.worsenedNote`). O texto do modelo que trouxer "atleta" ou "vocês" reprova e o app mostra o template.
+O estado geral na Evolução compara hoje com o começo do período escolhido no topo: o início do plano, 6 meses, 1 ano ou 2 anos atrás. Em Tudo, compara com 30 dias depois da primeira corrida, quando o volume mensal já tem um mês completo (`MetricPeriod.comparisonDay`). O título diz a resposta e a referência ("Melhor que no início do plano", "Estável em 6 meses"); sem nenhum indicador comparável, "Sem histórico para comparar".
+
+A frase embaixo do título segue as mesmas regras de pessoa e número. O template (`TemplateInsightNarrator.overallSentence`) fala com "você": "Você melhorou em 4 de 6 indicadores." ou "Você piorou em…". No estado estável não há frase de abertura, porque o título já responde, e o app usa sempre o template. Quando algum indicador piorou, a frase cita até dois, com o número: "O pace na Z2 ficou 4 s/km mais lento." (`OverallFacts.worsenedNote`, montado em `EvolutionText.worsenedNote`). O texto do modelo que trouxer "atleta" ou "vocês" reprova e o app mostra o template.
 
 ## Força
 
@@ -471,7 +484,7 @@ Histórico das últimas 5 semanas em barras. **Acima do esperado** (▲ em `read
 
 ### Conquistas
 
-Sub-aba Conquistas na Evolução, com os selos do bloco (plano ativo ou o último plano). O bloco é identificado pela segunda-feira da primeira semana do plano: Ajustar plano, edição e semana leve refazem só as semanas de hoje em diante e mantêm as anteriores, então a chave só muda com plano novo. Cada selo ganho tem data e abre o treino que o gerou; os não ganhos ficam cinza.
+Página Conquistas, aberta pela Evolução, com os selos do bloco (plano ativo ou o último plano). O bloco é identificado pela segunda-feira da primeira semana do plano: Ajustar plano, edição e semana leve refazem só as semanas de hoje em diante e mantêm as anteriores, então a chave só muda com plano novo. Cada selo ganho tem data e abre o treino que o gerou; os não ganhos ficam cinza.
 
 | Selo | Ganha quando | Constante |
 | --- | --- | --- |

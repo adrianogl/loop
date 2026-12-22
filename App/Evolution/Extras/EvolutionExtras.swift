@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 import Storage
 import LoopCore
 import WorkoutAnalysis
@@ -6,13 +7,13 @@ import WorkoutAnalysis
 enum EvolutionExtras {
     private typealias C = EvolutionExtrasConstants
 
-    static func zoneWeeks(_ runs: [ActivityRecord], today: Day) -> [ZoneWeek] {
+    static func zoneWeeks(_ runs: [ZoneSeconds], today: Day) -> [ZoneWeek] {
         let starts = (0..<C.zoneWeeks).reversed().map { today.weekStart.adding(days: -7 * $0) }
         var totals = Dictionary(uniqueKeysWithValues: starts.map { ($0, Array(repeating: 0.0, count: C.zoneCount)) })
         for run in runs {
-            let week = Day.today(now: run.start).weekStart
+            let week = run.day.weekStart
             guard totals[week] != nil else { continue }
-            for (index, seconds) in run.zoneSeconds.prefix(C.zoneCount).enumerated() { totals[week]?[index] += seconds }
+            for (index, seconds) in run.seconds.prefix(C.zoneCount).enumerated() { totals[week]?[index] += seconds }
         }
         return starts.map { ZoneWeek(start: $0, seconds: totals[$0] ?? []) }
     }

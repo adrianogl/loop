@@ -40,11 +40,6 @@ enum RaceDistanceOption: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-enum AssessmentReference: Equatable, Sendable {
-    case raceDayProjection
-    case todayPrediction
-}
-
 enum ChecklistKind: Equatable, Sendable, Codable {
     case vo2max
     case longRun
@@ -128,20 +123,18 @@ struct GoalSummary: Equatable, Sendable {
     let goalSeconds: Double
     let goalPaceText: String
     let todaySeconds: Double?
-    let raceDaySeconds: Double?
     let sentence: String?
 }
 
 struct EditorAssessment: Equatable, Sendable {
     let targetPaceText: String
-    let reference: AssessmentReference
     let referenceSeconds: Double
     let level: GoalAssessment?
     let sentence: String
 
     var comparedText: String? {
         guard referenceSeconds > 0 else { return nil }
-        return reference == .raceDayProjection ? RacesConstants.comparedRaceDay : RacesConstants.comparedToday
+        return RacesConstants.comparedToday
     }
 }
 
@@ -212,6 +205,5 @@ struct ResultOption: Identifiable, Equatable, Sendable {
 
 struct RaceOutlookFacts {
     let today: Double?
-    let raceDay: Double?
     let sentence: String?
 }

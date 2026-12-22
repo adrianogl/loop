@@ -60,14 +60,13 @@ enum RacesText {
         return String(format: delta > 0 ? C.aboveFormat : C.belowFormat, amount, target)
     }
 
-    static func assessmentSentence(goalSeconds: Double, referenceSeconds: Double, reference: AssessmentReference) -> String? {
-        guard let level = assessGoal(goalSeconds: goalSeconds, predictionSeconds: referenceSeconds),
+    static func assessmentSentence(goalSeconds: Double, predictionSeconds: Double) -> String? {
+        guard let level = assessGoal(goalSeconds: goalSeconds, predictionSeconds: predictionSeconds),
               let word = C.assessmentWords[level]
         else { return nil }
-        let gap = (referenceSeconds - goalSeconds) / referenceSeconds * 100
+        let gap = (predictionSeconds - goalSeconds) / predictionSeconds * 100
         let side = gap >= 0 ? C.below : C.above
-        let target = reference == .raceDayProjection ? C.referenceRaceDay : C.referenceToday
-        return String(format: C.assessmentFormat, word, TodayText.decimal(abs(gap), fractionDigits: 1), side, target)
+        return String(format: C.assessmentFormat, word, TodayText.decimal(abs(gap), fractionDigits: 1), side, C.referenceToday)
     }
 
     static func blockReading(block: [BlockWeek], today: Day, longestRun: Double?, longRunTarget: Double) -> String {

@@ -26,8 +26,12 @@ struct EvolutionOverview: Sendable, Codable {
     let race: RaceContext
     let markers: [RaceMarker]
     let zoneWeeks: [ZoneWeek]
+    let zoneShift: ZoneShift?
     let records: [PersonalRecord]
-    var strengthDays: Set<Day>?
+    let strengthDays: Set<Day>
+    let volume: EvolutionVolume
+    let racePoints: [ChartPoint]
+    let firstWeek: Day
 }
 
 struct MetricCardData: Sendable, Identifiable, Codable {
@@ -36,6 +40,7 @@ struct MetricCardData: Sendable, Identifiable, Codable {
     let chart: MetricChartData
     var monthly: [MonthlyMean] = []
     var garmin: Double? = nil
+    var points: [ChartPoint]? = nil
 
     var id: MetricKind { kind }
 }
@@ -100,7 +105,7 @@ struct MonthlyMean: Identifiable, Sendable, Codable {
 
 extension OverallFacts {
     static var empty: OverallFacts {
-        OverallFacts(verdict: .stable, improved: 0, worsened: 0, total: 0, goalGapSeconds: nil, raceDayGapSeconds: nil)
+        OverallFacts(verdict: .stable, improved: 0, worsened: 0, total: 0, goalGapSeconds: nil)
     }
 }
 
@@ -141,6 +146,10 @@ struct MetricPeriodOption {
     static func available(_ period: MetricPeriod, planStart: Day?) -> MetricPeriod {
         period == .plan && planStart == nil ? EvolutionConstants.defaultPeriod : period
     }
+
+    static func opening(planStart: Day?) -> MetricPeriod {
+        available(.plan, planStart: planStart)
+    }
 }
 
 enum MetricChartStyle {
@@ -154,6 +163,7 @@ struct HeatmapCell: Identifiable, Equatable {
     let level: Double
     let isFuture: Bool
     var isStrength = false
+    var isRace = false
 
     var id: Day { day }
 }

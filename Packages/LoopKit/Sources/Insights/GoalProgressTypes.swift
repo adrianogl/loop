@@ -6,13 +6,11 @@ import WorkoutAnalysis
 public struct TimeGoalProgress: Sendable, Equatable, Codable {
     public var todaySeconds: Double?
     public var gapSeconds: Double?
-    public var crossing: GoalCrossing
     public var achievedOn: Day?
 
-    public init(todaySeconds: Double?, gapSeconds: Double?, crossing: GoalCrossing, achievedOn: Day?) {
+    public init(todaySeconds: Double?, gapSeconds: Double?, achievedOn: Day?) {
         self.todaySeconds = todaySeconds
         self.gapSeconds = gapSeconds
-        self.crossing = crossing
         self.achievedOn = achievedOn
     }
 }

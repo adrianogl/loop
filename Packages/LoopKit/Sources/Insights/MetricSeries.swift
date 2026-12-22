@@ -1,6 +1,5 @@
 import Foundation
 import Metrics
-import Projections
 import Reports
 import Storage
 import SwiftData
@@ -18,17 +17,12 @@ public func metricSeries(
     let start = windowStart ?? values.first?.0 ?? today
     let points = values.filter { $0.0 >= start }
     let lastYear = shiftedOneYear(values, start: start, today: today)
-    let raceDay = try targetRace(in: context, today: today).flatMap { Day(iso: $0.day) }
-    let horizon = max(C.metricProjectionDays, raceDay.map { today.days(until: $0) } ?? 0)
-    let projected = project(points, today: today, horizonDays: horizon)
     let stats = metricStats(points)
     return MetricSeries(
         kind: kind,
         points: points,
         movingAverage7: movingAverage(points, days: C.movingAverageDays),
         normalBand: points.isEmpty ? nil : raw.normalBand,
-        projection: Array((projected?.points ?? []).prefix(C.metricProjectionDays)),
-        raceDayValue: raceDay.flatMap { day in projected?.points.first { $0.day == day }?.mid },
         stats: stats,
         monthly: monthlyMeans(points),
         lastYear: lastYear,

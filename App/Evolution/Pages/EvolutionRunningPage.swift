@@ -9,7 +9,7 @@ struct EvolutionRunningPage: View {
     private typealias C = EvolutionRunningConstants
     private typealias T = EvolutionRunningText
 
-    private var groups: [MetricGroup] { MetricGroup.available(in: model.cardData, loading: model.isLoadingCards) }
+    private var groups: [MetricGroup] { MetricGroup.available(in: model.cardData, loading: model.isLoadingPeriod) }
     private var group: MetricGroup? {
         MetricGroup.selected(selectedGroupTitle, in: groups).map { $0.available(in: model.cardData) ?? $0 }
     }
@@ -19,17 +19,16 @@ struct EvolutionRunningPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
                 chips
-                if model.cardData.isEmpty && model.isLoadingCards {
+                if model.cardData.isEmpty && model.isLoadingPeriod {
                     DSLoadingState(title: EvolutionConstants.loadingCards)
                 } else if let group {
                     VStack(alignment: .leading, spacing: 0) {
                         if isPredictions { predictions(group) } else { metrics(group) }
                     }
-                    .opacity(model.isLoadingCards ? 0.5 : 1)
+                    .opacity(model.isLoadingPeriod ? 0.5 : 1)
                 }
                 if !isPredictions {
                     ZoneWeeksCard(weeks: model.zoneWeeks).padding(.top, DSSpacing.s2)
-                    HeatmapCard(columns: model.heatmapColumns).padding(.top, DSSpacing.s2)
                 }
             }
             .padding(.horizontal, BrandConstants.screenPadding)

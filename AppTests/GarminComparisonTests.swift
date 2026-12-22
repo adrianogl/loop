@@ -1,7 +1,6 @@
 import Foundation
 import Insights
 import LoopCore
-import Projections
 import SwiftUI
 import Testing
 @testable import loop
@@ -39,33 +38,28 @@ import Testing
         #expect(GarminComparisonText.lastYear(loop: nil, garmin: nil) == nil)
     }
 
-    @Test func comparedPredictionsDropDailyPointsAndProjection() {
+    @Test func comparedPredictionsDropDailyPoints() {
         let today = Day(year: 2026, month: 11, day: 18)
         let points = (0..<10).map { (today.adding(days: -$0), 2_400.0 + Double($0)) }.reversed()
         let series = MetricSeries(
             kind: .prediction10k, points: Array(points), movingAverage7: Array(points), normalBand: nil,
-            projection: [ProjectionPoint(day: today.adding(days: 1), mid: 2_390, low: 2_380, high: 2_400)],
-            raceDayValue: 2_380, stats: MetricStats(current: 2_400, average: 2_404, minimum: 2_400, maximum: 2_409, change: -9),
+            stats: MetricStats(current: 2_400, average: 2_404, minimum: 2_400, maximum: 2_409, change: -9),
             monthly: [], lastYear: [(today, 2_590)], reading: ""
         )
         let garmin = GarminPredictionSeries(points: [(today.adding(days: -1), 2_390), (today, 2_382)], lastYear: [(today, 2_396)])
 
-        let chart = MetricChartData.make(series: series, garmin: garmin, markers: [], raceDay: today.adding(days: 30), today: today, compact: false)
+        let chart = MetricChartData.make(series: series, garmin: garmin, markers: [], today: today, compact: false)
 
         #expect(chart.daily.isEmpty)
-        #expect(chart.projection.isEmpty)
-        #expect(chart.projectionBand.isEmpty)
-        #expect(chart.raceDayPoint == nil)
         #expect(chart.comparesGarmin)
         #expect(chart.garmin.map(\.value) == [2_390, 2_382])
         let selection = chart.selection(at: today.chartDate.addingTimeInterval(3_600))
         #expect(selection == MetricChartSelection(date: today.chartDate, loop: 2_400, garmin: 2_382, loopLastYear: 2_590, garminLastYear: 2_396))
         let other = MetricChartData.make(series: MetricSeries(
-            kind: .prediction1k, points: series.points, movingAverage7: series.movingAverage7, normalBand: nil, projection: series.projection,
-            raceDayValue: nil, stats: series.stats, monthly: [], lastYear: [], reading: ""
-        ), markers: [], raceDay: nil, today: today, compact: false)
+            kind: .prediction1k, points: series.points, movingAverage7: series.movingAverage7, normalBand: nil,
+            stats: series.stats, monthly: [], lastYear: [], reading: ""
+        ), markers: [], today: today, compact: false)
         #expect(!other.comparesGarmin)
-        #expect(!other.projection.isEmpty)
         #expect(!other.daily.isEmpty)
     }
 
@@ -78,7 +72,7 @@ import Testing
         }
         let chart = MetricChartData(
             kind: .prediction10k, daily: [], average: points(2_560, 0.6, wave: 6), lastYear: points(2_660, 0.4, wave: 8),
-            projection: [], projectionBand: [], normalBand: nil, markers: [], raceDayPoint: nil, todayDate: today.chartDate,
+            normalBand: nil, markers: [], todayDate: today.chartDate,
             comparesGarmin: true, garmin: points(2_530, 0.55, wave: 10), garminLastYear: points(2_620, 0.3, wave: 5)
         )
         let selection = try #require(chart.selection(at: today.adding(days: -30).chartDate))

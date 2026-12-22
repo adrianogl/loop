@@ -36,7 +36,7 @@ public func goalSnapshots(context: ModelContext, today: Day, calendar: Calendar 
 public func timeGoalProgress(_ goal: GoalRecord, efforts: [Effort], runs: [ActivityRecord], createdOn: Day, today: Day) -> TimeGoalProgress {
     let target = goal.targetSeconds ?? 0
     let meters = goal.distanceKm * C.metersPerKilometer
-    let outlook = raceOutlook(distance: meters, raceDay: goal.deadline.flatMap(Day.init(iso:)), goalSeconds: target, efforts: efforts, today: today)
+    let outlook = raceOutlook(distance: meters, goalSeconds: target, efforts: efforts, today: today)
     let achieved = runs.compactMap { run -> Day? in
         guard let day = run.localDay.flatMap(Day.init(iso:)), day >= createdOn,
               let distance = run.distance, distance >= meters * C.timeMatchLow, distance <= meters * C.timeMatchHigh,
@@ -46,7 +46,6 @@ public func timeGoalProgress(_ goal: GoalRecord, efforts: [Effort], runs: [Activ
     return TimeGoalProgress(
         todaySeconds: outlook.today,
         gapSeconds: outlook.today.map { $0 - target },
-        crossing: outlook.goalCrossing,
         achievedOn: achieved
     )
 }

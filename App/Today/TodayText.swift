@@ -57,33 +57,6 @@ enum TodayText {
         return String(format: W.historyLinkFormat, series.points.count) + average
     }
 
-    static func monthPart(_ day: Day) -> String {
-        if day.day <= C.earlyMonthLimit { return "início" }
-        if day.day <= C.midMonthLimit { return "meados" }
-        return "fim"
-    }
-
-    static func goalSentence(crossing: GoalCrossing, goalSeconds: Double?, hasPrediction: Bool, raceDay: Day?) -> String? {
-        guard let goalSeconds, hasPrediction else { return nil }
-        switch crossing {
-        case .noGoal:
-            return nil
-        case .alreadyBeaten:
-            return C.goalBeaten
-        case .unreachable:
-            return C.goalUnreachable
-        case .on(let day):
-            var suffix = ""
-            if let raceDay, day > raceDay {
-                let weeks = Int((Double(raceDay.days(until: day)) / C.daysPerWeek).rounded())
-                if weeks >= 1 {
-                    suffix = String(format: C.goalAfterRace, weeks, weeks == 1 ? "semana" : "semanas")
-                }
-            }
-            return String(format: C.goalOn, WorkoutFormat.clock(goalSeconds), monthPart(day), C.months[day.month - 1], suffix)
-        }
-    }
-
     static func countdown(days: Int?, priority: String?) -> String? {
         guard let days else { return nil }
         if days == 0 { return "prova \(priority ?? "") hoje".replacingOccurrences(of: "  ", with: " ") }

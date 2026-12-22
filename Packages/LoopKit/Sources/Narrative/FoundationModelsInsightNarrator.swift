@@ -43,6 +43,7 @@ public struct FoundationModelsInsightNarrator: InsightNarrator {
 
     public func overallSentence(_ facts: OverallFacts) async -> String {
         let template = TemplateInsightNarrator.overallSentence(facts)
+        guard facts.verdict != .stable else { return template }
         return await validated(
             instructions: InsightNarrativeConstants.overallInstructions,
             template: template,

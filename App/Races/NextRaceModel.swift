@@ -72,7 +72,7 @@ import WorkoutAnalysis
     }
 
     private func loadWeather() async {
-        guard let info, let prediction = outlook.raceDay?.mid ?? outlook.today else { return }
+        guard let info, let prediction = outlook.today else { return }
         let id = raceId
         var descriptor = FetchDescriptor<RaceRecord>(predicate: #Predicate { $0.id == id && $0.deletedAt == nil })
         descriptor.fetchLimit = 1
@@ -116,14 +116,11 @@ import WorkoutAnalysis
 
     var goalSummary: GoalSummary? {
         guard let info, let goal = info.goalSeconds, goal > 0 else { return nil }
-        let reference: (Double, AssessmentReference)? = outlook.raceDay.map { ($0.mid, .raceDayProjection) }
-            ?? outlook.today.map { ($0, .todayPrediction) }
         return GoalSummary(
             goalSeconds: goal,
             goalPaceText: RacesText.goalPaceText(goalSeconds: goal, distance: info.distance),
             todaySeconds: outlook.today,
-            raceDaySeconds: outlook.raceDay?.mid,
-            sentence: reference.flatMap { RacesText.assessmentSentence(goalSeconds: goal, referenceSeconds: $0.0, reference: $0.1) }
+            sentence: outlook.today.flatMap { RacesText.assessmentSentence(goalSeconds: goal, predictionSeconds: $0) }
         )
     }
 
@@ -189,7 +186,7 @@ import WorkoutAnalysis
             priority: race.priorityLevel, city: race.city, startTime: race.startTime
         )
         let efforts = (try? raceEfforts(context: context, today: today)) ?? []
-        let outlook = raceOutlook(distance: race.distance, raceDay: raceDay, goalSeconds: race.goalSeconds, efforts: efforts, today: today)
+        let outlook = raceOutlook(distance: race.distance, goalSeconds: race.goalSeconds, efforts: efforts, today: today)
         let target = (try? strategyTarget(race: race, outlook: outlook, today: today, context: context)) ?? nil
         let profile = race.gpxData.flatMap { try? gpxProfile($0) }.map { $0.map { GPXPoint(distance: $0.distance, altitude: $0.altitude) } }
         let weekly = weeklyKm(context: context, raceDay: raceDay, today: today)

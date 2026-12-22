@@ -24,7 +24,6 @@ enum EvolutionChatContextBuilder {
                 + (indicator.goalText.map { String(format: C.goalFormat, $0) } ?? "") + "."
         }
         if let today = outlook.today { facts.append(String(format: C.predictionFormat, outlook.label, WorkoutFormat.clock(today))) }
-        if let raceDay = outlook.raceDay { facts.append(String(format: C.raceDayFormat, WorkoutFormat.clock(raceDay.mid))) }
         if let goal = outlook.goalSeconds { facts.append(String(format: C.raceGoalFormat, WorkoutFormat.clock(goal))) }
         if let days = countdownDays { facts.append(String(format: C.countdownFormat, days)) }
         facts += GoalsChatFacts.lines(goals)

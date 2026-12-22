@@ -16,8 +16,8 @@ import Sync
     }
 
     private func load(_ context: ModelContext, memo: ReportMemo?) throws -> Load {
-        let overall = try memo.map { try overallState(context: context, today: fixtureToday, memo: $0) }
-            ?? overallState(context: context, today: fixtureToday)
+        let overall = try memo.map { try overallState(context: context, today: fixtureToday, comparedWith: fixtureToday.adding(days: -90), memo: $0) }
+            ?? overallState(context: context, today: fixtureToday, comparedWith: fixtureToday.adding(days: -90))
         var series: [MetricKind: MetricSeries] = [:]
         for kind in MetricKind.allCases {
             series[kind] = try memo.map { try metricSeries(kind, context: context, today: fixtureToday, period: .sixMonths, memo: $0) }
@@ -55,7 +55,6 @@ import Sync
             #expect(a.points.map(\.0) == b.points.map(\.0), "\(kind)")
             #expect(a.points.map(\.1) == b.points.map(\.1), "\(kind)")
             #expect(a.stats == b.stats, "\(kind)")
-            #expect(a.projection.map(\.mid) == b.projection.map(\.mid), "\(kind)")
         }
     }
 

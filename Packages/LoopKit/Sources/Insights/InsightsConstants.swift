@@ -11,14 +11,10 @@ enum InsightsConstants {
     static let raceHistoryDays = yearDays + raceEffortWindowDays
     static let raceOutlookCacheCapacity = 8
     static let predictionTableCacheCapacity = 4
-    static let goalHorizonDays = 365
-    static let raceProjectionFallbackDays = 60
-    static let metricProjectionDays = 60
     static let readinessHistoryDays = 30
     static let missingNightHour = 10
     static let nightComponents: [ReadinessComponent] = [.hrv, .sleep]
     static let readinessChartDays = 30
-    static let comparisonDays = 90
     static let paceWindowDays = 28
     static let volumeWindowDays = 30
     static let focusWindowDays = 28

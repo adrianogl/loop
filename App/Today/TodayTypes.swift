@@ -112,33 +112,9 @@ struct ReadinessFactorRowData: Identifiable, Equatable {
     var id: ReadinessComponent { component }
 }
 
-struct ChartLine: Identifiable {
-    let name: String
-    let colorKey: ChartColorKey
-    let dashed: Bool
-    let points: [ChartPoint]
-
-    var id: String { name }
-}
-
-enum ChartColorKey {
-    case fitness
-    case form
-    case prediction
-    case projection
-}
-
 struct ChartPoint: Identifiable, Codable {
     let date: Date
     let value: Double
-
-    var id: Date { date }
-}
-
-struct ChartBandPoint: Identifiable, Codable {
-    let date: Date
-    let low: Double
-    let high: Double
 
     var id: Date { date }
 }
@@ -151,8 +127,8 @@ extension TodaySummary {
             supporting: ReadinessSupport(hrvVsBaseline: nil, sleepScore: nil, acuteChronic: nil, stress: nil),
             fitness: FitnessOutlook(history: [], projection: [], peakFitness: nil, raceDayForm: nil),
             race: RaceOutlook(
-                distance: 0, label: "", today: nil, raceDay: nil, yearAgo: nil, series: [], projection: [],
-                goalSeconds: nil, goalCrossing: .noGoal, assessment: nil
+                distance: 0, label: "", today: nil, yearAgo: nil, series: [],
+                goalSeconds: nil, assessment: nil
             ),
             raceCountdownDays: nil,
             racePriority: nil,

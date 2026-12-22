@@ -7,7 +7,7 @@ import LoopCore
 
 @Suite struct MetricSeriesTests {
     @Test(arguments: [MetricKind.vo2max, .hrv])
-    func metricSeriesHasMovingAverageAndProjection(_ kind: MetricKind) throws {
+    func metricSeriesHasMovingAverage(_ kind: MetricKind) throws {
         var models: [any PersistentModel] = []
         for offset in 0...120 {
             let value = 50 + 0.05 * Double(120 - offset) + (offset.isMultiple(of: 3) ? 1 : -1)
@@ -25,10 +25,6 @@ import LoopCore
         #expect(series.movingAverage7.count == series.points.count)
         #expect(series.points.first?.0 == daysAgo(120))
         #expect(series.points.last?.0 == fixtureToday)
-        #expect(series.projection.count == 60)
-        #expect(series.projection.first?.day == fixtureToday.adding(days: 1))
-        let raceDay = try #require(series.raceDayValue)
-        #expect(abs(raceDay - series.projection[29].mid) < 1e-9)
         #expect(series.stats.current == series.points.last?.1)
         #expect(series.stats.minimum! <= series.stats.average! && series.stats.average! <= series.stats.maximum!)
         #expect(!series.monthly.isEmpty)
@@ -70,7 +66,6 @@ import LoopCore
 
         #expect(series.movingAverage7.first?.1 == 10)
         #expect(series.movingAverage7.last?.1 == 50)
-        #expect(series.projection.isEmpty)
     }
 
     @Test func lastYearShiftsWindowAndMonthlyAverages() throws {

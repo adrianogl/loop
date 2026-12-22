@@ -90,14 +90,14 @@ struct NextRaceView: View {
     private func chatContext(_ model: NextRaceModel, info: RaceInfo) -> WorkoutChatContext {
         RaceChatContextBuilder.next(
             info: info, today: model.today,
-            outlook: RaceOutlookFacts(today: model.outlook.today, raceDay: model.outlook.raceDay?.mid, sentence: model.goalSummary?.sentence),
+            outlook: RaceOutlookFacts(today: model.outlook.today, sentence: model.goalSummary?.sentence),
             checklist: model.checklist, blockReading: model.blockReading, strategy: model.strategy,
             block: model.block, taper: model.taper, targetText: model.targetText
         )
     }
 
     private func header(_ model: NextRaceModel, info: RaceInfo) -> some View {
-        let target = RaceTargetBuilder.target(info, todayPrediction: model.outlook.today, raceDayPrediction: model.outlook.raceDay?.mid, today: model.today)
+        let target = RaceTargetBuilder.target(info, prediction: model.outlook.today, today: model.today)
         let sentence = RacesText.nextHeadline(target: target, summary: model.goalSummary, hasGoal: info.goalSeconds != nil)
         return VStack(alignment: .leading, spacing: DSSpacing.s2) {
             Text(RacesText.nextCaption(info, dateText: target.dateText))

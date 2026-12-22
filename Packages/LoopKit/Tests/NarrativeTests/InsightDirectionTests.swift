@@ -11,7 +11,7 @@ private struct FixedInsightGenerator: InsightGenerator {
 }
 
 private func facts(_ verdict: OverallVerdict, goalGap: Double? = nil) -> OverallFacts {
-    OverallFacts(verdict: verdict, improved: 5, worsened: 5, total: 8, goalGapSeconds: goalGap, raceDayGapSeconds: nil)
+    OverallFacts(verdict: verdict, improved: 5, worsened: 5, total: 8, goalGapSeconds: goalGap)
 }
 
 private let breakdown = ReadinessBreakdown(score: 74, normal: 70, factors: [])
@@ -38,18 +38,24 @@ private let breakdown = ReadinessBreakdown(score: 74, normal: 70, factors: [])
 
     @Test func goalGapDirectionChecked() async {
         for (gap, word) in [(125.0, "acima"), (125.0, "abaixo"), (-125.0, "acima")] {
-            let withGap = facts(.stable, goalGap: gap)
-            let output = "Você se manteve estável, previsão \(word) da meta: 2:05."
+            let withGap = facts(.better, goalGap: gap)
+            let output = "Você melhorou em 5 de 8 indicadores, previsão \(word) da meta: 2:05."
             let narrator = FoundationModelsInsightNarrator(generator: FixedInsightGenerator(output: output))
             #expect(await narrator.overallSentence(withGap) == TemplateInsightNarrator.overallSentence(withGap))
         }
-        let ahead = "Você se manteve estável, com a previsão 2:05 abaixo da meta."
+        let ahead = "Você melhorou em 5 de 8 indicadores, com a previsão 2:05 abaixo da meta."
         let aheadNarrator = FoundationModelsInsightNarrator(generator: FixedInsightGenerator(output: ahead))
-        #expect(await aheadNarrator.overallSentence(facts(.stable, goalGap: -125)) == ahead)
-        let noGap = facts(.stable)
-        let output = "Você se manteve estável, com a previsão acima do que você esperava."
+        #expect(await aheadNarrator.overallSentence(facts(.better, goalGap: -125)) == ahead)
+        let noGap = facts(.better)
+        let output = "Você melhorou em 5 de 8 indicadores, com a previsão acima do que você esperava."
         let narrator = FoundationModelsInsightNarrator(generator: FixedInsightGenerator(output: output))
         #expect(await narrator.overallSentence(noGap) == output)
+    }
+
+    @Test func stableKeepsTheTemplate() async {
+        let narrator = FoundationModelsInsightNarrator(generator: FixedInsightGenerator(output: "Você se manteve estável, com a previsão 2:05 acima da meta."))
+        let stable = facts(.stable, goalGap: 125)
+        #expect(await narrator.overallSentence(stable) == TemplateInsightNarrator.overallSentence(stable))
     }
 
     @Test func worseAcceptsPiorou() async {
@@ -70,7 +76,7 @@ private let breakdown = ReadinessBreakdown(score: 74, normal: 70, factors: [])
         #expect(await narrator.overallSentence(worse) == TemplateInsightNarrator.overallSentence(worse))
     }
 
-    @Test(arguments: [OverallVerdict.better, .stable, .worse], [nil, 125.0, -125.0] as [Double?])
+    @Test(arguments: [OverallVerdict.better, .worse], [nil, 125.0, -125.0] as [Double?])
     func overallTemplatePassesOwnValidator(verdict: OverallVerdict, gap: Double?) {
         let value = facts(verdict, goalGap: gap)
         let template = TemplateInsightNarrator.overallSentence(value)

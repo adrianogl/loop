@@ -47,7 +47,7 @@ private func plain(_ text: String?) -> String? {
     }
 
     @Test func worsenedNoteCitesWhatGotWorse() {
-        let facts = OverallFacts(verdict: .better, improved: 4, worsened: 2, total: 6, goalGapSeconds: nil, raceDayGapSeconds: nil)
+        let facts = OverallFacts(verdict: .better, improved: 4, worsened: 2, total: 6, goalGapSeconds: nil)
         let indicators = [
             Indicator(kind: .vo2max, today: 57.4, delta: 0.7, goalGap: nil, trend: .better),
             Indicator(kind: .zone2Pace, today: 300, delta: 4, goalGap: nil, trend: .worse),

@@ -6,7 +6,7 @@ import SwiftData
 import Sync
 import LoopCore
 
-public func overallState(context: ModelContext, today: Day, memo: ReportMemo = ReportMemo()) throws -> OverallState {
+public func overallState(context: ModelContext, today: Day, comparedWith past: Day, memo: ReportMemo = ReportMemo()) throws -> OverallState {
     typealias C = InsightsConstants
     let activities = try fetchActivities(context, since: nil, through: today)
     let builder = ReportBuilder(context: context, today: today, memo: memo)
@@ -27,7 +27,6 @@ public func overallState(context: ModelContext, today: Day, memo: ReportMemo = R
         zone2ByDay: zone2ByDay,
         today: today
     )
-    let past = today.adding(days: -C.comparisonDays)
     let goalGap = outlook.goalSeconds.flatMap { goal in outlook.today.map { $0 - goal } }
     let indicators = IndicatorKind.allCases.map { kind -> Indicator in
         let now = source.value(kind, on: today)
@@ -52,8 +51,7 @@ public func overallState(context: ModelContext, today: Day, memo: ReportMemo = R
             improved: improved,
             worsened: worsened,
             total: indicators.filter { $0.trend != .unknown }.count,
-            goalGapSeconds: goalGap,
-            raceDayGapSeconds: outlook.goalSeconds.flatMap { goal in outlook.raceDay.map { $0.mid - goal } }
+            goalGapSeconds: goalGap
         )
     )
 }
