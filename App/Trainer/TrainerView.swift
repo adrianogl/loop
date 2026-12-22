@@ -68,13 +68,7 @@ struct TrainerView: View {
 
     @ViewBuilder
     private func weekContent(_ plan: TrainerPlan) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            if let progress = TrainerText.weekProgress(TrainerText.weekProgress(index: model.visibleWeekIndex, total: plan.weeks.count), cells: model.weekCells) {
-                Text(T.capitalized(progress)).font(.footnote).foregroundStyle(BrandColors.dim)
-            }
-            DSAnswerHeadline(primary: T.goalHeadline(plan.target), secondary: model.weeksToTarget.map(T.weeksLeft))
-        }
-        TrainerGoalLane(plan: plan)
+        TrainerGoalCard(plan: plan, weeksToTarget: model.weeksToTarget)
         if let swap = model.legSwapSuggestion(kept: Set(keptSwaps.split(separator: ",").map(String.init))) {
             TrainerLegSwapCard(swap: swap) {
                 model.applyLegSwap(swap)
@@ -82,8 +76,20 @@ struct TrainerView: View {
                 keptSwaps = (keptSwaps.split(separator: ",").map(String.init) + [swap.quality.day.iso]).joined(separator: ",")
             }
         }
+        weekHeader(plan)
         planBody(plan)
             .syncSkeleton(model.isAdjusting, height: SkeletonConstants.trainerWeekHeight)
+    }
+
+    private func weekHeader(_ plan: TrainerPlan) -> some View {
+        let index = model.visibleWeekIndex
+        return VStack(alignment: .leading, spacing: DSSpacing.s1) {
+            if let eyebrow = T.weekEyebrow(index: index, total: plan.weeks.count, cells: model.weekCells) {
+                Text(eyebrow).font(.footnote).foregroundStyle(BrandColors.dim)
+            }
+            DSAnswerHeadline(primary: T.weekHeadline(index: index), secondary: T.weekSubheadline(model.weekLayout.focus?.start ?? model.visibleWindow.weekStart))
+        }
+        .padding(.top, DSSpacing.s2)
     }
 
     @ViewBuilder
@@ -91,7 +97,7 @@ struct TrainerView: View {
         let layout = model.weekLayout
         let timeline = recordTimeline.timeline(records: history)
         if let focus = layout.focus {
-            TrainerWeekBoard(group: focus, currentDay: model.currentDay, difficulty: model.weekDifficulty(focus), timeline: timeline)
+            TrainerWeekBoard(group: focus, currentDay: model.currentDay, difficulty: model.weekDifficulty(focus), showsTitle: false, timeline: timeline)
         }
         if let upNext = model.upNext {
             VStack(alignment: .leading, spacing: DSSpacing.s2) {

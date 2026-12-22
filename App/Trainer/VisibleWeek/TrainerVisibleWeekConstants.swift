@@ -10,7 +10,6 @@ enum TrainerVisibleWeekConstants {
     static let releaseFormat = "sai %@"
     static let releaseRunFormat = "sai %@, depois %@"
     static let releaseTimeFormat = "sai %@, às %@"
-    static let calendarFormat = "A semana %d %@"
     static let long = "do longão"
     static let run = "do último treino"
     static let today = "hoje"

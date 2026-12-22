@@ -10,7 +10,7 @@ Cada família de cor tem um papel só, e uma cor não troca de papel entre telas
 - **Estado** (bom, atenção, ruim: `ready`, `attention`, `danger`): sempre acompanhado de marca. A cor sozinha não carrega o estado, para quem não distingue cor e para o tema claro.
 - **Zona de FC** (`BrandColors.zones`, Z1 a Z5): uma cor por zona em todo gráfico e barra que separa zonas (ver "Zonas" abaixo).
 - **Intensidade** (leve, moderado, forte): luminosidade de um tom neutro, fora das cores de estado (ver abaixo).
-- **Tipo de atividade** (corrida em `fitness`, força em `strength`): em ponto de tipo, barra da semana e mapa de atividades. Prova e Claude (`race`) continuam só em ícone pequeno. Tipo nunca pinta um número, uma frase ou um selo como se fosse estado.
+- **Tipo de atividade** (corrida em `fitness`, força em `strength`): em ponto de tipo, ícone de tipo (calendário do Mês e lista de treinos), barra da semana e mapa de atividades. Prova e Claude (`race`) continuam só em ícone pequeno. Tipo nunca pinta um número, uma frase ou um selo como se fosse estado.
 
 O chip de filtro selecionado (`DSFilterChip`) usa `chipSelectedFill` com texto `chipSelectedText`: no claro, o fundo cheio do accent com tinta escura (9:1); no escuro, o accent a 10% com texto no accent. O anel de nota sendo calculada (`ScoreSpinner`) é `accent` sobre `spinnerTrack`.
 
@@ -37,7 +37,7 @@ Estado neutro que não é comparação (desconectado, sem token, sem alvo, pulad
 
 ### Avisos, desafios e semana
 
-A caixa de avisos lista raias com linha em cima, sem card em volta; o título da seção leva a contagem. O aviso de recorde fica dourado (`record`) e o de erro em `danger`; prova e plano usam ícone neutro. No desafio, cada dia é uma raia com ✓ em `ready`, ✕ em `danger` ou "pendente" em `dim`, e o placar fica em tinta. Na semana do Hoje, a barra do km feito é `fitness` (parcial a 55%), a meta é o contorno tracejado e o chip de força dos dias tem o texto em `strength` sobre `track`. No quadro da semana do Plano, cada dia leva o ponto de tipo antes do nome: `fitness` para corrida e `strength` para força, os dois empilhados quando o dia tem os dois. A nota nas listas (Feitos e a semana do Plano) usa a cor da faixa do `ScoreBadge`: `accent` de 80 para cima, `attentionText` de 60 a 79 e `rest` abaixo.
+A caixa de avisos lista raias com linha em cima, sem card em volta; o título da seção leva a contagem. O aviso de recorde fica dourado (`record`) e o de erro em `danger`; prova e plano usam ícone neutro. No desafio, cada dia é uma raia com ✓ em `ready`, ✕ em `danger` ou "pendente" em `dim`, e o placar fica em tinta. Na semana do Hoje, a barra do km feito é `fitness` (parcial a 55%), a meta é o contorno tracejado e o chip de força dos dias tem o texto em `strength` sobre `track`. No bloco da carga da semana, a barra fica em tinta e o traço da média em `accent`. A nota nas listas (Mês e a semana do Plano) usa a cor da faixa do `ScoreBadge`: `accent` de 80 para cima, `attentionText` de 60 a 79 e `rest` abaixo.
 
 ### Intensidade
 

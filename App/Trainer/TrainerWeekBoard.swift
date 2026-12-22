@@ -9,6 +9,7 @@ struct TrainerWeekBoard: View {
     let group: TrainerWeekGroup
     let currentDay: Day
     var difficulty: TrainerWeekDifficulty?
+    var showsTitle: Bool
     let timeline: [Int64: RunRecords]
     @Environment(AppModel.self) private var app
     @Query private var records: [ActivityRecord]
@@ -16,10 +17,11 @@ struct TrainerWeekBoard: View {
 
     private typealias T = TrainerWeekBoardText
 
-    init(group: TrainerWeekGroup, currentDay: Day, difficulty: TrainerWeekDifficulty? = nil, timeline: [Int64: RunRecords]) {
+    init(group: TrainerWeekGroup, currentDay: Day, difficulty: TrainerWeekDifficulty? = nil, showsTitle: Bool = true, timeline: [Int64: RunRecords]) {
         self.group = group
         self.currentDay = currentDay
         self.difficulty = difficulty
+        self.showsTitle = showsTitle
         self.timeline = timeline
         let from = Self.date(group.start)
         let to = Self.date(group.start.adding(days: 7))
@@ -30,11 +32,19 @@ struct TrainerWeekBoard: View {
         let done = WorkoutListModel.rows(records: records, timeline: timeline, races: raceIndex(raceRecords, withStrategies: false))
         let items = TrainerWeekItems.items(rows: group.rows, done: done)
         VStack(alignment: .leading, spacing: 0) {
-            DSLaneGroup(title: group.title) {
+            if showsTitle {
+                DSSectionTitle(group.title).padding(.bottom, DSLaneConstants.groupLabelBottom)
+            }
+            TrainerWeekLoadBlock(data: TrainerWeekLoadText.block(
+                difficulty: difficulty,
+                doneKilometers: done.filter { !$0.isStrength }.compactMap(\.kilometers).reduce(0, +),
+                plannedKilometers: group.plannedKilometers,
+                showsAverage: group.start >= currentDay.weekStart
+            ))
+            DSLaneGroup {
                 ForEach(items) { item($0) }
             }
             ForEach(group.rows) { row in restoreLine(row) }
-            footer(doneKilometers: done.filter { !$0.isStrength }.compactMap(\.kilometers).reduce(0, +))
         }
     }
 
@@ -69,22 +79,6 @@ struct TrainerWeekBoard: View {
         if case .movedTo(let move) = row.postponed, let undo = app.trainer.undoableMove(on: row.workout.day) {
             TrainerMoveUndoButton(move: undo, caption: T.moved(move))
         }
-    }
-
-    private func footer(doneKilometers: Double) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-                if let difficulty {
-                    Text(T.load(difficulty)).font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit()
-                }
-                Spacer(minLength: DSSpacing.s2)
-                if let volume = T.volume(doneKilometers: doneKilometers, planned: group.plannedKilometers) {
-                    Text(volume).font(BrandFonts.number(TrainerWeekBoardConstants.volumeSize)).foregroundStyle(BrandColors.text)
-                }
-            }
-        }
-        .padding(.top, DSSpacing.s3)
-        .padding(.horizontal, DSLaneConstants.horizontalPadding)
     }
 
     static func date(_ day: Day) -> Date {

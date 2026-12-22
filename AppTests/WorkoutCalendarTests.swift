@@ -1,6 +1,5 @@
 import Foundation
 import SwiftUI
-import GarminAPI
 import Testing
 import LoopCore
 @testable import loop
@@ -28,29 +27,84 @@ import LoopCore
         #expect(mondayDecember.last == Day(iso: "2027-01-03"))
     }
 
-    @Test func daysMarkRunsStrengthPlannedAndMFIT() {
-        let plannedRun = PlannedWorkout(id: 5, day: "2026-11-22", title: "Prova", estimatedSeconds: nil, estimatedMeters: 10_000, steps: [])
-        let mfit = StrengthWorkout(id: 7, day: "2026-11-24", title: "Treino A", blocks: [])
-        let trainer = StrengthWorkout(id: 8, day: "2026-11-21", title: "Mobilidade", blocks: [])
-        let days = WorkoutCalendarModel.days(
-            rows: [row(1, "2026-11-20", km: 8), row(2, "2026-11-20", km: 4), row(3, "2026-11-19", km: nil, strength: true)],
-            planned: [.run(plannedRun), .strength(mfit), .strength(trainer)],
-            mfitIds: [WorkoutCalendarModel.key(mfit)]
-        )
-        #expect(days["2026-11-20"]?.ran == true)
-        #expect(days["2026-11-20"]?.kilometers == 12)
-        #expect(days["2026-11-19"]?.strength == true)
-        #expect(days["2026-11-22"]?.plannedRun == true)
-        #expect(days["2026-11-24"]?.mfit == true)
-        #expect(days["2026-11-21"]?.strength == true && days["2026-11-21"]?.mfit == false)
+    private let december = Day(year: 2026, month: 12, day: 1)
+
+    @Test func daysMarkOnlyWhatWasDone() {
+        let days = WorkoutCalendarModel.days(rows: [row(1, "2026-11-20", km: 8), row(2, "2026-11-20", km: 4), row(3, "2026-11-20", km: nil, strength: true), row(4, "2026-11-19", km: nil, strength: true)])
+        #expect(days["2026-11-20"] == WorkoutCalendarDay(ran: true, strength: true, kilometers: 12))
+        #expect(days["2026-11-19"] == WorkoutCalendarDay(ran: false, strength: true))
+        #expect(days["2026-11-21"] == nil)
     }
 
-    @Test func monthSummaryCountsOnlyThatMonth() {
-        let rows = [row(1, "2026-11-20", km: 8), row(2, "2026-11-03", km: 10.4), row(3, "2026-10-31", km: 15), row(4, "2026-11-05", km: nil, strength: true)]
-        let summary = WorkoutCalendarModel.summary(rows: rows, month: Day(year: 2026, month: 11, day: 1))
-        #expect(summary.runs == 2)
-        #expect(abs(summary.kilometers - 18.4) < 0.001)
-        #expect(summary.strength == 1)
+    @Test func weekTotalsCountOnlyTheMonthAndAddUpToIt() {
+        let days = WorkoutCalendarModel.days(rows: [row(1, "2026-11-30", km: 10), row(2, "2026-12-01", km: 8), row(3, "2026-12-08", km: 12)])
+        WeekStart.$scoped.withValue(.monday) {
+            let totals = WorkoutCalendarModel.weeks(month: december).map { WorkoutCalendarModel.kilometers($0, month: december, info: days) }
+            #expect(totals == [8, 12, 0, 0, 0])
+            #expect(WorkoutCalendarModel.kilometers(WorkoutCalendarModel.grid(month: december), month: december, info: days) == 20)
+        }
+    }
+
+    @Test func weekSelectionStaysInsideTheMonth() {
+        WeekStart.$scoped.withValue(.monday) {
+            let weeks = WorkoutCalendarModel.weeks(month: december)
+            #expect(WorkoutCalendarModel.period(week: weeks[0], month: december) == Day(iso: "2026-12-01")!...Day(iso: "2026-12-06")!)
+            #expect(WorkoutCalendarModel.period(week: weeks[2], month: december) == Day(iso: "2026-12-14")!...Day(iso: "2026-12-20")!)
+        }
+    }
+
+    @Test func dragFindsTheDayUnderTheFinger() {
+        WeekStart.$scoped.withValue(.monday) {
+            func day(_ x: CGFloat, _ y: CGFloat) -> Day? {
+                WorkoutCalendarModel.day(at: CGPoint(x: x, y: y), width: 396, cellHeight: 46, month: december)
+            }
+            #expect(day(10, 10) == nil)
+            #expect(day(60, 10) == Day(iso: "2026-12-01"))
+            #expect(day(10, 60) == Day(iso: "2026-12-07"))
+            #expect(day(390, 60) == Day(iso: "2026-12-13"))
+            #expect(day(-20, 60) == Day(iso: "2026-12-07"))
+            #expect(day(60, 900) == Day(iso: "2026-12-29"))
+        }
+    }
+
+    @Test func draggingBackwardsKeepsThePeriodOrdered() {
+        let start = Day(iso: "2026-12-18")!, end = Day(iso: "2026-12-07")!
+        #expect(WorkoutCalendarModel.period(from: start, to: end) == end...start)
+    }
+
+    @Test func periodSummaryAddsRunsAndAveragesPaceByDistance() {
+        var first = row(1, "2026-12-07", km: 10); first.movingSeconds = 3_000
+        var second = row(2, "2026-12-09", km: 5); second.movingSeconds = 1_200
+        let untimed = row(3, "2026-12-10", km: 2)
+        let strength = row(4, "2026-12-09", km: nil, strength: true)
+        let outside = row(5, "2026-12-20", km: 18)
+        let rows = WorkoutCalendarModel.rows([outside, untimed, second, strength, first], in: Day(iso: "2026-12-07")!...Day(iso: "2026-12-10")!)
+        let summary = WorkoutCalendarModel.summary(rows)
+        #expect(summary == WorkoutPeriodSummary(runs: 3, strength: 1, kilometers: 17, seconds: 4_200, paceSeconds: 280))
+        #expect(WorkoutCalendarText.stats(summary).map(\.value) == ["17,0", "3", "1h10", "4:40"])
+    }
+
+    @Test func titlesDescribeTheMonthAndThePeriod() {
+        let today = Day(iso: "2026-12-22")!
+        #expect(WorkoutCalendarText.headline(kilometers: 196.3, month: december, today: today) == ("Dezembro.", "196 km."))
+        #expect(WorkoutCalendarText.headline(kilometers: 0, month: Day(year: 2025, month: 12, day: 1), today: today) == ("Dezembro de 2025.", "Sem corrida."))
+        #expect(WorkoutCalendarText.title(Day(iso: "2026-12-07")!...Day(iso: "2026-12-18")!) == "7 a 18 de dezembro")
+        #expect(WorkoutCalendarText.title(today...today) == "Terça-feira, 22 de dezembro")
+    }
+
+    @Test func rowsNameTheKindAndShowDistancePaceAndHeartRate() {
+        var run = WorkoutRowData(
+            activityId: 1, title: "Longão", names: [], dayIso: "2026-12-20", dateText: "", distanceText: "18,0 km", durationText: "1:29:24", paceText: "4:58 /km",
+            hasPrescription: true, kilometers: 18, zoneShares: [], weekStart: Day(iso: "2026-12-14")!
+        )
+        #expect(WorkoutLaneText.metrics(run) == "18,0 km · 4:58 /km · 1:29:24")
+        run.averageHeartRate = 147.6
+        #expect(WorkoutLaneText.title(run) == "Longão")
+        #expect(WorkoutLaneText.metrics(run) == "18,0 km · 4:58 /km · 148 bpm")
+        var strength = row(2, "2026-12-09", km: nil, strength: true)
+        strength.movingSeconds = 3_120
+        #expect(WorkoutLaneText.title(strength) == "Força")
+        #expect(WorkoutLaneText.metrics(strength) == "x · 52 min")
     }
 
     @Test func plannedRangeCoversTheRestOfTheVisibleMonth() {
@@ -66,33 +120,36 @@ import LoopCore
         #expect(WorkoutCalendarModel.defaultSelection(month: Day(year: 2026, month: 12, day: 1), today: today) == Day(iso: "2026-12-01"))
     }
 
-    @Test func monthTitleIsInPortuguese() {
-        #expect(WorkoutCalendarModel.title(Day(year: 2026, month: 11, day: 1)) == "Novembro de 2026")
+    @Test func monthsShiftAcrossTheYear() {
         #expect(WorkoutCalendarModel.shift(Day(year: 2026, month: 12, day: 1), by: 1) == Day(year: 2027, month: 1, day: 1))
         #expect(WorkoutCalendarModel.shift(Day(year: 2026, month: 1, day: 1), by: -1) == Day(year: 2025, month: 12, day: 1))
     }
 
     @MainActor @Test func calendarRenders() throws {
         guard let dir = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] else { return }
-        var days: [String: WorkoutCalendarDay] = [:]
-        for (iso, km) in [("2026-11-01", 12.0), ("2026-11-03", 8.0), ("2026-11-04", 10.0), ("2026-11-06", 9.0), ("2026-11-08", 18.0), ("2026-11-10", 8.0), ("2026-11-15", 16.0), ("2026-11-20", 8.0)] {
-            days[iso] = WorkoutCalendarDay(ran: true, kilometers: km)
-        }
-        days["2026-11-03"]?.mfit = true
-        days["2026-11-05"] = WorkoutCalendarDay(mfit: true)
-        days["2026-11-07"] = WorkoutCalendarDay(strength: true)
-        days["2026-11-21"] = WorkoutCalendarDay(plannedRun: true, strength: true)
-        days["2026-11-22"] = WorkoutCalendarDay(plannedRun: true)
-        days["2026-11-24"] = WorkoutCalendarDay(plannedRun: true, mfit: true)
-        let today = Day(iso: "2026-11-21")!
-        let view = WorkoutCalendarView(month: .constant(Day(year: 2026, month: 11, day: 1)), selected: .constant(today), days: days, today: today)
+        let runs: [(Int, Double)] = [(1, 10), (3, 10.2), (4, 9), (5, 8), (6, 18), (7, 10), (8, 12), (10, 10), (11, 9.4), (12, 10), (13, 19), (14, 10), (15, 11.8), (17, 10), (18, 9.6), (20, 18), (21, 11.3)]
+        let rows = runs.map { day, km in
+            var data = row(Int64(day), december.adding(days: day - 1).iso, km: km)
+            data.movingSeconds = km * 300
+            return data
+        } + [2, 4, 7, 9, 11].map { row(Int64(100 + $0), december.adding(days: $0 - 1).iso, km: nil, strength: true) }
+        let days = WorkoutCalendarModel.days(rows: rows)
+        let today = Day(iso: "2026-12-22")!
+        let period = Day(iso: "2026-12-07")!...Day(iso: "2026-12-18")!
+        for (scheme, suffix) in [(ColorScheme.dark, "escuro"), (.light, "claro")] {
+            let view = VStack(alignment: .leading, spacing: 10) {
+                WorkoutMonthHeader(month: .constant(december), kilometers: 196.3, today: today)
+                WorkoutCalendarView(month: december, period: .constant(period), days: days, today: today)
+                WorkoutPeriodHeader(period: period, summary: WorkoutCalendarModel.summary(WorkoutCalendarModel.rows(rows, in: period))) {}
+            }
             .padding(16)
-            .frame(width: 440)
+            .frame(width: 390)
             .background(BrandColors.background)
-            .environment(\.colorScheme, .dark)
-        let renderer = ImageRenderer(content: view)
-        renderer.scale = 2
-        let image = try #require(renderer.uiImage)
-        try image.pngData()?.write(to: URL(filePath: dir).appending(path: "workout-calendar.png"))
+            .environment(\.colorScheme, scheme)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 2
+            let image = try #require(renderer.uiImage)
+            try image.pngData()?.write(to: URL(filePath: dir).appending(path: "mes-\(suffix).png"))
+        }
     }
 }

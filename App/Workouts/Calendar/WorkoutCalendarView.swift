@@ -1,76 +1,146 @@
-import SwiftUI
 import LoopCore
+import SwiftUI
 
 struct WorkoutCalendarView: View {
-    @Binding var month: Day
-    @Binding var selected: Day
+    let month: Day
+    @Binding var period: ClosedRange<Day>
     let days: [String: WorkoutCalendarDay]
     let today: Day
+
+    @State private var width: CGFloat = 0
+    @State private var anchor: Day?
+    @ScaledMetric(relativeTo: .body) private var cellHeight = WorkoutCalendarConstants.cellHeight
+
+    private typealias C = WorkoutCalendarConstants
+    private typealias M = WorkoutCalendarModel
+
+    var body: some View {
+        VStack(spacing: DSSpacing.s1) {
+            weekdays
+            VStack(spacing: C.rowSpacing) {
+                ForEach(M.weeks(month: month), id: \.first?.iso) { week in
+                    HStack(spacing: 0) {
+                        ForEach(week, id: \.iso) { day in
+                            if M.contains(day, month: month) {
+                                cell(day, in: week)
+                            } else {
+                                Color.clear.frame(maxWidth: .infinity).frame(height: cellHeight).accessibilityHidden(true)
+                            }
+                        }
+                        total(week)
+                    }
+                }
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .gesture(WorkoutCalendarDragGesture(onBegin: begin, onMove: extend, onEnd: finish))
+        }
+        .sensoryFeedback(.selection, trigger: period) { _, _ in anchor != nil }
+    }
+
+    private var weekdays: some View {
+        HStack(spacing: 0) {
+            ForEach(WeekStart.current.ordered(TrainerConstants.weekdayShort), id: \.self) { name in
+                Text(name).frame(maxWidth: .infinity)
+            }
+            Text(C.kilometerUnit).frame(width: C.totalWidth, alignment: .trailing)
+        }
+        .font(.caption)
+        .foregroundStyle(BrandColors.dim)
+        .lineLimit(1)
+        .minimumScaleFactor(C.scale)
+        .accessibilityHidden(true)
+    }
+
+    private func cell(_ day: Day, in week: [Day]) -> some View {
+        let info = days[day.iso] ?? WorkoutCalendarDay()
+        let trained = info.ran || info.strength
+        return Button { select(day...day) } label: {
+            VStack(spacing: C.dayMarkSpacing) {
+                Text("\(day.day)")
+                    .font(.body.weight(trained || day == today ? .bold : .regular))
+                    .monospacedDigit()
+                    .foregroundStyle(day == today ? BrandColors.accent : trained ? BrandColors.text : BrandColors.dim)
+                    .lineLimit(1)
+                    .minimumScaleFactor(C.scale)
+                HStack(spacing: C.markSpacing) {
+                    if info.ran { WorkoutKindMark(isStrength: false) }
+                    if info.strength { WorkoutKindMark(isStrength: true) }
+                }
+                .frame(height: C.markHeight)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: cellHeight)
+            .background { if period.contains(day) { selection(day, in: week) } }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(WorkoutCalendarText.accessibility(day, info: info))
+        .accessibilityAddTraits(period.contains(day) ? .isSelected : [])
+        .accessibilityAction(named: C.extendAction) { select(M.period(from: period.lowerBound, to: day)) }
+    }
+
+    private func selection(_ day: Day, in week: [Day]) -> some View {
+        let visible = M.period(week: week, month: month)
+        let leading = day == period.lowerBound || day == visible?.lowerBound ? DSRadius.medium : 0
+        let trailing = day == period.upperBound || day == visible?.upperBound ? DSRadius.medium : 0
+        return UnevenRoundedRectangle(
+            topLeadingRadius: leading, bottomLeadingRadius: leading, bottomTrailingRadius: trailing, topTrailingRadius: trailing, style: .continuous
+        )
+        .fill(BrandColors.text.opacity(C.selectionOpacity))
+    }
+
+    @ViewBuilder
+    private func total(_ week: [Day]) -> some View {
+        if let text = WorkoutCalendarText.total(M.kilometers(week, month: month, info: days)), let range = M.period(week: week, month: month) {
+            Button { select(range) } label: {
+                Text(text)
+                    .font(BrandFonts.number(C.totalSize))
+                    .foregroundStyle(period == range ? BrandColors.text : BrandColors.dim)
+                    .lineLimit(1)
+                    .minimumScaleFactor(C.scale)
+                    .padding(.top, C.totalTopPadding)
+                    .frame(width: C.totalWidth, height: cellHeight, alignment: .topTrailing)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(format: C.weekTotalFormat, WorkoutCalendarText.title(range), text))
+            .accessibilityHint(C.selectWeekHint)
+        } else {
+            Color.clear.frame(width: C.totalWidth, height: cellHeight).accessibilityHidden(true)
+        }
+    }
+
+    private func select(_ range: ClosedRange<Day>) {
+        guard anchor == nil else { return }
+        period = range
+    }
+
+    private func begin(_ point: CGPoint) {
+        guard point.x < width - C.totalWidth, let day = M.day(at: point, width: width, cellHeight: cellHeight, month: month) else { return }
+        anchor = day
+        period = day...day
+    }
+
+    private func finish() {
+        Task { anchor = nil }
+    }
+
+    private func extend(_ point: CGPoint) {
+        guard let anchor, let day = M.day(at: point, width: width, cellHeight: cellHeight, month: month) else { return }
+        let range = M.period(from: anchor, to: day)
+        if range != period { period = range }
+    }
+}
+
+struct WorkoutKindMark: View {
+    let isStrength: Bool
 
     private typealias C = WorkoutCalendarConstants
 
     var body: some View {
-        VStack(spacing: DSSpacing.s2) {
-            HStack {
-                navButton(C.previousSymbol, label: C.previousMonth) { month = WorkoutCalendarModel.shift(month, by: -1) }
-                Spacer()
-                Text(WorkoutCalendarModel.title(month).lowercased()).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                Spacer()
-                navButton(C.nextSymbol, label: C.nextMonth) { month = WorkoutCalendarModel.shift(month, by: 1) }
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: C.cellSpacing), count: 7), spacing: C.cellSpacing) {
-                ForEach(Array(WeekStart.current.ordered(TrainerConstants.weekdayShort).enumerated()), id: \.offset) { _, name in
-                    Text(name).font(.caption2).foregroundStyle(BrandColors.dim)
-                }
-                ForEach(WorkoutCalendarModel.grid(month: month), id: \.iso) { day in cell(day) }
-            }
-            Text(C.legend).font(.caption2).foregroundStyle(BrandColors.dim).frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private func navButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(BrandColors.text)
-                .frame(width: C.navCircle, height: C.navCircle)
-                .background(BrandColors.track, in: Circle())
-                .frame(width: C.navButtonSize, height: C.navButtonSize)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
-
-    private func cell(_ day: Day) -> some View {
-        let info = days[day.iso] ?? WorkoutCalendarDay()
-        let inMonth = day.month == month.month && day.year == month.year
-        let isToday = day == today
-        let shape = RoundedRectangle(cornerRadius: C.cellRadius, style: .continuous)
-        return Button { selected = day } label: {
-            VStack(spacing: C.dotSpacing) {
-                Text("\(day.day)").font(.caption).monospacedDigit()
-                    .foregroundStyle(isToday ? BrandColors.accent : BrandColors.text)
-                HStack(spacing: C.markSpacing) {
-                    Text(WorkoutCalendarText.value(info, isToday: isToday))
-                        .font(info.ran ? BrandFonts.number(C.kilometersSize) : .caption2)
-                        .foregroundStyle(isToday && !info.ran ? BrandColors.accent : (info.ran ? BrandColors.text : BrandColors.dim))
-                        .lineLimit(1)
-                        .minimumScaleFactor(C.scale)
-                    if info.strength || info.mfit {
-                        Text(C.strengthMark).font(.caption2).foregroundStyle(BrandColors.text)
-                    }
-                }
-                .frame(height: C.valueHeight)
-            }
-            .padding(.vertical, C.cellVerticalPadding)
-            .frame(maxWidth: .infinity, minHeight: C.cellHeight)
-            .overlay(shape.strokeBorder(day == selected ? BrandColors.text : .clear, lineWidth: C.selectedBorder))
-            .contentShape(shape)
-        }
-        .buttonStyle(.plain)
-        .opacity(inMonth ? 1 : C.outsideOpacity)
-        .accessibilityLabel(WorkoutCalendarText.accessibility(day, info: info))
-        .accessibilityAddTraits(day == selected ? .isSelected : [])
+        Image(systemName: isStrength ? C.strengthSymbol : C.runSymbol)
+            .font(.system(size: C.markSize, weight: .semibold))
+            .foregroundStyle(isStrength ? BrandColors.strength : BrandColors.fitness)
+            .accessibilityLabel(isStrength ? C.strengthLabel : C.runLabel)
     }
 }

@@ -76,11 +76,6 @@ enum StrengthText {
         return "\(text) kg"
     }
 
-    static func programLabel(_ title: String, start: Day?, end: Day?) -> String {
-        guard let start, let end else { return title }
-        return "\(title) · \(start.day)/\(start.month) a \(end.day)/\(end.month)"
-    }
-
     static func weekday(_ day: Day) -> String {
         weekdays[day.isoWeekday - 1]
     }

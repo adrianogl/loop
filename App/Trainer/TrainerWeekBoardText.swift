@@ -64,8 +64,9 @@ enum TrainerWeekBoardText {
         return seconds > 0 ? RunTimeText.total(seconds) : row.estimate.map(RunTimeText.range)
     }
 
-    static func workoutLoad(_ score: Int) -> String {
-        String(format: C.workoutLoadFormat, score)
+    static func scaledLoad(_ score: Int, label: String) -> Text {
+        Text(label).foregroundStyle(BrandColors.dim)
+            + Text("\(score)" + C.loadScale).fontWeight(.semibold).foregroundStyle(BrandColors.text)
     }
 
     static func status(_ row: TrainerDayRow, today: Day) -> TrainerBoardStatus? {
@@ -92,17 +93,6 @@ enum TrainerWeekBoardText {
         case .attention: BrandColors.attentionText
         case .dim: BrandColors.dim
         }
-    }
-
-    static func load(_ week: TrainerWeekDifficulty) -> String {
-        guard let planned = week.plannedScore else { return String(format: C.loadFormat, week.score) }
-        return String(format: C.loadPlannedFormat, week.score, planned)
-    }
-
-    static func volume(doneKilometers: Double, planned: Double?) -> String? {
-        let done = WorkoutFormat.kilometers(doneKilometers * TrainerConstants.metersPerKilometer)
-        guard let planned, planned > 0 else { return doneKilometers > 0 ? done + C.kilometerSuffix : nil }
-        return String(format: C.volumeFormat, done, WorkoutFormat.kilometers(planned * TrainerConstants.metersPerKilometer))
     }
 
     static func moved(_ move: TrainerWorkoutMove) -> String {

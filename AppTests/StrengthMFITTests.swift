@@ -77,7 +77,6 @@ import LoopCore
     @Test func setsLabelShowsLoad() {
         #expect(StrengthText.setsLabel(4, detail: "10 rep", weight: 14) == "4 × 10 rep · 14 kg")
         #expect(StrengthText.setsLabel(3, detail: nil, weight: 12.5) == "3 séries · 12,5 kg")
-        #expect(StrengthText.programLabel("Treino 7", start: Day(iso: "2026-11-13"), end: Day(iso: "2026-12-18")) == "Treino 7 · 13/11 a 18/12")
     }
 }
 
@@ -88,11 +87,9 @@ import LoopCore
         StrengthWorkout(id: id, day: day, title: "Treino \(id)", blocks: [])
     }
 
-    @Test func mixesRunsAndStrengthAndRespectsFilter() {
-        let items = WorkoutListModel.plannedItems(runs: [run], strength: [strength(10, "2026-11-16"), strength(11, "2026-11-18")], doneStrengthDays: ["2026-11-16"], filter: .all)
+    @Test func mixesRunsAndPendingStrength() {
+        let items = WorkoutListModel.plannedItems(runs: [run], strength: [strength(10, "2026-11-16"), strength(11, "2026-11-18")], doneStrengthDays: ["2026-11-16"])
         #expect(items.map(\.day) == ["2026-11-18", "2026-11-17"])
-        #expect(WorkoutListModel.plannedItems(runs: [run], strength: [strength(11, "2026-11-18")], doneStrengthDays: [], filter: .strength).map(\.id) == ["strength-11-2026-11-18"])
-        #expect(WorkoutListModel.plannedItems(runs: [run], strength: [strength(11, "2026-11-18")], doneStrengthDays: [], filter: .run).map(\.id) == ["run-1"])
     }
 
     @Test func strengthSelectionSurvivesRestoration() {

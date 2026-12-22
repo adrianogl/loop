@@ -28,8 +28,8 @@ extension TrainerModel {
         return TrainerVisibleWindow(weekStart: start, last: last, movedDays: Set(moved.filter { $0 >= nextWeek }))
     }
 
-    var calendarLast: Day? {
-        hasActivePlan && !cycleEnded ? visibleWindow.last : nil
+    var showsPlannedInMonth: Bool {
+        !hasActivePlan || cycleEnded
     }
 
     func previewLines(_ changes: [TrainerChange]) -> [String] {

@@ -56,11 +56,6 @@ struct TrainerUpNextTests {
         #expect(TrainerWeekBoardText.status(row("2026-12-01", kind: .off), today: Self.today)?.text == TrainerText.todayStatus)
     }
 
-    @Test func boardVolumeComparesDoneWithPlanned() {
-        #expect(TrainerWeekBoardText.volume(doneKilometers: 54, planned: 73.3) == "54,0 de 73,3 km")
-        #expect(TrainerWeekBoardText.volume(doneKilometers: 0, planned: nil) == nil)
-    }
-
     @Test func whenSaysTodayOrTomorrow() {
         #expect(TrainerUpNextText.when(Self.today, today: Self.today) == "hoje · ter 1/12")
         #expect(TrainerUpNextText.when(Self.today.adding(days: 1), today: Self.today) == "amanhã · qua 2/12")

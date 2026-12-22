@@ -60,32 +60,25 @@ struct TrainerWeekLane: View {
     private var load: some View {
         switch data.load {
         case .planned(let score):
-            segments(score)
-                .frame(maxWidth: C.loadWidth)
-                .accessibilityHidden(false)
-                .accessibilityElement()
-                .accessibilityLabel(T.workoutLoad(score))
+            scaledLoad(score, label: C.loadLabel)
         case .done(let planned, let done):
             VStack(alignment: .leading, spacing: 0) {
-                if let planned { comparedLoad(planned, format: C.plannedLoadFormat, isPlanned: true) }
-                if let done { comparedLoad(done, format: C.doneLoadFormat) }
+                if let planned { scaledLoad(planned, label: C.plannedLoadLabel, isPlanned: true) }
+                if let done { scaledLoad(done, label: C.doneLoadLabel) }
             }
         case nil:
             EmptyView()
         }
     }
 
-    private func comparedLoad(_ score: Int, format: String, isPlanned: Bool = false) -> some View {
+    private func scaledLoad(_ score: Int, label: String, isPlanned: Bool = false) -> some View {
         HStack(spacing: C.loadLabelSpacing) {
-            segments(score, isPlanned: isPlanned).frame(width: C.comparedLoadWidth)
-            Text(String(format: format, score)).font(.caption2).foregroundStyle(BrandColors.dim).monospacedDigit().fixedSize()
+            TrainerDifficultySegments(
+                score: score, color: BrandColors.text.opacity(isPlanned ? C.loadPlannedOpacity : 1),
+                height: C.loadHeight, spacing: C.loadSegmentSpacing, emptyColor: BrandColors.text.opacity(C.loadEmptyOpacity)
+            )
+            .frame(minWidth: C.minimumLoadWidth, maxWidth: C.loadWidth)
+            T.scaledLoad(score, label: label).font(.caption).monospacedDigit().fixedSize()
         }
-    }
-
-    private func segments(_ score: Int, isPlanned: Bool = false) -> some View {
-        TrainerDifficultySegments(
-            score: score, color: BrandColors.text.opacity(isPlanned ? TrainerDifficultyConstants.plannedOpacity : 1),
-            height: C.loadHeight, spacing: C.loadSegmentSpacing
-        )
     }
 }
