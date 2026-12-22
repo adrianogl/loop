@@ -10,17 +10,62 @@ enum TrainerWeekBoardText {
 
     static func title(_ row: TrainerDayRow) -> Text {
         let workout = row.workout
-        var name = workout.kind == .off ? TrainerText.restTitle : TrainerText.dayName(workout)
-        if workout.kind == .long { name += C.space + TrainerText.distance(workout.totalMeters) }
+        let name = workout.kind == .off ? TrainerText.restTitle : TrainerText.dayName(workout)
         var text = Text(name).foregroundStyle(row.hosted == nil ? BrandColors.text : BrandColors.dim)
         let strength = row.strength.map(\.name)
         if !strength.isEmpty {
             text = text + Text(C.strengthJoiner + strength.joined(separator: C.strengthJoiner)).font(.caption).foregroundStyle(BrandColors.dim)
         }
-        if row.isChanged {
-            text = text + Text(C.separator + TrainerText.changedStatus).font(.caption).foregroundStyle(BrandColors.dim)
-        }
         return text
+    }
+
+    static func lane(_ row: TrainerDayRow, runs: [WorkoutRowData], today: Day, difficulty: TrainerWeekDifficulty?) -> TrainerWeekLaneData {
+        let isRun = row.workout.kind != .off && row.hosted == nil
+        let status = status(row, today: today)
+        let showsDistance = isRun && status?.hidesDistance != true
+        let day = difficulty?.days.first { $0.day == row.workout.day }
+        return TrainerWeekLaneData(
+            day: row.workout.day,
+            isToday: row.workout.day == today,
+            title: title(row),
+            load: isRun ? day.flatMap { load($0, isPending: showsDistance) } : nil,
+            meters: showsDistance ? meters(row, runs: runs) : nil,
+            time: showsDistance ? time(row, runs: runs) : nil,
+            status: status
+        )
+    }
+
+    private static func load(_ day: TrainerWeekDifficultyDay, isPending: Bool) -> TrainerWeekLaneLoad? {
+        if day.state == .done {
+            guard day.plannedScore != nil || day.doneScore != nil else { return nil }
+            return .done(planned: day.plannedScore, done: day.doneScore)
+        }
+        return isPending ? day.plannedScore.map(TrainerWeekLaneLoad.planned) : nil
+    }
+
+    static func extraLane(_ run: WorkoutRowData, today: Day) -> TrainerWeekLaneData {
+        TrainerWeekLaneData(
+            day: Day(iso: run.dayIso) ?? run.weekStart,
+            isToday: !run.isStrength && run.dayIso == today.iso,
+            title: Text(run.title).foregroundStyle(BrandColors.text),
+            meters: run.kilometers.map { $0 * TrainerConstants.metersPerKilometer },
+            time: run.movingSeconds.map(RunTimeText.total),
+            status: TrainerBoardStatus(text: doneMark, tone: .done, isSymbol: true)
+        )
+    }
+
+    private static func meters(_ row: TrainerDayRow, runs: [WorkoutRowData]) -> Double {
+        guard !runs.isEmpty else { return row.run?.meters ?? row.workout.totalMeters }
+        return runs.compactMap(\.kilometers).reduce(0, +) * TrainerConstants.metersPerKilometer
+    }
+
+    static func time(_ row: TrainerDayRow, runs: [WorkoutRowData]) -> String? {
+        let seconds = runs.isEmpty ? row.run?.seconds ?? 0 : runs.compactMap(\.movingSeconds).reduce(0, +)
+        return seconds > 0 ? RunTimeText.total(seconds) : row.estimate.map(RunTimeText.range)
+    }
+
+    static func workoutLoad(_ score: Int) -> String {
+        String(format: C.workoutLoadFormat, score)
     }
 
     static func status(_ row: TrainerDayRow, today: Day) -> TrainerBoardStatus? {
@@ -46,15 +91,6 @@ enum TrainerWeekBoardText {
         case .good: BrandColors.accent
         case .attention: BrandColors.attentionText
         case .dim: BrandColors.dim
-        }
-    }
-
-    static func fallbackIntensity(_ kind: TrainerDayKind) -> TrainerIntensity? {
-        switch kind {
-        case .threshold, .vo2max, .race: .hard
-        case .long: .moderate
-        case .easy, .optionalEasy: .light
-        case .off: nil
         }
     }
 

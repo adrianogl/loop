@@ -17,17 +17,3 @@ struct DSIntensityTick: View {
         .accessibilityHidden(true)
     }
 }
-
-struct DSIntensityLegend: View {
-    var body: some View {
-        HStack(spacing: DSIntensityTickConstants.legendSpacing) {
-            ForEach(DSIntensityTickConstants.legend, id: \.0) { intensity, name in
-                HStack(spacing: DSIntensityTickConstants.swatchSpacing) {
-                    DSIntensityTick(intensity: intensity)
-                    Text(name).font(.caption2).foregroundStyle(BrandColors.dim)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}

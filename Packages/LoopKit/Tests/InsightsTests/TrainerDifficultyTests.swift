@@ -174,6 +174,11 @@ import LoopCore
         #expect(week.days[0].score == 5)
         #expect(week.days[0].intensity == .moderate)
         #expect(week.days[2].score == 2)
+        #expect(week.days[0].doneScore == 5)
+        #expect(week.days[0].plannedScore != nil)
+        #expect(week.days[2].doneScore == nil)
+        #expect(week.days[2].plannedScore == 2)
+        #expect(week.days[5].doneScore == nil)
         #expect(week.days[5].intensity == .light)
         #expect(week.average == nil)
     }

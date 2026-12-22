@@ -56,7 +56,6 @@ import LoopCore
                     ForEach(Self.week.days, id: \.day) { DSIntensityTick(intensity: $0.intensity) }
                 }
                 Text(TrainerWeekBoardText.load(Self.week)).font(.footnote).foregroundStyle(BrandColors.dim)
-                DSIntensityLegend()
             }, scheme: scheme)
         }
     }

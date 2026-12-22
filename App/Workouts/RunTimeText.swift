@@ -19,6 +19,10 @@ enum RunTimeText {
         return range.approximate ? C.approximatePrefix + text : text
     }
 
+    static func total(_ seconds: Double) -> String {
+        minutes(Int((seconds / C.secondsPerMinute).rounded()))
+    }
+
     static func step(_ range: RunTimeRange, repeated: Bool) -> String {
         let text = range.fastest.rounded() == range.slowest.rounded()
             ? WorkoutFormat.clock(range.fastest)

@@ -56,13 +56,6 @@ struct TrainerUpNextTests {
         #expect(TrainerWeekBoardText.status(row("2026-12-01", kind: .off), today: Self.today)?.text == TrainerText.todayStatus)
     }
 
-    @Test func boardFallsBackToIntensityByKind() {
-        #expect(TrainerWeekBoardText.fallbackIntensity(.threshold) == .hard)
-        #expect(TrainerWeekBoardText.fallbackIntensity(.long) == .moderate)
-        #expect(TrainerWeekBoardText.fallbackIntensity(.easy) == .light)
-        #expect(TrainerWeekBoardText.fallbackIntensity(.off) == nil)
-    }
-
     @Test func boardVolumeComparesDoneWithPlanned() {
         #expect(TrainerWeekBoardText.volume(doneKilometers: 54, planned: 73.3) == "54,0 de 73,3 km")
         #expect(TrainerWeekBoardText.volume(doneKilometers: 0, planned: nil) == nil)

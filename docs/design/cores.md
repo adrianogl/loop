@@ -63,7 +63,7 @@ A escala vale no tempo em zona do detalhe e do último treino (barra de zonas, f
 
 `zoneShades` (cinco degraus de cinza, Z5 listrada em `intensityStripe`) fica só para a opção Cinza do compartilhar e para as barras de comparação, que não são zona: o ↗ "Acima do esperado" e as categorias da análise detalhada.
 
-Na barrinha de intensidade de cada dia do quadro da semana, a intensidade (leve, moderado, forte) segue a escala de luminosidade.
+No quadro da semana, a carga de cada treino é uma barra de 10 segmentos na cor do texto, com a prevista a 35% de opacidade quando aparece junto da feita. A intensidade não aparece no quadro.
 
 Na Força, o mapa corporal e a tabela de volume por grupo usam a mesma escala (`StrengthConstants.heat` = `intensityLight`, `intensityModerate`, `intensityHard`), com o número de séries escrito na célula. O gráfico de carga de um exercício fica em tinta: os treinos A, B... se distinguem pela forma do ponto (círculo, quadrado, triângulo, losango), e o recorde é uma linha tracejada em `dim` com rótulo. Subida de carga é ▲ em `accent`, queda é ▼ em `attentionText` e parado é = em `dim`. O recorde novo da Força é "▲ RP" em `accent`, sem o dourado.
 

@@ -166,7 +166,8 @@ enum WorkoutListModel {
             weekStart: Day.today(now: record.start).weekStart,
             isStrength: ActivityTypeKey.isStrength(record.typeKey),
             scorePending: isRun && ScoreReadiness.pending(record) != nil,
-            isFreeRun: isFreeRun
+            isFreeRun: isFreeRun,
+            movingSeconds: duration
         )
     }
 
