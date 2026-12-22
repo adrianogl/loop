@@ -1,11 +1,25 @@
 {
-  "versao": "1.125.1",
-  "build": 195,
-  "versao_app": "1.125.1",
+  "versao": "1.125.2",
+  "build": 196,
+  "versao_app": "1.125.2",
   "notas": [
-    "Trata os strides da rodagem como acelerações no treino planejado"
+    "Ignora os strides do fim da rodagem na queda e no pace por km"
   ],
   "historico": [
+    {
+      "versao": "1.125.2",
+      "notas": [
+        "Ignora os strides do fim da rodagem na queda e no pace por km"
+      ],
+      "novidades": [
+        {
+          "titulo": "Queda sem os strides",
+          "detalhe": "A rodagem com strides no fim deixa de marcar queda no último km, porque as voltas andando entre os strides saem da conta.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-21"
+    },
     {
       "versao": "1.125.1",
       "notas": [
@@ -133,37 +147,13 @@
         }
       ],
       "data": "2026-12-21"
-    },
-    {
-      "versao": "1.117.0",
-      "notas": [
-        "Perfil Você com foto e aba Plano no lugar de Treinos",
-        "Melhora o contraste do tema claro e tira o \"=\" dos estados neutros",
-        "Tira o HTML dos nomes de exercício vindos do MFIT"
-      ],
-      "novidades": [
-        {
-          "titulo": "Seu perfil com foto",
-          "detalhe": "A última aba agora é Você, com a sua foto ou as iniciais. Os ajustes de corrida, força e percursos ficam no menu ⋯ do Plano.",
-          "onde": "mais"
-        },
-        {
-          "titulo": "Melhora o contraste do tema claro e tira o \"=\" dos estados neutros"
-        },
-        {
-          "titulo": "Nomes de exercício sem código",
-          "detalhe": "Nas cargas da força, exercícios combinados do MFIT aparecem como \"Prancha Copenhagen + Oblíquo\", sem o <br/> no nome.",
-          "onde": "treinador/forca"
-        }
-      ],
-      "data": "2026-12-21"
     }
   ],
   "novidades": [
     {
-      "titulo": "Rodagem com strides",
-      "detalhe": "O treino planejado deixa de tratar os 6 × 100 m do fim da rodagem como tiros. O resumo e o pace alvo passam a ser os da rodagem.",
-      "onde": "treinos"
+      "titulo": "Queda sem os strides",
+      "detalhe": "A rodagem com strides no fim deixa de marcar queda no último km, porque as voltas andando entre os strides saem da conta.",
+      "onde": "hoje"
     }
   ],
   "loop": {
