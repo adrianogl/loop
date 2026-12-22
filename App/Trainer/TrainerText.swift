@@ -301,6 +301,10 @@ enum TrainerText {
         dayMonth(Day.today(now: date))
     }
 
+    static func returnDay(_ day: Day) -> String {
+        "\(weekdayShort(day)), \(dayMonth(day))"
+    }
+
     static func longDate(_ day: Day) -> String {
         "\(C.weekdayFull[weekday(day)]), \(day.day) de \(C.monthFull[day.month - 1])"
     }

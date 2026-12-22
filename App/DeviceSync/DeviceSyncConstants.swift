@@ -17,6 +17,7 @@ enum DeviceSyncConstants {
         AppConstants.weeklyGoalDefaultsKey,
         WeekStartConstants.defaultsKey,
         StrengthConstants.weekdaysDefaultsKey,
+        StrengthConstants.mfitPausesDefaultsKey,
         TrainerConstants.cycleSummariesDefaultsKey,
         TrainerMFITConstants.keptDefaultsKey,
         StravaConstants.ledgerDefaultsKey,

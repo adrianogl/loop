@@ -20,6 +20,7 @@ enum MoreText {
     static let admin = "admin"
     static let stravaSummaryOn = "resumo nas corridas ligado"
     static let badgeConnected = "conectado"
+    static let badgePaused = "pausado"
     static let badgeReconnect = "entrar de novo"
     static let badgeDisconnected = "desconectado"
     static let badgeTokenActive = "token ativo"

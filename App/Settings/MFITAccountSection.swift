@@ -3,7 +3,7 @@ import SwiftUI
 import LoopCore
 
 struct MFITAccountSection: View {
-    let model: MFITAccountModel
+    let app: AppModel
     @State private var email = ""
     @State private var password = ""
     @State private var program: MFITProgram?
@@ -12,12 +12,16 @@ struct MFITAccountSection: View {
 
     private typealias C = MFITAccountConstants
     private let schedule = StrengthSchedule()
+    private var model: MFITAccountModel { app.mfitAccount }
+    private var isPaused: Bool { app.trainer.isMFITPaused }
+    private var badge: MoreBadge { MoreStatus.badge(app.moreConnectionState(.mfit) ?? .off) }
 
     var body: some View {
         DSLaneGroup(title: C.sectionTitle, first: true) {
             DSLane(title: C.stateRow) {
-                DSStateBadge(tone: model.isSignedIn ? .good : .neutral, text: model.isSignedIn ? MoreText.badgeConnected : MoreText.badgeDisconnected)
+                DSStateBadge(tone: badge.tone, text: badge.text)
             }
+            if model.isSignedIn { pauseLanes }
         }
         .toolbar {
             if model.isSignedIn {
@@ -51,7 +55,10 @@ struct MFITAccountSection: View {
         if let message = model.message {
             DSStatusLine(tone: .bad, text: message)
         }
-        if model.isSignedIn, let program, !program.workouts.isEmpty {
+        if model.isSignedIn, isPaused {
+            Text(returnDay == nil ? C.returnManualNote : C.returnDateNote).font(.footnote).foregroundStyle(BrandColors.dim)
+        }
+        if model.isSignedIn, !isPaused, let program, !program.workouts.isEmpty {
             DSLaneGroup(title: C.daysTitle) {
                 ForEach(program.workouts) { workout in
                     DSLane(title: workout.title) {
@@ -69,6 +76,31 @@ struct MFITAccountSection: View {
             Text(C.daysFooter).font(.footnote).foregroundStyle(BrandColors.dim)
         }
         Text(C.footer).font(.footnote).foregroundStyle(BrandColors.dim)
+    }
+
+    private var returnDay: Day? {
+        app.trainer.mfitPauses.current(on: app.trainer.currentDay)?.end
+    }
+
+    @ViewBuilder
+    private var pauseLanes: some View {
+        let today = app.trainer.currentDay
+        DSLaneToggle(title: C.useWorkouts, detail: isPaused ? C.useWorkoutsOff : C.useWorkoutsOn, isOn: Binding(
+            get: { !isPaused },
+            set: { app.setMFITPaused(!$0, until: MFITReturnOptions.dates(today: today).first) }
+        ))
+        if isPaused {
+            DSLane(title: C.returnRow) {
+                Picker(C.returnRow, selection: Binding(get: { returnDay }, set: { app.setMFITPaused(true, until: $0) })) {
+                    ForEach(MFITReturnOptions.choices(today: today, selected: returnDay), id: \.self) { day in
+                        Text(TrainerText.returnDay(day)).tag(Day?.some(day))
+                    }
+                    Text(C.returnManual).tag(Day?.none)
+                }
+                .labelsHidden()
+                .tint(BrandColors.accent)
+            }
+        }
     }
 
     private func dayBinding(_ workout: MFITWorkout) -> Binding<Int> {

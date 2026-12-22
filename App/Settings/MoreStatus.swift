@@ -35,6 +35,7 @@ enum MoreStatus {
     static func badge(_ state: MoreConnectionState) -> MoreBadge {
         switch state {
         case .connected: MoreBadge(tone: .good, text: T.badgeConnected)
+        case .paused: MoreBadge(tone: .neutral, text: T.badgePaused)
         case .attention: MoreBadge(tone: .attention, text: T.badgeReconnect)
         case .off: MoreBadge(tone: .neutral, text: T.badgeDisconnected)
         }

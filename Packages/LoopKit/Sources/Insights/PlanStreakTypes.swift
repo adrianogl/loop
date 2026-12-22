@@ -115,9 +115,11 @@ public struct PlanStrengthSchedule: Sendable, Equatable {
 
     public let mfit: [TrainerStrengthSession]
     public let plan: StrengthPlan?
+    public let pauses: MFITPauses
 
-    public init(mfit: [TrainerStrengthSession], plan: StrengthPlan?) {
+    public init(mfit: [TrainerStrengthSession], plan: StrengthPlan?, pauses: MFITPauses = .none) {
         self.mfit = mfit
         self.plan = plan
+        self.pauses = pauses
     }
 }

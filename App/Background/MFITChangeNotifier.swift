@@ -33,6 +33,12 @@ import MFIT
         )
     }
 
+    func cancelPending() async {
+        for id in await scheduler.pending() where id.hasPrefix(C.idPrefix) {
+            await scheduler.cancel(id: id)
+        }
+    }
+
     static func version(_ program: MFITProgram) -> String {
         let workouts = program.workouts.sorted { $0.id < $1.id }.map { MFITWorkout(id: $0.id, title: $0.title, order: $0.order, blocks: $0.blocks, completions: []) }
         let encoder = JSONEncoder()

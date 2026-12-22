@@ -6,13 +6,14 @@ import WorkoutAnalysis
 enum TrainerChatContextBuilder {
     private typealias C = TrainerChatConstants
 
-    static func context(plan: TrainerPlan, history: TrainerHistory, today: Day) -> WorkoutChatContext {
+    static func context(plan: TrainerPlan, history: TrainerHistory, today: Day, pauses: MFITPauses = .none) -> WorkoutChatContext {
         let upcoming = plan.workouts
             .filter { $0.day >= today && $0.day < today.adding(days: C.upcomingDays) }
             .sorted { $0.day < $1.day }
         var facts = [goalLine(plan, today: today), weekLine(plan, today: today), pacesLine(plan.paces)]
         if let summary = TrainerEngine.goalPaceSummary(target: plan.target, paces: plan.paces) { facts.append(summary) }
-        if !plan.strength.isEmpty { facts.append(C.strengthPrefix + TrainerText.strengthSummary(plan.strength) + ".") }
+        let strength = plan.strength.filter { $0.source != .mfit || !pauses.covers(today) }
+        if !strength.isEmpty { facts.append(C.strengthPrefix + TrainerText.strengthSummary(strength) + ".") }
         facts.append(longLine(plan))
         facts.append(C.upcomingHeader)
         facts += upcoming.map(dayLine)

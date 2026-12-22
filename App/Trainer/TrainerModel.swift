@@ -39,6 +39,7 @@ import LoopCore
     @ObservationIgnored var zoneTrendCache: (key: TrainerZoneTrendKey, value: TrainerZoneTrend)?
     @ObservationIgnored private let store: TrainerStore
     @ObservationIgnored private let today: @Sendable () -> Day
+    var mfitPauses: MFITPauses
     @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored private let signalNotifier: TrainerSignalNotifier
     @ObservationIgnored private let changeNotifier: TrainerChangeNotifier
@@ -85,6 +86,7 @@ import LoopCore
         self.store = store
         self.today = today
         self.defaults = defaults
+        self.mfitPauses = MFITPauseStore(defaults: defaults).load()
         self.signalNotifier = signalNotifier ?? TrainerSignalNotifier(defaults: defaults)
         self.changeNotifier = changeNotifier ?? TrainerChangeNotifier(defaults: defaults)
         self.watchPendingNotifier = watchPendingNotifier
@@ -358,7 +360,8 @@ import LoopCore
         TrainerEngine.detectStrength(history: history, today: currentDay)
     }
 
-    func saveStrength(_ sessions: [TrainerStrengthSession]) async {
+    func saveStrength(_ edited: [TrainerStrengthSession]) async {
+        let sessions = keepingPausedMFIT(edited)
         let trainer = sessions.filter { $0.source == .trainer }
         if var current = strengthPlan {
             guard current.sessions != trainer else { return await applyStrength(sessions) }
@@ -373,8 +376,13 @@ import LoopCore
         await applyStrength(sessions)
     }
 
+    private func keepingPausedMFIT(_ sessions: [TrainerStrengthSession]) -> [TrainerStrengthSession] {
+        guard isMFITPaused else { return sessions }
+        return sessions.filter { $0.source != .mfit } + storedMFITSessions
+    }
+
     func saveStrengthPlan(_ updated: StrengthPlan) async {
-        await saveStrengthPlan(updated, mfit: legacyStrengthSessions.filter { $0.source == .mfit })
+        await saveStrengthPlan(updated, mfit: storedMFITSessions)
     }
 
     private func saveStrengthPlan(_ edited: StrengthPlan, mfit: [TrainerStrengthSession]) async {
@@ -401,7 +409,7 @@ import LoopCore
         }
         try? strengthPlanStore.clear()
         strengthPlan = strengthPlanStore.current()
-        await applyStrength(legacyStrengthSessions.filter { $0.source == .mfit })
+        await applyStrength(storedMFITSessions)
         await checkStrengthPlanEnd()
     }
 
@@ -443,15 +451,14 @@ import LoopCore
     }
 
     func syncStrength(_ sessions: [TrainerStrengthSession]) async {
-        let current = strengthSessions
-        guard historyReady(), !sessions.isEmpty, !StrengthSessions.sameMFIT(sessions, current) else { return }
+        guard historyReady(), !sessions.isEmpty, !StrengthSessions.sameMFIT(sessions, storedMFITSessions) else { return }
         let trainer = strengthPlan?.sessions.filter { $0.source == .trainer } ?? legacyStrengthSessions.filter { $0.source == .trainer }
         await applyStrength(StrengthSessions.merge(mfit: sessions, into: []) + trainer, announces: false)
     }
 
     func legSwapSuggestion(kept: Set<String>) -> TrainerLegSwap? {
         guard let plan else { return nil }
-        return TrainerLegSwapFinder.find(plan: plan, today: currentDay, kept: kept)
+        return TrainerLegSwapFinder.find(plan: plan, today: currentDay, kept: kept, pauses: mfitPauses)
     }
 
     func applyLegSwap(_ swap: TrainerLegSwap) {
@@ -702,7 +709,7 @@ import LoopCore
         if plan != nil { cycleHistory = await loadCycleHistory() }
         let previous = plan
         let review = cycleReview
-        let form = strength.isEmpty ? standaloneStrength : strength
+        let form = keepingPausedMFIT(strength.isEmpty ? standaloneStrength : strength)
         let trainer = strengthPlanStore.current().map { $0.sessions.filter { $0.source == .trainer } } ?? form.filter { $0.source == .trainer }
         let created = TrainerEngine.create(
             target: target, structure: structure, strength: form.filter { $0.source == .mfit } + trainer, history: history, today: currentDay, now: .now,
@@ -1097,7 +1104,7 @@ import LoopCore
             }
         } ?? []
         let freeClaude = isFreeClaudeDay(workout.day)
-        lines = lines.filter { $0.source == .mfit || isStrengthPlanActive(on: workout.day) }.map { line in
+        lines = lines.filter { $0.source == .mfit ? !mfitPauses.covers(workout.day) : isStrengthPlanActive(on: workout.day) }.map { line in
             var copy = line
             copy.isClaude = freeClaude && line.source == .trainer
             return copy
