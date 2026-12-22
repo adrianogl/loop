@@ -31,7 +31,7 @@ struct TrainerGoalView: View {
                     }
                     DSLaneGroup {
                         DSLane(title: T.goal, value: TrainerText.targetTitle(plan.target), style: .text)
-                        if let progress = TrainerText.weekProgress(index: model.currentWeekIndex, total: plan.weeks.count) {
+                        if let progress = TrainerText.weekProgress(index: model.visibleWeekIndex, total: plan.weeks.count) {
                             DSLane(title: T.week, value: TrainerPlanPageText.capitalized(progress), style: .text)
                         }
                         if let phase = model.weekCells.first(where: \.isCurrent)?.phase.flatMap(TrainerText.phaseName) {

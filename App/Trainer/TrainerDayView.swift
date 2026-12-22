@@ -13,8 +13,10 @@ struct TrainerDayView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                if let row = app.trainer.row(for: iso) {
+                if let row = app.trainer.visibleRow(for: iso) {
                     content(row)
+                } else if app.trainer.isHiddenDay(iso) {
+                    Text(TrainerVisibleWeekText.hiddenDay).font(.subheadline).foregroundStyle(BrandColors.dim)
                 }
             }
             .padding(.horizontal, BrandConstants.screenPadding)
@@ -26,7 +28,7 @@ struct TrainerDayView: View {
         .navigationTitle(Day(iso: iso).map(TrainerText.longDate) ?? "")
         .sheet(item: $adjust) { TrainerAdjustView(entry: $0) }
         .sheet(isPresented: $choosingCourse) {
-            if let day = Day(iso: iso), let row = app.trainer.row(for: iso) {
+            if let day = Day(iso: iso), let row = app.trainer.visibleRow(for: iso) {
                 CourseDayPickerSheet(day: day, resolvedId: app.trainer.resolvedCourse(for: row.workout)?.course.id)
             }
         }

@@ -63,7 +63,7 @@ struct TodayView: View {
             .navigationDestination(for: TodayRoute.self) { route in
                 switch route {
                 case .readiness:
-                    if let model { ReadinessDetailView(model: model, recovery: model.recoveryEstimate(trainer: trainerWorkouts)) }
+                    if let model { ReadinessDetailView(model: model, recovery: model.recoveryEstimate(trainer: app.trainer.visibleWorkouts)) }
                 case .workout(let id):
                     WorkoutDetailView(activityId: id)
                 case .week:
@@ -228,6 +228,7 @@ struct TodayView: View {
             today: today,
             todayDone: done,
             tomorrow: pick.flatMap { answerWorkout($0.tomorrow) },
+            tomorrowHidden: app.trainer.isHiddenDay(tomorrow.iso),
             tomorrowStrength: strength.weekWorkouts.contains { $0.day == tomorrow.iso },
             liveStrength: StrengthLiveModel.shared.live?.session.plan.title,
             hasPlan: app.trainer.hasActivePlan || pick != nil,
@@ -247,7 +248,7 @@ struct TodayView: View {
 
     @ViewBuilder
     private func nowBlock(_ model: TodayModel) -> some View {
-        ReadinessHeroCard(model: model, overload: model.overload, recovery: model.recoveryEstimate(trainer: trainerWorkouts), legDay: legDay(model))
+        ReadinessHeroCard(model: model, overload: model.overload, recovery: model.recoveryEstimate(trainer: app.trainer.visibleWorkouts), legDay: legDay(model))
             .syncSkeleton(app.isRefreshing && model.readinessStage == .waiting, height: SkeletonConstants.readinessHeight)
     }
 
@@ -331,7 +332,7 @@ struct TodayView: View {
             garminToday: model.todayPlan,
             trainerToday: trainer.todayRow(for: model.today),
             garminTomorrow: model.tomorrowPlan,
-            trainerTomorrow: trainer.todayRow(for: model.today.adding(days: 1))
+            trainerTomorrow: trainer.isVisible(model.today.adding(days: 1)) ? trainer.todayRow(for: model.today.adding(days: 1)) : nil
         )
     }
 

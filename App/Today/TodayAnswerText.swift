@@ -53,7 +53,8 @@ enum TodayAnswerText {
 
     static func tomorrow(_ input: TodayAnswerInput) -> String {
         guard let workout = input.tomorrow else {
-            return input.tomorrowStrength ? tomorrowStrength : tomorrowNothing
+            if input.tomorrowStrength { return tomorrowStrength }
+            return input.tomorrowHidden ? TrainerVisibleWeekText.hiddenTomorrow : tomorrowNothing
         }
         let name = lowered(workout.name)
         if input.tomorrowStrength { return String(format: tomorrowAndStrengthFormat, name) }

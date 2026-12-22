@@ -149,6 +149,7 @@ struct TrainerWeekSnapshotKey: Equatable {
     let revision: Int
     let day: Day
     let weekStart: WeekStart
+    let published: Day?
     let claude: Data?
 }
 

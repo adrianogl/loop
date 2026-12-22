@@ -40,6 +40,7 @@ import LoopCore
     @ObservationIgnored private let store: TrainerStore
     @ObservationIgnored private let today: @Sendable () -> Day
     var mfitPauses: MFITPauses
+    var publishedWeek: Day?
     @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored private let signalNotifier: TrainerSignalNotifier
     @ObservationIgnored private let changeNotifier: TrainerChangeNotifier
@@ -87,6 +88,7 @@ import LoopCore
         self.today = today
         self.defaults = defaults
         self.mfitPauses = MFITPauseStore(defaults: defaults).load()
+        self.publishedWeek = WeeklyPublishStore(defaults: defaults).publishedWeek()
         self.signalNotifier = signalNotifier ?? TrainerSignalNotifier(defaults: defaults)
         self.changeNotifier = changeNotifier ?? TrainerChangeNotifier(defaults: defaults)
         self.watchPendingNotifier = watchPendingNotifier
@@ -210,7 +212,7 @@ import LoopCore
     var scoreboards: [TrainerScoreboard] { weekSnapshot.scoreboards }
 
     private var weekSnapshot: TrainerWeekSnapshot {
-        let key = TrainerWeekSnapshotKey(revision: weekRevision, day: currentDay, weekStart: .current, claude: claudeStore.storedData())
+        let key = TrainerWeekSnapshotKey(revision: weekRevision, day: currentDay, weekStart: .current, published: publishedWeek, claude: claudeStore.storedData())
         if let cache = weekCache, cache.key == key { return cache.value }
         let value = makeWeekSnapshot(day: key.day)
         weekCache = (key, value)
@@ -226,10 +228,11 @@ import LoopCore
             let outcome = outcomes[workout.id] ?? TrainerEngine.dayOutcome(workout, plan: plan, history: history, today: day)
             rows[workout.id] = row(workout, outcome: outcome, context: context)
         }
-        let groups = weekGroups(plan: plan, rowsById: rows, day: day)
+        let start = visibleWindow.weekStart
+        let groups = weekGroups(plan: plan, rowsById: rows, day: day).filter { !hasActivePlan || $0.start <= start }
         return TrainerWeekSnapshot(
-            rows: rows, groups: groups, layout: Self.weekLayout(groups, day: day),
-            scoreboards: TrainerEngine.scoreboards(plan: plan, history: history, today: day)
+            rows: rows, groups: groups, layout: Self.weekLayout(groups, week: hasActivePlan ? start : day.weekStart),
+            scoreboards: TrainerEngine.scoreboards(plan: plan, history: history, today: visibleReferenceDay)
         )
     }
 
@@ -253,8 +256,8 @@ import LoopCore
         }
     }
 
-    private static func weekLayout(_ groups: [TrainerWeekGroup], day: Day) -> TrainerWeekLayout {
-        guard let focus = TrainerEngine.focusWeek(starts: groups.map(\.start), current: day.weekStart) else {
+    private static func weekLayout(_ groups: [TrainerWeekGroup], week: Day) -> TrainerWeekLayout {
+        guard let focus = TrainerEngine.focusWeek(starts: groups.map(\.start), current: week) else {
             return TrainerWeekLayout()
         }
         return TrainerWeekLayout(
@@ -287,7 +290,7 @@ import LoopCore
 
     var weekCells: [TrainerWeekCell] {
         guard let plan else { return [] }
-        let now = currentDay
+        let now = visibleReferenceDay
         var cells = plan.weeks.map { week in
             TrainerWeekCell(
                 id: week.index,
@@ -458,7 +461,7 @@ import LoopCore
 
     func legSwapSuggestion(kept: Set<String>) -> TrainerLegSwap? {
         guard let plan else { return nil }
-        return TrainerLegSwapFinder.find(plan: plan, today: currentDay, kept: kept, pauses: mfitPauses)
+        return TrainerLegSwapFinder.find(plan: plan, today: currentDay, kept: kept, pauses: mfitPauses, isVisible: isVisible)
     }
 
     func applyLegSwap(_ swap: TrainerLegSwap) {
@@ -821,7 +824,7 @@ import LoopCore
         guard let plan else { return [] }
         let now = currentDay
         return plan.workouts
-            .filter { $0.day.isoWeekStart == day.isoWeekStart && $0.day != day && $0.day >= now && $0.kind != .race }
+            .filter { $0.day.isoWeekStart == day.isoWeekStart && $0.day != day && $0.day >= now && $0.kind != .race && isVisible($0.day) }
             .filter { workout in !history.runs.contains { $0.day == workout.day } }
             .map(\.day)
             .sorted()
@@ -862,7 +865,8 @@ import LoopCore
         history = await loadHistory()
         guard plan == current, let after = TrainerEngine.reclose(current, history: history, today: currentDay, now: .now) else { return nil }
         return TrainerAdjustRouter.proposal(
-            action: .reclose(week.index), before: current, after: after, today: currentDay, fallback: TrainerAdjustText.recloseButton, choosesDays: true
+            action: .reclose(week.index), before: current, after: after, today: currentDay, fallback: TrainerAdjustText.recloseButton, choosesDays: true,
+            isVisible: isVisible
         )
     }
 
@@ -1031,12 +1035,12 @@ import LoopCore
     private func notifyChanges(from before: TrainerPlan?, versions: [TrainerVersion]) async {
         guard let before, let after = plan, after.endedOn == nil else { return }
         let done = Set(history.runs.map(\.day))
-        await changeNotifier.notify(before: before.workouts, after: after.workouts, today: currentDay, done: done, watch: watchState)
-        changeNotifier.recordLaterChanges(versions, plan: after, today: currentDay)
+        await changeNotifier.notify(before: before.workouts, after: visibleWorkouts, today: currentDay, done: done, watch: watchState)
+        changeNotifier.recordLaterChanges(versions.map(visibleVersion), plan: after, today: currentDay)
     }
 
     func refreshChangeWatch() async {
-        await changeNotifier.refresh(isActive ? plan?.workouts ?? [] : [], today: currentDay, watch: watchState)
+        await changeNotifier.refresh(isActive ? visibleWorkouts : [], today: currentDay, watch: watchState)
     }
 
     private func watchState(_ workout: TrainerWorkout) -> TrainerChangeWatch {

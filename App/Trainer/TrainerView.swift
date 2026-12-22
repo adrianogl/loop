@@ -69,7 +69,7 @@ struct TrainerView: View {
     @ViewBuilder
     private func weekContent(_ plan: TrainerPlan) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            if let progress = TrainerText.weekProgress(TrainerText.weekProgress(index: model.currentWeekIndex, total: plan.weeks.count), cells: model.weekCells) {
+            if let progress = TrainerText.weekProgress(TrainerText.weekProgress(index: model.visibleWeekIndex, total: plan.weeks.count), cells: model.weekCells) {
                 Text(T.capitalized(progress)).font(.footnote).foregroundStyle(BrandColors.dim)
             }
             DSAnswerHeadline(primary: T.goalHeadline(plan.target), secondary: model.weeksToTarget.map(T.weeksLeft))
@@ -103,7 +103,7 @@ struct TrainerView: View {
             TrainerWarningLine(text: TrainerText.saveError)
         }
         adjustButton
-        linkLanes(plan, layout: layout)
+        linkLanes(plan)
     }
 
     private var adjustButton: some View {
@@ -117,16 +117,15 @@ struct TrainerView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func linkLanes(_ plan: TrainerPlan, layout: TrainerWeekLayout) -> some View {
+    private func linkLanes(_ plan: TrainerPlan) -> some View {
         DSLaneGroup {
-            if let next = layout.upcoming.first {
-                NavigationLink(value: TrainerRoute.week(next.start.iso)) {
-                    DSLane(title: next.title, value: TrainerText.weekCaption(plannedMeters: next.plannedKilometers.map { $0 * TrainerConstants.metersPerKilometer }), style: .text, showsChevron: true)
-                }
-                .buttonStyle(.cardLink)
+            if let closed = model.closedWeek {
+                TrainerClosedWeekCard(week: closed)
+            } else if let notice = model.nextWeekNotice {
+                TrainerNextWeekCard(notice: notice)
             }
             NavigationLink(value: TrainerRoute.weeks) {
-                DSLane(title: T.allWeeks, value: "\(plan.weeks.count)", style: .text, showsChevron: true)
+                DSLane(title: T.cycleWeeks, value: "\(plan.weeks.count)", style: .text, showsChevron: true)
             }
             .buttonStyle(.cardLink)
             if let challenge = app.gamification.snapshot?.challenge, app.gamification.snapshot?.isActive == true {

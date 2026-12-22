@@ -115,10 +115,11 @@ import WorkoutAnalysis
         var light = plan
         light.weeks[1].isRecovery = true
 
-        #expect(WatchFaceBuilder.nextWeekText(plan: plan, today: Self.today) == "Construção · 58 km")
-        #expect(WatchFaceBuilder.nextWeekText(plan: light, today: Self.today) == "Semana leve · 58 km")
-        #expect(WatchFaceBuilder.nextWeekText(plan: plan, today: start.adding(days: 7)) == nil)
-        #expect(WatchFaceBuilder.nextWeekText(plan: nil, today: Self.today) == nil)
+        #expect(WatchFaceBuilder.nextWeekText(plan: plan, today: Self.today, released: start.adding(days: 7)) == "Construção · 58 km")
+        #expect(WatchFaceBuilder.nextWeekText(plan: light, today: Self.today, released: start.adding(days: 7)) == "Semana leve · 58 km")
+        #expect(WatchFaceBuilder.nextWeekText(plan: plan, today: start.adding(days: 7), released: start.adding(days: 14)) == nil)
+        #expect(WatchFaceBuilder.nextWeekText(plan: plan, today: Self.today, released: start) == nil)
+        #expect(WatchFaceBuilder.nextWeekText(plan: nil, today: Self.today, released: start.adding(days: 7)) == nil)
     }
 
 

@@ -17,11 +17,10 @@ enum TrainerAdjustRouter {
         }
     }
 
-    static func dayCells(workouts: [TrainerWorkout], adjustable: [Day], done: Set<Day>, today: Day) -> [TrainerAdjustDayCell] {
+    static func dayCells(workouts: [TrainerWorkout], adjustable: [Day], done: Set<Day>, today: Day, isVisible: (Day) -> Bool = { _ in true }) -> [TrainerAdjustDayCell] {
         let start = today.isoWeekStart
         let last = max(adjustable.last ?? today, start.adding(days: C.daysPerWeek - 1))
-        return (0...start.days(until: last)).map { offset in
-            let day = start.adding(days: offset)
+        return (0...start.days(until: last)).map { start.adding(days: $0) }.filter(isVisible).map { day in
             let workout = workouts.first { $0.day == day }
             let isDone = done.contains(day)
             return TrainerAdjustDayCell(
@@ -41,10 +40,10 @@ enum TrainerAdjustRouter {
         return adjustable.contains(requested) ? requested : nil
     }
 
-    static func submit(text: String, chip: TrainerAdjustChip?, intent: TrainerAdjustIntent, plan: TrainerPlan, today: Day) -> TrainerAdjustSubmit {
+    static func submit(text: String, chip: TrainerAdjustChip?, intent: TrainerAdjustIntent, plan: TrainerPlan, today: Day, isVisible: (Day) -> Bool = { _ in true }) -> TrainerAdjustSubmit {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if intent == .ask { return .chat(body) }
-        if chip != .pain, case .swap(let swap)? = TrainerChatActions.detect(question: body, answer: "", plan: plan, today: today).first {
+        if chip != .pain, case .swap(let swap)? = TrainerChatActions.detect(question: body, answer: "", plan: plan, today: today, isVisible: isVisible).first {
             return .swap(swap)
         }
         return .request(category(text: body, chip: chip))
@@ -68,12 +67,14 @@ enum TrainerAdjustRouter {
 
     static func proposal(
         action: TrainerAdjustAction, before: TrainerPlan, after: TrainerPlan, today: Day, fallback: String, warning: TrainerSwapWarning? = nil,
-        rowsFrom: Day? = nil, choosesDays: Bool = false
+        rowsFrom: Day? = nil, choosesDays: Bool = false, isVisible: (Day) -> Bool = { _ in true }
     ) -> TrainerAdjustProposal {
-        let all = rows(before: before.workouts, after: after.workouts, from: min(rowsFrom ?? today, today))
+        let changed = rows(before: before.workouts, after: after.workouts, from: min(rowsFrom ?? today, today))
+        let all = changed.filter { isVisible($0.day) }
+        let hidesRows = all.count < changed.count
         let created = after.versions.count > before.versions.count ? after.versions.last : nil
         let limit = choosesDays ? all.count : C.rowLimit
-        let summary = all.isEmpty ? TrainerAdjustText.noChange : created?.summary ?? fallback
+        let summary = all.isEmpty ? (hidesRows ? TrainerVisibleWeekText.hiddenRequest : TrainerAdjustText.noChange) : created?.summary ?? fallback
         return TrainerAdjustProposal(
             action: action,
             summary: choosesDays && !all.isEmpty ? "\(summary) \(TrainerAdjustText.chooseDays)" : summary,
@@ -86,6 +87,7 @@ enum TrainerAdjustRouter {
             },
             hiddenRows: max(0, all.count - limit),
             warning: warning,
+            note: hidesRows && !all.isEmpty ? TrainerVisibleWeekText.hiddenRows : nil,
             choosesDays: choosesDays
         )
     }

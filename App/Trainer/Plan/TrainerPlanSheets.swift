@@ -89,7 +89,7 @@ struct TrainerPlanLightWeeksSheet: View {
     private func lane(_ cell: TrainerWeekCell, isLight: Bool) -> some View {
         DSLane(title: TrainerWeeksText.title(cell), detail: cell.isPast ? T.doneLabel : nil, dimmed: cell.isPast) {
             HStack(spacing: DSSpacing.s2) {
-                Text(cell.kilometers).font(BrandFonts.number(DSLaneConstants.valueSize)).foregroundStyle(cell.isPast ? BrandColors.dim : BrandColors.text)
+                Text(model.isHiddenWeek(cell) ? "" : cell.kilometers).font(BrandFonts.number(DSLaneConstants.valueSize)).foregroundStyle(cell.isPast ? BrandColors.dim : BrandColors.text)
                 Text(isLight ? T.lightLabel : (cell.isCurrent ? T.nowLabel : TrainerPlanPageText.dash))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(cell.isCurrent && !isLight ? BrandColors.accent : (isLight ? BrandColors.text : BrandColors.dim))

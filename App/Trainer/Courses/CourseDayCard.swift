@@ -51,7 +51,7 @@ struct CourseDayPickerSheet: View {
             CoursePickerView(
                 title: CourseText.dayTitle(day), courses: model.courseLibrary.courses, selected: override.map(\.courseId) ?? resolvedId,
                 showsDefault: true, isDefault: override == nil,
-                subtitle: model.row(for: day.iso).map { TrainerText.dayLine($0.workout).title },
+                subtitle: model.visibleRow(for: day.iso).map { TrainerText.dayLine($0.workout).title },
                 footnote: CourseText.altitudeNote
             ) { choice in
                 switch choice {

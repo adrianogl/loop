@@ -10,7 +10,9 @@ struct TrainerChangesView: View {
 
     var body: some View {
         let versions = Array((app.trainer.plan?.versions ?? []).reversed())
-        let current = versions.first { $0.number == selected } ?? versions.first
+        let hidesChanges: (TrainerVersion) -> Bool = { app.trainer.visibleChanges($0.changes).count < $0.changes.count }
+        let stored = versions.first { $0.number == selected } ?? versions.first
+        let current = stored.map(app.trainer.visibleVersion)
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
                 if let current {
@@ -37,7 +39,7 @@ struct TrainerChangesView: View {
                         }
                     }
                     if current.changes.isEmpty {
-                        Text(TrainerText.noChanges).font(.footnote).foregroundStyle(BrandColors.dim)
+                        Text(stored.map(hidesChanges) == true ? TrainerVisibleWeekText.hiddenChanges : TrainerText.noChanges).font(.footnote).foregroundStyle(BrandColors.dim)
                     } else {
                         DSLaneGroup {
                             ForEach(Array(current.changes.enumerated()), id: \.offset) { _, change in

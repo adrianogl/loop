@@ -9,6 +9,10 @@ enum TrainerWeeksText {
         return C.indexPrefix + "\(cell.id)" + C.separator + TrainerPlanPageText.weekCellTitle(cell)
     }
 
+    static func title(_ notice: TrainerNextWeekNotice) -> String {
+        C.indexPrefix + "\(notice.index)" + C.separator + TrainerPlanPageText.weekRange(notice.start)
+    }
+
     static func detail(_ cell: TrainerWeekCell, board: TrainerScoreboard?) -> String? {
         if let board, cell.isPast, let line = TrainerUpNextText.scoreboardLine(board) { return line }
         if cell.isLight { return TrainerText.lightCell }

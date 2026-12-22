@@ -184,6 +184,7 @@ struct TodayAnswerInput: Equatable {
     var today: TodayAnswerWorkout?
     var todayDone = false
     var tomorrow: TodayAnswerWorkout?
+    var tomorrowHidden = false
     var tomorrowStrength = false
     var liveStrength: String?
     var hasPlan = true

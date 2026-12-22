@@ -50,6 +50,7 @@ extension AppModel {
         guard !Task.isCancelled else { return nil }
         if let planned = report.plannedKm { store.cachePlanned(week: decision.closedStart, km: planned) }
         store.markPublished(decision.nextStart)
+        trainer.reloadPublishedWeek()
         if WeeklyEmailPreference(defaults: trainer.defaults).isEnabled {
             store.savePending(WeeklyPendingEmail(
                 week: decision.nextStart.iso, closed: decision.closedStart.iso, trigger: decision.trigger, publishedAt: now

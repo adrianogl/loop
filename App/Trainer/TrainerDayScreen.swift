@@ -24,7 +24,7 @@ struct TrainerDayScreen: View {
     }
 
     var body: some View {
-        let row = app.trainer.row(for: iso)
+        let row = app.trainer.visibleRow(for: iso)
         let state = TrainerDayTabs.state(hasPlan: row != nil, runs: runs, plannedRunId: row?.run?.activityId, requested: tab, activityId: activityId)
         VStack(spacing: 0) {
             header(state)

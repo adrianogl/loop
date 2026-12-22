@@ -310,7 +310,7 @@ struct TrainerAdjustView: View {
         guard intent == .ask || canRequest, !applying, let plan = model.plan else { return }
         focused = false
         notice = nil
-        switch TrainerAdjustRouter.submit(text: text, chip: chip, intent: intent, plan: plan, today: today) {
+        switch TrainerAdjustRouter.submit(text: text, chip: chip, intent: intent, plan: plan, today: today, isVisible: model.isVisible) {
         case .chat(let question): sheet = .chat(question.isEmpty ? nil : question)
         case .swap(let swap): showSwap(swap)
         case .request(let category): propose(category, text: text)

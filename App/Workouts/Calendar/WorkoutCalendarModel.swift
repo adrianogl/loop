@@ -31,10 +31,15 @@ enum WorkoutCalendarModel {
         shift(monthStart(month), by: 1).adding(days: -1)
     }
 
-    static func plannedRange(month: Day, today: Day) -> ClosedRange<Day>? {
+    static func plannedRange(month: Day, today: Day, last limit: Day? = nil) -> ClosedRange<Day>? {
         let first = max(monthStart(month), today)
-        let last = monthEnd(month)
+        let last = min(monthEnd(month), limit ?? monthEnd(month))
         return first <= last ? first...last : nil
+    }
+
+    static func shows(_ day: Day, month: Day) -> Bool {
+        let days = grid(month: month)
+        return days.first.map { $0 <= day } == true && days.last.map { day <= $0 } == true
     }
 
     static func defaultSelection(month: Day, today: Day) -> Day {

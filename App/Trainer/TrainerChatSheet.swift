@@ -12,7 +12,7 @@ struct TrainerChatSheet: View {
         if let plan = app.trainer.plan {
             WorkoutChatSheet(
                 activityId: TrainerChatConstants.key,
-                context: TrainerChatContextBuilder.context(plan: plan, history: app.trainer.history, today: app.trainer.currentDay, pauses: app.trainer.mfitPauses),
+                context: TrainerChatContextBuilder.context(plan: plan, history: app.trainer.history, today: app.trainer.currentDay, pauses: app.trainer.mfitPauses, isVisible: app.trainer.isVisible),
                 store: .trainer,
                 autoQuestion: autoQuestion,
                 accessory: { question, answer in AnyView(actions(question: question, answer: answer, plan: plan)) },
@@ -22,7 +22,7 @@ struct TrainerChatSheet: View {
     }
 
     private func actions(question: String, answer: ChatMessage, plan: TrainerPlan) -> some View {
-        let detected = TrainerChatActions.detect(question: question, answer: answer.text, plan: plan, today: app.trainer.currentDay)
+        let detected = TrainerChatActions.detect(question: question, answer: answer.text, plan: plan, today: app.trainer.currentDay, isVisible: app.trainer.isVisible)
         let swaps = detected.compactMap { action -> TrainerChatSwap? in
             if case .swap(let value) = action { return value }
             return nil

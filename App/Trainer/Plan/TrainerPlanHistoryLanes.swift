@@ -33,7 +33,7 @@ struct TrainerPlanHistoryLanes: View {
     }
 
     private var currentTitle: String {
-        let progress = model.plan.flatMap { TrainerText.weekProgress(index: model.currentWeekIndex, total: $0.weeks.count) }
+        let progress = model.plan.flatMap { TrainerText.weekProgress(index: model.visibleWeekIndex, total: $0.weeks.count) }
         return [T.currentCycle, progress].compactMap { $0 }.joined(separator: MoreText.separator)
     }
 }

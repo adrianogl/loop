@@ -12,14 +12,14 @@ struct TrainerLegSwap: Equatable {
 enum TrainerLegSwapFinder {
     private typealias C = TrainerMFITConstants
 
-    static func find(plan: TrainerPlan, today: Day, kept: Set<String>, pauses: MFITPauses = .none) -> TrainerLegSwap? {
+    static func find(plan: TrainerPlan, today: Day, kept: Set<String>, pauses: MFITPauses = .none, isVisible: (Day) -> Bool = { _ in true }) -> TrainerLegSwap? {
         let heavy = plan.strength.filter { $0.legLoad == .heavy || $0.group == .lower }
         guard !heavy.isEmpty else { return nil }
         let heavyName: (Day) -> String? = { day in
             heavy.first { $0.weekday == day.isoWeekday && ($0.source != .mfit || !pauses.covers(day)) }?.name
         }
         let afterHeavy: (Day) -> String? = { day in heavyName(day.adding(days: -1)) }
-        let upcoming = plan.workouts.filter { $0.day >= today && $0.day < today.weekStart.adding(days: 14) }
+        let upcoming = plan.workouts.filter { $0.day >= today && $0.day < today.weekStart.adding(days: 14) && isVisible($0.day) }
         for quality in upcoming.sorted(by: { $0.day < $1.day }) where C.qualityKinds.contains(quality.kind.rawValue) && !kept.contains(quality.day.iso) {
             guard let name = afterHeavy(quality.day) else { continue }
             let candidates = upcoming.filter { easy in
