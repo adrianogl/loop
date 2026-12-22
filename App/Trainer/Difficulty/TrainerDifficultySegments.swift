@@ -4,14 +4,16 @@ import SwiftUI
 struct TrainerDifficultySegments: View {
     let score: Int
     let color: Color
+    var height: CGFloat = TrainerDifficultyConstants.segmentHeight
+    var spacing: CGFloat = TrainerDifficultyConstants.segmentSpacing
 
     var body: some View {
         let C = TrainerDifficultyConstants.self
-        HStack(spacing: C.segmentSpacing) {
+        HStack(spacing: spacing) {
             ForEach(0..<C.segments, id: \.self) { index in
                 Capsule()
                     .fill(index < score ? color : BrandColors.line)
-                    .frame(height: C.segmentHeight)
+                    .frame(height: height)
             }
         }
         .accessibilityHidden(true)

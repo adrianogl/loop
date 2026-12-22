@@ -95,14 +95,17 @@ public enum TrainerDifficulty {
             if counted { planned += plannedDay?.value ?? 0 }
             let state: TrainerWeekDayState
             var load: TrainerLoad?
+            var done: TrainerLoad?
             if let run = matchedRuns[day] {
                 state = .done
-                load = doneLoad(run) ?? plannedDay
+                done = doneLoad(run)
+                load = done ?? plannedDay
             } else if hostDays.contains(day) {
                 state = .rest
             } else if day <= today, let run = TrainerEngine.dayRun(history.runs, on: day) {
                 state = .done
-                load = doneLoad(run) ?? plannedDay
+                done = doneLoad(run)
+                load = done ?? plannedDay
             } else if counted, day >= today {
                 state = .upcoming
                 load = plannedDay
@@ -111,7 +114,8 @@ public enum TrainerDifficulty {
             }
             cost += load?.value ?? 0
             days.append(TrainerWeekDifficultyDay(
-                day: day, state: state, kind: workout?.kind, score: load.map { workoutScore($0.value) }, intensity: load?.intensity, isToday: day == today
+                day: day, state: state, kind: workout?.kind, score: load.map { workoutScore($0.value) }, intensity: load?.intensity, isToday: day == today,
+                plannedScore: plannedDay.map { workoutScore($0.value) }, doneScore: done.map { workoutScore($0.value) }
             ))
         }
         guard cost > 0 || planned > 0 else { return nil }

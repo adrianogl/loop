@@ -1,0 +1,124 @@
+import Foundation
+import Insights
+import LoopCore
+import SwiftUI
+import Testing
+@testable import loop
+
+@MainActor
+@Suite struct TrainerWeekLaneTests {
+    private static let output = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"].map { URL(filePath: $0, directoryHint: .isDirectory) }
+    private static let monday = Day(iso: "2026-12-21")!
+    private static let today = monday.adding(days: 1)
+
+    private static func row(_ offset: Int, _ kind: TrainerDayKind, _ meters: Double, status: TrainerDayStatus = .planned, estimate: RunTimeRange? = nil, isChanged: Bool = false) -> TrainerDayRow {
+        let workout = TrainerWorkout(day: monday.adding(days: offset), kind: kind, title: "", totalMeters: meters, steps: [], rationale: "")
+        return TrainerDayRow(workout: workout, status: status, run: nil, isChanged: isChanged, estimate: estimate)
+    }
+
+    private static func done(kilometers: Double, seconds: Double) -> WorkoutRowData {
+        WorkoutRowData(
+            activityId: 1, title: "Corrida", names: [], dayIso: monday.iso, dateText: "", distanceText: nil, durationText: nil, paceText: nil,
+            hasPrescription: true, kilometers: kilometers, zoneShares: [], weekStart: monday, movingSeconds: seconds
+        )
+    }
+
+    private static let scores: [Int?] = [4, 7, nil, 3, 6, 3, 6]
+    private static var difficulty: TrainerWeekDifficulty {
+        let days = scores.enumerated().map { offset, score in
+            TrainerWeekDifficultyDay(
+                day: monday.adding(days: offset), state: score == nil ? .rest : offset == 0 ? .done : .upcoming, kind: nil, score: score,
+                intensity: nil, isToday: offset == 1,
+                plannedScore: offset == 0 ? 3 : score, doneScore: offset == 0 ? score : nil
+            )
+        }
+        return TrainerWeekDifficulty(score: 7, plannedScore: 7, average: nil, days: days)
+    }
+
+    private static var lanes: [TrainerWeekLaneData] {
+        let easy = RunTimeRange(fastest: 2_950, slowest: 3_110)
+        let rows: [(TrainerDayRow, [WorkoutRowData])] = [
+            (row(0, .easy, 11_000, status: .done), [done(kilometers: 11.3, seconds: 3_420)]),
+            (row(1, .threshold, 12_000, status: .today, estimate: RunTimeRange(fastest: 3_490, slowest: 3_590), isChanged: true), []),
+            (row(2, .off, 0), []),
+            (row(3, .easy, 10_000, estimate: easy), []),
+            (row(4, .vo2max, 9_600, estimate: RunTimeRange(fastest: 3_010, slowest: 3_170)), []),
+            (row(5, .easy, 10_000, estimate: easy), []),
+            (row(6, .long, 20_000, estimate: RunTimeRange(fastest: 5_830, slowest: 6_050)), []),
+        ]
+        return rows.map { TrainerWeekBoardText.lane($0.0, runs: $0.1, today: today, difficulty: difficulty) }
+    }
+
+    @Test func plannedLaneShowsEstimateAndLoad() {
+        let lane = Self.lanes[1]
+        #expect(lane.isToday)
+        #expect(lane.load == .planned(7))
+        #expect(lane.meters == 12_000)
+        #expect(lane.time == "58 min–1h00")
+    }
+
+    @Test func doneLaneShowsRealDistanceAndTime() {
+        let lane = Self.lanes[0]
+        #expect(lane.meters.map { Int($0.rounded()) } == 11_300)
+        #expect(lane.time == "57 min")
+        #expect(lane.load == .done(planned: 3, done: 4))
+    }
+
+    @Test func restLaneHasNoDistanceTimeOrLoad() {
+        let lane = Self.lanes[2]
+        #expect(lane.load == nil)
+        #expect(lane.meters == nil)
+        #expect(lane.time == nil)
+    }
+
+    @Test func missedLaneHidesDistanceAndTime() {
+        let day = TrainerWeekDifficultyDay(day: Self.monday, state: .missed, kind: .easy, score: nil, intensity: nil, isToday: false, plannedScore: 3)
+        let week = TrainerWeekDifficulty(score: 1, plannedScore: 1, average: nil, days: [day])
+        let lane = TrainerWeekBoardText.lane(Self.row(0, .easy, 10_000, status: .missed), runs: [], today: Self.today, difficulty: week)
+        #expect(lane.meters == nil)
+        #expect(lane.time == nil)
+        #expect(lane.load == nil)
+    }
+
+    @Test func runWithoutHeartRateShowsOnlyThePlannedLoad() {
+        let day = TrainerWeekDifficultyDay(day: Self.monday, state: .done, kind: .easy, score: 3, intensity: .light, isToday: false, plannedScore: 3)
+        let week = TrainerWeekDifficulty(score: 1, plannedScore: 1, average: nil, days: [day])
+        let lane = TrainerWeekBoardText.lane(Self.row(0, .easy, 10_000, status: .done), runs: [], today: Self.today, difficulty: week)
+        #expect(lane.load == .done(planned: 3, done: nil))
+    }
+
+    @Test func runOutsideThePlanMarksTodayAndHasNoLoad() {
+        let run = Self.done(kilometers: 8, seconds: 2_400)
+        let lane = TrainerWeekBoardText.extraLane(run, today: Self.monday)
+        #expect(lane.isToday)
+        #expect(lane.load == nil)
+        #expect(lane.time == "40 min")
+        #expect(!TrainerWeekBoardText.extraLane(run, today: Self.today).isToday)
+    }
+
+    @Test func rendersTheWeek() throws {
+        for (scheme, suffix) in [(ColorScheme.dark, "escuro"), (.light, "claro")] {
+            for width in [390.0, 820.0] {
+                let content = VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Self.lanes, id: \.day) { TrainerWeekLane(data: $0) }
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(TrainerWeekBoardText.load(Self.difficulty)).font(.footnote).foregroundStyle(BrandColors.dim)
+                        Spacer(minLength: DSSpacing.s2)
+                        Text(TrainerWeekBoardText.volume(doneKilometers: 11.3, planned: 72.6) ?? "").font(BrandFonts.number(TrainerWeekBoardConstants.volumeSize)).foregroundStyle(BrandColors.text)
+                    }
+                    .padding(.top, DSSpacing.s3)
+                }
+                .padding(BrandConstants.screenPadding)
+                .frame(width: width)
+                .background(BrandColors.background)
+                .environment(\.colorScheme, scheme)
+                let renderer = ImageRenderer(content: content)
+                renderer.scale = 2
+                let image = try #require(renderer.uiImage)
+                if let output = Self.output, FileManager.default.fileExists(atPath: output.path()), let data = image.pngData() {
+                    try data.write(to: output.appending(path: "semana-\(Int(width))-\(suffix).png"))
+                }
+            }
+        }
+    }
+}

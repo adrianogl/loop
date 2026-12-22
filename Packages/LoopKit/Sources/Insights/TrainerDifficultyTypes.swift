@@ -96,16 +96,20 @@ public struct TrainerWeekDifficultyDay: Sendable, Equatable, Identifiable {
     public var score: Int?
     public var intensity: TrainerIntensity?
     public var isToday: Bool
+    public var plannedScore: Int?
+    public var doneScore: Int?
 
     public var id: String { day.iso }
 
-    public init(day: Day, state: TrainerWeekDayState, kind: TrainerDayKind?, score: Int?, intensity: TrainerIntensity?, isToday: Bool) {
+    public init(day: Day, state: TrainerWeekDayState, kind: TrainerDayKind?, score: Int?, intensity: TrainerIntensity?, isToday: Bool, plannedScore: Int? = nil, doneScore: Int? = nil) {
         self.day = day
         self.state = state
         self.kind = kind
         self.score = score
         self.intensity = intensity
         self.isToday = isToday
+        self.plannedScore = plannedScore
+        self.doneScore = doneScore
     }
 }
 

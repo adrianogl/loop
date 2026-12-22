@@ -54,76 +54,11 @@ struct TrainerWeekBoard: View {
     }
 
     private func lane(_ row: TrainerDayRow, runs: [WorkoutRowData]) -> some View {
-        let isToday = row.workout.day == currentDay
-        let status = T.status(row, today: currentDay)
-        let meters = runs.isEmpty ? (row.run?.meters ?? row.workout.totalMeters) : runs.compactMap(\.kilometers).reduce(0, +) * TrainerConstants.metersPerKilometer
-        return HStack(alignment: .center, spacing: TrainerWeekBoardConstants.spacing) {
-            Text(TrainerText.weekdayShort(row.workout.day))
-                .font(.subheadline.weight(isToday ? .semibold : .regular))
-                .foregroundStyle(isToday ? BrandColors.accent : BrandColors.dim)
-                .frame(width: TrainerWeekBoardConstants.dayWidth, alignment: .leading)
-            DSIntensityTick(intensity: row.workout.kind == .off ? nil : intensity(row))
-            typeDots(run: row.workout.kind != .off && row.hosted == nil, strength: !row.strength.isEmpty)
-            T.title(row)
-                .font(.subheadline)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if row.workout.kind != .off, row.hosted == nil, status?.hidesDistance != true {
-                Text(TrainerText.kilometersNumber(meters))
-                    .font(BrandFonts.number(DSLaneConstants.valueSize))
-                    .foregroundStyle(BrandColors.text)
-            }
-            if let status {
-                Text(status.text)
-                    .font(status.isSymbol ? .subheadline.weight(.semibold) : .caption.weight(.semibold))
-                    .foregroundStyle(T.color(status.tone))
-                    .frame(minWidth: TrainerWeekBoardConstants.statusWidth, alignment: .trailing)
-            }
-        }
-        .padding(.vertical, DSLaneConstants.verticalPadding)
-        .padding(.horizontal, DSLaneConstants.horizontalPadding)
-        .frame(minHeight: TrainerWeekBoardConstants.rowHeight)
-        .background(row.isChanged ? BrandColors.track : Color.clear)
-        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        TrainerWeekLane(data: T.lane(row, runs: runs, today: currentDay, difficulty: difficulty))
     }
 
     private func extraLane(_ run: WorkoutRowData) -> some View {
-        HStack(spacing: TrainerWeekBoardConstants.spacing) {
-            Text(Day(iso: run.dayIso).map(TrainerText.weekdayShort) ?? "")
-                .font(.subheadline).foregroundStyle(BrandColors.dim)
-                .frame(width: TrainerWeekBoardConstants.dayWidth, alignment: .leading)
-            DSIntensityTick(intensity: nil)
-            typeDots(run: !run.isStrength, strength: run.isStrength)
-            Text(run.title).font(.subheadline).foregroundStyle(BrandColors.text).lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if let kilometers = run.kilometers {
-                Text(TrainerText.kilometersNumber(kilometers * TrainerConstants.metersPerKilometer))
-                    .font(BrandFonts.number(DSLaneConstants.valueSize)).foregroundStyle(BrandColors.text)
-            }
-            Text(T.doneMark).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                .frame(minWidth: TrainerWeekBoardConstants.statusWidth, alignment: .trailing)
-        }
-        .padding(.vertical, DSLaneConstants.verticalPadding)
-        .padding(.horizontal, DSLaneConstants.horizontalPadding)
-        .frame(minHeight: TrainerWeekBoardConstants.rowHeight)
-        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    private func typeDots(run: Bool, strength: Bool) -> some View {
-        VStack(spacing: TrainerWeekBoardConstants.typeDotSpacing) {
-            if run { Circle().fill(BrandColors.fitness).frame(width: TrainerWeekBoardConstants.typeDot, height: TrainerWeekBoardConstants.typeDot) }
-            if strength { Circle().fill(BrandColors.strength).frame(width: TrainerWeekBoardConstants.typeDot, height: TrainerWeekBoardConstants.typeDot) }
-        }
-        .frame(width: TrainerWeekBoardConstants.typeDot)
-        .accessibilityHidden(true)
-    }
-
-    private func intensity(_ row: TrainerDayRow) -> TrainerIntensity? {
-        difficulty?.days.first { $0.day == row.workout.day }?.intensity ?? T.fallbackIntensity(row.workout.kind)
+        TrainerWeekLane(data: T.extraLane(run, today: currentDay))
     }
 
     @ViewBuilder
@@ -147,7 +82,6 @@ struct TrainerWeekBoard: View {
                     Text(volume).font(BrandFonts.number(TrainerWeekBoardConstants.volumeSize)).foregroundStyle(BrandColors.text)
                 }
             }
-            DSIntensityLegend()
         }
         .padding(.top, DSSpacing.s3)
         .padding(.horizontal, DSLaneConstants.horizontalPadding)

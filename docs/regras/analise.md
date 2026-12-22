@@ -337,7 +337,7 @@ Corrida sem FC (Strava sem relógio, sensor que falhou) fica só com a prevista:
 
 - Dia Planejado: bloco no card do treino com "Intensidade" (pílula), "Carga N/10" com a barra de 10 segmentos na cor do texto, o que define a intensidade ("Quase tudo em Z2, mas são 1h40: o treino mais longo da semana." ou "27 min em Z4 ou acima, 56% do tempo.") e a carga dos treinos do plano mais próximos abaixo e acima ("Uma rodagem de 10 km tem carga 3; um limiar de 11 km, 7.").
 - Dia Feito: seção "Dificuldade" com "Intensidade · previsto X" e a pílula da feita, "Carga N/10 · prevista M", as barras Prevista (35% de opacidade) e Feita, e o motivo. Aparece quando a corrida está casada com um treino do plano, a mesma condição da seção Prescrição.
-- Cabeçalho da semana: "N/10 carga" e "prevista M" à direita. Com a semana aberta, uma barra por dia com altura = carga e cor = intensidade (feito cheio, dia que vem tracejado com a prevista, hoje com contorno no accent e a prevista tracejada dentro enquanto não foi feito, folga e dia perdido como traço), a legenda e a frase.
+- Quadro da semana: barra de 10 segmentos embaixo do nome do treino. Treino a fazer mostra a carga prevista; treino feito mostra "prevista N" e "feita M". Corrida sem FC mostra só a prevista; dia perdido, folga e corrida fora do plano ficam sem barra. O rodapé traz "Carga da semana N/10 · previsto M".
 
 Cores: leve usa a Z2; moderado e forte são exceções da sequência áurea (ver `docs/design/cores.md`).
 

@@ -21,6 +21,7 @@ struct WorkoutRowData: Identifiable, Hashable {
     var isFreeRun = false
     var recordPill: String?
     var goalPill: String?
+    var movingSeconds: Double?
 
     var id: Int64 { activityId }
 }
