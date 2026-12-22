@@ -73,12 +73,8 @@ import LoopCore
         #expect(model.summary.raceCountdownDays == 0)
         #expect(model.summary.racePriority == .a)
         #expect(model.summary.race.goalSeconds == 6_300)
-        #expect(model.summary.race.raceDay?.day == Self.today)
-        #expect(model.summary.race.projection.isEmpty)
         #expect(model.raceDay == Self.today)
         #expect(model.summary.fitness.raceDayForm != nil)
-        #expect(model.predictionContent.countdownText == "prova A hoje")
-        #expect(model.predictionContent.lines.allSatisfy { !$0.dashed })
     }
 
     @Test func todayModelWithoutRaceShowsHalfAndNoCountdown() async throws {
@@ -88,11 +84,9 @@ import LoopCore
         await model.load()
 
         #expect(model.summary.raceCountdownDays == nil)
-        #expect(model.summary.race.goalCrossing == .noGoal)
         #expect(model.summary.race.label == "21,1 km")
         #expect(model.summary.fitness.raceDayForm == nil)
         #expect(model.raceTitle == "21,1 km")
-        #expect(model.goalSentence == nil)
     }
 
     @Test func lastRunUsesPlan2Comparison() async throws {
@@ -150,20 +144,5 @@ import LoopCore
         #expect(missing.valueText == "sem dado")
         #expect(baseline.valueText == "sem normal")
         #expect(up.valueText == "+2,1")
-    }
-
-    @Test func goalSentencesFollowCrossing() {
-        let race = Day(iso: "2026-12-10")!
-        func sentence(_ crossing: GoalCrossing, today: Double? = 6_000) -> String? {
-            TodayText.goalSentence(crossing: crossing, goalSeconds: 6_300, hasPrediction: today != nil, raceDay: race)
-        }
-
-        #expect(sentence(.on(Day(iso: "2027-01-15")!)) == "Meta de 1:45:00 deve chegar em meados de janeiro, 5 semanas depois da prova.")
-        #expect(sentence(.on(Day(iso: "2026-12-02")!)) == "Meta de 1:45:00 deve chegar em início de dezembro.")
-        #expect(sentence(.on(Day(iso: "2026-12-26")!)) == "Meta de 1:45:00 deve chegar em fim de dezembro, 2 semanas depois da prova.")
-        #expect(sentence(.alreadyBeaten) == "A previsão já está abaixo da meta.")
-        #expect(sentence(.unreachable) == "Na tendência atual, a meta não é alcançada.")
-        #expect(sentence(.unreachable, today: nil) == nil)
-        #expect(sentence(.noGoal) == nil)
     }
 }

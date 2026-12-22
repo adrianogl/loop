@@ -40,7 +40,6 @@ enum InsightNarrativeConstants {
     static let belowGoalWord = "abaixo"
 
     static let overallBetter = "Você melhorou em %d de %d indicadores."
-    static let overallStable = "Você se manteve estável no geral."
     static let overallWorse = "Você piorou em %d de %d indicadores."
     static let overallForbiddenWords = ["atleta", "vocês"]
     static let goalGapSuffix = " Faltam %@ para a meta."

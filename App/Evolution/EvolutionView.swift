@@ -15,8 +15,6 @@ struct EvolutionView: View {
     @Environment(\.sidebarPanelShown) private var sidebarPanelShown
     @State private var appliedRestoration = false
     @State private var showsChat = false
-    @State private var showsRaceEditor = false
-    @State private var goalSheet: GoalSheet?
 
     @State private var path: [EvolutionRoute] = []
     @State private var strength = StrengthModel()
@@ -30,10 +28,10 @@ struct EvolutionView: View {
                         header
                         if let model, model.isLoaded, !app.showsSkeleton {
                             EvolutionSummaryView(
-                                model: model, races: races,
+                                model: model, goals: races?.goals ?? [], plan: app.trainer.hasActivePlan ? app.trainer.plan : nil,
                                 board: app.gamification.snapshot?.board, challenge: app.gamification.snapshot?.challenge,
-                                strengthPerWeek: app.mfitAccount.isSignedIn ? strength.averagePerWeek : nil,
-                                onNewRace: { showsRaceEditor = true }, onNewGoal: { goalSheet = .new }, onChat: { showsChat = true }
+                                opensStrength: app.mfitAccount.isSignedIn,
+                                onChat: { showsChat = true }
                             )
                             Color.clear.frame(height: 1).id(EvolutionConstants.endAnchor)
                         } else if app.showsSkeleton {
@@ -70,8 +68,6 @@ struct EvolutionView: View {
                     .presentationSizing(.page)
             }
         }
-        .sheet(isPresented: $showsRaceEditor) { RaceEditorSheet(raceId: nil) }
-        .sheet(item: $goalSheet) { GoalSheetView(sheet: $0) }
         .onAppear {
             guard !appliedRestoration else { return }
             appliedRestoration = true
@@ -109,8 +105,9 @@ struct EvolutionView: View {
             let loaded = EvolutionModel(
                 container: app.container,
                 today: Day.today(),
-                period: model?.period ?? EvolutionConstants.defaultPeriod,
+                period: model.flatMap { $0.hasChosenPeriod ? $0.period : nil } ?? MetricPeriodOption.opening(planStart: planStart),
                 planStart: planStart,
+                hasChosenPeriod: model?.hasChosenPeriod ?? false,
                 snapshots: app.snapshots
             )
             await loaded.load()

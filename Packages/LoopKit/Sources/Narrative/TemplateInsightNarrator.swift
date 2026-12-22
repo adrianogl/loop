@@ -41,7 +41,7 @@ public struct TemplateInsightNarrator: InsightNarrator {
         var text: String
         switch facts.verdict {
         case .better: text = String(format: Constants.overallBetter, facts.improved, facts.total)
-        case .stable: text = Constants.overallStable
+        case .stable: text = ""
         case .worse: text = String(format: Constants.overallWorse, facts.worsened, facts.total)
         }
         if let note = facts.worsenedNote, !note.isEmpty {
@@ -50,7 +50,7 @@ public struct TemplateInsightNarrator: InsightNarrator {
         if let gap = facts.goalGapSeconds {
             text += goalGap(gap)
         }
-        return text
+        return text.trimmingCharacters(in: .whitespaces)
     }
 
     static func goalGap(_ gap: Double) -> String {

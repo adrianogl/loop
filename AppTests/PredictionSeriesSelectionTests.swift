@@ -132,9 +132,9 @@ import Testing
         }
         return MetricChartData(
             kind: .prediction10k, daily: [], average: points(2_560, 0.6, wave: 6), lastYear: points(2_660, 0.4, wave: 8),
-            projection: [], projectionBand: [], normalBand: nil,
+            normalBand: nil,
             markers: [MetricChartMarker(date: today.adding(days: -100).chartDate, name: "Prova teste")],
-            raceDayPoint: nil, todayDate: today.chartDate,
+            todayDate: today.chartDate,
             comparesGarmin: true, garmin: points(2_530, 0.55, wave: 10), garminLastYear: points(2_620, 0.3, wave: 5)
         )
     }

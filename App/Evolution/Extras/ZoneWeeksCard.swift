@@ -14,7 +14,7 @@ struct ZoneWeeksCard: View {
                 Text(String(format: C.zonesFootFormat, Int((share * 100).rounded()), C.zoneWeeks))
                     .font(.subheadline).foregroundStyle(BrandColors.text)
             }
-            bars
+            ZoneWeekBars(weeks: weeks)
                 .frame(height: C.chartHeight)
                 .accessibilityHidden(true)
             HStack {
@@ -44,8 +44,14 @@ extension ZoneWeeksCard {
         guard let first = weeks.first?.start, let last = weeks.last?.start else { return [] }
         return first == last ? [first] : [first, last]
     }
+}
 
-    private var bars: some View {
+struct ZoneWeekBars: View {
+    let weeks: [ZoneWeek]
+
+    private typealias C = EvolutionExtrasConstants
+
+    var body: some View {
         let top = max(weeks.map { $0.seconds.reduce(0, +) }.max() ?? 1, 1)
         return GeometryReader { proxy in
             HStack(alignment: .bottom, spacing: C.barSpacing) {

@@ -126,7 +126,7 @@ import LoopCore
         func goal(gap: Double?) -> GoalSnapshot {
             GoalSnapshot(
                 id: UUID(), kind: .time, distanceKm: 10, targetSeconds: 2_400, deadline: nil, paceSecondsPerKm: nil,
-                progress: .time(TimeGoalProgress(todaySeconds: 2_425, gapSeconds: gap, crossing: .noGoal, achievedOn: nil))
+                progress: .time(TimeGoalProgress(todaySeconds: 2_425, gapSeconds: gap, achievedOn: nil))
             )
         }
         #expect(TodayOutlookText.goalStatus(goal(gap: 25)) == TodayGoalStatus(text: "faltam 0:25", good: false))

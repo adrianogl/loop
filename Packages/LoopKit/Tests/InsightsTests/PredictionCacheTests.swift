@@ -16,21 +16,19 @@ private func sameSeries(_ lhs: [(Day, Double)], _ rhs: [(Day, Double)]) -> Bool 
 @Suite struct PredictionCacheTests {
     @Test func cachedOutlookMatchesFreshComputation() {
         let efforts = steadyEfforts()
-        let cached = raceOutlook(distance: 10_000, raceDay: fixtureToday.adding(days: 40), goalSeconds: 2_900, efforts: efforts, today: fixtureToday)
-        let again = raceOutlook(distance: 10_000, raceDay: fixtureToday.adding(days: 40), goalSeconds: 2_900, efforts: efforts, today: fixtureToday)
-        let fresh = computeRaceOutlook(distance: 10_000, raceDay: fixtureToday.adding(days: 40), goalSeconds: 2_900, efforts: efforts, today: fixtureToday)
+        let cached = raceOutlook(distance: 10_000, goalSeconds: 2_900, efforts: efforts, today: fixtureToday)
+        let again = raceOutlook(distance: 10_000, goalSeconds: 2_900, efforts: efforts, today: fixtureToday)
+        let fresh = computeRaceOutlook(distance: 10_000, goalSeconds: 2_900, efforts: efforts, today: fixtureToday)
         #expect(sameSeries(cached.series, fresh.series))
         #expect(sameSeries(again.series, fresh.series))
         #expect(cached.today == fresh.today)
-        #expect(cached.raceDay == fresh.raceDay)
-        #expect(cached.projection == fresh.projection)
     }
 
     @Test func newEffortChangesTheOutlook() {
         let efforts = steadyEfforts()
-        let before = raceOutlook(distance: 10_000, raceDay: nil, goalSeconds: nil, efforts: efforts, today: fixtureToday)
+        let before = raceOutlook(distance: 10_000, goalSeconds: nil, efforts: efforts, today: fixtureToday)
         let faster = efforts + [Effort(distance: 10_000, seconds: 2_500, day: fixtureToday, kind: .race)]
-        let after = raceOutlook(distance: 10_000, raceDay: nil, goalSeconds: nil, efforts: faster, today: fixtureToday)
+        let after = raceOutlook(distance: 10_000, goalSeconds: nil, efforts: faster, today: fixtureToday)
         #expect(after.today == predict(distance: 10_000, efforts: faster, on: fixtureToday))
         #expect(after.today != before.today)
     }
@@ -38,8 +36,8 @@ private func sameSeries(_ lhs: [(Day, Double)], _ rhs: [(Day, Double)]) -> Bool 
     @Test func newDayChangesTheOutlook() {
         let efforts = steadyEfforts()
         let tomorrow = fixtureToday.adding(days: 1)
-        let today = raceOutlook(distance: 10_000, raceDay: nil, goalSeconds: nil, efforts: efforts, today: fixtureToday)
-        let next = raceOutlook(distance: 10_000, raceDay: nil, goalSeconds: nil, efforts: efforts, today: tomorrow)
+        let today = raceOutlook(distance: 10_000, goalSeconds: nil, efforts: efforts, today: fixtureToday)
+        let next = raceOutlook(distance: 10_000, goalSeconds: nil, efforts: efforts, today: tomorrow)
         #expect(today.series.last?.0 == fixtureToday)
         #expect(next.series.last?.0 == tomorrow)
         #expect(next.today == predict(distance: 10_000, efforts: efforts, on: tomorrow))

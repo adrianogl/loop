@@ -75,12 +75,6 @@ enum GoalsConstants {
     static let todayLabel = "previsão hoje"
     static let goalLabel = "meta"
     static let noPrediction = "Ainda sem esforços para prever esta distância."
-    static let crossingOnFormat = "Na tendência de 90 dias, chega na meta por volta de %@."
-    static let crossingOnDeadlineFormat = "Na tendência de 90 dias, chega na meta por volta de %@, %@ do prazo."
-    static let beforeDeadline = "antes"
-    static let afterDeadline = "depois"
-    static let crossingBeaten = "A previsão de hoje já está abaixo da meta. Falta fazer o tempo numa corrida."
-    static let crossingUnreachable = "Na tendência atual, a meta não chega no horizonte de um ano."
     static let longCaptionFormat = "Maior trecho sem parar nos últimos longões, em km. A meta é %@ km a %@/km."
     static let longEmpty = "Ainda sem longões perto dessa distância."
     static let runsHeight: Double = 64

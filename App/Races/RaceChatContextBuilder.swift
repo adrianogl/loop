@@ -19,7 +19,6 @@ enum RaceChatContextBuilder {
             facts.append(C.noGoal)
         }
         if let today = outlook.today { facts.append(String(format: C.todayFormat, WorkoutFormat.clock(today))) }
-        if let raceDay = outlook.raceDay { facts.append(String(format: C.raceDayFormat, WorkoutFormat.clock(raceDay))) }
         if let sentence = outlook.sentence { facts.append(sentence) }
         if let targetText { facts.append(targetText + ".") }
         facts += checklist.map { "\($0.title): \($0.detail) (\(C.statuses[$0.status] ?? ""))." }

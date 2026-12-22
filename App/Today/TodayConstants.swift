@@ -9,7 +9,6 @@ enum TodayConstants {
     static let logger = Logger(subsystem: "loop", category: "Today")
     static let moderateThreshold = 40
     static let hardThreshold = 70
-    static let predictionHistoryDays = 120
     static let endAnchor = "hoje-fim"
     static let comparisonWindowDays = 90.0
     static let comparisonFetchLimit = 120
@@ -20,9 +19,6 @@ enum TodayConstants {
         "janeiro", "fevereiro", "março", "abril", "maio", "junho",
         "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
     ]
-    static let earlyMonthLimit = 10
-    static let midMonthLimit = 20
-    static let daysPerWeek = 7.0
     static let predictionLabels = ["5 km", "10 km", "21,1 km", "42,2 km"]
     static let minusSign = "\u{2212}"
     static let ratioFormat = "%.2f"
@@ -98,10 +94,6 @@ enum TodayConstants {
     static let predictionBandPrefix = "faixa"
     static let predictionYearAgoPrefix = "há 12 meses"
     static let goalPrefix = "meta"
-    static let goalOn = "Meta de %@ deve chegar em %@ de %@%@."
-    static let goalAfterRace = ", %d %@ depois da prova"
-    static let goalBeaten = "A previsão já está abaixo da meta."
-    static let goalUnreachable = "Na tendência atual, a meta não é alcançada."
 
     static let lastRunTitle = "Último treino"
     static let lastRunNoComparison = "Sem treinos parecidos para comparar."

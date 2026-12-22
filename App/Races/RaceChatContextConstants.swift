@@ -4,7 +4,6 @@ enum RaceChatContextConstants {
     static let goalOnlyFormat = "Meta: %@."
     static let noGoal = "Sem meta definida."
     static let todayFormat = "Previsão de hoje: %@."
-    static let raceDayFormat = "Projeção para o dia da prova: %@."
     static let resultFormat = "Resultado: %@."
     static let vsGoalFormat = "Diferença para a meta: %@."
     static let eveFormat = "Previsão da véspera: %@."

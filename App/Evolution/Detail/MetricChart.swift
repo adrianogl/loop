@@ -36,10 +36,6 @@ struct MetricChart: View {
                 )
                 .foregroundStyle(BrandColors.band.opacity(0.14))
             }
-            ForEach(Array(data.projectionBand.enumerated()), id: \.offset) { _, point in
-                AreaMark(x: .value("Dia", point.date), yStart: .value("Mínimo", point.low), yEnd: .value("Máximo", point.high))
-                    .foregroundStyle(BrandColors.text.opacity(0.10))
-            }
             ForEach(Array(data.lastYear.enumerated()), id: \.offset) { _, point in
                 LineMark(x: .value("Dia", point.date), y: .value("Valor", point.value), series: .value("Série", EvolutionConstants.lastYearLabel))
                     .foregroundStyle(lastYearColor)
@@ -65,11 +61,6 @@ struct MetricChart: View {
                     .foregroundStyle(BrandColors.dim)
                     .lineStyle(StrokeStyle(lineWidth: MetricDetailConstants.garminLineWidth, lineCap: .round, dash: MetricDetailConstants.garminDash))
             }
-            ForEach(Array(data.projection.enumerated()), id: \.offset) { _, point in
-                LineMark(x: .value("Dia", point.date), y: .value("Valor", point.value), series: .value("Série", EvolutionConstants.projectionLabel))
-                    .foregroundStyle(BrandColors.text.opacity(MetricDetailConstants.projectionOpacity))
-                    .lineStyle(StrokeStyle(lineWidth: isFull ? 2 : 1.5, dash: MetricDetailConstants.projectionDash))
-            }
             if !isFull {
                 if let goal {
                     RuleMark(y: .value("Meta", goal))
@@ -93,11 +84,6 @@ struct MetricChart: View {
                 ForEach(data.markers) { marker in
                     RuleMark(x: .value("Prova", marker.date))
                         .foregroundStyle(BrandColors.dim.opacity(0.6))
-                }
-                if let point = data.raceDayPoint {
-                    PointMark(x: .value("Prova", point.date), y: .value("Projetado", point.value))
-                        .foregroundStyle(BrandColors.text)
-                        .symbolSize(70)
                 }
             }
             if let selection {

@@ -15,8 +15,8 @@ import LoopCore
         )
     }
 
-    @Test func targetPrefersRaceDayProjection() {
-        let target = RaceTargetBuilder.target(Self.info(goal: 5_340), todayPrediction: 5_400, raceDayPrediction: 5_343, today: Self.today)
+    @Test func targetUsesPrediction() {
+        let target = RaceTargetBuilder.target(Self.info(goal: 5_340), prediction: 5_343, today: Self.today)
         #expect(target.days == 7)
         #expect(target.dateText == "22/11")
         #expect(target.distanceText == "21,1 km")
@@ -24,20 +24,20 @@ import LoopCore
         #expect(target.gapText == "3 s acima da meta")
     }
 
-    @Test func targetFallsBackToTodayPrediction() {
-        let target = RaceTargetBuilder.target(Self.info(goal: 5_400), todayPrediction: 5_380, raceDayPrediction: nil, today: Self.today)
+    @Test func targetAheadOfGoal() {
+        let target = RaceTargetBuilder.target(Self.info(goal: 5_400), prediction: 5_380, today: Self.today)
         #expect(target.predictionSeconds == 5_380)
         #expect(target.gapText == "20 s abaixo da meta")
     }
 
     @Test func targetWithoutGoalHasNoGap() {
-        let target = RaceTargetBuilder.target(Self.info(goal: nil), todayPrediction: 5_380, raceDayPrediction: nil, today: Self.today)
+        let target = RaceTargetBuilder.target(Self.info(goal: nil), prediction: 5_380, today: Self.today)
         #expect(target.goalSeconds == nil)
         #expect(target.gapText == nil)
     }
 
     @Test func pastTargetDaysNeverNegative() {
-        let target = RaceTargetBuilder.target(Self.info(goal: nil), todayPrediction: nil, raceDayPrediction: nil, today: Day(iso: "2026-11-23")!)
+        let target = RaceTargetBuilder.target(Self.info(goal: nil), prediction: nil, today: Day(iso: "2026-11-23")!)
         #expect(target.days == 0)
         #expect(target.predictionSeconds == nil)
     }
@@ -45,11 +45,11 @@ import LoopCore
     @Test func goalStatusForTimeGoal() {
         let behind = GoalSnapshot(
             id: UUID(), kind: .time, distanceKm: 10, targetSeconds: 2_400, deadline: nil, paceSecondsPerKm: nil,
-            progress: .time(TimeGoalProgress(todaySeconds: 2_425, gapSeconds: 25, crossing: .noGoal, achievedOn: nil))
+            progress: .time(TimeGoalProgress(todaySeconds: 2_425, gapSeconds: 25, achievedOn: nil))
         )
         #expect(GoalsText.status(behind) == GoalStatus(text: "faltam 0:25", good: false))
         var ahead = behind
-        ahead.progress = .time(TimeGoalProgress(todaySeconds: 2_390, gapSeconds: -10, crossing: .alreadyBeaten, achievedOn: nil))
+        ahead.progress = .time(TimeGoalProgress(todaySeconds: 2_390, gapSeconds: -10, achievedOn: nil))
         #expect(GoalsText.status(ahead) == GoalStatus(text: GoalsConstants.ahead, good: true))
     }
 

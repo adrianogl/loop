@@ -119,13 +119,11 @@ enum RacesConstants {
         .challenging: "desafiadora",
         .aggressive: "agressiva",
     ]
-    static let referenceRaceDay = "da projeção para o dia"
     static let referenceToday = "da previsão de hoje"
     static let assessmentFormat = "Meta %@: %@%% %@ %@."
     static let below = "abaixo"
     static let above = "acima"
-    static let comparedRaceDay = "Comparado com a projeção no dia da prova."
-    static let comparedToday = "Comparado com a previsão de hoje (sem projeção para o dia)."
+    static let comparedToday = "Comparado com a previsão de hoje."
     static let noPredictionForGoal = "Sem previsão para comparar com a meta."
 
     static let goalLabel = "meta"
@@ -134,7 +132,6 @@ enum RacesConstants {
 
     static let targetPrefix = "alvo"
     static let targetSources: [StrategyTargetSource: String] = [
-        .raceDayProjection: "projeção no dia",
         .todayPrediction: "previsão hoje",
         .goal: "meta",
         .frozen: "congelado em",
@@ -197,7 +194,7 @@ enum RacesConstants {
     static let weeklyVolumeMissing = "sem corridas nas últimas 4 semanas"
     static let racePaceTitle = "Treino no pace de prova"
     static let racePaceDetail = "%@ km a %@ no bloco. Alvo: %@ km."
-    static let racePaceMissing = "sem meta nem projeção para definir o pace de prova"
+    static let racePaceMissing = "sem meta nem previsão para definir o pace de prova"
     static let tuneUpTitle = "Simulado de %@ km"
     static let tuneUpDetail = "%@, %@ km a %@."
     static let thresholdDetail = "limiar %@ aponta %@ · meta %@"
@@ -207,7 +204,7 @@ enum RacesConstants {
     static let courseMissing = "sem percurso: importe do Garmin em Editar"
     static let goalTitle = "Meta cadastrada"
     static let goalDetail = "%@ · prioridade %@."
-    static let goalMissing = "sem meta: a estratégia usa a projeção"
+    static let goalMissing = "sem meta: a estratégia usa a previsão de hoje"
 
     static let predictionChartTitle = "Previsão até a prova"
 

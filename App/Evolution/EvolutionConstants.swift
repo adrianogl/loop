@@ -7,9 +7,16 @@ enum EvolutionConstants {
     static let debugStrengthRoute = "forca"
     static let title = "Evolução"
     static let overallTitle = "Estado geral"
-    static let verdictBetter = "Melhor que há 3 meses"
-    static let verdictStable = "Estável"
-    static let verdictWorse = "Pior que há 3 meses"
+    static let verdictBetterFormat = "Melhor que %@"
+    static let verdictStableFormat = "Estável %@"
+    static let verdictUnknown = "Sem histórico para comparar"
+    static let verdictStableReferences: [MetricPeriod: String] = [
+        .sixMonths: "em 6 meses", .oneYear: "em 1 ano", .twoYears: "em 2 anos", .all: "desde o começo", .plan: "desde o início do plano",
+    ]
+    static let verdictWorseFormat = "Pior que %@"
+    static let verdictReferences: [MetricPeriod: String] = [
+        .sixMonths: "há 6 meses", .oneYear: "há 1 ano", .twoYears: "há 2 anos", .all: "no começo", .plan: "no início do plano",
+    ]
     static let predictionPrefix = "Previsão"
     static let emptyValue = "—"
     static let loadingCards = "Calculando as séries…"
@@ -25,10 +32,14 @@ enum EvolutionConstants {
     static let detailChartHeight: Double = 240
     static let monthlyChartHeight: Double = 120
     static let monthlyBars = 12
-    static let heatmapWeeks = HeatmapDefaults.weeks
+    static let heatmapVisibleWeeks = HeatmapDefaults.weeks
+    static let heatmapMonthColumns = 2
+    static let heatmapMaximumCell: Double = 28
+    static let heatmapRaceBorder: Double = 1.5
+    static let heatmapCorner: Double = 2
+    static let heatmapMonthHeight: Double = 12
     static let heatmapTitle = "Atividades"
     static let heatmapCellSpacing: Double = 2
-    static let heatmapLegend = "km por dia nas últimas 26 semanas"
     static let heatmapMinimumOpacity = 0.25
     static let heatmapMinimumOpacityLight = 0.5
     static let defaultPeriod = MetricPeriod.sixMonths
@@ -62,7 +73,6 @@ enum EvolutionConstants {
     static let worsenedJoiner = " e "
     static let worsenedLimit = 2
     static let lowerIsBetterIndicators: Set<IndicatorKind> = [.racePrediction, .zone2Pace, .thresholdPace]
-    static let sparklineHeight: Double = 24
     static let predictionsGroupTitle = "Previsões e recordes"
     static let recordBeatFormat = "★ %@ abaixo do RP %@"
     static let recordAboveFormat = "%@ acima do RP %@"
@@ -77,18 +87,15 @@ enum EvolutionConstants {
         MetricGroup(title: predictionsGroupTitle, kinds: MetricKind.predictionKinds),
     ]
     static let groupChipSpacing: Double = 6
-    static let heatmapWeekdayLabels = ["S", "", "Q", "", "S", "", "D"]
-    static let heatmapLabelWidth: Double = 14
-    static let heatmapWeekdayFontSize: Double = 10
-    static let heatmapMonthFormat = "MMM"
-    static let heatmapTotalFormat = "%@ km · 26 semanas"
+    static let heatmapTotalFormat = "%@ km em %d semanas"
     static let noChange = "sem mudança"
     static let featuredGoalLabel = "meta"
     static let featuredGoalDash: [CGFloat] = [4, 4]
     static let featuredTodaySize: CGFloat = 40
     static let featuredTodayOutlineSize: CGFloat = 80
-    static let heatmapRunLegend = "corrida, mais forte com mais km"
-    static let heatmapStrengthLegend = "só força"
+    static let heatmapRunLegend = "corrida"
+    static let heatmapStrengthLegend = "força"
+    static let heatmapBothLegend = "os dois"
     static let heatmapLegendSpacing: Double = 12
     static let heatmapLegendSwatchSpacing: Double = 4
     static let heatmapScaleCell: Double = 10
@@ -185,7 +192,6 @@ enum EvolutionConstants {
     static let detailAverage = "Média"
     static let detailMinimum = "Mínimo"
     static let detailMaximum = "Máximo"
-    static let detailRaceDay = "No dia da prova"
     static let detailMonthly = "Médias mensais"
     static let detailLastYear = "Mesmo período do ano anterior"
     static let detailLastYearFormat = "média de %@ há 12 meses, %@ que hoje"
@@ -193,6 +199,5 @@ enum EvolutionConstants {
     static let detailNoData = "Ainda não há dados desta métrica no período escolhido."
     static let dailyLabel = "Diário"
     static let averageLabel = "média de 7 dias"
-    static let projectionLabel = "projeção"
     static let lastYearLabel = "ano anterior"
 }

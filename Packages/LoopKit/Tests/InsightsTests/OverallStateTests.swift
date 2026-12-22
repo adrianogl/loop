@@ -17,7 +17,7 @@ private func indicator(_ kind: IndicatorKind, in state: OverallState) throws -> 
         }
         let context = try makeContext(runs)
 
-        let state = try overallState(context: context, today: fixtureToday)
+        let state = try overallState(context: context, today: fixtureToday, comparedWith: fixtureToday.adding(days: -90))
 
         #expect(state.indicators.map(\.kind) == [.racePrediction, .vo2max, .fitness, .zone2Pace, .thresholdPace, .monthlyVolume])
         #expect(try indicator(.racePrediction, in: state).trend == .better)
@@ -37,7 +37,7 @@ private func indicator(_ kind: IndicatorKind, in state: OverallState) throws -> 
         }
         let context = try makeContext(runs)
 
-        let state = try overallState(context: context, today: fixtureToday)
+        let state = try overallState(context: context, today: fixtureToday, comparedWith: fixtureToday.adding(days: -90))
 
         let vo2 = try indicator(.vo2max, in: state)
         #expect(abs((vo2.delta ?? 0) - 0.4) < 0.05)
@@ -49,7 +49,7 @@ private func indicator(_ kind: IndicatorKind, in state: OverallState) throws -> 
         let runs = everyOtherDay(over: 400) { id, offset in run(id: id, daysAgo: offset, vo2max: 50) }
         let context = try makeContext(runs)
 
-        let state = try overallState(context: context, today: fixtureToday)
+        let state = try overallState(context: context, today: fixtureToday, comparedWith: fixtureToday.adding(days: -90))
 
         let prediction = try indicator(.racePrediction, in: state)
         #expect(prediction.today == nil && prediction.delta == nil && prediction.goalGap == nil)
@@ -64,11 +64,22 @@ private func indicator(_ kind: IndicatorKind, in state: OverallState) throws -> 
         models.append(race(name: "Prova", inDays: 30, goal: 1_400))
         let context = try makeContext(models)
 
-        let state = try overallState(context: context, today: fixtureToday)
+        let state = try overallState(context: context, today: fixtureToday, comparedWith: fixtureToday.adding(days: -90))
 
         let prediction = try indicator(.racePrediction, in: state)
         #expect(abs((prediction.goalGap ?? 0) - 100) < 1e-6)
         #expect(abs((state.facts.goalGapSeconds ?? 0) - 100) < 1e-6)
-        #expect(abs((state.facts.raceDayGapSeconds ?? 0) - 40) < 5)
+    }
+
+    @Test func overallComparesWithGivenDay() throws {
+        let context = try makeContext(improvingRuns(over: 400))
+
+        let recent = try overallState(context: context, today: fixtureToday, comparedWith: fixtureToday.adding(days: -30))
+        let distant = try overallState(context: context, today: fixtureToday, comparedWith: fixtureToday.adding(days: -180))
+
+        let recentDelta = try #require(try indicator(.racePrediction, in: recent).delta)
+        let distantDelta = try #require(try indicator(.racePrediction, in: distant).delta)
+        #expect(distantDelta < recentDelta)
+        #expect(recentDelta < 0)
     }
 }

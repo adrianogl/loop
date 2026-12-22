@@ -11,7 +11,7 @@ import LoopCore
 @Suite struct RaceEditorModelTests {
     private static let today = Day(iso: WorkoutDetailFixtures.day(WorkoutDetailFixtures.base))!
 
-    @Test func editorAssessesAgainstRaceDayProjection() async throws {
+    @Test func editorAssessesAgainstTodayPrediction() async throws {
         let container = try TodayModelTests.store(withRace: true, goalSeconds: 6_000)
         let race = try #require(try container.mainContext.fetch(FetchDescriptor<RaceRecord>()).first)
         let next = NextRaceModel(container: container, raceId: race.id, today: Self.today)
@@ -23,13 +23,12 @@ import LoopCore
 
         let assessment = try #require(editor.assessment)
         let card = try #require(next.goalSummary)
-        #expect(assessment.reference == .raceDayProjection)
-        #expect(assessment.referenceSeconds == next.outlook.raceDay?.mid)
+        #expect(assessment.referenceSeconds == next.outlook.today)
         #expect(assessment.level == next.outlook.assessment)
         #expect(assessment.sentence == card.sentence)
     }
 
-    @Test func editorFallsBackToTodayPredictionWithoutProjection() async throws {
+    @Test func editorAssessesHypotheticalRace() async throws {
         let container = try TrainingSchema.container(inMemory: true)
         let run = WorkoutDetailFixtures.run(id: 1, daysAgo: 0, meters: 5_000)
         run.fastestSplit_5000 = 1_500
@@ -43,13 +42,11 @@ import LoopCore
         await editor.evaluate()
 
         let efforts = try raceEfforts(context: container.mainContext, today: Self.today)
-        let outlook = raceOutlook(distance: 21_097.5, raceDay: Self.today.adding(days: 30), goalSeconds: 6_300, efforts: efforts, today: Self.today)
-        #expect(outlook.raceDay == nil)
+        let outlook = raceOutlook(distance: 21_097.5, goalSeconds: 6_300, efforts: efforts, today: Self.today)
         let todaySeconds = try #require(outlook.today)
         let assessment = try #require(editor.assessment)
         #expect(editor.goalSeconds == 6_300)
         #expect(assessment.targetPaceText == "4:59 /km")
-        #expect(assessment.reference == .todayPrediction)
         #expect(assessment.referenceSeconds == todaySeconds)
         #expect(assessment.comparedText == RacesConstants.comparedToday)
         #expect(assessment.sentence.hasSuffix("da previsão de hoje."))

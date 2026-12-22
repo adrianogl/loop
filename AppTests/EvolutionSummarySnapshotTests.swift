@@ -18,7 +18,7 @@ import Testing
             Indicator(kind: .thresholdPace, today: 248, delta: -2, goalGap: nil, trend: .same),
             Indicator(kind: .monthlyVolume, today: 242, delta: 91, goalGap: nil, trend: .better),
         ],
-        facts: OverallFacts(verdict: .better, improved: 4, worsened: 1, total: 6, goalGapSeconds: nil, raceDayGapSeconds: nil)
+        facts: OverallFacts(verdict: .better, improved: 4, worsened: 1, total: 6, goalGapSeconds: nil)
     )
 
     private static func render(_ name: String, scheme: ColorScheme) throws {
@@ -28,7 +28,7 @@ import Testing
         let content = VStack(alignment: .leading, spacing: 8) {
             Text(TodayConstants.syncUpdatedNow).font(.footnote).foregroundStyle(BrandColors.dim)
             DSAnswerHeadline(
-                primary: EvolutionSummaryText.headlinePrimary(EvolutionText.verdictTitle(facts.verdict)),
+                primary: EvolutionSummaryText.headlinePrimary(EvolutionText.verdictTitle(facts, period: .sixMonths)),
                 secondary: TemplateInsightNarrator.overallSentence(facts)
             )
         }

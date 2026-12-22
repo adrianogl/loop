@@ -29,7 +29,7 @@ enum WatchFaceBuilder {
             raceName: race?.name ?? goal?.name,
             raceDay: race?.day ?? goal?.day,
             raceGoal: race?.goalSeconds.map { Int($0.rounded()) } ?? goal?.goalSeconds,
-            racePrediction: race == nil ? goal?.predictionSeconds : summary.race.raceDay.map { Int($0.mid.rounded()) },
+            racePrediction: race == nil ? goal?.predictionSeconds : summary.race.today.map { Int($0.rounded()) },
             events: events,
             trainingStatus: trainingStatus,
             nextWeek: nextWeek,

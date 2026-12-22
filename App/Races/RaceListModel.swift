@@ -294,8 +294,8 @@ import WorkoutAnalysis
 
     nonisolated private static func target(_ race: RaceRecord, day: Day, context: ModelContext, today: Day) -> RaceTargetData {
         let efforts = (try? raceEfforts(context: context, today: today)) ?? []
-        let outlook = raceOutlook(distance: race.distance, raceDay: day, goalSeconds: race.goalSeconds, efforts: efforts, today: today)
-        return RaceTargetBuilder.target(info(race, day: day), todayPrediction: outlook.today, raceDayPrediction: outlook.raceDay?.mid, today: today)
+        let outlook = raceOutlook(distance: race.distance, goalSeconds: race.goalSeconds, efforts: efforts, today: today)
+        return RaceTargetBuilder.target(info(race, day: day), prediction: outlook.today, today: today)
     }
 
     nonisolated static func info(_ race: RaceRecord, day: Day) -> RaceInfo {

@@ -50,11 +50,6 @@ import LoopCore
         series.flatMap { EvolutionText.change(kind: kind, stats: $0.stats) }
     }
 
-    var raceDayText: String? {
-        guard !kind.comparesWithGarmin else { return nil }
-        return series?.raceDayValue.map { EvolutionText.value($0, C.metricFormats[kind]) }
-    }
-
     var reading: String? {
         guard let series, !series.points.isEmpty else { return nil }
         return series.reading
@@ -109,14 +104,12 @@ import LoopCore
     ) -> MetricDetailLoad? {
         let context = ModelContext(container)
         guard let series = try? metricSeries(kind, context: context, today: today, period: period, planStart: planStart) else { return nil }
-        let target = (try? targetRace(in: context, today: today)) ?? nil
         let start = period.windowStart(today: today, planStart: planStart) ?? series.points.first?.0 ?? today
         let garmin = kind.comparesWithGarmin ? try? garminPredictionSeries(kind, context: context, start: start, today: today) : nil
         let chart = MetricChartData.make(
             series: series,
             garmin: garmin,
             markers: EvolutionModel.raceMarkers(context: context),
-            raceDay: target.flatMap { Day(iso: $0.day) },
             today: today,
             compact: false
         )

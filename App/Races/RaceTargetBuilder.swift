@@ -2,12 +2,7 @@ import Foundation
 import LoopCore
 
 enum RaceTargetBuilder {
-    static func prediction(today: Double?, raceDay: Double?) -> Double? {
-        raceDay ?? today
-    }
-
-    static func target(_ info: RaceInfo, todayPrediction: Double?, raceDayPrediction: Double?, today: Day) -> RaceTargetData {
-        let prediction = prediction(today: todayPrediction, raceDay: raceDayPrediction)
+    static func target(_ info: RaceInfo, prediction: Double?, today: Day) -> RaceTargetData {
         return RaceTargetData(
             id: info.id,
             name: info.name,

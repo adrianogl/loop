@@ -1,6 +1,5 @@
 import Foundation
 import Metrics
-import Projections
 import Reports
 import Storage
 import SwiftData
@@ -22,10 +21,19 @@ public func raceEfforts(context: ModelContext, today: Day, memo: ReportMemo = Re
     return try ReportBuilder(context: context, today: today, memo: memo).efforts(from: activities)
 }
 
+public func racePredictionSeries(
+    distance: Double, context: ModelContext, today: Day, period: MetricPeriod, planStart: Day?, memo: ReportMemo = ReportMemo()
+) throws -> [(Day, Double)] {
+    let lower = period.windowStart(today: today, planStart: planStart)
+    let activities = try fetchActivities(context, since: lower?.adding(days: -InsightsConstants.raceEffortWindowDays), through: today)
+    let efforts = try ReportBuilder(context: context, today: today, memo: memo).efforts(from: activities)
+    guard let first = lower ?? efforts.map(\.day).min() else { return [] }
+    return chunkedPredictionSeries(distance: distance, efforts: efforts, from: first, to: today)
+}
+
 func raceOutlook(race: RaceRecord?, efforts: [Effort], today: Day) -> RaceOutlook {
     raceOutlook(
         distance: race?.distance ?? 0,
-        raceDay: race.flatMap { Day(iso: $0.day) },
         goalSeconds: race?.goalSeconds,
         efforts: efforts,
         today: today
@@ -34,39 +42,27 @@ func raceOutlook(race: RaceRecord?, efforts: [Effort], today: Day) -> RaceOutloo
 
 private let raceOutlookCache = MemoCache<RaceOutlookKey, RaceOutlook>(capacity: InsightsConstants.raceOutlookCacheCapacity)
 
-public func raceOutlook(distance raceDistance: Double, raceDay upcoming: Day?, goalSeconds: Double?, efforts: [Effort], today: Day) -> RaceOutlook {
-    let key = RaceOutlookKey(distance: raceDistance, raceDay: upcoming, goalSeconds: goalSeconds, efforts: efforts, today: today)
+public func raceOutlook(distance raceDistance: Double, goalSeconds: Double?, efforts: [Effort], today: Day) -> RaceOutlook {
+    let key = RaceOutlookKey(distance: raceDistance, goalSeconds: goalSeconds, efforts: efforts, today: today)
     return raceOutlookCache.value(for: key) {
-        computeRaceOutlook(distance: raceDistance, raceDay: upcoming, goalSeconds: goalSeconds, efforts: efforts, today: today)
+        computeRaceOutlook(distance: raceDistance, goalSeconds: goalSeconds, efforts: efforts, today: today)
     }
 }
 
-func computeRaceOutlook(distance raceDistance: Double, raceDay upcoming: Day?, goalSeconds: Double?, efforts: [Effort], today: Day) -> RaceOutlook {
+func computeRaceOutlook(distance raceDistance: Double, goalSeconds: Double?, efforts: [Effort], today: Day) -> RaceOutlook {
     typealias C = InsightsConstants
-    let raceDay = upcoming.flatMap { $0 >= today ? $0 : nil }
     let distance = raceDistance > 0 ? raceDistance : C.defaultRaceDistance
     let goal = goalSeconds.flatMap { $0 > 0 ? $0 : nil }
     let series = chunkedPredictionSeries(distance: distance, efforts: efforts, from: today.adding(days: -C.yearDays), to: today)
     let current = predict(distance: distance, efforts: efforts, on: today)
-    let displayDays = raceDay.map { today.days(until: $0) } ?? C.raceProjectionFallbackDays
-    let projected = project(series, today: today, horizonDays: max(displayDays, C.goalHorizonDays), target: goal, anchor: current)
-    let points = Array((projected?.points ?? []).prefix(displayDays))
-    let racePoint = raceDay.flatMap { day in
-        day == today ? current.map { ProjectionPoint(day: day, mid: $0, low: $0, high: $0) } : points.first { $0.day == day }
-    }
-    let reference = racePoint?.mid ?? current
     return RaceOutlook(
         distance: distance,
         label: distanceLabel(distance),
         today: current,
-        raceDay: racePoint,
         yearAgo: predict(distance: distance, efforts: efforts, on: today.adding(days: -C.yearDays)),
         series: series,
-        projection: points,
-        longProjection: projected?.points ?? [],
         goalSeconds: goal,
-        goalCrossing: goalCrossing(goal: goal, projection: projected, today: current),
-        assessment: goal.flatMap { goal in reference.flatMap { assessGoal(goalSeconds: goal, predictionSeconds: $0) } }
+        assessment: goal.flatMap { goal in current.flatMap { assessGoal(goalSeconds: goal, predictionSeconds: $0) } }
     )
 }
 
@@ -74,9 +70,7 @@ public func strategyTarget(race: RaceRecord, outlook: RaceOutlook, today: Day, c
     if let frozen = race.frozenTargetSeconds, frozen > 0 {
         return StrategyTarget(seconds: frozen, source: .frozen, frozenOn: race.frozenTargetDay.flatMap(Day.init(iso:)))
     }
-    let current: StrategyTarget? = if let mid = outlook.raceDay?.mid {
-        StrategyTarget(seconds: mid, source: .raceDayProjection, frozenOn: nil)
-    } else if let prediction = outlook.today {
+    let current: StrategyTarget? = if let prediction = outlook.today {
         StrategyTarget(seconds: prediction, source: .todayPrediction, frozenOn: nil)
     } else if let goal = race.goalSeconds, goal > 0 {
         StrategyTarget(seconds: goal, source: .goal, frozenOn: nil)
@@ -91,15 +85,6 @@ public func strategyTarget(race: RaceRecord, outlook: RaceOutlook, today: Day, c
     return StrategyTarget(seconds: current.seconds, source: .frozen, frozenOn: today)
 }
 
-func goalCrossing(goal: Double?, projection: Projection?, today: Double?) -> GoalCrossing {
-    guard let goal else { return .noGoal }
-    let points = projection?.points ?? []
-    let improving = points.count >= 2 && points[1].mid < points[0].mid
-    if let crossing = projection?.targetCrossing, improving { return .on(crossing) }
-    guard let latest = points.first?.mid ?? today else { return .unreachable }
-    return latest <= goal ? .alreadyBeaten : .unreachable
-}
-
 public func freezeEveTargets(in context: ModelContext, today: Day) throws {
     let tomorrow = today.adding(days: 1).iso
     let races = try context.fetch(FetchDescriptor<RaceRecord>(predicate: #Predicate { $0.day == tomorrow && $0.deletedAt == nil }))
@@ -107,7 +92,7 @@ public func freezeEveTargets(in context: ModelContext, today: Day) throws {
     guard !races.isEmpty else { return }
     let efforts = try raceEfforts(context: context, today: today)
     for race in races {
-        let outlook = raceOutlook(distance: race.distance, raceDay: Day(iso: race.day), goalSeconds: race.goalSeconds, efforts: efforts, today: today)
+        let outlook = raceOutlook(distance: race.distance, goalSeconds: race.goalSeconds, efforts: efforts, today: today)
         _ = try strategyTarget(race: race, outlook: outlook, today: today, context: context)
     }
 }

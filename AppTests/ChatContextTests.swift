@@ -38,7 +38,7 @@ import LoopCore
     @Test func nextRaceContextCarriesGoalStrategyAndBlock() {
         let context = RaceChatContextBuilder.next(
             info: Self.info, today: Day(iso: "2026-10-30")!,
-            outlook: RaceOutlookFacts(today: 5_880, raceDay: 5_800, sentence: nil),
+            outlook: RaceOutlookFacts(today: 5_880, sentence: nil),
             checklist: [], blockReading: "", strategy: [], block: [], taper: nil, targetText: nil
         )
 

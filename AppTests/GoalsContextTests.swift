@@ -13,7 +13,7 @@ import LoopCore
     private static func timeGoal(deadline: Day? = Day(iso: "2026-03-15"), today seconds: Double? = 2_484, gap: Double? = 84, achievedOn: Day? = nil) -> GoalSnapshot {
         GoalSnapshot(
             id: UUID(), kind: .time, distanceKm: 10, targetSeconds: 2_400, deadline: deadline, paceSecondsPerKm: nil,
-            progress: .time(TimeGoalProgress(todaySeconds: seconds, gapSeconds: gap, crossing: .noGoal, achievedOn: achievedOn))
+            progress: .time(TimeGoalProgress(todaySeconds: seconds, gapSeconds: gap, achievedOn: achievedOn))
         )
     }
 

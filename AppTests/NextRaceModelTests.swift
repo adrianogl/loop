@@ -87,15 +87,15 @@ import LoopCore
         #expect(model.profile == nil)
     }
 
-    @Test func strategyUsesRaceDayProjectionWithData() async throws {
+    @Test func strategyUsesTodayPredictionWithData() async throws {
         let container = try TodayModelTests.store(withRace: true)
         let race = try #require(try container.mainContext.fetch(FetchDescriptor<RaceRecord>()).first)
 
         let model = NextRaceModel(container: container, raceId: race.id, today: Self.today)
         await model.load()
 
-        let raceDay = try #require(model.outlook.raceDay)
-        #expect(model.target == StrategyTarget(seconds: raceDay.mid, source: .raceDayProjection, frozenOn: nil))
+        let prediction = try #require(model.outlook.today)
+        #expect(model.target == StrategyTarget(seconds: prediction, source: .todayPrediction, frozenOn: nil))
         #expect(model.block.count == 12)
         #expect(model.block.contains { $0.projected })
         #expect(model.checklist.map(\.kind) == [

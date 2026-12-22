@@ -21,7 +21,7 @@ Dependência só de cima para baixo; um módulo de baixo nunca importa um de cim
 | `GarminAPI` | Cliente do Garmin Connect, treinos planejados, envio de treino | `LoopCore` |
 | `FITReader` | Leitura de `.FIT` e estrutura do treino | `LoopCore` |
 | `Storage` | Modelos SwiftData e schema versionado | `LoopCore` |
-| `Metrics`, `Projections` | Carga, zonas, VO2, previsões | `LoopCore`, `FITReader` |
+| `Metrics` | Carga, zonas, VO2, previsões | `LoopCore`, `FITReader` |
 | `WorkoutAnalysis` | Blocos, voltas, nota do treino | `FITReader`, `Storage` |
 | `Narrative` | Texto a partir dos números | `WorkoutAnalysis`, `Metrics` |
 | `Sync`, `HealthImport` | Sync incremental Garmin e Apple Saúde | vários |

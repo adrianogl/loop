@@ -2,7 +2,6 @@ enum EvolutionChatContextConstants {
     static let deltaFormat = ", variação %@"
     static let goalFormat = ", meta %@"
     static let predictionFormat = "Previsão de hoje para %@: %@."
-    static let raceDayFormat = "Projeção para o dia da prova: %@."
     static let raceGoalFormat = "Meta da prova: %@."
     static let countdownFormat = "Prova em %d dias."
     static let recordFormat = "%@: %@ em %@"
