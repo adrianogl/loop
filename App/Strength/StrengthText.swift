@@ -26,7 +26,7 @@ enum StrengthText {
     static func volumeBottom(_ group: String, _ value: Int) -> String { "\(group) com \(value)." }
 
     static func trendMark(_ value: Int, _ previous: Int) -> String {
-        value > previous ? "▲" : value < previous ? "▼" : "="
+        value > previous ? "↗\u{FE0E}" : value < previous ? "↘\u{FE0E}" : "="
     }
     static let loadDetailTitle = "Carga"
     static let loadChartLegend = "maior carga do dia"
@@ -153,7 +153,7 @@ enum StrengthText {
     static let loadsSubtitleWatch = "Maior carga do dia · MFIT e relógio"
     static let loadsEmptyHeadline = "Nenhuma carga registrada."
     static let loadsEmptyDetail = "Registre o peso das séries no MFIT ou no relógio."
-    static let recordMark = "▲ RP"
+    static let recordMark = "↗\u{FE0E} RP"
     static let chartDay = "Dia"
     static let chartLoad = "Carga"
     static let firstRecordShort = "1º reg."
@@ -161,7 +161,7 @@ enum StrengthText {
     static func changeMark(_ change: Double?) -> String {
         guard let change else { return firstRecordShort }
         let amount = weightLabel(abs(change)).replacingOccurrences(of: " kg", with: "")
-        return (change > 0 ? "▲ " : change < 0 ? "▼ " : "= ") + amount
+        return (change > 0 ? "↗\u{FE0E} " : change < 0 ? "↘\u{FE0E} " : "= ") + amount
     }
 
     static func loadsHeadline(_ series: [StrengthLoadSeries]) -> String {

@@ -133,8 +133,8 @@ enum TodayConstants {
     static let rowSpacing: Double = 12
     static let twoColumnMinWidth: Double = 600
     static let driverArrowSize: Double = 9
-    static let driverUpSymbol = "arrowtriangle.up.fill"
-    static let driverDownSymbol = "arrowtriangle.down.fill"
+    static let driverUpSymbol = "arrow.up.right"
+    static let driverDownSymbol = "arrow.down.right"
     static let driverDown = "puxa para baixo"
     static let driverUp = "puxa para cima"
     static let stressContextFormat = "Stress do dia %d · só contexto, não entra na nota"

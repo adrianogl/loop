@@ -114,8 +114,8 @@ public struct ReportBuilder {
 
     private func trainingEfforts(from all: [ActivityRecord]) throws -> [Effort] {
         let sessions = try trainingSessions(from: all)
-        return [TrainingEffortConstants.threshold, TrainingEffortConstants.interval].compactMap { rule in
-            trainingEffort(rule, sessions: sessions[rule.runKind] ?? [], today: today)
+        return [TrainingEffortConstants.threshold, TrainingEffortConstants.interval].flatMap { rule in
+            trainingEffortHistory(rule, sessions: sessions[rule.runKind] ?? [], today: today)
         }
     }
 

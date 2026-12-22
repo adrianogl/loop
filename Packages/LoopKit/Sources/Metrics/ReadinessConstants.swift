@@ -16,6 +16,7 @@ enum ReadinessConstants {
     static let moderateThreshold = 40
     static let hardThreshold = 70
 
+    static let bodyBatteryLeadIn: TimeInterval = 30 * 60
     static let bodyBatteryWindow: TimeInterval = 3 * 3600
 
     static let normalMinimumDays = 14

@@ -5,8 +5,8 @@ enum CourseReviewText {
     static let section = "Alvo ajustado ao percurso"
     static let header = "alvo · seu"
     static let inTargetMark = "✓"
-    static let fasterMark = "↑"
-    static let slowerMark = "↓"
+    static let fasterMark = "↗\u{FE0E}"
+    static let slowerMark = "↘\u{FE0E}"
     static let missingPace = "—"
 
     static func lapTitle(_ lap: Int) -> String {

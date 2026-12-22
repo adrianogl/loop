@@ -15,6 +15,7 @@ A análise roda só no app, no pacote `Packages/LoopKit` (módulos `WorkoutAnaly
 | Mínimo para ter nota | HRV ou sono | `Metrics/Readiness.swift` |
 | HRV | 0 abaixo da faixa baixa, 0 a 60 até a faixa equilibrada, 60 a 100 dentro dela | `hrvComponent` |
 | Carga (aguda/crônica) | 100 entre 0,8 e 1,3; cai até 0 em 0,5 e em 1,8 | `loadComponent` |
+| Body Battery ao acordar | maior valor entre 30 min antes do fim do sono e 3 h depois. O Garmin manda poucos pontos por dia, e o pico costuma cair minutos antes de acordar. Sem fim do sono, o dia fica sem valor. Na primeira sincronização depois de mudar a regra, os últimos 180 dias são lidos de novo e toda a prontidão é recalculada | `bodyBatteryMorningMax`, `SyncConstants.readinessVersion` |
 | Veredito | ≥ 70 forte, ≥ 40 moderado, abaixo disso descanso | `readinessVerdict` |
 | Média pessoal | 30 dias, com pelo menos 14 dias de dado | `ReadinessConstants` |
 
@@ -226,6 +227,7 @@ Arquivos: `App/Races/Weather/`, `Reports/ReportBuilder.swift`. Testes: `AppTests
 
 - Os esforços que alimentam a previsão (melhor 1 km, melhor 5 km, sessões de limiar e VO2, provas) entram pelo tempo real, sem ajuste de clima.
 - **Média ponderada:** limiar 1,0, prova 1,0, melhor 5 km 0,7, VO2 0,4 (só até 5 km), melhor 1 km 0,3; na maratona o limiar cai para 0,5. O peso diminui com a idade até zerar em 150 dias (prova, 365). De cada tipo entra só o melhor esforço (`RaceConstants.kindWeight`, `blendedPrediction`).
+- **Limiar e VO2 de cada data:** cada um entra como um esforço só, com a mediana dos últimos 4 treinos do tipo em 90 dias, datado do mais recente. No gráfico e na comparação com o começo do período, cada dia usa os treinos que já existiam naquela data (`trainingEffortHistory`). A previsão muda a cada limiar, VO2 (até 5 km) ou prova; rodagem leve não mexe nela, a não ser por um melhor 1 km ou 5 km que a deixe mais rápida.
 - **Trecho de corrida só melhora a previsão:** o melhor 1 km e o melhor 5 km podem vir de um treino leve, então só entram quando preveem um tempo mais rápido que a média de prova, limiar e VO2. Sem nenhum desses três, valem sozinhos (`supportingKinds`).
 - **Fórmula de Riegel:** expoente 1,06 até a meia. De um esforço de até a meia para uma prova maior, sobe aos poucos até 1,08 na maratona, porque o 1,06 é otimista nessa distância (`raceEquivalent`, `marathonExponent`).
 - A Evolução mostra a previsão de 1 km, 3 km, 5 km, 10 km, meia maratona e maratona (`MetricKind.predictionKinds`), todas pela mesma fórmula. A de 1 km é a menos confiável, porque a fórmula extrapola mal para provas curtas.

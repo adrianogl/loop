@@ -15,7 +15,6 @@ public enum PlannedStops {
         }
     }
 
-
     public static func crossings(
         _ pauses: [RunPause], structure: WorkoutStructure?, isCrossing: (RunPause) -> Bool
     ) -> [RunPause] {
@@ -26,6 +25,11 @@ public enum PlannedStops {
             guard let start = pause.startSeconds else { return true }
             return !windows.contains { $0.contains(start) }
         }
+    }
+
+    static func isPlannedRest(_ pause: RunPause, structure: WorkoutStructure?) -> Bool {
+        guard let start = pause.startSeconds else { return false }
+        return restWindows(structure).contains { $0.contains(start) }
     }
 
     private static func restWindows(_ structure: WorkoutStructure?) -> [ClosedRange<Double>] {

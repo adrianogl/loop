@@ -150,7 +150,7 @@ enum TrainerCycleText {
     static func formDelta(_ change: TrainerCycleChange) -> String {
         let delta = change.last - change.first
         if delta.rounded() == 0 { return sameForm }
-        return "\(delta < 0 ? "▲" : "▼") \(deltaClock(abs(delta)))"
+        return "\(delta < 0 ? "↗\u{FE0E}" : "↘\u{FE0E}") \(deltaClock(abs(delta)))"
     }
 
     private static func deltaClock(_ seconds: Double) -> String {

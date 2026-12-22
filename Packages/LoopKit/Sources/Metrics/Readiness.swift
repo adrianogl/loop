@@ -62,9 +62,10 @@ public func readinessVerdict(score: Int) -> ReadinessVerdict {
 }
 
 public func bodyBatteryMorningMax(values: [(Date, Int)], sleepEnd: Date) -> Int? {
+    let windowStart = sleepEnd.addingTimeInterval(-ReadinessConstants.bodyBatteryLeadIn)
     let windowEnd = sleepEnd.addingTimeInterval(ReadinessConstants.bodyBatteryWindow)
     return values
-        .filter { $0.0 >= sleepEnd && $0.0 <= windowEnd }
+        .filter { $0.0 >= windowStart && $0.0 <= windowEnd }
         .map(\.1)
         .max()
 }

@@ -60,11 +60,11 @@ enum WeeklyReportConstants {
     static let groupTitleFormat = "%@ · %@"
     static let weekLink = "Ver semana"
     static let secondaryNumberSize: Double = 36
-    static let aboveExpected = "▲ acima do esperado"
+    static let aboveExpected = "↗\u{FE0E} acima do esperado"
     static let runsTitle = "Corridas"
     static let qualityTitle = "Qualidade no alvo"
     static let longTitle = "Longão"
-    static let goodSymbol = "▲"
+    static let goodSymbol = "↗\u{FE0E}"
     static let attentionSymbol = "!"
     static let stateValueFormat = "%@ %@"
     static let laneSeparator = " · "

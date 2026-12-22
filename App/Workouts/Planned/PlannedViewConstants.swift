@@ -19,7 +19,7 @@ enum PlannedViewConstants {
     static let heroNumberSize: Double = 52
     static let kmUnit = "km"
     static let markWidth: Double = 14
-    static let goodMark = "▲"
+    static let goodMark = "↗\u{FE0E}"
     static let infoMark = ""
     static let warnMark = "!"
     static let badMark = "✕"

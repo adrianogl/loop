@@ -9,8 +9,8 @@ enum DSStatConstants {
     static let deltaIconSpacing: CGFloat = 4
     static let pillHorizontalPadding: CGFloat = 8
     static let pillVerticalPadding: CGFloat = 3
-    static let betterSymbol = "▲"
-    static let worseSymbol = "▼"
+    static let betterSymbol = "↗\u{FE0E}"
+    static let worseSymbol = "↘\u{FE0E}"
     static let sameSymbol = "="
     static let betterWord = "Melhorou"
     static let worseWord = "Piorou"

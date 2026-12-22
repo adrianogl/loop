@@ -9,12 +9,22 @@ public struct Effort: Codable, Sendable, Hashable {
     public var seconds: Double
     public var day: Day
     public var kind: EffortKind
+    public var activeFrom: Day?
+    public var activeUntil: Day?
 
-    public init(distance: Double, seconds: Double, day: Day, kind: EffortKind) {
+    public init(distance: Double, seconds: Double, day: Day, kind: EffortKind, activeFrom: Day? = nil, activeUntil: Day? = nil) {
         self.distance = distance
         self.seconds = seconds
         self.day = day
         self.kind = kind
+        self.activeFrom = activeFrom
+        self.activeUntil = activeUntil
+    }
+
+    var start: Day { activeFrom ?? day }
+
+    func isActive(on day: Day) -> Bool {
+        day >= start && activeUntil.map { day <= $0 } ?? true
     }
 }
 

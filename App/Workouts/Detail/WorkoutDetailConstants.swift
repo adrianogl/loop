@@ -6,7 +6,7 @@ enum WorkoutDetailConstants {
     static let effectSummaryTitle = "Efeito"
     static let tagSymbolWidth: Double = 14
     static let tagFixSymbol = "!"
-    static let tagGoodSymbol = "▲"
+    static let tagGoodSymbol = "↗\u{FE0E}"
     static let tagExpectedSymbol = "="
     static let missingValue = "—"
     static let notFoundTitle = "Treino não encontrado"
@@ -84,7 +84,7 @@ enum WorkoutDetailConstants {
     static let highZoneIndices = [3, 4]
     static let analysisTitle = "Análise"
     static let analysisNegativeMark = "!"
-    static let analysisPositiveMark = "▲"
+    static let analysisPositiveMark = "↗\u{FE0E}"
     static let analysisExpectedMark = "="
     static let analysisMarkWidth: Double = 14
     static let analysisExpected = "Dentro do esperado"

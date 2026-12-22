@@ -248,7 +248,11 @@ public actor SyncEngine: ModelActor {
         let overlap = SyncConstants.incrementalOverlapDays
         let overlapStart = today.adding(days: -overlap)
         guard let lastSync = state.lastSync else { return DailyStarts(all: overlapStart) }
-        return DailyStarts(all: min(overlapStart, ActivityTime.day(of: lastSync).adding(days: -overlap)))
+        var starts = DailyStarts(all: min(overlapStart, ActivityTime.day(of: lastSync).adding(days: -overlap)))
+        if state.readinessVersion < SyncConstants.readinessVersion {
+            starts.bodyBattery = min(starts.bodyBattery, max(firstDay, today.adding(days: -SyncConstants.bodyBatteryRereadDays)))
+        }
+        return starts
     }
 
     private func storedDays() throws -> Set<Day> {

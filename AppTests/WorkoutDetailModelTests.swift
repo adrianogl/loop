@@ -246,7 +246,7 @@ import WorkoutAnalysis
         #expect(model.score == nil)
         #expect(model.scoreRows.isEmpty)
         #expect(model.freeRunHeadline?.primary == "5,0 km a 5:30/km.")
-        #expect(model.freeRunLanes.map(\.value) == ["▲ 3% mais eficiente", "150"])
+        #expect(model.freeRunLanes.map(\.value) == ["↗\u{FE0E} 3% mais eficiente", "150"])
         #expect(model.freeRunLanes.first?.detail == "contra 1 corrida livre de 5 km nos últimos 90 dias")
     }
 

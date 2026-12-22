@@ -59,7 +59,7 @@ enum ExerciseDetailText {
     static func loadChange(_ suggestion: SuggestedLoad) -> String? {
         let delta = suggestion.weight - suggestion.baseWeight
         guard delta != 0 else { return nil }
-        return (delta > 0 ? "▲ " : "▼ ") + TrainerStrengthText.kilograms(abs(delta))
+        return (delta > 0 ? "↗\u{FE0E} " : "↘\u{FE0E} ") + TrainerStrengthText.kilograms(abs(delta))
     }
 
     static func headerSentence(_ input: ExerciseDetailInput) -> String {
