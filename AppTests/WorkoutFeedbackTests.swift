@@ -59,15 +59,15 @@ import WorkoutAnalysis
         let summary = WorkoutFeedback.summary(assessment: assessment, blocks: Self.blocks)
 
         #expect(summary.entries.map(\.title) == [
-            "Segundo e quarto tiros de 1000 m mais lentos que o alvo",
+            "Segundo e quarto tiros de 1 km mais lentos que o alvo",
             "Recuperação depois do terceiro tiro em Z3",
-            "3 de 5 tiros de 1000 m no alvo",
+            "3 de 5 tiros de 1 km no alvo",
         ])
         #expect(summary.entries.map(\.tag) == [.fix, .fix, .expected])
         #expect(summary.entries[0].evidence == "3:46 e 3:45 /km · alvo 3:31–3:44")
-        #expect(summary.entries[0].why.contains("quarto tiro de 1000 m"))
-        #expect(summary.entries[1].why.contains("O quarto tiro de 1000 m, logo depois, ficou abaixo do alvo."))
-        #expect(summary.feedback.first == "Bom treino: 3 dos 5 tiros de 1000 m saíram no alvo, com média de 3:40/km.")
+        #expect(summary.entries[0].why.contains("quarto tiro de 1 km"))
+        #expect(summary.entries[1].why.contains("O quarto tiro de 1 km, logo depois, ficou abaixo do alvo."))
+        #expect(summary.feedback.first == "Bom treino: 3 dos 5 tiros de 1 km saíram no alvo, com média de 3:40/km.")
         #expect(summary.next == WorkoutFeedbackConstants.nextSlower)
     }
 
@@ -80,7 +80,7 @@ import WorkoutAnalysis
 
     @Test func tableLabelShowsOrdinalAndPrescribedSize() {
         #expect(BlockNaming.tableLabel(Self.blocks[2]).title == "2º tiro")
-        #expect(BlockNaming.tableLabel(Self.blocks[2]).detail == "1000 m")
+        #expect(BlockNaming.tableLabel(Self.blocks[2]).detail == "1 km")
         #expect(BlockNaming.tableLabel(Self.blocks[1]).title == "Trote")
         #expect(BlockNaming.tableLabel(Self.blocks[1]).detail == "2 min")
     }
@@ -91,7 +91,7 @@ import WorkoutAnalysis
 
         let sections = BlockNaming.sections([warmup] + Self.blocks + [cooldown])
 
-        #expect(sections.map(\.title) == ["Aquecimento", "Série · 5 × 1000 m", "Desaquecimento"])
+        #expect(sections.map(\.title) == ["Aquecimento", "Série · 5 × 1 km", "Desaquecimento"])
         #expect(sections[1].positions == Array(1...9))
     }
 
@@ -169,7 +169,7 @@ import WorkoutAnalysis
 
         let summary = WorkoutFeedback.summary(assessment: assessment, blocks: blocks)
 
-        #expect(summary.feedback.first == "Treino abaixo do planejado: 1 dos 4 tiros de 1000 m saiu no alvo, com média de 3:34/km.")
+        #expect(summary.feedback.first == "Treino abaixo do planejado: 1 dos 4 tiros de 1 km saiu no alvo, com média de 3:34/km.")
         #expect(summary.next == WorkoutFeedbackConstants.nextCompleteBlocks)
     }
 
@@ -182,7 +182,7 @@ import WorkoutAnalysis
 
         let summary = WorkoutFeedback.summary(assessment: assessment, blocks: blocks)
 
-        #expect(summary.feedback.first == "Treino cumprido: o tiro de 1000 m saiu no alvo, com média de 3:34/km.")
-        #expect(summary.entries.first?.title == "O tiro de 1000 m no alvo")
+        #expect(summary.feedback.first == "Treino cumprido: o tiro de 1 km saiu no alvo, com média de 3:34/km.")
+        #expect(summary.entries.first?.title == "O tiro de 1 km no alvo")
     }
 }

@@ -67,42 +67,6 @@ import WorkoutAnalysis
         #expect(ChartData.thinned(Array(values.prefix(10)), limit: 600) { Double($0.bpm) }.count == 10)
     }
 
-    @Test func activeSpansFollowActiveLaps() {
-        func block(_ kind: BlockKind, _ laps: [LapSummary]) -> WorkoutBlock {
-            WorkoutBlock(
-                kind: kind, ordinal: 1, label: "", prescribed: nil, laps: laps, seconds: 0, distance: 0,
-                avgSpeed: nil, avgHeartRate: nil, maxHeartRate: nil, dominantZone: nil, status: .noTarget
-            )
-        }
-        let blocks = [
-            block(.warmup, [LapSummary(startOffset: 0, timerSeconds: 300, distance: 1_000)]),
-            block(.active, [
-                LapSummary(startOffset: 320, timerSeconds: 250, distance: 1_000),
-                LapSummary(startOffset: 600, timerSeconds: 0, distance: 0),
-                LapSummary(startOffset: 610, timerSeconds: 248, distance: 1_000),
-            ]),
-            block(.recovery, [LapSummary(startOffset: 860, timerSeconds: 120, distance: 300)]),
-            block(.active, [LapSummary(startOffset: 1_000, timerSeconds: -1, distance: 0)]),
-        ]
-
-        let spans = ChartData.activeSpans(blocks)
-
-        #expect(spans == [BlockSpan(start: 320, end: 570), BlockSpan(start: 610, end: 858)])
-    }
-
-    @Test func zoneBandsUseHighestCeiling() {
-        let zones = HeartRateZones(floors: [100, 120, 140, 155, 170], maxHeartRate: 185)
-
-        let bands = ChartData.zoneBands(zones, ceiling: 192)
-
-        #expect(bands.map(\.zone) == [1, 2, 3, 4, 5])
-        #expect(bands.map(\.low) == [100, 120, 140, 155, 170])
-        #expect(bands.map(\.high) == [120, 140, 155, 170, 192])
-        #expect(ChartData.zoneBands(zones, ceiling: 150).last?.high == 185)
-        #expect(ChartData.zoneBands(HeartRateZones(floors: []), ceiling: 150).isEmpty)
-        #expect(ChartData.zoneBands(nil, ceiling: 150).isEmpty)
-    }
-
     @Test func altitudeSeriesSkipsNilAndNonFinite() {
         let samples = [
             FITSample(t: 0, altitude: 850),

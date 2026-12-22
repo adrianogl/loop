@@ -11,9 +11,10 @@ struct BlockName: Equatable {
 enum BlockNaming {
     private typealias C = BlockNamingConstants
 
-    static func name(_ positions: [Int], blocks: [WorkoutBlock]) -> BlockName? {
+    static func name(_ positions: [Int], blocks: [WorkoutBlock], noun: BlockName? = nil) -> BlockName? {
         let valid = positions.filter { blocks.indices.contains($0) }.sorted()
         guard let first = valid.first else { return nil }
+        if let noun, valid == [first], first == singleMainPosition(blocks) { return noun }
         if valid.allSatisfy({ blocks[$0].strides }) {
             return valid.count == 1
                 ? BlockName(text: blocks[first].label.lowercased(), feminine: false, plural: false)
@@ -31,11 +32,35 @@ enum BlockNaming {
         }
     }
 
-    static func single(_ position: Int, blocks: [WorkoutBlock]) -> BlockName {
-        name([position], blocks: blocks) ?? BlockName(text: blocks[position].label.lowercased(), feminine: false, plural: false)
+    static func single(_ position: Int, blocks: [WorkoutBlock], noun: BlockName? = nil) -> BlockName {
+        name([position], blocks: blocks, noun: noun) ?? BlockName(text: blocks[position].label.lowercased(), feminine: false, plural: false)
     }
 
-    static func tableLabel(_ block: WorkoutBlock) -> (title: String, detail: String?) {
+    static func workoutNoun(_ blocks: [WorkoutBlock], workoutName: String?) -> BlockName? {
+        guard let workoutName, let position = singleMainPosition(blocks),
+              blocks[position].label.hasPrefix(WorkoutDetailConstants.blockLabelPrefix) else { return nil }
+        let text = workoutName.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).lowercased()
+        return C.workoutNouns.first { text.contains($0.keyword) }.map { BlockName(text: $0.noun, feminine: $0.feminine, plural: false) }
+    }
+
+    static func capitalized(_ text: String) -> String {
+        text.prefix(1).uppercased() + text.dropFirst()
+    }
+
+    static func kilometerLabel(_ rows: [WorkoutBlock], index: Int) -> String? {
+        guard index > 0, index == rows.count - 1 else { return nil }
+        let covered = rows.reduce(0) { $0 + $1.distance } - Double(index) * WorkoutConstants.metersPerKilometer
+        let meters = Int((covered / C.partialRounding).rounded() * C.partialRounding)
+        guard meters > 0, Double(meters) < WorkoutConstants.metersPerKilometer else { return nil }
+        return String(format: C.lastPartialFormat, meters)
+    }
+
+    private static func singleMainPosition(_ blocks: [WorkoutBlock]) -> Int? {
+        let mains = blocks.indices.filter { blocks[$0].kind == .active && !blocks[$0].strides }
+        return mains.count == 1 ? mains.first : nil
+    }
+
+    static func tableLabel(_ block: WorkoutBlock, noun: BlockName? = nil) -> (title: String, detail: String?) {
         let detail = block.prescribed.flatMap { durationText($0.duration) }
         if block.strides { return (block.label, detail) }
         switch block.kind {
@@ -43,6 +68,7 @@ enum BlockNaming {
         case .cooldown: return (C.tableCooldown, detail)
         case .recovery: return (C.tableRecovery, detail ?? WorkoutListModel.clockText(block.seconds))
         case .active:
+            if let noun, block.label.hasPrefix(WorkoutDetailConstants.blockLabelPrefix) { return (capitalized(noun.text), detail) }
             guard isNumbered(block) else { return (block.label, detail) }
             let format = isRepeat(block) ? C.tableRepeatFormat : C.tableBlockFormat
             return (String(format: format, block.ordinal), detail)
@@ -52,9 +78,7 @@ enum BlockNaming {
     static func durationText(_ duration: StepDuration) -> String? {
         switch duration {
         case .distance(let meters):
-            return meters < BlockNamingConstants.metersUpTo || meters.truncatingRemainder(dividingBy: WorkoutConstants.metersPerKilometer) != 0
-                ? "\(Int(meters.rounded())) m"
-                : "\(Int(meters / WorkoutConstants.metersPerKilometer)) km"
+            return WorkoutFormat.blockDistance(meters)
         case .time(let seconds):
             return seconds.truncatingRemainder(dividingBy: 60) == 0
                 ? "\(Int(seconds / 60)) \(C.minuteUnit)"
@@ -64,27 +88,32 @@ enum BlockNaming {
         }
     }
 
-    static func sections(_ blocks: [WorkoutBlock]) -> [(title: String, positions: [Int])] {
-        var sections: [(title: String, positions: [Int])] = []
+    static func sections(_ blocks: [WorkoutBlock], noun: BlockName? = nil) -> [(title: String, positions: [Int], stridesAtEnd: Bool)] {
+        var sections: [(title: String, positions: [Int], stridesAtEnd: Bool)] = []
+        let lastMain = blocks.lastIndex { $0.kind == .active && !$0.strides }
         for position in blocks.indices {
-            let title = blocks[position].strides ? C.sectionWarmup : sectionTitle(blocks[position].kind, blocks: blocks)
+            let stridesAtEnd = blocks[position].strides && lastMain.map { position > $0 } == true
+            let title = stridesAtEnd ? C.sectionStridesAtEnd
+                : blocks[position].strides ? C.sectionWarmup : sectionTitle(blocks[position].kind, blocks: blocks, noun: noun)
             if let last = sections.last, last.title == title {
                 sections[sections.count - 1].positions.append(position)
             } else {
-                sections.append((title, [position]))
+                sections.append((title, [position], stridesAtEnd))
             }
         }
         return sections
     }
 
-    private static func sectionTitle(_ kind: BlockKind, blocks: [WorkoutBlock]) -> String {
+    private static func sectionTitle(_ kind: BlockKind, blocks: [WorkoutBlock], noun: BlockName?) -> String {
         switch kind {
         case .warmup: return C.sectionWarmup
         case .cooldown: return C.sectionCooldown
         case .active, .recovery:
             let actives = blocks.filter { $0.kind == .active && !$0.strides }
             let sizes = Set(actives.compactMap { $0.prescribed.flatMap { durationText($0.duration) } })
-            guard actives.count > 1, actives.allSatisfy(isRepeat), sizes.count == 1, let size = sizes.first else { return C.sectionMain }
+            guard actives.count > 1, actives.allSatisfy(isRepeat), sizes.count == 1, let size = sizes.first else {
+                return noun.map { capitalized($0.text) } ?? C.sectionMain
+            }
             return String(format: C.sectionSeriesFormat, actives.count, size)
         }
     }

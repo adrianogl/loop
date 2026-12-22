@@ -9,6 +9,12 @@ enum ScoreReadiness {
         guard record.fitProcessed else {
             return record.fitTransientFailures < SyncConstants.maxFitTransientFailures ? .workout : nil
         }
-        return ActivityWeatherStore.awaitsWeather(record, now: now) ? .weather : nil
+        guard ActivityWeatherStore.awaitsWeather(record, now: now), !ActivityWeatherStore.waitIsOver(record, now: now) else { return nil }
+        return .weather
+    }
+
+    static func scoredWithoutWind(_ record: ActivityRecord, now: Date = .now) -> Bool {
+        ActivityTypeKey.isRun(record.typeKey) && record.fitProcessed
+            && ActivityWeatherStore.awaitsWeather(record, now: now) && ActivityWeatherStore.waitIsOver(record, now: now)
     }
 }

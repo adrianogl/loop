@@ -113,6 +113,31 @@ No detalhe do treino, o grupo tem a seta ↗ em `ready` no título e uma raia po
 
 Quando um sinal aparece, o item equivalente sai do grupo "bom": "FC menor que antes" no primeiro, "Boa recuperação" no segundo.
 
+## Esforço
+
+Arquivos: `WorkoutAnalysis/SessionEffort*.swift`; na tela, `App/Workouts/Detail/SessionEffort*.swift`. Testes: `WorkoutAnalysisTests/SessionEffortTests.swift` e, no app, `SessionEffortTextTests.swift`, `SessionEffortSnapshotTests.swift`.
+
+A seção "Esforço" do detalhe da corrida (atalho "Esforço") mostra uma frase, a comparação, o gráfico "Ao longo do treino" (Ritmo ou FC, um por vez) e o tempo na FC alvo. Ela só compara o começo com o fim quando a distância e o alvo são os mesmos. Aquecimento, recuperação, volta leve e strides ficam fora; passo ativo de até 100 m solto conta como stride quando há bloco maior.
+
+| Caso | Quando | O que mostra |
+| --- | --- | --- |
+| Contínua | um bloco ativo, ou blocos seguidos com o mesmo alvo, distâncias diferentes e sem descanso entre eles; também a corrida sem plano | 1ª × 2ª metade em distância, a partir de 3 km. Ritmo sem as pausas; o 1º km fica fora da FC da 1ª metade. Bloco contínuo parado antes do fim compara as metades do que foi feito |
+| Blocos iguais | 2 ou mais blocos com a mesma distância e o mesmo alvo | primeiro × último bloco completo. Com menos de dois completos, diz isso e não compara |
+| Tiros curtos | todos os blocos de até 2 min e iguais (400 m, subidas de 200 m) | ritmo e FC máxima do primeiro × último tiro. Sem faixa de FC e sem tempo na FC alvo; abre no gráfico de ritmo |
+| Blocos diferentes | distância ou alvo muda | uma linha por grupo de mesma distância e alvo, com ritmo, FC, alvo e resultado, sem comparar os grupos. Grupo com resultados diferentes diz "2 de 3 no alvo". Acima de 4 grupos, só a frase com quantos trechos ficaram no alvo. Bloco de até 2 min fica sem FC e fora do tempo na FC alvo; quando todos são curtos, mostra a FC máxima |
+
+| Regra | Valor | Constante |
+| --- | --- | --- |
+| Ritmo parecido | diferença menor que 3 s/km, o mesmo limite do efeito de subida. De 3 a menos de 6 s/km, "um pouco" mais lento ou mais rápido | `paceNoticeable`, `paceClear` |
+| FC estável | diferença menor que 3 bpm, o mesmo limite de "FC subindo" | `heartRateNoticeable` |
+| "Do primeiro ao último" | só quando todos os blocos completos ficam dentro de 6 s/km; senão a frase fala só do primeiro e do último | `paceClear` |
+| FC alvo do bloco | alvo de FC do passo ou, com alvo de pace, a zona do ritmo mais próximo (`TrainerZones.zone(forPace:)`, com os ritmos atuais do treinador) nas zonas pelo limiar do dia. Sem zona conhecida, não há faixa nem tempo na FC alvo | `updateEffort` |
+| VO2 | alvo de pace na Z5 é julgado só pelo ritmo: a FC demora a chegar à Z5 mesmo em tiros de 1,5 km. Sem faixa de FC e sem tempo na FC alvo, e a seção abre no gráfico de ritmo. Passo com alvo de FC explícito mantém a faixa | `paceOnlyZone` |
+| Tempo na FC alvo | abaixo, no alvo e acima, só dos blocos completos (na contínua, do que foi feito) e sem as pausas | `targetTime` |
+| Gráfico | eixo pelo tempo de corrida, com cada parada de mais de 10 s entre amostras contada como 10 s. Bloco de 3 km ou mais tem um ponto por km; menor, um traço no ritmo médio. Para cima é mais rápido | `sessionEffortSlices`, `blockTrace` |
+
+A frase nunca atribui causa. "Ver zonas em detalhe" abre o tempo em zona pelo relógio e pelo limiar; quando as zonas do relógio divergem, o aviso diz de quantos bpm e em que zona do relógio o treino teria ficado mais tempo.
+
 ## Subida e descida
 
 Arquivos: `WorkoutAnalysis/Elevation*.swift`. Testes: `WorkoutAnalysisTests/ElevationPaceTests.swift`.
@@ -139,7 +164,8 @@ Temperatura, ponto de orvalho e sol são só informação. Não mudam o alvo do 
 | Regra | Valor | Constante |
 | --- | --- | --- |
 | Fonte | Open-Meteo, na coordenada da largada arredondada a 0,1°, média das horas que o treino cobre. Até 85 dias, endpoint de previsão; antes disso, arquivo | `ActivityWeatherConstants`, `WEATHER` |
-| Treinos preenchidos | corridas ao ar livre dos últimos 120 dias, até 40 consultas por sincronização. Resposta sem dados tenta de novo depois de 6 h; sem rede ou com erro 5xx, tenta de novo na próxima atualização. Esteira e treino sem GPS ficam sem clima | `backfillDays`, `requestsPerRefresh`, `retryInterval` |
+| Treinos preenchidos | corridas ao ar livre dos últimos 120 dias, até 40 consultas por sincronização. A busca roda depois das notas em toda sincronização em primeiro plano, na aba Plano, no aviso de fim de treino, depois do FIT adiado e, na sincronização em segundo plano, só para os treinos cujo FIT acabou de ser processado (com a nota desses treinos refeita em seguida). Abrir o app ou o detalhe de um treino busca de novo quando alguma corrida ainda espera o clima, mesmo sem sincronização nova; sem corrida esperando, não consulta. Resposta sem dados tenta de novo depois de 6 h; sem rede ou com erro 5xx, tenta de novo na próxima atualização. Esteira e treino sem GPS ficam sem clima | `backfillDays`, `requestsPerRefresh`, `retryInterval`, `AppModel.refreshWeather`, `AppModel.refreshAwaitedWeather` |
+| Espera pela nota | a nota de uma corrida ao ar livre espera o clima até 1 h depois do fim do treino (início + duração). Depois disso, sai sem o ajuste de vento e o cabeçalho do detalhe mostra "Nota sem o ajuste de vento. Ela é refeita quando o clima chegar." Quando o clima chega, a chave da nota muda pelo vento e ela é recalculada | `scoreWaitAfterEnd`, `ScoreReadiness`, `ScoreStore.weatherToken` |
 | Abafado | ponto de orvalho de 18 °C ou mais | `RunWeatherBandConstants.muggyDewPoint` |
 | Sol forte | radiação solar média das horas do treino de 400 W/m² ou mais | `RunWeatherConstants.sunnyRadiation`, `RunWeather.isSunny` |
 
@@ -339,7 +365,10 @@ Treino de qualidade com blocos é julgado pelos blocos. Da corrida inteira, só 
 | --- | --- | --- |
 | Treino em blocos | prescrição com passo ativo, classificada como tempo ou tiros, e nome sem longão, rodagem, regenerativo ou leve. Longão com blocos de ritmo de prova e rodagem com strides continuam por km | `WorkoutAnalysis/BlockWork.swift` (`blockWork`, `isBlockWorkout`) |
 | Rodagem com strides | repetição em que todo passo ativo repetido tem até 100 m, o tamanho dos strides do plano, e a soma desses passos é de até 1.000 m (6 × 100 m) não conta como tiros: a corrida segue pelo nome (rodagem, longão) e, sem nome, nem as voltas ativas repetidas viram tiros. Subidas de 6 × 200 m e 8 × 200 m continuam tiros. Na análise por km (queda, pace e FC por km, deriva), a corrida termina onde começam os strides do fim, porque as voltas andando entre eles contam como tempo em movimento. A página do treino planejado usa a mesma regra: rodagem com strides não ganha "Alvo de cada tiro", e o resumo diz que as repetições são acelerações | `classifyRun`, `stridesMaxRepMeters`, `stridesMaxTotalMeters`; no planejado, `PlannedStep.isAccelerations` |
-| Strides dentro do treino | o repeat que segue a regra acima ganha numeração própria ("Stride 1", "Volta do stride 1") e fica na seção do aquecimento. Os tiros começam do 1 depois dele, e os strides ficam fora do aviso de bloco fora do alvo, da contagem de tiros no alvo, da consistência dos tiros e das barras da série no compartilhamento | `buildBlocks`, `WorkoutBlock.strides` |
+| Strides dentro do treino | o repeat que segue a regra acima ganha numeração própria ("Stride 1", "Volta do stride 1"). Os tiros começam do 1 depois dele, e os strides ficam fora do aviso de bloco fora do alvo, da contagem de tiros no alvo, da consistência dos tiros e das barras da série no compartilhamento | `buildBlocks`, `WorkoutBlock.strides` |
+| Strides na tela | em "Blocos × prescrito", strides antes do último bloco ativo (VO2) ficam no aquecimento, um por linha. Strides depois dele (rodagem com strides no fim) vão para a seção "Strides no fim", depois da parte principal, numa linha só: "6 × 100 m", alvo, pace médio dos strides, uma fileira com o pace de cada um e a nota com a volta prescrita ("Voltas de 1 min andando entre eles"). Stride não mostra FC nem zona e só ganha "!" quando sai mais lento que a faixa; mais rápido fica ✓. É só a tela: nota e status da análise não mudam | `BlockNaming.sections`, `StridesSummaryBuilder` |
+| Distância do bloco | a partir de 1.000 m em km com até uma casa ("10,4 km", "2 km"); abaixo disso em metros. Vale para a tabela de blocos, o texto da análise, o chat do treino e o resumo do Strava. O último pedaço parcial de um bloco dividido por km aparece como "Últimos 400 m" (arredondado a 10 m) | `WorkoutFormat.blockDistance`, `BlockNaming.kilometerLabel` |
+| Bloco único | treino com um só bloco ativo (fora os strides) e nome com rodagem, longão, regenerativo ou prova usa esse nome no lugar de "1º bloco" na tabela e na seção, e no texto: "a rodagem de 10,4 km saiu no alvo", "deriva cardíaca na rodagem" | `BlockNaming.workoutNoun` |
 | Limiar fracionado | prescrição com repetição é tempo quando o nome cita limiar, tempo ou progressivo ("ritmo" fica de fora para o ritmo de prova continuar tiros e não entrar no pace de limiar), ou o passo ativo tem alvo na Z4, e o nome não cita tiro nem intervalado. O resto com repetição continua tiros | `classifyRun` |
 | Pace dos blocos | pace de trabalho (`WorkPace`): voltas dos blocos ativos de 200 m ou mais | `workPace(blocks:)` |
 | FC dos blocos | média dos blocos ativos ponderada pelo tempo de cada bloco | `BlockWork.heartRate` |

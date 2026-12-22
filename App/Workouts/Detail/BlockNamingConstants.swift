@@ -27,7 +27,15 @@ enum BlockNamingConstants {
     static let tableRecovery = "Trote"
     static let tableWarmup = "Aquec."
     static let tableCooldown = "Desaquec."
-    static let metersUpTo = 3_000.0
+    static let sectionStridesAtEnd = "Strides no fim"
+    static let workoutNouns: [(keyword: String, noun: String, feminine: Bool)] = [
+        ("rodagem", "rodagem", true),
+        ("longao", "longão", false),
+        ("regenerativ", "regenerativo", false),
+        ("prova", "prova", true),
+    ]
+    static let lastPartialFormat = "Últimos %d m"
+    static let partialRounding = 10.0
     static let minuteUnit = "min"
     static let secondUnit = "s"
 }

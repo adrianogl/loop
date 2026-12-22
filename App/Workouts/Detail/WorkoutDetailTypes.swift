@@ -51,17 +51,6 @@ struct ScaledBars: Equatable {
     let kilometers: [Int: [BlockBar]]
 }
 
-struct ZoneBand: Equatable {
-    let zone: Int
-    let low: Double
-    let high: Double
-}
-
-struct BlockSpan: Equatable {
-    let start: Double
-    let end: Double
-}
-
 struct ZoneShare: Equatable {
     let zone: Int
     let share: Double

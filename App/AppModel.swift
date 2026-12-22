@@ -382,7 +382,10 @@ import WorkoutAnalysis
         guard autoSyncEnabled, force || returnsFromBackground else { return }
         returnsFromBackground = false
         let syncs = force || AutoSyncPolicy.shouldSync(status: syncStatus, readinessComplete: todayReadinessComplete, now: .now)
-        Task { await appBecameActive(syncs: syncs) }
+        Task {
+            await appBecameActive(syncs: syncs)
+            await refreshAwaitedWeather()
+        }
     }
 
     func enteredBackground() {
@@ -524,6 +527,9 @@ import WorkoutAnalysis
                 if configuration.deferredFITOlderThanDays != nil { deferringEngine = engine }
                 if let summary, !Task.isCancelled { await self?.handleMorningNotice(summary, trigger: trigger) }
                 if !trigger.runsInBackground { self?.refreshScores() }
+                if trigger == .background, !report.processedActivityIds.isEmpty {
+                    await Self.refreshWeather(container: container, ids: report.processedActivityIds)
+                }
             } catch {
                 self?.syncStatus = Task.isCancelled || error is CancellationError ? .idle : .failed(SyncFailure(error))
             }
@@ -716,6 +722,21 @@ import WorkoutAnalysis
             if !Task.isCancelled { self?.startNarratives(processed: report.processedActivityIds) }
         }
         deferredFITTask = task
+    }
+
+    @discardableResult
+    nonisolated static func refreshWeather(container: ModelContainer, ids: Set<Int64>) async -> Set<Int64> {
+        let updated = await ActivityWeatherStore.refresh(container: container, ids: ids)
+        if !updated.isEmpty { await ScoreStore.refresh(container: container, ids: Array(updated)) }
+        return updated
+    }
+
+    @discardableResult
+    func refreshAwaitedWeather() async -> Bool {
+        await scoreRefresher.finish()
+        guard await ActivityWeatherStore.hasAwaiting(container: container) else { return false }
+        await scoreRefresher.refresh().value
+        return true
     }
 
     private func refreshScores() {

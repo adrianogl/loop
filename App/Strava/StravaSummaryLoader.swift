@@ -66,10 +66,7 @@ enum StravaSummaryLoader {
     }
 
     static func blockSize(_ duration: StepDuration) -> String? {
-        guard case .distance(let meters) = duration else { return BlockNaming.durationText(duration) }
-        guard meters >= WorkoutConstants.metersPerKilometer else { return "\(Int(meters.rounded())) m" }
-        let kilometers = meters / WorkoutConstants.metersPerKilometer
-        return kilometers.rounded() == kilometers ? "\(Int(kilometers)) km" : "\(WorkoutFormat.kilometers(meters)) km"
+        BlockNaming.durationText(duration)
     }
 
     private static func similarRun(_ record: ActivityRecord) -> StravaSimilar {

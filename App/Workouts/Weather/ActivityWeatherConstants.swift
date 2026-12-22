@@ -12,6 +12,7 @@ enum ActivityWeatherConstants {
     static let requestsPerRefresh = 40
     static let parallelRequests = 6
     static let retryInterval: TimeInterval = 6 * 3600
+    static let scoreWaitAfterEnd: TimeInterval = 3600
     static let secondsPerDay: TimeInterval = 86_400
     static let secondsPerHour: TimeInterval = 3600
     static let hourFormat = "yyyy-MM-dd'T'HH:mm"

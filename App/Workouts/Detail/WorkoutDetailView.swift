@@ -19,6 +19,7 @@ struct WorkoutDetailView: View {
     @State private var saveOptions: CourseSaveOptions?
     @State private var savedCourseName: String?
     @State private var showsScoreCriteria = false
+    @State private var showsZones = false
     @Environment(AppModel.self) private var app
 
     var body: some View {
@@ -51,11 +52,13 @@ struct WorkoutDetailView: View {
         }
         .task(id: activityId) {
             await load()
+            await refreshMissingWeather()
         }
         .onChange(of: app.dataToken) {
-            guard model?.scorePending != nil else { return }
+            guard model?.scorePending != nil || model?.scoreWithoutWind == true else { return }
             Task { await load() }
         }
+        .onChange(of: app.trainer.planZones.paces) { _, paces in model?.updateEffort(paces: paces) }
         .activityDeletion(activityId, isPresented: $confirmsDelete)
         .safeAreaInset(edge: .bottom) {
             if let stravaFeedback {
@@ -92,7 +95,7 @@ struct WorkoutDetailView: View {
         if let summary = model.summary {
             if model.isRun {
                 SummaryHeader(
-                    summary: summary, weather: model.weather, score: model.score?.value, scorePending: model.scorePending,
+                    summary: summary, weather: model.weather, score: model.score?.value, scorePending: model.scorePending, withoutWind: model.scoreWithoutWind,
                     headline: model.evolutionText, perfectLine: model.perfectLine, activityId: activityId,
                     isFreeRun: model.isFreeRun, freeRunHeadline: model.freeRunHeadline
                 )
@@ -132,7 +135,7 @@ struct WorkoutDetailView: View {
                     )
                 }
             }
-            if groups.contains(.bodyGroup) { bodyGroup(model) }
+            if groups.contains(.effortGroup) { effortGroup(model) }
             if groups.contains(.routeGroup) { routeGroup(model) }
             if groups.contains(.historyGroup) { historyGroup(model) }
             if model.chatContext != nil {
@@ -180,7 +183,7 @@ struct WorkoutDetailView: View {
     private func availableGroups(_ model: WorkoutDetailModel, hasPlanDay: Bool) -> [WorkoutDetailSection] {
         var groups: [WorkoutDetailSection] = []
         if hasPlanDay || !model.blocks.isEmpty || model.structureMissing { groups.append(.planGroup) }
-        if !model.heartRate.isEmpty || model.ruler != nil || !model.zoneShares.isEmpty || model.trainingEffect != nil { groups.append(.bodyGroup) }
+        if model.effort != nil || model.ruler != nil || !model.zoneShares.isEmpty || model.trainingEffect != nil { groups.append(.effortGroup) }
         if !model.route.isEmpty || model.courseReview != nil { groups.append(.routeGroup) }
         if (model.comparison != nil && !model.comparisonRows.isEmpty) || !goalEntries.isEmpty { groups.append(.historyGroup) }
         return groups
@@ -221,28 +224,47 @@ struct WorkoutDetailView: View {
             DSStatusLine(tone: .attention, title: C.structureMissingTitle, text: C.structureMissingText)
         }
         if !model.blocks.isEmpty {
-            BlocksSection(blocks: model.blocks, bars: model.bars, kilometers: model.kilometers, kilometerBars: model.kilometerBars, showsTarget: model.hasPrescription)
+            BlocksSection(blocks: model.blocks, bars: model.bars, kilometers: model.kilometers, kilometerBars: model.kilometerBars, showsTarget: model.hasPrescription, workoutName: model.workoutName)
         }
     }
 
     @ViewBuilder
-    private func bodyGroup(_ model: WorkoutDetailModel) -> some View {
+    private func effortGroup(_ model: WorkoutDetailModel) -> some View {
         let C = WorkoutDetailConstants.self
-        groupTitle(C.groupBody).id(WorkoutDetailSection.bodyGroup)
-        if !model.heartRate.isEmpty {
-            subsection(C.sectionHeartRate).id(WorkoutDetailSection.heartRate)
-            HeartRateChart(series: model.heartRate, bands: model.zoneBands, spans: model.activeSpans)
+        groupTitle(SessionEffortConstants.title).id(WorkoutDetailSection.effortGroup)
+        if let effort = model.effort {
+            SessionEffortSection(review: effort)
         }
-        if let ruler = model.ruler {
-            section(C.sectionZones).id(WorkoutDetailSection.zones)
-            ZoneRuler(data: ruler)
-        } else if !model.zoneShares.isEmpty {
-            section(C.sectionZones).id(WorkoutDetailSection.zones)
-            ZonesBar(shares: model.zoneShares)
+        if model.ruler != nil || !model.zoneShares.isEmpty {
+            zonesDetail(model).id(WorkoutDetailSection.zones)
         }
         if let effect = model.trainingEffect {
             section(C.effectTitle)
             TrainingEffectCard(effect: effect, showsLabel: false)
+        }
+    }
+
+    private func zonesDetail(_ model: WorkoutDetailModel) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s4) {
+            DSLaneGroup {
+                Button {
+                    withAnimation(.snappy) { showsZones.toggle() }
+                } label: {
+                    DSLane(title: SessionEffortConstants.zonesDisclosure) {
+                        CardDisclosure(expanded: showsZones)
+                    }
+                }
+                .buttonStyle(.cardLink)
+                .accessibilityAddTraits(showsZones ? .isSelected : [])
+            }
+            if showsZones {
+                DSSectionTitle(WorkoutDetailConstants.sectionZones)
+                if let ruler = model.ruler {
+                    ZoneRuler(data: ruler)
+                } else {
+                    ZonesBar(shares: model.zoneShares)
+                }
+            }
         }
     }
 
@@ -289,9 +311,15 @@ struct WorkoutDetailView: View {
     private func load() async {
         let analysis = await WorkoutAnalysisStore.load(activityId: activityId, container: context.container)
         let loaded = WorkoutDetailModel(activityId: activityId, context: context, analysis: analysis)
+        loaded.updateEffort(paces: app.trainer.planZones.paces)
         model = loaded
         goalEntries = WorkoutGoalCheck.entries(activityId: activityId, blocks: loaded.blocks, context: context)
         planCheck = await loadPlanCheck()
+    }
+
+    private func refreshMissingWeather() async {
+        guard model?.awaitsWeather == true else { return }
+        await app.refreshAwaitedWeather()
     }
 
     private func refreshSavedCourse() async {

@@ -16,4 +16,11 @@ public enum WorkoutFormat {
     public static func kilometers(_ meters: Double) -> String {
         (meters / AnalysisConstants.metersPerKilometer).formatted(.number.precision(.fractionLength(1)).locale(locale))
     }
+
+    public static func blockDistance(_ meters: Double) -> String {
+        let rounded = meters.rounded()
+        guard rounded >= AnalysisConstants.metersPerKilometer else { return "\(Int(rounded)) \(AnalysisConstants.meterUnit)" }
+        let kilometers = (meters / AnalysisConstants.metersPerKilometer).formatted(.number.precision(.fractionLength(0 ... 1)).locale(locale))
+        return "\(kilometers) \(AnalysisConstants.kilometerUnit)"
+    }
 }
