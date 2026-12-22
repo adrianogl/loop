@@ -1,13 +1,13 @@
 enum MoreSection: String, CaseIterable, Identifiable {
-    case watch, connections, app
+    case connections, settings, account
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .watch: MoreText.watchSection
         case .connections: MoreText.connectionsSection
-        case .app: MoreText.appSection
+        case .settings: MoreText.settingsSection
+        case .account: MoreText.account
         }
     }
 

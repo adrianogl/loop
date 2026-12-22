@@ -3,7 +3,6 @@ import CoreGraphics
 enum PlannedViewConstants {
     static let sentenceEnd = "."
     static let onWatchSuffix = " no relógio."
-    static let altitudeFillOpacity = 0.5
     static let summary = "Resumo"
     static let how = "Como fazer"
     static let reps = "Alvo de cada tiro"
@@ -19,7 +18,7 @@ enum PlannedViewConstants {
     static let heroNumberSize: Double = 52
     static let kmUnit = "km"
     static let markWidth: Double = 14
-    static let goodMark = "▲"
+    static let goodMark = "↗\u{FE0E}"
     static let infoMark = ""
     static let warnMark = "!"
     static let badMark = "✕"
@@ -34,6 +33,5 @@ enum PlannedViewConstants {
     static let previousDateColumn: CGFloat = 64
     static let previousValueColumn: CGFloat = 64
     static let previousPaceColumn: CGFloat = 44
-    static let profileHeight: CGFloat = 44
     static let watchSize: CGFloat = 150
 }

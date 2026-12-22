@@ -30,6 +30,22 @@ import LoopCore
         #expect(RaceChecklistExtras.recentAverage(weeklyKm: [week: 50], today: Self.today) == nil)
     }
 
+    @Test func blockItemsWaitUntilTheBlockStarts() {
+        let start = Day(iso: "2027-01-11")!
+        let items = [
+            ChecklistItem(kind: .longRun, title: "Longão", detail: "sem corridas no bloco", status: .missing),
+            ChecklistItem(kind: .racePace, title: "Ritmo de prova", detail: "", status: .attention),
+            ChecklistItem(kind: .tuneUp, title: "Ensaio de 7 km", detail: "", status: .missing),
+            ChecklistItem(kind: .hrv, title: "HRV", detail: "sem HRV da noite", status: .missing),
+        ]
+
+        let before = RaceChecklistExtras.waitingForBlock(items, blockStart: start, today: Self.today)
+        #expect(before.map(\.status) == [.waiting, .waiting, .waiting, .missing])
+        #expect(before[0].detail == "começa com o bloco, em 11 de janeiro")
+        #expect(RacesText.waitingDetail(Array(before.prefix(3))) == "longão, ritmo de prova e ensaio de 7 km")
+        #expect(RaceChecklistExtras.waitingForBlock(items, blockStart: Self.today, today: Self.today) == items)
+    }
+
     @Test func racePaceKmCountsFullSplitsNearTargetPace() {
         let splits = [
             [
@@ -50,8 +66,8 @@ import LoopCore
     @Test func thresholdItemPointsTheRaceDistanceTimeFromTheWorkPace() {
         let item = RaceChecklistExtras.thresholdItem(workPace: 246, raceDistance: 10_000, goalSeconds: 2_400)
 
-        #expect(item.title == "Limiar vs meta")
-        #expect(item.detail == "limiar 4:06 /km aponta 39:50 · meta 40:00")
+        #expect(item.title == "Limiar")
+        #expect(item.detail == "4:06/km aponta 39:50")
         #expect(item.status == .ok)
     }
 
@@ -70,7 +86,7 @@ import LoopCore
         let start = Self.today.adding(days: -3).chartDate
         let threshold = ActivityRecord(activityId: 1, typeKey: "running", name: "Limiar 10x1km", start: start, distance: 14_100, duration: 3_510)
         let input = RaceChecklistExtras.Input(
-            today: Self.today, blockStart: Self.today.adding(days: -30), distance: 10_000, goalSeconds: 2_400, priority: .a,
+            today: Self.today, blockStart: Self.today.adding(days: -30), distance: 10_000, goalSeconds: 2_400,
             profile: nil, targetPace: 240, weeklyKm: [:], runs: [threshold]
         )
         let missing = try #require(RaceChecklistExtras.items(input).first { $0.kind == .tuneUp })
@@ -78,7 +94,7 @@ import LoopCore
 
         let steady = ActivityRecord(activityId: 2, typeKey: "running", name: "Corrida", start: start, distance: 5_400, duration: 1_300)
         let withSteady = RaceChecklistExtras.Input(
-            today: Self.today, blockStart: Self.today.adding(days: -30), distance: 10_000, goalSeconds: 2_400, priority: .a,
+            today: Self.today, blockStart: Self.today.adding(days: -30), distance: 10_000, goalSeconds: 2_400,
             profile: nil, targetPace: 240, weeklyKm: [:], runs: [threshold, steady]
         )
         let found = try #require(RaceChecklistExtras.items(withSteady).first { $0.kind == .tuneUp })

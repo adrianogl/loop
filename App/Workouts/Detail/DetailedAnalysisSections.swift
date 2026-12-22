@@ -1,115 +1,128 @@
 import Insights
 import SwiftUI
 
-struct DetailedKPIRow: View {
-    let tiles: [DetailedKPITile]
+struct DetailedMetricRow: View {
+    let tiles: [DetailedMetricTile]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private typealias C = DetailedScreenConstants
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            ForEach(tiles) { tile in
-                DSStat(
-                    value: tile.value,
-                    label: tile.caption + (tile.average.map { " · " + String(format: C.averageFormat, $0) } ?? ""),
-                    color: tile.isWorse ? BrandColors.attentionText : BrandColors.text
-                )
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: DSSpacing.s3)) : AnyLayout(HStackLayout(alignment: .top, spacing: DSSpacing.s2))
+        VStack(spacing: DSSpacing.s3) {
+            Rectangle().fill(BrandColors.line).frame(height: 1)
+            layout {
+                ForEach(tiles) { tile in
+                    if tile.id != tiles.first?.id { Spacer(minLength: 0) }
+                    content(tile)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Rectangle().fill(BrandColors.line).frame(height: 1)
+        }
+    }
+
+    private func content(_ tile: DetailedMetricTile) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(tile.caption).font(.footnote).foregroundStyle(BrandColors.dim)
+            (Text(tile.value) + Text(tile.unit ?? "")).font(BrandFonts.number(C.metricValueSize)).foregroundStyle(BrandColors.text)
+            if let status = tile.status { Text(status).font(.footnote.weight(.semibold)).foregroundStyle(color(tile.tone)) }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(DSStatConstants.minimumScale)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func color(_ tone: DetailedMetricTone) -> Color {
+        switch tone {
+        case .better: BrandColors.accent
+        case .worse: BrandColors.attentionText
+        case .neutral: BrandColors.dim
         }
     }
 }
 
-struct DetailedFindingsCard: View {
+struct DetailedFindingsList: View {
     let findings: [DetailedFinding]
 
-    private typealias C = DetailedScreenConstants
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(Array(findings.enumerated()), id: \.element.id) { index, finding in
-                if index > 0 { Divider().overlay(BrandColors.line) }
-                HStack(alignment: .top, spacing: 8) {
-                    glyph(finding.tone)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(finding.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                        Text(finding.text).font(.caption).foregroundStyle(BrandColors.dim)
+        VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            DSSectionTitle(DetailedScreenConstants.findingsTitle)
+            ForEach(findings) { finding in
+                Rectangle().fill(BrandColors.line).frame(height: 1)
+                VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    Text(finding.title)
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(finding.tone == .fix ? BrandColors.attentionText : BrandColors.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ForEach(finding.bars, id: \.label) { DetailedBarRow(bar: $0) }
+                    if !finding.text.isEmpty {
+                        Text(finding.text).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
     }
+}
 
-    private func glyph(_ tone: DetailedTone) -> some View {
-        let style: (symbol: String, color: Color) = switch tone {
-        case .fix: (C.fixSymbol, BrandColors.attentionText)
-        case .good: (C.goodSymbol, BrandColors.accent)
-        case .info: (C.infoSymbol, BrandColors.dim)
+struct DetailedBarRow: View {
+    let bar: DetailedBar
+
+    @ScaledMetric(relativeTo: .footnote) private var labelWidth = DetailedScreenConstants.barLabelWidth
+    @ScaledMetric(relativeTo: .footnote) private var valueWidth = DetailedScreenConstants.barValueWidth
+
+    var body: some View {
+        HStack(spacing: DSSpacing.s2) {
+            Text(bar.label).font(.footnote).foregroundStyle(BrandColors.dim).frame(width: labelWidth, alignment: .leading)
+            DSProgressBar(value: bar.share, color: bar.isCurrent ? BrandColors.accentFill : BrandColors.neutralBar, height: DetailedScreenConstants.barHeight)
+            Text(bar.value).font(.footnote.weight(.bold)).foregroundStyle(BrandColors.text).monospacedDigit().frame(width: valueWidth, alignment: .trailing)
         }
-        return Image(systemName: style.symbol)
-            .font(.caption.weight(.heavy))
-            .foregroundStyle(style.color)
-            .frame(width: C.glyphSize, height: C.glyphSize)
-            .background(style.color.opacity(0.15), in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
-            .accessibilityHidden(true)
+        .lineLimit(1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(bar.label): \(bar.value)")
     }
 }
 
-struct DetailedRecommendationsCard: View {
+struct DetailedRecommendationsList: View {
     let recommendations: [DetailedRecommendation]
 
-    private typealias C = DetailedScreenConstants
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(Array(recommendations.enumerated()), id: \.element.id) { index, item in
-                HStack(alignment: .top, spacing: 8) {
-                    Text("\(index + 1)")
-                        .font(.caption2.weight(.heavy))
-                        .foregroundStyle(BrandColors.text)
-                        .frame(width: C.badgeSize, height: C.badgeSize)
-                        .background(BrandColors.track, in: Circle())
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                        Text(item.reason).font(.caption).foregroundStyle(BrandColors.dim)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            DSSectionTitle(DetailedScreenConstants.recommendationsTitle)
+            ForEach(recommendations) { item in
+                Rectangle().fill(BrandColors.line).frame(height: 1)
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                    Text(item.title).font(.callout.weight(.semibold)).foregroundStyle(BrandColors.text)
+                    Text(item.reason).font(.footnote).foregroundStyle(BrandColors.dim)
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
             }
         }
     }
 }
 
-struct DetailedCoachCard: View {
-    let sections: [DetailedCoachSection]
-    let states: [DetailedCoachPart: CoachPartState]
-
-    private typealias C = DetailedScreenConstants
+struct DetailedCoachText: View {
+    let state: CoachTextState
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ForEach(sections) { section in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(section.part.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
-                    switch states[section.part] ?? .pending {
-                    case .pending:
-                        GeneratingSkeleton()
-                    case .generated(let text):
-                        paragraph(text)
-                        OnDeviceCaption()
-                    case .fallback(let text):
-                        paragraph(text)
-                    }
-                }
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSSectionTitle(DetailedScreenConstants.coachTitle)
+            switch state {
+            case .pending: GeneratingSkeleton()
+            case .generated(let text):
+                paragraph(text)
+                OnDeviceCaption()
+            case .fallback(let text): paragraph(text)
             }
         }
-        .frame(maxWidth: C.contentMaxWidth, alignment: .leading)
+        .frame(maxWidth: DetailedScreenConstants.contentMaxWidth, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func paragraph(_ text: String) -> some View {
         Text(text)
-            .font(.body)
+            .font(.callout)
             .foregroundStyle(BrandColors.text)
             .fixedSize(horizontal: false, vertical: true)
     }

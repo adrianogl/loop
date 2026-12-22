@@ -387,26 +387,3 @@ struct FlowTags: View {
         }
     }
 }
-
-struct ElevationLine: View {
-    let values: [Double]
-
-    var body: some View {
-        Canvas { context, size in
-            guard values.count >= 2, let low = values.min(), let high = values.max() else { return }
-            let span = max(high - low, 10)
-            var path = Path()
-            for (index, value) in values.enumerated() {
-                let point = CGPoint(x: size.width * Double(index) / Double(values.count - 1), y: size.height - (value - low) / span * size.height)
-                if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
-            }
-            var area = path
-            area.addLine(to: CGPoint(x: size.width, y: size.height))
-            area.addLine(to: CGPoint(x: 0, y: size.height))
-            area.closeSubpath()
-            context.fill(area, with: .color(BrandColors.intensityLight.opacity(PlannedViewConstants.altitudeFillOpacity)))
-            context.stroke(path, with: .color(BrandColors.intensityModerate), lineWidth: 2)
-        }
-        .accessibilityHidden(true)
-    }
-}

@@ -30,7 +30,7 @@ import WorkoutAnalysis
     private(set) var reportPlanned: [Day: [PlannedWorkout]] = [:]
     private(set) var plannedWeeks: [Day: Double] = [:]
     private(set) var garminReadiness: GarminReadinessScore?
-    private(set) var goals: [GoalSnapshot] = []
+    private(set) var goals: [GoalStanding] = []
     private(set) var isLoaded = false
     private(set) var plannedLoaded = false
     private(set) var isStale = false
@@ -295,7 +295,7 @@ import WorkoutAnalysis
             reportRuns: WeeklyReportBuilder.reportWeek(today: today).map { reportRuns(context: context, start: $0.start) } ?? [],
             currentRuns: reportRuns(context: context, start: today.weekStart),
             signals: signals(context: context, today: today),
-            goals: (try? goalSnapshots(context: context, today: today)) ?? []
+            goals: (try? goalStandings(context: context, today: today)) ?? []
         )
     }
 
@@ -331,10 +331,6 @@ import WorkoutAnalysis
 
     func shownWeekReport(trainer: [TrainerWorkout] = []) -> WeeklyReport {
         weeklyReport(trainer: trainer) ?? currentWeekReport(trainer: trainer)
-    }
-
-    var volumeSeries: VolumeSeries {
-        VolumeSeriesBuilder.make(week: summary.week, planned: plannedWeeks)
     }
 
     func recoveryEstimate(trainer: [TrainerWorkout] = [], now: Date = .now) -> RecoveryEstimate? {

@@ -24,10 +24,4 @@ struct VolumeSeries: Equatable {
 
     var current: VolumePoint? { points.last }
     var adherencePercent: Int? { adherence.map { Int(($0 * 100).rounded()) } }
-
-    var closedAverage: Double? {
-        let closed = points.filter { !$0.isCurrent }
-        guard !closed.isEmpty else { return nil }
-        return closed.map(\.kilometers).reduce(0, +) / Double(closed.count)
-    }
 }

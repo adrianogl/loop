@@ -100,7 +100,12 @@ enum WorkoutGoalCheck {
         } else {
             line = String(format: C.blocksSlowerFormat, WorkoutFormat.clock(pace), delta, WorkoutFormat.clock(goalPace))
         }
-        return WorkoutGoalEntry(id: goal.id.uuidString, title: title, status: C.paceStatus, good: delta <= 0, lines: [line, C.blocksNote])
+        return WorkoutGoalEntry(
+            id: goal.id.uuidString, title: title, status: C.paceStatus, good: delta <= 0, lines: [line, C.blocksNote],
+            summary: String(format: C.paceSummaryFormat, WorkoutFormat.clock(pace), WorkoutFormat.clock(goalPace)),
+            verdict: abs(Double(delta)) < C.paceTolerance
+                ? C.paceEqual : String(format: delta < 0 ? SessionEffortConstants.fasterFormat : SessionEffortConstants.slowerFormat, abs(delta))
+        )
     }
 
     private static func km(_ value: Double) -> String {

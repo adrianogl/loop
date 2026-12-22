@@ -17,14 +17,22 @@ enum MoreStatus {
         return [T.courses(library.courses.count), bindings > 0 ? T.bindings(bindings) : nil].compactMap { $0 }.joined(separator: T.separator)
     }
 
-    static func watch(kind: WatchKind?, onWatch: String?) -> String {
+    static func watch(kind: WatchKind?, sentWeek: String?) -> String {
         let kind = kind ?? .garmin
-        guard kind.usesGarmin, let onWatch else { return kind.title }
-        return kind.title + T.separator + onWatch
+        guard kind.usesGarmin, let sentWeek else { return kind.title }
+        return String(format: T.weekSentFormat, sentWeek)
     }
 
-    static func about(version: String, build: String) -> String {
-        T.version(SettingsVersionText.installedValue(version: version, build: build)) + T.separator + T.licenses
+    static func lowercasedFirst(_ text: String) -> String {
+        text.prefix(1).lowercased() + text.dropFirst()
+    }
+
+    static func syncedAt(_ date: Date?, now: Date = .now) -> String {
+        guard let date else { return T.badgeConnected }
+        let locale = WorkoutConstants.locale
+        let time = date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(locale))
+        guard !Calendar.current.isDate(date, inSameDayAs: now) else { return String(format: T.syncedTodayFormat, time) }
+        return String(format: T.syncedDayFormat, date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(locale)), time)
     }
 
     static func connection(connected: Bool, lost: Bool, required: Bool) -> MoreConnectionState {

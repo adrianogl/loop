@@ -107,31 +107,97 @@ import LoopCore
             activityId: 1, title: "Corrida", dateText: "sáb 14/11", kilometers: 12.7, paceSeconds: 275, averageHeartRate: 165,
             evolution: nil, evolutionOnDevice: false, notice: nil, score: 76, kind: .long, fadeKm: 11
         )
-        #expect(LastRunBuilder.compactTitle(run) == "Longão · 12,7 km")
+        #expect(LastRunBuilder.compactTitle(run) == "Longão 12,7 km")
         #expect(LastRunBuilder.compactLine(run, plannedKm: 19) == "4:35/km · FC 165 · queda no km 11 · 67% do plano")
         #expect(LastRunBuilder.compactLine(run, plannedKm: nil) == "4:35/km · FC 165 · queda no km 11")
     }
 
-    @Test func outlookKeepsTheFourDistancesInOrder() {
-        let predictions = [
-            Prediction(label: "42,2 km", seconds: 11_000),
-            Prediction(label: "10 km", seconds: 2_425),
-            Prediction(label: "5 km", seconds: 1_171),
-            Prediction(label: "21,1 km", seconds: nil),
-        ]
-        #expect(TodayOutlookText.predictions(predictions).map(\.label) == ["5 km", "10 km", "42,2 km"])
+    @Test func lastRunDayIsRelativeOnlyWhenRecent() {
+        let today = Day(iso: "2026-12-22")!
+        var run = LastRunSummary(
+            activityId: 1, title: "Corrida", dateText: "sáb 19/12", kilometers: 12.7, paceSeconds: 275, averageHeartRate: 165,
+            evolution: nil, evolutionOnDevice: false, notice: nil, score: 76, kind: .long, fadeKm: nil
+        )
+        #expect(LastRunBuilder.relativeDay(run, today: today) == "sáb 19/12")
+        run.day = today.adding(days: -1)
+        #expect(LastRunBuilder.relativeDay(run, today: today) == "ontem")
+        run.day = today
+        #expect(LastRunBuilder.relativeDay(run, today: today) == "hoje")
+        run.day = today.adding(days: -3)
+        #expect(LastRunBuilder.relativeDay(run, today: today) == "sáb 19/12")
     }
 
-    @Test func goalStatusShowsGapOrAhead() {
-        func goal(gap: Double?) -> GoalSnapshot {
-            GoalSnapshot(
-                id: UUID(), kind: .time, distanceKm: 10, targetSeconds: 2_400, deadline: nil, paceSecondsPerKm: nil,
-                progress: .time(TimeGoalProgress(todaySeconds: 2_425, gapSeconds: gap, achievedOn: nil))
+    @Test func sameSessionListedTwiceCountsOnce() {
+        let workout = PlannedWorkout(id: 1, day: "2026-12-22", title: "Limiar", estimatedSeconds: nil, estimatedMeters: 12_000, steps: [])
+        var copy = workout
+        copy.id = 2
+        var other = workout
+        other.id = 3
+        other.title = "Rodagem"
+        #expect(PlannedSessions.merge(garmin: [workout, copy, other], trainer: []).map(\.title) == ["Limiar", "Rodagem"])
+    }
+
+    @Test func workoutLinesJoinRestToTheBlock() {
+        let steps = [
+            PlannedStep(kind: .warmup, meters: 3_000, target: .pace(fastest: 290, slowest: 304)),
+            PlannedStep(kind: .other, repeats: 9, children: [
+                PlannedStep(kind: .active, meters: 1_000, target: .pace(fastest: 242, slowest: 248)),
+                PlannedStep(kind: .rest, seconds: 60),
+            ]),
+            PlannedStep(kind: .cooldown, meters: 2_000),
+        ]
+        let lines = TodayWorkoutLineText.lines(steps, zones: nil)
+        #expect(lines.map(\.title) == ["Aquecimento 3 km", "9 × 1 km", "Desaquecimento 2 km"])
+        #expect(lines.map(TodayWorkoutLineText.value) == ["4:50–5:04", "4:02–4:08 · desc. 1 min", ""])
+    }
+
+    @Test func trainerLinesJoinRestToTheBlock() {
+        let workout = TrainerWorkout(
+            day: Day(iso: "2026-12-22")!, kind: .threshold, title: "Limiar", totalMeters: 12_000,
+            steps: [
+                TrainerStep(kind: .warmup, meters: 3_000, paceLow: 290, paceHigh: 304),
+                TrainerStep(kind: .work, repeats: 9, meters: 1_000, paceLow: 242, paceHigh: 248, method: .cruiseIntervals),
+                TrainerStep(kind: .recovery, repeats: 8, meters: 0, restSeconds: 60),
+            ], rationale: ""
+        )
+        let lines = TodayWorkoutLineText.lines(workout)
+        #expect(lines.map(\.title) == ["Aquecimento 3 km", "9 × 1 km"])
+        #expect(lines.last?.details.prefix(1) == ["4:02–4:08"])
+        #expect(lines.last?.details.last == "desc. 1 min")
+    }
+
+    @Test func weekBarsTellDoneTodayPlannedAndMissed() {
+        let monday = Day(iso: "2026-12-21")!
+        let today = monday.adding(days: 1)
+        let sessions = [(0, 11.0), (1, 12.0), (2, 9.0)].map { PlannedSession(day: monday.adding(days: $0.0), title: "Rodagem", kilometers: $0.1, kind: .easy) }
+        func bars(_ runs: [ReportRun], today: Day) -> [DSWeekBar] {
+            TodayWeekBars.make(
+                WeeklyReportBuilder.report(start: monday, isCurrent: true, runs: runs, plannedKm: nil, race: nil, sessions: sessions, today: today).days,
+                strength: [monday: "Treino A"], today: today
             )
         }
-        #expect(TodayOutlookText.goalStatus(goal(gap: 25)) == TodayGoalStatus(text: "faltam 0:25", good: false))
-        #expect(TodayOutlookText.goalStatus(goal(gap: -3)) == TodayGoalStatus(text: "previsão abaixo", good: true))
-        #expect(TodayOutlookText.goalStatus(goal(gap: nil)) == nil)
-        #expect(TodayOutlookText.goalToday(goal(gap: 25)) == "hoje 40:25")
+        let done = bars([ReportRun(title: "", kilometers: 11.3, score: nil, day: monday.iso)], today: today)
+        #expect(done.map(\.state) == [.done, .today, .planned, .off, .off, .off, .off])
+        #expect(done.map(\.isToday) == [false, true, false, false, false, false, false])
+        #expect(done[0].hasStrength)
+        #expect(done[0].accessibility.contains("feito 11,3 km"))
+        #expect(done[0].accessibility.contains("força Treino A"))
+        #expect(bars([], today: today)[0].state == .missed)
+    }
+
+    @Test func goalStandingTexts() {
+        let day = Day(iso: "2026-12-22")!
+        func goal(_ progress: GoalStandingProgress, target: Double? = 3_600, race: Bool = false) -> GoalStanding {
+            GoalStanding(id: UUID(), distanceKm: 15, targetSeconds: target, race: race ? GoalStandingRace(name: "15K", day: day.adding(days: 103)) : nil, progress: progress)
+        }
+        let open = goal(.time(today: 3_713, target: 3_600), race: true)
+        #expect(GoalStandingText.title(open) == "15 km em 1:00:00")
+        #expect(GoalStandingText.status(open) == "faltam 1:53")
+        #expect(GoalStandingText.today(open) == "hoje 1:01:53")
+        #expect(GoalStandingText.countdown(open, today: day) == "prova em 103 dias")
+        #expect(GoalStandingText.status(goal(.time(today: 3_590, target: 3_600)))?.contains("10 s abaixo da meta") == true)
+        #expect(GoalStandingText.today(goal(.time(today: nil, target: 3_600))) == "sem previsão ainda")
+        #expect(GoalStandingText.title(goal(.longRuns(met: 1, total: 4), target: nil)) == "15 km sem pausas")
+        #expect(GoalStandingText.status(goal(.longRuns(met: 1, total: 4), target: nil)) == "1 de 4 longões")
     }
 }

@@ -19,6 +19,16 @@ func trainingEffort(_ rule: TrainingEffortRule, sessions: [TrainingSession], tod
     return Effort(distance: rule.distance, seconds: seconds, day: latest.day, kind: rule.effortKind)
 }
 
+func trainingEffortHistory(_ rule: TrainingEffortRule, sessions: [TrainingSession], today: Day) -> [Effort] {
+    let changes = Set(sessions.flatMap { [$0.day, $0.day.adding(days: C.windowDays + 1)] }).filter { $0 <= today }.sorted()
+    return changes.enumerated().compactMap { index, day in
+        guard var effort = trainingEffort(rule, sessions: sessions, today: day) else { return nil }
+        effort.activeFrom = day
+        effort.activeUntil = index + 1 < changes.count ? changes[index + 1].adding(days: -1) : nil
+        return effort
+    }
+}
+
 public func thresholdWorkPace(_ sessions: [TrainingSession], on day: Day) -> Double? {
     median(recentSessions(sessions, minimumMeters: C.threshold.minimumMeters, today: day).map(\.work.pace))
 }

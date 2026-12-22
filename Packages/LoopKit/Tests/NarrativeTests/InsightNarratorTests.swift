@@ -43,6 +43,13 @@ private let mockup = ReadinessBreakdown(score: 74, normal: 70, factors: [
         #expect(TemplateInsightNarrator.readinessReason(ReadinessBreakdown(score: 61, normal: nil, factors: [])) == nil)
     }
 
+    @Test func reasonJoinsFactorsWithTheSameDirection() {
+        let above = ReadinessBreakdown(score: 83, normal: nil, factors: [factor(.hrv, 13), factor(.sleep, 2.4), factor(.load, 1.5)])
+        #expect(TemplateInsightNarrator.readinessReason(above) == "HRV e sono acima do seu normal.")
+        let below = ReadinessBreakdown(score: 40, normal: nil, factors: [factor(.sleep, -9), factor(.hrv, -4)])
+        #expect(TemplateInsightNarrator.readinessReason(below) == "Sono e HRV abaixo do seu normal.")
+    }
+
     @Test func morningTextMatchesSpecExample() {
         #expect(morningNotificationText(mockup, verdict: .hard)
             == "Prontidão 74 · pode treinar forte. HRV acima do seu normal, sono abaixo.")

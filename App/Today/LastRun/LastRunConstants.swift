@@ -17,11 +17,12 @@ enum LastRunConstants {
     static let dateFormat = "EEE d/M"
     static let shortDateFormat = "d/M"
 
-    static let compactTitleFormat = "%@ · %@ km"
+    static let compactTitleFormat = "%@ %@ km"
     static let compactHeartRateFormat = "FC %d"
     static let compactPlanFormat = "%d%% do plano"
-    static let compactReadingLines = 2
-    static let compactScoreSize: Double = 44
+    static let compactScoreSize: Double = 34
+    static let relativeToday = "hoje"
+    static let relativeYesterday = "ontem"
     static let distanceTitle = "Distância"
     static let paceTitle = "Pace"
     static let blocksPaceTitle = "Pace dos blocos"

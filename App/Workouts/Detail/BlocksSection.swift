@@ -6,137 +6,65 @@ struct BlocksSection: View {
     let blocks: [WorkoutBlock]
     let bars: [BlockBar]
     let kilometers: [Int: [WorkoutBlock]]
-    let kilometerBars: [Int: [BlockBar]]
     let showsTarget: Bool
     var workoutName: String? = nil
     @State private var expanded: Set<Int> = []
 
-    private var noun: BlockName? { BlockNaming.workoutNoun(blocks, workoutName: workoutName) }
+    private typealias C = WorkoutDetailConstants
 
     var body: some View {
+        let noun = BlockNaming.workoutNoun(blocks, workoutName: workoutName)
         VStack(alignment: .leading, spacing: 0) {
-            header.padding(.bottom, 4)
-            let noun = noun
-            let sections = BlockNaming.sections(blocks, noun: noun)
-            ForEach(Array(sections.enumerated()), id: \.offset) { sectionIndex, section in
-                sectionHeader(section.title, first: sectionIndex == 0)
-                if section.stridesAtEnd, let summary = StridesSummaryBuilder.summary(section.positions, blocks: blocks, bars: bars) {
+            ForEach(Array(BlockNaming.sections(blocks, noun: noun).enumerated()), id: \.offset) { _, section in
+                if section.stridesAtEnd, let summary = StridesSummaryBuilder.summary(section.positions, blocks: blocks) {
                     stridesRows(summary)
                 } else {
                     blockRows(section.positions, noun: noun)
                 }
             }
-            if showsTarget || hasFlat {
-                legend.padding(.top, 10)
-            }
+            legend.padding(.top, DSSpacing.s2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder
     private func blockRows(_ positions: [Int], noun: BlockName?) -> some View {
         ForEach(Array(positions.enumerated()), id: \.element) { index, position in
-            if index > 0 { Divider().overlay(BrandColors.line) }
-            row(position: position, block: blocks[position], noun: noun, target: showsTarget ? BlockNaming.targetLabel(positions, index: index, blocks: blocks) : nil)
+            let block = blocks[position]
+            if block.kind == .recovery {
+                recoveryRow(block)
+            } else {
+                row(position: position, noun: noun, target: showsTarget ? BlockNaming.targetLabel(positions, index: index, blocks: blocks) : nil)
+            }
             let rows = kilometers[position] ?? []
             ForEach(Array(rows.enumerated()), id: \.offset) { kmIndex, kilometer in
-                let rowBars = kilometerBars[position] ?? []
                 VStack(alignment: .leading, spacing: 2) {
-                    line(
-                        kilometer, bar: rowBars.indices.contains(kmIndex) ? rowBars[kmIndex] : nil, indent: WorkoutDetailConstants.kilometerIndent,
-                        title: BlockNaming.kilometerLabel(rows, index: kmIndex)
-                    )
-                    if let elevation = KilometerElevationBuilder.elevation(kilometer) {
-                        elevationLine(elevation)
-                    }
-                    if let wind = KilometerWindBuilder.wind(kilometer) {
-                        windLine(wind)
-                    }
+                    subRow(kilometer, title: (BlockNaming.kilometerLabel(rows, index: kmIndex) ?? kilometer.label).lowercased(), value: WorkoutListModel.paceClock(metersPerSecond: kilometer.avgSpeed))
+                    if let elevation = KilometerElevationBuilder.elevation(kilometer) { elevationLine(elevation) }
+                    if let wind = KilometerWindBuilder.wind(kilometer) { windLine(wind) }
                 }
-                .padding(.vertical, 5)
+                .padding(.leading, C.kilometerIndent)
+                .padding(.bottom, DSSpacing.s2)
+                .accessibilityElement(children: .combine)
             }
         }
     }
 
-    private func stridesRows(_ summary: StridesSummary) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            HStack(spacing: 8) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(summary.title)
-                        .font(.footnote)
-                        .foregroundStyle(BrandColors.text.opacity(0.85))
-                    if let target = summary.target {
-                        Text(target)
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(BrandColors.dim)
-                    }
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(width: WorkoutDetailConstants.labelColumnWidth, alignment: .leading)
-                BlockBarView(bar: summary.bar, color: BrandColors.accentFill)
-                Text(summary.paceText ?? WorkoutDetailConstants.missingValue)
-                    .font(BrandFonts.number(15))
-                    .foregroundStyle(BrandColors.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .frame(width: WorkoutDetailConstants.valueColumnWidth, alignment: .trailing)
-                Text(StridesSummaryConstants.averageLabel)
-                    .font(.caption)
-                    .foregroundStyle(BrandColors.dim)
-                    .lineLimit(1)
-                    .frame(width: WorkoutDetailConstants.heartRateColumnWidth, alignment: .trailing)
-                if showsTarget {
-                    Text(statusMark(summary.status))
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(statusColor(summary.status))
-                        .frame(width: WorkoutDetailConstants.dotColumnWidth)
-                }
-            }
-            HStack(spacing: WorkoutDetailConstants.stridePaceSpacing) {
-                ForEach(Array(summary.paces.enumerated()), id: \.offset) { _, pace in
-                    VStack(spacing: 1) {
-                        Text(pace.pace)
-                            .font(BrandFonts.number(13))
-                            .foregroundStyle(BrandColors.text)
-                        Text(pace.ordinal)
-                            .font(.caption2)
-                            .foregroundStyle(BrandColors.dim)
-                    }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, DSSpacing.tight)
-                    .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.small))
-                }
-            }
-            Text(summary.note)
-                .font(.caption)
-                .foregroundStyle(BrandColors.dim)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.vertical, WorkoutDetailConstants.rowPadding)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func row(position: Int, block: WorkoutBlock, noun: BlockName?, target: String?) -> some View {
-        let bar = bars.indices.contains(position) ? bars[position] : nil
+    private func row(position: Int, noun: BlockName?, target: String?) -> some View {
+        let block = blocks[position]
         let canExpand = blocks.count > 1 && block.laps.count > 1 && (kilometers[position] ?? []).isEmpty
-        let isRecovery = block.kind == .recovery
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .center, spacing: 8) {
-                line(block, bar: bar, indent: 0, noun: noun, target: target)
-                if canExpand { CardDisclosure(expanded: expanded.contains(position)) }
-            }
-            if block.prescribed == nil, let wind = KilometerWindBuilder.wind(block) {
-                windLine(wind)
-            }
-            if expanded.contains(position) {
-                details(block)
-            }
+        let name = BlockNaming.rowTitle(block, noun: noun)
+        return VStack(alignment: .leading, spacing: DSSpacing.tight) {
+            line(
+                title: name, detail: target, bar: bars.indices.contains(position) ? bars[position] : nil,
+                value: WorkoutListModel.paceClock(metersPerSecond: block.avgSpeed), valueDetail: StridesSummaryBuilder.isStride(block) ? nil : heartRate(block),
+                status: StridesSummaryBuilder.status(block), expanded: canExpand ? expanded.contains(position) : nil
+            )
+            if block.prescribed == nil, let wind = KilometerWindBuilder.wind(block) { windLine(wind) }
+            if expanded.contains(position) { details(block) }
         }
-        .padding(.vertical, isRecovery ? WorkoutDetailConstants.recoveryRowPadding : WorkoutDetailConstants.rowPadding)
-        .opacity(block.status == .notExecuted ? 0.4 : 1)
+        .padding(.vertical, C.rowPadding)
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+        .opacity(block.status == .notExecuted ? C.notExecutedOpacity : 1)
         .contentShape(Rectangle())
         .onTapGesture {
             guard canExpand else { return }
@@ -148,186 +76,141 @@ struct BlocksSection: View {
         .accessibilityAddTraits(canExpand ? .isButton : [])
     }
 
-    private func elevationLine(_ elevation: KilometerElevation) -> some View {
-        HStack(spacing: 8) {
-            Text(String(format: WorkoutDetailConstants.climbFormat, elevation.climb)).fontWeight(.semibold).foregroundStyle(BrandColors.text)
-            Text(String(format: WorkoutDetailConstants.descentFormat, elevation.descent)).fontWeight(.semibold).foregroundStyle(BrandColors.dim)
-            Text(WorkoutDetailConstants.flatPaceLabel).foregroundStyle(BrandColors.dim)
-                + Text(" " + elevation.flatPace).fontWeight(.semibold).foregroundStyle(BrandColors.text)
+    private func line(title: String, detail: String?, bar: BlockBar?, value: String?, valueDetail: String?, status: BlockStatus, expanded: Bool? = nil) -> some View {
+        HStack(spacing: DSSpacing.s3) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
+                if let detail { Text(detail).font(.caption.monospacedDigit()).foregroundStyle(BrandColors.dim) }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(C.labelScale)
+            .frame(width: C.labelColumnWidth, alignment: .leading)
+            BlockBarView(bar: bar)
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(value ?? C.missingValue).font(BrandFonts.number(C.blockValueSize)).foregroundStyle(BrandColors.text)
+                if let valueDetail { Text(valueDetail).font(.caption.monospacedDigit()).foregroundStyle(BrandColors.dim) }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(C.labelScale)
+            .frame(width: C.valueColumnWidth, alignment: .trailing)
+            if showsTarget || expanded != nil {
+                VStack(spacing: DSSpacing.s1) {
+                    if showsTarget { Text(statusMark(status)).font(.subheadline.weight(.bold)).foregroundStyle(statusColor(status)) }
+                    if let expanded { CardDisclosure(expanded: expanded) }
+                }
+                .frame(width: C.dotColumnWidth)
+            }
         }
-        .font(.caption2.monospacedDigit())
-        .padding(.leading, WorkoutDetailConstants.labelColumnWidth + 8)
     }
 
-    private func windLine(_ wind: KilometerWind) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: wind.headwind ? WorkoutDetailConstants.headwindSymbol : WorkoutDetailConstants.tailwindSymbol)
-                .foregroundStyle(wind.headwind ? BrandColors.attentionText : BrandColors.dim)
-            Text("\(wind.headwind ? WorkoutDetailConstants.headwindLabel : WorkoutDetailConstants.tailwindLabel), \(wind.speedText)")
-                .foregroundStyle(BrandColors.dim)
-            Text(wind.calmPace + " " + WorkoutDetailConstants.calmPaceLabel).fontWeight(.semibold).foregroundStyle(BrandColors.text)
+    private func recoveryRow(_ block: WorkoutBlock) -> some View {
+        subRow(block, title: BlockNaming.rowTitle(block), value: WorkoutListModel.clockText(block.seconds))
+            .padding(.leading, C.kilometerIndent)
+            .padding(.bottom, DSSpacing.s3)
+            .opacity(block.status == .notExecuted ? C.notExecutedOpacity : 1)
+            .accessibilityElement(children: .combine)
+    }
+
+    private func subRow(_ block: WorkoutBlock, title: String, value: String?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s4) {
+            Text(title)
+            Spacer(minLength: 0)
+            Text(value ?? C.missingValue)
+            if let heartRate = heartRate(block) { Text(heartRate) }
         }
-        .font(.caption2.monospacedDigit())
-        .padding(.leading, WorkoutDetailConstants.labelColumnWidth + 8)
+        .font(.subheadline)
+        .monospacedDigit()
+        .foregroundStyle(BrandColors.dim)
+        .lineLimit(1)
+        .minimumScaleFactor(C.labelScale)
+    }
+
+    private func heartRate(_ block: WorkoutBlock) -> String? {
+        guard let heartRate = block.avgHeartRate else { return nil }
+        let text = String(format: C.blockHeartRateFormat, heartRate)
+        return block.dominantZone.map { "\(text) \(ZoneText.short($0))" } ?? text
+    }
+
+    private func stridesRows(_ summary: StridesSummary) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            line(title: summary.title, detail: summary.target, bar: summary.bar, value: summary.paceText, valueDetail: StridesSummaryConstants.averageLabel, status: summary.status)
+            HStack(spacing: C.stridePaceSpacing) {
+                ForEach(Array(summary.paces.enumerated()), id: \.offset) { _, pace in
+                    VStack(spacing: 1) {
+                        Text(pace.pace).font(BrandFonts.number(C.stridePaceSize)).foregroundStyle(BrandColors.text)
+                        Text(pace.ordinal).font(.caption2).foregroundStyle(BrandColors.dim)
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(C.labelScale)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, DSSpacing.tight)
+                    .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.small))
+                }
+            }
+            Text(summary.note).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, C.rowPadding)
+        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
         .accessibilityElement(children: .combine)
     }
 
-    private func sectionHeader(_ title: String, first: Bool) -> some View {
-        HStack(spacing: 8) {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .tracking(0.8)
-                .textCase(.uppercase)
-                .foregroundStyle(BrandColors.dim)
-                .fixedSize()
-            Rectangle().fill(BrandColors.line).frame(height: 1)
+    private func elevationLine(_ elevation: KilometerElevation) -> some View {
+        HStack(spacing: DSSpacing.s2) {
+            Text(String(format: C.climbFormat, elevation.climb)).fontWeight(.semibold).foregroundStyle(BrandColors.text)
+            Text(String(format: C.descentFormat, elevation.descent)).fontWeight(.semibold).foregroundStyle(BrandColors.dim)
+            Text(C.flatPaceLabel).foregroundStyle(BrandColors.dim)
+                + Text(" " + elevation.flatPace).fontWeight(.semibold).foregroundStyle(BrandColors.text)
         }
-        .padding(.top, first ? 6 : 18)
-        .padding(.bottom, 4)
+        .font(.caption.monospacedDigit())
     }
 
-    private var header: some View {
-        HStack(spacing: 8) {
-            Color.clear.frame(width: WorkoutDetailConstants.labelColumnWidth, height: 1)
-            Text(showsTarget ? WorkoutDetailConstants.blocksHeaderPace : "")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(WorkoutDetailConstants.blocksHeaderValue)
-                .frame(width: WorkoutDetailConstants.valueColumnWidth, alignment: .trailing)
-            Text(WorkoutDetailConstants.blocksHeaderHeartRate)
-                .frame(width: WorkoutDetailConstants.heartRateColumnWidth, alignment: .trailing)
-            if showsTarget {
-                Color.clear.frame(width: WorkoutDetailConstants.dotColumnWidth, height: 1)
-            }
+    private func windLine(_ wind: KilometerWind) -> some View {
+        HStack(spacing: DSSpacing.tight) {
+            Image(systemName: wind.headwind ? C.headwindSymbol : C.tailwindSymbol)
+                .foregroundStyle(wind.headwind ? BrandColors.attentionText : BrandColors.dim)
+            Text("\(wind.headwind ? C.headwindLabel : C.tailwindLabel), \(wind.speedText)").foregroundStyle(BrandColors.dim)
+            Text(wind.calmPace + " " + C.calmPaceLabel).fontWeight(.semibold).foregroundStyle(BrandColors.text)
         }
-        .font(.caption2)
-        .foregroundStyle(BrandColors.dim)
-    }
-
-    private func line(_ block: WorkoutBlock, bar: BlockBar?, indent: CGFloat, noun: BlockName? = nil, title: String? = nil, target: String? = nil) -> some View {
-        let isRecovery = indent == 0 && block.kind == .recovery
-        let isStride = StridesSummaryBuilder.isStride(block)
-        let status = StridesSummaryBuilder.status(block)
-        return HStack(spacing: 8) {
-            label(block, indent: indent, noun: noun, title: title, target: target)
-                .padding(.leading, indent)
-                .frame(width: WorkoutDetailConstants.labelColumnWidth, alignment: .leading)
-            if isStride {
-                BlockBarView(bar: bar, color: BrandColors.accentFill)
-            } else {
-                BlockBarView(bar: bar, color: BrandColors.zone(block.dominantZone), striped: BrandColors.zoneStriped(block.dominantZone))
-            }
-            Text(isRecovery ? WorkoutListModel.clockText(block.seconds) : bar?.valueText ?? "—")
-                .font(BrandFonts.number(indent > 0 || isRecovery ? 14 : 15))
-                .foregroundStyle(indent > 0 || isRecovery ? BrandColors.dim : BrandColors.text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(width: WorkoutDetailConstants.valueColumnWidth, alignment: .trailing)
-            (isStride ? Text("") : heartRateText(block))
-                .font(BrandFonts.number(indent > 0 ? 12 : 13))
-                .foregroundStyle(BrandColors.dim)
-                .lineLimit(1)
-                .frame(width: WorkoutDetailConstants.heartRateColumnWidth, alignment: .trailing)
-            if showsTarget {
-                Text(statusMark(status))
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(statusColor(status))
-                    .frame(width: WorkoutDetailConstants.dotColumnWidth)
-            }
-        }
-    }
-
-    private func heartRateText(_ block: WorkoutBlock) -> Text {
-        guard let heartRate = block.avgHeartRate else { return Text(WorkoutDetailConstants.missingValue) }
-        guard let zone = block.dominantZone else { return Text(String(format: WorkoutDetailConstants.heartRateFormat, heartRate)) }
-        return Text("\(heartRate) ") + Text(ZoneText.short(zone)).fontWeight(.bold).foregroundStyle(BrandColors.dim)
-    }
-
-    @ViewBuilder
-    private func label(_ block: WorkoutBlock, indent: CGFloat, noun: BlockName?, title: String?, target: String?) -> some View {
-        if indent > 0 {
-            Text(title ?? shortLabel(block.label))
-                .font(.caption)
-                .foregroundStyle(BrandColors.dim)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        } else {
-            let name = BlockNaming.tableLabel(block, noun: noun)
-            let isRecovery = block.kind == .recovery
-            VStack(alignment: .leading, spacing: 1) {
-                Text(name.title)
-                    .font(isRecovery ? .caption : .footnote)
-                    .foregroundStyle(isRecovery ? BrandColors.dim : BrandColors.text.opacity(0.85))
-                ForEach([name.detail, target].compactMap { $0 }, id: \.self) { text in
-                    Text(text)
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(BrandColors.dim)
-                }
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-        }
+        .font(.caption.monospacedDigit())
+        .accessibilityElement(children: .combine)
     }
 
     private func details(_ block: WorkoutBlock) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
             ForEach(Array(block.laps.enumerated()), id: \.offset) { index, lap in
                 HStack {
-                    Text("\(index + 1)")
-                        .foregroundStyle(BrandColors.dim)
-                        .frame(width: 22, alignment: .leading)
-                    Text(distance(lap.distance))
+                    Text("\(index + 1)").foregroundStyle(BrandColors.dim).frame(width: C.lapIndexWidth, alignment: .leading)
+                    Text(WorkoutFormat.blockDistance(lap.distance))
                     Spacer()
-                    Text(WorkoutListModel.paceText(metersPerSecond: lap.avgSpeed ?? (lap.timerSeconds > 0 ? lap.distance / lap.timerSeconds : nil)) ?? "—")
-                    Text(lap.avgHeartRate.map { "\($0) bpm" } ?? "—")
-                        .frame(width: 64, alignment: .trailing)
+                    Text(WorkoutListModel.paceText(metersPerSecond: lap.avgSpeed ?? (lap.timerSeconds > 0 ? lap.distance / lap.timerSeconds : nil)) ?? C.missingValue)
+                    Text(lap.avgHeartRate.map { String(format: C.heartRateFormat, $0) } ?? C.missingValue).frame(width: C.lapHeartRateWidth, alignment: .trailing)
                 }
-                .font(BrandFonts.number(14))
+                .font(BrandFonts.number(C.kilometerValueSize))
                 .foregroundStyle(BrandColors.text)
             }
         }
-        .padding(.leading, 4)
-    }
-
-    private var hasFlat: Bool {
-        kilometerBars.values.contains { $0.contains { $0.flat != nil } }
+        .padding(.leading, DSSpacing.s1)
     }
 
     private var legend: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 14) {
-                if showsTarget {
-                    HStack(spacing: 5) {
-                        RoundedRectangle(cornerRadius: 3)
-                            .strokeBorder(BrandColors.band, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
-                            .frame(width: 14, height: 8)
-                        Text(WorkoutDetailConstants.legendTarget)
-                    }
-                }
-                HStack(spacing: 5) {
-                    RoundedRectangle(cornerRadius: 3)
-                        .fill(BrandColors.text)
-                        .frame(width: 14, height: 8)
-                    Text(WorkoutDetailConstants.legendActual)
-                }
+        HStack(spacing: DSSpacing.s4) {
+            if showsTarget {
+                item(C.legendTarget) { Capsule().fill(BrandColors.accentFill.opacity(C.bandOpacity)) }
             }
-            if hasFlat {
-                HStack(spacing: 5) {
-                    Capsule()
-                        .strokeBorder(BrandColors.text, lineWidth: 1.5)
-                        .frame(width: 14, height: 10)
-                    Text(WorkoutDetailConstants.legendFlat)
-                }
+            item(C.legendActual) { Rectangle().fill(BrandColors.text).frame(width: C.markWidth) }
+            if bars.contains(where: { $0.flat != nil }) {
+                item(C.legendFlat) { Capsule().strokeBorder(BrandColors.text, lineWidth: C.flatLineWidth).frame(width: C.flatMarkWidth) }
             }
         }
-        .font(.caption2)
+        .font(.caption)
         .foregroundStyle(BrandColors.dim)
     }
 
-    private func shortLabel(_ label: String) -> String {
-        for (long, short) in WorkoutDetailConstants.shortLabels where label.hasPrefix(long) {
-            return label.replacingOccurrences(of: long, with: short)
+    private func item(_ text: String, @ViewBuilder swatch: () -> some View) -> some View {
+        HStack(spacing: DSSpacing.s1) {
+            swatch().frame(width: C.legendSwatch, height: C.barHeight)
+            Text(text)
         }
-        return label
     }
 
     private func statusColor(_ status: BlockStatus) -> Color {
@@ -344,9 +227,5 @@ struct BlocksSection: View {
         case .faster, .slower, .aboveTarget, .belowTarget, .incomplete: DSStateTone.attention.mark
         case .noTarget, .notExecuted: DSStateTone.neutral.mark
         }
-    }
-
-    private func distance(_ meters: Double) -> String {
-        WorkoutFormat.blockDistance(meters)
     }
 }

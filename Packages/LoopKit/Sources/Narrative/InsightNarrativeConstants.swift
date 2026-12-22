@@ -5,6 +5,7 @@ enum InsightNarrativeConstants {
     static let separator = " · "
     static let aboveNormal = "acima"
     static let belowNormal = "abaixo"
+    static let joiner = " e "
     static let normalSuffix = "do seu normal"
     static let topFactorCount = 2
 

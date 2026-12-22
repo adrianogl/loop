@@ -76,6 +76,8 @@ enum PlannedSessions {
             guard !covered.contains(workout.day), let kind = SessionKind(trainer: workout.kind) else { return nil }
             return PlannedSession(day: workout.day, title: TrainerText.dayName(workout), kilometers: workout.totalMeters / C.metersPerKilometer, kind: kind)
         }
-        return (fromGarmin + fromTrainer).sorted { $0.day < $1.day }
+        return (fromGarmin + fromTrainer).reduce(into: [PlannedSession]()) { sessions, session in
+            if !sessions.contains(session) { sessions.append(session) }
+        }.sorted { $0.day < $1.day }
     }
 }

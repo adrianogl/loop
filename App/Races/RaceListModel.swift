@@ -20,10 +20,9 @@ import WorkoutAnalysis
     @ObservationIgnored private let onChange: @MainActor () -> Void
     @ObservationIgnored private let snapshots: ScreenSnapshotStore?
     private(set) var candidates: [RaceCandidate] = []
-    private(set) var upcoming: [RaceRowData] = []
+    private(set) var upcoming: [RaceTargetData] = []
     private(set) var completed: [RaceRowData] = []
     private(set) var summaries: [UUID: CompletedRaceSummary] = [:]
-    private(set) var target: RaceTargetData?
     private(set) var targetWeather: RaceWeatherReading?
     private(set) var garmin = GarminRaceSuggestions()
     @ObservationIgnored private var garminEvents: [GarminRaceEvent] = []
@@ -32,6 +31,8 @@ import WorkoutAnalysis
     private(set) var isLoaded = false
     private(set) var isStale = false
     private(set) var answerFailed = false
+
+    var target: RaceTargetData? { upcoming.first }
 
     init(
         container: ModelContainer,
@@ -138,7 +139,6 @@ import WorkoutAnalysis
         upcoming = result.upcoming
         completed = result.completed
         summaries = result.summaries
-        target = result.target
         goals = result.goals
         isLoaded = true
     }
@@ -257,45 +257,29 @@ import WorkoutAnalysis
             )
         }
 
-        let upcomingRows = upcomingRaces.map { race, day in
-            RaceRowData(
-                id: race.id,
-                name: race.name,
-                dateText: RacesText.dateText(day),
-                distanceText: RacesText.distanceText(race.distance),
-                priority: race.priorityLevel.rawValue,
-                detailText: TodayText.countdown(days: today.days(until: day), priority: race.priorityLevel.rawValue),
-                resultText: race.goalSeconds.map { "\(TodayConstants.goalPrefix) \(WorkoutFormat.clock($0))" },
-                isPR: false,
-                isUpcoming: true
-            )
+        let efforts = upcomingRaces.isEmpty ? [] : (try? raceEfforts(context: context, today: today)) ?? []
+        let targets = upcomingRaces.map { race, day in
+            let outlook = raceOutlook(distance: race.distance, goalSeconds: race.goalSeconds, efforts: efforts, today: today)
+            return RaceTargetBuilder.target(info(race, day: day), prediction: outlook.today, today: today)
         }
         let completedRows = pastRaces.reversed().map { race, day in
             let summary = summaries[race.id]
             return RaceRowData(
                 id: race.id,
                 name: race.name,
-                dateText: RacesText.dateText(day),
+                dateText: RacesText.completedDate(day, today: today),
                 distanceText: RacesText.distanceText(race.distance),
-                priority: race.priorityLevel.rawValue,
-                detailText: summary?.resultVsGoalPhrase,
                 resultText: summary?.resultSeconds.map(WorkoutFormat.clock) ?? C.noResult,
-                isPR: summary?.isPR ?? false,
-                isUpcoming: false
+                noteText: summary?.resultSeconds == nil ? nil : summary?.resultVsGoalPhrase ?? C.completedNoGoal,
+                isBehind: summary?.beatGoal == false,
+                isPR: summary?.isPR ?? false
             )
         }
         let pending = (try? raceCandidates(in: context, today: today)) ?? []
         return RaceListLoad(
-            candidates: pending, upcoming: upcomingRows, completed: completedRows, summaries: summaries,
-            target: upcomingRaces.first.map { target($0.0, day: $0.1, context: context, today: today) },
+            candidates: pending, upcoming: targets, completed: completedRows, summaries: summaries,
             goals: (try? goalSnapshots(context: context, today: today)) ?? []
         )
-    }
-
-    nonisolated private static func target(_ race: RaceRecord, day: Day, context: ModelContext, today: Day) -> RaceTargetData {
-        let efforts = (try? raceEfforts(context: context, today: today)) ?? []
-        let outlook = raceOutlook(distance: race.distance, goalSeconds: race.goalSeconds, efforts: efforts, today: today)
-        return RaceTargetBuilder.target(info(race, day: day), prediction: outlook.today, today: today)
     }
 
     nonisolated static func info(_ race: RaceRecord, day: Day) -> RaceInfo {

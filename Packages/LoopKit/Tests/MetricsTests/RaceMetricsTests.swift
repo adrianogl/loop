@@ -229,3 +229,43 @@ private func total(_ p: [KmPlan], _ distance: Double) -> Double {
     let expected = (riegel(seconds: 2_400, from: 10_000, to: 21_097.5) + riegel(seconds: 2_700, from: 10_000, to: 21_097.5)) / 2
     #expect(p != nil && abs(p! - expected) < 1e-6)
 }
+
+@Test func weeksToRaceStartsWithHistoryBeforeTheBlock() {
+    let week = today.weekStart
+    var km: [Day: Double] = [:]
+    for offset in 1...8 { km[week.adding(days: -7 * offset)] = 40 }
+    km[week] = 11
+    let weeks = weeksToRace(raceDay: week.adding(days: 7 * 14 + 6), today: today, weeklyKm: km)
+    #expect(weeks.count == 23)
+    #expect(weeks.first?.start == week.adding(days: -56))
+    #expect(weeks[8] == BlockWeek(start: week, km: 11, projected: false))
+    #expect(weeks.dropFirst(9).allSatisfy { $0.projected && $0.km == 40 })
+}
+
+@Test func weeksToRaceKeepsTheWholeBlockWhenItStartedEarlier() {
+    let weeks = weeksToRace(raceDay: today, today: today, weeklyKm: [:])
+    #expect(weeks.count == 12)
+    #expect(weeks.last?.start == today.weekStart)
+}
+
+@Test func segmentsSplitTheRaceInThreePartsAndCloseOnTheTarget() {
+    let plan = paceStrategy(goalSeconds: 3_713, distance: 15_000, profile: nil, manual: [:])
+    let segments = raceSegments(plan, distance: 15_000)
+    #expect(segments.map(\.phase) == [.warmup, .steady, .finish])
+    #expect(segments.map { $0.plans.map { $0.index + 1 } } == [[1, 2], Array(3...12), [13, 14, 15]])
+    #expect(segments[0].pace > segments[1].pace && segments[1].pace > segments[2].pace)
+    #expect(abs(segments[2].elapsed - 3_713) < 1e-6)
+}
+
+@Test func segmentsWeighThePartialLastKm() {
+    let plan = paceStrategy(goalSeconds: 6_300, distance: 21_097.5, profile: nil, manual: [21: 600])
+    let last = raceSegments(plan, distance: 21_097.5).last
+    #expect(last?.plans.count == 3)
+    #expect(abs((last?.elapsed ?? 0) - 6_300) < 1e-6)
+    #expect((last?.pace ?? 0) < 330)
+}
+
+@Test func shortRaceHasNoSteadySegment() {
+    let plan = paceStrategy(goalSeconds: 1_500, distance: 5_000, profile: nil, manual: [:])
+    #expect(raceSegments(plan, distance: 5_000).map(\.phase) == [.warmup, .finish])
+}

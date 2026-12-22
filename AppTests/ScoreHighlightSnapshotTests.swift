@@ -52,7 +52,7 @@ import WorkoutAnalysis
     @Test func perfectSummaryShowsTitleAndLine() throws {
         let card = VStack(alignment: .leading, spacing: 16) {
             WorkoutScoreOval(score: 100)
-            ScoreSummaryCard(value: 100, rows: Self.fullRows)
+            ScoreSummaryCard(rows: Self.fullRows)
         }
         for scheme in [ColorScheme.light, .dark] {
             _ = try Self.render("perfect-summary-\(scheme)", card, scheme: scheme)
@@ -71,7 +71,7 @@ import WorkoutAnalysis
             evolution: nil, evolutionOnDevice: false, notice: nil, score: 100, kind: .easy, fadeKm: nil
         )
         for scheme in [ColorScheme.light, .dark] {
-            _ = try Self.render("today-compact-\(scheme)", LastRunCompactCard(lastRun: run, plannedKm: 12), scheme: scheme)
+            _ = try Self.render("today-compact-\(scheme)", LastRunCompactCard(lastRun: run, today: Day(iso: "2026-12-22")!, plannedKm: 12), scheme: scheme)
         }
     }
 

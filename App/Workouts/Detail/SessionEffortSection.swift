@@ -3,6 +3,7 @@ import WorkoutAnalysis
 
 struct SessionEffortSection: View {
     let review: SessionEffortReview
+    let showsHeadline: Bool
     @State private var chosen: EffortMetric?
     @State private var selection: Double?
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -11,8 +12,9 @@ struct SessionEffortSection: View {
 
     private typealias C = SessionEffortConstants
 
-    init(review: SessionEffortReview, metric: EffortMetric? = nil, selection: Double? = nil) {
+    init(review: SessionEffortReview, showsHeadline: Bool = true, metric: EffortMetric? = nil, selection: Double? = nil) {
         self.review = review
+        self.showsHeadline = showsHeadline
         _selection = State(initialValue: selection)
         _chosen = State(initialValue: metric)
     }
@@ -34,7 +36,7 @@ struct SessionEffortSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
-            if let headline = SessionEffortText.headline(review) {
+            if showsHeadline, let headline = SessionEffortText.headline(review) {
                 Text(headline)
                     .font(.headline.weight(.bold).width(.expanded))
                     .foregroundStyle(BrandColors.text)
@@ -42,10 +44,6 @@ struct SessionEffortSection: View {
             }
             if let table = SessionEffortText.table(review) {
                 compareTable(table).brandCard().frame(maxWidth: WorkoutDetailConstants.feedbackMaxWidth)
-            }
-            let groups = SessionEffortText.groups(review)
-            if !groups.isEmpty {
-                groupTable(groups).brandCard().frame(maxWidth: WorkoutDetailConstants.feedbackMaxWidth)
             }
             if hasPace || hasHeartRate {
                 chart
@@ -105,66 +103,6 @@ struct SessionEffortSection: View {
         }
     }
 
-    @ViewBuilder
-    private func groupTable(_ groups: [EffortGroupRow]) -> some View {
-        if isStacked {
-            VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
-                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                        groupTitle(group)
-                        stackedValue(C.groupPaceHeader, group.pace)
-                        stackedValue(groupHeartRateTitle, group.heartRate)
-                        status(group)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-        } else {
-            Grid(alignment: .leading, horizontalSpacing: DSSpacing.s4, verticalSpacing: DSSpacing.s3) {
-                GridRow {
-                    Text("")
-                    caption(C.groupPaceHeader)
-                    caption(groupHeartRateTitle)
-                    Text("")
-                }
-                .accessibilityHidden(true)
-                ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
-                    GridRow(alignment: .firstTextBaseline) {
-                        groupTitle(group)
-                        number(group.pace, size: C.groupNumberSize).accessibilityLabel("\(C.groupPaceHeader), \(group.pace)")
-                        number(group.heartRate, size: C.groupNumberSize).accessibilityLabel("\(groupHeartRateTitle), \(group.heartRate)")
-                        status(group)
-                            .multilineTextAlignment(.trailing)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                    }
-                }
-            }
-        }
-    }
-
-    private var groupHeartRateTitle: String {
-        review.onlyShortRepeats ? C.maximumHeartRate : C.heartRateOption
-    }
-
-    private func groupTitle(_ group: EffortGroupRow) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(group.title).font(.subheadline).foregroundStyle(BrandColors.text)
-            if let target = group.target { caption(target) }
-        }
-    }
-
-    private func status(_ group: EffortGroupRow) -> some View {
-        Text(group.status).font(.footnote.weight(.semibold)).foregroundStyle(color(group.tone))
-    }
-
-    private func color(_ tone: EffortTone) -> Color {
-        switch tone {
-        case .good: BrandColors.ready
-        case .attention: BrandColors.attentionText
-        case .neutral: BrandColors.dim
-        }
-    }
-
     private func caption(_ text: String) -> some View {
         Text(text).font(.caption).foregroundStyle(BrandColors.dim)
     }
@@ -202,7 +140,7 @@ struct SessionEffortSection: View {
 
     private func targetTime(_ time: SessionEffortTargetTime) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DSSectionTitle(SessionEffortText.timeTitle(review.kind))
+            DSSectionTitle(C.timeTitle, trailing: SessionEffortText.timeScope(review.kind))
             GeometryReader { proxy in
                 HStack(spacing: 0) {
                     BrandColors.neutralBar.frame(width: proxy.size.width * time.below / time.total)

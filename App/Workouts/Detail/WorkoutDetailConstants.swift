@@ -3,10 +3,9 @@ import Foundation
 import WorkoutAnalysis
 
 enum WorkoutDetailConstants {
-    static let effectSummaryTitle = "Efeito"
     static let tagSymbolWidth: Double = 14
     static let tagFixSymbol = "!"
-    static let tagGoodSymbol = "▲"
+    static let tagGoodSymbol = "↗\u{FE0E}"
     static let tagExpectedSymbol = "="
     static let missingValue = "—"
     static let notFoundTitle = "Treino não encontrado"
@@ -16,35 +15,48 @@ enum WorkoutDetailConstants {
     static let similarRunWindowDays = 90.0
     static let secondsPerDay = 86_400.0
     static let barDomainPadding = 0.08
-    static let barMinimumWidth = 0.1
-    static let targetDomainPadding = 0.6
     static let maxComparisons = 4
-    static let shortLabels = [
-        "Aquecimento": "Aquec.",
-        "Desaquecimento": "Desaq.",
-        "Recuperação": "Recup.",
-    ]
     static let repeatLabelPrefix = "Tiro"
     static let blockLabelPrefix = "Bloco"
-    static let labelColumnWidth: CGFloat = 88
+    static let labelColumnWidth: CGFloat = 122
     static let stridePaceSpacing: CGFloat = 5
+    static let minimumSpanRatio = 0.05
+    static let minimumBandRatio = 0.01
+    static let bandShare = 0.4
+    static let bandOpacity = 0.45
+    static let bandRadius: CGFloat = 3
+    static let markHeight: CGFloat = 18
+    static let markWidth: CGFloat = 4
+    static let flatMarkWidth: CGFloat = 10
+    static let flatLineWidth: CGFloat = 1.5
+    static let labelScale = 0.8
+    static let blockValueSize: CGFloat = 20
+    static let kilometerValueSize: CGFloat = 15
+    static let stridePaceSize: CGFloat = 13
+    static let lapIndexWidth: CGFloat = 22
+    static let lapHeartRateWidth: CGFloat = 64
+    static let legendSwatch: CGFloat = 14
+    static let notExecutedOpacity = 0.4
+    static let blockHeartRateFormat = "FC %d"
+    static let fasterHint = "mais rápido →"
     static let kilometerIndent: CGFloat = 14
     static let climbFormat = "↑%d m"
     static let descentFormat = "↓%d m"
     static let flatPaceLabel = "no plano"
     static let flatMinimumGap = 2.0
-    static let legendTarget = "faixa prescrita"
-    static let legendActual = "o que você fez (cor = zona de FC)"
-    static let legendFlat = "no plano, descontado o desnível"
-    static let valueColumnWidth: CGFloat = 52
-    static let barHeight: CGFloat = 8
-    static let bandHeight: CGFloat = 14
+    static let legendTarget = "alvo"
+    static let legendActual = "você"
+    static let legendFlat = "sem o desnível"
+    static let valueColumnWidth: CGFloat = 66
+    static let barHeight: CGFloat = 10
     static let comparisonValueWidth: CGFloat = 58
     static let maxChartPoints = 600
     static let secondsPerMinute = 60.0
     static let altitudeDomainPadding = 3.0
     static let routeFramePadding = 0.18
     static let routeMinimumSpan = 400.0
+    static let altitudeStart = "km 0"
+    static let altitudeFormat = "Altimetria · %d m de variação"
     static let mapHeight: CGFloat = 220
     static let altitudeHeight: CGFloat = 64
     static let routeLineWidth: CGFloat = 3.5
@@ -64,8 +76,7 @@ enum WorkoutDetailConstants {
     static let rulerMissingThreshold = "sem FC de limiar no Garmin"
     static let rulerTimeSeparator = " · "
 
-    static let effectTitle = "Efeito esperado do treino"
-    static let effectFallback = "Efeito do treino"
+    static let effectTitle = "Efeito do treino"
     static let effectLabels: [String: String] = [
         "AEROBIC_BASE": "Base aeróbica",
         "TEMPO": "Tempo",
@@ -76,15 +87,15 @@ enum WorkoutDetailConstants {
         "RECOVERY": "Recuperação",
     ]
     static let effectLevels = ["sem efeito", "efeito pequeno", "manutenção", "melhora", "grande melhora", "excessivo"]
-    static let effectHighZones = "Tempo em Z4–Z5"
-    static let effectAerobicShort = "Aeróbico"
-    static let effectAnaerobicShort = "Anaeróbico"
+    static let effectHighZones = "em Z4–Z5"
+    static let effectAerobicShort = "aeróbico"
+    static let effectAnaerobicShort = "anaeróbico"
     static let sectionPlan = "Planejado × feito"
     static let effectEmpty = "O Garmin não mandou o Training Effect deste treino."
     static let highZoneIndices = [3, 4]
     static let analysisTitle = "Análise"
     static let analysisNegativeMark = "!"
-    static let analysisPositiveMark = "▲"
+    static let analysisPositiveMark = "↗\u{FE0E}"
     static let analysisExpectedMark = "="
     static let analysisMarkWidth: Double = 14
     static let analysisExpected = "Dentro do esperado"
@@ -93,35 +104,30 @@ enum WorkoutDetailConstants {
     static let shareSymbol = "square.and.arrow.up"
     static let actionsTitle = "Ações"
     static let actionsSymbol = "ellipsis.circle"
-    static let sectionBlocks = "Blocos × prescrito"
+    static let sectionBlocks = "Blocos"
     static let sectionSplits = "Parciais"
     static let sectionZones = "Tempo em zona de FC"
     static let sectionRoute = "Percurso"
-    static let sectionGoal = "Meta"
     static let sectionComparison = "Treinos parecidos"
-    static let groupPlan = "Plano do dia"
     static let groupRoute = "Percurso"
     static let groupHistory = "Histórico"
     static let groupChips: [WorkoutDetailSection: String] = [
-        .planGroup: "Plano",
+        .blocks: sectionBlocks,
         .effortGroup: SessionEffortConstants.title,
         .routeGroup: "Percurso",
         .historyGroup: "Histórico",
     ]
-    static let groupTop: CGFloat = 28
     static let chipSpacing: CGFloat = 6
     static let scoreDisclosureTitle = "Como a nota foi calculada"
     static let comparisonHeader = "Treino"
     static let structureMissingTitle = "Estrutura do treino ainda não baixada"
     static let structureMissingText = "Os blocos abaixo são os quilômetros do registro. A próxima sincronização baixa a estrutura e refaz a leitura."
-    static let recoveryRowPadding = 3.0
-    static let rowPadding = 8.0
+    static let rowPadding = 10.0
     static let similarChartPadding = 4.0
     static let similarChartMinimumRuns = 2
     static let similarChartHeight: CGFloat = 130
     static let similarChartAccessibility = "Pace médio dos treinos parecidos, do mais antigo ao atual, com a FC média embaixo"
-    static let heartRateColumnWidth: CGFloat = 60
-    static let dotColumnWidth: CGFloat = 14
+    static let dotColumnWidth: CGFloat = 16
     static let visibleAnalysisEntries = 4
     static let feedbackMaxWidth: CGFloat = 640
     static let tagFix = "Corrigir"
@@ -130,9 +136,6 @@ enum WorkoutDetailConstants {
     static let nextTag = "Para o próximo"
     static let showMoreFormat = "Mostrar mais %d"
     static let showLess = "Mostrar menos"
-    static let blocksHeaderPace = "pace no alvo · mais rápido →"
-    static let blocksHeaderValue = "pace"
-    static let blocksHeaderHeartRate = "FC"
     static let windSpeedFormat = "%d km/h"
     static let headwindSymbol = "arrow.down"
     static let tailwindSymbol = "arrow.up"

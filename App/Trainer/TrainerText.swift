@@ -121,7 +121,6 @@ enum TrainerText {
     }
 
     static func warningLine(_ text: String) -> String { "! " + text }
-    static let plannedLabel = "Planejado"
     static let doneLabel = "Feito"
     static let paceLabel = "Pace"
     static let notePrefix = "Observação"

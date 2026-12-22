@@ -1,6 +1,5 @@
 enum FreeRunConstants {
     static let chip = "livre"
-    static let dateSuffix = " · corrida livre"
     static let headlineFormat = "%@ km a %@/km."
     static let heartRateAboveFormat = "FC %d bpm acima das corridas parecidas."
     static let heartRateBelowFormat = "FC %d bpm abaixo das corridas parecidas."
@@ -11,8 +10,8 @@ enum FreeRunConstants {
     static let comparisonsFormat = "contra %d corridas livres de %@ nos últimos %d dias"
     static let distanceRangeFormat = "%d a %d km"
     static let distanceSingleFormat = "%d km"
-    static let moreEfficientFormat = "▲ %d%% mais eficiente"
-    static let lessEfficientFormat = "▼ %d%% menos eficiente"
+    static let moreEfficientFormat = "↗\u{FE0E} %d%% mais eficiente"
+    static let lessEfficientFormat = "↘\u{FE0E} %d%% menos eficiente"
     static let stable = "= estável"
     static let heartRateTitle = "FC no mesmo ritmo"
     static let oneReferenceFormat = "última: %d bpm"

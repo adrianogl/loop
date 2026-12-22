@@ -63,7 +63,6 @@ import WorkoutAnalysis
         #expect(Array(model.kilometers.keys) == [1])
         #expect(model.kilometers[1]?.map(\.label) == ["Km 1", "Km 2", "Km 3", "Km 4", "Km 5", "Km 6"])
         #expect(model.kilometers[1]?.allSatisfy { $0.status == .inTarget } == true)
-        #expect(model.kilometerBars[1]?.count == 6)
         #expect(model.bars.count == 3)
         #expect(model.assessment.positives.contains { $0.kind == .steadyPace && $0.blockOrdinal == 1 })
     }
@@ -246,7 +245,7 @@ import WorkoutAnalysis
         #expect(model.score == nil)
         #expect(model.scoreRows.isEmpty)
         #expect(model.freeRunHeadline?.primary == "5,0 km a 5:30/km.")
-        #expect(model.freeRunLanes.map(\.value) == ["▲ 3% mais eficiente", "150"])
+        #expect(model.freeRunLanes.map(\.value) == ["↗\u{FE0E} 3% mais eficiente", "150"])
         #expect(model.freeRunLanes.first?.detail == "contra 1 corrida livre de 5 km nos últimos 90 dias")
     }
 

@@ -15,8 +15,6 @@ enum MFITAccountConstants {
     static let stateRow = "Estado"
     static let invalidCredentials = "E-mail ou senha incorretos."
     static let failed = "Não conectou ao MFIT. Tente de novo mais tarde."
-    static let statusConnected = "Conectado"
-    static let statusDisconnected = "Desconectado"
     static let teacherCheckedKey = "mfitTeacherChecked"
     static let useWorkouts = "Usar os treinos do MFIT"
     static let useWorkoutsOn = "Aparecem no Hoje, no Plano e no relógio"

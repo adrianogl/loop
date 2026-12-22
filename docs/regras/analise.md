@@ -15,6 +15,7 @@ A análise roda só no app, no pacote `Packages/LoopKit` (módulos `WorkoutAnaly
 | Mínimo para ter nota | HRV ou sono | `Metrics/Readiness.swift` |
 | HRV | 0 abaixo da faixa baixa, 0 a 60 até a faixa equilibrada, 60 a 100 dentro dela | `hrvComponent` |
 | Carga (aguda/crônica) | 100 entre 0,8 e 1,3; cai até 0 em 0,5 e em 1,8 | `loadComponent` |
+| Body Battery ao acordar | maior valor entre 30 min antes do fim do sono e 3 h depois. O Garmin manda poucos pontos por dia, e o pico costuma cair minutos antes de acordar. Sem fim do sono, o dia fica sem valor. Na primeira sincronização depois de mudar a regra, os últimos 180 dias são lidos de novo e toda a prontidão é recalculada | `bodyBatteryMorningMax`, `SyncConstants.readinessVersion` |
 | Veredito | ≥ 70 forte, ≥ 40 moderado, abaixo disso descanso | `readinessVerdict` |
 | Média pessoal | 30 dias, com pelo menos 14 dias de dado | `ReadinessConstants` |
 
@@ -61,6 +62,7 @@ As zonas de corrida do app partem do limiar vigente (ver "Limiar e FC máxima"):
 | Pausa | intervalo de mais de 10 s andando a menos de 0,5 m/s | `AnalysisConstants.pauseGapSeconds`, `pauseMaximumSpeed` |
 | Pausa fora do planejado (treinador) | pausa que não começa numa volta de descanso ou recuperação da estrutura do relógio (15 s de folga) e passa de 60 s, ou de 2 min quando é parada de cruzamento. Corrida sem estrutura do relógio conta todas as pausas. É a contagem que o treinador usa para o longão com pausas | `PlannedStops.unplanned`, `crossingToleratedSeconds` |
 | Parada de cruzamento | o ponto em que a pausa começou fica a até 30 m de pausas de 2 ou mais outras corridas dos últimos 28 dias (ponto fixo do percurso), ou a até 25 m de um semáforo ou faixa de pedestre do OpenStreetMap (`highway=traffic_signals` ou `crossing`, baixados por bloco de 0,05°, cache de 90 dias). Pausa sem coordenada nunca é de cruzamento. O card da corrida no dia do treinador mostra "Pausas" com as que contam para o treinador e, quando houve alguma, "Paradas em cruzamento" com as paradas de cruzamento fora dos descansos (só em corrida com estrutura do relógio). O mapa é buscado depois do aviso de fim de treino, fora da atualização das notas e antes do fechamento da semana, que espera a busca por até 20 s (`closeWaitLimit`); é uma busca por vez, até 4 blocos, e o cache guarda só os blocos com parada nos últimos 28 dias; resposta do Overpass com erro (`remark`) conta como falha e é tentada de novo no dia seguinte. Parada a menos de 25 m da borda também busca o bloco vizinho | `StopCrossings`, `repeatRadiusMeters`, `repeatMinimumRuns`, `mapRadiusMeters`, `CrossingMapStore` |
+| Paradas no percurso | a seção Percurso do detalhe lista as pausas da corrida. Pausas a menos de 50 m uma da outra viram uma parada só, com as durações somadas, e só aparece a parada de 20 s ou mais. O motivo é o primeiro que servir, nesta ordem: descanso do treino (a pausa começa numa volta de descanso ou recuperação da estrutura do relógio), cruzamento (a até 25 m de um semáforo ou faixa de pedestre do mapa), lugar onde você costuma parar (a até 30 m de pausas de 2 ou mais outras corridas dos últimos 28 dias) e sem motivo identificado. O mapa junta num marcador só as paradas no mesmo lugar ("1 · 3"). É só leitura: não muda a nota nem a contagem do treinador | `WorkoutStops.list`, `WorkoutStops.pins`, `WorkoutStopsLoader` |
 | Bloco dividido por km | bloco de pelo menos 3 km ou 15 min. Com volta automática de 1 km (até 10 m de diferença, a última pode ser menor), tempo, distância e FC de cada km são os da volta do relógio; sem ela, saem das amostras. Na tela, esse bloco não abre a lista de voltas, que repetiria os km; o alvo aparece embaixo do nome, uma vez por sequência de blocos com o mesmo alvo | `splitBlockMinimumDistance`, `splitBlockMinimumSeconds` |
 | Volta cheia | pelo menos 500 m | `fullLapMinimumDistance` |
 | Regras de volta | só em bloco ativo com pelo menos 3 voltas cheias | `minimumFullLaps` |
@@ -68,7 +70,7 @@ As zonas de corrida do app partem do limiar vigente (ver "Limiar e FC máxima"):
 | Recuperação final | a recuperação depois do último bloco ativo, sem desaquecimento prescrito depois, não conta como incompleta nem como não feita: o treino já acabou | `isTrailingRecovery` |
 | Alvo de ritmo | compara o pace em s/km arredondado para o segundo inteiro, igual à tela. Um bloco que aparece "4:00" com alvo de 4:00 a 4:06 fica no alvo | `speedStatus` |
 
-Testes: `WorkoutAnalysisTests/BlocksTests.swift`, `KilometersTests.swift`, `ContinuityTests.swift`.
+Testes: `WorkoutAnalysisTests/BlocksTests.swift`, `KilometersTests.swift`, `ContinuityTests.swift`, `WorkoutStopsTests.swift`.
 
 ## Itens da análise do treino
 
@@ -124,7 +126,7 @@ A seção "Esforço" do detalhe da corrida (atalho "Esforço") mostra uma frase,
 | Contínua | um bloco ativo, ou blocos seguidos com o mesmo alvo, distâncias diferentes e sem descanso entre eles; também a corrida sem plano | 1ª × 2ª metade em distância, a partir de 3 km. Ritmo sem as pausas; o 1º km fica fora da FC da 1ª metade. Bloco contínuo parado antes do fim compara as metades do que foi feito |
 | Blocos iguais | 2 ou mais blocos com a mesma distância e o mesmo alvo | primeiro × último bloco completo. Com menos de dois completos, diz isso e não compara |
 | Tiros curtos | todos os blocos de até 2 min e iguais (400 m, subidas de 200 m) | ritmo e FC máxima do primeiro × último tiro. Sem faixa de FC e sem tempo na FC alvo; abre no gráfico de ritmo |
-| Blocos diferentes | distância ou alvo muda | uma linha por grupo de mesma distância e alvo, com ritmo, FC, alvo e resultado, sem comparar os grupos. Grupo com resultados diferentes diz "2 de 3 no alvo". Acima de 4 grupos, só a frase com quantos trechos ficaram no alvo. Bloco de até 2 min fica sem FC e fora do tempo na FC alvo; quando todos são curtos, mostra a FC máxima |
+| Blocos diferentes | distância ou alvo muda | só a frase com quantos trechos ficaram no alvo; o resultado de cada bloco está na seção Blocos. Bloco de até 2 min fica sem FC e fora do tempo na FC alvo; quando todos são curtos, mostra a FC máxima |
 
 | Regra | Valor | Constante |
 | --- | --- | --- |
@@ -135,6 +137,8 @@ A seção "Esforço" do detalhe da corrida (atalho "Esforço") mostra uma frase,
 | VO2 | alvo de pace na Z5 é julgado só pelo ritmo: a FC demora a chegar à Z5 mesmo em tiros de 1,5 km. Sem faixa de FC e sem tempo na FC alvo, e a seção abre no gráfico de ritmo. Passo com alvo de FC explícito mantém a faixa | `paceOnlyZone` |
 | Tempo na FC alvo | abaixo, no alvo e acima, só dos blocos completos (na contínua, do que foi feito) e sem as pausas | `targetTime` |
 | Gráfico | eixo pelo tempo de corrida, com cada parada de mais de 10 s entre amostras contada como 10 s. Ritmo: média móvel de 500 m, um ponto a cada 100 m; com um ponto do treino guardado a cada 5 s, janela menor mostra ruído. Bloco com menos de 3 km fica com um traço no ritmo médio. Tocar no gráfico mostra o ritmo e a FC médios do km (ou do bloco) tocado, pelas voltas de 1 km do relógio quando existem; sem elas, a amostra que cai na virada do trecho é dividida entre os dois lados. Para cima é mais rápido | `sessionEffortSlices`, `paceTrace`, `kilometerMarks`, `paceWindowMeters`, `paceStepMeters` |
+
+Quando os blocos têm alvo, o resultado deles ("Os três blocos no alvo.") vai no título do treino e a frase da comparação fica na seção. Sem blocos com alvo, a frase é o título e não se repete na seção.
 
 A frase nunca atribui causa. "Ver zonas em detalhe" abre o tempo em zona pelo relógio e pelo limiar; quando as zonas do relógio divergem, o aviso diz de quantos bpm e em que zona do relógio o treino teria ficado mais tempo.
 
@@ -226,6 +230,7 @@ Arquivos: `App/Races/Weather/`, `Reports/ReportBuilder.swift`. Testes: `AppTests
 
 - Os esforços que alimentam a previsão (melhor 1 km, melhor 5 km, sessões de limiar e VO2, provas) entram pelo tempo real, sem ajuste de clima.
 - **Média ponderada:** limiar 1,0, prova 1,0, melhor 5 km 0,7, VO2 0,4 (só até 5 km), melhor 1 km 0,3; na maratona o limiar cai para 0,5. O peso diminui com a idade até zerar em 150 dias (prova, 365). De cada tipo entra só o melhor esforço (`RaceConstants.kindWeight`, `blendedPrediction`).
+- **Limiar e VO2 de cada data:** cada um entra como um esforço só, com a mediana dos últimos 4 treinos do tipo em 90 dias, datado do mais recente. No gráfico e na comparação com o começo do período, cada dia usa os treinos que já existiam naquela data (`trainingEffortHistory`). A previsão muda a cada limiar, VO2 (até 5 km) ou prova; rodagem leve não mexe nela, a não ser por um melhor 1 km ou 5 km que a deixe mais rápida.
 - **Trecho de corrida só melhora a previsão:** o melhor 1 km e o melhor 5 km podem vir de um treino leve, então só entram quando preveem um tempo mais rápido que a média de prova, limiar e VO2. Sem nenhum desses três, valem sozinhos (`supportingKinds`).
 - **Fórmula de Riegel:** expoente 1,06 até a meia. De um esforço de até a meia para uma prova maior, sobe aos poucos até 1,08 na maratona, porque o 1,06 é otimista nessa distância (`raceEquivalent`, `marathonExponent`).
 - A Evolução mostra a previsão de 1 km, 3 km, 5 km, 10 km, meia maratona e maratona (`MetricKind.predictionKinds`), todas pela mesma fórmula. A de 1 km é a menos confiável, porque a fórmula extrapola mal para provas curtas.
@@ -235,6 +240,8 @@ Arquivos: `App/Races/Weather/`, `Reports/ReportBuilder.swift`. Testes: `AppTests
 - Até 16 dias antes vale a previsão do tempo, guardada por 3 h. Antes disso, a média das mesmas horas e data nos últimos 5 anos, guardada por 24 h (`RaceWeatherConstants`).
 - A estratégia de ritmo por km usa sempre o tempo-alvo da prova.
 - O app não projeta a previsão até o dia da prova. Prova, meta, checklist, relógio e relatório da semana usam a previsão de hoje, e ela congela na véspera como tempo-alvo (`strategyTarget`, `freezeEveTargets`).
+- "Estou pronto?" (`RaceChecklistExtras`): longão, ritmo de prova e ensaio dependem do bloco. Antes de ele começar, ficam como "começam com o bloco, em <data>" e não contam como falta nem atenção (`waitingForBlock`).
+- A média de km das últimas 4 semanas usa as semanas corridas antes de hoje, dentro ou fora do bloco (`recentAverage`).
 - Na Evolução, a distância da prova-alvo vem primeiro e as outras em ordem crescente (`EvolutionDistances`). A linha vai do começo do período até hoje.
 
 ## Provas do Garmin
@@ -300,11 +307,11 @@ Corrida livre é a corrida sem treino prescrito (sem nome de treino e sem passos
 | --- | --- | --- |
 | Comparação | as mesmas corridas parecidas da nota: corridas livres com distância até 20% diferente, nos últimos 90 dias, até 4 | `WorkoutAnalysisContext.comparisonCandidates` |
 | Eficiência | velocidade (com o ajuste do vento) ÷ FC média, contra a mediana das corridas parecidas, a mesma conta do custo da nota | `freeRunEfficiency`, `WorkoutAnalysis/FreeRunEfficiency.swift` |
-| Resultado | ▲ mais eficiente, ▼ menos eficiente ou = estável quando a diferença fica dentro de 2% | `FreeRunEfficiencyConstants.stableShare` |
+| Resultado | ↗ mais eficiente, ↘ menos eficiente ou = estável quando a diferença fica dentro de 2% | `FreeRunEfficiencyConstants.stableShare` |
 | FC no mesmo ritmo | a FC média da corrida contra a FC que as corridas parecidas teriam no mesmo ritmo (velocidade ÷ eficiência mediana) | `expectedHeartRate` |
 
 - **Detalhe:** a data leva "· corrida livre" e a frase-resposta é distância e pace ("8,0 km a 5:31/km."), mais a diferença de FC contra as corridas parecidas ("FC 6 bpm acima das corridas parecidas."). Embaixo, a raia "Eficiência" diz contra quantas corridas a comparação foi feita ("contra 4 corridas livres de 7 a 9 km nos últimos 90 dias") e a raia "FC no mesmo ritmo" mostra as duas FCs. Sem corrida parecida ou sem FC, sai a comparação e a frase fica com distância, pace e a FC média, quando houver.
-- **Aviso de corrida nova e resumo no Strava:** a linha de eficiência ("▼ 5% menos eficiente") entra no lugar de "nota X". Sem comparação, sai só a nota.
+- **Aviso de corrida nova e resumo no Strava:** a linha de eficiência ("↘ 5% menos eficiente") entra no lugar de "nota X". Sem comparação, sai só a nota.
 
 ### Nota de prova
 
@@ -346,19 +353,27 @@ Corrida sem FC (Strava sem relógio, sensor que falhou) fica só com a prevista:
 
 **Onde aparece.**
 
-- Dia Planejado: bloco no card do treino com "Intensidade" (pílula), "Carga N/10" com a barra de 10 segmentos na cor do texto, o que define a intensidade ("Quase tudo em Z2, mas são 1h40: o treino mais longo da semana." ou "27 min em Z4 ou acima, 56% do tempo.") e a carga dos treinos do plano mais próximos abaixo e acima ("Uma rodagem de 10 km tem carga 3; um limiar de 11 km, 7.").
-- Dia Feito: seção "Dificuldade" com "Intensidade · previsto X" e a pílula da feita, "Carga N/10 · prevista M", as barras Prevista (35% de opacidade) e Feita, e o motivo. Aparece quando a corrida está casada com um treino do plano, a mesma condição da seção Prescrição.
+- Dia Planejado: logo abaixo do título, a carga em número grande ("5/10") com "carga, forte" e a barra de 10 segmentos em verde.
+- Dia Feito: ao lado do anel da nota, a carga feita em número grande com a intensidade, as barras feita e prevista (50% de opacidade) e, quando a intensidade prevista era outra, "previsto leve". O motivo da diferença vem embaixo. Aparece quando a corrida está casada com um treino do plano.
 - Quadro da semana: barra de 10 segmentos embaixo do nome do treino. Treino a fazer mostra a carga prevista; treino feito mostra "prevista N" e "feita M". Corrida sem FC mostra só a prevista; dia perdido, folga e corrida fora do plano ficam sem barra. O valor vai ao lado da barra ("carga 7/10"). Acima do quadro, o bloco "Carga da semana" traz a carga N/10, os km feitos e planejados, a barra da semana, "prevista M" e um traço verde na média das últimas 8 semanas. A média só aparece com 4 semanas ou mais de dado e não aparece em semana passada.
 
 Cores: leve usa a Z2; moderado e forte são exceções da sequência áurea (ver `docs/design/cores.md`).
 
 ## Análise detalhada
 
-Arquivos: `Insights/DetailedAnalysis*.swift`. Testes: `InsightsTests/DetailedAnalysisTests.swift`, `DetailedCoachTests.swift`.
+Arquivos: `Insights/DetailedAnalysis*.swift`, `DetailedComparison*.swift`, `DetailedKilometers*.swift`, `DetailedCoach*.swift`. Tela: `App/Workouts/Detail/Detailed*.swift`. Testes: `InsightsTests/DetailedAnalysisTests.swift`, `DetailedComparisonTests.swift`, `DetailedBlocksTests.swift`, `DetailedCoachTests.swift`.
 
 | Regra | Valor |
 | --- | --- |
 | Treinos parecidos | até 8, nos últimos 90 dias |
+| Fora do padrão | treino parecido com pace a 10% ou mais da mediana dos parecidos, com pelo menos 3 deles. Aparece no gráfico com losango vazado e a data na legenda, e não entra na média nem na contagem do cabeçalho |
+| Título | o resultado contra a média dos parecidos. A métrica que mais mudou, em passos de 5 s/km e 3 bpm, vai primeiro; dentro dos dois passos é "No seu padrão". "Mais rápido" e "mais baixa" como recorde pedem pelo menos 3 parecidos. Menos de 80% do planejado vira "Ficou abaixo do plano." |
+| Melhor ou pior | decidido depois de arredondar: pace no segundo, FC no bpm. Diferença zero é "igual à média". Pace mais lento em rodagem é neutro |
+| Distância | com treino prescrito, compara com o planejado; sem prescrição, com a média dos parecidos. O planejado é a distância do treino no plano do loop; sem ela, a soma das etapas gravadas pelo relógio |
+| Km a km | barra mais alta é mais rápida (ou FC maior). Sem blocos, a cor é a zona do pace do treino; em blocos, aquecimento e desaquecimento usam Z2 e os blocos a zona do pace deles. Km com mais subida que descida e efeito de 10 s ou mais fica cinza, com o equivalente no plano. Km com a troca de bloco no meio e 5 s ou mais acima do pace dos blocos ganha a nota que explica |
+| Achado com dois números | vira duas barras e uma frase curta; os outros ficam só na frase. Achado de treino completo só aparece abaixo de 95%, porque o número da distância já mostra |
+| Semana antes do treino | "um pouco" entre 5% e 10%; acima de 20% pede ajuste |
+| Prontidão nos parecidos | só há diferença a partir de 5 pontos percentuais |
 | Queda a partir do km X | km pelo menos 8 s/km mais lento que a mediana dos km anteriores, confirmado por 4 s/km no resto; só depois do km 3. O pace de cada km conta só o tempo em movimento (amostras a mais de 0,5 m/s): pausa planejada entre blocos e parada curta com o relógio gravando não entram no km (`detailedSplits`) |
 | Tipos com regra de queda e de deriva | longão, rodagem, tempo e prova, só sem blocos (ver "Treino em blocos") |
 | Deriva normal | até 5%, medida a partir do km 4, ignorando o km 1 |
@@ -368,7 +383,8 @@ Arquivos: `Insights/DetailedAnalysis*.swift`. Testes: `InsightsTests/DetailedAna
 | Semana pesada | 20% acima da média das 4 semanas anteriores |
 | Completo / aceitável | 95% / 80% do planejado |
 | FC no mesmo ritmo | longão e rodagem, com pelo menos 3 treinos |
-| Limites da tela | até 5 itens e 3 recomendações |
+| Limites da tela | até 6 itens e 3 recomendações |
+| Texto do treinador | recebe só os fatos do próprio treino (blocos ou km), sem histórico, prontidão nem metas, e a instrução de não inventar causa. Sem o modelo, mostra os mesmos fatos em texto corrido |
 | Recomendação de gel | só em treino de pelo menos 15 km, feitos ou planejados, quando houve queda; o gel vai 1 km antes da queda |
 
 ### Treino em blocos
@@ -389,7 +405,7 @@ Treino de qualidade com blocos é julgado pelos blocos. Da corrida inteira, só 
 | Texto do treinador | por bloco: distância, pace, faixa-alvo e status, FC média e máxima; queda de FC em cada recuperação (pico do bloco até a média da recuperação); aquecimento e desaquecimento separados; km de trabalho feitos contra os prescritos | `DetailedCoach.blockFacts` |
 | Perda de ritmo e deriva | dentro de cada bloco, com os critérios de "Perda de ritmo" e "Deriva cardíaca" da análise do treino (3 voltas cheias ou mais) | `blockLapFindings` |
 | Fora do texto | pace médio de todos os km, faixa por km, FC do primeiro ao último km, queda e deriva da corrida inteira. `fadeKm` e a deriva ficam vazios, e o card do treinador não mostra queda | `PreparedRun` |
-| Treinos parecidos | compara pace e FC dos blocos, só com parecidos que também têm blocos. No Hoje e no resumo do Strava, treino com blocos só se compara com treino com blocos, e corrida sem blocos só com corrida sem blocos | `DetailedKPIs.workPace`, `workHeartRate`, `LastRunBuilder.sameBase` |
+| Treinos parecidos | compara pace e FC dos blocos, só com parecidos que também têm blocos. No Hoje e no resumo do Strava, treino com blocos só se compara com treino com blocos, e corrida sem blocos só com corrida sem blocos | `DetailedRunPoint`, `LastRunBuilder.sameBase` |
 | Fim do treino | no Planejado × feito, fim contra começo do último bloco ativo (terço final contra o primeiro terço das amostras do bloco). Sem blocos, os últimos 20% contra o meio da corrida | `lastBlockFade` |
 | Pace e FC na tela | card Feito do treinador ("Pace nos blocos", "FC nos blocos"), comparação do Treinador × beta, contexto do chat, Planejado × feito, último treino do Hoje e comparação com os parecidos, clima do texto do treino, e-mail e card da semana, "FC menor" do resumo no Strava. O cabeçalho do treino, a lista e o aviso pós-treino continuam com o total | `TrainerRun.blocksPaceSeconds`, `LastRunBuilder.paceSeconds`, `LastRunBuilder.heartRate` |
 | No alvo na semana | limiar e VO2 contam no alvo no card e no e-mail da semana com 90% do km e o dia no alvo pela mesma conta do status do treinador. Dia de qualidade fora do alvo não entra em "O que foi bem" | `WeeklyReportBuilder.blocksOffTarget`, `WeeklyReviewDay.offTarget` |
@@ -399,7 +415,7 @@ Testes: `WorkoutAnalysisTests/BlockWorkTests.swift`, `WorkoutKindClassifierTests
 
 ## Texto gerado no aparelho
 
-O texto do treinador é escrito pelo modelo do aparelho (Apple Intelligence) a partir dos fatos da análise. Além dos achados, os fatos trazem nota e partes, efeito do treino segundo o relógio, planejado × feito, clima e vento, carga comparada com os últimos 90 dias, treinos parecidos, metas, prontidão do dia, condição de performance no início, km da semana até o treino e dias desde o último treino forte (`WorkoutCoachFacts`). A análise detalhada recebe os mesmos fatos na parte "O treino". Arquivos: `Narrative/CoachFeedback*.swift`, `Narrative/NarrativeCheck.swift`. Testes: `NarrativeTests/CoachFeedbackTests.swift`, `NarratorTests.swift`.
+O texto do treinador é escrito pelo modelo do aparelho (Apple Intelligence) a partir dos fatos da análise. Além dos achados, os fatos trazem nota e partes, efeito do treino segundo o relógio, planejado × feito, clima e vento, carga comparada com os últimos 90 dias, treinos parecidos, metas, prontidão do dia, condição de performance no início, km da semana até o treino e dias desde o último treino forte (`WorkoutCoachFacts`). A análise detalhada não usa esses fatos: o texto dela recebe só os do próprio treino. Arquivos: `Narrative/CoachFeedback*.swift`, `Narrative/NarrativeCheck.swift`. Testes: `NarrativeTests/CoachFeedbackTests.swift`, `NarratorTests.swift`.
 
 - O texto só usa números que estão nos fatos e no mesmo formato. Um ritmo como `4:53` conta como um número só.
 - "Hora", "minuto" e "segundo" só passam se estiverem nos fatos.
@@ -480,7 +496,7 @@ O app só analisa a fundo (pausas, queda de pace, blocos no alvo) as corridas do
 
 De 0 a 100. Parte sem dado sai e os pesos das outras são redistribuídos. O título da nota é "Ótima semana" (≥ 85), "Boa semana" (≥ 70), "Semana regular" (≥ 50) ou "Semana abaixo do plano", seguido do primeiro problema: longão encurtado, treino forte fora do alvo, força atrasada ou volume abaixo do plano.
 
-Histórico das últimas 5 semanas em barras. **Acima do esperado** (▲ em `ready`, a mesma cor da seta ↗ do grupo "Acima do esperado" do treino): nota pelo menos 10 pontos acima da média das até 4 semanas anteriores, com pelo menos 2 para comparar (`aboveExpectedMargin`, `aboveExpectedMinimumWeeks`), a mesma lógica de comparação do treino. A nota fica no topo da tela Semana e vai no e-mail da semana (`closed.weekScore`).
+Histórico das últimas 5 semanas em barras. **Acima do esperado** (↗ em `ready`, a mesma cor da seta do grupo "Acima do esperado" do treino): nota pelo menos 10 pontos acima da média das até 4 semanas anteriores, com pelo menos 2 para comparar (`aboveExpectedMargin`, `aboveExpectedMinimumWeeks`), a mesma lógica de comparação do treino. A nota fica no topo da tela Semana e vai no e-mail da semana (`closed.weekScore`).
 
 ### Conquistas
 

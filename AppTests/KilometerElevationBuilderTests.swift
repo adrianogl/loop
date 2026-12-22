@@ -25,7 +25,7 @@ import WorkoutAnalysis
         let near = Self.kilometer(pace: 303, climb: 2, descent: 5)
         let bars = BlockBarScale.bars([climb, near], zones: nil)
 
-        #expect(BlockBarScale.flatSpeed(climb).map { (1_000 / $0.lowerBound).rounded() } == 290)
+        #expect(BlockBarScale.flatSpeed(climb).map { (1_000 / $0).rounded() } == 290)
         #expect(bars[0].flat != nil)
         #expect(bars[1].flat == nil)
     }

@@ -34,15 +34,15 @@ enum StrengthLiveText {
     static func changeMark(_ change: LiveStrengthChange) -> String {
         switch change {
         case .asPlanned: same
-        case .heavier(let kg): "▲ " + kilograms(kg) + " kg"
-        case .lighter(let kg): "▼ " + kilograms(kg) + " kg"
-        case .fewerReps(let reps): "▼ \(reps) reps"
+        case .heavier(let kg): "↗\u{FE0E} " + kilograms(kg) + " kg"
+        case .lighter(let kg): "↘\u{FE0E} " + kilograms(kg) + " kg"
+        case .fewerReps(let reps): "↘\u{FE0E} \(reps) reps"
         case .skipped: skipped
         }
     }
 
     static func nextLoadMark(_ load: LiveStrengthNextLoad) -> String {
-        (load.rises ? "▲ " : "= ") + kilograms(load.next) + " kg"
+        (load.rises ? "↗\u{FE0E} " : "= ") + kilograms(load.next) + " kg"
     }
 
     static func setsLeftSentence(_ count: Int, last: Double?) -> String {

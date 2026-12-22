@@ -95,21 +95,10 @@ import WorkoutAnalysis
         ])
     }
 
-    @Test func groupRowsNameEasyAndHardParts() throws {
+    @Test func differentBlocksSayHowManyPartsWereOnTarget() throws {
         let review = try #require(SyntheticRun.strongFinish.review)
-        let rows = SessionEffortText.groups(review)
-
-        #expect(rows.map(\.title) == ["14 km leves", "6 km fortes"])
-        #expect(rows.map(\.target) == ["alvo 4:50–5:04", "alvo 4:33–4:39"])
-        #expect(rows.map(\.status) == ["no alvo", "no alvo"])
         #expect(SessionEffortText.headline(review) == "Os dois trechos saíram no alvo.")
-    }
-
-    @Test func groupWithMixedResultsSaysHowManyWereOnTarget() throws {
-        let review = try #require(Self.review([(2_000, 253, 160), (2_000, 262, 160), (1_000, 253, 160)]))
-
-        #expect(SessionEffortText.groups(review).map(\.title) == ["2 × 2 km", "1 km"])
-        #expect(SessionEffortText.groups(review).map(\.status) == ["1 de 2 no alvo", "no alvo"])
+        #expect(SessionEffortText.timeScope(review.kind) == "por trecho")
     }
 
     @Test func captionsNameTheTarget() throws {

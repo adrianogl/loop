@@ -1,5 +1,6 @@
 import Foundation
 import Insights
+import LoopCore
 
 enum TrainerDayScreenText {
     private typealias C = TrainerDayScreenConstants
@@ -11,12 +12,35 @@ enum TrainerDayScreenText {
     static let stepsTitle = "Etapas"
     static let doneMark = "✓"
 
-    static func headline(_ workout: TrainerWorkout) -> String {
-        workout.title + C.period
+    static let changeButton = "Mudar este treino"
+    static let changeHint = "trocar de dia, reorganizar a semana ou ajustar"
+
+    static func headline(_ workout: TrainerWorkout, today: Day) -> String {
+        let suffix = switch workout.day {
+        case today: C.todaySuffix
+        case today.adding(days: 1): C.tomorrowSuffix
+        default: ""
+        }
+        return workout.title + suffix + C.period
     }
 
-    static func difficulty(_ difficulty: TrainerWorkoutDifficulty) -> String {
-        String(format: C.difficultyFormat, TrainerDifficultyText.pillTitle(difficulty.plannedIntensity), difficulty.plannedScore)
+    static func numbers(_ workout: TrainerWorkout, estimate: RunTimeRange?) -> [DSStatItem] {
+        var items = [DSStatItem(value: TrainerText.distance(workout.totalMeters), caption: C.distanceLabel)]
+        if let estimate { items.append(time(estimate)) }
+        if let main = TrainerText.mainNumber(workout) {
+            items.append(main)
+        } else if let pace = TrainerText.paceRange(low: workout.paceLow, high: workout.paceHigh) {
+            items.append(DSStatItem(value: pace.replacingOccurrences(of: TrainerStageConstants.paceUnit, with: ""), caption: C.paceLabel))
+        }
+        return items
+    }
+
+    private static func time(_ estimate: RunTimeRange) -> DSStatItem {
+        let low = Int((estimate.fastest / C.secondsPerMinute).rounded(.down))
+        let high = max(Int((estimate.slowest / C.secondsPerMinute).rounded(.up)), low)
+        guard high < C.minutesLimit else { return DSStatItem(value: RunTimeText.range(estimate), caption: C.timeLabel) }
+        let text = low == high ? "\(low)" : "\(low)\(RunTimeConstants.separator)\(high)"
+        return DSStatItem(value: estimate.approximate ? RunTimeConstants.approximatePrefix + text : text, caption: C.minutesLabel)
     }
 
     static func warning(_ text: String) -> String {

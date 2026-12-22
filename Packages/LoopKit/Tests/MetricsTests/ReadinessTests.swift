@@ -72,17 +72,19 @@ private func input(hrv: Double? = 47, baseline: HRVBaseline? = b, sleep: Double?
     #expect(verdict(forSleep: 70) == .hard)
 }
 
-@Test func bodyBatteryMorningMaxUsesThreeHourWindow() {
+@Test func bodyBatteryMorningMaxLooksFromHalfHourBeforeWakingToThreeHoursAfter() {
     let end = Date(timeIntervalSince1970: 1_800_000_000)
     let values: [(Date, Int)] = [
-        (end.addingTimeInterval(-60), 99),
+        (end.addingTimeInterval(-30 * 60 - 1), 99),
         (end, 40),
         (end.addingTimeInterval(3600), 65),
         (end.addingTimeInterval(3 * 3600), 58),
         (end.addingTimeInterval(3 * 3600 + 1), 95),
     ]
     #expect(bodyBatteryMorningMax(values: values, sleepEnd: end) == 65)
-    #expect(bodyBatteryMorningMax(values: [(end.addingTimeInterval(-1), 80)], sleepEnd: end) == nil)
+    #expect(bodyBatteryMorningMax(values: [(end.addingTimeInterval(-23 * 60), 80)], sleepEnd: end) == 80)
+    #expect(bodyBatteryMorningMax(values: [(end.addingTimeInterval(-30 * 60), 80)], sleepEnd: end) == 80)
+    #expect(bodyBatteryMorningMax(values: [(end.addingTimeInterval(-31 * 60), 80)], sleepEnd: end) == nil)
     #expect(bodyBatteryMorningMax(values: [], sleepEnd: end) == nil)
 }
 

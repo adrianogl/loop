@@ -94,7 +94,7 @@ import WorkoutAnalysis
             Issue.record("aviso não ficou pronto")
             return
         }
-        #expect(content.title == "Corrida · ▼ 6% menos eficiente")
+        #expect(content.title == "Corrida · ↘\u{FE0E} 6% menos eficiente")
         #expect(!content.title.contains("nota"))
     }
 
@@ -109,7 +109,7 @@ import WorkoutAnalysis
     @Test func stravaSummaryUsesTheEfficiencyLine() throws {
         let input = StravaSummaryInput(kind: .easy, kilometers: 8, paceSeconds: 331, isFreeRun: true, efficiency: Self.efficiency)
 
-        #expect(StravaSummaryBuilder.text(input) == "Rodagem | 8,0 km @ 5:31/km · ▼ 5% menos eficiente\nvia https://loop.aglv.dev")
+        #expect(StravaSummaryBuilder.text(input) == "Rodagem | 8,0 km @ 5:31/km · ↘\u{FE0E} 5% menos eficiente\nvia https://loop.aglv.dev")
     }
 
     @Test func stravaPayloadOfFreeRunIsReadyWithoutScore() throws {
@@ -127,8 +127,8 @@ import WorkoutAnalysis
         better.trend = .moreEfficient
         better.ratio = 0.03
 
-        #expect(FreeRunText.trend(Self.efficiency) == "▼ 5% menos eficiente")
-        #expect(FreeRunText.trend(better) == "▲ 3% mais eficiente")
+        #expect(FreeRunText.trend(Self.efficiency) == "↘\u{FE0E} 5% menos eficiente")
+        #expect(FreeRunText.trend(better) == "↗\u{FE0E} 3% mais eficiente")
         #expect(FreeRunText.trend(stable) == "= estável")
         let lanes = FreeRunText.lanes(Self.efficiency)
         #expect(lanes.map(\.title) == ["Eficiência", "FC no mesmo ritmo"])

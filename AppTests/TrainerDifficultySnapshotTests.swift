@@ -46,11 +46,8 @@ import LoopCore
     @Test func rendersTheThreePlaces() throws {
         for scheme in [ColorScheme.dark, .light] {
             let suffix = scheme == .dark ? "escuro" : "claro"
-            try Self.render("dificuldade-planejado-\(suffix)", DSAnswerHeadline(primary: TrainerDayScreenText.headline(Self.long), secondary: TrainerDayScreenText.difficulty(Self.planned)), scheme: scheme)
-            try Self.render("dificuldade-feito-\(suffix)", VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                DSSectionTitle(TrainerDifficultyConstants.sectionTitle)
-                TrainerDifficultyDoneBlock(difficulty: Self.done, weather: RunWeather(temperature: 29, dewPoint: 21)).brandCard()
-            }, scheme: scheme)
+            try Self.render("dificuldade-planejado-\(suffix)", TrainerPlannedLoad(difficulty: Self.planned), scheme: scheme)
+            try Self.render("dificuldade-feito-\(suffix)", TrainerDoneLoad(difficulty: Self.done), scheme: scheme)
             try Self.render("dificuldade-semana-\(suffix)", VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 HStack(spacing: DSSpacing.s2) {
                     ForEach(Self.week.days, id: \.day) { DSIntensityTick(intensity: $0.intensity) }

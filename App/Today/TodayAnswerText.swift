@@ -18,7 +18,7 @@ enum TodayAnswerText {
     static let missingNight = "Sem dados desta noite."
     static let previewFormat = "Prévia: deve dar %@."
     static let verdicts: [ReadinessVerdict: String] = [
-        .hard: "Pronto para forte.",
+        .hard: "Pode treinar forte.",
         .moderate: "Pede treino moderado.",
         .rest: "O corpo pede descanso.",
     ]
@@ -39,7 +39,8 @@ enum TodayAnswerText {
             if input.todayDone {
                 return TodayAnswer(primary: String(format: doneFormat, today.name), secondary: tomorrow(input))
             }
-            return TodayAnswer(primary: todayLine(today), secondary: readiness(input))
+            let line = readiness(input)
+            return TodayAnswer(primary: todayLine(today), secondary: line, tellsReadiness: line != nil)
         }
         return TodayAnswer(primary: restToday, secondary: tomorrow(input))
     }

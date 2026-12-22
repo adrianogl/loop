@@ -90,6 +90,21 @@ enum BlockNaming {
         }
     }
 
+    static func rowTitle(_ block: WorkoutBlock, noun: BlockName? = nil) -> String {
+        let label = tableLabel(block, noun: noun)
+        if block.kind == .recovery {
+            guard case .distance? = block.prescribed?.duration, let detail = label.detail else { return label.title }
+            return label.title + C.rowSeparator + detail
+        }
+        let title = switch block.kind {
+        case .warmup where !block.strides: C.rowWarmup
+        case .cooldown where !block.strides: C.rowCooldown
+        case .active where !block.strides && noun == nil && isNumbered(block): String(format: C.rowOrdinalFormat, block.ordinal)
+        default: label.title
+        }
+        return [title, label.detail].compactMap { $0 }.joined(separator: C.rowSeparator)
+    }
+
     static func durationText(_ duration: StepDuration) -> String? {
         switch duration {
         case .distance(let meters):

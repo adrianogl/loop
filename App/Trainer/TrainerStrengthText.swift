@@ -65,7 +65,6 @@ enum TrainerStrengthText {
     static let mfitReadOnly = "Os dias do MFIT vêm do professor e não são editados aqui."
     static let minutesFormat = "%d min"
     static let exercisesFormat = "%d exercícios"
-    static let upcomingTitle = "Próximos treinos de força"
     static let upcomingEmpty = "Nenhum dia do treinador nos próximos 7 dias."
     static let noPlanNote = "Sem plano do treinador, os dias de corrida forte vêm dos treinos do Garmin (assessoria). Semana de recuperação e prova só entram com plano."
     static let weekTitle = "Força da semana"

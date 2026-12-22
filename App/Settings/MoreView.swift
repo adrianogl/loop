@@ -1,3 +1,4 @@
+import LoopCore
 import Storage
 import SwiftData
 import SwiftUI
@@ -9,8 +10,9 @@ struct MoreView: View {
     @Binding var selection: MoreItem
     @Query private var syncStates: [SyncState]
     @AppStorage(BackgroundConstants.noticeEnabledDefaultsKey) private var noticeEnabled = BackgroundConstants.defaultNoticeEnabled
-    @AppStorage(WorkoutNoticeConstants.enabledKey) private var workoutNoticeEnabled = WorkoutNoticeConstants.defaultEnabled
     @AppStorage(BackgroundConstants.noticeMinimumMinutesDefaultsKey) private var noticeMinimumMinutes = BackgroundConstants.defaultMinimumMinutes
+    @State private var year = ProfileYearModel()
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(AppConstants.appearanceDefaultsKey, store: .standard) private var appearance = AppearanceOption.system.rawValue
 
     private typealias T = MoreText
@@ -45,10 +47,20 @@ struct MoreView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ProfileHeader()
-                ForEach(MoreSection.allCases) { section in
-                    DSLaneGroup(title: section.title) {
-                        ForEach(section.items.filter(isVisible)) { item in
-                            entry(item) { lane(item) }
+                if let totals = year.totals {
+                    ProfileYearSection(year: Day.today().year, totals: totals, sets: year.sets)
+                }
+                DSSectionTitle(MoreSection.connections.title)
+                    .padding(.top, DSLaneConstants.groupTop)
+                    .padding(.bottom, DSSpacing.s2)
+                connections
+                ForEach([MoreSection.settings, .account]) { section in
+                    DSLaneGroup(title: section.title, hidesBottomLine: true) {
+                        ForEach(section.items) { item in
+                            entry(item) {
+                                DSLane(title: item.title, value: status(item), color: BrandColors.dim, style: .text, showsChevron: true)
+                                    .frame(minHeight: DSLaneConstants.minHeight)
+                            }
                         }
                     }
                 }
@@ -59,15 +71,24 @@ struct MoreView: View {
         }
         .background(BrandBackground())
         .task { await model.account.refresh() }
+        .task(id: syncStates.first?.lastSync) {
+            await year.load(container: model.container, today: Day.today())
+            let fetch = model.garminAccount.client.map(ProfileYearModel.fetch)
+            Task { await year.countSets(today: Day.today(), fetch: fetch) }
+        }
         .task { if !trainer.isLoaded { await trainer.load() } }
         .modifier(MoreTitle(regular: sizeClass == .regular))
     }
 
     @ViewBuilder
-    private func entry<Label: View>(_ item: MoreItem, @ViewBuilder label: () -> Label) -> some View {
+    private func entry<Label: View>(_ item: MoreItem, radius: CGFloat = DSRadius.small, @ViewBuilder label: () -> Label) -> some View {
         if sizeClass == .regular {
             Button { selection = item } label: {
-                label().background(item == selection ? BrandColors.iconTile : Color.clear, in: .rect(cornerRadius: DSRadius.small))
+                label().background {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .fill(item == selection ? BrandColors.iconTile : Color.clear)
+                        .padding(.horizontal, -MoreConstants.selectionOutset)
+                }
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(item == selection ? .isSelected : [])
@@ -81,72 +102,51 @@ struct MoreView: View {
         item != .garmin || model.watchKind?.usesGarmin != false
     }
 
-    @ViewBuilder
-    private func lane(_ item: MoreItem) -> some View {
-        if let badge = badge(item) {
-            DSLane(title: item.title, detail: connectionDetail(item), showsChevron: true) {
-                DSStateBadge(tone: badge.tone, text: badge.text)
+    private var connections: some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: DSSpacing.s2, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2)
+        return LazyVGrid(columns: columns, spacing: DSSpacing.s2) {
+            ForEach(MoreSection.connections.items.filter(isVisible)) { item in
+                if let badge = badge(item) {
+                    entry(item, radius: DSRadius.medium) { MoreConnectionTile(title: item.title, badge: badge) }
+                }
             }
-        } else {
-            DSLane(title: item.title, detail: status(item), showsChevron: true)
         }
     }
 
     private func badge(_ item: MoreItem) -> MoreBadge? {
         if item == .claude { return MoreStatus.claudeBadge(hasToken: model.remoteSync.mcpTokenCreatedAt != nil) }
-        return model.moreConnectionState(item).map(MoreStatus.badge)
-    }
-
-    private func connectionDetail(_ item: MoreItem) -> String? {
+        guard let state = model.moreConnectionState(item) else { return nil }
+        let badge = MoreStatus.badge(state)
+        guard state == .connected else { return badge }
         switch item {
-        case .garmin: garminStatus
-        case .strava: model.strava.status.connected && model.strava.status.enabled ? T.stravaSummaryOn : nil
-        default: nil
+        case .garmin: return MoreBadge(tone: badge.tone, text: MoreStatus.syncedAt(syncStates.first?.lastSync))
+        case .strava where model.strava.status.enabled: return MoreBadge(tone: badge.tone, text: T.stravaSummaryOn)
+        default: return badge
         }
-    }
-
-    private var accountDetail: String? {
-        MoreStatus.account(syncTitle: model.remoteSync.isEnabled ? T.synced : nil, devices: model.account.sessions.count, admin: model.account.user?.isAdmin == true)
     }
 
     private func status(_ item: MoreItem) -> String {
         switch item {
-        case .watch: MoreStatus.watch(kind: model.watchKind, onWatch: onWatchTitle)
-        case .garmin: garminStatus
-        case .mfit: model.mfitAccount.isSignedIn ? MFITAccountConstants.statusConnected : MFITAccountConstants.statusDisconnected
-        case .strava: model.strava.status.connected ? (model.strava.status.enabled ? StravaConstants.statusConnectedWithSummary : StravaConstants.statusConnected) : StravaConstants.statusDisconnected
-        case .claude: model.remoteSync.mcpTokenCreatedAt == nil ? T.tokenMissing : T.tokenActive
-        case .account: accountDetail ?? AccountConstants.accountTitle
+        case .watch: MoreStatus.watch(kind: model.watchKind, sentWeek: sentWeek)
         case .notice: noticeStatus
-        case .appearance: AppearanceOption(rawValue: appearance)?.title ?? ""
-        case .week: WeekStartText.option(model.week.start)
-        case .about: MoreStatus.about(version: model.appUpdate.summary.installed, build: AppBuildInfo().build)
+        case .week: MoreStatus.lowercasedFirst(WeekStartText.option(model.week.start))
+        case .appearance: MoreStatus.lowercasedFirst(AppearanceOption(rawValue: appearance)?.title ?? "")
+        case .account: model.account.sessions.isEmpty ? "" : T.devices(model.account.sessions.count)
+        case .about: model.appUpdate.summary.installed
+        case .garmin, .strava, .mfit, .claude: ""
         }
     }
 
-    private var onWatchTitle: String? {
+    private var sentWeek: String? {
         guard trainer.plan != nil else { return nil }
         let start = trainer.sendWeekStart
-        return WeeklyPublishText.onWatchTitle(index: trainer.weekIndex(of: start), first: start)
+        return WeeklyPublishText.weekTitle(index: trainer.weekIndex(of: start), first: start)
     }
 
     private var noticeStatus: String {
+        guard noticeEnabled else { return T.morningNoticeOff }
         let morning = Calendar.current.date(byAdding: .minute, value: noticeMinimumMinutes, to: Calendar.current.startOfDay(for: .now)) ?? .now
-        return [
-            noticeEnabled ? String(format: T.morningNoticeFormat, morning.formatted(date: .omitted, time: .shortened)) : T.morningNoticeOff,
-            workoutNoticeEnabled ? T.workoutNoticeOn : T.workoutNoticeOff,
-        ].joined(separator: T.separator)
-    }
-
-    private var garminStatus: String {
-        guard let date = syncStates.first?.lastSync else {
-            return model.garminConnected ? GarminAccountConstants.statusConnected : GarminAccountConstants.statusDisconnected
-        }
-        let locale = WorkoutConstants.locale
-        let time = date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(locale))
-        guard !Calendar.current.isDateInToday(date) else { return String(format: GarminAccountConstants.syncedTodayFormat, time) }
-        let day = date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(locale))
-        return String(format: GarminAccountConstants.syncedFormat, "\(day), \(time)")
+        return String(format: T.morningNoticeFormat, morning.formatted(date: .omitted, time: .shortened))
     }
 
     static func initialItem(defaults: UserDefaults = .standard) -> MoreItem {

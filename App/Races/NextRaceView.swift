@@ -8,6 +8,8 @@ struct NextRaceView: View {
     @State private var model: NextRaceModel?
     @State private var showsEditor = false
     @State private var showsChat = false
+    @State private var section: RaceSection?
+    @State private var size = CGSize.zero
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -18,17 +20,8 @@ struct NextRaceView: View {
                 }
                 if let model, model.isLoaded, let info = model.info {
                     header(model, info: info)
-                    VStack(alignment: .leading, spacing: 0) {
-                        RaceChecklistCard(items: model.checklist)
-                        RaceBlockCard(block: model.block, today: model.today, reading: model.blockReading, longest: model.weeklyLongest)
-                            .id(RacesConstants.blockAnchor)
-                        if let taper = model.taper {
-                            RaceTaperCard(plan: taper)
-                        }
-                        RaceDayCard(model: model, info: info, client: app.garminAccount.client)
-                        AskIntelligenceLink(title: WorkoutChatConstants.askRace) { showsChat = true }
-                            .padding(.top, DSSpacing.s3)
-                    }
+                    sections(model, info: info)
+                        .padding(.top, DSSpacing.s2)
                     Color.clear.frame(height: 1).id(RacesConstants.endAnchor)
                 } else if model?.isLoaded == true {
                     Text(RacesConstants.emptyList).foregroundStyle(BrandColors.dim)
@@ -47,6 +40,7 @@ struct NextRaceView: View {
             }
         }
         }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { if $0.width != size.width { size = $0 } }
         .background(BrandBackground())
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -67,11 +61,7 @@ struct NextRaceView: View {
 
     private static func debugScrollAnchor(defaults: UserDefaults = .standard) -> String? {
         #if DEBUG
-        switch defaults.string(forKey: AppConstants.raceScrollDefaultsKey) {
-        case "bloco": return RacesConstants.blockAnchor
-        case .some: return RacesConstants.endAnchor
-        case .none: return nil
-        }
+        defaults.string(forKey: AppConstants.raceScrollDefaultsKey) == nil ? nil : RacesConstants.endAnchor
         #else
         return nil
         #endif
@@ -96,26 +86,65 @@ struct NextRaceView: View {
         )
     }
 
-    private func header(_ model: NextRaceModel, info: RaceInfo) -> some View {
-        let target = RaceTargetBuilder.target(info, prediction: model.outlook.today, today: model.today)
-        let sentence = RacesText.nextHeadline(target: target, summary: model.goalSummary, hasGoal: info.goalSeconds != nil)
-        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            Text(RacesText.nextCaption(info, dateText: target.dateText))
-                .font(.caption).foregroundStyle(BrandColors.dim)
-            Text(info.name)
-                .font(.headline).foregroundStyle(BrandColors.text)
-            Text(target.predictionSeconds.map(WorkoutFormat.clock) ?? RacesConstants.noValue)
-                .font(BrandFonts.number(RacesConstants.heroNumberSize))
-                .foregroundStyle(BrandColors.text)
-                .lineLimit(1)
-                .minimumScaleFactor(RacesConstants.numberScale)
-            Text(RacesText.goalLine(goal: target.goalSeconds, days: target.days))
-                .font(BrandFonts.number(RacesConstants.targetGoalSize))
-                .foregroundStyle(BrandColors.dim)
-            DSAnswerHeadline(primary: sentence.primary, secondary: sentence.secondary, level: .subpage)
-            if let weather = model.weather {
-                RaceWeatherLine(reading: weather)
+    @ViewBuilder
+    private func sections(_ model: NextRaceModel, info: RaceInfo) -> some View {
+        if showsBothSections {
+            DSTwoColumns {
+                Text(RacesConstants.preparationTitle).font(.title3.bold()).foregroundStyle(BrandColors.text).accessibilityAddTraits(.isHeader)
+                preparation(model)
+            } trailing: {
+                Text(RacesConstants.raceDayTitle).font(.title3.bold()).foregroundStyle(BrandColors.text).accessibilityAddTraits(.isHeader)
+                raceDay(model, info: info)
+            }
+        } else {
+            let selected = section ?? RaceSection.initial(raceDay: info.day, today: model.today)
+            VStack(alignment: .leading, spacing: DSLaneConstants.groupTop) {
+                DSSegmentBar(options: RacesConstants.sectionOptions, selection: Binding { selected } set: { section = $0 })
+                switch selected {
+                case .preparation: preparation(model)
+                case .raceDay: raceDay(model, info: info)
+                }
             }
         }
+    }
+
+    private var showsBothSections: Bool {
+        size.width - BrandConstants.screenPadding * 2 >= DSTwoColumnsConstants.minimumWidth && size.width > size.height
+    }
+
+    private func preparation(_ model: NextRaceModel) -> some View {
+        RacePreparationCard(model: model) { showsChat = true }
+    }
+
+    private func raceDay(_ model: NextRaceModel, info: RaceInfo) -> some View {
+        RaceDayCard(model: model, info: info, client: app.garminAccount.client)
+    }
+
+    private func header(_ model: NextRaceModel, info: RaceInfo) -> some View {
+        let target = RaceTargetBuilder.target(info, prediction: model.outlook.today, today: model.today)
+        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text(RacesText.nextCaption(info, dateText: target.dateText))
+                .font(.footnote).foregroundStyle(BrandColors.dim)
+            DSAnswerHeadline(primary: info.name, secondary: RacesText.countdownText(days: target.days) + ".")
+                .padding(.bottom, DSSpacing.s2)
+            if target.goalSeconds == nil {
+                Button { showsEditor = true } label: { goalBlock(target, weather: model.weather) }
+                    .buttonStyle(.cardLink)
+            } else {
+                goalBlock(target, weather: model.weather)
+            }
+        }
+    }
+
+    private func goalBlock(_ target: RaceTargetData, weather: RaceWeatherReading?) -> some View {
+        DSGoalBlock(
+            title: RacesText.goalTitle(target.goalSeconds),
+            gap: target.goalSeconds == nil ? RacesConstants.setGoal + RacesConstants.linkMark : target.remainingText,
+            today: target.predictionSeconds,
+            target: target.goalSeconds,
+            leading: RacesText.todayAssessment(prediction: target.predictionSeconds, goal: target.goalSeconds),
+            trailing: weather.map(RaceWeatherText.header)
+        )
+        .contentShape(Rectangle())
     }
 }

@@ -14,7 +14,6 @@ enum TrainerAdjustText {
     static let requestChange = "Pedir mudança"
     static let weekButton = "Ajustar plano"
     static let weekHint = "Trocar dia, adiar longão, semana leve, dor, pouco tempo ou perguntar"
-    static let dayButton = "Ajustar este dia"
     static let proposal = "Proposta"
     static let before = "Antes"
     static let after = "Depois"
@@ -122,19 +121,6 @@ enum TrainerAdjustText {
         "até \(TrainerText.dayMonth(day))"
     }
 
-    static func postponeQuestion(_ postpone: TrainerLongPostpone, today: Day) -> String {
-        postpone.from < today ? "Não deu para correr?" : "Não dá \(preposition(postpone.from)) \(weekdayName(postpone.from))?"
-    }
-
-    static func postponeButton(_ postpone: TrainerLongPostpone) -> String {
-        "Fazer \(preposition(postpone.to)) \(weekdayName(postpone.to))"
-    }
-
-    static func postponeOnlyThisWeek(longDay: Int) -> String {
-        let index = longDay - 1
-        return "Só nesta semana. O longão continua \(preposition(index: index)) \(TrainerConstants.weekdayFull[index]) nas próximas."
-    }
-
     static func postponeSummary(_ postpone: TrainerLongPostpone, freesDay: Bool, keepsStrength: Bool) -> String {
         let from = weekdayName(postpone.from)
         let to = weekdayName(postpone.to)
@@ -154,16 +140,10 @@ enum TrainerAdjustText {
         return "\(week) sai depois do longão de \(to) ou às 20h de \(to)."
     }
 
-    static let moveButton = "Fazer em outro dia"
-    static let moveFootnote = "Vai para um dia de folga até domingo. O treino continua igual."
     static let moveTargetsNote = "Só dias de folga ou rodagem opcional, de hoje até domingo."
     static let noMoveTarget = "Nenhum dia livre até domingo. Para trocar com um dia que tem treino, use Trocar dia."
     static let noMove = "Esse treino não pode ser adiado: já foi feito, já foi adiado, é longão ou prova, ou a semana já fechou."
     static let undoMove = "Desfazer"
-
-    static func moveQuestion(_ day: Day, today: Day) -> String {
-        day < today ? "Não deu para correr?" : "Não vai dar \(preposition(day)) \(weekdayName(day))?"
-    }
 
     static func moveTargetsLabel(_ workout: TrainerWorkout) -> String {
         "\(workout.title) de \(weekdayName(workout.day)) vai para"

@@ -17,50 +17,59 @@ import Testing
         #expect(analysis.pauseKilometers.isEmpty)
     }
 
-    @Test func kpisCompareWithTheEightSimilarRuns() throws {
+    @Test func similarRunsCarryPaceHeartRateAndDistance() throws {
         let analysis = try #require(detailedScenario().analysis())
-        let kpis = analysis.kpis
 
-        #expect(analysis.similar.count == 8)
         #expect(analysis.similar.map(\.activityId) == [1, 2, 3, 4, 5, 6, 7, 8])
-        let completion = try #require(kpis.completionPercent)
-        let completionAverage = try #require(kpis.completionAverage)
-        let fadeAverage = try #require(kpis.fadeKmAverage)
-        let drift = try #require(kpis.driftPercent)
-        let driftAverage = try #require(kpis.driftAverage)
-        #expect(abs(completion - 63.3) < 0.01)
-        #expect(completionAverage == 93.1)
-        #expect(kpis.fadeKm == 10)
-        #expect(fadeAverage == 9.8)
-        #expect(drift == 7.5)
-        #expect(abs(driftAverage) < 4)
+        #expect(analysis.similar.allSatisfy { !$0.isOutlier })
+        #expect(analysis.similar[0].pace == 300)
+        #expect(analysis.similar[0].heartRate == 161)
+        #expect(analysis.similar[1].kilometers == 15)
+        #expect(analysis.kpis.driftPercent == 7.5)
     }
 
-    @Test func similarRunsKeepCompletionAndPauses() throws {
+    @Test func findingsFollowTheOrderOfTheScreen() throws {
         let analysis = try #require(detailedScenario().analysis())
 
-        #expect(analysis.current.percentOfDistance.map { abs($0 - 63.3) < 0.01 } == true)
-        #expect(!analysis.current.isComplete)
-        #expect(analysis.similar[0].isClean)
-        #expect(analysis.similar[1].percentOfDistance == 75)
-        #expect(!analysis.similar[1].isComplete)
-        #expect(analysis.similar[1].fadeKm == 9)
-        #expect(analysis.similar.filter(\.isClean).count == 6)
-    }
-
-    @Test func findingsFollowPriorityAndCapAtFiveKeepingOneGoodOne() throws {
-        let analysis = try #require(detailedScenario().analysis())
-
-        #expect(analysis.findings.map(\.kind) == [.completion, .fadeKm, .hrDrift, .startPace, .readiness])
+        #expect(analysis.findings.map(\.kind) == [.completion, .fadeKm, .hrDrift, .readiness, .weekLoad, .startPace])
         let start = try #require(analysis.finding(.startPace))
-        #expect(start.tone == .fix)
+        #expect(start.tone == .info)
+        #expect(start.title == "O começo rápido não pesou desta vez")
         #expect(start.value("fastFaded") == 3)
         #expect(start.value("fastTotal") == 5)
         #expect(start.value("slowFaded") == 0)
         #expect(start.value("slowTotal") == 3)
-        #expect(abs((start.value("startPace") ?? 0) - 271) < 0.001)
-        #expect(start.text.contains("4:31/km"))
-        #expect(start.text.contains("4:35/km"))
+        #expect(start.text == "Você fez os 5 primeiros km a 4:31. Dos 5 longões que começaram mais rápido que 4:35, 3 caíram antes do km 10. Dos 3 mais lentos, nenhum.")
+        #expect(start.bars.isEmpty)
+    }
+
+    @Test func fadeFindingComparesBeforeAndAfter() throws {
+        let fade = try #require(detailedScenario().analysis()?.finding(.fadeKm))
+
+        #expect(fade.title == "O pace caiu a partir do km 10")
+        #expect(fade.bars.map(\.label) == ["km 1–9", "km 10–12"])
+        #expect(fade.bars.map(\.value) == ["4:31", "4:51"])
+        #expect(fade.bars.map(\.isCurrent) == [false, true])
+        #expect(fade.text == "12 s/km mais lento que antes. Nos parecidos, a queda costuma vir no km 9.")
+    }
+
+    @Test func steadyRunSaysItHeldUntilTheEnd() throws {
+        let analysis = try #require(detailedScenario(todayFade: false, todayReadiness: 80).analysis())
+        let rhythm = try #require(analysis.finding(.fadeKm))
+
+        #expect(rhythm.tone == .good)
+        #expect(rhythm.title == "Não perdeu ritmo no fim")
+        #expect(rhythm.bars.map(\.label) == ["km 1–4", "km 5–9"])
+        #expect(rhythm.text.contains("Nos outros longões, 4 de 8 caíram antes do fim."))
+    }
+
+    @Test func weekTitleFollowsTheDifference() throws {
+        let heavy = try #require(detailedScenario(todayReadiness: nil).analysis()?.finding(.weekLoad))
+
+        #expect(heavy.title == "Semana pesada antes deste treino")
+        #expect(heavy.text == "62% acima da média, com tiros nesses dias.")
+        #expect(heavy.bars.map(\.value) == ["34,0 km", "21,0 km"])
+        #expect(heavy.bars.map(\.share) == [1, 21.0 / 34])
     }
 
     @Test func readinessFindingSeparatesLowFromHighDays() throws {
@@ -73,6 +82,10 @@ import Testing
         #expect(readiness.value("highCount") == 6)
         #expect(readiness.value("highMean") == 100)
         #expect(readiness.value("readiness") == 58)
+        #expect(readiness.title == "Prontidão baixa encurta o treino")
+        #expect(readiness.bars.map(\.label) == ["abaixo de 60", "60 ou mais"])
+        #expect(readiness.bars.map(\.isCurrent) == [true, false])
+        #expect(readiness.text == "Distância completada nos parecidos. Sua prontidão era 58. Só 2 treinos abaixo de 60.")
     }
 
     @Test func weekLoadComparesSevenDaysWithTheFourWeeksBefore() throws {
@@ -95,7 +108,18 @@ import Testing
         #expect(planned.tone == .fix)
         #expect(planned.value("plannedKm") == 20)
         #expect(planned.title == "Fez 63% da distância planejada")
+        #expect(planned.bars.map(\.value) == ["12,7 km", "20,0 km"])
         #expect(free.finding(.completion) == nil)
+        #expect(try #require(detailedScenario(plan: 12).analysis()).finding(.completion) == nil)
+    }
+
+    @Test func planDistanceReplacesTheOneRecordedByTheWatch() throws {
+        let record = detailedScenario().record
+        let analysis = try #require(detailedAnalysis(record: record, history: [], daily: [], plannedMeters: 13_000))
+
+        #expect(analysis.plannedMeters == 13_000)
+        #expect(analysis.comparison?.metrics.first { $0.kind == .distance }?.planned == 13)
+        #expect(analysis.finding(.completion) == nil)
     }
 
     @Test func recommendationsFollowTheSiteRules() throws {
@@ -104,7 +128,7 @@ import Testing
         #expect(analysis.recommendations.map(\.kind) == [.fuel, .swapDay, .easeWeek])
         #expect(analysis.recommendations[0].title == "Gel no km 9")
         #expect(analysis.recommendations[0].number == 9)
-        #expect(analysis.recommendations[0].reason == "O pace de hoje caiu a partir do km 10. Nos treinos parecidos, a queda costuma vir no km 9.")
+        #expect(analysis.recommendations[0].reason == "O pace caiu a partir do km 10. Nos treinos parecidos, a queda costuma vir no km 9.")
         #expect(analysis.recommendations[1].title == "Treino forte em dia de prontidão 60 ou mais")
         #expect(analysis.recommendations[1].number == 72.5)
         #expect(analysis.recommendations[2].title == "Aliviar a semana antes do treino")
@@ -142,7 +166,7 @@ import Testing
 
         #expect(analysis.fadeKm == nil)
         #expect(analysis.recommendations.map(\.kind) == [.easeWeek])
-        #expect(analysis.finding(.fadeKm) == nil)
+        #expect(analysis.finding(.fadeKm)?.tone == .good)
     }
 
     @Test func easyRunsGetHeartRateAtPaceAndDrift() throws {

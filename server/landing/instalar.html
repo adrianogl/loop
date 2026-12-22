@@ -501,28 +501,42 @@ html:not(.js) .route-grid { grid-template-columns: minmax(0, 1fr); }
 .ap-ready-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ap-ready-t b { font-size: 17px; font-weight: 600; }
 .ap-ready-t span { font-size: 15px; color: #8A949F; line-height: 1.3; }
-.ap-rows { display: flex; flex-direction: column; }
-.ap-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; border-top: 1px solid rgba(255,255,255,.10); font-size: 15px; }
-.ap-row:last-child { border-bottom: 1px solid rgba(255,255,255,.10); }
-.ap-row > em { font-style: normal; color: #8A949F; }
-.ap-up { display: inline-flex; align-items: baseline; gap: 4px; color: #C8F05A; font-size: 20px; }
-.ap-up::before { content: ""; width: 0; height: 0; border: 4.5px solid transparent; border-bottom: 7px solid currentColor; border-top: 0; transform: translateY(-3px); }
+.ap-sec-r { display: flex; justify-content: space-between; align-items: center; }
+.ap-sec-r small { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 400; color: #8A949F; }
+.ap-fac { display: grid; grid-template-columns: repeat(4, auto); margin-top: 14px; border-top: 1px solid rgba(255,255,255,.10); border-bottom: 1px solid rgba(255,255,255,.10); }
+.ap-fac span { padding: 9px 0 9px 10px; border-left: 1px solid rgba(255,255,255,.10); font-size: 12px; color: #8A949F; white-space: nowrap; }
+.ap-fac span:first-child { padding-left: 0; border-left: 0; }
+.ap-fac b { display: block; font-size: 20px; color: #C8F05A; }
+.ap-rec { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; font-size: 13px; color: #8A949F; }
+.ap-prof { display: flex; align-items: flex-end; gap: 2px; height: 44px; }
+.ap-prof i { min-width: 3px; border-radius: 3px; }
+.ap-ln { display: flex; justify-content: space-between; gap: 8px; padding-top: 9px; font-size: 13px; white-space: nowrap; }
+.ap-ln + .ap-ln { border-top: 1px solid rgba(255,255,255,.10); }
+.ap-ln b { font-weight: 600; }
+.ap-ln span { color: #8A949F; }
+.ap-wk-num { font-size: 15px; font-weight: 600; color: #8A949F; }
+.ap-wk-num b { font-size: 30px; line-height: 1.1; color: #E8ECEF; }
+.ap-dbar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; margin-top: 10px; }
+.ap-dbar span { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: #8A949F; }
+.ap-dbar i { width: 100%; border: 1px dashed rgba(255,255,255,.35); border-radius: 4px; }
+.ap-dbar .on, .ap-dbar .on b { color: #E8ECEF; font-weight: 700; }
+.ap-dbar .on i { border: 1.5px solid #C8F05A; }
+.ap-dbar .off i { border: 0; background: rgba(255,255,255,.12); }
+.ap-dbar b { font-weight: 400; }
+.ap-lr { display: flex; align-items: center; gap: 14px; }
+.ap-lr > b { font-size: 34px; color: #C8F05A; }
+.ap-lr > span { font-size: 13px; line-height: 1.3; color: #8A949F; }
+.ap-lr span b { display: block; font-size: 15px; font-weight: 600; color: #E8ECEF; }
+.ap-meta div, .ap-meta small { display: flex; justify-content: space-between; font-size: 14px; }
+.ap-meta em { font-style: normal; font-weight: 600; color: #C8F05A; }
+.ap-meta small { font-size: 12px; color: #8A949F; }
+.ap-meta i { display: block; height: 6px; margin: 6px 0; border-radius: 3px; background: rgba(255,255,255,.12); }
+.ap-meta u { display: block; height: 100%; border-radius: 3px; background: #C8F05A; }
 .ap-link { color: #C8F05A; font-weight: 600; }
 .ap-chev { width: 9px; height: 14px; flex: none; fill: none; stroke: #8A949F; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ap-sec { font-size: 19px; font-weight: 600; color: #E8ECEF; }
 .ap-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 26px; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.12); min-width: 0; }
 .ap-card-k { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #8A949F; }
-.ap-card-t { font-size: 21px; font-weight: 600; }
-.ap-cap { font-size: 13px; color: #8A949F; }
-.ap-chips { display: flex; gap: 6px; }
-.ap-chips span { padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 12px; color: #B4BCC4; }
-.ap-steps { display: flex; flex-direction: column; gap: 9px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.06); }
-.ap-step { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.ap-step i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
-.ap-step span { flex: 1; min-width: 0; white-space: nowrap; }
-.ap-step em { font-style: normal; color: #8A949F; white-space: nowrap; }
-.ap-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.10); font-size: 15px; }
-.ap-foot b { font-size: 17px; }
 .ap-phone { position: absolute; inset: 0; padding: 58px 20px 0; display: flex; flex-direction: column; }
 .ap-phone-top { display: flex; justify-content: space-between; align-items: center; height: 56px; }
 .ap-phone-top .ap-logo { font-size: 31px; }
@@ -532,7 +546,6 @@ html:not(.js) .route-grid { grid-template-columns: minmax(0, 1fr); }
 .ap-phone .ap-ready { margin-top: 18px; gap: 16px; }
 .ap-phone .ap-ring { width: 150px; height: 97px; }
 .ap-phone .ap-ring b { font-size: 40px; }
-.ap-phone .ap-rows { margin-top: 16px; }
 .ap-phone .ap-sec { margin: 20px 0 10px; }
 .ap-tabs { position: absolute; left: 14px; right: 14px; bottom: 22px; z-index: 2; height: 66px; padding: 4px; border-radius: 33px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; background: rgba(50,54,58,.78); border: 1px solid rgba(255,255,255,.13); box-shadow: 0 12px 30px rgba(0,0,0,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .ap-tabs span { height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 29px; color: #E8ECEF; font-size: 10.5px; font-weight: 600; }
@@ -550,10 +563,6 @@ html:not(.js) .route-grid { grid-template-columns: minmax(0, 1fr); }
 .ap-nav span { display: flex; align-items: center; gap: 14px; height: 46px; padding: 0 12px; border-radius: 14px; font-size: 17px; }
 .ap-nav span.on { background: rgba(0,0,0,.22); }
 .ap-nav .ap-ico { width: 21px; height: 21px; color: #C8F05A; }
-.ap-week-mini { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 16px; background: rgba(0,0,0,.20); }
-.ap-week-mini b { font-size: 15px; font-weight: 600; }
-.ap-week-mini small { font-size: 12px; color: #8A949F; }
-.ap-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.12); margin: 4px 0 2px; }
 .ap-acct { margin-top: auto; display: flex; align-items: center; gap: 12px; padding: 12px 6px 0; border-top: 1px solid rgba(255,255,255,.08); }
 .ap-acct .ap-avatar { width: 30px; height: 30px; }
 .ap-acct > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; font-size: 15px; font-weight: 600; }
@@ -568,31 +577,8 @@ html:not(.js) .route-grid { grid-template-columns: minmax(0, 1fr); }
 .ap-main > .ap-h1 { font-size: 28px; margin: 22px 0 18px; white-space: nowrap; }
 .ap-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; align-items: start; }
 .ap-col { display: flex; flex-direction: column; min-width: 0; }
-.ap-col .ap-rows { margin-top: 14px; }
 .ap-col .ap-sec { margin: 22px 0 10px; font-size: 17px; }
 .ap-col .ap-sec:first-child { margin-top: 0; }
-.ap-wk-sum { display: flex; justify-content: space-between; align-items: flex-end; margin: 6px 0 12px; }
-.ap-wk-sum b { font-size: 52px; line-height: .9; }
-.ap-wk-sum span { text-align: right; font-size: 15px; color: #8A949F; line-height: 1.3; }
-.ap-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.ap-days span { display: flex; flex-direction: column; align-items: center; height: 118px; padding: 8px 0 7px; border-radius: 10px; background: rgba(255,255,255,.07); font-size: 11px; color: #8A949F; }
-.ap-days span.off { background: rgba(255,255,255,.035); }
-.ap-days i { width: 24px; margin-top: auto; border-radius: 4px; background: #5C9DF0; }
-.ap-days b { margin-top: 6px; font-size: 13px; color: #E8ECEF; }
-.ap-days span.off b { margin-top: auto; color: #8A949F; }
-.ap-more { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 42px; margin-top: 10px; border-top: 1px solid rgba(255,255,255,.10); border-bottom: 1px solid rgba(255,255,255,.10); font-size: 15px; }
-.ap-more small { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: #8A949F; }
-.ap-last { flex-direction: row; align-items: center; gap: 12px; padding: 14px; border-radius: 22px; }
-.ap-last > em { font-style: normal; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 12px; color: #B4BCC4; }
-.ap-last > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: #8A949F; line-height: 1.3; }
-.ap-last > span b { font-size: 15px; font-weight: 600; color: #E8ECEF; }
-.ap-goal-k { display: flex; justify-content: space-between; font-size: 15px; }
-.ap-goal-k em { font-style: normal; font-size: 13px; color: #8A949F; }
-.ap-goal { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 8px; }
-.ap-goal b { font-size: 46px; line-height: 1; }
-.ap-goal span { font-size: 26px; color: #C9CDD1; }
-.ap-goal-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.12); }
-.ap-goal-bar i { display: block; height: 100%; width: 88%; border-radius: 3px; background: #E8ECEF; }
 .app-pad.ew-pad .ap-side { width: 248px; top: 32px; padding: 14px 12px 12px; }
 .app-pad.ew-pad .ap-nav span { height: 42px; font-size: 16px; }
 .app-pad.ew-pad .ap-main { left: 276px; right: 58px; top: 34px; }
@@ -635,8 +621,6 @@ html:not(.js) .route-grid { grid-template-columns: minmax(0, 1fr); }
 .ap-adjust { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; margin-top: 12px; border-radius: 14px; background: #C8F05A; color: #0b0d0a; font-size: 16px; font-weight: 600; }
 .ap-adjust .ap-ico { width: 18px; height: 18px; }
 .ap-adjust + .ap-cap { margin-top: 8px; text-align: center; font-size: 12px; }
-.ap-plan .ap-more { margin-top: 14px; }
-.ap-plan .ap-more small { font-size: 15px; color: #E8ECEF; }
 </style>
 </head>
 <body>
@@ -685,7 +669,7 @@ html:not(.js) .route-grid { grid-template-columns: minmax(0, 1fr); }
         </div>
       </div>
       <div class="hero-phone" aria-hidden="true">
-        <div class="iphone"><i class="btn-l b1"></i><i class="btn-l b2"></i><i class="btn-l b3"></i><i class="btn-r b4"></i><i class="btn-r b5"></i><div class="dev-screen"><div class="fit" style="width:393px;height:852px;transform:scale(0.54962)"><div class="app app-phone"><div class="app-status"><span>9:41</span><span class="app-sicons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.8"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" opacity=".45"/></svg></span></div><div class="ap-phone"><div class="ap-phone-top"><span class="ap-logo">l<svg viewBox="12 23 76 54"><rect x="17" y="28" width="66" height="44" rx="22" stroke-width="10"/><rect x="28.5" y="39.5" width="43" height="21" rx="10.5" stroke-opacity=".35" stroke-width="2.5"/></svg>op</span><span class="ap-glass"><svg class="ap-ico" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span></div><div class="ap-date">segunda-feira, 21 de dezembro</div><div class="ap-h1">Rodagem hoje, 11 km.<br><span>Pronto para forte.</span></div><div class="ap-ready"><span class="ap-ring"><svg viewBox="0 0 170 110"><path d="M100 103.5H55A48.5 48.5 0 0 1 55 6.5H115A48.5 48.5 0 0 1 115 103.5Z" fill="none" stroke="#C8F05A" stroke-opacity=".14" stroke-width="13"/><path d="M100 103.5H55A48.5 48.5 0 0 1 55 6.5H115A48.5 48.5 0 0 1 115 103.5Z" pathLength="100" fill="none" stroke="#C8F05A" stroke-width="13" stroke-linecap="round" stroke-dasharray="78 100"/><rect x="27" y="27" width="116" height="56" rx="28" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.10)" stroke-width="1.5"/></svg><b class="app-num">78</b></span><span class="ap-ready-t"><b>Pode treinar forte</b><span>HRV acima do seu normal, sono na média.</span></span></div><div class="ap-rows"><div class="ap-row"><span>HRV da noite</span><b class="ap-up app-num">6,2</b></div><div class="ap-row"><span>Sono</span><b class="ap-up app-num">0,8</b></div><div class="ap-row"><span>Carga da semana</span><b class="ap-up app-num">1,2</b></div><div class="ap-row"><span>Body Battery ao acordar</span><em>74</em></div><div class="ap-row"><span class="ap-link">Ver prontidão</span><svg class="ap-chev" viewBox="0 0 9 14"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg></div></div><div class="ap-sec">Hoje</div><div class="ap-card"><div class="ap-card-k"><span>Treino de hoje · seu treinador</span><svg class="ap-chev" viewBox="0 0 9 14"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg></div><div class="ap-card-t">Rodagem · 11 km · 57 min–1h00</div><div class="ap-cap">4:50–5:04/km</div><div class="ap-chips"><span>+ Superiores</span></div><div class="ap-steps"><div class="ap-step"><i style="background:#4CCFB0"></i><span>10,4 km · 4:50–5:04</span><em>50–53 min</em></div><div class="ap-step"><i style="background:#F05C72"></i><span>6× 100 m · 3:40–3:46</span><em>22–23 s cada</em></div><div class="ap-step"><i style="background:#5C9DF0"></i><span>Descanso parado · 1:00</span></div></div><div class="ap-foot"><span>Prontidão</span><b class="app-num">78</b></div></div></div><nav class="ap-tabs"><span class="on"><svg class="ap-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#C8F05A" stroke="none"/><path d="M12 12L8 8" stroke="#0b0d0a" stroke-width="2.2"/><circle cx="12" cy="12" r="1.6" fill="#0b0d0a" stroke="none"/></svg>Hoje</span><span><svg class="ap-ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><g fill="currentColor" stroke="none"><circle cx="8" cy="13" r=".9"/><circle cx="12" cy="13" r=".9"/><circle cx="16" cy="13" r=".9"/><circle cx="8" cy="16.5" r=".9"/><circle cx="12" cy="16.5" r=".9"/><circle cx="16" cy="16.5" r=".9"/></g></svg>Plano</span><span><svg class="ap-ico" viewBox="0 0 24 24"><path d="M3.5 4v16h17"/><path d="M6.5 15.5l4-4.5 3 3 5.5-6.5"/><path d="M15.5 7.5h3.5V11"/></svg>Evolução</span><span><svg class="ap-ico" viewBox="0 0 24 24"><path d="M8 3l2.6 6M16 3l-2.6 6"/><circle cx="12" cy="14.5" r="5.5"/><path d="M12 12l.9 1.8 2 .3-1.45 1.4.35 2L12 16.6l-1.8.9.35-2-1.45-1.4 2-.3z" fill="currentColor" stroke-width="1"/></svg>Provas</span><span><i class="ap-avatar">?</i>Você</span></nav></div><i class="island"></i><i class="home-ind"></i></div></div></div>
+        <div class="iphone"><i class="btn-l b1"></i><i class="btn-l b2"></i><i class="btn-l b3"></i><i class="btn-r b4"></i><i class="btn-r b5"></i><div class="dev-screen"><div class="fit" style="width:393px;height:852px;transform:scale(0.54962)"><div class="app app-phone"><div class="app-status"><span>9:41</span><span class="app-sicons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.8"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" opacity=".45"/></svg></span></div><div class="ap-phone"><div class="ap-phone-top"><span class="ap-logo">l<svg viewBox="12 23 76 54"><rect x="17" y="28" width="66" height="44" rx="22" stroke-width="10"/><rect x="28.5" y="39.5" width="43" height="21" rx="10.5" stroke-opacity=".35" stroke-width="2.5"/></svg>op</span><span class="ap-glass"><svg class="ap-ico" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span></div><div class="ap-date">segunda-feira, 21 de dezembro</div><div class="ap-h1">Rodagem hoje, 11 km.<br><span>Pode treinar forte.</span></div><div class="ap-ready"><span class="ap-ring"><svg viewBox="0 0 170 110"><path d="M100 103.5H55A48.5 48.5 0 0 1 55 6.5H115A48.5 48.5 0 0 1 115 103.5Z" fill="none" stroke="#C8F05A" stroke-opacity=".14" stroke-width="13"/><path d="M100 103.5H55A48.5 48.5 0 0 1 55 6.5H115A48.5 48.5 0 0 1 115 103.5Z" pathLength="100" fill="none" stroke="#C8F05A" stroke-width="13" stroke-linecap="round" stroke-dasharray="78 100"/><rect x="27" y="27" width="116" height="56" rx="28" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.10)" stroke-width="1.5"/></svg><b class="app-num">78</b></span><span class="ap-ready-t"><span>HRV acima do seu normal, sono na média.</span></span></div><div class="ap-fac"><span>HRV<b class="app-num">↗︎ 6,2</b></span><span>Sono<b class="app-num">↗︎ 0,8</b></span><span>Carga<b class="app-num">↗︎ 1,2</b></span><span>Body Battery<b class="app-num">↗︎ 0,9</b></span></div><div class="ap-rec"><span>Recuperado do longão hoje 9h40</span><svg class="ap-chev" viewBox="0 0 9 14"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg></div><div class="ap-sec ap-sec-r">Treino de hoje<small>11 km · 57 min–1h00<svg class="ap-chev" viewBox="0 0 9 14"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg></small></div><div class="ap-card"><div class="ap-prof"><i style="flex:104;height:22px;background:#4CCFB0"></i><i style="flex:3;height:42px;background:#F05C72"></i><i style="flex:2;height:10px;background:#5C9DF0"></i><i style="flex:3;height:42px;background:#F05C72"></i><i style="flex:2;height:10px;background:#5C9DF0"></i><i style="flex:3;height:42px;background:#F05C72"></i><i style="flex:2;height:10px;background:#5C9DF0"></i><i style="flex:3;height:42px;background:#F05C72"></i><i style="flex:2;height:10px;background:#5C9DF0"></i><i style="flex:3;height:42px;background:#F05C72"></i><i style="flex:2;height:10px;background:#5C9DF0"></i><i style="flex:3;height:42px;background:#F05C72"></i><i style="flex:2;height:10px;background:#5C9DF0"></i></div><div class="ap-ln"><b>Rodagem 10,4 km</b><span>4:50–5:04 · Z2</span></div><div class="ap-ln"><b>6 × 100 m</b><span>3:40–3:46 · Z5 · desc. 1 min</span></div><div class="ap-ln"><b>Superiores</b><span>força</span></div></div><div class="ap-sec ap-sec-r">Esta semana<small>desafio 0/2<svg class="ap-chev" viewBox="0 0 9 14"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg></small></div><div class="ap-wk-num"><b class="app-num">0</b> de 73 km</div><div class="ap-dbar"><span class="on"><i style="height:32px"></i>S<b>11</b></span><span><i style="height:35px"></i>T<b>12</b></span><span class="off"><i style="height:2px"></i>Q<b>–</b></span><span><i style="height:29px"></i>Q<b>10</b></span><span><i style="height:29px"></i>S<b>10</b></span><span><i style="height:29px"></i>S<b>10</b></span><span><i style="height:58px"></i>D<b>20</b></span></div></div><nav class="ap-tabs"><span class="on"><svg class="ap-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#C8F05A" stroke="none"/><path d="M12 12L8 8" stroke="#0b0d0a" stroke-width="2.2"/><circle cx="12" cy="12" r="1.6" fill="#0b0d0a" stroke="none"/></svg>Hoje</span><span><svg class="ap-ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><g fill="currentColor" stroke="none"><circle cx="8" cy="13" r=".9"/><circle cx="12" cy="13" r=".9"/><circle cx="16" cy="13" r=".9"/><circle cx="8" cy="16.5" r=".9"/><circle cx="12" cy="16.5" r=".9"/><circle cx="16" cy="16.5" r=".9"/></g></svg>Plano</span><span><svg class="ap-ico" viewBox="0 0 24 24"><path d="M3.5 4v16h17"/><path d="M6.5 15.5l4-4.5 3 3 5.5-6.5"/><path d="M15.5 7.5h3.5V11"/></svg>Evolução</span><span><svg class="ap-ico" viewBox="0 0 24 24"><path d="M8 3l2.6 6M16 3l-2.6 6"/><circle cx="12" cy="14.5" r="5.5"/><path d="M12 12l.9 1.8 2 .3-1.45 1.4.35 2L12 16.6l-1.8.9.35-2-1.45-1.4 2-.3z" fill="currentColor" stroke-width="1"/></svg>Provas</span><span><i class="ap-avatar">?</i>Você</span></nav></div><i class="island"></i><i class="home-ind"></i></div></div></div>
         <div class="badge b-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><div><b>loop.ipa</b>instalado pelo computador</div></div>
         <div class="badge b-bot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Assinado por você</b>com a sua Apple ID</div></div>
       </div>

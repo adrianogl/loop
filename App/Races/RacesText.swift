@@ -19,6 +19,10 @@ enum RacesText {
         "\(WorkoutFormat.clock(secondsPerKm)) \(WorkoutConstants.paceUnit)"
     }
 
+    static func tightPace(_ secondsPerKm: Double) -> String {
+        WorkoutFormat.clock(secondsPerKm) + WorkoutConstants.paceUnit
+    }
+
     static func goalPaceText(goalSeconds: Double, distance: Double) -> String {
         paceText(goalSeconds / (distance / C.metersPerKm))
     }
@@ -28,7 +32,7 @@ enum RacesText {
            let title = C.distanceTitles[option] {
             return title
         }
-        return WorkoutListModel.distanceText(meters)
+        return "\(km((meters / C.metersPerKm * 10).rounded() / 10)) \(WorkoutConstants.distanceUnit)"
     }
 
     static func dateText(_ day: Day) -> String {
@@ -37,6 +41,16 @@ enum RacesText {
 
     static func shortDate(_ day: Day) -> String {
         String(format: C.shortDateFormat, day.day, day.month)
+    }
+
+    static func dayText(_ day: Day, today: Day) -> String {
+        guard day < today.adding(days: C.daysPerYear) else { return dateText(day) }
+        return "\(day.day) de \(TodayConstants.months[day.month - 1])"
+    }
+
+    static func completedDate(_ day: Day, today: Day) -> String {
+        let text = "\(day.day) de \(TodayConstants.months[day.month - 1].prefix(C.shortMonthLength))"
+        return day.year == today.year ? text : "\(text) de \(day.year)"
     }
 
     static func countdownText(days: Int) -> String {
@@ -55,9 +69,46 @@ enum RacesText {
         guard let value, let reference else { return nil }
         let delta = (value - reference).rounded()
         guard delta != 0 else { return equal }
-        let seconds = abs(delta)
-        let amount = seconds < C.secondsPerMinute ? "\(Int(seconds)) s" : WorkoutFormat.clock(seconds)
-        return String(format: delta > 0 ? C.aboveFormat : C.belowFormat, amount, target)
+        return String(format: delta > 0 ? C.aboveFormat : C.belowFormat, amount(abs(delta)), target)
+    }
+
+    static func remainingText(prediction: Double?, goal: Double?) -> String? {
+        guard let prediction, let goal else { return nil }
+        let delta = (prediction - goal).rounded()
+        return delta > 0 ? remaining(delta) : goalGapText(prediction: prediction, goal: goal)
+    }
+
+    static func remaining(_ seconds: Double) -> String {
+        String(format: C.remainingFormat, amount(seconds))
+    }
+
+    private static func amount(_ seconds: Double) -> String {
+        let rounded = seconds.rounded()
+        return rounded < C.secondsPerMinute ? "\(Int(rounded)) s" : WorkoutFormat.clock(rounded)
+    }
+
+    static func goalTitle(_ goal: Double?) -> String {
+        goal.map { String(format: C.goalFormat, WorkoutFormat.clock($0)) } ?? C.withoutGoal
+    }
+
+    static func todayText(_ prediction: Double?) -> String {
+        prediction.map { String(format: C.todayFormat, WorkoutFormat.clock($0)) } ?? C.noPrediction
+    }
+
+    static func timelineCaption(_ target: RaceTargetData, weather: RaceWeatherReading?) -> String {
+        [target.distanceText, weather.map(RaceWeatherText.short) ?? daysText(target.days)].joined(separator: C.captionSeparator)
+    }
+
+    static func daysText(_ days: Int) -> String {
+        switch days {
+        case 0: C.raceToday
+        case 1: C.inOneDay
+        default: String(format: C.daysFormat, days)
+        }
+    }
+
+    static func completedCount(_ count: Int) -> String {
+        count == 1 ? C.completedOne : String(format: C.completedFormat, count)
     }
 
     static func assessmentSentence(goalSeconds: Double, predictionSeconds: Double) -> String? {
@@ -69,22 +120,18 @@ enum RacesText {
         return String(format: C.assessmentFormat, word, TodayText.decimal(abs(gap), fractionDigits: 1), side, C.referenceToday)
     }
 
-    static func blockReading(block: [BlockWeek], today: Day, longestRun: Double?, longRunTarget: Double) -> String {
+    static func blockReading(block: [BlockWeek], today: Day, recentAverage: Double?, longestRun: Double?, longRunTarget: Double) -> String {
         let currentWeek = today.weekStart
-        let recent = (1...C.recentWeeks).map { offset in
-            block.first { $0.start == currentWeek.adding(days: -C.daysPerWeek * offset) }?.km
-        }
-        let known = recent.compactMap { $0 }
-        let average = known.isEmpty ? 0 : known.reduce(0, +) / Double(known.count)
         guard let first = block.first, first.start <= currentWeek else {
             let weeks = block.first.map { currentWeek.days(until: $0.start) / C.daysPerWeek } ?? 0
-            return String(format: C.blockReadingBeforeFormat, weeks, km(average))
+            let start = weeks == 1 ? C.blockReadingNextWeek : String(format: C.blockReadingBeforeFormat, weeks)
+            return start + (recentAverage.map { String(format: C.blockReadingArrivalFormat, TodayText.decimal($0, fractionDigits: 0)) } ?? "")
         }
         let week = first.start.days(until: currentWeek) / C.daysPerWeek + 1
         let biggest = block.filter { !$0.projected }.map(\.km).max() ?? 0
         return String(
             format: C.blockReadingFormat,
-            min(week, block.count), block.count, km(average), km(biggest),
+            min(week, block.count), block.count, km(recentAverage ?? 0), km(biggest),
             km((longestRun ?? 0) / C.metersPerKm), km(longRunTarget / C.metersPerKm)
         )
     }
@@ -94,7 +141,8 @@ enum RacesText {
     }
 
     static func grade(_ value: Double) -> String {
-        TodayText.signed(value * 100, fractionDigits: 1) + "%"
+        let percent = (value * 1_000).rounded() / 10
+        return (percent == 0 ? TodayText.decimal(0, fractionDigits: 1) : TodayText.signed(percent, fractionDigits: 1)) + "%"
     }
 
     static func candidateDetail(_ candidate: RaceCandidate) -> String {
@@ -121,24 +169,86 @@ enum RacesText {
     }
 
     static func nextCaption(_ info: RaceInfo, dateText: String) -> String {
-        [String(format: C.priorityFormat, info.priority.rawValue), dateText, distanceText(info.distance), info.city, info.startTime.map { String(format: C.startFormat, $0) }]
+        let when = [dateText, info.startTime.map(startText)].compactMap { $0 }.joined(separator: C.listSeparator)
+        return [String(format: C.priorityFormat, info.priority.rawValue), when, distanceText(info.distance), info.city]
             .compactMap { $0 }.joined(separator: C.captionSeparator)
     }
 
-    static func goalLine(goal: Double?, days: Int) -> String {
-        [goal.map { C.arrow + WorkoutFormat.clock($0) }, countdownText(days: days)].compactMap { $0 }.joined(separator: " ")
+    static func startText(_ time: String) -> String {
+        let parts = time.split(separator: ":").compactMap { Int($0) }
+        guard let hour = parts.first else { return time }
+        let minutes = parts.dropFirst().first ?? 0
+        return minutes == 0 ? "\(hour)h" : String(format: "%dh%02d", hour, minutes)
     }
 
-    static func nextHeadline(target: RaceTargetData, summary: GoalSummary?, hasGoal: Bool) -> (primary: String, secondary: String?) {
-        guard hasGoal else {
-            return (C.noGoalShort, target.predictionSeconds.map { String(format: C.todayPredictionFormat, WorkoutFormat.clock($0)) })
+    static func todayAssessment(prediction: Double?, goal: Double?) -> String {
+        let word = prediction.flatMap { today in goal.flatMap { assessGoal(goalSeconds: $0, predictionSeconds: today) } }.flatMap { C.assessmentWords[$0] }
+        return [todayText(prediction), word.map { String(format: C.assessmentShortFormat, $0) }].compactMap { $0 }.joined(separator: C.captionSeparator)
+    }
+
+    static func targetLabel(_ target: StrategyTarget) -> String {
+        let text = String(format: C.targetFormat, WorkoutFormat.clock(target.seconds))
+        switch target.source {
+        case .todayPrediction: return text
+        case .goal: return text + C.targetGoalSuffix
+        case .frozen: return text + (target.frozenOn.map { String(format: C.targetFrozenFormat, $0.day, $0.month) } ?? "")
         }
-        guard let gap = target.gapText else { return (C.noPredictionForGoal, nil) }
-        return (gap.prefix(1).uppercased() + gap.dropFirst() + ".", summary?.sentence)
     }
 
-    static func checklistTitle(_ items: [ChecklistItem]) -> String {
-        C.readySection + C.captionSeparator + String(format: C.checklistCountFormat, items.filter { $0.status == .ok }.count, items.count)
+    static func checklistSpoken(done: Int, open: Int, waiting: Int) -> String {
+        [
+            String(format: C.checklistSpokenDoneFormat, done),
+            open > 0 ? String(format: C.checklistSpokenOpenFormat, open) : nil,
+            waiting > 0 ? String(format: C.checklistSpokenWaitingFormat, waiting) : nil,
+        ].compactMap { $0 }.joined(separator: C.listSeparator)
+    }
+
+    static func waitingTitle(_ count: Int, start: String) -> String {
+        count == 1 ? String(format: C.waitingOneFormat, start) : String(format: C.waitingFormat, count, start)
+    }
+
+    static func waitingDetail(_ items: [ChecklistItem]) -> String {
+        list(items.map { $0.title.prefix(1).lowercased() + $0.title.dropFirst() })
+    }
+
+    static func list(_ items: [String]) -> String {
+        guard let last = items.last, items.count > 1 else { return items.first ?? "" }
+        return items.dropLast().joined(separator: C.listSeparator) + C.listAnd + last
+    }
+
+    static func kmList(_ values: [Double]) -> String {
+        String(format: C.kmFormat, list(values.map(km)))
+    }
+
+    static func climb(_ climb: CourseClimb) -> String {
+        String(format: CoursePointsConstants.climbFormat, km(rounded(climb.startKm)), km(rounded(climb.endKm)), Int(climb.gain.rounded()))
+    }
+
+    private static func rounded(_ value: Double) -> Double {
+        (value * 10).rounded() / 10
+    }
+
+    static func kmRange(_ segment: RaceSegment) -> String {
+        let first = (segment.plans.first?.index ?? 0) + 1
+        let last = (segment.plans.last?.index ?? 0) + 1
+        return first == last ? String(format: C.kmFormat, "\(first)") : String(format: C.kmRangeFormat, first, last)
+    }
+
+    static func segmentsSpoken(_ segments: [RaceSegment]) -> String {
+        segments.map { String(format: C.segmentSpokenFormat, C.phaseTitles[$0.phase] ?? "", kmRange($0), WorkoutFormat.clock($0.pace)) }.joined(separator: C.captionSeparator)
+    }
+
+    static func kmSpoken(_ plan: KmPlan, elapsed: Double) -> String {
+        String(format: C.kmSpokenFormat, plan.index + 1, grade(plan.grade), WorkoutFormat.clock(plan.pace), WorkoutFormat.clock(elapsed)) + (plan.manual ? C.manualSpoken : "")
+    }
+
+    static func weeksSpoken(_ weeks: [BlockWeek], today: Day) -> String {
+        let done = weeks.filter { $0.start < today.weekStart }.map(\.km)
+        let projection = weeks.first(where: \.projected)?.km
+        let past = done.isEmpty ? RaceBlockConstants.title : String(
+            format: RaceBlockConstants.spokenDoneFormat, done.count, km((done.min() ?? 0).rounded()), km((done.max() ?? 0).rounded())
+        )
+        return past + (projection.map { String(format: RaceBlockConstants.spokenProjectedFormat, km($0.rounded())) } ?? "")
     }
 
     static func paceEditorCaption(_ plan: KmPlan) -> String {

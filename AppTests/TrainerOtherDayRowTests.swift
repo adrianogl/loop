@@ -178,10 +178,10 @@ import WorkoutAnalysis
             Day(iso: iso).flatMap { try? Self.row($0) }
         }
         #expect(planned?.workout.day == Self.thursday)
-        let prescription = try #require(WorkoutPrescriptionBuilder.prescription(row: planned, activityId: 2, isRun: true, doneMeters: 11_200))
-        #expect(prescription.iso == Self.thursday.iso)
-        #expect(prescription.workout.kind == .threshold)
-        #expect(WorkoutPrescriptionBuilder.prescription(row: wednesday, activityId: 2, isRun: true, doneMeters: 11_200) == nil)
+        let workout = try #require(WorkoutPrescriptionBuilder.workout(row: planned, activityId: 2, isRun: true))
+        #expect(workout.day == Self.thursday)
+        #expect(workout.kind == .threshold)
+        #expect(WorkoutPrescriptionBuilder.workout(row: wednesday, activityId: 2, isRun: true) == nil)
 
         let tuesday = try Self.row(Self.monday.adding(days: 1))
         #expect(WorkoutPrescriptionBuilder.plannedRow(tuesday) { _ in nil } == tuesday)

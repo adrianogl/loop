@@ -107,7 +107,8 @@ import WorkoutAnalysis
         let model = WorkoutDetailModel(activityId: 9, context: context)
 
         #expect(model.summary?.title == "MMII (quarta)")
-        #expect(model.summary?.subtitle == "")
+        #expect(model.summary?.kind == nil)
+        #expect(model.localDay == Day.today(now: WorkoutDetailFixtures.base).iso)
         #expect(model.zoneShares.map(\.zone) == [1, 2, 3, 4, 5])
     }
 }

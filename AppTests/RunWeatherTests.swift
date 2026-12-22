@@ -79,10 +79,16 @@ import WorkoutAnalysis
         #expect(KilometerWindBuilder.wind(kilometer) == nil)
     }
 
+    @Test func raceWeatherTextsKeepTemperatureDewPointHoursAndSource() {
+        let reading = RaceWeatherReading(weather: RunWeather(temperature: 20.3, dewPoint: 18), source: .typical, startHour: 7, endHour: 9)
+        #expect(RaceWeatherText.header(reading) == "20 °C, orvalho 18")
+        #expect(RaceWeatherText.short(reading) == "orvalho 18 °C, 7h–9h")
+        #expect(RaceWeatherText.context(reading) == "Orvalho 18 °C · 7h–9h · média de 5 anos")
+    }
+
     @MainActor
     @Test func weatherBandsRender() throws {
         let output = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"].map { URL(filePath: $0, directoryHint: .isDirectory) }
-        let reading = RaceWeatherReading(weather: RunWeather(temperature: 27, dewPoint: 20), source: .forecast, startHour: 7, endHour: 9)
         let sunny = RunWeather(temperature: 28, dewPoint: 21, radiation: 700)
         let rows = [(344.0, 15.0), (345.0, 15.0), (321.0, -15.0)].enumerated().map { index, item in
             var row = WorkoutBlock(kind: .active, ordinal: index + 3, label: "Km \(index + 3)", prescribed: nil, laps: [], seconds: item.0, distance: 1000,
@@ -93,11 +99,10 @@ import WorkoutAnalysis
         }
         let content = VStack(alignment: .leading, spacing: 14) {
             SummaryHeader(summary: WorkoutSummary(
-                title: "Corrida Limiar Anaeróbio Fracio", dateText: "ter., 17 de nov., 19:09", subtitle: "Curitiba", distanceText: "11,3",
-                durationText: "51:26", paceText: "4:34 /km", averageHeartRateText: "157", elevationText: "+10 m", loadText: "301", hasPrescription: true
+                title: "Corrida Limiar Anaeróbio Fracio", dateText: "ter., 17 de nov., 19:09", distanceText: "11,3",
+                durationText: "51:26", paceText: "4:34 /km", averageHeartRateText: "157", elevationText: "+10 m", loadText: "301", hasPrescription: true, place: "Curitiba"
             ), weather: sunny)
-            BlocksSection(blocks: rows, bars: [], kilometers: [:], kilometerBars: [:], showsTarget: false)
-            RaceWeatherLine(reading: reading)
+            BlocksSection(blocks: rows, bars: [], kilometers: [:], showsTarget: false)
         }
         for scheme in [ColorScheme.light, .dark] {
             let renderer = ImageRenderer(content: content.padding(16).frame(width: 390).background(BrandColors.background).environment(\.colorScheme, scheme))

@@ -6,9 +6,7 @@ enum SessionEffortConstants {
     static let paceOption = "Ritmo"
     static let heartRateOption = "FC"
     static let maximumHeartRate = "FC máx"
-    static let groupPaceHeader = "ritmo"
     static let zonesDisclosure = "Ver zonas em detalhe"
-    static let missing = "—"
 
     static let firstHalf = "1ª metade"
     static let secondHalf = "2ª metade"
@@ -61,25 +59,11 @@ enum SessionEffortConstants {
     static let leftMany = "saíram"
     static let numberWords = [2: "dois", 3: "três", 4: "quatro", 5: "cinco", 6: "seis", 7: "sete", 8: "oito", 9: "nove", 10: "dez"]
 
-    static let groupRepeatFormat = "%d × %@"
-    static let groupPartialFormat = "%d de %d × %@"
-    static let easyPlural = "leves"
-    static let hardPlural = "fortes"
-    static let easySingular = "leve"
-    static let hardSingular = "forte"
-    static let singleKilometer = "1 km"
-    static let easyZone = 2
-    static let targetFormat = "alvo %@"
     static let zoneFormat = "Z%d"
     static let rangeFormat = "%@–%@"
     static let beatsFormat = "%@ bpm"
     static let percentFormat = "%@%% da FC máx"
     static let openLowFormat = "a partir de %@"
-    static let onTarget = "no alvo"
-    static let partOnTargetFormat = "%d de %d no alvo"
-    static let heartRateAbove = "FC acima"
-    static let heartRateBelow = "FC abaixo"
-    static let noTarget = "sem alvo"
 
     static let start = "início"
     static let bandFormat = "faixa: alvo %@"
@@ -90,8 +74,8 @@ enum SessionEffortConstants {
     static let heartRateAccessibilityFormat = "Gráfico de frequência cardíaca ao longo do treino, de %d a %d bpm"
 
     static let timeTitle = "Tempo na FC alvo"
-    static let blocksTimeTitle = "Tempo dos blocos na FC alvo"
-    static let partsTimeTitle = "Tempo na FC alvo de cada trecho"
+    static let timeByBlock = "por bloco"
+    static let timeByPart = "por trecho"
     static let belowFormat = "%@ abaixo"
     static let insideFormat = "%@ no alvo"
     static let aboveFormat = "%@ acima"
@@ -111,14 +95,13 @@ enum SessionEffortConstants {
     static let chartHeight: CGFloat = 150
     static let stackedTypeSize = DynamicTypeSize.xxLarge
     static let toggleWidth: CGFloat = 164
-    static let barHeight: CGFloat = 26
+    static let barHeight: CGFloat = 14
     static let bandOpacity = 0.24
     static let bandCornerRadius: CGFloat = 4
     static let lineWidth: CGFloat = 2.2
     static let targetColorZone = 2
     static let aboveColorZone = 3
     static let numberSize: CGFloat = 22
-    static let groupNumberSize: CGFloat = 18
     static let axisMarks = 3
     static let domainPadding = 0.15
     static let minimumPaceSpan = 20.0

@@ -1,6 +1,5 @@
 enum WorkoutGoalConstants {
     static let lineSeparator = "\n"
-    static let cardTitle = "Meta"
     static let timeMatchLow = 0.99
     static let timeMatchHigh = 1.05
     static let paceGoalDistances: Set<Double> = [5, 10]
@@ -25,5 +24,8 @@ enum WorkoutGoalConstants {
     static let raceTimeFormat = "%@ em %@: %@."
     static let raceBeaten = "meta batida"
     static let raceMissFormat = "%@ acima da meta"
+    static let titleFormat = "Meta: %@"
+    static let paceSummaryFormat = "blocos a %@, a meta pede %@"
+    static let paceEqual = "no pace da meta"
     static let paceStatus = "pace da meta"
 }

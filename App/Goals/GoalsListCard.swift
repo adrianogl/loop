@@ -1,5 +1,6 @@
 import Insights
 import SwiftUI
+import WorkoutAnalysis
 
 struct GoalsListCard: View {
     let snapshots: [GoalSnapshot]
@@ -9,7 +10,23 @@ struct GoalsListCard: View {
     private typealias C = GoalsConstants
 
     var body: some View {
-        DSLaneGroup(title: C.sectionTitle) {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                DSSectionTitle(C.withoutRaceTitle)
+                Button { onOpen(.all) } label: {
+                    HStack(spacing: DSSpacing.s1) {
+                        Text(RacesConstants.manageGoals).font(.subheadline)
+                        CardLinkChevron()
+                    }
+                    .foregroundStyle(BrandColors.dim)
+                    .fixedSize()
+                    .frame(minHeight: DSLaneConstants.minHeight)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(RacesConstants.manageGoalsLabel)
+            }
+            .padding(.top, DSSpacing.s3)
             if snapshots.isEmpty && weeklyGoal == 0 {
                 DSLane(title: C.emptyTitle, dimmed: true) {
                     Button(C.newGoal) { onOpen(.new) }
@@ -28,9 +45,8 @@ struct GoalsListCard: View {
                 }
                 .buttonStyle(.cardLink)
             }
-            Button { onOpen(.all) } label: { DSLaneLink(title: RacesConstants.manageGoals) }
-                .buttonStyle(.cardLink)
         }
+        .padding(.bottom, DSSpacing.s6)
     }
 }
 
@@ -38,11 +54,22 @@ struct GoalLane: View {
     let snapshot: GoalSnapshot
 
     var body: some View {
-        DSLane(title: GoalsText.title(snapshot), detail: GoalsText.subtitle(snapshot), showsChevron: true) {
-            if let status = GoalsText.status(snapshot) {
-                Text(status.good ? status.text : RacesConstants.attentionMark + status.text)
-                    .font(.subheadline)
-                    .foregroundStyle(status.good ? BrandColors.dim : BrandColors.attentionText)
+        if case .time(let progress) = snapshot.progress, let target = snapshot.targetSeconds {
+            DSGoalBlock(
+                title: GoalsText.title(snapshot), titleFont: .headline, gap: GoalsText.status(snapshot)?.text,
+                today: progress.todaySeconds, target: target,
+                leading: RacesText.todayText(progress.todaySeconds), trailing: GoalsText.subtitle(snapshot)
+            )
+            .padding(.vertical, DSSpacing.s4)
+            .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+            .contentShape(Rectangle())
+        } else {
+            DSLane(title: GoalsText.title(snapshot), detail: GoalsText.subtitle(snapshot), showsChevron: true) {
+                if let status = GoalsText.status(snapshot) {
+                    Text(status.good ? status.text : RacesConstants.attentionMark + status.text)
+                        .font(.subheadline)
+                        .foregroundStyle(status.good ? BrandColors.dim : BrandColors.attentionText)
+                }
             }
         }
     }

@@ -8,7 +8,6 @@ struct TodayView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.modelContext) private var context
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var contentWidth: Double = 0
     @AppStorage(AppConstants.weeklyGoalDefaultsKey) private var weeklyGoal = 0
     @Binding var path: [TodayRoute]
     var openSettings: () -> Void = {}
@@ -37,7 +36,6 @@ struct TodayView: View {
                     }
                     if let model, model.isLoaded, !app.showsSkeleton {
                         cards(model)
-                            .onGeometryChange(for: Double.self) { $0.size.width } action: { contentWidth = $0 }
                     } else if app.showsSkeleton {
                         FirstSyncView()
                     } else {
@@ -163,16 +161,11 @@ struct TodayView: View {
         ))
     }
 
-    private var twoColumns: Bool {
-        sizeClass == .regular && contentWidth >= TodayConstants.twoColumnMinWidth
-    }
-
     @ViewBuilder
     private func cards(_ model: TodayModel) -> some View {
-        let spacing = TodayConstants.blockSpacing
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
             let answer = TodayAnswerText.answer(answerInput(model))
-            DSAnswerHeadline(primary: answer.primary, secondary: answer.secondary)
+            DSAnswerHeadline(primary: answer.primary, secondary: answer.secondary, breaksLine: true)
                 .padding(.top, TodayConstants.headlineTopSpacing)
             if app.installExpiry.showsNotice {
                 Text(String(format: TodayConstants.warningTitleFormat, app.installExpiry.title, app.installExpiry.text))
@@ -183,30 +176,14 @@ struct TodayView: View {
             if let live = StrengthLiveModel.shared.live {
                 StrengthLiveTodayCard(snapshot: live)
             }
-            if twoColumns {
-                ProportionalHStack(weights: [1, 1], spacing: spacing) {
-                    VStack(alignment: .leading, spacing: spacing) {
-                        nowBlock(model)
-                        todayBlock(model)
-                        phaseBlock
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    VStack(alignment: .leading, spacing: spacing) {
-                        weekBlock(model)
-                        goalBlock(model)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-            } else {
-                VStack(alignment: .leading, spacing: spacing) {
-                    nowBlock(model)
-                    todayBlock(model)
-                    weekBlock(model)
-                    goalBlock(model)
-                    phaseBlock
-                }
-                .id(TodayConstants.endAnchor)
+            DSTwoColumns {
+                nowBlock(model, titleTellsReadiness: answer.tellsReadiness)
+                todayBlock(model)
+            } trailing: {
+                weekBlock(model)
+                goalBlock(model)
             }
+            .id(TodayConstants.endAnchor)
         }
     }
 
@@ -247,26 +224,12 @@ struct TodayView: View {
     }
 
     @ViewBuilder
-    private func nowBlock(_ model: TodayModel) -> some View {
-        ReadinessHeroCard(model: model, overload: model.overload, recovery: model.recoveryEstimate(trainer: app.trainer.visibleWorkouts), legDay: legDay(model))
+    private func nowBlock(_ model: TodayModel, titleTellsReadiness: Bool) -> some View {
+        ReadinessHeroCard(
+            model: model, overload: model.overload, recovery: model.recoveryEstimate(trainer: app.trainer.visibleWorkouts), legDay: legDay(model),
+            titleTellsReadiness: titleTellsReadiness
+        )
             .syncSkeleton(app.isRefreshing && model.readinessStage == .waiting, height: SkeletonConstants.readinessHeight)
-    }
-
-    @ViewBuilder
-    private var phaseBlock: some View {
-        if let snapshot = app.gamification.snapshot, snapshot.isActive, snapshot.streak.current > 0 || snapshot.challenge != nil {
-            DSLaneGroup(title: TodayConstants.phaseTitle) {
-                if let challenge = snapshot.challenge {
-                    NavigationLink(value: TodayRoute.challenge) {
-                        DSLane(title: GamificationText.challengeGoal(challenge), detail: GamificationText.compactLine(challenge), showsChevron: true)
-                    }
-                    .buttonStyle(.cardLink)
-                }
-                if snapshot.streak.current > 0 {
-                    DSLane(title: TodayConstants.streakLane, value: String(format: TodayConstants.streakValueFormat, snapshot.streak.current))
-                }
-            }
-        }
     }
 
     @ViewBuilder
@@ -276,54 +239,44 @@ struct TodayView: View {
         } else {
             let pick = workoutPick(model)
             if let pick {
-                VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    blockLabel(pick.today == nil ? TodayConstants.tomorrowTitle : TodayConstants.todayBlockTitle)
-                    TodayWorkoutCard(model: model, trainer: app.trainer, pick: pick, legDay: legDay(model), zoom: zoom)
-                }
+                TodayWorkoutCard(model: model, trainer: app.trainer, pick: pick, legDay: legDay(model), zoom: zoom)
             }
             TodayStrengthCard(showsLabel: pick == nil) {
-                blockLabel(TodayConstants.todayBlockTitle)
+                DSSectionTitle(TodayConstants.todayBlockTitle)
             }
         }
     }
 
     @ViewBuilder
     private func weekBlock(_ model: TodayModel) -> some View {
-        let report = model.shownWeekReport(trainer: trainerWorkouts)
-        let isCurrentWeek = report.start == Day.today().weekStart
-        let isClosed = WeeklyReportBuilder.shownWeek(today: model.today, report: report).isClosed
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            blockLabel(WeeklyReportText.groupTitle(report, isClosed: isClosed))
-            TodayWeekCard(
-                report: report,
-                isClosed: isClosed,
-                series: model.volumeSeries,
-                strength: isCurrentWeek ? strength.weekTitles : [:],
-                warnings: isCurrentWeek ? strength.warnings : []
-            )
-            .syncSkeleton(app.isRefreshing, height: SkeletonConstants.weekHeight)
-        }
+        TodayWeekCard(
+            report: model.currentWeekReport(trainer: trainerWorkouts),
+            today: model.today,
+            challenge: app.gamification.snapshot.flatMap { $0.isActive ? $0.challenge : nil },
+            strength: strength.weekTitles,
+            warnings: strength.warnings
+        )
+        .syncSkeleton(app.isRefreshing, height: SkeletonConstants.weekHeight)
+        .padding(.top, TodayConstants.sectionTopPadding)
         if let lastRun = model.lastRun {
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                blockLabel(TodayConstants.lastRunTitle)
-                LastRunCompactCard(lastRun: lastRun, plannedKm: model.lastRunPlannedKm(trainer: trainerWorkouts))
-                    .syncSkeleton(app.isRefreshing, height: SkeletonConstants.lastRunHeight)
-            }
+            LastRunCompactCard(lastRun: lastRun, today: model.today, plannedKm: model.lastRunPlannedKm(trainer: trainerWorkouts))
+                .syncSkeleton(app.isRefreshing, height: SkeletonConstants.lastRunHeight)
+                .padding(.top, TodayConstants.sectionTopPadding)
         }
     }
 
     @ViewBuilder
     private func goalBlock(_ model: TodayModel) -> some View {
-        if let goal = model.goals.lazy.compactMap(TodayGoalBlock.timeGoal).first {
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                blockLabel(TodayConstants.goalTitle)
-                TodayGoalBlock(snapshot: goal.snapshot, today: goal.today, target: goal.target)
+        if !model.goals.isEmpty {
+            VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                DSSectionTitle(TodayConstants.goalsTitle)
+                ForEach(model.goals) { goal in
+                    Rectangle().fill(BrandColors.line).frame(height: 1)
+                    GoalStandingRow(standing: goal, day: model.today)
+                }
             }
+            .padding(.top, TodayConstants.sectionTopPadding)
         }
-    }
-
-    private func blockLabel(_ text: String) -> some View {
-        DSSectionTitle(text)
     }
 
     private func workoutPick(_ model: TodayModel) -> TodayWorkoutPick? {

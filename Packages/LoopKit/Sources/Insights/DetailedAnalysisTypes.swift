@@ -1,4 +1,5 @@
 import Foundation
+import LoopCore
 import WorkoutAnalysis
 
 public enum DetailedFindingKind: String, Sendable, Equatable, CaseIterable {
@@ -19,20 +20,29 @@ public struct DetailedEvidence: Sendable, Equatable {
     }
 }
 
+public struct DetailedBar: Sendable, Equatable {
+    public var label: String
+    public var value: String
+    public var share: Double
+    public var isCurrent: Bool
+}
+
 public struct DetailedFinding: Sendable, Equatable, Identifiable {
     public var kind: DetailedFindingKind
     public var tone: DetailedTone
     public var title: String
     public var text: String
+    public var bars: [DetailedBar]
     public var evidence: [DetailedEvidence]
 
     public var id: DetailedFindingKind { kind }
 
-    public init(kind: DetailedFindingKind, tone: DetailedTone, title: String, text: String, evidence: [DetailedEvidence]) {
+    public init(kind: DetailedFindingKind, tone: DetailedTone, title: String, text: String, bars: [DetailedBar] = [], evidence: [DetailedEvidence]) {
         self.kind = kind
         self.tone = tone
         self.title = title
         self.text = text
+        self.bars = bars
         self.evidence = evidence
     }
 
@@ -47,6 +57,8 @@ public struct DetailedSplit: Sendable, Equatable, Identifiable {
     public var heartRate: Double?
     public var climb: Double
     public var descent: Double
+    var startSeconds = 0.0
+    var endSeconds = 0.0
 
     public var id: Int { km }
 
@@ -65,55 +77,26 @@ public struct DetailedSplit: Sendable, Equatable, Identifiable {
 
 public struct DetailedRunPoint: Sendable, Equatable, Identifiable {
     public var activityId: Int64
-    public var start: Date
-    public var percentOfDistance: Double?
-    public var fadeKm: Int?
-    public var isComplete: Bool
-    public var pauseCount: Int?
+    public var day: Day
+    public var pace: Double?
+    public var heartRate: Double?
+    public var kilometers: Double
+    public var isOutlier = false
 
     public var id: Int64 { activityId }
-    public var isClean: Bool { isComplete && pauseCount == 0 }
 
-    public init(activityId: Int64, start: Date, percentOfDistance: Double?, fadeKm: Int?, isComplete: Bool, pauseCount: Int?) {
-        self.activityId = activityId
-        self.start = start
-        self.percentOfDistance = percentOfDistance
-        self.fadeKm = fadeKm
-        self.isComplete = isComplete
-        self.pauseCount = pauseCount
+    public func value(_ kind: DetailedMetricKind) -> Double? {
+        switch kind {
+        case .pace: pace
+        case .heartRate: heartRate
+        case .distance: kilometers > 0 ? kilometers : nil
+        }
     }
 }
 
 public struct DetailedKPIs: Sendable, Equatable {
-    public var completionPercent: Double?
-    public var completionAverage: Double?
-    public var fadeKm: Int?
-    public var fadeKmAverage: Double?
     public var driftPercent: Double?
     public var driftAverage: Double?
-    public var workPace: Double?
-    public var workPaceAverage: Double?
-    public var workHeartRate: Double?
-    public var workHeartRateAverage: Double?
-
-    public init(
-        completionPercent: Double? = nil, completionAverage: Double? = nil,
-        fadeKm: Int? = nil, fadeKmAverage: Double? = nil,
-        driftPercent: Double? = nil, driftAverage: Double? = nil,
-        workPace: Double? = nil, workPaceAverage: Double? = nil,
-        workHeartRate: Double? = nil, workHeartRateAverage: Double? = nil
-    ) {
-        self.completionPercent = completionPercent
-        self.completionAverage = completionAverage
-        self.fadeKm = fadeKm
-        self.fadeKmAverage = fadeKmAverage
-        self.driftPercent = driftPercent
-        self.driftAverage = driftAverage
-        self.workPace = workPace
-        self.workPaceAverage = workPaceAverage
-        self.workHeartRate = workHeartRate
-        self.workHeartRateAverage = workHeartRateAverage
-    }
 }
 
 public enum DetailedRecommendationKind: String, Sendable, Equatable {
@@ -158,12 +141,16 @@ public struct DetailedAnalysis: Sendable, Equatable {
     public var pauseKilometers: [Double]
     public var current: DetailedRunPoint
     public var similar: [DetailedRunPoint]
+    public var comparison: DetailedComparison?
+    public var plannedMeters: Double?
     public var windowDays: Int
     public var readinessDays: Int
     public var findings: [DetailedFinding]
     public var recommendations: [DetailedRecommendation]
     public var work: BlockWork? = nil
     public var blockFindings: [Finding] = []
+
+    public var compared: [DetailedRunPoint] { similar.filter { !$0.isOutlier } }
 
     public func finding(_ kind: DetailedFindingKind) -> DetailedFinding? {
         findings.first { $0.kind == kind }

@@ -5,6 +5,7 @@ enum GoalsConstants {
     static let deleteConfirmation = DSConfirmContent(title: deleteQuestion, confirmTitle: delete, keepTitle: keepGoal, style: .destructive)
 
     static let sectionTitle = "Metas"
+    static let withoutRaceTitle = "Metas sem prova"
     static let archivedTitle = "Arquivadas"
     static let newGoal = "Nova meta"
     static let rowDetailSeparator = "\n"
@@ -69,7 +70,6 @@ enum GoalsConstants {
     static let cardCountFormat = "%d ativas"
     static let cardCountOne = "1 ativa"
     static let achievedFormat = "cumprida em %@"
-    static let remainingFormat = "faltam %@"
     static let ahead = "previsão abaixo"
     static let runsFormat = "%d de %d"
     static let todayLabel = "previsão hoje"

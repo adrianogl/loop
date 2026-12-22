@@ -21,8 +21,4 @@ enum GarminAccountConstants {
     static let invalidCode = "Código incorreto. Confira e tente de novo."
     static let rateLimited = "O Garmin bloqueou tentativas seguidas. Espere alguns minutos e tente de novo."
     static let failed = "Não conectou. O Garmin pode ter mudado o login; tente de novo mais tarde."
-    static let statusConnected = "Conectado"
-    static let statusDisconnected = "Desconectado"
-    static let syncedTodayFormat = "Sincronizado às %@"
-    static let syncedFormat = "Sincronizado em %@"
 }

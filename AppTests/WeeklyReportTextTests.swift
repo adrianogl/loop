@@ -41,7 +41,7 @@ import LoopCore
             PlanScoreBar(start: start.adding(days: index * 7), value: 60 + index * 5, isShown: index == 4, isAboveExpected: index == 2)
         }
         #expect(WeeklyReportText.scoreBarsTitle(bars) == "Últimas 5 semanas")
-        #expect(WeeklyReportText.scoreBarsLegend(bars) == "▲ acima do esperado")
+        #expect(WeeklyReportText.scoreBarsLegend(bars) == "↗\u{FE0E} acima do esperado")
         #expect(WeeklyReportText.scoreBarsLegend(Array(bars.prefix(2))) == nil)
         #expect(WeeklyReportText.scoreBarsAccessibility(bars) == "60, 65, 70, acima do esperado, 75, 80")
     }

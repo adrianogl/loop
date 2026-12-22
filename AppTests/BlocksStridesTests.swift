@@ -75,7 +75,7 @@ import WorkoutAnalysis
 
     @Test func stridesAtTheEndBecomeOneRow() throws {
         let blocks = Self.easyWithStrides
-        let summary = try #require(StridesSummaryBuilder.summary(Array(1...12), blocks: blocks, bars: []))
+        let summary = try #require(StridesSummaryBuilder.summary(Array(1...12), blocks: blocks))
 
         #expect(summary.title == "6 × 100 m")
         #expect(summary.target == "alvo 3:40–3:46")

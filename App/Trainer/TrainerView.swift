@@ -230,8 +230,7 @@ struct TrainerDestinations: ViewModifier {
     func body(content: Content) -> some View {
         content.navigationDestination(for: TrainerRoute.self) { route in
             switch route {
-            case .workout(let id): TrainerWorkoutDestination(activityId: id)
-            case .day(let iso): TrainerDayScreen(iso: iso)
+            case .workout, .day: TrainerWeekSplit(route: route).id(route)
             case .changes: TrainerChangesView()
             case .strength: TrainerStrengthView()
             case .cycle: TrainerCycleView()

@@ -49,20 +49,20 @@ import WorkoutAnalysis
 
     @Test func detailShowsDistancePaceAndEfficiency() throws {
         let summary = WorkoutSummary(
-            title: "Corrida", dateText: "domingo, 13 de dezembro", subtitle: "", distanceText: "8,0", durationText: "44:10",
+            title: "Corrida", dateText: "domingo, 13 de dezembro", distanceText: "8,0", durationText: "44:10",
             paceText: "5:31 /km", averageHeartRateText: "154", elevationText: "+42 m", loadText: "96", hasPrescription: false
         )
         let detail = VStack(alignment: .leading, spacing: 14) {
-            SummaryHeader(
-                summary: summary, isFreeRun: true,
-                freeRunHeadline: FreeRunText.headline(meters: 8_000, seconds: 2_650, heartRate: 154, efficiency: Self.efficiency)
-            )
+            VStack(alignment: .leading, spacing: 14) {
+            SummaryHeadline(title: summary.title, freeRunHeadline: FreeRunText.headline(meters: 8_000, seconds: 2_650, heartRate: 154, efficiency: Self.efficiency))
+            SummaryHeader(summary: summary, isFreeRun: true)
+        }
             FreeRunEfficiencyCard(lanes: FreeRunText.lanes(Self.efficiency))
         }
-        let alone = SummaryHeader(
-            summary: summary, isFreeRun: true,
-            freeRunHeadline: FreeRunText.headline(meters: 8_000, seconds: 2_650, heartRate: 154, efficiency: nil)
-        )
+        let alone = VStack(alignment: .leading, spacing: 14) {
+            SummaryHeadline(title: summary.title, freeRunHeadline: FreeRunText.headline(meters: 8_000, seconds: 2_650, heartRate: 154, efficiency: nil))
+            SummaryHeader(summary: summary, isFreeRun: true)
+        }
         #expect(try Self.render("livre-detalhe", detail).width == 390)
         #expect(try Self.render("livre-detalhe-sem-comparacao", alone).width == 390)
     }
@@ -73,6 +73,6 @@ import WorkoutAnalysis
             evolution: nil, evolutionOnDevice: false, notice: nil, score: nil, kind: .easy, fadeKm: nil
         )
         run.isFreeRun = true
-        #expect(try Self.render("livre-hoje", LastRunCompactCard(lastRun: run)).width == 390)
+        #expect(try Self.render("livre-hoje", LastRunCompactCard(lastRun: run, today: Day(iso: "2026-12-14")!)).width == 390)
     }
 }

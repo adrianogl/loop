@@ -58,4 +58,25 @@ private func session(_ daysAgo: Int, pace: Double, km: Double = 6) -> TrainingSe
         #expect(thresholdRaceSeconds(workPace: 246, raceDistance: 10_000) == 2_390)
         #expect(abs(thresholdRaceSeconds(workPace: 246, raceDistance: 21_097.5) - 2_390 * pow(2.10975, 1.06)) < 1e-6)
     }
+
+    @Test func historyMatchesTheEffortKnownOnEachDay() throws {
+        let sessions = [session(200, pace: 262), session(120, pace: 255), session(112, pace: 251), session(40, pace: 240), session(9, pace: 249), session(2, pace: 247)]
+        let history = trainingEffortHistory(TrainingEffortConstants.threshold, sessions: sessions, today: today)
+        let first = today.adding(days: -210)
+
+        let series = Dictionary(uniqueKeysWithValues: predictionSeries(distance: 10_000, efforts: history, from: first, to: today))
+        for offset in 0...210 {
+            let day = first.adding(days: offset)
+            let known = trainingEffort(TrainingEffortConstants.threshold, sessions: sessions, today: day)
+            #expect(series[day] == known.flatMap { predict(distance: 10_000, efforts: [$0], on: day) }, "\(day.iso)")
+            #expect(predict(distance: 10_000, efforts: history, on: day) == series[day], "\(day.iso)")
+        }
+        #expect(series[today] != series[today.adding(days: -40)])
+    }
+
+    @Test func futureSessionsStayOutOfTheHistory() {
+        let history = trainingEffortHistory(TrainingEffortConstants.threshold, sessions: [session(-1, pace: 230), session(5, pace: 250)], today: today)
+        #expect(history.map(\.day) == [today.adding(days: -5)])
+    }
+
 }

@@ -612,7 +612,23 @@ private func spacedActivities(count: Int, perDay: Int, typeKey: String = "cyclin
         let after = try fetch(DailyRecord.self, in: container)
         #expect(after.count == records.count)
         #expect(after.allSatisfy { $0.readinessScore == expected[$0.day] })
-        #expect(try fetch(SyncState.self, in: container).first?.readinessVersion == 1)
+        #expect(try fetch(SyncState.self, in: container).first?.readinessVersion == SyncConstants.readinessVersion)
+    }
+
+    @Test func outdatedReadinessRereadsPastBodyBattery() async throws {
+        let firstDay = today.adding(days: -40)
+        let fake = FakeDataSource(dataDays: firstDay...today)
+        let (engine, container) = try makeEngine(fake, firstDay: firstDay)
+        _ = try await engine.run()
+        let context = ModelContext(container)
+        for record in try context.fetch(FetchDescriptor<DailyRecord>()) { record.bodyBatteryMorningMax = nil }
+        let state = try #require(try context.fetch(FetchDescriptor<SyncState>()).first)
+        state.readinessVersion = SyncConstants.readinessVersion - 1
+        try context.save()
+
+        _ = try await engine.run()
+
+        #expect(try fetch(DailyRecord.self, in: container).allSatisfy { $0.bodyBatteryMorningMax == 85 })
     }
 
     @Test func incrementalWithoutActivitiesStopsAtLastSync() async throws {

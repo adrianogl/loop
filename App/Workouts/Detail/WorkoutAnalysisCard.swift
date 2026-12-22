@@ -7,8 +7,8 @@ struct WorkoutAnalysisCard: View {
     let activityId: Int64
     let goalEntries: [WorkoutGoalEntry]
     var aboveExpected: [AboveExpectedSignal] = []
+    var plannedMeters: Double?
     var extraFacts: [String] = []
-    var showsLabel = true
     @State private var showsAll = false
     @State private var coach: String?
     @State private var isGenerating = false
@@ -18,11 +18,9 @@ struct WorkoutAnalysisCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if showsLabel { DSSectionTitle(C.analysisTitle) }
-            if !summary.feedback.isEmpty || summary.next != nil {
-                feedback
-                Divider().overlay(BrandColors.line)
-            }
+            DSSectionTitle(C.analysisTitle)
+            if !summary.feedback.isEmpty { feedback }
+            if let next = summary.next { nextCard(next) }
             if !aboveExpected.isEmpty {
                 AboveExpectedGroup(signals: aboveExpected)
             }
@@ -78,9 +76,9 @@ struct WorkoutAnalysisCard: View {
 
     private var detailedLink: some View {
         NavigationLink {
-            DetailedAnalysisView(activityId: activityId, goalEntries: goalEntries, extraFacts: extraFacts)
+            DetailedAnalysisView(activityId: activityId, goalEntries: goalEntries, plannedMeters: plannedMeters)
         } label: {
-            DSLaneLink(title: DetailedScreenConstants.buttonTitle)
+            DSTextLink(title: DetailedScreenConstants.buttonTitle)
         }
         .buttonStyle(.cardLink)
     }
@@ -111,17 +109,19 @@ struct WorkoutAnalysisCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            if let next = summary.next {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    DSChip(text: C.nextTag, tone: .neutral).fixedSize()
-                    Text(next)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(BrandColors.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
         }
         .frame(maxWidth: C.feedbackMaxWidth, alignment: .leading)
+    }
+
+    private func nextCard(_ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(C.nextTag).font(.footnote).foregroundStyle(BrandColors.dim)
+            Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(DSSpacing.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColors.card, in: .dsInner)
+        .accessibilityElement(children: .combine)
     }
 
     private func row(_ entry: AnalysisEntry) -> some View {

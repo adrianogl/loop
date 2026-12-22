@@ -7,13 +7,11 @@ struct RaceDayCard: View {
     let client: GarminAccountClient?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s4) {
-            DSSectionTitle(RacesConstants.raceDayStrategyTitle)
+        VStack(alignment: .leading, spacing: DSLaneConstants.groupTop) {
             PaceStrategyCard(model: model)
-            RaceCoursePointsCard(raceId: info.id, distance: info.distance, profile: model.profile, targetSeconds: model.target?.seconds ?? info.goalSeconds)
+            RaceCoursePointsCard(raceId: info.id, distance: info.distance, targetSeconds: model.target?.seconds ?? info.goalSeconds, weather: model.weather)
             RaceStrategyUploadButton(info: info, strategy: model.strategy, client: client)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, DSLaneConstants.groupTop)
     }
 }

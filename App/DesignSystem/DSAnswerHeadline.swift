@@ -4,6 +4,7 @@ struct DSAnswerHeadline: View {
     let primary: String
     var secondary: String?
     var level: DSAnswerLevel = .page
+    var breaksLine = false
 
     var body: some View {
         (Text(primary).foregroundStyle(BrandColors.text) + Text(secondaryText).foregroundStyle(BrandColors.dim))
@@ -16,6 +17,6 @@ struct DSAnswerHeadline: View {
 
     private var secondaryText: String {
         guard let secondary, !secondary.isEmpty else { return "" }
-        return DSAnswerHeadlineConstants.separator + secondary
+        return (breaksLine ? DSAnswerHeadlineConstants.lineBreak : DSAnswerHeadlineConstants.separator) + secondary
     }
 }

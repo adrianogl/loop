@@ -26,7 +26,7 @@ enum StrengthText {
     static func volumeBottom(_ group: String, _ value: Int) -> String { "\(group) com \(value)." }
 
     static func trendMark(_ value: Int, _ previous: Int) -> String {
-        value > previous ? "▲" : value < previous ? "▼" : "="
+        value > previous ? "↗\u{FE0E}" : value < previous ? "↘\u{FE0E}" : "="
     }
     static let loadDetailTitle = "Carga"
     static let loadChartLegend = "maior carga do dia"
@@ -153,7 +153,7 @@ enum StrengthText {
     static let loadsSubtitleWatch = "Maior carga do dia · MFIT e relógio"
     static let loadsEmptyHeadline = "Nenhuma carga registrada."
     static let loadsEmptyDetail = "Registre o peso das séries no MFIT ou no relógio."
-    static let recordMark = "▲ RP"
+    static let recordMark = "↗\u{FE0E} RP"
     static let chartDay = "Dia"
     static let chartLoad = "Carga"
     static let firstRecordShort = "1º reg."
@@ -161,7 +161,7 @@ enum StrengthText {
     static func changeMark(_ change: Double?) -> String {
         guard let change else { return firstRecordShort }
         let amount = weightLabel(abs(change)).replacingOccurrences(of: " kg", with: "")
-        return (change > 0 ? "▲ " : change < 0 ? "▼ " : "= ") + amount
+        return (change > 0 ? "↗\u{FE0E} " : change < 0 ? "↘\u{FE0E} " : "= ") + amount
     }
 
     static func loadsHeadline(_ series: [StrengthLoadSeries]) -> String {
@@ -238,14 +238,10 @@ enum StrengthText {
     }
 
     static let mfitChip = "MFIT"
-    static let strengthChip = "força"
     static let musclesShort = "Músculos"
-    static let minutesFormat = "%d min"
-    static let averageHRLane = "FC média"
-    static let maxHRLane = "FC máx"
-    static let effortLane = "Esforço"
     static let doneNoMFIT = "Força feita."
     static let noMFITToCompare = "Sem treino do MFIT para comparar."
+    static let sessionSource = "Força, comparada com o treino do MFIT."
     static let noWorkoutLine = "Esta sessão não casou com nenhum treino do MFIT."
 
     static func dayTitle(_ day: Day) -> String {
@@ -265,8 +261,14 @@ enum StrengthText {
         effort <= 3 ? .light : effort <= 6 ? .moderate : .hard
     }
 
-    static func effortValue(_ effort: Int) -> String {
-        "\(effort) · " + ["L", "M", "F"][effortLevel(effort).rawValue]
+    static func sessionNumbers(_ session: StrengthSession, exercises: Int) -> [DSStatItem] {
+        [
+            session.minutes.map { DSStatItem(value: "\($0)", caption: "minutos") },
+            session.averageHR.map { DSStatItem(value: "\($0)", caption: "FC média") },
+            session.maxHR.map { DSStatItem(value: "\($0)", caption: "FC máx") },
+            session.effort.map { DSStatItem(value: "\($0)", caption: "esforço") },
+            exercises > 0 ? DSStatItem(value: "\(exercises)", caption: exercises == 1 ? "exercício" : "exercícios") : nil,
+        ].compactMap { $0 }
     }
 
     static func effortSentence(_ effort: Int) -> String {

@@ -8,7 +8,7 @@ public func predictionSeries(distance: Double, efforts: [Effort], from: Day, to:
 public func predictions(distance: Double, efforts: [Effort], on days: [Day]) -> [(Day, Double)] {
     let candidates = efforts.enumerated().compactMap { predictionCandidate($0.element, index: $0.offset, target: distance) }
     var windows = Dictionary(grouping: candidates, by: \.effort.kind).map { kind, group in
-        (kind: kind, window: PredictionKindWindow(candidates: group.sorted { ($0.effort.day, $0.index) < ($1.effort.day, $1.index) }))
+        (kind: kind, window: PredictionKindWindow(candidates: group.sorted { ($0.effort.start, $0.index) < ($1.effort.start, $1.index) }))
     }
     var series: [(Day, Double)] = []
     for day in days.sorted() {
@@ -37,7 +37,7 @@ private func predictionCandidate(_ effort: Effort, index: Int, target: Double) -
 }
 
 private func isActive(_ candidate: PredictionCandidate, on day: Day) -> Bool {
-    Double(candidate.effort.day.days(until: day)) < candidate.window
+    candidate.effort.isActive(on: day) && Double(candidate.effort.day.days(until: day)) < candidate.window
 }
 
 private func ranksBefore(_ lhs: PredictionCandidate, _ rhs: PredictionCandidate) -> Bool {
@@ -48,7 +48,7 @@ private func ranksBefore(_ lhs: PredictionCandidate, _ rhs: PredictionCandidate)
 
 extension PredictionKindWindow {
     mutating func minimum(on day: Day) -> Effort? {
-        while next < candidates.count, candidates[next].effort.day <= day {
+        while next < candidates.count, candidates[next].effort.start <= day {
             let candidate = candidates[next]
             while queue.count > head, ranksBefore(candidate, queue[queue.count - 1]) { queue.removeLast() }
             queue.append(candidate)
@@ -63,7 +63,7 @@ extension PredictionKindWindow {
     }
 
     mutating func firstReplacing(on day: Day, target: Double) -> Effort? {
-        while next < candidates.count, candidates[next].effort.day <= day { next += 1 }
+        while next < candidates.count, candidates[next].effort.start <= day { next += 1 }
         while oldest < next, !isActive(candidates[oldest], on: day) { oldest += 1 }
         var best: PredictionCandidate?
         for candidate in candidates[oldest..<next].sorted(by: { $0.index < $1.index }) {

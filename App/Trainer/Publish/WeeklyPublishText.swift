@@ -91,10 +91,6 @@ enum WeeklyPublishText {
         return "Semana \(index)"
     }
 
-    static func onWatchTitle(index: Int?, first: Day) -> String {
-        "\(weekTitle(index: index, first: first)) no relógio"
-    }
-
     static func noticeTitle(index: Int?, count: Int) -> String {
         let week = index.map { "Semana \($0)" } ?? "Semana nova"
         return count > 0 ? "\(week) no relógio" : "\(week) publicada"

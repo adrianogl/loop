@@ -21,8 +21,8 @@ struct StartGroups: Equatable {
 
 func detailedFindings(_ context: DetailedContext) -> [DetailedFinding] {
     let ordered: [DetailedFinding?] = [
-        completionFinding(context), fadeFinding(context), driftFinding(context), startPaceFinding(context), readinessFinding(context),
-        weekLoadFinding(context), heartRateAtPaceFinding(context), pausesFinding(context), repetitionsFinding(context), goalFinding(context),
+        completionFinding(context), rhythmFinding(context), driftFinding(context), readinessFinding(context), weekLoadFinding(context),
+        startPaceFinding(context), heartRateAtPaceFinding(context), pausesFinding(context), repetitionsFinding(context), goalFinding(context),
     ]
     return Array(ordered.compactMap { $0 }.prefix(C.maxFindings))
 }
@@ -77,48 +77,85 @@ func weekLoad(_ context: DetailedContext) -> (lastKm: Double, averageKm: Double,
     return (last, averageKm, (last / averageKm - 1) * 100, hadIntervals)
 }
 
+private func bars(_ rows: [(label: String, value: String, amount: Double, isCurrent: Bool)], full: Double? = nil) -> [DetailedBar] {
+    let top = full ?? rows.map(\.amount).max() ?? 0
+    return rows.map { DetailedBar(label: $0.label, value: $0.value, share: top > 0 ? min(max($0.amount / top, 0), 1) : 0, isCurrent: $0.isCurrent) }
+}
+
+private func kilometersText(_ value: Double) -> String {
+    String(format: T.kilometersFormat, DetailedFormat.kilometers(value))
+}
+
 private func completionFinding(_ context: DetailedContext) -> DetailedFinding? {
-    guard let planned = context.current.plannedMeters, let percent = context.currentPercent else { return nil }
-    let done = context.current.meters
-    let tone: DetailedTone = percent >= C.completeRatio ? .good : percent >= C.acceptableRatio ? .info : .fix
-    let known = context.knownSimilarPercents
-    var text = String(
-        format: T.completionText, DetailedFormat.kilometers(done / C.metersPerKilometer), DetailedFormat.kilometers(planned / C.metersPerKilometer),
-        DetailedFormat.whole(percent)
-    )
+    guard let planned = context.current.plannedMeters, let percent = context.currentPercent, percent < C.completeRatio else { return nil }
+    let doneKm = context.current.meters / C.metersPerKilometer
+    let plannedKm = planned / C.metersPerKilometer
     var evidence = [
-        DetailedEvidence(key: K.percent, value: percent),
-        DetailedEvidence(key: K.doneKm, value: done / C.metersPerKilometer),
-        DetailedEvidence(key: K.plannedKm, value: planned / C.metersPerKilometer),
+        DetailedEvidence(key: K.percent, value: percent), DetailedEvidence(key: K.doneKm, value: doneKm), DetailedEvidence(key: K.plannedKm, value: plannedKm),
     ]
-    if let mean = average(known) {
-        text += String(format: T.completionAverage, known.count, DetailedFormat.whole(mean))
-        evidence.append(DetailedEvidence(key: K.average, value: mean))
-    }
+    let mean = average(context.knownSimilarPercents)
+    if let mean { evidence.append(DetailedEvidence(key: K.average, value: mean)) }
     return DetailedFinding(
-        kind: .completion, tone: tone,
-        title: tone == .good ? T.completionTitleFull : String(format: T.completionTitleShort, DetailedFormat.whole(percent)),
-        text: text, evidence: evidence
+        kind: .completion, tone: percent >= C.acceptableRatio ? .info : .fix, title: String(format: T.completionTitle, DetailedFormat.whole(percent)),
+        text: mean.map { String(format: T.completionAverage, DetailedFormat.whole($0)) } ?? "",
+        bars: bars([(T.completionDone, kilometersText(doneKm), doneKm, true), (T.completionPlanned, kilometersText(plannedKm), plannedKm, false)]),
+        evidence: evidence
     )
 }
 
-private func fadeFinding(_ context: DetailedContext) -> DetailedFinding? {
-    guard C.fadeKinds.contains(context.kind) else { return nil }
-    let paces = context.current.splits.map(\.levelPace)
-    guard let km = context.current.fadeKm, let baseline = median(Array(paces[0..<(km - 1)])) else { return nil }
+private func kmLabel(_ first: Int, _ last: Int) -> String {
+    first == last ? String(format: T.kmSingle, first) : String(format: T.kmRange, first, last)
+}
+
+private func rhythmFinding(_ context: DetailedContext) -> DetailedFinding? {
+    guard C.fadeKinds.contains(context.kind), context.current.work == nil else { return nil }
+    let splits = context.current.splits
+    if let km = context.current.fadeKm { return fadeFinding(context, km: km) }
+    guard splits.count >= C.rhythmMinimumKm else { return nil }
+    let half = splits.count / 2
+    guard let first = average(splits.prefix(half).map(\.paceSeconds))?.rounded(),
+          let second = average(splits.dropFirst(half).map(\.paceSeconds))?.rounded() else { return nil }
+    let held = Int(second - first) <= C.rhythmStep
+    var sentences: [String] = []
+    if let drift = context.current.drift, DetailedFormat.whole(drift) < 1, held { sentences.append(T.rhythmDriftNone) }
+    if !context.similar.isEmpty {
+        let noun = DetailedKindNoun.of(context.kind)
+        let fell = context.similar.filter { $0.fadeKm != nil }.count
+        sentences.append(String(
+            format: T.rhythmSimilar, noun.form("Nos", "Nas"), noun.form("os", "as"), noun.plural, fell, context.similar.count, fell == 1 ? T.fell : T.fellPlural
+        ))
+    }
+    return DetailedFinding(
+        kind: .fadeKm, tone: held ? .good : .info, title: held ? T.rhythmTitle : T.rhythmSlowTitle, text: sentences.joined(separator: " "),
+        bars: bars([
+            (kmLabel(1, half), DetailedFormat.pace(first), first, false), (kmLabel(half + 1, splits.count), DetailedFormat.pace(second), second, true),
+        ]),
+        evidence: [DetailedEvidence(key: K.baselinePace, value: first), DetailedEvidence(key: K.secondHalfPace, value: second)]
+    )
+}
+
+private func fadeFinding(_ context: DetailedContext, km: Int) -> DetailedFinding? {
+    let splits = context.current.splits
+    let paces = splits.map(\.levelPace)
+    guard let baseline = median(Array(paces[0..<(km - 1)])), let before = average(splits.prefix(km - 1).map(\.paceSeconds)),
+          let after = average(splits.dropFirst(km - 1).map(\.paceSeconds)) else { return nil }
     let slowdown = paces[km - 1] - baseline
-    let leveled = context.current.splits.contains { $0.levelPace != $0.paceSeconds }
-    var text = String(format: leveled ? T.fadeLevelText : T.fadeText, km, DetailedFormat.whole(slowdown), km - 1, DetailedFormat.pace(baseline))
+    let leveled = splits.contains { $0.levelPace != $0.paceSeconds }
+    var text = String(format: leveled ? T.fadeLevelText : T.fadeText, DetailedFormat.whole(slowdown))
     var evidence = [
-        DetailedEvidence(key: K.fadeKm, value: Double(km)),
-        DetailedEvidence(key: K.baselinePace, value: baseline),
-        DetailedEvidence(key: K.slowdown, value: slowdown),
+        DetailedEvidence(key: K.fadeKm, value: Double(km)), DetailedEvidence(key: K.baselinePace, value: baseline), DetailedEvidence(key: K.slowdown, value: slowdown),
     ]
     if let similar = median(context.similar.compactMap { $0.fadeKm.map(Double.init) }) {
         text += String(format: T.fadeSimilar, DetailedFormat.whole(similar))
         evidence.append(DetailedEvidence(key: K.similarFadeKm, value: similar))
     }
-    return DetailedFinding(kind: .fadeKm, tone: .fix, title: String(format: T.fadeTitle, km), text: text, evidence: evidence)
+    return DetailedFinding(
+        kind: .fadeKm, tone: .fix, title: String(format: T.fadeTitle, km), text: text,
+        bars: bars([
+            (kmLabel(1, km - 1), DetailedFormat.pace(before), before, false), (kmLabel(km, splits.count), DetailedFormat.pace(after), after, true),
+        ]),
+        evidence: evidence
+    )
 }
 
 private func driftFinding(_ context: DetailedContext) -> DetailedFinding? {
@@ -126,27 +163,44 @@ private func driftFinding(_ context: DetailedContext) -> DetailedFinding? {
     let mean = average(context.similar.compactMap(\.drift))
     var evidence = [DetailedEvidence(key: K.drift, value: drift)]
     if let mean { evidence.append(DetailedEvidence(key: K.driftAverage, value: mean)) }
-    let suffix = mean.map { String(format: T.driftAverage, DetailedFormat.whole($0)) } ?? ""
     guard DetailedFormat.whole(drift) >= 1 else {
-        return DetailedFinding(kind: .hrDrift, tone: .good, title: T.driftNoneTitle, text: T.driftNoneText + suffix, evidence: evidence)
+        guard context.current.splits.count < C.rhythmMinimumKm || context.current.fadeKm != nil else { return nil }
+        return DetailedFinding(kind: .hrDrift, tone: .good, title: T.driftNoneTitle, text: T.driftNoneText, evidence: evidence)
+    }
+    let rows = mean.map { mean in
+        bars([
+            (T.driftCurrent, String(format: T.percentFormat, DetailedFormat.whole(drift)), drift, true),
+            (T.driftAverage, String(format: T.percentFormat, DetailedFormat.whole(mean)), mean, false),
+        ])
     }
     return DetailedFinding(
-        kind: .hrDrift, tone: drift >= C.driftFixPercent ? .fix : .info,
-        title: String(format: T.driftTitle, DetailedFormat.whole(drift)),
-        text: String(format: T.driftText, DetailedFormat.whole(drift)) + suffix + String(format: T.driftNormal, C.driftNormalPercent), evidence: evidence
+        kind: .hrDrift, tone: drift >= C.driftFixPercent ? .fix : .info, title: String(format: T.driftTitle, DetailedFormat.whole(drift)),
+        text: String(format: T.driftText, C.driftNormalPercent), bars: rows ?? [], evidence: evidence
     )
 }
 
 private func startPaceFinding(_ context: DetailedContext) -> DetailedFinding? {
     guard let start = context.current.startPace, let groups = startGroups(context) else { return nil }
-    let fix = groups.fastRate > groups.slowRate
-    let text = String(format: T.startText, C.startKm, DetailedFormat.pace(start))
-        + String(
-            format: T.startGroups, DetailedFormat.pace(groups.threshold), groups.fastFaded, groups.fastTotal, C.earlyFadeKm,
-            groups.slowFaded, groups.slowTotal
+    let noun = DetailedKindNoun.of(context.kind)
+    let weighs = groups.fastRate > groups.slowRate
+    let fadedEarly = context.current.fadeKm.map { $0 < C.earlyFadeKm } ?? false
+    let threshold = DetailedFormat.pace(groups.threshold)
+    func fell(_ count: Int) -> String {
+        count == 0 ? T.none : "\(count) " + (count == 1 ? T.fell : T.fellPlural)
+    }
+    let fast = groups.fastTotal == 1
+        ? String(format: T.startFastOne, noun.form("O", "A"), noun.singular, threshold, groups.fastFaded == 1 ? T.didFall : T.didNotFall, C.earlyFadeKm)
+        : String(
+            format: T.startFast, noun.form("Dos", "Das"), groups.fastTotal, noun.plural, "começaram", threshold,
+            groups.fastFaded == 0 ? T.none + " " + T.fell : fell(groups.fastFaded), C.earlyFadeKm
         )
+    let slow = groups.slowTotal == 1
+        ? String(format: T.startSlowOne, groups.slowFaded == 1 ? T.didFall : T.didNotFall)
+        : String(format: T.startSlow, groups.slowTotal, fell(groups.slowFaded))
     return DetailedFinding(
-        kind: .startPace, tone: fix ? .fix : .info, title: fix ? T.startFastTitle : String(format: T.startTitle, C.startKm), text: text,
+        kind: .startPace, tone: weighs && fadedEarly ? .fix : .info,
+        title: weighs ? (fadedEarly ? T.startFastTitle : T.startHeldTitle) : String(format: T.startTitle, C.startKm),
+        text: String(format: T.startText, C.startKm, DetailedFormat.pace(start)) + fast + slow,
         evidence: [
             DetailedEvidence(key: K.startPace, value: start),
             DetailedEvidence(key: K.fastFaded, value: Double(groups.fastFaded)),
@@ -159,12 +213,21 @@ private func startPaceFinding(_ context: DetailedContext) -> DetailedFinding? {
 
 private func readinessFinding(_ context: DetailedContext) -> DetailedFinding? {
     guard let groups = readinessGroups(context), let low = average(groups.low), let high = average(groups.high) else { return nil }
-    let fix = groups.today < C.lowReadiness && low < high
-    let text = String(
-        format: T.readinessText, groups.low.count, C.lowReadiness, DetailedFormat.whole(low), C.lowReadiness, DetailedFormat.whole(high)
-    ) + String(format: T.readinessToday, groups.today)
+    let gap = DetailedFormat.whole(low) - DetailedFormat.whole(high)
+    let isLow = groups.today < C.lowReadiness
+    let title = gap < -C.readinessStep ? T.readinessLowTitle : gap > C.readinessStep ? T.readinessHighTitle : T.readinessSameTitle
+    var text = String(format: T.readinessText, groups.today)
+    if groups.low.count == 1 {
+        text += String(format: T.readinessFewOne, C.lowReadiness)
+    } else if groups.low.count <= C.fewReadinessRuns {
+        text += String(format: T.readinessFew, groups.low.count, C.lowReadiness)
+    }
     return DetailedFinding(
-        kind: .readiness, tone: fix ? .fix : .info, title: fix ? T.readinessLowTitle : T.readinessTitle, text: text,
+        kind: .readiness, tone: isLow && gap < -C.readinessStep ? .fix : .info, title: title, text: text,
+        bars: bars([
+            (String(format: T.readinessBelow, C.lowReadiness), String(format: T.percentFormat, DetailedFormat.whole(low)), low, isLow),
+            (String(format: T.readinessAbove, C.lowReadiness), String(format: T.percentFormat, DetailedFormat.whole(high)), high, !isLow),
+        ], full: C.completionCap),
         evidence: [
             DetailedEvidence(key: K.lowMean, value: low),
             DetailedEvidence(key: K.highMean, value: high),
@@ -177,13 +240,23 @@ private func readinessFinding(_ context: DetailedContext) -> DetailedFinding? {
 
 private func weekLoadFinding(_ context: DetailedContext) -> DetailedFinding? {
     guard let load = weekLoad(context) else { return nil }
-    let heavy = load.percent >= C.heavyWeekPercent
-    let text = String(
-        format: T.weekText, C.recentDays, DetailedFormat.kilometers(load.lastKm), DetailedFormat.whole(abs(load.percent)),
-        load.percent >= 0 ? T.weekAbove : T.weekBelow, C.baselineWeeks, DetailedFormat.kilometers(load.averageKm)
-    ) + (load.hadIntervals ? T.weekIntervals : "")
+    let percent = load.percent.rounded()
+    let title = switch percent {
+    case C.heavyWeekPercent...: T.weekHeavyTitle
+    case C.warmWeekPercent...: T.weekWarmTitle
+    case C.evenWeekPercent...: T.weekWarmLightTitle
+    case (-C.evenWeekPercent).nextUp...: T.weekEvenTitle
+    case (-C.warmWeekPercent).nextUp...: T.weekCoolLightTitle
+    default: T.weekCoolTitle
+    }
+    let versus = percent == 0 ? T.weekEqual : String(format: percent > 0 ? T.weekAbove : T.weekBelow, Int(abs(percent)))
     return DetailedFinding(
-        kind: .weekLoad, tone: heavy ? .fix : .info, title: heavy ? T.weekTitleHeavy : T.weekTitle, text: text,
+        kind: .weekLoad, tone: load.percent >= C.heavyWeekPercent ? .fix : .info, title: title,
+        text: versus + (load.hadIntervals ? T.weekIntervals : "") + ".",
+        bars: bars([
+            (String(format: T.weekLast, C.recentDays), kilometersText(load.lastKm), load.lastKm, true),
+            (String(format: T.weekAverage, C.baselineWeeks), kilometersText(load.averageKm), load.averageKm, false),
+        ]),
         evidence: [
             DetailedEvidence(key: K.weekKm, value: load.lastKm),
             DetailedEvidence(key: K.weekAverageKm, value: load.averageKm),
@@ -203,13 +276,17 @@ private func heartRateAtPaceFinding(_ context: DetailedContext) -> DetailedFindi
     let span = origin.days(until: end)
     guard span > 0, let fit = linearFit(runs.map { (x: Double(origin.days(until: $0.day)), y: $0.heartRate) }) else { return nil }
     let first = fit.intercept
-    let delta = fit.slope * Double(span)
-    let last = first + delta
+    let last = first + fit.slope * Double(span)
+    let delta = last.rounded() - first.rounded()
     let tone: DetailedTone = delta <= -C.heartRateStep ? .good : delta >= C.heartRateStep ? .fix : .info
-    let title = tone == .good ? T.hrAtPaceImprovedTitle : tone == .fix ? T.hrAtPaceWorseTitle : T.hrAtPaceStableTitle
+    func label(_ day: Day) -> String { String(format: T.hrAtPaceDate, day.day, day.month) }
     return DetailedFinding(
-        kind: .hrAtPace, tone: tone, title: title,
-        text: String(format: T.hrAtPaceText, DetailedFormat.pace(reference), DetailedFormat.whole(first), DetailedFormat.whole(last), span),
+        kind: .hrAtPace, tone: tone, title: tone == .good ? T.hrAtPaceImprovedTitle : tone == .fix ? T.hrAtPaceWorseTitle : T.hrAtPaceStableTitle,
+        text: String(format: T.hrAtPaceText, DetailedFormat.pace(reference), span),
+        bars: bars([
+            (label(origin), String(format: T.heartRateFormat, DetailedFormat.whole(first)), first, false),
+            (label(end), String(format: T.heartRateFormat, DetailedFormat.whole(last)), last, false),
+        ]),
         evidence: [
             DetailedEvidence(key: K.referencePace, value: reference),
             DetailedEvidence(key: K.firstBpm, value: first),
@@ -234,9 +311,18 @@ private func pausesFinding(_ context: DetailedContext) -> DetailedFinding? {
         )
     }
     let start = DetailedFormat.kilometers(first.startMeters / C.metersPerKilometer)
-    let text = continuity.pauses.count == 1
-        ? String(format: T.pausesOneText, start, DetailedFormat.kilometers(longest))
-        : String(format: T.pausesText, continuity.pauses.count, start, DetailedFormat.kilometers(longest))
+    let longestText = DetailedFormat.kilometers(longest)
+    let marks = continuity.pauses.map { Int($0.startMeters / C.metersPerKilometer) + 1 }.reduce(into: [Int]()) { if $0.last != $1 { $0.append($1) } }
+    let text = if continuity.pauses.count == 1 {
+        String(format: T.pausesOneText, start, longestText)
+    } else if marks.count <= C.pausesListed, marks.count > 1 {
+        String(
+            format: T.pausesListText, continuity.pauses.count,
+            marks.map(String.init).formatted(.list(type: .and).locale(WorkoutFormat.locale)), longestText
+        )
+    } else {
+        String(format: T.pausesText, continuity.pauses.count, start, longestText)
+    }
     return DetailedFinding(kind: .pauses, tone: .fix, title: T.pausesTitle, text: text, evidence: evidence)
 }
 

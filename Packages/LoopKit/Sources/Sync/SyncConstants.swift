@@ -18,13 +18,14 @@ public enum SyncConstants {
     static let hrvWindowDays = 180
     static let sleepWindowDays = 28
     static let bodyBatteryWindowDays = 28
+    static let bodyBatteryRereadDays = 180
     static let activityPageSize = 50
     static let lightActivityPageSize = 10
     static let incrementalOverlapDays = 3
     static let morningDaysBack = 1
     static let incrementalActivityOverlap: TimeInterval = 3 * 86_400
     static let chronicLoadDays = 28
-    static let readinessVersion = 1
+    static let readinessVersion = 2
     static let backgroundFitLimit = 3
     public static let maxFitTransientFailures = 5
     static let reprocessWindowDays = 120.0

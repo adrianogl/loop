@@ -75,4 +75,14 @@ import Testing
         #expect(center.take { if case .workout = $0 { true } else { false } } == .workout(7))
         #expect(center.pending == nil)
     }
+
+    @Test @MainActor func repeatedTrainerLinkCountsAsANewOpening() throws {
+        let center = DeepLinkCenter()
+        let day = try #require(URL(string: "loop://treinador/dia/2026-12-22"))
+        let today = try #require(URL(string: "loop://hoje"))
+        center.open(day)
+        center.open(today)
+        center.open(day)
+        #expect(center.trainerOpenings == 2)
+    }
 }

@@ -12,6 +12,14 @@ enum RaceRoute: Hashable, Codable {
     case completed(UUID)
 }
 
+enum RaceSection: Hashable, Sendable {
+    case preparation, raceDay
+
+    static func initial(raceDay: Day, today: Day) -> RaceSection {
+        raceDay.weekStart == today.weekStart ? .raceDay : .preparation
+    }
+}
+
 enum StrategyState: Equatable, Sendable {
     case ok
     case infeasible
@@ -57,6 +65,7 @@ enum ChecklistStatus: Equatable, Sendable, Codable {
     case ok
     case attention
     case missing
+    case waiting
 }
 
 struct ChecklistItem: Identifiable, Equatable, Sendable, Codable {
@@ -84,11 +93,10 @@ struct RaceRowData: Identifiable, Equatable, Sendable, Codable {
     let name: String
     let dateText: String
     let distanceText: String
-    let priority: String
-    let detailText: String?
-    let resultText: String?
+    let resultText: String
+    let noteText: String?
+    let isBehind: Bool
     let isPR: Bool
-    let isUpcoming: Bool
 }
 
 struct RaceSplit: Identifiable, Equatable, Sendable, Codable {
@@ -145,6 +153,7 @@ struct NextRaceLoad: Sendable, Codable {
     let profile: [GPXPoint]?
     let manual: [Int: Double]
     let block: [BlockWeek]
+    let weeks: [BlockWeek]
     let checklist: [ChecklistItem]
     let blockReading: String
     let weeklyLongest: [Day: Double]
@@ -158,10 +167,9 @@ struct GPXPoint: Equatable, Sendable, Codable {
 
 struct RaceListLoad: Sendable, Codable {
     let candidates: [RaceCandidate]
-    let upcoming: [RaceRowData]
+    let upcoming: [RaceTargetData]
     let completed: [RaceRowData]
     let summaries: [UUID: CompletedRaceSummary]
-    let target: RaceTargetData?
     let goals: [GoalSnapshot]
 }
 
@@ -174,8 +182,7 @@ struct RaceTargetData: Identifiable, Equatable, Sendable, Codable {
     let predictionSeconds: Double?
     let goalSeconds: Double?
     let gapText: String?
-
-    var gapBehind: Bool { (predictionSeconds ?? 0) > (goalSeconds ?? .infinity) }
+    let remainingText: String?
 }
 
 struct RaceResultCandidate: Sendable {

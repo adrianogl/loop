@@ -63,7 +63,7 @@ private func distanceGap(_ distance: Double, _ target: Double) -> Double {
 }
 
 func predictionWeight(_ effort: Effort, on: Day, target: Double) -> Double? {
-    guard effort.distance > 0, effort.seconds > 0 else { return nil }
+    guard effort.distance > 0, effort.seconds > 0, effort.isActive(on: on) else { return nil }
     let age = Double(effort.day.days(until: on))
     let window = effort.kind == .race ? RaceConstants.raceEffortWindowDays : RaceConstants.effortWindowDays
     guard age >= 0, age < window else { return nil }

@@ -24,6 +24,7 @@ import WorkoutAnalysis
     private(set) var strategy: [KmPlan] = []
     private(set) var strategyState: StrategyState = .noTarget
     private(set) var block: [BlockWeek] = []
+    private(set) var weeks: [BlockWeek] = []
     private(set) var checklist: [ChecklistItem] = []
     private(set) var blockReading = ""
     private(set) var weeklyLongest: [Day: Double] = [:]
@@ -91,6 +92,7 @@ import WorkoutAnalysis
         profile = result.profile
         manual = result.manual
         block = result.block
+        weeks = result.weeks
         checklist = result.checklist
         blockReading = result.blockReading
         weeklyLongest = result.weeklyLongest
@@ -123,6 +125,14 @@ import WorkoutAnalysis
             sentence: outlook.today.flatMap { RacesText.assessmentSentence(goalSeconds: goal, predictionSeconds: $0) }
         )
     }
+
+    var blockStart: Day? { block.first?.start }
+
+    var segments: [RaceSegment] {
+        raceSegments(strategy, distance: info?.distance ?? 0)
+    }
+
+    var targetLabel: String? { target.map(RacesText.targetLabel) }
 
     var targetText: String? {
         guard let target else { return nil }
@@ -202,15 +212,16 @@ import WorkoutAnalysis
             profile: profile,
             manual: race.manualPaces,
             block: block,
-            checklist: checklist(
+            weeks: weeksToRace(raceDay: raceDay, today: today, weeklyKm: weekly),
+            checklist: RaceChecklistExtras.waitingForBlock(checklist(
                 context: context, today: today, raceDay: raceDay, blockStart: blockStart,
                 longest: longest, longTarget: longTarget, raceDistance: race.distance, goalSeconds: race.goalSeconds
             ) + RaceChecklistExtras.items(RaceChecklistExtras.Input(
                 today: today, blockStart: blockStart, distance: race.distance, goalSeconds: race.goalSeconds,
-                priority: race.priorityLevel, profile: profile, targetPace: pace, weeklyKm: weekly,
+                profile: profile, targetPace: pace, weeklyKm: weekly,
                 runs: blockStart <= today ? runs(context: context, since: blockStart, today: today) : []
-            )),
-            blockReading: RacesText.blockReading(block: block, today: today, longestRun: longest, longRunTarget: longTarget),
+            )), blockStart: blockStart, today: today),
+            blockReading: RacesText.blockReading(block: block, today: today, recentAverage: RaceChecklistExtras.recentAverage(weeklyKm: weekly, today: today), longestRun: longest, longRunTarget: longTarget),
             weeklyLongest: weeklyLongest(context: context, since: blockStart, today: today),
             taper: taper(context: context, raceDay: raceDay, today: today, weekly: weekly, longest: longest)
         )
@@ -237,7 +248,7 @@ import WorkoutAnalysis
 
     nonisolated private static func weeklyKm(context: ModelContext, raceDay: Day, today: Day) -> [Day: Double] {
         let blockStart = raceDay.weekStart.adding(days: -C.daysPerWeek * (C.blockWeeks - 1))
-        let since = min(blockStart, today.weekStart.adding(days: -C.blockFetchExtraDays))
+        let since = min(blockStart, today.weekStart.adding(days: -C.historyFetchDays))
         var weeks: [Day: Double] = [:]
         for run in runs(context: context, since: since, today: today) {
             weeks[Day.today(now: run.start).weekStart, default: 0] += (run.distance ?? 0) / C.metersPerKm
@@ -276,10 +287,13 @@ import WorkoutAnalysis
         let vo2Now = vo2.last?.1
         let vo2Start = vo2.last { $0.0 <= blockStart }?.1 ?? vo2.first?.1
         let vo2Detail = vo2Now.flatMap { now in
-            vo2Start.map { start in "\(TodayText.decimal(now, fractionDigits: 1)) hoje · \(TodayText.decimal(start, fractionDigits: 1)) no início (\(EvolutionText.changePhrase(now - start, .number(decimals: 1, unit: "")) ?? ""))" }
+            vo2Start.map { start in
+                let texts = [now, start].map { TodayText.decimal($0, fractionDigits: 1) }
+                return texts[0] == texts[1] ? String(format: C.vo2maxSame, texts[0]) : String(format: C.vo2maxChanged, texts[0], texts[1])
+            }
         }
 
-        let longDetail = longest.map { "\(RacesText.km($0 / C.metersPerKm)) km de \(RacesText.km(longTarget / C.metersPerKm)) km" }
+        let longDetail = longest.map { String(format: C.longRunDetail, RacesText.km($0 / C.metersPerKm), RacesText.km(longTarget / C.metersPerKm)) }
 
         let threshold = (try? metricSeries(.thresholdPace, context: context, today: today, period: C.checklistPeriod))?.stats.current
 
@@ -289,7 +303,7 @@ import WorkoutAnalysis
         let daily = (try? context.fetch(dailyDescriptor))?.first
         let hrvDetail: String? = daily.flatMap { record in
             guard let value = record.hrvLastNight, let low = record.hrvBalancedLow, let high = record.hrvBalancedUpper else { return nil }
-            return "\(Int(value.rounded())) ms · base \(Int(low.rounded()))–\(Int(high.rounded())) ms"
+            return String(format: C.hrvDetail, Int(value.rounded()), Int(low.rounded()), Int(high.rounded()))
         }
         let hrvOK = daily.flatMap { record in record.hrvLastNight.flatMap { value in record.hrvBalancedLow.map { value >= $0 } } } ?? false
 
@@ -302,7 +316,7 @@ import WorkoutAnalysis
             item(.longRun, longDetail, ok: (longest ?? 0) >= longTarget),
             RaceChecklistExtras.thresholdItem(workPace: threshold, raceDistance: raceDistance, goalSeconds: goalSeconds),
             item(.hrv, hrvDetail, ok: hrvOK),
-            item(.raceDayForm, form.map { "\(TodayText.signed($0)) \(C.raceDayLabel)" }, ok: (form ?? -1) >= 0),
+            item(.raceDayForm, form.map { TodayText.signed($0) }, ok: (form ?? -1) >= 0),
         ]
     }
 }

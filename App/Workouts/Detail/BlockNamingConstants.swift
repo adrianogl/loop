@@ -27,6 +27,10 @@ enum BlockNamingConstants {
     static let tableRecovery = "Trote"
     static let tableWarmup = "Aquec."
     static let tableCooldown = "Desaquec."
+    static let rowWarmup = "Aquece"
+    static let rowCooldown = "Desaquece"
+    static let rowOrdinalFormat = "%dº"
+    static let rowSeparator = ", "
     static let sectionStridesAtEnd = "Strides no fim"
     static let workoutNouns: [(keyword: String, noun: String, feminine: Bool)] = [
         ("rodagem", "rodagem", true),

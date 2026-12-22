@@ -15,6 +15,7 @@ struct RaceListView: View {
     @State private var showsEditor = false
     @State private var garminPrefill: GarminRaceEvent?
     @State private var goalSheet: GoalSheet?
+    @State private var goalRace: RaceTargetData?
     @State private var openedDebugRace = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var availableWidth: CGFloat = 0
@@ -88,6 +89,9 @@ struct RaceListView: View {
         .sheet(item: $garminPrefill, onDismiss: { model?.refreshGarmin() }) { event in
             RaceEditorSheet(raceId: nil, prefill: event)
         }
+        .sheet(item: $goalRace) { race in
+            RaceEditorSheet(raceId: race.id)
+        }
         .sheet(item: $goalSheet) { sheet in
             GoalSheetView(sheet: sheet)
         }
@@ -111,7 +115,7 @@ struct RaceListView: View {
     private var listScroll: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                DSScreenHeader(title: RacesConstants.title) {
+                DSScreenHeader(title: RacesConstants.title, showsTitleWhenCompact: true) {
                     SyncStatusPill()
                     if model?.isStale == true { RefreshingLabel() }
                 } trailing: {
@@ -131,7 +135,7 @@ struct RaceListView: View {
         }
         .brandRefreshable { await app.syncNow(.pull) }
         .background(BrandBackground())
-        .dsLargeTitle(RacesConstants.title)
+        .todayTitleBar(RacesConstants.title)
     }
 
     private var currentRoute: RaceRoute? {
@@ -153,67 +157,112 @@ struct RaceListView: View {
     }
 
     @ViewBuilder
-    private func link<Label: View>(_ route: RaceRoute, radius: CGFloat = DSRadius.small, @ViewBuilder label: () -> Label) -> some View {
+    private func link<Label: View>(_ route: RaceRoute, @ViewBuilder label: () -> Label) -> some View {
         if isSplit {
-            Button { selection = route } label: {
-                label()
-                    .background(currentRoute == route ? BrandColors.track : Color.clear, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-                    .accessibilityAddTraits(currentRoute == route ? .isSelected : [])
-            }
-            .buttonStyle(.cardLink)
+            Button { selection = route } label: { label() }
+                .buttonStyle(.cardLink)
         } else {
             NavigationLink(value: route) { label() }
                 .buttonStyle(.cardLink)
         }
     }
 
+    private func isSelected(_ route: RaceRoute) -> Bool {
+        isSplit && currentRoute == route
+    }
+
     @ViewBuilder
     private func content(_ model: RaceListModel) -> some View {
-        let headline = RacesText.listHeadline(target: model.target, completed: model.completed.count, pending: model.garmin.suggestions.count + model.garmin.changes.count + model.candidates.count)
-        DSAnswerHeadline(primary: headline.primary, secondary: headline.secondary)
-            .padding(.bottom, DSSpacing.s2)
+        if !isSplit || currentRoute == nil {
+            let headline = RacesText.listHeadline(target: model.target, completed: model.completed.count, pending: model.garmin.suggestions.count + model.garmin.changes.count + model.candidates.count)
+            DSAnswerHeadline(primary: headline.primary, secondary: headline.secondary)
+                .padding(.bottom, DSSpacing.s3)
+        }
         if model.upcoming.isEmpty && model.completed.isEmpty && model.candidates.isEmpty {
             Button(RacesConstants.emptyAction) { showsEditor = true }
                 .buttonStyle(.ds(.primary))
         }
-        if let target = model.target {
-            link(.next(target.id), radius: DSRadius.card) {
-                RaceTargetCard(target: target, weather: model.targetWeather)
-            }
-        }
         VStack(alignment: .leading, spacing: 0) {
-            if !model.garmin.isEmpty || !model.candidates.isEmpty {
-                DSLaneGroup(title: RacesConstants.decideTitle) {
-                    if !model.garmin.isEmpty {
-                        GarminRaceSuggestionsCard(
-                            state: model.garmin,
-                            onAdd: { garminPrefill = $0 },
-                            onIgnore: { model.ignore($0) },
-                            onApply: { change in Task { await model.apply(change) } },
-                            onKeep: { model.keep($0) }
-                        )
-                    }
-                    if !model.candidates.isEmpty {
-                        RaceCandidatesCard(
-                            candidates: model.candidates,
-                            onConfirm: { id in Task { await model.confirm(id) } },
-                            onDecline: { id in Task { await model.decline(id) } }
-                        )
-                    }
-                }
-            }
-            let others = model.upcoming.filter { $0.id != model.target?.id }
-            if !others.isEmpty {
-                DSLaneGroup(title: RacesConstants.upcomingTitle) {
-                    ForEach(others) { row in link(.next(row.id)) { RaceLane(row: row) } }
-                }
-            }
+            decisions(model)
+            timeline(model)
             GoalsListCard(snapshots: model.goals) { goalSheet = $0 }
             if !model.completed.isEmpty {
-                DSLaneGroup(title: RacesConstants.completedTitle) {
-                    ForEach(model.completed) { row in link(.completed(row.id)) { RaceLane(row: row) } }
+                completed(model.completed)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func decisions(_ model: RaceListModel) -> some View {
+        if !model.garmin.isEmpty || !model.candidates.isEmpty {
+            DSLaneGroup(title: RacesConstants.decideTitle, first: true) {
+                if !model.garmin.isEmpty {
+                    GarminRaceSuggestionsCard(
+                        state: model.garmin,
+                        onAdd: { garminPrefill = $0 },
+                        onIgnore: { model.ignore($0) },
+                        onApply: { change in Task { await model.apply(change) } },
+                        onKeep: { model.keep($0) }
+                    )
+                }
+                if !model.candidates.isEmpty {
+                    RaceCandidatesCard(
+                        candidates: model.candidates,
+                        onConfirm: { id in Task { await model.confirm(id) } },
+                        onDecline: { id in Task { await model.decline(id) } }
+                    )
                 }
             }
+            .padding(.bottom, DSSpacing.s6)
+        }
+    }
+
+    private func timeline(_ model: RaceListModel) -> some View {
+        ForEach(model.upcoming) { target in
+            RaceTimelineRow(
+                isNext: target.id == model.target?.id,
+                isLast: target.id == model.upcoming.last?.id,
+                isSelected: isSelected(.next(target.id))
+            ) {
+                link(.next(target.id)) {
+                    RaceTimelineHeader(target: target, weather: target.id == model.target?.id ? model.targetWeather : nil)
+                }
+            } goal: {
+                if target.goalSeconds == nil {
+                    Button { goalRace = target } label: { goalBlock(target) }
+                        .buttonStyle(.cardLink)
+                        .accessibilityLabel(String(format: RacesConstants.setGoalFormat, target.name))
+                        .accessibilityValue(RacesText.todayText(target.predictionSeconds))
+                } else {
+                    link(.next(target.id)) { goalBlock(target) }
+                }
+            }
+        }
+    }
+
+    private func goalBlock(_ target: RaceTargetData) -> some View {
+        DSGoalBlock(
+            title: RacesText.goalTitle(target.goalSeconds),
+            gap: target.goalSeconds == nil ? RacesConstants.setGoal + RacesConstants.linkMark : target.remainingText,
+            today: target.predictionSeconds,
+            target: target.goalSeconds,
+            leading: RacesText.todayText(target.predictionSeconds)
+        )
+        .contentShape(Rectangle())
+    }
+
+    private func completed(_ rows: [RaceRowData]) -> some View {
+        VStack(spacing: 0) {
+            DSFold(title: RacesConstants.completedTitle, detail: RacesText.completedCount(rows.count), titleFont: .headline) {
+                VStack(spacing: 0) {
+                    ForEach(rows) { row in
+                        link(.completed(row.id)) { CompletedRaceLane(row: row) }
+                            .background(isSelected(.completed(row.id)) ? BrandColors.track : Color.clear, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
+                            .accessibilityAddTraits(isSelected(.completed(row.id)) ? .isSelected : [])
+                    }
+                }
+            }
+            Rectangle().fill(BrandColors.line).frame(height: 1)
         }
     }
 
@@ -249,16 +298,23 @@ struct RaceListView: View {
     }
 }
 
-private struct RaceLane: View {
+private struct CompletedRaceLane: View {
     let row: RaceRowData
 
     var body: some View {
-        DSLane(title: row.name, detail: RacesConstants.rowCaption(row), showsChevron: true) {
-            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-                if row.isPR {
-                    Text(RacesConstants.record).font(.caption.weight(.bold)).foregroundStyle(BrandColors.record)
+        DSLane(title: row.name, detail: [row.dateText, row.distanceText].joined(separator: RacesConstants.captionSeparator)) {
+            VStack(alignment: .trailing, spacing: DSLaneConstants.detailSpacing) {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                    if row.isPR {
+                        Text(RacesConstants.record).font(.caption.weight(.bold)).foregroundStyle(BrandColors.record)
+                    }
+                    DSLaneValue(text: row.resultText)
                 }
-                DSLaneValue(text: row.resultText ?? row.distanceText)
+                if let note = row.noteText {
+                    Text(note)
+                        .font(.caption)
+                        .foregroundStyle(row.isBehind ? BrandColors.attentionText : BrandColors.dim)
+                }
             }
         }
     }

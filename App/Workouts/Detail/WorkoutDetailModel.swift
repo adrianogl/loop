@@ -20,7 +20,6 @@ import WorkoutAnalysis
     private(set) var blocks: [WorkoutBlock] = []
     private(set) var bars: [BlockBar] = []
     private(set) var kilometers: BlockKilometers = [:]
-    private(set) var kilometerBars: [Int: [BlockBar]] = [:]
     private(set) var assessment = WorkoutAssessment(positives: [], negatives: [], attention: [])
     private(set) var comparison: WorkoutComparison?
     private(set) var comparisonRows: [ComparisonRow] = []
@@ -68,6 +67,7 @@ import WorkoutAnalysis
         let analysis = precomputed ?? WorkoutAnalysisStore.stored(record) ?? WorkoutAnalysisContext.build(record: record, records: records, in: context)
         isRun = analysis.isRun
         hasPrescription = analysis.hasPrescription
+        localDay = WorkoutListModel.row(record).dayIso
         summary = Self.summary(record, isRun: isRun, hasPrescription: hasPrescription, isFreeRun: analysis.isFreeRun, records: records)
         weather = isRun ? record.runWeather : nil
         if isRun {
@@ -96,9 +96,7 @@ import WorkoutAnalysis
         )
         blocks = analysis.blocks
         kilometers = analysis.kilometers
-        let scaled = BlockBarScale.bars(blocks, kilometers: kilometers, zones: analysis.zones)
-        bars = scaled.blocks
-        kilometerBars = scaled.kilometers
+        bars = BlockBarScale.bars(blocks, zones: analysis.zones)
         route = ChartData.routePoints(Self.route(record))
         track = CourseSave.track(samples.compactMap { sample in
             guard let lat = sample.lat, let lon = sample.lon else { return nil }
@@ -133,7 +131,6 @@ import WorkoutAnalysis
         evolutionText = reading.evolution
         shareInput = Self.shareInput(record, blocks: blocks, route: route, hasPrescription: hasPrescription, reading: reading, assessment: assessment)
         shareInput?.records = recordHits.map { ShareRecord(label: RecordText.label($0.effort.meters), seconds: $0.effort.seconds, isWholeRun: $0.effort.source == .wholeRun) }
-        localDay = record.localDay
         meters = record.distance
         readinessScore = record.localDay.flatMap { Self.readinessScore(context: context, day: $0) }
         performanceCondition = record.performanceCondition
@@ -275,12 +272,10 @@ import WorkoutAnalysis
 
     private static func summary(_ record: ActivityRecord, isRun: Bool, hasPrescription: Bool, isFreeRun: Bool, records: [ActivityRecord]) -> WorkoutSummary {
         let row = WorkoutListModel.row(record)
-        let kind = hasPrescription ? WorkoutConstants.plannedKind : isFreeRun ? nil : isRun ? "Corrida livre" : record.name
-        let subtitle = [kind == row.title ? nil : kind, record.locationName].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        let kind = hasPrescription ? WorkoutConstants.plannedKind : isRun ? WorkoutConstants.freeRunKind : record.name
         return WorkoutSummary(
             title: row.title,
             dateText: row.dateText,
-            subtitle: subtitle,
             distanceText: record.distance.flatMap { $0 > 0 ? $0 : nil }.map(WorkoutFormat.kilometers),
             durationText: row.durationText,
             paceText: row.paceText,
@@ -291,7 +286,10 @@ import WorkoutAnalysis
             bestKilometerText: isRun ? record.fastestSplit_1000.flatMap { $0 > 0 ? WorkoutFormat.clock($0) : nil } : nil,
             maxHeartRateText: record.maxHR.map { "\(Int($0.rounded()))" },
             loadCaption: TrainingLoadText.caption(load: record.activityTrainingLoad, others: isRun ? recentLoads(record, records: records) : []),
-            paceSeconds: isRun ? WorkoutListModel.pace(distance: record.distance ?? 0, duration: record.movingDuration ?? record.duration ?? 0) : nil
+            paceSeconds: isRun ? WorkoutListModel.pace(distance: record.distance ?? 0, duration: record.movingDuration ?? record.duration ?? 0) : nil,
+            place: record.locationName,
+            timeText: record.start > .distantPast ? record.start.formatted(.dateTime.hour().minute().locale(WorkoutConstants.locale)) : nil,
+            kind: kind == row.title ? nil : kind
         )
     }
 }
