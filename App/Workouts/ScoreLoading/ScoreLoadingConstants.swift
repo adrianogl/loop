@@ -12,5 +12,6 @@ enum ScoreLoadingConstants {
     static let badgeCaption = "calculando"
     static let workoutReason = "Esperando o arquivo do treino chegar do relógio."
     static let weatherReason = "Esperando o clima do horário do treino. O vento muda o ritmo esperado."
+    static let withoutWind = "Nota sem o ajuste de vento. Ela é refeita quando o clima chegar."
     static let accessibility = "Nota do treino sendo calculada"
 }

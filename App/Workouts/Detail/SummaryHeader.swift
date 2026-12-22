@@ -6,6 +6,7 @@ struct SummaryHeader: View {
     var weather: RunWeather?
     var score: Int?
     var scorePending: ScorePending?
+    var withoutWind = false
     var headline: String?
     var perfectLine: String?
     var activityId: Int64?
@@ -37,6 +38,10 @@ struct SummaryHeader: View {
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(BrandColors.text)
                         .fixedSize(horizontal: false, vertical: true)
+                    if scorePending == nil, withoutWind, score != nil {
+                        Text(ScoreLoadingConstants.withoutWind)
+                            .font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+                    }
                     if let pending = scorePending {
                         Text(ScoreLoadingConstants.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.attentionText)
                         Text(pending == .weather ? ScoreLoadingConstants.weatherReason : ScoreLoadingConstants.workoutReason)

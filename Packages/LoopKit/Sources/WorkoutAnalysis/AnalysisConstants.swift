@@ -40,6 +40,8 @@ public enum AnalysisConstants {
     public static let highAcuteChronic = 1.5
     static let maxComparisons = 4
     static let metersPerKilometer = 1_000.0
+    static let meterUnit = "m"
+    static let kilometerUnit = "km"
 }
 
 extension AnalysisConstants {

@@ -49,6 +49,7 @@ import WorkoutAnalysis
     private(set) var chatContext: WorkoutChatContext?
     private(set) var score: WorkoutScore?
     private(set) var scorePending: ScorePending?
+    private(set) var scoreWithoutWind = false
     private(set) var scoreRows: [ScoreRowData] = []
     private(set) var isFreeRun = false
     private(set) var freeRunHeadline: FreeRunHeadline?
@@ -112,6 +113,7 @@ import WorkoutAnalysis
         scorePending = ScoreReadiness.pending(record)
         isFreeRun = analysis.isFreeRun
         score = scorePending == nil && !isFreeRun ? analysis.score : nil
+        scoreWithoutWind = score != nil && ScoreReadiness.scoredWithoutWind(record)
         if isFreeRun, scorePending == nil {
             freeRunHeadline = FreeRunText.headline(
                 meters: record.distance, seconds: WorkoutListModel.movingSeconds(record), heartRate: record.averageHR, efficiency: analysis.efficiency
@@ -171,6 +173,10 @@ import WorkoutAnalysis
             source.recordActivityId = activityId
             return source
         }
+    }
+
+    var awaitsWeather: Bool {
+        scorePending == .weather || scoreWithoutWind
     }
 
     private static func weekKilometers(_ runs: [ActivityRecord], weekStart: Day) -> Double {

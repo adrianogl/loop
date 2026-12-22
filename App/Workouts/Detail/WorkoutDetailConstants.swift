@@ -26,7 +26,8 @@ enum WorkoutDetailConstants {
     ]
     static let repeatLabelPrefix = "Tiro"
     static let blockLabelPrefix = "Bloco"
-    static let labelColumnWidth: CGFloat = 76
+    static let labelColumnWidth: CGFloat = 88
+    static let stridePaceSpacing: CGFloat = 5
     static let kilometerIndent: CGFloat = 14
     static let climbFormat = "↑%d m"
     static let descentFormat = "↓%d m"

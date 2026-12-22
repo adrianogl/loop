@@ -51,9 +51,10 @@ struct WorkoutDetailView: View {
         }
         .task(id: activityId) {
             await load()
+            await refreshMissingWeather()
         }
         .onChange(of: app.dataToken) {
-            guard model?.scorePending != nil else { return }
+            guard model?.scorePending != nil || model?.scoreWithoutWind == true else { return }
             Task { await load() }
         }
         .activityDeletion(activityId, isPresented: $confirmsDelete)
@@ -92,7 +93,7 @@ struct WorkoutDetailView: View {
         if let summary = model.summary {
             if model.isRun {
                 SummaryHeader(
-                    summary: summary, weather: model.weather, score: model.score?.value, scorePending: model.scorePending,
+                    summary: summary, weather: model.weather, score: model.score?.value, scorePending: model.scorePending, withoutWind: model.scoreWithoutWind,
                     headline: model.evolutionText, perfectLine: model.perfectLine, activityId: activityId,
                     isFreeRun: model.isFreeRun, freeRunHeadline: model.freeRunHeadline
                 )
@@ -221,7 +222,7 @@ struct WorkoutDetailView: View {
             DSStatusLine(tone: .attention, title: C.structureMissingTitle, text: C.structureMissingText)
         }
         if !model.blocks.isEmpty {
-            BlocksSection(blocks: model.blocks, bars: model.bars, kilometers: model.kilometers, kilometerBars: model.kilometerBars, showsTarget: model.hasPrescription)
+            BlocksSection(blocks: model.blocks, bars: model.bars, kilometers: model.kilometers, kilometerBars: model.kilometerBars, showsTarget: model.hasPrescription, workoutName: model.workoutName)
         }
     }
 
@@ -292,6 +293,11 @@ struct WorkoutDetailView: View {
         model = loaded
         goalEntries = WorkoutGoalCheck.entries(activityId: activityId, blocks: loaded.blocks, context: context)
         planCheck = await loadPlanCheck()
+    }
+
+    private func refreshMissingWeather() async {
+        guard model?.awaitsWeather == true else { return }
+        await app.refreshAwaitedWeather()
     }
 
     private func refreshSavedCourse() async {

@@ -25,16 +25,17 @@ enum WorkoutFeedback {
     static func summary(assessment: WorkoutAssessment, blocks: [WorkoutBlock], workoutName: String? = nil) -> WorkoutAnalysisSummary {
         let groups = grouped(assessment.positives + assessment.negatives + assessment.attention, blocks: blocks)
         let run = incompleteRun(assessment, blocks: blocks, workoutName: workoutName)
+        let noun = BlockNaming.workoutNoun(blocks, workoutName: workoutName)
         let entries = groups.enumerated().map { index, group in
             AnalysisEntry(
                 id: index,
                 tag: tag(group),
-                title: title(group, blocks: blocks, run: run),
+                title: title(group, blocks: blocks, run: run, noun: noun),
                 evidence: evidence(group, blocks: blocks),
-                why: why(group, blocks: blocks)
+                why: why(group, blocks: blocks, noun: noun)
             )
         }
-        return WorkoutAnalysisSummary(feedback: feedback(entries, groups: groups, blocks: blocks, run: run), next: next(groups), entries: entries)
+        return WorkoutAnalysisSummary(feedback: feedback(entries, groups: groups, blocks: blocks, run: run, noun: noun), next: next(groups), entries: entries)
     }
 
     private static func incompleteRun(_ assessment: WorkoutAssessment, blocks: [WorkoutBlock], workoutName: String?) -> IncompleteRun? {
@@ -81,13 +82,14 @@ enum WorkoutFeedback {
         group.findings.compactMap(\.blockOrdinal)
     }
 
-    private static func title(_ group: Group, blocks: [WorkoutBlock], run: IncompleteRun?) -> String {
+    private static func title(_ group: Group, blocks: [WorkoutBlock], run: IncompleteRun?, noun: BlockName?) -> String {
         guard let first = group.findings.first else { return "" }
         if let run, isRun(group, run) {
             return capitalized(String(format: C.stoppedFormat, run.noun, WorkoutFormat.kilometers(first.facts[FindingFact.distance] ?? 0)))
         }
-        let name = BlockNaming.name(positions(group), blocks: blocks)
+        let name = BlockNaming.name(positions(group), blocks: blocks, noun: noun)
         let subject = name?.text ?? ""
+        let namedByWorkout = noun != nil && name == noun
         let text: String
         switch group.kind {
         case .blockOffTarget:
@@ -102,7 +104,8 @@ enum WorkoutFeedback {
         case .zoneAboveTarget:
             let zone = group.findings.compactMap { $0.facts[FindingFact.zone] }.max() ?? 0
             text = "\(subject) \(String(format: C.zoneFormat, Int(zone)))"
-        case .cardiacDrift: text = "\(subject) \(C.drift)"
+        case .cardiacDrift:
+            text = namedByWorkout ? String(format: C.driftInFormat, contraction(name), subject) : "\(subject) \(C.drift)"
         case .paceFade: text = "\(subject) \(C.fade)"
         case .goodRecovery: text = "\(subject) \(C.recovered)"
         case .lowerHeartRateThanBefore: text = "\(subject) \(C.lowerHeartRate)"
@@ -119,7 +122,7 @@ enum WorkoutFeedback {
             let inTarget = Int(first.facts[FindingFact.inTarget] ?? 0)
             let total = Int(first.facts[FindingFact.total] ?? 0)
             if total == 1 {
-                text = String(format: C.singleInTargetFormat, targetedNoun(blocks, singular: true))
+                text = String(format: C.singleInTargetFormat, singleTargeted(blocks, noun: noun))
             } else {
                 text = inTarget == total
                     ? String(format: C.allInTargetFormat, total, targetedNoun(blocks))
@@ -170,13 +173,13 @@ enum WorkoutFeedback {
         }
     }
 
-    private static func why(_ group: Group, blocks: [WorkoutBlock]) -> String {
+    private static func why(_ group: Group, blocks: [WorkoutBlock], noun: BlockName?) -> String {
         guard let first = group.findings.first else { return "" }
         switch group.kind {
         case .blockOffTarget where group.status == .slower && group.findings.count > 1:
             if let highest = group.findings.first(where: { $0.facts[FindingFact.recoveryHighest] == 1 }),
                let position = highest.blockOrdinal, let bpm = highest.facts[FindingFact.recoveryHeartRate] {
-                return String(format: C.whyHighestRecoveryFormat, BlockNaming.single(position, blocks: blocks).text, Int(bpm.rounded()))
+                return String(format: C.whyHighestRecoveryFormat, BlockNaming.single(position, blocks: blocks, noun: noun).text, Int(bpm.rounded()))
             }
             return C.whySlowerGroup
         case .climbSlower where group.findings.count > 1, .descentFaster where group.findings.count > 1:
@@ -190,14 +193,14 @@ enum WorkoutFeedback {
                 blocks.indices.dropFirst(position + 1).first { blocks[$0].kind == .active }
             }.first { blocks[$0].status == .slower }
             guard let slowedNext else { return base }
-            return base + String(format: C.whyNextBlockFormat, BlockNaming.single(slowedNext, blocks: blocks).text)
+            return base + String(format: C.whyNextBlockFormat, BlockNaming.single(slowedNext, blocks: blocks, noun: noun).text)
         default:
             return FindingDetail.why(first, blocks: blocks)
         }
     }
 
-    private static func feedback(_ entries: [AnalysisEntry], groups: [Group], blocks: [WorkoutBlock], run: IncompleteRun?) -> [String] {
-        var paragraphs = [opening(blocks, run: run)].compactMap { $0 }
+    private static func feedback(_ entries: [AnalysisEntry], groups: [Group], blocks: [WorkoutBlock], run: IncompleteRun?, noun: BlockName?) -> [String] {
+        var paragraphs = [opening(blocks, run: run, noun: noun)].compactMap { $0 }
         let elevation = zip(groups, entries).filter { C.elevationKinds.contains($0.0.kind) }.map(\.1)
         if !elevation.isEmpty {
             paragraphs.append(C.elevationLead + lowerFirst(sentences(elevation)))
@@ -217,7 +220,7 @@ enum WorkoutFeedback {
         return paragraphs
     }
 
-    private static func opening(_ blocks: [WorkoutBlock], run: IncompleteRun?) -> String? {
+    private static func opening(_ blocks: [WorkoutBlock], run: IncompleteRun?, noun: BlockName?) -> String? {
         let actives = blocks.filter { $0.kind == .active && !$0.strides }
         let targeted = actives.filter(hasTarget)
         let source = targeted.isEmpty ? blocks : actives
@@ -234,7 +237,7 @@ enum WorkoutFeedback {
         let inTarget = targeted.filter { $0.status == .inTarget }.count
         if targeted.count == 1 {
             let format = inTarget == 1 ? C.openingSingleFormat : C.openingSingleShortFormat
-            return String(format: format, targetedNoun(blocks, singular: true), pace)
+            return String(format: format, singleTargeted(blocks, noun: noun), pace)
         }
         let noun = targetedNoun(blocks)
         if inTarget == targeted.count { return String(format: C.openingAllFormat, targeted.count, noun, pace) }
@@ -279,6 +282,21 @@ enum WorkoutFeedback {
         let sizes = Set(targeted.compactMap { $0.prescribed.flatMap { BlockNaming.durationText($0.duration) } })
         guard sizes.count == 1, let size = sizes.first else { return noun }
         return "\(noun) \(N.of) \(size)"
+    }
+
+    private static func singleTargeted(_ blocks: [WorkoutBlock], noun: BlockName?) -> String {
+        typealias N = BlockNamingConstants
+        let targeted = blocks.indices.filter { blocks[$0].kind == .active && !blocks[$0].strides && hasTarget(blocks[$0]) }
+        guard let noun, targeted.count == 1, let position = targeted.first, BlockNaming.name([position], blocks: blocks, noun: noun) == noun else {
+            return "\(C.articleMasculine) \(targetedNoun(blocks, singular: true))"
+        }
+        let size = blocks[position].prescribed.flatMap { BlockNaming.durationText($0.duration) }
+        let article = noun.feminine ? C.articleFeminine : C.articleMasculine
+        return ["\(article) \(noun.text)", size.map { "\(N.of) \($0)" }].compactMap { $0 }.joined(separator: " ")
+    }
+
+    private static func contraction(_ name: BlockName?) -> String {
+        name?.feminine == true ? C.inFeminine : C.inMasculine
     }
 
     private static func hasTarget(_ block: WorkoutBlock) -> Bool {
