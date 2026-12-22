@@ -1,11 +1,32 @@
 {
-  "versao": "1.126.3",
-  "build": 200,
-  "versao_app": "1.126.3",
+  "versao": "1.127.0",
+  "build": 201,
+  "versao_app": "1.127.0",
   "notas": [
-    "Mostra a meta de uma hora como 1:00:00"
+    "Tira o filtro de período de trás da foto no iPad",
+    "Mostra a logo no topo das cinco abas"
   ],
   "historico": [
+    {
+      "versao": "1.127.0",
+      "notas": [
+        "Tira o filtro de período de trás da foto no iPad",
+        "Mostra a logo no topo das cinco abas"
+      ],
+      "novidades": [
+        {
+          "titulo": "Filtro da Evolução no iPad",
+          "detalhe": "Com a barra lateral aberta, o filtro de período ficava atrás do sino e da foto. Agora ele fica na linha do título.",
+          "onde": "evolucao"
+        },
+        {
+          "titulo": "Logo em todas as abas",
+          "detalhe": "A logo do loop fica no mesmo lugar em Hoje, Plano, Evolução, Provas e Você, no iPhone e no iPad.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-22"
+    },
     {
       "versao": "1.126.3",
       "notas": [
@@ -135,27 +156,18 @@
         }
       ],
       "data": "2026-12-21"
-    },
-    {
-      "versao": "1.122.0",
-      "notas": [
-        "Barra flutuante no iPad e estado ligado em verde"
-      ],
-      "novidades": [
-        {
-          "titulo": "Barra nova no iPad e controles em verde",
-          "detalhe": "No iPad a barra lateral flutua, com o ícone e o nome do app no topo e os itens alinhados. Toggles ligados, itens escolhidos e datas selecionadas ficam em verde.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-21"
     }
   ],
   "novidades": [
     {
-      "titulo": "Meta de prova por extenso",
-      "detalhe": "Uma meta de 1 hora aparecia como 1:00 e parecia 1 minuto. Agora mostra 1:00:00 em Provas, no Hoje e no relatório da semana.",
-      "onde": "provas"
+      "titulo": "Filtro da Evolução no iPad",
+      "detalhe": "Com a barra lateral aberta, o filtro de período ficava atrás do sino e da foto. Agora ele fica na linha do título.",
+      "onde": "evolucao"
+    },
+    {
+      "titulo": "Logo em todas as abas",
+      "detalhe": "A logo do loop fica no mesmo lugar em Hoje, Plano, Evolução, Provas e Você, no iPhone e no iPad.",
+      "onde": "hoje"
     }
   ],
   "loop": {
