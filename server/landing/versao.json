@@ -1,11 +1,25 @@
 {
-  "versao": "1.130.0",
-  "build": 205,
-  "versao_app": "1.130.0",
+  "versao": "1.131.0",
+  "build": 206,
+  "versao_app": "1.131.0",
   "notas": [
-    "Mostra uma semana do plano por vez"
+    "Redesenha a semana e o mês do plano e remove feitos"
   ],
   "historico": [
+    {
+      "versao": "1.131.0",
+      "notas": [
+        "Redesenha a semana e o mês do plano e remove feitos"
+      ],
+      "novidades": [
+        {
+          "titulo": "Plano mais fácil de ler",
+          "detalhe": "A semana mostra a carga de cada treino de 1 a 10 e compara a carga total com a sua média. No mês, ícones separam corrida de força, e segurar e arrastar soma os treinos de um período.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-22"
+    },
     {
       "versao": "1.130.0",
       "notas": [
@@ -143,26 +157,12 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.125.2",
-      "notas": [
-        "Ignora os strides do fim da rodagem na queda e no pace por km"
-      ],
-      "novidades": [
-        {
-          "titulo": "Queda sem os strides",
-          "detalhe": "A rodagem com strides no fim deixa de marcar queda no último km, porque as voltas andando entre os strides saem da conta.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-21"
     }
   ],
   "novidades": [
     {
-      "titulo": "Uma semana por vez",
-      "detalhe": "O Plano mostra só a semana atual. A próxima sai depois da última corrida da semana, já ajustada pelo que você fez.",
+      "titulo": "Plano mais fácil de ler",
+      "detalhe": "A semana mostra a carga de cada treino de 1 a 10 e compara a carga total com a sua média. No mês, ícones separam corrida de força, e segurar e arrastar soma os treinos de um período.",
       "onde": "treinos"
     }
   ],
