@@ -23,6 +23,8 @@ struct DSLargeTitle: ViewModifier {
             .navigationBarTitleDisplayMode(.large)
             .toolbarVisibility(.visible, for: .navigationBar)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) { TabWordmark() }
+                    .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) { NoticeBellButton() }
             }
     }

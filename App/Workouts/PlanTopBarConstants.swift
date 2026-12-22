@@ -9,6 +9,8 @@ enum PlanTopBarConstants {
     static let menuSymbol = "ellipsis"
     static let menuLabel = "Mais opções do plano"
     static let tapSize: CGFloat = 44
+    static let wordmarkLeading: CGFloat = 4
+    static let compactTop: CGFloat = -8
     static let editPlan = "Editar plano de corrida"
     static let createPlan = "Criar plano de corrida"
     static let days = "Dias de corrida"

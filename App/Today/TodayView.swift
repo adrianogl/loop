@@ -59,7 +59,7 @@ struct TodayView: View {
             }
             .background(BrandBackground())
             .toolbarVisibility(sizeClass == .regular ? .hidden : .automatic, for: .navigationBar)
-            .todayTitleBar(showsWordmark: true)
+            .todayTitleBar(landsIntro: true)
             .navigationDestination(for: TodayRoute.self) { route in
                 switch route {
                 case .readiness:

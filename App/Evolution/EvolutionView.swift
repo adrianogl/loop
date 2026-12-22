@@ -12,6 +12,7 @@ struct EvolutionView: View {
     @Query(filter: #Predicate<RaceRecord> { $0.deletedAt == nil }) private var raceRecords: [RaceRecord]
     @Query private var goalRecords: [GoalRecord]
     @SceneStorage(NavigationRestorationConstants.evolutionPathKey) private var pathData = Data()
+    @Environment(\.sidebarPanelShown) private var sidebarPanelShown
     @State private var appliedRestoration = false
     @State private var showsChat = false
     @State private var showsRaceEditor = false
@@ -62,7 +63,7 @@ struct EvolutionView: View {
                 if let model { destination(route, model: model) }
             }
         }
-        .rootCornersClearance(!path.isEmpty)
+        .rootCornersClearance(!path.isEmpty || sidebarPanelShown)
         .sheet(isPresented: $showsChat) {
             if let model {
                 WorkoutChatSheet(activityId: WorkoutChatConstants.evolutionKey, context: chatContext(model), store: .evolution)

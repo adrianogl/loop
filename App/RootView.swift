@@ -92,13 +92,14 @@ struct RootView: View {
                 .defaultVisibility(item == .more && isRegular ? .hidden : .automatic, for: .sidebar, .tabBar)
             }
         }
+        .environment(\.sidebarPanelShown, panelShown)
         .tabViewStyle(.tabBarOnly)
         .tabViewCustomization($tabCustomization)
         .overlay(alignment: .top) {
             if isRegular {
                 RootTopCorners(
                     showsToggle: !sidebarOpen,
-                    showsWordmark: section == .today && !sidebarOpen,
+                    showsWordmark: !sidebarOpen,
                     showsProfile: section != .more,
                     openPanel: { setSidebar(true) },
                     openProfile: { section = .more }
