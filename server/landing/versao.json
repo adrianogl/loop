@@ -1,11 +1,25 @@
 {
-  "versao": "1.128.0",
-  "build": 203,
-  "versao_app": "1.128.0",
+  "versao": "1.129.0",
+  "build": 204,
+  "versao_app": "1.129.0",
   "notas": [
-    "Pausa os treinos do MFIT sem desconectar a conta"
+    "Mostra data, tempo e carga na lista da semana"
   ],
   "historico": [
+    {
+      "versao": "1.129.0",
+      "notas": [
+        "Mostra data, tempo e carga na lista da semana"
+      ],
+      "novidades": [
+        {
+          "titulo": "Semana com data, tempo e carga",
+          "detalhe": "Cada treino da semana mostra a data, o tempo previsto e a carga de 1 a 10. Depois da corrida, aparecem o tempo real e a carga prevista ao lado da feita.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-22"
+    },
     {
       "versao": "1.128.0",
       "notas": [
@@ -143,27 +157,13 @@
         }
       ],
       "data": "2026-12-21"
-    },
-    {
-      "versao": "1.125.0",
-      "notas": [
-        "Organiza o treino realizado em resumo, plano, corpo, percurso e histórico"
-      ],
-      "novidades": [
-        {
-          "titulo": "Treino realizado mais organizado",
-          "detalhe": "A página do treino começa pela análise e junta o resto em Plano do dia, Corpo, Percurso e Histórico, com atalhos no topo para pular direto a cada grupo.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-21"
     }
   ],
   "novidades": [
     {
-      "titulo": "Pausar os treinos do MFIT",
-      "detalhe": "Dá para desligar os treinos do professor sem desconectar a conta e escolher quando voltam. Na pausa, eles saem do Hoje, do Plano e do relógio e não contam na nota da semana.",
-      "onde": "mais"
+      "titulo": "Semana com data, tempo e carga",
+      "detalhe": "Cada treino da semana mostra a data, o tempo previsto e a carga de 1 a 10. Depois da corrida, aparecem o tempo real e a carga prevista ao lado da feita.",
+      "onde": "treinos"
     }
   ],
   "loop": {
