@@ -1,12 +1,25 @@
 {
-  "versao": "1.127.0",
-  "build": 201,
-  "versao_app": "1.127.0",
+  "versao": "1.127.1",
+  "build": 202,
+  "versao_app": "1.127.1",
   "notas": [
-    "Tira o filtro de período de trás da foto no iPad",
-    "Mostra a logo no topo das cinco abas"
+    "Impede que trecho de treino deixe a previsão de prova mais lenta"
   ],
   "historico": [
+    {
+      "versao": "1.127.1",
+      "notas": [
+        "Impede que trecho de treino deixe a previsão de prova mais lenta"
+      ],
+      "novidades": [
+        {
+          "titulo": "Previsões de prova mais precisas",
+          "detalhe": "O melhor trecho de um treino só entra na previsão quando ela melhora, e a maratona passa a contar uma queda maior de ritmo.",
+          "onde": "evolucao"
+        }
+      ],
+      "data": "2026-12-22"
+    },
     {
       "versao": "1.127.0",
       "notas": [
@@ -142,32 +155,13 @@
         }
       ],
       "data": "2026-12-21"
-    },
-    {
-      "versao": "1.123.0",
-      "notas": [
-        "Importa o percurso da prova por link de rota do Strava"
-      ],
-      "novidades": [
-        {
-          "titulo": "Percurso da prova pelo Strava",
-          "detalhe": "No cadastro da prova, cole o link de uma rota do Strava para trazer o percurso com a altimetria, como no GPX e nos percursos do Garmin.",
-          "onde": "provas"
-        }
-      ],
-      "data": "2026-12-21"
     }
   ],
   "novidades": [
     {
-      "titulo": "Filtro da Evolução no iPad",
-      "detalhe": "Com a barra lateral aberta, o filtro de período ficava atrás do sino e da foto. Agora ele fica na linha do título.",
+      "titulo": "Previsões de prova mais precisas",
+      "detalhe": "O melhor trecho de um treino só entra na previsão quando ela melhora, e a maratona passa a contar uma queda maior de ritmo.",
       "onde": "evolucao"
-    },
-    {
-      "titulo": "Logo em todas as abas",
-      "detalhe": "A logo do loop fica no mesmo lugar em Hoje, Plano, Evolução, Provas e Você, no iPhone e no iPad.",
-      "onde": "hoje"
     }
   ],
   "loop": {
