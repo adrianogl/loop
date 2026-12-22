@@ -6,6 +6,7 @@ import Reports
 import Storage
 import SwiftData
 import LoopCore
+import WorkoutAnalysis
 
 @MainActor @Observable final class NextRaceModel {
     typealias C = RacesConstants
@@ -130,9 +131,9 @@ import LoopCore
         guard let target else { return nil }
         let source = C.targetSources[target.source] ?? ""
         if target.source == .frozen, let day = target.frozenOn {
-            return "\(C.targetPrefix) \(source) \(day.day)/\(day.month): \(TodayText.goalClock(target.seconds))"
+            return "\(C.targetPrefix) \(source) \(day.day)/\(day.month): \(WorkoutFormat.clock(target.seconds))"
         }
-        return "\(C.targetPrefix): \(source) \(TodayText.goalClock(target.seconds))"
+        return "\(C.targetPrefix): \(source) \(WorkoutFormat.clock(target.seconds))"
     }
 
     func elapsed(through index: Int) -> Double {
