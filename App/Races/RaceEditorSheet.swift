@@ -3,6 +3,7 @@ import Storage
 import SwiftUI
 import LoopCore
 import UniformTypeIdentifiers
+import WorkoutAnalysis
 
 struct RaceEditorSheet: View {
     @Environment(AppModel.self) private var app
@@ -78,7 +79,7 @@ struct RaceEditorSheet: View {
                         if assessment.referenceSeconds > 0, let goal = model.goalSeconds {
                             Text(String(
                                 format: RacesConstants.currentPredictionFormat,
-                                TodayText.goalClock(assessment.referenceSeconds),
+                                WorkoutFormat.clock(assessment.referenceSeconds),
                                 RacesText.signedClock(goal, minus: assessment.referenceSeconds) ?? ""
                             ))
                             .font(.footnote)

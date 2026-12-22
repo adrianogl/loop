@@ -12,11 +12,6 @@ extension Day {
 enum TodayText {
     typealias C = TodayConstants
 
-    static func goalClock(_ seconds: Double) -> String {
-        let text = WorkoutFormat.clock(seconds)
-        return text.hasSuffix(":00") && text.split(separator: ":").count == 3 ? String(text.dropLast(3)) : text
-    }
-
     static func decimal(_ value: Double, fractionDigits: Int) -> String {
         value.formatted(.number.precision(.fractionLength(fractionDigits)).locale(WorkoutConstants.locale))
     }
@@ -85,7 +80,7 @@ enum TodayText {
                     suffix = String(format: C.goalAfterRace, weeks, weeks == 1 ? "semana" : "semanas")
                 }
             }
-            return String(format: C.goalOn, goalClock(goalSeconds), monthPart(day), C.months[day.month - 1], suffix)
+            return String(format: C.goalOn, WorkoutFormat.clock(goalSeconds), monthPart(day), C.months[day.month - 1], suffix)
         }
     }
 

@@ -96,7 +96,7 @@ enum WeeklyReportBuilder {
     }
 
     static func race(name: String, days: Int, today: Day, predictionSeconds: Double?) -> ReportRace {
-        ReportRace(name: name, days: days, day: today.adding(days: days), prediction: predictionSeconds.map { TodayText.goalClock($0) })
+        ReportRace(name: name, days: days, day: today.adding(days: days), prediction: predictionSeconds.map { WorkoutFormat.clock($0) })
     }
 
     private static func column(_ day: Day, runs: [ReportRun], sessions: [PlannedSession], today: Day) -> WeeklyDay {

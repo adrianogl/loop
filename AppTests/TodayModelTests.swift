@@ -158,9 +158,9 @@ import LoopCore
             TodayText.goalSentence(crossing: crossing, goalSeconds: 6_300, hasPrediction: today != nil, raceDay: race)
         }
 
-        #expect(sentence(.on(Day(iso: "2027-01-15")!)) == "Meta de 1:45 deve chegar em meados de janeiro, 5 semanas depois da prova.")
-        #expect(sentence(.on(Day(iso: "2026-12-02")!)) == "Meta de 1:45 deve chegar em início de dezembro.")
-        #expect(sentence(.on(Day(iso: "2026-12-26")!)) == "Meta de 1:45 deve chegar em fim de dezembro, 2 semanas depois da prova.")
+        #expect(sentence(.on(Day(iso: "2027-01-15")!)) == "Meta de 1:45:00 deve chegar em meados de janeiro, 5 semanas depois da prova.")
+        #expect(sentence(.on(Day(iso: "2026-12-02")!)) == "Meta de 1:45:00 deve chegar em início de dezembro.")
+        #expect(sentence(.on(Day(iso: "2026-12-26")!)) == "Meta de 1:45:00 deve chegar em fim de dezembro, 2 semanas depois da prova.")
         #expect(sentence(.alreadyBeaten) == "A previsão já está abaixo da meta.")
         #expect(sentence(.unreachable) == "Na tendência atual, a meta não é alcançada.")
         #expect(sentence(.unreachable, today: nil) == nil)

@@ -265,7 +265,7 @@ import WorkoutAnalysis
                 distanceText: RacesText.distanceText(race.distance),
                 priority: race.priorityLevel.rawValue,
                 detailText: TodayText.countdown(days: today.days(until: day), priority: race.priorityLevel.rawValue),
-                resultText: race.goalSeconds.map { "\(TodayConstants.goalPrefix) \(TodayText.goalClock($0))" },
+                resultText: race.goalSeconds.map { "\(TodayConstants.goalPrefix) \(WorkoutFormat.clock($0))" },
                 isPR: false,
                 isUpcoming: true
             )
