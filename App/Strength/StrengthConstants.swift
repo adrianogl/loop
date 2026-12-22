@@ -7,6 +7,7 @@ import LoopCore
 enum StrengthConstants {
     static let openSymbol = "chevron.right"
     static let typeKey = "strength_training"
+    static let mfitPausesDefaultsKey = "mfitPauses"
     static let programFileName = "strength-mfit.json"
     static let weekdaysDefaultsKey = "strengthWeekdays"
     static let defaultWeekdays = [0, 2, 4]

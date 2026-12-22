@@ -35,7 +35,7 @@ import WorkoutAnalysis
         let ceilings = PlanRunAnalyses.recording(store.ceilings(), current: ceiling, week: today.isoWeekStart, since: since, now: .now)
         let input = GamificationInput(
             plan: plan, isActive: trainer.hasActivePlan, history: frozen.history,
-            strength: PlanStrengthSchedule(mfit: trainer.strengthSessions.filter { $0.source == .mfit }, plan: trainer.strengthPlan),
+            strength: PlanStrengthSchedule(mfit: trainer.storedMFITSessions, plan: trainer.strengthPlan, pauses: trainer.mfitPauses),
             heartRateCeiling: ceiling, heartRateCeilings: ceilings.mapValues(\.bpm), today: today
         )
         let records = await Task.detached(priority: .utility) { Self.records(container: container, since: since) }.value

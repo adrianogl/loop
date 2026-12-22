@@ -163,10 +163,12 @@ extension TrainerModel {
     }
 
     private func outsideSends(_ store: TrainerSendStore) -> [(key: String, record: TrainerSentRecord)] {
-        TrainerSendWindow.outside(
-            store.records(), before: TrainerSendWindow.keptFrom(today: currentDay, weekStart: sendWeekStart), last: sendLastDay,
+        let records = store.records()
+        let outside = TrainerSendWindow.outside(
+            records, before: TrainerSendWindow.keptFrom(today: currentDay, weekStart: sendWeekStart), last: sendLastDay,
             protectedAfter: protectedSendAfter
         )
+        return TrainerSendWindow.union(outside, TrainerSendWindow.paused(records, pauses: mfitPauses, from: currentDay))
     }
 
     func autoSend(client: GarminAccountClient?) async {

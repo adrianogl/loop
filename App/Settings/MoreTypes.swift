@@ -4,6 +4,7 @@ enum MorePage: String, Hashable, Codable {
 
 enum MoreConnectionState: Equatable {
     case connected
+    case paused
     case attention
     case off
 }

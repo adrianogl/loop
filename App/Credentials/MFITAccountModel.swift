@@ -57,6 +57,10 @@ import LoopCore
         revision += 1
     }
 
+    func programChanged() {
+        revision += 1
+    }
+
     func signOut() {
         try? store.delete()
         CredentialSyncStore.recordSignOut(id: DeviceSyncConstants.mfitTokenId, defaults: AccountScope.current.defaults)

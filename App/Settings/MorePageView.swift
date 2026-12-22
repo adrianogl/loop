@@ -14,7 +14,7 @@ struct MorePageView: View {
         case .about: MoreAboutPage()
         case .account: AccountSettingsView()
         case .strava: TrainerPlanPageFrame(title: item.title) { StravaSection(model: model.strava) }
-        case .mfit: TrainerPlanPageFrame(title: item.title) { MFITAccountSection(model: model.mfitAccount) }
+        case .mfit: TrainerPlanPageFrame(title: item.title) { MFITAccountSection(app: model) }
         case .claude: TrainerPlanPageFrame(title: item.title) { ClaudeSettingsSection(model: model.remoteSync) }
         }
     }

@@ -199,6 +199,7 @@ import WorkoutAnalysis
                 Task { await self.claudeInbox.check() }
                 Task { await self.week.reloadFromDefaults() }
                 self.mfitAccount.reloadFromStore()
+                self.reloadMFITPauses()
                 self.hasKey = self.currentKey() != nil
             }
         }

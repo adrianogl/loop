@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 import LoopCore
 
 enum TrainerSendWindow {
@@ -34,6 +35,18 @@ enum TrainerSendWindow {
             .filter { _, record in
                 guard let day = Day(iso: record.day) else { return false }
                 return day < first || (day > last && deletable(day, protectedAfter: protectedAfter))
+            }
+            .map { (key: $0.key, record: $0.value) }
+            .sorted { ($0.record.day, $0.key) < ($1.record.day, $1.key) }
+    }
+
+    static func paused(
+        _ records: [String: TrainerSentRecord], pauses: MFITPauses, from today: Day
+    ) -> [(key: String, record: TrainerSentRecord)] {
+        records
+            .filter { key, record in
+                guard key.hasPrefix(C.mfitKeyPrefix), let day = Day(iso: record.day) else { return false }
+                return day >= today && pauses.covers(day)
             }
             .map { (key: $0.key, record: $0.value) }
             .sorted { ($0.record.day, $0.key) < ($1.record.day, $1.key) }

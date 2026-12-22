@@ -5,8 +5,27 @@ import LoopCore
 extension TrainerModel {
     var legacyStrengthSessions: [TrainerStrengthSession] { plan?.strength ?? standaloneStrength }
 
+    var isMFITPaused: Bool { mfitPauses.covers(currentDay) }
+
+    @discardableResult
+    func reloadMFITPauses() -> Bool {
+        let stored = MFITPauseStore(defaults: defaults).load()
+        guard stored != mfitPauses else { return false }
+        mfitPauses = stored
+        return true
+    }
+
+    func mfitSessions(on day: Day) -> [TrainerStrengthSession] {
+        guard !mfitPauses.covers(day) else { return [] }
+        return storedMFITSessions.filter { $0.weekday == day.isoWeekday }
+    }
+
+    var storedMFITSessions: [TrainerStrengthSession] {
+        legacyStrengthSessions.filter { $0.source == .mfit }
+    }
+
     var strengthSessions: [TrainerStrengthSession] {
-        legacyStrengthSessions.filter { $0.source == .mfit } + (strengthPlan?.sessions.filter { $0.source == .trainer } ?? [])
+        mfitStrengthSessions + (strengthPlan?.sessions.filter { $0.source == .trainer } ?? [])
     }
 
     func isStrengthPlanActive(on day: Day) -> Bool {
@@ -97,7 +116,7 @@ extension TrainerModel {
     }
 
     func strengthTally(weekStart: Day) -> [StrengthSourceTally] {
-        let mfit = legacyStrengthSessions.filter { $0.source == .mfit }
+        let mfit = (0..<TrainerConstants.weekdayCount).flatMap { mfitSessions(on: weekStart.adding(days: $0)) }
         let trainer = strengthPlan?.sessions(inWeekOf: weekStart) ?? []
         return StrengthTally.week(start: weekStart, sessions: mfit + trainer, doneDays: history.strengthDoneDays)
     }

@@ -40,7 +40,7 @@ extension AppModel {
     }
 
     private func scheduleMFITChange(_ update: MFITProgramUpdate, teacher: String?, afterAutoSend: Bool, onlyPending: Bool) async {
-        guard let program = update.cache.program else { return }
+        guard !trainer.isMFITPaused, let program = update.cache.program else { return }
         let watch = mfitWatch(update.changes, afterAutoSend: afterAutoSend)
         await mfitChanges.notify(update.changes, program: program, teacher: teacher, watch: watch, onlyPending: onlyPending)
     }

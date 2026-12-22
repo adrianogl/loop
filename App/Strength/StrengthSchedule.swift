@@ -29,13 +29,14 @@ struct StrengthSchedule {
 
     func workouts(_ program: MFITProgram?, from first: Day, through last: Day) -> [StrengthWorkout] {
         guard let program else { return [] }
+        let pauses = MFITPauseStore(defaults: defaults).load()
         var result: [StrengthWorkout] = []
         var day = first.isoWeekStart
         while day <= last {
             for workout in program.workouts {
                 guard let weekday = weekday(for: workout) else { continue }
                 let date = day.adding(days: weekday)
-                guard first <= date, date <= last, program.contains(date.iso) else { continue }
+                guard first <= date, date <= last, program.contains(date.iso), !pauses.covers(date) else { continue }
                 result.append(StrengthWorkout(id: workout.id, day: date.iso, title: workout.title, blocks: workout.blocks))
             }
             day = day.adding(days: 7)

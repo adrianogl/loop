@@ -10,7 +10,7 @@ extension AppModel {
         case .strava:
             MoreStatus.connection(connected: strava.status.connected, lost: lostConnection(.strava, defaults: defaults), required: false)
         case .mfit:
-            MoreStatus.connection(connected: mfitAccount.isSignedIn, lost: false, required: false)
+            mfitAccount.isSignedIn && trainer.isMFITPaused ? .paused : MoreStatus.connection(connected: mfitAccount.isSignedIn, lost: false, required: false)
         default:
             nil
         }

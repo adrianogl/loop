@@ -4,7 +4,7 @@ import LoopCore
 
 extension TrainerModel {
     var mfitStrengthSessions: [TrainerStrengthSession] {
-        legacyStrengthSessions.filter { $0.source == .mfit }
+        isMFITPaused ? [] : storedMFITSessions
     }
 
     func strengthWeekRows() -> [TrainerStrengthWeekRow] {
@@ -14,7 +14,7 @@ extension TrainerModel {
             let weekday = TrainerText.weekdayName(day.isoWeekday - 1)
             let isDone = history.strengthDoneDays.contains(day)
             let isToday = day == currentDay
-            let mfit = replacesMFIT(on: day) ? [] : mfitStrengthSessions.filter { $0.weekday == day.isoWeekday }.map {
+            let mfit = replacesMFIT(on: day) ? [] : mfitSessions(on: day).map {
                 TrainerStrengthWeekRow(id: "\(day.iso)-\($0.id)", weekday: weekday, title: TrainerStrengthText.weekTitle($0), origin: TrainerStrengthText.originMFIT, isDone: isDone, isToday: isToday)
             }
             let trainer = trainerSessions(on: day).map {

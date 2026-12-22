@@ -260,7 +260,7 @@ struct WorkoutListView: View {
             DSAnswerHeadline(primary: headline.0, secondary: headline.1)
             WorkoutKindFilterBar(selection: $kindFilter)
         }
-        if kindFilter == .strength, let program = strengthProgram {
+        if kindFilter == .strength, !model.trainer.isMFITPaused, let program = strengthProgram {
             DSChip(text: StrengthText.programLabel(program.title, start: program.start.flatMap(Day.init(iso:)), end: program.end.flatMap(Day.init(iso:))) + WorkoutConstants.programSource)
         }
         if !plannedItems.isEmpty {
