@@ -92,6 +92,7 @@ struct RootView: View {
                 .defaultVisibility(item == .more && isRegular ? .hidden : .automatic, for: .sidebar, .tabBar)
             }
         }
+        .environment(\.sidebarPanelShown, panelShown)
         .tabViewStyle(.tabBarOnly)
         .tabViewCustomization($tabCustomization)
         .overlay(alignment: .top) {
