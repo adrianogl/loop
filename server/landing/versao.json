@@ -1,11 +1,25 @@
 {
-  "versao": "1.134.0",
-  "build": 209,
-  "versao_app": "1.134.0",
+  "versao": "1.135.0",
+  "build": 210,
+  "versao_app": "1.135.0",
   "notas": [
-    "Tira os atalhos do menu lateral e renomeia provas"
+    "Refaz a evolução com gráficos e período único"
   ],
   "historico": [
+    {
+      "versao": "1.135.0",
+      "notas": [
+        "Refaz a evolução com gráficos e período único"
+      ],
+      "novidades": [
+        {
+          "titulo": "Evolução em gráficos",
+          "detalhe": "Previsão por distância, calendário de corrida e força, volume contra a sua média e tempo por zona antes e agora. O período do topo vale para a página inteira.",
+          "onde": "evolucao"
+        }
+      ],
+      "data": "2026-12-22"
+    },
     {
       "versao": "1.134.0",
       "notas": [
@@ -137,27 +151,13 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.126.3",
-      "notas": [
-        "Mostra a meta de uma hora como 1:00:00"
-      ],
-      "novidades": [
-        {
-          "titulo": "Meta de prova por extenso",
-          "detalhe": "Uma meta de 1 hora aparecia como 1:00 e parecia 1 minuto. Agora mostra 1:00:00 em Provas, no Hoje e no relatório da semana.",
-          "onde": "provas"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Menu lateral mais enxuto",
-      "detalhe": "O menu mostra só as páginas do app, e Provas agora se chama Provas e metas. Força e Percursos ficam no menu ⋯ do Plano.",
-      "onde": "provas"
+      "titulo": "Evolução em gráficos",
+      "detalhe": "Previsão por distância, calendário de corrida e força, volume contra a sua média e tempo por zona antes e agora. O período do topo vale para a página inteira.",
+      "onde": "evolucao"
     }
   ],
   "loop": {
