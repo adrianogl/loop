@@ -26,5 +26,5 @@ public func thresholdWorkPace(_ sessions: [TrainingSession], on day: Day) -> Dou
 public func thresholdRaceSeconds(workPace: Double, raceDistance: Double) -> Double {
     let rule = C.threshold
     let seconds = (workPace + rule.paceOffset) * rule.distance / C.metersPerKilometer
-    return riegel(seconds: seconds, from: rule.distance, to: raceDistance)
+    return raceEquivalent(seconds: seconds, from: rule.distance, to: raceDistance)
 }

@@ -6,6 +6,10 @@ enum RaceConstants {
         (42_000, [.interval: 0, .threshold: 0.5]),
         (5_001, [.interval: 0]),
     ]
+    static let supportingKinds: Set<EffortKind> = [.split5k, .split1k]
+    static let riegelExponent = 1.06
+    static let marathonExponent = 1.08
+    static let marathonMeters = 42_195.0
     static let sameRaceDistanceLogTolerance = 0.1
 
     static let aggressiveGap = 0.06

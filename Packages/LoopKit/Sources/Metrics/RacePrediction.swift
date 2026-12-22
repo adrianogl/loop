@@ -5,21 +5,38 @@ public func riegel(seconds: Double, from: Double, to: Double, exponent: Double =
     seconds * pow(to / from, exponent)
 }
 
+public func raceEquivalent(seconds: Double, from: Double, to: Double) -> Double {
+    riegel(seconds: seconds, from: from, to: to, exponent: raceExponent(from: from, to: to))
+}
+
+private func raceExponent(from: Double, to: Double) -> Double {
+    guard from <= RaceConstants.halfRaceLimit, to > RaceConstants.halfRaceLimit else { return RaceConstants.riegelExponent }
+    let share = min(1, log(to / RaceConstants.halfRaceLimit) / log(RaceConstants.marathonMeters / RaceConstants.halfRaceLimit))
+    return RaceConstants.riegelExponent + (RaceConstants.marathonExponent - RaceConstants.riegelExponent) * share
+}
+
 public func predict(distance: Double, efforts: [Effort], on: Day) -> Double? {
-    var weighted = 0.0
-    var totalWeight = 0.0
-    for effort in bestEfforts(efforts, for: distance, on: on) {
-        guard let weight = predictionWeight(effort, on: on, target: distance) else { continue }
-        weighted += weight * riegel(seconds: effort.seconds, from: effort.distance, to: distance)
-        totalWeight += weight
+    blendedPrediction(bestEfforts(efforts, for: distance, on: on), target: distance, on: on)
+}
+
+func blendedPrediction(_ best: [Effort], target: Double, on day: Day) -> Double? {
+    let candidates = best.compactMap { effort in
+        predictionWeight(effort, on: day, target: target).map {
+            (kind: effort.kind, weight: $0, seconds: raceEquivalent(seconds: effort.seconds, from: effort.distance, to: target))
+        }
     }
-    return totalWeight > 0 ? weighted / totalWeight : nil
+    func average(_ items: [(kind: EffortKind, weight: Double, seconds: Double)]) -> Double? {
+        let total = items.reduce(0) { $0 + $1.weight }
+        return total > 0 ? items.reduce(0) { $0 + $1.weight * $1.seconds } / total : nil
+    }
+    guard let base = average(candidates.filter { !RaceConstants.supportingKinds.contains($0.kind) }) else { return average(candidates) }
+    return average(candidates.filter { !RaceConstants.supportingKinds.contains($0.kind) || $0.seconds < base })
 }
 
 public func bestEfforts(_ efforts: [Effort], for distance: Double, on: Day) -> [Effort] {
     var best: [EffortKind: (effort: Effort, predicted: Double)] = [:]
     for effort in efforts where predictionWeight(effort, on: on, target: distance) != nil {
-        let predicted = riegel(seconds: effort.seconds, from: effort.distance, to: distance)
+        let predicted = raceEquivalent(seconds: effort.seconds, from: effort.distance, to: distance)
         if let current = best[effort.kind],
            !replaces(effort, predicted: predicted, current: current.effort, currentPredicted: current.predicted, target: distance) {
             continue
