@@ -55,7 +55,6 @@ private final class VisibleWeekClock: @unchecked Sendable {
         #expect(model.adjustableDays().allSatisfy { $0 < next })
         #expect(model.adjustDayCells().allSatisfy { $0.day < next })
         #expect(model.cycleCells.map(\.id) == [1])
-        #expect(model.nextWeekNotice?.index == 2)
         #expect(model.closedWeek == nil)
     }
 
@@ -76,7 +75,6 @@ private final class VisibleWeekClock: @unchecked Sendable {
         #expect(model.visibleRow(for: next.adding(days: 7).iso) == nil)
         #expect(model.cycleCells.map(\.id) == [2, 1])
         #expect(model.scoreboards.map(\.weekIndex) == [1])
-        #expect(model.nextWeekNotice?.index == 3)
     }
 
     @Test func mondayShowsItsWeekWithoutPublishing() async throws {
@@ -86,7 +84,6 @@ private final class VisibleWeekClock: @unchecked Sendable {
 
         #expect(model.weekLayout.focus?.start == clock.day)
         #expect(model.closedWeek == nil)
-        #expect(model.nextWeekNotice?.index == 3)
     }
 
     @Test func aPlanThatStartsNextWeekShowsItsFirstWeek() async throws {
@@ -103,21 +100,6 @@ private final class VisibleWeekClock: @unchecked Sendable {
 
         #expect(window.contains(Self.monday.adding(days: 7)))
         #expect(!window.contains(Self.monday.adding(days: 8)))
-    }
-
-    @Test func releaseTextFollowsTheClosingDay() {
-        let sunday = Day(iso: "2026-12-27")!
-        let today = Day(iso: "2026-12-22")!
-        func text(_ day: Day, isRun: Bool = true, isLong: Bool = true, today: Day) -> String {
-            TrainerVisibleWeekText.release(WeeklyPublishAnchor(day: day, isRun: isRun, isLong: isLong, postponed: false), today: today, minutes: 1_200)
-        }
-
-        #expect(text(sunday, today: today) == "sai no domingo, depois do longão")
-        #expect(text(sunday, isLong: false, today: today) == "sai no domingo, depois do último treino")
-        #expect(text(sunday.adding(days: -2), isLong: false, today: today) == "sai na sexta, depois do último treino")
-        #expect(text(sunday, isRun: false, isLong: false, today: today) == "sai no domingo, às 20h")
-        #expect(text(sunday, today: sunday) == "sai hoje, depois do longão")
-        #expect(text(sunday.adding(days: -1), today: sunday) == "sai hoje")
     }
 
     @Test func closedWeekLineMatchesTheMock() {
@@ -226,7 +208,7 @@ private final class VisibleWeekClock: @unchecked Sendable {
                 }
             }
             DSLaneGroup {
-                if let closed = model.closedWeek { TrainerClosedWeekCard(week: closed) } else if let notice = model.nextWeekNotice { TrainerNextWeekCard(notice: notice) }
+                if let closed = model.closedWeek { TrainerClosedWeekCard(week: closed) }
             }
         }
     }

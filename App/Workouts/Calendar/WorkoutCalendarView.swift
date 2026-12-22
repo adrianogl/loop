@@ -138,9 +138,17 @@ struct WorkoutKindMark: View {
     private typealias C = WorkoutCalendarConstants
 
     var body: some View {
-        Image(systemName: isStrength ? C.strengthSymbol : C.runSymbol)
-            .font(.system(size: C.markSize, weight: .semibold))
-            .foregroundStyle(isStrength ? BrandColors.strength : BrandColors.fitness)
-            .accessibilityLabel(isStrength ? C.strengthLabel : C.runLabel)
+        if isStrength {
+            StrengthMarkShape()
+                .fill(BrandColors.strength)
+                .frame(width: C.strengthMarkSize.width, height: C.strengthMarkSize.height)
+                .accessibilityElement()
+                .accessibilityLabel(C.strengthLabel)
+        } else {
+            Image(systemName: C.runSymbol)
+                .font(.system(size: C.markSize, weight: .semibold))
+                .foregroundStyle(BrandColors.fitness)
+                .accessibilityLabel(C.runLabel)
+        }
     }
 }

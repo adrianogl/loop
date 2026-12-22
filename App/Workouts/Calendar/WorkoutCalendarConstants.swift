@@ -11,7 +11,6 @@ enum WorkoutCalendarConstants {
     static let previousMonth = "Mês anterior"
     static let nextMonth = "Próximo mês"
     static let runSymbol = "figure.run"
-    static let strengthSymbol = "dumbbell.fill"
     static let runLabel = "corrida"
     static let strengthLabel = "força"
     static let kilometerUnit = "km"
@@ -39,6 +38,15 @@ enum WorkoutCalendarConstants {
     static let rowSpacing: CGFloat = 4
     static let markHeight: CGFloat = 12
     static let markSize: CGFloat = 10
+    static let strengthMarkSize = CGSize(width: 15, height: 9)
+    static let strengthMarkBar = CGRect(x: 5, y: 3.6, width: 5, height: 1.8)
+    static let strengthMarkRadius: CGFloat = 1
+    static let strengthMarkPlates = [
+        CGRect(x: 0, y: 2, width: 2, height: 5),
+        CGRect(x: 2.5, y: 0, width: 2.5, height: 9),
+        CGRect(x: 10, y: 0, width: 2.5, height: 9),
+        CGRect(x: 13, y: 2, width: 2, height: 5),
+    ]
     static let markSpacing: CGFloat = 3
     static let dayMarkSpacing: CGFloat = 1
     static let totalSize: CGFloat = 17

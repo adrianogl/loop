@@ -24,6 +24,7 @@ struct TodayTitleBar: ViewModifier {
                     }
                     .sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .topBarTrailing) { NoticeBellButton() }
+                        .sharedBackgroundVisibility(.hidden)
                 }
         }
     }

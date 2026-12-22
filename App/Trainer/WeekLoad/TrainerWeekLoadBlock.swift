@@ -59,7 +59,7 @@ struct TrainerWeekLoadBlock: View {
     }
 
     private func marker(height: CGFloat) -> some View {
-        Capsule().fill(BrandColors.accent).frame(width: C.markerWidth, height: height)
+        Capsule().fill(BrandColors.accentFill).frame(width: C.markerWidth, height: height)
     }
 
     @ViewBuilder
