@@ -59,6 +59,30 @@ public struct SessionEffortBand: Sendable, Equatable {
     public let high: Double?
 }
 
+public enum SessionEffortMarkKind: Sendable, Equatable {
+    case kilometer, lastPart, block
+}
+
+public struct SessionEffortMark: Sendable, Equatable {
+    public let kind: SessionEffortMarkKind
+    public let ordinal: Int
+    public let meters: Double
+    public let from: Double
+    public let to: Double
+    public let paceSeconds: Double
+    public let heartRate: Int?
+
+    public init(kind: SessionEffortMarkKind, ordinal: Int, meters: Double, from: Double, to: Double, paceSeconds: Double, heartRate: Int?) {
+        self.kind = kind
+        self.ordinal = ordinal
+        self.meters = meters
+        self.from = from
+        self.to = to
+        self.paceSeconds = paceSeconds
+        self.heartRate = heartRate
+    }
+}
+
 public struct SessionEffortChart: Sendable, Equatable {
     public let end: Double
     public let meters: Double
@@ -66,6 +90,11 @@ public struct SessionEffortChart: Sendable, Equatable {
     public let pace: [[SessionEffortPoint]]
     public let heartRateBands: [SessionEffortBand]
     public let paceBands: [SessionEffortBand]
+    public let marks: [SessionEffortMark]
+
+    public func mark(at x: Double) -> SessionEffortMark? {
+        marks.first { x >= $0.from && x < $0.to }
+    }
 }
 
 public struct SessionEffortTargetTime: Sendable, Equatable {

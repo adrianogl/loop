@@ -97,7 +97,7 @@ private func sizeKey(_ block: WorkoutBlock) -> String {
 }
 
 private func continuousReview(_ mains: [SessionEffortBlock], window: ClosedRange<Double>, slices: [SessionEffortSlice], planned: Bool) -> SessionEffortReview? {
-    let inside = slices.filter { $0.start >= window.lowerBound && $0.start < window.upperBound }
+    let inside = clipped(slices, from: window.lowerBound, to: window.upperBound)
     guard let first = inside.first, let last = inside.last else { return nil }
     let meters = last.distance + last.meters - first.distance
     let comparison = meters >= C.continuousMinimumMeters && (!planned || !mains.isEmpty) ? halves(inside, from: first.distance, meters: meters) : nil
@@ -114,8 +114,9 @@ private func continuousReview(_ mains: [SessionEffortBlock], window: ClosedRange
         target: target, targetZone: mains.first?.zone,
         chart: SessionEffortChart(
             end: end, meters: meters, heartRate: heartRatePoints(inside, origin: first.x),
-            pace: [kilometerPoints(inside, origin: first.x)].filter { !$0.isEmpty },
-            heartRateBands: [bands?.heartRate].compactMap { $0 }, paceBands: [bands?.pace].compactMap { $0 }
+            pace: [paceTrace(inside, origin: first.x)].filter { !$0.isEmpty },
+            heartRateBands: [bands?.heartRate].compactMap { $0 }, paceBands: [bands?.pace].compactMap { $0 },
+            marks: (mains.count == 1 ? lapMarks(mains[0], slices: inside, origin: first.x) : nil) ?? kilometerMarks(inside, origin: first.x)
         ),
         targetTime: targetTime(mains, slices: slices)
     )
@@ -144,7 +145,7 @@ private func blocksReview(_ mains: [SessionEffortBlock], slices: [SessionEffortS
     guard let opening = window.first, let closing = window.last else { return nil }
     let sameTarget = mains.allSatisfy { $0.target == mains[0].target }
     let spans = executed.compactMap { main -> (main: SessionEffortBlock, slices: [SessionEffortSlice])? in
-        let inside = window.filter { $0.start >= main.start && $0.start < main.end }
+        let inside = clipped(window, from: main.start, to: main.end)
         return inside.isEmpty ? nil : (main, inside)
     }
     return SessionEffortReview(
@@ -168,7 +169,8 @@ private func blocksReview(_ mains: [SessionEffortBlock], slices: [SessionEffortS
                     )
                 }
             },
-            paceBands: spans.compactMap { paceBand($0.main.target, from: start($0.slices, origin: opening.x), to: end($0.slices, origin: opening.x)) }
+            paceBands: spans.compactMap { paceBand($0.main.target, from: start($0.slices, origin: opening.x), to: end($0.slices, origin: opening.x)) },
+            marks: spans.map { blockMark($0.main, slices: $0.slices, origin: opening.x) }
         ),
         targetTime: targetTime(completed, slices: slices)
     )

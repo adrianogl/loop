@@ -181,6 +181,16 @@ enum SessionEffortText {
         return text.map { String(format: C.bandFormat, $0) }
     }
 
+    static func mark(_ mark: SessionEffortMark, short: Bool) -> String {
+        let title = switch mark.kind {
+        case .kilometer: String(format: C.kilometerMarkFormat, mark.ordinal)
+        case .lastPart: BlockNaming.lastPart(mark.meters)
+        case .block: String(format: short ? C.repeatFormat : C.blockFormat, mark.ordinal)
+        }
+        return [title, WorkoutFormat.clock(mark.paceSeconds), mark.heartRate.map { String(format: C.beatsFormat, "\($0)") }]
+            .compactMap { $0 }.joined(separator: C.markSeparator)
+    }
+
     static func timeTitle(_ kind: SessionEffortKind) -> String {
         switch kind {
         case .continuous, .shortRepeats: C.timeTitle

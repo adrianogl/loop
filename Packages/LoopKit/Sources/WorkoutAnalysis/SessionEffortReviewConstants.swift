@@ -7,6 +7,10 @@ enum SessionEffortReviewConstants {
     static let heartRateNoticeable = AnalysisConstants.heartRateRiseMinimum
     static let maximumGroups = 4
     static let paceOnlyZone = 5
+    static let paceWindowMeters = 500.0
+    static let paceStepMeters = 100.0
+    static let wholeKilometerTolerance = 10.0
+    static let paceTraceMinimumMeters = AnalysisConstants.splitBlockMinimumDistance
     static let openSizeStep = 100.0
     static let sampleGapCap = AnalysisConstants.pauseGapSeconds
 }

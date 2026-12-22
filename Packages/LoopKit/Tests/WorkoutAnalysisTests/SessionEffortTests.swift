@@ -83,8 +83,60 @@ private func equal(_ parts: [Part], count: Int, target goal: StepTarget = target
         #expect(comparison.last.heartRate == 151)
         #expect(comparison.pace == .slightlySlower)
         #expect(comparison.heartRate == .higher)
-        #expect(result.chart.pace.first?.count == 10)
+        #expect(result.chart.pace.first?.count == 98)
+        #expect(result.chart.pace.first?.first?.x == 0)
+        #expect(result.chart.pace.first?.last?.x == result.chart.end)
+        #expect(result.chart.marks.count == 10)
+        #expect(result.chart.marks.map(\.kind).allSatisfy { $0 == .kilometer })
         #expect(result.chart.heartRateBands == [SessionEffortBand(from: 0, to: result.chart.end, low: 137, high: 144)])
+    }
+
+    @Test func thinnedSamplesDoNotLeakTheFirstStrideIntoTheLastPart() throws {
+        let steps = [step(0, 10_400, target(290, 304)), step(1, 100, target(220, 226))]
+        var samples: [FITSample] = []
+        let easySeconds = 10.4 * 296
+        for t in stride(from: 0.0, through: easySeconds + 22, by: 5) {
+            let distance = t <= easySeconds ? t / 0.296 : 10_400 + (t - easySeconds) / 0.22
+            samples.append(FITSample(t: t, heartRate: 150, speed: 3.4, distance: distance))
+        }
+        let laps = [
+            LapSummary(stepIndex: 0, intensity: .active, startOffset: 0, timerSeconds: easySeconds, distance: 10_400, avgSpeed: 10_400 / easySeconds),
+            LapSummary(stepIndex: 1, intensity: .active, startOffset: easySeconds, timerSeconds: 22, distance: 100, avgSpeed: 100 / 22),
+        ]
+        let structure = WorkoutStructure(prescription: WorkoutPrescription(steps: steps), laps: laps)
+        let result = try #require(reviewSessionEffort(blocks: buildBlocks(structure, zones: zones), samples: samples, zones: zones) { _ in 2 })
+        let last = try #require(result.chart.marks.last)
+
+        #expect(result.chart.marks.count == 11)
+        #expect(last.kind == .lastPart)
+        #expect(abs(last.meters - 400) < 5)
+        #expect(abs(last.paceSeconds - 296) < 1.5)
+        #expect(result.chart.marks.dropLast().allSatisfy { abs($0.paceSeconds - 296) < 0.5 })
+    }
+
+    @Test func watchLapsOfOneKilometerGiveTheNumbers() throws {
+        let result = try #require(review([step(0, 3_400, target(290, 304))], [
+            Part(step: 0, meters: 1_000, pace: 293, from: 140), Part(step: 0, meters: 1_000, pace: 290, from: 146),
+            Part(step: 0, meters: 1_000, pace: 299, from: 150), Part(step: 0, meters: 400, pace: 296, from: 152),
+        ]))
+
+        #expect(result.chart.marks.map { Int($0.paceSeconds.rounded()) } == [293, 290, 299, 296])
+        #expect(result.chart.marks.map(\.heartRate) == [140, 146, 150, 152])
+        #expect(result.chart.marks.last?.kind == .lastPart)
+        #expect(result.chart.marks.last?.meters == 400)
+    }
+
+    @Test func paceTraceFollowsAChangeInsideTheKilometer() throws {
+        let result = try #require(review([step(0, 4_000, target(290, 304))], [
+            Part(step: 0, meters: 1_500, pace: 300, from: 145), Part(step: 0, meters: 500, pace: 270, from: 148), Part(step: 0, meters: 2_000, pace: 300, from: 150),
+        ]))
+        let trace = try #require(result.chart.pace.first)
+
+        #expect((trace.map(\.value).min() ?? 0).rounded() == 270)
+        #expect((trace.map(\.value).max() ?? 0).rounded() == 300)
+        #expect(result.chart.marks.map { Int($0.paceSeconds.rounded()) } == [300, 285, 300, 300])
+        #expect(result.chart.mark(at: 310)?.ordinal == 2)
+        #expect(result.chart.mark(at: result.chart.end + 1) == nil)
     }
 
     @Test func pausesStayOutOfThePace() throws {

@@ -5,6 +5,7 @@ import WorkoutAnalysis
 struct SessionEffortChartView: View {
     let chart: SessionEffortChart
     let metric: EffortMetric
+    @Binding var selection: Double?
 
     private typealias C = SessionEffortConstants
 
@@ -12,6 +13,13 @@ struct SessionEffortChartView: View {
         let domain = SessionEffortScale.domain(chart, metric: metric)
         let lines = metric == .pace ? chart.pace : [ChartData.thinned(chart.heartRate, limit: WorkoutDetailConstants.maxChartPoints) { $0.value }]
         Chart {
+            if let mark = selection.flatMap(chart.mark(at:)) {
+                RectangleMark(
+                    xStart: .value("início", mark.from), xEnd: .value("fim", mark.to),
+                    yStart: .value("de", domain.lowerBound), yEnd: .value("até", domain.upperBound)
+                )
+                .foregroundStyle(BrandColors.text.opacity(C.markHighlightOpacity))
+            }
             ForEach(Array((metric == .pace ? chart.paceBands : chart.heartRateBands).enumerated()), id: \.offset) { _, band in
                 let range = SessionEffortScale.range(band, metric: metric, in: domain)
                 RectangleMark(
@@ -34,6 +42,7 @@ struct SessionEffortChartView: View {
         }
         .chartXScale(domain: 0 ... max(chart.end, 1))
         .chartYScale(domain: domain)
+        .chartXSelection(value: $selection)
         .chartXAxis(.hidden)
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: C.axisMarks)) { value in

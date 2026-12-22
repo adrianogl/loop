@@ -4,14 +4,16 @@ import WorkoutAnalysis
 struct SessionEffortSection: View {
     let review: SessionEffortReview
     @State private var chosen: EffortMetric?
+    @State private var selection: Double?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     @ScaledMetric(relativeTo: .title3) private var textScale = 1.0
 
     private typealias C = SessionEffortConstants
 
-    init(review: SessionEffortReview, metric: EffortMetric? = nil) {
+    init(review: SessionEffortReview, metric: EffortMetric? = nil, selection: Double? = nil) {
         self.review = review
+        _selection = State(initialValue: selection)
         _chosen = State(initialValue: metric)
     }
 
@@ -171,11 +173,18 @@ struct SessionEffortSection: View {
         Text(text).font(BrandFonts.number(size * textScale)).foregroundStyle(BrandColors.text).fixedSize()
     }
 
+    private var chartTitle: some View {
+        DSSectionTitle(selection.flatMap(review.chart.mark(at:)).map { SessionEffortText.mark($0, short: review.kind == .shortRepeats) } ?? C.chartTitle)
+            .lineLimit(isStacked ? nil : 1)
+            .minimumScaleFactor(C.markMinimumScale)
+            .monospacedDigit()
+    }
+
     private var chart: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             let layout = isStacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: DSSpacing.s2)) : AnyLayout(HStackLayout(spacing: DSSpacing.s4))
             layout {
-                DSSectionTitle(C.chartTitle).frame(maxWidth: .infinity, alignment: .leading)
+                chartTitle.frame(maxWidth: .infinity, alignment: .leading)
                 DSSegmentBar(
                     options: [
                         DSSegmentOption(value: EffortMetric.pace, title: C.paceOption, isEnabled: hasPace),
@@ -185,7 +194,7 @@ struct SessionEffortSection: View {
                 )
                 .frame(maxWidth: isStacked ? .infinity : C.toggleWidth)
             }
-            SessionEffortChartView(chart: review.chart, metric: metric)
+            SessionEffortChartView(chart: review.chart, metric: metric, selection: $selection)
             let caption = SessionEffortText.caption(review, metric: metric)
             spread([(caption.start, BrandColors.dim), (caption.target ?? "", caption.showsBand ? BrandColors.zone(C.targetColorZone) : BrandColors.dim), (caption.end, BrandColors.dim)])
         }

@@ -130,4 +130,15 @@ import WorkoutAnalysis
 
         #expect(SessionEffortScale.position(280, metric: .pace, in: domain) > SessionEffortScale.position(300, metric: .pace, in: domain))
     }
+
+    @Test func touchedStretchShowsPaceAndHeartRate() {
+        func mark(_ kind: SessionEffortMarkKind, meters: Double, heartRate: Int? = 151) -> SessionEffortMark {
+            SessionEffortMark(kind: kind, ordinal: 3, meters: meters, from: 0, to: 10, paceSeconds: 296, heartRate: heartRate)
+        }
+
+        #expect(SessionEffortText.mark(mark(.kilometer, meters: 1_000), short: false) == "Km 3 · 4:56 · 151 bpm")
+        #expect(SessionEffortText.mark(mark(.lastPart, meters: 402), short: false) == "Últimos 400 m · 4:56 · 151 bpm")
+        #expect(SessionEffortText.mark(mark(.block, meters: 2_000), short: false) == "3º bloco · 4:56 · 151 bpm")
+        #expect(SessionEffortText.mark(mark(.block, meters: 400, heartRate: nil), short: true) == "3º tiro · 4:56")
+    }
 }
