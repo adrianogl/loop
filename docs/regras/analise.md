@@ -237,6 +237,8 @@ Arquivos: `App/Races/Weather/`, `Reports/ReportBuilder.swift`. Testes: `AppTests
 - Até 16 dias antes vale a previsão do tempo, guardada por 3 h. Antes disso, a média das mesmas horas e data nos últimos 5 anos, guardada por 24 h (`RaceWeatherConstants`).
 - A estratégia de ritmo por km usa sempre o tempo-alvo da prova.
 - O app não projeta a previsão até o dia da prova. Prova, meta, checklist, relógio e relatório da semana usam a previsão de hoje, e ela congela na véspera como tempo-alvo (`strategyTarget`, `freezeEveTargets`).
+- "Estou pronto?" (`RaceChecklistExtras`): longão, ritmo de prova e ensaio dependem do bloco. Antes de ele começar, ficam como "começam com o bloco, em <data>" e não contam como falta nem atenção (`waitingForBlock`).
+- A média de km das últimas 4 semanas usa as semanas corridas antes de hoje, dentro ou fora do bloco (`recentAverage`).
 - Na Evolução, a distância da prova-alvo vem primeiro e as outras em ordem crescente (`EvolutionDistances`). A linha vai do começo do período até hoje.
 
 ## Provas do Garmin

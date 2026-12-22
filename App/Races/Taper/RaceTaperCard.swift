@@ -6,7 +6,7 @@ struct RaceTaperCard: View {
     private typealias C = RaceTaperConstants
 
     var body: some View {
-        DSLaneGroup(title: RacesConstants.taperSection) {
+        DSLaneGroup(title: RacesConstants.taperSection, first: true) {
             ForEach(Array(plan.weeks.enumerated()), id: \.offset) { index, week in
                 DSLane(title: week.isRaceWeek ? C.raceWeekTitle : String(format: C.weekFormat, index + 1, plan.weeks.count), value: weekValue(week))
             }

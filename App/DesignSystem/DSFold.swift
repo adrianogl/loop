@@ -3,6 +3,7 @@ import SwiftUI
 struct DSFold<Content: View>: View {
     let title: String
     var detail: String?
+    var titleFont: Font = .body.weight(.medium)
     @ViewBuilder var content: Content
     @State private var expanded = false
 
@@ -11,7 +12,7 @@ struct DSFold<Content: View>: View {
             Rectangle().fill(BrandColors.line).frame(height: 1)
             Button { withAnimation(.snappy) { expanded.toggle() } } label: {
                 HStack(spacing: DSSpacing.s2) {
-                    Text(title).font(.body.weight(.medium)).foregroundStyle(BrandColors.text)
+                    Text(title).font(titleFont).foregroundStyle(BrandColors.text)
                     Spacer(minLength: DSSpacing.s2)
                     if let detail { Text(detail).font(.subheadline).foregroundStyle(BrandColors.dim) }
                     CardDisclosure(expanded: expanded)

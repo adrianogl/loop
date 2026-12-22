@@ -33,13 +33,16 @@ public func paceStrategy(goalSeconds: Double, distance: Double, profile: [(dista
     return plan
 }
 
-private func kmLength(_ index: Int, kms: Int, distance: Double) -> Double {
+func kmLength(_ index: Int, kms: Int, distance: Double) -> Double {
     index < kms - 1 ? 1000 : distance - Double(kms - 1) * 1000
 }
 
 private func kmLabel(_ index: Int, kms: Int, grade: Double) -> String {
-    if index >= kms - RaceConstants.finishKms { return RaceConstants.finishLabel }
-    if index < RaceConstants.warmupKms { return RaceConstants.warmupLabel }
+    switch racePhase(index: index, kms: kms) {
+    case .finish: return RaceConstants.finishLabel
+    case .warmup: return RaceConstants.warmupLabel
+    case .steady: break
+    }
     if grade > RaceConstants.climbLabelGrade { return RaceConstants.climbLabel }
     if grade < -RaceConstants.climbLabelGrade { return RaceConstants.descentLabel }
     return RaceConstants.flatLabel

@@ -38,7 +38,7 @@ enum GoalsText {
         case .time(let progress):
             if let day = progress.achievedOn { return GoalStatus(text: String(format: C.achievedFormat, GoalsChatFacts.shortDay(day)), good: true) }
             guard let gap = progress.gapSeconds else { return nil }
-            return gap <= 0 ? GoalStatus(text: C.ahead, good: true) : GoalStatus(text: String(format: C.remainingFormat, WorkoutFormat.clock(gap)), good: false)
+            return gap <= 0 ? GoalStatus(text: C.ahead, good: true) : GoalStatus(text: RacesText.remaining(gap), good: false)
         case .continuousLong(let progress):
             guard !progress.runs.isEmpty else { return nil }
             if let day = progress.achievedOn { return GoalStatus(text: String(format: C.achievedFormat, GoalsChatFacts.shortDay(day)), good: true) }

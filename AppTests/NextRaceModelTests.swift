@@ -123,6 +123,39 @@ import LoopCore
         #expect(model.weeklyLongest == [recentWeek: 18, olderWeek: 12])
     }
 
+    @Test func farRaceUsesTheLastFourWeeksAndLeavesBlockItemsWaiting() async throws {
+        let race = RaceRecord(name: "Prova distante", day: Self.today.adding(days: 120).iso, distance: 15_000, goalSeconds: 3_600, priority: .a)
+        let container = try Self.emptyStore(race)
+        for week in 1...4 {
+            container.mainContext.insert(F.run(id: Int64(920 + week), daysAgo: Double(week * 7), meters: 40_000))
+        }
+        try container.mainContext.save()
+
+        let model = NextRaceModel(container: container, raceId: race.id, today: Self.today)
+        await model.load()
+
+        #expect(model.blockReading.hasSuffix("Você chega com 40 km por semana."))
+        #expect(!model.blockReading.contains("com 0 km"))
+        #expect(model.checklist.filter { $0.status == .waiting }.map(\.kind) == [.longRun, .racePace, .tuneUp])
+        #expect(model.weeks.first?.start == Self.today.weekStart.adding(days: -56))
+        #expect(model.weeks.last?.start == Self.today.adding(days: 120).weekStart)
+        #expect(model.weeklyLongest.isEmpty)
+    }
+
+    @Test func blockReadingAveragesWeeksBeforeTheBlock() {
+        let start = Self.today.weekStart
+        let block = (0..<12).map { BlockWeek(start: start.adding(days: 7 * $0), km: $0 == 0 ? 10.0 : 50.0, projected: $0 > 0) }
+        let reading = RacesText.blockReading(block: block, today: Self.today, recentAverage: 50, longestRun: 10_000, longRunTarget: 12_000)
+        #expect(reading.hasPrefix("Semana 1 de 12 do bloco. Média de 50 km nas últimas 4 semanas"))
+    }
+
+    @Test func pageOpensOnRaceDayOnlyInTheRaceWeek() {
+        let race = Day(iso: "2027-04-04")!
+        #expect(RaceSection.initial(raceDay: race, today: race) == .raceDay)
+        #expect(RaceSection.initial(raceDay: race, today: race.weekStart) == .raceDay)
+        #expect(RaceSection.initial(raceDay: race, today: race.weekStart.adding(days: -1)) == .preparation)
+    }
+
     @Test func completedRaceShowsResultVsGoalVsEve() async throws {
         let container = try TrainingSchema.container(inMemory: true)
         let context = container.mainContext

@@ -31,15 +31,20 @@ import LoopCore
         #expect(MoreStatus.courses(CourseLibrary()) == "Nenhum percurso")
     }
 
-    @Test func watchNamesTheDeviceAndTheWeek() {
-        #expect(MoreStatus.watch(kind: .garmin, onWatch: "Semana 6 no relógio") == "Garmin · Semana 6 no relógio")
-        #expect(MoreStatus.watch(kind: nil, onWatch: nil) == "Garmin")
-        #expect(MoreStatus.watch(kind: .appleWatch, onWatch: "Semana 6 no relógio") == "Apple Watch")
+    @Test func watchShowsTheSentWeekOrTheDevice() {
+        #expect(MoreStatus.watch(kind: .garmin, sentWeek: "Semana 6") == "Semana 6 enviada")
+        #expect(MoreStatus.watch(kind: nil, sentWeek: nil) == "Garmin")
+        #expect(MoreStatus.watch(kind: .appleWatch, sentWeek: "Semana 6") == "Apple Watch")
     }
 
-    @Test func aboutShowsVersionAndLicenses() {
-        #expect(MoreStatus.about(version: "1.65.0", build: "412") == "Versão 1.65.0 (412) · licenças")
-        #expect(MoreStatus.about(version: "1.65.0", build: "") == "Versão 1.65.0 · licenças")
+    @Test func garminTileShowsTimeTodayAndDateBefore() throws {
+        let calendar = Calendar.current
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 18)))
+        let today = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 16, minute: 31)))
+        let yesterday = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 7, minute: 5)))
+        #expect(MoreStatus.syncedAt(today, now: now) == "às 16:31")
+        #expect(MoreStatus.syncedAt(yesterday, now: now) == "em 21/12, 07:05")
+        #expect(MoreStatus.syncedAt(nil, now: now) == "conectado")
     }
 
     @Test func attentionWhenAConnectionWasLostOrGarminIsMissing() {

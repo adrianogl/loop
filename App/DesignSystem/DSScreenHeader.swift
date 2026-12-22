@@ -3,6 +3,7 @@ import SwiftUI
 struct DSScreenHeader<Status: View, Trailing: View>: View {
     let title: String
     var subtitle: String?
+    var showsTitleWhenCompact = false
     @ViewBuilder var status: Status
     @ViewBuilder var trailing: Trailing
 
@@ -10,8 +11,8 @@ struct DSScreenHeader<Status: View, Trailing: View>: View {
 
     var body: some View {
         Group {
-            if sizeClass == .regular {
-                regular
+            if sizeClass == .regular || showsTitleWhenCompact {
+                titled
             } else {
                 compact
             }
@@ -29,7 +30,7 @@ struct DSScreenHeader<Status: View, Trailing: View>: View {
         }
     }
 
-    private var regular: some View {
+    private var titled: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             VStack(alignment: .leading, spacing: DSScreenHeaderConstants.statusSpacing) {
                 status
@@ -39,10 +40,12 @@ struct DSScreenHeader<Status: View, Trailing: View>: View {
                     Text(subtitle).font(.footnote).foregroundStyle(BrandColors.dim)
                 }
                 HStack(alignment: .firstTextBaseline) {
-                    Text(title)
-                        .font(BrandFonts.largeTitle)
-                        .foregroundStyle(BrandColors.text)
-                        .accessibilityAddTraits(.isHeader)
+                    ViewThatFits(in: .horizontal) {
+                        Text(title).font(BrandFonts.largeTitle).lineLimit(1)
+                        Text(title).font(BrandFonts.display(DSScreenHeaderConstants.narrowTitleSize))
+                    }
+                    .foregroundStyle(BrandColors.text)
+                    .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: DSSpacing.s2)
                     trailing
                 }

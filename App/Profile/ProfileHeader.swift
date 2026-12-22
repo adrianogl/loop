@@ -13,25 +13,29 @@ struct ProfileHeader: View {
     private var photo: ProfilePhotoModel { model.profilePhoto }
 
     var body: some View {
-        VStack(spacing: C.nameSpacing) {
-            ProfileAvatar(image: photo.image, name: model.account.user?.name, size: C.largeSize, attention: model.moreNeedsAttention)
-            Text(model.account.user?.name ?? MoreText.account)
-                .font(BrandFonts.display(C.nameFont))
-                .foregroundStyle(BrandColors.text)
-                .lineLimit(1)
-                .padding(.top, DSSpacing.s2)
-            Button(ProfileText.changePhoto) { choosing = true }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(BrandColors.accent)
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            HStack(spacing: DSSpacing.s4) {
+                Button { choosing = true } label: {
+                    ProfileAvatar(image: photo.image, name: model.account.user?.name, size: C.largeSize, attention: model.moreNeedsAttention)
+                        .overlay(alignment: .bottomTrailing) { cameraBadge }
+                        .contentShape(Rectangle())
+                }
                 .buttonStyle(.plain)
-                .frame(minHeight: DSLaneConstants.minHeight)
+                .accessibilityLabel(ProfileText.changePhoto)
+                Text(model.account.user?.name ?? MoreText.account)
+                    .font(BrandFonts.display(C.nameFont))
+                    .foregroundStyle(BrandColors.text)
+                    .lineLimit(2)
+                    .minimumScaleFactor(C.nameScale)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+            }
             if let error = photo.errorMessage {
                 DSStatusLine(tone: .attention, text: error)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.top, C.headerTop)
-        .padding(.bottom, C.headerBottom)
         .sheet(isPresented: $choosing, onDismiss: runPicked) {
             ProfilePhotoSheet(choices: choices) { choice in
                 picked = choice
@@ -51,6 +55,16 @@ struct ProfileHeader: View {
             CameraPicker { image in Task { await photo.choose(image) } }
                 .ignoresSafeArea()
         }
+    }
+
+    private var cameraBadge: some View {
+        Image(systemName: C.cameraSymbol)
+            .font(.system(size: C.cameraSymbolSize, weight: .bold))
+            .foregroundStyle(BrandColors.onAccent)
+            .frame(width: C.cameraSize, height: C.cameraSize)
+            .background(BrandColors.accentFill, in: Circle())
+            .overlay(Circle().stroke(BrandColors.background, lineWidth: C.cameraBorder))
+            .offset(x: C.cameraOffset, y: C.cameraOffset)
     }
 
     private var choices: [ProfilePhotoChoice] {

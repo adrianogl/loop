@@ -21,5 +21,5 @@ enum RaceChatContextConstants {
     static let adjustPrefix = "Ajustar: "
     static let wentWellPrefix = "Foi bem: "
     static let nextPrefix = "Na próxima: "
-    static let statuses: [ChecklistStatus: String] = [.ok: "ok", .attention: "atenção", .missing: "falta"]
+    static let statuses: [ChecklistStatus: String] = [.ok: "ok", .attention: "atenção", .missing: "falta", .waiting: "começa com o bloco"]
 }

@@ -15,7 +15,6 @@ enum RaceChecklistExtras {
         let blockStart: Day
         let distance: Double
         let goalSeconds: Double?
-        let priority: RacePriority
         let profile: [GPXPoint]?
         let targetPace: Double?
         let weeklyKm: [Day: Double]
@@ -30,6 +29,14 @@ enum RaceChecklistExtras {
             course(input),
             goal(input),
         ]
+    }
+
+    static func waitingForBlock(_ items: [ChecklistItem], blockStart: Day, today: Day) -> [ChecklistItem] {
+        guard blockStart > today else { return items }
+        let detail = String(format: C.waitingDetailFormat, RacesText.dayText(blockStart, today: today))
+        return items.map { item in
+            C.blockChecklist.contains(item.kind) ? ChecklistItem(kind: item.kind, title: item.title, detail: detail, status: .waiting) : item
+        }
     }
 
     static func weeklyVolumeTarget(distance: Double) -> Double {
@@ -48,7 +55,7 @@ enum RaceChecklistExtras {
         let pointed = thresholdRaceSeconds(workPace: workPace, raceDistance: raceDistance)
         let detail = String(
             format: C.thresholdDetail,
-            RacesText.paceText(workPace), WorkoutFormat.clock(pointed), WorkoutFormat.clock(goalSeconds)
+            RacesText.tightPace(workPace), WorkoutFormat.clock(pointed)
         )
         return ChecklistItem(kind: .thresholdPace, title: title, detail: detail, status: pointed <= goalSeconds ? .ok : .attention)
     }
@@ -73,14 +80,15 @@ enum RaceChecklistExtras {
 
     private static func weeklyVolume(_ input: Input) -> ChecklistItem {
         let target = weeklyVolumeTarget(distance: input.distance)
-        let title = String(format: C.weeklyVolumeTitle, RacesText.km(target))
         guard let average = recentAverage(weeklyKm: input.weeklyKm, today: input.today) else {
-            return ChecklistItem(kind: .weeklyVolume, title: title, detail: C.weeklyVolumeMissing, status: .missing)
+            return ChecklistItem(kind: .weeklyVolume, title: C.weeklyVolumeTitle, detail: C.weeklyVolumeMissing, status: .missing)
         }
         return ChecklistItem(
             kind: .weeklyVolume,
-            title: title,
-            detail: String(format: C.weeklyVolumeDetail, RacesText.km(average)),
+            title: C.weeklyVolumeTitle,
+            detail: average >= target
+                ? String(format: C.weeklyVolumeDetail, RacesText.km(average))
+                : String(format: C.weeklyVolumeShortFormat, RacesText.km(average), RacesText.km(target)),
             status: average >= target ? .ok : .attention
         )
     }
@@ -95,7 +103,7 @@ enum RaceChecklistExtras {
         return ChecklistItem(
             kind: .racePace,
             title: C.racePaceTitle,
-            detail: String(format: C.racePaceDetail, RacesText.km(done), RacesText.paceText(pace), RacesText.km(target)),
+            detail: String(format: C.racePaceDetail, RacesText.km(done), RacesText.tightPace(pace), RacesText.km(target)),
             status: done >= target ? .ok : .attention
         )
     }
@@ -116,7 +124,7 @@ enum RaceChecklistExtras {
         let detail = String(
             format: C.tuneUpDetail,
             ComparisonText.shortDate(best.start), RacesText.km(meters / C.metersPerKm),
-            RacesText.paceText(seconds / (meters / C.metersPerKm))
+            RacesText.tightPace(seconds / (meters / C.metersPerKm))
         )
         return ChecklistItem(kind: .tuneUp, title: title, detail: detail, status: .ok)
     }
@@ -147,7 +155,7 @@ enum RaceChecklistExtras {
         return ChecklistItem(
             kind: .goal,
             title: C.goalTitle,
-            detail: String(format: C.goalDetail, WorkoutFormat.clock(goal), input.priority.rawValue),
+            detail: WorkoutFormat.clock(goal),
             status: .ok
         )
     }

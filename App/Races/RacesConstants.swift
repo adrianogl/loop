@@ -11,8 +11,6 @@ enum RacesConstants {
     static let logger = Logger(subsystem: "loop", category: "Races")
     static let title = "Provas e metas"
     static let priorityFormat = "prova %@"
-    static let targetNumberSize: Double = 40
-    static let targetGoalSize: Double = 24
     static let numberScale = 0.6
     static let arrow = "→ "
     static let attentionMark = "! "
@@ -24,11 +22,10 @@ enum RacesConstants {
     static let headlineCompletedOne = "1 prova concluída."
     static let headlinePendingFormat = "%d provas para decidir."
     static let headlinePendingOne = "1 prova para decidir."
-    static let manageGoals = "Gerenciar metas"
+    static let manageGoals = "Gerenciar"
+    static let manageGoalsLabel = "Gerenciar metas"
     static let heroNumberSize: Double = 52
     static let startFormat = "largada %@"
-    static let noGoalShort = "Sem meta cadastrada."
-    static let todayPredictionFormat = "A previsão de hoje é %@."
     static let okMark = "✓"
     static let dangerMark = "✕ "
     static let activityTitle = "Atividade"
@@ -39,7 +36,33 @@ enum RacesConstants {
     static let noResultSentence = "Sem resultado."
     static let recordSentenceFormat = "Recorde pessoal nos %@."
     static let resultDone = "Prova concluída."
-    static let raceDayStrategyTitle = "No dia · estratégia por km"
+    static let sectionOptions = [
+        DSSegmentOption(value: RaceSection.preparation, title: preparationTitle),
+        DSSegmentOption(value: RaceSection.raceDay, title: raceDayTitle),
+    ]
+    static let preparationTitle = "Preparo"
+    static let raceDayTitle = "No dia"
+    static let segmentsTitle = "Ritmo por trecho"
+    static let phaseTitles: [RacePhase: String] = [.warmup: "Aquece", .steady: "Plano", .finish: "Final"]
+    static let kmFoldTitle = "Ver e ajustar km a km"
+    static let passesFormat = "passa em %@"
+    static let kmFormat = "km %@"
+    static let kmRangeFormat = "km %d–%d"
+    static let kmSpokenFormat = "Quilômetro %d, inclinação %@, ritmo %@ por quilômetro, passa em %@"
+    static let segmentSpokenFormat = "%@, %@, %@ por quilômetro"
+    static let manualSpoken = ", ritmo fixado"
+    static let checklistDoneFormat = "%d em dia"
+    static let checklistSpokenDoneFormat = "%d em dia"
+    static let checklistSpokenOpenFormat = "%d pedem atenção"
+    static let checklistSpokenWaitingFormat = "%d começam com o bloco"
+    static let waitingFormat = "%d começam com o bloco, em %@"
+    static let waitingOneFormat = "1 começa com o bloco, em %@"
+    static let listAnd = " e "
+    static let listSeparator = ", "
+    static let assessmentShortFormat = "meta %@"
+    static let targetFormat = "alvo %@"
+    static let targetGoalSuffix = " · meta"
+    static let targetFrozenFormat = " · congelado em %d/%d"
     static let checklistAttentionMark = "atenção"
     static let checklistMissingMark = "falta"
     static let predictionGapFormat = "Previsão %@."
@@ -56,14 +79,30 @@ enum RacesConstants {
     static let inDaysFormat = "em %d dias"
     static let inOneDay = "amanhã"
     static let raceToday = "hoje"
+    static let daysFormat = "%d dias"
+    static let goalFormat = "Meta %@"
+    static let withoutGoal = "Sem meta"
+    static let setGoal = "Definir meta"
+    static let linkMark = " ›"
+    static let setGoalFormat = "Definir meta de %@"
+    static let remainingFormat = "faltam %@"
+    static let todayFormat = "hoje %@"
+    static let noPrediction = "sem previsão"
+    static let completedOne = "1 prova"
+    static let completedFormat = "%d provas"
+    static let completedNoGoal = "sem meta"
     static let eveShort = "véspera"
     static let resultShort = "resultado"
     static let splitsDivergingTitle = "Parciais por km"
     static let splitsChartHeight: Double = 150
     static let splitsAverageFormat = "média %@/km"
     static let selectRace = "Escolha uma prova na lista."
-    static let strategyBarsHeight: Double = 120
-    static let upcomingTitle = "Próximas"
+    static let strategyBarsHeight: Double = 86
+    static let strategyBarFloor = 0.25
+    static let strategyBarRadius: Double = 4
+    static let strategyBarSpacing: Double = 4
+    static let strategyDenseSpacing: Double = 2
+    static let strategyDenseCount = 25
     static let completedTitle = "Concluídas"
     static let candidatesTitle = "Parece prova?"
     static let confirmCandidate = "É prova"
@@ -78,14 +117,8 @@ enum RacesConstants {
     static let addRaceSymbol = "flag.checkered"
     static let addGoalSymbol = "target"
     static let rowVerticalPadding: CGFloat = 12
-
-    static func rowCaption(_ row: RaceRowData) -> String {
-        let extra = row.resultText == nil ? row.detailText : row.distanceText
-        return [row.dateText, extra].compactMap { $0 }.joined(separator: captionSeparator)
-    }
     static let editRace = "Editar"
     static let noResult = "sem resultado"
-    static let blockAnchor = "prova-bloco"
     static let endAnchor = "prova-fim"
 
     static let distanceMeters: [RaceDistanceOption: Double] = [
@@ -111,7 +144,9 @@ enum RacesConstants {
     static let blockWeeks = 12
     static let recentWeeks = 4
     static let daysPerWeek = 7
-    static let blockFetchExtraDays = 35
+    static let daysPerYear = 365
+    static let shortMonthLength = 3
+    static let historyFetchDays = 56
     static let loadHistoryDays = 455
 
     static let assessmentWords: [GoalAssessment: String] = [
@@ -126,18 +161,14 @@ enum RacesConstants {
     static let comparedToday = "Comparado com a previsão de hoje."
     static let noPredictionForGoal = "Sem previsão para comparar com a meta."
 
-    static let goalLabel = "meta"
-    static let raceDayLabel = "no dia da prova"
-    static let noGoal = "Sem meta cadastrada. Edite a prova para definir uma."
-
     static let targetPrefix = "alvo"
     static let targetSources: [StrategyTargetSource: String] = [
         .todayPrediction: "previsão hoje",
         .goal: "meta",
         .frozen: "congelado em",
     ]
-    static let strategyHeaders = ["km", "trecho", "incl.", "pace", "acum."]
-    static let strategyFootnote = "Toque num km para fixar um pace manual; os demais se ajustam para fechar o alvo."
+    static let strategyHeaders = ["km", "subida", "ritmo", "passa em"]
+    static let strategyFootnote = "Toque num km para fixar o ritmo. Os outros se ajustam para fechar o alvo."
     static let strategyNoGPX = "Sem altimetria: estratégia plana. Importe o GPX da prova para ajustar pela inclinação."
     static let strategyInfeasible = "Os paces manuais não fecham com o alvo atual. Limpe os paces manuais para recalcular."
     static let strategyNoTarget = "Sem previsão nem meta, não dá para montar a estratégia."
@@ -148,30 +179,26 @@ enum RacesConstants {
     static let paceEditorNumberSize: Double = 46
     static let paceEditorWheelHeight: Double = 140
     static let paceEditorHeight: Double = 440
-    static let strategyRowPadding: Double = 12
     static let paceEditorClear = "Soltar este km"
     static let cancel = "Cancelar"
     static let minPaceSeconds = 150
     static let maxPaceSeconds = 600
-    static let climbLabel = "subida"
     static let altitudeChartHeight: Double = 50
     static let altitudeChartSamples = 200
     static let altitudeChartFloor: Double = 5
 
-    static let blockTitle = "Bloco semana a semana"
-    static let blockLegend = "sólido: feito · tracejado: projeção pela média das últimas 4 semanas"
-    static let blockLegendWithLong = "sólido: feito · tracejado: projeção pela média de 4 semanas · linha fina: longão da semana"
-    static let blockChartHeight: Double = 90
     static let blockReadingFormat = "Semana %d de %d do bloco. Média de %@ km nas últimas 4 semanas; maior semana do bloco com %@ km. Longão mais longo de %@ km para um alvo de %@ km. As semanas que faltam são projeção, não plano."
-    static let blockReadingBeforeFormat = "O bloco de 12 semanas começa em %d semanas. Média de %@ km nas últimas 4 semanas."
+    static let blockReadingBeforeFormat = "O bloco de 12 semanas começa em %d."
+    static let blockReadingNextWeek = "O bloco de 12 semanas começa na semana que vem."
+    static let blockReadingArrivalFormat = " Você chega com %@ km por semana."
 
-    static let checklistTitle = "Checklist de prontidão"
+    static let blockChecklist: Set<ChecklistKind> = [.longRun, .racePace, .tuneUp]
     static let checklistTitles: [ChecklistKind: String] = [
-        .vo2max: "VO2max vs início do bloco",
-        .longRun: "Longão mais longo vs alvo",
-        .thresholdPace: "Limiar vs meta",
-        .hrv: "HRV vs base",
-        .raceDayForm: "Forma no dia da prova (projeção)",
+        .vo2max: "VO2max",
+        .longRun: "Longão",
+        .thresholdPace: "Limiar",
+        .hrv: "HRV",
+        .raceDayForm: "Forma no dia",
     ]
     static let checklistMissing: [ChecklistKind: String] = [
         .vo2max: "sem VO2max nas corridas do bloco",
@@ -189,21 +216,26 @@ enum RacesConstants {
     static let fullSplitRatio = 0.99
     static let tuneUpDistanceRatio = 0.95
     static let tuneUpPaceMargin = 10.0
-    static let weeklyVolumeTitle = "Volume médio de %@ km/semana"
-    static let weeklyVolumeDetail = "Média das últimas 4 semanas: %@ km."
+    static let weeklyVolumeTitle = "Volume"
+    static let weeklyVolumeDetail = "%@ km por semana"
+    static let weeklyVolumeShortFormat = "%@ km por semana, alvo de %@ km"
     static let weeklyVolumeMissing = "sem corridas nas últimas 4 semanas"
-    static let racePaceTitle = "Treino no pace de prova"
-    static let racePaceDetail = "%@ km a %@ no bloco. Alvo: %@ km."
+    static let racePaceTitle = "Ritmo de prova"
+    static let racePaceDetail = "%@ km a %@, alvo de %@ km"
     static let racePaceMissing = "sem meta nem previsão para definir o pace de prova"
-    static let tuneUpTitle = "Simulado de %@ km"
-    static let tuneUpDetail = "%@, %@ km a %@."
-    static let thresholdDetail = "limiar %@ aponta %@ · meta %@"
-    static let tuneUpMissing = "Nenhum treino de %@ km forte no bloco."
-    static let courseChecklistTitle = "Percurso da prova"
-    static let courseDetail = "%@ km · +%d m de subida acumulada."
+    static let tuneUpTitle = "Ensaio de %@ km"
+    static let tuneUpDetail = "%@, %@ km a %@"
+    static let thresholdDetail = "%@ aponta %@"
+    static let tuneUpMissing = "nenhum treino forte de %@ km no bloco"
+    static let courseChecklistTitle = "Percurso"
+    static let courseDetail = "%@ km, +%d m"
     static let courseMissing = "sem percurso: importe do Garmin em Editar"
     static let goalTitle = "Meta cadastrada"
-    static let goalDetail = "%@ · prioridade %@."
+    static let vo2maxSame = "%@, igual ao início"
+    static let vo2maxChanged = "%@, %@ no início"
+    static let longRunDetail = "%@ km, alvo de %@ km"
+    static let hrvDetail = "%d ms, base %d–%d"
+    static let waitingDetailFormat = "começa com o bloco, em %@"
     static let goalMissing = "sem meta: a estratégia usa a previsão de hoje"
 
     static let predictionChartTitle = "Previsão até a prova"

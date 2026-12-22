@@ -35,6 +35,7 @@ enum RaceConstants {
 
     static let blockWeeks = 12
     static let projectionWeeks = 4
+    static let historyWeeks = 8
 
     static let taperDays = 14
     static let taperReduction = 0.4

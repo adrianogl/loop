@@ -18,16 +18,18 @@ import LoopCore
     @Test func targetUsesPrediction() {
         let target = RaceTargetBuilder.target(Self.info(goal: 5_340), prediction: 5_343, today: Self.today)
         #expect(target.days == 7)
-        #expect(target.dateText == "22/11")
+        #expect(target.dateText == "22 de novembro")
         #expect(target.distanceText == "21,1 km")
         #expect(target.predictionSeconds == 5_343)
         #expect(target.gapText == "3 s acima da meta")
+        #expect(target.remainingText == "faltam 3 s")
     }
 
     @Test func targetAheadOfGoal() {
         let target = RaceTargetBuilder.target(Self.info(goal: 5_400), prediction: 5_380, today: Self.today)
         #expect(target.predictionSeconds == 5_380)
         #expect(target.gapText == "20 s abaixo da meta")
+        #expect(target.remainingText == "20 s abaixo da meta")
     }
 
     @Test func targetWithoutGoalHasNoGap() {
@@ -47,7 +49,7 @@ import LoopCore
             id: UUID(), kind: .time, distanceKm: 10, targetSeconds: 2_400, deadline: nil, paceSecondsPerKm: nil,
             progress: .time(TimeGoalProgress(todaySeconds: 2_425, gapSeconds: 25, achievedOn: nil))
         )
-        #expect(GoalsText.status(behind) == GoalStatus(text: "faltam 0:25", good: false))
+        #expect(GoalsText.status(behind) == GoalStatus(text: "faltam 25 s", good: false))
         var ahead = behind
         ahead.progress = .time(TimeGoalProgress(todaySeconds: 2_390, gapSeconds: -10, achievedOn: nil))
         #expect(GoalsText.status(ahead) == GoalStatus(text: GoalsConstants.ahead, good: true))
@@ -65,10 +67,10 @@ import LoopCore
     }
 
     @Test func profileHasThreeSectionsWithoutPlan() {
-        #expect(MoreSection.allCases.map(\.title) == ["Relógio", "Conexões", "App"])
-        #expect(MoreSection.watch.items == [.watch])
+        #expect(MoreSection.allCases.map(\.title) == ["Conexões", "Ajustes", "Conta"])
         #expect(MoreSection.connections.items == [.garmin, .strava, .mfit, .claude])
-        #expect(MoreSection.app.items == [.account, .notice, .appearance, .week, .about])
+        #expect(MoreSection.settings.items == [.watch, .notice, .week, .appearance])
+        #expect(MoreSection.account.items == [.account, .about])
         #expect(MoreItem.allCases.count == 10)
         #expect(MoreItem(rawValue: "run") == nil)
         #expect(MoreItem(rawValue: "goals") == nil)

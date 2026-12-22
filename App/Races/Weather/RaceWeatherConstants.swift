@@ -14,5 +14,10 @@ enum RaceWeatherConstants {
     static let typicalLabel = "média de 5 anos"
     static let hoursFormat = "%dh–%dh"
     static let dewPointFormat = "Orvalho %d °C"
+    static let shortDewPointFormat = "orvalho %d °C"
+    static let title = "Clima"
+    static let temperatureFormat = "%d °C"
+    static let headerDewPointFormat = "orvalho %d"
+    static let shortSeparator = ", "
     static let separator = " · "
 }
