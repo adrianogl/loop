@@ -8,6 +8,8 @@ struct WorkoutCalendarDay: Equatable {
     var ran = false
     var strength = false
     var kilometers: Double = 0
+    var plannedRun = false
+    var plannedStrength = false
 }
 
 struct WorkoutPeriodSummary: Equatable {

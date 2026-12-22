@@ -32,13 +32,9 @@ enum WorkoutLaneText {
         switch item {
         case .run(let plan): PlanText.title(plan.title)
         case .strength(let workout): workout.title
-        }
-    }
-
-    static func plannedChip(_ item: WorkoutPlannedItem) -> String {
-        switch item {
-        case .run: WorkoutConstants.plannedTag
-        case .strength: WorkoutConstants.strengthTag
+        case .trainer(let row):
+            ((row.hasPendingRun ? [TrainerText.dayName(row.workout)] : []) + row.pendingStrength.map(\.name))
+                .joined(separator: TrainerWeekBoardConstants.strengthJoiner)
         }
     }
 
@@ -52,6 +48,10 @@ enum WorkoutLaneText {
             return parts.isEmpty ? nil : parts.joined(separator: WorkoutConstants.metricsSeparator)
         case .strength(let workout):
             return String(format: WorkoutConstants.strengthSetsFormat, workout.totalSets)
+        case .trainer(let row):
+            guard row.hasPendingRun else { return nil }
+            return [TrainerText.distance(row.workout.totalMeters), row.estimate.map(RunTimeText.range)]
+                .compactMap { $0 }.joined(separator: WorkoutConstants.metricsSeparator)
         }
     }
 }

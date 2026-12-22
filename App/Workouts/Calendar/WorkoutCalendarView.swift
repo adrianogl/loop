@@ -63,8 +63,8 @@ struct WorkoutCalendarView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(C.scale)
                 HStack(spacing: C.markSpacing) {
-                    if info.ran { WorkoutKindMark(isStrength: false) }
-                    if info.strength { WorkoutKindMark(isStrength: true) }
+                    if info.ran || info.plannedRun { WorkoutKindMark(isStrength: false, isPlanned: !info.ran) }
+                    if info.strength || info.plannedStrength { WorkoutKindMark(isStrength: true, isPlanned: !info.strength) }
                 }
                 .frame(height: C.markHeight)
             }
@@ -134,21 +134,27 @@ struct WorkoutCalendarView: View {
 
 struct WorkoutKindMark: View {
     let isStrength: Bool
+    var isPlanned = false
 
     private typealias C = WorkoutCalendarConstants
 
     var body: some View {
+        mark.opacity(isPlanned ? C.plannedMarkOpacity : 1)
+    }
+
+    @ViewBuilder
+    private var mark: some View {
         if isStrength {
             StrengthMarkShape()
                 .fill(BrandColors.strength)
                 .frame(width: C.strengthMarkSize.width, height: C.strengthMarkSize.height)
                 .accessibilityElement()
-                .accessibilityLabel(C.strengthLabel)
+                .accessibilityLabel(isPlanned ? C.plannedStrengthLabel : C.strengthLabel)
         } else {
             Image(systemName: C.runSymbol)
                 .font(.system(size: C.markSize, weight: .semibold))
                 .foregroundStyle(BrandColors.fitness)
-                .accessibilityLabel(C.runLabel)
+                .accessibilityLabel(isPlanned ? C.plannedRunLabel : C.runLabel)
         }
     }
 }

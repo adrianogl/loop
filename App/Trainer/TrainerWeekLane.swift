@@ -25,8 +25,16 @@ struct TrainerWeekLane: View {
         .padding(.vertical, DSLaneConstants.verticalPadding)
         .padding(.horizontal, DSLaneConstants.horizontalPadding)
         .frame(minHeight: C.rowHeight)
-        .background(data.isToday ? BrandColors.track : Color.clear)
-        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+        .background {
+            if data.isToday {
+                RoundedRectangle(cornerRadius: DSRadius.medium, style: .continuous)
+                    .fill(BrandColors.track)
+                    .padding(.horizontal, -C.todayOutset)
+            }
+        }
+        .overlay(alignment: .top) {
+            if !data.isToday && !data.hidesTopLine { Rectangle().fill(BrandColors.line).frame(height: 1) }
+        }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

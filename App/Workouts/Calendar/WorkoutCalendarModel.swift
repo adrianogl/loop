@@ -36,7 +36,16 @@ enum WorkoutCalendarModel {
         monthStart(today) == monthStart(month) ? today : monthStart(month)
     }
 
-    static func days(rows: [WorkoutRowData]) -> [String: WorkoutCalendarDay] {
+    static func days(rows: [WorkoutRowData], planned: [WorkoutPlannedItem] = []) -> [String: WorkoutCalendarDay] {
+        planned.reduce(into: doneDays(rows)) { result, item in
+            var day = result[item.day] ?? WorkoutCalendarDay()
+            day.plannedRun = day.plannedRun || (item.hasRun && !day.ran)
+            day.plannedStrength = day.plannedStrength || (item.hasStrength && !day.strength)
+            result[item.day] = day
+        }
+    }
+
+    private static func doneDays(_ rows: [WorkoutRowData]) -> [String: WorkoutCalendarDay] {
         rows.reduce(into: [:]) { result, row in
             if row.isStrength {
                 result[row.dayIso, default: WorkoutCalendarDay()].strength = true

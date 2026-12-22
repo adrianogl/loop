@@ -32,6 +32,16 @@ extension TrainerModel {
         !hasActivePlan || cycleEnded
     }
 
+    var plannedMonthRows: [TrainerDayRow] {
+        guard isLoaded, hasActivePlan, !cycleEnded else { return [] }
+        let today = currentDay
+        return visibleWorkouts
+            .filter { $0.day >= today }
+            .sorted { $0.day < $1.day }
+            .compactMap { row(for: $0.id) }
+            .filter { $0.hasPendingRun || !$0.pendingStrength.isEmpty }
+    }
+
     func previewLines(_ changes: [TrainerChange]) -> [String] {
         let visible = visibleChanges(changes)
         let lines = TrainerText.previewLines(visible)

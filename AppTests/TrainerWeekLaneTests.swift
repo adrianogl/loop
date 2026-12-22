@@ -46,7 +46,7 @@ import Testing
             (row(5, .easy, 10_000, estimate: easy), []),
             (row(6, .long, 20_000, estimate: RunTimeRange(fastest: 5_830, slowest: 6_050)), []),
         ]
-        return rows.map { TrainerWeekBoardText.lane($0.0, runs: $0.1, today: today, difficulty: difficulty) }
+        return TrainerWeekBoardText.hidingLinesAroundToday(rows.map { TrainerWeekBoardText.lane($0.0, runs: $0.1, today: today, difficulty: difficulty) })
     }
 
     private static var block: TrainerWeekLoadData {
@@ -80,6 +80,10 @@ import Testing
         #expect(lane.load == .planned(7))
         #expect(lane.meters == 12_000)
         #expect(lane.time == "58 min–1h00")
+    }
+
+    @Test func onlyTheLaneAfterTodayHidesItsTopLine() {
+        #expect(Self.lanes.map(\.hidesTopLine) == [false, false, true, false, false, false, false])
     }
 
     @Test func doneLaneShowsRealDistanceAndTime() {

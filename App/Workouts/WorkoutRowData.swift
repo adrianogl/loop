@@ -41,6 +41,7 @@ enum WorkoutSelection: Hashable, Codable {
     case activity(Int64)
     case planned(Int64)
     case strength(Int64)
+    case trainerDay(String)
 }
 
 struct TrainerPlannedStrength: Equatable {
@@ -51,11 +52,13 @@ struct TrainerPlannedStrength: Equatable {
 enum WorkoutPlannedItem: Identifiable {
     case run(PlannedWorkout)
     case strength(StrengthWorkout)
+    case trainer(TrainerDayRow)
 
     var id: String {
         switch self {
         case .run(let plan): "run-\(plan.id)"
         case .strength(let workout): "strength-\(workout.id)-\(workout.day)"
+        case .trainer(let row): "trainer-\(row.id)"
         }
     }
 
@@ -63,6 +66,23 @@ enum WorkoutPlannedItem: Identifiable {
         switch self {
         case .run(let plan): plan.day
         case .strength(let workout): workout.day
+        case .trainer(let row): row.workout.day.iso
+        }
+    }
+
+    var hasRun: Bool {
+        switch self {
+        case .run: true
+        case .strength: false
+        case .trainer(let row): row.hasPendingRun
+        }
+    }
+
+    var hasStrength: Bool {
+        switch self {
+        case .run: false
+        case .strength: true
+        case .trainer(let row): !row.pendingStrength.isEmpty
         }
     }
 }

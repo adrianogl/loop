@@ -48,7 +48,7 @@ struct WorkoutMonthView: View {
         let rows = allWeeks.flatMap(\.rows)
         let visibility = WorkoutListModel.visiblePlanned(planned: planned, rows: rows.filter { !$0.isStrength }, from: Day.today().iso)
         let doneDays = strengthDoneDays.union(rows.filter(\.isStrength).map(\.dayIso))
-        let upcoming = model.trainer.showsPlannedInMonth ? plannedItems(runs: visibility.visible, doneDays: doneDays) : []
+        let upcoming = model.trainer.showsPlannedInMonth ? plannedItems(runs: visibility.visible, doneDays: doneDays) : model.trainer.plannedMonthRows.map(WorkoutPlannedItem.trainer)
         Group {
             if isSplit {
                 HStack(spacing: 0) {
@@ -83,6 +83,9 @@ struct WorkoutMonthView: View {
         .onChange(of: selection) { _, value in selectionData = value.map { NavigationRestoration.encode($0) } ?? Data() }
         .task {
             model.scoreRefresher.refresh()
+        }
+        .task {
+            if !model.trainer.isLoaded { await model.trainer.load() }
         }
         .task(id: records.count) {
             activeGoals = (try? goalSnapshots(context: ModelContext(model.container), today: Day.today())) ?? []
@@ -164,7 +167,12 @@ struct WorkoutMonthView: View {
     }
 
     private func current(_ rows: [WorkoutRowData]) -> WorkoutSelection? {
-        selection ?? rows.first.map { .activity($0.activityId) }
+        selection.flatMap { isAvailable($0) ? $0 : nil } ?? rows.first.map { .activity($0.activityId) }
+    }
+
+    private func isAvailable(_ item: WorkoutSelection) -> Bool {
+        guard case .trainerDay(let iso) = item else { return true }
+        return model.trainer.visibleRow(for: iso) != nil
     }
 
     @ViewBuilder
@@ -186,6 +194,8 @@ struct WorkoutMonthView: View {
             } else {
                 StrengthPlannedDetailView(workoutId: id)
             }
+        case .trainerDay(let iso):
+            TrainerDayScreen(iso: iso)
         }
     }
 
@@ -221,7 +231,7 @@ struct WorkoutMonthView: View {
     @ViewBuilder
     private func monthSection(_ rows: [WorkoutRowData], planned: [WorkoutPlannedItem]) -> some View {
         let today = Day.today()
-        let days = WorkoutCalendarModel.days(rows: rows)
+        let days = WorkoutCalendarModel.days(rows: rows, planned: planned)
         WorkoutMonthHeader(month: $calendarMonth, kilometers: WorkoutCalendarModel.kilometers(WorkoutCalendarModel.grid(month: calendarMonth), month: calendarMonth, info: days), today: today)
         WorkoutCalendarView(month: calendarMonth, period: $period, days: days, today: today)
             .onChange(of: calendarMonth) { _, month in clearPeriod(month: month) }
@@ -261,6 +271,10 @@ struct WorkoutMonthView: View {
         case .strength(let workout):
             link(.strength(workout.id)) {
                 PlannedLane(item: item, isToday: workout.day == today, isSelected: selected == .strength(workout.id))
+            }
+        case .trainer(let row):
+            link(.trainerDay(row.id)) {
+                PlannedLane(item: item, isToday: item.day == today, isSelected: selected == .trainerDay(row.id))
             }
         }
     }

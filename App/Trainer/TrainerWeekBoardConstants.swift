@@ -5,6 +5,7 @@ enum TrainerWeekBoardConstants {
     static let dayWidth: CGFloat = 32
     static let statusWidth: CGFloat = 28
     static let rowHeight: CGFloat = 44
+    static let todayOutset: CGFloat = 8
     static let space = " "
     static let strengthJoiner = " + "
     static let attention = "! "

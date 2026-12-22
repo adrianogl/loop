@@ -13,6 +13,9 @@ enum WorkoutCalendarConstants {
     static let runSymbol = "figure.run"
     static let runLabel = "corrida"
     static let strengthLabel = "força"
+    static let plannedRunLabel = "corrida planejada"
+    static let plannedStrengthLabel = "força planejada"
+    static let plannedMarkOpacity = 0.6
     static let kilometerUnit = "km"
     static let kilometerSuffix = " km"
     static let runsLabel = "corridas"

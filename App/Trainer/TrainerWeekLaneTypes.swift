@@ -9,6 +9,7 @@ enum TrainerWeekLaneLoad: Equatable {
 struct TrainerWeekLaneData {
     let day: Day
     var isToday = false
+    var hidesTopLine = false
     let title: Text
     var load: TrainerWeekLaneLoad?
     var meters: Double?

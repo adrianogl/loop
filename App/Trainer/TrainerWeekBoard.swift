@@ -31,6 +31,7 @@ struct TrainerWeekBoard: View {
     var body: some View {
         let done = WorkoutListModel.rows(records: records, timeline: timeline, races: raceIndex(raceRecords, withStrategies: false))
         let items = TrainerWeekItems.items(rows: group.rows, done: done)
+        let lanes = T.hidingLinesAroundToday(items.map(lane))
         VStack(alignment: .leading, spacing: 0) {
             if showsTitle {
                 DSSectionTitle(group.title).padding(.bottom, DSLaneConstants.groupLabelBottom)
@@ -41,34 +42,31 @@ struct TrainerWeekBoard: View {
                 plannedKilometers: group.plannedKilometers,
                 showsAverage: group.start >= currentDay.weekStart
             ))
-            DSLaneGroup {
-                ForEach(items) { item($0) }
+            DSLaneGroup(hidesBottomLine: lanes.last?.isToday == true) {
+                ForEach(Array(zip(items, lanes)), id: \.0.id) { item, lane in link(item, lane: lane) }
             }
             ForEach(group.rows) { row in restoreLine(row) }
         }
     }
 
-    @ViewBuilder
-    private func item(_ item: TrainerWeekItem) -> some View {
+    private func link(_ item: TrainerWeekItem, lane: TrainerWeekLaneData) -> some View {
+        NavigationLink(value: route(item)) { TrainerWeekLane(data: lane) }
+            .buttonStyle(.cardLink)
+    }
+
+    private func route(_ item: TrainerWeekItem) -> TrainerRoute {
         switch item {
-        case .planned(let row):
-            NavigationLink(value: TrainerRoute.day(row.id)) { lane(row, runs: []) }
-                .buttonStyle(.cardLink)
-        case .plannedDone(let row, let runs):
-            NavigationLink(value: TrainerRoute.day(row.id)) { lane(row, runs: runs) }
-                .buttonStyle(.cardLink)
-        case .done(let run):
-            NavigationLink(value: TrainerRoute.workout(run.activityId)) { extraLane(run) }
-                .buttonStyle(.cardLink)
+        case .planned(let row), .plannedDone(let row, _): .day(row.id)
+        case .done(let run): .workout(run.activityId)
         }
     }
 
-    private func lane(_ row: TrainerDayRow, runs: [WorkoutRowData]) -> some View {
-        TrainerWeekLane(data: T.lane(row, runs: runs, today: currentDay, difficulty: difficulty))
-    }
-
-    private func extraLane(_ run: WorkoutRowData) -> some View {
-        TrainerWeekLane(data: T.extraLane(run, today: currentDay))
+    private func lane(_ item: TrainerWeekItem) -> TrainerWeekLaneData {
+        switch item {
+        case .planned(let row): T.lane(row, runs: [], today: currentDay, difficulty: difficulty)
+        case .plannedDone(let row, let runs): T.lane(row, runs: runs, today: currentDay, difficulty: difficulty)
+        case .done(let run): T.extraLane(run, today: currentDay)
+        }
     }
 
     @ViewBuilder
