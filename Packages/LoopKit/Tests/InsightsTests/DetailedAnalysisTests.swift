@@ -284,6 +284,40 @@ import Testing
         #expect(fadeKilometer(splits.map(\.levelPace)) == nil)
     }
 
+    @Test func stridesAtTheEndOfAnEasyRunAreNotAFade() throws {
+        var rows = steadyRun(kilometers: 10, pace: 290, standing: [])
+        var time = rows.last?.t ?? 0
+        var distance = rows.last?.distance ?? 0
+        for _ in 0..<40 { time += 2.9; distance += 10; rows.append(FITSample(t: time, speed: 10 / 2.9, distance: distance)) }
+        let stridesStart = time
+        for _ in 0..<6 {
+            for _ in 0..<10 { time += 2.2; distance += 10; rows.append(FITSample(t: time, speed: 10 / 2.2, distance: distance)) }
+            for _ in 0..<60 { time += 1; distance += 1.2; rows.append(FITSample(t: time, speed: 1.2, distance: distance)) }
+        }
+        let prescription = WorkoutPrescription(name: "Rodagem 11 km", steps: [
+            PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: 10_400), target: .open),
+            PrescribedStep(index: 1, intensity: .active, duration: .distance(meters: 100), target: .open),
+            PrescribedStep(index: 2, intensity: .rest, duration: .time(seconds: 60), target: .open),
+            PrescribedStep(index: 3, intensity: .active, duration: .repeatSteps(fromIndex: 1, count: 6), target: .open),
+        ])
+        var laps = [LapSummary(stepIndex: 0, intensity: .active, startOffset: 0, timerSeconds: stridesStart, distance: 10_400)]
+        for rep in 0..<6 {
+            let start = stridesStart + Double(rep) * 82
+            laps.append(LapSummary(stepIndex: 1, intensity: .active, startOffset: start, timerSeconds: 22, distance: 100))
+            laps.append(LapSummary(stepIndex: 2, intensity: .rest, startOffset: start + 22, timerSeconds: 60, distance: 72))
+        }
+        let record = ActivityRecord(
+            activityId: 300, typeKey: "running", name: "Rodagem 11 km", start: noon(fixtureToday), distance: distance, duration: time,
+            samplesData: try JSONEncoder().encode(rows), localDay: fixtureToday.iso, workoutName: "Rodagem 11 km",
+            structureData: try JSONEncoder().encode(WorkoutStructure(prescription: prescription, laps: laps))
+        )
+
+        let run = PreparedRun(record)
+        #expect(run.splits.count == 10)
+        #expect(run.fadeKm == nil)
+        #expect(fadeKilometer(detailedSplits(rows).map(\.levelPace)) == 11)
+    }
+
     @Test func realFadeWithoutStopsIsStillFound() {
         var rows = steadyRun(kilometers: 11, pace: 285, standing: [])
         var time = rows.last?.t ?? 0

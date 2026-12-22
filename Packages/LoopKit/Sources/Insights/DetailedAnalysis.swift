@@ -24,7 +24,8 @@ struct PreparedRun {
         self.record = record
         day = Self.day(of: record)
         let samples = SampleStore.samples(record)
-        splits = detailedSplits(samples)
+        let runSamples = Self.stridesStart(record).map { start in samples.filter { $0.t < start } } ?? samples
+        splits = detailedSplits(runSamples)
         continuity = runContinuity(samples)
         plannedMeters = Self.plannedMeters(record)
         work = blockWork(record)
@@ -47,6 +48,14 @@ struct PreparedRun {
 
     static func day(of record: ActivityRecord) -> Day {
         record.localDay.flatMap(Day.init(iso:)) ?? Day.today(now: record.start)
+    }
+
+    static func stridesStart(_ record: ActivityRecord) -> Double? {
+        guard let structure = record.structureData.flatMap({ try? JSONDecoder().decode(WorkoutStructure.self, from: $0) }) else { return nil }
+        let blocks = buildBlocks(structure, zones: nil)
+        guard let first = blocks.firstIndex(where: { $0.strides && !$0.laps.isEmpty }),
+              !blocks[first...].contains(where: { !$0.strides && $0.kind == .active && !$0.laps.isEmpty }) else { return nil }
+        return blocks[first].laps.first?.startOffset
     }
 
     static func plannedMeters(_ record: ActivityRecord) -> Double? {
