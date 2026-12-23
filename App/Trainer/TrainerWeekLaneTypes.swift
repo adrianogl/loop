@@ -12,6 +12,7 @@ struct TrainerWeekLaneData {
     var hidesTopLine = false
     let title: Text
     var load: TrainerWeekLaneLoad?
+    var zone: Int?
     var meters: Double?
     var time: String?
     var status: TrainerBoardStatus?

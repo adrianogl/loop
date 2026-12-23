@@ -61,32 +61,34 @@ struct TrainerWeekLane: View {
                 }
             }
             .fixedSize()
+            .frame(minWidth: C.distanceWidth, alignment: .trailing)
         }
     }
 
     @ViewBuilder
     private var load: some View {
-        switch data.load {
-        case .planned(let score):
-            scaledLoad(score, label: C.loadLabel)
-        case .done(let planned, let done):
-            VStack(alignment: .leading, spacing: 0) {
-                if let planned { scaledLoad(planned, label: C.plannedLoadLabel, isPlanned: true) }
-                if let done { scaledLoad(done, label: C.doneLoadLabel) }
+        if let load = data.load {
+            VStack(alignment: .leading, spacing: C.loadBarSpacing) {
+                switch load {
+                case .planned(let score):
+                    bar(score)
+                case .done(let planned, let done):
+                    if let planned { bar(planned, isPlanned: true) }
+                    if let done { bar(done) }
+                }
             }
-        case nil:
-            EmptyView()
+            .frame(maxWidth: C.loadWidth)
+            T.loadCaption(load, zone: data.zone)
+                .font(.caption)
+                .monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private func scaledLoad(_ score: Int, label: String, isPlanned: Bool = false) -> some View {
-        HStack(spacing: C.loadLabelSpacing) {
-            TrainerDifficultySegments(
-                score: score, color: BrandColors.text.opacity(isPlanned ? C.loadPlannedOpacity : 1),
-                height: C.loadHeight, spacing: C.loadSegmentSpacing, emptyColor: BrandColors.text.opacity(C.loadEmptyOpacity)
-            )
-            .frame(minWidth: C.minimumLoadWidth, maxWidth: C.loadWidth)
-            T.scaledLoad(score, label: label).font(.caption).monospacedDigit().fixedSize()
-        }
+    private func bar(_ score: Int, isPlanned: Bool = false) -> some View {
+        TrainerDifficultySegments(
+            score: score, color: T.loadColor(zone: data.zone).opacity(isPlanned ? C.loadPlannedOpacity : 1),
+            height: C.loadHeight, spacing: C.loadSegmentSpacing, emptyColor: BrandColors.text.opacity(C.loadEmptyOpacity)
+        )
     }
 }
