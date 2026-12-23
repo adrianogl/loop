@@ -1,11 +1,25 @@
 {
-  "versao": "1.137.0",
-  "build": 213,
-  "versao_app": "1.137.0",
+  "versao": "1.137.1",
+  "build": 214,
+  "versao_app": "1.137.1",
   "notas": [
-    "Mostra a carga da semana na cor da zona de cada treino"
+    "Põe em z3 o fim progressivo do longão com meta de pace"
   ],
   "historico": [
+    {
+      "versao": "1.137.1",
+      "notas": [
+        "Põe em z3 o fim progressivo do longão com meta de pace"
+      ],
+      "novidades": [
+        {
+          "titulo": "Longão progressivo na zona certa",
+          "detalhe": "Com meta de pace, os últimos km do longão, que são mais rápidos, agora contam como Z3. A carga prevista e a FC no relógio acompanham.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-22"
+    },
     {
       "versao": "1.137.0",
       "notas": [
@@ -143,26 +157,12 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.129.0",
-      "notas": [
-        "Mostra data, tempo e carga na lista da semana"
-      ],
-      "novidades": [
-        {
-          "titulo": "Semana com data, tempo e carga",
-          "detalhe": "Cada treino da semana mostra a data, o tempo previsto e a carga de 1 a 10. Depois da corrida, aparecem o tempo real e a carga prevista ao lado da feita.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Semana com a cor da zona",
-      "detalhe": "Cada treino da semana mostra a carga na cor da zona do trecho principal, com traços maiores e a zona escrita embaixo. Fica fácil ver quais dias são leves e quais são fortes.",
+      "titulo": "Longão progressivo na zona certa",
+      "detalhe": "Com meta de pace, os últimos km do longão, que são mais rápidos, agora contam como Z3. A carga prevista e a FC no relógio acompanham.",
       "onde": "treinos"
     }
   ],
