@@ -35,7 +35,7 @@ Rode só a parte que a mudança tocou, filtrada. A suíte inteira do app leva mi
 - **Cantos concêntricos.** Raio interno = raio externo − padding. Tokens e regra em `docs/design/cantos.md`; leia antes de mexer em layout.
 - **Cores pela proporção áurea.** Cor de estado segue a sequência de 137,5° a partir do accent. Regra, exceções e onde cada hex se repete em `docs/design/cores.md`.
 - **Mock antes de código.** Funcionalidade nova e mudança de layout (app, landing, mostrador) passam por um mock aprovado antes da implementação. Mostre atual × proposta só no trecho que mudou e espere a aprovação do layout antes de propor commit.
-- **README e landing acompanham o código.** Mudança no que o `README.md` descreve (estrutura, integração, script, variável de ambiente, fluxo de dados) vai no mesmo commit. Mudança no que o app faz para quem usa ajusta `server/landing/index.html`.
+- **README e landing acompanham o código.** Mudança no que o `README.md` descreve (estrutura, integração, script, variável de ambiente, fluxo de dados) vai no mesmo commit. O README fica curto: tela vai em `docs/telas.md`, dado em `docs/dados.md`, instalação em `docs/instalacao.md` e aviso, notificação ou e-mail em `docs/avisos.md`. Mudança no que o app faz para quem usa ajusta `server/landing/index.html`.
 - **Sem versão web.** Só app e landing. Não implementar paridade de regra no servidor.
 - **Repositório público.** Nunca commitar dado pessoal, `.FIT`, resposta de API, foto, token, UDID de aparelho ou logo de terceiros. Foto do mostrador, token do relógio, logos e as fotos do relógio da landing ficam em `~/.config/loop/` e entram só no build ou no deploy.
 
