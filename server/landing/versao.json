@@ -1,13 +1,25 @@
 {
-  "versao": "1.136.0",
-  "build": 212,
-  "versao_app": "1.136.0",
+  "versao": "1.137.0",
+  "build": 213,
+  "versao_app": "1.137.0",
   "notas": [
-    "Reorganiza treino planejado e feito e marca as paradas",
-    "Reorganiza provas, página da prova e perfil",
-    "Reorganiza o hoje, o menu lateral e a análise detalhada"
+    "Mostra a carga da semana na cor da zona de cada treino"
   ],
   "historico": [
+    {
+      "versao": "1.137.0",
+      "notas": [
+        "Mostra a carga da semana na cor da zona de cada treino"
+      ],
+      "novidades": [
+        {
+          "titulo": "Semana com a cor da zona",
+          "detalhe": "Cada treino da semana mostra a carga na cor da zona do trecho principal, com traços maiores e a zona escrita embaixo. Fica fácil ver quais dias são leves e quais são fortes.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-22"
+    },
     {
       "versao": "1.136.0",
       "notas": [
@@ -145,37 +157,13 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.128.0",
-      "notas": [
-        "Pausa os treinos do MFIT sem desconectar a conta"
-      ],
-      "novidades": [
-        {
-          "titulo": "Pausar os treinos do MFIT",
-          "detalhe": "Dá para desligar os treinos do professor sem desconectar a conta e escolher quando voltam. Na pausa, eles saem do Hoje, do Plano e do relógio e não contam na nota da semana.",
-          "onde": "mais"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Paradas no percurso",
-      "detalhe": "O treino feito mostra onde você parou, por quanto tempo e o motivo provável.",
+      "titulo": "Semana com a cor da zona",
+      "detalhe": "Cada treino da semana mostra a carga na cor da zona do trecho principal, com traços maiores e a zona escrita embaixo. Fica fácil ver quais dias são leves e quais são fortes.",
       "onde": "treinos"
-    },
-    {
-      "titulo": "Provas em linha do tempo",
-      "detalhe": "Cada prova mostra a meta e quanto falta. O Você ganha os totais do ano de corrida e força.",
-      "onde": "provas"
-    },
-    {
-      "titulo": "Hoje mais direto",
-      "detalhe": "Prontidão, treino, semana e metas numa leitura só. A análise detalhada compara com seus treinos parecidos.",
-      "onde": "hoje"
     }
   ],
   "loop": {
