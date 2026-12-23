@@ -552,7 +552,9 @@ extension TrainerEngine {
         for index in 1...count {
             let pace = paces.long + (final - paces.long) * Double(index) / Double(count)
             let range = band(pace, C.qualityBand)
-            steps.append(TrainerStep(kind: .steady, meters: C.metersPerKilometer, paceLow: range.low, paceHigh: range.high))
+            steps.append(TrainerStep(
+                kind: .steady, meters: C.metersPerKilometer, paceLow: range.low, paceHigh: range.high, zone: TrainerZonesConstants.marathon
+            ))
         }
         return TrainerWorkout(
             day: day, kind: .long, title: T.title(kind: .long, meters: week.longMeters), totalMeters: week.longMeters, steps: steps,

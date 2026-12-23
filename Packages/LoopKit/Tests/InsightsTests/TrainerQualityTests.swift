@@ -402,6 +402,9 @@ import WorkoutAnalysis
         #expect(paces == paces.sorted(by: >))
         #expect(progressive.last?.paceLow == 255 && progressive.last?.paceHigh == 261)
         #expect(long.rationale.contains("Últimos 3 km progressivos"))
+        #expect(progressive.allSatisfy { $0.zone == 3 })
+        #expect(long.steps.first?.zone == nil)
+        #expect(TrainerZones.mainZone(of: long) == 3)
         #expect(abs(long.totalMeters - long.steps.reduce(0) { $0 + Double($1.repeats) * $1.meters }) < 1)
     }
 
