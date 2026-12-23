@@ -56,7 +56,7 @@ A zona de cada bloco é de FC, nas faixas do app (a partir do limiar vigente, ve
 | --- | --- | --- |
 | Descanso e trote | sem zona | trote |
 | Aquecimento, rodagem, longão, volta leve | Z2 | rodagem ± 7 s/km |
-| Ritmo de maratona, final forte e progressivo do longão, pace-alvo e ritmo de prova de 30 km ou mais | Z3 | maratona ± 3 s/km |
+| Ritmo de maratona, final forte e progressivo do longão (também o da meta de pace), pace-alvo e ritmo de prova de 30 km ou mais | Z3 | maratona ± 3 s/km |
 | Limiar fracionado (blocos de até 2 km com pausa) | Z4 | limiar contínuo − 5 s/km ± 3 s/km |
 | Tempo, limiar contínuo e blocos de 3 km ou mais, pace-alvo e ritmo de prova abaixo de 30 km | Z4 | limiar contínuo ± 3 s/km |
 | VO2 e tiros curtos | Z5 | VO2 ± 3 s/km |
