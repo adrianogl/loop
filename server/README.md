@@ -227,3 +227,20 @@ O destinatário é o e-mail confirmado da sessão; sem confirmação, responde `
 ## MCP
 
 O endpoint `/mcp` serve o Claude Desktop e o Claude Code com o token gerado em Ajustes › Claude. As ferramentas de força são `contexto_forca`, `validar_treinos` e `salvar_treinos`. Só para contas administradoras, `avaliacoes_imagens` lista as avaliações "Não corresponde" das imagens dos exercícios e `resolver_avaliacao` registra a resolução, com a nota do que mudou.
+
+## Aviso do catálogo da Garmin
+
+Um Vercel Cron chama `/api/cron/garmin-catalog` no dia 1 de cada mês, às 9h de Brasília. Ele compara a lista de exercícios da Garmin com o retrato em `server/src/garminCatalogSnapshot.ts` e, se algo mudou, manda e-mail para `ADMIN_EMAILS` com os exercícios novos, removidos e renomeados. Para atualizar:
+
+```bash
+python3 scripts/garmin-catalog.py   # baixa a lista, regenera o catálogo do app e o retrato, e mostra o que mudou
+cd Packages/LoopKit && WRITE_FIXTURES=1 swift test --filter StrengthCatalogFixtureTests
+```
+
+Revise a classificação dos novos (correções em `scripts/garmin-catalog-overrides.json`), faça o commit e o deploy. Depois do deploy, o aviso para.
+
+## Landing
+
+O build da Vercel roda as migrations e copia `server/landing/` para `public/`. A landing é HTML e CSS estáticos; `link.html` atende os links de e-mail (`/convite`, `/confirmar`, `/redefinir-senha`) com o botão "Abrir no app".
+
+O hero, a seção do relógio e "Em todo lugar" usam fotos de produto do Forerunner 970 com a tela do app aplicada, a cinza no tema escuro e a marfim no claro: `970-cinza.webp` e `970-marfim.webp` com o mostrador, `treino-cinza.webp` e `treino-marfim.webp` com o treino de força agendado. Como são imagens da Garmin, ficam fora do repositório, em `~/.config/loop/landing/`. `npm run deploy` roda `scripts/landing-fotos.sh`, que copia as fotos para `server/landing/relogio/` (ignorada pelo git) antes do `vercel deploy --prod`. Sem a pasta, o hero e a seção do relógio mostram o desenho do relógio, e "Em todo lugar" fica sem o relógio. A foto da seção "Quem fez" segue o mesmo caminho: `autor.webp` na mesma pasta vai para `server/landing/autor.webp`, também ignorada pelo git. Sem ela, a seção mostra as iniciais.
