@@ -28,6 +28,42 @@ import LoopCore
         #expect(TrainerZones.zone(TrainerStep(kind: .steady, meters: 3_000, zone: 3), in: workout(.long, steps: [])) == 3)
     }
 
+    @Test func mainZoneIgnoresWarmupAndStrides() {
+        let easy = TrainerStep(kind: .steady, meters: 10_000)
+        let strides = TrainerStep(kind: .work, repeats: 6, meters: 100, method: .strides)
+        let repetition = TrainerStep(kind: .work, repeats: 4, meters: 200, method: .repetition)
+        let cruise = TrainerStep(kind: .work, repeats: 3, meters: 2_000, method: .cruiseIntervals)
+        let warmup = TrainerStep(kind: .warmup, meters: 3_000)
+
+        #expect(TrainerZones.mainZone(of: workout(.easy, steps: [easy, strides])) == 2)
+        #expect(TrainerZones.mainZone(of: workout(.threshold, steps: [warmup, cruise, repetition])) == 4)
+        #expect(TrainerZones.mainZone(of: workout(.vo2max, steps: [warmup, repetition])) == 5)
+    }
+
+    @Test func mainZoneOfGeneratedStridesRunIsEasy() {
+        let run = TrainerEngine.stridesWorkout(day: Day(iso: "2026-12-01")!, meters: 10_000, paces: paces, rationale: "")
+
+        #expect(TrainerZones.mainZone(of: run) == 2)
+    }
+
+    @Test func mainZoneOfGeneratedRaceFollowsTheDistance() {
+        func race(_ meters: Double) -> TrainerWorkout {
+            TrainerEngine.raceWorkout(day: Day(iso: "2026-12-01")!, target: TrainerTarget(kind: .race, name: "Prova", distanceMeters: meters), paces: paces)
+        }
+
+        #expect(TrainerZones.mainZone(of: race(10_000)) == 4)
+        #expect(TrainerZones.mainZone(of: race(42_195)) == 3)
+    }
+
+    @Test func mainZoneOfALongRunFollowsItsFasterFinish() {
+        let easy = TrainerStep(kind: .steady, meters: 14_000)
+        let finish = TrainerStep(kind: .work, meters: 6_000, method: .goalPace)
+
+        #expect(TrainerZones.mainZone(of: workout(.long, steps: [easy])) == 2)
+        #expect(TrainerZones.mainZone(of: workout(.long, steps: [easy, finish])) == 3)
+        #expect(TrainerZones.mainZone(of: workout(.long, steps: [])) == 2)
+    }
+
     @Test func racePaceZoneDependsOnTheRaceDistance() {
         #expect(TrainerZones.zone(for: .goalPace, raceMeters: 21_097.5) == 4)
         #expect(TrainerZones.zone(for: .racePace, raceMeters: 21_097.5) == 4)

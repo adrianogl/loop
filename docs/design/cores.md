@@ -10,7 +10,7 @@ Cada família de cor tem um papel só, e uma cor não troca de papel entre telas
 - **Estado** (bom, atenção, ruim: `ready`, `attention`, `danger`): sempre acompanhado de marca. A cor sozinha não carrega o estado, para quem não distingue cor e para o tema claro.
 - **Zona de FC** (`BrandColors.zones`, Z1 a Z5): uma cor por zona em todo gráfico e barra que separa zonas (ver "Zonas" abaixo).
 - **Intensidade** (leve, moderado, forte): luminosidade de um tom neutro, fora das cores de estado (ver abaixo).
-- **Tipo de atividade** (corrida em `fitness`, força em `strength`): em ponto de tipo, ícone de tipo (calendário do Mês e lista de treinos; planejado e não feito a 60%), barra da semana e mapa de atividades. Prova e Claude (`race`) continuam só em ícone pequeno. Tipo nunca pinta um número, uma frase ou um selo como se fosse estado.
+- **Tipo de atividade** (corrida em `fitness`, força em `strength`): em ponto de tipo, ícone de tipo (calendário do Mês e lista de treinos; planejado e não feito a 60%), barra da semana e mapa de atividades. Prova e Claude (`race`) continuam só em ícone pequeno. Tipo nunca pinta um número, uma frase ou um selo como se fosse estado. A exceção é o nome do treino de força ao lado da corrida ("+ Superiores"), em `strength` no quadro da semana.
 
 O chip de filtro selecionado (`DSFilterChip`) usa `chipSelectedFill` com texto `chipSelectedText`: no claro, o fundo cheio do accent com tinta escura (9:1); no escuro, o accent a 10% com texto no accent. O anel de nota sendo calculada (`ScoreSpinner`) é `accent` sobre `spinnerTrack`.
 
@@ -63,7 +63,7 @@ A escala vale no tempo em zona do detalhe e do último treino (barra de zonas, f
 
 `zoneShades` (cinco degraus de cinza, Z5 listrada em `intensityStripe`) fica só para a opção Cinza do compartilhar e para as barras de comparação, que não são zona: o ↗ "Acima do esperado" e as categorias da análise detalhada.
 
-No quadro da semana, a carga de cada treino é uma barra de 10 segmentos na cor do texto, com a prevista a 35% de opacidade quando aparece junto da feita. A intensidade não aparece no quadro. No detalhe do treino, a barra da carga é `accentFill`, com a prevista a 50% de opacidade.
+No quadro da semana, a carga de cada treino é uma barra de 10 segmentos na cor da zona do trecho principal (`TrainerZones.mainZone`), com a prevista a 45% de opacidade em cima da feita. A Z5 fica lisa porque a zona vai escrita embaixo ("Z5 · carga 6/10"). A carga da semana, no topo, fica em tinta porque soma zonas diferentes. No detalhe do treino, a barra da carga é `accentFill`, com a prevista a 50% de opacidade.
 
 Nos blocos do treino feito, a faixa do alvo é `accentFill` com opacidade, centrada em cada linha, e o ritmo feito é uma marca em `text`. O estado vem do ✓ ou do !, não da cor da barra.
 

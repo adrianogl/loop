@@ -11,9 +11,9 @@ import Testing
     private static let monday = Day(iso: "2026-12-21")!
     private static let today = monday.adding(days: 1)
 
-    private static func row(_ offset: Int, _ kind: TrainerDayKind, _ meters: Double, status: TrainerDayStatus = .planned, estimate: RunTimeRange? = nil, isChanged: Bool = false) -> TrainerDayRow {
-        let workout = TrainerWorkout(day: monday.adding(days: offset), kind: kind, title: "", totalMeters: meters, steps: [], rationale: "")
-        return TrainerDayRow(workout: workout, status: status, run: nil, isChanged: isChanged, estimate: estimate)
+    private static func row(_ offset: Int, _ kind: TrainerDayKind, _ meters: Double, status: TrainerDayStatus = .planned, estimate: RunTimeRange? = nil, isChanged: Bool = false, steps: [TrainerStep] = [], strength: String? = nil) -> TrainerDayRow {
+        let workout = TrainerWorkout(day: monday.adding(days: offset), kind: kind, title: "", totalMeters: meters, steps: steps, rationale: "")
+        return TrainerDayRow(workout: workout, status: status, run: nil, isChanged: isChanged, strength: strength.map { [TrainerStrengthLine(id: UUID(), name: $0, isDone: false)] } ?? [], estimate: estimate)
     }
 
     private static func done(kilometers: Double, seconds: Double) -> WorkoutRowData {
@@ -37,14 +37,15 @@ import Testing
 
     private static var lanes: [TrainerWeekLaneData] {
         let easy = RunTimeRange(fastest: 2_950, slowest: 3_110)
+        let progressive = [TrainerStep(kind: .steady, meters: 14_000), TrainerStep(kind: .work, meters: 6_000, method: .goalPace)]
         let rows: [(TrainerDayRow, [WorkoutRowData])] = [
-            (row(0, .easy, 11_000, status: .done), [done(kilometers: 11.3, seconds: 3_420)]),
+            (row(0, .easy, 11_000, status: .done, strength: "Superiores"), [done(kilometers: 11.3, seconds: 3_420)]),
             (row(1, .threshold, 12_000, status: .today, estimate: RunTimeRange(fastest: 3_490, slowest: 3_590), isChanged: true), []),
             (row(2, .off, 0), []),
-            (row(3, .easy, 10_000, estimate: easy), []),
+            (row(3, .easy, 10_000, estimate: easy, strength: "Pernas"), []),
             (row(4, .vo2max, 9_600, estimate: RunTimeRange(fastest: 3_010, slowest: 3_170)), []),
             (row(5, .easy, 10_000, estimate: easy), []),
-            (row(6, .long, 20_000, estimate: RunTimeRange(fastest: 5_830, slowest: 6_050)), []),
+            (row(6, .long, 20_000, estimate: RunTimeRange(fastest: 5_830, slowest: 6_050), steps: progressive), []),
         ]
         return TrainerWeekBoardText.hidingLinesAroundToday(rows.map { TrainerWeekBoardText.lane($0.0, runs: $0.1, today: today, difficulty: difficulty) })
     }
@@ -91,6 +92,10 @@ import Testing
         #expect(lane.meters.map { Int($0.rounded()) } == 11_300)
         #expect(lane.time == "57 min")
         #expect(lane.load == .done(planned: 3, done: 4))
+    }
+
+    @Test func laneTakesTheZoneOfTheMainWork() {
+        #expect(Self.lanes.map(\.zone) == [2, 4, nil, 2, 5, 2, 3])
     }
 
     @Test func restLaneHasNoDistanceTimeOrLoad() {

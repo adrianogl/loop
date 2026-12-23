@@ -14,7 +14,7 @@ enum TrainerWeekBoardText {
         var text = Text(name).foregroundStyle(row.hosted == nil ? BrandColors.text : BrandColors.dim)
         let strength = row.strength.map(\.name)
         if !strength.isEmpty {
-            text = text + Text(C.strengthJoiner + strength.joined(separator: C.strengthJoiner)).font(.caption).foregroundStyle(BrandColors.dim)
+            text = text + Text(C.strengthJoiner + strength.joined(separator: C.strengthJoiner)).font(.caption).foregroundStyle(BrandColors.strength)
         }
         return text
     }
@@ -29,6 +29,7 @@ enum TrainerWeekBoardText {
             isToday: row.workout.day == today,
             title: title(row),
             load: isRun ? day.flatMap { load($0, isPending: showsDistance) } : nil,
+            zone: isRun ? TrainerZones.mainZone(of: row.workout) : nil,
             meters: showsDistance ? meters(row, runs: runs) : nil,
             time: showsDistance ? time(row, runs: runs) : nil,
             status: status
@@ -72,7 +73,19 @@ enum TrainerWeekBoardText {
         return seconds > 0 ? RunTimeText.total(seconds) : row.estimate.map(RunTimeText.range)
     }
 
-    static func scaledLoad(_ score: Int, label: String) -> Text {
+    static func loadCaption(_ load: TrainerWeekLaneLoad, zone: Int?) -> Text {
+        let prefix = Text(zone.map { ZoneText.short($0) + C.captionSeparator } ?? "").foregroundStyle(BrandColors.dim)
+        switch load {
+        case .planned(let score): return prefix + scaledLoad(score, label: C.loadLabel)
+        case .done(let planned, let done?):
+            let caption = prefix + scaledLoad(done, label: C.doneLoadLabel)
+            guard let planned else { return caption }
+            return caption + Text(C.captionSeparator + C.plannedLoadLabel + "\(planned)" + C.loadScale).foregroundStyle(BrandColors.dim)
+        case .done(let planned, nil): return planned.map { prefix + scaledLoad($0, label: C.plannedLoadLabel) } ?? prefix
+        }
+    }
+
+    private static func scaledLoad(_ score: Int, label: String) -> Text {
         Text(label).foregroundStyle(BrandColors.dim)
             + Text("\(score)" + C.loadScale).fontWeight(.semibold).foregroundStyle(BrandColors.text)
     }
@@ -101,6 +114,10 @@ enum TrainerWeekBoardText {
         case .attention: BrandColors.attentionText
         case .dim: BrandColors.dim
         }
+    }
+
+    static func loadColor(zone: Int?) -> Color {
+        zone == nil ? BrandColors.text : BrandColors.zone(zone)
     }
 
     static func moved(_ move: TrainerWorkoutMove) -> String {

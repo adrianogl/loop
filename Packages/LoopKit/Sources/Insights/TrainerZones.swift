@@ -23,6 +23,23 @@ public enum TrainerZones {
         }
     }
 
+    public static func mainZone(of workout: TrainerWorkout) -> Int {
+        let main = workout.steps.filter { step in
+            if workout.kind == .race { return step.zone != nil || step.method != nil }
+            return step.kind == .steady || step.isMainWork && workout.variant != .strides
+        }
+        return main.compactMap { zone($0, in: workout) }.max() ?? fallbackZone(of: workout)
+    }
+
+    private static func fallbackZone(of workout: TrainerWorkout) -> Int {
+        switch workout.kind {
+        case .vo2max: C.fast
+        case .threshold: C.threshold
+        case .race: TrainerEngine.racePaceZone(meters: workout.totalMeters)
+        default: C.easy
+        }
+    }
+
     public static func zone(for method: TrainerMethod, raceMeters: Double? = nil) -> Int {
         switch method {
         case .cruiseIntervals, .tempo: C.threshold
