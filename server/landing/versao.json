@@ -1,11 +1,25 @@
 {
-  "versao": "1.138.0",
-  "build": 215,
-  "versao_app": "1.138.0",
+  "versao": "1.139.0",
+  "build": 216,
+  "versao_app": "1.139.0",
   "notas": [
-    "Volta a semana à original e sugere outra após treino perdido"
+    "Cria planos por foco com ciclos que se renovam"
   ],
   "historico": [
+    {
+      "versao": "1.139.0",
+      "notas": [
+        "Cria planos por foco com ciclos que se renovam"
+      ],
+      "novidades": [
+        {
+          "titulo": "Plano por foco e ciclo contínuo",
+          "detalhe": "Sem prova marcada, escolha o foco, a duração e a data de início, e veja o plano inteiro antes de criar. No ciclo contínuo, o próximo começa sozinho com o volume ajustado pela análise.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-24"
+    },
     {
       "versao": "1.138.0",
       "notas": [
@@ -143,26 +157,12 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.131.0",
-      "notas": [
-        "Redesenha a semana e o mês do plano e remove feitos"
-      ],
-      "novidades": [
-        {
-          "titulo": "Plano mais fácil de ler",
-          "detalhe": "A semana mostra a carga de cada treino de 1 a 10 e compara a carga total com a sua média. No mês, ícones separam corrida de força, e segurar e arrastar soma os treinos de um período.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Perdeu um treino? O loop sugere a semana",
-      "detalhe": "Quando um limiar, VO2 ou longão passa sem corrida, o app propõe como encaixar o treino sem juntar dois dias fortes. E, se você mexer na semana e se arrepender, dá para voltar à original.",
+      "titulo": "Plano por foco e ciclo contínuo",
+      "detalhe": "Sem prova marcada, escolha o foco, a duração e a data de início, e veja o plano inteiro antes de criar. No ciclo contínuo, o próximo começa sozinho com o volume ajustado pela análise.",
       "onde": "treinos"
     }
   ],
