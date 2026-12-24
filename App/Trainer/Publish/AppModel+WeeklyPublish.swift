@@ -60,14 +60,14 @@ extension AppModel {
         if sendsGarmin { await trainer.autoSend(client: garminAccount.client) }
         let watch = watchSummary(next: decision.nextStart)
         let count = watch?.count ?? 0
-        let nextIndex = activePlan?.week(displayedFrom: decision.nextStart)?.index
+        let nextIndex = activePlan?.week(displayedFrom: decision.nextStart)?.number
         guard NotificationPreferences(defaults: trainer.defaults).isEnabled(.weekOnWatch) else { return report }
         await NoticeInboxScheduler.standard.schedule(
             id: C.noticeIdPrefix + decision.nextStart.iso,
             title: WeeklyPublishText.noticeTitle(index: nextIndex, count: count),
             text: WeeklyPublishText.noticeBody(
                 count: count, first: decision.nextStart, last: watch?.to ?? decision.nextStart.adding(days: C.lastDayOffset),
-                closedIndex: activePlan?.week(displayedFrom: decision.closedStart)?.index,
+                closedIndex: activePlan?.week(displayedFrom: decision.closedStart)?.number,
                 doneKm: report.doneKm, plannedKm: report.plannedKm, email: store.pendingEmail() != nil && account.token != nil
             ),
             link: C.noticeLink, at: QuietHours.deliveryDate(now: now, calendar: .current)
@@ -120,9 +120,9 @@ extension AppModel {
         guard !Task.isCancelled else { return nil }
         let plan = activePlan
         let workouts = plan?.workouts ?? []
-        let closedIndex = plan?.week(displayedFrom: closed)?.index
+        let closedWeek = plan?.week(displayedFrom: closed)
         let nextWeek = plan?.week(displayedFrom: next)
-        let version = closedIndex.flatMap { index in plan?.versions.last { $0.trigger == .weekEnded(index) } }
+        let version = closedWeek.flatMap { week in plan?.versions.last { $0.trigger == .weekEnded(week.index) } }
         let reason = WeeklyEmailBuilder.reason(version)
         let records = Self.activities(container: container, from: closed.adding(days: -C.loadDays), days: C.loadDays + C.daysPerWeek + 1)
         let races = (try? raceIndex(in: ModelContext(container), withStrategies: false)) ?? RaceIndex()
@@ -140,13 +140,13 @@ extension AppModel {
             days: WeeklyEmailClosedBuilder.reviewDays(weekReport, runs: closedRuns, publishedOn: publishedOn), strength: WeeklyEmailClosedBuilder.strengthCount(strengthDays),
             recovery: Self.recovery(container: container, records: records, start: closed),
             next: WeeklyReviewNext(
-                index: nextWeek?.index, total: plan?.weeks.count, reason: reason, plannedKm: nextWeek.map { $0.plannedMeters / C.metersPerKilometer },
+                index: nextWeek?.number, total: plan?.weekCount, reason: reason, plannedKm: nextWeek.map { $0.plannedMeters / C.metersPerKilometer },
                 longBefore: Self.longTitle(workouts, start: closed), longAfter: Self.longTitle(workouts, start: next)
             )
         )
         let input = WeeklyPublishInput(
             closedStart: closed, nextStart: next, trigger: pending.trigger, publishedAt: pending.publishedAt,
-            report: weekReport, closedIndex: closedIndex, planWeeks: plan?.weeks.count,
+            report: weekReport, closedIndex: closedWeek?.number, planWeeks: plan?.weekCount,
             closedDays: WeeklyEmailClosedBuilder.days(weekReport, workouts: workouts.filter { $0.day.weekStart == closed }, runs: closedRuns, publishedOn: publishedOn),
             strengthDays: strengthDays, analysis: WeeklyReview.sections(review),
             nextWeek: WeeklyEmailBuilder.weekInfo(nextWeek), reason: reason,

@@ -37,6 +37,7 @@ enum TrainerChatConstants {
     static let countdownFormat = ", faltam %d dias"
     static let weekFormat = "Semana atual: %d de %d, fase %@, %@ km planejados, longão de %@ km"
     static let recoverySuffix = ", semana de recuperação"
+    static let entryDays = "Hoje está nos dias de entrada, antes da semana 1 do ciclo."
     static let noWeek = "Hoje está fora das semanas do plano."
     static let pacesFormat = "Paces: fácil %@, longão %@, limiar %@%@, VO2 %@%@."
     static let sourceFormat = " (%@)"

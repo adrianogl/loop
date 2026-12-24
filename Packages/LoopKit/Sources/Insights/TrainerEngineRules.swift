@@ -7,6 +7,7 @@ private typealias T = TrainerEngineText
 extension TrainerEngine {
     public static func refreshingRules(_ plan: TrainerPlan, history: TrainerHistory, today: Day, now: Date) -> TrainerPlan? {
         guard plan.rulesVersion != C.prescriptionRulesVersion, plan.endedOn == nil else { return nil }
+        let today = firstPlannedDay(plan, today: today)
         let paces = resolvedPaces(history: history, today: today, target: plan.target, overrides: plan.paceOverrides)
         var source = plan
         if (plan.rulesVersion ?? 0) < C.longStageScaleRulesVersion {

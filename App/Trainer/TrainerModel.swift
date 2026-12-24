@@ -144,13 +144,14 @@ import LoopCore
     var cycleEnded: Bool {
         guard let plan else { return false }
         if plan.endedOn != nil { return true }
+        if let cycle = plan.cycle { return !cycle.continuous && plan.lastDay.map { currentDay > $0 } ?? false }
         guard let date = plan.target.date else { return false }
         return currentDay > date || cycleReview != nil
     }
 
     var finishedWeekCount: Int {
         let now = currentDay
-        return plan?.weeks.filter { $0.start.adding(days: TrainerConstants.weekdayCount) <= now }.count ?? 0
+        return plan?.ownWeeks.filter { $0.start.adding(days: TrainerConstants.weekdayCount) <= now }.count ?? 0
     }
 
     func endCycle() async {
@@ -247,7 +248,7 @@ import LoopCore
             let rows = (grouped[start] ?? []).compactMap { rowsById[$0.id] }
             return TrainerWeekGroup(
                 start: start,
-                title: TrainerText.weekTitle(index: week?.index, start: start),
+                title: TrainerText.weekTitle(index: week?.number, start: start),
                 caption: TrainerText.weekCaption(plannedMeters: meters),
                 rows: rows,
                 plannedKilometers: meters.map { $0 / WorkoutConstants.metersPerKilometer },
@@ -293,10 +294,10 @@ import LoopCore
     var weekCells: [TrainerWeekCell] {
         guard let plan else { return [] }
         let now = visibleReferenceDay
-        var cells = plan.weeks.map { week in
+        var cells = plan.weeks.filter { $0.index > 0 || ($0.index == 0 && $0.number == nil) }.map { week in
             TrainerWeekCell(
                 id: week.index,
-                title: "S\(week.index) · \(week.start.day)/\(week.start.month)",
+                title: TrainerText.weekCellTitle(week),
                 kilometers: "\(TrainerText.kilometersNumber(week.plannedMeters)) km",
                 detail: Self.isLight(week.start, in: plan)
                     ? TrainerText.lightCell
@@ -308,7 +309,9 @@ import LoopCore
                 isPast: week.start.adding(days: TrainerConstants.weekdayCount) <= now,
                 isRace: false,
                 start: week.start,
-                isLight: Self.isLight(week.start, in: plan)
+                isLight: Self.isLight(week.start, in: plan),
+                number: week.number,
+                phaseTitle: TrainerText.phaseName(of: week)
             )
         }
         if plan.target.kind == .race, let date = plan.target.date {
@@ -332,17 +335,14 @@ import LoopCore
         return days > 0 ? (days + TrainerConstants.weekdayCount - 1) / TrainerConstants.weekdayCount : nil
     }
 
-    var currentWeekIndex: Int? {
-        let now = currentDay
-        return plan?.weeks.first { $0.start <= now && now < $0.start.adding(days: TrainerConstants.weekdayCount) }?.index
-    }
+    var currentWeek: TrainerWeek? { plan?.week(covering: currentDay) }
 
     func row(for iso: String) -> TrainerDayRow? {
         weekSnapshot.rows[iso]
     }
 
-    func weekIndex(of day: Day) -> Int? {
-        plan?.week(displayedFrom: day.weekStart)?.index
+    func weekNumber(of day: Day) -> Int? {
+        plan?.week(displayedFrom: day.weekStart)?.number
     }
 
     func raceOptions() -> [TrainerRaceOption] {
@@ -549,6 +549,7 @@ import LoopCore
         if plan != nil { cycleHistory = await loadCycleHistory() }
         isLoaded = true
         await syncBeforeRewriting()
+        if plan != nil { cycleHistory = await loadCycleHistory() }
         fillMissingWeeks()
         retitleWorkouts()
         migrateStrength()
@@ -658,14 +659,33 @@ import LoopCore
         guard let current = plan, current.endedOn == nil, let week = current.week(displayedFrom: start) else { return nil }
         if let closed = current.versions.last(where: { $0.trigger == .weekEnded(week.index) }) { return closed }
         let loaded = await loadHistory()
+        let cycle = current.cycle == nil && current.next == nil ? cycleHistory : await loadCycleHistory()
         guard !Task.isCancelled, plan == current else { return nil }
         history = loaded
-        persist(TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: .weekEnded(week.index)))
-        guard let created = plan?.versions.last, created.trigger == .weekEnded(week.index) else { return nil }
-        recordPlanChange(from: current)
+        cycleHistory = cycle
+        let previous = current.versions.last?.number ?? 0
+        persist(startingNextIfDue(TrainerEngine.adjust(
+            current, history: current.cycle == nil ? history : cycleHistory, today: currentDay, now: .now, trigger: .weekEnded(week.index)
+        )))
+        guard let created = plan?.versions.last(where: { $0.number > previous && $0.trigger.closesWeek }) else { return nil }
+        recordPlanChange(from: current, kind: current.next != nil && plan?.next == nil ? .newPlan : nil)
         await notifySignals([created])
         await notifyChanges(from: current, versions: [created])
         return created
+    }
+
+    func rewritePlan(kind: PlanChangeKind, change: (TrainerPlan) -> TrainerPlan) async {
+        isWorking = true
+        defer { isWorking = false }
+        cycleHistory = await loadCycleHistory()
+        history = await loadHistory()
+        guard let current = plan else { return }
+        let next = change(current)
+        guard next != current else { return }
+        persist(next)
+        recordPlanChange(from: current, kind: kind)
+        pulse(success: !saveFailed)
+        markSeen()
     }
 
     func isLightWeek(_ start: Day) -> Bool { plan.map { Self.isLight(start, in: $0) } == true }
@@ -698,15 +718,15 @@ import LoopCore
         markSeen()
     }
 
-    func previewLightWeekStarts() -> [Day] {
-        let first = currentDay.isoWeekStart
+    func previewLightWeekStarts(from start: Day) -> [Day] {
+        let first = start.isoWeekStart
         return (0..<TrainerConstants.lightWeekChoices).map { first.adding(days: $0 * TrainerConstants.weekdayCount) }
     }
 
     func createPlan(
         target: TrainerTarget, structure: [Int: TrainerDayKind], strength: [TrainerStrengthSession], startMeters: Double?,
         peakMeters: Double?, lightWeeks: [Day] = [], longMode: TrainerLongMode = .continuous, dayPreference: TrainerDayPreference? = nil,
-        paceOverrides: [TrainerPaceKind: Double] = [:], outAndBack: Bool = false
+        paceOverrides: [TrainerPaceKind: Double] = [:], outAndBack: Bool = false, start: Day? = nil
     ) async {
         isWorking = true
         defer { isWorking = false }
@@ -719,9 +739,9 @@ import LoopCore
         let created = TrainerEngine.create(
             target: target, structure: structure, strength: form.filter { $0.source == .mfit } + trainer, history: history, today: currentDay, now: .now,
             startMeters: startMeters, peakMeters: peakMeters, lightWeeks: lightWeeks, longMode: longMode, dayPreference: dayPreference,
-            paceOverrides: paceOverrides, outAndBack: outAndBack
+            paceOverrides: paceOverrides, outAndBack: outAndBack, start: start
         )
-        archiveCycle(previous, review: review, afterPeakMeters: TrainerEngine.volumes(of: created, history: history, today: currentDay).peak)
+        archiveCycle(previous, review: review, replacement: created, on: max(start ?? currentDay, currentDay))
         persist(created)
         recordPlanChange(from: previous, kind: .newPlan)
         cycleHistory = history
@@ -794,7 +814,9 @@ import LoopCore
         isWorking = true
         defer { isWorking = false }
         history = await loadHistory()
-        persist(TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: .edited(edit)))
+        let edited = TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: .edited(edit))
+        archiveDroppedCycles(from: current, to: edited)
+        persist(edited)
         if announces {
             recordPlanChange(from: current, kind: .manualEdit)
             pulse(success: !saveFailed)
@@ -973,12 +995,18 @@ import LoopCore
         shortcut ?? TrainerEngine.classify(requestText: text)
     }
 
-    private func archiveCycle(_ previous: TrainerPlan?, review: TrainerCycleReview?, afterPeakMeters: Double) {
-        guard let previous, let review, !review.weeks.isEmpty else { return }
-        store.archive(TrainerCycleSummary(
-            title: TrainerText.targetTitle(previous.target), first: review.first, last: review.last, verdict: review.verdict,
-            beforePeakMeters: review.currentPeakMeters, afterPeakMeters: afterPeakMeters, resultSeconds: review.raceSeconds
-        ))
+    func archiveCycle(_ previous: TrainerPlan?, review: TrainerCycleReview?, replacement: TrainerPlan, on start: Day) {
+        guard let previous else { return }
+        let peak = TrainerEngine.volumes(of: replacement, history: history, today: currentDay).peak
+        TrainerCycleArchiver.summaries(
+            previous, review: review, replacement: replacement, afterPeakMeters: peak, history: history, start: start
+        ).forEach(store.archive)
+        cycleSummaries = store.cycleSummaries()
+    }
+
+    private func archiveDroppedCycles(from previous: TrainerPlan, to edited: TrainerPlan) {
+        guard edited.cycleRecords.isEmpty, !previous.cycleRecords.isEmpty else { return }
+        TrainerCycleArchiver.finished(previous, afterPeakMeters: previous.peakMeters ?? 0).forEach(store.archive)
         cycleSummaries = store.cycleSummaries()
     }
 
@@ -994,7 +1022,7 @@ import LoopCore
     }
 
     private static func runningPlanEnd(_ plan: TrainerPlan) -> Day? {
-        plan.target.date ?? plan.weeks.last.map { $0.start.adding(days: 6) }
+        plan.target.date ?? plan.lastDay
     }
 
     private func migrateStrength() {
@@ -1007,16 +1035,26 @@ import LoopCore
     }
 
     private func applyPending() -> [TrainerVersion] {
-        guard historyReady(), var current = plan, current.endedOn == nil else { return [] }
-        let refreshed = TrainerEngine.refreshingRules(current, history: history, today: currentDay, now: .now)
-        let triggers = TrainerEngine.pendingTriggers(refreshed ?? current, history: history, today: currentDay)
-        guard refreshed != nil || !triggers.isEmpty else { return [] }
+        guard historyReady(), var current = plan else { return [] }
         let previous = current.versions.last?.number ?? 0
+        let started = startingNextIfDue(current)
+        let promoted = started != current
+        current = started
+        guard current.endedOn == nil else { return [] }
+        let refreshed = TrainerEngine.refreshingRules(current, history: history, today: currentDay, now: .now)
+        var triggers = TrainerEngine.pendingTriggers(refreshed ?? current, history: history, today: currentDay)
+        guard promoted || refreshed != nil || !triggers.isEmpty else { return [] }
         if let refreshed { current = refreshed }
-        for trigger in triggers {
-            current = TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: trigger)
+        while !triggers.isEmpty {
+            let trigger = triggers.removeFirst()
+            let cycle = current.cycleNumber
+            let source = current.cycle != nil && trigger.closesWeek ? cycleHistory : history
+            current = TrainerEngine.adjust(current, history: source, today: currentDay, now: .now, trigger: trigger)
+            if current.cycleNumber != cycle {
+                triggers = TrainerEngine.pendingTriggers(current, history: history, today: currentDay)
+            }
         }
-        persist(current)
+        persist(startingNextIfDue(current))
         return current.versions.filter { $0.number > previous }
     }
 
@@ -1068,7 +1106,7 @@ import LoopCore
         if renamed.workouts != current.workouts { persist(renamed) }
     }
 
-    private func persist(_ next: TrainerPlan) {
+    func persist(_ next: TrainerPlan) {
         plan = next
         do {
             try store.save(next)

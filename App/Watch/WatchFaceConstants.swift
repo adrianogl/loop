@@ -3,6 +3,11 @@ enum WatchFaceConstants {
     static let phaseNames: [TrainerPhase: String] = [
         .general: "Base geral", .base: "Base", .build: "Construção", .specific: "Específica", .taper: "Polimento",
     ]
+
+    static func phaseName(of week: TrainerWeek) -> String {
+        week.cycle?.focus == .maintenance ? TrainerCyclePlanText.stablePhase : phaseNames[week.phase] ?? ""
+    }
+
     static let lightWeek = "Semana leve"
     static let nextWeekFormat = "%@ · %d km"
     static let trainingStatusKeys: Set<String> = [

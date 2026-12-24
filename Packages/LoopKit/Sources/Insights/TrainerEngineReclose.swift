@@ -61,7 +61,7 @@ extension TrainerEngine {
         }
         var result = adjust(restored, history: history, today: today, now: now, trigger: .weekEnded(week.index))
         guard result.versions.count > plan.versions.count, let last = result.versions.indices.last else { return nil }
-        result.versions[last].summary = [T.weekReclosed(week.index), result.versions[last].summary].joined(separator: " ")
+        result.versions[last].summary = [T.weekReclosed(week), result.versions[last].summary].joined(separator: " ")
         let holdDropped = plan.heldLongs.keys.contains { $0 >= next } && !result.heldLongs.keys.contains { $0 >= next }
         let long = plan.workouts.first { $0.kind == .long && days.contains($0.day) }
         for index in result.versions[last].changes.indices where result.versions[last].changes[index].reason == T.skeletonFallback {

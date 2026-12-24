@@ -6,7 +6,8 @@ enum TrainerWeeksText {
 
     static func title(_ cell: TrainerWeekCell) -> String {
         guard !cell.isRace else { return C.racePrefix + cell.title }
-        return C.indexPrefix + "\(cell.id)" + C.separator + TrainerPlanPageText.weekCellTitle(cell)
+        guard let number = cell.number else { return TrainerPlanPageText.weekCellTitle(cell) }
+        return C.indexPrefix + "\(number)" + C.separator + TrainerPlanPageText.weekCellTitle(cell)
     }
 
     static func detail(_ cell: TrainerWeekCell, board: TrainerScoreboard?) -> String? {

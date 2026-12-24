@@ -85,7 +85,8 @@ enum PlanChangeEmailBuilder {
     private static func planLabel(_ plan: TrainerPlan, today: Day) -> String? {
         guard let week = plan.weeks.first(where: { $0.start <= today && today < $0.start.adding(days: TrainerConstants.weekdayCount) })
         else { return nil }
-        return clean(PlanChangeEmailText.planLabel(week: week.index, of: plan.weeks.count), limit: C.labelLimit)
+        guard let number = week.number else { return nil }
+        return clean(PlanChangeEmailText.planLabel(week: number, of: plan.weekCount), limit: C.labelLimit)
     }
 
     private static func occurredAt(_ date: Date, timeZone: TimeZone) -> String {

@@ -33,7 +33,7 @@ enum EvolutionVolumeBuilder {
         var segments: [EvolutionPhaseSegment] = []
         for (index, bar) in bars.enumerated() {
             guard let week = plan.week(displayedFrom: bar.start) else { continue }
-            let name = week.isRecovery ? C.lightName : WatchFaceConstants.phaseNames[week.phase] ?? ""
+            let name = week.isRecovery ? C.lightName : WatchFaceConstants.phaseName(of: week)
             let isCurrent = index == bars.count - 1
             if let last = segments.last, last.name == name, last.end == index - 1 {
                 segments[segments.count - 1] = EvolutionPhaseSegment(name: name, start: last.start, end: index, isLight: week.isRecovery, isCurrent: isCurrent)

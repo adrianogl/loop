@@ -13,8 +13,7 @@ struct ChallengesPage: View {
 
     private var subtitle: String? {
         let trainer = app.trainer
-        guard trainer.hasActivePlan, let plan = trainer.plan, let index = trainer.currentWeekIndex,
-              let week = plan.weeks.first(where: { $0.index == index }) else { return nil }
-        return GamificationText.challengesHeader(phase: week.phase, weekIndex: index, weekCount: plan.weeks.count)
+        guard trainer.hasActivePlan, let plan = trainer.plan, let week = trainer.currentWeek else { return nil }
+        return GamificationText.challengesHeader(phase: week.phase, weekIndex: week.number, weekCount: plan.weekCount)
     }
 }

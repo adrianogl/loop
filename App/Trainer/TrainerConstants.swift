@@ -59,8 +59,8 @@ enum TrainerConstants {
     static let editTotalSize: CGFloat = 64
     static let targetModeOptions: [DSSegmentOption<TrainerTargetMode>] = [
         DSSegmentOption(value: .race, title: "Prova"),
-        DSSegmentOption(value: .text, title: "Texto"),
         DSSegmentOption(value: .paceDistance, title: "Pace"),
+        DSSegmentOption(value: .focus, title: "Foco"),
     ]
     static let paceKinds: [TrainerPaceKind] = [.easy, .long, .threshold, .vo2max, .race]
     static let editableKinds: [TrainerDayKind] = [.easy, .threshold, .vo2max, .optionalEasy, .long, .off]

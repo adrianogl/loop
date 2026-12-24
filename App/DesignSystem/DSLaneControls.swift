@@ -82,6 +82,7 @@ struct DSLaneDate: View {
     let title: String
     @Binding var selection: Date
     var range: PartialRangeFrom<Date>?
+    var bounds: ClosedRange<Date>?
     var components: DatePickerComponents = .date
 
     var body: some View {
@@ -96,7 +97,9 @@ struct DSLaneDate: View {
 
     @ViewBuilder
     private var picker: some View {
-        if let range {
+        if let bounds {
+            DatePicker(title, selection: $selection, in: bounds, displayedComponents: components)
+        } else if let range {
             DatePicker(title, selection: $selection, in: range, displayedComponents: components)
         } else {
             DatePicker(title, selection: $selection, displayedComponents: components)

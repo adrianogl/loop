@@ -96,7 +96,7 @@ struct TrainerAdjustView: View {
 
     private func recloseNotice(_ week: TrainerWeek) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            Text(T.warningMark + T.recloseNotice(week.index))
+            Text(T.warningMark + T.recloseNotice(week.number))
                 .font(.footnote)
                 .foregroundStyle(BrandColors.attentionText)
                 .fixedSize(horizontal: false, vertical: true)

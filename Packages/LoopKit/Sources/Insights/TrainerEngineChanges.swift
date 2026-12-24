@@ -110,7 +110,7 @@ extension TrainerEngine {
         let summaries = grouped.keys.sorted().compactMap { start -> TrainerChange? in
             guard let items = grouped[start], let week = weeks.first(where: { $0.start == start }) else { return nil }
             return TrainerChange(
-                kind: .changed, weekIndex: week.index, title: T.distantWeekChanged(week.index, count: items.count),
+                kind: .changed, weekIndex: week.index, title: T.distantWeekChanged(week, count: items.count),
                 reason: items.first?.reason ?? T.skeletonFallback
             )
         }
@@ -127,7 +127,7 @@ extension TrainerEngine {
         var text = reasons.long ?? reasons.volume ?? T.skeletonFallback
         if differing.count > 1 && held { text = T.skeletonLater(text) }
         return TrainerChange(
-            kind: .skeleton, weekIndex: first.index, title: T.skeletonTitle(first: first.index, last: last.index),
+            kind: .skeleton, weekIndex: first.index, title: T.skeletonTitle(first: first.number ?? 1, last: last.number ?? 1),
             before: T.skeletonSummary(before), after: T.skeletonSummary(first), reason: text
         )
     }
@@ -142,7 +142,7 @@ extension TrainerEngine {
             let meters = items.reduce(0.0) { $0 + $1.totalMeters }
             let count = items.filter { $0.kind != .off }.count
             return TrainerChange(
-                kind: .newWeek, weekIndex: week.index, title: T.newWeek(week.index),
+                kind: .newWeek, weekIndex: week.index, title: T.newWeek(week),
                 after: T.skeletonSummary(week), reason: T.newWeekReason(count: count, meters: meters)
             )
         }

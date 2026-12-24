@@ -67,23 +67,20 @@ extension TrainerModel {
         row(for: iso).map { !isVisible($0.workout.day) } ?? false
     }
 
-    var visibleWeekIndex: Int? {
-        let day = visibleReferenceDay
-        return plan?.weeks.first { $0.start <= day && day < $0.start.adding(days: C.daysPerWeek) }?.index
-    }
+    var visibleWeek: TrainerWeek? { plan?.week(covering: visibleReferenceDay) }
 
     var closedWeek: TrainerClosedWeek? {
         let start = currentDay.weekStart
         guard hasActivePlan, let plan, releasedWeekStart > start, let group = weekGroups.first(where: { $0.start == start }) else { return nil }
-        let index = plan.week(displayedFrom: start)?.index
+        let week = plan.week(displayedFrom: start)
         let last = start.adding(days: C.daysPerWeek - 1)
         let runs = group.rows.filter { $0.workout.kind != .off && $0.hosted == nil }
         return TrainerClosedWeek(
-            index: index, start: start,
+            index: week?.number, start: start,
             doneMeters: history.runs.filter { $0.day >= start && $0.day <= last }.map(\.meters).reduce(0, +),
             plannedMeters: group.plannedKilometers.map { $0 * TrainerConstants.metersPerKilometer },
             doneWorkouts: runs.filter { SidebarConstants.doneKinds.contains($0.status) }.count, plannedWorkouts: runs.count,
-            longClosed: index.flatMap { TrainerEngine.scoreboard(plan: plan, history: history, week: $0)?.longClosed }
+            longClosed: week.flatMap { TrainerEngine.scoreboard(plan: plan, history: history, week: $0.index)?.longClosed }
         )
     }
 

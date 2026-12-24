@@ -60,8 +60,8 @@ enum TrainerAdjustText {
         "Aplicar \(accepted) de \(total)"
     }
 
-    static func recloseNotice(_ index: Int) -> String {
-        "A semana \(index) fechou antes da última corrida. Refazer o fechamento analisa a semana inteira de novo e replaneja a próxima."
+    static func recloseNotice(_ number: Int?) -> String {
+        "\(number.map { "A semana \($0)" } ?? "Esta semana") fechou antes da última corrida. Refazer o fechamento analisa a semana inteira de novo e replaneja a próxima."
     }
 
     static let noPostpone = "O longão desta semana não pode ser adiado: já passou, já foi feito ou não há dia seguinte na mesma semana."

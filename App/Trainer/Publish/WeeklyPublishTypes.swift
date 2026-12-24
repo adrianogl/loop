@@ -95,7 +95,7 @@ struct WeeklyNextSession: Equatable {
 }
 
 struct TrainerWeekInfo: Equatable {
-    let index: Int
+    let index: Int?
     let totalKm: Double
     let phase: String?
 }

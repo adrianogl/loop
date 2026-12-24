@@ -10,14 +10,15 @@ struct TrainerCycleView: View {
 
     var body: some View {
         ScrollView {
-            if let plan = model.plan, let review = model.cycleReview {
+            if let plan = model.plan, let review = model.closedCycleReview {
                 TrainerCycleContent(
                     plan: plan, review: review, ended: model.cycleEnded,
                     onSuggestion: { open(suggested: true) },
                     onOther: { open(suggested: false) },
                     extraDay: model.extraDay,
                     onKeepDays: { model.keepDays() },
-                    onMoreDays: { open(suggested: true, days: model.extraDay?.preference) }
+                    onMoreDays: { open(suggested: true, days: model.extraDay?.preference) },
+                    renewal: model.cycleReview == nil ? plan.cycleRecords.last : nil
                 )
                 .padding(.horizontal, BrandConstants.screenPadding)
                 .padding(.top, 8)
@@ -38,13 +39,13 @@ struct TrainerCycleView: View {
             TrainerNewPlanView(isEditing: editor.isEditing, suggestedVolumes: editor.volumes, suggestedDays: editor.days)
         }
         .onAppear { model.markCycleSeen() }
-        .onChange(of: model.cycleReview == nil) { _, gone in
+        .onChange(of: model.closedCycleReview == nil) { _, gone in
             if gone, editor == nil { dismiss() }
         }
     }
 
     private func leaveWhenGone() {
-        if model.cycleReview == nil { dismiss() }
+        if model.closedCycleReview == nil { dismiss() }
     }
 
     private func open(suggested: Bool, days: TrainerDayPreference? = nil) {
@@ -62,6 +63,7 @@ struct TrainerCycleContent: View {
     var extraDay: TrainerExtraDay?
     var onKeepDays: () -> Void = {}
     var onMoreDays: () -> Void = {}
+    var renewal: TrainerCycleRecord?
     @State private var showsRule = false
 
     private var dated: Bool { plan.target.date != nil }
@@ -82,7 +84,17 @@ struct TrainerCycleContent: View {
                 }
             }
             DSSectionTitle(TrainerCycleText.nextTitle).padding(.top, DSSpacing.s4)
-            TrainerCycleSuggestionCard(review: review, dated: dated, ended: ended, onSuggestion: onSuggestion, onOther: onOther)
+            if let renewal {
+                VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    Text(TrainerCycleText.verdictTitle(review.verdict)).font(.headline).foregroundStyle(BrandColors.text)
+                    Text(renewal.reason).font(.footnote).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+                    TrainerKeepPeakButton()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .brandCard()
+            } else {
+                TrainerCycleSuggestionCard(review: review, dated: dated, ended: ended, onSuggestion: onSuggestion, onOther: onOther)
+            }
             if let extraDay {
                 TrainerExtraDayCard(suggestion: extraDay, currentRuns: plan.dayPreference.runs, keep: onKeepDays, review: onMoreDays)
             }

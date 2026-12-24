@@ -144,6 +144,7 @@ extension TrainerEngine {
         _ kind: TrainerDayKind, week: TrainerWeek, weeks: [TrainerWeek], target: TrainerTarget, paces: TrainerPaces, lowered: Bool,
         goalStep: Int?
     ) -> TrainerQualitySession {
+        if week.cycle != nil { return cycleQualitySession(kind, week: week, weeks: weeks, lowered: lowered) }
         if kind == .vo2max, let ordinal = goalPaceOrdinal(week: week, weeks: weeks, target: target, paces: paces) {
             return goalPaceSession(step: goalStep ?? ordinal / C.goalPaceEvery, week: week, distance: target.distanceMeters ?? 0)
         }
@@ -158,7 +159,7 @@ extension TrainerEngine {
     static func qualityMeters(_ session: TrainerQualitySession) -> Double {
         let work = session.blocks.reduce(0.0) { $0 + Double($1.repeats) * $1.meters }
         let closing = session.closing ? Double(C.closingRepeats) * C.closingMeters + Double(C.closingRepeats - 1) * C.closingJogMeters + stridesMeters : 0
-        let jog = session.variant == .hills ? session.blocks.reduce(0.0) { $0 + Double($1.repeats - 1) * $1.meters } : 0
+        let jog = session.variant == .hills || session.variant == .shortReps ? session.blocks.reduce(0.0) { $0 + Double($1.repeats - 1) * $1.meters } : 0
         return C.warmupMeters + work + closing + jog + session.tailMeters + session.warmupExtraMeters
     }
 
@@ -205,7 +206,7 @@ extension TrainerEngine {
         let optionalCount = Double(kinds.filter { $0 == .optionalEasy }.count)
         let fartlekWeek = optionalCount > 0 && isFartlekWeek(week, weeks: weeks)
         let unit = runUnit(week)
-        let minimum = ceilRun(easyMinimum(paces: paces), unit: unit)
+        let minimum = ceilRun(easyMinimum(paces: paces, week: week), unit: unit)
         let limit = floorRun(easyLimit(paces: paces), unit: unit)
         func allocate(mediumDay: Int?, mediumLong: Double) -> TrainerEasyShare {
             let regular = easyDays.filter { $0 != mediumDay }
@@ -229,7 +230,7 @@ extension TrainerEngine {
             let optional = fartlekWeek ? max(ceilRun(fartlekMinimumMeters(), unit: unit), minimum) : minimum
             let room = week.targetMeters - longMeters - quality - Double(easyDays.count - 1) * minimum - optionalCount * optional
             let meters = floorRun(min(
-                max(target, C.mediumLongMinimumMeters), C.mediumLongMaximumMeters, limit, floorKilometers(week.longMeters * C.mediumLongLongShare),
+                max(target, C.mediumLongMinimumMeters), C.mediumLongMaximumMeters, limit, floorKilometers(week.longMeters * (week.cycle == nil ? C.mediumLongLongShare : C.cycleMediumLongLongShare)),
                 floorKilometers(room)
             ), unit: unit)
             let share = allocate(mediumDay: day, mediumLong: meters)
@@ -299,6 +300,14 @@ extension TrainerEngine {
         let easy = band(paces.easy, C.easyBand)
         var steps = [TrainerStep(kind: .warmup, meters: C.warmupMeters, paceLow: easy.low, paceHigh: easy.high)]
         if session.closing { steps += stridesSteps(paces: paces) }
+        if session.variant == .shortReps, let block = session.blocks.first {
+            let fast = repetitionBand(paces)
+            steps.append(TrainerStep(
+                kind: .work, repeats: block.repeats, meters: block.meters, paceLow: fast.low, paceHigh: fast.high, method: session.method
+            ))
+            steps.append(TrainerStep(kind: .recovery, repeats: block.repeats - 1, meters: block.meters, paceLow: easy.low, paceHigh: easy.high))
+            return steps
+        }
         if session.variant == .hills, let block = session.blocks.first {
             steps.append(TrainerStep(kind: .work, repeats: block.repeats, meters: block.meters, method: session.method))
             steps.append(TrainerStep(kind: .recovery, repeats: block.repeats - 1, meters: block.meters))
@@ -392,7 +401,7 @@ extension TrainerEngine {
                 loweredKinds[kind] = miss.day
             }
         }
-        let roles = long.mode == .continuous ? longRoles(weeks, target: target) : [:]
+        let roles = long.mode == .continuous && target.cycle == nil ? longRoles(weeks, target: target) : [:]
         var workouts: [TrainerWorkout] = []
         let lastDay = (weeks.map(\.start).max() ?? today).adding(days: C.daysPerWeek - 1)
         let span = max(0, today.days(until: lastDay) + 1)
@@ -400,7 +409,7 @@ extension TrainerEngine {
             let day = today.adding(days: offset)
             guard let week = weeks.first(where: { $0.start == day.isoWeekStart }) else { continue }
             let weekday = week.start.days(until: day) + 1
-            let plannedKinds = weekStructure(structure, index: week.index)
+            let plannedKinds = week.cycle == nil ? weekStructure(structure, index: week.index) : structure.mapValues { cycleKind($0, week: week) }
             let weekStructure = weekStructure(structure, week: week)
             var kind = weekStructure[weekday] ?? .off
             let isRaceWeek = target.date.map { $0.isoWeekStart == week.start } ?? false
@@ -430,12 +439,20 @@ extension TrainerEngine {
                 }
                 if let suffix = longContinuousSuffix(long: long, week: week) { extras.append(suffix) }
                 var stimulus: TrainerWorkout?
+                if long.mode == .continuous, let meters = cycleFinish(week, weeks: weeks) {
+                    stimulus = stimulusLong(
+                        day: day, week: week, weeks: weeks, stimulus: .fastFinish, paces: paces, target: target, extras: extras, note: note,
+                        finishMeters: meters
+                    )
+                }
                 if case .stimulus(let kind) = role {
                     stimulus = stimulusLong(
                         day: day, week: week, weeks: weeks, stimulus: kind, paces: paces, target: target, extras: extras, note: note
                     )
                 }
-                let head = role == .longest
+                let head = week.cycle != nil
+                    ? T.cycleLongReason(week: week, longest: cycleSlot(of: week, in: weeks) == C.cycleLongestSlot, previousLong: previousLong, note: note)
+                    : role == .longest
                     ? T.longestReason(share: C.longestWeekShare, note: note)
                     : T.longRationale(week: week, previousLong: previousLong, cap: longCap(for: target, weekMeters: week.skeletonMeters, paces: paces), note: note)
                 let rationale = ([head] + extras).joined(separator: " ")
@@ -458,7 +475,9 @@ extension TrainerEngine {
                 )
                 let previous = offset < C.detailDays ? past.last { $0.kind == kind && $0.day < day } : nil
                 let previousStatus = previous.map { status(of: $0, history: history, today: today, plan: plan).status }
-                let basis = kind == .threshold
+                let basis = session.variant == .shortReps
+                    ? T.repetitionBasis(repetitionBand(paces))
+                    : kind == .threshold
                     ? T.thresholdBasis(paces, predicted: history.predictions[C.thresholdPredictionMeters])
                     : T.vo2Basis(paces, predicted: history.predictions[C.vo2PredictionMeters])
                 let title = T.structureTitle(kind: kind, session: session)
@@ -480,7 +499,8 @@ extension TrainerEngine {
                 workout = qualityWorkout(
                     day: day, session: session, paces: sessionPaces, lowered: lowered, note: nil,
                     rationale: raised ? [rationale, raise.map(T.qualityRaised)].compactMap { $0 }.joined(separator: " ") : rationale,
-                    targetPace: targetPace(paces: paces, target: target, week: week, weeks: weeks), raceMeters: target.distanceMeters
+                    targetPace: cycleTargetPace(week: week, paces: paces) ?? targetPace(paces: paces, target: target, week: week, weeks: weeks),
+                    raceMeters: week.cycle?.referenceMeters ?? target.distanceMeters
                 )
             case .optionalEasy:
                 let share = easyShare(
@@ -522,6 +542,7 @@ extension TrainerEngine {
     }
 
     static func formatReason(kind: TrainerDayKind, session: TrainerQualitySession, week: TrainerWeek, weeks: [TrainerWeek]) -> String? {
+        if let cycle = week.cycle { return week.isRecovery ? nil : T.cycleSessionReason(session, week: week, cycle: cycle) }
         switch session.method {
         case .intervals where kind == .vo2max:
             return week.phase == .taper ? nil : T.vo2FormatReason(vo2Format(week: week, weeks: weeks))

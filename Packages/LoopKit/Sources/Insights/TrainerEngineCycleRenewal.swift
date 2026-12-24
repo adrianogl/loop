@@ -1,0 +1,191 @@
+import Foundation
+import LoopCore
+
+private typealias C = TrainerEngineConstants
+private typealias T = TrainerEngineText
+
+struct TrainerCycleStep: Equatable {
+    var settings: TrainerCycleSettings
+    var startMeters: Double
+    var peakMeters: Double
+    var holdsPeak: Bool
+}
+
+extension TrainerEngine {
+    public static func cycleIncreaseLimit(peakMeters: Double) -> Double {
+        floorKilometers(peakMeters * C.cycleIncreasePeakShare)
+    }
+
+    public static func cycleMaximumRange(peakMeters: Double) -> ClosedRange<Double> {
+        peakMeters...max(peakMeters, C.cycleMaximumCeilingMeters)
+    }
+
+    public static func defaultCycleProgression(peakMeters: Double) -> (increaseMeters: Double, maximumPeakMeters: Double) {
+        (min(C.cycleIncreaseDefaultMeters, cycleIncreaseLimit(peakMeters: peakMeters)), max(C.cycleMaximumDefaultMeters, peakMeters))
+    }
+
+    static func cycleStep(
+        after settings: TrainerCycleSettings, startMeters: Double, peakMeters: Double, performanceCycles: Int, verdict: TrainerCycleVerdict
+    ) -> TrainerCycleStep {
+        var next = settings
+        if settings.focus == .comeback {
+            next.focus = .performance
+            next.referenceMeters = settings.referenceMeters ?? C.cycleReferencePredictionMeters
+        }
+        func step(_ start: Double, _ peak: Double, holds: Bool = false) -> TrainerCycleStep {
+            TrainerCycleStep(settings: next, startMeters: min(start, peak), peakMeters: peak, holdsPeak: holds)
+        }
+        if verdict == .decrease {
+            return step(floorKilometers(startMeters * C.cycleDecreaseFactor), floorKilometers(peakMeters * C.cycleDecreaseFactor))
+        }
+        let maximum = max(settings.maximumPeakMeters, peakMeters)
+        switch settings.focus {
+        case .maintenance:
+            return step(startMeters, peakMeters)
+        case .comeback:
+            guard verdict == .increase else { return step(peakMeters, peakMeters) }
+            return step(peakMeters, min(floorKilometers(peakMeters * (C.cyclePeakShare[.performance] ?? 1)), maximum))
+        case .performance, .volume:
+            guard verdict == .increase else { return step(startMeters, peakMeters) }
+            let holds = settings.focus == .performance && (performanceCycles + 1).isMultiple(of: C.cycleHoldEvery)
+            let raise = min(settings.increaseMeters, cycleIncreaseLimit(peakMeters: peakMeters))
+            let peak = holds ? peakMeters : min(peakMeters + raise, maximum)
+            let start = min(floorKilometers(startMeters * C.cycleIncreaseFactor), floorKilometers(peak * C.cycleStartPeakShare))
+            return step(max(start, min(startMeters, peak)), peak, holds: holds)
+        }
+    }
+
+    static func shiftingWeeks(_ plan: TrainerPlan, by delta: Int) -> TrainerPlan {
+        guard delta != 0 else { return plan }
+        var result = plan
+        result.weeks = plan.weeks.map { week in
+            var moved = week
+            moved.index += delta
+            if moved.index <= 0, week.closedNumber == nil, week.index > 0 { moved.closedNumber = week.index }
+            return moved
+        }
+        result.versions = plan.versions.map { version in
+            var moved = version
+            switch version.trigger {
+            case .weekEnded(let index): moved.trigger = .weekEnded(index + delta)
+            case .weekRevisited(let index): moved.trigger = .weekRevisited(index + delta)
+            default: break
+            }
+            moved.changes = version.changes.map { change in
+                var shifted = change
+                shifted.weekIndex = change.weekIndex.map { $0 + delta }
+                return shifted
+            }
+            return moved
+        }
+        return result
+    }
+
+    static func closingCycleWeeks(_ plan: TrainerPlan) -> TrainerPlan {
+        shiftingWeeks(plan, by: -max(plan.weeks.map(\.index).max() ?? 0, 0))
+    }
+
+    static func renewingCycle(_ plan: TrainerPlan, closing index: Int, history: TrainerHistory, today: Day) -> TrainerPlan? {
+        guard let settings = plan.cycle, settings.continuous, plan.endedOn == nil, index > 0, index >= settings.weeks,
+              index == plan.weeks.map(\.index).max(), let first = plan.firstDay, let last = plan.lastDay else { return nil }
+        if let next = plan.next, next.start.isoWeekStart <= last.adding(days: 1) { return nil }
+        let review = cycleReview(plan: plan, history: history, today: today, first: first, last: last, endedEarly: false)
+        let volumes = chosenVolumes(plan, history: history, today: today)
+        let performance = plan.cycleRecords.filter { $0.focus == .performance }.count + (settings.focus == .performance ? 1 : 0)
+        let step = cycleStep(
+            after: settings, startMeters: volumes.start, peakMeters: volumes.peak, performanceCycles: performance, verdict: review.verdict
+        )
+        var renewed = closingCycleWeeks(plan)
+        renewed.cycleRecords.append(TrainerCycleRecord(
+            number: plan.cycleNumber, focus: settings.focus, first: first, last: last, startMeters: volumes.start, peakMeters: volumes.peak,
+            doneShare: review.doneShare, verdict: review.verdict, reason: T.cycleRenewed(review: review, before: volumes.peak, step: step)
+        ))
+        renewed.cycleNumber += 1
+        if step.settings.focus != settings.focus { renewed.target.name = T.focusName(step.settings.focus) }
+        renewed.target.cycle = step.settings
+        renewed.startMeters = step.startMeters
+        renewed.peakMeters = step.peakMeters
+        return renewed
+    }
+
+    public static func renewedCycleReview(_ plan: TrainerPlan, history: TrainerHistory, today: Day) -> TrainerCycleReview? {
+        guard let record = plan.cycleRecords.last, record.number == plan.cycleNumber - 1 else { return nil }
+        var review = cycleReview(plan: plan, history: history, today: today, first: record.first, last: record.last, endedEarly: false)
+        guard !review.weeks.isEmpty else { return nil }
+        review.verdict = record.verdict
+        review.currentStartMeters = record.startMeters
+        review.currentPeakMeters = record.peakMeters
+        review.suggestedStartMeters = plan.startMeters ?? record.startMeters
+        review.suggestedPeakMeters = plan.peakMeters ?? record.peakMeters
+        return review
+    }
+
+    public static func keepablePeak(_ plan: TrainerPlan, today: Day) -> Double? {
+        guard let last = plan.cycleRecords.last, last.number == plan.cycleNumber - 1, let peak = plan.peakMeters, peak > last.peakMeters,
+              let first = plan.firstDay, today < first.adding(days: C.recoveryEvery * C.daysPerWeek) else { return nil }
+        return last.peakMeters
+    }
+
+    public static func keepingPeak(_ plan: TrainerPlan, history: TrainerHistory, today: Day, now: Date) -> TrainerPlan {
+        guard let peak = keepablePeak(plan, today: today) else { return plan }
+        let start = min(chosenVolumes(plan, history: history, today: today).start, floorKilometers(peak * C.cycleStartPeakShare))
+        return applyEdit(plan, edit: TrainerEdit(startMeters: start, peakMeters: peak), history: history, today: today, now: now)
+    }
+
+    public static func cycleOutlook(_ plan: TrainerPlan, today: Day) -> [TrainerCycleOutlook] {
+        guard let settings = plan.cycle, let first = plan.firstDay, let last = plan.lastDay, let start = plan.startMeters,
+              let peak = plan.peakMeters else { return [] }
+        let done = plan.cycleRecords.map { record in
+            TrainerCycleOutlook(
+                number: record.number, focus: record.focus, first: record.first, last: record.last, startMeters: record.startMeters,
+                peakMeters: record.peakMeters,
+                weekMeters: plan.weeks.filter { $0.start >= record.first && $0.start <= record.last }.sorted { $0.start < $1.start }.map(\.skeletonMeters),
+                state: .done(record), holdsPeak: false
+            )
+        }
+        let current = TrainerCycleOutlook(
+            number: plan.cycleNumber, focus: settings.focus, first: first, last: last, startMeters: start, peakMeters: peak,
+            weekMeters: plan.ownWeeks.map(\.skeletonMeters),
+            state: .current(week: today < first ? 0 : first.days(until: min(today, last)) / C.daysPerWeek + 1), holdsPeak: false
+        )
+        let forecast = cycleForecast(
+            settings: settings, number: plan.cycleNumber, first: last.adding(days: 1), startMeters: start, peakMeters: peak,
+            performanceCycles: plan.cycleRecords.filter { $0.focus == .performance }.count, runs: runCount(plan.structure),
+            count: max(1, C.cycleOutlookCount - done.count - 1)
+        )
+        return done + [current] + (settings.continuous ? forecast : [])
+    }
+
+    static func cycleForecast(
+        settings: TrainerCycleSettings, number: Int, first: Day, startMeters: Double, peakMeters: Double, performanceCycles: Int, runs: Int,
+        count: Int
+    ) -> [TrainerCycleOutlook] {
+        var result: [TrainerCycleOutlook] = []
+        var current = TrainerCycleStep(settings: settings, startMeters: startMeters, peakMeters: peakMeters, holdsPeak: false)
+        var performance = performanceCycles
+        var start = first
+        for offset in 1...max(count, 1) {
+            if current.settings.focus == .performance { performance += 1 }
+            current = cycleStep(
+                after: current.settings, startMeters: current.startMeters, peakMeters: current.peakMeters, performanceCycles: performance,
+                verdict: .increase
+            )
+            let weeks = current.settings.weeks
+            result.append(TrainerCycleOutlook(
+                number: number + offset, focus: current.settings.focus, first: start, last: start.adding(days: weeks * C.daysPerWeek - 1),
+                startMeters: current.startMeters, peakMeters: current.peakMeters,
+                weekMeters: cycleVolumes(start: current.startMeters, peak: current.peakMeters, weeks: weeks, runs: runs),
+                state: .forecast, holdsPeak: current.holdsPeak
+            ))
+            start = start.adding(days: weeks * C.daysPerWeek)
+        }
+        return result
+    }
+
+    public static func cyclePeaks(settings: TrainerCycleSettings, startMeters: Double, peakMeters: Double, runs: Int) -> [Double] {
+        [peakMeters] + cycleForecast(
+            settings: settings, number: 1, first: C.previewWeekStart, startMeters: startMeters, peakMeters: peakMeters, performanceCycles: 0,
+            runs: runs, count: C.cycleOutlookCount - 1
+        ).map(\.peakMeters)
+    }
+}

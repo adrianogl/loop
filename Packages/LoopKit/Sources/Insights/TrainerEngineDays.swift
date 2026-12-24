@@ -87,17 +87,18 @@ extension TrainerEngine {
     ) -> [Int: Double] {
         let week = previewWeek(meters: roundKilometers(peakMeters), paces: paces, target: target, structure: structure, outAndBack: outAndBack)
         let share = easyShare(
-            week: week, weeks: [week], target: target, structure: structure, history: TrainerHistory(runs: []),
+            week: week, weeks: [week], target: target, structure: structure.mapValues { cycleKind($0, week: week) }, history: TrainerHistory(runs: []),
             today: week.start, paces: paces
         )
         var meters: [Int: Double] = [:]
         for day in 1...C.daysPerWeek {
-            meters[day] = switch structure[day] ?? .off {
+            let kind = cycleKind(structure[day] ?? .off, week: week)
+            meters[day] = switch kind {
             case .easy: easyMeters(weekday: day, share: share)
             case .optionalEasy: share.optional
             case .long: week.longMeters
             case .threshold, .vo2max:
-                qualityMeters(qualitySession(structure[day] ?? .off, week: week, weeks: [week], target: target, paces: paces, lowered: false))
+                qualityMeters(qualitySession(kind, week: week, weeks: [week], target: target, paces: paces, lowered: false))
             case .off, .race: 0
             }
         }
@@ -140,6 +141,11 @@ extension TrainerEngine {
 
     static func easyMinimum(paces: TrainerPaces) -> Double {
         ceilKilometers(C.easyMinimumSeconds / paces.easy * C.metersPerKilometer)
+    }
+
+    static func easyMinimum(paces: TrainerPaces, week: TrainerWeek) -> Double {
+        guard let cycle = week.cycle, cycle.focus != .comeback, !week.isRecovery, week.number != nil else { return easyMinimum(paces: paces) }
+        return ceilKilometers(C.cycleEasyMinimumSeconds / paces.easy * C.metersPerKilometer)
     }
 
     static func optionalLimit(paces: TrainerPaces) -> Double {
@@ -259,6 +265,7 @@ extension TrainerEngine {
     private static func previewWeek(
         meters: Double, paces: TrainerPaces, target: TrainerTarget, structure: [Int: TrainerDayKind] = [:], outAndBack: Bool = false
     ) -> TrainerWeek {
+        if let cycle = target.cycle { return cyclePreviewWeek(meters: meters, settings: cycle, outAndBack: outAndBack) }
         let week = TrainerWeek(
             index: 1, start: C.previewWeekStart, phase: .specific, isRecovery: false, plannedMeters: meters,
             longMeters: sizedLong(longCap(for: target, weekMeters: meters, paces: paces), weekMeters: meters, paces: paces),
@@ -271,9 +278,9 @@ extension TrainerEngine {
     static func minimumWeek(structure: [Int: TrainerDayKind], meters: Double, paces: TrainerPaces, target: TrainerTarget) -> Double {
         let week = previewWeek(meters: meters, paces: paces, target: target, structure: structure)
         return (1...C.daysPerWeek).reduce(0.0) { total, day in
-            let kind = structure[day] ?? .off
+            let kind = cycleKind(structure[day] ?? .off, week: week)
             let meters: Double = switch kind {
-            case .easy, .optionalEasy: easyMinimum(paces: paces)
+            case .easy, .optionalEasy: easyMinimum(paces: paces, week: week)
             case .long: week.longMeters
             case .threshold, .vo2max: qualityMeters(qualitySession(kind, week: week, weeks: [week], target: target, paces: paces, lowered: false))
             case .off, .race: 0
@@ -287,7 +294,7 @@ extension TrainerEngine {
     ) -> Double {
         let week = previewWeek(meters: meters, paces: paces, target: target, structure: structure)
         return (1...C.daysPerWeek).reduce(0.0) { total, day in
-            let kind = structure[day] ?? .off
+            let kind = cycleKind(structure[day] ?? .off, week: week)
             let meters: Double = switch kind {
             case .easy: floorKilometers(easySeconds / paces.easy * C.metersPerKilometer)
             case .optionalEasy: optionalLimit(paces: paces)

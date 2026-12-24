@@ -28,7 +28,7 @@ extension TrainerEngine {
     }
 
     static func weekStructure(_ structure: [Int: TrainerDayKind], week: TrainerWeek) -> [Int: TrainerDayKind] {
-        let rotated = weekStructure(structure, index: week.index)
+        let rotated = week.cycle == nil ? weekStructure(structure, index: week.number ?? week.index) : structure.mapValues { cycleKind($0, week: week) }
         guard let light = week.lightKind else { return rotated }
         return rotated.mapValues { kind in
             switch (light, kind) {
@@ -39,7 +39,7 @@ extension TrainerEngine {
     }
 
     private static func canAnticipate(_ week: TrainerWeek, plan: TrainerPlan) -> Bool {
-        let last = plan.weeks.last { $0.isRecovery && $0.index < week.index }?.index ?? 0
+        let last = plan.weeks.last { $0.isRecovery && $0.index < week.index && $0.index > 0 }?.index ?? 0
         guard week.index - last >= C.signalEarlyMinimumGap else { return false }
         guard let race = plan.target.date else { return true }
         return week.start.days(until: race) > C.signalEarlyRaceDays

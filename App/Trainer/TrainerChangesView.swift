@@ -29,7 +29,7 @@ struct TrainerChangesView: View {
                             .multilineTextAlignment(.trailing)
                         }
                         .accessibilityElement(children: .combine)
-                        DSAnswerHeadline(primary: T.headline(current), secondary: current.summary, level: .subpage)
+                        DSAnswerHeadline(primary: T.headline(current, plan: app.trainer.plan), secondary: current.summary, level: .subpage)
                         if case .request(let request) = current.trigger, !request.text.isEmpty {
                             Text(request.text)
                                 .font(.footnote.italic())
@@ -53,7 +53,7 @@ struct TrainerChangesView: View {
                         ForEach(showsAllVersions ? versions : Array(versions.prefix(TrainerChangesConstants.visibleVersions)), id: \.number) { version in
                             Button { selected = version.number } label: {
                                 DSLane(
-                                    title: T.versionLine(version),
+                                    title: T.versionLine(version, plan: app.trainer.plan),
                                     dimmed: version.number != current?.number,
                                     showsChevron: version.number != current?.number
                                 ) {

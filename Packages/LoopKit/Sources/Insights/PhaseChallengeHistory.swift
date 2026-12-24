@@ -12,7 +12,7 @@ public enum PhaseChallengeHistory {
             byStart[start] = closing(week, plan: plan, history: history, today: today, now: now)
         }
         if let current, !current.ticks.isEmpty, end(of: current.weekStart) >= today {
-            let index = plan?.weeks.first { $0.start == current.weekStart }?.index
+            let index = plan?.weeks.first { $0.start == current.weekStart }?.number
             let fresh = PhaseChallengeWeek(
                 key: current.key, weekStart: current.weekStart, weekIndex: index, phase: current.phase, kind: current.kind,
                 heartRateCeiling: current.heartRateCeiling, evidence: current.evidence, ticks: current.ticks, isClosed: false, recordedAt: now
