@@ -30,7 +30,7 @@ struct TrainerSendSheet: View {
         let records = store.records()
         let stale = app.trainer.staleSends(filter, items: items, store: store)
         let pending = items.filter { !excluded.contains($0.key) && TrainerSendBuilder.status($0, records: records) != .current }
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s3) {
                     let statuses = items.filter { !excluded.contains($0.key) }.map { TrainerSendBuilder.status($0, records: records) }
@@ -92,9 +92,7 @@ struct TrainerSendSheet: View {
                 revision += 1
             }
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(TrainerSendText.close) { dismiss() } }
-            }
+            .dsModalCancel(TrainerSendText.close)
         }
     }
 

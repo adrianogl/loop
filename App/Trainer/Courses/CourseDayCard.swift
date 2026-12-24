@@ -47,7 +47,7 @@ struct CourseDayPickerSheet: View {
 
     var body: some View {
         let override = model.plan?.courseOverrides[day]
-        NavigationStack {
+        DSModalStack {
             CoursePickerView(
                 title: CourseText.dayTitle(day), courses: model.courseLibrary.courses, selected: override.map(\.courseId) ?? resolvedId,
                 showsDefault: true, isDefault: override == nil,
@@ -60,9 +60,7 @@ struct CourseDayPickerSheet: View {
                 case .course(let id): model.setCourseChoice(.course(id), on: day)
                 }
             }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(CourseText.cancel) { dismiss() } }
-            }
+            .dsModalCancel(CourseText.cancel)
         }
     }
 }

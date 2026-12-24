@@ -28,7 +28,7 @@ struct SessionRootView: View {
         .onOpenURL { url in
             if let link = AccountLink(url: url) { session.account.pendingLink = link }
         }
-        .sheet(item: Bindable(session.account).pendingLink) { link in
+        .dsModal(item: Bindable(session.account).pendingLink) { link in
             AccountLinkSheet(model: session.account, link: link)
         }
         .onChange(of: session.model?.scope.id) { _, id in

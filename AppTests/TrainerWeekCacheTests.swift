@@ -54,7 +54,7 @@ private final class WeekCacheClock: @unchecked Sendable {
         #expect(model.row(for: target.iso)?.workout.kind != .long)
 
         var draft = try #require(model.reorderDraft())
-        draft.place(long.workout.day, on: target)
+        draft.place(.planned(long.workout.day), on: target)
         await model.saveReorder(draft)
 
         #expect(model.row(for: target.iso)?.workout.kind == .long)

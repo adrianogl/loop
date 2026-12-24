@@ -18,7 +18,7 @@ struct RaceEditorSheet: View {
     @State private var saveError: String?
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             Group {
                 if let model, model.isLoaded {
                     form(model)
@@ -30,10 +30,8 @@ struct RaceEditorSheet: View {
             .background(BrandBackground())
             .navigationTitle(raceId == nil ? RacesConstants.editorTitleNew : RacesConstants.editorTitleEdit)
             .navigationBarTitleDisplayMode(.inline)
+            .dsModalCancel(RacesConstants.cancel)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(RacesConstants.cancel) { dismiss() }
-                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(RacesConstants.save) { save() }
                         .disabled(model?.canSave != true)
@@ -119,14 +117,22 @@ struct RaceEditorSheet: View {
                     DSStatusLine(tone: .bad, text: saveError)
                 }
                 if !model.isNew {
-                    DSLaneGroup {
-                        DSLaneAction(title: RacesConstants.delete, role: .destructive) { confirmsDelete = true }
+                    if confirmsDelete {
+                        DSInlineConfirm(content: RacesConstants.deleteConfirmation, onKeep: { confirmsDelete = false }) {
+                            try? model.delete()
+                            dismiss()
+                        }
+                    } else {
+                        DSLaneGroup {
+                            DSLaneAction(title: RacesConstants.delete, role: .destructive) { confirmsDelete = true }
+                        }
                     }
                 }
             }
             .padding(.horizontal, BrandConstants.screenPadding)
             .padding(.bottom, DSSpacing.s6)
         }
+        .dsRevealsInlineConfirm(confirmsDelete)
         .task(id: model.evaluationKey) {
             try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled else { return }
@@ -137,15 +143,11 @@ struct RaceEditorSheet: View {
         .fileImporter(isPresented: $importsGPX, allowedContentTypes: [UTType(filenameExtension: "gpx") ?? .xml, .xml]) { result in
             if case .success(let url) = result { model.importGPX(from: url) }
         }
-        .sheet(isPresented: $picksCourse) {
+        .dsModal(isPresented: $picksCourse) {
             CoursePickerSheet(client: app.garminAccount.client) { data in model.importGPX(data: data) }
         }
-        .sheet(isPresented: $picksStravaRoute) {
+        .dsModal(isPresented: $picksStravaRoute) {
             StravaRouteSheet(client: app.strava.link?()) { data in Task { await model.importCourse(data: data) } }
-        }
-        .dsConfirmation(isPresented: $confirmsDelete, content: RacesConstants.deleteConfirmation) {
-            try? model.delete()
-            dismiss()
         }
     }
 

@@ -21,7 +21,7 @@ struct CourseImportView: View {
             }
         }
         .task { await load() }
-        .sheet(item: $picked) { course in
+        .dsModal(item: $picked) { course in
             nicknameSheet(course)
         }
     }
@@ -64,7 +64,7 @@ struct CourseImportView: View {
     }
 
     private func nicknameSheet(_ course: GarminCourseSummary) -> some View {
-        NavigationStack {
+        DSModalStack {
             TrainerPlanPageFrame(title: CourseText.nicknameSheetTitle) {
                 Text(CourseText.garminSummary(meters: course.meters, gain: course.elevationGain)).font(.footnote).foregroundStyle(BrandColors.dim)
                 DSLaneGroup {
@@ -81,7 +81,7 @@ struct CourseImportView: View {
                 ToolbarItem(placement: .cancellationAction) { Button(CourseText.cancel) { picked = nil } }
             }
         }
-        .presentationDetents([.medium])
+        .dsModalDetents([.medium])
     }
 
     private func load() async {

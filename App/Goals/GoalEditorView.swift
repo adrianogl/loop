@@ -47,18 +47,23 @@ struct GoalEditorView: View {
                 if let goal {
                     DSLaneGroup {
                         DSLaneAction(title: goal.archived ? C.unarchive : C.archive) { toggleArchive(goal) }
-                        DSLaneAction(title: C.delete, role: .destructive) { confirmsDelete = true }
+                        if !confirmsDelete {
+                            DSLaneAction(title: C.delete, role: .destructive) { confirmsDelete = true }
+                        }
+                    }
+                    if confirmsDelete {
+                        DSInlineConfirm(content: C.deleteConfirmation, onKeep: { confirmsDelete = false }, onConfirm: delete)
                     }
                 }
             }
             .padding(.horizontal, BrandConstants.screenPadding)
             .padding(.bottom, DSSpacing.s6)
         }
+        .dsRevealsInlineConfirm(confirmsDelete)
         .environment(\.locale, WorkoutConstants.locale)
         .background(BrandBackground())
         .navigationTitle(goalId == nil ? C.editorTitleNew : C.editorTitleEdit)
         .navigationBarTitleDisplayMode(.inline)
-        .dsConfirmation(isPresented: $confirmsDelete, content: C.deleteConfirmation) { delete() }
         .onAppear {
             guard !loaded else { return }
             loaded = true

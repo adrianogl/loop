@@ -77,7 +77,7 @@ struct TrainerStrengthView: View {
         .background(BrandBackground())
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(TrainerConstants.strengthTitle)
-        .sheet(item: $formRequest) { request in
+        .dsModal(item: $formRequest) { request in
             StrengthPlanFormView(draft: model.strengthPlanDraft(for: request), today: model.currentDay, onSave: { plan in
                 Task {
                     await model.saveStrengthPlan(model.resolvedStrengthPlan(plan))
@@ -87,7 +87,7 @@ struct TrainerStrengthView: View {
                 Task { await model.endStrengthPlan() }
             })
         }
-        .sheet(isPresented: $showsClaudeRequest) { ClaudeRequestSheet(race: model.claudeRaceTarget) }
+        .dsModal(isPresented: $showsClaudeRequest) { ClaudeRequestSheet(race: model.claudeRaceTarget) }
     }
 
     private var suggestionCard: some View {
@@ -153,7 +153,7 @@ struct TrainerStrengthEditView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s4) {
                     StrengthDayPicker(weekday: $session.weekday, blocked: blockedDays)
@@ -200,9 +200,7 @@ struct TrainerStrengthEditView: View {
             .background(BrandBackground())
             .navigationTitle(isNew ? TrainerText.strengthNewTitle : TrainerText.strengthEditTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(TrainerText.cancel) { dismiss() } }
-            }
+            .dsModalCancel(TrainerText.cancel)
         }
     }
 

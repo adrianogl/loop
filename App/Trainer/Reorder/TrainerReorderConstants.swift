@@ -4,6 +4,7 @@ import Insights
 
 enum TrainerReorderConstants {
     static let workoutPrefix = "w"
+    static let originalPrefix = "o"
     static let strengthPrefix = "s"
     static let payloadSeparator: Character = ":"
     static let dayColumnWidth: CGFloat = 44
@@ -17,6 +18,7 @@ enum TrainerReorderConstants {
     static let doneMark = "✓"
     static let rowMinHeight: CGFloat = 44
     static let countSize: CGFloat = 64
+    static let restoreSymbol = "arrow.counterclockwise"
     static let traySymbol = "tray"
     static let arrow = "→"
     static let hardKinds: Set<TrainerDayKind> = [.threshold, .vo2max, .long, .race]

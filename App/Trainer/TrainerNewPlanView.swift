@@ -8,7 +8,7 @@ struct TrainerNewPlanView: View {
     var suggestedVolumes: (start: Int, peak: Int)? = nil
     var suggestedDays: TrainerDayPreference? = nil
     @Environment(AppModel.self) private var app
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dsCloseModal) private var closeModal
     @State private var mode = TrainerTargetMode.race
     @State private var raceId: UUID?
     @State private var text = ""
@@ -31,7 +31,7 @@ struct TrainerNewPlanView: View {
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     section(TrainerText.goalLabel, first: true)
@@ -75,9 +75,7 @@ struct TrainerNewPlanView: View {
             .background(BrandBackground())
             .navigationTitle(isEditing ? TrainerText.editPlanTitle : TrainerText.newPlanTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(TrainerText.cancel) { dismiss() } }
-            }
+            .dsModalCancel(TrainerText.cancel)
             .navigationDestination(for: TrainerRoute.self) { _ in TrainerStrengthView() }
         }
         .onChange(of: currentEdit) { _, edit in preview = edit.map(model.previewEdit) ?? [] }
@@ -400,7 +398,7 @@ struct TrainerNewPlanView: View {
         if isEditing {
             Task {
                 if let edit = currentEdit { await model.saveEdit(edit) }
-                dismiss()
+                closeModal()
             }
             return
         }
@@ -412,7 +410,7 @@ struct TrainerNewPlanView: View {
                 lightWeeks: lightWeeks.sorted(), longMode: longMode, dayPreference: dayPreference,
                 paceOverrides: paceOverrides
             )
-            dismiss()
+            closeModal()
         }
     }
 

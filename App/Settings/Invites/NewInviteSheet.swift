@@ -11,7 +11,7 @@ struct NewInviteSheet: View {
     private typealias C = InvitesConstants
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             TrainerPlanPageFrame(title: C.newInvite) {
                 DSLaneGroup {
                     DSFieldLane(placeholder: C.nameLabel, text: $name, content: .name)
@@ -33,9 +33,7 @@ struct NewInviteSheet: View {
                 .buttonStyle(.ds(.primary))
                 .disabled(!canSend || model.isWorking)
             }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(C.cancel) { dismiss() } }
-            }
+            .dsModalCancel(C.cancel)
         }
     }
 

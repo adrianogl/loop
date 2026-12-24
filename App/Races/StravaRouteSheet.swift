@@ -12,7 +12,7 @@ struct StravaRouteSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 StravaRouteForm(model: model) { data in
                     onPick(data)
@@ -24,11 +24,7 @@ struct StravaRouteSheet: View {
             .background(BrandBackground())
             .navigationTitle(RacesConstants.stravaRouteTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(RacesConstants.cancel) { dismiss() }
-                }
-            }
+            .dsModalCancel(RacesConstants.cancel)
         }
         .task(id: model.link) {
             try? await Task.sleep(for: RacesConstants.stravaRouteDebounce)

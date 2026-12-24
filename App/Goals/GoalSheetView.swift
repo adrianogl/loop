@@ -5,7 +5,7 @@ struct GoalSheetView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             Group {
                 switch sheet {
                 case .new: GoalEditorView(goalId: nil)
@@ -13,11 +13,7 @@ struct GoalSheetView: View {
                 case .all: GoalsManageView()
                 }
             }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(GoalsConstants.close) { dismiss() }
-                }
-            }
+            .dsModalCancel(GoalsConstants.close)
         }
     }
 }

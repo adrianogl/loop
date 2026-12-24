@@ -4,9 +4,11 @@ import LoopCore
 
 struct TrainerReorderView: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dsCloseModal) private var closeModal
+    var suggestion: TrainerMissedFit?
     @State private var initial: TrainerReorderDraft?
     @State private var draft: TrainerReorderDraft?
+    @State private var restored: TrainerReorderDraft?
     @State private var showsReview = false
     @State private var target: Day?
 
@@ -19,12 +21,13 @@ struct TrainerReorderView: View {
     }
 
     private var content: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                    Text(T.support).font(.subheadline).foregroundStyle(BrandColors.dim)
+                    Text(suggestion == nil ? T.support : T.suggestionSupport).font(.subheadline).foregroundStyle(BrandColors.dim)
                         .fixedSize(horizontal: false, vertical: true)
                     if let draft {
+                        if draft == initial, let restored { restoreRow(restored) }
                         week(draft)
                         status(draft)
                         outside(draft)
@@ -48,15 +51,15 @@ struct TrainerReorderView: View {
                         .background(BrandBackground())
                 }
             }
+            .dsModalCancel(suggestion == nil ? T.cancel : T.back)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T.cancel) { dismiss() } }
                 if draft != initial {
                     ToolbarItem(placement: .primaryAction) { Button(T.undo) { draft = initial } }
                 }
             }
             .navigationDestination(isPresented: $showsReview) {
                 if let draft, let initial {
-                    TrainerReorderReviewView(draft: draft, initial: initial) { dismiss() }
+                    TrainerReorderReviewView(draft: draft, initial: initial) { closeModal() }
                 }
             }
         }
@@ -64,6 +67,18 @@ struct TrainerReorderView: View {
             guard initial == nil else { return }
             initial = model.reorderDraft()
             draft = initial
+            restored = initial.flatMap(model.restoredReorder)
+            if let suggestion { draft?.place(.planned(suggestion.workout.day), on: suggestion.target) }
+        }
+    }
+
+    private func restoreRow(_ restored: TrainerReorderDraft) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s3) {
+            Text(T.alteredWeek).font(.footnote).foregroundStyle(BrandColors.dim)
+            Spacer(minLength: DSSpacing.s2)
+            Button { draft = restored } label: { Label(T.restore, systemImage: C.restoreSymbol) }
+                .buttonStyle(.ds(.text))
+                .fixedSize()
         }
     }
 
@@ -83,7 +98,7 @@ struct TrainerReorderView: View {
         let editable = draft.days.contains(day)
         let highlighted = target == day
         let source = draft.slots[day]
-        let changed = editable && initial?.slots[day] != source
+        let changed = editable && initial.map { TrainerReorderChange.changed(day, from: $0, to: draft) } == true
         HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s3) {
             Text(T.shortDay(day))
                 .font(.subheadline.weight(day == draft.today ? .bold : .regular))
@@ -127,9 +142,9 @@ struct TrainerReorderView: View {
     }
 
     @ViewBuilder
-    private func slot(_ day: Day, draft: TrainerReorderDraft, source: Day?, changed: Bool, flagged: Bool) -> some View {
+    private func slot(_ day: Day, draft: TrainerReorderDraft, source: TrainerReorderSource?, changed: Bool, flagged: Bool) -> some View {
         if let workout = draft.workout(on: day), let source {
-            let tags = [source != workout.day ? T.origin(source) : nil, changed ? C.changedTag : nil].compactMap { $0 }
+            let tags = [source.day != day ? T.origin(source.day) : nil, changed ? C.changedTag : nil].compactMap { $0 }
             (Text(flagged ? T.flagMark : "").foregroundStyle(BrandColors.attentionText)
                 + Text(workout.title).foregroundStyle(BrandColors.text)
                 + Text(tags.isEmpty ? "" : C.tagSeparator + tags.joined(separator: C.tagSeparator)).font(.caption).foregroundStyle(BrandColors.dim))
@@ -145,16 +160,14 @@ struct TrainerReorderView: View {
     }
 
     private func fixed(_ day: Day, draft: TrainerReorderDraft) -> some View {
-        let workout = model.plan?.workouts.first { $0.day == day }
-        let done = model.doneDays.contains(day)
-        return (Text(workout.map { draft.missed.contains(day) && draft.slot(of: day) != nil ? T.rest : $0.title } ?? T.rest)
-            + Text(done ? C.tagSeparator + C.doneMark + " " + T.done : "").font(.caption))
+        let row = TrainerReorderChange.fixed(day, draft: draft, planned: model.plan?.workouts.first { $0.day == day }, done: model.doneDays.contains(day))
+        return (Text(row.title) + Text(row.tag.map { C.tagSeparator + $0 } ?? "").font(.caption))
             .font(.subheadline)
             .foregroundStyle(BrandColors.dim)
     }
 
     @ViewBuilder
-    private func workoutMenu(_ source: Day, draft: TrainerReorderDraft) -> some View {
+    private func workoutMenu(_ source: TrainerReorderSource, draft: TrainerReorderDraft) -> some View {
         Menu(T.moveTo) {
             ForEach(draft.days.filter { $0 != draft.slot(of: source) }, id: \.self) { day in
                 Button(T.moveOption(day)) { self.draft?.place(source, on: day) }
@@ -212,23 +225,22 @@ struct TrainerReorderView: View {
     }
 
     private func outside(_ draft: TrainerReorderDraft) -> some View {
-        let workouts = draft.trayWorkouts()
         let strength = draft.strengthOutside
         return VStack(alignment: .leading, spacing: DSSpacing.s2) {
             DSSectionTitle(T.outside)
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                if workouts.isEmpty && strength.isEmpty {
+                if draft.tray.isEmpty && strength.isEmpty {
                     Text(T.emptyOutside).font(.footnote).foregroundStyle(BrandColors.dim)
                 }
-                ForEach(workouts) { workout in
-                    trayTile(workout, draft: draft)
+                ForEach(draft.tray, id: \.self) { source in
+                    if let workout = draft.workouts[source] { trayTile(workout, source: source, draft: draft) }
                 }
                 if !strength.isEmpty {
                     DSFlowLayout(spacing: DSSpacing.s2) {
                         ForEach(strength) { strengthChip($0, draft: draft) }
                     }
                 }
-                Text(workouts.contains { draft.missed.contains($0.day) } ? T.missedNote : T.outsideNote)
+                Text(draft.tray.contains(where: draft.missed.contains) ? T.missedNote : T.outsideNote)
                     .font(.caption).foregroundStyle(BrandColors.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -247,8 +259,8 @@ struct TrainerReorderView: View {
         }
     }
 
-    private func trayTile(_ workout: TrainerWorkout, draft: TrainerReorderDraft) -> some View {
-        let detail = draft.missed.contains(workout.day) ? T.missed(workout.day) : T.origin(workout.day)
+    private func trayTile(_ workout: TrainerWorkout, source: TrainerReorderSource, draft: TrainerReorderDraft) -> some View {
+        let detail = draft.missed.contains(source) ? T.missed(workout.day) : T.origin(workout.day)
         return HStack(spacing: DSSpacing.s3) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(workout.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
@@ -259,8 +271,8 @@ struct TrainerReorderView: View {
         }
         .frame(minHeight: C.rowMinHeight)
         .contentShape(Rectangle())
-        .draggable(TrainerReorderItem.workout(workout.day).payload)
-        .contextMenu { workoutMenu(workout.day, draft: draft) }
+        .draggable(TrainerReorderItem.workout(source).payload)
+        .contextMenu { workoutMenu(source, draft: draft) }
     }
 
     private func drop(_ items: [String], on day: Day) -> Bool {

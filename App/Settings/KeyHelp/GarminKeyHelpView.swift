@@ -6,7 +6,7 @@ struct GarminKeyHelpView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 GarminKeyHelpContent()
                     .padding(BrandConstants.screenPadding)

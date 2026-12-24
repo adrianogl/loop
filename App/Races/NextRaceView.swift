@@ -47,10 +47,10 @@ struct NextRaceView: View {
                 Button(RacesConstants.editRace) { showsEditor = true }
             }
         }
-        .sheet(isPresented: $showsEditor, onDismiss: { Task { await reload() } }) {
+        .dsModal(isPresented: $showsEditor, onDismiss: { Task { await reload() } }) {
             RaceEditorSheet(raceId: raceId)
         }
-        .sheet(isPresented: $showsChat) {
+        .dsModal(isPresented: $showsChat) {
             if let model, let info = model.info {
                 WorkoutChatSheet(activityId: RaceChatContextBuilder.key(raceId), context: chatContext(model, info: info), store: .races)
                     .presentationSizing(.page)

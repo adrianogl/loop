@@ -19,7 +19,7 @@ struct StrengthPlanFormView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 StrengthPlanFormContent(
                     draft: $draft, confirmingEnd: $confirmingEnd, today: today,
@@ -35,13 +35,12 @@ struct StrengthPlanFormView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
+            .dsRevealsInlineConfirm(confirmingEnd)
             .background(BrandBackground())
             .navigationTitle(draft.isNew ? StrengthPlanText.newTitle : StrengthPlanText.editTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(StrengthPlanText.cancel) { dismiss() } }
-            }
-            .sheet(item: $editing) { session in
+            .dsModalCancel(StrengthPlanText.cancel)
+            .dsModal(item: $editing) { session in
                 TrainerStrengthEditView(draft: session, blockedDays: blockedDays(for: session.session)) { apply($0) }
             }
         }
@@ -117,12 +116,15 @@ struct StrengthPlanFormContent: View {
                 .disabled(StrengthPlanDraftLogic.plan(draft) == nil)
                 .padding(.top, DSSpacing.s1)
             if !draft.isNew {
-                Button(T.endPlan, role: .destructive) { confirmingEnd = true }
-                    .buttonStyle(.ds(.destructive))
-                    .frame(maxWidth: .infinity)
+                if confirmingEnd {
+                    DSInlineConfirm(content: T.endConfirmation, onKeep: { confirmingEnd = false }, onConfirm: onEnd)
+                } else {
+                    Button(T.endPlan, role: .destructive) { confirmingEnd = true }
+                        .buttonStyle(.ds(.destructive))
+                        .frame(maxWidth: .infinity)
+                }
             }
         }
-        .dsConfirmation(isPresented: $confirmingEnd, content: T.endConfirmation, onConfirm: onEnd)
     }
 
     private var objectiveGroup: some View {

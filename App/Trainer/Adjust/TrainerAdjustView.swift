@@ -32,44 +32,49 @@ struct TrainerAdjustView: View {
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                    header
-                    if showsProposal, let proposal {
-                        let headline = T.headline(proposal.summary)
-                        DSAnswerHeadline(primary: headline.primary, secondary: headline.secondary)
-                        TrainerAdjustProposalCard(proposal: proposal, showsWatchNote: showsWatchNote, keptDays: $keptDays)
-                        if case .request = proposal.action { period }
-                    } else {
-                        if proposal == nil, !applying, let week = model.reclosableWeek() { recloseNotice(week) }
-                        dayStrip
-                        TrainerAdjustActionGroups(selected: chip, workout: moveOrigin.flatMap(model.movableWorkout(on:)), onSelect: select) {
-                            expanded
+        DSModalStack {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                        header
+                        if showsProposal, let proposal {
+                            let headline = T.headline(proposal.summary)
+                            DSAnswerHeadline(primary: headline.primary, secondary: headline.secondary)
+                            TrainerAdjustProposalCard(proposal: proposal, showsWatchNote: showsWatchNote, keptDays: $keptDays)
+                            if case .request = proposal.action { period }
+                        } else {
+                            if proposal == nil, !applying, let week = model.reclosableWeek() { recloseNotice(week) }
+                            dayStrip
+                            TrainerAdjustActionGroups(selected: chip, workout: moveOrigin.flatMap(model.movableWorkout(on:)), onSelect: select) {
+                                expanded
+                            }
+                            if chip == nil { status }
+                            field
                         }
-                        if chip == nil { status }
-                        field
                     }
+                    .id(C.resultAnchor)
+                    .padding(.horizontal, BrandConstants.screenPadding)
+                    .padding(.top, DSSpacing.s5)
+                    .padding(.bottom, DSSpacing.s6)
                 }
-                .id(C.resultAnchor)
-                .padding(.horizontal, BrandConstants.screenPadding)
-                .padding(.top, DSSpacing.s5)
-                .padding(.bottom, DSSpacing.s6)
+                .background(BrandBackground())
+                .safeAreaInset(edge: .bottom) {
+                    if let proposal { actions(proposal) }
+                }
+                .onChange(of: proposal) { _, value in
+                    keptDays = []
+                    if value == nil { showsProposal = false }
+                }
+                .onChange(of: showsProposal) { _, _ in
+                    proxy.scrollTo(C.resultAnchor, anchor: .top)
+                }
             }
-            .background(BrandBackground())
-            .safeAreaInset(edge: .bottom) {
-                if let proposal { actions(proposal) }
-            }
-            .onChange(of: proposal) { _, value in
-                keptDays = []
-                if value == nil { showsProposal = false }
-            }
-            .onChange(of: showsProposal) { _, _ in
-                proxy.scrollTo(C.resultAnchor, anchor: .top)
-            }
+            .navigationTitle(T.title)
+            .toolbarVisibility(.hidden, for: .navigationBar)
+            .dsModal(item: $sheet, onDismiss: closeIfChanged) { content(for: $0) }
         }
         .presentationDragIndicator(.visible)
-        .presentationSizing(.page.fitted(horizontal: false, vertical: true))
+        .presentationSizing(.page)
         .task { start() }
         .onChange(of: from) { _, _ in refreshRequest() }
         .onChange(of: hasUntil) { _, _ in refreshRequest() }
@@ -79,7 +84,6 @@ struct TrainerAdjustView: View {
             refreshPostpone()
             refreshMove()
         }
-        .sheet(item: $sheet, onDismiss: closeIfChanged) { content(for: $0) }
     }
 
     private var header: some View {

@@ -17,7 +17,7 @@ struct ClaudeRequestSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s3) {
                     if copied {
@@ -63,9 +63,7 @@ struct ClaudeRequestSheet: View {
             .background(BrandBackground())
             .navigationTitle(ClaudeText.requestTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(ClaudeText.close) { dismiss() } }
-            }
+            .dsModalCancel(ClaudeText.close)
         }
     }
 }

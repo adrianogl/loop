@@ -70,7 +70,7 @@ struct WorkoutDetailView: View {
                 ActivityDeleteFailureBar(tone: stravaFeedback.isSuccess ? .good : .attention, text: stravaFeedback.message) { self.stravaFeedback = nil }
             }
         }
-        .sheet(isPresented: $savesCourse) {
+        .dsModal(isPresented: $savesCourse) {
             if let model, let summary = model.summary, let saveOptions {
                 CourseSaveView(
                     options: saveOptions,
@@ -81,13 +81,13 @@ struct WorkoutDetailView: View {
         .task(id: SavedCourseMatchKey(activityId: activityId, trackPoints: model?.track.count ?? 0, library: app.trainer.courseLibrary)) {
             await refreshSavedCourse()
         }
-        .sheet(isPresented: $showsChat) {
+        .dsModal(isPresented: $showsChat) {
             if let context = model?.chatContext {
                 WorkoutChatSheet(activityId: activityId, context: context, autoQuestion: Self.debugChatQuestion())
                     .presentationSizing(.page)
             }
         }
-        .sheet(isPresented: $showsShare) {
+        .dsModal(isPresented: $showsShare) {
             if let source = model?.shareSource {
                 ShareStudioView(source: source)
                     .presentationSizing(.page)

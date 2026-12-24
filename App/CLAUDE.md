@@ -7,6 +7,7 @@ Telas, modelos de tela e integrações do app de iPhone e iPad. `Widgets/` e `Sh
 - Uma pasta por área (`Today/`, `Trainer/`, `Workouts/`, `Strength/`, `Races/`, `Settings/`...). O nome da área no código está em inglês; o texto da tela é pt-BR.
 - Constantes ficam em `<Nome>Constants.swift` e tipos e structs de props em `<Nome>Types.swift`, ao lado do arquivo que usa. Não declarar constante nem tipo dentro da view.
 - Componentes visuais vêm de `DesignSystem/` (`DSButton`, `DSChip`, `DSStatusLine`, `DSRow`, `DSStat`, `DSScreenHeader`...), com espaçamento e raio de `DSSpacing` e `DSRadius` (`DSMetrics.swift`). Antes de criar um componente, procure um equivalente lá.
+- Nenhum modal abre outro. Use `dsModal` e `dsConfirmation`, nunca `.sheet` ou `.alert` direto; regra em `docs/design/confirmacoes.md`.
 - Cores e marca em `Brand/` (`BrandColors`, `BrandConstants`). Os logos oficiais de Garmin, MFIT, Strava e Claude não estão no repo: o passo "Brand logos" do `project.yml` copia de `~/.config/loop/brand-logos/`, e sem a pasta `BrandLogo.image(for:)` devolve nil e a tela usa o ícone SF. Serviço novo entra em `BrandLogoConstants.files`.
 - Texto gerado usa Foundation Models no aparelho. Toda tela precisa funcionar sem o modelo, com o template dos mesmos números.
 - Prescrição na tela é sempre por distância (km ou metros). A única exceção é o descanso parado entre blocos, em tempo. Detalhes em `docs/regras/prescricao.md`.

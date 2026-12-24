@@ -25,7 +25,7 @@ struct RootView: View {
         .environment(\.planZones, model.trainer.planZones)
         .environment(\.calendar, model.week.start.calendar)
         .onAppear { applyRestoration() }
-        .fullScreenCover(isPresented: Binding(get: { model.watchKind == nil }, set: { _ in })) {
+        .dsModal(isPresented: Binding(get: { model.watchKind == nil }, set: { _ in }), style: .cover) {
             WatchChoiceView { model.chooseWatch($0) }
         }
         .onChange(of: sizeClass) { _, _ in

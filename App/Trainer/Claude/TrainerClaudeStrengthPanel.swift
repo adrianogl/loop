@@ -34,8 +34,8 @@ struct TrainerClaudeStrengthPanel: View {
                 ToolbarItem(placement: .topBarTrailing) { menu }
             }
         }
-        .sheet(isPresented: $showsRequest) { ClaudeRequestSheet(race: model.claudeRaceTarget) }
-        .sheet(item: $claudeImport) { state in
+        .dsModal(isPresented: $showsRequest) { ClaudeRequestSheet(race: model.claudeRaceTarget) }
+        .dsModal(item: $claudeImport) { state in
             ClaudeImportSheet(summary: state.summary, results: state.results, failure: state.failure, planNotice: model.planNotice(for: state)) {
                 model.applyClaudeImport(state)
                 unscheduleReplacedMFIT(state.results)

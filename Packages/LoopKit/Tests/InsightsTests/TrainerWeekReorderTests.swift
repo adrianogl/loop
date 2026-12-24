@@ -50,18 +50,18 @@ import LoopCore
         let draft = draft()
 
         #expect(draft.days == [day(2), day(3), day(4), day(5), day(6)])
-        #expect(draft.tray == [day(1)])
+        #expect(draft.tray == [.planned(day(1))])
         #expect(draft.slots[day(6)] == nil)
         #expect(draft.workout(on: day(5))?.kind == .long)
     }
 
     @Test func userWeekPlacesMissedThresholdTodayAndLongOnSunday() {
         var draft = draft()
-        draft.place(day(5), on: day(6))
-        draft.place(day(4), on: day(5))
-        draft.place(day(3), on: day(4))
-        draft.place(day(2), on: day(3))
-        draft.place(day(1), on: day(2))
+        draft.place(.planned(day(5)), on: day(6))
+        draft.place(.planned(day(4)), on: day(5))
+        draft.place(.planned(day(3)), on: day(4))
+        draft.place(.planned(day(2)), on: day(3))
+        draft.place(.planned(day(1)), on: day(2))
 
         let result = TrainerEngine.reorderWeek(plan(), draft: draft, now: now)
 
@@ -75,7 +75,7 @@ import LoopCore
     @Test func earlierLongPostponeSurvivesAReorder() {
         let postponed = TrainerEngine.postponeLong(plan(), TrainerLongPostpone(from: day(5), to: day(6)), now: now)
         var draft = TrainerEngine.reorderDraft(postponed, strength: nil, today: day(2), doneDays: [day(0)], strengthDoneDays: [])!
-        draft.place(day(3), on: day(2))
+        draft.place(.planned(day(3)), on: day(2))
 
         let result = TrainerEngine.reorderWeek(postponed, draft: draft, now: now)
 
@@ -106,7 +106,7 @@ import LoopCore
 
     @Test func placingOnAnOccupiedDaySwaps() {
         var draft = draft()
-        draft.place(day(3), on: day(2))
+        draft.place(.planned(day(3)), on: day(2))
 
         #expect(draft.workout(on: day(2))?.kind == .vo2max)
         #expect(draft.workout(on: day(3))?.kind == .easy)
@@ -114,15 +114,15 @@ import LoopCore
 
     @Test func trayWorkoutOnOccupiedDaySendsTheOccupantOutside() {
         var draft = draft()
-        draft.place(day(1), on: day(2))
+        draft.place(.planned(day(1)), on: day(2))
 
         #expect(draft.workout(on: day(2))?.kind == .threshold)
-        #expect(draft.tray == [day(2)])
+        #expect(draft.tray == [.planned(day(2))])
     }
 
     @Test func removedFutureWorkoutLeavesARestDay() {
         var draft = draft()
-        draft.remove(day(4))
+        draft.remove(.planned(day(4)))
 
         let result = TrainerEngine.reorderWeek(plan(), draft: draft, now: now)
 
@@ -132,7 +132,7 @@ import LoopCore
 
     @Test func missedWorkoutLeftOutsideKeepsItsDay() {
         var draft = draft()
-        draft.place(day(3), on: day(2))
+        draft.place(.planned(day(3)), on: day(2))
 
         let result = TrainerEngine.reorderWeek(plan(), draft: draft, now: now)
 
@@ -145,22 +145,22 @@ import LoopCore
 
     @Test func qualityOnTheEveOfTheLongWarnsAndOffersSunday() {
         var draft = draft()
-        draft.place(day(3), on: day(4))
+        draft.place(.planned(day(3)), on: day(4))
 
         let warnings = TrainerEngine.reorderWarnings(plan(), draft: draft)
 
         #expect(warnings.map(\.kind) == [.eveOfLong])
-        #expect(warnings.first?.fix == TrainerReorderFix(source: day(5), target: day(6), label: "Longão no domingo"))
+        #expect(warnings.first?.fix == TrainerReorderFix(source: .planned(day(5)), target: day(6), label: "Longão no domingo"))
     }
 
     @Test func backToBackAndAfterLongWarn() {
         var draft = draft()
-        draft.place(day(1), on: day(2))
+        draft.place(.planned(day(1)), on: day(2))
         #expect(TrainerEngine.reorderWarnings(plan(), draft: draft).map(\.kind) == [.backToBack])
 
         var afterLong = self.draft()
-        afterLong.place(day(5), on: day(4))
-        afterLong.place(day(3), on: day(5))
+        afterLong.place(.planned(day(5)), on: day(4))
+        afterLong.place(.planned(day(3)), on: day(5))
         #expect(TrainerEngine.reorderWarnings(plan(), draft: afterLong).map(\.kind) == [.afterLong])
     }
 

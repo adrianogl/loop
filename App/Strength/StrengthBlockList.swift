@@ -27,7 +27,7 @@ struct StrengthBlockRows: View {
             }
         }
         .id(revision)
-        .sheet(item: $detail, onDismiss: { revision += 1 }) { input in ExerciseDetailSheet(input: input) }
+        .dsModal(item: $detail, onDismiss: { revision += 1 }) { input in ExerciseDetailSheet(input: input) }
     }
 
     private func row(_ number: Int, _ block: StrengthBlock, divider: Bool) -> some View {

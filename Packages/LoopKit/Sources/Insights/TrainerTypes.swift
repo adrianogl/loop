@@ -614,8 +614,9 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
     public var fatigueWeeks: [Day: Double]
     public var skippedLongs: [Day: Day]
     public var cappedLongs: [Day: Double]
+    public var weekOriginals: [Day: [TrainerWorkout]]
 
-    public init(target: TrainerTarget, structure: [Int: TrainerDayKind], paces: TrainerPaces, weeks: [TrainerWeek], workouts: [TrainerWorkout], versions: [TrainerVersion], processedActivityIds: [Int64] = [], strength: [TrainerStrengthSession] = [], startMeters: Double? = nil, peakMeters: Double? = nil, lightWeeks: [Day] = [], earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], longMode: TrainerLongMode = .continuous, longStage: Int = 1, longStageStreak: Int = 0, longStageMisses: Int = 0, paceOverrides: [TrainerPaceKind: Double] = [:], dayPreference: TrainerDayPreference? = nil, endedOn: Day? = nil, outAndBack: Bool = false, rulesVersion: Int? = nil, postponedLongs: [Day] = [], movedWorkouts: [TrainerWorkoutMove] = [], courseOverrides: [Day: CourseChoice] = [:], heldLongs: [Day: Double] = [:], fatigueWeeks: [Day: Double] = [:], skippedLongs: [Day: Day] = [:], cappedLongs: [Day: Double] = [:]) {
+    public init(target: TrainerTarget, structure: [Int: TrainerDayKind], paces: TrainerPaces, weeks: [TrainerWeek], workouts: [TrainerWorkout], versions: [TrainerVersion], processedActivityIds: [Int64] = [], strength: [TrainerStrengthSession] = [], startMeters: Double? = nil, peakMeters: Double? = nil, lightWeeks: [Day] = [], earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], longMode: TrainerLongMode = .continuous, longStage: Int = 1, longStageStreak: Int = 0, longStageMisses: Int = 0, paceOverrides: [TrainerPaceKind: Double] = [:], dayPreference: TrainerDayPreference? = nil, endedOn: Day? = nil, outAndBack: Bool = false, rulesVersion: Int? = nil, postponedLongs: [Day] = [], movedWorkouts: [TrainerWorkoutMove] = [], courseOverrides: [Day: CourseChoice] = [:], heldLongs: [Day: Double] = [:], fatigueWeeks: [Day: Double] = [:], skippedLongs: [Day: Day] = [:], cappedLongs: [Day: Double] = [:], weekOriginals: [Day: [TrainerWorkout]] = [:]) {
         self.target = target
         self.structure = structure
         self.paces = paces
@@ -645,12 +646,13 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
         self.fatigueWeeks = fatigueWeeks
         self.skippedLongs = skippedLongs
         self.cappedLongs = cappedLongs
+        self.weekOriginals = weekOriginals
     }
 
     private enum CodingKeys: String, CodingKey {
         case target, structure, paces, weeks, workouts, versions, processedActivityIds, strength, startMeters, peakMeters, weeklyMeters, lightWeeks
         case earlyLightWeeks, calmWeeks, longMode, longStage, longStageStreak, longStageMisses, paceOverrides, dayPreference, endedOn, outAndBack, rulesVersion
-        case postponedLongs, movedWorkouts, courseOverrides, heldLongs, fatigueWeeks, skippedLongs, cappedLongs
+        case postponedLongs, movedWorkouts, courseOverrides, heldLongs, fatigueWeeks, skippedLongs, cappedLongs, weekOriginals
     }
 
     public init(from decoder: Decoder) throws {
@@ -665,6 +667,7 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
         let fatigue = (try? container.decodeIfPresent([String: Double].self, forKey: .fatigueWeeks)) ?? [:]
         let skipped = (try? container.decodeIfPresent([String: String].self, forKey: .skippedLongs)) ?? [:]
         let capped = (try? container.decodeIfPresent([String: Double].self, forKey: .cappedLongs)) ?? [:]
+        let originals = (try? container.decodeIfPresent([String: [TrainerWorkout]].self, forKey: .weekOriginals)) ?? [:]
         self.init(
             target: try container.decode(TrainerTarget.self, forKey: .target),
             structure: try container.decode([Int: TrainerDayKind].self, forKey: .structure),
@@ -695,7 +698,8 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
             skippedLongs: Dictionary(
                 skipped.compactMap { key, week in Day(iso: key).flatMap { day in Day(iso: week).map { (day, $0) } } }, uniquingKeysWith: { first, _ in first }
             ),
-            cappedLongs: Dictionary(capped.compactMap { key, meters in Day(iso: key).map { ($0, meters) } }, uniquingKeysWith: { first, _ in first })
+            cappedLongs: Dictionary(capped.compactMap { key, meters in Day(iso: key).map { ($0, meters) } }, uniquingKeysWith: { first, _ in first }),
+            weekOriginals: Dictionary(originals.compactMap { key, week in Day(iso: key).map { ($0, week) } }, uniquingKeysWith: { first, _ in first })
         )
     }
 
@@ -727,6 +731,9 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
         }
         if !cappedLongs.isEmpty {
             try container.encode(Dictionary(uniqueKeysWithValues: cappedLongs.map { ($0.key.iso, $0.value) }), forKey: .cappedLongs)
+        }
+        if !weekOriginals.isEmpty {
+            try container.encode(Dictionary(uniqueKeysWithValues: weekOriginals.map { ($0.key.iso, $0.value) }), forKey: .weekOriginals)
         }
         try container.encode(longMode, forKey: .longMode)
         try container.encode(longStage, forKey: .longStage)

@@ -2,7 +2,7 @@ import Storage
 
 enum GoalsConstants {
     static let keepGoal = "Manter a meta"
-    static let deleteConfirmation = DSConfirmContent(title: deleteQuestion, confirmTitle: delete, keepTitle: keepGoal, style: .destructive)
+    static let deleteConfirmation = DSConfirmContent(title: deleteQuestion, irreversible: true, confirmTitle: delete, keepTitle: keepGoal, style: .destructive)
 
     static let sectionTitle = "Metas"
     static let withoutRaceTitle = "Metas sem prova"

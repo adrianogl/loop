@@ -24,7 +24,7 @@ struct NoticeBellButton: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(NoticeInboxText.bellLabel(unread: unread))
-            .sheet(isPresented: $showsList) {
+            .dsModal(isPresented: $showsList) {
                 NoticeInboxView(inbox: inbox, live: liveItems)
             }
         }

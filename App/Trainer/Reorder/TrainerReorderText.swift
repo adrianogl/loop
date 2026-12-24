@@ -5,6 +5,10 @@ import LoopCore
 enum TrainerReorderText {
     static let title = "Reorganizar semana"
     static let support = "Arraste para trocar de dia. O treino continua igual."
+    static let suggestionSupport = "Sugestão do treinador. Arraste se quiser mudar."
+    static let alteredWeek = "Semana alterada por você"
+    static let restore = "Voltar à original"
+    static let notDone = "não feito"
     static let cancel = "Cancelar"
     static let undo = "Desfazer"
     static let flagMark = "! "
@@ -85,7 +89,7 @@ enum TrainerReorderText {
         "\(dayName(day)), \(TrainerText.dayMonth(day))"
     }
 
-    private static func weekdayPreposition(_ day: Day) -> String {
+    static func weekdayPreposition(_ day: Day) -> String {
         day.isoWeekday >= TrainerAdjustConstants.weekendIndex + 1 ? "no" : "na"
     }
 }

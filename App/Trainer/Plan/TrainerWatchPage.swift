@@ -40,7 +40,7 @@ struct TrainerWatchPage: View {
                 Text(WatchFaceLayoutText.note).font(.footnote).foregroundStyle(BrandColors.dim)
             }
         }
-        .sheet(item: $sheet, onDismiss: { revision += 1 }) { TrainerPlanSheetContent(sheet: $0) }
+        .dsModal(item: $sheet, onDismiss: { revision += 1 }) { TrainerPlanSheetContent(sheet: $0) }
         .task { if !app.trainer.isLoaded { await app.trainer.load() } }
     }
 }

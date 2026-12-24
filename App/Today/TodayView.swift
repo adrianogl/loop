@@ -14,6 +14,7 @@ struct TodayView: View {
     @State private var model: TodayModel?
     @State private var strength = StrengthModel()
     @State private var clock = Date.now
+    @State private var missedFit: TrainerMissedFit?
     @Namespace private var zoom
 
     var body: some View {
@@ -58,6 +59,7 @@ struct TodayView: View {
             .background(BrandBackground())
             .toolbarVisibility(sizeClass == .regular ? .hidden : .automatic, for: .navigationBar)
             .todayTitleBar(landsIntro: true)
+            .dsModal(item: $missedFit) { TrainerReorderView(suggestion: $0) }
             .navigationDestination(for: TodayRoute.self) { route in
                 switch route {
                 case .readiness:
@@ -238,6 +240,7 @@ struct TodayView: View {
             SkeletonCards(heights: [SkeletonConstants.todayWorkoutHeight])
         } else {
             let pick = workoutPick(model)
+            TrainerMissedSection { missedFit = $0 }
             if let pick {
                 TodayWorkoutCard(model: model, trainer: app.trainer, pick: pick, legDay: legDay(model), zoom: zoom)
             }

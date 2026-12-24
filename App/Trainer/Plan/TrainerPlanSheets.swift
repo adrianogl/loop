@@ -114,7 +114,7 @@ struct TrainerPlanZonesSheet: View {
             .task(id: model.zoneTrendKey) { trend = await model.zoneTrend() }
             Button(TrainerPlanScreenText.editPaces) { showsEdit = true }
                 .buttonStyle(.ds(.text))
+                .dsModal(isPresented: $showsEdit) { TrainerNewPlanView(isEditing: true) }
         }
-        .sheet(isPresented: $showsEdit) { TrainerNewPlanView(isEditing: true) }
     }
 }

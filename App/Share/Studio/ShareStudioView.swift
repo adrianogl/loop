@@ -65,7 +65,7 @@ struct ShareStudioView: View {
     private var acceptsPhoto: Bool { ![.sticker, .strip, .blocks].contains(current) }
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s4) {
                     formatPicker

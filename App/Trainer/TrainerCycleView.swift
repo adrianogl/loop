@@ -34,7 +34,7 @@ struct TrainerCycleView: View {
         .background(BrandBackground())
         .navigationTitle(TrainerCycleText.analysisTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $editor, onDismiss: leaveWhenGone) { editor in
+        .dsModal(item: $editor, onDismiss: leaveWhenGone) { editor in
             TrainerNewPlanView(isEditing: editor.isEditing, suggestedVolumes: editor.volumes, suggestedDays: editor.days)
         }
         .onAppear { model.markCycleSeen() }

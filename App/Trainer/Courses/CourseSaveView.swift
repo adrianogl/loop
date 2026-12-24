@@ -22,7 +22,7 @@ struct CourseSaveView: View {
     private var points: [GarminCoursePoint] { CourseSave.points(options, span: draft.span) }
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: CourseConstants.cardSpacing) {
                     if let failed { failure(failed) } else { form }
@@ -34,9 +34,9 @@ struct CourseSaveView: View {
             .background(BrandBackground())
             .navigationTitle(CourseSaveText.title)
             .navigationBarTitleDisplayMode(.inline)
+            .dsModalCancel(CourseText.cancel)
             .toolbar {
                 if failed == nil {
-                    ToolbarItem(placement: .cancellationAction) { Button(CourseText.cancel) { dismiss() } }
                 }
             }
         }

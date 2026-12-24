@@ -54,6 +54,6 @@ struct TrainerGoalView: View {
         .background(BrandBackground())
         .navigationTitle(TrainerUpNextConstants.goalTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $sheet) { TrainerPlanSheetContent(sheet: $0) }
+        .dsModal(item: $sheet) { TrainerPlanSheetContent(sheet: $0) }
     }
 }

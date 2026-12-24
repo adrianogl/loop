@@ -24,7 +24,7 @@ struct ExerciseDetailSheet: View {
             guard model == nil, let feedbackStore, let notesStore else { return }
             model = ExerciseDetailModel(input: input, feedback: feedbackStore, notes: notesStore)
         }
-        .presentationDetents([.large])
+        .dsModalDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(BrandColors.background)
     }

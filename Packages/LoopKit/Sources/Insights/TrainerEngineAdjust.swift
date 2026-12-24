@@ -416,6 +416,7 @@ extension TrainerEngine {
         trigger: TrainerTrigger, now: Date, summary: String, changes: [TrainerChange]
     ) -> TrainerPlan {
         var result = plan
+        result.weekOriginals = weekOriginals(plan, after: workouts, trigger: trigger)
         result.weeks = weeks
         result.workouts = workouts
         result.paces = paces

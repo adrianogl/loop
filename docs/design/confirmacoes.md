@@ -15,6 +15,12 @@ Vale para o app. A pergunta que escolhe o padrão é se a ação volta atrás.
 - Só a confirmação que é a ação principal da tela usa botão verde (`style: .primary`), como enviar a estratégia ao Garmin.
 - A faixa de desfazer fica 6 segundos com o tempo num traço fino. O que vai ao servidor roda no `commit`, quando a faixa fecha ou a tela some; desfazer antes disso não chama o servidor.
 
+## Um modal por vez
+
+Nenhum modal abre outro. Toda folha usa `dsModal` (ou `dsConfirmation`), que abre a janela quando não há outra e, dentro de uma, navega para a etapa seguinte com botão de voltar. O conteúdo usa `DSModalStack` no lugar de `NavigationStack`, `dsModalCancel` no botão de cancelar e `dsModalDetents` na altura; dentro de uma etapa os três se ajustam sozinhos. Quem termina o fluxo chama `dsCloseModal`, que fecha a janela inteira.
+
+Pergunta feita dentro de um modal (apagar prova, apagar meta, encerrar plano de força) aparece no lugar do botão tocado, com `DSInlineConfirm`. A exceção são as janelas do iOS: compartilhar, escolher arquivo e escolher foto. `DSModalRuleTests` falha se uma tela usar `.sheet`, `.fullScreenCover`, `.popover`, `.alert` ou `.confirmationDialog` direto.
+
 ## Resultado
 
 O resultado aparece onde a ação foi feita, como linha com marca (`DSStatusLine`): ✓ deu certo em `accent`, ! em `attentionText` quando basta esperar, ✕ em `danger` quando é com a pessoa. Com `title`, a primeira linha leva a marca e o título e o texto vem embaixo em `dim`. Resultado de ação que não tem lugar na tela, como enviar ao Strava, aparece na faixa de baixo (`ActivityDeleteFailureBar`) com o mesmo tom. Nada para a tela com um alerta de OK.

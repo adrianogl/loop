@@ -1,6 +1,7 @@
 import CoreGraphics
 
 enum DSConfirmSheetConstants {
+    static let inlineAnchor = "ds-inline-confirm"
     static let back = "Voltar"
     static let irreversible = "Não dá para desfazer."
     static let titleSize: CGFloat = 19

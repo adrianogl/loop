@@ -6,7 +6,7 @@ import Storage
 
 enum RacesConstants {
     static let keepRace = "Manter a prova"
-    static let deleteConfirmation = DSConfirmContent(title: deleteConfirm, confirmTitle: delete, keepTitle: keepRace, style: .destructive)
+    static let deleteConfirmation = DSConfirmContent(title: deleteConfirm, irreversible: true, confirmTitle: delete, keepTitle: keepRace, style: .destructive)
 
     static let logger = Logger(subsystem: "loop", category: "Races")
     static let title = "Provas e metas"

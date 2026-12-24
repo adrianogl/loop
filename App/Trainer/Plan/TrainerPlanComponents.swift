@@ -66,7 +66,7 @@ struct TrainerPlanSheetFrame<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             TrainerPlanPageFrame(title: title) { content }
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) { Button(TrainerPlanScreenText.close) { dismiss() } }

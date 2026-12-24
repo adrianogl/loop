@@ -10,6 +10,6 @@ struct TrainerMoveUndoButton: View {
         TrainerUndoLane(caption: caption, action: TrainerAdjustText.undoMove) {
             adjust = TrainerAdjustEntry(day: move.to, chip: .postponeWorkout)
         }
-        .sheet(item: $adjust) { TrainerAdjustView(entry: $0) }
+        .dsModal(item: $adjust) { TrainerAdjustView(entry: $0) }
     }
 }

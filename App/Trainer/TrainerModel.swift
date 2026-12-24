@@ -17,6 +17,7 @@ import LoopCore
     private(set) var history = TrainerHistory(runs: []) { didSet { weekRevision &+= 1 } }
     private(set) var cycleHistory = TrainerHistory(runs: []) { didSet { reviewCache = nil } }
     private(set) var seenVersion: Int
+    private(set) var keptMissedDays: Set<Day>
     private(set) var isLoaded = false
     private(set) var isWorking = false
     var isSendingToGarmin = false
@@ -94,6 +95,7 @@ import LoopCore
         self.watchPendingNotifier = watchPendingNotifier
         self.dismissedMigrationPlanId = defaults.string(forKey: StrengthPlanUIConstants.migrationDismissedKey)
         self.seenVersion = store.seenVersion
+        self.keptMissedDays = Set((defaults.stringArray(forKey: TrainerConstants.keptMissedDefaultsKey) ?? []).compactMap { Day(iso: $0) })
         self.seenCycleEnd = store.seenCycleEnd
         self.keptDaysCycleEnd = store.keptDaysCycleEnd
         self.cycleSummaries = store.cycleSummaries()
@@ -894,7 +896,15 @@ import LoopCore
         markSeen()
     }
 
+    func keepMissedDays(_ days: [Day]) {
+        guard !days.isEmpty else { return }
+        let oldest = currentDay.adding(days: -TrainerConstants.weekdayCount)
+        keptMissedDays = keptMissedDays.filter { $0 >= oldest }.union(days)
+        defaults.set(keptMissedDays.map(\.iso).sorted(), forKey: TrainerConstants.keptMissedDefaultsKey)
+    }
+
     func saveReorder(_ draft: TrainerReorderDraft) async {
+        keepMissedDays(missedWorkoutDays(in: draft))
         if let current = plan {
             let next = TrainerEngine.reorderWeek(current, draft: draft, now: .now)
             if next != current {

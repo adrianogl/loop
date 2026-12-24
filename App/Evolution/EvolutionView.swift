@@ -62,7 +62,7 @@ struct EvolutionView: View {
             }
         }
         .rootCornersClearance(!path.isEmpty || sidebarPanelShown)
-        .sheet(isPresented: $showsChat) {
+        .dsModal(isPresented: $showsChat) {
             if let model {
                 WorkoutChatSheet(activityId: WorkoutChatConstants.evolutionKey, context: chatContext(model), store: .evolution)
                     .presentationSizing(.page)

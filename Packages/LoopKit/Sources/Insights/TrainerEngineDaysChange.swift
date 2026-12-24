@@ -21,6 +21,9 @@ extension TrainerEngine {
         result.weeks = edited.weeks.map { week in
             week.start < nextWeek ? plan.weeks.first { $0.start == week.start } ?? week : week
         }
+        result.weekOriginals = edited.weekOriginals.filter { $0.key >= nextWeek }
+            .merging(plan.weekOriginals.filter { $0.key < nextWeek }) { _, kept in kept }
+        result.weekOriginals[currentWeek] = weekOriginal(plan, week: currentWeek, history: history, today: today)
         var version = result.versions.removeLast()
         version.changes = version.changes.filter { change in
             if let day = change.day { return day >= nextWeek }
