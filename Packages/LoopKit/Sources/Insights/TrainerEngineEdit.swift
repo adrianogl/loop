@@ -302,7 +302,7 @@ extension TrainerEngine {
         workouts[index] = next
         let weeks = weeks(of: plan, adding: next.totalMeters - old.totalMeters, on: next.day)
         return finish(
-            replace(plan, with: workouts), weeks: weeks, workouts: workouts, paces: plan.paces, processed: plan.processedActivityIds,
+            plan, weeks: weeks, workouts: workouts, paces: plan.paces, processed: plan.processedActivityIds,
             trigger: .edited(TrainerEdit(days: [next.day])), now: now, summary: T.editedWorkoutSummary(next.day),
             changes: [editChange(old: old, new: next, reason: T.editedByYou)]
         )
@@ -328,7 +328,7 @@ extension TrainerEngine {
             editChange(old: oldSecond, new: other, reason: T.editedByYou),
         ].sorted { ($0.day?.iso ?? "") < ($1.day?.iso ?? "") }
         return finish(
-            replace(plan, with: workouts), weeks: plan.weeks, workouts: workouts, paces: plan.paces,
+            plan, weeks: plan.weeks, workouts: workouts, paces: plan.paces,
             processed: plan.processedActivityIds, trigger: .edited(TrainerEdit(days: [first, second].sorted())), now: now,
             summary: T.editedSwapSummary(min(first, second), max(first, second)), changes: changes
         )
@@ -356,7 +356,7 @@ extension TrainerEngine {
         workouts[index] = next
         let weeks = weeks(of: plan, adding: next.totalMeters - old.totalMeters, on: day)
         return finish(
-            replace(plan, with: workouts), weeks: weeks, workouts: workouts, paces: plan.paces, processed: plan.processedActivityIds,
+            plan, weeks: weeks, workouts: workouts, paces: plan.paces, processed: plan.processedActivityIds,
             trigger: .edited(TrainerEdit(days: [day])), now: now, summary: T.editedRevertSummary(day),
             changes: [editChange(old: old, new: next, reason: T.editedRevertedReason)]
         )

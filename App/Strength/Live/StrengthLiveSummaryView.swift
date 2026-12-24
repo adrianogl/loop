@@ -94,13 +94,13 @@ struct StrengthLiveSummaryView: View {
                 .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
             }
         }
-        .sheet(item: $correcting) { item in
+        .dsModal(item: $correcting) { item in
             if let exercise = snapshot.session.plan.exercise(item.id) {
                 StrengthLiveCorrectSheet(exercise: exercise, sets: item.sets) { index, reps, weight in
                     correcting = nil
                     StrengthLiveModel.shared.correct(exerciseId: item.id, setIndex: index, reps: reps, weight: weight)
                 }
-                .presentationDetents([.height(C.correctSheetHeight)])
+                .dsModalDetents([.height(C.correctSheetHeight)])
             }
         }
     }

@@ -22,8 +22,8 @@ struct InvitesView: View {
     private var content: some View {
         counters
             .task { await model.load() }
-            .sheet(isPresented: $showsNew) { NewInviteSheet(model: model) }
-            .sheet(item: $model.delivery) { delivery in InviteDeliverySheet(delivery: delivery) }
+            .dsModal(isPresented: $showsNew) { NewInviteSheet(model: model) }
+            .dsModal(item: $model.delivery) { delivery in InviteDeliverySheet(delivery: delivery) }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button { showsNew = true } label: { Image(systemName: C.addSymbol) }

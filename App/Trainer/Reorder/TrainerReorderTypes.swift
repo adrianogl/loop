@@ -1,5 +1,6 @@
 import CoreTransferable
 import Foundation
+import Insights
 import LoopCore
 import UniformTypeIdentifiers
 
@@ -11,7 +12,7 @@ struct TrainerReorderStrengthRow: Identifiable, Equatable {
 }
 
 enum TrainerReorderItem: Equatable {
-    case workout(Day)
+    case workout(TrainerReorderSource)
     case strength(UUID)
 
     init?(payload: String) {
@@ -20,7 +21,10 @@ enum TrainerReorderItem: Equatable {
         switch parts[0] {
         case TrainerReorderConstants.workoutPrefix:
             guard let day = Day(iso: parts[1]) else { return nil }
-            self = .workout(day)
+            self = .workout(.planned(day))
+        case TrainerReorderConstants.originalPrefix:
+            guard let day = Day(iso: parts[1]) else { return nil }
+            self = .workout(.original(day))
         case TrainerReorderConstants.strengthPrefix:
             guard let id = UUID(uuidString: parts[1]) else { return nil }
             self = .strength(id)
@@ -31,7 +35,8 @@ enum TrainerReorderItem: Equatable {
 
     var payload: String {
         switch self {
-        case .workout(let day): TrainerReorderConstants.workoutPrefix + String(TrainerReorderConstants.payloadSeparator) + day.iso
+        case .workout(.original(let day)): TrainerReorderConstants.originalPrefix + String(TrainerReorderConstants.payloadSeparator) + day.iso
+        case .workout(.planned(let day)): TrainerReorderConstants.workoutPrefix + String(TrainerReorderConstants.payloadSeparator) + day.iso
         case .strength(let id): TrainerReorderConstants.strengthPrefix + String(TrainerReorderConstants.payloadSeparator) + id.uuidString
         }
     }

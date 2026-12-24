@@ -27,7 +27,7 @@ struct GarminSettingsPage: View {
             }
         }
         .task { model.garminZones.load(container: model.container) }
-        .sheet(isPresented: $showsKeyHelp) { GarminKeyHelpView() }
+        .dsModal(isPresented: $showsKeyHelp) { GarminKeyHelpView() }
     }
 
     @ViewBuilder
@@ -87,7 +87,7 @@ struct GarminKeyPage: View {
             keySection
             connectionSection
         }
-        .sheet(isPresented: $showsKeyHelp) { GarminKeyHelpView() }
+        .dsModal(isPresented: $showsKeyHelp) { GarminKeyHelpView() }
     }
 
     @ViewBuilder

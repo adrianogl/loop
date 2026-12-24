@@ -84,6 +84,6 @@ struct TrainerWeekPage: View {
         .background(BrandBackground())
         .navigationTitle(group?.title ?? TrainerPlanPageText.cycleWeeks)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $adjust) { TrainerAdjustView(entry: $0) }
+        .dsModal(item: $adjust) { TrainerAdjustView(entry: $0) }
     }
 }

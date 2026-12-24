@@ -55,7 +55,7 @@ struct StrengthLiveView: View {
                 }
             }
         }
-        .sheet(item: $editing) { exercise in
+        .dsModal(item: $editing) { exercise in
             let block = snapshot.session.plan.block(containing: exercise.id)
             StrengthLiveWeightSheet(
                 exercise: exercise,
@@ -66,7 +66,7 @@ struct StrengthLiveView: View {
                 editing = nil
                 model.requestWeight(exercise, weight: weight, bodyweight: bodyweight, nextOnly: nextOnly)
             }
-            .presentationDetents([.height(C.weightSheetHeight)])
+            .dsModalDetents([.height(C.weightSheetHeight)])
         }
     }
 
@@ -166,7 +166,7 @@ struct StrengthLiveNowCard: View {
             }
             skipButton
         }
-        .sheet(isPresented: $confirmsSkip) {
+        .dsModal(isPresented: $confirmsSkip) {
             StrengthLiveSkipSheet(
                 name: now.exercise.name, done: setsDone, rounds: now.rounds,
                 onSkip: {
@@ -175,7 +175,7 @@ struct StrengthLiveNowCard: View {
                 },
                 onCancel: { confirmsSkip = false }
             )
-            .presentationDetents([.height(C.sheetHeight)])
+            .dsModalDetents([.height(C.sheetHeight)])
         }
     }
 

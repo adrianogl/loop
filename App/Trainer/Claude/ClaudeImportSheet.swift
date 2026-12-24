@@ -15,7 +15,7 @@ struct ClaudeImportSheet: View {
     private var validCount: Int { results.filter(\.isValid).count }
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s3) {
                     DSAnswerHeadline(primary: ClaudeText.importHeadline(valid: validCount, total: results.count, failed: failure != nil), secondary: ClaudeText.importDetail(results, failed: failure != nil))
@@ -66,9 +66,7 @@ struct ClaudeImportSheet: View {
             .background(BrandBackground())
             .navigationTitle(ClaudeText.importTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(ClaudeText.close) { dismiss() } }
-            }
+            .dsModalCancel(ClaudeText.close)
         }
     }
 

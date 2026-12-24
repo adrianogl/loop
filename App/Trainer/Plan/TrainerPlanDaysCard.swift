@@ -14,13 +14,13 @@ struct TrainerPlanDaysSheet: View {
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             TrainerPlanPageFrame(title: T.daysTitle) {
                 if loaded, let plan = model.plan { cards(plan) }
                 Text(T.daysValidity).font(.footnote).foregroundStyle(BrandColors.dim)
             }
+            .dsModalCancel(TrainerText.cancel)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(TrainerText.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(TrainerText.save) { save() }.disabled(!changed || model.isWorking)
                 }

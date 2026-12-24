@@ -5,7 +5,7 @@ import WorkoutAnalysis
 
 struct TrainerEditWorkoutView: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dsCloseModal) private var closeModal
     let iso: String
     var initialSwap: Day?
     @State private var draft: TrainerWorkoutDraft?
@@ -16,7 +16,7 @@ struct TrainerEditWorkoutView: View {
     private var workout: TrainerWorkout? { model.row(for: iso)?.workout }
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s4) {
                     if let workout, let draft {
@@ -37,8 +37,8 @@ struct TrainerEditWorkoutView: View {
             .background(BrandBackground())
             .navigationTitle(TrainerText.editWorkoutTitle)
             .navigationBarTitleDisplayMode(.inline)
+            .dsModalCancel(TrainerText.cancel)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(TrainerText.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button(TrainerText.save) { save() }.disabled(!hasChanges) }
             }
         }
@@ -150,13 +150,13 @@ struct TrainerEditWorkoutView: View {
         let edited = TrainerEngine.applying(draft, to: workout)
         let changed = TrainerEngine.draft(of: workout) != draft
         model.saveWorkoutEdit(day: workout.day, edited: changed ? edited : nil, swapWith: swapWith)
-        dismiss()
+        closeModal()
     }
 
     private func revert(_ workout: TrainerWorkout) {
         Task {
             await model.revertWorkout(workout.day)
-            dismiss()
+            closeModal()
         }
     }
 }

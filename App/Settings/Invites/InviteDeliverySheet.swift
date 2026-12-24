@@ -10,7 +10,7 @@ struct InviteDeliverySheet: View {
     private typealias C = InvitesConstants
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             TrainerPlanPageFrame(title: C.shareTitle) {
                 if let code = delivery.installCode {
                     Text(C.installCodeLabel).font(.caption).foregroundStyle(BrandColors.dim)
@@ -40,6 +40,6 @@ struct InviteDeliverySheet: View {
             }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(C.done) { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
+        .dsModalDetents([.medium, .large])
     }
 }

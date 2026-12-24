@@ -6,24 +6,26 @@ private typealias T = TrainerEngineText
 
 extension TrainerEngine {
     public static func reorderDraft(
-        _ plan: TrainerPlan, strength: StrengthPlan?, today: Day, doneDays: Set<Day>, strengthDoneDays: Set<Day>
+        _ plan: TrainerPlan, strength: StrengthPlan?, today: Day, doneDays: Set<Day>, strengthDoneDays: Set<Day>,
+        doneElsewhere: Set<Day> = [], original: [TrainerWorkout]? = nil
     ) -> TrainerReorderDraft? {
         let week = today.isoWeekStart
-        let weekWorkouts = plan.workouts.filter { $0.day.isoWeekStart == week }
+        let weekWorkouts = plan.workouts.filter { $0.day.isoWeekStart == week }.sorted { $0.day < $1.day }
         let days = weekWorkouts
             .filter { $0.day >= today && !doneDays.contains($0.day) && $0.kind != .race }
-            .map(\.day).sorted()
+            .map(\.day)
         guard !days.isEmpty else { return nil }
-        let missed = weekWorkouts
-            .filter { $0.day < today && !doneDays.contains($0.day) && C.reorderMissedKinds.contains($0.kind) }
-            .map(\.day).sorted()
-        var workouts: [Day: TrainerWorkout] = [:]
-        var slots: [Day: Day] = [:]
+        let missed = weekWorkouts.filter { isMissed($0, today: today, doneDays: doneDays, doneElsewhere: doneElsewhere) }
+        var workouts: [TrainerReorderSource: TrainerWorkout] = [:]
+        var slots: [Day: TrainerReorderSource] = [:]
         for workout in weekWorkouts where days.contains(workout.day) && workout.kind != .off {
-            workouts[workout.day] = workout
-            slots[workout.day] = workout.day
+            workouts[.planned(workout.day)] = workout
+            slots[workout.day] = .planned(workout.day)
         }
-        for day in missed { workouts[day] = weekWorkouts.first { $0.day == day } }
+        for workout in missed { workouts[.planned(workout.day)] = workout }
+        let removed = removedWorkouts(original: original ?? [], current: weekWorkouts)
+        for workout in removed { workouts[.original(workout.day)] = workout }
+        let removedMissed = removed.filter { isMissed($0, today: today, doneDays: doneDays, doneElsewhere: doneElsewhere) }
         let entries = strength?.weekEntries(today) ?? []
         let reorderStrength = entries
             .filter { entry in
@@ -34,9 +36,34 @@ extension TrainerEngine {
             .sorted { ($0.day ?? $0.origin, $0.origin) < ($1.day ?? $1.origin, $1.origin) }
         let strengthDays = (0..<C.daysPerWeek).map { week.adding(days: $0) }.filter { $0 >= today && strength?.isActive(on: $0) == true }
         return TrainerReorderDraft(
-            week: week, today: today, days: days, workouts: workouts, slots: slots, tray: missed, missed: Set(missed),
-            strength: reorderStrength, strengthDays: strengthDays
+            week: week, today: today, days: days, workouts: workouts, slots: slots,
+            tray: missed.map { .planned($0.day) } + removed.map { .original($0.day) },
+            missed: Set(missed.map { .planned($0.day) } + removedMissed.map { .original($0.day) }),
+            strength: reorderStrength, strengthDays: strengthDays, original: original
         )
+    }
+
+    static func isMissed(_ workout: TrainerWorkout, today: Day, doneDays: Set<Day>, doneElsewhere: Set<Day>) -> Bool {
+        workout.day < today && !doneDays.contains(workout.day) && !doneElsewhere.contains(workout.day)
+            && C.reorderMissedKinds.contains(workout.kind)
+    }
+
+    static func removedWorkouts(original: [TrainerWorkout], current: [TrainerWorkout]) -> [TrainerWorkout] {
+        var left = current.filter { $0.kind != .off }
+        var open = original.filter { $0.kind != .off && $0.kind != .race }.sorted { $0.day < $1.day }
+        let matches: [(TrainerWorkout, TrainerWorkout) -> Bool] = [
+            { $0.day == $1.day && $0.kind == $1.kind },
+            { $0.kind == $1.kind && $0.title == $1.title && $0.totalMeters == $1.totalMeters },
+            { $0.kind == $1.kind },
+        ]
+        for matches in matches {
+            open = open.filter { workout in
+                guard let index = left.firstIndex(where: { matches(workout, $0) }) else { return true }
+                left.remove(at: index)
+                return false
+            }
+        }
+        return open
     }
 
     public static func reorderedWeek(_ plan: TrainerPlan, draft: TrainerReorderDraft) -> [TrainerWorkout] {
@@ -44,13 +71,17 @@ extension TrainerEngine {
         return plan.workouts.filter { $0.day.isoWeekStart == draft.week }.sorted { $0.day < $1.day }.map { workout in
             if draft.days.contains(workout.day) {
                 guard let source = draft.slots[workout.day], var moved = draft.workouts[source] else {
+                    if let rest = draft.original?.first(where: { $0.day == workout.day && $0.kind == .off }) { return rest }
                     return workout.kind == .off ? workout : reorderOff(workout.day)
                 }
                 moved.day = workout.day
-                if source != workout.day { moved.edited = true }
+                if source.day != workout.day { moved.edited = true }
                 return moved
             }
-            if draft.missed.contains(workout.day), placed.contains(workout.day) { return reorderOff(workout.day) }
+            if placed.contains(.planned(workout.day)), draft.missed.contains(.planned(workout.day)) { return reorderOff(workout.day) }
+            if let restored = draft.restoredPast[workout.day] {
+                return placed.contains(.original(workout.day)) ? reorderOff(workout.day) : restored
+            }
             return workout
         }
     }
@@ -67,14 +98,14 @@ extension TrainerEngine {
         let workouts = plan.workouts.map { workout in week.first { $0.day == workout.day } ?? workout }
         let delta = week.reduce(0) { $0 + $1.totalMeters } - before.reduce(0) { $0 + $1.totalMeters }
         var result = finish(
-            replace(plan, with: workouts), weeks: weeks(of: plan, adding: delta, on: draft.week), workouts: workouts, paces: plan.paces,
+            plan, weeks: weeks(of: plan, adding: delta, on: draft.week), workouts: workouts, paces: plan.paces,
             processed: plan.processedActivityIds, trigger: .edited(TrainerEdit(days: changes.compactMap(\.day))), now: now,
             summary: T.reorderedWeekSummary, changes: changes
         )
         result.movedWorkouts.removeAll { $0.from.isoWeekStart == draft.week }
         result.postponedLongs.removeAll { $0.isoWeekStart == draft.week }
         if let long = draft.slots.first(where: { draft.workouts[$0.value]?.kind == .long }) {
-            let origin = previousPostpone?.from ?? long.value
+            let origin: Day = if case .planned(let day) = long.value { previousPostpone?.from ?? day } else { long.value.day }
             if long.key == origin.adding(days: 1) { result.postponedLongs.append(origin) }
         }
         return result
@@ -107,7 +138,7 @@ extension TrainerEngine {
         return TrainerReorderFix(source: source, target: next, label: T.reorderLongFix(next))
     }
 
-    private static func reorderOff(_ day: Day) -> TrainerWorkout {
+    static func reorderOff(_ day: Day) -> TrainerWorkout {
         var off = offWorkout(day: day, rationale: T.reorderedOffRationale)
         off.edited = true
         return off
@@ -125,11 +156,11 @@ extension TrainerReorderDraft {
         tray.compactMap { workouts[$0] }
     }
 
-    public func slot(of source: Day) -> Day? {
+    public func slot(of source: TrainerReorderSource) -> Day? {
         slots.first { $0.value == source }?.key
     }
 
-    public mutating func place(_ source: Day, on target: Day) {
+    public mutating func place(_ source: TrainerReorderSource, on target: Day) {
         guard days.contains(target), workouts[source] != nil else { return }
         let current = slot(of: source)
         guard current != target else { return }
@@ -143,7 +174,7 @@ extension TrainerReorderDraft {
         }
     }
 
-    public mutating func remove(_ source: Day) {
+    public mutating func remove(_ source: TrainerReorderSource) {
         guard let current = slot(of: source) else { return }
         slots[current] = nil
         tray.append(source)

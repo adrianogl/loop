@@ -33,9 +33,9 @@ struct PaceStrategyCard: View {
                 }
             }
         }
-        .sheet(item: $editing) { target in
+        .dsModal(item: $editing) { target in
             PaceEditor(plan: target.plan, model: model)
-                .presentationDetents([.height(C.paceEditorHeight)])
+                .dsModalDetents([.height(C.paceEditorHeight)])
         }
     }
 

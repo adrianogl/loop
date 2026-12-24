@@ -83,16 +83,16 @@ struct RaceListView: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
-        .sheet(isPresented: $showsEditor) {
+        .dsModal(isPresented: $showsEditor) {
             RaceEditorSheet(raceId: nil)
         }
-        .sheet(item: $garminPrefill, onDismiss: { model?.refreshGarmin() }) { event in
+        .dsModal(item: $garminPrefill, onDismiss: { model?.refreshGarmin() }) { event in
             RaceEditorSheet(raceId: nil, prefill: event)
         }
-        .sheet(item: $goalRace) { race in
+        .dsModal(item: $goalRace) { race in
             RaceEditorSheet(raceId: race.id)
         }
-        .sheet(item: $goalSheet) { sheet in
+        .dsModal(item: $goalSheet) { sheet in
             GoalSheetView(sheet: sheet)
         }
         .onAppear(perform: applyRestoration)

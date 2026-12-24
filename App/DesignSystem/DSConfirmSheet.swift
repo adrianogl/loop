@@ -15,7 +15,7 @@ struct DSConfirmSheet: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .presentationDetents(height > 0 ? [.height(height)] : [.medium])
+        .dsModalDetents(height > 0 ? [.height(height)] : [.medium])
         .presentationDragIndicator(.visible)
         .presentationBackground(BrandColors.background)
     }
@@ -34,7 +34,7 @@ struct DSConfirmSheetBody: View {
             ForEach(Array(content.groups.enumerated()), id: \.element.id) { index, group in
                 DSLaneGroup(title: group.title, first: index == 0) {
                     ForEach(group.rows) { row in
-                        DSLane(title: row.label) { value(row) }
+                        DSLane(title: row.label) { DSConfirmRowValue(row: row) }
                     }
                 }
                 .padding(.top, index == 0 ? DSSpacing.s3 : 0)
@@ -65,19 +65,6 @@ struct DSConfirmSheetBody: View {
     }
 
     @ViewBuilder
-    private func value(_ row: DSConfirmRow) -> some View {
-        switch row.tone {
-        case .plain:
-            Text(row.value).font(.footnote).foregroundStyle(BrandColors.dim).multilineTextAlignment(.trailing)
-        case .attention:
-            Text(DSStateTone.attention.mark + DSStateBadgeConstants.separator + row.value)
-                .font(.footnote)
-                .foregroundStyle(BrandColors.attentionText)
-                .multilineTextAlignment(.trailing)
-        }
-    }
-
-    @ViewBuilder
     private var actions: some View {
         switch content.style {
         case .destructive:
@@ -94,6 +81,22 @@ struct DSConfirmSheetBody: View {
                     .frame(maxWidth: .infinity, minHeight: C.minTap)
                     .contentShape(Rectangle())
             }
+        }
+    }
+}
+
+struct DSConfirmRowValue: View {
+    let row: DSConfirmRow
+
+    var body: some View {
+        switch row.tone {
+        case .plain:
+            Text(row.value).font(.footnote).foregroundStyle(BrandColors.dim).multilineTextAlignment(.trailing)
+        case .attention:
+            Text(DSStateTone.attention.mark + DSStateBadgeConstants.separator + row.value)
+                .font(.footnote)
+                .foregroundStyle(BrandColors.attentionText)
+                .multilineTextAlignment(.trailing)
         }
     }
 }
@@ -120,7 +123,7 @@ struct DSConfirmationModifier: ViewModifier {
     @State private var confirmed = false
 
     func body(content view: Content) -> some View {
-        view.sheet(isPresented: $isPresented, onDismiss: runIfConfirmed) {
+        view.dsModal(isPresented: $isPresented, onDismiss: runIfConfirmed) {
             DSConfirmSheet(content: content) { confirmed = true }
         }
     }
@@ -139,7 +142,7 @@ struct DSItemConfirmationModifier<Item>: ViewModifier {
     @State private var pending = DSPendingConfirmation<Item>()
 
     func body(content view: Content) -> some View {
-        view.sheet(isPresented: Binding(get: { item != nil }, set: { if !$0 { item = nil } }), onDismiss: { pending.run(onConfirm) }) {
+        view.dsModal(isPresented: Binding(get: { item != nil }, set: { if !$0 { item = nil } }), onDismiss: { pending.run(onConfirm) }) {
             DSConfirmSheet(content: content) { pending.confirm(item) }
         }
     }

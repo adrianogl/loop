@@ -98,7 +98,7 @@ struct PlanMoreMenu: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(C.menuLabel)
-        .sheet(item: $sheet) { TrainerPlanSheetContent(sheet: $0) }
+        .dsModal(item: $sheet) { TrainerPlanSheetContent(sheet: $0) }
         .dsConfirmation(isPresented: $confirmsDelete, content: TrainerText.deleteConfirmation) {
             Task { await model.deletePlanAndSentWorkouts(client: app.garminAccount.client, appleWatch: app.watchKind == .appleWatch) }
         }

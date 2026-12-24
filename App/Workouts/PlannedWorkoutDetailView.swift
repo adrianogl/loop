@@ -40,7 +40,7 @@ struct PlannedWorkoutDetailView: View {
             rebuild()
             await loadExtras()
         }
-        .sheet(isPresented: $showsChat) {
+        .dsModal(isPresented: $showsChat) {
             if let chatContext {
                 WorkoutChatSheet(activityId: plan.id, context: chatContext, store: .planned)
                     .presentationSizing(.page)

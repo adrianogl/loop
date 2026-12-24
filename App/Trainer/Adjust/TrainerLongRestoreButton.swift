@@ -9,7 +9,7 @@ struct TrainerLongRestoreButton: View {
         TrainerUndoLane(caption: TrainerAdjustText.longMovedCaption(postpone), action: TrainerAdjustText.restoreButton(postpone)) {
             adjust = TrainerAdjustEntry(day: postpone.to, chip: .postponeLong)
         }
-        .sheet(item: $adjust) { TrainerAdjustView(entry: $0) }
+        .dsModal(item: $adjust) { TrainerAdjustView(entry: $0) }
     }
 }
 

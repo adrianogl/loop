@@ -42,7 +42,6 @@ struct TrainerDayLineView: View {
 struct TrainerShapeChart: View {
     let bars: [TrainerShapeBar]
     var height: CGFloat = TrainerConstants.shapeHeight
-    var alignment: VerticalAlignment = .bottom
 
     var body: some View {
         let total = max(bars.filter { !$0.isRest }.map(\.meters).reduce(0, +), 1)
@@ -51,7 +50,7 @@ struct TrainerShapeChart: View {
         GeometryReader { proxy in
             let spacing = TrainerConstants.shapeSpacing * Double(max(bars.count - 1, 0) + Int(turns) * 2)
             let width = max(proxy.size.width - spacing - restBars * TrainerConstants.shapeRestWidth - turns * TrainerConstants.turnMarkWidth, 1)
-            HStack(alignment: alignment, spacing: TrainerConstants.shapeSpacing) {
+            HStack(alignment: .bottom, spacing: TrainerConstants.shapeSpacing) {
                 ForEach(bars) { bar in
                     shape(bar)
                         .frame(
@@ -66,7 +65,7 @@ struct TrainerShapeChart: View {
                     }
                 }
             }
-            .frame(maxHeight: .infinity, alignment: Alignment(horizontal: .leading, vertical: alignment))
+            .frame(maxHeight: .infinity, alignment: .bottomLeading)
         }
         .frame(height: height)
     }

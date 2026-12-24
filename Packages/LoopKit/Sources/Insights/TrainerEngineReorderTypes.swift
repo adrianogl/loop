@@ -15,20 +15,33 @@ public struct TrainerReorderStrength: Sendable, Equatable, Identifiable {
     }
 }
 
+public enum TrainerReorderSource: Hashable, Sendable {
+    case planned(Day)
+    case original(Day)
+
+    public var day: Day {
+        switch self {
+        case .planned(let day), .original(let day): day
+        }
+    }
+}
+
 public struct TrainerReorderDraft: Sendable, Equatable {
     public var week: Day
     public var today: Day
     public var days: [Day]
-    public var workouts: [Day: TrainerWorkout]
-    public var slots: [Day: Day]
-    public var tray: [Day]
-    public var missed: Set<Day>
+    public var workouts: [TrainerReorderSource: TrainerWorkout]
+    public var slots: [Day: TrainerReorderSource]
+    public var tray: [TrainerReorderSource]
+    public var missed: Set<TrainerReorderSource>
     public var strength: [TrainerReorderStrength]
     public var strengthDays: [Day]
+    public var original: [TrainerWorkout]?
+    public var restoredPast: [Day: TrainerWorkout]
 
     public init(
-        week: Day, today: Day, days: [Day], workouts: [Day: TrainerWorkout], slots: [Day: Day], tray: [Day], missed: Set<Day>,
-        strength: [TrainerReorderStrength], strengthDays: [Day]
+        week: Day, today: Day, days: [Day], workouts: [TrainerReorderSource: TrainerWorkout], slots: [Day: TrainerReorderSource], tray: [TrainerReorderSource], missed: Set<TrainerReorderSource>,
+        strength: [TrainerReorderStrength], strengthDays: [Day], original: [TrainerWorkout]? = nil, restoredPast: [Day: TrainerWorkout] = [:]
     ) {
         self.week = week
         self.today = today
@@ -39,6 +52,8 @@ public struct TrainerReorderDraft: Sendable, Equatable {
         self.missed = missed
         self.strength = strength
         self.strengthDays = strengthDays
+        self.original = original
+        self.restoredPast = restoredPast
     }
 }
 
@@ -49,11 +64,11 @@ public enum TrainerReorderWarningKind: String, Sendable, Equatable {
 }
 
 public struct TrainerReorderFix: Sendable, Equatable {
-    public var source: Day
+    public var source: TrainerReorderSource
     public var target: Day
     public var label: String
 
-    public init(source: Day, target: Day, label: String) {
+    public init(source: TrainerReorderSource, target: Day, label: String) {
         self.source = source
         self.target = target
         self.label = label

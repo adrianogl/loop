@@ -74,24 +74,24 @@ struct CompletedRaceView: View {
                 .accessibilityLabel(RacesConstants.moreLabel)
             }
         }
-        .sheet(isPresented: $showsChat) {
+        .dsModal(isPresented: $showsChat) {
             WorkoutChatSheet(activityId: RaceChatContextBuilder.key(summary.info.id), context: RaceChatContextBuilder.completed(summary), store: .races)
                 .presentationSizing(.page)
         }
-        .sheet(isPresented: $showsShare) {
+        .dsModal(isPresented: $showsShare) {
             RaceShareView(summary: summary)
         }
-        .sheet(isPresented: $showsEditor) {
+        .dsModal(isPresented: $showsEditor) {
             RaceEditorSheet(raceId: summary.info.id)
         }
-        .sheet(isPresented: $showsPlanPicker) {
+        .dsModal(isPresented: $showsPlanPicker) {
             RacePlanPickerSheet(summaries: planSummaries, selected: plan?.id) { id in
                 PaceProStore().setChoice(id, race: summary.info.id)
                 Task { await loadPlan() }
             }
         }
         .task(id: summary.info.id) { await loadPlan() }
-        .sheet(isPresented: $showsPicker) {
+        .dsModal(isPresented: $showsPicker) {
             ResultPickerSheet(raceId: summary.info.id, model: model)
         }
     }
@@ -198,7 +198,7 @@ private struct ResultPickerSheet: View {
     @State private var options: [ResultOption]?
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             Group {
                 if let options {
                     if options.isEmpty {
@@ -235,11 +235,7 @@ private struct ResultPickerSheet: View {
             .background(BrandBackground())
             .navigationTitle(RacesConstants.pickerTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(RacesConstants.cancel) { dismiss() }
-                }
-            }
+            .dsModalCancel(RacesConstants.cancel)
         }
         .task { options = await model.resultOptions(for: raceId) }
     }

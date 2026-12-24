@@ -36,7 +36,7 @@ struct ProfileHeader: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, C.headerTop)
-        .sheet(isPresented: $choosing, onDismiss: runPicked) {
+        .dsModal(isPresented: $choosing, onDismiss: runPicked) {
             ProfilePhotoSheet(choices: choices) { choice in
                 picked = choice
                 choosing = false
@@ -51,7 +51,7 @@ struct ProfileHeader: View {
                 await photo.choose(image)
             }
         }
-        .fullScreenCover(item: $action) { _ in
+        .dsModal(item: $action, style: .cover) { _ in
             CameraPicker { image in Task { await photo.choose(image) } }
                 .ignoresSafeArea()
         }

@@ -25,7 +25,7 @@ struct ProfilePhotoSheet: View {
         .padding(.horizontal, BrandConstants.screenPadding)
         .padding(.top, C.sheetTop)
         .frame(maxHeight: .infinity, alignment: .top)
-        .presentationDetents([.height(C.sheetTop + C.sheetBottom + CGFloat(choices.count) * C.sheetRowHeight)])
+        .dsModalDetents([.height(C.sheetTop + C.sheetBottom + CGFloat(choices.count) * C.sheetRowHeight)])
         .presentationDragIndicator(.visible)
     }
 }

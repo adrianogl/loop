@@ -4,11 +4,39 @@ import LoopCore
 
 extension TrainerModel {
     func reorderDraft() -> TrainerReorderDraft? {
-        plan.flatMap {
-            TrainerEngine.reorderDraft(
-                $0, strength: strengthPlan, today: currentDay, doneDays: doneDays, strengthDoneDays: history.strengthDoneDays
-            )
+        plan.flatMap { reorderDraft($0, original: TrainerEngine.weekOriginal($0, week: currentDay, history: history, today: currentDay)) }
+    }
+
+    private func reorderDraft(_ plan: TrainerPlan, original: [TrainerWorkout]?) -> TrainerReorderDraft? {
+        let week = currentDay.isoWeekStart
+        let elsewhere = plan.workouts.filter { workout in
+            workout.day.isoWeekStart == week && workout.day < currentDay && !doneDays.contains(workout.day)
+                && TrainerEngine.matchedRun(for: workout, plan: plan, history: history, today: currentDay) != nil
         }
+        return TrainerEngine.reorderDraft(
+            plan, strength: strengthPlan, today: currentDay, doneDays: doneDays, strengthDoneDays: history.strengthDoneDays,
+            doneElsewhere: Set(elsewhere.map(\.day)), original: original
+        )
+    }
+
+    func restoredReorder(_ initial: TrainerReorderDraft) -> TrainerReorderDraft? {
+        guard let plan, TrainerEngine.canRestoreOriginal(initial, plan: plan, doneDays: doneDays) else { return nil }
+        return TrainerEngine.restoringOriginal(initial, plan: plan, doneDays: doneDays)
+    }
+
+    var missedSuggestion: TrainerMissedSuggestion? {
+        guard isLoaded, historyReady(), hasActivePlan, let plan, let draft = reorderDraft(plan, original: nil),
+              let suggestion = TrainerEngine.missedSuggestion(plan, draft: draft, history: history, today: currentDay),
+              suggestion.missed.contains(where: { !keptMissedDays.contains($0.day) }) else { return nil }
+        return suggestion
+    }
+
+    func keepMissed(_ suggestion: TrainerMissedSuggestion) {
+        keepMissedDays(suggestion.missed.map(\.day))
+    }
+
+    func missedWorkoutDays(in draft: TrainerReorderDraft) -> [Day] {
+        draft.missed.map(\.day)
     }
 
     func reorderWarnings(_ draft: TrainerReorderDraft) -> [TrainerReorderWarning] {

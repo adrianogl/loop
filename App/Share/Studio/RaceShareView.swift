@@ -92,7 +92,7 @@ struct RaceShareView: View {
     @State private var photo: UIImage?
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             VStack(spacing: 16) {
                 if let image {
                     Image(uiImage: image).resizable().scaledToFit().frame(width: ShareStudioConstants.previewWidths[.story])

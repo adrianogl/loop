@@ -10,6 +10,7 @@ struct TrainerView: View {
     var header: AnyView?
     @State private var showsNewPlan = false
     @State private var adjust: TrainerAdjustEntry?
+    @State private var missedFit: TrainerMissedFit?
     @Query private var history: [ActivityRecord]
     @State private var recordTimeline = RecordTimelineCache()
     @AppStorage(TrainerMFITConstants.keptDefaultsKey, store: AccountScope.current.defaults) private var keptSwaps = ""
@@ -45,8 +46,9 @@ struct TrainerView: View {
         .navigationTitle(WorkoutConstants.listTitle)
         .toolbarVisibility(.hidden, for: .navigationBar)
         .trainerDestinations()
-        .sheet(isPresented: $showsNewPlan) { TrainerNewPlanView() }
-        .sheet(item: $adjust) { TrainerAdjustView(entry: $0) }
+        .dsModal(isPresented: $showsNewPlan) { TrainerNewPlanView() }
+        .dsModal(item: $missedFit) { TrainerReorderView(suggestion: $0) }
+        .dsModal(item: $adjust) { TrainerAdjustView(entry: $0) }
         .task(id: autoSendKey) {
             let client = app.garminAccount.client
             Task { await model.autoSend(client: client) }
@@ -69,6 +71,7 @@ struct TrainerView: View {
     @ViewBuilder
     private func weekContent(_ plan: TrainerPlan) -> some View {
         TrainerGoalCard(plan: plan, weeksToTarget: model.weeksToTarget)
+        TrainerMissedSection { missedFit = $0 }
         if let swap = model.legSwapSuggestion(kept: Set(keptSwaps.split(separator: ",").map(String.init))) {
             TrainerLegSwapCard(swap: swap) {
                 model.applyLegSwap(swap)

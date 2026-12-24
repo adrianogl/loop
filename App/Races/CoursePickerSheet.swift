@@ -10,7 +10,7 @@ struct CoursePickerSheet: View {
     @State private var loadingId: Int64?
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             Group {
                 if let courses {
                     if courses.isEmpty {
@@ -41,11 +41,7 @@ struct CoursePickerSheet: View {
             .background(BrandBackground())
             .navigationTitle(RacesConstants.courseTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(RacesConstants.cancel) { dismiss() }
-                }
-            }
+            .dsModalCancel(RacesConstants.cancel)
         }
         .task {
             guard let client else { failed = true; return }

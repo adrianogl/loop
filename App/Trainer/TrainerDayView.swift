@@ -26,8 +26,8 @@ struct TrainerDayView: View {
         .background(BrandBackground())
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(Day(iso: iso).map(TrainerText.longDate) ?? "")
-        .sheet(item: $adjust) { TrainerAdjustView(entry: $0) }
-        .sheet(isPresented: $choosingCourse) {
+        .dsModal(item: $adjust) { TrainerAdjustView(entry: $0) }
+        .dsModal(isPresented: $choosingCourse) {
             if let day = Day(iso: iso), let row = app.trainer.visibleRow(for: iso) {
                 CourseDayPickerSheet(day: day, resolvedId: app.trainer.resolvedCourse(for: row.workout)?.course.id)
             }
@@ -64,7 +64,7 @@ struct TrainerDayView: View {
                     DSSectionTitle(TrainerDayScreenText.stepsTitle)
                     TrainerShapeChart(
                         bars: course == nil ? TrainerText.shapeBars(workout.steps, in: workout) : CourseStructure.bars(workout.steps),
-                        height: TrainerStageConstants.chartHeight, alignment: .center
+                        height: TrainerStageConstants.chartHeight
                     )
                     TrainerStageList(rows: TrainerStageText.rows(stepRows(workout, course: course), bands: app.trainer.planZones.bands))
                     if workout.steps.contains(where: \.isStrides) {

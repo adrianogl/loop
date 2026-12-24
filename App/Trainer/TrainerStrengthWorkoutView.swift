@@ -48,7 +48,7 @@ struct TrainerStrengthWorkoutView: View {
                 }
             }
         }
-        .sheet(item: $swapping) { exercise in
+        .dsModal(item: $swapping) { exercise in
             if let day, let workout = app.trainer.strengthWorkout(sessionId: sessionId, day: day) {
                 TrainerSwapSheet(exercise: exercise, alternatives: app.trainer.strengthAlternatives(exerciseId: exercise.exerciseId, in: workout, day: day)) { choice in
                     TrainerStrengthPrefsStore().swap(exercise.replacedId ?? exercise.exerciseId, to: choice.id, on: iso)
@@ -56,8 +56,8 @@ struct TrainerStrengthWorkoutView: View {
                 }
             }
         }
-        .sheet(isPresented: $showsPain, onDismiss: { revision += 1 }) { TrainerPainSheet() }
-        .sheet(item: $detail, onDismiss: { revision += 1 }) { input in ExerciseDetailSheet(input: input) }
+        .dsModal(isPresented: $showsPain, onDismiss: { revision += 1 }) { TrainerPainSheet() }
+        .dsModal(item: $detail, onDismiss: { revision += 1 }) { input in ExerciseDetailSheet(input: input) }
     }
 
     @ViewBuilder
@@ -165,7 +165,7 @@ struct TrainerSwapSheet: View {
     let onPick: (CatalogExercise) -> Void
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s3) {
                     if alternatives.isEmpty {
@@ -192,11 +192,9 @@ struct TrainerSwapSheet: View {
             .background(BrandBackground())
             .navigationTitle(String(format: TrainerStrengthText.swapTitleFormat, exercise.name))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(TrainerStrengthText.cancel) { dismiss() } }
-            }
+            .dsModalCancel(TrainerStrengthText.cancel)
         }
-        .presentationDetents([.medium])
+        .dsModalDetents([.medium])
     }
 }
 
@@ -205,7 +203,7 @@ struct TrainerPainSheet: View {
     @State private var selected = TrainerStrengthPrefsStore().load().pain
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s4) {
                     Text(TrainerStrengthText.painHint).font(.subheadline).foregroundStyle(BrandColors.dim)
@@ -239,10 +237,8 @@ struct TrainerPainSheet: View {
             .background(BrandBackground())
             .navigationTitle(TrainerStrengthText.painTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(TrainerStrengthText.cancel) { dismiss() } }
-            }
+            .dsModalCancel(TrainerStrengthText.cancel)
         }
-        .presentationDetents([.medium, .large])
+        .dsModalDetents([.medium, .large])
     }
 }

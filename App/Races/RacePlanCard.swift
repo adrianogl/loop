@@ -96,7 +96,7 @@ struct RacePlanPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             ScrollView {
                 DSLaneGroup {
                     DSLaneCheck(title: RacePlanConstants.useAppStrategy, checked: selected == nil) { onPick(0); dismiss() }
@@ -113,6 +113,6 @@ struct RacePlanPickerSheet: View {
             .navigationTitle(RacePlanConstants.pickerTitle)
             .navigationBarTitleDisplayMode(.inline)
         }
-        .presentationDetents([.medium])
+        .dsModalDetents([.medium])
     }
 }

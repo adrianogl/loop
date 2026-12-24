@@ -17,7 +17,7 @@ struct WorkoutChatSheet: View {
     private typealias C = WorkoutChatConstants
 
     var body: some View {
-        NavigationStack {
+        DSModalStack {
             VStack(spacing: 0) {
                 ScrollViewReader { proxy in
                     ScrollView {
