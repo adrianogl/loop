@@ -67,7 +67,7 @@ extension TrainerEngineText {
     }
 
     static func mediumLongReason(meters: Double, week: Double) -> String {
-        "Média-longa de \(kilometers(meters)) no meio da semana: com \(kilometers(week)) na semana, uma corrida mais longa entre o limiar e o VO2 divide o volume com o longão. O km sai das outras rodagens; até 75 min."
+        "Média-longa de \(kilometers(meters)) no meio da semana: com \(kilometers(week)) na semana, uma corrida mais longa entre os treinos fortes divide o volume com o longão. O km sai das outras rodagens; até 75 min."
     }
 
     static func fartlekNote(_ meters: Double) -> String {

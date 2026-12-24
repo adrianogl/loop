@@ -65,6 +65,11 @@ extension TrainerEngine {
         weeks.map { week in
             guard week.index >= first else { return week }
             var labeled = week
+            if week.cycle != nil {
+                labeled.thresholdFocus = T.sessionLabel(cycleQualitySession(.threshold, week: week, weeks: weeks, lowered: false).blocks)
+                labeled.vo2Focus = T.sessionLabel(cycleQualitySession(.vo2max, week: week, weeks: weeks, lowered: false).blocks)
+                return labeled
+            }
             labeled.vo2Focus = T.sessionLabel(vo2Session(week: week, weeks: weeks, lowered: false).blocks)
             return labeled
         }
@@ -106,6 +111,7 @@ extension TrainerEngine {
     }
 
     static func mediumLongDay(week: TrainerWeek, structure: [Int: TrainerDayKind]) -> Int? {
+        if week.cycle != nil { return cycleMediumLongDay(week: week, structure: structure) }
         guard week.targetMeters >= C.mediumLongWeekMeters, isProgressionWeek(week) else { return nil }
         let thresholds = (1...C.daysPerWeek).filter { structure[$0] == .threshold }
         let vo2s = (1...C.daysPerWeek).filter { structure[$0] == .vo2max }
@@ -168,7 +174,7 @@ extension TrainerEngine {
         _ weeks: [TrainerWeek], from first: Int, structure: [Int: TrainerDayKind], target: TrainerTarget, paces: TrainerPaces,
         mode: TrainerLongMode
     ) -> [TrainerWeek] {
-        guard mode == .continuous else { return weeks }
+        guard mode == .continuous, target.cycle == nil else { return weeks }
         let roles = longRoles(weeks, target: target)
         let timeCap = floorKilometers(C.longMaximumSeconds / paces.long * C.metersPerKilometer)
         func room(_ week: TrainerWeek) -> Double {
@@ -232,7 +238,7 @@ extension TrainerEngine {
 
     static func stimulusLong(
         day: Day, week: TrainerWeek, weeks: [TrainerWeek] = [], stimulus: TrainerLongStimulus, paces: TrainerPaces, target: TrainerTarget,
-        extras: [String], note: String?
+        extras: [String], note: String?, finishMeters: Double = C.fastFinishMeters
     ) -> TrainerWorkout? {
         let meters = week.longMeters
         let easy = band(paces.long, C.easyBand)
@@ -260,11 +266,11 @@ extension TrainerEngine {
             let pace = paces.marathonPace
             guard pace < paces.long else { return nil }
             let fast = band(pace, C.qualityBand)
-            steps.append(TrainerStep(kind: .steady, meters: meters - C.fastFinishMeters, paceLow: easy.low, paceHigh: easy.high))
+            steps.append(TrainerStep(kind: .steady, meters: meters - finishMeters, paceLow: easy.low, paceHigh: easy.high))
             steps.append(TrainerStep(
-                kind: .steady, meters: C.fastFinishMeters, paceLow: fast.low, paceHigh: fast.high, zone: TrainerZonesConstants.marathon
+                kind: .steady, meters: finishMeters, paceLow: fast.low, paceHigh: fast.high, zone: TrainerZonesConstants.marathon
             ))
-            text = T.fastFinishReason(meters: C.fastFinishMeters, pace: pace)
+            text = T.fastFinishReason(meters: finishMeters, pace: pace)
             title = T.title(kind: .long, meters: meters, variant: .fastFinish)
             variant = .fastFinish
         case .racePace:

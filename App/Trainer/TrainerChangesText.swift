@@ -4,8 +4,8 @@ import Insights
 enum TrainerChangesText {
     private typealias C = TrainerChangesConstants
 
-    static func headline(_ version: TrainerVersion) -> String {
-        let trigger = TrainerText.triggerText(version)
+    static func headline(_ version: TrainerVersion, plan: TrainerPlan? = nil) -> String {
+        let trigger = TrainerText.triggerText(version, plan: plan)
         guard let first = trigger.first else { return TrainerText.noChanges }
         return first.uppercased() + trigger.dropFirst() + C.period
     }
@@ -20,7 +20,7 @@ enum TrainerChangesText {
         count == 1 ? C.oneOlderVersion : String(format: C.olderVersionsFormat, count)
     }
 
-    static func versionLine(_ version: TrainerVersion) -> String {
-        TrainerPlanPageText.version(version) + C.separator + TrainerText.triggerText(version.trigger)
+    static func versionLine(_ version: TrainerVersion, plan: TrainerPlan? = nil) -> String {
+        TrainerPlanPageText.version(version) + C.separator + TrainerText.triggerText(version.trigger, plan: plan)
     }
 }

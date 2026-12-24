@@ -118,6 +118,43 @@ O mostrador recebe `weekDoneKm` só quando o primeiro dia da conta Garmin é dif
 | Fases | base 30%, construção 35%, o resto específico | `baseShare`, `buildShare` |
 | Tamanho do bloco | 18 semanas para prova de 30 km ou mais, 14 para 15 km ou mais, 12 nas outras | `blockWeeksLimits`, `defaultBlockWeeks` |
 
+## Ciclos por foco
+
+Plano sem prova nem pace de meta segue um foco. Arquivos: `TrainerEngineCyclePlan.swift`, `TrainerEngineCycleSessions.swift`, `TrainerEngineCycleRenewal.swift`, `TrainerEngineNextPlan.swift`, com os números em `TrainerEngineCyclePlanConstants.swift`. Plano antigo com meta em texto e sem foco continua com as regras gerais; ao ser editado, vira Performance, mantém o nome, e o prazo passa a ser a duração mais próxima.
+
+| Foco | Pico sugerido | Treinos fortes | Longão | Duração padrão |
+| --- | --- | --- | --- | --- |
+| Performance | 1,18 × o volume de partida | limiar e VO2; na base, tiros curtos de 300 a 400 m no lugar do VO2 | 25% da semana | 12 semanas |
+| Volume | 1,25 × o volume de partida | só limiar | 25% da semana | 12 semanas |
+| Manutenção | igual ao volume de partida | um por semana, alternando limiar e VO2 | 22% da semana | 8 semanas |
+| Retomada | começa em 70% do volume normal e sobe até ele | só limiar, na segunda metade | 30% da semana | 8 semanas |
+
+| Regra | Valor | Constante |
+| --- | --- | --- |
+| Duração e fases | 8 semanas: 2 de base, 3 de construção e 3 de específico; 12: 4, 4 e 4; 16: 4, 8 e 4. Manutenção tem uma fase só, "estável" | `cycleLengths`, `cyclePhases` |
+| Volume em degraus | três semanas no mesmo volume e uma leve a 80%, depois sobe. O degrau é de até 9 km (8 km abaixo de 60 km por semana) e até 1,5 km por corrida da semana | `cycleSteps`, `cycleStepMeters`, `cycleStepSmallMeters`, `cycleStepPerRunMeters` |
+| Pico sugerido | nunca passa do fim da faixa confortável nem do que os degraus alcançam na duração escolhida | `cyclePeakShare` |
+| Maior longão do bloco | em Performance e Volume, a segunda semana de cada bloco leva 1, 3 ou 4 km a mais, até 30% da semana | `cycleLongestExtraMeters`, `cycleLongestShare` |
+| Final forte | em Performance, a terceira semana de cada bloco termina o longão com 5 km fortes (6 km a partir do segundo bloco), até 30% do longão | `cycleFinishMeters`, `cycleFinishLongShare` |
+| Limiar | 10% da semana, entre 4 e 9 km | `cycleThresholdShare`, `cycleThresholdMinimumMeters`, `cycleThresholdMaximumMeters` |
+| Ritmo-alvo | em Performance, a segunda semana do específico (a primeira no ciclo de 8) troca o limiar por blocos no ritmo da distância escolhida: 5 × 1 km, 8 × 1 km ou 2 × 5 km, até 12% da semana | `cycleRacePaceBlocks`, `cycleRacePaceWeekShare` |
+| Média-longa | três dias antes do longão, com 65 km ou mais na semana, até 80% do longão | `cycleMediumLongBeforeLongDays`, `cycleMediumLongLongShare` |
+| Rodagem | mínimo de 45 min; em Retomada, semana leve e dias de entrada valem os 40 min gerais | `cycleEasyMinimumSeconds` |
+
+**Começo:** hoje, segunda ou uma data até 12 semanas à frente. Quando começa no meio da semana, os dias até domingo são de entrada, só com rodagens, e a semana 1 conta da segunda seguinte. Com plano ativo e data futura, o plano novo fica guardado em `TrainerPlan.next`, e o atual segue até a véspera. A troca acontece no fechamento da semana anterior ou na data. O plano guarda o dia escolhido em `startsOn`: nada é criado nem refeito antes dele. Se o plano atual foi encerrado antes da troca, os treinos posteriores ao encerramento não entram no histórico. Ao editar um ciclo renovado para prova ou pace, os ciclos encerrados vão para Ciclos anteriores e a semana 1 passa a contar do ciclo atual. A prova precisa ser depois do começo.
+
+**Ciclo contínuo:** no fechamento da última semana, a avaliação decide o próximo ciclo, que começa na segunda seguinte. Desligado, o plano termina e o app pede o próximo.
+
+| Resultado | Próximo ciclo |
+| --- | --- |
+| Aumenta | Performance e Volume: o pico sobe o "Aumento por ciclo" (padrão 5 km, até 8% do pico), sem passar do "Pico máximo" (padrão 95 km, até 110 km). O começo sobe 8%, até 88% do pico novo |
+| Mantém | mesmo começo e mesmo pico |
+| Reduz | começo e pico caem 10% |
+
+Além das regras de "Avaliação do ciclo", o pico só aumenta com pelo menos 90% das corridas feitas (`cycleRunsShare`). Em Performance, também é preciso evoluir: a previsão da distância escolhida melhorou ou as rodagens das últimas semanas custaram pelo menos 1% menos batimentos por km que as das primeiras (`cycleHeartCostShare`).
+
+A cada três ciclos de Performance, o terceiro mantém o pico. Retomada segue para Performance, e Manutenção repete o volume. Quando o pico sobe, dá para voltar ao anterior nas primeiras 4 semanas do ciclo novo ("Manter X km"). A previsão dos próximos ciclos supõe que todos aumentam.
+
 ## Tamanho de cada corrida
 
 | Corrida | Regra | Constante |

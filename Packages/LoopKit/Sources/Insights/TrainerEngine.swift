@@ -12,16 +12,16 @@ public enum TrainerEngine {
         target: TrainerTarget, structure: [Int: TrainerDayKind], strength: [TrainerStrengthSession],
         history: TrainerHistory, today: Day, now: Date, startMeters: Double? = nil, peakMeters: Double? = nil,
         lightWeeks: [Day] = [], longMode: TrainerLongMode = .continuous, dayPreference: TrainerDayPreference? = nil,
-        paceOverrides: [TrainerPaceKind: Double] = [:], outAndBack: Bool = false
+        paceOverrides: [TrainerPaceKind: Double] = [:], outAndBack: Bool = false, start: Day? = nil
     ) -> TrainerPlan {
         var plan = build(
-            target: target, structure: structure, strength: strength, history: history, today: today, offset: 0,
+            target: target, structure: structure, strength: strength, history: history, today: max(today, start ?? today), offset: 0,
             startMeters: startMeters, peakMeters: peakMeters, lightWeeks: lightWeeks, longMode: longMode, paceOverrides: paceOverrides,
             outAndBack: outAndBack
         )
         if let dayPreference { plan.dayPreference = dayPreference }
         let first = TrainerChange(
-            kind: .skeleton, title: T.skeletonLabel, after: T.weeksLabel(plan.weeks.count), reason: T.createdSkeleton(weeks: plan.weeks.count)
+            kind: .skeleton, title: T.skeletonLabel, after: T.weeksLabel(plan.weekCount), reason: T.createdSkeleton(weeks: plan.weekCount)
         )
         var longChanges: [TrainerChange] = []
         if plan.longMode == .blocks {
@@ -35,7 +35,7 @@ public enum TrainerEngine {
         let version = TrainerVersion(
             number: 1, createdAt: now, trigger: .created,
             summary: T.createdSummary(
-                weeks: plan.weeks.count, target: target.name, phases: T.phasesList(plan.weeks.map(\.phase)),
+                weeks: plan.weekCount, target: target.name, phases: T.phasesList(plan.ownWeeks.map(\.phase)),
                 goal: goalPaceSummary(target: target, paces: plan.paces),
                 blockStart: plan.weeks.contains { $0.phase == .general } ? plan.weeks.first { $0.phase != .general }?.start : nil
             ),
@@ -43,6 +43,7 @@ public enum TrainerEngine {
         )
         var result = plan
         result.versions = [version]
+        result.startsOn = max(today, start ?? today)
         result.rulesVersion = C.prescriptionRulesVersion
         return result
     }
@@ -51,7 +52,7 @@ public enum TrainerEngine {
         target: TrainerTarget, structure: [Int: TrainerDayKind], strength: [TrainerStrengthSession],
         history: TrainerHistory, today: Day, offset: Int, startMeters: Double?, peakMeters: Double?, lightWeeks: [Day] = [],
         longMode: TrainerLongMode = .continuous, longStage: Int? = nil, paceOverrides: [TrainerPaceKind: Double] = [:],
-        earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], lastRecovery: Int? = nil, outAndBack: Bool = false
+        earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], lastRecovery: Int? = nil, outAndBack: Bool = false, kept: [TrainerWeek] = []
     ) -> TrainerPlan {
         let volume = startMeters ?? averageWeeklyMeters(history: history, today: today)
         let peak = max(volume, peakMeters ?? defaultPeak(from: volume))
@@ -66,13 +67,16 @@ public enum TrainerEngine {
         )
         var state = initialState(history: history, today: today, longCap: context.longCap(at: volume), volume: volume)
         state.lastRecovery = lastRecovery
-        let sized = sizedWeeks(buildWeeks(
+        let skeleton = target.cycle.map { settings in
+            cycleSkeleton(settings: settings, context: context, kept: kept, from: today, startMeters: volume, runs: runCount(structure))
+        } ?? buildWeeks(
             context: context, firstIndex: offset + 1, firstStart: today.isoWeekStart, state: state, adjustment: TrainerSkeletonAdjustment()
-        ), paces: paces)
+        )
+        let sized = sizedWeeks(skeleton, paces: paces)
         let weeks = labeledVo2(evenLongs(longestLongs(
             wavedLongs(sized, from: offset + 1, structure: structure, target: target, paces: paces, mode: longMode),
             structure: structure, target: target, history: history, today: today, paces: paces
-        ), paces: paces), from: offset + 1)
+        ), paces: paces), from: skeleton.first?.index ?? offset + 1)
         var long = TrainerLongPlan(mode: longMode)
         if longMode == .blocks {
             long.stage = longStage ?? initialLongStage(

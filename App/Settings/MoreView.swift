@@ -140,7 +140,7 @@ struct MoreView: View {
     private var sentWeek: String? {
         guard trainer.plan != nil else { return nil }
         let start = trainer.sendWeekStart
-        return WeeklyPublishText.weekTitle(index: trainer.weekIndex(of: start), first: start)
+        return WeeklyPublishText.weekTitle(index: trainer.weekNumber(of: start), first: start)
     }
 
     private var noticeStatus: String {

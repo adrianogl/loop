@@ -121,8 +121,9 @@ extension TrainerEngine {
     public static func pendingTriggers(_ plan: TrainerPlan, history: TrainerHistory, today: Day) -> [TrainerTrigger] {
         var triggers: [TrainerTrigger] = []
         let oldestClose = today.isoWeekStart.adding(days: -C.pendingCloseWeeks * C.daysPerWeek)
+        let renewing = plan.cycle?.continuous == true ? plan.ownWeeks.map(\.index).max() : nil
         for week in plan.weeks.sorted(by: { $0.index < $1.index })
-        where week.start >= oldestClose && week.start < today.isoWeekStart
+        where (week.start >= oldestClose || week.index == renewing) && week.start < today.isoWeekStart
             && !plan.versions.contains(where: { $0.trigger == .weekEnded(week.index) }) {
             triggers.append(.weekEnded(week.index))
         }

@@ -7,9 +7,22 @@ extension TrainerEngine {
     public static let cycleLowReadiness = C.cycleLowReadiness
 
     public static func cycleReview(plan: TrainerPlan, history: TrainerHistory, today: Day) -> TrainerCycleReview? {
-        guard let window = cycleWindow(plan: plan, history: history, today: today) else { return nil }
-        let first = window.first
-        let last = window.last
+        cycleWindow(plan: plan, history: history, today: today).map { window in
+            cycleReview(plan: plan, history: history, today: today, first: window.first, last: window.last, endedEarly: window.endedEarly)
+        }
+    }
+
+    public static func finishingReview(_ plan: TrainerPlan, history: TrainerHistory, today: Day, nextStart: Day) -> TrainerCycleReview? {
+        if let review = cycleReview(plan: plan, history: history, today: today) { return review }
+        guard plan.endedOn == nil, let first = plan.firstDay else { return nil }
+        let end = plan.cycle == nil ? plan.target.date.map { $0.isoWeekStart.adding(days: C.daysPerWeek - 1) } : plan.lastDay
+        guard let end, nextStart > end, today >= end.isoWeekStart else { return nil }
+        return cycleReview(plan: plan, history: history, today: today, first: first, last: end, endedEarly: false)
+    }
+
+    static func cycleReview(
+        plan: TrainerPlan, history: TrainerHistory, today: Day, first: Day, last: Day, endedEarly: Bool
+    ) -> TrainerCycleReview {
         let weeks = plan.weeks
             .filter { $0.start >= first && $0.start.adding(days: C.daysPerWeek - 1) <= last }
             .sorted { $0.index < $1.index }
@@ -18,7 +31,7 @@ extension TrainerEngine {
         let longs = workouts.filter { $0.kind == .long }
         let volumes = cycleVolumes(weeks, plan: plan, history: history, today: today)
         let review = TrainerCycleReview(
-            first: first, last: last, endedEarly: window.endedEarly,
+            first: first, last: last, endedEarly: endedEarly,
             weeks: weeks.compactMap { cycleWeek($0, plan: plan, history: history) },
             long: cycleCount(longs, plan: plan, history: history, today: reference),
             threshold: cycleCount(workouts.filter { $0.kind == .threshold }, plan: plan, history: history, today: reference),
@@ -29,7 +42,7 @@ extension TrainerEngine {
             readinessFirst: averageReadiness(weeks.prefix(C.cycleReadinessWeeks), history: history),
             readinessLast: averageReadiness(weeks.suffix(C.cycleReadinessWeeks), history: history),
             lowReadinessDays: history.readiness.filter { $0.key >= first && $0.key <= last && $0.value < C.cycleLowReadiness }.count,
-            extraLightWeeks: plan.lightWeeks.filter { $0 >= first && $0 <= last }.sorted(),
+            extraLightWeeks: extraLightWeeks(plan).filter { $0 >= first && $0 <= last }.sorted(),
             longsMissed: longs.filter { !longClosed($0, plan: plan, history: history, today: reference) }.count,
             predictions: cyclePredictions(plan: plan, history: history, first: first, last: last),
             raceSeconds: cycleRaceSeconds(plan: plan, history: history, first: first, last: last),
@@ -38,7 +51,57 @@ extension TrainerEngine {
             currentStartMeters: volumes.start, currentPeakMeters: volumes.peak,
             suggestedStartMeters: volumes.start, suggestedPeakMeters: volumes.peak
         )
-        return judged(review, goalMeters: plan.target.distanceMeters)
+        guard let settings = plan.cycle else { return judged(review, goalMeters: plan.target.distanceMeters) }
+        return judgedCycle(review, settings: settings, plan: plan, history: history, today: today)
+    }
+
+    private static func extraLightWeeks(_ plan: TrainerPlan) -> [Day] {
+        plan.cycle == nil ? plan.lightWeeks : Array(Set(plan.lightWeeks).union(plan.earlyLightWeeks.keys))
+    }
+
+    private static func judgedCycle(
+        _ review: TrainerCycleReview, settings: TrainerCycleSettings, plan: TrainerPlan, history: TrainerHistory, today: Day
+    ) -> TrainerCycleReview {
+        var result = review
+        let volumes = chosenVolumes(plan, history: history, today: today)
+        let outcome = cycleVerdict(
+            review, goalMeters: settings.referenceMeters,
+            progressed: settings.focus != .performance || heartCostFell(history: history, first: review.first, last: review.last),
+            needsProgress: settings.focus == .performance
+        )
+        let missedRuns = outcome.verdict == .increase && !didEnoughRuns(plan, history: history, first: review.first, last: min(today, review.last))
+        result.verdict = missedRuns ? .keep : outcome.verdict
+        result.reasons = outcome.reasons
+        let next = cycleStep(
+            after: settings, startMeters: volumes.start, peakMeters: volumes.peak,
+            performanceCycles: plan.cycleRecords.filter { $0.focus == .performance }.count + (settings.focus == .performance ? 1 : 0),
+            verdict: result.verdict
+        )
+        result.currentStartMeters = volumes.start
+        result.currentPeakMeters = volumes.peak
+        result.suggestedStartMeters = next.startMeters
+        result.suggestedPeakMeters = next.peakMeters
+        return result
+    }
+
+    private static func didEnoughRuns(_ plan: TrainerPlan, history: TrainerHistory, first: Day, last: Day) -> Bool {
+        let planned = plan.workouts.filter {
+            $0.day >= first && $0.day <= last && $0.kind != .off && $0.kind != .optionalEasy
+        }.count
+        let done = Set(history.runs.filter { $0.day >= first && $0.day <= last }.map(\.day)).count
+        return Double(done) >= Double(planned) * C.cycleRunsShare
+    }
+
+    private static func heartCostFell(history: TrainerHistory, first: Day, last: Day) -> Bool {
+        let span = C.cycleReadinessWeeks * C.daysPerWeek
+        func cost(from: Day, to: Day) -> Double? {
+            let values = history.runs.filter { $0.kind == .easy && $0.day >= from && $0.day <= to && $0.meters > 0 }
+                .compactMap { run in run.averageHeartRate.map { $0 * run.seconds / run.meters } }
+            return values.count < C.cycleHeartMinimumRuns ? nil : values.reduce(0, +) / Double(values.count)
+        }
+        guard let before = cost(from: first, to: first.adding(days: span - 1)),
+              let after = cost(from: last.adding(days: 1 - span), to: last) else { return false }
+        return after <= before * C.cycleHeartCostShare
     }
 
     private static func cycleVolumes(
@@ -70,7 +133,7 @@ extension TrainerEngine {
     }
 
     static func cycleVerdict(
-        _ review: TrainerCycleReview, goalMeters: Double? = nil
+        _ review: TrainerCycleReview, goalMeters: Double? = nil, progressed: Bool = false, needsProgress: Bool = false
     ) -> (verdict: TrainerCycleVerdict, reasons: [TrainerCycleReason]) {
         guard review.weeks.count >= C.cycleMinimumWeeks else {
             return (.keep, [.tooShort(weeks: review.weeks.count)])
@@ -80,7 +143,7 @@ extension TrainerEngine {
         let readinessFall: Double?
         if let first = review.readinessFirst, let last = review.readinessLast { readinessFall = first - last } else { readinessFall = nil }
         let reference = referencePrediction(review, goalMeters: goalMeters)
-        let improved = reference.map { $0.last < $0.first } ?? true
+        let improved = progressed || (reference.map { $0.last < $0.first } ?? !needsProgress)
         let lightWeeks = review.extraLightWeeks.count
 
         let verdict: TrainerCycleVerdict
@@ -114,7 +177,12 @@ extension TrainerEngine {
     private static func cycleWindow(
         plan: TrainerPlan, history: TrainerHistory, today: Day
     ) -> (first: Day, last: Day, endedEarly: Bool)? {
-        guard let start = plan.weeks.map(\.start).min(), let lastStart = plan.weeks.map(\.start).max() else { return nil }
+        guard let start = plan.ownWeeks.map(\.start).min(), let lastStart = plan.ownWeeks.map(\.start).max() else { return nil }
+        if plan.cycle != nil {
+            guard let first = plan.firstDay, let last = plan.lastDay else { return nil }
+            if let ended = plan.endedOn, ended <= last { return (first, ended.isoWeekStart.adding(days: -1), true) }
+            return today > last ? (first, last, false) : nil
+        }
         let length = C.openHorizonWeeks * C.daysPerWeek
         let wholePlan = (start, lastStart.adding(days: C.daysPerWeek - 1), false)
         if let ended = plan.endedOn {
@@ -138,7 +206,7 @@ extension TrainerEngine {
 
     private static func cycleWeek(_ week: TrainerWeek, plan: TrainerPlan, history: TrainerHistory) -> TrainerCycleWeek? {
         scoreboard(plan: plan, history: history, week: week.index).map {
-            TrainerCycleWeek(index: $0.weekIndex, start: $0.start, doneMeters: $0.doneMeters, plannedMeters: $0.plannedMeters)
+            TrainerCycleWeek(index: week.number ?? $0.weekIndex, start: $0.start, doneMeters: $0.doneMeters, plannedMeters: $0.plannedMeters)
         }
     }
 
@@ -155,7 +223,7 @@ extension TrainerEngine {
     }
 
     private static func cyclePredictions(plan: TrainerPlan, history: TrainerHistory, first: Day, last: Day) -> [TrainerCycleChange] {
-        let distances = C.cyclePredictionMeters + [plan.target.distanceMeters].compactMap { $0 }
+        let distances = C.cyclePredictionMeters + [plan.target.distanceMeters ?? plan.cycle?.referenceMeters].compactMap { $0 }
         let points = history.predictionSeries
             .filter { $0.key >= first && $0.key <= last }
             .sorted { $0.key < $1.key }

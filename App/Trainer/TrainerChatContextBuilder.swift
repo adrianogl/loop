@@ -40,9 +40,10 @@ enum TrainerChatContextBuilder {
 
     private static func weekLine(_ plan: TrainerPlan, today: Day) -> String {
         guard let week = plan.weeks.first(where: { $0.start <= today && today < $0.start.adding(days: TrainerConstants.weekdayCount) }) else { return C.noWeek }
+        guard let number = week.number else { return C.entryDays }
         let phase = TrainerText.phases.first { $0.0 == week.phase }?.1 ?? ""
         return String(
-            format: C.weekFormat, week.index, plan.weeks.count, phase,
+            format: C.weekFormat, number, plan.weekCount, phase,
             TrainerText.kilometersNumber(week.plannedMeters), TrainerText.kilometersNumber(week.longMeters)
         ) + (week.isRecovery ? C.recoverySuffix : "") + "."
     }
@@ -95,6 +96,6 @@ enum TrainerChatContextBuilder {
     private static func changesLine(_ plan: TrainerPlan) -> String? {
         let versions = plan.versions.suffix(C.recentVersions).reversed()
         guard !versions.isEmpty else { return nil }
-        return versions.map { String(format: C.versionFormat, $0.number, TrainerText.triggerText($0.trigger), $0.summary) }.joined(separator: " ")
+        return versions.map { String(format: C.versionFormat, $0.number, TrainerText.triggerText($0.trigger, plan: plan), $0.summary) }.joined(separator: " ")
     }
 }

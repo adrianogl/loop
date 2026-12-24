@@ -13,9 +13,9 @@ enum TrainerPlanSummary {
             .map { TrainerText.weekdayName($0 - 1) }
         var long = [TrainerText.longModeName(plan.longMode).lowercased()]
         if plan.outAndBack { long.append(T.outAndBack) }
-        let light = plan.weeks
+        let light = plan.ownWeeks
             .filter { plan.lightWeeks.contains($0.start) || plan.earlyLightWeeks[$0.start] != nil }
-            .map { T.lightWeek($0.index) }
+            .compactMap(\.number).map(T.lightWeek)
         return TrainerPlanRunSummary(
             days: days.joined(separator: ", "),
             long: long.joined(separator: " · "),

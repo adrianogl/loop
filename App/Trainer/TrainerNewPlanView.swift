@@ -10,8 +10,11 @@ struct TrainerNewPlanView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dsCloseModal) private var closeModal
     @State private var mode = TrainerTargetMode.race
+    @State private var form = TrainerCycleForm()
+    @State private var startChoice: TrainerStartChoice?
+    @State private var startDate = Date.now
+    @State private var review: TrainerPlanReview?
     @State private var raceId: UUID?
-    @State private var text = ""
     @State private var hasDeadline = false
     @State private var deadline = Date.now.addingTimeInterval(TrainerConstants.defaultDeadlineSeconds)
     @State private var structure = TrainerEngine.defaultStructure
@@ -27,6 +30,8 @@ struct TrainerNewPlanView: View {
     @State private var paceOverrides: [TrainerPaceKind: Double] = [:]
     @State private var preview: [TrainerChange] = []
     @State private var prefilled = false
+    @State private var runsBeforeComeback: Int?
+    @State private var continuedForm: TrainerCycleForm?
 
     private var model: TrainerModel { app.trainer }
 
@@ -37,8 +42,20 @@ struct TrainerNewPlanView: View {
                     section(TrainerText.goalLabel, first: true)
                     DSSegmentBar(options: TrainerConstants.targetModeOptions, selection: $mode, neutral: true)
                     targetCard
+                    if mode == .focus {
+                        section(TrainerCyclePlanText.cycleSection)
+                        TrainerCycleLengthCard(form: $form, minimumWeeks: minimumWeeks)
+                    }
+                    if !isEditing {
+                        section(TrainerCyclePlanText.startSection)
+                        startCard
+                    }
                     section(TrainerText.volumeSection)
                     volumeCard
+                    if mode == .focus, form.isProgressive {
+                        section(TrainerCyclePlanText.progressionSection)
+                        TrainerProgressionCard(form: $form, startMeters: meters(chosenStart), peakMeters: meters(chosenPeak), runs: runCount)
+                    }
                     if !isEditing { lightWeeksCard }
                     section(TrainerText.daysSection)
                     daysCards
@@ -58,7 +75,9 @@ struct TrainerNewPlanView: View {
                         }
                         pacesCard
                     }
-                    Button { create() } label: {
+                    if mode == .focus { TrainerFocusSummary(focus: form.focus, weeks: form.weeks).padding(.top, DSSpacing.s4) }
+                    if isEditing, startsAfterTarget { TrainerWarningLine(text: TrainerCyclePlanText.raceBeforeStart) }
+                    Button { isEditing ? save() : openReview() } label: {
                         HStack(spacing: 8) {
                             if model.isWorking { BrandLoader(size: .mini) }
                             Text(primaryTitle)
@@ -77,13 +96,19 @@ struct TrainerNewPlanView: View {
             .navigationBarTitleDisplayMode(.inline)
             .dsModalCancel(TrainerText.cancel)
             .navigationDestination(for: TrainerRoute.self) { _ in TrainerStrengthView() }
+            .dsModal(item: $review) { TrainerPlanReviewView(review: $0) }
         }
+        .onChange(of: form.focus) { _, focus in changeFocus(focus) }
+        .onChange(of: form.weeks) { useCycleSuggestion() }
+        .onChange(of: mode) { _, mode in if mode == .focus { useCycleSuggestion() } else if !isEditing { useSuggestion() } }
         .onChange(of: currentEdit) { _, edit in preview = edit.map(model.previewEdit) ?? [] }
         .task {
             await model.load()
             prefill()
+            if !isEditing { continueCycle() }
             if !isEditing, startKilometers == nil { applySuggestion() }
             if raceId == nil { raceId = model.raceOptions().first?.id }
+            startDate = TrainerStartDates.date(TrainerStartDates.nextMonday(from: model.currentDay))
             if startKilometers == nil { useSuggestion() }
             if !strengthLoaded {
                 strengthLoaded = true
@@ -93,7 +118,7 @@ struct TrainerNewPlanView: View {
     }
 
     private var primaryTitle: String {
-        isEditing ? TrainerText.saveEditButton : mode == .race ? TrainerText.createButton : TrainerText.createTextButton
+        isEditing ? TrainerText.saveEditButton : TrainerCyclePlanText.reviewButton
     }
 
     private var currentEdit: TrainerEdit? {
@@ -171,14 +196,14 @@ struct TrainerNewPlanView: View {
             mode = .race
             raceId = target.raceId
         case .text:
-            mode = .text
-            text = target.text ?? target.name
+            mode = .focus
+            form = TrainerCycleForm(target: target, plan: current, today: model.currentDay)
         case .paceDistance:
             mode = .paceDistance
             goalPace = Int((target.goalPace ?? Double(goalPace)).rounded())
             goalKilometers = Int(((target.distanceMeters ?? 0) / TrainerConstants.metersPerKilometer).rounded())
         }
-        if let date = target.date, target.kind != .race {
+        if let date = target.date, target.kind == .paceDistance {
             hasDeadline = true
             deadline = Calendar.current.date(from: DateComponents(year: date.year, month: date.month, day: date.day)) ?? deadline
         }
@@ -191,6 +216,53 @@ struct TrainerNewPlanView: View {
         paceOverrides = current.paceOverrides
         strengthLoaded = true
         applySuggestion()
+    }
+
+    private func continueCycle() {
+        guard let previous = model.plan, let cycle = previous.cycle, !prefilled else { return }
+        prefilled = true
+        mode = .focus
+        form = TrainerCycleForm(settings: cycle)
+        if cycle.focus == .comeback { form.choose(.performance) }
+        continuedForm = form
+        dayPreference = previous.dayPreference
+        structure = previous.structure
+        longMode = previous.longMode
+        paceOverrides = previous.paceOverrides
+    }
+
+    private var minimumWeeks: Int {
+        guard isEditing, model.plan?.cycle != nil else { return 0 }
+        return model.currentWeek?.number ?? 0
+    }
+
+    private var runCount: Int { structure.values.filter { $0 != .off && $0 != .race }.count }
+
+    private func meters(_ kilometers: Int) -> Double { Double(kilometers) * TrainerConstants.metersPerKilometer }
+
+    private func changeFocus(_ focus: TrainerFocus) {
+        guard !isEditing else { return }
+        if focus == .comeback, dayPreference.runs > TrainerCyclePlanConstants.comebackRuns {
+            runsBeforeComeback = dayPreference.runs
+            setRuns(TrainerCyclePlanConstants.comebackRuns)
+        } else if focus != .comeback, let runs = runsBeforeComeback {
+            runsBeforeComeback = nil
+            setRuns(runs)
+        }
+        useCycleSuggestion()
+    }
+
+    private func setRuns(_ runs: Int) {
+        dayPreference = TrainerDaysPlanner.settingRuns(dayPreference, runs: runs)
+        structure = TrainerEngine.suggestedStructure(dayPreference)
+    }
+
+    private func useCycleSuggestion() {
+        guard !isEditing, mode == .focus, let target = target() else { return }
+        if suggestedVolumes != nil, form.focus == continuedForm?.focus, form.weeks == continuedForm?.weeks { return applySuggestion() }
+        let volumes = model.suggestedCycleVolumes(focus: form.focus, weeks: form.weeks, structure: structure, target: target)
+        startKilometers = kilometers(volumes.start)
+        peakKilometers = kilometers(volumes.peak)
     }
 
     private func applySuggestion() {
@@ -217,6 +289,7 @@ struct TrainerNewPlanView: View {
     }
 
     private func useSuggestion() {
+        guard mode != .focus else { return useCycleSuggestion() }
         let suggestion = volumeSuggestion
         startKilometers = kilometers(suggestion.startMeters)
         peakKilometers = kilometers(suggestion.peakMeters)
@@ -232,7 +305,12 @@ struct TrainerNewPlanView: View {
     private var chosenStart: Int { startKilometers ?? averageKilometers }
 
     private var chosenPeak: Int {
-        max(peakKilometers ?? defaultPeak(for: chosenStart), chosenStart)
+        let peak = max(peakKilometers ?? defaultPeak(for: chosenStart), chosenStart)
+        return mode == .focus && !isEditing ? reach(peak) : peak
+    }
+
+    private func reach(_ peak: Int) -> Int {
+        kilometers(TrainerEngine.cycleReach(start: meters(chosenStart), peak: meters(peak), weeks: form.weeks, runs: runCount))
     }
 
     private func defaultPeak(for start: Int) -> Int {
@@ -260,15 +338,44 @@ struct TrainerNewPlanView: View {
                 )
                 DSStepperLane(
                     title: TrainerText.peakTitle, value: TrainerText.weeklyValue(peak),
-                    canDecrement: peak > start, canIncrement: peak < TrainerConstants.peakKilometersCeiling,
+                    canDecrement: peak > start, canIncrement: canRaisePeak(peak),
                     onDecrement: { peakKilometers = peak - 1 }, onIncrement: { peakKilometers = peak + 1 }
                 )
-                suggestionBox
+                if mode != .focus { suggestionBox }
             }
-            Text(TrainerText.volumeSummary(start: start, peak: peak, weeks: weeks, dated: datedTarget))
+            Text(mode == .focus
+                ? TrainerCyclePlanText.volume(start: meters(start), peak: meters(peak))
+                : TrainerText.volumeSummary(start: start, peak: peak, weeks: weeks, dated: datedTarget))
                 .font(.caption).foregroundStyle(BrandColors.dim)
             Text(TrainerText.weeklyHint).font(.caption).foregroundStyle(BrandColors.dim)
         }
+    }
+
+    private func canRaisePeak(_ peak: Int) -> Bool {
+        guard peak < TrainerConstants.peakKilometersCeiling else { return false }
+        return mode != .focus || isEditing || reach(peak + 1) > peak
+    }
+
+    private var chosenStartChoice: TrainerStartChoice { startChoice ?? (mode == .focus ? .monday : .today) }
+
+    private var startDay: Day {
+        switch chosenStartChoice {
+        case .today: model.currentDay
+        case .monday: TrainerStartDates.nextMonday(from: model.currentDay)
+        case .date: max(Day.today(now: startDate), model.currentDay)
+        }
+    }
+
+    private var startCard: some View {
+        TrainerStartCard(
+            choice: Binding(get: { chosenStartChoice }, set: { startChoice = $0 }), date: $startDate, start: startDay, today: model.currentDay,
+            cycleWeeks: mode == .focus ? form.weeks : nil, startsAfterTarget: startsAfterTarget
+        )
+    }
+
+    private var startsAfterTarget: Bool {
+        let start = isEditing ? TrainerStartDates.pending(model.plan, today: model.currentDay) : startDay
+        return TrainerStartDates.precedes(target()?.date, start: start)
     }
 
     private var races: [TrainerRaceOption] {
@@ -282,9 +389,9 @@ struct TrainerNewPlanView: View {
 
     private var canCreate: Bool {
         switch mode {
-        case .race: selectedRace != nil
-        case .text: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        case .paceDistance: true
+        case .race: selectedRace != nil && !startsAfterTarget
+        case .focus: true
+        case .paceDistance: !startsAfterTarget
         }
     }
 
@@ -309,13 +416,8 @@ struct TrainerNewPlanView: View {
                     }
                     .buttonStyle(.plain)
                 }
-            case .text:
-                TextField(TrainerText.textPlaceholder, text: $text, axis: .vertical)
-                    .lineLimit(2...4)
-                    .padding(DSSpacing.s3)
-                    .background(BrandColors.card, in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous).strokeBorder(BrandColors.cardBorder, lineWidth: 1))
-                deadlineControls
+            case .focus:
+                TrainerFocusCard(form: $form)
             case .paceDistance:
                 DSLaneGroup {
                     DSStepperLane(
@@ -351,7 +453,7 @@ struct TrainerNewPlanView: View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             Text(TrainerText.lightWeeksTitle).font(.subheadline).foregroundStyle(BrandColors.text)
             DSFlowLayout(spacing: DSSpacing.s2) {
-                ForEach(model.previewLightWeekStarts(), id: \.iso) { start in
+                ForEach(model.previewLightWeekStarts(from: startDay), id: \.iso) { start in
                     let marked = lightWeeks.contains(start)
                     DSFilterChip(title: TrainerText.dayMonth(start), isSelected: marked) {
                         if marked { lightWeeks.remove(start) } else { lightWeeks.insert(start) }
@@ -393,25 +495,19 @@ struct TrainerNewPlanView: View {
         "\(race.name) · \(TrainerText.dayMonth(race.day))"
     }
 
-    private func create() {
-        guard let target = target() else { return }
-        if isEditing {
-            Task {
-                if let edit = currentEdit { await model.saveEdit(edit) }
-                closeModal()
-            }
-            return
-        }
+    private func save() {
         Task {
-            await model.createPlan(
-                target: target, structure: structure, strength: strength,
-                startMeters: Double(chosenStart) * TrainerConstants.metersPerKilometer,
-                peakMeters: Double(chosenPeak) * TrainerConstants.metersPerKilometer,
-                lightWeeks: lightWeeks.sorted(), longMode: longMode, dayPreference: dayPreference,
-                paceOverrides: paceOverrides
-            )
+            if let edit = currentEdit { await model.saveEdit(edit) }
             closeModal()
         }
+    }
+
+    private func openReview() {
+        guard let target = target() else { return }
+        review = model.previewPlan(TrainerPlanDraft(
+            target: target, structure: structure, strength: strength, startMeters: meters(chosenStart), peakMeters: meters(chosenPeak),
+            lightWeeks: lightWeeks.filter { $0 >= startDay.isoWeekStart }.sorted(), longMode: longMode, dayPreference: dayPreference, paceOverrides: paceOverrides, start: startDay
+        ))
     }
 
     private func target() -> TrainerTarget? {
@@ -419,10 +515,8 @@ struct TrainerNewPlanView: View {
         case .race:
             guard let race = selectedRace else { return nil }
             return TrainerTarget(kind: .race, name: race.name, raceId: race.id, date: race.day, distanceMeters: race.distance, goalSeconds: race.goalSeconds)
-        case .text:
-            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else { return nil }
-            return TrainerTarget(kind: .text, name: trimmed, date: hasDeadline ? Day.today(now: deadline) : nil, text: trimmed)
+        case .focus:
+            return form.target(peakMeters: meters(peakKilometers ?? chosenStart))
         case .paceDistance:
             return TrainerTarget(
                 kind: .paceDistance, name: TrainerText.paceGoalName(pace: goalPace, kilometers: goalKilometers),

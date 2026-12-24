@@ -79,7 +79,7 @@ enum WeeklyEmailBuilder {
     }
 
     static func weekInfo(_ week: TrainerWeek?) -> TrainerWeekInfo? {
-        week.map { TrainerWeekInfo(index: $0.index, totalKm: $0.plannedMeters / C.metersPerKilometer, phase: T.phaseName($0.phase)) }
+        week.map { TrainerWeekInfo(index: $0.number, totalKm: $0.plannedMeters / C.metersPerKilometer, phase: TrainerText.phaseName(of: $0) ?? T.phaseName($0.phase)) }
     }
 
     static func reason(_ version: TrainerVersion?) -> String? {

@@ -29,7 +29,7 @@ struct TrainerWeekPane: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 DSAnswerHeadline(
-                    primary: TrainerPlanPageText.weekHeadline(index: app.trainer.weekIndex(of: start)),
+                    primary: TrainerPlanPageText.weekHeadline(index: app.trainer.weekNumber(of: start)),
                     secondary: TrainerPlanPageText.weekSubheadline(start), level: .subpage
                 )
                 VStack(spacing: 0) {

@@ -38,6 +38,7 @@ enum TrainerRoute: Hashable, Codable {
     case goal
     case strengthDay(String, UUID)
     case weeks
+    case cycles
     case week(String)
     case strengthPlan
     case courses
@@ -46,7 +47,7 @@ enum TrainerRoute: Hashable, Codable {
 
 enum TrainerTargetMode: String, CaseIterable, Identifiable, Sendable {
     case race
-    case text
+    case focus
     case paceDistance
 
     var id: String { rawValue }
@@ -215,6 +216,8 @@ struct TrainerWeekCell: Identifiable, Equatable {
     let isRace: Bool
     var start: Day?
     var isLight = false
+    var number: Int?
+    var phaseTitle: String?
 }
 
 struct TrainerRaceOption: Identifiable, Equatable {

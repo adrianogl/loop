@@ -41,7 +41,7 @@ struct TrainerPlanWatchLanes: View {
     private func watchSummary(isApple: Bool) -> TrainerPlanWatchSummary {
         let start = model.sendWeekStart
         return TrainerPlanSummary.watch(
-            records: TrainerSendStore().records(), weekStart: start, weekIndex: model.weekIndex(of: start), isApple: isApple,
+            records: TrainerSendStore().records(), weekStart: start, weekIndex: model.weekNumber(of: start), isApple: isApple,
             sending: model.isSendingToGarmin, lastRun: model.publishLastRun(closed: start), publishMinutes: WeeklyPublishStore(defaults: model.defaults).publishMinutes
         )
     }

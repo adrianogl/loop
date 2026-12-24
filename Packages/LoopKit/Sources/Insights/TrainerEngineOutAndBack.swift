@@ -119,7 +119,7 @@ extension TrainerEngine {
             for index in 0..<block.repeats {
                 distance += block.meters
                 ends.append(distance)
-                if session.variant == .hills && index < block.repeats - 1 { distance += block.meters }
+                if session.variant == .hills || session.variant == .shortReps, index < block.repeats - 1 { distance += block.meters }
             }
         }
         return ends

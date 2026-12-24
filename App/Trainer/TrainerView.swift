@@ -70,7 +70,13 @@ struct TrainerView: View {
 
     @ViewBuilder
     private func weekContent(_ plan: TrainerPlan) -> some View {
-        TrainerGoalCard(plan: plan, weeksToTarget: model.weeksToTarget)
+        TrainerNextPlanSection()
+        if plan.cycle == nil {
+            TrainerGoalCard(plan: plan, weeksToTarget: model.weeksToTarget)
+        } else {
+            TrainerRenewalSection()
+            TrainerCycleCard(plan: plan, cells: model.weekCells, week: model.visibleWeek, today: model.currentDay)
+        }
         TrainerMissedSection { missedFit = $0 }
         if let swap = model.legSwapSuggestion(kept: Set(keptSwaps.split(separator: ",").map(String.init))) {
             TrainerLegSwapCard(swap: swap) {
@@ -85,12 +91,12 @@ struct TrainerView: View {
     }
 
     private func weekHeader(_ plan: TrainerPlan) -> some View {
-        let index = model.visibleWeekIndex
+        let week = model.visibleWeek
         return VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            if let eyebrow = T.weekEyebrow(index: index, total: plan.weeks.count, cells: model.weekCells) {
+            if let eyebrow = T.weekEyebrow(index: week?.number, total: plan.weekCount, cells: model.weekCells) {
                 Text(eyebrow).font(.footnote).foregroundStyle(BrandColors.dim)
             }
-            DSAnswerHeadline(primary: T.weekHeadline(index: index), secondary: T.weekSubheadline(model.weekLayout.focus?.start ?? model.visibleWindow.weekStart))
+            DSAnswerHeadline(primary: T.weekHeadline(week), secondary: T.weekSubheadline(model.weekLayout.focus?.start ?? model.visibleWindow.weekStart))
         }
         .padding(.top, DSSpacing.s2)
     }
@@ -132,7 +138,7 @@ struct TrainerView: View {
                 TrainerClosedWeekCard(week: closed)
             }
             NavigationLink(value: TrainerRoute.weeks) {
-                DSLane(title: T.cycleWeeks, value: "\(plan.weeks.count)", style: .text, showsChevron: true)
+                DSLane(title: T.cycleWeeks, value: "\(plan.weekCount)", style: .text, showsChevron: true)
             }
             .buttonStyle(.cardLink)
             if let challenge = app.gamification.snapshot?.challenge, app.gamification.snapshot?.isActive == true {
@@ -144,7 +150,7 @@ struct TrainerView: View {
             }
             if let version = model.latestVersion {
                 NavigationLink(value: TrainerRoute.changes) {
-                    DSLane(title: T.changesLane, detail: model.hasUnseenVersion ? TrainerText.triggerText(version) : nil, value: T.version(version), style: .text, showsChevron: true)
+                    DSLane(title: T.changesLane, detail: model.hasUnseenVersion ? TrainerText.triggerText(version, plan: plan) : nil, value: T.version(version), style: .text, showsChevron: true)
                 }
                 .buttonStyle(.cardLink)
             }
@@ -154,8 +160,9 @@ struct TrainerView: View {
     @ViewBuilder
     private func endedContent(_ plan: TrainerPlan) -> some View {
         let review = model.cycleReview
+        TrainerNextPlanSection()
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            Text(T.endedCaption(weeks: plan.weeks.count)).font(.footnote).foregroundStyle(BrandColors.dim)
+            Text(T.endedCaption(weeks: plan.weekCount)).font(.footnote).foregroundStyle(BrandColors.dim)
             DSAnswerHeadline(primary: TrainerCycleText.bannerTitle, secondary: review.flatMap { T.endedSecondary($0, goalMeters: plan.target.distanceMeters) })
         }
         if let review {
@@ -240,6 +247,7 @@ struct TrainerDestinations: ViewModifier {
             case .goal: TrainerGoalView()
             case .strengthDay(let iso, let id): TrainerStrengthWorkoutView(iso: iso, sessionId: id)
             case .weeks: TrainerWeeksView()
+            case .cycles: TrainerCyclesView()
             case .week(let iso): TrainerWeekPage(iso: iso)
             case .strengthPlan: TrainerStrengthPage()
             case .courses: CourseListView()

@@ -134,7 +134,7 @@ enum WatchFaceBuilder {
     static func nextWeekText(plan: TrainerPlan?, today: Day, released: Day) -> String? {
         let start = today.weekStart.adding(days: C.daysPerWeek)
         guard start <= released, let week = plan?.week(displayedFrom: start), plan?.endedOn == nil else { return nil }
-        let name = week.isRecovery ? C.lightWeek : C.phaseNames[week.phase] ?? ""
+        let name = week.isRecovery ? C.lightWeek : C.phaseName(of: week)
         let kilometers = Int((week.plannedMeters / WorkoutConstants.metersPerKilometer).rounded())
         return String(format: C.nextWeekFormat, name, kilometers)
     }

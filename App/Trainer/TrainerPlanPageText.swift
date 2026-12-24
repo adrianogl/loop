@@ -41,6 +41,11 @@ enum TrainerPlanPageText {
         index.map { String(format: C.weekFormat, $0) } ?? C.weekFallback
     }
 
+    static func weekHeadline(_ week: TrainerWeek?) -> String {
+        guard let week, week.number == nil else { return weekHeadline(index: week?.number) }
+        return C.entryDays
+    }
+
     static func weekEyebrow(index: Int?, total: Int, cells: [TrainerWeekCell]) -> String? {
         TrainerText.weekProgress(index.map { String(format: C.weekProgressFormat, $0, total) }, cells: cells)
     }

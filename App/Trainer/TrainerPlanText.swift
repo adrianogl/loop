@@ -8,7 +8,7 @@ extension TrainerText {
     }
 
     static func weekProgress(_ progress: String?, cells: [TrainerWeekCell]) -> String? {
-        let phase = cells.first(where: \.isCurrent)?.phase.flatMap(phaseName)
+        let phase = cells.first(where: \.isCurrent).flatMap { $0.phaseTitle ?? $0.phase.flatMap(phaseName) }
         let parts = [progress, phase].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
@@ -17,15 +17,24 @@ extension TrainerText {
         phases.first { $0.0 == phase }?.1
     }
 
+    static func phaseName(of week: TrainerWeek) -> String? {
+        week.cycle?.focus == .maintenance ? TrainerCyclePlanText.stablePhase.lowercased() : phaseName(week.phase)
+    }
+
+    static func weekCellTitle(_ week: TrainerWeek) -> String {
+        let start = "\(week.start.day)/\(week.start.month)"
+        return week.number.map { "S\($0) · \(start)" } ?? start
+    }
+
     static func phaseProgress(_ cells: [TrainerWeekCell]) -> [TrainerPhaseShare] {
-        let weeks = cells.compactMap { cell in cell.phase.map { (phase: $0, cell: cell) } }
+        let weeks = cells.filter { $0.phaseTitle == nil || $0.number != nil }.compactMap { cell in cell.phase.map { (phase: $0, cell: cell) } }
         var order: [TrainerPhase] = []
         for week in weeks where !order.contains(week.phase) { order.append(week.phase) }
         return order.map { phase in
             let inPhase = weeks.filter { $0.phase == phase }.map(\.cell)
             let reached = inPhase.filter { $0.isPast || $0.isCurrent }.count
             return TrainerPhaseShare(
-                phase: phase, name: phaseName(phase) ?? "", share: Double(reached) / Double(inPhase.count), isCurrent: inPhase.contains(where: \.isCurrent)
+                phase: phase, name: inPhase.first?.phaseTitle ?? phaseName(phase) ?? "", share: Double(reached) / Double(inPhase.count), isCurrent: inPhase.contains(where: \.isCurrent)
             )
         }
     }

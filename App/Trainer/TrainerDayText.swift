@@ -98,8 +98,10 @@ extension TrainerText {
     private static func mainTarget(_ workout: TrainerWorkout) -> (pace: String, caption: String)? {
         switch workout.kind {
         case .threshold where workout.method == .racePace: ("no ritmo de prova", "no ritmo de prova")
+        case .threshold where workout.variant == .referencePace: ("no ritmo-alvo", "no ritmo-alvo")
         case .threshold: ("no pace de limiar", "no limiar")
         case .vo2max where workout.method == .goalPace: ("no pace da meta", "no pace da meta")
+        case .vo2max where workout.variant == .shortReps: ("em tiros curtos", "em tiros curtos")
         case .vo2max where workout.variant == .hills: ("em subida", "em subida")
         case .vo2max: ("no pace de VO2", "em VO2")
         default: nil

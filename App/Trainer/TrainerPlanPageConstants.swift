@@ -9,6 +9,7 @@ enum TrainerPlanPageConstants {
     static let separator = " · "
     static let weekFormat = "Semana %d."
     static let weekFallback = "Semana."
+    static let entryDays = "Dias de entrada."
     static let weekProgressFormat = "%d de %d"
     static let oneWeekLeft = "falta 1 semana"
     static let weeksLeftFormat = "faltam %d semanas"

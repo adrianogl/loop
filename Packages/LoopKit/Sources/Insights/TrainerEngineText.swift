@@ -110,6 +110,7 @@ enum TrainerEngineText {
         switch kind {
         case .threshold:
             switch (method, variant) {
+            case (_, .referencePace?): "Ritmo específico"
             case (.racePace?, _): "Ritmo de prova"
             case (_, .continuousTempo?): "Tempo"
             case (_, .progressiveThreshold?): "Limiar progressivo"
@@ -119,6 +120,7 @@ enum TrainerEngineText {
             switch (method, variant) {
             case (.goalPace?, _): "Pace-alvo"
             case (_, .hills?): "Subidas"
+            case (_, .shortReps?): "Tiros curtos"
             default: "VO2"
             }
         case .long: "Longão"
@@ -164,7 +166,7 @@ enum TrainerEngineText {
 
     static func weeksLabel(_ count: Int) -> String { "\(count) semanas" }
 
-    static func newWeek(_ index: Int) -> String { "Semana \(index) detalhada" }
+    static func newWeek(_ week: TrainerWeek) -> String { week.number.map { "Semana \($0) detalhada" } ?? "Dias de entrada detalhados" }
 
     static func newWeekReason(count: Int, meters: Double) -> String {
         "A janela de 15 dias chegou a essa semana: \(count) treinos, \(kilometers(meters)) planejados."
@@ -179,8 +181,8 @@ enum TrainerEngineText {
     }
 
     static let unchangedTitle = "Plano mantido"
-    static func distantWeekChanged(_ index: Int, count: Int) -> String {
-        "Semana \(index): \(count) \(count == 1 ? "treino mudou" : "treinos mudaram")"
+    static func distantWeekChanged(_ week: TrainerWeek, count: Int) -> String {
+        "\(weekLabel(week)): \(count) \(count == 1 ? "treino mudou" : "treinos mudaram")"
     }
 
     static let manualPaceBasis = "Pace definido por você."
@@ -230,11 +232,11 @@ enum TrainerEngineText {
     static let editFieldPaces = "paces"
     static let editFieldOutAndBack = "ida e volta"
 
-    static func longSkipped(day: Day) -> String {
-        "O longão de \(date(day)) não foi feito. O próximo longão repete a distância, e o esqueleto atrasa uma semana."
+    static func longSkipped(day: Day, delays: Bool = true) -> String {
+        "O longão de \(date(day)) não foi feito. O próximo longão repete a distância\(delays ? skeletonDelay : "")."
     }
 
-    static func longFailure(_ findings: TrainerFindings, day: Day, next: Double?, confirmation: TrainerMissConfirmation?) -> String {
+    static func longFailure(_ findings: TrainerFindings, day: Day, next: Double?, confirmation: TrainerMissConfirmation?, delays: Bool = true) -> String {
         var text = findings.longFailed
             ? "O longão de \(date(day)) parou em \(kilometers(findings.longDone ?? 0)) dos \(kilometers(findings.longPlanned ?? 0))"
             : "O longão de \(date(day)) teve pausas"
@@ -244,7 +246,7 @@ enum TrainerEngineText {
         }
         text += confirmationText(confirmation, kind: .long) + "."
         let nextText = next.map { "O próximo longão fica em \(kilometers($0))" } ?? "O próximo longão repete a distância"
-        text += " \(nextText)\(findings.longReduced ? ", 2 km abaixo do planejado" : ""), e o esqueleto atrasa uma semana."
+        text += " \(nextText)\(findings.longReduced ? ", 2 km abaixo do planejado" : "")\(delays ? skeletonDelay : "")."
         return text
     }
 
@@ -283,13 +285,16 @@ enum TrainerEngineText {
         "O longão de \(date(day)) não teve pausas além das planejadas. A trava do longão sai, e as semanas seguintes voltam ao esqueleto."
     }
 
-    static func weekReclosed(_ index: Int) -> String {
-        "Fechamento da semana \(index) refeito."
+    static func weekReclosed(_ week: TrainerWeek) -> String {
+        week.number.map { "Fechamento da semana \($0) refeito." } ?? "Fechamento dos dias de entrada refeito."
     }
 
     static func weekClosed(_ index: Int) -> String {
         "A semana \(index) fechou dentro do planejado. O plano segue o esqueleto."
     }
+
+    static let skeletonDelay = ", e o esqueleto atrasa uma semana"
+    static let leadWeekClosed = "Os dias de entrada terminaram. A semana 1 começa agora."
 
     static let fatigueSummary = "Cansaço relatado. O volume da próxima semana cai 10%."
 
@@ -361,6 +366,7 @@ enum TrainerEngineText {
         let volume = kilometers(session.blocks.reduce(0) { $0 + Double($1.repeats) * $1.meters })
         let rest = restClock(restSeconds)
         if session.variant == .hills { return hillsRule }
+        if session.variant == .shortReps { return shortRepsRule }
         if session.variant == .progressiveThreshold { return progressiveThresholdRule(session.blocks, rest: restSeconds) }
         switch session.method {
         case .cruiseIntervals:
@@ -390,12 +396,14 @@ enum TrainerEngineText {
         if let miss {
             return "\(name) uma etapa abaixo. Descanso de \(restClock(restSeconds)) parado, 1 min a mais porque o último ficou fora do alvo em \(miss.total - miss.onTarget) de \(miss.total) trechos. \(basis)"
         }
-        let rule = methodRule(session, restSeconds: restSeconds)
+        let rule = session.variant == .referencePace
+            ? referencePaceRule(session, week: week, restSeconds: restSeconds)
+            : methodRule(session, restSeconds: restSeconds)
         let phase = phaseName(week.phase)
         let recovery = week.isRecovery ? " Semana de recuperação, volume menor." : ""
         let done = previousStatus == .done ? " O último treino saiu no alvo." : ""
         let reason = format.map { " \($0)" } ?? ""
-        return "\(title) na semana \(week.index) (\(phase)).\(recovery)\(done) \(rule)\(reason) \(basis)"
+        return "\(title) na semana \(week.number ?? 1) (\(phase)).\(recovery)\(done) \(rule)\(reason) \(basis)"
     }
 
     static func goalPaceRationale(

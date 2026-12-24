@@ -3,6 +3,7 @@ import LoopCore
 
 extension TrainerEngine {
     public static func fillMissingWeeks(_ plan: TrainerPlan, history: TrainerHistory, today: Day) -> TrainerPlan? {
+        let today = max(today, plan.startsOn ?? today)
         let covered = Set(plan.workouts.map(\.day))
         let missing = Set(plan.weeks.map(\.start).filter { start in
             start >= today.isoWeekStart && (0..<TrainerEngineConstants.daysPerWeek).contains { offset in

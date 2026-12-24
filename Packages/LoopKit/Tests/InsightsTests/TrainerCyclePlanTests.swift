@@ -1,0 +1,307 @@
+import Foundation
+import Testing
+import LoopCore
+import WorkoutAnalysis
+@testable import Insights
+
+@Suite struct TrainerCyclePlanTests {
+    private let start = Day(year: 2026, month: 11, day: 9)
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private let days = TrainerDayPreference(runs: 6, optional: false, offDays: [7], longDay: 6)
+
+    private func settings(
+        _ focus: TrainerFocus = .performance, weeks: Int = 12, continuous: Bool = true, reference: Double? = 10_000, maximum: Double = 95_000
+    ) -> TrainerCycleSettings {
+        TrainerCycleSettings(
+            focus: focus, referenceMeters: reference, weeks: weeks, continuous: continuous, increaseMeters: 5_000, maximumPeakMeters: maximum
+        )
+    }
+
+    private func plan(
+        _ settings: TrainerCycleSettings, start startMeters: Double = 72_000, peak: Double = 85_000, today: Day? = nil, from: Day? = nil,
+        history: TrainerHistory = TrainerHistory(runs: [])
+    ) -> TrainerPlan {
+        TrainerEngine.create(
+            target: TrainerTarget(kind: .text, name: "Ciclo", cycle: settings), structure: TrainerEngine.suggestedStructure(days), strength: [],
+            history: history, today: today ?? start, now: now, startMeters: startMeters, peakMeters: peak, dayPreference: days,
+            paceOverrides: [.easy: 300, .long: 300, .threshold: 250], start: from
+        )
+    }
+
+    private func kilometers(_ plan: TrainerPlan, _ value: (TrainerWeek) -> Double) -> [Int] {
+        plan.ownWeeks.map { Int(value($0) / 1_000) }
+    }
+
+    private func running(_ plan: TrainerPlan, weeks: Int, share: Double = 1, slower: Double = 0) -> (plan: TrainerPlan, history: TrainerHistory) {
+        var current = plan
+        var history = TrainerHistory(runs: [])
+        var id: Int64 = 1
+        for _ in 0..<weeks {
+            guard let week = current.weeks.first(where: { week in
+                !current.versions.contains { $0.trigger == .weekEnded(week.index) }
+            }) else { break }
+            let end = week.start.adding(days: 6)
+            history.predictionSeries[week.start] = [10_000: 2_460 - Double(id) * (slower == 0 ? 0.1 : -slower)]
+            for workout in current.workouts where workout.day >= week.start && workout.day <= end && workout.totalMeters > 0 {
+                let meters = workout.totalMeters * share
+                history.runs.append(TrainerRun(
+                    activityId: id, day: workout.day, meters: meters, seconds: meters / 1_000 * (workout.paceLow ?? 300), kind: runKind(workout.kind)
+                ))
+                id += 1
+            }
+            current = TrainerEngine.adjust(current, history: history, today: end.adding(days: 1), now: now, trigger: .weekEnded(week.index))
+        }
+        return (current, history)
+    }
+
+    @Test func performanceRaisesTheVolumeInSteps() {
+        let plan = plan(settings())
+
+        #expect(kilometers(plan, \.targetMeters) == [72, 72, 72, 58, 79, 79, 79, 63, 85, 85, 85, 68])
+        #expect(kilometers(plan, \.longMeters) == [18, 19, 18, 14, 20, 23, 20, 15, 21, 25, 21, 16])
+        #expect(plan.ownWeeks.map(\.phase) == Array(repeating: .base, count: 4) + Array(repeating: .build, count: 4) + Array(repeating: .specific, count: 4))
+        #expect(plan.lastDay == start.adding(days: 83))
+    }
+
+    @Test func performanceSessionsFollowThePhase() {
+        let summaries = TrainerEngine.cycleSummaries(plan(settings()))
+
+        #expect(summaries.map(\.sessions.first) == [
+            "Limiar 4 × 2 km", "Limiar 2 × 4 km", "Limiar 3 × 2 km", "Limiar 2 × 2 km", "Limiar 4 × 2 km", "Limiar 3 × 3 km", "Limiar 2 × 3 km",
+            "Limiar 2 × 2 km", "Limiar 3 × 3 km", "Ritmo de 10 km 8 × 1 km", "Tempo 8 km", "Limiar 2 × 3 km",
+        ])
+        #expect(summaries.prefix(4).allSatisfy { $0.sessions.last?.hasPrefix("Tiros curtos") == true })
+        #expect(summaries.dropFirst(4).allSatisfy { $0.sessions.last?.hasPrefix("VO2") == true })
+        #expect(summaries.map { Int(($0.finishMeters ?? 0) / 1_000) } == [0, 0, 5, 0, 0, 0, 6, 0, 0, 0, 6, 0])
+    }
+
+    @Test func everyWeekStaysCloseToItsVolume() {
+        for focus in TrainerFocus.allCases {
+            for weeks in TrainerEngine.cycleLengths {
+                for week in plan(settings(focus, weeks: weeks)).ownWeeks where !week.isRecovery {
+                    #expect(abs(week.plannedMeters - week.targetMeters) <= 1_000, "\(focus) \(weeks) S\(week.index)")
+                }
+            }
+        }
+    }
+
+    @Test func eachFocusKeepsItsStrongWorkouts() {
+        func sessions(_ focus: TrainerFocus, weeks: Int) -> [Int] {
+            TrainerEngine.cycleSummaries(plan(settings(focus, weeks: weeks))).map(\.sessions.count)
+        }
+
+        #expect(sessions(.volume, weeks: 12) == Array(repeating: 1, count: 12))
+        #expect(sessions(.maintenance, weeks: 8) == Array(repeating: 1, count: 8))
+        #expect(sessions(.comeback, weeks: 8) == [0, 0, 0, 0, 1, 1, 1, 1])
+        let maintenance = TrainerEngine.cycleSummaries(plan(settings(.maintenance, weeks: 8))).compactMap(\.sessions.first)
+        #expect(maintenance.enumerated().allSatisfy { $1.hasPrefix($0.isMultiple(of: 2) ? "Limiar" : "VO2") })
+    }
+
+    @Test func suggestedVolumesFollowTheFocus() {
+        func volumes(_ focus: TrainerFocus, _ weeks: Int) -> [Double] {
+            let value = TrainerEngine.cycleSuggestedVolumes(focus: focus, weeks: weeks, normalMeters: 72_000, comfortableMeters: 95_000, runs: 6)
+            return [value.start, value.peak]
+        }
+
+        #expect(volumes(.performance, 12) == [72_000, 85_000])
+        #expect(volumes(.volume, 12) == [72_000, 90_000])
+        #expect(volumes(.maintenance, 8) == [72_000, 72_000])
+        #expect(volumes(.comeback, 8) == [50_000, 58_000])
+    }
+
+    @Test func aMidweekStartAddsEntryDays() {
+        let wednesday = start.adding(days: 2)
+        let plan = plan(settings(), from: wednesday)
+        let entry = plan.workouts.filter { $0.day < start.adding(days: 7) }
+
+        #expect(plan.weeks.map(\.index) == Array(0...12))
+        #expect(plan.weeks[0].number == nil)
+        #expect(plan.weeks[1].start == start.adding(days: 7))
+        #expect(entry.first?.day == wednesday)
+        #expect(entry.allSatisfy { $0.kind == .easy || $0.kind == .off })
+        #expect(entry.contains { $0.kind == .easy })
+    }
+
+    @Test func aFutureStartKeepsTheDate() {
+        let monday = start.adding(days: 21)
+        let plan = plan(settings(), from: monday)
+
+        #expect(plan.firstDay == monday)
+        #expect(plan.workouts.map(\.day).min() == monday)
+        #expect(TrainerEngine.pendingTriggers(plan, history: TrainerHistory(runs: []), today: start).isEmpty)
+    }
+
+    @Test func aContinuousPlanRenewsWhenTheLastWeekCloses() throws {
+        let closed = running(plan(settings()), weeks: 12)
+        let renewed = closed.plan
+        let record = try #require(renewed.cycleRecords.first)
+
+        #expect(record.verdict == .increase)
+        #expect(record.reason.contains("sobe de 85 km para 90 km"))
+        #expect(renewed.cycleNumber == 2)
+        #expect(renewed.startMeters == 77_000)
+        #expect(renewed.peakMeters == 90_000)
+        #expect(renewed.weekCount == 12)
+        #expect(renewed.firstDay == start.adding(days: 84))
+        #expect(renewed.weeks.filter { $0.index <= 0 }.compactMap(\.number) == Array(1...12))
+        #expect(renewed.workouts.contains { $0.day == start.adding(days: 84) })
+        #expect(TrainerEngine.pendingTriggers(renewed, history: closed.history, today: start.adding(days: 84)).isEmpty)
+    }
+
+    @Test func theThirdPerformanceCycleHoldsThePeak() {
+        let renewed = running(plan(settings()), weeks: 36).plan
+
+        #expect(renewed.cycleRecords.map(\.peakMeters) == [85_000, 90_000, 90_000])
+        #expect(renewed.cycleNumber == 4)
+        #expect(renewed.peakMeters == 95_000)
+        #expect(renewed.weekCount == 12)
+        #expect(Set(renewed.weeks.map(\.start)).count == renewed.weeks.count)
+        #expect(Set(renewed.weeks.map(\.index)).count == renewed.weeks.count)
+    }
+
+    @Test func lowVolumeLowersThePeak() {
+        let renewed = running(plan(settings()), weeks: 12, share: 0.6).plan
+
+        #expect(renewed.cycleRecords.first?.verdict == .decrease)
+        #expect(renewed.peakMeters == 76_000)
+        #expect(renewed.startMeters == 64_000)
+    }
+
+    @Test func performanceNeedsProgressButVolumeDoesNot() {
+        let performance = running(plan(settings()), weeks: 12, slower: 0.1).plan
+        let volume = running(plan(settings(.volume), peak: 90_000), weeks: 12, slower: 0.1).plan
+
+        #expect(performance.cycleRecords.first?.verdict == .keep)
+        #expect(performance.peakMeters == 85_000)
+        #expect(volume.cycleRecords.first?.verdict == .increase)
+        #expect(volume.peakMeters == 95_000)
+    }
+
+    @Test func aPlanThatDoesNotRepeatEnds() {
+        let closed = running(plan(settings(continuous: false)), weeks: 12)
+
+        #expect(closed.plan.cycleRecords.isEmpty)
+        #expect(closed.plan.lastDay == start.adding(days: 83))
+        #expect(TrainerEngine.cycleReview(plan: closed.plan, history: closed.history, today: start.adding(days: 84))?.weeks.count == 12)
+    }
+
+    @Test func theComebackContinuesInPerformance() {
+        let renewed = running(plan(settings(.comeback, weeks: 8), start: 50_000, peak: 58_000), weeks: 8).plan
+
+        #expect(renewed.cycle?.focus == .performance)
+        #expect(renewed.target.name == "Performance")
+        #expect(renewed.startMeters == 58_000)
+        #expect(renewed.peakMeters == 68_000)
+    }
+
+    @Test func thePreviousPeakCanBeKept() {
+        let renewed = running(plan(settings()), weeks: 12)
+        let today = start.adding(days: 84)
+        let kept = TrainerEngine.keepingPeak(renewed.plan, history: renewed.history, today: today, now: now)
+
+        #expect(TrainerEngine.keepablePeak(renewed.plan, today: today) == 85_000)
+        #expect(kept.peakMeters == 85_000)
+        #expect(kept.ownWeeks.map(\.targetMeters).max() == 85_000)
+        #expect(kept.cycleNumber == 2)
+        #expect(TrainerEngine.keepablePeak(kept, today: today) == nil)
+    }
+
+    @Test func theOutlookShowsDoneCurrentAndForecast() {
+        let outlook = TrainerEngine.cycleOutlook(running(plan(settings()), weeks: 12).plan, today: start.adding(days: 84))
+
+        #expect(outlook.map(\.number) == [1, 2, 3, 4])
+        #expect(outlook.map(\.peakMeters) == [85_000, 90_000, 90_000, 95_000])
+        #expect(outlook[1].state == .current(week: 1))
+        #expect(outlook[2].holdsPeak)
+        #expect(outlook[3].state == .forecast)
+    }
+
+    @Test func editingTheVolumeMidCycleKeepsTheWeekNumber() {
+        let running = running(plan(settings()), weeks: 5)
+        let today = start.adding(days: 35)
+        let edit = TrainerEdit(startMeters: 72_000, peakMeters: 80_000)
+        let edited = TrainerEngine.adjust(running.plan, history: running.history, today: today, now: now, trigger: .edited(edit))
+
+        #expect(edited.weekCount == 12)
+        #expect(edited.weeks.map(\.index) == Array(1...12))
+        #expect(edited.ownWeeks.map(\.targetMeters).max() == 80_000)
+    }
+
+    @Test func anOpenPlanEditedIntoACycleStartsAtWeekOne() {
+        let open = TrainerEngine.create(
+            target: TrainerTarget(kind: .text, name: "Correr melhor"), structure: TrainerEngine.suggestedStructure(days), strength: [],
+            history: makeHistory(), today: start, now: now, startMeters: 60_000, peakMeters: 70_000, dayPreference: days
+        )
+        let today = start.adding(days: 14)
+        let edited = TrainerEngine.adjust(
+            open, history: makeHistory(), today: today, now: now,
+            trigger: .edited(TrainerEdit(target: TrainerTarget(kind: .text, name: "Performance", cycle: settings())))
+        )
+
+        #expect(edited.firstDay == today)
+        #expect(edited.weekCount == 12)
+        #expect(edited.weeks.first?.number == 1)
+        #expect(edited.workouts.contains { $0.day == start })
+    }
+
+    @Test func theNextPlanWaitsForItsDate() throws {
+        var current = plan(settings(.maintenance, weeks: 8, continuous: false), peak: 72_000)
+        let date = start.adding(days: 14)
+        current.next = TrainerNextPlan(
+            start: date, target: TrainerTarget(kind: .text, name: "Performance", cycle: settings()), structure: current.structure,
+            dayPreference: days, startMeters: 72_000, peakMeters: 85_000, paceOverrides: current.paceOverrides
+        )
+        let first = running(current, weeks: 1).plan
+        #expect(!TrainerEngine.isNextPlanDue(first, today: start.adding(days: 12)))
+
+        let second = running(current, weeks: 2)
+        let saturday = start.adding(days: 12)
+        #expect(TrainerEngine.isNextPlanDue(second.plan, today: saturday))
+        let started = TrainerEngine.startingNextPlan(second.plan, history: second.history, today: saturday, now: now)
+        #expect(started.next == nil)
+        #expect(started.firstDay == date)
+        #expect(started.weeks.map(\.index) == Array(-1...12))
+        #expect(started.workouts.filter { $0.day < date } == second.plan.workouts.filter { $0.day < date })
+        #expect(started.workouts.first { $0.day == date }?.kind == .easy)
+        #expect(TrainerEngine.pendingTriggers(started, history: second.history, today: date).isEmpty)
+        let closed = TrainerEngine.adjust(started, history: second.history, today: date.adding(days: 7), now: now, trigger: .weekEnded(1))
+        #expect(closed.ownWeeks.map(\.targetMeters).max() == 85_000)
+    }
+
+    @Test func aMidweekReplacementKeepsTheOldDaysBeforeIt() {
+        var current = plan(settings(.maintenance, weeks: 8, continuous: false), peak: 72_000)
+        let wednesday = start.adding(days: 2)
+        current.next = TrainerNextPlan(
+            start: wednesday, target: TrainerTarget(kind: .text, name: "Performance", cycle: settings()), structure: current.structure,
+            dayPreference: days, startMeters: 72_000, peakMeters: 85_000, paceOverrides: current.paceOverrides
+        )
+        let started = TrainerEngine.startingNextPlan(current, history: TrainerHistory(runs: []), today: wednesday, now: now)
+
+        #expect(started.workouts.first { $0.day == start.adding(days: 1) }?.kind == .threshold)
+        #expect(started.workouts.first { $0.day == start.adding(days: 5) }?.kind == .easy)
+        #expect(started.weeks.filter { $0.start == start }.count == 1)
+        #expect(started.firstDay == start.adding(days: 7))
+    }
+
+    @Test func cycleDataSurvivesEncoding() throws {
+        var renewed = running(plan(settings()), weeks: 12).plan
+        renewed.next = TrainerNextPlan(
+            start: start, target: renewed.target, structure: renewed.structure, dayPreference: days, startMeters: 72_000, peakMeters: 85_000
+        )
+        let decoded = try JSONDecoder().decode(TrainerPlan.self, from: JSONEncoder().encode(renewed))
+
+        #expect(decoded.cycleRecords == renewed.cycleRecords)
+        #expect(decoded.weeks == renewed.weeks)
+        #expect(decoded.next == renewed.next)
+        #expect(decoded.target == renewed.target)
+        #expect(decoded.cycleNumber == 2)
+    }
+
+    @Test func plansWithoutACycleDoNotStoreCycleFields() throws {
+        let text = String(decoding: try JSONEncoder().encode(makePlan()), as: UTF8.self)
+
+        #expect(!text.contains("\"cycle"))
+        #expect(!text.contains("closedNumber"))
+        #expect(!text.contains("\"next\""))
+    }
+}

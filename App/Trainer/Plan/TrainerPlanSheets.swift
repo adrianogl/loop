@@ -72,7 +72,7 @@ struct TrainerPlanLightWeeksSheet: View {
             return
         }
         let marking = !model.isLightWeek(start)
-        let index = model.plan?.weeks.first { $0.start == start }?.index
+        let index = model.plan?.weeks.first { $0.start == start }?.number
         pending = start
         undo = DSUndoItem(
             text: T.lightWeekDone(index: index, marking: marking),

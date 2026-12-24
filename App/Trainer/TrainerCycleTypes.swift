@@ -10,6 +10,9 @@ struct TrainerCycleSummary: Codable, Equatable, Identifiable {
     var beforePeakMeters: Double
     var afterPeakMeters: Double
     var resultSeconds: Double?
+    var doneWeeks: Int?
+    var totalWeeks: Int?
+    var replacedBy: String?
 
     var id: String { last.iso }
 }

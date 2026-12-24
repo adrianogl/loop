@@ -112,6 +112,11 @@ enum TrainerCycleText {
     }
 
     static func summaryLine(_ summary: TrainerCycleSummary) -> String {
+        if let replacedBy = summary.replacedBy {
+            let dates = TrainerCyclePlanText.range(summary.first, summary.last)
+            guard let done = summary.doneWeeks, let total = summary.totalWeeks else { return "\(dates) · substituído por \(replacedBy)" }
+            return "\(dates) · \(done) de \(total) semanas · substituído por \(replacedBy)"
+        }
         let before = km(summary.beforePeakMeters)
         let after = km(summary.afterPeakMeters)
         var line: String

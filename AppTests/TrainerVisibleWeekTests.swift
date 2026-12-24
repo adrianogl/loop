@@ -70,7 +70,7 @@ private final class VisibleWeekClock: @unchecked Sendable {
         Self.publish(next, model)
 
         #expect(model.weekLayout.focus?.start == next)
-        #expect(model.visibleWeekIndex == 2)
+        #expect(model.visibleWeek?.number == 2)
         #expect(model.closedWeek?.index == 1)
         #expect(model.closedWeek?.start == Self.monday)
         #expect(model.visibleRow(for: next.iso) != nil)

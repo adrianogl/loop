@@ -24,7 +24,7 @@ struct TrainerReorderReviewView: View {
                         Spacer(minLength: DSSpacing.s2)
                         VStack(alignment: .trailing, spacing: DSSpacing.s1) {
                             Text(T.changedCaption(rows.count))
-                            if let index = model.plan?.weeks.first(where: { $0.start == draft.week })?.index {
+                            if let index = model.plan?.weeks.first(where: { $0.start == draft.week })?.number {
                                 Text(T.weekLabel(index))
                             }
                         }

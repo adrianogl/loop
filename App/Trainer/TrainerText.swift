@@ -145,7 +145,7 @@ enum TrainerText {
     static let targetRace = "Prova-alvo"
     static let targetText = "Meta em texto"
     static let raceLabel = "Prova"
-    static let noRaces = "Nenhuma prova cadastrada. Cadastre uma em Provas ou use a meta em texto."
+    static let noRaces = "Nenhuma prova cadastrada. Cadastre uma em Provas ou escolha Pace ou Foco."
     static let textPlaceholder = "Ex.: fechar o longão de 18 km sem parar"
     static let deadlineToggle = "Tem prazo"
     static let deadlineLabel = "Prazo"
@@ -583,6 +583,8 @@ enum TrainerText {
         case .hills?: "Subida"
         case .strides?: "Aceleração"
         case .fartlek?: "Forte"
+        case .shortReps?: "Tiro"
+        case .referencePace?: "Ritmo-alvo"
         default: kindStepName(workout.kind)
         }
     }
@@ -677,11 +679,14 @@ enum TrainerText {
 
     static let rulesRefreshTrigger = "regras de prescrição atualizadas"
 
-    static func triggerText(_ trigger: TrainerTrigger) -> String {
+    static let shortRepsName = "Tiros curtos"
+    static let referencePaceName = "Ritmo-alvo"
+
+    static func triggerText(_ trigger: TrainerTrigger, plan: TrainerPlan? = nil) -> String {
         switch trigger {
         case .created: "plano criado"
-        case .weekEnded(let index): "fim da semana \(index)"
-        case .weekRevisited(let index): "treino atrasado da semana \(index)"
+        case .weekEnded(let index): ["fim da semana", closedNumber(index, plan: plan)].compactMap { $0 }.joined(separator: " ")
+        case .weekRevisited(let index): ["treino atrasado da semana", closedNumber(index, plan: plan)].compactMap { $0 }.joined(separator: " ")
         case .workout(_, let day): "depois do treino de \(C.weekdayFull[weekday(day)])"
         case .request: TrainerEngine.isRulesRefresh(trigger) ? rulesRefreshTrigger : "pedido por você"
         case .strengthChanged: "treinos de força atualizados"
@@ -692,8 +697,13 @@ enum TrainerText {
         }
     }
 
-    static func triggerText(_ version: TrainerVersion) -> String {
-        signalReason(version) ?? triggerText(version.trigger)
+    private static func closedNumber(_ index: Int, plan: TrainerPlan?) -> String? {
+        guard let plan else { return index > 0 ? "\(index)" : nil }
+        return (plan.weeks.first { $0.index == index }?.number ?? (index > 0 ? index : nil)).map(String.init)
+    }
+
+    static func triggerText(_ version: TrainerVersion, plan: TrainerPlan? = nil) -> String {
+        signalReason(version) ?? triggerText(version.trigger, plan: plan)
     }
 
     static func signalReason(_ version: TrainerVersion) -> String? {

@@ -161,7 +161,7 @@ struct TrainerDayView: View {
 
     private func context(_ workout: TrainerWorkout) -> String? {
         var parts: [String] = []
-        if let index = app.trainer.weekIndex(of: workout.day) { parts.append(TrainerDayScreenText.week(index)) }
+        if let index = app.trainer.weekNumber(of: workout.day) { parts.append(TrainerDayScreenText.week(index)) }
         if let plan = app.trainer.plan, plan.longMode == .blocks, workout.kind == .long, workout.day >= app.trainer.currentDay {
             parts.append(TrainerText.longStageCaption(stage: plan.longStage))
         }
