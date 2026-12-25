@@ -88,10 +88,12 @@ public struct TrainerNextPlan: Codable, Sendable, Equatable {
     public var lightWeeks: [Day]
     public var longMode: TrainerLongMode
     public var paceOverrides: [TrainerPaceKind: Double]
+    public var hills: Bool
 
     public init(
         start: Day, target: TrainerTarget, structure: [Int: TrainerDayKind], dayPreference: TrainerDayPreference, startMeters: Double,
-        peakMeters: Double, lightWeeks: [Day] = [], longMode: TrainerLongMode = .continuous, paceOverrides: [TrainerPaceKind: Double] = [:]
+        peakMeters: Double, lightWeeks: [Day] = [], longMode: TrainerLongMode = .continuous, paceOverrides: [TrainerPaceKind: Double] = [:],
+        hills: Bool = true
     ) {
         self.start = start
         self.target = target
@@ -102,6 +104,23 @@ public struct TrainerNextPlan: Codable, Sendable, Equatable {
         self.lightWeeks = lightWeeks
         self.longMode = longMode
         self.paceOverrides = paceOverrides
+        self.hills = hills
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            start: try container.decode(Day.self, forKey: .start),
+            target: try container.decode(TrainerTarget.self, forKey: .target),
+            structure: try container.decode([Int: TrainerDayKind].self, forKey: .structure),
+            dayPreference: try container.decode(TrainerDayPreference.self, forKey: .dayPreference),
+            startMeters: try container.decode(Double.self, forKey: .startMeters),
+            peakMeters: try container.decode(Double.self, forKey: .peakMeters),
+            lightWeeks: try container.decode([Day].self, forKey: .lightWeeks),
+            longMode: try container.decode(TrainerLongMode.self, forKey: .longMode),
+            paceOverrides: try container.decode([TrainerPaceKind: Double].self, forKey: .paceOverrides),
+            hills: try container.decodeIfPresent(Bool.self, forKey: .hills) ?? true
+        )
     }
 
     public var firstWeek: Day { start.isoWeekStart == start ? start : start.isoWeekStart.adding(days: TrainerEngineConstants.daysPerWeek) }
@@ -111,6 +130,7 @@ public struct TrainerCycleWeekSummary: Sendable, Equatable, Identifiable {
     public var week: TrainerWeek
     public var sessions: [String]
     public var finishMeters: Double?
+    public var hillRun: String?
 
     public var id: Int { week.index }
 }

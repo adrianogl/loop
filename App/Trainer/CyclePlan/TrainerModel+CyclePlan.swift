@@ -17,7 +17,7 @@ extension TrainerModel {
         let plan = TrainerEngine.create(
             target: draft.target, structure: draft.structure, strength: draft.strength, history: history, today: currentDay, now: .now,
             startMeters: draft.startMeters, peakMeters: draft.peakMeters, lightWeeks: draft.lightWeeks, longMode: draft.longMode,
-            dayPreference: draft.dayPreference, paceOverrides: draft.paceOverrides, start: draft.start
+            dayPreference: draft.dayPreference, paceOverrides: draft.paceOverrides, start: draft.start, hills: draft.hills
         )
         return TrainerPlanReview(draft: draft, plan: plan, today: currentDay)
     }
@@ -35,7 +35,7 @@ extension TrainerModel {
         await createPlan(
             target: draft.target, structure: draft.structure, strength: draft.strength, startMeters: draft.startMeters, peakMeters: draft.peakMeters,
             lightWeeks: draft.lightWeeks, longMode: draft.longMode, dayPreference: draft.dayPreference, paceOverrides: draft.paceOverrides,
-            start: draft.start
+            start: draft.start, hills: draft.hills
         )
     }
 

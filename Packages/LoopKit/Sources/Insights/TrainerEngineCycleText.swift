@@ -48,6 +48,7 @@ extension TrainerEngineText {
     }
 
     static func cycleSessionReason(_ session: TrainerQualitySession, week: TrainerWeek, cycle: TrainerWeekCycle) -> String? {
+        if session.variant == .hills { return cycleHillsReason }
         if session.variant == .shortReps { return "Na base ainda não entra VO2." }
         switch (cycle.focus, week.phase) {
         case (.maintenance, _): return "Um treino forte por semana, alternando limiar e VO2, segura a forma."

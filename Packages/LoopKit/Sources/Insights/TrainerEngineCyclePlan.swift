@@ -92,7 +92,8 @@ extension TrainerEngine {
             var week = TrainerWeek(
                 index: index, start: start, phase: cyclePhase(of: index, focus: settings.focus, weeks: settings.weeks), isRecovery: recovery,
                 plannedMeters: volume, targetMeters: volume, longMeters: 0, thresholdFocus: "", vo2Focus: "", calm: calm, lightKind: early,
-                baseMeters: volume == base ? nil : base, outAndBack: context.outAndBack, cycle: TrainerWeekCycle(settings)
+                baseMeters: volume == base ? nil : base, outAndBack: context.outAndBack, cycle: TrainerWeekCycle(settings),
+                hills: context.hills
             )
             week.longMeters = cycleLong(week, full: full, block: level, slot: index - lastRecovery - 1)
             weeks.append(week)
@@ -147,7 +148,10 @@ extension TrainerEngine {
                     kind: kind, session: cycleQualitySession(kind, week: week, weeks: plan.weeks, lowered: false), week: week
                 )
             }
-            return TrainerCycleWeekSummary(week: week, sessions: sessions, finishMeters: cycleFinish(week, weeks: plan.weeks))
+            return TrainerCycleWeekSummary(
+                week: week, sessions: sessions, finishMeters: cycleFinish(week, weeks: plan.weeks),
+                hillRun: isHillRunWeek(week, weeks: plan.weeks) && kinds.values.contains(.easy) ? TrainerEngineText.hillRunLabel : nil
+            )
         }
     }
 

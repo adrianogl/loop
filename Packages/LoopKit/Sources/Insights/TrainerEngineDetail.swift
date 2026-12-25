@@ -475,7 +475,9 @@ extension TrainerEngine {
                 )
                 let previous = offset < C.detailDays ? past.last { $0.kind == kind && $0.day < day } : nil
                 let previousStatus = previous.map { status(of: $0, history: history, today: today, plan: plan).status }
-                let basis = session.variant == .shortReps
+                let basis = session.variant == .hills
+                    ? T.hillsBasis
+                    : session.variant == .shortReps
                     ? T.repetitionBasis(repetitionBand(paces))
                     : kind == .threshold
                     ? T.thresholdBasis(paces, predicted: history.predictions[C.thresholdPredictionMeters])
@@ -491,6 +493,7 @@ extension TrainerEngine {
                     format: formatReason(kind: kind, session: session, week: week, weeks: weeks)
                 )
                 let raised = raise != nil && !lowered && goalStep == nil && session.method != .racePace && session.method != .goalPace
+                    && session.variant != .hills
                 if raised { raisedKinds[kind] = nil }
                 var sessionPaces = paces
                 if raised {
@@ -525,10 +528,13 @@ extension TrainerEngine {
                     week: week, weeks: weeks, target: target, structure: weekStructure, history: history, today: today, paces: paces
                 )
                 let meters = easyMeters(weekday: weekday, share: share)
+                let hillDay = hillRunDay(week: week, weeks: weeks, structure: weekStructure, mediumLongDay: share.mediumLongDay)
                 if weekday == share.mediumLongDay {
                     workout = mediumLongWorkout(day: day, meters: meters, week: week, paces: paces)
+                } else if weekday == hillDay {
+                    workout = hillRunWorkout(day: day, meters: meters, paces: paces, rationale: T.easyRationale(share, meters: meters))
                 } else if week.lightKind == .training && C.qualityKinds.contains(plannedKinds[weekday] ?? .off)
-                    || weekday == share.firstDay && !week.isRecovery && !week.calm {
+                    || weekday == share.firstDay && !week.isRecovery && !week.calm && hillDay == nil {
                     workout = stridesWorkout(day: day, meters: meters, paces: paces, rationale: T.easyRationale(share, meters: meters))
                 } else {
                     workout = easyWorkout(day: day, meters: meters, paces: paces, rationale: T.easyRationale(share, meters: meters))

@@ -70,7 +70,8 @@ import WorkoutAnalysis
             "Limiar 4 × 2 km", "Limiar 2 × 4 km", "Limiar 3 × 2 km", "Limiar 2 × 2 km", "Limiar 4 × 2 km", "Limiar 3 × 3 km", "Limiar 2 × 3 km",
             "Limiar 2 × 2 km", "Limiar 3 × 3 km", "Ritmo de 10 km 8 × 1 km", "Tempo 8 km", "Limiar 2 × 3 km",
         ])
-        #expect(summaries.prefix(4).allSatisfy { $0.sessions.last?.hasPrefix("Tiros curtos") == true })
+        #expect(summaries.prefix(4).map { $0.sessions.last?.hasPrefix("Tiros curtos") } == [false, true, false, true])
+        #expect(summaries.prefix(4).map { $0.sessions.last?.hasPrefix("Subidas 8 × 200 m") } == [true, false, true, false])
         #expect(summaries.dropFirst(4).allSatisfy { $0.sessions.last?.hasPrefix("VO2") == true })
         #expect(summaries.map { Int(($0.finishMeters ?? 0) / 1_000) } == [0, 0, 5, 0, 0, 0, 6, 0, 0, 0, 6, 0])
     }
@@ -94,7 +95,7 @@ import WorkoutAnalysis
         #expect(sessions(.maintenance, weeks: 8) == Array(repeating: 1, count: 8))
         #expect(sessions(.comeback, weeks: 8) == [0, 0, 0, 0, 1, 1, 1, 1])
         let maintenance = TrainerEngine.cycleSummaries(plan(settings(.maintenance, weeks: 8))).compactMap(\.sessions.first)
-        #expect(maintenance.enumerated().allSatisfy { $1.hasPrefix($0.isMultiple(of: 2) ? "Limiar" : "VO2") })
+        #expect(maintenance.map { String($0.prefix { $0 != " " }) } == ["Limiar", "Subidas", "Limiar", "VO2", "Limiar", "Subidas", "Limiar", "VO2"])
     }
 
     @Test func suggestedVolumesFollowTheFocus() {

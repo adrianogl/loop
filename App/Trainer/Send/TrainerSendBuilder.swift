@@ -9,7 +9,7 @@ enum TrainerSendBuilder {
     static func runSteps(_ workout: TrainerWorkout, thresholdHeartRate: Int? = nil, maxHeartRate: Int? = nil) -> [PlannedRunStep] {
         let bands = TrainerZones.bands(thresholdHeartRate: thresholdHeartRate, paces: nil, maxHeartRate: maxHeartRate)
         func heartRate(_ step: TrainerStep) -> ClosedRange<Int>? {
-            guard !step.isStrides, let zone = TrainerZones.zone(step, in: workout),
+            guard !step.isStrides, !(step.kind == .work && workout.variant == .hillSprints), let zone = TrainerZones.zone(step, in: workout),
                   let band = bands.first(where: { $0.zone == zone }), let low = band.heartRateLow, let high = band.heartRateHigh, low <= high else { return nil }
             return low...high
         }
@@ -29,8 +29,9 @@ enum TrainerSendBuilder {
             case .recovery:
                 result.append(recovery(step))
             case .work, .steady:
+                let fallback = workout.variant == .hillSprints ? nil : workout
                 let interval = PlannedRunStep.interval(
-                    meters: step.meters, fastest: step.paceLow ?? workout.paceLow, slowest: step.paceHigh ?? workout.paceHigh, heartRate: heartRate(step)
+                    meters: step.meters, fastest: step.paceLow ?? fallback?.paceLow, slowest: step.paceHigh ?? fallback?.paceHigh, heartRate: heartRate(step)
                 )
                 let next = index + 1 < steps.count ? steps[index + 1] : nil
                 if step.repeats > 1, let next, next.kind == .recovery,

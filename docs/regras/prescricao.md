@@ -124,10 +124,29 @@ Plano sem prova nem pace de meta segue um foco. Arquivos: `TrainerEngineCyclePla
 
 | Foco | Pico sugerido | Treinos fortes | Longão | Duração padrão |
 | --- | --- | --- | --- | --- |
-| Performance | 1,18 × o volume de partida | limiar e VO2; na base, tiros curtos de 300 a 400 m no lugar do VO2 | 25% da semana | 12 semanas |
+| Performance | 1,18 × o volume de partida | limiar e VO2; na base, tiros curtos de 300 a 400 m ou subidas no lugar do VO2 | 25% da semana | 12 semanas |
 | Volume | 1,25 × o volume de partida | só limiar | 25% da semana | 12 semanas |
 | Manutenção | igual ao volume de partida | um por semana, alternando limiar e VO2 | 22% da semana | 8 semanas |
 | Retomada | começa em 70% do volume normal e sobe até ele | só limiar, na segunda metade | 30% da semana | 8 semanas |
+
+### Treinos em subida
+
+A opção "Treinos em subida" (seção Subidas, no formulário de criar e de editar) vem ligada e vale para todo plano (`TrainerPlan.hills`). Desligada, os treinos ficam no plano e o volume da semana não muda. Há no máximo um treino em subida por semana, em semanas alternadas. Nos planos por foco, nunca em semana leve. Código em `TrainerEngineHills.swift`.
+
+| Plano | Onde entra |
+| --- | --- |
+| Prova ou pace de meta | 8 × 200 m no lugar do VO2, na fase geral e na base |
+| Performance | 8 × 200 m no lugar dos tiros curtos, na 1ª e na 3ª semana da base (em 8 semanas, só na 1ª) |
+| Volume | 6 × 100 m no fim de uma rodagem, na 1ª e na 3ª semana da base |
+| Manutenção | 8 × 200 m no lugar do VO2 nas semanas 2, 6, 10 e 14. O VO2 no plano cai nas semanas 4, 8, 12 e 16, que são leves |
+| Retomada | 6 × 100 m no fim de uma rodagem, só na segunda metade, na 1ª, na 3ª e nas demais semanas ímpares dela |
+
+- **8 × 200 m:** esforço forte, sem pace, com volta trotando na descida. Nos ciclos segue o limite de 5% da semana dos tiros curtos, com no mínimo 4.
+- **Rodagem com subidas:** os km normais do dia, com 6 × 100 m soltos e rápidos no fim e volta caminhando. Os 1,1 km das subidas e das voltas entram na distância do dia. Vai ao relógio sem alvo de pace nem de FC nas subidas, e conta como rodagem (Z2). Substitui os strides da semana.
+- **Dia da rodagem:** dois dias ou mais depois do limiar e fora da véspera do longão; se não houver, a primeira rodagem da semana. A média-longa fica de fora. Em semana aliviada por sinais, a subida não entra.
+- **Ajuste do pace:** subida não tem pace, então não conta como sessão nem recebe os 3 s/km a menos do VO2. O ajuste espera o próximo treino com pace.
+- **Depois de um VO2 fora do alvo:** 6 subidas em vez de 8.
+- **Terreno:** subida de 4% a 6% ou esteira.
 
 | Regra | Valor | Constante |
 | --- | --- | --- |
@@ -170,7 +189,7 @@ A cada três ciclos de Performance, o terceiro mantém o pico. Retomada segue pa
 
 ## Nome do treino
 
-Todo treino de corrida tem o nome no formato "tipo + distância total", igual no app e no Garmin: Rodagem, Opcional, Fartlek, Média-longa, Longão, Limiar, Tempo, Limiar progressivo, Ritmo de prova, VO2, Pace-alvo, Subidas e Prova, seguidos dos km do treino inteiro (aquecimento e volta leve incluídos). Ex.: "Limiar 11 km", "Longão 18 km". A estrutura (4 × 2 km, blocos, progressivo, tiros curtos) fica nos passos e no detalhe do treino. Ao carregar o plano, os treinos de hoje em diante recebem o nome nesse formato (`TrainerEngine.retitled`), e o envio troca os que já estão no Garmin. A força usa o foco (Superiores, Pernas, Corpo inteiro, Mobilidade e core, Mobilidade); o MFIT usa o nome do professor. `TrainerEngineText.title`.
+Todo treino de corrida tem o nome no formato "tipo + distância total", igual no app e no Garmin: Rodagem, Rodagem com subidas, Opcional, Fartlek, Média-longa, Longão, Limiar, Tempo, Limiar progressivo, Ritmo de prova, VO2, Pace-alvo, Subidas e Prova, seguidos dos km do treino inteiro (aquecimento e volta leve incluídos). Ex.: "Limiar 11 km", "Longão 18 km". A estrutura (4 × 2 km, blocos, progressivo, tiros curtos) fica nos passos e no detalhe do treino. Ao carregar o plano, os treinos de hoje em diante recebem o nome nesse formato (`TrainerEngine.retitled`), e o envio troca os que já estão no Garmin. A força usa o foco (Superiores, Pernas, Corpo inteiro, Mobilidade e core, Mobilidade); o MFIT usa o nome do professor. `TrainerEngineText.title`.
 
 ## Ida e volta
 

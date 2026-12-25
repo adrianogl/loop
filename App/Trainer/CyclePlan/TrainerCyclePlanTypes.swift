@@ -37,11 +37,12 @@ struct TrainerPlanDraft: Equatable {
     var dayPreference: TrainerDayPreference
     var paceOverrides: [TrainerPaceKind: Double]
     var start: Day
+    var hills = true
 
     var next: TrainerNextPlan {
         TrainerNextPlan(
             start: start, target: target, structure: structure, dayPreference: dayPreference, startMeters: startMeters, peakMeters: peakMeters,
-            lightWeeks: lightWeeks, longMode: longMode, paceOverrides: paceOverrides
+            lightWeeks: lightWeeks, longMode: longMode, paceOverrides: paceOverrides, hills: hills
         )
     }
 }

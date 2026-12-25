@@ -119,13 +119,18 @@ enum TrainerEngineText {
         case .vo2max:
             switch (method, variant) {
             case (.goalPace?, _): "Pace-alvo"
-            case (_, .hills?): "Subidas"
+            case (_, .hills?): hillsTitle
             case (_, .shortReps?): "Tiros curtos"
             default: "VO2"
             }
         case .long: "Longão"
         case .optionalEasy: variant == .fartlek ? "Fartlek" : "Opcional"
-        case .easy: variant == .mediumLong ? "Média-longa" : "Rodagem"
+        case .easy:
+            switch variant {
+            case .mediumLong?: "Média-longa"
+            case .hillSprints?: hillRunName
+            default: "Rodagem"
+            }
         case .race: "Prova"
         case .off: offTitle
         }
@@ -393,6 +398,7 @@ enum TrainerEngineText {
     ) -> String {
         if let goal { return goalPaceRationale(title: title, session: session, restSeconds: restSeconds, note: goal) }
         let name = kindName(kind)
+        if miss != nil, session.variant == .hills { return "\(title), com menos repetições porque o último \(name) ficou fora do alvo. \(hillsRule) \(basis)" }
         if let miss {
             return "\(name) uma etapa abaixo. Descanso de \(restClock(restSeconds)) parado, 1 min a mais porque o último ficou fora do alvo em \(miss.total - miss.onTarget) de \(miss.total) trechos. \(basis)"
         }

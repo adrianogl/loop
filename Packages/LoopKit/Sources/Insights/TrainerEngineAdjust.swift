@@ -78,7 +78,8 @@ extension TrainerEngine {
             startMeters: volumes.start, peakMeters: volumes.peak, lightWeeks: source.lightWeeks,
             longMode: source.longMode, longStage: source.longStage, paceOverrides: source.paceOverrides,
             earlyLightWeeks: source.earlyLightWeeks, calmWeeks: source.calmWeeks,
-            lastRecovery: keptWeeks.last { $0.isRecovery && $0.index > 0 }?.index, outAndBack: source.outAndBack, kept: keptWeeks
+            lastRecovery: keptWeeks.last { $0.isRecovery && $0.index > 0 }?.index, outAndBack: source.outAndBack, kept: keptWeeks,
+            hills: source.hills
         )
         let carried = plan.workouts.filter { workout in
             workout.day >= today && keptWeeks.contains { $0.start == workout.day.isoWeekStart }
@@ -231,7 +232,7 @@ extension TrainerEngine {
             target: plan.target, datedWeeks: plan.target.date == nil ? nil : plan.weekCount,
             openTotal: extendsOpenPlan(trigger) ? max(plan.weekCount, rebuildFrom + C.openHorizonWeeks - 1) : plan.weekCount,
             peakVolume: volumes.peak, paces: paces, lightWeeks: plan.lightWeeks, earlyLightWeeks: working.earlyLightWeeks,
-            calmWeeks: working.calmWeeks, outAndBack: plan.outAndBack
+            calmWeeks: working.calmWeeks, outAndBack: plan.outAndBack, hills: plan.hills
         )
         let firstStart = plan.weeks.first { $0.index == rebuildFrom }?.start ?? kept.last?.start.adding(days: C.daysPerWeek) ?? today.isoWeekStart
         working.fatigueWeeks = working.fatigueWeeks.filter { $0.key >= today.isoWeekStart }

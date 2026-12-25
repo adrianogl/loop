@@ -165,7 +165,8 @@ enum PlannedBriefingBuilder {
             return plan.steps.map { step in
                 if step.isStrides {
                     return BriefingPhase(
-                        when: PlanText.stridesTitle(step), length: nil, title: PlanText.stridesDetail(step), detail: TodayConstants.stridesNote,
+                        when: PlanText.stridesTitle(step, workout: plan.title), length: nil, title: PlanText.stridesDetail(step, workout: plan.title),
+                        detail: TrainerHillsText.isHillRun(plan.title) ? TrainerHillsText.note : TodayConstants.stridesNote,
                         zone: step.children.first.flatMap { zones?.zone($0) }
                     )
                 }

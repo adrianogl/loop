@@ -28,7 +28,7 @@ extension TrainerEngine {
         _ kind: TrainerDayKind, past: [TrainerWorkout], history: TrainerHistory, today: Day, plan: TrainerPlan?
     ) -> TrainerQualityRaise? {
         let sessions = past.filter { workout in
-            workout.kind == kind && workout.day <= today && !isGoalPace(workout) && !inLightWeek(workout.day, plan: plan)
+            workout.kind == kind && workout.day <= today && !isGoalPace(workout) && workout.variant != .hills && !inLightWeek(workout.day, plan: plan)
                 && status(of: workout, history: history, today: today, plan: plan).status != .today
         }
             .sorted { $0.day < $1.day }

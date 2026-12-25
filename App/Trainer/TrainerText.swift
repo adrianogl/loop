@@ -521,7 +521,8 @@ enum TrainerText {
         }
         let zone = TrainerZones.zone(step, in: workout)
         if step.kind == .recovery && step.meters > 0 && step.paceLow == nil {
-            return TrainerStepRow(id: id, kind: step.kind, title: repeated(repeats, trotTitle), detail: distance(step.meters), isNested: isNested)
+            let title = workout.variant == .hillSprints ? TrainerHillsText.walkTitle : trotTitle
+            return TrainerStepRow(id: id, kind: step.kind, title: repeated(repeats, title), detail: distance(step.meters), isNested: isNested)
         }
         var detail = distance(step.meters)
         if let range = paceRange(low: step.paceLow, high: step.paceHigh) {
@@ -531,11 +532,21 @@ enum TrainerText {
         }
         var single = step
         single.repeats = repeats
+        let isSprint = step.kind == .work && workout.variant == .hillSprints
         let time = RunTimeEstimate.distance(meters: step.meters, paceLow: step.paceLow, paceHigh: step.paceHigh)
         return TrainerStepRow(
-            id: id, kind: step.kind, title: stepTitle(single, in: workout), detail: detail, isNested: isNested, zone: zone,
-            subtitle: time.map { RunTimeText.duration($0, repeated: repeats > 1 || isNested) }, time: time
+            id: id, kind: step.kind, title: stepTitle(single, in: workout), detail: detail, isNested: isNested, zone: isSprint ? nil : zone,
+            subtitle: time.map { RunTimeText.duration($0, repeated: repeats > 1 || isNested) } ?? hillEffort(step, in: workout), time: time
         )
+    }
+
+    private static func hillEffort(_ step: TrainerStep, in workout: TrainerWorkout) -> String? {
+        guard step.kind == .work else { return nil }
+        return switch workout.variant {
+        case .hills?: TrainerHillsText.hardEffort
+        case .hillSprints?: TrainerHillsText.looseEffort
+        default: nil
+        }
     }
 
     static func longModeName(_ mode: TrainerLongMode) -> String {
@@ -565,7 +576,7 @@ enum TrainerText {
         case .warmup: return "Aquecimento"
         case .cooldown: return "Desaquecimento"
         case .recovery: return "Recuperação"
-        case .steady: return "Ritmo constante"
+        case .steady: return workout.variant == .hillSprints ? TrainerHillsText.easyStep : "Ritmo constante"
         case .work:
             let name: String
             switch step.method {
@@ -580,7 +591,7 @@ enum TrainerText {
 
     static func workStepName(_ workout: TrainerWorkout) -> String {
         switch workout.variant {
-        case .hills?: "Subida"
+        case .hills?, .hillSprints?: "Subida"
         case .strides?: "Aceleração"
         case .fartlek?: "Forte"
         case .shortReps?: "Tiro"

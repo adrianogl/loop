@@ -125,10 +125,10 @@ enum TrainerCyclePlanText {
         focus == .maintenance ? stablePhase : TrainerPlanPageText.capitalized(TrainerText.phaseName(phase) ?? "")
     }
 
-    static func phaseText(_ phase: TrainerPhase, cycle: TrainerCycleSettings) -> String? {
+    static func phaseText(_ phase: TrainerPhase, cycle: TrainerCycleSettings, hills: Bool = true) -> String? {
         switch (cycle.focus, phase) {
-        case (.maintenance, _): "A mesma carga toda semana, alternando limiar e VO2."
-        case (.performance, .base): "Limiar e tiros curtos, enquanto o corpo se acostuma ao volume. Ainda sem VO2."
+        case (.maintenance, _): "A mesma carga toda semana, alternando limiar e VO2\(hills ? ", um deles em subida" : "")."
+        case (.performance, .base): "Limiar\(hills ? ", subidas" : "") e tiros curtos, enquanto o corpo se acostuma ao volume. Ainda sem VO2."
         case (.performance, .build): "Entra o VO2, com tiros de até 1,2 km."
         case (.performance, .specific): specificText(cycle.referenceMeters)
         case (.volume, .base): "Limiar curto e muita rodagem leve."

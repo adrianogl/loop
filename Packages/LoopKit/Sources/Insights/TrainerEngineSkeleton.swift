@@ -41,21 +41,21 @@ extension TrainerEngine {
 
     static func skeletonContext(
         target: TrainerTarget, datedWeeks: Int?, openTotal: Int, peakVolume: Double, paces: TrainerPaces, lightWeeks: [Day] = [],
-        earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], outAndBack: Bool = false
+        earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], outAndBack: Bool = false, hills: Bool = true
     ) -> TrainerSkeletonContext {
         let cap = longCap(for: target)
         let byVolume: (Double) -> Double = { volumeLongCap(for: target, weekMeters: $0, longPace: paces.long) }
         guard let datedWeeks else {
             return TrainerSkeletonContext(
                 total: openTotal, taperWeeks: 0, openEnded: true, longCap: cap, longCapByVolume: byVolume, peakVolume: peakVolume,
-                lightWeeks: lightWeeks, earlyLightWeeks: earlyLightWeeks, calmWeeks: calmWeeks, outAndBack: outAndBack
+                lightWeeks: lightWeeks, earlyLightWeeks: earlyLightWeeks, calmWeeks: calmWeeks, outAndBack: outAndBack, hills: hills
             )
         }
         let taper = (target.distanceMeters ?? .infinity) <= C.shortRaceMeters ? C.shortRaceTaperWeeks : C.taperWeeks
         return TrainerSkeletonContext(
             total: datedWeeks, taperWeeks: min(taper, datedWeeks), openEnded: false, longCap: cap, longCapByVolume: byVolume,
             peakVolume: peakVolume, lightWeeks: lightWeeks, earlyLightWeeks: earlyLightWeeks, calmWeeks: calmWeeks,
-            generalWeeks: max(0, datedWeeks - blockWeeks(for: target)), outAndBack: outAndBack
+            generalWeeks: max(0, datedWeeks - blockWeeks(for: target)), outAndBack: outAndBack, hills: hills
         )
     }
 
@@ -209,7 +209,7 @@ extension TrainerEngine {
                 index: index, start: start, phase: phase,
                 isRecovery: recovery, plannedMeters: volume, targetMeters: volume, longMeters: long,
                 thresholdFocus: TrainerEngineText.stageLabel(C.thresholdBlocks[stage]), vo2Focus: "", calm: calm, lightKind: early,
-                baseMeters: base, outAndBack: context.outAndBack
+                baseMeters: base, outAndBack: context.outAndBack, hills: context.hills
             ))
         }
         return weeks

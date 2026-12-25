@@ -18,7 +18,7 @@ extension TrainerEngine {
         var rotation = 0
         var format = C.vo2Rotation[0]
         for (ordinal, item) in sequence.enumerated() {
-            if (item.phase == .base || item.phase == .general) && ordinal.isMultiple(of: 2) {
+            if item.hills && (item.phase == .base || item.phase == .general) && ordinal.isMultiple(of: 2) {
                 format = .hills
             } else {
                 format = C.vo2Rotation[rotation % C.vo2Rotation.count]

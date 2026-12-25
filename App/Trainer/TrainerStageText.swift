@@ -40,14 +40,17 @@ enum TrainerStageText {
         stage.title = count.replacingOccurrences(of: C.times, with: " \(C.times) ") + size + name
         let each = parts.pace == nil || size != C.oneKilometer ? work.subtitle : nil
         stage.isNested = false
-        stage.detail = joined([zone(work), each.map { $0.contains(C.each) ? $0 : $0 + C.each }, rest.map(restText)])
+        if rest?.title == TrainerHillsText.walkTitle { stage.zone = C.hillZone }
+        stage.detail = joined([zone(work), each.map { $0.contains(C.each) || work.time == nil ? $0 : $0 + C.each }, rest.map { restText($0, after: work) }])
         return stage
     }
 
-    private static func restText(_ rest: TrainerStepRow) -> String {
+    private static func restText(_ rest: TrainerStepRow, after work: TrainerStepRow) -> String {
         let parts = parts(rest)
         if rest.title == TrainerText.longBlockPauseTitle { return String(format: C.longPauseFormat, rest.detail) }
         if let distance = parts.distance, !distance.contains(C.clockMark) {
+            if rest.title == TrainerHillsText.walkTitle { return String(format: C.hillWalkFormat, distance) }
+            if work.title == C.hillName { return String(format: C.hillJogFormat, distance) }
             return String(format: C.jogBetweenFormat, distance) + (parts.pace.map { String(format: C.atPaceFormat, $0) } ?? "")
         }
         return String(format: C.restBetweenFormat, rest.detail)
