@@ -18,6 +18,7 @@ import LoopCore
     private(set) var cycleHistory = TrainerHistory(runs: []) { didSet { reviewCache = nil } }
     private(set) var seenVersion: Int
     private(set) var keptMissedDays: Set<Day>
+    private(set) var keptDoneSwapDays: Set<Day>
     private(set) var isLoaded = false
     private(set) var isWorking = false
     var isSendingToGarmin = false
@@ -96,6 +97,7 @@ import LoopCore
         self.dismissedMigrationPlanId = defaults.string(forKey: StrengthPlanUIConstants.migrationDismissedKey)
         self.seenVersion = store.seenVersion
         self.keptMissedDays = Set((defaults.stringArray(forKey: TrainerConstants.keptMissedDefaultsKey) ?? []).compactMap { Day(iso: $0) })
+        self.keptDoneSwapDays = Set((defaults.stringArray(forKey: TrainerConstants.keptDoneSwapDefaultsKey) ?? []).compactMap { Day(iso: $0) })
         self.seenCycleEnd = store.seenCycleEnd
         self.keptDaysCycleEnd = store.keptDaysCycleEnd
         self.cycleSummaries = store.cycleSummaries()
@@ -926,8 +928,16 @@ import LoopCore
         defaults.set(keptMissedDays.map(\.iso).sorted(), forKey: TrainerConstants.keptMissedDefaultsKey)
     }
 
+    func keepDoneSwapDays(_ days: [Day]) {
+        guard !days.isEmpty else { return }
+        let oldest = currentDay.adding(days: -TrainerConstants.weekdayCount)
+        keptDoneSwapDays = keptDoneSwapDays.filter { $0 >= oldest }.union(days)
+        defaults.set(keptDoneSwapDays.map(\.iso).sorted(), forKey: TrainerConstants.keptDoneSwapDefaultsKey)
+    }
+
     func saveReorder(_ draft: TrainerReorderDraft) async {
-        keepMissedDays(missedWorkoutDays(in: draft))
+        if draft.doneChoices.isEmpty { keepMissedDays(missedWorkoutDays(in: draft)) }
+        keepDoneSwapDays(Array(draft.doneChoices.keys))
         if let current = plan {
             let next = TrainerEngine.reorderWeek(current, draft: draft, now: .now)
             if next != current {

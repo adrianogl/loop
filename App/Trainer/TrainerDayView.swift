@@ -9,6 +9,7 @@ struct TrainerDayView: View {
     var onShowDone: ((Int64) -> Void)? = nil
     @State private var adjust: TrainerAdjustEntry?
     @State private var choosingCourse = false
+    @State private var pickingDone: TrainerWeekSuggestion?
 
     var body: some View {
         ScrollView {
@@ -27,6 +28,7 @@ struct TrainerDayView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(Day(iso: iso).map(TrainerText.longDate) ?? "")
         .dsModal(item: $adjust) { TrainerAdjustView(entry: $0) }
+        .dsModal(item: $pickingDone) { TrainerWeekSuggestionView(suggestion: $0) }
         .dsModal(isPresented: $choosingCourse) {
             if let day = Day(iso: iso), let row = app.trainer.visibleRow(for: iso) {
                 CourseDayPickerSheet(day: day, resolvedId: app.trainer.resolvedCourse(for: row.workout)?.course.id)
@@ -96,6 +98,13 @@ struct TrainerDayView: View {
                 VStack(spacing: DSSpacing.s2) {
                     Button(TrainerDayScreenText.changeButton) { adjust = entry }.buttonStyle(.ds(.primary))
                     Text(TrainerDayScreenText.changeHint).font(.footnote).foregroundStyle(BrandColors.dim)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, DSSpacing.s2)
+            } else if app.trainer.canChangeDone(row) {
+                VStack(spacing: DSSpacing.s2) {
+                    Button(TrainerDoneSwapText.dayButton) { pickingDone = .pickDone(row.workout.day) }.buttonStyle(.ds(.secondary))
+                    Text(TrainerDoneSwapText.dayHint).font(.footnote).foregroundStyle(BrandColors.dim)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, DSSpacing.s2)

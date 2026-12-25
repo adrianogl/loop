@@ -30,7 +30,7 @@ extension TrainerModel {
         let maxHeartRate = maxHeartRate
         let cache = StrengthProgramStore().load()
         for day in days {
-            if filter.kinds.contains(.run), settings.runFromTrainer, let workout = plan?.workouts.first(where: { $0.day == day }),
+            if filter.kinds.contains(.run), settings.runFromTrainer, !isReplacedDone(day), let workout = plan?.workouts.first(where: { $0.day == day }),
                let item = TrainerSendBuilder.runItem(
                    workout, thresholdHeartRate: threshold, maxHeartRate: maxHeartRate, course: resolvedCourse(for: workout)
                ) {

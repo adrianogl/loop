@@ -5,6 +5,7 @@ import SwiftUI
 
 enum TrainerConstants {
     static let keptMissedDefaultsKey = "trainer.keptMissedDays"
+    static let keptDoneSwapDefaultsKey = "trainer.keptDoneSwapDays"
     static let tagSpacing: CGFloat = 6
     static let detailSpacing: CGFloat = 10
     static let strengthDone = "feita"

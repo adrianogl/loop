@@ -54,27 +54,27 @@ enum TrainerMissedText {
         return String(format: longStays, on(long))
     }
 
-    private static func label(_ workout: TrainerWorkout?) -> String {
+    static func label(_ workout: TrainerWorkout?) -> String {
         workout.map { TrainerText.kindName($0.kind == .optionalEasy ? .easy : $0.kind) } ?? TrainerReorderText.rest
     }
 
-    private static func name(_ kind: TrainerDayKind) -> String {
+    static func name(_ kind: TrainerDayKind) -> String {
         kind == .vo2max ? TrainerText.kindName(kind) : TrainerText.kindName(kind).lowercased()
     }
 
-    private static func of(_ kind: TrainerDayKind) -> String {
+    static func of(_ kind: TrainerDayKind) -> String {
         kind == .easy || kind == .optionalEasy ? "da \(name(.easy))" : "do \(name(kind))"
     }
 
-    private static func on(_ day: Day) -> String {
+    static func on(_ day: Day) -> String {
         "\(TrainerReorderText.weekdayPreposition(day)) \(weekday(day))"
     }
 
-    private static func weekday(_ day: Day) -> String {
+    static func weekday(_ day: Day) -> String {
         TrainerConstants.weekdayFull[TrainerText.weekday(day)]
     }
 
-    private static func capitalized(_ text: String) -> String {
+    static func capitalized(_ text: String) -> String {
         text.prefix(1).uppercased() + text.dropFirst()
     }
 }

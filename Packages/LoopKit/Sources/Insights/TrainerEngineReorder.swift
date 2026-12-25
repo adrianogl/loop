@@ -7,14 +7,14 @@ private typealias T = TrainerEngineText
 extension TrainerEngine {
     public static func reorderDraft(
         _ plan: TrainerPlan, strength: StrengthPlan?, today: Day, doneDays: Set<Day>, strengthDoneDays: Set<Day>,
-        doneElsewhere: Set<Day> = [], original: [TrainerWorkout]? = nil
+        doneElsewhere: Set<Day> = [], original: [TrainerWorkout]? = nil, allowsNoDays: Bool = false
     ) -> TrainerReorderDraft? {
         let week = today.isoWeekStart
         let weekWorkouts = plan.workouts.filter { $0.day.isoWeekStart == week }.sorted { $0.day < $1.day }
         let days = weekWorkouts
             .filter { $0.day >= today && !doneDays.contains($0.day) && $0.kind != .race }
             .map(\.day)
-        guard !days.isEmpty else { return nil }
+        guard !days.isEmpty || allowsNoDays else { return nil }
         let missed = weekWorkouts.filter { isMissed($0, today: today, doneDays: doneDays, doneElsewhere: doneElsewhere) }
         var workouts: [TrainerReorderSource: TrainerWorkout] = [:]
         var slots: [Day: TrainerReorderSource] = [:]
@@ -67,8 +67,9 @@ extension TrainerEngine {
     }
 
     public static func reorderedWeek(_ plan: TrainerPlan, draft: TrainerReorderDraft) -> [TrainerWorkout] {
-        let placed = Set(draft.slots.values)
+        let placed = Set(draft.slots.values).union(draft.doneChoices.values.compactMap(\.source))
         return plan.workouts.filter { $0.day.isoWeekStart == draft.week }.sorted { $0.day < $1.day }.map { workout in
+            if let choice = draft.doneChoices[workout.day] { return doneWorkout(choice, on: workout.day, draft: draft) ?? workout }
             if draft.days.contains(workout.day) {
                 guard let source = draft.slots[workout.day], var moved = draft.workouts[source] else {
                     if let rest = draft.original?.first(where: { $0.day == workout.day && $0.kind == .off }) { return rest }
@@ -94,6 +95,7 @@ extension TrainerEngine {
             return editChange(old: old, new: new, reason: T.editedByYou)
         }
         guard !changes.isEmpty else { return plan }
+        let replaced = draft.doneChoices.keys
         let previousPostpone = longPostpone(plan, week: draft.week)
         let workouts = plan.workouts.map { workout in week.first { $0.day == workout.day } ?? workout }
         let delta = week.reduce(0) { $0 + $1.totalMeters } - before.reduce(0) { $0 + $1.totalMeters }
@@ -103,6 +105,7 @@ extension TrainerEngine {
             summary: T.reorderedWeekSummary, changes: changes
         )
         result.movedWorkouts.removeAll { $0.from.isoWeekStart == draft.week }
+        result.replacedDays = Set(plan.replacedDays.filter { $0.isoWeekStart == draft.week }).union(replaced).sorted()
         result.postponedLongs.removeAll { $0.isoWeekStart == draft.week }
         if let long = draft.slots.first(where: { draft.workouts[$0.value]?.kind == .long }) {
             let origin: Day = if case .planned(let day) = long.value { previousPostpone?.from ?? day } else { long.value.day }

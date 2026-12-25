@@ -78,11 +78,11 @@ extension TrainerEngine {
         return (0..<width).map { index in values.reduce(0) { $0 + ($1.indices.contains(index) ? $1[index] : 0) } }
     }
 
-    private static func isStrong(_ kind: TrainerDayKind) -> Bool {
+    static func isStrong(_ kind: TrainerDayKind) -> Bool {
         kind == .long || kind == .threshold || kind == .vo2max
     }
 
-    private static func fits(_ run: TrainerRun, _ workout: TrainerWorkout) -> Bool {
+    static func fits(_ run: TrainerRun, _ workout: TrainerWorkout) -> Bool {
         switch workout.kind {
         case .long: run.kind == .long
         case .threshold, .vo2max: (run.kind == .tempo || run.kind == .intervals) && hasQualityWork(run, for: workout)
@@ -105,7 +105,7 @@ extension TrainerEngine {
         let planned = Dictionary(plan.workouts.filter { days.contains($0.day) }.map { ($0.day, $0) }, uniquingKeysWith: { first, _ in first })
         let runs = history.runs.filter { days.contains($0.day) && $0.day <= today }
         var hosts = days.filter { day in
-            C.moveHostKinds.contains(planned[day]?.kind ?? .off) && runs.contains { $0.day == day }
+            !plan.replacedDays.contains(day) && C.moveHostKinds.contains(planned[day]?.kind ?? .off) && runs.contains { $0.day == day }
         }
         var result: [Day: TrainerRun] = [:]
         let open = planned.values.filter { isStrong($0.kind) && $0.day <= today && dayRun(runs, on: $0.day) == nil }.sorted { $0.day < $1.day }

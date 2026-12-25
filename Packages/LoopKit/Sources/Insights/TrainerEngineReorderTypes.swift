@@ -38,10 +38,11 @@ public struct TrainerReorderDraft: Sendable, Equatable {
     public var strengthDays: [Day]
     public var original: [TrainerWorkout]?
     public var restoredPast: [Day: TrainerWorkout]
+    public var doneChoices: [Day: TrainerDoneChoice]
 
     public init(
         week: Day, today: Day, days: [Day], workouts: [TrainerReorderSource: TrainerWorkout], slots: [Day: TrainerReorderSource], tray: [TrainerReorderSource], missed: Set<TrainerReorderSource>,
-        strength: [TrainerReorderStrength], strengthDays: [Day], original: [TrainerWorkout]? = nil, restoredPast: [Day: TrainerWorkout] = [:]
+        strength: [TrainerReorderStrength], strengthDays: [Day], original: [TrainerWorkout]? = nil, restoredPast: [Day: TrainerWorkout] = [:], doneChoices: [Day: TrainerDoneChoice] = [:]
     ) {
         self.week = week
         self.today = today
@@ -54,6 +55,7 @@ public struct TrainerReorderDraft: Sendable, Equatable {
         self.strengthDays = strengthDays
         self.original = original
         self.restoredPast = restoredPast
+        self.doneChoices = doneChoices
     }
 }
 

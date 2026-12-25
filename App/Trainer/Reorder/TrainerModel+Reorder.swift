@@ -3,11 +3,13 @@ import Insights
 import LoopCore
 
 extension TrainerModel {
-    func reorderDraft() -> TrainerReorderDraft? {
-        plan.flatMap { reorderDraft($0, original: TrainerEngine.weekOriginal($0, week: currentDay, history: history, today: currentDay)) }
+    func reorderDraft(allowsNoDays: Bool = false) -> TrainerReorderDraft? {
+        plan.flatMap {
+            reorderDraft($0, original: TrainerEngine.weekOriginal($0, week: currentDay, history: history, today: currentDay), allowsNoDays: allowsNoDays)
+        }
     }
 
-    private func reorderDraft(_ plan: TrainerPlan, original: [TrainerWorkout]?) -> TrainerReorderDraft? {
+    func reorderDraft(_ plan: TrainerPlan, original: [TrainerWorkout]?, allowsNoDays: Bool = false) -> TrainerReorderDraft? {
         let week = currentDay.isoWeekStart
         let elsewhere = plan.workouts.filter { workout in
             workout.day.isoWeekStart == week && workout.day < currentDay && !doneDays.contains(workout.day)
@@ -15,7 +17,7 @@ extension TrainerModel {
         }
         return TrainerEngine.reorderDraft(
             plan, strength: strengthPlan, today: currentDay, doneDays: doneDays, strengthDoneDays: history.strengthDoneDays,
-            doneElsewhere: Set(elsewhere.map(\.day)), original: original
+            doneElsewhere: Set(elsewhere.map(\.day)), original: original, allowsNoDays: allowsNoDays
         )
     }
 
