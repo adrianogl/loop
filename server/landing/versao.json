@@ -1,11 +1,25 @@
 {
-  "versao": "1.141.1",
-  "build": 219,
-  "versao_app": "1.141.1",
+  "versao": "1.142.0",
+  "build": 220,
+  "versao_app": "1.142.0",
   "notas": [
-    "Padroniza fechar, datas, pace e alinhamento das telas"
+    "Mantém o treino perdido na semana reorganizada"
   ],
   "historico": [
+    {
+      "versao": "1.142.0",
+      "notas": [
+        "Mantém o treino perdido na semana reorganizada"
+      ],
+      "novidades": [
+        {
+          "titulo": "Treino perdido continua na semana",
+          "detalhe": "Ao reorganizar a semana, o treino que você não fez aparece como não feito, e os km dele contam no planejado.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-25"
+    },
     {
       "versao": "1.141.1",
       "notas": [
@@ -155,26 +169,12 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.135.0",
-      "notas": [
-        "Refaz a evolução com gráficos e período único"
-      ],
-      "novidades": [
-        {
-          "titulo": "Evolução em gráficos",
-          "detalhe": "Previsão por distância, calendário de corrida e força, volume contra a sua média e tempo por zona antes e agora. O período do topo vale para a página inteira.",
-          "onde": "evolucao"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Telas mais padronizadas",
-      "detalhe": "Fechar fica sempre à esquerda, datas e paces têm um formato só e a semana alinha carga e volume. Corrida e Força ganham ícone no seu perfil, e a tela de validade explica como renovar longe do Mac.",
+      "titulo": "Treino perdido continua na semana",
+      "detalhe": "Ao reorganizar a semana, o treino que você não fez aparece como não feito, e os km dele contam no planejado.",
       "onde": "treinos"
     }
   ],
