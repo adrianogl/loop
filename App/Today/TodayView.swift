@@ -15,6 +15,7 @@ struct TodayView: View {
     @State private var strength = StrengthModel()
     @State private var clock = Date.now
     @State private var missedFit: TrainerMissedFit?
+    @State private var showsInstallExpiry = false
     @Namespace private var zoom
 
     var body: some View {
@@ -59,6 +60,7 @@ struct TodayView: View {
             .background(BrandBackground())
             .toolbarVisibility(sizeClass == .regular ? .hidden : .automatic, for: .navigationBar)
             .todayTitleBar(landsIntro: true)
+            .dsModal(isPresented: $showsInstallExpiry) { InstallExpiryView(model: app.installExpiry) }
             .dsModal(item: $missedFit) { TrainerReorderView(suggestion: $0) }
             .navigationDestination(for: TodayRoute.self) { route in
                 switch route {
@@ -169,11 +171,9 @@ struct TodayView: View {
             let answer = TodayAnswerText.answer(answerInput(model))
             DSAnswerHeadline(primary: answer.primary, secondary: answer.secondary, breaksLine: true)
                 .padding(.top, TodayConstants.headlineTopSpacing)
-            if app.installExpiry.showsNotice {
-                Text(String(format: TodayConstants.warningTitleFormat, app.installExpiry.title, app.installExpiry.text))
-                    .font(.subheadline)
-                    .foregroundStyle(BrandColors.attentionText)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let notice = app.installExpiry.notice {
+                Button { showsInstallExpiry = true } label: { InstallExpiryRow(notice: notice) }
+                    .buttonStyle(.cardLink)
             }
             if let live = StrengthLiveModel.shared.live {
                 StrengthLiveTodayCard(snapshot: live)

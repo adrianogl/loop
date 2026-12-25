@@ -1,22 +1,28 @@
 import Foundation
 import Observation
+import UIKit
 
 @MainActor @Observable final class InstallExpiryModel {
     private typealias C = InstallExpiryConstants
 
     let expiry: Date?
+    let source: InstallSource
+    let device: String
 
     @ObservationIgnored private let scheduler: any NotificationScheduling
     @ObservationIgnored private let isEnabled: @MainActor () -> Bool
     @ObservationIgnored private let now: () -> Date
-    @ObservationIgnored private let calendar: Calendar
+    @ObservationIgnored let calendar: Calendar
 
     init(
-        expiry: Date? = ProvisioningProfile.expiration(), scheduler: any NotificationScheduling = NoticeInboxScheduler.standard,
+        expiry: Date? = ProvisioningProfile.expiration(), source: InstallSource = AppBuildInfo.installSource(),
+        device: String = UIDevice.current.model, scheduler: any NotificationScheduling = NoticeInboxScheduler.standard,
         isEnabled: @escaping @MainActor () -> Bool = { NotificationPreferences().isEnabled(.installExpiry) },
         now: @escaping () -> Date = { .now }, calendar: Calendar = .current
     ) {
         self.expiry = expiry
+        self.source = source
+        self.device = device
         self.scheduler = scheduler
         self.isEnabled = isEnabled
         self.now = now
@@ -33,10 +39,9 @@ import Observation
         return daysLeft <= C.warningDays && expiry > now()
     }
 
-    var title: String { InstallExpiryText.title(daysLeft: daysLeft ?? 0) }
-
-    var text: String {
-        expiry.map { InstallExpiryText.notice(expiry: $0, calendar: calendar) } ?? ""
+    var notice: InstallExpiryNotice? {
+        guard showsNotice, let expiry, let daysLeft else { return nil }
+        return InstallExpiryText.notice(expiry: expiry, daysLeft: daysLeft, source: source, calendar: calendar)
     }
 
     func refresh() async {
@@ -50,8 +55,8 @@ import Observation
                   let at = calendar.date(bySettingHour: C.notifyHour, minute: 0, second: 0, of: day),
                   at > current, at < expiry else { continue }
             await scheduler.schedule(
-                id: C.notificationPrefix + String(daysBefore), title: InstallExpiryText.title(daysLeft: daysBefore),
-                text: InstallExpiryText.notification(expiry: expiry, calendar: calendar), link: C.deepLink, at: at
+                id: C.notificationPrefix + String(daysBefore), title: InstallExpiryText.notificationTitle(expiry: expiry, daysLeft: daysBefore, calendar: calendar),
+                text: InstallExpiryText.notification(daysLeft: daysBefore, source: source, device: device), link: C.deepLink, at: at
             )
         }
     }
