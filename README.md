@@ -40,7 +40,7 @@ O loop é um app nativo de iPhone e iPad para corrida. Lê sono, HRV e treinos d
 
 Este README é para quem vai rodar ou mexer no código. Para conhecer o app como corredor, veja a landing em [loop.aglv.dev](https://loop.aglv.dev).
 
-Versão atual: `1.142.0` (ver [Versão](#versão)).
+Versão atual: `1.142.1` (ver [Versão](#versão)).
 
 **Ir para:** [Arquitetura](#arquitetura) · [Rodar o app](#rodar-o-app) · [Testes](#testes) · [Servidor](#servidor) · [Relógio](#relógio) · [Versão](#versão) · [Privacidade](#privacidade)
 

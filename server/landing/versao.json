@@ -1,11 +1,25 @@
 {
-  "versao": "1.142.0",
-  "build": 220,
-  "versao_app": "1.142.0",
+  "versao": "1.142.1",
+  "build": 221,
+  "versao_app": "1.142.1",
   "notas": [
-    "Mantém o treino perdido na semana reorganizada"
+    "Usa cor lisa em todos os gráficos de zona e intensidade"
   ],
   "historico": [
+    {
+      "versao": "1.142.1",
+      "notas": [
+        "Usa cor lisa em todos os gráficos de zona e intensidade"
+      ],
+      "novidades": [
+        {
+          "titulo": "Gráficos de treino padronizados",
+          "detalhe": "As zonas e a intensidade agora aparecem sempre em cor lisa, sem o tracejado na diagonal que surgia em algumas telas.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-25"
+    },
     {
       "versao": "1.142.0",
       "notas": [
@@ -155,26 +169,12 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.135.1",
-      "notas": [
-        "Deixa o seletor de volume verde e a z5 lisa na evolução"
-      ],
-      "novidades": [
-        {
-          "titulo": "Ajustes na Evolução",
-          "detalhe": "O seletor Semana e Mês do volume fica verde, como os outros do app, e a barra da Z5 fica lisa no Tempo por zona.",
-          "onde": "evolucao"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Treino perdido continua na semana",
-      "detalhe": "Ao reorganizar a semana, o treino que você não fez aparece como não feito, e os km dele contam no planejado.",
+      "titulo": "Gráficos de treino padronizados",
+      "detalhe": "As zonas e a intensidade agora aparecem sempre em cor lisa, sem o tracejado na diagonal que surgia em algumas telas.",
       "onde": "treinos"
     }
   ],
