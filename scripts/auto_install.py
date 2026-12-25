@@ -1,9 +1,12 @@
 import argparse
+import fcntl
 import json
 import plistlib
+import shutil
 import subprocess
 import sys
-from datetime import datetime, timezone
+import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 CONFIG_DIR = Path.home() / ".config/loop"
@@ -12,13 +15,32 @@ if not CONFIG_DIR.is_dir():
 CONFIG_FILE = CONFIG_DIR / "auto-install.json"
 STATE_FILE = CONFIG_DIR / "auto-install-state.json"
 LOG_FILE = CONFIG_DIR / "auto-install.log"
+LOCK_FILE = CONFIG_DIR / "auto-install.lock"
 PROFILES_DIR = Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles"
 APP_PATH = "DerivedData/Build/Products/Release-iphoneos/loop.app"
 BUNDLE_PREFIX = "dev.aglv.loop"
 BUNDLE_ID = BUNDLE_PREFIX
-REINSTALL_DAYS = 2
-NOTIFY_DAYS = 1
+REINSTALL_DAYS = 4
+NOTIFY_DAYS = 2
 NOTIFY_HOUR = 12
+FIRST_HOUR = 7
+LAST_HOUR = 22
+FRESH_BUILD_DAYS = 5
+BUILD_RETRY = timedelta(hours=3)
+BUILD_KEY = "_build"
+FAILURE_KEY = "_build_failure"
+ACCOUNT_KEY = "_account_notified"
+NO_ACCOUNT = "No Accounts"
+TAILSCALE = "/usr/local/bin/tailscale"
+ROAMRUN = "/opt/homebrew/bin/roamrun"
+BRIDGE_ATTEMPTS = 2
+BRIDGE_WAIT = 45
+COMMAND_TIMEOUT = 60
+INSTALL_TIMEOUT = 300
+REMOTE_INSTALL_TIMEOUT = 1200
+BUILD_TIMEOUT = 1800
+TIMED_OUT = 124
+MISSING = 127
 TITLE = "loop · instalação"
 IMESSAGE_SCRIPT = """on run argv
   tell application "Messages"
@@ -55,9 +77,33 @@ def should_notify(entry, now):
     return days_left(expiry, now) <= NOTIFY_DAYS and now.astimezone().hour >= NOTIFY_HOUR
 
 
-def failure_text(name, expiry):
+def failure_text(name, expiry, remote=False):
     local = expiry.astimezone()
-    return f"{name} sem instalar. As tentativas de reinstalar o loop falharam (aparelho bloqueado ou fora da rede). Vence em {local:%d/%m} às {local:%H:%M}."
+    where = "num Wi-Fi, com o Tailscale ligado" if remote else "na rede do Mac"
+    return f"{name} sem renovar. Deixe desbloqueado {where}. O loop vence em {local:%d/%m} às {local:%H:%M}."
+
+
+def account_text():
+    return "O Xcode está sem a sua conta Apple, e o loop não renova. Entre de novo em Xcode › Settings › Accounts."
+
+
+def within_hours(now):
+    return FIRST_HOUR <= now.astimezone().hour < LAST_HOUR
+
+
+def can_reuse_build(record, commit, now):
+    expiry = parse((record or {}).get("expires"))
+    return expiry is not None and record.get("commit") == commit and days_left(expiry, now) >= FRESH_BUILD_DAYS
+
+
+def should_wait_to_build(failure, commit, now):
+    if not failure or failure.get("commit") != commit:
+        return False
+    return now - parse(failure["at"]) < BUILD_RETRY
+
+
+def should_notify_account(state, now):
+    return state.get(ACCOUNT_KEY) != f"{now.astimezone():%Y-%m-%d}"
 
 
 def parse(value):
@@ -74,11 +120,89 @@ def log(message, now):
     LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
     with LOG_FILE.open("a", encoding="utf-8") as file:
         file.write(f"{now.astimezone():%Y-%m-%d %H:%M} {message}\n")
-    print(message)
+    if sys.stdout.isatty():
+        print(message)
 
 
-def run(command, cwd=None):
-    return subprocess.run(command, cwd=cwd, capture_output=True, text=True)
+def run(command, cwd=None, timeout=COMMAND_TIMEOUT):
+    try:
+        return subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(command, TIMED_OUT, "", f"{command[0]} passou de {timeout} s")
+    except FileNotFoundError:
+        return subprocess.CompletedProcess(command, MISSING, "", f"{command[0]} não encontrado")
+
+
+def run_json(command):
+    result = run(command)
+    try:
+        return json.loads(result.stdout)
+    except ValueError:
+        return None
+
+
+def local_devices():
+    with tempfile.TemporaryDirectory() as folder:
+        output = Path(folder) / "devices.json"
+        run(["xcrun", "devicectl", "list", "devices", "--json-output", str(output)])
+        try:
+            devices = json.loads(output.read_text("utf-8"))["result"]["devices"]
+        except (OSError, ValueError, KeyError):
+            return set()
+    return {
+        device["hardwareProperties"].get("udid") for device in devices
+        if device["connectionProperties"].get("tunnelState", "unavailable") != "unavailable"
+    }
+
+
+def bridges():
+    return {device["udid"]: device for device in run_json([ROAMRUN, "devices", "--json"]) or [] if device.get("udid")}
+
+
+def tailscale_status():
+    return run_json([TAILSCALE, "status", "--json"]) or {}
+
+
+def ensure_tailscale(now):
+    status = tailscale_status()
+    if status.get("BackendState") == "Stopped":
+        result = run([TAILSCALE, "up"])
+        log("Tailscale do Mac estava parado: " + ("ligado de novo" if result.returncode == 0 else "não ligou"), now)
+        status = tailscale_status()
+    return status
+
+
+def online_addresses(status):
+    if status.get("BackendState") != "Running":
+        return set()
+    return {address for peer in (status.get("Peer") or {}).values() if peer.get("Online") for address in peer.get("TailscaleIPs") or []}
+
+
+def reachable_devices(due, now):
+    local = local_devices()
+    known = bridges()
+    online = online_addresses(ensure_tailscale(now)) if any(device["id"] in known for device in due) else set()
+    routes = {}
+    for device in due:
+        bridge = known.get(device["id"])
+        remote = bridge["name"] if bridge and bridge.get("vpnAddress") in online else None
+        if device["id"] in local or remote:
+            routes[device["id"]] = {"local": device["id"] in local, "remote": remote}
+    return routes, set(known)
+
+
+def bridge_ready(name, wait=0):
+    command = [ROAMRUN, "status", name] + (["--wait", str(wait)] if wait else [])
+    return run(command, timeout=wait + COMMAND_TIMEOUT).returncode == 0
+
+
+def open_bridge(name):
+    for _ in range(BRIDGE_ATTEMPTS):
+        run([ROAMRUN, "up", name, "-d"])
+        if bridge_ready(name, BRIDGE_WAIT):
+            return True
+        run([ROAMRUN, "down", name])
+    return False
 
 
 def profile_expiry(profile):
@@ -93,11 +217,18 @@ def profile_expiry(profile):
     return expiry, identifier
 
 
-def remove_cached_profiles(team):
+def set_aside_profiles(team, folder):
     for profile in PROFILES_DIR.glob("*.mobileprovision"):
         _, identifier = profile_expiry(profile)
-        if identifier.startswith(f"{team}.{BUNDLE_PREFIX}"):
-            profile.unlink()
+        if (identifier or "").startswith(f"{team}.{BUNDLE_PREFIX}"):
+            shutil.move(str(profile), str(Path(folder) / profile.name))
+
+
+def restore_profiles(folder):
+    for profile in Path(folder).glob("*.mobileprovision"):
+        target = PROFILES_DIR / profile.name
+        if not target.exists():
+            shutil.move(str(profile), str(target))
 
 
 def prepare_worktree(config):
@@ -113,9 +244,24 @@ def prepare_worktree(config):
     return None
 
 
+def current_commit(config):
+    return run(["git", "rev-parse", "HEAD"], cwd=config["worktree"]).stdout.strip()
+
+
 def build(config):
+    with tempfile.TemporaryDirectory() as folder:
+        expiry = None
+        try:
+            set_aside_profiles(config["team"], folder)
+            expiry, error = compile_app(config)
+        finally:
+            if expiry is None:
+                restore_profiles(folder)
+    return expiry, error
+
+
+def compile_app(config):
     worktree = Path(config["worktree"])
-    remove_cached_profiles(config["team"])
     generated = run([config.get("xcodegen", "/opt/homebrew/bin/xcodegen"), "generate", "--spec", "project.yml", "--project", ".", "--quiet"], cwd=worktree)
     if generated.returncode != 0:
         return None, generated.stderr.strip()
@@ -123,18 +269,71 @@ def build(config):
     built = run([
         "xcodebuild", "-project", "loop.xcodeproj", "-scheme", "loop", "-configuration", "Release", "-destination", "generic/platform=iOS",
         "-derivedDataPath", "DerivedData", f"DEVELOPMENT_TEAM={config['team']}", "-allowProvisioningUpdates", "build",
-    ], cwd=worktree)
+    ], cwd=worktree, timeout=BUILD_TIMEOUT)
     if built.returncode != 0 or "BUILD SUCCEEDED" not in built.stdout:
         errors = [line for line in built.stdout.splitlines() if "error:" in line][:3]
-        return None, " | ".join(errors) or "xcodebuild falhou"
+        return None, " | ".join(errors) or built.stderr.strip() or "xcodebuild falhou"
     expiry, _ = profile_expiry(worktree / APP_PATH / "embedded.mobileprovision")
-    return expiry, None
+    return expiry, None if expiry else "build sem perfil de instalação"
 
 
-def install(config, device):
+def ready_build(config, state, now):
     app = Path(config["worktree"]) / APP_PATH
-    result = run(["xcrun", "devicectl", "device", "install", "app", "--device", device["id"], str(app)])
-    return result.returncode == 0 and "App installed" in result.stdout, (result.stderr or result.stdout).strip().splitlines()[-1:]
+    error = prepare_worktree(config)
+    if error:
+        return None, error
+    commit = current_commit(config)
+    record = state.get(BUILD_KEY)
+    if can_reuse_build(record, commit, now) and app.is_dir():
+        return parse(record["expires"]), None
+    if should_wait_to_build(state.get(FAILURE_KEY), commit, now):
+        return None, None
+    state.pop(BUILD_KEY, None)
+    expiry, error = build(config)
+    if expiry:
+        state[BUILD_KEY] = {"commit": commit, "expires": iso(expiry)}
+        state.pop(FAILURE_KEY, None)
+        state.pop(ACCOUNT_KEY, None)
+    elif NO_ACCOUNT not in error:
+        state[FAILURE_KEY] = {"commit": commit, "at": iso(now)}
+    return expiry, error
+
+
+def install_local(app, device):
+    result = run(["xcrun", "devicectl", "device", "install", "app", "--device", device["id"], str(app)], timeout=INSTALL_TIMEOUT)
+    return outcome(result)
+
+
+def install_remote(app, name):
+    return outcome(run([ROAMRUN, "install", name, str(app)], timeout=REMOTE_INSTALL_TIMEOUT))
+
+
+def outcome(result):
+    if result.returncode == 0 and "App installed" in result.stdout:
+        return True, ""
+    lines = (result.stderr or result.stdout).strip().splitlines()
+    return False, next((line.strip() for line in lines if "error" in line.lower()), lines[-1].strip() if lines else "sem resposta")
+
+
+def deliver(app, device, route):
+    ok, detail, awake = False, "", False
+    if route["local"]:
+        ok, detail = install_local(app, device)
+        if ok:
+            return True, "", wake(device), "rede local"
+    name = route["remote"]
+    if not name:
+        return False, detail, False, "rede local"
+    was_ready = bridge_ready(name)
+    try:
+        if not was_ready and not open_bridge(name):
+            return False, "a ponte não conectou", False, "ponte"
+        ok, detail = install_remote(app, name)
+        awake = ok and wake(device)
+    finally:
+        if not was_ready:
+            run([ROAMRUN, "down", name])
+    return ok, detail, awake, "ponte"
 
 
 def wake(device):
@@ -174,35 +373,82 @@ def main():
         notify(config, "teste do aviso de reinstalação. Nada a fazer.", "teste")
         return 0
     due = devices_to_install(config["devices"], state, now, args.force)
-    if not due:
-        log("nada a reinstalar", now)
-        return 0
-    names = ", ".join(device["name"] for device in due)
     if args.dry_run:
-        print(f"reinstalaria em: {names}")
+        show_plan(due, now)
         return 0
-    log(f"reinstalando em: {names}", now)
-    error = prepare_worktree(config)
-    expiry, build_error = (None, error) if error else build(config)
-    if expiry is None:
-        log(f"build falhou: {build_error}", now)
-    else:
-        for device in due:
-            ok, detail = install(config, device)
-            if ok:
-                state[device["id"]] = {"expires": iso(expiry)}
-                awake = "app aberto em segundo plano" if wake(device) else "app não abriu, avisa na próxima abertura"
-                log(f"{device['name']}: instalado, vence em {expiry.astimezone():%d/%m %H:%M}, {awake}", now)
-            else:
-                log(f"{device['name']}: falhou ({' '.join(detail)})", now)
+    if not due or not (args.force or within_hours(now)):
+        return 0
+    with LOCK_FILE.open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            log("outra reinstalação em andamento", now)
+            return 0
+        renew(config, state, due, now, args.force)
+    return 0
+
+
+def show_plan(due, now):
+    if not due:
+        print("nada a reinstalar")
+        return
+    local, known = local_devices(), bridges()
+    online = online_addresses(tailscale_status())
+    for device in due:
+        bridge = known.get(device["id"])
+        if device["id"] in local:
+            route = "pela rede local"
+        elif bridge and bridge.get("vpnAddress") in online:
+            route = "pela ponte"
+        else:
+            route = "fora de alcance"
+        print(f"{device['name']}: {route}")
+
+
+def renew(config, state, due, now, force=False):
+    routes, remote_ids = reachable_devices(due, now)
+    if routes:
+        try:
+            expiry, error = ready_build(config, state, now)
+            if error:
+                log(f"build falhou: {error}", now)
+                if NO_ACCOUNT in error and should_notify_account(state, now):
+                    notify(config, account_text(), "Xcode")
+                    state[ACCOUNT_KEY] = f"{now.astimezone():%Y-%m-%d}"
+            if expiry:
+                install_reachable(config, state, [device for device in due if device["id"] in routes], routes, expiry, force)
+        finally:
+            save_state(state)
     for device in due:
         entry = state.setdefault(device["id"], {})
         if should_notify(entry, now):
-            notify(config, failure_text(device["name"], parse(entry["expires"])), device["name"])
+            notify(config, failure_text(device["name"], parse(entry["expires"]), device["id"] in remote_ids), device["name"])
             entry["notified_for"] = entry["expires"]
             log(f"{device['name']}: aviso enviado", now)
-    STATE_FILE.write_text(json.dumps(state, indent=2) + "\n", "utf-8")
-    return 0
+    save_state(state)
+
+
+def install_reachable(config, state, devices, routes, expiry, force):
+    app = Path(config["worktree"]) / APP_PATH
+    for device in devices:
+        moment = datetime.now(timezone.utc)
+        if not force and not within_hours(moment):
+            log(f"{device['name']}: fica para amanhã, passou das {LAST_HOUR}h", moment)
+            continue
+        ok, detail, awake, route = deliver(app, device, routes[device["id"]])
+        moment = datetime.now(timezone.utc)
+        if ok:
+            state[device["id"]] = {"expires": iso(expiry)}
+            opened = "app aberto em segundo plano" if awake else "app não abriu, avisa na próxima abertura"
+            log(f"{device['name']}: instalado por {route}, vence em {expiry.astimezone():%d/%m %H:%M}, {opened}", moment)
+        else:
+            log(f"{device['name']}: falhou por {route} ({detail})", moment)
+
+
+def save_state(state):
+    temporary = STATE_FILE.with_suffix(".tmp")
+    temporary.write_text(json.dumps(state, indent=2) + "\n", "utf-8")
+    temporary.replace(STATE_FILE)
 
 
 if __name__ == "__main__":
