@@ -27,7 +27,7 @@ O loop fica fora da App Store. Aqui está o que muda com a conta gratuita da App
 
 Com a conta gratuita, o perfil de instalação vence 7 dias depois de **criado** e o app para de abrir. O Xcode reaproveita o perfil guardado em `~/Library/Developer/Xcode/UserData/Provisioning Profiles` enquanto ele vale, então compilar de novo não renova a validade. Para renovar, a Apple ID precisa estar em Xcode › Settings › Accounts: tire os perfis do app dessa pasta e compile com `-allowProvisioningUpdates`. Os dados ficam, porque o bundle id é o mesmo.
 
-O app lê a validade do próprio perfil (`embedded.mobileprovision`). No dia anterior ao vencimento e no último dia, o Hoje mostra um aviso vermelho e o app notifica às 8h.
+O app lê a validade do próprio perfil (`embedded.mobileprovision`). No dia anterior ao vencimento e no último dia, o Hoje mostra uma linha com a hora em que o app vence (âmbar na véspera, vermelha no último dia) e o app notifica às 8h. Tocar na linha abre os passos para renovar, com o estado do Wi-Fi do aparelho. No `.ipa` dos convites, gerado com `LOOP_INVITE_INSTALL=YES`, os passos são os do Sideloadly.
 
 ### Reinstalação automática no Mac
 

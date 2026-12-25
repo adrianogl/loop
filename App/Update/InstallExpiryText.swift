@@ -1,20 +1,88 @@
 import Foundation
 
 enum InstallExpiryText {
-    static func title(daysLeft: Int) -> String {
-        daysLeft <= 0 ? "O app para de abrir hoje" : "O app para de abrir amanhã"
+    static let pageTitle = "Validade da instalação"
+    static let locale = Locale(identifier: "pt_BR")
+
+    static func notice(expiry: Date, daysLeft: Int, source: InstallSource, calendar: Calendar) -> InstallExpiryNotice {
+        let isLastDay = daysLeft <= 0
+        return InstallExpiryNotice(
+            title: "O app vence \(relativeDay(daysLeft)) às \(time(expiry, calendar: calendar))",
+            detail: isLastDay ? "Depois disso ele não abre até renovar" : renewLine(source), isLastDay: isLastDay
+        )
     }
 
-    static func notice(expiry: Date, calendar: Calendar) -> String {
-        "A instalação vence em \(day(expiry, calendar: calendar)). Deixe o aparelho desbloqueado na mesma rede do Mac ou conecte por cabo para instalar de novo."
+    static func notificationTitle(expiry: Date, daysLeft: Int, calendar: Calendar) -> String {
+        "O loop vence \(relativeDay(daysLeft)) às \(time(expiry, calendar: calendar))"
     }
 
-    static func notification(expiry: Date, calendar: Calendar) -> String {
-        "A instalação vence em \(day(expiry, calendar: calendar)). Deixe o aparelho perto do Mac para instalar de novo."
+    static func notification(daysLeft: Int, source: InstallSource, device: String) -> String {
+        if daysLeft <= 0 { return "Depois disso ele não abre até renovar. Seus dados ficam." }
+        return switch source {
+        case .mac: "Conecte o \(device) ao Wi-Fi do Mac e deixe desbloqueado para renovar."
+        case .invite: "Conecte o \(device) ao computador e renove pelo Sideloadly."
+        }
+    }
+
+    static func headline(daysLeft: Int) -> String { "Vence \(relativeDay(daysLeft))," }
+
+    static func headlineDate(expiry: Date, calendar: Calendar) -> String {
+        var style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+        style = style.weekday(.abbreviated)
+        return "\(expiry.formatted(style)), \(day(expiry, calendar: calendar)), às \(time(expiry, calendar: calendar))."
+    }
+
+    static func steps(source: InstallSource, connection: InstallConnection?, device: String) -> [InstallExpiryStep] {
+        let kept = InstallExpiryStep(mark: .done, title: "Seus dados ficam", detail: "Treinos, plano e ajustes continuam depois de renovar.")
+        switch source {
+        case .mac:
+            return [
+                InstallExpiryStep(mark: connectionMark(connection), title: "Wi-Fi", detail: connectionLine(connection)),
+                InstallExpiryStep(mark: .number(1), title: "Deixe o \(device) desbloqueado", detail: "O Mac só instala com a tela desbloqueada."),
+                InstallExpiryStep(mark: .number(2), title: "Ou ligue no Mac por cabo", detail: "Funciona sem Wi-Fi."),
+                kept,
+            ]
+        case .invite:
+            return [
+                InstallExpiryStep(mark: .number(1), title: "Conecte o \(device) ao computador", detail: "Use o cabo e o computador da primeira instalação."),
+                InstallExpiryStep(mark: .number(2), title: "Instale de novo pelo Sideloadly", detail: "Arraste o loop.ipa e clique em Start, com a mesma Apple ID."),
+                kept,
+            ]
+        }
     }
 
     static func day(_ date: Date, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.day, .month], from: date)
         return String(format: "%02d/%02d", parts.day ?? 0, parts.month ?? 0)
+    }
+
+    static func time(_ date: Date, calendar: Calendar) -> String {
+        let parts = calendar.dateComponents([.hour, .minute], from: date)
+        return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
+    }
+
+    private static func relativeDay(_ daysLeft: Int) -> String { daysLeft <= 0 ? "hoje" : "amanhã" }
+
+    private static func renewLine(_ source: InstallSource) -> String {
+        switch source {
+        case .mac: "Conecte ao Wi-Fi do Mac para renovar"
+        case .invite: "Conecte ao computador para renovar"
+        }
+    }
+
+    private static func connectionMark(_ connection: InstallConnection?) -> InstallExpiryStepMark {
+        switch connection {
+        case .cellular, .offline: .attention
+        case .wifi, nil: .neutral
+        }
+    }
+
+    private static func connectionLine(_ connection: InstallConnection?) -> String {
+        switch connection {
+        case .wifi: "Conectado. Confira se é a mesma rede do Mac."
+        case .cellular: "Você está na rede móvel. Use a mesma rede do Mac."
+        case .offline: "Você está sem Wi-Fi. Use a mesma rede do Mac."
+        case nil: "Use a mesma rede do Mac."
+        }
     }
 }

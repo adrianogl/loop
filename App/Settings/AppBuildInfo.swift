@@ -26,6 +26,10 @@ struct AppBuildInfo: Equatable {
         )
     }
 
+    static func installSource(bundle: Bundle = .main) -> InstallSource {
+        bundle.object(forInfoDictionaryKey: InstallExpiryConstants.inviteKey) as? Bool == true ? .invite : .mac
+    }
+
     func footerLine(timeZone: TimeZone = .current) -> String? {
         let parts = [commit.map { String(format: AppBuildInfoConstants.commitFormat, $0) }, builtLine(timeZone: timeZone)].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: AppBuildInfoConstants.separator)

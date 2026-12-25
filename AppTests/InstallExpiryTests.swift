@@ -30,10 +30,11 @@ import Testing
         let model = { (now: String) in InstallExpiryModel(expiry: self.expiry, scheduler: FakeNotificationScheduler(), now: { self.date(now) }, calendar: self.calendar) }
         #expect(!model("2026-11-24T15:00:00Z").showsNotice)
         #expect(model("2026-11-25T11:00:00Z").showsNotice)
-        #expect(model("2026-11-25T11:00:00Z").title == "O app para de abrir amanhã")
-        #expect(model("2026-11-26T11:00:00Z").title == "O app para de abrir hoje")
+        #expect(model("2026-11-24T15:00:00Z").notice == nil)
+        #expect(model("2026-11-25T11:00:00Z").notice == InstallExpiryNotice(title: "O app vence amanhã às 13:21", detail: "Conecte ao Wi-Fi do Mac para renovar", isLastDay: false))
+        #expect(model("2026-11-26T11:00:00Z").notice == InstallExpiryNotice(title: "O app vence hoje às 13:21", detail: "Depois disso ele não abre até renovar", isLastDay: true))
         #expect(!model("2026-11-26T17:00:00Z").showsNotice)
-        #expect(model("2026-11-25T11:00:00Z").text == "A instalação vence em 26/11. Deixe o aparelho desbloqueado na mesma rede do Mac ou conecte por cabo para instalar de novo.")
+        #expect(model("2026-11-26T17:00:00Z").notice == nil)
     }
 
     @Test func noProfileMeansNoNotice() async {
@@ -46,13 +47,14 @@ import Testing
 
     @Test func schedulesEightAMOnTheDayBeforeAndOnTheLastDay() async {
         let scheduler = FakeNotificationScheduler()
-        let model = InstallExpiryModel(expiry: expiry, scheduler: scheduler, now: { self.date("2026-11-20T15:00:00Z") }, calendar: calendar)
+        let model = InstallExpiryModel(expiry: expiry, source: .mac, device: "iPhone", scheduler: scheduler, now: { self.date("2026-11-20T15:00:00Z") }, calendar: calendar)
         await model.refresh()
         let scheduled = await scheduler.scheduled
         #expect(scheduled["install-expiry-1"]?.at == date("2026-11-25T11:00:00Z"))
         #expect(scheduled["install-expiry-0"]?.at == date("2026-11-26T11:00:00Z"))
-        #expect(scheduled["install-expiry-1"]?.text == "A instalação vence em 26/11. Deixe o aparelho perto do Mac para instalar de novo.")
-        #expect(await scheduler.headers["install-expiry-0"]?.title == "O app para de abrir hoje")
+        #expect(scheduled["install-expiry-1"]?.text == "Conecte o iPhone ao Wi-Fi do Mac e deixe desbloqueado para renovar.")
+        #expect(await scheduler.headers["install-expiry-0"]?.title == "O loop vence hoje às 13:21")
+        #expect(scheduled["install-expiry-0"]?.text == "Depois disso ele não abre até renovar. Seus dados ficam.")
     }
 
     @Test func reinstallMovesTheNotifications() async {
@@ -65,4 +67,23 @@ import Testing
         #expect(await scheduler.scheduled["install-expiry-1"]?.at == date("2026-11-30T11:00:00Z"))
     }
 
+    @Test func pageTellsTheConnectionAndTheDate() {
+        let wifi = { (connection: InstallConnection?) in InstallExpiryText.steps(source: .mac, connection: connection, device: "iPad")[0] }
+        #expect(wifi(.cellular).mark == .attention)
+        #expect(wifi(.cellular).detail == "Você está na rede móvel. Use a mesma rede do Mac.")
+        #expect(wifi(.offline).mark == .attention)
+        #expect(wifi(.wifi).mark == .neutral)
+        #expect(wifi(nil).detail == "Use a mesma rede do Mac.")
+        #expect(InstallExpiryText.headlineDate(expiry: expiry, calendar: calendar) == "qui., 26/11, às 13:21.")
+    }
+
+    @Test func inviteInstallsRenewThroughSideloadly() {
+        let model = InstallExpiryModel(
+            expiry: expiry, source: .invite, scheduler: FakeNotificationScheduler(), now: { self.date("2026-11-25T11:00:00Z") }, calendar: calendar
+        )
+        #expect(model.notice?.detail == "Conecte ao computador para renovar")
+        let steps = InstallExpiryText.steps(source: .invite, connection: .cellular, device: "iPhone")
+        #expect(steps.map(\.title) == ["Conecte o iPhone ao computador", "Instale de novo pelo Sideloadly", "Seus dados ficam"])
+        #expect(InstallExpiryText.notification(daysLeft: 1, source: .invite, device: "iPhone") == "Conecte o iPhone ao computador e renove pelo Sideloadly.")
+    }
 }

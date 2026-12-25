@@ -58,7 +58,6 @@ enum TodayConstants {
     static let todayBlockTitle = "Hoje"
     static let headlineTopSpacing: Double = 6
     static let warningLineFormat = "! %@"
-    static let warningTitleFormat = "! %@. %@"
     static let readinessEmpty = "Sem dados de recuperação de hoje."
     static let readinessFromYesterday = "De ontem · a de hoje sai quando você acordar"
     static let readinessMissingNight = "Sem dados desta noite"

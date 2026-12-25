@@ -14,7 +14,7 @@ xcodegen generate --quiet
 rm -rf "${PRODUTOS:?}/loop.app"
 xcodebuild -project loop.xcodeproj -scheme loop -configuration Release \
   -destination generic/platform=iOS -derivedDataPath "$DERIVED" \
-  CODE_SIGNING_ALLOWED=NO -quiet build
+  CODE_SIGNING_ALLOWED=NO LOOP_INVITE_INSTALL=YES -quiet build
 
 APP="$PRODUTOS/loop.app"
 [[ -f "$APP/Info.plist" ]] || { echo "Build sem Info.plist em $APP" >&2; exit 1; }

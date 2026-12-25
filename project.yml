@@ -87,6 +87,10 @@ targets:
           /usr/libexec/PlistBuddy -c "Delete :TrainingBuiltAt" "$PLIST" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :TrainingCommit string $COMMIT" "$PLIST"
           /usr/libexec/PlistBuddy -c "Add :TrainingBuiltAt string $BUILT" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Delete :LoopInviteInstall" "$PLIST" 2>/dev/null || true
+          if [ "${LOOP_INVITE_INSTALL:-NO}" = YES ]; then
+            /usr/libexec/PlistBuddy -c "Add :LoopInviteInstall bool true" "$PLIST"
+          fi
       - name: Brand logos
         basedOnDependencyAnalysis: false
         script: |

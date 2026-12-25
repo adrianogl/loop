@@ -70,7 +70,7 @@ enum MoreNoticeText {
         case .stravaRuns: "Corrida no Strava sem o relógio, com Importar e Ignorar."
         case .appVersion: "Versão nova instalada, com as novidades, ou disponível para instalar pelo Mac."
         case .loopApp: "Uma vez, às 8h, quando o loop estiver disponível para baixar."
-        case .installExpiry: "O app para de abrir amanhã. Deixe o aparelho perto do Mac."
+        case .installExpiry: "Na véspera e no último dia: a hora em que o app vence e como renovar."
         }
     }
 }
