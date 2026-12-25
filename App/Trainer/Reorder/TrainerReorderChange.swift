@@ -11,6 +11,10 @@ enum TrainerReorderChange {
     }
 
     static func fixed(_ day: Day, draft: TrainerReorderDraft, planned: TrainerWorkout?, done: Bool) -> (title: String, tag: String?) {
+        if let choice = draft.doneChoices[day] {
+            let title = choice.source.flatMap { draft.workouts[$0]?.title } ?? TrainerDoneSwapText.extraRun
+            return (title, TrainerReorderConstants.doneMark + " " + T.done)
+        }
         let sources: [TrainerReorderSource] = [.planned(day), .original(day)]
         if !done, sources.contains(where: { draft.missed.contains($0) && draft.slot(of: $0) != nil }) { return (T.rest, nil) }
         let title = (draft.restoredPast[day] ?? planned)?.title ?? T.rest

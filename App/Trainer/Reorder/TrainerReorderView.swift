@@ -5,7 +5,7 @@ import LoopCore
 struct TrainerReorderView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dsCloseModal) private var closeModal
-    var suggestion: TrainerMissedFit?
+    var start: TrainerReorderStart?
     @State private var initial: TrainerReorderDraft?
     @State private var draft: TrainerReorderDraft?
     @State private var restored: TrainerReorderDraft?
@@ -24,7 +24,7 @@ struct TrainerReorderView: View {
         DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                    Text(suggestion == nil ? T.support : T.suggestionSupport).font(.subheadline).foregroundStyle(BrandColors.dim)
+                    Text(start == nil ? T.support : T.suggestionSupport).font(.subheadline).foregroundStyle(BrandColors.dim)
                         .fixedSize(horizontal: false, vertical: true)
                     if let draft {
                         if draft == initial, let restored { restoreRow(restored) }
@@ -51,7 +51,7 @@ struct TrainerReorderView: View {
                         .background(BrandBackground())
                 }
             }
-            .dsModalCancel(suggestion == nil ? T.cancel : T.back)
+            .dsModalCancel(start == nil ? T.cancel : T.back)
             .toolbar {
                 if draft != initial {
                     ToolbarItem(placement: .primaryAction) { Button(T.undo) { draft = initial } }
@@ -65,10 +65,14 @@ struct TrainerReorderView: View {
         }
         .onAppear {
             guard initial == nil else { return }
-            initial = model.reorderDraft()
+            initial = model.reorderDraft(allowsNoDays: start?.isDone == true)
             draft = initial
             restored = initial.flatMap(model.restoredReorder)
-            if let suggestion { draft?.place(.planned(suggestion.workout.day), on: suggestion.target) }
+            switch start {
+            case .missed(let fit): draft?.place(.planned(fit.workout.day), on: fit.target)
+            case .done(let choice): draft = initial.flatMap { model.doneSwap(on: choice.day, choice: choice.choice, draft: $0)?.draft }
+            case nil: break
+            }
         }
     }
 

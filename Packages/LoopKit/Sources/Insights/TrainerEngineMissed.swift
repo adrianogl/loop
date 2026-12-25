@@ -66,15 +66,16 @@ extension TrainerEngine {
         return (kind, .race(meters: meters))
     }
 
-    private static func keepsHardDaysApart(
+    static func keepsHardDaysApart(
         _ plan: TrainerPlan, draft: TrainerReorderDraft, around day: Day, history: TrainerHistory, today: Day
     ) -> Bool {
         [day.adding(days: -1), day.adding(days: 1)].allSatisfy { neighbor in
             if draft.days.contains(neighbor) {
                 return !C.reorderHardKinds.contains(draft.workout(on: neighbor)?.kind ?? .off)
             }
+            if let choice = draft.doneChoices[neighbor], C.reorderHardKinds.contains(doneWorkout(choice, on: neighbor, draft: draft)?.kind ?? .off) { return false }
             if history.runs.contains(where: { $0.day == neighbor && C.missedHardRunKinds.contains($0.kind) }) { return false }
-            guard let planned = plan.workouts.first(where: { $0.day == neighbor }), C.reorderHardKinds.contains(planned.kind) else { return true }
+            guard draft.doneChoices[neighbor] == nil, let planned = plan.workouts.first(where: { $0.day == neighbor }), C.reorderHardKinds.contains(planned.kind) else { return true }
             return status(of: planned, history: history, today: today, plan: plan).run == nil && neighbor < today
         }
     }
