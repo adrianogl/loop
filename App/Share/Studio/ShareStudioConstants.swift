@@ -63,7 +63,6 @@ enum ShareStudioConstants {
     ]
     static let zonePaletteWidth: CGFloat = 170
     static let outOfTargetOpacity = 0.5
-    static let stripeDashRatio: CGFloat = 0.6
     static let hidesEndsLabel = "Esconder começo e fim"
     static let hidesEndsFooter = "Corta 200 m do início e do fim do percurso, para não mostrar onde você mora."
     static let choosePhoto = "Escolher foto"

@@ -54,19 +54,12 @@ struct TrainerStageList: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
     private func bar(_ row: TrainerStageRow) -> some View {
-        let shape = RoundedRectangle(cornerRadius: C.barRadius, style: .continuous)
         let color = row.course.map(CourseConstants.color) ?? row.zone.map { BrandColors.zone($0) } ?? TrainerConstants.color(for: row.kind)
-        Group {
-            if row.course == nil, BrandColors.zoneStriped(row.zone) {
-                shape.dsStriped(color, stripe: BrandColors.zoneStripe)
-            } else {
-                shape.fill(color)
-            }
-        }
-        .frame(width: C.barWidth, height: row.kind == .recovery ? C.restBarHeight : C.barHeight)
-        .frame(width: C.barWidth)
-        .accessibilityHidden(true)
+        return RoundedRectangle(cornerRadius: C.barRadius, style: .continuous)
+            .fill(color)
+            .frame(width: C.barWidth, height: row.kind == .recovery ? C.restBarHeight : C.barHeight)
+            .frame(width: C.barWidth)
+            .accessibilityHidden(true)
     }
 }

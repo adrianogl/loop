@@ -8,7 +8,7 @@ struct DSIntensityTick: View {
         let shape = RoundedRectangle(cornerRadius: DSIntensityTickConstants.radius, style: .continuous)
         Group {
             if let intensity {
-                TrainerIntensityFill(intensity: intensity, shape: shape)
+                shape.fill(TrainerDifficultyStyle.fill(intensity))
             } else {
                 Color.clear
             }

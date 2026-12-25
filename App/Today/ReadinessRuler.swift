@@ -16,7 +16,7 @@ struct ReadinessRuler: View {
                     HStack(spacing: C.rulerGap) {
                         Capsule().fill(Self.band(for: 0)).frame(width: max(moderate - C.rulerGap, 0))
                         Capsule().fill(Self.band(for: C.moderateThreshold)).frame(width: max(hard - moderate - C.rulerGap, 0))
-                        Capsule().dsStriped(Self.band(for: C.hardThreshold), stripe: BrandColors.intensityStripe)
+                        Capsule().fill(Self.band(for: C.hardThreshold))
                     }
                     .frame(height: C.rulerHeight)
                     if let score {

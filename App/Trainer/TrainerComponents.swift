@@ -52,7 +52,8 @@ struct TrainerShapeChart: View {
             let width = max(proxy.size.width - spacing - restBars * TrainerConstants.shapeRestWidth - turns * TrainerConstants.turnMarkWidth, 1)
             HStack(alignment: .bottom, spacing: TrainerConstants.shapeSpacing) {
                 ForEach(bars) { bar in
-                    shape(bar)
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(color(bar))
                         .frame(
                             width: bar.isRest ? TrainerConstants.shapeRestWidth : max(width * bar.meters / total, TrainerConstants.shapeMinimumWidth),
                             height: proxy.size.height * heightFraction(bar)
@@ -68,16 +69,6 @@ struct TrainerShapeChart: View {
             .frame(maxHeight: .infinity, alignment: .bottomLeading)
         }
         .frame(height: height)
-    }
-
-    @ViewBuilder
-    private func shape(_ bar: TrainerShapeBar) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 2)
-        if bar.course == nil, BrandColors.zoneStriped(bar.zone) {
-            shape.dsStriped(color(bar), stripe: BrandColors.zoneStripe)
-        } else {
-            shape.fill(color(bar))
-        }
     }
 
     private func color(_ bar: TrainerShapeBar) -> Color {

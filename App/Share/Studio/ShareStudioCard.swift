@@ -259,12 +259,6 @@ struct ShareSeriesChart: View {
                 let color = bar.zone.map { zonePalette.color($0).opacity(opacity) } ?? (bar.inTarget ? BrandColors.accentFill : BrandColors.attention)
                 let shape = Path(roundedRect: rect, cornerRadius: 4)
                 context.fill(shape, with: .color(color))
-                if zonePalette.isStriped(bar.zone) {
-                    context.drawLayer { layer in
-                        layer.clip(to: shape)
-                        layer.stroke(DSStripes().path(in: rect), with: .color(zonePalette.stripe.opacity(opacity)), lineWidth: DSStripesConstants.lineWidth)
-                    }
-                }
                 context.draw(
                     Text(bar.label).font(.system(size: 10)).foregroundStyle(BrandColors.dim),
                     at: CGPoint(x: x + width / 2, y: size.height * 0.96)
