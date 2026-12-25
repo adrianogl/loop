@@ -66,6 +66,7 @@ extension TrainerText {
     static func dayName(_ workout: TrainerWorkout) -> String {
         switch workout.kind {
         case .easy where workout.variant == .mediumLong: mediumLongName
+        case .easy where workout.variant == .hillSprints: TrainerHillsText.runName
         case .optionalEasy where workout.variant == .fartlek: fartlekName
         case .optionalEasy, .easy: kindName(.easy)
         case .threshold where workout.method == .racePace: racePaceName
@@ -103,6 +104,7 @@ extension TrainerText {
         case .vo2max where workout.method == .goalPace: ("no pace da meta", "no pace da meta")
         case .vo2max where workout.variant == .shortReps: ("em tiros curtos", "em tiros curtos")
         case .vo2max where workout.variant == .hills: ("em subida", "em subida")
+        case .easy where workout.variant == .hillSprints: ("em subida", "em subida")
         case .vo2max: ("no pace de VO2", "em VO2")
         default: nil
         }

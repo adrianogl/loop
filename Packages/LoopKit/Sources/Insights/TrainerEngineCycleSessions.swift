@@ -57,6 +57,13 @@ extension TrainerEngine {
 
     static func cycleVo2(_ week: TrainerWeek, slot: Int, lowered: Bool) -> TrainerQualitySession {
         let position = slot % C.blockLength
+        if isCycleHillWeek(week, slot: slot) {
+            let cap = Int(week.skeletonMeters * C.cycleShortRepsWeekShare / C.hillMeters)
+            let repeats = max(min(lowered ? C.hillRecoveryRepeats : C.hillRepeats, cap), C.cycleShortRepsMinimum)
+            return TrainerQualitySession(
+                kind: .vo2max, method: .intervals, blocks: [TrainerQualityBlock(repeats: repeats, meters: C.hillMeters)], closing: false, variant: .hills
+            )
+        }
         if week.cycle?.focus == .performance, week.phase == .base {
             var block = week.isRecovery ? C.cycleShortRepsLight : C.cycleShortReps[position]
             let cap = Int(week.skeletonMeters * C.cycleShortRepsWeekShare / block.meters)

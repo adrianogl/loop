@@ -33,6 +33,10 @@ enum SessionKind: String, Equatable, Sendable, Codable {
 
     init(title: String, steps: [PlannedStep]) {
         typealias C = PlannedSessionConstants
+        guard !TrainerHillsText.isHillRun(title) else {
+            self = .easy
+            return
+        }
         let text = title.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
         func mentions(_ words: [String]) -> Bool { words.contains { text.contains($0) } }
         if mentions(C.raceWords) {

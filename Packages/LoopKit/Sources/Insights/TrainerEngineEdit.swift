@@ -12,7 +12,8 @@ extension TrainerEngine {
     public static func makeEdit(
         for plan: TrainerPlan, target: TrainerTarget, startMeters: Double, peakMeters: Double, structure: [Int: TrainerDayKind],
         strength: [TrainerStrengthSession], longMode: TrainerLongMode, paceOverrides: [TrainerPaceKind: Double],
-        history: TrainerHistory, today: Day, dayPreference: TrainerDayPreference? = nil, outAndBack: Bool? = nil
+        history: TrainerHistory, today: Day, dayPreference: TrainerDayPreference? = nil, outAndBack: Bool? = nil,
+        hills: Bool? = nil
     ) -> TrainerEdit {
         let volumes = chosenVolumes(plan, history: history, today: today)
         let volumesChanged = startMeters != volumes.start || peakMeters != volumes.peak
@@ -25,7 +26,8 @@ extension TrainerEngine {
             longMode: longMode != plan.longMode ? longMode : nil,
             paceOverrides: paceOverrides != plan.paceOverrides ? paceOverrides : nil,
             dayPreference: dayPreference.flatMap { $0 != plan.dayPreference ? $0 : nil },
-            outAndBack: outAndBack.flatMap { $0 != plan.outAndBack ? $0 : nil }
+            outAndBack: outAndBack.flatMap { $0 != plan.outAndBack ? $0 : nil },
+            hills: hills.flatMap { $0 != plan.hills ? $0 : nil }
         )
     }
 
@@ -47,6 +49,7 @@ extension TrainerEngine {
         if let overrides = edit.paceOverrides { source.paceOverrides = overrides }
         if let preference = edit.dayPreference { source.dayPreference = preference }
         if let outAndBack = edit.outAndBack { source.outAndBack = outAndBack }
+        if let hills = edit.hills { source.hills = hills }
         if let mode = edit.longMode, mode != plan.longMode {
             source.longMode = mode
             source.longStageStreak = 0
@@ -87,6 +90,7 @@ extension TrainerEngine {
         if old.longMode != new.longMode { fields.append(T.editFieldLong) }
         if old.paceOverrides != new.paceOverrides { fields.append(T.editFieldPaces) }
         if old.outAndBack != new.outAndBack { fields.append(T.editFieldOutAndBack) }
+        if old.hills != new.hills { fields.append(T.editFieldHills) }
         return fields
     }
 
@@ -116,6 +120,11 @@ extension TrainerEngine {
                 before: T.longModeSummary(old.longMode, stage: stage, blocks: blocks, rest: rest),
                 after: T.longModeSummary(new.longMode, stage: stage, blocks: blocks, rest: rest),
                 reason: T.longModeChanged(to: new.longMode, stage: stage, blocks: blocks, rest: rest)
+            ))
+        }
+        if old.hills != new.hills {
+            changes.append(TrainerChange(
+                kind: .changed, title: T.hillsTitle, before: T.hillsState(old.hills), after: T.hillsState(new.hills), reason: T.editedByYouReason
             ))
         }
         return changes

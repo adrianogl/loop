@@ -59,6 +59,7 @@ public enum TrainerVariant: String, Codable, Sendable, CaseIterable {
     case racePaceLong
     case shortReps
     case referencePace
+    case hillSprints
 }
 
 public enum TrainerLongMode: String, Codable, Sendable, CaseIterable {
@@ -193,12 +194,13 @@ public struct TrainerWeek: Codable, Sendable, Equatable, Identifiable {
     public var outAndBack: Bool
     public var cycle: TrainerWeekCycle?
     public var closedNumber: Int?
+    public var hills: Bool
 
     public var id: Int { index }
 
     public var number: Int? { closedNumber ?? (index > 0 ? index : nil) }
 
-    public init(index: Int, start: Day, phase: TrainerPhase, isRecovery: Bool, plannedMeters: Double, targetMeters: Double? = nil, longMeters: Double, thresholdFocus: String, vo2Focus: String, baseLongMeters: Double? = nil, calm: Bool = false, lightKind: TrainerLightKind? = nil, baseMeters: Double? = nil, outAndBack: Bool = false, cycle: TrainerWeekCycle? = nil, closedNumber: Int? = nil) {
+    public init(index: Int, start: Day, phase: TrainerPhase, isRecovery: Bool, plannedMeters: Double, targetMeters: Double? = nil, longMeters: Double, thresholdFocus: String, vo2Focus: String, baseLongMeters: Double? = nil, calm: Bool = false, lightKind: TrainerLightKind? = nil, baseMeters: Double? = nil, outAndBack: Bool = false, cycle: TrainerWeekCycle? = nil, closedNumber: Int? = nil, hills: Bool = true) {
         self.index = index
         self.start = start
         self.phase = phase
@@ -215,11 +217,12 @@ public struct TrainerWeek: Codable, Sendable, Equatable, Identifiable {
         self.outAndBack = outAndBack
         self.cycle = cycle
         self.closedNumber = closedNumber
+        self.hills = hills
     }
 
     private enum CodingKeys: String, CodingKey {
         case index, start, phase, isRecovery, plannedMeters, targetMeters, longMeters, thresholdFocus, vo2Focus, baseLongMeters, calm, lightKind, baseMeters
-        case outAndBack, cycle, closedNumber
+        case outAndBack, cycle, closedNumber, hills
     }
 
     public init(from decoder: Decoder) throws {
@@ -241,7 +244,8 @@ public struct TrainerWeek: Codable, Sendable, Equatable, Identifiable {
             baseMeters: try container.decodeIfPresent(Double.self, forKey: .baseMeters),
             outAndBack: try container.decodeIfPresent(Bool.self, forKey: .outAndBack) ?? false,
             cycle: try container.decodeIfPresent(TrainerWeekCycle.self, forKey: .cycle),
-            closedNumber: try container.decodeIfPresent(Int.self, forKey: .closedNumber)
+            closedNumber: try container.decodeIfPresent(Int.self, forKey: .closedNumber),
+            hills: try container.decodeIfPresent(Bool.self, forKey: .hills) ?? true
         )
     }
 
@@ -263,6 +267,7 @@ public struct TrainerWeek: Codable, Sendable, Equatable, Identifiable {
         try container.encodeIfPresent(baseMeters, forKey: .baseMeters)
         try container.encodeIfPresent(cycle, forKey: .cycle)
         try container.encodeIfPresent(closedNumber, forKey: .closedNumber)
+        if !hills { try container.encode(hills, forKey: .hills) }
     }
 }
 
@@ -535,11 +540,12 @@ public struct TrainerEdit: Codable, Sendable, Equatable {
     public var days: [Day]
     public var dayPreference: TrainerDayPreference?
     public var outAndBack: Bool?
+    public var hills: Bool?
 
     public init(
         target: TrainerTarget? = nil, startMeters: Double? = nil, peakMeters: Double? = nil, structure: [Int: TrainerDayKind]? = nil,
         strength: [TrainerStrengthSession]? = nil, longMode: TrainerLongMode? = nil, paceOverrides: [TrainerPaceKind: Double]? = nil,
-        days: [Day] = [], dayPreference: TrainerDayPreference? = nil, outAndBack: Bool? = nil
+        days: [Day] = [], dayPreference: TrainerDayPreference? = nil, outAndBack: Bool? = nil, hills: Bool? = nil
     ) {
         self.target = target
         self.startMeters = startMeters
@@ -551,6 +557,7 @@ public struct TrainerEdit: Codable, Sendable, Equatable {
         self.days = days
         self.dayPreference = dayPreference
         self.outAndBack = outAndBack
+        self.hills = hills
     }
 }
 
@@ -637,8 +644,9 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
     public var cycleRecords: [TrainerCycleRecord]
     public var next: TrainerNextPlan?
     public var startsOn: Day?
+    public var hills: Bool
 
-    public init(target: TrainerTarget, structure: [Int: TrainerDayKind], paces: TrainerPaces, weeks: [TrainerWeek], workouts: [TrainerWorkout], versions: [TrainerVersion], processedActivityIds: [Int64] = [], strength: [TrainerStrengthSession] = [], startMeters: Double? = nil, peakMeters: Double? = nil, lightWeeks: [Day] = [], earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], longMode: TrainerLongMode = .continuous, longStage: Int = 1, longStageStreak: Int = 0, longStageMisses: Int = 0, paceOverrides: [TrainerPaceKind: Double] = [:], dayPreference: TrainerDayPreference? = nil, endedOn: Day? = nil, outAndBack: Bool = false, rulesVersion: Int? = nil, postponedLongs: [Day] = [], movedWorkouts: [TrainerWorkoutMove] = [], courseOverrides: [Day: CourseChoice] = [:], heldLongs: [Day: Double] = [:], fatigueWeeks: [Day: Double] = [:], skippedLongs: [Day: Day] = [:], cappedLongs: [Day: Double] = [:], weekOriginals: [Day: [TrainerWorkout]] = [:], cycleNumber: Int = 1, cycleRecords: [TrainerCycleRecord] = [], next: TrainerNextPlan? = nil, startsOn: Day? = nil) {
+    public init(target: TrainerTarget, structure: [Int: TrainerDayKind], paces: TrainerPaces, weeks: [TrainerWeek], workouts: [TrainerWorkout], versions: [TrainerVersion], processedActivityIds: [Int64] = [], strength: [TrainerStrengthSession] = [], startMeters: Double? = nil, peakMeters: Double? = nil, lightWeeks: [Day] = [], earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], longMode: TrainerLongMode = .continuous, longStage: Int = 1, longStageStreak: Int = 0, longStageMisses: Int = 0, paceOverrides: [TrainerPaceKind: Double] = [:], dayPreference: TrainerDayPreference? = nil, endedOn: Day? = nil, outAndBack: Bool = false, rulesVersion: Int? = nil, postponedLongs: [Day] = [], movedWorkouts: [TrainerWorkoutMove] = [], courseOverrides: [Day: CourseChoice] = [:], heldLongs: [Day: Double] = [:], fatigueWeeks: [Day: Double] = [:], skippedLongs: [Day: Day] = [:], cappedLongs: [Day: Double] = [:], weekOriginals: [Day: [TrainerWorkout]] = [:], cycleNumber: Int = 1, cycleRecords: [TrainerCycleRecord] = [], next: TrainerNextPlan? = nil, startsOn: Day? = nil, hills: Bool = true) {
         self.target = target
         self.structure = structure
         self.paces = paces
@@ -673,13 +681,14 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
         self.cycleRecords = cycleRecords
         self.next = next
         self.startsOn = startsOn
+        self.hills = hills
     }
 
     private enum CodingKeys: String, CodingKey {
         case target, structure, paces, weeks, workouts, versions, processedActivityIds, strength, startMeters, peakMeters, weeklyMeters, lightWeeks
         case earlyLightWeeks, calmWeeks, longMode, longStage, longStageStreak, longStageMisses, paceOverrides, dayPreference, endedOn, outAndBack, rulesVersion
         case postponedLongs, movedWorkouts, courseOverrides, heldLongs, fatigueWeeks, skippedLongs, cappedLongs, weekOriginals
-        case cycleNumber, cycleRecords, next, startsOn
+        case cycleNumber, cycleRecords, next, startsOn, hills
     }
 
     public init(from decoder: Decoder) throws {
@@ -730,7 +739,8 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
             cycleNumber: try container.decodeIfPresent(Int.self, forKey: .cycleNumber) ?? 1,
             cycleRecords: try container.decodeIfPresent([TrainerCycleRecord].self, forKey: .cycleRecords) ?? [],
             next: try container.decodeIfPresent(TrainerNextPlan.self, forKey: .next),
-            startsOn: try container.decodeIfPresent(Day.self, forKey: .startsOn)
+            startsOn: try container.decodeIfPresent(Day.self, forKey: .startsOn),
+            hills: try container.decodeIfPresent(Bool.self, forKey: .hills) ?? true
         )
     }
 
@@ -779,6 +789,7 @@ public struct TrainerPlan: Codable, Sendable, Equatable {
         if !cycleRecords.isEmpty { try container.encode(cycleRecords, forKey: .cycleRecords) }
         try container.encodeIfPresent(next, forKey: .next)
         try container.encodeIfPresent(startsOn, forKey: .startsOn)
+        if !hills { try container.encode(hills, forKey: .hills) }
         if !postponedLongs.isEmpty { try container.encode(postponedLongs, forKey: .postponedLongs) }
         if !movedWorkouts.isEmpty { try container.encode(movedWorkouts, forKey: .movedWorkouts) }
         if !courseOverrides.isEmpty {

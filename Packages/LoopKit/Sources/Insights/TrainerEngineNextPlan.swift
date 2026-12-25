@@ -19,7 +19,8 @@ extension TrainerEngine {
         let fresh = create(
             target: next.target, structure: next.structure, strength: plan.strength, history: history, today: today, now: now,
             startMeters: next.startMeters, peakMeters: next.peakMeters, lightWeeks: next.lightWeeks, longMode: next.longMode,
-            dayPreference: next.dayPreference, paceOverrides: next.paceOverrides, outAndBack: plan.outAndBack, start: start
+            dayPreference: next.dayPreference, paceOverrides: next.paceOverrides, outAndBack: plan.outAndBack, start: start,
+            hills: next.hills
         )
         guard let firstWeek = fresh.weeks.map(\.start).min() else { return plan }
         let ending = min(start.adding(days: -1), plan.endedOn ?? start)

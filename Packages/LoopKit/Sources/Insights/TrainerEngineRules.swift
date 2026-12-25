@@ -21,6 +21,8 @@ extension TrainerEngine {
         let stageChanged = source.longMode == .blocks && source.longStage != plan.longStage
         let reason = reviewed != nil || stageChanged ? T.longReviewed(stage: source.longStage) : T.rulesRefreshed
         let keptByReadiness = readinessDays(plan, today: today)
+        let current = plan.weeks.first { $0.start >= today.isoWeekStart }?.index
+        let labeled = plan.cycle == nil ? plan.weeks : current.map { labeledVo2(plan.weeks, from: $0) } ?? plan.weeks
         let generated = detailWorkouts(
             weeks: plan.weeks, structure: plan.structure, paces: paces, history: history, target: plan.target, today: today,
             past: plan.workouts.filter { $0.day <= today }, requests: activeRequests(of: plan, today: today),
@@ -33,7 +35,7 @@ extension TrainerEngine {
         )
         let merged = plan.workouts.filter { $0.day < today } + protected.workouts
         let weeks = withPlannedMeters(
-            plan.weeks, workouts: merged, structure: plan.structure, target: plan.target, history: history, today: today, paces: paces
+            labeled, workouts: merged, structure: plan.structure, target: plan.target, history: history, today: today, paces: paces
         )
         var changes = groupingDistant(
             workoutChanges(

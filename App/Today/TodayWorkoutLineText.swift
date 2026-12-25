@@ -10,7 +10,7 @@ enum TodayWorkoutLineText {
         line.details.joined(separator: C.planDetailSeparator)
     }
 
-    static func lines(_ steps: [PlannedStep], zones: PlanZones?) -> [TodayWorkoutLine] {
+    static func lines(_ steps: [PlannedStep], zones: PlanZones?, workout: String? = nil) -> [TodayWorkoutLine] {
         var lines: [TodayWorkoutLine] = []
         func append(_ step: PlannedStep, title: String) {
             lines.append(TodayWorkoutLine(id: lines.count, title: title, details: details(step, zones: zones)))
@@ -21,7 +21,7 @@ enum TodayWorkoutLineText {
         }
         for step in steps {
             if step.isStrides {
-                append(step.children.first ?? step, title: PlanText.stridesTitle(step))
+                append(step.children.first ?? step, title: PlanText.stridesTitle(step, workout: workout))
             } else if step.children.isEmpty {
                 isRest(step) ? appendRest(step) : append(step, title: name(step))
             } else {

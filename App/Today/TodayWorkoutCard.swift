@@ -86,7 +86,7 @@ struct TodayWorkoutCard: View {
         if PlanText.singleStep(plan.steps) == nil {
             PlannedShape(steps: plan.steps).frame(height: C.planShapeHeight)
         }
-        TodayWorkoutLines(lines: TodayWorkoutLineText.lines(plan.steps, zones: zones))
+        TodayWorkoutLines(lines: TodayWorkoutLineText.lines(plan.steps, zones: zones, workout: plan.title))
         if let gel = trainer.gelPlan(plan) { GelTodayLine(plan: gel) }
     }
 

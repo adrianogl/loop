@@ -27,6 +27,7 @@ struct TrainerNewPlanView: View {
     @State private var goalKilometers = TrainerConstants.goalDistanceDefault
     @State private var lightWeeks: Set<Day> = []
     @State private var longMode = TrainerLongMode.continuous
+    @State private var hills = true
     @State private var paceOverrides: [TrainerPaceKind: Double] = [:]
     @State private var preview: [TrainerChange] = []
     @State private var prefilled = false
@@ -62,6 +63,8 @@ struct TrainerNewPlanView: View {
                     section(followsStrengthPlan ? TrainerText.strengthLongSection : TrainerText.longModeTitle)
                     TrainerLongModeCard(mode: longMode, suggestion: model.longSuggestion) { longMode = $0 }
                     if followsStrengthPlan { strengthLink }
+                    section(TrainerHillsText.section)
+                    TrainerHillsCard(isOn: $hills, focus: mode == .focus ? form.focus : nil)
                     section(TrainerText.pacesSection)
                     if isEditing {
                         TrainerPaceEditCard(
@@ -126,7 +129,7 @@ struct TrainerNewPlanView: View {
         return model.makeEdit(
             target: target, startMeters: Double(chosenStart) * TrainerConstants.metersPerKilometer,
             peakMeters: Double(chosenPeak) * TrainerConstants.metersPerKilometer, structure: structure, longMode: longMode,
-            paceOverrides: paceOverrides, dayPreference: dayPreference, outAndBack: false
+            paceOverrides: paceOverrides, dayPreference: dayPreference, outAndBack: false, hills: hills
         )
     }
 
@@ -213,6 +216,7 @@ struct TrainerNewPlanView: View {
         structure = current.structure
         strength = current.strength
         longMode = current.longMode
+        hills = current.hills
         paceOverrides = current.paceOverrides
         strengthLoaded = true
         applySuggestion()
@@ -228,6 +232,7 @@ struct TrainerNewPlanView: View {
         dayPreference = previous.dayPreference
         structure = previous.structure
         longMode = previous.longMode
+        hills = previous.hills
         paceOverrides = previous.paceOverrides
     }
 
@@ -506,7 +511,8 @@ struct TrainerNewPlanView: View {
         guard let target = target() else { return }
         review = model.previewPlan(TrainerPlanDraft(
             target: target, structure: structure, strength: strength, startMeters: meters(chosenStart), peakMeters: meters(chosenPeak),
-            lightWeeks: lightWeeks.filter { $0 >= startDay.isoWeekStart }.sorted(), longMode: longMode, dayPreference: dayPreference, paceOverrides: paceOverrides, start: startDay
+            lightWeeks: lightWeeks.filter { $0 >= startDay.isoWeekStart }.sorted(), longMode: longMode, dayPreference: dayPreference, paceOverrides: paceOverrides, start: startDay,
+            hills: hills
         ))
     }
 

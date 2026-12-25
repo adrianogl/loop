@@ -15,7 +15,7 @@ enum StridesSummaryBuilder {
         return status(speed: block.avgSpeed, target: block.prescribed?.target)
     }
 
-    static func summary(_ positions: [Int], blocks: [WorkoutBlock]) -> StridesSummary? {
+    static func summary(_ positions: [Int], blocks: [WorkoutBlock], hills: Bool = false) -> StridesSummary? {
         let valid = positions.filter { blocks.indices.contains($0) }
         let strides = valid.filter { isStride(blocks[$0]) }
         guard let first = strides.first else { return nil }
@@ -26,7 +26,7 @@ enum StridesSummaryBuilder {
         let target = blocks[first].prescribed?.target
         let sizes = Set(strides.compactMap { blocks[$0].prescribed.flatMap { BlockNaming.durationText($0.duration) } })
         let title = sizes.count == 1 && sizes.first != nil
-            ? String(format: C.titleFormat, strides.count, sizes.first ?? "")
+            ? String(format: hills ? TrainerHillsText.sprintsTitleFormat : C.titleFormat, strides.count, sizes.first ?? "")
             : String(format: C.countFormat, strides.count)
         let paces = strides.enumerated().map { index, position in
             StridePace(
@@ -42,7 +42,7 @@ enum StridesSummaryBuilder {
             paceText: WorkoutListModel.paceClock(metersPerSecond: speed),
             status: executed.isEmpty ? .notExecuted : status(speed: speed, target: target),
             paces: paces,
-            note: recoveryText(recovery) + C.rule,
+            note: hills ? C.hillsRule : recoveryText(recovery) + C.rule,
             bar: BlockBarScale.speedBar(target: target, speed: speed)
         )
     }

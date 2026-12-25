@@ -33,7 +33,7 @@ enum TrainerPlanReviewBuilder {
             guard let first = group.first, let last = group.last else { return nil }
             return TrainerReviewPhase(
                 id: first.index, name: P.phaseName(first.phase, focus: plan.cycle?.focus), range: T.weekRange(first.index, last.index),
-                text: plan.cycle.flatMap { P.phaseText(first.phase, cycle: $0) }, weeks: group.compactMap { rows[$0.index] }
+                text: plan.cycle.flatMap { P.phaseText(first.phase, cycle: $0, hills: plan.hills) }, weeks: group.compactMap { rows[$0.index] }
             )
         }
     }
@@ -44,7 +44,8 @@ enum TrainerPlanReviewBuilder {
         return plan.ownWeeks.sorted { $0.index < $1.index }.map { week in
             let end = week.start.adding(days: TrainerConstants.weekdayCount - 1)
             let workouts = plan.workouts.filter { $0.day >= week.start && $0.day <= end }
-            let sessions = summaries[week.index]?.sessions ?? workouts.filter { $0.kind == .threshold || $0.kind == .vo2max }.map(\.title)
+            var sessions = summaries[week.index]?.sessions ?? workouts.filter { $0.kind == .threshold || $0.kind == .vo2max }.map(\.title)
+            if let hillRun = summaries[week.index]?.hillRun { sessions.append(hillRun) }
             let long = workouts.first { $0.kind == .long }?.totalMeters ?? (plan.target.date.map { $0 >= week.start && $0 <= end } == true ? 0 : week.longMeters)
             var details: [String] = []
             if long > 0 {
@@ -77,6 +78,8 @@ enum TrainerPlanReviewBuilder {
         switch workout.variant {
         case .mediumLong?: TrainerCycleText.keyMediumLong
         case .shortReps?: TrainerText.shortRepsName
+        case .hills?: TrainerHillsText.section
+        case .hillSprints?: TrainerHillsText.runName
         default: TrainerText.kindName(workout.kind)
         }
     }

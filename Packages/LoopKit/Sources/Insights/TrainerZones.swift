@@ -26,7 +26,7 @@ public enum TrainerZones {
     public static func mainZone(of workout: TrainerWorkout) -> Int {
         let main = workout.steps.filter { step in
             if workout.kind == .race { return step.zone != nil || step.method != nil }
-            return step.kind == .steady || step.isMainWork && workout.variant != .strides
+            return step.kind == .steady || step.isMainWork && workout.variant != .strides && workout.variant != .hillSprints
         }
         return main.compactMap { zone($0, in: workout) }.max() ?? fallbackZone(of: workout)
     }

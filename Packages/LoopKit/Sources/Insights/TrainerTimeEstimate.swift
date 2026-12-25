@@ -24,7 +24,7 @@ extension TrainerEngine {
             let count = Double(max(step.repeats, 0))
             if let rest = step.restSeconds { parts.append(TrainerTimedPart(part: .fixed(seconds: rest * count), zone: nil)) }
             guard step.meters > 0 else { continue }
-            let pace = paceBand(step) ?? (step.kind == .recovery ? (step.isStrides ? stridesWalkBand : easy) : nil)
+            let pace = paceBand(step) ?? (step.kind == .recovery ? (step.isStrides || workout.variant == .hillSprints ? stridesWalkBand : easy) : nil)
             parts.append(TrainerTimedPart(part: .distance(meters: step.meters * count, pace: pace), zone: TrainerZones.zone(step, in: workout)))
             covered += step.meters * count
         }

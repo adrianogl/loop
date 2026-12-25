@@ -29,6 +29,7 @@ struct TrainerSkeletonContext {
     var calmWeeks: [Day] = []
     var generalWeeks = 0
     var outAndBack = false
+    var hills = true
 
     func longCap(at volume: Double) -> Double {
         longCapByVolume.map { max(longCap, $0(volume)) } ?? longCap

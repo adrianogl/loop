@@ -16,7 +16,7 @@ struct BlocksSection: View {
         let noun = BlockNaming.workoutNoun(blocks, workoutName: workoutName)
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(BlockNaming.sections(blocks, noun: noun).enumerated()), id: \.offset) { _, section in
-                if section.stridesAtEnd, let summary = StridesSummaryBuilder.summary(section.positions, blocks: blocks) {
+                if section.stridesAtEnd, let summary = StridesSummaryBuilder.summary(section.positions, blocks: blocks, hills: TrainerHillsText.isHillRun(workoutName)) {
                     stridesRows(summary)
                 } else {
                     blockRows(section.positions, noun: noun)

@@ -39,6 +39,11 @@ extension TrainerEngineConstants {
     static let cycleShortRepsLight = TrainerQualityBlock(repeats: 6, meters: 300)
     static let cycleShortRepsWeekShare = 0.05
     static let cycleShortRepsMinimum = 4
+    static let hillEvery = 2
+    static let cycleMaintenanceHillEvery = 4
+    static let hillSprintRepeats = 6
+    static let hillSprintMeters = 100.0
+    static let hillRunGapDays = 2
     static let cycleVo2Build: [[TrainerQualityBlock]] = [
         [TrainerQualityBlock(repeats: 5, meters: 1_000)],
         [TrainerQualityBlock(repeats: 2, meters: 1_200), TrainerQualityBlock(repeats: 2, meters: 1_000), TrainerQualityBlock(repeats: 1, meters: 800)],
