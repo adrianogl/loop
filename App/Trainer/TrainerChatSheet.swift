@@ -12,7 +12,7 @@ struct TrainerChatSheet: View {
         if let plan = app.trainer.plan {
             WorkoutChatSheet(
                 activityId: TrainerChatConstants.key,
-                context: TrainerChatContextBuilder.context(plan: plan, history: app.trainer.history, today: app.trainer.currentDay, pauses: app.trainer.mfitPauses, isVisible: app.trainer.isVisible),
+                context: TrainerChatContextBuilder.context(plan: app.trainer.shownPlan ?? plan, history: app.trainer.history, today: app.trainer.currentDay, pauses: app.trainer.mfitPauses, isVisible: app.trainer.isVisible),
                 store: .trainer,
                 autoQuestion: autoQuestion,
                 accessory: { question, answer in AnyView(actions(question: question, answer: answer, plan: plan)) },

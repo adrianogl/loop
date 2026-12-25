@@ -119,7 +119,7 @@ extension AppModel {
         }
         guard !Task.isCancelled else { return nil }
         let plan = activePlan
-        let workouts = plan?.workouts ?? []
+        let workouts = plan == nil ? [] : trainer.shownPlan?.workouts ?? []
         let closedWeek = plan?.week(displayedFrom: closed)
         let nextWeek = plan?.week(displayedFrom: next)
         let version = closedWeek.flatMap { week in plan?.versions.last { $0.trigger == .weekEnded(week.index) } }

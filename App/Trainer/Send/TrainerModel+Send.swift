@@ -18,7 +18,7 @@ extension TrainerModel {
     }
 
     var sentPlanKilometers: [Day: Double] {
-        guard let plan, plan.endedOn == nil, TrainerSendStore(defaults: defaults).settings().runFromTrainer else { return [:] }
+        guard let plan = shownPlan, plan.endedOn == nil, TrainerSendStore(defaults: defaults).settings().runFromTrainer else { return [:] }
         return plan.plannedMetersByWeek().mapValues { $0 / TrainerSendConstants.metersPerKilometer }
     }
 

@@ -34,7 +34,7 @@ import WorkoutAnalysis
         let ceiling = trainer.zoneBands.first { $0.zone == 2 }?.heartRateHigh
         let ceilings = PlanRunAnalyses.recording(store.ceilings(), current: ceiling, week: today.isoWeekStart, since: since, now: .now)
         let input = GamificationInput(
-            plan: plan, isActive: trainer.hasActivePlan, history: frozen.history,
+            plan: trainer.shownPlan ?? plan, isActive: trainer.hasActivePlan, history: frozen.history,
             strength: PlanStrengthSchedule(mfit: trainer.storedMFITSessions, plan: trainer.strengthPlan, pauses: trainer.mfitPauses),
             heartRateCeiling: ceiling, heartRateCeilings: ceilings.mapValues(\.bpm), today: today
         )

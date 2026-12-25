@@ -147,6 +147,11 @@ struct TrainerWeekSnapshot {
     var scoreboards: [TrainerScoreboard] = []
 }
 
+struct TrainerShownPlanKey: Equatable {
+    let revision: Int
+    let day: Day
+}
+
 struct TrainerWeekSnapshotKey: Equatable {
     let revision: Int
     let day: Day

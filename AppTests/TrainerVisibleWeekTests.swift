@@ -39,6 +39,36 @@ private final class VisibleWeekClock: @unchecked Sendable {
         return model
     }
 
+    @Test func missedWorkoutLeftOutOfTheReorganizedWeekStaysOnItsDayAndInTheVolume() async throws {
+        let clock = VisibleWeekClock(Self.monday)
+        let model = try await Self.makeModel(clock: clock)
+        let created = try #require(model.plan)
+        let week = created.workouts.filter { $0.day.isoWeekStart == Self.monday }
+        let missed = try #require(week.first { $0.kind == .threshold })
+        let next = try #require(week.first { $0.kind == .vo2max && $0.day > missed.day })
+        let planned = week.reduce(0) { $0 + $1.totalMeters }
+        clock.day = missed.day.adding(days: 1)
+        let noon = clock.day.chartDate.addingTimeInterval(43_200)
+
+        var first = try #require(model.reorderDraft())
+        first.place(.planned(missed.day), on: next.day)
+        model.persist(TrainerEngine.reorderWeek(created, draft: first, now: noon))
+        var second = try #require(model.reorderDraft())
+        second.place(.original(next.day), on: next.day)
+        model.persist(TrainerEngine.reorderWeek(try #require(model.plan), draft: second, now: noon))
+
+        let group = try #require(model.weekGroups.first { $0.start == Self.monday })
+        let row = try #require(group.rows.first { $0.workout.day == missed.day })
+        #expect(model.plan?.workouts.first { $0.day == missed.day }?.kind == .off)
+        #expect(row.workout.kind == .threshold)
+        #expect(row.status == .missed)
+        #expect(TrainerWeekBoardText.status(row, today: clock.day)?.text.contains(TrainerText.missedStatus) == true)
+        #expect(abs((group.plannedKilometers ?? 0) * 1_000 - planned) < 1)
+        #expect(abs((SidebarWeekText.summary(model)?.plannedMeters ?? 0) - planned) < 1)
+        #expect(model.activeWorkouts.first { $0.day == missed.day }?.kind == .threshold)
+        #expect(!model.adjustableDays().contains(missed.day))
+    }
+
     private static func publish(_ week: Day, _ model: TrainerModel) {
         WeeklyPublishStore(defaults: model.defaults).markPublished(week)
         model.reloadPublishedWeek()
