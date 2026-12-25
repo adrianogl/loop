@@ -15,7 +15,7 @@ extension TrainerModel {
 
     func adjustDayCells() -> [TrainerAdjustDayCell] {
         TrainerAdjustRouter.dayCells(
-            workouts: visibleWorkouts, adjustable: adjustableDays(), changeable: Set(changeableDays()), missed: missedDays(), done: doneDays,
+            workouts: plan?.workouts ?? [], adjustable: adjustableDays(), changeable: Set(changeableDays()), missed: missedDays(), done: doneDays,
             today: currentDay, isVisible: isVisible
         )
     }

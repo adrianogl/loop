@@ -60,6 +60,7 @@ import LoopCore
     @ObservationIgnored private var settleWaiters: [CheckedContinuation<Void, Never>] = []
     @ObservationIgnored private var loadedStamp: Date?
     @ObservationIgnored private var reviewCache: (day: Day, review: TrainerCycleReview?)?
+    @ObservationIgnored private var shownPlanCache: (key: TrainerShownPlanKey, plan: TrainerPlan?)?
     @ObservationIgnored private var weekCache: (key: TrainerWeekSnapshotKey, value: TrainerWeekSnapshot)?
     @ObservationIgnored private let historyCache = TrainerHistoryCache()
     @ObservationIgnored private var noticeTask: Task<Void, Never>?
@@ -124,7 +125,7 @@ import LoopCore
     var hasActivePlan: Bool { plan != nil && isActive }
 
     var activeWorkouts: [TrainerWorkout] {
-        guard let plan else { return [] }
+        guard let plan = shownPlan else { return [] }
         if let endedOn = plan.endedOn { return plan.workouts.filter { $0.day <= endedOn } }
         if let date = plan.target.date, currentDay > date { return plan.workouts.filter { $0.day <= date } }
         return plan.workouts
@@ -216,6 +217,14 @@ import LoopCore
 
     var scoreboards: [TrainerScoreboard] { weekSnapshot.scoreboards }
 
+    var shownPlan: TrainerPlan? {
+        let key = TrainerShownPlanKey(revision: weekRevision, day: currentDay)
+        if let cache = shownPlanCache, cache.key == key { return cache.plan }
+        let shown = plan.map { TrainerEngine.showingMissedWorkouts($0, history: history, today: key.day) }
+        shownPlanCache = (key, shown)
+        return shown
+    }
+
     private var weekSnapshot: TrainerWeekSnapshot {
         let key = TrainerWeekSnapshotKey(revision: weekRevision, day: currentDay, weekStart: .current, published: publishedWeek, claude: claudeStore.storedData())
         if let cache = weekCache, cache.key == key { return cache.value }
@@ -225,7 +234,7 @@ import LoopCore
     }
 
     private func makeWeekSnapshot(day: Day) -> TrainerWeekSnapshot {
-        guard let plan else { return TrainerWeekSnapshot() }
+        guard let plan = shownPlan else { return TrainerWeekSnapshot() }
         let context = rowContext(day: day)
         let outcomes = TrainerEngine.dayOutcomes(plan: plan, history: history, today: day)
         var rows: [String: TrainerDayRow] = [:]
@@ -294,7 +303,7 @@ import LoopCore
     }
 
     var weekCells: [TrainerWeekCell] {
-        guard let plan else { return [] }
+        guard let plan = shownPlan else { return [] }
         let now = visibleReferenceDay
         var cells = plan.weeks.filter { $0.index > 0 || ($0.index == 0 && $0.number == nil) }.map { week in
             TrainerWeekCell(
@@ -541,6 +550,7 @@ import LoopCore
         }
         fillMissingWeeks()
         retitleWorkouts()
+        keepWeekOriginal()
     }
 
     func load() async {
@@ -554,6 +564,7 @@ import LoopCore
         if plan != nil { cycleHistory = await loadCycleHistory() }
         fillMissingWeeks()
         retitleWorkouts()
+        keepWeekOriginal()
         migrateStrength()
         migrateStrengthPlan()
         await dropHeatLeftovers()
@@ -1129,6 +1140,12 @@ import LoopCore
         guard let current = plan else { return }
         let renamed = TrainerEngine.retitled(current, from: currentDay)
         if renamed.workouts != current.workouts { persist(renamed) }
+    }
+
+    private func keepWeekOriginal() {
+        guard isLoaded, historyReady(), let current = plan, current.endedOn == nil else { return }
+        let kept = TrainerEngine.keepingWeekOriginal(current, history: history, today: currentDay)
+        if kept.weekOriginals != current.weekOriginals { persist(kept) }
     }
 
     func persist(_ next: TrainerPlan) {

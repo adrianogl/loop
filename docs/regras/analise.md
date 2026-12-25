@@ -472,7 +472,7 @@ A semana aqui é a do plano (segunda a domingo, `TrainerWeek.start`), a mesma do
 
 | Regra | Valor | Constante |
 | --- | --- | --- |
-| Volume | corrida da semana ≥ 80% do planejado (soma dos treinos da semana sem a rodagem opcional, que pode ser pulada; ou `plannedMeters` sem treinos) | `PlanStreakConstants.volumeShare` |
+| Volume | corrida da semana ≥ 80% do planejado (soma dos treinos da semana, inclusive o perdido que saiu ao reorganizar, sem a rodagem opcional, que pode ser pulada; ou `plannedMeters` sem treinos) | `PlanStreakConstants.volumeShare` |
 | Treinos fortes | todos no alvo: limiar e VO2 (inclui pace-alvo e ritmo de prova, que são desses tipos) com status feito, como no placar de "fortes no alvo"; longão fechado (`longClosed`: ≥ 90% sem pausa além das planejadas e, em blocos, sem queda, o mesmo critério do motor). A corrida de cada treino é a do motor: atividades do dia somadas e, sem corrida no dia, a do mesmo tipo feita em dia de folga ou rodagem da mesma semana (ver "Corrida do treino" em `prescricao.md`) | `TrainerEngine.status`, `TrainerEngine.longClosed` |
 | Força | atividades de força de pelo menos 10 min em dias distintos da semana ≥ metade das sessões planejadas (arredondado para cima). Sessão do MFIT conta sempre, menos nos dias de pausa do MFIT (`MFITPauses`, desde a segunda-feira da semana em que a pausa começa); sessão do treinador só nos dias em que o plano de força está ativo (`StrengthPlan.isActive(on:)`). Vale também para a parte de força da nota, o selo de força e o "falta força" | `PlanStreakConstants.strengthShare`, `PlanStrengthSchedule` |
 | Semana leve e folga | contam igual, cada uma contra o próprio planejado | — |

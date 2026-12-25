@@ -28,7 +28,7 @@ struct EvolutionView: View {
                         header
                         if let model, model.isLoaded, !app.showsSkeleton {
                             EvolutionSummaryView(
-                                model: model, goals: races?.goals ?? [], plan: app.trainer.hasActivePlan ? app.trainer.plan : nil,
+                                model: model, goals: races?.goals ?? [], plan: app.trainer.hasActivePlan ? app.trainer.shownPlan : nil,
                                 board: app.gamification.snapshot?.board, challenge: app.gamification.snapshot?.challenge,
                                 opensStrength: app.mfitAccount.isSignedIn,
                                 onChat: { showsChat = true }
