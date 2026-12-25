@@ -1,11 +1,25 @@
 {
-  "versao": "1.141.0",
-  "build": 218,
-  "versao_app": "1.141.0",
+  "versao": "1.141.1",
+  "build": 219,
+  "versao_app": "1.141.1",
   "notas": [
-    "Enxuga o menu do plano e o ajuste da semana"
+    "Padroniza fechar, datas, pace e alinhamento das telas"
   ],
   "historico": [
+    {
+      "versao": "1.141.1",
+      "notas": [
+        "Padroniza fechar, datas, pace e alinhamento das telas"
+      ],
+      "novidades": [
+        {
+          "titulo": "Telas mais padronizadas",
+          "detalhe": "Fechar fica sempre à esquerda, datas e paces têm um formato só e a semana alinha carga e volume. Corrida e Força ganham ícone no seu perfil, e a tela de validade explica como renovar longe do Mac.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-25"
+    },
     {
       "versao": "1.141.0",
       "notas": [
@@ -155,26 +169,12 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.134.0",
-      "notas": [
-        "Tira os atalhos do menu lateral e renomeia provas"
-      ],
-      "novidades": [
-        {
-          "titulo": "Menu lateral mais enxuto",
-          "detalhe": "O menu mostra só as páginas do app, e Provas agora se chama Provas e metas. Força e Percursos ficam no menu ⋯ do Plano.",
-          "onde": "provas"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Menu do plano mais curto",
-      "detalhe": "O menu ficou com cinco itens e a configuração ganhou uma página própria. Em Ajustar a semana, Mudar de dia mostra o que acontece em cada dia, e um treino não feito pode entrar no lugar de outro.",
+      "titulo": "Telas mais padronizadas",
+      "detalhe": "Fechar fica sempre à esquerda, datas e paces têm um formato só e a semana alinha carga e volume. Corrida e Força ganham ícone no seu perfil, e a tela de validade explica como renovar longe do Mac.",
       "onde": "treinos"
     }
   ],
