@@ -85,7 +85,6 @@ struct RaceSplitsChart: View {
 
 struct RaceShareView: View {
     let summary: CompletedRaceSummary
-    @Environment(\.dismiss) private var dismiss
     @State private var image: UIImage?
     @State private var exported: ExportedFile?
     @State private var photoItem: PhotosPickerItem?
@@ -126,9 +125,7 @@ struct RaceShareView: View {
             .background(BrandBackground())
             .navigationTitle(ShareStudioConstants.raceShareTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Pronto") { dismiss() }.tint(BrandColors.accent) }
-            }
+            .dsModalCancel(DSModalHeaderConstants.close)
         }
         .onChange(of: photoItem) { _, item in
             Task {

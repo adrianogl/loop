@@ -23,19 +23,19 @@ struct TrainerWeekLoadBlock: View {
     private var numbers: some View {
         HStack(alignment: .lastTextBaseline, spacing: DSSpacing.s3) {
             if let score = data.score {
-                stat(C.title, value: "\(score)", suffix: C.scale, size: C.scoreSize, alignment: .leading)
+                stat(C.title, value: "\(score)", suffix: C.scale, alignment: .leading)
             }
             Spacer(minLength: 0)
             if let kilometers = data.kilometers {
-                stat(C.volumeTitle, value: kilometers, suffix: T.volumeSuffix(data), size: C.volumeSize, alignment: .trailing)
+                stat(C.volumeTitle, value: kilometers, suffix: T.volumeSuffix(data), alignment: .trailing)
             }
         }
     }
 
-    private func stat(_ title: String, value: String, suffix: String, size: CGFloat, alignment: HorizontalAlignment) -> some View {
+    private func stat(_ title: String, value: String, suffix: String, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 0) {
             Text(title).font(.footnote).foregroundStyle(BrandColors.dim)
-            (Text(value).font(BrandFonts.number(size)).foregroundStyle(BrandColors.text) + Text(suffix).font(.subheadline).foregroundStyle(BrandColors.dim))
+            (Text(value).font(BrandFonts.number(C.numberSize)).foregroundStyle(BrandColors.text) + Text(suffix).font(.subheadline).foregroundStyle(BrandColors.dim))
                 .lineLimit(1)
                 .minimumScaleFactor(C.numberScale)
         }

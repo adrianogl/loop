@@ -15,7 +15,7 @@ import WorkoutAnalysis
     }
 
     private static let summary = WorkoutSummary(
-        title: "Limiar 9 km", dateText: "", distanceText: "9,1", durationText: "40:11", paceText: "4:25 /km", averageHeartRateText: "158",
+        title: "Limiar 9 km", dateText: "", distanceText: "9,1", durationText: "40:11", paceText: "4:25/km", averageHeartRateText: "158",
         elevationText: "+8 m", loadText: "221", hasPrescription: true, bestKilometerText: "4:02", maxHeartRateText: "173",
         loadCaption: "carga média", place: "Belo Horizonte", timeText: "20:19", kind: "Corrida livre"
     )

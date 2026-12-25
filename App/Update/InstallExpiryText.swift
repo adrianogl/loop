@@ -19,7 +19,7 @@ enum InstallExpiryText {
     static func notification(daysLeft: Int, source: InstallSource, device: String) -> String {
         if daysLeft <= 0 { return "Depois disso ele não abre até renovar. Seus dados ficam." }
         return switch source {
-        case .mac: "Conecte o \(device) ao Wi-Fi do Mac e deixe desbloqueado para renovar."
+        case .mac: "Deixe o \(device) desbloqueado em um Wi-Fi para renovar. Longe do Mac, ligue também o Tailscale."
         case .invite: "Conecte o \(device) ao computador e renove pelo Sideloadly."
         }
     }
@@ -38,7 +38,7 @@ enum InstallExpiryText {
         case .mac:
             return [
                 InstallExpiryStep(mark: connectionMark(connection), title: "Wi-Fi", detail: connectionLine(connection)),
-                InstallExpiryStep(mark: .number(1), title: "Deixe o \(device) desbloqueado", detail: "O Mac só instala com a tela desbloqueada."),
+                InstallExpiryStep(mark: .number(1), title: "Deixe o \(device) desbloqueado", detail: "O Mac tenta a cada 30 min, das 7h às 22h, com a tela acesa."),
                 InstallExpiryStep(mark: .number(2), title: "Ou ligue no Mac por cabo", detail: "Funciona sem Wi-Fi."),
                 kept,
             ]
@@ -65,7 +65,7 @@ enum InstallExpiryText {
 
     private static func renewLine(_ source: InstallSource) -> String {
         switch source {
-        case .mac: "Conecte ao Wi-Fi do Mac para renovar"
+        case .mac: "Conecte a um Wi-Fi para renovar"
         case .invite: "Conecte ao computador para renovar"
         }
     }
@@ -79,10 +79,10 @@ enum InstallExpiryText {
 
     private static func connectionLine(_ connection: InstallConnection?) -> String {
         switch connection {
-        case .wifi: "Conectado. Confira se é a mesma rede do Mac."
-        case .cellular: "Você está na rede móvel. Use a mesma rede do Mac."
-        case .offline: "Você está sem Wi-Fi. Use a mesma rede do Mac."
-        case nil: "Use a mesma rede do Mac."
+        case .wifi: "Conectado. Longe do Mac, ligue também o Tailscale."
+        case .cellular: "Você está na rede móvel. Entre em um Wi-Fi. Longe do Mac, ligue também o Tailscale."
+        case .offline: "Você está sem Wi-Fi. Entre em uma rede. Longe do Mac, ligue também o Tailscale."
+        case nil: "Entre em um Wi-Fi. Longe do Mac, ligue também o Tailscale."
         }
     }
 }

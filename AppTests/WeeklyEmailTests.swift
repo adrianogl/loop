@@ -238,7 +238,7 @@ import LoopCore
 
     @Test func labelsShowThePlanLength() {
         let label = WeeklyPublishText.weekLabel(index: 12, total: 14, first: next, last: next.adding(days: 6))
-        #expect(label == "Semana 12 de 14 · 30/11 a 6/12")
+        #expect(label == "Semana 12 de 14 · 30/11 a 06/12")
         #expect(label.count <= 60)
         #expect(WeeklyPublishText.weekLabel(index: nil, total: 14, first: closed, last: closed.adding(days: 6)) == "Semana 23 a 29/11")
     }
@@ -321,7 +321,7 @@ import LoopCore
         #expect(payload.closed.strength == 2)
         #expect(payload.closed.days.count == 7)
         #expect(payload.analysis.map(\.title) == ["O que foi bem", "O que não fechou", "Carga e recuperação", "O que muda na semana 3 de 14"])
-        #expect(payload.next.label == "Semana 3 de 14 · 30/11 a 5/12")
+        #expect(payload.next.label == "Semana 3 de 14 · 30/11 a 05/12")
         #expect(payload.next.totalKm == 70)
         #expect(payload.next.runs.count == 3)
         #expect(payload.next.restDays == "Quarta 2, quinta 3, sexta 4 e domingo 6: folga.")

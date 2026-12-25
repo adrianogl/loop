@@ -57,9 +57,9 @@ struct TrainerUpNextTests {
     }
 
     @Test func whenSaysTodayOrTomorrow() {
-        #expect(TrainerUpNextText.when(Self.today, today: Self.today) == "hoje · ter 1/12")
-        #expect(TrainerUpNextText.when(Self.today.adding(days: 1), today: Self.today) == "amanhã · qua 2/12")
-        #expect(TrainerUpNextText.when(Self.today.adding(days: 2), today: Self.today) == "qui 3/12")
+        #expect(TrainerUpNextText.when(Self.today, today: Self.today) == "hoje · ter 01/12")
+        #expect(TrainerUpNextText.when(Self.today.adding(days: 1), today: Self.today) == "amanhã · qua 02/12")
+        #expect(TrainerUpNextText.when(Self.today.adding(days: 2), today: Self.today) == "qui 03/12")
     }
 
     @Test func headlineMovesTimeAndTagsToTheCaption() {

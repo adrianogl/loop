@@ -9,7 +9,6 @@ enum NoticeInboxViewConstants {
     static let bellBadgeInset: CGFloat = 6
     static let bellBadgeOutline: CGFloat = 1.5
     static let bellBadgeMax = 9
-    static let closeSymbol = "xmark"
     static let dotSize: CGFloat = 8
     static let rowSpacing: CGFloat = 12
     static let rowVerticalPadding: CGFloat = 10

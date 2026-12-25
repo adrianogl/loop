@@ -66,7 +66,7 @@ struct ReadinessHistoryChart: View {
                 AxisValueLabel(anchor: anchor(value.as(Int.self), lastIndex: lastIndex), collisionResolution: .disabled) {
                     if let index = value.as(Int.self), history.indices.contains(index) {
                         let day = history[index].day
-                        Text("\(day.day)/\(day.month)").foregroundStyle(BrandColors.dim)
+                        Text(day.dayMonth).foregroundStyle(BrandColors.dim)
                     }
                 }
             }

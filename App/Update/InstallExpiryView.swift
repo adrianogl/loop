@@ -3,7 +3,6 @@ import SwiftUI
 struct InstallExpiryView: View {
     private typealias C = NoticeInboxViewConstants
 
-    @Environment(\.dismiss) private var dismiss
     let model: InstallExpiryModel
     @State var connection: InstallConnection?
 
@@ -32,24 +31,7 @@ struct InstallExpiryView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Text(InstallExpiryText.pageTitle)
-                .font(.headline)
-                .foregroundStyle(BrandColors.text)
-                .accessibilityAddTraits(.isHeader)
-            HStack {
-                Button { dismiss() } label: {
-                    Image(systemName: C.closeSymbol).font(.subheadline.weight(.bold))
-                        .foregroundStyle(BrandColors.text)
-                        .frame(width: C.bellTapSize, height: C.bellTapSize)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(NoticeInboxText.close)
-                Spacer(minLength: 0)
-            }
-        }
-        .padding(.top, DSSpacing.s3)
+        DSModalHeader(title: InstallExpiryText.pageTitle).padding(.top, DSSpacing.s3)
     }
 
     private func row(_ step: InstallExpiryStep) -> some View {

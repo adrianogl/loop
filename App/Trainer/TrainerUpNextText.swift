@@ -7,7 +7,7 @@ enum TrainerUpNextText {
     private typealias C = TrainerUpNextConstants
 
     static func when(_ day: Day, today: Day) -> String {
-        let date = "\(TrainerText.weekdayShort(day)) \(day.day)/\(day.month)"
+        let date = "\(TrainerText.weekdayShort(day)) \(day.dayMonth)"
         if day == today { return C.today + C.separator + date }
         if day == today.adding(days: 1) { return C.tomorrow + C.separator + date }
         return date
@@ -20,7 +20,7 @@ enum TrainerUpNextText {
     static func relativeDay(_ day: Day, today: Day) -> String {
         if day == today { return C.today }
         if day == today.adding(days: 1) { return C.tomorrow }
-        return "\(TrainerText.weekdayShort(day)) \(day.day)/\(day.month)"
+        return "\(TrainerText.weekdayShort(day)) \(day.dayMonth)"
     }
 
     static func accessoryExpanded(_ line: TrainerDayLine, day: Day, today: Day) -> String {
@@ -41,7 +41,7 @@ enum TrainerUpNextText {
 
     static func following(_ row: TrainerDayRow) -> String {
         let day = row.workout.day
-        return C.followingPrefix + "\(TrainerText.weekdayShort(day)) \(day.day)/\(day.month)" + C.separator + TrainerText.dayLine(row.workout).title
+        return C.followingPrefix + "\(TrainerText.weekdayShort(day)) \(day.dayMonth)" + C.separator + TrainerText.dayLine(row.workout).title
     }
 
     static func scoreboardLine(_ board: TrainerScoreboard) -> String? {

@@ -35,14 +35,17 @@ enum TrainerZoneGuideConstants {
         DSSegmentOption(value: .heartRate, title: heartRateMode, isEnabled: true),
     ]
     static let noThreshold = "Sem limiar do relógio ainda: as faixas de FC aparecem depois do primeiro treino com FC."
-    static let slower = "%d s lento"
-    static let faster = "%d s rápido"
+    static let slowWord = "lento"
+    static let fastWord = "rápido"
+    static let moreWord = " mais "
+    static let slower = "%d s " + slowWord
+    static let faster = "%d s " + fastWord
     static let above = "%d acima"
     static let below = "%d abaixo"
     static let empty = "—"
     static let shownZone = "%@, aparece no gráfico"
     static let hiddenZone = "%@, escondida no gráfico"
-    static let weekLabel = "Semana de %d/%d"
+    static let weekLabel = "Semana de %02d/%02d"
     static let weekAxis = "Semana"
     static let valueAxis = "Valor"
     static let names: [Int: String] = [1: "trote", 2: "rodagem", 3: "maratona", 4: "limiar", 5: "VO2"]

@@ -138,7 +138,7 @@ import WorkoutAnalysis
         guard let target else { return nil }
         let source = C.targetSources[target.source] ?? ""
         if target.source == .frozen, let day = target.frozenOn {
-            return "\(C.targetPrefix) \(source) \(day.day)/\(day.month): \(WorkoutFormat.clock(target.seconds))"
+            return "\(C.targetPrefix) \(source) \(day.dayMonth): \(WorkoutFormat.clock(target.seconds))"
         }
         return "\(C.targetPrefix): \(source) \(WorkoutFormat.clock(target.seconds))"
     }

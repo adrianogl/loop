@@ -14,8 +14,8 @@ enum LastRunConstants {
     static let chartPaddingRatio = 0.05
     static let zonesHeight: Double = 6
     static let secondsPerMinute = 60.0
-    static let dateFormat = "EEE d/M"
-    static let shortDateFormat = "d/M"
+    static let dateFormat = "EEE dd/MM"
+    static let shortDateFormat = "dd/MM"
 
     static let compactTitleFormat = "%@ %@ km"
     static let compactHeartRateFormat = "FC %d"

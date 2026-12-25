@@ -150,11 +150,11 @@ struct TrainerReorderView: View {
         if let workout = draft.workout(on: day), let source {
             let tags = [source.day != day ? T.origin(source.day) : nil, changed ? C.changedTag : nil].compactMap { $0 }
             (Text(flagged ? T.flagMark : "").foregroundStyle(BrandColors.attentionText)
-                + Text(workout.title).foregroundStyle(BrandColors.text)
+                + Text(TrainerText.displayTitle(workout)).foregroundStyle(BrandColors.text)
                 + Text(tags.isEmpty ? "" : C.tagSeparator + tags.joined(separator: C.tagSeparator)).font(.caption).foregroundStyle(BrandColors.dim))
                 .font(.subheadline.weight(C.hardKinds.contains(workout.kind) ? .semibold : .regular))
                 .draggable(TrainerReorderItem.workout(source).payload) {
-                    Text(workout.title).font(.subheadline.weight(.semibold)).padding(DSSpacing.s3)
+                    Text(TrainerText.displayTitle(workout)).font(.subheadline.weight(.semibold)).padding(DSSpacing.s3)
                         .background(BrandColors.card, in: RoundedRectangle(cornerRadius: DSRadius.medium))
                 }
                 .contextMenu { workoutMenu(source, draft: draft) }
@@ -267,7 +267,7 @@ struct TrainerReorderView: View {
         let detail = draft.missed.contains(source) ? T.missed(workout.day) : T.origin(workout.day)
         return HStack(spacing: DSSpacing.s3) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(workout.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
+                Text(TrainerText.displayTitle(workout)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
                 Text(detail).font(.caption).foregroundStyle(BrandColors.dim)
             }
             Spacer(minLength: DSSpacing.s2)

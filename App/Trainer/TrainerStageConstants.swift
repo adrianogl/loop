@@ -26,6 +26,6 @@ enum TrainerStageConstants {
     static let longPauseFormat = "%@ parado entre eles, água e gel"
     static let atPaceFormat = " a %@"
     static let seriesNames = [
-        "Limiar": " no limiar", "Subida": " em subida", "VO2 máx": " em VO2", "Pace-alvo": " no pace-alvo", "Ritmo de prova": " no ritmo de prova", "Longão": " em ritmo de longão",
+        "Limiar": " no limiar", "Subida": " em subida", "VO2 máx": " em VO2", "Pace-alvo": " no pace-alvo", "Repetição R": " em pace R", "Ritmo de prova": " no ritmo de prova", "Longão": " em ritmo de longão",
     ]
 }

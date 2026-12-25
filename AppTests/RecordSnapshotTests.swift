@@ -32,7 +32,7 @@ import WorkoutAnalysis
     private static func row(records: [RecordHit], goals: Int) -> WorkoutRowData {
         var data = WorkoutRowData(
             activityId: 4, title: "Ritmo 5 km", names: ["Ritmo 5 km"], dayIso: "2026-11-20", dateText: "sex., 20 de nov., 06:12",
-            distanceText: "5,0 km", durationText: "23:41", paceText: "4:44 /km", hasPrescription: true, score: 92,
+            distanceText: "5,0 km", durationText: "23:41", paceText: "4:44/km", hasPrescription: true, score: 92,
             kilometers: 5, zoneShares: [0, 0.1, 0.2, 0.7], weekStart: Day(iso: "2026-11-16")!
         )
         data.recordPill = RecordText.pill(records)

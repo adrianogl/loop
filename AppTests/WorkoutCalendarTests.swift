@@ -125,13 +125,13 @@ import LoopCore
 
     @Test func rowsNameTheKindAndShowDistancePaceAndHeartRate() {
         var run = WorkoutRowData(
-            activityId: 1, title: "Longão", names: [], dayIso: "2026-12-20", dateText: "", distanceText: "18,0 km", durationText: "1:29:24", paceText: "4:58 /km",
+            activityId: 1, title: "Longão", names: [], dayIso: "2026-12-20", dateText: "", distanceText: "18,0 km", durationText: "1:29:24", paceText: "4:58/km",
             hasPrescription: true, kilometers: 18, zoneShares: [], weekStart: Day(iso: "2026-12-14")!
         )
-        #expect(WorkoutLaneText.metrics(run) == "18,0 km · 4:58 /km · 1:29:24")
+        #expect(WorkoutLaneText.metrics(run) == "18,0 km · 4:58/km · 1:29:24")
         run.averageHeartRate = 147.6
         #expect(WorkoutLaneText.title(run) == "Longão")
-        #expect(WorkoutLaneText.metrics(run) == "18,0 km · 4:58 /km · 148 bpm")
+        #expect(WorkoutLaneText.metrics(run) == "18,0 km · 4:58/km · 148 bpm")
         var strength = row(2, "2026-12-09", km: nil, strength: true)
         strength.movingSeconds = 3_120
         #expect(WorkoutLaneText.title(strength) == "Força")

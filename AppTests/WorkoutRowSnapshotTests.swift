@@ -17,7 +17,7 @@ import LoopCore
             dateText: "seg., 16 de nov., 06:12",
             distanceText: "12,0 km",
             durationText: "58:29",
-            paceText: "4:52 /km",
+            paceText: "4:52/km",
             hasPrescription: true,
             score: score,
             kilometers: 12,

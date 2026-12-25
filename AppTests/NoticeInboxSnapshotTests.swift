@@ -9,7 +9,7 @@ import UIKit
         let now = Date.now
         let store = NoticeInboxStore(defaults: UserDefaults(suiteName: "NoticeInboxSnapshotTests.\(UUID().uuidString)")!, now: { now })
         store.record(id: "plan-old", title: "Plano atualizado", text: "Limiar de 19/11 fora do alvo", link: DeepLinkConstants.trainerChanges, at: now.addingTimeInterval(-5 * 86_400))
-        store.record(id: "workout", title: "Rodagem 12 km · nota 95", text: "12,3 km a 4:52 /km", link: DeepLink.workoutURL(1), at: now.addingTimeInterval(-6 * 86_400))
+        store.record(id: "workout", title: "Rodagem 12 km · nota 95", text: "12,3 km a 4:52/km", link: DeepLink.workoutURL(1), at: now.addingTimeInterval(-6 * 86_400))
         store.markAllRead()
         store.record(id: ClaudeConstants.inboxNotificationId, title: "2 treinos de força do Claude", text: "Prontos para revisar e aplicar no Treinador.", link: DeepLinkConstants.trainerStrength, at: now.addingTimeInterval(-3_600))
         store.record(id: "strava", title: "Strava desconectado", text: "Entre de novo em Ajustes para continuar enviando as corridas.", link: DeepLinkConstants.more, at: now.addingTimeInterval(-1_800))

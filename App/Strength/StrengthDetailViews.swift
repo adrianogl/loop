@@ -136,7 +136,7 @@ struct StrengthVolumeView: View {
             GridRow {
                 Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                 ForEach(Array(weeks.enumerated()), id: \.offset) { index, start in
-                    Text(index == weeks.count - 1 ? T.volumeLastWeek : "\(start.day)/\(start.month)")
+                    Text(index == weeks.count - 1 ? T.volumeLastWeek : start.dayMonth)
                         .font(.caption2.weight(index == weeks.count - 1 ? .bold : .regular))
                         .foregroundStyle(index == weeks.count - 1 ? BrandColors.text : BrandColors.dim)
                         .lineLimit(1).minimumScaleFactor(0.7)

@@ -121,7 +121,7 @@ import LoopCore
 
     @Test func labelsThePublishedWeek() {
         let monday = Day(iso: "2026-11-30")!
-        #expect(TrainerSendText.windowLabel(first: monday, last: monday.adding(days: 5)) == "Semana no relógio: seg 30/11 a sáb 5/12")
+        #expect(TrainerSendText.windowLabel(first: monday, last: monday.adding(days: 5)) == "Semana no relógio: seg 30/11 a sáb 05/12")
         #expect(TrainerSendText.mfitCaption(count: 2) == "Na semana publicada: 2 treinos")
     }
 

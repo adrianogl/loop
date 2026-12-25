@@ -172,7 +172,7 @@ enum TrainerCyclePlanText {
 
     static func range(_ first: Day, _ last: Day) -> String { "\(date(first)) a \(date(last))" }
 
-    static func date(_ day: Day) -> String { "\(day.day)/\(String(format: "%02d", day.month))" }
+    static func date(_ day: Day) -> String { day.dayMonth }
 
     static func weekdayDate(_ day: Day) -> String {
         "\(TrainerConstants.weekdayFull[TrainerText.weekday(day)]), \(date(day))"

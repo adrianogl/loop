@@ -28,7 +28,7 @@ import WorkoutAnalysis
             "Aquecimento", "Tiro 1", "Recuperação 1", "Tiro 2", "Recuperação 2", "Tiro 3", "Recuperação 3", "Desaquecimento",
         ])
         #expect(model.blocks[1].status == .inTarget)
-        #expect(model.summary?.paceText == "5:30 /km")
+        #expect(model.summary?.paceText == "5:30/km")
     }
 
     @Test func missingStructureFallsBackToKmSplits() throws {

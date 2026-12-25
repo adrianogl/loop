@@ -177,7 +177,7 @@ private struct PaceEditor: View {
         VStack(spacing: DSSpacing.s3) {
             Text(RacesText.paceEditorCaption(plan)).font(.caption).foregroundStyle(BrandColors.dim)
             (Text(WorkoutFormat.clock(chosen)).font(BrandFonts.number(RacesConstants.paceEditorNumberSize)).foregroundStyle(BrandColors.text)
-                + Text(" " + WorkoutConstants.paceUnit).font(.subheadline).foregroundStyle(BrandColors.dim))
+                + Text(WorkoutConstants.paceUnit).font(.subheadline).foregroundStyle(BrandColors.dim))
             HStack(spacing: 0) {
                 Picker("min", selection: $minutes) {
                     ForEach(RacesConstants.minPaceSeconds / 60...RacesConstants.maxPaceSeconds / 60, id: \.self) { Text("\($0)").tag($0) }

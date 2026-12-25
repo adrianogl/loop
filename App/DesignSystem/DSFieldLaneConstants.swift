@@ -5,5 +5,5 @@ enum DSFieldLaneConstants {
     static let line: CGFloat = 1
     static let invalidLine: CGFloat = 1.5
     static let spacing: CGFloat = 10
-    static let horizontalPadding: CGFloat = 2
+    static let horizontalPadding: CGFloat = 0
 }

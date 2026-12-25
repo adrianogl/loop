@@ -47,7 +47,7 @@ enum DetailedScreenText {
         let points = runs.enumerated().map { index, run in
             let amount = run.value(kind) ?? 0
             return DetailedSimilarPoint(
-                id: run.activityId, position: index, dateLabel: "\(run.day.day)/\(run.day.month)", value: kind == .pace ? -amount : amount,
+                id: run.activityId, position: index, dateLabel: run.day.dayMonth, value: kind == .pace ? -amount : amount,
                 valueLabel: value(amount, kind: kind), isCurrent: run.activityId == analysis.current.activityId, isOutlier: run.isOutlier
             )
         }

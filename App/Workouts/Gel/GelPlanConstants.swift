@@ -29,7 +29,7 @@ enum GelPlanTextConstants {
     static let ordinals = ["O primeiro gel", "O segundo gel", "O terceiro gel", "O quarto gel", "O quinto gel"]
     static let onlyGel = "O gel"
     static let numberedFormat = "O gel %d"
-    static let dateFormat = "%d/%d"
+    static let dateFormat = "%02d/%02d"
     static let start = "0"
     static let accessibilityFormat = "%@, %@"
 }

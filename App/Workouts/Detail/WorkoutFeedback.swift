@@ -147,11 +147,11 @@ enum WorkoutFeedback {
             }
             let values = group.findings.compactMap { WorkoutListModel.paceClock(metersPerSecond: $0.facts[FindingFact.speed]) }
             let range = [facts[FindingFact.targetHigh], facts[FindingFact.targetLow]].compactMap { WorkoutListModel.paceClock(metersPerSecond: $0) }
-            return join([list(values) + " \(WorkoutConstants.paceUnit)", range.count == 2 ? "\(C.target) \(range[0])–\(range[1])" : nil])
+            return join([list(values) + WorkoutConstants.paceUnit, range.count == 2 ? "\(C.target) \(range[0])–\(range[1])" : nil])
         case .zoneAboveTarget:
             let rates = group.findings.compactMap { $0.facts[FindingFact.heartRate].map { String(Int($0.rounded())) } }
             let paces = group.findings.compactMap { WorkoutListModel.paceClock(metersPerSecond: $0.facts[FindingFact.speed]) }
-            return join([rates.isEmpty ? nil : list(rates) + " bpm", paces.isEmpty ? nil : "\(C.jogAt) \(list(paces)) \(WorkoutConstants.paceUnit)"])
+            return join([rates.isEmpty ? nil : list(rates) + " bpm", paces.isEmpty ? nil : "\(C.jogAt) \(list(paces))\(WorkoutConstants.paceUnit)"])
         case .cardiacDrift:
             let parts = group.findings.compactMap { finding -> String? in
                 guard let from = finding.facts[FindingFact.fromHR], let to = finding.facts[FindingFact.toHR], let rise = finding.facts[FindingFact.rise] else { return nil }

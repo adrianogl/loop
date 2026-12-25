@@ -62,7 +62,7 @@ No detalhe do treino, o menu "…" tem "Excluir treino". O treino sai do app e d
 
 ## Evolução
 
-Abre com a resposta (melhor, estável ou pior que no início do período) e segue em gráficos. O período do topo (Plano, 6M, 1 ano, 2 anos ou Tudo) vale para a página inteira; com plano ativo ela abre em Plano, sem plano em 6M. A previsão tem um botão por distância, com a da prova-alvo primeiro e as outras em ordem crescente, a linha até hoje, o alvo tracejado e o recorde em dourado. Depois vêm Atividades (calendário de corrida e força, que no Plano vai até o dia da prova), Indicadores (pace de limiar, pace na Z2, VO2max e fitness, com a linha do período e toque para o detalhe), o volume por Semana ou Mês contra a média, Tempo por zona (o período contra o período anterior de mesmo tamanho), Força e Conquistas. O título das três últimas abre a página de cada uma. No iPad a página tem duas colunas.
+Abre com a resposta (melhor, estável ou pior que no início do período) e segue em gráficos. O período do topo (Plano, 6M, 1 ano, 2 anos ou Tudo) vale para a página inteira; com plano ativo ela abre em Plano, sem plano em 6M. A previsão tem um botão por distância, com a da prova-alvo primeiro e as outras em ordem crescente, a linha até hoje, o alvo tracejado e o recorde em dourado. Depois vêm Atividades (calendário de corrida e força, que no Plano vai até o dia da prova), Indicadores (pace de limiar, pace na Z2, VO2 máx e fitness, com a linha do período e toque para o detalhe), o volume por Semana ou Mês contra a média, Tempo por zona (o período contra o período anterior de mesmo tamanho), Força e Conquistas. O título das três últimas abre a página de cada uma. No iPad a página tem duas colunas.
 
 ### Previsões e recordes
 

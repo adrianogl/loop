@@ -95,7 +95,7 @@ import LoopCore
         let summary = TrainerPlanSummary.watch(records: records, weekStart: monday, weekIndex: 3, isApple: false, sending: false)
         #expect(summary.device == "Garmin")
         #expect(summary.title == "Semana 3")
-        #expect(summary.support == "3 treinos · seg 30/11 a sáb 5/12")
+        #expect(summary.support == "3 treinos · seg 30/11 a sáb 05/12")
         #expect(summary.nextPublish == "após o longão de sáb\nou às 20h")
         #expect(summary.note == "Só a semana atual fica no relógio, de segunda a sábado (domingo entra se tiver treino). A semana anterior sai da Garmin quando a nova é publicada.")
     }
@@ -113,13 +113,13 @@ import LoopCore
             records: ["a": record(monday.adding(days: 6))], weekStart: monday, weekIndex: nil, isApple: false, sending: true
         )
         #expect(summary.title == "Semana de 30/11")
-        #expect(summary.support == "1 treino · seg 30/11 a dom 6/12 · enviando…")
+        #expect(summary.support == "1 treino · seg 30/11 a dom 06/12 · enviando…")
     }
 
     @Test func watchWithoutWorkoutsOnAppleWatch() {
         let summary = TrainerPlanSummary.watch(records: [:], weekStart: monday, weekIndex: 2, isApple: true, sending: false)
         #expect(summary.device == "Apple Watch")
-        #expect(summary.support == "nenhum treino · seg 30/11 a sáb 5/12")
+        #expect(summary.support == "nenhum treino · seg 30/11 a sáb 05/12")
         #expect(summary.note == "Os treinos vão para o app Exercício do Apple Watch.")
     }
 
@@ -128,7 +128,7 @@ import LoopCore
         let rows = TrainerPlanSummary.watchRows(summary)
         #expect(rows.map(\.title) == ["No relógio", "Próxima publicação"])
         #expect(rows[0].value == summary.title)
-        #expect(rows[0].detail == "nenhum treino · seg 30/11 a sáb 5/12")
+        #expect(rows[0].detail == "nenhum treino · seg 30/11 a sáb 05/12")
         #expect(rows[1].value == summary.nextPublish)
         #expect(!TrainerPlanSummary.showsSendToggles(isApple: true))
         #expect(TrainerPlanSummary.showsSendToggles(isApple: false))

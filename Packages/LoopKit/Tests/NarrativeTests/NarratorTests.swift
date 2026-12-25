@@ -59,7 +59,7 @@ private let evolution = EvolutionFacts(paceDelta: -5, heartRateDelta: 0.4, oldes
             (Finding(group: .positive, kind: .goodRecovery, blockOrdinal: 2, facts: [FindingFact.drop: 31]), "31 bpm"),
             (Finding(group: .negative, kind: .blockOffTarget, blockOrdinal: 1, facts: [
                 FindingFact.speed: 1_000.0 / 245, FindingFact.targetLow: 1_000.0 / 250, FindingFact.targetHigh: 1_000.0 / 240,
-            ]), "4:05 /km"),
+            ]), "4:05/km"),
             (Finding(group: .negative, kind: .stepIncomplete, blockOrdinal: 1, facts: [
                 FindingFact.distance: 800, FindingFact.seconds: 200, FindingFact.targetDistance: 1_000,
             ]), "800 m"),
@@ -220,7 +220,7 @@ private let evolution = EvolutionFacts(paceDelta: -5, heartRateDelta: 0.4, oldes
 
     @Test func fallsBackOnWrongDirection() async {
         let narrator = FoundationModelsNarrator(generator: FixedGenerator(output: GeneratedNarrative(
-            findings: ["O Tiro 1 saiu mais rápido que o prescrito, a 4:05 /km para um alvo de 4:00–4:10 /km."],
+            findings: ["O Tiro 1 saiu mais rápido que o prescrito, a 4:05/km para um alvo de 4:00–4:10/km."],
             evolution: ""
         )))
 
@@ -231,7 +231,7 @@ private let evolution = EvolutionFacts(paceDelta: -5, heartRateDelta: 0.4, oldes
 
     @Test func faithfulParaphrasePasses() async {
         let narrator = FoundationModelsNarrator(generator: FixedGenerator(output: GeneratedNarrative(
-            findings: ["O Tiro 1 saiu mais lento que o prescrito, a 4:05 /km para um alvo de 4:00–4:10 /km."],
+            findings: ["O Tiro 1 saiu mais lento que o prescrito, a 4:05/km para um alvo de 4:00–4:10/km."],
             evolution: ""
         )))
 

@@ -21,7 +21,7 @@ enum TrainerDayScreenText {
         case today.adding(days: 1): C.tomorrowSuffix
         default: ""
         }
-        return workout.title + suffix + C.period
+        return TrainerText.displayTitle(workout) + suffix + C.period
     }
 
     static func numbers(_ workout: TrainerWorkout, estimate: RunTimeRange?) -> [DSStatItem] {

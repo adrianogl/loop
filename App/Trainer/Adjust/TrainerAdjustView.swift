@@ -85,11 +85,7 @@ struct TrainerAdjustView: View {
     }
 
     private var header: some View {
-        HStack {
-            Text(T.title).font(.headline).foregroundStyle(BrandColors.text)
-            Spacer()
-            Button(T.close) { dismiss() }.buttonStyle(.ds(.text)).fixedSize()
-        }
+        DSModalHeader(title: T.title)
     }
 
     private func recloseNotice(_ week: TrainerWeek) -> some View {

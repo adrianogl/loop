@@ -56,7 +56,7 @@ enum WeeklyPublishText {
     }
 
     static func range(_ first: Day, _ last: Day) -> String {
-        first.month == last.month ? "\(first.day) a \(last.day)/\(last.month)" : "\(first.day)/\(first.month) a \(last.day)/\(last.month)"
+        first.month == last.month ? "\(first.paddedDay) a \(last.dayMonth)" : "\(first.dayMonth) a \(last.dayMonth)"
     }
 
     static func weekLabel(index: Int?, total: Int? = nil, first: Day, last: Day) -> String {
@@ -71,7 +71,7 @@ enum WeeklyPublishText {
     }
 
     static func shortDay(_ day: Day) -> String {
-        "\(TrainerText.weekdayShort(day)) \(day.day)/\(day.month)"
+        "\(TrainerText.weekdayShort(day)) \(day.dayMonth)"
     }
 
     static func cardRange(_ first: Day, _ last: Day) -> String {
@@ -87,7 +87,7 @@ enum WeeklyPublishText {
     }
 
     static func weekTitle(index: Int?, first: Day) -> String {
-        guard let index else { return "Semana de \(first.day)/\(first.month)" }
+        guard let index else { return "Semana de \(first.dayMonth)" }
         return "Semana \(index)"
     }
 

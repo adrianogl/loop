@@ -319,7 +319,7 @@ import LoopCore
         if plan.target.kind == .race, let date = plan.target.date {
             cells.append(TrainerWeekCell(
                 id: Int.max,
-                title: "\(date.day)/\(date.month)",
+                title: date.dayMonth,
                 kilometers: TrainerText.kilometersNumber(plan.target.distanceMeters ?? 0),
                 detail: TrainerText.raceCell,
                 phase: nil,

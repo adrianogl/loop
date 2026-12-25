@@ -68,7 +68,7 @@ enum DetailedAnalysisText {
     static let hrAtPaceWorseTitle = "A FC no mesmo pace está subindo"
     static let hrAtPaceStableTitle = "A FC no mesmo pace está estável"
     static let hrAtPaceText = "Tendência no pace de %@/km, em %d dias de treinos parecidos."
-    static let hrAtPaceDate = "%d/%d"
+    static let hrAtPaceDate = "%02d/%02d"
 
     static let pausesNoneTitle = "Treino contínuo, sem pausas"
     static let pausesNoneText = "O treino foi contínuo por %@ km."
