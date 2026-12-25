@@ -533,7 +533,7 @@ class LoopFaceView extends WatchUi.WatchFace {
         var doneFont = font(:statValue);
         var done = Format.decimalComma(doneKm, "%.1f");
         var refFont = font(:statGoal);
-        var ref = reference == null ? "" : "/" + Math.round(reference).toNumber();
+        var ref = reference == null ? "" : "/" + Format.kilometers(reference);
         var doneWidth = dc.getTextWidthInPixels(done, doneFont);
         var total = doneWidth + dc.getTextWidthInPixels(ref, refFont);
         var left = s(Layout.RIGHT_COLUMN) - total / 2;
