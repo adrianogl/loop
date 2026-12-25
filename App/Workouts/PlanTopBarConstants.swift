@@ -10,7 +10,12 @@ enum PlanTopBarConstants {
     static let tapSize: CGFloat = 44
     static let wordmarkLeading: CGFloat = 4
     static let compactTop: CGFloat = -8
-    static let editPlan = "Editar plano de corrida"
+    static let adjust = TrainerAdjustText.title
+    static let settings = "Configurar plano"
+    static let runGroup = "Corrida"
+    static let otherGroup = "Também no plano"
+    static let endGroup = "Encerrar"
+    static let editPlan = "Meta e volume"
     static let createPlan = "Criar plano de corrida"
     static let days = "Dias de corrida"
     static let long = "Longão"
@@ -18,7 +23,7 @@ enum PlanTopBarConstants {
     static let lightWeeks = "Semanas leves"
     static let goal = "Objetivo"
     static let send = "Enviar ao relógio"
-    static let history = "Histórico do plano"
+    static let history = "Histórico e objetivo"
     static let cycle = "Análise do ciclo"
     static let previousCycle = "Análise do ciclo anterior"
     static let newPlan = "Criar novo plano"
@@ -27,8 +32,5 @@ enum PlanTopBarConstants {
     static let previousCycles = "Ciclos anteriores"
     static let publish = "Publicação no Garmin"
 
-    static func markLight(_ week: Int) -> String { "Marcar S\(week) como semana leve" }
-    static func unmarkLight(_ week: Int) -> String { "Desmarcar S\(week) como semana leve" }
-    static func version(_ number: Int) -> String { "v\(number)" }
-    static func publishFrom(_ time: String) -> String { "a partir das \(time)" }
+    static func dayRange(_ first: String, _ last: String) -> String { "\(first) a \(last)" }
 }

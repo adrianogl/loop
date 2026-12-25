@@ -139,8 +139,7 @@ struct TrainerDayView: View {
         let day = row.workout.day
         if app.trainer.canEdit(row) { return TrainerAdjustEntry(day: day) }
         guard row.run == nil else { return nil }
-        if let postpone = app.trainer.postponableLong(on: day) { return TrainerAdjustEntry(day: postpone.from, chip: .postponeLong) }
-        return app.trainer.movableWorkout(on: day) == nil ? nil : TrainerAdjustEntry(day: day, chip: .postponeWorkout)
+        return app.trainer.changeableDays().contains(day) ? TrainerAdjustEntry(day: day, chip: .changeDay) : nil
     }
 
     private func stepRows(_ workout: TrainerWorkout, course: ResolvedCourse?) -> [TrainerStepRow] {

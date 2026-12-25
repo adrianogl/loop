@@ -953,6 +953,20 @@ import LoopCore
         await saveStrengthPlan(updated)
     }
 
+    func savePlacedMissed(_ draft: TrainerReorderDraft) {
+        guard let current = plan else { return }
+        var next = TrainerEngine.reorderWeek(current, draft: draft, now: .now)
+        guard next != current else { return }
+        let kept = Set(next.workouts.filter { current.workouts.contains($0) }.map(\.day))
+        next.movedWorkouts += current.movedWorkouts.filter { move in
+            move.from.isoWeekStart == draft.week && kept.contains(move.from) && kept.contains(move.to)
+        }
+        persist(next)
+        recordPlanChange(from: current, kind: .adjustPlan)
+        pulse(success: !saveFailed)
+        markSeen()
+    }
+
     func saveUndoMove(_ move: TrainerWorkoutMove) {
         guard let current = plan else { return }
         let next = TrainerEngine.undoMove(current, move, now: .now)

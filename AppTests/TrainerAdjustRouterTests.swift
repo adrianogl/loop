@@ -31,17 +31,15 @@ import LoopCore
             TrainerAdjustRouter.flow(for: chip, selectedDay: day, focusDay: day, today: Self.today)
         }
 
-        #expect(route(.swapDay) == .editDay(day))
-        #expect(route(.littleTime) == .editDay(day))
+        #expect(route(.changeDay) == .changeDay(day))
+        #expect(route(.editWorkout) == .editDay(day))
+        #expect(route(.reorderWeek) == .reorderWeek)
         #expect(route(.lighterWeek) == .lightWeek(Self.today))
-        #expect(route(.postponeLong) == .postponeLong(Self.today))
         #expect(route(.pain) == .request(.pain))
-        #expect(route(.paces) == .planForm)
-        #expect(route(.goal) == .planForm)
     }
 
     @Test func dayChipsWithoutDayShowNotice() {
-        #expect(TrainerAdjustRouter.flow(for: .swapDay, selectedDay: nil, focusDay: nil, today: Self.today) == .noDay)
+        #expect(TrainerAdjustRouter.flow(for: .changeDay, selectedDay: nil, focusDay: nil, today: Self.today) == .noDay)
         #expect(TrainerAdjustRouter.flow(for: .lighterWeek, selectedDay: nil, focusDay: nil, today: Self.today.adding(days: 2)) == .lightWeek(Self.today))
     }
 
@@ -172,12 +170,12 @@ import LoopCore
     }
 
     @Test func chipHintsTheCategory() {
-        #expect(TrainerAdjustRouter.category(text: "Tenho mais tempo livre essa semana", chip: .littleTime) == .other)
+        #expect(TrainerAdjustRouter.category(text: "Tenho mais tempo livre essa semana", chip: .editWorkout) == .other)
         #expect(TrainerAdjustRouter.category(text: "Vou viajar", chip: .pain) == .pain)
         #expect(TrainerAdjustRouter.category(text: "Quero algo mais tranquilo", chip: .lighterWeek) == .fatigue)
         #expect(TrainerAdjustRouter.category(text: "Vou viajar", chip: .lighterWeek) == .travel)
         #expect(TrainerAdjustRouter.category(text: "Tenho mais tempo livre", chip: nil) == .moreTime)
-        #expect(TrainerAdjustRouter.submit(text: "Sem tempo nenhum", chip: .littleTime, intent: .change, plan: Self.weekPlan, today: Self.today) == .request(.other))
+        #expect(TrainerAdjustRouter.submit(text: "Sem tempo nenhum", chip: .editWorkout, intent: .change, plan: Self.weekPlan, today: Self.today) == .request(.other))
     }
 
     @Test func requestTrimsTextAndKeepsUntilAfterFrom() {

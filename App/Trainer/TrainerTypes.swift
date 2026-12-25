@@ -43,6 +43,7 @@ enum TrainerRoute: Hashable, Codable {
     case strengthPlan
     case courses
     case history
+    case planSettings
 }
 
 enum TrainerTargetMode: String, CaseIterable, Identifiable, Sendable {

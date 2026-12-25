@@ -252,6 +252,7 @@ struct TrainerDestinations: ViewModifier {
             case .strengthPlan: TrainerStrengthPage()
             case .courses: CourseListView()
             case .history: TrainerHistoryPage()
+            case .planSettings: TrainerPlanSettingsPage()
             }
         }
     }

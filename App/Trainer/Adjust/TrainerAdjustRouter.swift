@@ -7,17 +7,15 @@ enum TrainerAdjustRouter {
 
     static func flow(for chip: TrainerAdjustChip, selectedDay: Day?, focusDay: Day?, today: Day) -> TrainerAdjustFlow {
         switch chip {
-        case .swapDay, .littleTime: selectedDay.map(TrainerAdjustFlow.editDay) ?? .noDay
+        case .changeDay: selectedDay.map(TrainerAdjustFlow.changeDay) ?? .noDay
+        case .editWorkout: selectedDay.map(TrainerAdjustFlow.editDay) ?? .noDay
         case .lighterWeek: .lightWeek((focusDay ?? today).isoWeekStart)
-        case .postponeLong: .postponeLong((focusDay ?? today).isoWeekStart)
-        case .postponeWorkout: .moveWorkout(focusDay)
         case .reorderWeek: .reorderWeek
         case .pain: .request(.pain)
-        case .paces, .goal: .planForm
         }
     }
 
-    static func dayCells(workouts: [TrainerWorkout], adjustable: [Day], done: Set<Day>, today: Day, isVisible: (Day) -> Bool = { _ in true }) -> [TrainerAdjustDayCell] {
+    static func dayCells(workouts: [TrainerWorkout], adjustable: [Day], changeable: Set<Day> = [], missed: Set<Day> = [], done: Set<Day>, today: Day, isVisible: (Day) -> Bool = { _ in true }) -> [TrainerAdjustDayCell] {
         let start = today.isoWeekStart
         let last = max(adjustable.last ?? today, start.adding(days: C.daysPerWeek - 1))
         return (0...start.days(until: last)).map { start.adding(days: $0) }.filter(isVisible).map { day in
@@ -28,9 +26,11 @@ enum TrainerAdjustRouter {
                 weekday: TrainerAdjustText.stripWeekday(day, today: today),
                 title: workout.map(TrainerText.dayName) ?? TrainerText.restTitle,
                 detail: TrainerAdjustText.stripDetail(workout, done: isDone),
-                isSelectable: adjustable.contains(day),
+                isSelectable: adjustable.contains(day) || changeable.contains(day),
                 isToday: day == today,
-                isDone: isDone
+                isDone: isDone,
+                isEditable: adjustable.contains(day),
+                isMissed: missed.contains(day)
             )
         }
     }

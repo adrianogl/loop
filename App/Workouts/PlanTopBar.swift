@@ -44,45 +44,21 @@ struct PlanMoreMenu: View {
     let onRoute: (TrainerRoute) -> Void
     @Environment(AppModel.self) private var app
     @State private var sheet: TrainerPlanSheet?
-    @State private var confirmsDelete = false
-    @State private var confirmsEnd = false
 
     private typealias C = PlanTopBarConstants
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
         Menu {
-            if let plan = model.plan {
-                let summary = TrainerPlanSummary.run(plan)
+            if model.plan != nil {
                 if !model.cycleEnded {
-                    item(C.editPlan, nil) { sheet = .editPlan }
-                    item(C.days, summary.days) { sheet = .days }
-                    item(C.long, summary.long) { sheet = .longMode }
-                    item(C.zones, summary.zones) { sheet = .zones }
-                    item(C.lightWeeks, summary.lightWeeks) { sheet = .lightWeeks }
-                    item(C.goal, nil) { onRoute(.goal) }
+                    item(C.adjust, nil) { sheet = .adjust(TrainerAdjustEntry()) }
                 }
-                links
+                item(C.settings, nil) { onRoute(.planSettings) }
                 item(C.send, nil) { sheet = .send }
-                if app.watchKind?.usesGarmin != false {
-                    item(C.publish, PlanMenuModel.publishTime(minutes: WeeklyPublishStore().publishMinutes)) { sheet = .publishTime }
-                }
-                if !model.cycleEnded, let visible = model.visibleWeek, let week = visible.number {
-                    item(model.isLightWeek(visible.start) ? C.unmarkLight(week) : C.markLight(week), nil) {
-                        sheet = .adjust(TrainerAdjustEntry(day: visible.start, chip: .lighterWeek))
-                    }
-                }
-                item(C.history, plan.versions.last.map { C.version($0.number) }) { onRoute(.changes) }
-                if model.cycleReview != nil {
-                    item(model.cycleEnded ? C.cycle : C.previousCycle, nil) { onRoute(.cycle) }
-                }
-                previousCycles
-                item(C.newPlan, nil) { sheet = .newPlan }
+                item(C.history, nil) { onRoute(.history) }
                 Section {
-                    if !model.cycleEnded {
-                        item(TrainerCycleText.endMenu, nil) { confirmsEnd = true }
-                    }
-                    Button(TrainerText.deleteMenu, role: .destructive) { confirmsDelete = true }
+                    item(C.newPlan, nil) { sheet = .newPlan }
                 }
             } else {
                 item(C.createPlan, nil) { sheet = .newPlan }
@@ -99,10 +75,6 @@ struct PlanMoreMenu: View {
         }
         .accessibilityLabel(C.menuLabel)
         .dsModal(item: $sheet) { TrainerPlanSheetContent(sheet: $0) }
-        .dsConfirmation(isPresented: $confirmsDelete, content: TrainerText.deleteConfirmation) {
-            Task { await model.deletePlanAndSentWorkouts(client: app.garminAccount.client, appleWatch: app.watchKind == .appleWatch) }
-        }
-        .dsConfirmation(isPresented: $confirmsEnd, content: TrainerCycleText.endConfirmation(weeks: model.finishedWeekCount)) { Task { await model.endCycle() } }
     }
 
     @ViewBuilder

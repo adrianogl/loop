@@ -30,8 +30,16 @@ import Testing
         #expect(PlanMenuModel.previousCycles(2) == PlanMenuLink(title: "Ciclos anteriores", subtitle: "2 ciclos", route: .history))
     }
 
+    @Test func daysInARowBecomeARange() {
+        var plan = TrainerMissedCardTests.plan()
+        plan.structure = [1: .easy, 2: .threshold, 3: .easy, 4: .vo2max, 5: .easy, 6: .long, 7: .off]
+        #expect(PlanMenuModel.days(plan, start: .monday) == "seg a sáb")
+        plan.structure[3] = .off
+        #expect(PlanMenuModel.days(plan, start: .monday) == "seg, ter, qui, sex, sáb")
+    }
+
     @Test func publishTimeShowsTheHour() {
-        #expect(PlanMenuModel.publishTime(minutes: 20 * 60) == "a partir das 20:00")
-        #expect(PlanMenuModel.publishTime(minutes: 7 * 60 + 30) == "a partir das 07:30")
+        #expect(PlanMenuModel.publishTime(minutes: 20 * 60) == "20:00")
+        #expect(PlanMenuModel.publishTime(minutes: 7 * 60 + 30) == "07:30")
     }
 }

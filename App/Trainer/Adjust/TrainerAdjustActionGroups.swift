@@ -3,7 +3,8 @@ import SwiftUI
 
 struct TrainerAdjustActionGroups<Expanded: View>: View {
     let selected: TrainerAdjustChip?
-    let workout: TrainerWorkout?
+    let day: TrainerAdjustDayCell?
+    let isLightWeek: Bool
     let onSelect: (TrainerAdjustChip) -> Void
     @ViewBuilder var expanded: Expanded
 
@@ -12,9 +13,16 @@ struct TrainerAdjustActionGroups<Expanded: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(TrainerAdjustGroup.allCases.enumerated()), id: \.element) { index, group in
-                DSLaneGroup(title: T.groupTitle(group), first: index == 0) {
-                    ForEach(C.groups[group] ?? [], id: \.self) { chip in
+            if let day {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                    DSSectionTitle(T.workoutTitle(day))
+                    if day.isMissed { Text(T.missedMark).font(.caption).foregroundStyle(BrandColors.dim) }
+                }
+                .padding(.bottom, DSLaneConstants.groupLabelBottom)
+            }
+            ForEach(groups, id: \.self) { group in
+                DSLaneGroup(title: group == .week ? T.weekGroup : nil, first: day == nil) {
+                    ForEach(chips(group), id: \.self) { chip in
                         lane(chip)
                         if chip == selected {
                             expanded
@@ -30,12 +38,21 @@ struct TrainerAdjustActionGroups<Expanded: View>: View {
         }
     }
 
+    private var groups: [TrainerAdjustGroup] { day == nil ? [.week] : TrainerAdjustGroup.allCases }
+
+    private func chips(_ group: TrainerAdjustGroup) -> [TrainerAdjustChip] {
+        (C.groups[group] ?? []).filter { $0 != .editWorkout || day?.isEditable == true }
+    }
+
+    private func title(_ chip: TrainerAdjustChip) -> String {
+        chip == .lighterWeek && isLightWeek ? T.unmarkLight : T.chip(chip)
+    }
+
     private func lane(_ chip: TrainerAdjustChip) -> some View {
         let isSelected = chip == selected
         return Button { onSelect(chip) } label: {
             HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-                (Text(T.chip(chip)).font(.subheadline.weight(isSelected ? .bold : .regular)).foregroundStyle(BrandColors.text)
-                    + detail(chip))
+                Text(title(chip)).font(.subheadline.weight(isSelected ? .bold : .regular)).foregroundStyle(BrandColors.text)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: DSSpacing.s2)
                 if isSelected {
@@ -51,10 +68,5 @@ struct TrainerAdjustActionGroups<Expanded: View>: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private func detail(_ chip: TrainerAdjustChip) -> Text {
-        guard let text = T.chipDetail(chip, workout: workout), !text.isEmpty else { return Text("") }
-        return Text(C.detailSeparator + text).font(.caption).foregroundStyle(BrandColors.dim)
     }
 }

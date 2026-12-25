@@ -4,7 +4,7 @@ struct TrainerHistoryPage: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        TrainerPlanPageFrame(title: MoreText.history) {
+        TrainerPlanPageFrame(title: PlanTopBarConstants.history) {
             if app.trainer.plan == nil, app.trainer.cycleSummaries.isEmpty {
                 Text(MoreText.historyEmpty).font(.subheadline).foregroundStyle(BrandColors.text)
             }

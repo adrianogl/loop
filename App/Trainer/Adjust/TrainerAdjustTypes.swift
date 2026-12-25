@@ -3,23 +3,18 @@ import Insights
 import LoopCore
 
 enum TrainerAdjustChip: String, CaseIterable, Identifiable {
+    case changeDay
+    case editWorkout
     case reorderWeek
-    case swapDay
-    case postponeWorkout
-    case postponeLong
     case lighterWeek
     case pain
-    case littleTime
-    case paces
-    case goal
 
     var id: String { rawValue }
 }
 
 enum TrainerAdjustGroup: CaseIterable, Identifiable {
-    case days
-    case load
-    case plan
+    case workout
+    case week
 
     var id: Self { self }
 }
@@ -32,6 +27,32 @@ struct TrainerAdjustDayCell: Equatable, Identifiable {
     let isSelectable: Bool
     let isToday: Bool
     let isDone: Bool
+    var isEditable = false
+    var isMissed = false
+
+    var id: String { day.iso }
+}
+
+enum TrainerDayChangeKind: Equatable {
+    case undoMove(TrainerWorkoutMove)
+    case restoreLong
+    case postponeLong
+    case move
+    case swap
+    case placeMissed
+
+    var goesBack: Bool {
+        switch self {
+        case .undoMove, .restoreLong: true
+        case .postponeLong, .move, .swap, .placeMissed: false
+        }
+    }
+}
+
+struct TrainerDayChangeTarget: Equatable, Identifiable {
+    let day: Day
+    let kind: TrainerDayChangeKind
+    let label: String
 
     var id: String { day.iso }
 }
@@ -46,12 +67,10 @@ struct TrainerAdjustEntry: Identifiable, Equatable {
 enum TrainerAdjustFlow: Equatable {
     case editDay(Day)
     case noDay
+    case changeDay(Day)
     case lightWeek(Day)
-    case postponeLong(Day)
-    case moveWorkout(Day?)
     case reorderWeek
     case request(TrainerRequestCategory)
-    case planForm
 }
 
 enum TrainerAdjustIntent: Equatable {
@@ -73,6 +92,7 @@ enum TrainerAdjustAction: Equatable {
     case restoreLong(TrainerLongPostpone)
     case moveWorkout(from: Day, to: Day)
     case undoMove(TrainerWorkoutMove)
+    case placeMissed(TrainerReorderDraft)
     case reclose(Int)
 }
 
@@ -111,7 +131,6 @@ struct TrainerAdjustEditTarget: Identifiable, Equatable {
 
 enum TrainerAdjustSheet: Identifiable, Equatable {
     case edit(TrainerAdjustEditTarget)
-    case planForm
     case chat(String?)
     case pain
     case reorder
@@ -119,7 +138,6 @@ enum TrainerAdjustSheet: Identifiable, Equatable {
     var id: String {
         switch self {
         case .edit(let target): "edit-\(target.id)"
-        case .planForm: "planForm"
         case .chat(let question): "chat-\(question ?? "")"
         case .pain: "pain"
         case .reorder: "reorder"

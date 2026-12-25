@@ -44,7 +44,6 @@ enum TrainerPlanScreenText {
     static let strengthToggle = "Enviar força"
     static let appleNote = "Os treinos vão para o app Exercício do Apple Watch."
     static let sendDetail = "Ver o que vai para o relógio"
-    static let cycleAnalysis = "Análise do ciclo"
     static let close = "Fechar"
     static let lightLabel = "leve"
     static let doneLabel = "feita"
