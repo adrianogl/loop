@@ -14,7 +14,10 @@ extension TrainerModel {
     }
 
     func adjustDayCells() -> [TrainerAdjustDayCell] {
-        TrainerAdjustRouter.dayCells(workouts: visibleWorkouts, adjustable: adjustableDays(), done: doneDays, today: currentDay, isVisible: isVisible)
+        TrainerAdjustRouter.dayCells(
+            workouts: visibleWorkouts, adjustable: adjustableDays(), changeable: Set(changeableDays()), missed: missedDays(), done: doneDays,
+            today: currentDay, isVisible: isVisible
+        )
     }
 
     func requestProposal(_ request: TrainerRequest) async -> TrainerAdjustProposal? {
@@ -99,6 +102,7 @@ extension TrainerModel {
         case .restoreLong(let postpone): saveLongPostpone(postpone, restore: true)
         case .moveWorkout(let from, let to): saveMove(from: from, to: to)
         case .undoMove(let move): saveUndoMove(move)
+        case .placeMissed(let draft): savePlacedMissed(draft)
         case .reclose: await saveReclose(keeping: keeping)
         }
     }

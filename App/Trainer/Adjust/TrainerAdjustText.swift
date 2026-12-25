@@ -3,17 +3,15 @@ import Insights
 import LoopCore
 
 enum TrainerAdjustText {
-    static let title = "Ajustar plano"
+    static let title = "Ajustar a semana"
     static let close = "Fechar"
-    static let dayStripLabel = "Qual dia?"
-    static let otherLabel = "Outra coisa?"
-    static let placeholder = "Escreva o que mudou ou pergunte ao treinador"
+    static let placeholder = "Escreva o que mudou ou pergunte"
     static let today = "hoje"
     static let done = "feito"
     static let ask = "Perguntar"
     static let requestChange = "Pedir mudança"
-    static let weekButton = "Ajustar plano"
-    static let weekHint = "Trocar dia, adiar longão, semana leve, dor, pouco tempo ou perguntar"
+    static let weekButton = "Ajustar a semana"
+    static let weekHint = "Mudar de dia, encurtar, reorganizar, aliviar ou perguntar"
     static let proposal = "Proposta"
     static let before = "Antes"
     static let after = "Depois"
@@ -23,7 +21,7 @@ enum TrainerAdjustText {
     static let thinking = "Montando a proposta..."
     static let watchNote = "Atualiza o relógio depois de aplicar."
     static let noChange = "Nenhum treino muda. O pedido fica registrado no plano."
-    static let noDay = "Nenhum treino desta semana em diante pode ser trocado ou editado."
+    static let noDay = "Escolha um dia com treino."
     static let noLightWeek = "Essa semana não pode mais ser marcada como leve."
     static let noSwap = "Esses dias não podem ser trocados: um deles já passou, já foi feito ou é prova."
     static let painRegions = "Regiões com desconforto na força"
@@ -39,16 +37,8 @@ enum TrainerAdjustText {
     static let arrow = " → "
     static let staysSuffix = " fica"
     static let warningMark = "! "
-    static let selectedDayFormat = "%@ · %@"
     static let acceptDay = "Aceitar"
     static let keepDay = "Manter"
-
-    static func selectedDay(_ cell: TrainerAdjustDayCell) -> String {
-        let weekday = TrainerText.weekdayShort(cell.day)
-        let name = weekday.prefix(1).uppercased() + weekday.dropFirst()
-        let detail = [cell.title, cell.detail].filter { !$0.isEmpty }.joined(separator: " ")
-        return String(format: selectedDayFormat, String(name), detail)
-    }
 
     static func headline(_ summary: String) -> (primary: String, secondary: String?) {
         guard let end = summary.range(of: ". ") else { return (summary, nil) }
@@ -64,38 +54,22 @@ enum TrainerAdjustText {
         "\(number.map { "A semana \($0)" } ?? "Esta semana") fechou antes da última corrida. Refazer o fechamento analisa a semana inteira de novo e replaneja a próxima."
     }
 
-    static let noPostpone = "O longão desta semana não pode ser adiado: já passou, já foi feito ou não há dia seguinte na mesma semana."
-
     static func chip(_ chip: TrainerAdjustChip) -> String {
         switch chip {
-        case .reorderWeek: "Reorganizar semana"
-        case .swapDay: "Trocar dia"
-        case .postponeWorkout: "Adiar treino"
-        case .postponeLong: "Adiar longão"
-        case .lighterWeek: "Semana mais leve"
+        case .changeDay: "Mudar de dia"
+        case .editWorkout: "Encurtar ou editar"
+        case .reorderWeek: "Reorganizar"
+        case .lighterWeek: "Deixar mais leve"
         case .pain: "Estou com dor"
-        case .littleTime: "Pouco tempo"
-        case .paces: "Mudar paces"
-        case .goal: "Mudar prova ou meta"
         }
     }
 
-    static func groupTitle(_ group: TrainerAdjustGroup) -> String {
-        switch group {
-        case .days: "Dias"
-        case .load: "Carga"
-        case .plan: "Plano"
-        }
-    }
+    static let weekGroup = "Semana inteira"
+    static let unmarkLight = "Voltar ao volume normal"
+    static let missedMark = "não feito"
 
-    static func chipDetail(_ chip: TrainerAdjustChip, workout: TrainerWorkout?) -> String? {
-        switch chip {
-        case .postponeWorkout: "para um dia livre"
-        case .swapDay: "com outro treino"
-        case .pain: "alivia corrida e força"
-        case .littleTime: "encurta o treino"
-        case .postponeLong, .reorderWeek, .lighterWeek, .paces, .goal: nil
-        }
+    static func workoutTitle(_ cell: TrainerAdjustDayCell) -> String {
+        [cell.title, cell.detail].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     static func stripWeekday(_ day: Day, today: Day) -> String {
@@ -140,18 +114,23 @@ enum TrainerAdjustText {
         return "\(week) sai depois do longão de \(to) ou às 20h de \(to)."
     }
 
-    static let moveTargetsNote = "Só dias de folga ou rodagem opcional, de hoje até domingo."
-    static let noMoveTarget = "Nenhum dia livre até domingo. Para trocar com um dia que tem treino, use Trocar dia."
-    static let noMove = "Esse treino não pode ser adiado: já foi feito, já foi adiado, é longão ou prova, ou a semana já fechou."
+    static let chooseDay = "Escolha o novo dia."
+    static let noChangeDay = "Nenhum outro dia desta semana pode receber esse treino."
+    static let freeDay = "livre"
+
     static let undoMove = "Desfazer"
 
-    static func moveTargetsLabel(_ workout: TrainerWorkout) -> String {
-        "\(workout.title) de \(weekdayName(workout.day)) vai para"
+    static func changeTarget(_ day: Day, occupant: TrainerWorkout, isPastOrigin: Bool, goesBack: Bool) -> String {
+        if goesBack { return "Voltar para \(weekdayName(day))" }
+        if occupant.kind == .off { return "\(rowLabel(day)) · \(freeDay)" }
+        let name = TrainerText.dayName(occupant)
+        return "\(rowLabel(day)) · \(isPastOrigin ? "no lugar de" : "troca com") \(name)"
     }
 
-    static func moveTargetChip(_ target: TrainerMoveTarget) -> String {
-        let name = target.kind == .off ? TrainerText.restTitle.lowercased() : target.title
-        return "\(rowLabel(target.day)) · \(name)"
+    static func placeMissedSummary(_ workout: TrainerWorkout, to: Day, replacing occupant: TrainerWorkout?) -> String {
+        let text = "\(TrainerText.dayName(workout)) de \(weekdayName(workout.day)) passa para \(weekdayName(to))."
+        guard let occupant else { return text }
+        return "\(text) \(TrainerText.dayName(occupant)) de \(weekdayName(to)) sai da semana e fica em Reorganizar, se quiser voltar."
     }
 
     static func moveSummary(_ workout: TrainerWorkout, to: Day, freesDay: Bool, keepsStrength: Bool) -> String {

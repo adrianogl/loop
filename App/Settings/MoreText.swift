@@ -4,7 +4,6 @@ enum MoreText {
     static let connectionsSection = "Conexões"
     static let settingsSection = "Ajustes"
     static let strength = "Força"
-    static let history = "Histórico do plano"
     static let garmin = "Garmin"
     static let strava = "Strava"
     static let mfit = "MFIT"

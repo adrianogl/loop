@@ -85,7 +85,7 @@ enum TrainerCyclePlanText {
         )
         case (.comeback, 8): TrainerFocusFit(
             summary: "Quatro semanas só de rodagem leve e depois o limiar volta. Você termina com cerca de 80% do volume que tinha.",
-            caution: "No fim, o app segue para Performance. Se sentir dor, avise em Ajustar plano."
+            caution: "No fim, o app segue para Performance. Se sentir dor, avise em Ajustar a semana."
         )
         case (.comeback, 12): TrainerFocusFit(
             summary: "Seis semanas leves antes do primeiro treino forte. Você termina quase no volume que tinha.",

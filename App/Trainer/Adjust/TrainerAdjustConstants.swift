@@ -4,12 +4,11 @@ import Insights
 
 enum TrainerAdjustConstants {
     static let groups: [TrainerAdjustGroup: [TrainerAdjustChip]] = [
-        .days: [.postponeWorkout, .swapDay, .postponeLong, .reorderWeek],
-        .load: [.pain, .littleTime, .lighterWeek],
-        .plan: [.paces, .goal],
+        .workout: [.changeDay, .editWorkout],
+        .week: [.reorderWeek, .lighterWeek, .pain],
     ]
-    static let categoryHints: [TrainerAdjustChip: TrainerRequestCategory] = [.pain: .pain, .lighterWeek: .fatigue, .goal: .goalChanged]
-    static let excludedCategories: [TrainerAdjustChip: Set<TrainerRequestCategory>] = [.littleTime: [.moreTime]]
+    static let categoryHints: [TrainerAdjustChip: TrainerRequestCategory] = [.pain: .pain, .lighterWeek: .fatigue]
+    static let excludedCategories: [TrainerAdjustChip: Set<TrainerRequestCategory>] = [.editWorkout: [.moreTime]]
     static let dayWindow = 14
     static let weekendIndex = 5
     static let daysPerWeek = 7

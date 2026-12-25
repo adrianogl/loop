@@ -21,8 +21,7 @@ struct TrainerAdjustView: View {
     @State private var showsWatchNote = false
     @State private var closesOnChange = false
     @State private var previewTask: Task<Void, Never>?
-    @State private var moveFrom: Day?
-    @State private var moveTo: Day?
+    @State private var newDay: Day?
     @State private var keptDays: Set<Day> = []
     @State private var showsProposal = false
     @FocusState private var focused: Bool
@@ -45,10 +44,10 @@ struct TrainerAdjustView: View {
                         } else {
                             if proposal == nil, !applying, let week = model.reclosableWeek() { recloseNotice(week) }
                             dayStrip
-                            TrainerAdjustActionGroups(selected: chip, workout: moveOrigin.flatMap(model.movableWorkout(on:)), onSelect: select) {
+                            TrainerAdjustActionGroups(selected: chip, day: selectedCell, isLightWeek: model.isLightWeek(focusWeek), onSelect: select) {
                                 expanded
                             }
-                            if chip == nil { status }
+                            if chip == nil || hidesChip { status }
                             field
                         }
                     }
@@ -81,8 +80,7 @@ struct TrainerAdjustView: View {
         .onChange(of: until) { _, _ in refreshRequest() }
         .onChange(of: selectedDay) { _, _ in
             refreshLightWeek()
-            refreshPostpone()
-            refreshMove()
+            refreshChangeDay()
         }
     }
 
@@ -109,7 +107,7 @@ struct TrainerAdjustView: View {
     @ViewBuilder
     private var expanded: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            if chip == .postponeWorkout { moveTargets }
+            if chip == .changeDay { changeTargets }
             if chip == .pain {
                 Button { sheet = .pain } label: {
                     DSLane(title: T.painRegions, showsChevron: true)
@@ -151,7 +149,6 @@ struct TrainerAdjustView: View {
 
     private var field: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DSSectionTitle(T.otherLabel)
             TextField(T.placeholder, text: $text, axis: .vertical)
                 .lineLimit(1...4)
                 .focused($focused)
@@ -179,30 +176,23 @@ struct TrainerAdjustView: View {
     private var dayStrip: some View {
         let cells = model.adjustDayCells()
         if cells.contains(where: \.isSelectable) {
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                DSSectionTitle(T.dayStripLabel)
-                TrainerAdjustDayStrip(cells: cells, selected: $selectedDay)
-                if let cell = cells.first(where: { $0.day == selectedDay }) {
-                    Text(T.selectedDay(cell)).font(.caption).foregroundStyle(BrandColors.dim)
-                }
-            }
+            TrainerAdjustDayStrip(cells: cells, selected: $selectedDay)
         }
     }
 
     @ViewBuilder
-    private var moveTargets: some View {
-        if let moveFrom, let workout = model.movableWorkout(on: moveFrom) {
-            let targets = model.moveTargets(from: moveFrom)
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                Text(T.moveTargetsLabel(workout)).font(.subheadline).foregroundStyle(BrandColors.text)
-                DSFlowLayout(spacing: DSSpacing.s2) {
-                    ForEach(targets, id: \.day.iso) { target in
-                        DSFilterChip(title: T.moveTargetChip(target), isSelected: moveTo == target.day) { proposeMove(from: moveFrom, to: target.day) }
-                            .disabled(!target.available)
-                            .opacity(target.available ? 1 : DSButtonConstants.disabledOpacity)
-                    }
+    private var changeTargets: some View {
+        if let selectedDay {
+            let targets = model.dayChangeTargets(from: selectedDay)
+            DSFlowLayout(spacing: DSSpacing.s2) {
+                ForEach(targets) { target in
+                    DSFilterChip(title: target.label, isSelected: newDay == target.day) { proposeChange(from: selectedDay, to: target) }
                 }
-                Text(T.moveTargetsNote).font(.caption).foregroundStyle(BrandColors.dim)
+            }
+            if let proposal {
+                Text(proposal.summary).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+            } else if !targets.isEmpty, notice == nil {
+                Text(T.chooseDay).font(.caption).foregroundStyle(BrandColors.dim)
             }
         }
     }
@@ -248,7 +238,6 @@ struct TrainerAdjustView: View {
     private func content(for sheet: TrainerAdjustSheet) -> some View {
         switch sheet {
         case .edit(let target): TrainerEditWorkoutView(iso: target.day.iso, initialSwap: target.swap)
-        case .planForm: TrainerNewPlanView(isEditing: true)
         case .pain: TrainerPainSheet()
         case .reorder: TrainerReorderView()
         case .chat(let question):
@@ -266,9 +255,24 @@ struct TrainerAdjustView: View {
 
     private var today: Day { model.currentDay }
 
-    private var moveOrigin: Day? {
-        moveFrom ?? entry.day.flatMap { model.movableWorkout(on: $0) != nil ? $0 : nil } ?? model.firstMovableDay()
-            ?? selectedDay.flatMap { model.movableWorkout(on: $0) != nil ? $0 : nil }
+    private var selectedCell: TrainerAdjustDayCell? {
+        model.adjustDayCells().first { $0.day == selectedDay && $0.isSelectable }
+    }
+
+    private var focusWeek: Day { (selectedDay ?? entry.day ?? today).isoWeekStart }
+
+    private var hidesChip: Bool {
+        switch chip {
+        case .changeDay: selectedCell == nil
+        case .editWorkout: selectedCell?.isEditable != true
+        default: false
+        }
+    }
+
+    private var selectableDays: [Day] {
+        let days = model.adjustDayCells().filter(\.isSelectable).map(\.day)
+        guard let day = entry.day, model.dayChangeTargets(from: day).contains(where: \.kind.goesBack) else { return days }
+        return days + [day]
     }
 
     private func start() {
@@ -276,7 +280,7 @@ struct TrainerAdjustView: View {
         started = true
         planAtOpen = model.plan
         showsWatchNote = TrainerSendStore().settings().auto != nil
-        selectedDay = TrainerAdjustRouter.preselectedDay(requested: entry.day, adjustable: model.adjustableDays(), today: today)
+        selectedDay = TrainerAdjustRouter.preselectedDay(requested: entry.day, adjustable: selectableDays, today: today)
         from = TrainerWeekBoard.date(TrainerAdjustRouter.requestFrom(selectedDay: selectedDay, today: today))
         if let preset = entry.chip { select(preset) }
     }
@@ -294,19 +298,14 @@ struct TrainerAdjustView: View {
             notice = T.noDay
         case .lightWeek(let start):
             proposeLightWeek(start)
-        case .postponeLong(let start):
-            proposePostpone(start)
-        case .moveWorkout(let day):
-            startMove(day)
+        case .changeDay(let day):
+            startChange(day)
         case .reorderWeek:
             closesOnChange = true
             sheet = .reorder
         case .request(let category):
             if text.isEmpty { text = TrainerConstants.shortcuts.first { $0.category == category }?.prefix ?? "" }
             focused = true
-        case .planForm:
-            closesOnChange = true
-            sheet = .planForm
         }
     }
 
@@ -358,58 +357,28 @@ struct TrainerAdjustView: View {
         propose(request.category, text: request.text, keepsCurrent: true)
     }
 
-    private func proposePostpone(_ start: Day) {
-        previewTask?.cancel()
-        proposal = model.longPostponeProposal(week: start)
-        notice = proposal == nil ? T.noPostpone : nil
-    }
-
-    private func refreshPostpone() {
-        guard !applying, chip == .postponeLong, let selectedDay else { return }
-        proposePostpone(selectedDay.isoWeekStart)
-    }
-
-    private func startMove(_ focus: Day?) {
-        previewTask?.cancel()
-        moveTo = nil
-        if let focus, let move = model.undoableMove(on: focus) {
-            moveFrom = nil
-            proposal = model.undoMoveProposal(move)
-            notice = proposal == nil ? T.noMove : nil
-            return
-        }
-        let requested = entry.day.flatMap { model.movableWorkout(on: $0) != nil ? $0 : nil }
-        let origin = requested ?? model.firstMovableDay() ?? focus.flatMap { model.movableWorkout(on: $0) != nil ? $0 : nil }
-        moveFrom = origin
-        guard let origin else {
-            notice = T.noMove
-            return
-        }
-        guard let first = model.moveTargets(from: origin).first(where: \.available) else {
-            notice = T.noMoveTarget
-            return
-        }
-        proposeMove(from: origin, to: first.day)
-    }
-
-    private func proposeMove(from origin: Day, to target: Day) {
-        guard !applying else { return }
-        moveTo = target
-        proposal = model.moveProposal(from: origin, to: target)
-        notice = proposal == nil ? T.noMoveTarget : nil
-    }
-
-    private func refreshMove() {
-        guard !applying, chip == .postponeWorkout, let selectedDay, selectedDay != moveFrom, model.movableWorkout(on: selectedDay) != nil else { return }
-        proposal = nil
-        notice = nil
-        moveFrom = selectedDay
-        moveTo = nil
-        if let first = model.moveTargets(from: selectedDay).first(where: \.available) {
-            proposeMove(from: selectedDay, to: first.day)
+    private func startChange(_ day: Day) {
+        newDay = nil
+        let targets = model.dayChangeTargets(from: day)
+        if let back = targets.first(where: \.kind.goesBack) {
+            proposeChange(from: day, to: back)
         } else {
-            notice = T.noMoveTarget
+            notice = targets.isEmpty ? T.noChangeDay : nil
         }
+    }
+
+    private func proposeChange(from origin: Day, to target: TrainerDayChangeTarget) {
+        guard !applying else { return }
+        previewTask?.cancel()
+        newDay = target.day
+        proposal = model.dayChangeProposal(from: origin, to: target)
+        notice = proposal == nil ? T.noChangeDay : nil
+    }
+
+    private func refreshChangeDay() {
+        guard !applying, chip == .changeDay, let selectedDay else { return }
+        discard()
+        startChange(selectedDay)
     }
 
     private func refreshLightWeek() {

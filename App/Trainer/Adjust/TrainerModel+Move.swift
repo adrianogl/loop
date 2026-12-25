@@ -15,12 +15,6 @@ extension TrainerModel {
         plan.flatMap { TrainerEngine.undoableMove($0, day: day, doneDays: doneDays) }
     }
 
-    func firstMovableDay() -> Day? {
-        guard let plan else { return nil }
-        let week = currentDay.isoWeekStart
-        return plan.workouts.map(\.day).filter { $0.isoWeekStart == week }.sorted().first { movableWorkout(on: $0) != nil }
-    }
-
     func moveProposal(from: Day, to: Day) -> TrainerAdjustProposal? {
         guard let plan, let workout = movableWorkout(on: from),
               let target = moveTargets(from: from).first(where: { $0.day == to && $0.available }) else { return nil }

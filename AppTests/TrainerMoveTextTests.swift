@@ -20,8 +20,6 @@ import LoopCore
     }
 
     @Test func proposalTextsMatchTheMock() {
-        #expect(TrainerAdjustText.moveTargetsLabel(workout(wednesday, .easy)) == "Rodagem 9 km de quarta vai para")
-        #expect(TrainerAdjustText.moveTargetChip(TrainerMoveTarget(day: sunday, kind: .off, title: "Folga", available: true)) == "Dom 6 · folga")
         #expect(TrainerAdjustText.moveSummary(workout(wednesday, .easy), to: sunday, freesDay: true, keepsStrength: true)
             == "Rodagem de quarta passa para domingo. A força de quarta fica onde está.")
         #expect(TrainerAdjustText.undoMoveSummary(move) == "O treino volta de domingo para quarta, como no plano.")

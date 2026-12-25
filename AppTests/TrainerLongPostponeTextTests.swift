@@ -22,7 +22,6 @@ import LoopCore
             == "O longão de sábado passa para domingo. Sábado fica de folga.")
         #expect(TrainerAdjustText.postponePublishNote(postpone, nextIndex: 4) == "A semana 4 sai depois do longão de domingo ou às 20h de domingo.")
         #expect(TrainerAdjustText.restoreButton(postpone) == "Voltar para sábado")
-        #expect(TrainerAdjustText.chip(.postponeLong) == "Adiar longão")
     }
 
     @Test func weekRowsMarkTheFreedDayAndTheMovedLong() {
@@ -65,7 +64,7 @@ import LoopCore
     }
 
     @Test func dayChipsStayTogether() {
-        #expect(TrainerAdjustConstants.groups[.days] == [.postponeWorkout, .swapDay, .postponeLong, .reorderWeek])
+        #expect(TrainerAdjustConstants.groups[.workout] == [.changeDay, .editWorkout])
         #expect(Set(TrainerAdjustConstants.groups.values.flatMap { $0 }).count == TrainerAdjustChip.allCases.count)
     }
 }

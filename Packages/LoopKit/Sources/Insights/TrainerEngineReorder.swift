@@ -52,8 +52,9 @@ extension TrainerEngine {
         var left = current.filter { $0.kind != .off }
         var open = original.filter { $0.kind != .off && $0.kind != .race }.sorted { $0.day < $1.day }
         let matches: [(TrainerWorkout, TrainerWorkout) -> Bool] = [
+            { $0.day == $1.day && $0.isSameWorkout(as: $1) },
+            { $0.isSameWorkout(as: $1) },
             { $0.day == $1.day && $0.kind == $1.kind },
-            { $0.kind == $1.kind && $0.title == $1.title && $0.totalMeters == $1.totalMeters },
             { $0.kind == $1.kind },
         ]
         for matches in matches {

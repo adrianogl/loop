@@ -13,14 +13,21 @@ struct TrainerPlanHistoryLanes: View {
         )
         if model.plan != nil || summary.hasCycleAnalysis {
             DSLaneGroup(title: currentTitle, first: true) {
-                if model.plan != nil {
+                if model.plan != nil, !model.cycleEnded {
+                    NavigationLink(value: TrainerRoute.goal) { DSLane(title: PlanTopBarConstants.goal, showsChevron: true) }
+                        .buttonStyle(.plain)
+                }
+                if let plan = model.plan {
                     NavigationLink(value: TrainerRoute.changes) {
-                        DSLane(title: TrainerText.changesShortcut, value: summary.changes ?? T.noChanges, color: BrandColors.dim, style: .text, showsChevron: true)
+                        DSLane(
+                            title: TrainerPlanPageText.changesLane, detail: summary.changes,
+                            value: plan.versions.last.map(TrainerPlanPageText.version) ?? T.noChanges, color: BrandColors.dim, style: .text, showsChevron: true
+                        )
                     }
                     .buttonStyle(.plain)
                 }
                 if summary.hasCycleAnalysis {
-                    NavigationLink(value: TrainerRoute.cycle) { DSLane(title: T.cycleAnalysis, showsChevron: true) }
+                    NavigationLink(value: TrainerRoute.cycle) { DSLane(title: model.cycleEnded ? PlanTopBarConstants.cycle : PlanTopBarConstants.previousCycle, showsChevron: true) }
                         .buttonStyle(.plain)
                 }
             }
