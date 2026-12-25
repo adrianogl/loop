@@ -1,13 +1,25 @@
 {
-  "versao": "1.140.0",
-  "build": 217,
-  "versao_app": "1.140.0",
+  "versao": "1.141.0",
+  "build": 218,
+  "versao_app": "1.141.0",
   "notas": [
-    "Ajusta a semana quando você faz o treino de outro dia",
-    "Inclui treinos em subida em todos os planos",
-    "Mostra a hora em que o app vence e como renovar"
+    "Enxuga o menu do plano e o ajuste da semana"
   ],
   "historico": [
+    {
+      "versao": "1.141.0",
+      "notas": [
+        "Enxuga o menu do plano e o ajuste da semana"
+      ],
+      "novidades": [
+        {
+          "titulo": "Menu do plano mais curto",
+          "detalhe": "O menu ficou com cinco itens e a configuração ganhou uma página própria. Em Ajustar a semana, Mudar de dia mostra o que acontece em cada dia, e um treino não feito pode entrar no lugar de outro.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-25"
+    },
     {
       "versao": "1.140.0",
       "notas": [
@@ -157,37 +169,13 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.133.0",
-      "notas": [
-        "Mostra os treinos planejados no mês"
-      ],
-      "novidades": [
-        {
-          "titulo": "Treinos planejados no Mês",
-          "detalhe": "O calendário mostra os próximos treinos da semana em tom mais fraco. Toque no dia para ver o que está previsto.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Fiz outro treino",
-      "detalhe": "Se você corre hoje o treino de outro dia, o app percebe e sugere como ficam os próximos. Você confirma, arrasta ou escolhe outro treino antes de aplicar.",
+      "titulo": "Menu do plano mais curto",
+      "detalhe": "O menu ficou com cinco itens e a configuração ganhou uma página própria. Em Ajustar a semana, Mudar de dia mostra o que acontece em cada dia, e um treino não feito pode entrar no lugar de outro.",
       "onde": "treinos"
-    },
-    {
-      "titulo": "Treinos em subida no plano",
-      "detalhe": "Os planos ganham no máximo um treino em subida por semana, em semanas alternadas, para dar força com menos impacto. Dá para desligar em Subidas, ao criar ou editar o plano.",
-      "onde": "treinador"
-    },
-    {
-      "titulo": "Aviso de validade mais claro",
-      "detalhe": "Na véspera e no último dia, o Hoje mostra a hora em que o app vence. Toque para ver como renovar e se o aparelho está no Wi-Fi.",
-      "onde": "hoje"
     }
   ],
   "loop": {
