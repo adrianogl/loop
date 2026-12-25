@@ -1,11 +1,39 @@
 {
-  "versao": "1.139.0",
-  "build": 216,
-  "versao_app": "1.139.0",
+  "versao": "1.140.0",
+  "build": 217,
+  "versao_app": "1.140.0",
   "notas": [
-    "Cria planos por foco com ciclos que se renovam"
+    "Ajusta a semana quando você faz o treino de outro dia",
+    "Inclui treinos em subida em todos os planos",
+    "Mostra a hora em que o app vence e como renovar"
   ],
   "historico": [
+    {
+      "versao": "1.140.0",
+      "notas": [
+        "Ajusta a semana quando você faz o treino de outro dia",
+        "Inclui treinos em subida em todos os planos",
+        "Mostra a hora em que o app vence e como renovar"
+      ],
+      "novidades": [
+        {
+          "titulo": "Fiz outro treino",
+          "detalhe": "Se você corre hoje o treino de outro dia, o app percebe e sugere como ficam os próximos. Você confirma, arrasta ou escolhe outro treino antes de aplicar.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Treinos em subida no plano",
+          "detalhe": "Os planos ganham no máximo um treino em subida por semana, em semanas alternadas, para dar força com menos impacto. Dá para desligar em Subidas, ao criar ou editar o plano.",
+          "onde": "treinador"
+        },
+        {
+          "titulo": "Aviso de validade mais claro",
+          "detalhe": "Na véspera e no último dia, o Hoje mostra a hora em que o app vence. Toque para ver como renovar e se o aparelho está no Wi-Fi.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-25"
+    },
     {
       "versao": "1.139.0",
       "notas": [
@@ -143,27 +171,23 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.132.0",
-      "notas": [
-        "Abre o menu lateral no iPhone e ajusta o plano"
-      ],
-      "novidades": [
-        {
-          "titulo": "Menu lateral no iPhone",
-          "detalhe": "Arraste da borda esquerda para abrir as seções e os atalhos do plano. O verde do tema claro também ficou mais vivo.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Plano por foco e ciclo contínuo",
-      "detalhe": "Sem prova marcada, escolha o foco, a duração e a data de início, e veja o plano inteiro antes de criar. No ciclo contínuo, o próximo começa sozinho com o volume ajustado pela análise.",
+      "titulo": "Fiz outro treino",
+      "detalhe": "Se você corre hoje o treino de outro dia, o app percebe e sugere como ficam os próximos. Você confirma, arrasta ou escolhe outro treino antes de aplicar.",
       "onde": "treinos"
+    },
+    {
+      "titulo": "Treinos em subida no plano",
+      "detalhe": "Os planos ganham no máximo um treino em subida por semana, em semanas alternadas, para dar força com menos impacto. Dá para desligar em Subidas, ao criar ou editar o plano.",
+      "onde": "treinador"
+    },
+    {
+      "titulo": "Aviso de validade mais claro",
+      "detalhe": "Na véspera e no último dia, o Hoje mostra a hora em que o app vence. Toque para ver como renovar e se o aparelho está no Wi-Fi.",
+      "onde": "hoje"
     }
   ],
   "loop": {
