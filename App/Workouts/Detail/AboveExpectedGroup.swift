@@ -28,7 +28,7 @@ struct AboveExpectedGroup: View {
                 .font(.subheadline)
                 .foregroundStyle(BrandColors.text)
             bar(String(format: C.aboveExpectedBeforeFormat, signal.compared), value: signal.before, scale: scale, color: BrandColors.zoneShade(2))
-            bar(C.aboveExpectedToday, value: signal.today, scale: scale, color: BrandColors.zoneShade(4))
+            bar(C.aboveExpectedToday, value: signal.today, scale: scale, color: BrandColors.intensityHard)
         }
         .padding(.vertical, L.verticalPadding)
         .padding(.horizontal, L.horizontalPadding)

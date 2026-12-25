@@ -53,13 +53,12 @@ enum BrandColors {
     static let intensityLight = Color(light: 0xC3C8CE, dark: 0x4A525C)
     static let intensityModerate = Color(light: 0x8A929B, dark: 0x9AA3AD)
     static let intensityHard = Color(light: 0x2B3036, dark: 0xE8ECEF)
-    static let intensityStripe = Color(light: 0x8A929B, dark: 0x5D646C)
     static let zoneShades = [
         Color(light: 0x858D96, dark: 0x353C44),
         Color(light: 0x666E77, dark: 0x4A525C),
-        Color(light: 0x4A525B, dark: 0x9AA3AD),
-        Color(light: 0x2B3036, dark: 0xE8ECEF),
-        Color(light: 0x2B3036, dark: 0xE8ECEF),
+        Color(light: 0x4F5760, dark: 0x7D8690),
+        Color(light: 0x363C43, dark: 0xB4BCC4),
+        Color(light: 0x14181C, dark: 0xFFFFFF),
     ]
     static let zones = [
         Color(light: 0x2069C5, dark: 0x5C9DF0),
@@ -68,7 +67,6 @@ enum BrandColors {
         Color(light: 0xD45A1E, dark: 0xFF8A4C),
         Color(light: 0xC52039, dark: 0xF05C72),
     ]
-    static let zoneStripe = Color(light: 0xF3A3AF, dark: 0x7A2B38)
     static let zoneLabels = [
         Color(light: 0xFFFFFF, dark: 0x0D1014),
         Color(light: 0x0D1014, dark: 0x0D1014),
@@ -79,10 +77,6 @@ enum BrandColors {
     static func zoneShade(_ number: Int?) -> Color {
         guard let number, zoneShades.indices.contains(number - 1) else { return neutralBar }
         return zoneShades[number - 1]
-    }
-
-    static func zoneStriped(_ number: Int?) -> Bool {
-        (number ?? 0) >= zones.count
     }
 
     static func zoneLabel(_ number: Int?) -> Color {

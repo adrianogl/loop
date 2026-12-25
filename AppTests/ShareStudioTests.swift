@@ -141,8 +141,16 @@ import WorkoutAnalysis
         for zone in 1...5 {
             #expect(ShareZonePalette.colors.color(zone) == BrandColors.zone(zone))
             #expect(ShareZonePalette.gray.color(zone) == BrandColors.zoneShade(zone))
-            #expect(ShareZonePalette.colors.isStriped(zone) == (zone == 5))
-            #expect(ShareZonePalette.gray.isStriped(zone) == (zone == 5))
+        }
+    }
+
+    @Test func eachZoneHasItsOwnTone() {
+        for palette in ShareZonePalette.allCases {
+            for style in [UIUserInterfaceStyle.light, .dark] {
+                let traits = UITraitCollection(userInterfaceStyle: style)
+                let tones = Set((1...5).map { UIColor(palette.color($0)).resolvedColor(with: traits).description })
+                #expect(tones.count == 5, "paleta \(palette.rawValue)")
+            }
         }
     }
 
