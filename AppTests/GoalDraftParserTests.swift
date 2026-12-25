@@ -42,7 +42,7 @@ import LoopCore
     }
 
     @Test func timeTargetShowsThePace() {
-        #expect(GoalDraftParser.derived(GoalDraft(kind: .time, distanceKm: 10, time: "40:00")) == "4:00 /km")
+        #expect(GoalDraftParser.derived(GoalDraft(kind: .time, distanceKm: 10, time: "40:00")) == "4:00/km")
         #expect(GoalDraftParser.derived(GoalDraft(kind: .time, distanceKm: 10, time: "x")) == nil)
     }
 }

@@ -5,7 +5,7 @@ import LoopCore
 enum SettingsVersionText {
     static let installedTitle = "Versão instalada"
     static let upToDate = "em dia"
-    static let installHint = "Instale pelo Mac: deixe o aparelho perto dele e no mesmo Wi-Fi."
+    static let installHint = "Instale pelo Mac: deixe o aparelho em um Wi-Fi. Longe dele, ligue também o Tailscale."
     static let versionSize: CGFloat = 40
     static let dayFormat = "%02d/%02d"
 

@@ -31,7 +31,7 @@ import Testing
         #expect(!model("2026-11-24T15:00:00Z").showsNotice)
         #expect(model("2026-11-25T11:00:00Z").showsNotice)
         #expect(model("2026-11-24T15:00:00Z").notice == nil)
-        #expect(model("2026-11-25T11:00:00Z").notice == InstallExpiryNotice(title: "O app vence amanhã às 13:21", detail: "Conecte ao Wi-Fi do Mac para renovar", isLastDay: false))
+        #expect(model("2026-11-25T11:00:00Z").notice == InstallExpiryNotice(title: "O app vence amanhã às 13:21", detail: "Conecte a um Wi-Fi para renovar", isLastDay: false))
         #expect(model("2026-11-26T11:00:00Z").notice == InstallExpiryNotice(title: "O app vence hoje às 13:21", detail: "Depois disso ele não abre até renovar", isLastDay: true))
         #expect(!model("2026-11-26T17:00:00Z").showsNotice)
         #expect(model("2026-11-26T17:00:00Z").notice == nil)
@@ -52,7 +52,7 @@ import Testing
         let scheduled = await scheduler.scheduled
         #expect(scheduled["install-expiry-1"]?.at == date("2026-11-25T11:00:00Z"))
         #expect(scheduled["install-expiry-0"]?.at == date("2026-11-26T11:00:00Z"))
-        #expect(scheduled["install-expiry-1"]?.text == "Conecte o iPhone ao Wi-Fi do Mac e deixe desbloqueado para renovar.")
+        #expect(scheduled["install-expiry-1"]?.text == "Deixe o iPhone desbloqueado em um Wi-Fi para renovar. Longe do Mac, ligue também o Tailscale.")
         #expect(await scheduler.headers["install-expiry-0"]?.title == "O loop vence hoje às 13:21")
         #expect(scheduled["install-expiry-0"]?.text == "Depois disso ele não abre até renovar. Seus dados ficam.")
     }
@@ -70,10 +70,10 @@ import Testing
     @Test func pageTellsTheConnectionAndTheDate() {
         let wifi = { (connection: InstallConnection?) in InstallExpiryText.steps(source: .mac, connection: connection, device: "iPad")[0] }
         #expect(wifi(.cellular).mark == .attention)
-        #expect(wifi(.cellular).detail == "Você está na rede móvel. Use a mesma rede do Mac.")
+        #expect(wifi(.cellular).detail == "Você está na rede móvel. Entre em um Wi-Fi. Longe do Mac, ligue também o Tailscale.")
         #expect(wifi(.offline).mark == .attention)
         #expect(wifi(.wifi).mark == .neutral)
-        #expect(wifi(nil).detail == "Use a mesma rede do Mac.")
+        #expect(wifi(nil).detail == "Entre em um Wi-Fi. Longe do Mac, ligue também o Tailscale.")
         #expect(InstallExpiryText.headlineDate(expiry: expiry, calendar: calendar) == "qui., 26/11, às 13:21.")
     }
 

@@ -87,8 +87,8 @@ enum WeeklyReportBuilder {
 
     static func shortTitle(_ start: Day) -> String {
         let end = start.adding(days: 6)
-        let first = start.month == end.month ? "\(start.day)" : "\(start.day)/\(start.month)"
-        return String(format: C.shortTitleFormat, first, "\(end.day)/\(end.month)")
+        let first = start.month == end.month ? start.paddedDay : start.dayMonth
+        return String(format: C.shortTitleFormat, first, end.dayMonth)
     }
 
     static func dayLabel(_ day: Day) -> String {

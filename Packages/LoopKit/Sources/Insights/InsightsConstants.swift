@@ -54,7 +54,7 @@ enum InsightsConstants {
         .monthlyVolume: IndicatorMargin(value: 0.10, relative: true),
     ]
     static let metricNames: [MetricKind: String] = [
-        .vo2max: "VO2max",
+        .vo2max: "VO2 máx",
         .zone2Pace: "Pace na Z2",
         .fitness: "Fitness",
         .monthlyVolume: "Volume mensal",

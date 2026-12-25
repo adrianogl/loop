@@ -3,7 +3,6 @@ import SwiftUI
 private typealias C = GarminKeyHelpConstants
 
 struct GarminKeyHelpView: View {
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         DSModalStack {
@@ -14,9 +13,7 @@ struct GarminKeyHelpView: View {
             .background(BrandBackground())
             .navigationTitle(C.title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(C.done) { dismiss() } }
-            }
+            .dsModalCancel(DSModalHeaderConstants.close)
         }
     }
 }

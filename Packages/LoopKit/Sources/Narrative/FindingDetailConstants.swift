@@ -59,7 +59,7 @@ enum FindingDetailConstants {
     static let cadenceFormat = "cadência %d → %d passos/min"
     static let stanceFormat = "contato com o solo %d → %d ms (+%d%%)"
     static let speedUnit = "km/h"
-    static let windEvidenceFormat = "%@ · %@ → %@ /km sem o vento"
+    static let windEvidenceFormat = "%@ · %@ → %@/km sem o vento"
     static let whyWindFormat = "Vento contra de %@ na altura de quem corre custa ritmo com o mesmo esforço. Sem o vento, esses km ficariam a %@/km."
     static let whyRunForm = "Com o ritmo igual ou mais lento, a passada encurtou e o pé ficou mais tempo no chão no fim. É sinal de cansaço muscular; força de pernas e educativos ajudam a segurar a forma."
     static let whyZoneAbove = "Bloco leve em zona alta soma carga sem ajudar no objetivo dele, que é aquecer ou soltar."

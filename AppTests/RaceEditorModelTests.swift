@@ -46,7 +46,7 @@ import LoopCore
         let todaySeconds = try #require(outlook.today)
         let assessment = try #require(editor.assessment)
         #expect(editor.goalSeconds == 6_300)
-        #expect(assessment.targetPaceText == "4:59 /km")
+        #expect(assessment.targetPaceText == "4:59/km")
         #expect(assessment.referenceSeconds == todaySeconds)
         #expect(assessment.comparedText == RacesConstants.comparedToday)
         #expect(assessment.sentence.hasSuffix("da previsão de hoje."))

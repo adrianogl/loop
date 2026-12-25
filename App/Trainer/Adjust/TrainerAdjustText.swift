@@ -4,7 +4,6 @@ import LoopCore
 
 enum TrainerAdjustText {
     static let title = "Ajustar a semana"
-    static let close = "Fechar"
     static let placeholder = "Escreva o que mudou ou pergunte"
     static let today = "hoje"
     static let done = "feito"

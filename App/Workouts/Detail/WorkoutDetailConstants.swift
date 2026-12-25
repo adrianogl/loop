@@ -81,7 +81,7 @@ enum WorkoutDetailConstants {
         "AEROBIC_BASE": "Base aeróbica",
         "TEMPO": "Tempo",
         "LACTATE_THRESHOLD": "Limiar de lactato",
-        "VO2MAX": "Estímulo de VO2máx.",
+        "VO2MAX": "Estímulo de VO2 máx.",
         "ANAEROBIC_CAPACITY": "Capacidade anaeróbica",
         "SPEED": "Velocidade",
         "RECOVERY": "Recuperação",

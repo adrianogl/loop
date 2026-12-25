@@ -84,7 +84,7 @@ enum EvolutionSummaryText {
         return String(format: V.plannedFormat, TodayText.decimal(value, fractionDigits: 0), TodayText.decimal(planned, fractionDigits: 0))
     }
 
-    static func shortDay(_ day: Day) -> String { "\(day.day)/\(day.month)" }
+    static func shortDay(_ day: Day) -> String { day.dayMonth }
 
     static func month(_ day: Day) -> String {
         formatted(day, V.monthFormat).replacingOccurrences(of: ".", with: "")

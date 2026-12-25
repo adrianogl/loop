@@ -76,7 +76,6 @@ enum ShareStudioConstants {
     static let generating = "Gerando…"
     static let exportFailed = "Não consegui gerar o arquivo."
     static let failedMark = "✕ "
-    static let done = "Pronto"
     static let chipHeight: Double = 44
     static let seriesInTargetFormat = "%d de %d no alvo"
     static let seriesTargetFormat = "alvo %@–%@"

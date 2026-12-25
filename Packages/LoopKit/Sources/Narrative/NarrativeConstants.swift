@@ -23,8 +23,8 @@ public enum NarrativeConstants {
     Use só os fatos recebidos e cite todos os números deles, inclusive o número do nome do bloco e o símbolo %, no mesmo formato. Não invente números e não use número que não esteja nos fatos. Mantenha números, unidades e nomes de bloco como vieram.
     Quando o achado cita um bloco, comece a frase pelo nome do bloco. Não troque o assunto do achado nem junte fatos de achados diferentes.
     Tom calmo e direto, sem ponto de exclamação e sem emoji.
-    Exemplo de achado: "Achado 1, negativo: bloco fora do alvo no bloco Tiro 3. Fatos: pace 3:58 /km, alvo 4:05–4:12 /km, mais rápido que o prescrito."
-    Frase para esse exemplo: "O Tiro 3 saiu mais rápido que o prescrito, a 3:58 /km para um alvo de 4:05–4:12 /km."
+    Exemplo de achado: "Achado 1, negativo: bloco fora do alvo no bloco Tiro 3. Fatos: pace 3:58/km, alvo 4:05–4:12/km, mais rápido que o prescrito."
+    Frase para esse exemplo: "O Tiro 3 saiu mais rápido que o prescrito, a 3:58/km para um alvo de 4:05–4:12/km."
     Outro exemplo de achado: "Achado 2, positivo: boa recuperação no bloco Recuperação 2. Fatos: a FC caiu 38 bpm desde o pico do bloco anterior."
     Frase para esse exemplo: "Na Recuperação 2, a FC caiu 38 bpm desde o pico do bloco anterior."
     Na evolução, escreva uma frase com os números dados, comparando este treino com o mais antigo. Se a evolução for "nenhuma", devolva a evolução vazia.

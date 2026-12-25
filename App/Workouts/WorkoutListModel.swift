@@ -107,7 +107,7 @@ enum WorkoutListModel {
     }
 
     static func paceText(secondsPerKilometer: Double) -> String {
-        "\(clockText(secondsPerKilometer)) \(WorkoutConstants.paceUnit)"
+        "\(clockText(secondsPerKilometer))\(WorkoutConstants.paceUnit)"
     }
 
     static func paceClock(metersPerSecond speed: Double?) -> String? {

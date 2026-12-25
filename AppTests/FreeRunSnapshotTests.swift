@@ -40,9 +40,9 @@ import WorkoutAnalysis
 
     @Test func listShowsTheFreeChip() throws {
         let list = VStack(spacing: 0) {
-            WorkoutLane(row: Self.row(1, title: "Rodagem 12 km", day: "2026-12-16", distance: "12,0 km", pace: "4:54 /km", duration: "58:50", score: 90))
-            WorkoutLane(row: Self.row(2, title: "Corrida", day: "2026-12-13", distance: "8,0 km", pace: "5:31 /km", duration: "44:10", score: nil, free: true))
-            WorkoutLane(row: Self.row(3, title: "Longão 18 km", day: "2026-12-12", distance: "18,0 km", pace: "5:02 /km", duration: "1:30:36", score: 74))
+            WorkoutLane(row: Self.row(1, title: "Rodagem 12 km", day: "2026-12-16", distance: "12,0 km", pace: "4:54/km", duration: "58:50", score: 90))
+            WorkoutLane(row: Self.row(2, title: "Corrida", day: "2026-12-13", distance: "8,0 km", pace: "5:31/km", duration: "44:10", score: nil, free: true))
+            WorkoutLane(row: Self.row(3, title: "Longão 18 km", day: "2026-12-12", distance: "18,0 km", pace: "5:02/km", duration: "1:30:36", score: 74))
         }
         #expect(try Self.render("livre-lista", list).width == 390)
     }
@@ -50,7 +50,7 @@ import WorkoutAnalysis
     @Test func detailShowsDistancePaceAndEfficiency() throws {
         let summary = WorkoutSummary(
             title: "Corrida", dateText: "domingo, 13 de dezembro", distanceText: "8,0", durationText: "44:10",
-            paceText: "5:31 /km", averageHeartRateText: "154", elevationText: "+42 m", loadText: "96", hasPrescription: false
+            paceText: "5:31/km", averageHeartRateText: "154", elevationText: "+42 m", loadText: "96", hasPrescription: false
         )
         let detail = VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 14) {

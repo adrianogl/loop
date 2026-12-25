@@ -12,23 +12,26 @@ struct ProfileYearSection: View {
         if totals.runs > 0 || !totals.strengthDays.isEmpty {
             DSLaneGroup(title: String(year), hidesBottomLine: true) {
                 if totals.runs > 0 {
-                    row(C.run, color: BrandColors.fitness, columns: ProfileYearText.run(totals))
+                    row(C.run, isStrength: false, columns: ProfileYearText.run(totals))
                 }
                 if !totals.strengthDays.isEmpty {
-                    row(C.strength, color: BrandColors.strength, columns: ProfileYearText.strength(totals, sets: sets))
+                    row(C.strength, isStrength: true, columns: ProfileYearText.strength(totals, sets: sets))
                 }
             }
         }
     }
 
-    private func row(_ title: String, color: Color, columns: [ProfileYearColumn]) -> some View {
+    private func row(_ title: String, isStrength: Bool, columns: [ProfileYearColumn]) -> some View {
         HStack(alignment: .center, spacing: DSSpacing.s2) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(color)
-                .lineLimit(1)
-                .minimumScaleFactor(C.numberScale)
-                .frame(width: C.titleWidth, alignment: .leading)
+            HStack(spacing: C.markSpacing) {
+                WorkoutKindMark(isStrength: isStrength).frame(width: C.markWidth)
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(isStrength ? BrandColors.strength : BrandColors.fitness)
+                    .lineLimit(1)
+                    .minimumScaleFactor(C.numberScale)
+            }
+            .frame(width: C.titleWidth, alignment: .leading)
             ForEach(columns) { column in
                 VStack(alignment: .leading, spacing: 0) {
                     Text(column.value).font(BrandFonts.number(C.numberSize)).foregroundStyle(BrandColors.text)

@@ -5,7 +5,6 @@ enum NoticeInboxText {
 
     static let title = "Avisos"
     static let markAllRead = "Ler todos"
-    static let close = "Fechar"
     static let decisions = "Pede uma decisão"
     static let updates = "Para saber"
     static let updateTitleFormat = "Versão %@"

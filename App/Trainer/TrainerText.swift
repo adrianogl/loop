@@ -240,6 +240,11 @@ enum TrainerText {
     static let strengthNone = "Sem força"
     static let strengthNote = "O treinador não muda a musculação, e a corrida não muda por causa dela."
 
+    static func displayTitle(_ workout: TrainerWorkout) -> String {
+        guard workout.title.hasPrefix(vo2Name), !workout.title.hasPrefix(kindName(.vo2max)) else { return workout.title }
+        return kindName(.vo2max) + workout.title.dropFirst(vo2Name.count)
+    }
+
     static func kindName(_ kind: TrainerDayKind) -> String {
         switch kind {
         case .easy: "Rodagem"

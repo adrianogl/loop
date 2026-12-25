@@ -27,7 +27,7 @@ import WorkoutAnalysis
 
     private static let perfectRow = WorkoutRowData(
         activityId: 1, title: "Corrida fácil seg 16/11", names: ["Corrida fácil seg 16/11"], dayIso: "2026-11-16",
-        dateText: "seg., 16 de nov., 06:12", distanceText: "12,0 km", durationText: "58:29", paceText: "4:52 /km",
+        dateText: "seg., 16 de nov., 06:12", distanceText: "12,0 km", durationText: "58:29", paceText: "4:52/km",
         hasPrescription: true, score: 100, kilometers: 12, zoneShares: [0.01, 0.13, 0.13, 0.73], weekStart: Day(iso: "2026-11-16")!
     )
 

@@ -91,7 +91,7 @@ import LoopCore
 
     @Test func sendSheetLabelStartsToday() {
         let saturday = closed.adding(days: 5)
-        #expect(TrainerSendText.windowLabel(first: saturday, last: next.adding(days: 5)) == "Semana no relógio: sáb 28/11 a sáb 5/12")
+        #expect(TrainerSendText.windowLabel(first: saturday, last: next.adding(days: 5)) == "Semana no relógio: sáb 28/11 a sáb 05/12")
     }
 
     @Test func saturdayPublishesWhenTheLongIsSynced() {
@@ -200,8 +200,8 @@ import LoopCore
     }
 
     @Test func labelsAcrossMonths() {
-        #expect(WeeklyPublishText.weekLabel(index: nil, first: next, last: next.adding(days: 6)) == "Semana 30/11 a 6/12")
-        #expect(WeeklyPublishText.cardRange(next, next.adding(days: 5)) == "seg 30/11 a sáb 5/12")
+        #expect(WeeklyPublishText.weekLabel(index: nil, first: next, last: next.adding(days: 6)) == "Semana 30/11 a 06/12")
+        #expect(WeeklyPublishText.cardRange(next, next.adding(days: 5)) == "seg 30/11 a sáb 05/12")
     }
 
     @Test func emailRetriesOnlyOnNetworkOrServerFailure() {

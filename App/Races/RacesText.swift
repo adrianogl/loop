@@ -16,7 +16,7 @@ enum RacesText {
     }
 
     static func paceText(_ secondsPerKm: Double) -> String {
-        "\(WorkoutFormat.clock(secondsPerKm)) \(WorkoutConstants.paceUnit)"
+        "\(WorkoutFormat.clock(secondsPerKm))\(WorkoutConstants.paceUnit)"
     }
 
     static func tightPace(_ secondsPerKm: Double) -> String {

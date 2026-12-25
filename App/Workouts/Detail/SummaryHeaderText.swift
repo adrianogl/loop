@@ -40,6 +40,6 @@ enum SummaryHeaderText {
     }
 
     private static func bare(_ pace: String) -> String {
-        pace.replacingOccurrences(of: " \(WorkoutConstants.paceUnit)", with: "")
+        pace.replacingOccurrences(of: WorkoutConstants.paceUnit, with: "")
     }
 }

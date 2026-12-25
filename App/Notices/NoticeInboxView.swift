@@ -12,28 +12,9 @@ struct NoticeInboxView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                ZStack {
-                    Text(NoticeInboxText.title)
-                        .font(.headline)
-                        .foregroundStyle(BrandColors.text)
-                        .accessibilityAddTraits(.isHeader)
-                    HStack {
-                        Button { dismiss() } label: {
-                            Image(systemName: C.closeSymbol).font(.subheadline.weight(.bold))
-                                .foregroundStyle(BrandColors.text)
-                                .frame(width: C.bellTapSize, height: C.bellTapSize)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(NoticeInboxText.close)
-                        Spacer(minLength: DSSpacing.s2)
-                        if inbox.unreadCount + live.unreadCount > 0 {
-                            Button(NoticeInboxText.markAllRead) { markAllRead() }
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(BrandColors.accent)
-                                .buttonStyle(.plain)
-                                .frame(minHeight: C.bellTapSize)
-                        }
+                DSModalHeader(title: NoticeInboxText.title) {
+                    if inbox.unreadCount + live.unreadCount > 0 {
+                        Button(NoticeInboxText.markAllRead) { markAllRead() }.buttonStyle(.ds(.text)).fixedSize()
                     }
                 }
                 .padding(.top, DSSpacing.s3)

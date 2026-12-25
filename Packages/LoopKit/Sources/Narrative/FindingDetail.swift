@@ -13,7 +13,7 @@ public enum FindingDetail {
             return inTargetValues(blocks)
         case .steadyPace:
             guard let fastest = clock(facts[FindingFact.fastestPace]), let slowest = clock(facts[FindingFact.slowestPace]) else { return nil }
-            let range = "\(C.lapsFrom) \(fastest) \(C.to) \(slowest) \(NarrativeConstants.paceUnit)"
+            let range = "\(C.lapsFrom) \(fastest) \(C.to) \(slowest)\(NarrativeConstants.paceUnit)"
             return facts[FindingFact.flatAdjusted] == 1 ? "\(C.onLevel), \(range)" : range
         case .lowerHeartRateThanBefore:
             guard let now = facts[FindingFact.heartRate], let before = facts[FindingFact.beforeHeartRate] else { return nil }
@@ -29,14 +29,14 @@ public enum FindingDetail {
         case .paceFade:
             guard let last = clock(facts[FindingFact.lastPace]), let middle = clock(facts[FindingFact.medianPace]) else { return nil }
             guard facts[FindingFact.flatAdjusted] == 1, let raw = clock(facts[FindingFact.pace]) else {
-                return "\(C.lastLap) \(last) · \(C.median) \(middle) \(NarrativeConstants.paceUnit)"
+                return "\(C.lastLap) \(last) · \(C.median) \(middle)\(NarrativeConstants.paceUnit)"
             }
             let climb = "+\(Format.integer(facts[FindingFact.lastClimb])) m"
-            return "\(C.lastLap) \(raw) (\(climb)) · \(C.onLevel) \(last) · \(C.medianOnLevel) \(middle) \(NarrativeConstants.paceUnit)"
+            return "\(C.lastLap) \(raw) (\(climb)) · \(C.onLevel) \(last) · \(C.medianOnLevel) \(middle)\(NarrativeConstants.paceUnit)"
         case .climbSlower, .descentFaster:
             return Format.elevationSegment(facts)
         case .courseDescentFaster:
-            let pace = clock(facts[FindingFact.pace]).map { "\($0) \(NarrativeConstants.paceUnit)" }
+            let pace = clock(facts[FindingFact.pace]).map { "\($0)\(NarrativeConstants.paceUnit)" }
             let fastest = Format.paceClock(metersPerSecond: facts[FindingFact.targetHigh])
             let slowest = Format.paceClock(metersPerSecond: facts[FindingFact.targetLow])
             parts = [pace, fastest.flatMap { low in slowest.map { "\(C.adjustedTarget) \(low)–\($0)" } }]
@@ -141,7 +141,7 @@ public enum FindingDetail {
             return values.isEmpty ? nil : values.joined(separator: " · ") + " bpm"
         }
         let values = inTarget.compactMap { Format.paceClock(metersPerSecond: $0.avgSpeed) }
-        return values.isEmpty ? nil : values.joined(separator: " · ") + " \(NarrativeConstants.paceUnit)"
+        return values.isEmpty ? nil : values.joined(separator: " · ") + "\(NarrativeConstants.paceUnit)"
     }
 
     private static func offTargetEvidence(_ finding: Finding, blocks: [WorkoutBlock]) -> [String?] {

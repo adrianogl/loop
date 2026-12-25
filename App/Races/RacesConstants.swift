@@ -62,7 +62,7 @@ enum RacesConstants {
     static let assessmentShortFormat = "meta %@"
     static let targetFormat = "alvo %@"
     static let targetGoalSuffix = " · meta"
-    static let targetFrozenFormat = " · congelado em %d/%d"
+    static let targetFrozenFormat = " · congelado em %02d/%02d"
     static let checklistAttentionMark = "atenção"
     static let checklistMissingMark = "falta"
     static let predictionGapFormat = "Previsão %@."
@@ -194,14 +194,14 @@ enum RacesConstants {
 
     static let blockChecklist: Set<ChecklistKind> = [.longRun, .racePace, .tuneUp]
     static let checklistTitles: [ChecklistKind: String] = [
-        .vo2max: "VO2max",
+        .vo2max: "VO2 máx",
         .longRun: "Longão",
         .thresholdPace: "Limiar",
         .hrv: "HRV",
         .raceDayForm: "Forma no dia",
     ]
     static let checklistMissing: [ChecklistKind: String] = [
-        .vo2max: "sem VO2max nas corridas do bloco",
+        .vo2max: "sem VO2 máx nas corridas do bloco",
         .longRun: "sem corridas no bloco",
         .thresholdPace: "sem meta ou sem treinos de limiar",
         .hrv: "sem HRV da noite",

@@ -69,5 +69,5 @@ enum StravaConstants {
     static let longestFormat = "Maior longão das últimas 6 semanas: %@ km, %@ km a mais que em %@."
     static let heartRateFormat = "FC %d bpm mais baixa que em %@, no mesmo pace."
     static let fadeFormat = "Pace caiu a partir do km %d."
-    static let dateFormat = "d/M"
+    static let dateFormat = "dd/MM"
 }

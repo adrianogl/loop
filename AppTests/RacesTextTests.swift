@@ -33,7 +33,7 @@ import Testing
         #expect(RacesText.todayAssessment(prediction: nil, goal: 3_600) == "sem previsão")
         #expect(RacesText.targetLabel(StrategyTarget(seconds: 3_713, source: .todayPrediction, frozenOn: nil)) == "alvo 1:01:53")
         #expect(RacesText.targetLabel(StrategyTarget(seconds: 3_600, source: .goal, frozenOn: nil)) == "alvo 1:00:00 · meta")
-        #expect(RacesText.targetLabel(StrategyTarget(seconds: 3_600, source: .frozen, frozenOn: Day(iso: "2027-04-03"))) == "alvo 1:00:00 · congelado em 3/4")
+        #expect(RacesText.targetLabel(StrategyTarget(seconds: 3_600, source: .frozen, frozenOn: Day(iso: "2027-04-03"))) == "alvo 1:00:00 · congelado em 03/04")
     }
 
     @Test func gradeNeverSignsZero() {
@@ -46,9 +46,9 @@ import Testing
         let start = Day(iso: "2026-10-26")!
         let weeks = (0..<23).map { BlockWeek(start: start.adding(days: 7 * $0), km: 60, projected: $0 > 8) }
         let labels = RaceAxisBuilder.weeks(weeks, blockStart: Day(iso: "2027-01-11")!, today: Self.today)
-        #expect(labels.map(\.text) == ["26/10", "hoje", "bloco, 11/1", "prova"])
+        #expect(labels.map(\.text) == ["26/10", "hoje", "bloco, 11/01", "prova"])
         let raceWeek = RaceAxisBuilder.weeks(Array(weeks.suffix(12)), blockStart: weeks[11].start, today: weeks[22].start)
-        #expect(raceWeek.map(\.text) == ["bloco, 11/1", "prova"])
+        #expect(raceWeek.map(\.text) == ["bloco, 11/01", "prova"])
     }
 
     @Test func kilometerAxisSkipsMarksNextToTheEnd() {

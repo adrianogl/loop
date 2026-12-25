@@ -64,7 +64,7 @@ import WorkoutAnalysis
             "3 de 5 tiros de 1 km no alvo",
         ])
         #expect(summary.entries.map(\.tag) == [.fix, .fix, .expected])
-        #expect(summary.entries[0].evidence == "3:46 e 3:45 /km · alvo 3:31–3:44")
+        #expect(summary.entries[0].evidence == "3:46 e 3:45/km · alvo 3:31–3:44")
         #expect(summary.entries[0].why.contains("quarto tiro de 1 km"))
         #expect(summary.entries[1].why.contains("O quarto tiro de 1 km, logo depois, ficou abaixo do alvo."))
         #expect(summary.feedback.first == "Bom treino: 3 dos 5 tiros de 1 km saíram no alvo, com média de 3:40/km.")

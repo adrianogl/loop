@@ -32,7 +32,7 @@ private let blocks = [
     @Test func blockInTargetListsPacesOfBlocksInTarget() {
         let finding = Finding(group: .positive, kind: .blockInTarget, blockOrdinal: nil, facts: [FindingFact.inTarget: 2, FindingFact.total: 3])
 
-        #expect(FindingDetail.evidence(finding, blocks: blocks) == "3:58 · 4:01 /km")
+        #expect(FindingDetail.evidence(finding, blocks: blocks) == "3:58 · 4:01/km")
         #expect(FindingDetail.why(finding, blocks: blocks) == FindingDetailConstants.whySomeInTarget)
     }
 
@@ -43,7 +43,7 @@ private let blocks = [
             FindingFact.recoveryHeartRate: 146, FindingFact.recoveryHighest: 1,
         ])
 
-        #expect(FindingDetail.evidence(finding, blocks: blocks) == "4:08 /km · alvo 3:55–4:05 /km · FC 172 bpm")
+        #expect(FindingDetail.evidence(finding, blocks: blocks) == "4:08/km · alvo 3:55–4:05/km · FC 172 bpm")
         let why = FindingDetail.why(finding, blocks: blocks)
         #expect(why.contains("146 bpm"))
         #expect(why.contains("a mais alta do treino"))
@@ -53,10 +53,10 @@ private let blocks = [
         let cases: [(Finding, String)] = [
             (Finding(group: .positive, kind: .steadyPace, blockOrdinal: 0, facts: [
                 FindingFact.spread: 4, FindingFact.fastestPace: 298, FindingFact.slowestPace: 302,
-            ]), "voltas de 4:58 a 5:02 /km"),
+            ]), "voltas de 4:58 a 5:02/km"),
             (Finding(group: .positive, kind: .lowerHeartRateThanBefore, blockOrdinal: 0, facts: [
                 FindingFact.delta: 4, FindingFact.heartRate: 171, FindingFact.beforeHeartRate: 175, FindingFact.speed: 1_000.0 / 241,
-            ]), "171 bpm vs. 175 bpm · 4:01 /km"),
+            ]), "171 bpm vs. 175 bpm · 4:01/km"),
             (Finding(group: .positive, kind: .goodRecovery, blockOrdinal: 1, facts: [
                 FindingFact.drop: 38, FindingFact.peak: 178, FindingFact.recovered: 140,
             ]), "pico 178 bpm → média 140 bpm"),
@@ -65,13 +65,13 @@ private let blocks = [
             ]), "800 m de 1 km · 80%"),
             (Finding(group: .negative, kind: .paceFade, blockOrdinal: 0, facts: [
                 FindingFact.fade: 9, FindingFact.lastPace: 317, FindingFact.medianPace: 308,
-            ]), "última volta 5:17 · mediana 5:08 /km"),
+            ]), "última volta 5:17 · mediana 5:08/km"),
             (Finding(group: .attention, kind: .cardiacDrift, blockOrdinal: 0, facts: [
                 FindingFact.rise: 0.06, FindingFact.fromHR: 150, FindingFact.toHR: 159,
             ]), "FC 150 → 159 bpm · +6%"),
             (Finding(group: .attention, kind: .zoneAboveTarget, blockOrdinal: 1, facts: [
                 FindingFact.zone: 3, FindingFact.speed: 2.5, FindingFact.heartRate: 146,
-            ]), "6:40 /km · FC 146 bpm"),
+            ]), "6:40/km · FC 146 bpm"),
             (Finding(group: .attention, kind: .hardOnLowReadiness, blockOrdinal: nil, facts: [FindingFact.readiness: 42]), "prontidão 42 de 100 · limite 50"),
             (Finding(group: .attention, kind: .highAcuteChronic, blockOrdinal: nil, facts: [FindingFact.ratio: 1.62]), "razão 1,62 · limite 1,50"),
         ]
@@ -143,6 +143,6 @@ private let blocks = [
         let text = TemplateNarrator.text(finding, blocks: [])
 
         #expect(text == "A primeira descida da volta 1 saiu em 4:39/km, mais rápida que o alvo (4:44–4:58). Na volta 2 você segurou em 4:51/km.")
-        #expect(FindingDetail.evidence(finding, blocks: []) == "4:39 /km · alvo ajustado 4:44–4:58")
+        #expect(FindingDetail.evidence(finding, blocks: []) == "4:39/km · alvo ajustado 4:44–4:58")
     }
 }

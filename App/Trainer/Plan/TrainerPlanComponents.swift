@@ -61,16 +61,13 @@ struct TrainerPlanPageFrame<Content: View>: View {
 }
 
 struct TrainerPlanSheetFrame<Content: View>: View {
-    @Environment(\.dismiss) private var dismiss
     let title: String
     @ViewBuilder var content: Content
 
     var body: some View {
         DSModalStack {
             TrainerPlanPageFrame(title: title) { content }
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) { Button(TrainerPlanScreenText.close) { dismiss() } }
-                }
+                .dsModalCancel(TrainerPlanScreenText.close)
         }
     }
 }

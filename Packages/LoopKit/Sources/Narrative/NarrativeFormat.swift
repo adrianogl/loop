@@ -63,7 +63,7 @@ enum NarrativeFormat {
     }
 
     static func pace(metersPerSecond speed: Double?) -> String? {
-        paceClock(metersPerSecond: speed).map { "\($0) \(NarrativeConstants.paceUnit)" }
+        paceClock(metersPerSecond: speed).map { "\($0)\(NarrativeConstants.paceUnit)" }
     }
 
     static func label(_ finding: Finding, blocks: [WorkoutBlock]) -> String? {

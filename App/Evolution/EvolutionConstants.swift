@@ -60,7 +60,7 @@ enum EvolutionConstants {
 
     static let indicatorSubjects: [IndicatorKind: String] = [
         .racePrediction: "A previsão",
-        .vo2max: "O VO2max",
+        .vo2max: "O VO2 máx",
         .fitness: "O fitness",
         .zone2Pace: "O pace na Z2",
         .thresholdPace: "O pace de limiar",
@@ -116,7 +116,7 @@ enum EvolutionConstants {
     ]
 
     static let metricNames: [MetricKind: String] = [
-        .vo2max: "VO2max",
+        .vo2max: "VO2 máx",
         .zone2Pace: "Pace na Z2",
         .fitness: "Fitness",
         .monthlyVolume: "Volume mensal",

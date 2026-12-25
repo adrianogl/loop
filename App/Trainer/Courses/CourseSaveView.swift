@@ -75,7 +75,8 @@ struct CourseSaveView: View {
                     selection: Binding(get: { draft.span }, set: { span in
                         draft.span = span
                         draft.kind = CourseSave.kind(CourseSave.points(options, span: span))
-                    })
+                    }),
+                    neutral: true
                 )
                 Text(CourseSaveText.lapsNote(options.lapCount, hasApproach: options.approach != nil))
                     .font(.caption).foregroundStyle(BrandColors.dim)

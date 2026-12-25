@@ -5,7 +5,6 @@ import WorkoutAnalysis
 
 struct ShareStudioView: View {
     let source: ShareSource
-    @Environment(\.dismiss) private var dismiss
     @AppStorage(ShareStudioConstants.formatDefaultsKey) private var format: ShareFormat = .animatedRoute
     @AppStorage(ShareStudioConstants.aspectDefaultsKey) private var aspect: ShareAspect = .story
     @AppStorage(ShareStudioConstants.coloringDefaultsKey) private var coloring: RouteColoring = .pace
@@ -92,11 +91,7 @@ struct ShareStudioView: View {
             .background(BrandBackground())
             .navigationTitle(ShareConstants.previewTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(C.done) { dismiss() }.tint(BrandColors.accent)
-                }
-            }
+            .dsModalCancel(DSModalHeaderConstants.close)
         }
         .task(id: "\(current.rawValue)|\(aspect.rawValue)|\(zonePalette.rawValue)|\(hidesEnds)|\(fieldsText)|\(recordHidden)|\(photo?.hash ?? 0)") {
             staticPreview = isAnimated ? nil : ShareMediaExporter.image(source: source, settings: settings, photo: photo, scale: 2)

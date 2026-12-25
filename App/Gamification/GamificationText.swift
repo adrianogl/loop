@@ -270,7 +270,7 @@ enum GamificationText {
     }
 
     static func shortDate(_ day: Day) -> String {
-        "\(day.day)/\(day.month)"
+        day.dayMonth
     }
 
     static func nextDetail(_ badge: PlanBadge) -> String {

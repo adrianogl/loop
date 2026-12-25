@@ -29,7 +29,11 @@ struct WorkoutLane: View {
         .padding(.vertical, DSLaneConstants.verticalPadding)
         .padding(.horizontal, C.horizontalPadding)
         .frame(minHeight: C.minHeight)
-        .background(isSelected ? BrandColors.track : Color.clear, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
+        .background {
+            RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous)
+                .fill(isSelected ? BrandColors.track : Color.clear)
+                .padding(.horizontal, -C.selectionOutset)
+        }
         .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -108,7 +112,11 @@ struct PlannedLane: View {
         .padding(.vertical, DSLaneConstants.verticalPadding)
         .padding(.horizontal, C.horizontalPadding)
         .frame(minHeight: C.minHeight)
-        .background(isSelected ? BrandColors.track : Color.clear, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
+        .background {
+            RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous)
+                .fill(isSelected ? BrandColors.track : Color.clear)
+                .padding(.horizontal, -C.selectionOutset)
+        }
         .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

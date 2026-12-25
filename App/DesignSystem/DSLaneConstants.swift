@@ -2,7 +2,7 @@ import CoreGraphics
 
 enum DSLaneConstants {
     static let verticalPadding: CGFloat = 11
-    static let horizontalPadding: CGFloat = 2
+    static let horizontalPadding: CGFloat = 0
     static let spacing: CGFloat = 10
     static let detailSpacing: CGFloat = 2
     static let valueSize: CGFloat = 19

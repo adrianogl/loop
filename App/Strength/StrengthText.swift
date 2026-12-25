@@ -143,10 +143,10 @@ enum StrengthText {
 
     static func recordText(_ series: StrengthLoadSeries, today: Day) -> String {
         guard let last = series.points.last else { return "" }
-        let when = last.day == today ? "de hoje" : "de \(last.day.day)/\(last.day.month)"
+        let when = last.day == today ? "de hoje" : "de \(last.day.dayMonth)"
         let workout = last.workout.isEmpty ? "" : " na \(last.workout) \(when)"
         guard let best = series.points.dropLast().max(by: { $0.top < $1.top }) else { return weightLabel(last.top) + workout + "." }
-        return "\(weightLabel(last.top))\(workout), \(weightLabel(last.top - best.top)) acima do recorde anterior (\(weightLabel(best.top)), \(best.day.day)/\(best.day.month))."
+        return "\(weightLabel(last.top))\(workout), \(weightLabel(last.top - best.top)) acima do recorde anterior (\(weightLabel(best.top)), \(best.day.dayMonth))."
     }
 
     static let loadsShortTitle = "Cargas"
@@ -183,7 +183,7 @@ enum StrengthText {
     }
 
     static func recordSentence(_ top: Double, _ day: Day) -> String {
-        "Recorde, \(weightLabel(top)) em \(day.day)/\(day.month)."
+        "Recorde, \(weightLabel(top)) em \(day.dayMonth)."
     }
 
     static func recordChartLabel(_ top: Double) -> String { "recorde \(weightLabel(top))" }
@@ -197,7 +197,7 @@ enum StrengthText {
     }
 
     static func sinceLabel(_ day: Day) -> String {
-        "desde \(day.day)/\(day.month)"
+        "desde \(day.dayMonth)"
     }
 
     static func loadsList(_ loads: [Double]) -> String {
@@ -276,6 +276,6 @@ enum StrengthText {
     }
 
     static func dayLabel(_ day: Day) -> String {
-        "\(weekday(day)), \(day.day)/\(day.month)"
+        "\(weekday(day)), \(day.dayMonth)"
     }
 }

@@ -48,9 +48,9 @@ import WorkoutAnalysis
         let similar = [run(2, "2026-11-24", pace: 246, km: 9), run(4, "2026-12-09", pace: 300, km: 9, outlier: true)]
         let series = T.series(analysis(similar), kind: .pace)
 
-        #expect(series.points.map(\.dateLabel) == ["24/11", "9/12", "15/12"])
+        #expect(series.points.map(\.dateLabel) == ["24/11", "09/12", "15/12"])
         #expect(series.average == -246)
-        #expect(series.outlierNote == "9/12 (5:00) está fora do padrão e não entra na média.")
+        #expect(series.outlierNote == "09/12 (5:00) está fora do padrão e não entra na média.")
     }
 
     @Test func kilometerNotesExplainClimbAndBreak() {

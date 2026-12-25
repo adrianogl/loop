@@ -48,7 +48,7 @@ struct ReadinessFactorColumns: View {
     private func value(_ row: ReadinessFactorRowData) -> some View {
         if let points = row.points {
             ReadinessFactorArrowValue(points: points, size: C.valueSize, arrowSize: C.arrowSize)
-        } else if row.group == .missing, row.pointsText == nil {
+        } else if row.group == .missing, row.pointsText == nil || row.pointsText == TodayConstants.factorNotRecorded {
             Text(C.missing)
                 .font(BrandFonts.number(C.valueSize))
                 .foregroundStyle(BrandColors.dim)

@@ -22,7 +22,7 @@ extension TrainerText {
     }
 
     static func weekCellTitle(_ week: TrainerWeek) -> String {
-        let start = "\(week.start.day)/\(week.start.month)"
+        let start = week.start.dayMonth
         return week.number.map { "S\($0) · \(start)" } ?? start
     }
 

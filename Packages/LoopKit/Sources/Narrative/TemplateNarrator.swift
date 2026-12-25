@@ -134,7 +134,7 @@ public struct TemplateNarrator: Narrator {
         guard let low = facts[FindingFact.targetLow], let high = facts[FindingFact.targetHigh],
               let fast = NarrativeFormat.paceClock(metersPerSecond: high),
               let slow = NarrativeFormat.paceClock(metersPerSecond: low) else { return nil }
-        return "\(fast)–\(slow) \(NarrativeConstants.paceUnit)"
+        return "\(fast)–\(slow)\(NarrativeConstants.paceUnit)"
     }
 
     private static func offTarget(_ finding: Finding, label: String, blocks: [WorkoutBlock]) -> String {

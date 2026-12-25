@@ -32,13 +32,18 @@ enum TrainerZoneGuideText {
         let inside = measured.filter { (mode == .pace ? $0.paceNote : $0.heartRateNote) == nil }.compactMap { C.names[$0.zone] }
         let outside = measured.compactMap { row -> String? in
             guard let note = mode == .pace ? row.paceNote : row.heartRateNote, let name = C.names[row.zone] else { return nil }
-            return name + " " + note
+            return name + " " + comparison(note)
         }
         var parts: [String] = []
         if !inside.isEmpty { parts.append(joined(inside) + C.insideSuffix) }
         if !outside.isEmpty { parts.append(joined(outside)) }
         guard !parts.isEmpty else { return nil }
-        return parts.joined(separator: C.partsSeparator) + C.period
+        let sentence = parts.joined(separator: C.partsSeparator) + C.period
+        return sentence.prefix(1).uppercased() + sentence.dropFirst()
+    }
+
+    private static func comparison(_ note: String) -> String {
+        [C.slowWord, C.fastWord].reduce(note) { $0.replacingOccurrences(of: " " + $1, with: C.moreWord + $1) }
     }
 
     static func fitMark(_ note: String?, has: Bool) -> String {

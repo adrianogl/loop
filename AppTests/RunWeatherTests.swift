@@ -100,7 +100,7 @@ import WorkoutAnalysis
         let content = VStack(alignment: .leading, spacing: 14) {
             SummaryHeader(summary: WorkoutSummary(
                 title: "Corrida Limiar Anaeróbio Fracio", dateText: "ter., 17 de nov., 19:09", distanceText: "11,3",
-                durationText: "51:26", paceText: "4:34 /km", averageHeartRateText: "157", elevationText: "+10 m", loadText: "301", hasPrescription: true, place: "Curitiba"
+                durationText: "51:26", paceText: "4:34/km", averageHeartRateText: "157", elevationText: "+10 m", loadText: "301", hasPrescription: true, place: "Curitiba"
             ), weather: sunny)
             BlocksSection(blocks: rows, bars: [], kilometers: [:], showsTarget: false)
         }
