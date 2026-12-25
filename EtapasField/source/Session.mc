@@ -159,18 +159,30 @@ class Session {
         return planActive() && stepIndex == index ? RepState.CURRENT : RepState.PENDING;
     }
 
-    function currentRep() {
-        if (!planActive() || index >= plan.size() || !plan.isRep(index)) {
-            return 0;
-        }
-        var block = plan.blockOf(index);
+    function restsInSeries() {
+        return screen() == Screen.PLAN && plan.kind(index) == StepKind.REST && plan.block(plan.blockOf(index))[BlockPos.KIND] == BlockKind.SERIES;
+    }
+
+    function repNumber(stepIndex) {
         var count = 0;
-        for (var i = 0; i <= index; i++) {
-            if (plan.blockOf(i) == block && plan.isRep(i)) {
+        for (var i = 0; i <= stepIndex; i++) {
+            if (plan.blockOf(i) == plan.blockOf(stepIndex) && plan.isRep(i)) {
                 count += 1;
             }
         }
         return count;
+    }
+
+    function workoutProgress() {
+        var left = remainingMeters();
+        if (left == null || !planActive()) {
+            return 0.0;
+        }
+        var total = distance + left;
+        if (total < plan.total) {
+            total = plan.total;
+        }
+        return total > 0 ? distance / total : 0.0;
     }
 
     function stepRemaining() {
@@ -417,6 +429,11 @@ class Session {
 
     function stepMeters() {
         return distance - stepStartDistance;
+    }
+
+    function shownPace() {
+        var current = screen();
+        return current == Screen.WAITING || current == Screen.DONE ? null : displayPace();
     }
 
     function displayPace() {

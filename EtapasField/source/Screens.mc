@@ -11,11 +11,11 @@ module Screens {
             return;
         }
         var screen = session.screen();
-        if (screen == Screen.NO_PLAN || screen == Screen.FREE) {
-            lone(dc, session, screen);
+        if (screen == Screen.DONE) {
+            summary(dc, session);
             return;
         }
-        list(dc, session, screen);
+        focus(dc, session, screen);
     }
 
     function isFull(dc, flags) {
@@ -29,97 +29,91 @@ module Screens {
         Draw.text(dc, dc.getWidth() / 2, dc.getHeight() / 2, font, Palette.LIME, value);
     }
 
-    function lone(dc, session, screen) {
-        var s = dc.getHeight() / Layout.BASE;
-        var withBar = screen == Screen.NO_PLAN && session.remaining() != null;
-        var top = (dc.getHeight() - cardHeight(s, withBar)) / 2;
-        card(dc, session, s, top, withBar ? session.stepProgress() : null, null);
-    }
-
-    function list(dc, session, screen) {
+    function focus(dc, session, screen) {
         var s = dc.getHeight() / Layout.BASE;
         var cx = dc.getWidth() / 2;
-        var gap = Layout.GAP * s;
-        var y = Layout.TOP * s;
-        var header = Fonts.font(Fonts.LABEL);
-        Draw.text(dc, cx, y + Layout.HEADER_H * s / 2, header, Palette.DIM, Draw.clip(dc, header, Texts.header(session), dc.getWidth() - 2 * (Layout.SIDE + Layout.ROW_INSET) * s));
-        y += Layout.HEADER_H * s + gap;
-        var plan = session.plan;
-        var done = screen == Screen.DONE;
-        var current = session.currentBlock();
-        var range = done ? plan.page((System.getTimer() / Layout.PAGE_MS) % plan.pageCount()) : plan.window(current);
-        for (var i = range[0]; i < range[1]; i++) {
-            if (done || session.blockDone(i)) {
-                row(dc, s, y, Palette.GRAY, plan.block(i)[BlockPos.NAME], Texts.donePace(session, i), true);
-                y += Layout.ROW_H * s + gap;
-            } else if (i == current) {
-                card(dc, session, s, y, null, i);
-                y += cardHeight(s, true) + gap;
-            } else {
-                var block = plan.block(i);
-                row(dc, s, y, Palette.SOFT, block[BlockPos.NAME], Texts.blockTarget(block), false);
-                y += Layout.ROW_H * s + gap;
-            }
+        var planned = screen == Screen.PLAN || screen == Screen.WAITING;
+        if (planned) {
+            Draw.ring(dc, session.workoutProgress(), Layout.RING_W * s, Layout.RING_INSET * s);
+            Draw.text(dc, cx, Layout.TOTAL_Y * s, Fonts.font(Fonts.TOTAL), Palette.DIM, Texts.total(session));
         }
-        Draw.text(dc, cx, y + Layout.HEADER_H * s / 2, Fonts.regular(Fonts.LABEL), Palette.DIM, Texts.footer(session));
-    }
-
-    function row(dc, s, y, color, name, value, done) {
-        var font = Fonts.regular(Fonts.SMALL);
-        var x0 = (Layout.SIDE + Layout.ROW_INSET) * s;
-        var x1 = dc.getWidth() - x0;
-        var cy = y + Layout.ROW_H * s / 2;
-        var nameX = x0;
-        if (done) {
-            Draw.check(dc, x0, cy, Layout.CHECK_W * s, color);
-            nameX += (Layout.CHECK_W + Layout.CHECK_GAP) * s;
+        var title = Fonts.font(Fonts.BLOCK);
+        Draw.text(dc, cx, Layout.NAME_Y * s, title, Palette.LIME, Draw.clip(dc, title, Texts.currentName(session), Layout.NAME_W * s));
+        Draw.text(dc, cx, Layout.TARGET_Y * s, title, Palette.TXT, Texts.currentTarget(session));
+        if (screen == Screen.WAITING) {
+            Draw.text(dc, cx, Layout.VALUE_Y * s, title, Palette.SOFT, Texts.gps(session));
+        } else {
+            column(dc, s, Layout.LEFT_X, Fonts.FOCUS, Texts.leftColumn(session), leftColor(session));
+            column(dc, s, Layout.RIGHT_X, Fonts.LEFT_OVER, Texts.rightColumn(session), Palette.TXT);
+            progressBar(dc, session, screen, s);
         }
-        line(dc, font, color, nameX, x1, cy, name, value, s);
-    }
-
-    function line(dc, font, color, x0, x1, cy, name, value, s) {
-        var room = x1 - x0 - Draw.width(dc, font, value) - (value == null ? 0 : Layout.NAME_GAP * s);
-        Draw.left(dc, x0, cy, font, color, Draw.clip(dc, font, name, room));
-        Draw.right(dc, x1, cy, font, color, value);
-    }
-
-    function cardHeight(s, withBar) {
-        var height = 2 * Layout.CARD_PAD_Y + Layout.ROW_H + Layout.CARD_GAP + Layout.DETAIL_H;
-        if (withBar) {
-            height += Layout.BAR_H + Layout.CARD_GAP;
+        var next = Texts.next(session);
+        for (var i = 0; i < next.size(); i++) {
+            var font = Fonts.font(Fonts.NEXT);
+            var width = (i == 0 ? Layout.NEXT_W : Layout.LAST_W) * s;
+            Draw.text(dc, cx, (Layout.NEXT_Y + i * Layout.NEXT_STEP) * s, font, i == 0 ? Palette.SOFT : Palette.DIM, Draw.clip(dc, font, next[i], width));
         }
-        return height * s;
     }
 
-    function card(dc, session, s, top, progress, blockIndex) {
-        var withBar = blockIndex != null || progress != null;
-        var x = Layout.SIDE * s;
+    function column(dc, s, x, largest, content, color) {
+        Draw.text(dc, x * s, Layout.CAPTION_Y * s, Fonts.regular(Fonts.CAPTION), Palette.DIM, content[0]);
+        var font = Draw.fit(dc, largest, content[1], Layout.COLUMN_W * s);
+        Draw.text(dc, x * s, Layout.VALUE_Y * s, font, color, Draw.clip(dc, font, content[1], Layout.COLUMN_MAX_W * s));
+    }
+
+    function leftColor(session) {
+        if (session.restsInSeries()) {
+            return Palette.REST;
+        }
+        var state = Pace.state(session.shownPace(), session.currentBand(), 0);
+        if (state == BandState.OK) {
+            return Palette.LIME;
+        }
+        return state == BandState.WAIT ? Palette.TXT : Palette.YELLOW;
+    }
+
+    function progressBar(dc, session, screen, s) {
+        var x = Layout.BAR_X * s;
+        var y = Layout.BAR_Y * s;
         var w = dc.getWidth() - 2 * x;
-        dc.setColor(Palette.LIME_BG, Graphics.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(x, top, w, cardHeight(s, withBar), Layout.CARD_RADIUS * s);
-        var x0 = x + Layout.CARD_PAD_X * s;
-        var x1 = x + w - Layout.CARD_PAD_X * s;
-        var y = top + Layout.CARD_PAD_Y * s;
-        line(dc, Fonts.font(Fonts.SMALL), Palette.LIME, x0, x1, y + Layout.ROW_H * s / 2, Texts.currentName(session), Texts.currentTarget(session), s);
-        y += (Layout.ROW_H + Layout.CARD_GAP) * s;
-        if (withBar) {
-            progressBar(dc, session, x0, y, x1 - x0, Layout.BAR_H * s, progress, blockIndex, s);
-            y += (Layout.BAR_H + Layout.CARD_GAP) * s;
-        }
-        line(dc, Fonts.regular(Fonts.LABEL), Palette.TXT, x0, x1, y + Layout.DETAIL_H * s / 2, Texts.detail(session), Texts.currentPace(session), s);
-    }
-
-    function progressBar(dc, session, x, y, w, h, progress, blockIndex, s) {
-        if (blockIndex == null) {
-            Draw.bar(dc, x, y, w, h, progress);
+        var h = Layout.BAR_H * s;
+        if (screen != Screen.PLAN) {
+            if (session.remaining() != null) {
+                Draw.bar(dc, x, y, w, h, session.stepProgress());
+            }
             return;
         }
-        if (session.plan.block(blockIndex)[BlockPos.KIND] != BlockKind.SERIES) {
+        var block = session.currentBlock();
+        if (session.plan.block(block)[BlockPos.KIND] != BlockKind.SERIES) {
             Draw.bar(dc, x, y, w, h, session.blockProgress());
             return;
         }
-        var results = session.repResults(blockIndex);
+        var results = session.repResults(block);
         var gap = (results.size() > Layout.SEG_TIGHT_FROM ? Layout.SEG_GAP_TIGHT : Layout.SEG_GAP) * s;
         Draw.segments(dc, x, y, w, h, results, session.stepProgress(), gap);
+    }
+
+    function summary(dc, session) {
+        var s = dc.getHeight() / Layout.BASE;
+        var cx = dc.getWidth() / 2;
+        var plan = session.plan;
+        Draw.ring(dc, 1.0, Layout.RING_W * s, Layout.RING_INSET * s);
+        Draw.text(dc, cx, Layout.DONE_TITLE_Y * s, Fonts.font(Fonts.NEXT), Palette.LIME, Words.DONE);
+        var range = plan.page((System.getTimer() / Layout.PAGE_MS) % plan.pageCount());
+        for (var i = range[0]; i < range[1]; i++) {
+            row(dc, s, (Layout.DONE_ROW_Y + (i - range[0]) * Layout.DONE_ROW_STEP) * s, plan.block(i)[BlockPos.NAME], Texts.donePace(session, i));
+        }
+        Draw.text(dc, cx, Layout.DONE_FOOTER_Y * s, Fonts.font(Fonts.NEXT), Palette.TXT, Texts.result(session));
+    }
+
+    function row(dc, s, cy, name, value) {
+        var font = Fonts.regular(Fonts.NEXT);
+        var x0 = Layout.DONE_ROW_X * s;
+        var x1 = dc.getWidth() - x0;
+        var nameX = x0 + (Layout.CHECK_W + Layout.CHECK_GAP) * s;
+        Draw.check(dc, x0, cy, Layout.CHECK_W * s, Palette.DIM);
+        var room = x1 - nameX - Draw.width(dc, font, value) - Layout.NAME_GAP * s;
+        Draw.left(dc, nameX, cy, font, Palette.SOFT, Draw.clip(dc, font, name, room));
+        Draw.right(dc, x1, cy, font, Palette.TXT, value);
     }
 }

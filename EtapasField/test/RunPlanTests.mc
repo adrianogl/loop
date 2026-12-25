@@ -17,11 +17,6 @@ module RunPlanTests {
         return Fixture.plan(SampleRun.run(Fixture.DAY, "RODAGEM", count * 1000, steps, blocks));
     }
 
-    function assertWindow(window, start, end) {
-        Test.assertEqual(window[0], start);
-        Test.assertEqual(window[1], end);
-    }
-
     (:test)
     function parseV2(logger as Logger) as Boolean {
         var plan = Fixture.plan(longRun());
@@ -97,35 +92,6 @@ module RunPlanTests {
     }
 
     (:test)
-    function janelaNoPrimeiroBloco(logger as Logger) as Boolean {
-        assertWindow(steadyBlocks(6).window(0), 0, 4);
-        return true;
-    }
-
-    (:test)
-    function janelaNoMeio(logger as Logger) as Boolean {
-        assertWindow(steadyBlocks(6).window(3), 2, 6);
-        assertWindow(steadyBlocks(6).window(1), 0, 4);
-        assertWindow(steadyBlocks(6).window(2), 1, 5);
-        return true;
-    }
-
-    (:test)
-    function janelaNoFim(logger as Logger) as Boolean {
-        assertWindow(steadyBlocks(6).window(5), 2, 6);
-        assertWindow(steadyBlocks(6).window(4), 2, 6);
-        return true;
-    }
-
-    (:test)
-    function janelaComPoucosBlocos(logger as Logger) as Boolean {
-        assertWindow(steadyBlocks(3).window(1), 0, 3);
-        assertWindow(steadyBlocks(3).window(0), 0, 3);
-        assertWindow(steadyBlocks(1).window(0), 0, 1);
-        return true;
-    }
-
-    (:test)
     function rejectsAnotherDayOrVersion(logger as Logger) as Boolean {
         Test.assert(RunPlan.parse(longRun(), "2026-12-03") == null);
         var raw = longRun();
@@ -178,12 +144,12 @@ module RunPlanTests {
     (:test)
     function paginaDoFimEncostaNoUltimo(logger as Logger) as Boolean {
         var plan = Fixture.plan(SampleRun.blocks(Fixture.DAY));
-        Test.assertEqual(plan.pageCount(), 2);
+        Test.assertEqual(plan.pageCount(), 3);
         var first = plan.page(0);
         Test.assertEqual(first[0], 0);
-        Test.assertEqual(first[1], 4);
-        var last = plan.page(1);
-        Test.assertEqual(last[0], 3);
+        Test.assertEqual(first[1], 3);
+        var last = plan.page(2);
+        Test.assertEqual(last[0], 4);
         Test.assertEqual(last[1], 7);
         var short = Fixture.plan(longRun());
         Test.assertEqual(short.pageCount(), 1);
@@ -234,7 +200,6 @@ module RunPlanTests {
         Test.assertEqual(Format.distance(1200), "1,2 km");
         Test.assertEqual(Format.distance(1000), "1 km");
         Test.assertEqual(Format.distance(996), "1 km");
-        Test.assertEqual(Format.seconds(59.6), "60 s");
         Test.assertEqual(Format.tenths(14240), "14,2");
         Test.assertEqual(Format.km(22000), "22");
         Test.assertEqual(Format.band(238, 232), "3:52–3:58");

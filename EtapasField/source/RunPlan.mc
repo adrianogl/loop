@@ -153,23 +153,6 @@ class RunPlan {
         return steps[stepIndex][StepPos.BLOCK];
     }
 
-    function window(current) {
-        var count = blocks.size();
-        var start = current - BlockWindow.BEFORE;
-        if (start < 0) {
-            start = 0;
-        }
-        var end = start + BlockWindow.SIZE;
-        if (end > count) {
-            end = count;
-            start = count - BlockWindow.SIZE;
-            if (start < 0) {
-                start = 0;
-            }
-        }
-        return [start, end];
-    }
-
     function runBand(index) {
         var step = steps[index];
         if (step[StepPos.SLOW] <= 0 || step[StepPos.FAST] <= 0) {
@@ -180,19 +163,19 @@ class RunPlan {
 
     function pageCount() {
         var count = blocks.size();
-        return (count + BlockWindow.SIZE - 1) / BlockWindow.SIZE;
+        return (count + DonePage.SIZE - 1) / DonePage.SIZE;
     }
 
     function page(number) {
         var count = blocks.size();
-        var start = number * BlockWindow.SIZE;
-        if (start + BlockWindow.SIZE > count) {
-            start = count - BlockWindow.SIZE;
+        var start = number * DonePage.SIZE;
+        if (start + DonePage.SIZE > count) {
+            start = count - DonePage.SIZE;
         }
         if (start < 0) {
             start = 0;
         }
-        var end = start + BlockWindow.SIZE;
+        var end = start + DonePage.SIZE;
         return [start, end > count ? count : end];
     }
 }
