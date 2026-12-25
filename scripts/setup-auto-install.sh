@@ -13,7 +13,7 @@ if [[ ! -f "$CONFIG" ]]; then
   cat >&2 <<HELP
 Falta $CONFIG. Exemplo:
 {
-  "repo": "$HOME/Code/pessoal/training",
+  "repo": "$HOME/Code/pessoal/loop",
   "worktree": "$HOME/Code/pessoal/loop-autoinstall",
   "team": "SEU_TEAM_ID",
   "imessage": "+55...",
@@ -32,6 +32,14 @@ if [[ ! -d "$WORKTREE" ]]; then
 else
   git -C "$WORKTREE" checkout -q --detach --force origin/main
 fi
+
+HORARIOS=""
+for hora in $(seq 7 21); do
+  for minuto in 0 30; do
+    HORARIOS+="    <dict><key>Hour</key><integer>$hora</integer><key>Minute</key><integer>$minuto</integer></dict>"$'\n'
+  done
+done
+HORARIOS="${HORARIOS%$'\n'}"
 
 mkdir -p "$(dirname "$PLIST")" "$(dirname "$LOG")"
 cat > "$PLIST" <<PLISTEOF
@@ -53,8 +61,7 @@ cat > "$PLIST" <<PLISTEOF
   </dict>
   <key>StartCalendarInterval</key>
   <array>
-    <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>0</integer></dict>
-    <dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>0</integer></dict>
+$HORARIOS
   </array>
   <key>StandardOutPath</key><string>$LOG</string>
   <key>StandardErrorPath</key><string>$LOG</string>
@@ -66,4 +73,4 @@ launchctl bootout "gui/$(id -u)/$LEGACY_LABEL" 2>/dev/null || true
 rm -f "$LEGACY_PLIST"
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "Agendado: $LABEL (12h e 21h). Log em $LOG"
+echo "Agendado: $LABEL (a cada 30 min, das 7h às 22h). Log em $LOG"

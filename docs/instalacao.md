@@ -31,7 +31,7 @@ O app lê a validade do próprio perfil (`embedded.mobileprovision`). No dia ant
 
 ### Reinstalação automática no Mac
 
-`scripts/auto_install.py` compila a `main` num worktree próprio, gera um perfil novo e instala nos aparelhos que estão no 5º dia da validade. `scripts/setup-auto-install.sh` agenda o script no launchd às 12h e às 21h. A configuração fica fora do repositório, em `~/.config/loop/auto-install.json`:
+`scripts/auto_install.py` compila a `main` num worktree próprio, gera um perfil novo e instala nos aparelhos a que faltam 4 dias ou menos para vencer. `scripts/setup-auto-install.sh` agenda o script no launchd a cada 30 minutos, das 7h às 22h. Ele só compila quando algum desses aparelhos está ao alcance, e reaproveita o build enquanto a `main` for a mesma e o perfil tiver 5 dias ou mais. A configuração fica fora do repositório, em `~/.config/loop/auto-install.json`:
 
 ```json
 {
@@ -51,9 +51,26 @@ python3 scripts/auto_install.py --init-expiry 2026-11-26T16:21:07Z   # grava a v
 python3 scripts/auto_install.py --test-notify                  # notificação e iMessage de teste
 ```
 
-Os aparelhos precisam estar desbloqueados na mesma rede do Mac, ou ligados por cabo. Se a instalação ainda falhar às 12h do 6º dia, o Mac mostra uma notificação e manda um iMessage para o número da configuração. O log fica em `~/.config/loop/auto-install.log`.
+Na mesma rede do Mac, ou por cabo, a instalação é direta. Deixe o aparelho desbloqueado. Se ela não tiver dado certo até as 12h do dia em que faltam 2 para vencer, o Mac mostra uma notificação e manda um iMessage para o número da configuração. O mesmo aviso sai, no máximo uma vez por dia, quando o Xcode está sem a conta Apple. Se o build falhar por outro motivo, o script espera 3 horas para tentar o mesmo commit. Com falha, os perfis antigos voltam para a pasta do Xcode. O log fica em `~/.config/loop/auto-install.log`.
 
 Depois de cada instalação, o script abre o app em segundo plano (`xcrun devicectl device process launch --no-activate --device <UDID> dev.aglv.loop`), sem trazer para a tela. Faça o mesmo ao instalar à mão: é isso que faz o aparelho avisar na hora.
+
+### Instalar longe do Mac
+
+O [RoamRun](https://github.com/mh-mobile/RoamRun) leva a conexão do Xcode até o aparelho pelo Tailscale. A reinstalação automática usa a ponte para todo aparelho cadastrado nele, reconhecido pelo UDID, quando não o encontra na rede do Mac. Sem o RoamRun, nada muda.
+
+1. `brew install --cask mh-mobile/tap/roamrun`, e Tailscale 1.106.3 ou mais novo no Mac e no aparelho, na mesma conta.
+2. Com o aparelho no Wi-Fi do Mac: RoamRun › Add Device, uma vez por aparelho.
+3. Longe do Mac, o aparelho precisa estar em algum Wi-Fi (o Acesso Pessoal de outro celular serve, só a rede móvel não), com o Tailscale ligado e a tela acesa.
+
+O script liga o Tailscale do Mac se ele estiver parado, sobe a ponte (duas tentativas), instala, abre o app e desliga a ponte. Para fazer à mão:
+
+```bash
+roamrun up iphone -d && roamrun status iphone --wait 60
+roamrun install iphone DerivedData/Build/Products/Release-iphoneos/loop.app
+roamrun down iphone
+roamrun doctor iphone                                          # mostra em que passo parou
+```
 
 ## Instalar em iPhone de outra pessoa (sideload)
 
