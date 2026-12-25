@@ -49,6 +49,33 @@ module Draw {
         return value.substring(0, end);
     }
 
+    function fit(dc, largest, value, maxWidth) {
+        for (var size = largest; size > Fonts.BLOCK; size -= Fonts.FIT_STEP) {
+            var font = Fonts.font(size);
+            if (width(dc, font, value) <= maxWidth) {
+                return font;
+            }
+        }
+        return Fonts.font(Fonts.BLOCK);
+    }
+
+    function ring(dc, fraction, pen, inset) {
+        var cx = dc.getWidth() / 2;
+        var cy = dc.getHeight() / 2;
+        var radius = cx - inset - pen / 2;
+        dc.setPenWidth(pen);
+        dc.setColor(Palette.FAINT, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(cx, cy, radius);
+        dc.setColor(Palette.LIME, Graphics.COLOR_TRANSPARENT);
+        var degrees = fraction * 360;
+        if (degrees >= 360) {
+            dc.drawCircle(cx, cy, radius);
+        } else if (degrees >= 1) {
+            dc.drawArc(cx, cy, radius, Graphics.ARC_CLOCKWISE, 90, (450 - degrees).toNumber() % 360);
+        }
+        dc.setPenWidth(1);
+    }
+
     function check(dc, x, y, size, color) {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(Layout.CHECK_PEN);

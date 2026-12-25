@@ -52,14 +52,6 @@ module Format {
         return value.format("%d") + Words.M;
     }
 
-    function seconds(value) {
-        var whole = round(value);
-        if (whole < 0) {
-            whole = 0;
-        }
-        return whole.format("%d") + Words.S;
-    }
-
     function band(slow, fast) {
         return pace(fast) + Words.DASH + pace(slow);
     }

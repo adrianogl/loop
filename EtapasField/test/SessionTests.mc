@@ -11,6 +11,18 @@ module SessionTests {
         return SampleRun.run(Fixture.DAY, "RODAGEM", 3000, steps, blocks);
     }
 
+    function assertColumn(column, caption, value) {
+        Test.assertEqual(column[0], caption);
+        Test.assertEqual(column[1], value);
+    }
+
+    function assertLines(lines, expected) {
+        Test.assertEqual(lines.size(), expected.size());
+        for (var i = 0; i < expected.size(); i++) {
+            Test.assertEqual(lines[i], expected[i]);
+        }
+    }
+
     function finish(runner) {
         runner.session.onStepComplete();
     }
@@ -21,10 +33,11 @@ module SessionTests {
         var runner = new FakeRunner(session, session.services);
         runner.idle();
         Test.assertEqual(session.screen(), Screen.WAITING);
-        Test.assertEqual(Texts.header(session), "LONGÃO · 0,0 de 22 km");
+        Test.assertEqual(Texts.total(session), "0,0 de 22 km");
         Test.assertEqual(Texts.currentName(session), "Aquec. 2 km");
-        Test.assertEqual(Texts.detail(session), "Aguardando GPS");
-        Test.assertEqual(Texts.footer(session), "Faltam 22,0 km");
+        Test.assertEqual(Texts.gps(session), "Aguardando GPS");
+        assertLines(Texts.next(session), ["Z2 18 km · 5:38–5:52", "Desaq. 2 km"]);
+        Test.assert(Fixture.close(session.workoutProgress(), 0.0, 0.001));
         var band = session.currentBand();
         Test.assert(Fixture.close(band[0], 377.0, 0.01));
         return true;
@@ -40,7 +53,8 @@ module SessionTests {
         Test.assertEqual(session.index, 1);
         Test.assertEqual(session.mode(), Mode.WORK);
         runner.runMeters(620, 4.2, 160);
-        Test.assertEqual(Texts.detail(session), "Tiro 1 · faltam 380 m");
+        assertColumn(Texts.rightColumn(session), "faltam", "380 m");
+        assertLines(Texts.next(session), ["pausa 1:30", "Desaq. 2 km"]);
         finish(runner);
         Test.assertEqual(session.mode(), Mode.REST);
         for (var i = 2; i < session.plan.size(); i++) {
@@ -122,17 +136,57 @@ module SessionTests {
         finish(runner);
         runWork(runner, 235);
         runner.run(30, 0.0, 140);
-        Test.assertEqual(Texts.detail(session), "Pausa · faltam 60 s");
+        assertColumn(Texts.leftColumn(session), "faltam", "1:00");
+        assertColumn(Texts.rightColumn(session), "depois", "Tiro 2");
+        assertLines(Texts.next(session), ["Desaq. 2 km · 6:10–6:30"]);
+        Test.assertEqual(Texts.currentTarget(session), "Descanso");
         Test.assertEqual(Texts.compact(session), "5 × 1 km 1/5");
         runner.run(60, 0.0, 140);
         finish(runner);
         runner.runMeters(620, Fixture.speedFor(240), 168);
         Test.assertEqual(Texts.currentName(session), "5 × 1 km");
         Test.assertEqual(Texts.currentTarget(session), "3:52–3:58");
-        Test.assertEqual(Texts.detail(session), "Tiro 2 · faltam 380 m");
-        Test.assertEqual(Texts.currentPace(session), "4:00");
+        assertColumn(Texts.rightColumn(session), "faltam", "380 m");
+        assertColumn(Texts.leftColumn(session), "agora", "4:00");
         Test.assertEqual(Texts.compact(session), "5 × 1 km 2/5");
         Test.assert(Fixture.close(session.stepProgress(), 0.62, 0.001));
+        return true;
+    }
+
+    function stridesAndSeries() {
+        return SampleRun.run(Fixture.DAY, "VO2", 3000, [
+            [2, 100, 0, 0, 0, 0, 0, 1, 1, 0, 5],
+            [3, 100, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+            [2, 1000, 0, 238, 232, 1, 0, 1, 1, 0, 5],
+            [3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+            [4, 1800, 0, 390, 370, 2, 0, 0, 0, 0, 1]
+        ], [
+            [2, 200, 0, 0, 1, "4 × 100 m"],
+            [2, 1000, 238, 232, 1, "5 × 1 km"],
+            [4, 1800, 390, 370, 0, "Desaq. 2 km"]
+        ]);
+    }
+
+    (:test)
+    function descansoAntesDeOutraSerieMostraOBloco(logger as Logger) as Boolean {
+        var runner = Fixture.startedRunner(stridesAndSeries());
+        var session = runner.session;
+        finish(runner);
+        assertColumn(Texts.rightColumn(session), "depois", "Tiro 1");
+        assertLines(Texts.next(session), ["5 × 1 km · 3:52–3:58", "Desaq. 2 km"]);
+        finish(runner);
+        assertLines(Texts.next(session), ["Descanso", "Desaq. 2 km"]);
+        finish(runner);
+        assertColumn(Texts.rightColumn(session), "depois", "Desaq. 2 km");
+        Test.assertEqual(Texts.next(session).size(), 0);
+        return true;
+    }
+
+    (:test)
+    function anelContaAEtapaPorTempo(logger as Logger) as Boolean {
+        var runner = Fixture.startedRunner(SampleRun.run(Fixture.DAY, "RODAGEM", 2000, [[1, 0, 600, 352, 338, 0, 0, 0, 0, 0, 2]], [[1, 0, 352, 338, 0, "Z2 10 min"]]));
+        runner.runMeters(500, 3.0, 140);
+        Test.assert(Fixture.close(runner.session.workoutProgress(), 0.25, 0.001));
         return true;
     }
 
@@ -143,9 +197,9 @@ module SessionTests {
         runner.runMeters(1000, Fixture.speedFor(250), 165);
         finish(runner);
         runner.runMeters(150, Fixture.speedFor(400), 140);
-        Test.assertEqual(Texts.detail(session), "Trote · faltam 250 m");
-        Test.assertEqual(Texts.header(session), "RODAGEM · 1,2 de 3 km");
-        Test.assertEqual(Texts.footer(session), "Faltam 3,7 km");
+        assertColumn(Texts.leftColumn(session), "faltam", "250 m");
+        Test.assertEqual(Texts.currentTarget(session), "Trote");
+        Test.assertEqual(Texts.total(session), "1,2 de 3 km");
         return true;
     }
 
@@ -154,17 +208,19 @@ module SessionTests {
         var runner = Fixture.startedRunner(SampleRun.longRun(Fixture.DAY));
         var session = runner.session;
         runner.runMeters(1500, Fixture.speedFor(370), 140);
-        Test.assertEqual(Texts.detail(session), "Faltam 500 m");
+        assertColumn(Texts.rightColumn(session), "faltam", "500 m");
+        Test.assert(Fixture.close(session.workoutProgress(), 1500.0 / 22000, 0.001));
         runner.runMeters(500, Fixture.speedFor(370), 140);
         finish(runner);
         runner.runMeters(4700, Fixture.speedFor(345), 145);
         Test.assertEqual(Texts.currentName(session), "Z2 18 km");
         Test.assertEqual(Texts.currentTarget(session), "5:38–5:52");
-        Test.assertEqual(Texts.detail(session), "Plano até km 7,0");
+        assertColumn(Texts.rightColumn(session), "plano", "300 m");
         runner.runMeters(300, Fixture.speedFor(345), 145);
         finish(runner);
         runner.runMeters(580, Fixture.speedFor(362), 150);
-        Test.assertEqual(Texts.detail(session), "Subida até km 8,0");
+        assertColumn(Texts.rightColumn(session), "subida", "420 m");
+        Test.assertEqual(Texts.currentTarget(session), "5:55–6:09");
         Test.assertEqual(Texts.compact(session), "Z2 18 km");
         return true;
     }
@@ -176,13 +232,15 @@ module SessionTests {
         runner.runMeters(2000, 3.0, 130);
         finish(runner);
         runner.runMeters(1800, Fixture.speedFor(258), 160);
-        Test.assertEqual(Texts.detail(session), "Faltam 1,2 km");
+        assertColumn(Texts.rightColumn(session), "faltam", "1,2 km");
+        assertLines(Texts.next(session), ["Trote 600 m", "Limiar 3 km"]);
         Test.assertEqual(Texts.currentTarget(session), "4:14–4:22");
         runner.runMeters(1200, Fixture.speedFor(258), 160);
         finish(runner);
         Test.assertEqual(Texts.currentName(session), "Trote 600 m");
         Test.assertEqual(Texts.currentTarget(session), "livre");
-        Test.assertEqual(Texts.detail(session), "Faltam 600 m");
+        assertColumn(Texts.rightColumn(session), "faltam", "600 m");
+        assertLines(Texts.next(session), ["Limiar 3 km · 4:14–4:22", "Trote 600 m"]);
         Test.assertEqual(Texts.donePace(session, 1), "4:18");
         Test.assert(Texts.donePace(session, 2) == null);
         return true;
@@ -197,12 +255,11 @@ module SessionTests {
         runner.runMeters(1000, Fixture.speedFor(400), 130);
         finish(runner);
         Test.assertEqual(session.screen(), Screen.DONE);
-        Test.assertEqual(Texts.header(session), "Treino concluído");
-        Test.assertEqual(Texts.footer(session), "3,0 km · 6:04");
+        Test.assertEqual(Texts.result(session), "3,0 km · 6:04");
         Test.assertEqual(Texts.compact(session), "Treino concluído");
         Test.assert(session.remaining() == null);
-        Test.assert(Texts.detail(session) == null);
-        Test.assert(Texts.currentPace(session) == null);
+        Test.assertEqual(Texts.next(session).size(), 0);
+        Test.assert(session.shownPace() == null);
         Test.assertEqual(session.mode(), Mode.STEADY);
         finish(runner);
         Test.assertEqual(session.screen(), Screen.DONE);
@@ -221,7 +278,8 @@ module SessionTests {
         Test.assertEqual(session.mode(), Mode.WORK);
         Test.assertEqual(Texts.currentName(session), "Tiro 3");
         Test.assertEqual(Texts.currentTarget(session), "3:53–4:04");
-        Test.assertEqual(Texts.detail(session), "Faltam 380 m");
+        assertColumn(Texts.rightColumn(session), "faltam", "380 m");
+        Test.assertEqual(Texts.next(session).size(), 0);
         Test.assert(Fixture.close(session.stepProgress(), 0.62, 0.001));
         Test.assert(Fixture.close(session.currentBand()[0], 1000.0 / 4.1, 0.01));
         return true;
@@ -235,7 +293,7 @@ module SessionTests {
         Test.assertEqual(session.screen(), Screen.FREE);
         Test.assertEqual(Texts.currentName(session), "Corrida livre");
         Test.assert(Texts.currentTarget(session) == null);
-        Test.assertEqual(Texts.detail(session), "0,3 km");
+        assertColumn(Texts.rightColumn(session), "feitos", "0,3 km");
         Test.assert(session.currentBand() == null);
         return true;
     }
@@ -307,13 +365,12 @@ module SessionTests {
         var runner = Fixture.startedRunner(series(255, 245, jog()));
         var session = runner.session;
         Test.assertEqual(session.repResults(0)[0], RepState.CURRENT);
-        Test.assertEqual(session.currentRep(), 1);
+        Test.assertEqual(session.repNumber(session.index), 1);
         runner.runMeters(1000, Fixture.speedFor(258), 165);
         finish(runner);
         var results = session.repResults(0);
         Test.assertEqual(results[0], RepState.OFF_PACE);
         Test.assertEqual(results[1], RepState.PENDING);
-        Test.assertEqual(session.currentRep(), 0);
         runner.runMeters(400, Fixture.speedFor(400), 140);
         finish(runner);
         runner.runMeters(620, Fixture.speedFor(250), 165);
@@ -321,7 +378,7 @@ module SessionTests {
         Test.assertEqual(results[0], RepState.OFF_PACE);
         Test.assertEqual(results[1], RepState.CURRENT);
         Test.assertEqual(results[2], RepState.PENDING);
-        Test.assertEqual(session.currentRep(), 2);
+        Test.assertEqual(session.repNumber(session.index), 2);
         Test.assert(Fixture.close(session.stepRemaining(), 380.0, 0.5));
         return true;
     }
@@ -409,26 +466,25 @@ module SessionTests {
         var results = session.repResults(0);
         Test.assertEqual(results.size(), 3);
         Test.assertEqual(results[0], RepState.CURRENT);
-        Test.assertEqual(session.currentRep(), 1);
+        Test.assertEqual(session.repNumber(session.index), 1);
         Test.assertEqual(session.mode(), Mode.WORK);
         runner.run(5, 6.0, 160);
         runner.run(55, 4.0, 160);
         Test.assert(Fixture.close(session.displayPace(), 240.0, 0.5));
-        Test.assertEqual(Texts.detail(session), "Tiro 1 · faltam 1,8 km");
+        assertColumn(Texts.rightColumn(session), "faltam", "1,8 km");
         Test.assertEqual(Texts.compact(session), "3 × 2 km 1/3");
         runner.runMeters(1750, Fixture.speedFor(258), 165);
         finish(runner);
-        Test.assertEqual(session.currentRep(), 0);
         Test.assertEqual(session.mode(), Mode.REST);
         runner.run(120, 1.0, 140);
         finish(runner);
-        Test.assertEqual(session.currentRep(), 2);
+        Test.assertEqual(session.repNumber(session.index), 2);
         Test.assertEqual(Texts.compact(session), "3 × 2 km 2/3");
         runner.runMeters(2000, Fixture.speedFor(250), 168);
         finish(runner);
         runner.run(120, 1.0, 140);
         finish(runner);
-        Test.assertEqual(session.currentRep(), 3);
+        Test.assertEqual(session.repNumber(session.index), 3);
         runner.runMeters(2000, Fixture.speedFor(250), 168);
         finish(runner);
         results = session.repResults(0);

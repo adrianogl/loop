@@ -11,7 +11,16 @@ Campo de dados para a corrida nativa do Forerunner 965. Roda dentro de qualquer 
 
 ## Tela
 
-A tela é a lista dos blocos do treino, com no máximo 4 visíveis: no primeiro bloco, o atual e os 3 seguintes; depois, o anterior, o atual e os 2 seguintes; no fim, a lista encosta no último bloco.
+A tela mostra só o bloco atual e o que vem depois, em letra grande:
+
+- O anel na borda enche com a distância do treino inteiro, e a linha do topo diz quanto já foi ("5,8 de 9,6 km").
+- No centro, o nome do bloco, o alvo e dois números: o ritmo de agora, verde na faixa e amarelo fora dela, e quanto falta. Em trecho de subida, descida ou plano do percurso, o alvo e a distância são os do trecho.
+- No descanso da série, os números viram quanto falta de descanso, em azul, e o tiro que vem depois.
+- A barra é o progresso do bloco. Na série, cada tiro é um segmento.
+- Embaixo, até duas linhas com o que vem a seguir. Durante o tiro, a primeira é a pausa ou o trote.
+- No fim do treino, a lista dos blocos com o ritmo de cada um, 3 por página, e o total.
+
+Num campo pequeno (tela dividida), aparece só o nome do bloco e, na série, a contagem dos tiros.
 
 ## Build e testes
 

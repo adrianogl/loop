@@ -2,23 +2,17 @@ import Toybox.Graphics;
 import Toybox.Lang;
 
 module Fonts {
-    const LABEL = 22;
     const SMALL = 26;
-    const BODY = 30;
-    const STEP = 30;
-    const WORD = 34;
-    const LINE = 36;
-    const VALUE = 40;
-    const HEART = 44;
-    const ROW_CURRENT = 36;
+    const CAPTION = 26;
+    const TOTAL = 30;
+    const NEXT = 34;
+    const BLOCK = 40;
+    const LEFT_OVER = 72;
+    const FOCUS = 78;
+    const FIT_STEP = 6;
     const TITLE = 42;
-    const CLOCK = 40;
+    const BODY = 30;
     const ADJUST = 66;
-    const WEIGHT = 70;
-    const HALF = 84;
-    const REST_BIG = 104;
-    const BIG = 124;
-    const PACE = 132;
     const BOLD_FACES = ["RobotoCondensedBold", "RobotoRegular"];
     const REGULAR_FACES = ["RobotoCondensedRegular", "RobotoRegular"];
 
@@ -50,12 +44,6 @@ module Fonts {
     }
 
     function fallback(size) {
-        if (size >= BIG) {
-            return Graphics.FONT_NUMBER_THAI_HOT;
-        }
-        if (size >= REST_BIG) {
-            return Graphics.FONT_NUMBER_HOT;
-        }
         if (size >= ADJUST) {
             return Graphics.FONT_NUMBER_MILD;
         }

@@ -1,20 +1,16 @@
 import Toybox.Lang;
 
 module Texts {
-    function header(session) {
-        if (session.screen() == Screen.DONE) {
-            return Words.DONE;
-        }
-        var plan = session.plan;
-        return plan.label + Words.SEP + Format.tenths(session.doneMeters()) + Words.OF + Format.km(plan.total) + Words.KM;
+    function total(session) {
+        return Format.tenths(session.doneMeters()) + Words.OF + Format.km(session.plan.total) + Words.KM;
     }
 
-    function footer(session) {
-        if (session.screen() == Screen.DONE) {
-            return Format.tenths(session.doneMeters()) + Words.KM + Words.SEP + Format.pace(session.averagePace());
-        }
-        var left = session.remainingMeters();
-        return left == null ? null : Words.LEFT + Format.tenths(left) + Words.KM;
+    function result(session) {
+        return Format.tenths(session.doneMeters()) + Words.KM + Words.SEP + Format.pace(session.averagePace());
+    }
+
+    function gps(session) {
+        return session.gpsReady ? Words.GPS_READY : Words.WAIT_GPS;
     }
 
     function target(slow, fast) {
@@ -37,7 +33,7 @@ module Texts {
         if (left[0]) {
             return Format.distance(left[1]);
         }
-        return left[1] < TimeText.SECONDS_UNTIL ? Format.seconds(left[1]) : Format.clock(Format.round(left[1]));
+        return Format.clock(Format.round(left[1]));
     }
 
     function terrainName(terrain) {
@@ -69,63 +65,95 @@ module Texts {
         if (screen == Screen.NO_PLAN) {
             return nativeTarget(session);
         }
+        if (session.restsInSeries()) {
+            return session.plan.steps[session.index][StepPos.METERS] > 0 ? Words.JOG : Words.REST;
+        }
+        if (screen == Screen.PLAN && session.plan.steps[session.index][StepPos.TERRAIN] > 0) {
+            var band = session.plan.runBand(session.index);
+            if (band != null) {
+                return target(band[0], band[1]);
+            }
+        }
         return blockTarget(session.plan.block(session.currentBlock()));
     }
 
-    function detail(session) {
-        var screen = session.screen();
-        if (screen == Screen.WAITING) {
-            return session.gpsReady ? Words.GPS_READY : Words.WAIT_GPS;
+    function leftColumn(session) {
+        if (session.restsInSeries()) {
+            var left = session.remaining();
+            return [Words.LEFT, left == null ? Words.NO_PACE : amount(left)];
         }
-        if (screen == Screen.FREE) {
-            return Format.tenths(session.doneMeters()) + Words.KM;
+        return [Words.NOW, Format.pace(session.shownPace())];
+    }
+
+    function rightColumn(session) {
+        if (session.restsInSeries()) {
+            return [Words.AFTER, afterRest(session)];
         }
-        if (screen == Screen.NO_PLAN) {
+        if (session.screen() != Screen.PLAN) {
             var nativeLeft = session.remaining();
-            return nativeLeft == null ? Format.tenths(session.stepMeters()) + Words.KM : Words.LEFT + amount(nativeLeft);
-        }
-        if (screen != Screen.PLAN) {
-            return null;
+            return nativeLeft == null ? [Words.COVERED, Format.tenths(session.stepMeters()) + Words.KM] : [Words.LEFT, amount(nativeLeft)];
         }
         var plan = session.plan;
-        var step = plan.steps[session.index];
-        if (plan.block(plan.blockOf(session.index))[BlockPos.KIND] == BlockKind.SERIES) {
-            return seriesDetail(session, step);
+        var inSeries = plan.block(plan.blockOf(session.index))[BlockPos.KIND] == BlockKind.SERIES;
+        var terrain = terrainName(plan.steps[session.index][StepPos.TERRAIN]);
+        var stepLeft = session.stepRemaining();
+        if (!inSeries && terrain != null && stepLeft != null) {
+            return [terrain, Format.distance(stepLeft)];
         }
-        var terrain = terrainName(step[StepPos.TERRAIN]);
-        var left = session.stepRemaining();
-        if (terrain != null && left != null) {
-            return terrain + Words.UNTIL + Format.tenths(session.doneMeters() + left);
-        }
-        var blockLeft = session.blockRemaining();
-        return blockLeft == null ? null : Words.LEFT + amount(blockLeft);
+        var left = inSeries ? session.remaining() : session.blockRemaining();
+        return [Words.LEFT, left == null ? Words.NO_PACE : amount(left)];
     }
 
-    function seriesDetail(session, step) {
-        var kind = step[StepPos.KIND];
-        var name = null;
-        if (session.plan.isRep(session.index)) {
-            name = (kind == StepKind.STRIDE ? Words.STRIDE : Words.WORK) + Words.SPACE + session.currentRep().format("%d");
-        } else if (kind == StepKind.REST) {
-            name = step[StepPos.METERS] > 0 ? Words.JOG : Words.PAUSE;
-        }
-        var left = session.remaining();
-        if (left == null) {
-            return name;
-        }
-        if (name == null) {
-            return Words.LEFT + amount(left);
-        }
-        return name + Words.SEP + Words.LEFT_INLINE + amount(left);
+    function repName(session, stepIndex) {
+        var name = session.plan.kind(stepIndex) == StepKind.STRIDE ? Words.STRIDE : Words.WORK;
+        return name + Words.SPACE + session.repNumber(stepIndex).format("%d");
     }
 
-    function currentPace(session) {
-        var screen = session.screen();
-        if (screen == Screen.WAITING || screen == Screen.DONE) {
-            return null;
+    function afterRest(session) {
+        var plan = session.plan;
+        var next = session.index + 1;
+        if (next >= plan.size()) {
+            return Words.END;
         }
-        var pace = session.displayPace();
-        return pace == null ? null : Format.pace(pace);
+        return plan.isRep(next) ? repName(session, next) : plan.block(plan.blockOf(next))[BlockPos.NAME];
+    }
+
+    function next(session) {
+        var lines = [];
+        var plan = session.plan;
+        var current = session.currentBlock();
+        if (plan == null || current < 0 || !(session.screen() == Screen.PLAN || session.screen() == Screen.WAITING)) {
+            return lines;
+        }
+        var step = session.index + 1;
+        if (session.screen() == Screen.PLAN && plan.isRep(session.index) && step < plan.size() && plan.blockOf(step) == current) {
+            lines.add(plan.kind(step) == StepKind.REST ? restLine(plan.steps[step]) : repName(session, step));
+        }
+        var first = current + 1;
+        if (session.restsInSeries() && step < plan.size() && plan.blockOf(step) != current && !plan.isRep(step)) {
+            first += 1;
+        }
+        for (var i = first; i < plan.blockCount() && lines.size() < NextLines.MAX; i++) {
+            lines.add(lines.size() == 0 ? blockLine(plan.block(i)) : plan.block(i)[BlockPos.NAME]);
+        }
+        return lines;
+    }
+
+    function restLine(step) {
+        if (step[StepPos.METERS] > 0) {
+            return Words.NEXT_JOG + Format.distance(step[StepPos.METERS]);
+        }
+        if (step[StepPos.SECONDS] <= 0) {
+            return Words.REST;
+        }
+        return Words.NEXT_PAUSE + Format.clock(step[StepPos.SECONDS]);
+    }
+
+    function blockLine(block) {
+        if (block[BlockPos.SLOW] <= 0 || block[BlockPos.FAST] <= 0) {
+            return block[BlockPos.NAME];
+        }
+        return block[BlockPos.NAME] + Words.SEP + blockTarget(block);
     }
 
     function donePace(session, blockIndex) {

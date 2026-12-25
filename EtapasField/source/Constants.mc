@@ -11,7 +11,6 @@ module Palette {
     const LILAC = 0xB586F4;
     const LILAC_DIM = 0x574470;
     const LIME = 0xC8F05A;
-    const LIME_BG = 0x1A2210;
     const REST = 0x5C9DF0;
     const YELLOW = 0xFFC24C;
 }
@@ -99,9 +98,12 @@ module RepState {
     const PENDING = 3;
 }
 
-module BlockWindow {
-    const SIZE = 4;
-    const BEFORE = 1;
+module DonePage {
+    const SIZE = 3;
+}
+
+module NextLines {
+    const MAX = 2;
 }
 
 module Intensity {
@@ -182,10 +184,6 @@ module SettingKeys {
     const TOKEN = "watchToken";
 }
 
-module TimeText {
-    const SECONDS_UNTIL = 120;
-}
-
 module Obscure {
     const ALL = WatchUi.DataField.OBSCURE_TOP | WatchUi.DataField.OBSCURE_BOTTOM | WatchUi.DataField.OBSCURE_LEFT | WatchUi.DataField.OBSCURE_RIGHT;
 }
@@ -193,21 +191,34 @@ module Obscure {
 module Layout {
     const BASE = 454.0;
     const FULL_FRACTION = 0.7;
-    const TOP = 56;
     const SIDE = 46;
-    const ROW_INSET = 22;
-    const GAP = 10;
-    const HEADER_H = 27;
-    const ROW_H = 31;
-    const DETAIL_H = 27;
-    const CARD_PAD_X = 16;
-    const CARD_PAD_Y = 10;
-    const CARD_GAP = 8;
-    const CARD_RADIUS = 16;
-    const BAR_H = 10;
+    const RING_W = 9;
+    const RING_INSET = 4;
+    const TOTAL_Y = 50;
+    const NAME_Y = 95;
+    const NAME_W = 320;
+    const TARGET_Y = 137;
+    const CAPTION_Y = 177;
+    const VALUE_Y = 227;
+    const LEFT_X = 134;
+    const RIGHT_X = 320;
+    const COLUMN_W = 180;
+    const COLUMN_MAX_W = 212;
+    const BAR_X = 52;
+    const BAR_Y = 276;
+    const BAR_H = 14;
+    const NEXT_Y = 322;
+    const NEXT_STEP = 42;
+    const NEXT_W = 350;
+    const LAST_W = 290;
     const SEG_GAP = 6;
     const SEG_GAP_TIGHT = 3;
-    const SEG_TIGHT_FROM = 10;
+    const SEG_TIGHT_FROM = 9;
+    const DONE_TITLE_Y = 92;
+    const DONE_ROW_X = 56;
+    const DONE_ROW_Y = 164;
+    const DONE_ROW_STEP = 54;
+    const DONE_FOOTER_Y = 350;
     const NAME_GAP = 12;
     const CHECK_W = 18;
     const CHECK_GAP = 8;
@@ -222,7 +233,6 @@ module Words {
     const SEP = " · ";
     const KM = " km";
     const M = " m";
-    const S = " s";
     const DASH = "–";
     const COMMA = ",";
     const SPACE = " ";
@@ -230,23 +240,26 @@ module Words {
     const ELLIPSIS = "…";
     const NO_PACE = "-:--";
     const OF = " de ";
-    const UNTIL = " até km ";
-    const LEFT = "Faltam ";
-    const LEFT_INLINE = "faltam ";
+    const NOW = "agora";
+    const LEFT = "faltam";
+    const AFTER = "depois";
+    const COVERED = "feitos";
+    const END = "Fim";
     const NO_BAND = "livre";
     const DONE = "Treino concluído";
     const WORK = "Tiro";
     const STRIDE = "Stride";
     const JOG = "Trote";
-    const PAUSE = "Pausa";
+    const NEXT_JOG = "trote ";
+    const NEXT_PAUSE = "pausa ";
     const WARMUP = "Aquecimento";
     const COOLDOWN = "Desaquecimento";
     const REST = "Descanso";
     const RUN = "Corrida";
     const FREE_RUN = "Corrida livre";
-    const UP = "Subida";
-    const FLAT = "Plano";
-    const DOWN = "Descida";
+    const UP = "subida";
+    const FLAT = "plano";
+    const DOWN = "descida";
     const WAIT_GPS = "Aguardando GPS";
     const GPS_READY = "GPS pronto";
 }
