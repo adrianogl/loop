@@ -1,4 +1,5 @@
 import Toybox.Lang;
+import Toybox.Math;
 
 module Format {
     function dateLine(info) {
@@ -20,6 +21,14 @@ module Format {
             return text;
         }
         return text.substring(0, dot) + "," + text.substring(dot + 1, text.length());
+    }
+
+    function kilometers(value) {
+        var tenths = Math.round(value * 10).toNumber();
+        if (tenths % 10 == 0) {
+            return (tenths / 10).toString();
+        }
+        return decimalComma(tenths / 10.0, "%.1f");
     }
 
     function temperature(celsius) {
