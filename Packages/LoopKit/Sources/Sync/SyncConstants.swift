@@ -9,7 +9,7 @@ public enum SyncConstants {
     static let secondsPerDay: TimeInterval = 86_400
     public static let fitThresholdSport = "fit"
     static let thresholdZonesVersionSport = "zones-version"
-    static let thresholdZonesVersion = 3
+    static let thresholdZonesVersion = 4
     public static let thresholdEstimateSport = "estimate"
     public static let maxHeartRateSport = "max"
     static let thresholdEstimateRuns = 4

@@ -101,6 +101,20 @@ import Testing
         #expect(StravaSummaryBuilder.text(input) == "Rodagem | 8,0 km @ 5:30/km\nFC 8 bpm mais baixa que em 10/11, no mesmo pace.\nvia https://loop.aglv.dev")
     }
 
+    @Test func lowerHeartRateSkipsWorkoutsWithAnotherBlockFormat() {
+        func text(isComparable: Bool) -> String? {
+            StravaSummaryBuilder.text(StravaSummaryInput(
+                kind: .intervals, steps: Self.steps([(12, "400 m")]), workPace: 230, kilometers: 10, paceSeconds: 230, heartRate: 155,
+                similar: [
+                    StravaSimilar(dateText: "10/11", workPace: 230, kilometers: 10, paceSeconds: 230, heartRate: 170, isHeartRateComparable: isComparable),
+                ]
+            ))
+        }
+
+        #expect(text(isComparable: true)?.contains("FC 15 bpm mais baixa que em 10/11, no mesmo pace.") == true)
+        #expect(text(isComparable: false)?.contains("FC") == false)
+    }
+
     @Test func missingScoreDropsTheNote() {
         let input = StravaSummaryInput(kind: .easy, kilometers: 5, paceSeconds: 300)
 

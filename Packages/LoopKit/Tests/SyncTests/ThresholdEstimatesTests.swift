@@ -84,6 +84,39 @@ private func thresholdRun(id: Int64, day: Day, heartRate: Int, peak: Int) throws
         #expect(stored.map(\.heartRate) == [168])
     }
 
+    @Test func newRulesVersionReplacesTheStoredEstimates() throws {
+        let context = ModelContext(try TrainingSchema.container(inMemory: true))
+        let day = today.adding(days: -2)
+        let run = try thresholdRun(id: 1, day: day, heartRate: 168, peak: 188)
+        run.thresholdUsed = 150
+        context.insert(run)
+        context.insert(estimate(today.adding(days: -300).iso, 150))
+        context.insert(ThresholdHistoryRecord(sport: SyncConstants.maxHeartRateSport, day: day.iso, heartRate: 170))
+        context.insert(ThresholdHistoryRecord(sport: SyncConstants.thresholdZonesVersionSport, day: "", heartRate: SyncConstants.thresholdZonesVersion - 1))
+        try context.save()
+
+        _ = try refreshThresholdZoneSeconds(in: context)
+
+        #expect(try thresholdHeartRate(on: today, in: context) == 168)
+        #expect(try estimatedMaxHeartRate(on: today, in: context) == 188)
+        #expect(run.thresholdUsed == 168)
+    }
+
+    @Test func limitedRefreshStillCompletesTheThresholdAndTheMax() throws {
+        let context = ModelContext(try TrainingSchema.container(inMemory: true))
+        for (id, values) in [(168, 180), (160, 182), (170, 184), (172, 200)].enumerated() {
+            context.insert(try thresholdRun(id: Int64(id + 1), day: today.adding(days: -7 * (id + 1)), heartRate: values.0, peak: values.1))
+        }
+        try context.save()
+
+        #expect(try refreshThresholdZoneSeconds(in: context, limit: 1) == 1)
+
+        #expect(try thresholdHeartRate(on: today, in: context) == 169)
+        #expect(try estimatedMaxHeartRate(on: today, in: context) == 200)
+        let pending = try context.fetch(FetchDescriptor<ActivityRecord>()).filter { $0.thresholdUsed == nil }
+        #expect(pending.count == 3)
+    }
+
     @Test func hotRunKeepsItsEstimate() throws {
         let context = ModelContext(try TrainingSchema.container(inMemory: true))
         let run = try thresholdRun(id: 1, day: today.adding(days: -1), heartRate: 168, peak: 188)

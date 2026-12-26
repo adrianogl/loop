@@ -126,7 +126,7 @@ public func detailedAnalysis(
     let sameKind = runs
         .filter { $0.start < record.start && PreparedRun.day(of: $0) >= windowStart && classifyRun($0, longGoalKm: longGoalKm, raceGoalKms: raceGoalKms) == kind }
         .sorted { $0.start > $1.start }
-    let similarRecords = sameKind.prefix(C.maxSimilar)
+    let similarRecords = sameKind.filter { isHeartRateComparable($0, record) }.prefix(C.maxSimilar)
     let usesBlocks = current.work != nil
     let candidates = similarRecords.reversed().map { PreparedRun($0) }
     let outliers = paceOutliers(candidates.map { $0.point(usesBlocks: usesBlocks).pace })

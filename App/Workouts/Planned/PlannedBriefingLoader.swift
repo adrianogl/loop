@@ -47,10 +47,10 @@ enum PlannedBriefingLoader {
         if matches.isEmpty, PlannedBriefingBuilder.kind(plan) == .long, let meters = plan.estimatedMeters {
             matches = runs.filter { ($0.distance ?? 0) >= max(meters * C.longShare, C.longMinimumMeters) }
         }
-        return matches.prefix(C.similarLimit).compactMap(similarRun)
+        return matches.prefix(C.similarLimit).compactMap { similarRun($0, plan: plan) }
     }
 
-    private static func similarRun(_ record: ActivityRecord) -> SimilarRun? {
+    private static func similarRun(_ record: ActivityRecord, plan: PlannedWorkout) -> SimilarRun? {
         guard let meters = record.distance, meters > 0, let day = record.localDay.flatMap(Day.init(iso:)) else { return nil }
         let seconds = record.movingDuration ?? record.duration ?? 0
         let samples = WorkoutAnalysisContext.samples(record)
@@ -63,7 +63,8 @@ enum PlannedBriefingLoader {
             maxHeartRate: record.maxHR,
             aerobicEffect: record.aerobicTrainingEffect,
             load: record.activityTrainingLoad,
-            fadeSecondsPerKm: fade(samples, work: work)
+            fadeSecondsPerKm: fade(samples, work: work),
+            isHeartRateComparable: PlannedBlocks.isHeartRateComparable(plan, record)
         )
     }
 

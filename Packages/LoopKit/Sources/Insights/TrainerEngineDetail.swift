@@ -1,6 +1,7 @@
 import Foundation
 import Metrics
 import LoopCore
+import WorkoutAnalysis
 
 private typealias C = TrainerEngineConstants
 private typealias T = TrainerEngineText
@@ -177,8 +178,7 @@ extension TrainerEngine {
             let minimum = block.meters < C.vo2ShortRepMeters ? C.vo2ShortRestMinimumSeconds : C.vo2MinimumRestSeconds
             return max(rounded, minimum) + extra
         default:
-            let seconds = block.meters / C.metersPerKilometer * C.thresholdRestSecondsPerKm
-            return min(max(seconds, C.thresholdMinimumRestSeconds) + extra, C.thresholdMaximumRestSeconds)
+            return thresholdRestSeconds(blockMeters: block.meters, extraSeconds: extra)
         }
     }
 

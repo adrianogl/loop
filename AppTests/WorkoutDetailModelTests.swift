@@ -148,6 +148,26 @@ import WorkoutAnalysis
         #expect(model.comparisonRows.map(\.heartRateText) == ["168", "168"])
         #expect(model.comparisonRows.map(\.inTargetText) == ["1/1", "3/3"])
         #expect(model.comparisonNotice == "A estrutura mudou; pace e FC são a média dos blocos ativos de cada treino.")
+        #expect(model.comparisonRows.map(\.isHeartRateComparable) == [true, false])
+    }
+
+    @Test func evolutionAndChatDropHeartRateWhenTheOldestRunHasAnotherBlockFormat() throws {
+        let container = try TrainingSchema.container(inMemory: true)
+        let context = container.mainContext
+        let single = F.run(id: 1, meters: 4_000, workoutName: "Limiar", structure: F.singleBlockStructure())
+        let intervals = F.run(id: 2, daysAgo: 7, meters: 5_900, workoutName: "Limiar", structure: F.intervalStructure(tiroSeconds: 250))
+        context.insert(single)
+        context.insert(intervals)
+        try context.save()
+
+        let evolution = try #require(WorkoutAnalysisContext.build(record: single, records: [single, intervals], in: context).evolution)
+        #expect(abs(evolution.paceDelta + 5) < 0.01)
+        #expect(evolution.heartRateDelta == nil)
+
+        let lines = try #require(WorkoutDetailModel(activityId: 1, context: context).chatContext).similarLines
+        #expect(lines.first?.contains("FC 168 bpm") == true)
+        #expect(lines.last?.contains("bpm") == false)
+        #expect(lines.last?.contains(WorkoutChatContextConstants.heartRateNotComparable) == true)
     }
 
     @Test func evolutionFollowsActiveSpeedDelta() throws {
