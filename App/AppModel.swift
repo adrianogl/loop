@@ -41,7 +41,10 @@ import WorkoutAnalysis
     let strava: StravaModel
     let trainer: TrainerModel
     let gamification: GamificationModel
+    let gemini: GeminiModel
+    let appleTexts: AppleTextModel
     let narratives: DetailedNarrativeModel
+    let pages: PageTextModel
     let garminZones: GarminZonesModel
     let week: WeekStartModel
     let exerciseFeedback: ExerciseFeedbackStore
@@ -82,6 +85,10 @@ import WorkoutAnalysis
     @ObservationIgnored private var latestWatchReadiness: WatchReadiness?
     private(set) var sidebarReadiness: WatchReadiness?
 
+    @ObservationIgnored var weeklyEmailTask: Task<Void, Never>?
+    @ObservationIgnored var weekTextWaits = WeeklyTextWaits()
+    @ObservationIgnored var backgroundDeadline: Date?
+
     init(
         container: ModelContainer,
         scope: AccountScope = .current,
@@ -93,6 +100,7 @@ import WorkoutAnalysis
         watchTokenStore: any APIKeyStore = AccountScope.current.keyStore(AppConstants.watchTokenKeychainAccount),
         garminSessionStore: any APIKeyStore = AccountScope.current.keyStore(AppConstants.garminSessionKeychainAccount),
         mfitTokenStore: any APIKeyStore = AccountScope.current.keyStore(AppConstants.mfitTokenKeychainAccount),
+        geminiKeyStore: any APIKeyStore = AccountScope.current.keyStore(GeminiConstants.keychainAccount),
         remoteDefaults: UserDefaults = AccountScope.current.defaults,
         trainerStore: TrainerStore = TrainerStore(),
         snapshots: ScreenSnapshotStore = ScreenSnapshotStore(),
@@ -102,6 +110,7 @@ import WorkoutAnalysis
         notifier: MorningNotifier = MorningNotifier(),
         readinessComplete: Bool = false,
         readinessDay: Day? = nil,
+        appleWriter: AppleTextWriter = .live,
         today: @escaping @Sendable () -> Day = { Day.today() }
     ) {
         self.readinessComplete = readinessComplete
@@ -112,7 +121,12 @@ import WorkoutAnalysis
         self.scope = scope
         self.notices = NoticeInboxModel(store: NoticeInboxStore(defaults: scope.defaults))
         self.gamification = GamificationModel(defaults: scope.defaults)
-        self.narratives = DetailedNarrativeModel(container: container, defaults: remoteDefaults)
+        let gemini = GeminiModel(keyStore: geminiKeyStore, transport: transport, defaults: remoteDefaults)
+        let appleTexts = AppleTextModel(defaults: remoteDefaults, writer: appleWriter)
+        self.gemini = gemini
+        self.appleTexts = appleTexts
+        self.narratives = DetailedNarrativeModel(container: container, defaults: remoteDefaults, gemini: gemini, apple: appleTexts)
+        self.pages = PageTextModel(defaults: remoteDefaults, gemini: gemini, apple: appleTexts)
         self.missingNight = MissingNightNotifier(defaults: scope.defaults)
         self.hasLocalData = Self.storeHasData(container: container)
         self.historyComplete = Self.storeHistoryComplete(container: container)
@@ -204,6 +218,8 @@ import WorkoutAnalysis
                 self.reloadMFITPauses()
                 self.trainer.reloadPublishedWeek()
                 self.hasKey = self.currentKey() != nil
+                self.gemini.refresh()
+                self.pages.refresh()
             }
         }
         trainer.onChange = { [weak self] in self?.remoteSync.scheduleSync() }
@@ -237,10 +253,10 @@ import WorkoutAnalysis
             guard let self, let token = self.account.token else { return nil }
             return AuthClient(baseURL: remoteBaseURL, token: token, transport: transport)
         }
-        narratives.client = { [weak self] in
-            guard let self, let token = self.account.token else { return nil }
-            return DetailedNarrativeClient(baseURL: remoteBaseURL, token: token, transport: transport)
-        }
+        gemini.pull = { [weak self] in await self?.remoteSync.syncNow() }
+        gemini.push = { [weak self] in self?.remoteSync.scheduleSync() }
+        pages.pull = { [weak self] in await self?.remoteSync.syncNow() }
+        pages.push = { [weak self] in self?.remoteSync.scheduleSync() }
         narratives.watch = { [weak self] in self?.watchKind }
         narratives.pull = { [weak self] in await self?.remoteSync.syncNow() }
         narratives.push = { [weak self] in self?.remoteSync.scheduleSync() }
@@ -248,6 +264,10 @@ import WorkoutAnalysis
             guard let trainer = self?.trainer else { return nil }
             let row = WorkoutPrescriptionBuilder.plannedRow(trainer.row(for: day), row: trainer.row(for:))
             return WorkoutPrescriptionBuilder.workout(row: row, activityId: activityId, isRun: true)?.totalMeters
+        }
+        narratives.nextWorkout = { [weak self] day in
+            guard let workout = Day(iso: day).flatMap({ self?.trainer.visibleRow(for: $0.adding(days: 1).iso)?.workout }), workout.kind != .off, workout.kind != .race else { return nil }
+            return "\(TrainerText.kindName(workout.kind)), \(TrainerText.distance(workout.totalMeters))"
         }
         narratives.settleScores = { [weak self] in await self?.scoreRefresher.finish() }
         strava.imported = { [weak self] ids in await self?.didImportExternalRuns(ids) }
@@ -304,6 +324,7 @@ import WorkoutAnalysis
                 watchTokenStore: scope.keyStore(AppConstants.watchTokenKeychainAccount),
                 garminSessionStore: scope.keyStore(AppConstants.garminSessionKeychainAccount),
                 mfitTokenStore: scope.keyStore(AppConstants.mfitTokenKeychainAccount),
+                geminiKeyStore: scope.keyStore(GeminiConstants.keychainAccount),
                 remoteDefaults: scope.defaults,
                 trainerStore: TrainerStore(url: scope.trainerURL, defaults: scope.defaults),
                 snapshots: ScreenSnapshotStore(directory: scope.snapshotsFolder),
@@ -645,11 +666,12 @@ import WorkoutAnalysis
         let badge = WatchFaceBuilder.badge(earned: gamification.badges(), streak: PlanStreak.summary(gamification.weeks()).current, today: day)
         let plannedCache = (scope.defaults.dictionary(forKey: AppConstants.plannedWeeksDefaultsKey) as? [String: Double]) ?? [:]
         let plan = trainer.sentPlanKilometers
+        let gel = planned.first { $0.day == day.iso }.flatMap { trainer.gelPlan($0, grams: GelPreference.grams(scope.defaults)) }
         readiness.face = await Task.detached(priority: .utility) {
             WatchFaceBuilder.face(
                 context: ModelContext(container), summary: summary, today: day, planned: planned, weeklyGoalKm: weeklyGoal,
                 events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run, sendsDoneKm: sendsDoneKm, layout: layout, badge: badge,
-                plannedCache: plannedCache, plan: plan
+                plannedCache: plannedCache, plan: plan, gel: gel
             )
         }.value
         guard readiness.score != nil || readiness.face != nil else { return }
@@ -705,7 +727,12 @@ import WorkoutAnalysis
             deferredFITTask.cancel()
             await deferredFITTask.value
         }
+        if let weeklyEmailTask {
+            weeklyEmailTask.cancel()
+            await weeklyEmailTask.value
+        }
         await narratives.stop()
+        await pages.stop()
         await scoreRefresher.finish()
     }
 

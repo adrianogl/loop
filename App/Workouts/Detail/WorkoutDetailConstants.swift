@@ -3,10 +3,6 @@ import Foundation
 import WorkoutAnalysis
 
 enum WorkoutDetailConstants {
-    static let tagSymbolWidth: Double = 14
-    static let tagFixSymbol = "!"
-    static let tagGoodSymbol = "↗\u{FE0E}"
-    static let tagExpectedSymbol = "="
     static let missingValue = "—"
     static let notFoundTitle = "Treino não encontrado"
     static let notFoundText = "Ele pode ter sido apagado ou ainda não chegou neste aparelho."
@@ -14,40 +10,18 @@ enum WorkoutDetailConstants {
     static let similarDistanceTolerance = 0.2
     static let similarRunWindowDays = 90.0
     static let secondsPerDay = 86_400.0
-    static let barDomainPadding = 0.08
     static let maxComparisons = 4
     static let repeatLabelPrefix = "Tiro"
     static let blockLabelPrefix = "Bloco"
-    static let labelColumnWidth: CGFloat = 122
-    static let stridePaceSpacing: CGFloat = 5
-    static let minimumSpanRatio = 0.05
-    static let minimumBandRatio = 0.01
-    static let bandShare = 0.4
-    static let bandOpacity = 0.45
-    static let bandRadius: CGFloat = 3
-    static let markHeight: CGFloat = 18
-    static let markWidth: CGFloat = 4
-    static let flatMarkWidth: CGFloat = 10
-    static let flatLineWidth: CGFloat = 1.5
     static let labelScale = 0.8
-    static let blockValueSize: CGFloat = 20
     static let kilometerValueSize: CGFloat = 15
-    static let stridePaceSize: CGFloat = 13
     static let lapIndexWidth: CGFloat = 22
     static let lapHeartRateWidth: CGFloat = 64
-    static let legendSwatch: CGFloat = 14
     static let notExecutedOpacity = 0.4
-    static let blockHeartRateFormat = "FC %d"
-    static let fasterHint = "mais rápido →"
     static let kilometerIndent: CGFloat = 14
     static let climbFormat = "↑%d m"
     static let descentFormat = "↓%d m"
     static let flatPaceLabel = "no plano"
-    static let flatMinimumGap = 2.0
-    static let legendTarget = "alvo"
-    static let legendActual = "você"
-    static let legendFlat = "sem o desnível"
-    static let valueColumnWidth: CGFloat = 66
     static let barHeight: CGFloat = 10
     static let comparisonValueWidth: CGFloat = 58
     static let maxChartPoints = 600
@@ -90,7 +64,8 @@ enum WorkoutDetailConstants {
     static let effectHighZones = "em Z4–Z5"
     static let effectAerobicShort = "aeróbico"
     static let effectAnaerobicShort = "anaeróbico"
-    static let sectionPlan = "Planejado × feito"
+    static let sharedRuleSpacing: CGFloat = -1
+    static let detailedButtonOpacity = 0.24
     static let effectEmpty = "O Garmin não mandou o Training Effect deste treino."
     static let highZoneIndices = [3, 4]
     static let analysisTitle = "Análise"
@@ -113,7 +88,7 @@ enum WorkoutDetailConstants {
     static let groupHistory = "Histórico"
     static let groupChips: [WorkoutDetailSection: String] = [
         .blocks: sectionBlocks,
-        .effortGroup: SessionEffortConstants.title,
+        .effortGroup: "Efeito",
         .routeGroup: "Percurso",
         .historyGroup: "Histórico",
     ]
@@ -128,11 +103,7 @@ enum WorkoutDetailConstants {
     static let similarChartHeight: CGFloat = 130
     static let similarChartAccessibility = "Pace médio dos treinos parecidos, do mais antigo ao atual, com a FC média embaixo"
     static let dotColumnWidth: CGFloat = 16
-    static let visibleAnalysisEntries = 4
     static let feedbackMaxWidth: CGFloat = 640
-    static let tagFix = "Corrigir"
-    static let tagGood = "Bom"
-    static let tagExpected = "No esperado"
     static let nextTag = "Para o próximo"
     static let showMoreFormat = "Mostrar mais %d"
     static let showLess = "Mostrar menos"
@@ -143,18 +114,6 @@ enum WorkoutDetailConstants {
     static let tailwindLabel = "a favor"
     static let calmPaceLabel = "sem vento"
     static let expectedKinds: Set<FindingKind> = [.blockInTarget, .steadyPace, .climbSlower, .descentFaster, .windAgainst]
-    static let aboveExpectedTitle = "Acima do esperado"
-    static let aboveExpectedSymbol = "arrow.up.right"
-    static let aboveExpectedToday = "hoje"
-    static let aboveExpectedBeforeFormat = "últimos %d"
-    static let aboveExpectedValueFormat = "%d bpm"
-    static let aboveExpectedLabelWidth: Double = 70
-    static let aboveExpectedValueWidth: Double = 62
-    static let aboveExpectedBarHeight: Double = 8
-    static let aboveExpectedTitles: [AboveExpectedKind: String] = [
-        .heartRateAtPace: "FC no mesmo ritmo",
-        .recoveryDrop: "Queda de FC na recuperação",
-    ]
     static let aboveExpectedReplaces: [AboveExpectedKind: FindingKind] = [
         .heartRateAtPace: .lowerHeartRateThanBefore,
         .recoveryDrop: .goodRecovery,

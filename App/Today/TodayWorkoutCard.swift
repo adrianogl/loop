@@ -10,6 +10,7 @@ struct TodayWorkoutCard: View {
     var legDay: StrengthLegDay?
     var zoom: Namespace.ID?
     @Environment(\.planZones) private var zones
+    @AppStorage(GelPreferenceConstants.gramsDefaultsKey) private var gelGrams = GelPreferenceConstants.defaultGrams
 
     private typealias C = TodayConstants
 
@@ -87,7 +88,7 @@ struct TodayWorkoutCard: View {
             PlannedShape(steps: plan.steps).frame(height: C.planShapeHeight)
         }
         TodayWorkoutLines(lines: TodayWorkoutLineText.lines(plan.steps, zones: zones, workout: plan.title))
-        if let gel = trainer.gelPlan(plan) { GelTodayLine(plan: gel) }
+        if let gel = trainer.gelPlan(plan, grams: gelGrams) { GelTodayLine(plan: gel) }
     }
 
     @ViewBuilder
@@ -101,7 +102,7 @@ struct TodayWorkoutCard: View {
                 ForEach(tags) { TrainerDayTagView(tag: $0) }
             }
         }
-        if let gel = trainer.gelPlan(row.workout, run: row.run) { GelTodayLine(plan: gel) }
+        if let gel = trainer.gelPlan(trainer.coursed(row.workout), run: row.run, grams: gelGrams) { GelTodayLine(plan: gel) }
     }
 
     private var rest: some View {

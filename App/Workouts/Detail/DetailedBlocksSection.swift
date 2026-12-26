@@ -4,8 +4,8 @@ import SwiftUI
 struct DetailedBlocksSection: View {
     let analysis: DetailedAnalysis
     let blocks: [DetailedBlock]
-    let texts: [String: CoachText]
-    let summaryMark: CoachTextMark
+    let texts: [String: [WrittenPart]]
+    var oldTexts: [String: String] = [:]
     @Environment(\.planZones) private var zones
     @State private var metric = DetailedKilometerMetric.pace
 
@@ -42,8 +42,10 @@ struct DetailedBlocksSection: View {
             if block.showsChart {
                 DetailedRepBars(block: block, metric: metric, zone: analysis.zone(forPace: DetailedBlockBuilder.targetPace(block.target) ?? block.pace, paces: zones?.paces))
             }
-            if let coach = texts[block.id], !coach.text.isEmpty {
-                DetailedCoachText(coach: coach, showsMark: (coach.mark == .gemini) != (summaryMark == .gemini))
+            if let text = oldTexts[block.id] {
+                Text(text.unbrokenPace).font(.callout).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+            } else if let parts = texts[block.id] {
+                WrittenPartsView(parts: parts)
             }
         }
     }

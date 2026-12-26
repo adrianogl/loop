@@ -25,7 +25,8 @@ enum WorkoutGoalConstants {
     static let raceBeaten = "meta batida"
     static let raceMissFormat = "%@ acima da meta"
     static let titleFormat = "Meta: %@"
-    static let paceSummaryFormat = "blocos a %@, a meta pede %@"
-    static let paceEqual = "no pace da meta"
+    static let paceFasterFormat = "%@ a %@, %d s/km mais rápidos que o ritmo da meta"
+    static let paceSlowerFormat = "%@ a %@, %d s/km mais lentos que o ritmo da meta"
+    static let paceEqualFormat = "%@ a %@, no ritmo da meta"
     static let paceStatus = "pace da meta"
 }

@@ -50,6 +50,8 @@ enum DeviceSyncConstants {
         GamificationConstants.challengeWeeksDefaultsKey,
         DetailedNarrativeConstants.enabledKey,
         DetailedNarrativeConstants.firstDayKey,
+        GeminiConstants.creditKey,
+        GelPreferenceConstants.gramsDefaultsKey,
     ] + NotificationPreferencesConstants.syncedKeys
     static let unionKeys: Set<String> = [
         WorkoutNoticeConstants.notifiedKey,
@@ -67,5 +69,5 @@ enum DeviceSyncConstants {
     static let mfitTokenId = "mfitToken"
     static let garminKeyId = "garminApiKey"
     static let credentialStatePrefix = "deviceSync.credential."
-    static let trackedPrefixes = [CoursePointsConstants.defaultsPrefix]
+    static let trackedPrefixes = [CoursePointsConstants.defaultsPrefix, GeminiConstants.ledgerPrefix]
 }

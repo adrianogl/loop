@@ -14,9 +14,12 @@ import Testing
             return block
         }
         let summary = F.summary(F.twoSeries, readiness: 40, previous: previous, context: F.context(next: F.planned(.easy, kilometers: 10), score: 92))
+        let list = SummaryTopicBuilder.list(SummaryTopicInput(
+            summary: summary, sections: WorkoutSectionBuilder.sections(F.twoSeries, kilometers: [:], workoutName: "VO2"), doneMeters: 9_000, plannedMeters: 9_000
+        ))
         for (device, width) in [("iphone", 440.0), ("ipad", 700)] {
             for scheme in [ColorScheme.light, .dark] {
-                let view = WorkoutAnalysisCard(summary: summary, activityId: 1, goalEntries: [])
+                let view = WorkoutAnalysisCard(topics: WrittenSummary(activityId: 1).topics(list.topics), more: WrittenSummary(activityId: 1).topics(list.more), next: summary.next, activityId: 1, goalEntries: [])
                     .padding(BrandConstants.screenPadding)
                     .frame(width: width)
                     .background(BrandColors.background)

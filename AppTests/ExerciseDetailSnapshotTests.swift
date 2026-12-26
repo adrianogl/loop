@@ -224,10 +224,10 @@ import UIKit
             GeneratedExercise(exerciseId: "DEADLIFT/SINGLE_LEG_ROMANIAN_DEADLIFT_WITH_DUMBBELL", name: "Levantamento terra com uma perna", category: "DEADLIFT", exerciseName: nil, sets: 3, reps: 10, seconds: nil, restSeconds: 60, weight: 8, perSide: true, suggestedLoad: Self.singleLegDeadlift.suggestedLoad),
             GeneratedExercise(exerciseId: "CALF_RAISE/SINGLE_LEG_STANDING_CALF_RAISE", name: "Panturrilha unilateral", category: "CALF_RAISE", exerciseName: nil, sets: 3, reps: 12, seconds: nil, restSeconds: 45, weight: nil, perSide: true),
         ]
+        let workout = GeneratedStrengthWorkout(weekday: 1, group: .lower, intensity: .moderate, minutes: 30, place: .gym, exercises: exercises, adjustments: [])
         let rows = VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(exercises.enumerated()), id: \.offset) { index, exercise in
-                if index > 0 { Divider().overlay(BrandColors.line) }
-                TrainerExerciseRow(exercise: exercise, onOpen: {}, onSwap: {}).padding(.vertical, 9)
+            ForEach(StrengthPageBuilder.planned(trainer: workout, day: "2026-01-05", week: nil, isClaude: false).groups) { group in
+                StrengthGroupView(group: group, onOpen: { _ in }, onSwap: { _ in })
             }
         }
         .brandCard()

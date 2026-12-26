@@ -30,21 +30,25 @@ struct BodyMapView: View {
     private func color(_ slug: String) -> Color {
         if C.skinSlugs.contains(slug) { return C.bodySkin }
         let level = C.slugGroups[slug].map { levels[$0] ?? 0 } ?? 0
-        return level > 0 ? C.heat[min(level, C.heat.count) - 1] : C.muscleOff
+        return level > 0 ? C.bodyPalette[min(level, C.bodyPalette.count) - 1] : C.muscleOff
     }
 }
 
 struct BodyMapLegend: View {
+
+    private typealias C = StrengthPageConstants
+
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DSSpacing.s5) {
             ForEach(Array(StrengthText.legend.enumerated()), id: \.offset) { index, text in
-                HStack(spacing: 4) {
-                    Circle().fill(StrengthConstants.heat[index]).frame(width: 8, height: 8)
+                HStack(spacing: DSSpacing.tight) {
+                    RoundedRectangle(cornerRadius: C.legendRadius, style: .continuous).fill(StrengthConstants.bodyPalette[index])
+                        .frame(width: C.legendSize, height: C.legendSize)
                     Text(text)
                 }
             }
         }
-        .font(.caption2)
+        .font(.footnote)
         .foregroundStyle(BrandColors.dim)
         .frame(maxWidth: .infinity)
     }

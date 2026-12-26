@@ -18,7 +18,7 @@ import WorkoutAnalysis
     private(set) var hasPrescription = false
     private(set) var structureMissing = false
     private(set) var blocks: [WorkoutBlock] = []
-    private(set) var bars: [BlockBar] = []
+    private(set) var sections: [WorkoutSection] = []
     private(set) var kilometers: BlockKilometers = [:]
     private(set) var assessment = WorkoutAssessment(positives: [], negatives: [], attention: [])
     private(set) var comparison: WorkoutComparison?
@@ -42,8 +42,10 @@ import WorkoutAnalysis
     private(set) var recordSteps: [RecordStep] = []
     private(set) var localDay: String?
     private(set) var meters: Double?
+    @ObservationIgnored private var averageHeartRate: Int?
     private(set) var workoutName: String?
-    private(set) var completedCheck: CompletedCheck?
+    private(set) var planDoneFacts: PlanDoneFacts?
+    private(set) var readiness: Int?
     private(set) var chatContext: WorkoutChatContext?
     private(set) var score: WorkoutScore?
     private(set) var scorePending: ScorePending?
@@ -76,13 +78,7 @@ import WorkoutAnalysis
             }
         }
         zoneShares = Self.zoneShares(record.zoneSeconds)
-        trainingEffect = TrainingEffectData(
-            label: record.trainingEffectLabel,
-            aerobic: record.aerobicTrainingEffect,
-            anaerobic: record.anaerobicTrainingEffect,
-            highZoneSeconds: record.zoneSeconds.count >= 5 ? WorkoutDetailConstants.highZoneIndices.reduce(0) { $0 + record.zoneSeconds[$1] } : nil,
-            load: record.activityTrainingLoad
-        )
+        trainingEffect = Self.effect(record)
         guard isRun else { return }
         structureMissing = analysis.structureMissing
         let samples = WorkoutAnalysisContext.samples(record)
@@ -94,7 +90,7 @@ import WorkoutAnalysis
         )
         blocks = analysis.blocks
         kilometers = analysis.kilometers
-        bars = BlockBarScale.bars(blocks, zones: analysis.zones)
+        sections = WorkoutSectionBuilder.sections(blocks, kilometers: kilometers, workoutName: record.workoutName)
         route = ChartData.routePoints(Self.route(record))
         track = CourseSave.track(samples.compactMap { sample in
             guard let lat = sample.lat, let lon = sample.lon else { return nil }
@@ -130,6 +126,7 @@ import WorkoutAnalysis
         shareInput = Self.shareInput(record, blocks: blocks, route: route, hasPrescription: hasPrescription, reading: reading, assessment: assessment)
         shareInput?.records = recordHits.map { ShareRecord(label: RecordText.label($0.effort.meters), seconds: $0.effort.seconds, isWholeRun: $0.effort.source == .wholeRun) }
         meters = record.distance
+        averageHeartRate = record.averageHR.map { Int($0.rounded()) }
         workoutName = record.workoutName
         feedbackContext = .build(analysis: analysis, record: record, records: records, score: score)
         isLatestRun = !records.contains { ActivityTypeKey.isRun($0.typeKey) && $0.start > record.start }
@@ -137,21 +134,26 @@ import WorkoutAnalysis
             let kilometers = meters / WorkoutConstants.metersPerKilometer
             let average = (record.movingDuration ?? record.duration).map { $0 / kilometers }
             let work = blockWork(record)
-            completedCheck = CompletedCheck(
+            let check = CompletedCheck(
                 kilometers: kilometers,
                 paceSecondsPerKm: work?.paceSeconds ?? (hasPrescription ? shareInput?.activePaceSecondsPerKm : nil) ?? average,
                 averageHeartRate: work?.heartRate ?? record.averageHR,
                 fadeSecondsPerKm: PlannedBriefingLoader.fade(samples, work: work),
                 isBlocks: work != nil
             )
+            planDoneFacts = PlanDoneFacts(
+                check: check, movingSeconds: WorkoutListModel.movingSeconds(record), timerSeconds: record.duration, blocks: blocks, effect: trainingEffect
+            )
         }
         if let summary {
             let iso = record.localDay ?? ""
             var dailyDescriptor = FetchDescriptor<DailyRecord>(predicate: #Predicate { $0.day == iso })
             dailyDescriptor.fetchLimit = 1
+            let daily = (try? context.fetch(dailyDescriptor))?.first
+            readiness = daily?.readinessScore
             chatContext = WorkoutChatContextBuilder.context(
                 summary: summary, score: score?.value, analysis: analysisSummary, blocks: blocks,
-                comparison: comparisonRows, daily: (try? context.fetch(dailyDescriptor))?.first, hasPrescription: hasPrescription,
+                comparison: comparisonRows, daily: daily, hasPrescription: hasPrescription,
                 goals: (try? goalSnapshots(context: context, today: Day.today())) ?? []
             )
         }
@@ -187,6 +189,13 @@ import WorkoutAnalysis
         return WorkoutFeedback.summary(
             assessment: Self.movingAboveExpected(assessment, signals: aboveExpected), blocks: blocks, workoutName: workoutName, context: context
         )
+    }
+
+    func topics(plannedMeters: Double?) -> SummaryTopicList {
+        SummaryTopicBuilder.list(SummaryTopicInput(
+            summary: analysisSummary, sections: sections, aboveExpected: aboveExpected, doneMeters: meters, plannedMeters: plannedMeters,
+            temperature: weather?.temperature, averagePace: summary?.paceSeconds, averageHeartRate: averageHeartRate
+        ))
     }
 
     private static func movingAboveExpected(_ assessment: WorkoutAssessment, signals: [AboveExpectedSignal]) -> WorkoutAssessment {
@@ -235,6 +244,16 @@ import WorkoutAnalysis
     private static func route(_ record: ActivityRecord) -> [Coordinate] {
         guard let data = record.routeData else { return [] }
         return (try? JSONDecoder().decode([Coordinate].self, from: data)) ?? []
+    }
+
+    nonisolated static func effect(_ record: ActivityRecord) -> TrainingEffectData {
+        TrainingEffectData(
+            label: record.trainingEffectLabel,
+            aerobic: record.aerobicTrainingEffect,
+            anaerobic: record.anaerobicTrainingEffect,
+            highZoneSeconds: record.zoneSeconds.count >= 5 ? WorkoutDetailConstants.highZoneIndices.reduce(0) { $0 + record.zoneSeconds[$1] } : nil,
+            load: record.activityTrainingLoad
+        )
     }
 
     private static func zoneShares(_ seconds: [Double]) -> [ZoneShare] {

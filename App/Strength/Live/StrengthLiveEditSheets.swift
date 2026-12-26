@@ -49,6 +49,7 @@ struct StrengthLiveWeightSheet: View {
 struct StrengthLiveCorrectSheet: View {
     let exercise: LiveStrengthExercise
     let sets: [LiveStrengthSetResult]
+    var initialIndex = 0
     let onSave: (Int, Int?, Double?) -> Void
     @State private var index = 0
     @State private var reps = 0
@@ -78,7 +79,10 @@ struct StrengthLiveCorrectSheet: View {
         }
         .padding(.horizontal, DSSpacing.s5)
         .padding(.top, DSSpacing.s6)
-        .onAppear { load() }
+        .onAppear {
+            index = min(max(initialIndex, 0), sets.count - 1)
+            load()
+        }
         .onChange(of: index) { load() }
     }
 

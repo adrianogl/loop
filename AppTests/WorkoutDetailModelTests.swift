@@ -64,7 +64,7 @@ import WorkoutAnalysis
         #expect(Array(model.kilometers.keys) == [1])
         #expect(model.kilometers[1]?.map(\.label) == ["Km 1", "Km 2", "Km 3", "Km 4", "Km 5", "Km 6"])
         #expect(model.kilometers[1]?.allSatisfy { $0.status == .inTarget } == true)
-        #expect(model.bars.count == 3)
+        #expect(model.sections.map(\.kind) == [.warmup, .continuous, .cooldown])
         #expect(model.assessment.positives.contains { $0.kind == .steadyPace && $0.blockOrdinal == 1 })
     }
 

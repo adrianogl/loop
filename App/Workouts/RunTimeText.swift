@@ -6,8 +6,7 @@ enum RunTimeText {
     private typealias C = RunTimeConstants
 
     static func range(_ range: RunTimeRange) -> String {
-        let low = Int((range.fastest / 60).rounded(.down))
-        let high = max(Int((range.slowest / 60).rounded(.up)), low)
+        let (low, high) = minuteBounds(range)
         let text: String
         if low == high {
             text = minutes(low)
@@ -17,6 +16,11 @@ enum RunTimeText {
             text = "\(minutes(low))\(C.separator)\(minutes(high))"
         }
         return range.approximate ? C.approximatePrefix + text : text
+    }
+
+    static func minuteBounds(_ range: RunTimeRange) -> (low: Int, high: Int) {
+        let low = Int((range.fastest / C.secondsPerMinute).rounded(.down))
+        return (low, max(Int((range.slowest / C.secondsPerMinute).rounded(.up)), low))
     }
 
     static func total(_ seconds: Double) -> String {

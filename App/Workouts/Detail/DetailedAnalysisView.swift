@@ -16,7 +16,7 @@ struct DetailedAnalysisView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
                 if let model {
-                    DetailedAnalysisContent(model: model, narrative: app.narratives.narrative(activityId), status: app.narratives.status(activityId))
+                    DetailedAnalysisContent(model: model, written: app.narratives.written(activityId, drafts: model.drafts), status: app.narratives.status(activityId))
                 } else {
                     loading
                 }
@@ -30,7 +30,7 @@ struct DetailedAnalysisView: View {
         .task {
             let loaded = DetailedAnalysisModel(activityId: activityId, goalEntries: goalEntries, plannedMeters: plannedMeters, context: context)
             model = loaded
-            app.narratives.open(activityId)
+            app.narratives.open(activityId, drafts: loaded.drafts)
         }
     }
 

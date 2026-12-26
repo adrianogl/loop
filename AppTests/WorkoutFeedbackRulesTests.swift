@@ -213,4 +213,11 @@ import WorkoutAnalysis
         #expect(paragraph.contains("dentro do alvo"), "\(paragraph)")
         #expect(!paragraph.contains("bem perto"), "\(paragraph)")
     }
+
+    @Test(arguments: [(1.6, "1,6 vez"), (1.96, "2,0 vezes"), (4.0, "4,0 vezes")])
+    func highLoadAgreesInNumber(ratio: Double, text: String) {
+        let summary = F.summary(F.series([233, 233, 233], meters: 1_000, target: F.repTarget), ratio: ratio)
+
+        #expect(summary.entries.contains { $0.evidence == "carga \(text) a média das 4 semanas" })
+    }
 }

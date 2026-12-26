@@ -14,8 +14,15 @@ import Testing
         #expect(climbs.first?.gain == 21)
     }
 
-    @Test func gelsEveryFortyMinutesAndWaterParsing() {
-        #expect(CoursePointsBuilder.gels(distance: 21_097.5, targetSeconds: 5_520) == [9, 18])
+    @Test func raceGelsFollowTheSameDoseAsTraining() {
+        #expect(CoursePointsBuilder.gels(distance: 21_097.5, targetSeconds: 5_400, gramsPerGel: 20) == [8, 12, 17])
+        #expect(CoursePointsBuilder.gels(distance: 10_000, targetSeconds: 3_000, gramsPerGel: 20).isEmpty)
+        #expect(CoursePointsBuilder.gels(distance: 21_097.5, targetSeconds: nil, gramsPerGel: 20).isEmpty)
+        let marathon = CoursePointsBuilder.gels(distance: 42_195, targetSeconds: 12_600, gramsPerGel: 20)
+        #expect((6...10).contains(marathon.count))
+    }
+
+    @Test func parsesWaterStops() {
         #expect(CoursePointsBuilder.water("15, 5,10") == [5, 10, 15])
     }
 }

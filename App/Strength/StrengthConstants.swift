@@ -20,10 +20,11 @@ enum StrengthConstants {
     static let detailMapHeight: CGFloat = 220
     static let freqHeight: CGFloat = 44
     static let heat: [Color] = [BrandColors.intensityLight, BrandColors.intensityModerate, BrandColors.intensityHard]
+    static let bodyPalette: [Color] = [
+        BrandColors.accentFill.opacity(0.45), BrandColors.accentFill.opacity(0.75), Color(light: 0x5F8200, dark: 0xC8F05A),
+    ]
     static let heatText: [Color] = [BrandColors.text, Color(light: 0x14181C, dark: 0x0D1014), Color(light: 0xF3F4F0, dark: 0x0D1014)]
     static let bigNumberSize: CGFloat = 64
-    static let indexWidth: CGFloat = 26
-    static let rowMinHeight: CGFloat = 44
     static let trendWidth: CGFloat = 16
     static let cellSpacing: CGFloat = 4
     static let cellHeight: CGFloat = 28

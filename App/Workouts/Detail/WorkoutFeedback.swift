@@ -21,6 +21,7 @@ enum WorkoutFeedback {
         let title: String
         let evidence: String?
         var why: String?
+        let positions: [Int]
     }
 
     static func summary(
@@ -41,7 +42,9 @@ enum WorkoutFeedback {
             headline: WorkoutFeedbackHeadline.text(session),
             sentences: WorkoutFeedbackParagraph.sentences(session),
             next: planned ?? tip.map { AnalysisNext(title: WorkoutDetailConstants.nextTag, text: $0) },
-            entries: drafts.enumerated().map { AnalysisEntry(id: $0.offset, tag: $0.element.tag, title: $0.element.title, evidence: $0.element.evidence, why: $0.element.why) }
+            entries: drafts.enumerated().map { index, draft in
+                AnalysisEntry(id: index, tag: draft.tag, title: draft.title, evidence: draft.evidence, why: draft.why, kind: draft.kind, positions: draft.positions)
+            }
         )
     }
 
@@ -97,7 +100,10 @@ enum WorkoutFeedback {
     }
 
     private static func draft(_ group: Group, session: FeedbackSession) -> Draft {
-        Draft(kind: group.kind, tag: tag(group), title: title(group, session: session), evidence: evidence(group, session: session), why: why(group, session: session))
+        Draft(
+            kind: group.kind, tag: tag(group), title: title(group, session: session), evidence: evidence(group, session: session), why: why(group, session: session),
+            positions: group.positions
+        )
     }
 
     private static func seriesDrafts(_ session: FeedbackSession) -> [Draft] {
@@ -107,7 +113,9 @@ enum WorkoutFeedback {
             guard !good.isEmpty else { return nil }
             let note = passedNote(good, series: series, session: session, explains: !explained)
             explained = explained || note != nil
-            return Draft(kind: .blockInTarget, tag: .expected, title: seriesTitle(series, good: good, session: session), evidence: seriesEvidence(good, session: session), why: note)
+            return Draft(
+                kind: .blockInTarget, tag: .expected, title: seriesTitle(series, good: good, session: session), evidence: seriesEvidence(good, session: session), why: note, positions: good
+            )
         }
     }
 
@@ -211,7 +219,9 @@ enum WorkoutFeedback {
         guard let first = group.findings.first else { return nil }
         switch group.kind {
         case .hardOnLowReadiness: return String(format: C.lowReadinessFormat, Int((first.facts[FindingFact.readiness] ?? 0).rounded()))
-        case .highAcuteChronic: return String(format: C.highLoadFormat, TodayText.decimal(first.facts[FindingFact.ratio] ?? 0, fractionDigits: 1))
+        case .highAcuteChronic:
+            let ratio = ((first.facts[FindingFact.ratio] ?? 0) * 10).rounded() / 10
+            return String(format: C.highLoadFormat, TodayText.decimal(ratio, fractionDigits: 1), ratio >= C.timesManyFrom ? C.timesMany : C.timesOne)
         case .lowerHeartRateThanBefore:
             return session.lowerHeartRate.map { String(format: C.lowerHeartRateFormat, $0.bpm, WorkoutFeedbackParagraph.versusText(session)) }
         default: break

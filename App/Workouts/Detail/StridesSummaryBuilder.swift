@@ -42,8 +42,7 @@ enum StridesSummaryBuilder {
             paceText: WorkoutListModel.paceClock(metersPerSecond: speed),
             status: executed.isEmpty ? .notExecuted : status(speed: speed, target: target),
             paces: paces,
-            note: hills ? C.hillsRule : recoveryText(recovery) + C.rule,
-            bar: BlockBarScale.speedBar(target: target, speed: speed)
+            note: hills ? C.hillsRule : recoveryText(recovery) + C.rule
         )
     }
 

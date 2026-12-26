@@ -37,17 +37,6 @@ struct ComparisonRow: Identifiable, Equatable, Sendable, Codable {
     var id: Int64 { activityId }
 }
 
-enum BlockMetric: Equatable {
-    case speed, heartRate
-}
-
-struct BlockBar: Equatable {
-    let metric: BlockMetric
-    let band: ClosedRange<Double>?
-    let actual: Double?
-    var flat: Double? = nil
-}
-
 struct ZoneShare: Equatable {
     let zone: Int
     let share: Double
@@ -80,6 +69,8 @@ struct AnalysisEntry: Identifiable, Equatable {
     let title: String
     let evidence: String?
     let why: String?
+    var kind: FindingKind? = nil
+    var positions: [Int] = []
 }
 
 struct AnalysisNext: Equatable {
@@ -185,4 +176,12 @@ struct SavedCourseMatchKey: Equatable {
     let activityId: Int64
     let trackPoints: Int
     let library: CourseLibrary
+}
+
+struct WorkoutActionsKey: Hashable {
+    let activityId: Int64
+    let canShare: Bool
+    let isConnected: Bool
+    let isSent: Bool
+    let isSending: Bool
 }

@@ -46,25 +46,19 @@ import WorkoutAnalysis
         #expect(SummaryHeaderText.numbers(Self.summary, plannedMeters: nil).first?.caption == "distância")
     }
 
+    @Test func readinessTakesThePlaceOfTheLoadShownInTheTable() {
+        let items = SummaryHeaderText.numbers(Self.summary, plannedMeters: 9_000, showsLoad: false, readiness: 72)
+        #expect(items.count == 8)
+        #expect(items.last?.value == "72")
+        #expect(items.last?.caption == "prontidão no dia")
+        #expect(SummaryHeaderText.numbers(Self.summary, plannedMeters: 9_000, showsLoad: false).last?.caption == "desnível")
+    }
+
     @Test func contextJoinsWeatherPlaceAndLoadLevel() {
         let weather = RunWeather(temperature: 25, dewPoint: 22)
         #expect(SummaryHeaderText.context(Self.summary, weather: weather, name: nil, isInPlan: true)
             == "25 °C, dia abafado (orvalho 22 °C). Belo Horizonte, 20:19. Carga Garmin média.")
         #expect(SummaryHeaderText.context(Self.summary, weather: nil, name: nil) == "Belo Horizonte, 20:19, corrida livre. Carga Garmin média.")
-    }
-
-    @Test func targetBandIsCenteredInEveryBlock() throws {
-        let slow = Self.block("Aquecimento", status: .inTarget, target: SyntheticRun.pace(290, 304), speed: 1_000 / 297)
-        let fast = Self.block("Bloco 1", status: .inTarget, target: SyntheticRun.pace(242, 248), speed: 1_000 / 230)
-        let bars = BlockBarScale.bars([slow, fast], zones: nil)
-        for bar in bars {
-            let band = try #require(bar.band)
-            #expect(abs((band.lowerBound + band.upperBound) / 2 - 0.5) < 0.001)
-        }
-        let actual = try #require(bars[1].actual)
-        let band = try #require(bars[1].band)
-        #expect(actual > band.upperBound)
-        #expect(try #require(bars[0].actual) < 0.52)
     }
 
     @Test func stopsShowTheTotalTheReasonAndTheHiddenOnes() {
@@ -76,9 +70,25 @@ import WorkoutAnalysis
         #expect(RouteStopsText.summary(stops) == "3 paradas, 4:55")
         #expect(RouteStopsText.summary([stops[0]]) == "1 parada, 0:55")
         #expect(RouteStopsText.summary([]) == nil)
+        #expect(RouteStopsText.summary(RouteStopsText.unplanned(stops)) == "1 parada, 0:55")
+        #expect(RouteStopsText.rests(stops).map(\.number) == [2, 3])
+        #expect(RouteStopsText.restTitle(RouteStopsText.rests(stops)) == "2 descansos do treino")
+        #expect(RouteStopsText.restTitle([stops[1]]) == "1 descanso do treino")
+        #expect(RouteStopsText.total(RouteStopsText.rests(stops)) == "4:00")
+        #expect(RouteStopsText.unplannedText([]) == "nenhuma parada fora do plano")
+        #expect(RouteStopsText.unplannedText([stops[0]]) == "1 parada fora do plano")
         #expect(RouteStopsText.kilometer(stops[0]) == "km 3,0")
         #expect(stops.map(RouteStopsText.reason) == ["lugar onde você costuma parar", "descanso do treino", "descanso do treino"])
         #expect(RouteStopsText.more(3) == "Ver mais 3 paradas")
         #expect(RouteStopsText.pinLabels([stops[0], stops[2]]) == ["1", "· 3"])
+    }
+
+    @Test func doneTitleUsesTheMetersThatWereRun() {
+        #expect(SummaryHeaderText.doneTitle("VO2 9 km", meters: 10_500, hasPrescription: true) == "VO2 máx 10,5 km")
+        #expect(SummaryHeaderText.doneTitle("VO2 12x400", meters: 10_500, hasPrescription: true) == "VO2 máx 10,5 km")
+        #expect(SummaryHeaderText.doneTitle("Rodagem 10 km", meters: 10_000, hasPrescription: true) == "Rodagem 10 km")
+        #expect(SummaryHeaderText.doneTitle("Rodagem", meters: 8_000, hasPrescription: true) == "Rodagem 8 km")
+        #expect(SummaryHeaderText.doneTitle("Corrida", meters: 8_000, hasPrescription: false) == "Corrida")
+        #expect(SummaryHeaderText.doneTitle("Corrida 10/03", meters: 8_000, hasPrescription: true) == "Corrida 10/03")
     }
 }

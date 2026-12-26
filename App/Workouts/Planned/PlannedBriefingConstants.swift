@@ -1,5 +1,4 @@
 import Foundation
-import Insights
 
 enum PlannedBriefingConstants {
     static let longMeters = 15_000.0
@@ -19,8 +18,6 @@ enum PlannedBriefingConstants {
     static let reducedEasyPaceExtra = 30.0
     static let reducedRepsShare = 2.0 / 3
     static let hydrationMinutes = 60.0
-    static let gelMinutes = GelPlanner.minimumMinutes
-    static let gelEveryMinutes = 40.0
     static let hardAerobicEffect = 3.5
     static let hardAnaerobicEffect = 2.0
     static let recoveryHours: [(effect: Double, hours: String)] = [(2, "12–24 h"), (3, "24 h"), (3.5, "24–36 h"), (4, "36–48 h"), (4.5, "48–60 h"), (5, "60–72 h")]
@@ -73,6 +70,24 @@ enum PlannedBriefingConstants {
     static let repsLabelPair = "%dº e %dº"
     static let repsHeartFormat = "até %d"
 
+    static let progressionPaceFormat = "Comece em %@ e termine em %@."
+    static let progressionMiddleFormat = "Comece em %@, faça o meio em %@ e termine em %@."
+    static let progressionHeartMiddleFormat = "A FC deve subir de %d para %d no meio e chegar perto de %d."
+    static let progressionSteadyFormat = "Faça todos em %@."
+    static let progressionHeartFormat = "A FC deve subir de %d para perto de %d."
+    static let progressionAverageFormat = "A FC média deve ficar entre %d e %d."
+
+    static let readinessCaption = "prontidão hoje"
+    static let raceCaption = "até a prova"
+    static let raceDaysFormat = "%d dias"
+    static let raceDay = "1 dia"
+    static let expectedEffect = "Efeito aeróbico do treino"
+    static let expectedRecovery = "Recuperação estimada"
+    static let expectedLoad = "Carga média dos parecidos"
+    static let expectedGoalFormat = "Pace da meta de %@ km"
+    static let goalSlowerFormat = "Este treino é %d s/km mais lento que a meta."
+    static let goalFasterFormat = "Este treino é %d s/km mais rápido que a meta."
+    static let goalOnPace = "Este treino é no pace da meta."
     static let expectHeart = "FC média esperada (bpm)"
     static let expectEffect = "Training Effect aeróbico"
     static let expectRecovery = "recuperação estimada"
@@ -85,9 +100,13 @@ enum PlannedBriefingConstants {
     static let attentionWeekTitle = "Carga da semana"
     static let attentionWeekFormat = "Com este treino, a semana fecha em %@ km para %@ km de meta."
     static let attentionWeekNoGoalFormat = "Com este treino, a semana fecha em %@ km."
+    static let sameDay = "no mesmo dia"
+    static let dayBefore = "na véspera"
     static let attentionRecoveryTitle = "Recuperação desde o último treino forte"
     static let attentionRecoveryGoodFormat = "%d dias desde o último treino forte: recuperado."
-    static let attentionRecoveryShortFormat = "Só %d dia(s) desde o último treino forte. Se as pernas estiverem pesadas, reduza."
+    static let attentionRecoveryShortFormat = "O último treino forte foi %@. Se as pernas estiverem pesadas, reduza."
+    static let attentionRecoveryChangeFormat = "O último treino forte foi %@. Se as pernas estiverem pesadas, toque em Mudar este treino."
+    static let attentionRecoveryReducedFormat = "O último treino forte foi %@. Se as pernas estiverem pesadas, faça a versão reduzida abaixo."
     static let attentionReadinessTitle = "Prontidão baixa"
     static let attentionReadinessFormat = "Prontidão %d. Veja a versão reduzida abaixo."
 
@@ -99,9 +118,11 @@ enum PlannedBriefingConstants {
     static let planBLowTitleFormat = "Prontidão abaixo de %d ou noite ruim"
     static let planBLongFormat = "Faça %@ km em Z2, a %@/km."
     static let planBIntervalsFormat = "Faça %d tiros em vez de %d, no mesmo alvo."
-    static let planBDefault = "Faça o treino em Z2, sem os blocos fortes."
+    static let planBTempo = "Faça o treino em Z2, sem os blocos fortes."
+    static let planBEasy = "Encurte a corrida e vá mais leve, ou descanse."
     static let planBPainTitle = "Dor ou FC alta já no aquecimento"
-    static let planBPain = "Troque por 40 min leves e avise o treinador."
+    static let planBPain = "Troque por uma rodagem leve e curta e avise o treinador."
+    static let planBPainLoop = "Troque por uma rodagem leve e curta."
 
     static let previousNoteFadeFormat = "No treino parecido de %@, o ritmo caiu %d s/km no fim."
     static let previousNoteSteady = "Nos treinos parecidos, o ritmo ficou estável até o fim."
@@ -128,7 +149,7 @@ enum PlannedBriefingConstants {
 
     static let watchHeartFormat = "FC até %d · %@"
     static let watchPaceFormat = "Mire %@/km"
-    static let watchGel = "gel no km %d"
+    static let watchGel = "gel no km %@"
 }
 
 enum PlannedBriefingLoaderConstants {

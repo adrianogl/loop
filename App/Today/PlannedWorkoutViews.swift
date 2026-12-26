@@ -57,8 +57,12 @@ enum PlanText {
         String(format: TrainerHillsText.isHillRun(workout) ? TrainerHillsText.sprintsTitleFormat : TodayConstants.stridesTitleFormat, step.repeats, distance(step.children.first?.meters ?? 0))
     }
 
+    static func stridesPause(_ seconds: Double?) -> String {
+        seconds.map { String(format: TodayConstants.stridesPauseFormat, TrainerText.restClock($0)) } ?? TodayConstants.stridesWalkBack
+    }
+
     static func stridesDetail(_ step: PlannedStep, workout: String? = nil) -> String {
-        ([TrainerHillsText.isHillRun(workout) ? TrainerHillsText.looseEffort : TodayConstants.stridesWalkBack] + [step.children.first.flatMap(target)].compactMap { $0 })
+        ([TrainerHillsText.isHillRun(workout) ? TrainerHillsText.looseEffort : stridesPause(step.children.last?.seconds)] + [step.children.first.flatMap(target)].compactMap { $0 })
             .joined(separator: TodayConstants.planDetailSeparator)
     }
 

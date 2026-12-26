@@ -1,18 +1,53 @@
 import SwiftUI
 
-struct ScoreSummaryCard: View {
+struct ScoreBreakdown: View {
     let rows: [ScoreRowData]
+    var isWide = false
 
     var body: some View {
-        DSLaneGroup {
-            ForEach(rows) { row in
-                if row.isIncluded {
-                    DSLane(title: row.name, detail: row.reasonText, value: row.pointsText ?? "", color: row.points < row.maximum ? BrandColors.text : BrandColors.ready)
-                } else {
-                    DSLane(title: row.name, detail: row.reasonText, dimmed: true)
+        DSFold(
+            title: WorkoutDetailConstants.scoreDisclosureTitle, detail: rows.compactMap(\.pointsText).joined(separator: ScoreConstants.pointsSeparator), titleFont: .subheadline
+        ) {
+            ScoreSummaryCard(rows: rows, isWide: isWide)
+        }
+    }
+}
+
+struct ScoreSummaryCard: View {
+    let rows: [ScoreRowData]
+    var isWide = false
+
+    var body: some View {
+        let layout = isWide ? AnyLayout(HStackLayout(alignment: .top, spacing: DSSpacing.s6)) : AnyLayout(VStackLayout(alignment: .leading, spacing: DSSpacing.s4))
+        layout {
+            ForEach(rows) { part($0) }
+        }
+        .padding(DSSpacing.s4)
+        .background(BrandColors.card, in: .dsInner)
+    }
+
+    private func part(_ row: ScoreRowData) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                Text(row.name).font(.subheadline.weight(.semibold))
+                Spacer(minLength: 0)
+                if let points = row.pointsText {
+                    Text(points)
+                        .font(BrandFonts.number(DSLaneConstants.valueSize))
+                        .foregroundStyle(row.points < row.maximum ? BrandColors.text : BrandColors.ready)
                 }
             }
+            .foregroundStyle(row.isIncluded ? BrandColors.text : BrandColors.dim)
+            if row.isIncluded, let detail = ScoreConstants.partDetails[row.part] {
+                Text(detail).font(.footnote).foregroundStyle(BrandColors.dim)
+            }
+            if let reason = row.reasonText {
+                Text(reason).font(.footnote).foregroundStyle(row.isIncluded ? BrandColors.text : BrandColors.dim)
+            }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 

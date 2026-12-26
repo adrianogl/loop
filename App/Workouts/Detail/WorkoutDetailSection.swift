@@ -3,7 +3,6 @@ enum WorkoutDetailSection: String, Hashable {
     case route = "mapa"
     case zones = "zonas"
     case comparison = "comparacao"
-    case plan = "plano"
     case effortGroup = "esforco"
     case routeGroup = "percurso"
     case historyGroup = "historico"

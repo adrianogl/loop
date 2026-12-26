@@ -5,5 +5,4 @@ struct WorkoutGoalEntry: Equatable, Identifiable {
     let good: Bool
     let lines: [String]
     var summary: String? = nil
-    var verdict: String? = nil
 }

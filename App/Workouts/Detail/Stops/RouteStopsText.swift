@@ -5,8 +5,32 @@ enum RouteStopsText {
 
     static func summary(_ stops: [WorkoutStop]) -> String? {
         guard !stops.isEmpty else { return nil }
-        let total = WorkoutFormat.clock(stops.reduce(0) { $0 + $1.seconds })
+        let total = total(stops)
         return stops.count == 1 ? String(format: C.summaryOneFormat, total) : String(format: C.summaryFormat, stops.count, total)
+    }
+
+    static func rests(_ stops: [WorkoutStop]) -> [WorkoutStop] {
+        stops.filter { $0.reason == .plannedRest }
+    }
+
+    static func unplanned(_ stops: [WorkoutStop]) -> [WorkoutStop] {
+        stops.filter { $0.reason != .plannedRest }
+    }
+
+    static func restTitle(_ rests: [WorkoutStop]) -> String {
+        rests.count == 1 ? C.restOne : String(format: C.restFormat, rests.count)
+    }
+
+    static func unplannedText(_ stops: [WorkoutStop]) -> String {
+        switch stops.count {
+        case 0: C.noUnplanned
+        case 1: C.unplannedOne
+        default: String(format: C.unplannedFormat, stops.count)
+        }
+    }
+
+    static func total(_ stops: [WorkoutStop]) -> String {
+        WorkoutFormat.clock(stops.reduce(0) { $0 + $1.seconds })
     }
 
     static func kilometer(_ stop: WorkoutStop) -> String {

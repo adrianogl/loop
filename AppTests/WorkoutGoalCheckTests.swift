@@ -75,6 +75,7 @@ import WorkoutAnalysis
         let entry = WorkoutGoalCheck.entries(record: current, runs: [current], blocks: blocks, goals: [goal]).first
 
         #expect(entry?.lines.first == "Blocos fortes a 3:50/km, 10 s/km mais rápido que o pace da meta (4:00/km).")
+        #expect(entry?.summary == "tiros a 3:50, 10 s/km mais rápidos que o ritmo da meta")
         #expect(workPace(blocks: blocks)?.pace.rounded() == 230)
     }
 

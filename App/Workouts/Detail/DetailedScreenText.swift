@@ -4,6 +4,8 @@ import LoopCore
 import WorkoutAnalysis
 
 enum DetailedScreenText {
+    private typealias C = DetailedScreenConstants
+
     static let metricTitles: [DetailedMetricKind: String] = [.pace: "Pace", .heartRate: "FC", .distance: "Distância"]
     static let kilometerPace = "Ritmo"
     static let kilometerHeartRate = "FC"
@@ -24,9 +26,29 @@ enum DetailedScreenText {
         return head + " \(noun.form("Comparado", "Comparada")) com \(compared) \(compared == 1 ? noun.singular : noun.plural) dos últimos \(analysis.windowDays) dias."
     }
 
-    static func similarTitle(_ kind: RunKind) -> String {
-        let noun = DetailedKindNoun.of(kind)
-        return String(format: DetailedScreenConstants.similarTitleFormat, noun.form("os", "as"), noun.plural)
+    static func rows(_ source: DetailedNarrativeSource) -> [DetailedComparedRow] {
+        guard !source.compared.isEmpty, let pace = source.analysis.current.pace else { return [] }
+        let main = source.blocks.mainSeries
+        let format = main?.title ?? DetailedNarrativeSource.format(source.blocks, kilometers: source.analysis.current.kilometers)
+        let current = DetailedComparedRow(
+            id: source.analysis.current.activityId, title: String(format: C.currentRowFormat, format), pace: WorkoutFormat.clock(pace),
+            heartRate: source.analysis.current.heartRate.map { value($0, kind: .heartRate) }, isCurrent: true, isOtherFormat: false
+        )
+        return [current] + source.compared.map { run in
+            let format = run.repeats.flatMap { count in run.size.map { count > 1 ? String(format: C.comparedRepeatsFormat, count, $0) : $0 } } ?? run.format
+            return DetailedComparedRow(
+                id: run.activityId, title: String(format: C.comparedRowFormat, run.day.day, TrainerConstants.monthShort[run.day.month - 1], format), pace: WorkoutFormat.clock(run.pace),
+                heartRate: run.heartRate.map { value($0, kind: .heartRate) }, isCurrent: false, isOtherFormat: run.isOtherFormat
+            )
+        }
+    }
+
+    static func numbers(_ row: DetailedComparedRow) -> String {
+        [row.pace + EvolutionConstants.perKilometerSuffix, row.heartRate.map { "FC \($0)" }].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    static func spoken(_ row: DetailedComparedRow) -> String {
+        [row.title, row.isOtherFormat ? C.otherFormat : nil, numbers(row)].compactMap { $0 }.joined(separator: ", ")
     }
 
     static func tile(_ metric: DetailedMetric, usesBlocks: Bool) -> DetailedMetricTile {
@@ -89,7 +111,7 @@ enum DetailedScreenText {
         switch metric.kind {
         case .pace:
             guard let gap = metric.difference.map({ Int($0.rounded()) }) else { return nil }
-            return gap == 0 ? "igual à média" : gap > 0 ? "\(gap) s mais lento" : "\(-gap) s mais rápido"
+            return gap == 0 ? "igual à média" : "\(paceGap(gap)) \(gap > 0 ? "mais lento" : "mais rápido")"
         case .heartRate:
             guard let gap = metric.difference.map({ Int($0.rounded()) }) else { return nil }
             return gap == 0 ? "igual à média" : gap > 0 ? "\(gap) bpm acima" : "\(-gap) bpm abaixo"
@@ -97,6 +119,10 @@ enum DetailedScreenText {
             if let planned = metric.planned { return "\(GoalsText.kilometers(planned)) no plano" }
             return metric.average.map { "\(kilometers($0)) de média" }
         }
+    }
+
+    private static func paceGap(_ gap: Int) -> String {
+        abs(gap) < DetailedNarrativeFallbackConstants.secondsPerMinute ? "\(abs(gap)) s" : WorkoutFormat.paceGap(gap)
     }
 
     private static func outlierNote(_ points: [DetailedSimilarPoint]) -> String? {

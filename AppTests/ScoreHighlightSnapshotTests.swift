@@ -37,11 +37,6 @@ import WorkoutAnalysis
         ScoreRowData(part: .cost, name: "Custo", points: 25, maximum: 25, pointsText: "25/25", reasonText: "mais eficiente que nos treinos anteriores"),
     ]
 
-    private static let signals = [
-        AboveExpectedSignal(kind: .heartRateAtPace, before: 168, today: 163, compared: 3),
-        AboveExpectedSignal(kind: .recoveryDrop, before: 29, today: 38, compared: 3),
-    ]
-
     @Test func perfectRowShowsThePill() throws {
         for scheme in [ColorScheme.light, .dark] {
             let size = try Self.render("perfect-row-\(scheme)", WorkoutLane(row: Self.perfectRow), scheme: scheme)
@@ -56,12 +51,6 @@ import WorkoutAnalysis
         }
         for scheme in [ColorScheme.light, .dark] {
             _ = try Self.render("perfect-summary-\(scheme)", card, scheme: scheme)
-        }
-    }
-
-    @Test func aboveExpectedGroupShowsBars() throws {
-        for scheme in [ColorScheme.light, .dark] {
-            _ = try Self.render("above-expected-\(scheme)", AboveExpectedGroup(signals: Self.signals), scheme: scheme)
         }
     }
 

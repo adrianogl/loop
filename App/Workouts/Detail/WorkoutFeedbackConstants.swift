@@ -160,7 +160,10 @@ enum WorkoutFeedbackConstants {
     static let whyLowReadinessFulfilled = "O treino saiu bem mesmo assim, mas o corpo vai pedir mais descanso."
     static let whyLowReadinessOff = "Pode ter pesado no resultado, e o corpo vai pedir mais descanso."
     static let highLoadTitle = "Você correu bem mais nesta semana que nas últimas quatro"
-    static let highLoadFormat = "carga %@ vez a média das 4 semanas"
+    static let highLoadFormat = "carga %@ %@ a média das 4 semanas"
+    static let timesOne = "vez"
+    static let timesMany = "vezes"
+    static let timesManyFrom = 2.0
     static let whyHighLoad = "A carga subiu rápido, e o risco de lesão sobe junto."
     static let whyRemainingFormat = "Faltaram %@ para fechar a distância planejada."
 

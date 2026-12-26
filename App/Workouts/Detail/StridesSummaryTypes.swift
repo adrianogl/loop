@@ -12,5 +12,4 @@ struct StridesSummary: Equatable {
     let status: BlockStatus
     let paces: [StridePace]
     let note: String
-    let bar: BlockBar?
 }
