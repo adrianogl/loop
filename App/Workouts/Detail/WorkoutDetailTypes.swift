@@ -32,6 +32,7 @@ struct ComparisonRow: Identifiable, Equatable, Sendable, Codable {
     let inTargetText: String?
     let secondsPerKilometer: Double?
     let heartRate: Double?
+    var isHeartRateComparable = true
 
     var id: Int64 { activityId }
 }

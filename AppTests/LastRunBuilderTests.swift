@@ -1,3 +1,4 @@
+import FITReader
 import Foundation
 import Storage
 import Testing
@@ -35,6 +36,34 @@ import Testing
         let history = [current, Self.run(2, daysAgo: 0, name: "Corrida Longo", km: 16)]
 
         #expect(LastRunBuilder.similar(to: current, among: history).isEmpty)
+    }
+
+    @Test func similarBlockWorkoutsShareTheBlockFormat() throws {
+        func reps(_ id: Int64, daysAgo: Double, count: Int, meters: Double, rest: Double) throws -> ActivityRecord {
+            let steps = [
+                PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: meters), target: .open),
+                PrescribedStep(index: 1, intensity: .rest, duration: .time(seconds: rest), target: .open),
+                PrescribedStep(index: 2, intensity: .active, duration: .repeatSteps(fromIndex: 0, count: count), target: .open),
+            ]
+            let laps = (0..<count).flatMap { index in
+                let start = Double(index) * (meters / 4 + rest)
+                return [
+                    LapSummary(stepIndex: 0, intensity: .active, startOffset: start, timerSeconds: meters / 4, distance: meters, avgHeartRate: 160),
+                    LapSummary(stepIndex: 1, intensity: .rest, startOffset: start + meters / 4, timerSeconds: rest, distance: 0, avgHeartRate: 130),
+                ]
+            }
+            let record = Self.run(id, daysAgo: daysAgo, name: "Tiros", km: 10)
+            record.structureData = try JSONEncoder().encode(WorkoutStructure(prescription: WorkoutPrescription(name: "Tiros", steps: steps), laps: laps))
+            return record
+        }
+        let current = try reps(1, daysAgo: 0, count: 12, meters: 400, rest: 60)
+        let history = [
+            current,
+            try reps(2, daysAgo: 7, count: 3, meters: 1_500, rest: 180),
+            try reps(3, daysAgo: 14, count: 8, meters: 400, rest: 60),
+        ]
+
+        #expect(LastRunBuilder.similar(to: current, among: history).map(\.activityId) == [3])
     }
 
     @Test func heartRateIsHighWhenEightBeatsAboveSimilarAverage() {

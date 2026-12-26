@@ -1,7 +1,8 @@
 import LoopCore
 
 public func aboveExpected(_ blocks: [WorkoutBlock], previous: [[WorkoutBlock]]) -> [AboveExpectedSignal] {
-    [heartRateAtPace(blocks, previous: previous), recoveryDrop(blocks, previous: previous)].compactMap { $0 }
+    let comparable = previous.filter { isHeartRateComparable(blocks, $0) }
+    return [heartRateAtPace(blocks, previous: comparable), recoveryDrop(blocks, previous: comparable)].compactMap { $0 }
 }
 
 private struct ActiveEffort {

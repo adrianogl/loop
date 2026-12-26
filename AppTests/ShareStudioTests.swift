@@ -92,6 +92,19 @@ import WorkoutAnalysis
 
         #expect(bars == [SeriesBar(label: "3º", pace: 217, zone: 4, inTarget: true, fastest: 211, slowest: 224)])
         #expect(evolution.map(\.label) == ["28 out", "Este treino"])
+        #expect(ShareSourceBuilder.heartRateDelta(first: evolution[0], last: evolution[1]) == -1)
+    }
+
+    @Test func evolutionKeepsHeartRateOnTheChartButNotTheDifferenceForAnotherFormat() {
+        let rows = [
+            ComparisonRow(activityId: 2, dateText: "Este treino", isCurrent: true, paceText: nil, heartRateText: nil, inTargetText: nil, secondsPerKilometer: 240, heartRate: 160),
+            ComparisonRow(activityId: 1, dateText: "1 out", isCurrent: false, paceText: nil, heartRateText: nil, inTargetText: nil, secondsPerKilometer: 250, heartRate: 170, isHeartRateComparable: false),
+        ]
+
+        let evolution = ShareSourceBuilder.evolution(rows)
+
+        #expect(evolution.map(\.heartRate) == [170, 160])
+        #expect(ShareSourceBuilder.heartRateDelta(first: evolution[0], last: evolution[1]) == nil)
     }
 
     @Test func everyFormatRendersAnImage() {

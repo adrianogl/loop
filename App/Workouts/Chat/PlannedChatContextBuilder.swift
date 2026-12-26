@@ -46,7 +46,7 @@ enum PlannedChatContextBuilder {
             "\(TodayText.decimal(run.kilometers, fractionDigits: 1)) km",
             "pace \(WorkoutFormat.clock(run.paceSecondsPerKm))/km",
         ]
-        if let heart = run.averageHeartRate { parts.append("FC média \(Int(heart.rounded())) bpm") }
+        if run.isHeartRateComparable, let heart = run.averageHeartRate { parts.append("FC média \(Int(heart.rounded())) bpm") }
         if let fade = run.fadeSecondsPerKm, fade > 0 { parts.append(String(format: C.fadeFormat, Int(fade.rounded()))) }
         return "\(date): " + parts.joined(separator: ", ")
     }

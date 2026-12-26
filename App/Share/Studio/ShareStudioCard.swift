@@ -177,8 +177,7 @@ struct ShareStudioCard: View {
 
     private func evolutionSubtitle(first: EvolutionPoint, last: EvolutionPoint) -> String {
         var text = String(format: C.evolutionSubtitleFormat, first.label)
-        if let before = first.heartRate, let now = last.heartRate, Int((now - before).rounded()) != 0 {
-            let delta = Int((now - before).rounded())
+        if let delta = ShareSourceBuilder.heartRateDelta(first: first, last: last) {
             text += String(format: C.evolutionHeartFormat, abs(delta), delta < 0 ? C.lower : C.higher)
         }
         return text

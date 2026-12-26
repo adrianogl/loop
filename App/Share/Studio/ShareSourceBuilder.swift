@@ -44,8 +44,19 @@ enum ShareSourceBuilder {
 
     static func evolution(_ rows: [ComparisonRow]) -> [EvolutionPoint] {
         rows.reversed().compactMap { row in
-            row.secondsPerKilometer.map { EvolutionPoint(label: row.dateText, pace: $0, heartRate: row.heartRate, isCurrent: row.isCurrent) }
+            row.secondsPerKilometer.map {
+                EvolutionPoint(
+                    label: row.dateText, pace: $0, heartRate: row.heartRate, isCurrent: row.isCurrent,
+                    isHeartRateComparable: row.isHeartRateComparable
+                )
+            }
         }
+    }
+
+    static func heartRateDelta(first: EvolutionPoint, last: EvolutionPoint) -> Int? {
+        guard first.isHeartRateComparable, let before = first.heartRate, let now = last.heartRate else { return nil }
+        let delta = Int((now - before).rounded())
+        return delta == 0 ? nil : delta
     }
 
     private static func seriesSummary(_ bars: [SeriesBar]) -> String? {

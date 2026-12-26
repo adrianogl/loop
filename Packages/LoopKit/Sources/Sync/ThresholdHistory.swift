@@ -61,7 +61,7 @@ func assignThresholdZones(to record: ActivityRecord, samples: [FITSample], thres
 @discardableResult
 public func refreshThresholdZoneSeconds(in context: ModelContext, limit: Int? = nil, changed activityIds: Set<Int64> = []) throws -> Int {
     try invalidateOutdatedThresholdZones(in: context)
-    try refreshThresholdEstimates(in: context, changed: activityIds, limit: limit)
+    try refreshThresholdEstimates(in: context, changed: activityIds)
     let timeline = try ThresholdTimeline(in: context)
     let descriptor = FetchDescriptor<ActivityRecord>(
         predicate: #Predicate { $0.fitProcessed },

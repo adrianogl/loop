@@ -12,6 +12,7 @@ struct StravaSimilar: Equatable, Sendable {
     let kilometers: Double
     let paceSeconds: Double?
     let heartRate: Double?
+    var isHeartRateComparable = true
 }
 
 struct StravaSummaryInput: Equatable, Sendable {

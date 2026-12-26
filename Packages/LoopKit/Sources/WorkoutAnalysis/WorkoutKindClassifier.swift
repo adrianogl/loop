@@ -31,6 +31,10 @@ func isContinuousByName(_ record: ActivityRecord, structure: WorkoutStructure) -
     mentions(normalized(workoutNames(record, structure: structure)), C.longWords + C.easyWords)
 }
 
+func isVO2ByName(_ record: ActivityRecord, structure: WorkoutStructure) -> Bool {
+    mentions(normalized(workoutNames(record, structure: structure)), C.intervalWords + C.vo2Words)
+}
+
 private func workoutNames(_ record: ActivityRecord, structure: WorkoutStructure?) -> String {
     [record.workoutName, structure?.prescription?.name, record.name].compactMap { $0 }.joined(separator: " ")
 }

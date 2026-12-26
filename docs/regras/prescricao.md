@@ -215,7 +215,7 @@ Saiu do app: a opção não aparece mais em Dias da semana, e um plano que estav
   - específica: 10 a 12 km;
   - semana leve: 6 km.
 - **Variações:** pirâmide 3-2-1 km, e 6 + 3 km a partir de 9 km de volume.
-- **Descanso parado:** 60 s por km de bloco, entre 60 e 240 s, em degraus de 30 s (`thresholdRestSecondsPerKm`).
+- **Descanso parado:** 60 s por km de bloco, entre 60 e 240 s, em degraus de 30 s (`thresholdRestSeconds`).
 - **Pace:** blocos de até 2 km com pausa vão no limiar contínuo − 5 s/km; tempo, contínuo e blocos de 3 km ou mais, no limiar contínuo (`thresholdFractionedOffset`, `thresholdFractionedMeters`).
 
 ## VO2

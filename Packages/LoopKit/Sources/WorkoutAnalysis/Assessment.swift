@@ -5,7 +5,7 @@ public func assess(_ blocks: [WorkoutBlock], context: AssessmentContext) -> Work
     let forgiven = courseForgiven(blocks, adjustment: context.course)
     let findings = blockInTarget(blocks)
         + steadyPace(blocks, kilometers: context.kilometers)
-        + lowerHeartRateThanBefore(blocks, previous: context.previous)
+        + lowerHeartRateThanBefore(blocks, previous: context.previous.filter { isHeartRateComparable(blocks, $0) })
         + goodRecovery(blocks)
         + blockOffTarget(blocks, day: dayFacts(context.day)).filter { !forgiven.contains($0.blockOrdinal ?? -1) }
         + stepIncomplete(blocks, context: context)

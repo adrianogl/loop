@@ -22,7 +22,8 @@ public func compare(current: WorkoutOccurrence, previous: [WorkoutOccurrence]) -
         blocks: blocks,
         sameStructure: sameStructure,
         activeSpeedDelta: difference(weightedSpeed(currentActive), weightedSpeed(oldestActive)),
-        activeHeartRateDelta: difference(weightedHeartRate(currentActive), weightedHeartRate(oldestActive))
+        activeHeartRateDelta: isHeartRateComparable(current.blocks, oldest.blocks)
+            ? difference(weightedHeartRate(currentActive), weightedHeartRate(oldestActive)) : nil
     )
 }
 

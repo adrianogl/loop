@@ -35,6 +35,7 @@ import WorkoutAnalysis
 
     private static func input(
         _ plan: PlannedWorkout,
+        similar: [SimilarRun] = PlannedBriefingTests.similar,
         readiness: Int? = 74,
         completed: CompletedCheck? = nil,
         goals: [GoalSnapshot] = []
@@ -180,6 +181,49 @@ import WorkoutAnalysis
         #expect(briefing.reps.first?.heartRate == "até 166")
         #expect(briefing.summary.hasPrefix("Intervalado de 9 × 1000 m."))
         #expect(briefing.planB.first?.detail == "Faça 6 tiros em vez de 9, no mesmo alvo.")
+    }
+
+    private static func intervalPlan(count: Int, step: PlannedStep) -> PlannedWorkout {
+        PlannedWorkout(
+            id: 3, day: "2026-11-17", title: "Intervalado", estimatedSeconds: 3_000, estimatedMeters: 8_000,
+            steps: [
+                PlannedStep(kind: .warmup, meters: 1_000),
+                PlannedStep(kind: .other, repeats: count, children: [step, PlannedStep(kind: .rest, seconds: 120)]),
+                PlannedStep(kind: .cooldown, meters: 1_000),
+            ]
+        )
+    }
+
+    @Test func similarRunIsComparableOnlyInThePlannedBlockFormat() {
+        let done = WorkoutDetailFixtures.run(id: 1, meters: 5_900, workoutName: "Intervalado", structure: WorkoutDetailFixtures.intervalStructure())
+        let free = WorkoutDetailFixtures.run(id: 2, meters: 8_000, workoutName: "Intervalado")
+        let kilometers = Self.intervalPlan(count: 4, step: PlannedStep(kind: .active, meters: 1_000))
+        let short = Self.intervalPlan(count: 12, step: PlannedStep(kind: .active, meters: 400))
+        let timed = Self.intervalPlan(count: 4, step: PlannedStep(kind: .active, seconds: 250, target: .pace(fastest: 240, slowest: 260)))
+
+        #expect(PlannedBriefingLoader.similar(kilometers, runs: [done, free]).map(\.isHeartRateComparable) == [true, false])
+        #expect(PlannedBriefingLoader.similar(short, runs: [done]).map(\.isHeartRateComparable) == [false])
+        #expect(PlannedBriefingLoader.similar(timed, runs: [done]).map(\.isHeartRateComparable) == [true])
+    }
+
+    @Test func freeRunStaysComparableWithAContinuousPlan() {
+        let free = WorkoutDetailFixtures.run(id: 1, meters: 18_000, workoutName: "Corrida Longo")
+
+        #expect(PlannedBriefingLoader.similar(Self.long, runs: [free]).map(\.isHeartRateComparable) == [true])
+    }
+
+    @Test func briefingHeartRateIgnoresRunsInAnotherFormat() {
+        var runs = Self.similar
+        runs[0].isHeartRateComparable = false
+        let partial = PlannedBriefingBuilder.briefing(Self.input(Self.intervals, similar: runs))
+        runs[1].isHeartRateComparable = false
+        let none = PlannedBriefingBuilder.briefing(Self.input(Self.intervals, similar: runs))
+
+        #expect(partial.expectations.first?.value == "155–161")
+        #expect(partial.reps.first?.heartRate == "até 164")
+        #expect(!none.expectations.contains { $0.label == PlannedBriefingConstants.expectHeart })
+        #expect(none.reps.allSatisfy { $0.heartRate == nil })
+        #expect(none.previous.count == 2)
     }
 
     @Test func lowReadinessLeadsWithWarning() {

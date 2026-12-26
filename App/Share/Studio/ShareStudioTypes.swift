@@ -58,6 +58,7 @@ struct EvolutionPoint: Equatable, Sendable {
     let pace: Double
     let heartRate: Double?
     let isCurrent: Bool
+    var isHeartRateComparable = true
 }
 
 struct ShareSource {

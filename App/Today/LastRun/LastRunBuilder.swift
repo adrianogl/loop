@@ -16,7 +16,7 @@ enum LastRunBuilder {
         return records
             .filter {
                 ActivityTypeKey.isRun($0.typeKey) && $0.activityId != record.activityId
-                    && $0.start < record.start && $0.start >= earliest && Self.kind(of: $0) == kind && sameBase($0, record)
+                    && $0.start < record.start && $0.start >= earliest && Self.kind(of: $0) == kind && isHeartRateComparable($0, record)
             }
             .sorted { $0.start > $1.start }
             .prefix(C.maxSimilar)
