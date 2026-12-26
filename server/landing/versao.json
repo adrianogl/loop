@@ -1,11 +1,39 @@
 {
-  "versao": "1.143.1",
-  "build": 223,
-  "versao_app": "1.143.1",
+  "versao": "1.144.0",
+  "build": 224,
+  "versao_app": "1.144.0",
   "notas": [
-    "Conta a evolução do treino e corrige a comparação"
+    "Refaz a página do treino feito e compara com o previsto",
+    "Usa o Gemini com a chave da pessoa e detalha a análise",
+    "Inclui plano contínuo, gel e motivo de cada treino"
   ],
   "historico": [
+    {
+      "versao": "1.144.0",
+      "notas": [
+        "Refaz a página do treino feito e compara com o previsto",
+        "Usa o Gemini com a chave da pessoa e detalha a análise",
+        "Inclui plano contínuo, gel e motivo de cada treino"
+      ],
+      "novidades": [
+        {
+          "titulo": "Treino feito com previsto e realizado",
+          "detalhe": "A página do treino mostra as séries agrupadas, o gráfico no topo e uma tabela com o que estava previsto e o que você fez. A força também mostra cada série contra o previsto.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Análise detalhada mais completa e Gemini com a sua chave",
+          "detalhe": "A análise conta como o treino evoluiu, o que ele trabalhou e como ficou perto dos anteriores e da sua meta. Para o Gemini escrever os textos e as conversas, cadastre a sua chave em Você › Ajustes › Análise com IA.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Plano contínuo e treino planejado mais claro",
+          "detalhe": "O plano sem prova agora segue em ciclos, com revisão a cada 4 semanas. Cada treino mostra para que serve, de onde vem o ritmo e quando tomar gel.",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-26"
+    },
     {
       "versao": "1.143.1",
       "notas": [
@@ -149,27 +177,23 @@
         }
       ],
       "data": "2026-12-24"
-    },
-    {
-      "versao": "1.137.1",
-      "notas": [
-        "Põe em z3 o fim progressivo do longão com meta de pace"
-      ],
-      "novidades": [
-        {
-          "titulo": "Longão progressivo na zona certa",
-          "detalhe": "Com meta de pace, os últimos km do longão, que são mais rápidos, agora contam como Z3. A carga prevista e a FC no relógio acompanham.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Análise detalhada mais completa",
-      "detalhe": "O texto conta como o ritmo e a FC mudaram durante o treino e sugere um ajuste. Com a análise com IA ligada, ele também considera os km da semana, a sua meta e treinos anteriores do mesmo tipo.",
+      "titulo": "Treino feito com previsto e realizado",
+      "detalhe": "A página do treino mostra as séries agrupadas, o gráfico no topo e uma tabela com o que estava previsto e o que você fez. A força também mostra cada série contra o previsto.",
       "onde": "treinos"
+    },
+    {
+      "titulo": "Análise detalhada mais completa e Gemini com a sua chave",
+      "detalhe": "A análise conta como o treino evoluiu, o que ele trabalhou e como ficou perto dos anteriores e da sua meta. Para o Gemini escrever os textos e as conversas, cadastre a sua chave em Você › Ajustes › Análise com IA.",
+      "onde": "treinos"
+    },
+    {
+      "titulo": "Plano contínuo e treino planejado mais claro",
+      "detalhe": "O plano sem prova agora segue em ciclos, com revisão a cada 4 semanas. Cada treino mostra para que serve, de onde vem o ritmo e quando tomar gel.",
+      "onde": "treinador"
     }
   ],
   "loop": {
