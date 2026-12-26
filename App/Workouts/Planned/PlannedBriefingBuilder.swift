@@ -14,7 +14,7 @@ enum PlannedBriefingBuilder {
         let target = paceTarget(plan)
         let kilometers = (plan.estimatedMeters ?? 0) / WorkoutConstants.metersPerKilometer
         let heart = heartRange(input.similar)
-        let maxHeart = average(input.similar.compactMap(\.maxHeartRate))
+        let maxHeart = average(input.similar.filter(\.isHeartRateComparable).compactMap(\.maxHeartRate))
         return PlannedBriefing(
             kind: kind,
             stats: stats(plan, target: target, kilometers: kilometers, similar: input.similar, goal: timeGoal(kind, goals: input.goals), estimate: input.completed == nil ? PlannedTimeEstimate.total(plan, fallback: input.easyBand) : nil),
@@ -354,7 +354,7 @@ enum PlannedBriefingBuilder {
     }
 
     private static func heartRange(_ similar: [SimilarRun]) -> (low: Double, high: Double)? {
-        let values = similar.compactMap(\.averageHeartRate)
+        let values = similar.filter(\.isHeartRateComparable).compactMap(\.averageHeartRate)
         guard let low = values.min(), let high = values.max() else { return nil }
         return low == high ? (low - 3, high + 3) : (low, high)
     }

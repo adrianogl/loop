@@ -1,6 +1,7 @@
 enum WorkoutKindConstants {
     static let raceWords = ["prova", "teste"]
     static let intervalWords = ["tiro", "intervalad"]
+    static let vo2Words = ["vo2"]
     static let longWords = ["longao", "longo", "long run"]
     static let tempoWords = ["ritmo", "tempo", "limiar", "progressiv"]
     static let thresholdRepeatWords = ["tempo", "limiar", "progressiv"]

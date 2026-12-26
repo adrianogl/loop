@@ -1,4 +1,5 @@
 import Foundation
+import WorkoutAnalysis
 
 enum TrainerEngineConstants {
     static func legacyPeak(from meters: Double) -> Double {
@@ -73,15 +74,12 @@ enum TrainerEngineConstants {
     static let upperWords = ["superior", "upper", "braco", "peito", "costas"]
     static let fullBodyWords = ["full"]
     static let coreWords = ["core", "abdom"]
-    static let thresholdRestSecondsPerKm = 60.0
-    static let thresholdMinimumRestSeconds = 60.0
-    static let thresholdMaximumRestSeconds = 240.0
     static let vo2RestShare = 0.7
     static let vo2MinimumRestSeconds = 150.0
     static let vo2ShortRestMinimumSeconds = 60.0
     static let vo2ShortRepMeters = 600.0
     static let restStepSeconds = 30.0
-    static let extraRestSeconds = 60.0
+    static let extraRestSeconds = ThresholdRestConstants.extraSeconds
     static let thresholdBlocks = [1_000.0, 2_000, 3_000, 4_000, 0]
     static let thresholdBaseMeters = 8_000.0
     static let thresholdBuildMeters = [9_000.0, 9_000, 10_000, 10_000, 9_000]

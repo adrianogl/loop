@@ -81,7 +81,7 @@ enum StravaSummaryBuilder {
     private static func lowerHeartRate(_ input: StravaSummaryInput) -> String? {
         guard input.kind != .race, let pace = input.paceSeconds, let heartRate = input.heartRate else { return nil }
         let reference = input.similar.first { item in
-            guard let itemPace = item.paceSeconds, let itemHeartRate = item.heartRate else { return false }
+            guard item.isHeartRateComparable, let itemPace = item.paceSeconds, let itemHeartRate = item.heartRate else { return false }
             return abs(itemPace - pace) <= C.paceSameSeconds && itemHeartRate - heartRate >= C.heartRateLowerDelta
         }
         guard let reference, let referenceHeartRate = reference.heartRate else { return nil }

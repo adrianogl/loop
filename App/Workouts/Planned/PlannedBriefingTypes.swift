@@ -20,6 +20,7 @@ struct SimilarRun: Equatable {
     let aerobicEffect: Double?
     let load: Double?
     let fadeSecondsPerKm: Double?
+    var isHeartRateComparable = true
 }
 
 struct CourseSuggestion: Equatable {

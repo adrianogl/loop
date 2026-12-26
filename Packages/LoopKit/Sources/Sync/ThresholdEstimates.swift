@@ -16,7 +16,7 @@ public func estimatedMaxHeartRate(on day: Day, in context: ModelContext) throws 
 }
 
 @discardableResult
-func refreshThresholdEstimates(in context: ModelContext, changed activityIds: Set<Int64> = [], limit: Int? = nil) throws -> Int {
+func refreshThresholdEstimates(in context: ModelContext, changed activityIds: Set<Int64> = []) throws -> Int {
     let runs = try context.fetch(FetchDescriptor<ActivityRecord>(predicate: #Predicate { $0.fitProcessed }))
         .filter { ActivityTypeKey.isRun($0.typeKey) }
     let maxSport = SyncConstants.maxHeartRateSport
@@ -45,9 +45,8 @@ func refreshThresholdEstimates(in context: ModelContext, changed activityIds: Se
     for (day, dayRuns) in byDay.sorted(by: { $0.key > $1.key }) {
         let evaluated = records[day]?.contains { $0.sport == maxSport } == true
         guard !evaluated || dayRuns.contains(where: { activityIds.contains($0.activityId) }) else { continue }
-        if let limit, refreshed >= limit { break }
         let decoded = dayRuns.sorted { $0.start > $1.start }.map { ($0, $0.samplesData.flatMap(FITSampleCoding.decode) ?? []) }
-        let maximum = decoded.compactMap { sustainedMaxHeartRate($0.1) }.max() ?? 0
+        let maximum = decoded.compactMap { sustainedMaxHeartRate($0.0, samples: $0.1) }.max() ?? 0
         let estimate = decoded.lazy.compactMap { run, samples in
             estimateThresholdHeartRate(run, samples: samples, raceGoalKms: raceKms)
         }.first

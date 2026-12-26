@@ -238,7 +238,8 @@ struct WorkoutAnalysisContext: Codable, Sendable {
     }
 
     private static func rows(_ comparison: WorkoutComparison, occurrences: [WorkoutOccurrence], activeLabels: Set<String>, records: [ActivityRecord]) -> [ComparisonRow] {
-        comparison.occurrences.compactMap { id in
+        let current = occurrences.first { $0.activityId == comparison.occurrences.first }?.blocks ?? []
+        return comparison.occurrences.compactMap { id in
             guard let occurrence = occurrences.first(where: { $0.activityId == id }) else { return nil }
             let active = occurrence.blocks.filter { $0.kind == .active && (activeLabels.isEmpty || activeLabels.contains($0.label)) }
             let seconds = active.reduce(0) { $0 + $1.seconds }
@@ -260,7 +261,8 @@ struct WorkoutAnalysisContext: Codable, Sendable {
                 heartRateText: heartRate.map { "\(Int($0.rounded()))" },
                 inTargetText: targeted.isEmpty ? nil : "\(inTarget)/\(targeted.count)",
                 secondsPerKilometer: speed.map { WorkoutConstants.metersPerKilometer / $0 },
-                heartRate: heartRate
+                heartRate: heartRate,
+                isHeartRateComparable: isHeartRateComparable(current, occurrence.blocks)
             )
         }
     }
@@ -273,7 +275,7 @@ struct WorkoutAnalysisContext: Codable, Sendable {
     private static func rowEvolution(_ rows: [ComparisonRow]) -> EvolutionFacts? {
         guard rows.count > 1, let current = rows.first, let oldest = rows.last,
               let currentPace = current.secondsPerKilometer, let oldestPace = oldest.secondsPerKilometer else { return nil }
-        let heartRateDelta = current.heartRate.flatMap { now in oldest.heartRate.map { now - $0 } }
+        let heartRateDelta = oldest.isHeartRateComparable ? current.heartRate.flatMap { now in oldest.heartRate.map { now - $0 } } : nil
         return EvolutionFacts(paceDelta: currentPace - oldestPace, heartRateDelta: heartRateDelta, oldestDate: oldest.dateText)
     }
 

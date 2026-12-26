@@ -88,10 +88,66 @@ private let continuous = [warmup, Segment(intensity: .active, seconds: 1_200, me
 
     @Test func shortContinuousBlockAndLongRestsGiveNoEstimate() throws {
         let short = [warmup, Segment(intensity: .active, seconds: 720, meters: 2_400) { _ in 166 }]
-        let longRest = fractioned(rest: Segment(intensity: .rest, seconds: 120, meters: 0) { _ in 130 })
+        let longRest = fractioned(rest: Segment(intensity: .rest, seconds: 180, meters: 0) { _ in 130 })
 
         #expect(estimateThresholdHeartRate(try record(name: "Limiar", segments: short), samples: samples(short), raceGoalKms: []) == nil)
         #expect(estimateThresholdHeartRate(try record(name: "Limiar", segments: longRest), samples: samples(longRest), raceGoalKms: []) == nil)
+    }
+
+    @Test func restPrescribedForTheBlockSizeKeepsTheEstimate() throws {
+        let blocks = [600.0, 400, 200].map { total in
+            Segment(intensity: .active, seconds: total, meters: total * 5) { second in second < 90 ? 150 : 170 }
+        }
+        let segments = [
+            warmup, blocks[0], Segment(intensity: .rest, seconds: 180, meters: 0) { _ in 120 },
+            blocks[1], Segment(intensity: .rest, seconds: 120, meters: 0) { _ in 120 }, blocks[2],
+        ]
+
+        let estimate = estimateThresholdHeartRate(
+            try record(name: "Limiar 3 + 2 + 1 km", segments: segments), samples: samples(segments), raceGoalKms: []
+        )
+
+        #expect(estimate == 170)
+    }
+
+    @Test func restIsLimitedByTheBlockBeforeIt() throws {
+        func blocks(meters: Double, rest: Double) -> [Segment] {
+            let block = Segment(intensity: .active, seconds: meters / 4, meters: meters) { second in second < 90 ? 150 : 166 }
+            let pause = Segment(intensity: .rest, seconds: rest, meters: 0) { _ in 120 }
+            return [warmup, block, pause, block, pause, block]
+        }
+        func estimate(meters: Double, rest: Double) throws -> Int? {
+            let segments = blocks(meters: meters, rest: rest)
+            return estimateThresholdHeartRate(try record(name: "Limiar", segments: segments), samples: samples(segments), raceGoalKms: [])
+        }
+
+        #expect(try estimate(meters: 1_000, rest: 120) == 166)
+        #expect(try estimate(meters: 1_000, rest: 150) == nil)
+        #expect(try estimate(meters: 2_000, rest: 180) == 166)
+        #expect(try estimate(meters: 2_000, rest: 210) == nil)
+        #expect(try estimate(meters: 3_000, rest: 240) == 166)
+        #expect(try estimate(meters: 3_000, rest: 270) == nil)
+    }
+
+    @Test func pauseInsideAUsedBlockDiscardsTheFractionedRun() throws {
+        let segments = fractioned()
+        let run = try record(name: "Limiar 4 × 1 km", segments: segments)
+
+        #expect(estimateThresholdHeartRate(run, samples: samples(segments, stall: 1_750...1_790), raceGoalKms: []) == nil)
+    }
+
+    @Test func longBlockWithPrescribedRestStillUsesItsSecondHalf() throws {
+        let block = Segment(intensity: .active, seconds: 1_200, meters: 4_000) { second in second < 600 ? 160 : 168 }
+        let segments = [warmup, block, Segment(intensity: .rest, seconds: 180, meters: 0) { _ in 120 }, block]
+
+        #expect(estimateThresholdHeartRate(try record(name: "Limiar 2 × 4 km", segments: segments), samples: samples(segments), raceGoalKms: []) == 168)
+    }
+
+    @Test func vo2WithShortRestsGivesNoEstimate() throws {
+        let segments = fractioned()
+        for name in ["VO2 4 × 1 km", "VO2 e limiar", "Tiros de 1 km"] {
+            #expect(estimateThresholdHeartRate(try record(name: name, segments: segments), samples: samples(segments), raceGoalKms: []) == nil)
+        }
     }
 
     @Test func runThatIsNotThresholdGivesNoEstimate() throws {

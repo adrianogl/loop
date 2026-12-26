@@ -10,7 +10,8 @@ public func estimateThresholdHeartRate(
     guard classifyRun(record, longGoalKm: nil, raceGoalKms: raceGoalKms) == .tempo,
           let data = record.structureData,
           let structure = try? JSONDecoder().decode(WorkoutStructure.self, from: data),
-          hasPrescription(structure)
+          hasPrescription(structure),
+          !isVO2ByName(record, structure: structure)
     else { return nil }
     let blocks = buildBlocks(structure, zones: nil)
     guard workPace(blocks: blocks) != nil else { return nil }
@@ -18,27 +19,38 @@ public func estimateThresholdHeartRate(
 }
 
 public func estimateThresholdHeartRate(blocks: [WorkoutBlock], samples: [FITSample]) -> Int? {
-    let starts = blocks.flatMap(\.laps).map(\.startOffset).sorted()
-    let spans = blocks.filter { $0.kind == .active }.compactMap { block -> ClosedRange<Double>? in
-        guard let first = block.laps.first, let last = block.laps.last else { return nil }
-        let end = starts.first { $0 > last.startOffset } ?? last.startOffset + last.timerSeconds
-        return end > first.startOffset ? first.startOffset...end : nil
+    let samples = withoutCadenceLock(samples, blocks: blocks)
+    let spans = activeSpans(blocks)
+    guard let longest = spans.max(by: { $0.seconds < $1.seconds }) else { return nil }
+    if longest.seconds >= C.continuousMinimumSeconds, !hasPause(in: samples, span: longest.range) {
+        return mean(heartRates(in: samples, from: (longest.range.lowerBound + longest.range.upperBound) / 2, to: longest.range.upperBound))
     }
-    guard !spans.isEmpty else { return nil }
-    let shortRests = zip(spans, spans.dropFirst()).allSatisfy {
-        $1.lowerBound - $0.upperBound <= C.fractionedMaximumRestSeconds + C.restToleranceSeconds
+    return fractionedHeartRate(spans, samples: samples)
+}
+
+private func fractionedHeartRate(_ spans: [BlockSpan], samples: [FITSample]) -> Int? {
+    let rests = zip(spans, spans.dropFirst()).map { previous, next in
+        (seconds: next.range.lowerBound - previous.range.upperBound, previousMeters: previous.block.distance)
     }
-    if spans.count > 1, shortRests {
-        let heartRates = spans.suffix(C.fractionedLastBlocks).flatMap { span in
-            heartRates(in: samples, from: span.lowerBound + C.blockWarmupSeconds, to: span.upperBound)
-        }
-        return mean(heartRates)
-    }
-    guard let longest = spans.max(by: { duration($0) < duration($1) }),
-          duration(longest) >= C.continuousMinimumSeconds,
-          !hasPause(in: samples, span: longest)
+    let used = spans.suffix(C.fractionedLastBlocks)
+    guard let longestRest = rests.map(\.seconds).max(),
+          rests.allSatisfy({ rest in
+              rest.seconds <= thresholdRestSeconds(blockMeters: rest.previousMeters, extraSeconds: ThresholdRestConstants.extraSeconds)
+                  + C.restToleranceSeconds
+          }),
+          !used.contains(where: { hasPause(in: samples, span: $0.range) })
     else { return nil }
-    return mean(heartRates(in: samples, from: (longest.lowerBound + longest.upperBound) / 2, to: longest.upperBound))
+    let isShortRest = longestRest <= C.shortRestSeconds + C.restToleranceSeconds
+    let warmup = isShortRest ? C.blockWarmupSeconds : C.longRestBlockWarmupSeconds
+    return mean(used.flatMap { heartRates(in: samples, from: $0.range.lowerBound + warmup, to: $0.range.upperBound) })
+}
+
+public func sustainedMaxHeartRate(_ record: ActivityRecord, samples: [FITSample]) -> Int? {
+    guard let data = record.structureData,
+          let structure = try? JSONDecoder().decode(WorkoutStructure.self, from: data),
+          hasPrescription(structure)
+    else { return sustainedMaxHeartRate(samples) }
+    return sustainedMaxHeartRate(withoutCadenceLock(samples, blocks: buildBlocks(structure, zones: nil)))
 }
 
 public func sustainedMaxHeartRate(_ samples: [FITSample]) -> Int? {
@@ -57,10 +69,6 @@ public func sustainedMaxHeartRate(_ samples: [FITSample]) -> Int? {
         }
     }
     return best
-}
-
-private func duration(_ span: ClosedRange<Double>) -> Double {
-    span.upperBound - span.lowerBound
 }
 
 private func heartRates(in samples: [FITSample], from start: Double, to end: Double) -> [Int] {

@@ -48,7 +48,7 @@ enum StravaSummaryLoader {
                     && LastRunBuilder.sameBase($0, record)
             }
             .sorted { $0.start > $1.start }
-            .map(similarRun)
+            .map { similarRun($0, of: record) }
         return StravaSummaryInput(
             kind: kind,
             goalPace: isGoalPace(record),
@@ -69,13 +69,14 @@ enum StravaSummaryLoader {
         BlockNaming.durationText(duration)
     }
 
-    private static func similarRun(_ record: ActivityRecord) -> StravaSimilar {
+    private static func similarRun(_ record: ActivityRecord, of current: ActivityRecord) -> StravaSimilar {
         StravaSimilar(
             dateText: LastRunBuilder.shortDate(record.start),
             workPace: WorkoutAnalysis.workPace(record)?.pace,
             kilometers: (record.distance ?? 0) / WorkoutConstants.metersPerKilometer,
             paceSeconds: LastRunBuilder.paceSeconds(record),
-            heartRate: LastRunBuilder.heartRate(record)
+            heartRate: LastRunBuilder.heartRate(record),
+            isHeartRateComparable: isHeartRateComparable(record, current)
         )
     }
 

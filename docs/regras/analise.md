@@ -42,14 +42,17 @@ O app calcula o limiar de FC e a FC máxima só pelas amostras das corridas (FC,
 | Regra | Valor | Onde |
 | --- | --- | --- |
 | Treino que entra | limiar com blocos medidos: tipo `tempo` e pace de trabalho (`WorkPace`), a mesma detecção do pace de limiar do treinador | `estimateThresholdHeartRate` |
-| Fracionado | blocos com descanso de até 60 s entre eles (5 s de tolerância): FC média dos 3 últimos blocos, sem o primeiro minuto de cada um | `fractionedMaximumRestSeconds`, `fractionedLastBlocks`, `blockWarmupSeconds` |
-| Contínuo | bloco mais longo com 15 min ou mais: FC média da segunda metade | `continuousMinimumSeconds` |
-| Descarte | pausa de mais de 30 s dentro do bloco contínuo (abaixo de 0,5 m/s), bloco contínuo com menos de 15 min, descanso de mais de 60 s no fracionado | `continuousMaximumPauseSeconds` |
+| Contínuo | bloco mais longo com 15 min ou mais: FC média da segunda metade. Vale primeiro, também quando há outros blocos no treino | `continuousMinimumSeconds` |
+| Fracionado | sem bloco contínuo válido, FC média dos 3 últimos blocos. Cada pausa vai até a maior que o treinador prescreve para o bloco anterior: 60 s por km, no mínimo 60 s, mais o minuto extra de quando o último limiar saiu do alvo, com teto de 240 s (e 5 s de tolerância). Bloco de 1 km aceita até 120 s, de 2 km até 180 s, de 3 km ou mais até 240 s | `thresholdRestSeconds`, a mesma função que o treinador usa (`ThresholdRest.swift`), `fractionedLastBlocks` |
+| Começo do bloco | fora da média o primeiro minuto quando todas as pausas são de até 60 s, e 90 s quando alguma é maior. Depois de uma pausa longa a FC leva cerca de 30 s a mais para chegar à mesma distância do patamar | `blockWarmupSeconds`, `longRestBlockWarmupSeconds` |
+| VO2 | nome com VO2, tiro ou intervalado nunca vira estimativa, qualquer que seja a pausa | `isVO2ByName` |
+| Descarte | pausa de mais de 30 s (abaixo de 0,5 m/s) dentro do bloco contínuo ou de um dos 3 blocos usados, bloco único com menos de 15 min, alguma pausa maior que o limite do fracionado | `continuousMaximumPauseSeconds` |
 | Limiar vigente | mediana das estimativas dos 4 últimos treinos válidos até a data. Antes da primeira estimativa, vale a primeira | `thresholdEstimateRuns`, `ThresholdTimeline` |
 | Sem estimativa | limiar gravado no `.FIT` da corrida mais recente até a data; sem `.FIT`, o do perfil de zonas do Garmin. Só até existir a primeira estimativa do app | `fitThresholdSport`, `HeartRateZonesRecord` |
 | FC máxima | maior FC sustentada por 5 s ou mais (amostras com no máximo 10 s de intervalo) nas corridas dos últimos 12 meses | `sustainedSeconds`, `maxHeartRateWindowDays` |
+| FC presa na cadência | trecho ignorado na FC máxima e na estimativa do limiar quando os três sinais aparecem juntos: FC pelo menos 10 bpm acima do pico dos blocos vizinhos parecidos (distância até 20% e ritmo até 5% diferentes), FC a até 3 da cadência em passos por minuto por 20 s seguidos e em pelo menos 70% do trecho, e salto de 10 bpm ou mais em 10 s na entrada ou na saída do trecho. FC perto da cadência é comum em esforço real, por isso um sinal só não basta. Sem bloco parecido para comparar, nada é descartado. A FC gravada e o gráfico não mudam | `withoutCadenceLock`, `CadenceLockConstants` |
 
-Cada dia com corrida grava a estimativa (`ThresholdHistoryRecord` com sport `estimate`) e a maior FC sustentada do dia (sport `max`, 0 quando não há). Assim cada corrida passada é analisada com o limiar vigente na data dela. O cálculo roda no fim do sync, antes do tempo em zona (`refreshThresholdEstimates`),. Só refaz o dia que tem corrida nova; dia sem corrida perde os registros. Subir `SyncConstants.thresholdZonesVersion` apaga as estimativas e refaz tudo. A FC máxima é o topo da Z5 na análise, no detalhe do treino, no envio ao relógio e na carga das corridas do Strava. Arquivos: `WorkoutAnalysis/ThresholdEstimate.swift`, `Sync/ThresholdEstimates.swift`, `Sync/ThresholdTimeline.swift`. Testes: `WorkoutAnalysisTests/ThresholdEstimateTests.swift`, `SyncTests/ThresholdEstimatesTests.swift`.
+Cada dia com corrida grava a estimativa (`ThresholdHistoryRecord` com sport `estimate`) e a maior FC sustentada do dia (sport `max`, 0 quando não há). Assim cada corrida passada é analisada com o limiar vigente na data dela. O cálculo roda no fim do sync, antes do tempo em zona (`refreshThresholdEstimates`). As estimativas de todos os dias pendentes saem na mesma passada, também em segundo plano, para o limiar e a FC máxima nunca irem à Garmin com parte do histórico. O limite de 50 corridas por passada em segundo plano (`backgroundThresholdRefreshLimit`) vale só para o tempo em zona. Só refaz o dia que tem corrida nova; dia sem corrida perde os registros. Subir `SyncConstants.thresholdZonesVersion` apaga as estimativas e refaz tudo. Mudança em `classifyRun`, `workPace` ou nas regras desta seção precisa subir a versão; sem isso, os dias já avaliados ficam com a regra antiga e cada aparelho pode ter um limiar diferente. A FC máxima é o topo da Z5 na análise, no detalhe do treino, no envio ao relógio e na carga das corridas do Strava. Arquivos: `WorkoutAnalysis/ThresholdEstimate.swift`, `WorkoutAnalysis/ThresholdRest.swift`, `WorkoutAnalysis/CadenceLock.swift`, `Sync/ThresholdEstimates.swift`, `Sync/ThresholdTimeline.swift`. Testes: `WorkoutAnalysisTests/ThresholdEstimateTests.swift`, `WorkoutAnalysisTests/CadenceLockTests.swift`, `SyncTests/ThresholdEstimatesTests.swift`.
 
 ## Zonas de FC no Garmin
 
@@ -80,7 +83,7 @@ Arquivo: `WorkoutAnalysis/Assessment.swift`. Constantes: `WorkoutAnalysis/Analys
 | --- | --- | --- |
 | Blocos no alvo | bom | pelo menos um bloco com alvo ficou no alvo |
 | Ritmo constante | bom | volta mais lenta e mais rápida do bloco a no máximo 6 s/km, no equivalente no plano |
-| FC menor que antes | bom | mesmo bloco do treino anterior, FC 3 bpm menor com velocidade dentro de 2% |
+| FC menor que antes | bom | mesmo bloco do treino anterior, FC 3 bpm menor com velocidade dentro de 2%, só contra treino de formato parecido (ver "Treino em blocos") |
 | Boa recuperação | bom | FC cai pelo menos 25 bpm do pico do bloco até a média da recuperação |
 | Fora do alvo | corrigir | bloco mais rápido, mais lento, acima ou abaixo do alvo |
 | Incompleto | corrigir | bloco abaixo de 95% do prescrito, ou não feito. A recuperação final fica de fora (ver Blocos) |
@@ -104,7 +107,7 @@ Quando um bloco fica incompleto, a análise procura a causa e cita só o que enc
 
 Arquivo: `WorkoutAnalysis/AboveExpected.swift`. Constantes: `WorkoutAnalysis/AnalysisConstants.swift`. Testes: `WorkoutAnalysisTests/AboveExpectedTests.swift`.
 
-Compara o treino com a média dos treinos iguais usados na nota (até 4). Precisa de pelo menos 2 (`aboveExpectedMinimumComparisons`). Ritmo acima do alvo nunca conta aqui: continua em "corrigir".
+Compara o treino com a média dos treinos iguais usados na nota (até 4), só os de formato parecido (ver "Treino em blocos"). Precisa de pelo menos 2 (`aboveExpectedMinimumComparisons`). Ritmo acima do alvo nunca conta aqui: continua em "corrigir".
 
 | Sinal | Quando aparece | Constante |
 | --- | --- | --- |
@@ -405,13 +408,14 @@ Treino de qualidade com blocos é julgado pelos blocos. Da corrida inteira, só 
 | Texto do treinador | por bloco: distância, pace, faixa-alvo e status, FC média e máxima; queda de FC em cada recuperação (pico do bloco até a média da recuperação); aquecimento e desaquecimento separados; km de trabalho feitos contra os prescritos | `DetailedCoach.blockFacts` |
 | Perda de ritmo e deriva | dentro de cada bloco, com os critérios de "Perda de ritmo" e "Deriva cardíaca" da análise do treino (3 voltas cheias ou mais) | `blockLapFindings` |
 | Fora do texto | pace médio de todos os km, faixa por km, FC do primeiro ao último km, queda e deriva da corrida inteira. `fadeKm` e a deriva ficam vazios, e o card do treinador não mostra queda | `PreparedRun` |
-| Treinos parecidos | compara pace e FC dos blocos, só com parecidos que também têm blocos. No Hoje e no resumo do Strava, treino com blocos só se compara com treino com blocos, e corrida sem blocos só com corrida sem blocos | `DetailedRunPoint`, `LastRunBuilder.sameBase` |
+| Treinos parecidos | compara pace e FC dos blocos, só com parecidos que também têm blocos e formato parecido. No Hoje vale o mesmo, e corrida sem blocos só se compara com corrida sem blocos. No resumo do Strava, o formato só vale para a linha da FC; "Melhor limiar das últimas 6 semanas" continua olhando todos | `DetailedRunPoint`, `isHeartRateComparable`, `LastRunBuilder.sameBase` |
+| Formato parecido | a FC de dois treinos só é comparada quando o tamanho típico do bloco (média ponderada pela distância, sem strides) difere até 30% e a pausa média entre blocos até 30 s. 12 × 400 m não se compara com 3 × 1,5 km; 3 + 2 + 1 km se compara com 3 × 2 km. Rodagem, longão e blocos típicos de 5 km ou mais seguem sem esse limite. Vale para "FC menor que antes", "Acima do esperado", evolução do treino, card de evolução do compartilhamento, chat, análise detalhada, Hoje e Strava. A tabela e o gráfico continuam mostrando a FC de cada treino. No treino planejado, a faixa de FC esperada e a FC por tiro usam só os treinos com o formato do plano; sem nenhum, a FC não aparece | `WorkoutAnalysis/BlockFormat.swift`, `App/Workouts/Planned/PlannedBlocks.swift` |
 | Fim do treino | no Planejado × feito, fim contra começo do último bloco ativo (terço final contra o primeiro terço das amostras do bloco). Sem blocos, os últimos 20% contra o meio da corrida | `lastBlockFade` |
 | Pace e FC na tela | card Feito do treinador ("Pace nos blocos", "FC nos blocos"), comparação do Treinador × beta, contexto do chat, Planejado × feito, último treino do Hoje e comparação com os parecidos, clima do texto do treino, e-mail e card da semana, "FC menor" do resumo no Strava. O cabeçalho do treino, a lista e o aviso pós-treino continuam com o total | `TrainerRun.blocksPaceSeconds`, `LastRunBuilder.paceSeconds`, `LastRunBuilder.heartRate` |
 | No alvo na semana | limiar e VO2 contam no alvo no card e no e-mail da semana com 90% do km e o dia no alvo pela mesma conta do status do treinador. Dia de qualidade fora do alvo não entra em "O que foi bem" | `WeeklyReportBuilder.blocksOffTarget`, `WeeklyReviewDay.offTarget` |
 | Dia no alvo | limiar e VO2 ficam no alvo com pelo menos 90% dos metros prescritos dos blocos principais no alvo ou mais rápidos. Blocos curtos (ver "Nota do treino") não entram na conta nem nos "X de Y trechos" dos textos. Corrida analisada antes, sem os metros guardados, segue a conta antiga: todos os blocos ativos no alvo | `blockTarget`, `blocksOffTarget`, `TrainerRun.blocksOffTarget`, `mainOnTargetShare` |
 
-Testes: `WorkoutAnalysisTests/BlockWorkTests.swift`, `WorkoutKindClassifierTests.swift`, `InsightsTests/DetailedBlocksTests.swift`, `WeeklyReviewTests.swift`, `AppTests/BlocksAnalysisTests.swift`, `TrainerChatTests.swift`, `PlannedBriefingTests.swift`.
+Testes: `WorkoutAnalysisTests/BlockWorkTests.swift`, `BlockFormatTests.swift`, `WorkoutKindClassifierTests.swift`, `InsightsTests/DetailedBlocksTests.swift`, `WeeklyReviewTests.swift`, `AppTests/BlocksAnalysisTests.swift`, `TrainerChatTests.swift`, `PlannedBriefingTests.swift`.
 
 ## Texto gerado no aparelho
 

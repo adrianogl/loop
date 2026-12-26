@@ -35,7 +35,7 @@ enum WorkoutChatContextBuilder {
                 return "\(index + 1). \([name.title, name.detail].compactMap { $0 }.joined(separator: " ")): " + [pace, heart, status].compactMap { $0 }.joined(separator: ", ")
             },
             similarLines: comparison.map { row in
-                "\(row.dateText): " + [row.paceText.map { "pace \($0)" }, row.heartRateText.map { "FC \($0) bpm" }, row.inTargetText.map { "\($0) no alvo" }]
+                "\(row.dateText): " + [row.paceText.map { "pace \($0)" }, row.isHeartRateComparable ? row.heartRateText.map { "FC \($0) bpm" } : C.heartRateNotComparable, row.inTargetText.map { "\($0) no alvo" }]
                     .compactMap { $0 }.joined(separator: ", ")
             },
             dayLine: daily.map(dayLine),
