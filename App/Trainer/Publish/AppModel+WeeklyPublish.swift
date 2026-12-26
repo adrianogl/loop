@@ -33,7 +33,7 @@ extension AppModel {
         ) {
             store.savePending(requeued)
         }
-        await sendPendingWeeklyEmail(store: store, today: today, report: report)
+        startWeeklyEmail(store: store, today: today, report: report)
         await sendPendingPlanChangeEmails()
     }
 
@@ -68,56 +68,15 @@ extension AppModel {
             text: WeeklyPublishText.noticeBody(
                 count: count, first: decision.nextStart, last: watch?.to ?? decision.nextStart.adding(days: C.lastDayOffset),
                 closedIndex: activePlan?.week(displayedFrom: decision.closedStart)?.number,
-                doneKm: report.doneKm, plannedKm: report.plannedKm, email: store.pendingEmail() != nil && account.token != nil
+                doneKm: report.doneKm, plannedKm: report.plannedKm, email: store.pendingEmail() != nil && account.token != nil,
+                hasPartial: activePlan != nil && trainer.cyclePartial(decision.closedStart) != nil
             ),
             link: C.noticeLink, at: QuietHours.deliveryDate(now: now, calendar: .current)
         )
         return report
     }
 
-    private func sendPendingWeeklyEmail(store: WeeklyPublishStore, today: Day, report: WeeklyReport?) async {
-        guard var pending = store.pendingEmail() else { return }
-        guard WeeklyPublishStore.keepsPending(pending, today: today) else {
-            store.clearPending()
-            return
-        }
-        guard WeeklyEmailPreference(defaults: trainer.defaults).isEnabled else { return }
-        guard let token = account.token, !store.isEmailPaused(token: token) else { return }
-        if pending.body == nil {
-            guard let body = await emailBody(pending, report: report) else { return }
-            pending.body = body
-            store.savePending(pending)
-        }
-        guard let body = pending.body else { return }
-        let response = await WeeklyEmailClient(baseURL: remoteBaseURL, token: token, transport: transport).send(body)
-        let outcome = WeeklyEmailBuilder.outcome(status: response.status, body: response.body)
-        switch outcome {
-        case .retry:
-            return
-        case .unauthorized:
-            store.pauseEmail(token: token)
-        case .drop:
-            store.clearPending()
-        case .done:
-            store.clearPending()
-            store.setEmailUnverified(false)
-            if let week = Day(iso: pending.week) { store.markEmailSent(week) }
-        case .unverified:
-            store.setEmailUnverified(true)
-        case .disabled:
-            return
-        }
-    }
-
-    private func emailBody(_ pending: WeeklyPendingEmail, report: WeeklyReport?) async -> Data? {
-        guard let closed = Day(iso: pending.closed), let next = Day(iso: pending.week) else { return nil }
-        let weekReport: WeeklyReport
-        if let report, report.start == closed {
-            weekReport = report
-        } else {
-            weekReport = await closedReport(closed)
-        }
-        guard !Task.isCancelled else { return nil }
+    func emailBody(_ pending: WeeklyPendingEmail, closed: Day, next: Day, report weekReport: WeeklyReport, text: String?) async -> Data? {
         let plan = activePlan
         let workouts = plan == nil ? [] : trainer.shownPlan?.workouts ?? []
         let closedWeek = plan?.week(displayedFrom: closed)
@@ -135,26 +94,56 @@ extension AppModel {
             workouts, from: next, thresholdHeartRate: trainer.thresholdHeartRate, maxHeartRate: trainer.maxHeartRate
         )
         let strength = WeeklyEmailNextBuilder.sessions(nextStrength(next))
-        let review = WeeklyReviewInput(
-            doneKm: weekReport.doneKm, plannedKm: weekReport.plannedKm, runs: weekReport.runs, plannedRuns: weekReport.runCount?.planned,
-            days: WeeklyEmailClosedBuilder.reviewDays(weekReport, runs: closedRuns, publishedOn: publishedOn), strength: WeeklyEmailClosedBuilder.strengthCount(strengthDays),
-            recovery: Self.recovery(container: container, records: records, start: closed),
-            next: WeeklyReviewNext(
-                index: nextWeek?.number, total: plan?.weekCount, reason: reason, plannedKm: nextWeek.map { $0.plannedMeters / C.metersPerKilometer },
-                longBefore: Self.longTitle(workouts, start: closed), longAfter: Self.longTitle(workouts, start: next)
-            )
+        let review = Self.weeklyReview(
+            weekReport, plan: plan, workouts: workouts, closed: closed, next: next, runs: closedRuns, strengthDays: strengthDays,
+            recovery: Self.recovery(container: container, records: records, start: closed), publishedOn: publishedOn, reason: reason
         )
         let input = WeeklyPublishInput(
             closedStart: closed, nextStart: next, trigger: pending.trigger, publishedAt: pending.publishedAt,
             report: weekReport, closedIndex: closedWeek?.number, planWeeks: plan?.weekCount,
             closedDays: WeeklyEmailClosedBuilder.days(weekReport, workouts: workouts.filter { $0.day.weekStart == closed }, runs: closedRuns, publishedOn: publishedOn),
-            strengthDays: strengthDays, analysis: WeeklyReview.sections(review),
+            strengthDays: strengthDays,
+            analysis: WeeklyEmailBuilder.sections(
+                TrainerCyclePartialText.sections(WeeklyReview.sections(review), partial: plan == nil ? nil : trainer.cyclePartial(closed)), text: text
+            ),
             nextWeek: WeeklyEmailBuilder.weekInfo(nextWeek), reason: reason,
             runs: runs, restDays: WeeklyEmailNextBuilder.restDays(from: next, runs: runs, strength: strength), strength: strength,
             watch: watchSummary(next: next),
             weekScore: await closedWeekScore(closed)
         )
         return WeeklyEmailBuilder.encode(WeeklyEmailBuilder.payload(input))
+    }
+
+    func closedWeekReview(_ closed: Day, report: WeeklyReport? = nil) async -> WeeklyReviewInput? {
+        let report = if let report { report } else { await closedReport(closed) }
+        guard !Task.isCancelled else { return nil }
+        let next = closed.adding(days: C.daysPerWeek)
+        let records = Self.activities(container: container, from: closed.adding(days: -C.loadDays), days: C.loadDays + C.daysPerWeek + 1)
+        let races = (try? raceIndex(in: ModelContext(container), withStrategies: false)) ?? RaceIndex()
+        let publishedOn = min(Day.today(), closed.adding(days: C.lastDayOffset))
+        let plan = activePlan
+        return Self.weeklyReview(
+            report, plan: plan, workouts: plan == nil ? [] : trainer.shownPlan?.workouts ?? [], closed: closed, next: next,
+            runs: Self.closedRuns(records, start: closed, races: races),
+            strengthDays: WeeklyEmailClosedBuilder.strengthDays(planned: plannedStrength(closed), done: Self.strengthActivities(records, start: closed), publishedOn: publishedOn),
+            recovery: Self.recovery(container: container, records: records, start: closed), publishedOn: publishedOn, reason: nil
+        )
+    }
+
+    private static func weeklyReview(
+        _ report: WeeklyReport, plan: TrainerPlan?, workouts: [TrainerWorkout], closed: Day, next: Day, runs: [WeeklyClosedRun],
+        strengthDays: [WeeklyEmailStrengthDay], recovery: WeeklyReviewRecovery, publishedOn: Day, reason: String?
+    ) -> WeeklyReviewInput {
+        let nextWeek = plan?.week(displayedFrom: next)
+        return WeeklyReviewInput(
+            doneKm: report.doneKm, plannedKm: report.plannedKm, runs: report.runs, plannedRuns: report.runCount?.planned,
+            days: WeeklyEmailClosedBuilder.reviewDays(report, runs: runs, publishedOn: publishedOn), strength: WeeklyEmailClosedBuilder.strengthCount(strengthDays),
+            recovery: recovery,
+            next: WeeklyReviewNext(
+                index: nextWeek?.number, total: plan?.weekCount, reason: reason, plannedKm: nextWeek.map { $0.plannedMeters / C.metersPerKilometer },
+                longBefore: longTitle(workouts, start: closed), longAfter: longTitle(workouts, start: next)
+            )
+        )
     }
 
     private func closedWeekScore(_ start: Day) async -> WeeklyEmailWeekScore? {
@@ -191,7 +180,7 @@ extension AppModel {
         )
     }
 
-    private func closedReport(_ start: Day) async -> WeeklyReport {
+    func closedReport(_ start: Day) async -> WeeklyReport {
         let model = TodayModel(container: container, today: start.adding(days: C.lastDayOffset))
         await model.load()
         await model.loadPlanned(client: garminAccount.client)

@@ -19,18 +19,11 @@ struct TrainerStrengthWorkoutView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: TrainerStrengthConstants.rowSpacing) {
-                if let day, let workout = app.trainer.strengthWorkout(sessionId: sessionId, day: day) {
-                    content(workout)
-                }
+        StrengthPageScroll { isWide in
+            if let day, let workout = app.trainer.strengthWorkout(sessionId: sessionId, day: day) {
+                content(workout, day: day, isWide: isWide).id(revision)
             }
-            .id(revision)
-            .padding(.horizontal, BrandConstants.screenPadding)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
         }
-        .background(BrandBackground())
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(dayLabel)
         .toolbar {
@@ -61,82 +54,37 @@ struct TrainerStrengthWorkoutView: View {
     }
 
     @ViewBuilder
-    private func content(_ workout: GeneratedStrengthWorkout) -> some View {
-        let stored = day.flatMap { app.trainer.claudeWorkout(on: $0) }
-        let isClaude = day.map(app.trainer.isFreeClaudeDay) == true || stored != nil
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            HStack(alignment: .lastTextBaseline) {
-                Text(String(format: TrainerStrengthText.minutesFormat, Int(workout.estimatedMinutes.rounded())))
-                    .font(BrandFonts.number(TrainerStrengthConstants.bigNumberSize))
-                    .foregroundStyle(BrandColors.text)
-                Spacer(minLength: DSSpacing.s2)
-                if isClaude { ClaudeSourceChip() } else { TrainerStrengthSourceChip(source: .trainer) }
-            }
-            DSAnswerHeadline(primary: TrainerStrengthText.dayHeadline(workout), secondary: TrainerStrengthText.exercisesCount(workout.exercises.count))
-        }
-        ForEach(workout.adjustments, id: \.self) { adjustment in
-            TrainerStrengthBanner(adjustment: adjustment) {
-                TrainerStrengthPrefsStore().setKeptOriginal(true, on: iso)
-                revision += 1
-            }
-        }
-        if let why = stored?.why {
-            DSLaneGroup {
-                DSLane(title: why) {
-                    DSChip(text: ClaudeText.settingsTitle)
+    private func content(_ workout: GeneratedStrengthWorkout, day: Day, isWide: Bool) -> some View {
+        let stored = app.trainer.claudeWorkout(on: day)
+        let isFree = app.trainer.isFreeClaudeDay(day)
+        let plan = app.trainer.strengthPlan.flatMap { $0.isActive(on: day) ? $0 : nil }
+        let week = isFree ? nil : plan.map { String(format: StrengthPlanText.weekFormat, $0.week(on: day), $0.totalWeeks) }
+        let content = StrengthPageBuilder.planned(
+            trainer: workout, day: iso, week: week, isClaude: isFree, bodyweightKeys: StrengthLiveStore().bodyweightKeys()
+        )
+        StrengthPlannedPage(
+            content: content, isWide: isWide, onOpen: { detail = $0.detail },
+            onSwap: { row in swapping = workout.exercises.indices.contains(row.number - 1) ? workout.exercises[row.number - 1] : nil }
+        ) {
+            ForEach(workout.adjustments, id: \.self) { adjustment in
+                TrainerStrengthBanner(adjustment: adjustment) {
+                    TrainerStrengthPrefsStore().setKeptOriginal(true, on: iso)
+                    revision += 1
                 }
             }
-        }
-        if workout.exercises.isEmpty {
-            Text(TrainerStrengthText.restLabel).font(.subheadline).foregroundStyle(BrandColors.dim)
-        } else {
-            DSLaneGroup(title: TrainerStrengthConstants.exercisesTitle) {
-                ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { index, exercise in
-                    TrainerExerciseRow(index: index + 1, exercise: exercise, onOpen: { detail = .trainer(exercise, day: iso) }, onSwap: { swapping = exercise })
+            if let why = stored?.why {
+                DSLaneGroup {
+                    DSLane(title: why) { ClaudeSourceChip() }
                 }
+            } else if stored != nil {
+                ClaudeSourceChip()
             }
+            if workout.exercises.isEmpty {
+                Text(TrainerStrengthText.restLabel).font(.subheadline).foregroundStyle(BrandColors.dim)
+            }
+        } actions: {
+            Button(TrainerStrengthText.painAction) { showsPain = true }.buttonStyle(.ds(.secondary))
         }
-        Button(TrainerStrengthText.painButton) { showsPain = true }
-            .buttonStyle(.ds(.text))
-    }
-}
-
-struct TrainerExerciseRow: View {
-    var index: Int?
-    let exercise: GeneratedExercise
-    let onOpen: () -> Void
-    let onSwap: () -> Void
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 0) {
-            Button(action: onOpen) {
-                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s3) {
-                    if let index {
-                        Text("\(index)").font(.subheadline.monospacedDigit()).foregroundStyle(BrandColors.dim)
-                            .frame(width: TrainerStrengthConstants.indexWidth, alignment: .leading)
-                    }
-                    VStack(alignment: .leading, spacing: DSLaneConstants.detailSpacing) {
-                        Text(exercise.name).font(.subheadline).foregroundStyle(BrandColors.text).multilineTextAlignment(.leading)
-                        Text(TrainerStrengthText.rowDetail(exercise)).font(.caption).foregroundStyle(BrandColors.dim)
-                    }
-                    Spacer(minLength: DSSpacing.s2)
-                    Text(TrainerStrengthText.rowDose(exercise)).font(.subheadline.monospacedDigit()).foregroundStyle(BrandColors.text)
-                        .lineLimit(1).fixedSize()
-                }
-                .padding(.vertical, DSLaneConstants.verticalPadding)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(String(format: ExerciseDetailText.openFormat, exercise.name))
-            Button(action: onSwap) {
-                Text(TrainerStrengthConstants.swapMark).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.dim)
-                    .frame(width: ExerciseDetailConstants.minTarget, height: ExerciseDetailConstants.minTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(String(format: TrainerStrengthText.swapTitleFormat, exercise.name))
-        }
-        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
     }
 }
 

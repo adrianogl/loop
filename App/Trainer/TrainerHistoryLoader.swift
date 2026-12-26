@@ -134,7 +134,8 @@ enum TrainerHistoryLoader {
             blocksPaceSeconds: blocks?.paceSeconds,
             blocksHeartRate: blocks?.heartRate,
             zoneSeconds: record.thresholdZoneSeconds.isEmpty ? nil : record.thresholdZoneSeconds,
-            isFree: inputs.races.isFreeRun(record)
+            isFree: inputs.races.isFreeRun(record),
+            isMarathonPace: isMarathonPaceByName(record)
         )
     }
 

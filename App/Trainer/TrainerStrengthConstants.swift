@@ -20,10 +20,6 @@ enum TrainerStrengthConstants {
     static let rowSpacing: CGFloat = 10
     static let workoutTitle = "Força"
     static let moreSymbol = "ellipsis"
-    static let bigNumberSize: CGFloat = 64
-    static let indexWidth: CGFloat = 26
-    static let swapMark = "↻"
-    static let exercisesTitle = "Exercícios"
     static let bannerCorner = DSRadius.card
     static let bannerPadding = BrandConstants.cardPadding
     static let bannerBorder: CGFloat = 1.5

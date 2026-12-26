@@ -73,14 +73,20 @@ import WorkoutAnalysis
         #expect(summaries.prefix(4).map { $0.sessions.last?.hasPrefix("Tiros curtos") } == [false, true, false, true])
         #expect(summaries.prefix(4).map { $0.sessions.last?.hasPrefix("Subidas 8 × 200 m") } == [true, false, true, false])
         #expect(summaries.dropFirst(4).allSatisfy { $0.sessions.last?.hasPrefix("VO2") == true })
-        #expect(summaries.map { Int(($0.finishMeters ?? 0) / 1_000) } == [0, 0, 5, 0, 0, 0, 6, 0, 0, 0, 6, 0])
+        #expect(summaries.map(\.strongLong?.finish) == [nil, nil, .progressive, nil, nil, nil, .fastFinish, nil, nil, nil, .fastFinish, nil])
     }
 
     @Test func everyWeekStaysCloseToItsVolume() {
         for focus in TrainerFocus.allCases {
             for weeks in TrainerEngine.cycleLengths {
-                for week in plan(settings(focus, weeks: weeks)).ownWeeks where !week.isRecovery {
-                    #expect(abs(week.plannedMeters - week.targetMeters) <= 1_000, "\(focus) \(weeks) S\(week.index)")
+                let plan = plan(settings(focus, weeks: weeks))
+                for week in plan.ownWeeks where !week.isRecovery {
+                    let easy = plan.workouts.filter { $0.kind == .easy && $0.day >= week.start && $0.day <= week.start.adding(days: 6) }
+                    let easyAtLimit = !easy.isEmpty && easy.allSatisfy { $0.totalMeters == 15_000 }
+                    #expect(
+                        abs(week.plannedMeters - week.targetMeters) <= 1_000 || easyAtLimit && week.plannedMeters < week.targetMeters,
+                        "\(focus) \(weeks) S\(week.index)"
+                    )
                 }
             }
         }

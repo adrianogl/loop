@@ -7,7 +7,10 @@ private typealias T = TrainerEngineText
 
 extension TrainerPlan {
     var longPlan: TrainerLongPlan {
-        TrainerLongPlan(mode: longMode, stage: longStage, streak: longStageStreak, misses: longStageMisses)
+        TrainerLongPlan(
+            mode: longMode, stage: longStage, streak: longStageStreak, misses: longStageMisses, finish: longFinish ?? inferredLongFinish,
+            finishMisses: longFinishMisses, pendingFrom: closedThrough?.adding(days: C.daysPerWeek)
+        )
     }
 
     mutating func apply(_ long: TrainerLongPlan) {
@@ -15,6 +18,22 @@ extension TrainerPlan {
         longStage = long.stage
         longStageStreak = long.streak
         longStageMisses = long.misses
+        guard cycle != nil else { return }
+        longFinish = long.finish
+        longFinishMisses = long.finishMisses
+    }
+
+    private var inferredLongFinish: TrainerLongFinish {
+        let starts = Set(weeks.filter { $0.cycle != nil }.map(\.start))
+        return workouts.contains { $0.variant == .fastFinish && starts.contains($0.day.isoWeekStart) } ? .fastFinish : .progressive
+    }
+
+    private var closedThrough: Day? {
+        let closed = Set(versions.compactMap { version -> Int? in
+            if case .weekEnded(let index) = version.trigger { return index }
+            return nil
+        })
+        return weeks.filter { closed.contains($0.index) }.map(\.start).max()
     }
 }
 

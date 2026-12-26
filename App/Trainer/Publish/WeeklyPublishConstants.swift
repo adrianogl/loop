@@ -38,8 +38,16 @@ enum WeeklyPublishConstants {
     static let strengthDoneLimit = 80
     static let summaryLimit = 200
     static let sectionsLimit = 4
+    static let activeTextWait: TimeInterval = 30
+    static let backgroundTextWait: TimeInterval = 12
+    static let backgroundRefreshBudget: TimeInterval = 25
+    static let emailSendReserve: TimeInterval = 6
+    static let maxTextTries = 2
+    static let coachTextMark = "✦ escrito pelo Gemini"
+    static let coachTextTitle = "Texto do treinador"
     static let sectionTitleLimit = 40
     static let sectionTextLimit = 1_200
+    static let sentenceEndPattern = #"[.!?](?=\s)"#
     static let runsLimit = 7
     static let runTitleLimit = 80
     static let stepsLimit = 16

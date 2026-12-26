@@ -53,7 +53,7 @@ enum TrainerStageText {
             if work.title == C.hillName { return String(format: C.hillJogFormat, distance) }
             return String(format: C.jogBetweenFormat, distance) + (parts.pace.map { String(format: C.atPaceFormat, $0) } ?? "")
         }
-        return String(format: C.restBetweenFormat, rest.detail)
+        return String(format: rest.title == TrainerText.movingPauseTitle ? C.movingBetweenFormat : C.restBetweenFormat, rest.detail)
     }
 
     private static func stage(_ row: TrainerStepRow, bands: [TrainerZoneBand]) -> TrainerStageRow {

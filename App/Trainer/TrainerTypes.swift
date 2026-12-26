@@ -277,6 +277,4 @@ enum TrainerBoardTone: Equatable {
 struct TrainerBoardStatus: Equatable {
     let text: String
     let tone: TrainerBoardTone
-    let isSymbol: Bool
-    var hidesDistance = false
 }

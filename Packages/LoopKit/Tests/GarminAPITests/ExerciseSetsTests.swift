@@ -14,8 +14,8 @@ private let setsJSON = """
     @Test func keepsActiveSetsWithWeightInKilograms() throws {
         let sets = try ExerciseSets.parse(Data(setsJSON.utf8))
         #expect(sets == [
-            StrengthSet(category: "BENCH_PRESS", exerciseKey: "INCLINE_BARBELL_BENCH_PRESS", reps: 10, weight: 16),
-            StrengthSet(category: "PLANK", exerciseKey: nil, reps: nil, weight: nil),
+            StrengthSet(category: "BENCH_PRESS", exerciseKey: "INCLINE_BARBELL_BENCH_PRESS", reps: 10, weight: 16, seconds: 45),
+            StrengthSet(category: "PLANK", exerciseKey: nil, reps: nil, weight: nil, seconds: 30),
         ])
     }
 }

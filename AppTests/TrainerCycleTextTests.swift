@@ -36,11 +36,9 @@ import LoopCore
         #expect(TrainerCycleText.suggestionLine(Self.decrease, dated: false) == "Sugestão: diminuir de 60 para 54 km")
     }
 
-    @Test func volumes() {
-        #expect(TrainerCycleText.volumes(Self.increase, dated: true) == "Início 60 → 64 km · pico 80 → 86 km")
-        #expect(TrainerCycleText.volumes(Self.keep, dated: true) == "Início 60 km · pico 80 km, como neste ciclo")
-        #expect(TrainerCycleText.volumes(Self.increase, dated: false) == "Base 60 → 64 km · pico 80 → 86 km")
-        #expect(TrainerCycleText.volumes(Self.keep, dated: false) == "Base 60 km · pico 80 km, como neste ciclo")
+    @Test func nextVolumes() {
+        #expect(TrainerCycleText.nextVolume(from: 80_000, to: 86_000) == "80 → 86 km")
+        #expect(TrainerCycleText.nextVolume(from: 60_000, to: 60_000) == "60 km")
     }
 
     @Test func banners() {

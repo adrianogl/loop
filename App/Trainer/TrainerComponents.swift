@@ -44,20 +44,13 @@ struct TrainerShapeChart: View {
     var height: CGFloat = TrainerConstants.shapeHeight
 
     var body: some View {
-        let total = max(bars.filter { !$0.isRest }.map(\.meters).reduce(0, +), 1)
-        let restBars = Double(bars.filter(\.isRest).count)
-        let turns = Double(bars.filter(\.turnsAfter).count)
         GeometryReader { proxy in
-            let spacing = TrainerConstants.shapeSpacing * Double(max(bars.count - 1, 0) + Int(turns) * 2)
-            let width = max(proxy.size.width - spacing - restBars * TrainerConstants.shapeRestWidth - turns * TrainerConstants.turnMarkWidth, 1)
-            HStack(alignment: .bottom, spacing: TrainerConstants.shapeSpacing) {
-                ForEach(bars) { bar in
-                    RoundedRectangle(cornerRadius: 2)
+            let layout = TrainerShapeLayout(bars: bars, width: proxy.size.width)
+            HStack(alignment: .bottom, spacing: layout.spacing) {
+                ForEach(Array(zip(bars, layout.widths)), id: \.0.id) { bar, width in
+                    RoundedRectangle(cornerRadius: min(TrainerConstants.shapeRadius, width / 2))
                         .fill(color(bar))
-                        .frame(
-                            width: bar.isRest ? TrainerConstants.shapeRestWidth : max(width * bar.meters / total, TrainerConstants.shapeMinimumWidth),
-                            height: proxy.size.height * heightFraction(bar)
-                        )
+                        .frame(width: width, height: proxy.size.height * heightFraction(bar))
                     if bar.turnsAfter {
                         Capsule()
                             .fill(BrandColors.text)

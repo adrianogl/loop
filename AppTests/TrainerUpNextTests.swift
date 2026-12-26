@@ -47,13 +47,13 @@ struct TrainerUpNextTests {
         #expect(TrainerUpNextFinder.find(rows: [row("2026-12-01", status: .done)], today: Self.today) == nil)
     }
 
-    @Test func boardStatusUsesSymbolsAndWords() {
-        #expect(TrainerWeekBoardText.status(row("2026-11-30", status: .done), today: Self.today)?.text == "✓")
-        #expect(TrainerWeekBoardText.status(row("2026-11-30", status: .missed), today: Self.today)?.text == "! " + TrainerText.missedStatus)
-        #expect(TrainerWeekBoardText.status(row("2026-11-30", status: .skipped), today: Self.today)?.text == TrainerText.skippedStatus)
-        #expect(TrainerWeekBoardText.status(row("2026-12-01", status: .today), today: Self.today)?.tone == .good)
-        #expect(TrainerWeekBoardText.status(row("2026-12-02"), today: Self.today) == nil)
-        #expect(TrainerWeekBoardText.status(row("2026-12-01", kind: .off), today: Self.today)?.text == TrainerText.todayStatus)
+    @Test func boardUsesTheCheckAndWords() {
+        #expect(TrainerWeekBoardText.mark(row("2026-11-30", status: .done)) == "✓")
+        #expect(TrainerWeekBoardText.mark(row("2026-11-30", status: .missed)) == nil)
+        #expect(TrainerWeekBoardText.detail(row("2026-11-30", status: .missed), runs: []) == TrainerWeekLaneDetail(text: TrainerText.missedStatus))
+        #expect(TrainerWeekBoardText.detail(row("2026-11-30", status: .skipped), runs: []) == TrainerWeekLaneDetail(text: TrainerText.skippedStatus))
+        #expect(TrainerWeekBoardText.detail(row("2026-12-02"), runs: []) == nil)
+        #expect(TrainerWeekBoardText.detail(row("2026-12-01", kind: .off), runs: []) == nil)
     }
 
     @Test func whenSaysTodayOrTomorrow() {

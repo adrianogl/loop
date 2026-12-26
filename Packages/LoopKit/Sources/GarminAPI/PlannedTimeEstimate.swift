@@ -11,7 +11,7 @@ public enum PlannedTimeEstimate {
         return RunTimeEstimate.total([.distance(meters: meters, pace: pace)], fallback: nil)
     }
 
-    static func part(_ step: PlannedStep) -> RunTimePart {
+    public static func part(_ step: PlannedStep) -> RunTimePart {
         if let seconds = step.seconds { return .fixed(seconds: seconds) }
         if let meters = step.meters { return .distance(meters: meters, pace: pace(step)) }
         return .open

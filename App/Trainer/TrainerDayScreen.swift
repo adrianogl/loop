@@ -8,11 +8,13 @@ import LoopCore
 struct TrainerDayScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.isInWeekSplit) private var isInWeekSplit
     let iso: String
     @Query private var records: [ActivityRecord]
     @Query(filter: #Predicate<RaceRecord> { $0.deletedAt == nil }) private var raceRecords: [RaceRecord]
     @State private var tab: TrainerDayTab
     @State private var activityId: Int64?
+    @State private var actions: TrainerHeaderActions?
 
     init(iso: String, tab: TrainerDayTab = .planned, activityId: Int64? = nil) {
         self.iso = iso
@@ -32,8 +34,10 @@ struct TrainerDayScreen: View {
             content(state)
         }
         .background(BrandBackground())
+        .onPreferenceChange(TrainerHeaderActionsKey.self) { actions = $0 }
+        .preference(key: TrainerHidesNavigationBarKey.self, value: ownsHeader(state))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationTitle(Day(iso: iso).map(TrainerText.longDate) ?? "")
+        .navigationTitle(dateText)
     }
 
     private var runs: [TrainerDayRun] {
@@ -63,16 +67,32 @@ struct TrainerDayScreen: View {
         }
     }
 
+    private func ownsHeader(_ state: TrainerDayTabState) -> Bool {
+        isInWeekSplit && (state.tab == .planned || actions != nil)
+    }
+
+    private var dateText: String {
+        Day(iso: iso).map(TrainerText.longDate) ?? ""
+    }
+
     private func header(_ state: TrainerDayTabState) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DSSegmentBar(
-                options: [
-                    DSSegmentOption(value: TrainerDayTab.planned, title: TrainerDayScreenText.plannedTab, isEnabled: state.plannedEnabled),
-                    DSSegmentOption(value: TrainerDayTab.done, title: TrainerDayScreenText.doneTab, isEnabled: state.doneEnabled),
-                ],
-                selection: Binding(get: { state.tab }, set: { tab = $0 })
-            )
-            .frame(maxWidth: sizeClass == .regular ? TrainerDayScreenConstants.tabsMaximumWidth : .infinity)
+            HStack(spacing: DSSpacing.s4) {
+                DSSegmentBar(
+                    options: [
+                        DSSegmentOption(value: TrainerDayTab.planned, title: TrainerDayScreenText.plannedTab, isEnabled: state.plannedEnabled),
+                        DSSegmentOption(value: TrainerDayTab.done, title: TrainerDayScreenText.doneTab, isEnabled: state.doneEnabled),
+                    ],
+                    selection: Binding(get: { state.tab }, set: { tab = $0 })
+                )
+                .frame(maxWidth: sizeClass == .regular ? TrainerDayScreenConstants.tabsMaximumWidth : .infinity)
+                if ownsHeader(state) {
+                    Spacer(minLength: 0)
+                    Text(dateText).font(.subheadline).foregroundStyle(BrandColors.dim)
+                    if state.tab == .done { actions?.view }
+                }
+            }
+            .frame(minHeight: isInWeekSplit ? TrainerWeekPaneConstants.headerHeight : nil)
             if state.showsRunPicker {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: TrainerDayScreenConstants.runChipSpacing) {

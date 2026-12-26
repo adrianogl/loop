@@ -177,18 +177,18 @@ import WorkoutAnalysis
         #expect(rest(1_200) == 180)
     }
 
-    @Test func vo2ClosesWithThreeRepetitionsAndMeterJogs() throws {
+    @Test func vo2ClosesWithThreeRepetitionsAndTimedPauses() throws {
         let session = TrainerEngine.vo2Session(week: week(1), weeks: [week(1)], lowered: false)
         let workout = TrainerEngine.qualityWorkout(day: monday, session: session, paces: paces, lowered: false, rationale: "x")
         let closing = try #require(workout.steps.last { $0.kind == .work })
-        let jog = try #require(workout.steps.last)
+        let pause = try #require(workout.steps.last)
 
         #expect(workout.method == .intervals)
         #expect(workout.steps.first(where: \.isMainWork)?.method == .intervals)
         #expect(closing.method == .repetition && closing.repeats == 3 && closing.meters == 200)
-        #expect(closing.paceLow == 219 && closing.paceHigh == 225)
-        #expect(jog.kind == .recovery && jog.meters == 200 && jog.repeats == 2 && jog.restSeconds == nil)
-        #expect(workout.totalMeters == 3_000 + 800 + 5_000 + 600 + 400)
+        #expect(closing.paceLow == 210 && closing.paceHigh == 216)
+        #expect(pause.isMovingPause && pause.meters == 0 && pause.repeats == 2 && pause.restSeconds == 90)
+        #expect(workout.totalMeters == 3_000 + 400 + 5_000 + 600)
         #expect(abs(workout.totalMeters - workout.steps.reduce(0) { $0 + Double($1.repeats) * $1.meters }) < 1)
     }
 
@@ -197,10 +197,10 @@ import WorkoutAnalysis
         let workout = TrainerEngine.qualityWorkout(day: monday, session: session, paces: paces, lowered: false, rationale: "x")
 
         #expect(workout.steps[0].kind == .warmup)
-        #expect(workout.steps[1] == TrainerStep(kind: .work, repeats: 4, meters: 100, paceLow: 219, paceHigh: 225, method: .strides))
-        #expect(workout.steps[2] == TrainerStep(kind: .recovery, repeats: 4, meters: 100, method: .strides))
+        #expect(workout.steps[1] == TrainerStep(kind: .work, repeats: 4, meters: 100, paceLow: 210, paceHigh: 216, method: .strides))
+        #expect(workout.steps[2] == TrainerStep(kind: .recovery, repeats: 4, meters: 0, restSeconds: 60, method: .strides))
         #expect(workout.steps[3].isMainWork)
-        #expect(workout.title == "VO2 9,8 km")
+        #expect(workout.title == "VO2 9 km")
         #expect(workout.paceLow == workout.steps[3].paceLow)
     }
 
@@ -211,23 +211,22 @@ import WorkoutAnalysis
         #expect(!workout.steps.contains { $0.isStrides })
     }
 
-    @Test func stridesWalkCountsAtWalkingPace() throws {
+    @Test func stridesPausesCountAsOneMinuteEach() throws {
         let session = TrainerEngine.vo2Session(week: week(1), weeks: [week(1)], lowered: false)
         let workout = TrainerEngine.qualityWorkout(day: monday, session: session, paces: paces, lowered: false, rationale: "x")
-        var withoutWalk = workout
-        withoutWalk.steps.remove(at: 2)
-        withoutWalk.totalMeters -= 400
+        var withoutPauses = workout
+        withoutPauses.steps.remove(at: 2)
         let full = try #require(TrainerEngine.timeEstimate(workout, fallback: nil))
-        let partial = try #require(TrainerEngine.timeEstimate(withoutWalk, fallback: nil))
+        let partial = try #require(TrainerEngine.timeEstimate(withoutPauses, fallback: nil))
 
-        #expect(full.fastest - partial.fastest >= 400 * 600 / 1_000 - 60)
+        #expect(abs(full.fastest - partial.fastest - 240) <= 60)
     }
 
     @Test func pyramidVo2KeepsTheRestBetweenGroups() {
         let weeks = (1...5).map { week($0) }
         let session = TrainerEngine.vo2Session(week: weeks[4], weeks: weeks, lowered: false)
         let steps = TrainerEngine.qualitySteps(session: session, paces: paces, lowered: false)
-        let rests = steps.filter { $0.kind == .recovery && $0.restSeconds != nil }
+        let rests = steps.filter { $0.kind == .recovery && $0.restSeconds != nil && !$0.isMovingPause }
 
         #expect(steps.filter { $0.kind == .work && $0.method == .intervals }.map(\.meters) == [1_500, 1_000])
         #expect(rests.map(\.restSeconds) == [240, 240, 150, 150])
@@ -297,8 +296,8 @@ import WorkoutAnalysis
         #expect(plan.workouts.filter { $0.kind == .easy || $0.kind == .off }.allSatisfy { $0.method == nil })
         #expect(TrainerMethod.cruiseIntervals.label == "Cruise intervals (Daniels) com volume de limiar do método norueguês")
         #expect(TrainerMethod.tempo.label == "Tempo run (Daniels)")
-        #expect(TrainerMethod.intervals.label == "Intervalado em pace I (Daniels)")
-        #expect(TrainerMethod.repetition.label == "Repetições em pace R (Daniels)")
+        #expect(TrainerMethod.intervals.label == "Intervalado (Daniels)")
+        #expect(TrainerMethod.repetition.label == "Repetições curtas (Daniels)")
         #expect(TrainerMethod.racePace.label == "Ritmo específico (Canova, Pfitzinger)")
         #expect(TrainerMethod.goalPace.label == "Extensão do ritmo específico (Canova)")
         #expect("\(TrainerMethod.cruiseIntervals.title) (\(TrainerMethod.cruiseIntervals.source))" == "Cruise intervals (Daniels)")

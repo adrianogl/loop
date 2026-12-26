@@ -63,6 +63,7 @@ public enum TrainerReorderWarningKind: String, Sendable, Equatable {
     case backToBack
     case eveOfLong
     case afterLong
+    case strongLongRest
 }
 
 public struct TrainerReorderFix: Sendable, Equatable {

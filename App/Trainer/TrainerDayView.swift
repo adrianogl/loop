@@ -7,9 +7,16 @@ struct TrainerDayView: View {
     @Environment(AppModel.self) private var app
     let iso: String
     var onShowDone: ((Int64) -> Void)? = nil
+    @Environment(\.modelContext) private var modelContext
+    @AppStorage(AppConstants.weeklyGoalDefaultsKey) private var weeklyGoal = 0
+    @AppStorage(GelPreferenceConstants.gramsDefaultsKey) private var gelGrams = GelPreferenceConstants.defaultGrams
     @State private var adjust: TrainerAdjustEntry?
     @State private var choosingCourse = false
     @State private var pickingDone: TrainerWeekSuggestion?
+    @State private var width: CGFloat = 0
+    @State private var dayBriefing: TrainerDayBriefing?
+    @State private var suggestion: CourseSuggestion?
+    @State private var showsChat = false
 
     var body: some View {
         ScrollView {
@@ -24,9 +31,17 @@ struct TrainerDayView: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
+        .onGeometryChange(for: CGFloat.self) { max($0.size.width - BrandConstants.screenPadding * 2, 0) } action: { width = $0 }
         .background(BrandBackground())
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(Day(iso: iso).map(TrainerText.longDate) ?? "")
+        .task(id: briefingRequest) { await loadBriefing() }
+        .dsModal(isPresented: $showsChat) {
+            if let dayBriefing {
+                WorkoutChatSheet(activityId: dayBriefing.chatId, context: dayBriefing.chat, store: .planned)
+                    .presentationSizing(.page)
+            }
+        }
         .dsModal(item: $adjust) { TrainerAdjustView(entry: $0) }
         .dsModal(item: $pickingDone) { TrainerWeekSuggestionView(suggestion: $0) }
         .dsModal(isPresented: $choosingCourse) {
@@ -41,13 +56,11 @@ struct TrainerDayView: View {
         let course = row.run == nil && row.hosted == nil ? app.trainer.resolvedCourse(for: row.workout) : nil
         let workout = CourseResolver.coursed(row.workout, course)
         let difficulty = app.trainer.difficulty(for: row)
+        let briefing = briefing(row)
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             DSAnswerHeadline(primary: TrainerDayScreenText.headline(workout, today: app.trainer.currentDay), secondary: TrainerText.daySummary(workout))
-            if workout.edited && workout.kind != .off {
-                Text(TrainerDayScreenText.warning(isMoved(row) ? TrainerText.postponedTag : TrainerText.editedStatus)).font(.footnote).foregroundStyle(BrandColors.attentionText)
-            }
-            if let context = context(workout) {
-                Text(context).font(.footnote).foregroundStyle(BrandColors.dim)
+            if let context = context(row, workout: workout) {
+                context.font(.footnote)
             }
             if let note = TrainerText.otherDayNote(row.workout, run: row.run, hosted: row.hosted) {
                 Text(note).font(.footnote).foregroundStyle(BrandColors.dim)
@@ -56,60 +69,197 @@ struct TrainerDayView: View {
                 Text(TrainerText.notePrefix + TrainerDayScreenText.labelSeparator + note).font(.footnote).foregroundStyle(BrandColors.dim)
             }
         }
-        DSTwoColumns {
+        if workout.kind == .off {
+            restDay(row, workout: workout)
+        } else if isWide {
+            if let difficulty {
+                TrainerDayNumbers(difficulty: difficulty, items: numbers(workout) + (briefing?.contextItems ?? []), width: width)
+            } else {
+                DSNumberRow(items: numbers(workout) + (briefing?.contextItems ?? []))
+            }
+            if !workout.steps.isEmpty { chart(workout, course: course) }
+            DSTwoColumns {
+                stages(workout, course: course, progression: briefing?.progression)
+                PlannedExpectedSection(expected: briefing?.expected)
+                equipment(row, workout: workout, course: course)
+                if let briefing { cautions(briefing) }
+            } trailing: {
+                why(workout)
+                if showsLanes(row, course: course) { lanes(row, course: course) }
+                if let briefing { closing(briefing) }
+                actions(row)
+                if briefing != nil { ask }
+            }
+        } else {
             if let difficulty { TrainerPlannedLoad(difficulty: difficulty) }
-            if workout.kind != .off {
-                DSNumberRow(items: TrainerDayScreenText.numbers(workout, estimate: app.trainer.timeEstimate(workout, run: row.run)))
+            VStack(spacing: 0) {
+                DSNumberRow(items: numbers(workout))
+                if let items = briefing?.contextItems, !items.isEmpty { DSNumberRow(items: items, hasTopRule: false, fillsWidth: false) }
             }
             if !workout.steps.isEmpty {
                 VStack(alignment: .leading, spacing: DSSpacing.s3) {
                     DSSectionTitle(TrainerDayScreenText.stepsTitle)
-                    TrainerShapeChart(
-                        bars: course == nil ? TrainerText.shapeBars(workout.steps, in: workout) : CourseStructure.bars(workout.steps),
-                        height: TrainerStageConstants.chartHeight
-                    )
-                    TrainerStageList(rows: TrainerStageText.rows(stepRows(workout, course: course), bands: app.trainer.planZones.bands))
-                    if workout.steps.contains(where: \.isStrides) {
-                        Text(TodayConstants.stridesNote).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
-                    }
+                    chart(workout, course: course)
+                    stages(workout, course: course, progression: briefing?.progression)
                 }
             }
-        } trailing: {
-            if row.run == nil, let gel = app.trainer.gelPlan(workout, run: row.run) {
-                DSSectionTitle(GelPlanText.sectionTitle(gel))
-                GelSection(plan: gel)
+            PlannedExpectedSection(expected: briefing?.expected)
+            equipment(row, workout: workout, course: course)
+            if showsLanes(row, course: course) {
+                lanes(row, course: course)
+                why(workout)
+            } else {
+                why(workout)
+                    .padding(.top, DSSpacing.s4)
+                    .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
             }
-            if let course {
-                CourseDayCard(resolved: course) { choosingCourse = true }
+            if let briefing {
+                cautions(briefing)
+                closing(briefing)
             }
-            if canChooseCourse(row, course: course) || !row.strength.isEmpty || row.run != nil { lanes(row, course: course) }
-            if !workout.rationale.isEmpty {
-                DSFold(title: TrainerText.whyTitle) {
-                    VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                        Text(workout.rationale).font(.footnote).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
-                        if let method = workout.method {
-                            Text(TrainerText.methodLine(method)).font(.footnote).foregroundStyle(BrandColors.dim)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            actions(row)
+            if briefing != nil { ask }
+        }
+    }
+
+    private var isWide: Bool { width >= DSTwoColumnsConstants.minimumWidth }
+
+    private func numbers(_ workout: TrainerWorkout) -> [DSStatItem] {
+        TrainerDayScreenText.numbers(workout, estimate: app.trainer.timeEstimate(workout))
+    }
+
+    private func chart(_ workout: TrainerWorkout, course: ResolvedCourse?) -> some View {
+        TrainerShapeChart(
+            bars: course == nil ? TrainerText.shapeBars(workout.steps, in: workout) : CourseStructure.bars(workout.steps),
+            height: isWide ? TrainerStageConstants.wideChartHeight : TrainerStageConstants.chartHeight
+        )
+    }
+
+    @ViewBuilder
+    private func stages(_ workout: TrainerWorkout, course: ResolvedCourse?, progression: String?) -> some View {
+        if !workout.steps.isEmpty {
+            VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                TrainerStageList(
+                    rows: TrainerStageText.rows(stepRows(workout, course: course), bands: app.trainer.planZones.bands), hidesFirstLine: isWide
+                )
+                if workout.steps.contains(where: \.isStrides) {
+                    Text(TodayConstants.stridesNote).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
                 }
-            }
-            if let entry = changeEntry(row) {
-                VStack(spacing: DSSpacing.s2) {
-                    Button(TrainerDayScreenText.changeButton) { adjust = entry }.buttonStyle(.ds(.primary))
-                    Text(TrainerDayScreenText.changeHint).font(.footnote).foregroundStyle(BrandColors.dim)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, DSSpacing.s2)
-            } else if app.trainer.canChangeDone(row) {
-                VStack(spacing: DSSpacing.s2) {
-                    Button(TrainerDoneSwapText.dayButton) { pickingDone = .pickDone(row.workout.day) }.buttonStyle(.ds(.secondary))
-                    Text(TrainerDoneSwapText.dayHint).font(.footnote).foregroundStyle(BrandColors.dim)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, DSSpacing.s2)
+                if let progression { PlannedFootnote(text: progression) }
             }
         }
+    }
+
+    @ViewBuilder
+    private func cautions(_ briefing: PlannedBriefing) -> some View {
+        PlannedAttentionSection(items: briefing.attention)
+        PlannedPlanBSection(items: briefing.planB)
+    }
+
+    @ViewBuilder
+    private func closing(_ briefing: PlannedBriefing) -> some View {
+        PlannedPreviousSection(briefing: briefing)
+        PlannedCarrySection(items: briefing.carry)
+        PlannedRaceNoteSection(note: briefing.raceNote)
+    }
+
+    @ViewBuilder
+    private var ask: some View {
+        if WorkoutChatEngine.isAvailable {
+            Button(PlannedViewConstants.ask) { showsChat = true }
+                .buttonStyle(.ds(.text))
+                .frame(maxWidth: .infinity)
+        } else {
+            AskIntelligenceLink(title: PlannedViewConstants.ask) { showsChat = true }
+        }
+    }
+
+    private func briefing(_ row: TrainerDayRow) -> PlannedBriefing? {
+        guard TrainerDayBriefingLoader.isUpcoming(row, today: app.trainer.currentDay), dayBriefing?.day == row.workout.day else { return nil }
+        return dayBriefing?.briefing
+    }
+
+    private var briefingRequest: TrainerDayBriefingRequest? {
+        let trainer = app.trainer
+        guard let row = trainer.visibleRow(for: iso), TrainerDayBriefingLoader.isUpcoming(row, today: trainer.currentDay) else { return nil }
+        return TrainerDayBriefingRequest(
+            workout: row.workout, course: trainer.resolvedCourse(for: row.workout), canChange: changeEntry(row) != nil,
+            week: TrainerDayBriefingLoader.pendingWeek(trainer.weekGroups, day: row.workout.day, today: trainer.currentDay),
+            easyBand: trainer.easyPaceBand, weeklyGoalKm: weeklyGoal, dataToken: app.dataToken
+        )
+    }
+
+    private func loadBriefing() async {
+        guard let request = briefingRequest else {
+            dayBriefing = nil
+            return
+        }
+        suggestion = nil
+        await rebuildBriefing(request)
+        guard request.course == nil, let client = app.garminAccount.client else { return }
+        let found = await PlannedCourseFinder.suggestion(client: client, plannedMeters: request.workout.totalMeters)
+        guard let found, !Task.isCancelled else { return }
+        suggestion = found
+        await rebuildBriefing(request)
+    }
+
+    private func rebuildBriefing(_ request: TrainerDayBriefingRequest) async {
+        let loaded = await TrainerDayBriefingLoader.load(
+            request, suggestion: suggestion, time: app.trainer.timeEstimate(CourseResolver.coursed(request.workout, request.course)),
+            zones: app.trainer.planZones, context: modelContext, today: app.trainer.currentDay
+        )
+        guard !Task.isCancelled else { return }
+        dayBriefing = loaded
+    }
+
+    @ViewBuilder
+    private func equipment(_ row: TrainerDayRow, workout: TrainerWorkout, course: ResolvedCourse?) -> some View {
+        if row.run == nil, let gel = app.trainer.gelPlan(workout, run: row.run, grams: gelGrams) {
+            DSSectionTitle(GelPlanText.sectionTitle(gel))
+            GelSection(plan: gel)
+        }
+        if let course {
+            CourseDayCard(resolved: course) { choosingCourse = true }
+        }
+    }
+
+    @ViewBuilder
+    private func why(_ workout: TrainerWorkout) -> some View {
+        if let reason = app.trainer.reason(for: workout) {
+            TrainerWorkoutReason(reason: reason, method: workout.method)
+        }
+    }
+
+    @ViewBuilder
+    private func restDay(_ row: TrainerDayRow, workout: TrainerWorkout) -> some View {
+        if !workout.rationale.isEmpty {
+            Text(workout.rationale).font(.subheadline).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+        }
+        if showsLanes(row, course: nil) { lanes(row, course: nil) }
+        actions(row)
+    }
+
+    @ViewBuilder
+    private func actions(_ row: TrainerDayRow) -> some View {
+        if let entry = changeEntry(row) {
+            VStack(spacing: DSSpacing.s2) {
+                Button(TrainerDayScreenText.changeButton) { adjust = entry }.buttonStyle(.ds(.primary))
+                Text(TrainerDayScreenText.changeHint).font(.footnote).foregroundStyle(BrandColors.dim)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, DSSpacing.s2)
+        } else if app.trainer.canChangeDone(row) {
+            VStack(spacing: DSSpacing.s2) {
+                Button(TrainerDoneSwapText.dayButton) { pickingDone = .pickDone(row.workout.day) }.buttonStyle(.ds(.secondary))
+                Text(TrainerDoneSwapText.dayHint).font(.footnote).foregroundStyle(BrandColors.dim)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, DSSpacing.s2)
+        }
+    }
+
+    private func showsLanes(_ row: TrainerDayRow, course: ResolvedCourse?) -> Bool {
+        canChooseCourse(row, course: course) || !row.strength.isEmpty || row.run != nil
     }
 
     private func canChooseCourse(_ row: TrainerDayRow, course: ResolvedCourse?) -> Bool {
@@ -167,14 +317,14 @@ struct TrainerDayView: View {
         }
     }
 
-    private func context(_ workout: TrainerWorkout) -> String? {
+    private func context(_ row: TrainerDayRow, workout: TrainerWorkout) -> Text? {
         var parts: [String] = []
         if let index = app.trainer.weekNumber(of: workout.day) { parts.append(TrainerDayScreenText.week(index)) }
         if let plan = app.trainer.plan, plan.longMode == .blocks, workout.kind == .long, workout.day >= app.trainer.currentDay {
             parts.append(TrainerText.longStageCaption(stage: plan.longStage))
         }
-        guard !parts.isEmpty else { return nil }
-        return parts.joined(separator: TrainerDayScreenText.labelSeparator)
+        let edited = workout.edited && workout.kind != .off ? (isMoved(row) ? TrainerText.postponedTag : TrainerText.editedStatus) : nil
+        return TrainerDayScreenText.context(parts, edited: edited)
     }
 
     @ViewBuilder
@@ -183,7 +333,7 @@ struct TrainerDayView: View {
             Button { onShowDone(activityId) } label: { label() }
                 .buttonStyle(.cardLink)
         } else {
-            NavigationLink { WorkoutDetailView(activityId: activityId) } label: { label() }
+            NavigationLink { WorkoutDetailView(activityId: activityId).environment(\.isInWeekSplit, false) } label: { label() }
                 .buttonStyle(.cardLink)
         }
     }

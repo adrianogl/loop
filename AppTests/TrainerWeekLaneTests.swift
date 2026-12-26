@@ -16,10 +16,10 @@ import Testing
         return TrainerDayRow(workout: workout, status: status, run: nil, isChanged: isChanged, strength: strength.map { [TrainerStrengthLine(id: UUID(), name: $0, isDone: false)] } ?? [], estimate: estimate)
     }
 
-    private static func done(kilometers: Double, seconds: Double) -> WorkoutRowData {
+    private static func done(kilometers: Double, seconds: Double, score: Int? = nil) -> WorkoutRowData {
         WorkoutRowData(
             activityId: 1, title: "Corrida", names: [], dayIso: monday.iso, dateText: "", distanceText: nil, durationText: nil, paceText: nil,
-            hasPrescription: true, kilometers: kilometers, zoneShares: [], weekStart: monday, movingSeconds: seconds
+            hasPrescription: true, score: score, kilometers: kilometers, zoneShares: [], weekStart: monday, movingSeconds: seconds
         )
     }
 
@@ -80,7 +80,7 @@ import Testing
         #expect(lane.isToday)
         #expect(lane.load == .planned(7))
         #expect(lane.meters == 12_000)
-        #expect(lane.time == "58 min–1h00")
+        #expect(lane.detail == TrainerWeekLaneDetail(text: "58 min–1h00"))
     }
 
     @Test func onlyTheLaneAfterTodayHidesItsTopLine() {
@@ -90,7 +90,7 @@ import Testing
     @Test func doneLaneShowsRealDistanceAndTime() {
         let lane = Self.lanes[0]
         #expect(lane.meters.map { Int($0.rounded()) } == 11_300)
-        #expect(lane.time == "57 min")
+        #expect(lane.detail == TrainerWeekLaneDetail(text: "57 min"))
         #expect(lane.load == .done(planned: 3, done: 4))
     }
 
@@ -102,16 +102,35 @@ import Testing
         let lane = Self.lanes[2]
         #expect(lane.load == nil)
         #expect(lane.meters == nil)
-        #expect(lane.time == nil)
+        #expect(lane.detail == nil)
+        #expect(lane.isRest)
     }
 
-    @Test func missedLaneHidesDistanceAndTime() {
+    @Test func missedLaneIsDimAndKeepsThePlannedDistance() {
         let day = TrainerWeekDifficultyDay(day: Self.monday, state: .missed, kind: .easy, score: nil, intensity: nil, isToday: false, plannedScore: 3)
         let week = TrainerWeekDifficulty(score: 1, plannedScore: 1, average: nil, days: [day])
         let lane = TrainerWeekBoardText.lane(Self.row(0, .easy, 10_000, status: .missed), runs: [], today: Self.today, difficulty: week)
-        #expect(lane.meters == nil)
-        #expect(lane.time == nil)
-        #expect(lane.load == nil)
+        #expect(lane.meters == 10_000)
+        #expect(lane.isDistancePending)
+        #expect(lane.detail == TrainerWeekLaneDetail(text: "não feito"))
+        #expect(lane.mark == nil)
+        #expect(lane.load == .missed(3))
+        #expect(!lane.isRest)
+    }
+
+    @Test func doneLaneShowsTheScoreAndTheCheck() {
+        let lane = TrainerWeekBoardText.lane(
+            Self.row(0, .easy, 10_000, status: .done), runs: [Self.done(kilometers: 10, seconds: 3_000, score: 95)], today: Self.today, difficulty: nil
+        )
+        #expect(lane.detail == TrainerWeekLaneDetail(text: "nota 95"))
+        #expect(lane.mark == "✓")
+    }
+
+    @Test func attentionStatesHaveNoExclamationMark() {
+        for status in [TrainerDayStatus.partial, .offTarget, .missed, .skipped] {
+            let detail = TrainerWeekBoardText.detail(Self.row(0, .easy, 10_000, status: status), runs: [])
+            #expect(detail?.text.contains("!") == false)
+        }
     }
 
     @Test func runWithoutHeartRateShowsOnlyThePlannedLoad() {
@@ -126,7 +145,7 @@ import Testing
         let lane = TrainerWeekBoardText.extraLane(run, today: Self.monday)
         #expect(lane.isToday)
         #expect(lane.load == nil)
-        #expect(lane.time == "40 min")
+        #expect(lane.detail == TrainerWeekLaneDetail(text: "40 min"))
         #expect(!TrainerWeekBoardText.extraLane(run, today: Self.today).isToday)
     }
 

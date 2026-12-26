@@ -3,14 +3,14 @@ import CoreGraphics
 enum TrainerWeekBoardConstants {
     static let spacing: CGFloat = 10
     static let dayWidth: CGFloat = 32
-    static let statusWidth: CGFloat = 28
+    static let distanceWidth: CGFloat = 86
+    static let markWidth: CGFloat = 18
     static let rowHeight: CGFloat = 44
     static let todayOutset: CGFloat = 8
     static let space = " "
     static let strengthJoiner = " + "
-    static let attention = "! "
     static let loadWidth: CGFloat = 240
-    static let distanceWidth: CGFloat = 78
+    static let paneLoadWidth: CGFloat = 170
     static let captionSeparator = " · "
     static let plannedLoadLabel = "prevista "
     static let doneLoadLabel = "feita "
@@ -22,6 +22,9 @@ enum TrainerWeekBoardConstants {
     static let loadSegmentSpacing: CGFloat = 3
     static let loadBarSpacing: CGFloat = 3
     static let loadSpacing: CGFloat = 6
+    static let scoreFormat = "nota %d"
+    static let plannedDistanceFormat = "de %@"
+    static let restRowHeight: CGFloat = 36
     static let unitSpacing: CGFloat = 3
     static let kilometerUnit = "km"
     static let movedFormat = "%@ de %@ foi para %@"

@@ -95,7 +95,7 @@ extension TrainerEngine {
                 baseMeters: volume == base ? nil : base, outAndBack: context.outAndBack, cycle: TrainerWeekCycle(settings),
                 hills: context.hills
             )
-            week.longMeters = cycleLong(week, full: full, block: level, slot: index - lastRecovery - 1)
+            week.longMeters = cycleLong(week, full: settings.focus == .speed ? startMeters : full, block: level, slot: index - lastRecovery - 1)
             weeks.append(week)
             guard recovery else { continue }
             lastRecovery = index
@@ -108,10 +108,10 @@ extension TrainerEngine {
         guard let cycle = week.cycle else { return week.longMeters }
         let share = C.cycleLongShare[cycle.focus] ?? C.longVolumeShare
         let regular = roundKilometers(full * share)
-        if week.isRecovery { return roundKilometers(regular * (cycle.focus == .maintenance ? C.cycleStableLightLongShare : C.recoveryLongShare)) }
-        guard slot == C.cycleLongestSlot, cycle.focus == .performance || cycle.focus == .volume else { return regular }
+        if week.isRecovery { return roundKilometers(regular * (cycle.focus == .maintenance || cycle.focus == .speed ? C.cycleStableLightLongShare : C.recoveryLongShare)) }
+        guard slot == C.cycleLongestSlot, C.cycleLongestFoci.contains(cycle.focus) else { return regular }
         let extra = C.cycleLongestExtraMeters[min(block, C.cycleLongestExtraMeters.count - 1)]
-        return max(regular, min(regular + extra, floorKilometers(full * C.cycleLongestShare)))
+        return max(regular, min(regular + extra, floorKilometers(full * (cycle.focus == .endurance ? C.cycleEnduranceLongestShare : C.cycleLongestShare))))
     }
 
     private static func cycleLightWeeks(before week: TrainerWeek, in weeks: [TrainerWeek]) -> [TrainerWeek] {
@@ -145,11 +145,11 @@ extension TrainerEngine {
             let sessions = (1...C.daysPerWeek).compactMap { day -> String? in
                 guard let kind = kinds[day], C.qualityKinds.contains(kind) else { return nil }
                 return TrainerEngineText.cycleSessionTitle(
-                    kind: kind, session: cycleQualitySession(kind, week: week, weeks: plan.weeks, lowered: false), week: week
+                    kind: cycleQualityKind(kind, week: week), session: cycleQualitySession(kind, week: week, weeks: plan.weeks, lowered: false), week: week
                 )
             }
             return TrainerCycleWeekSummary(
-                week: week, sessions: sessions, finishMeters: cycleFinish(week, weeks: plan.weeks),
+                week: week, sessions: sessions, strongLong: strongLong(plan.workouts.first { $0.kind == .long && $0.day.isoWeekStart == week.start }),
                 hillRun: isHillRunWeek(week, weeks: plan.weeks) && kinds.values.contains(.easy) ? TrainerEngineText.hillRunLabel : nil
             )
         }
@@ -200,7 +200,7 @@ extension TrainerEngine {
         guard let number = week.number else { return .easy }
         switch (cycle.focus, kind) {
         case (.performance, _): return kind
-        case (.volume, .vo2max): return .easy
+        case (.volume, .vo2max), (.endurance, .vo2max): return .easy
         case (.maintenance, .threshold): return number.isMultiple(of: 2) ? .easy : kind
         case (.maintenance, .vo2max): return number.isMultiple(of: 2) ? kind : .easy
         case (.comeback, .threshold): return number > cycle.weeks / 2 ? kind : .easy
@@ -218,7 +218,7 @@ extension TrainerEngine {
         case .comeback:
             let start = max(roundKilometers(normalMeters * C.cycleComebackShare), C.metersPerKilometer)
             return (start, cycleReach(start: start, peak: normalMeters, weeks: weeks, runs: runs))
-        case .performance, .volume:
+        case .performance, .volume, .endurance, .speed:
             let wished = roundKilometers(normalMeters * (C.cyclePeakShare[focus] ?? 1))
             let peak = max(normalMeters, min(wished, floorKilometers(comfortableMeters)))
             let steps = max(1, min(C.cycleSteps, weeks / C.recoveryEvery - 1))

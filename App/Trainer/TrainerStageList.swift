@@ -3,6 +3,7 @@ import SwiftUI
 
 struct TrainerStageList: View {
     let rows: [TrainerStageRow]
+    var hidesFirstLine = false
 
     private typealias C = TrainerStageConstants
 
@@ -50,7 +51,9 @@ struct TrainerStageList: View {
         }
         .padding(.leading, row.isNested ? TrainerConstants.nestedStepInset : 0)
         .padding(.vertical, C.rowPadding)
-        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+        .overlay(alignment: .top) {
+            if !hidesFirstLine || row.id != rows.first?.id { Rectangle().fill(BrandColors.line).frame(height: 1) }
+        }
         .accessibilityElement(children: .combine)
     }
 

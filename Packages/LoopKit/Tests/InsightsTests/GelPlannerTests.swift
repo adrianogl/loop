@@ -25,8 +25,105 @@ import Testing
         )
     }
 
+    private func plan(
+        km: Double, pace: Double = 300, grams: Int = 25, stops: [Double] = [], isLong: Bool = true, fadeKm: Int? = nil
+    ) -> GelPlan? {
+        GelPlanner.plan(GelPlanInput(
+            meters: km * 1_000, seconds: km * pace, stopMeters: stops, isLong: isLong,
+            fade: fadeKm.map { GelFade(day: Day(year: 2026, month: 12, day: 13), km: $0) }, gramsPerGel: grams
+        ))
+    }
+
+    @Test func approvedExampleHasThreeGels() throws {
+        let plan = try #require(plan(km: 22))
+        #expect(plan.gels.map(\.km) == [6, 12, 18])
+        #expect(plan.gels.map(\.minutes) == [30, 60, 90])
+        #expect(plan.totalGrams == 75)
+        #expect(Int(plan.gramsPerHour.rounded()) == 41)
+        #expect(plan.spacing == GelSpacing(minutes: 30, isSpread: false))
+    }
+
+    @Test(arguments: [(15, 30.0), (18, 30), (20, 30), (25, 30), (30, 35), (40, 45), (50, 60)])
+    func intervalFollowsTheGramsRoundedDown(grams: Int, minutes: Double) {
+        #expect(GelPlanner.intervalMinutes(grams: grams) == minutes)
+    }
+
+    @Test func gramsStayInsideTheAllowedRange() {
+        #expect(GelPlanner.clamped(5) == 15)
+        #expect(GelPlanner.clamped(80) == 50)
+        #expect(GelPlanner.clamped(0) == 15)
+    }
+
+    @Test func smallerGelsKeepThirtyMinutesUntilTheDoseFallsShort() throws {
+        let twenty = try #require(plan(km: 22, grams: 20))
+        #expect(twenty.gels.map(\.km) == [6, 12, 18])
+        #expect(twenty.totalGrams == 60)
+        #expect(Int(twenty.gramsPerHour.rounded()) == 33)
+        #expect(twenty.spacing == GelSpacing(minutes: 30, isSpread: false))
+        let eighteen = try #require(plan(km: 22, grams: 18))
+        #expect(eighteen.gels.map(\.km) == [6, 10, 15, 19])
+        #expect(eighteen.totalGrams == 72)
+        #expect(Int(eighteen.gramsPerHour.rounded()) == 39)
+        #expect(eighteen.spacing == GelSpacing(minutes: 22, isSpread: true))
+    }
+
+    @Test(arguments: [(18.0, [6.0, 11, 15]), (20.0, [6.0, 12, 17]), (22.0, [6.0, 12, 18])] as [(Double, [Double])])
+    func defaultGelCoversTheUsualLongs(km: Double, expected: [Double]) throws {
+        let plan = try #require(GelPlanner.plan(GelPlanInput(meters: km * 1_000, seconds: km * 300, isLong: true)))
+        #expect(plan.gramsPerGel == 20)
+        #expect(plan.gels.map(\.km) == expected)
+        #expect(plan.gramsPerHour >= 30)
+    }
+
+    @Test func lowDoseAddsAGelAndSpreadsThem() throws {
+        let plan = try #require(plan(km: 18, grams: 40))
+        #expect(plan.gels.map(\.km) == [6, 15])
+        #expect(plan.gels.map(\.minutes) == [30, 75])
+        #expect(plan.spacing == GelSpacing(minutes: 45, isSpread: true))
+        #expect(plan.gramsPerHour >= 30)
+    }
+
+    @Test func dosePaceAndWindowHoldForEveryRun() {
+        for pace in stride(from: 180.0, through: 540, by: 15) {
+            for minutes in 75...240 {
+                for grams in 15...50 {
+                    let km = Double(minutes) * 60 / pace
+                    guard let plan = plan(km: km, pace: pace, grams: grams) else {
+                        Issue.record("sem gel: \(minutes) min, \(grams) g, \(pace) s/km")
+                        continue
+                    }
+                    let times = plan.gels.map { $0.km * pace / 60 }
+                    let valid = plan.gramsPerHour >= 29.999 && plan.gramsPerHour <= 60.001
+                        && times.allSatisfy { $0 >= 29.999 && $0 <= Double(minutes) - 14.999 }
+                        && plan.gels.allSatisfy { $0.km == $0.km.rounded() }
+                        && zip(plan.gels, plan.gels.dropFirst()).allSatisfy { $0.km < $1.km }
+                    if !valid { Issue.record("\(minutes) min, \(grams) g, \(pace) s/km: \(plan.gels.map(\.km)), \(plan.gramsPerHour) g/h") }
+                }
+            }
+        }
+    }
+
+    @Test func pausesAndFadeKeepTheDose() {
+        for minutes in 75...180 {
+            for grams in 15...50 {
+                for stop in stride(from: 3_000.0, through: 20_000, by: 1_000) {
+                    for fadeKm in [nil, 8, 12, 16, 20] as [Int?] {
+                        let km = Double(minutes) / 5
+                        guard let plan = plan(km: km, grams: grams, stops: [stop, stop + 5_000], fadeKm: fadeKm) else {
+                            Issue.record("sem gel: \(minutes) min, \(grams) g")
+                            continue
+                        }
+                        let valid = plan.gramsPerHour >= 29.999 && plan.gramsPerHour <= 60.001 && Set(plan.gels.map(\.km)).count == plan.gels.count
+                            && plan.gels.allSatisfy { $0.km * 5 >= 29.999 && $0.km * 5 <= Double(minutes) - 14.999 }
+                        if !valid { Issue.record("\(minutes) min, \(grams) g, pausa \(stop), queda \(fadeKm ?? 0): \(plan.gels.map(\.km))") }
+                    }
+                }
+            }
+        }
+    }
+
     @Test func blocksLongPutsEachGelInThePauseBefore() throws {
-        let input = try #require(GelPlanner.input(workout: blocksLong(), seconds: 20 * 296, fade: nil))
+        let input = try #require(GelPlanner.input(workout: blocksLong(), seconds: 20 * 296, fade: nil, gramsPerGel: 30))
         #expect(input.stopMeters == [7_000, 14_000])
         let plan = try #require(GelPlanner.plan(input))
         #expect(plan.gels.map(\.km) == [7, 14])
@@ -40,44 +137,52 @@ import Testing
         #expect(plan.movedGel == nil)
     }
 
-    @Test func shortContinuousRunHasNoGel() {
-        let input = GelPlanInput(meters: 12_000, seconds: 70 * 60, isLong: false)
-        #expect(GelPlanner.plan(input) == nil)
+    @Test func twoGelsNeverShareAPause() throws {
+        let plan = try #require(plan(km: 14, pace: 420, grams: 15, stops: [5_000]))
+        #expect(plan.gels.map(\.km) == [5, 7, 9, 11])
+        #expect(plan.gels.map(\.inPause) == [true, false, false, false])
     }
 
-    @Test func continuousRunUsesTheKilometerOfTheTime() throws {
-        let plan = try #require(GelPlanner.plan(GelPlanInput(meters: 20_000, seconds: 20 * 300, isLong: false)))
-        #expect(plan.gels.map(\.km) == [8, 16])
-        #expect(plan.gels.map(\.minutes) == [40, 80])
-        #expect(plan.gels.allSatisfy { !$0.inPause })
-        #expect(plan.blocks.isEmpty)
-    }
-
-    @Test func fadeOfTheLastLongBringsTheClosestGelForward() throws {
-        let fade = GelFade(day: Day(year: 2026, month: 12, day: 13), km: 14)
-        let plan = try #require(GelPlanner.plan(GelPlanInput(meters: 20_000, seconds: 20 * 300, isLong: true, fade: fade)))
-        #expect(plan.gels.map(\.km) == [8, 12])
-        #expect(plan.gels.map(\.movedByFade) == [false, true])
-        #expect(plan.gels[1].minutes == 60)
-        #expect(plan.fade == fade)
-    }
-
-    @Test func fadeAfterTheGelKeepsIt() throws {
-        let fade = GelFade(day: Day(year: 2026, month: 12, day: 13), km: 19)
-        let plan = try #require(GelPlanner.plan(GelPlanInput(meters: 20_000, seconds: 20 * 300, isLong: true, fade: fade)))
-        #expect(plan.gels.map(\.km) == [8, 16])
-        #expect(plan.fade == nil)
-    }
-
-    @Test func gelInTheLastFifteenMinutesIsDropped() throws {
-        let plan = try #require(GelPlanner.plan(GelPlanInput(meters: 18_000, seconds: 18 * 300, isLong: true)))
-        #expect(plan.gels.map(\.km) == [8])
+    @Test func runUnderSeventyFiveMinutesHasNoGel() {
+        #expect(plan(km: 12, pace: 350) == nil)
+        #expect(plan(km: 12, isLong: false) == nil)
+        #expect(plan(km: 15, isLong: false) != nil)
     }
 
     @Test func pauseMoreThanTwoKilometersBeforeIsIgnored() throws {
-        let plan = try #require(GelPlanner.plan(GelPlanInput(meters: 20_000, seconds: 20 * 300, stopMeters: [5_000, 15_000], isLong: true)))
-        #expect(plan.gels.map(\.km) == [8, 15])
-        #expect(plan.gels.map(\.inPause) == [false, true])
+        let plan = try #require(plan(km: 22, stops: [9_000, 17_000]))
+        #expect(plan.gels.map(\.km) == [6, 12, 17])
+        #expect(plan.gels.map(\.inPause) == [false, false, true])
+    }
+
+    @Test func pauseBeforeThirtyMinutesIsSkipped() throws {
+        let plan = try #require(plan(km: 20, pace: 390, stops: [4_000, 8_000]))
+        #expect(plan.gels.map(\.km) == [5, 8, 14])
+        #expect(plan.gels.allSatisfy { $0.minutes >= 30 })
+    }
+
+    @Test func fadeOfTheLastLongBringsTheClosestGelForward() throws {
+        let plan = try #require(plan(km: 22, fadeKm: 13))
+        #expect(plan.gels.map(\.km) == [6, 11, 18])
+        #expect(plan.gels.map(\.movedByFade) == [false, true, false])
+        #expect(plan.fade?.km == 13)
+    }
+
+    @Test func fadeGelUsesThePauseBefore() throws {
+        let plan = try #require(plan(km: 22, stops: [10_000], fadeKm: 13))
+        #expect(plan.gels.map(\.km) == [6, 10, 18])
+        let fresh = try #require(self.plan(km: 22, stops: [15_000], fadeKm: 18))
+        #expect(fresh.gels.map(\.km) == [6, 12, 15])
+        #expect(fresh.gels[2].inPause && fresh.gels[2].movedByFade)
+    }
+
+    @Test func fadeThatDoesNotAdvanceAGelIsIgnored() throws {
+        for km in [5, 6, 8, 14, 21] {
+            let plan = try #require(plan(km: 22, fadeKm: km))
+            #expect(plan.gels.map(\.km) == [6, 12, 18])
+            #expect(plan.fade == nil)
+        }
+        #expect(plan(km: 22, isLong: false, fadeKm: 13)?.fade == nil)
     }
 
     @Test func plannedWorkoutReadsThePausesFromTheRestSteps() throws {
@@ -91,7 +196,7 @@ import Testing
                 PlannedStep(kind: .active, meters: 6_000),
             ]
         )
-        let input = try #require(GelPlanner.input(plan: plan, isLong: true, fade: nil))
+        let input = try #require(GelPlanner.input(plan: plan, isLong: true, fade: nil, gramsPerGel: 30))
         #expect(input.stopMeters == [7_000, 14_000])
         #expect(GelPlanner.plan(input)?.gels.map(\.km) == [7, 14])
     }
@@ -104,46 +209,5 @@ import Testing
         ])
         #expect(GelPlanner.lastLongFade(history, before: day) == GelFade(day: Day(year: 2026, month: 12, day: 13), km: 14))
         #expect(GelPlanner.lastLongFade(history, before: Day(year: 2026, month: 12, day: 13))?.km == 12)
-    }
-
-    @Test func shortLongHasNoGel() {
-        #expect(GelPlanner.plan(GelPlanInput(meters: 12_000, seconds: 60 * 60, isLong: true)) == nil)
-    }
-
-    @Test func earlyFadeIsIgnored() throws {
-        let fade = GelFade(day: Day(year: 2026, month: 12, day: 12), km: 5)
-        let input = try #require(GelPlanner.input(workout: blocksLong(), seconds: 20 * 296, fade: fade))
-        let plan = try #require(GelPlanner.plan(input))
-        #expect(plan.gels.map(\.km) == [7, 14])
-        #expect(plan.fade == nil)
-        #expect(plan.movedGel == nil)
-    }
-
-    @Test func lateFadeFollowsThePauseRule() throws {
-        let fade = GelFade(day: Day(year: 2026, month: 12, day: 12), km: 16)
-        let input = try #require(GelPlanner.input(workout: blocksLong(), seconds: 20 * 296, fade: fade))
-        let blocks = try #require(GelPlanner.plan(input))
-        #expect(blocks.gels.map(\.km) == [7, 14])
-        let continuous = try #require(GelPlanner.plan(GelPlanInput(meters: 20_000, seconds: 20 * 300, isLong: true, fade: fade)))
-        #expect(continuous.gels.map(\.km) == [8, 14])
-        #expect(continuous.gels.map(\.movedByFade) == [false, true])
-        let paused = try #require(GelPlanner.plan(GelPlanInput(meters: 20_000, seconds: 20 * 300, stopMeters: [13_000], isLong: true, fade: fade)))
-        #expect(paused.gels.map(\.km) == [8, 13])
-        #expect(paused.gels[1].inPause && paused.gels[1].movedByFade)
-    }
-
-    @Test func movedGelStaysAtThirtyMinutes() throws {
-        let fade = GelFade(day: Day(year: 2026, month: 12, day: 12), km: 6)
-        let plan = try #require(GelPlanner.plan(GelPlanInput(meters: 14_000, seconds: 14 * 420, isLong: true, fade: fade)))
-        #expect(plan.gels.map(\.km) == [5, 11])
-        #expect(plan.gels[0].movedByFade)
-        #expect(plan.gels[0].minutes >= 30)
-    }
-
-    @Test func pauseBeforeThirtyMinutesIsSkipped() throws {
-        let plan = try #require(GelPlanner.plan(GelPlanInput(meters: 20_000, seconds: 20 * 390, stopMeters: [4_000, 11_000], isLong: true)))
-        #expect(plan.gels.map(\.km) == [6, 11])
-        #expect(plan.gels.map(\.inPause) == [false, true])
-        #expect(plan.gels.allSatisfy { $0.minutes >= 30 })
     }
 }

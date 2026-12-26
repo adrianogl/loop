@@ -120,7 +120,7 @@ import LoopCore
         case let .warmup(meters, fastest, slowest, _): PlannedStep(kind: .warmup, meters: meters, target: pace(fastest, slowest))
         case let .cooldown(meters, fastest, slowest, _): PlannedStep(kind: .cooldown, meters: meters, target: pace(fastest, slowest))
         case let .interval(meters, fastest, slowest, _): PlannedStep(kind: .active, meters: meters, target: pace(fastest, slowest))
-        case let .recovery(meters): PlannedStep(kind: .recovery, meters: meters)
+        case let .recovery(meters, fastest, slowest): PlannedStep(kind: .recovery, meters: meters, target: pace(fastest, slowest))
         case let .rest(seconds): PlannedStep(kind: .rest, seconds: seconds)
         case let .repeated(times, steps): PlannedStep(kind: .other, repeats: times, children: steps.map(planned))
         }

@@ -167,3 +167,13 @@ public enum WeeklyReview {
         String(format: "%.\(digits)f", value).replacingOccurrences(of: ".", with: ",")
     }
 }
+
+extension WeeklyReview {
+    public static func outcome(_ input: WeeklyReviewInput) -> String {
+        (well(input) + short(input)).joined(separator: " ")
+    }
+
+    public static func body(_ input: WeeklyReviewInput) -> String {
+        recovery(input.recovery).joined(separator: " ")
+    }
+}

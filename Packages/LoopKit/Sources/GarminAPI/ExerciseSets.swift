@@ -16,7 +16,8 @@ public enum ExerciseSets {
                 category: exercise?.category,
                 exerciseKey: exercise?.name,
                 reps: set.repetitionCount,
-                weight: set.weight.flatMap { $0 > 0 ? $0 / gramsPerKilogram : nil }
+                weight: set.weight.flatMap { $0 > 0 ? $0 / gramsPerKilogram : nil },
+                seconds: set.duration
             )
         }
     }

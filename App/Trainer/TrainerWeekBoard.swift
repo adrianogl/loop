@@ -42,6 +42,7 @@ struct TrainerWeekBoard: View {
                 plannedKilometers: group.plannedKilometers,
                 showsAverage: group.start >= currentDay.weekStart
             ))
+            if group.start <= app.closedWeekStart { ClosedWeekTextView(start: group.start) }
             DSLaneGroup(hidesBottomLine: lanes.last?.isToday == true) {
                 ForEach(Array(zip(items, lanes)), id: \.0.id) { item, lane in link(item, lane: lane) }
             }

@@ -61,7 +61,8 @@ public enum GarminPlannedPayload {
             return targeted("warmup", meters: meters, fastest: fastest, slowest: slowest, heartRate: heartRate, order: order)
         case .cooldown(let meters, let fastest, let slowest, let heartRate):
             return targeted("cooldown", meters: meters, fastest: fastest, slowest: slowest, heartRate: heartRate, order: order)
-        case .recovery(let meters): return distanceStep("recovery", meters: meters, order: order)
+        case .recovery(let meters, let fastest, let slowest):
+            return targeted("recovery", meters: meters, fastest: fastest, slowest: slowest, heartRate: nil, order: order)
         case .rest(let seconds):
             var rest = executable("rest", order: order)
             rest["endCondition"] = time

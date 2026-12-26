@@ -47,10 +47,10 @@ extension TrainerEngine {
     }
 
     public static func postponeWarning(plan: TrainerPlan, postpone: TrainerLongPostpone, candidates: [Day]) -> TrainerSwapWarning? {
-        if let warning = swapWarning(plan: plan, day: postpone.from, other: postpone.to, candidates: candidates) { return warning }
-        guard let long = plan.workouts.first(where: { $0.day == postpone.from && $0.kind == .long }),
+        let warning = swapWarning(plan: plan, day: postpone.from, other: postpone.to, candidates: candidates)
+        guard swapConflict(plan.workouts, postpone.from, postpone.to) == nil, let long = plan.workouts.first(where: { $0.day == postpone.from && $0.kind == .long }),
               let quality = plan.workouts.first(where: { $0.day == postpone.to.adding(days: 1) }),
-              C.qualityKinds.contains(quality.kind) else { return nil }
+              C.qualityKinds.contains(quality.kind) else { return warning }
         var moved = long
         moved.day = postpone.to
         return T.postponedLongBeforeQuality(long: moved, quality: quality)

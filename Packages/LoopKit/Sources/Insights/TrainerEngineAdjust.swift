@@ -79,7 +79,7 @@ extension TrainerEngine {
             longMode: source.longMode, longStage: source.longStage, paceOverrides: source.paceOverrides,
             earlyLightWeeks: source.earlyLightWeeks, calmWeeks: source.calmWeeks,
             lastRecovery: keptWeeks.last { $0.isRecovery && $0.index > 0 }?.index, outAndBack: source.outAndBack, kept: keptWeeks,
-            hills: source.hills
+            hills: source.hills, longFinish: source.longPlan.finish, longPendingFrom: source.longPlan.pendingFrom
         )
         let carried = plan.workouts.filter { workout in
             workout.day >= today && keptWeeks.contains { $0.start == workout.day.isoWeekStart }
@@ -188,7 +188,8 @@ extension TrainerEngine {
 
         rebuildFrom = max(rebuildFrom, 1)
 
-        let closing = closeLongBlocks(plan: plan, workouts: longScope, history: history)
+        let closing = plan.longMode == .blocks
+            ? closeLongBlocks(plan: plan, workouts: longScope, history: history) : closeLongFinish(plan: plan, workouts: longScope, history: history)
         let longHeld = found.longFailed || found.longPaused || found.longFaded || found.longSkipped
         if case .weekRevisited = trigger, !longHeld, found.skipResolved == nil, found.misses.isEmpty, closing.sentences.isEmpty {
             var marked = plan
@@ -199,6 +200,7 @@ extension TrainerEngine {
         working.apply(closing.long)
         if let day = found.skipResolved { working.skippedLongs[day] = nil }
         var longDetail = working.longPlan
+        if let closedWeek { longDetail.pendingFrom = max(longDetail.pendingFrom ?? closedWeek.start, closedWeek.start.adding(days: C.daysPerWeek)) }
         if longDetail.mode == .blocks { longDetail.evidence = longEvidence(history: history, plan: plan, today: today) }
 
         var adjustment = TrainerSkeletonAdjustment()
@@ -366,7 +368,7 @@ extension TrainerEngine {
         if let request, shapesDetail(request.category) || request.category == .fatigue {
             sentences = [T.requestSummary(request, until: end(of: request))]
         }
-        if case .weekEnded(0) = trigger, let record = plan.cycleRecords.last, plan.cycleNumber == record.number + 1 {
+        if case .weekEnded(0) = trigger, closedWeek?.closedNumber != nil, let record = plan.cycleRecords.last, plan.cycleNumber == record.number + 1 {
             sentences.insert(record.reason, at: 0)
         }
         if sentences.isEmpty {
@@ -448,7 +450,7 @@ extension TrainerEngine {
     }
 
     private static func weekEndedText(_ week: TrainerWeek?) -> String? {
-        week.map { week in week.number.map(T.weekClosed) ?? T.leadWeekClosed }
+        week.map { week in week.number.map(T.weekClosed) ?? (week.easyOnly ? T.easyWeekClosed : T.leadWeekClosed) }
     }
 
     static func finish(

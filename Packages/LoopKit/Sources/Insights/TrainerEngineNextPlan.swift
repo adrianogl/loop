@@ -20,7 +20,7 @@ extension TrainerEngine {
             target: next.target, structure: next.structure, strength: plan.strength, history: history, today: today, now: now,
             startMeters: next.startMeters, peakMeters: next.peakMeters, lightWeeks: next.lightWeeks, longMode: next.longMode,
             dayPreference: next.dayPreference, paceOverrides: next.paceOverrides, outAndBack: plan.outAndBack, start: start,
-            hills: next.hills
+            hills: next.hills, longFinish: plan.cycle == nil ? .progressive : plan.longPlan.finish
         )
         guard let firstWeek = fresh.weeks.map(\.start).min() else { return plan }
         let ending = min(start.adding(days: -1), plan.endedOn ?? start)

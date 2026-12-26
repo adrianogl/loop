@@ -159,12 +159,13 @@ extension TrainerEngine {
 
     static func qualityMeters(_ session: TrainerQualitySession) -> Double {
         let work = session.blocks.reduce(0.0) { $0 + Double($1.repeats) * $1.meters }
-        let closing = session.closing ? Double(C.closingRepeats) * C.closingMeters + Double(C.closingRepeats - 1) * C.closingJogMeters + stridesMeters : 0
-        let jog = session.variant == .hills || session.variant == .shortReps ? session.blocks.reduce(0.0) { $0 + Double($1.repeats - 1) * $1.meters } : 0
+        let closing = session.closing ? Double(C.closingRepeats) * C.closingMeters + stridesMeters : 0
+        let jog = session.variant == .hills ? session.blocks.reduce(0.0) { $0 + Double($1.repeats - 1) * $1.meters } : 0
         return C.warmupMeters + work + closing + jog + session.tailMeters + session.warmupExtraMeters
     }
 
     static func restSeconds(session: TrainerQualitySession, block: TrainerQualityBlock, paces: TrainerPaces, lowered: Bool) -> Double {
+        if session.variant == .shortReps { return shortRepsRest(meters: block.meters) }
         let extra = lowered ? C.extraRestSeconds : 0
         switch session.method {
         case .racePace:
@@ -180,6 +181,10 @@ extension TrainerEngine {
         default:
             return thresholdRestSeconds(blockMeters: block.meters, extraSeconds: extra)
         }
+    }
+
+    static func shortRepsRest(meters: Double) -> Double {
+        (meters * C.shortRepsRestPerMeter).rounded()
     }
 
     static func easyBase(history: TrainerHistory, today: Day) -> (meters: Double, fromHistory: Bool) {
@@ -305,7 +310,9 @@ extension TrainerEngine {
             steps.append(TrainerStep(
                 kind: .work, repeats: block.repeats, meters: block.meters, paceLow: fast.low, paceHigh: fast.high, method: session.method
             ))
-            steps.append(TrainerStep(kind: .recovery, repeats: block.repeats - 1, meters: block.meters, paceLow: easy.low, paceHigh: easy.high))
+            steps.append(TrainerStep(
+                kind: .recovery, repeats: block.repeats - 1, meters: 0, restSeconds: shortRepsRest(meters: block.meters), method: .repetition
+            ))
             return steps
         }
         if session.variant == .hills, let block = session.blocks.first {
@@ -341,12 +348,14 @@ extension TrainerEngine {
                 kind: .work, repeats: C.closingRepeats, meters: C.closingMeters, paceLow: repetition.low, paceHigh: repetition.high,
                 method: .repetition
             ))
-            steps.append(TrainerStep(kind: .recovery, repeats: C.closingRepeats - 1, meters: C.closingJogMeters))
+            steps.append(TrainerStep(
+                kind: .recovery, repeats: C.closingRepeats - 1, meters: 0, restSeconds: C.closingRestSeconds, method: .repetition
+            ))
         }
         return steps
     }
 
-    static let stridesMeters = Double(C.vo2StridesRepeats) * C.vo2StridesMeters * 2
+    static let stridesMeters = Double(C.vo2StridesRepeats) * C.vo2StridesMeters
 
     static func repetitionBand(_ paces: TrainerPaces) -> (low: Double, high: Double) {
         band(paces.vo2max - C.repetitionBelowVo2, C.qualityBand)
@@ -359,7 +368,7 @@ extension TrainerEngine {
                 kind: .work, repeats: C.vo2StridesRepeats, meters: C.vo2StridesMeters, paceLow: repetition.low, paceHigh: repetition.high,
                 method: .strides
             ),
-            TrainerStep(kind: .recovery, repeats: C.vo2StridesRepeats, meters: C.vo2StridesMeters, method: .strides),
+            TrainerStep(kind: .recovery, repeats: C.vo2StridesRepeats, meters: 0, restSeconds: C.stridesRestSeconds, method: .strides),
         ]
     }
 
@@ -423,7 +432,7 @@ extension TrainerEngine {
                 workouts.append(raceWeekWorkout(day: day, kind: kind, paces: paces, unit: runUnit(week)))
                 continue
             }
-            let workout: TrainerWorkout
+            var workout: TrainerWorkout
             switch kind {
             case .off:
                 workout = offWorkout(day: day)
@@ -439,10 +448,12 @@ extension TrainerEngine {
                 }
                 if let suffix = longContinuousSuffix(long: long, week: week) { extras.append(suffix) }
                 var stimulus: TrainerWorkout?
-                if long.mode == .continuous, let meters = cycleFinish(week, weeks: weeks) {
+                let isStrongWeek = long.mode == .continuous && isStrongLongWeek(week, weeks: weeks)
+                let hasEasyDays = hasEasyDaysAfterLong(week, weeks: weeks, structure: structure)
+                if isStrongWeek, hasEasyDays, let strong = strongLong(week, weeks: weeks, long: long, today: today) {
                     stimulus = stimulusLong(
-                        day: day, week: week, weeks: weeks, stimulus: .fastFinish, paces: paces, target: target, extras: extras, note: note,
-                        finishMeters: meters
+                        day: day, week: week, weeks: weeks, stimulus: strong.finish.stimulus, paces: paces, target: target, extras: extras, note: note,
+                        finishMeters: strong.meters, block: TrainerQualityBlock(repeats: strong.repeats, meters: strong.meters)
                     )
                 }
                 if case .stimulus(let kind) = role {
@@ -463,13 +474,20 @@ extension TrainerEngine {
                         day: day, kind: .long, meters: week.longMeters, pace: paces.long, band: C.easyBand,
                         title: T.title(kind: .long, meters: week.longMeters), note: note, rationale: rationale
                     )
+                let notes = [
+                    isStrongWeek && !hasEasyDays ? T.longKeptEasy : nil,
+                    peakShortfall && week.phase != .taper && !week.isRecovery ? T.peakShortfall(requested: peakVolume, reached: reachedPeak) : nil,
+                ].compactMap { $0 }
+                if !notes.isEmpty { workout.context = notes.joined(separator: " ") }
             case .threshold, .vo2max:
-                let lowered = loweredKinds[kind].map { $0 < day } ?? false
+                let slotKind = kind
+                kind = cycleQualityKind(slotKind, week: week)
+                let lowered = kind == slotKind && loweredKinds[kind].map { $0 < day } ?? false
                 if lowered { loweredKinds[kind] = nil }
-                let raise = raisedKinds[kind].flatMap { $0.second < day ? $0 : nil }
+                let raise = kind == slotKind ? raisedKinds[kind].flatMap { $0.second < day ? $0 : nil } : nil
                 let goalStep = kind != .vo2max || goalPaceOrdinal(week: week, weeks: weeks, target: target, paces: paces) == nil
                     ? nil : goalPaceStep(day: day, today: today, past: past, generated: workouts, history: history, plan: plan)
-                let session = qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: lowered && goalStep == nil, goalStep: goalStep)
+                let session = qualitySession(slotKind, week: week, weeks: weeks, target: target, paces: paces, lowered: lowered && goalStep == nil, goalStep: goalStep)
                 let restSeconds = restSeconds(
                     session: session, block: session.blocks[0], paces: paces, lowered: lowered
                 )
@@ -505,6 +523,9 @@ extension TrainerEngine {
                     targetPace: cycleTargetPace(week: week, paces: paces) ?? targetPace(paces: paces, target: target, week: week, weeks: weeks),
                     raceMeters: week.cycle?.referenceMeters ?? target.distanceMeters
                 )
+                workout.context = [
+                    miss.map { T.missContext($0, session: session) }, T.emphasisContext(kind, session: session, week: week), goalNote.flatMap(T.goalContext), raised ? raise.map(T.qualityRaised) : nil,
+                ].compactMap { $0 }.reduce(nil) { text, part in text.map { "\($0) \(part)" } ?? part }
             case .optionalEasy:
                 let share = easyShare(
                     week: week, weeks: weeks, target: target, structure: weekStructure, history: history, today: today, paces: paces
@@ -515,6 +536,7 @@ extension TrainerEngine {
                         day: day, kind: .optionalEasy, meters: meters, paces: paces, note: T.optionalNote,
                         rationale: T.fartlekSkipped(score, meters: meters)
                     )
+                    workout.context = workout.rationale
                 } else if share.fartlek {
                     workout = fartlekWorkout(day: day, meters: meters, paces: paces)
                 } else {
@@ -592,16 +614,20 @@ extension TrainerEngine {
 
     static func raceWeekWorkout(day: Day, kind: TrainerDayKind, paces: TrainerPaces, unit: Double = C.metersPerKilometer) -> TrainerWorkout {
         if kind == .optionalEasy { return offWorkout(day: day, rationale: T.raceWeekEasy) }
-        return easyWorkout(day: day, meters: floorRun(C.raceWeekEasyMeters, unit: unit), paces: paces, rationale: T.raceWeekEasy)
+        var workout = easyWorkout(day: day, meters: floorRun(C.raceWeekEasyMeters, unit: unit), paces: paces, rationale: T.raceWeekEasy)
+        workout.context = workout.rationale
+        return workout
     }
 
     static func raceWorkout(day: Day, target: TrainerTarget, paces: TrainerPaces) -> TrainerWorkout {
         let meters = target.distanceMeters ?? 0
         let pace = paces.race ?? paces.threshold
-        return steadyWorkout(
+        var workout = steadyWorkout(
             day: day, kind: .race, meters: meters, pace: pace, band: C.qualityBand,
             title: meters > 0 ? T.title(kind: .race, meters: meters) : "Prova",
             rationale: T.raceRationale(target: target, pace: paces.race)
         )
+        workout.context = workout.rationale
+        return workout
     }
 }

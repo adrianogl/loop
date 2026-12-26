@@ -10,7 +10,7 @@ enum WeeklyEmailText {
     static let continuous = "contínuo"
     static let free = "livre"
     static let trot = "Trote"
-    static let stopped = "parado"
+    static let pause = "de pausa"
     static let trotRest = "de trote"
     static let betweenReps = "entre os tiros"
     static let betweenBlocks = "entre os blocos"
@@ -36,7 +36,7 @@ enum WeeklyEmailText {
     }
 
     static func rest(_ seconds: Double) -> String {
-        "\(TrainerText.restClock(seconds)) \(stopped)"
+        "\(TrainerText.restClock(seconds)) \(pause)"
     }
 
     static func between(long: Bool, _ pause: String) -> String {

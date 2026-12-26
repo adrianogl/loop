@@ -54,7 +54,7 @@ enum CourseStructure {
             title = [TrainerText.stepTitle(step, in: workout), segment].compactMap { $0 }.joined(separator: " · ")
         }
         return TrainerStepRow(
-            id: id, kind: step.kind, title: title, detail: pace(step), subtitle: step.isStrides ? TodayConstants.stridesWalkBack : subtitle(step, band: band),
+            id: id, kind: step.kind, title: title, detail: pace(step), subtitle: step.isStrides ? PlanText.stridesPause(workout.steps.first { $0.isStrides && $0.kind == .recovery }?.restSeconds) : subtitle(step, band: band),
             course: step.course?.kind
         )
     }

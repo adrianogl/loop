@@ -135,7 +135,7 @@ struct TrainerView: View {
     private func linkLanes(_ plan: TrainerPlan) -> some View {
         DSLaneGroup {
             if let closed = model.closedWeek {
-                TrainerClosedWeekCard(week: closed)
+                TrainerClosedWeekCard(week: closed, partial: model.cyclePartial(closed.start))
             }
             NavigationLink(value: TrainerRoute.weeks) {
                 DSLane(title: T.cycleWeeks, value: "\(plan.weekCount)", style: .text, showsChevron: true)

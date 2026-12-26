@@ -1,6 +1,7 @@
 import Foundation
 import Insights
 import LoopCore
+import SwiftUI
 
 enum TrainerDayScreenText {
     private typealias C = TrainerDayScreenConstants
@@ -10,18 +11,25 @@ enum TrainerDayScreenText {
     static let runSeparator = " · "
     static let labelSeparator = " · "
     static let stepsTitle = "Etapas"
+    static let purposeTitle = "Para que serve"
+    static let formatTitle = "Por que neste formato"
+    static let paceTitle = "De onde vem o ritmo"
     static let doneMark = "✓"
 
     static let changeButton = "Mudar este treino"
     static let changeHint = "trocar de dia, reorganizar a semana ou ajustar"
 
     static func headline(_ workout: TrainerWorkout, today: Day) -> String {
-        let suffix = switch workout.day {
+        sentence(TrainerText.displayTitle(workout), day: workout.day, today: today)
+    }
+
+    static func sentence(_ title: String, day: Day?, today: Day) -> String {
+        let suffix = switch day {
         case today: C.todaySuffix
         case today.adding(days: 1): C.tomorrowSuffix
         default: ""
         }
-        return TrainerText.displayTitle(workout) + suffix + C.period
+        return title + suffix + C.period
     }
 
     static func numbers(_ workout: TrainerWorkout, estimate: RunTimeRange?) -> [DSStatItem] {
@@ -36,15 +44,14 @@ enum TrainerDayScreenText {
     }
 
     private static func time(_ estimate: RunTimeRange) -> DSStatItem {
-        let low = Int((estimate.fastest / C.secondsPerMinute).rounded(.down))
-        let high = max(Int((estimate.slowest / C.secondsPerMinute).rounded(.up)), low)
-        guard high < C.minutesLimit else { return DSStatItem(value: RunTimeText.range(estimate), caption: C.timeLabel) }
-        let text = low == high ? "\(low)" : "\(low)\(RunTimeConstants.separator)\(high)"
-        return DSStatItem(value: estimate.approximate ? RunTimeConstants.approximatePrefix + text : text, caption: C.minutesLabel)
+        DSStatItem(value: RunTimeText.range(estimate), caption: C.timeLabel)
     }
 
-    static func warning(_ text: String) -> String {
-        C.warningMark + text
+    static func context(_ parts: [String], edited: String?) -> Text? {
+        guard !parts.isEmpty || edited != nil else { return nil }
+        let base = Text(parts.joined(separator: labelSeparator)).foregroundStyle(BrandColors.dim)
+        guard let edited else { return base }
+        return base + Text(parts.isEmpty ? "" : labelSeparator).foregroundStyle(BrandColors.dim) + Text(edited).foregroundStyle(BrandColors.attentionText)
     }
 
     static func week(_ index: Int) -> String {

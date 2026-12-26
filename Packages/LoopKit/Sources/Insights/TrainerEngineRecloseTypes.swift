@@ -13,6 +13,8 @@ public struct TrainerClosingState: Codable, Sendable, Equatable {
     public var longStageScale: Int?
     public var cappedLongs: [String: Double]?
     public var runs: [Int64]?
+    public var longFinish: TrainerLongFinish?
+    public var longFinishMisses: Int?
 
     public init(_ plan: TrainerPlan, runs: [Int64]? = nil) {
         heldLongs = Dictionary(uniqueKeysWithValues: plan.heldLongs.map { ($0.key.iso, $0.value) })
@@ -26,6 +28,10 @@ public struct TrainerClosingState: Codable, Sendable, Equatable {
         longStageScale = TrainerEngineConstants.longStageCount
         cappedLongs = Dictionary(uniqueKeysWithValues: plan.cappedLongs.map { ($0.key.iso, $0.value) })
         self.runs = runs
+        if plan.cycle != nil {
+            longFinish = plan.longPlan.finish
+            longFinishMisses = plan.longFinishMisses
+        }
     }
 
     func apply(to plan: inout TrainerPlan) {
@@ -41,6 +47,10 @@ public struct TrainerClosingState: Codable, Sendable, Equatable {
         plan.longStageStreak = currentLongStageStreak
         plan.longStageMisses = longStageMisses
         plan.cappedLongs = Self.days(cappedLongs ?? [:])
+        if let longFinish {
+            plan.longFinish = longFinish
+            plan.longFinishMisses = longFinishMisses ?? 0
+        }
     }
 
     var currentLongStage: Int {

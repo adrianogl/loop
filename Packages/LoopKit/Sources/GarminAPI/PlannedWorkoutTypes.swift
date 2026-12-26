@@ -38,7 +38,8 @@ public struct PlannedStep: Sendable, Equatable {
     public var isStrides: Bool {
         guard repeats > 1, children.count == 2, let work = children.first, let back = children.last, work.children.isEmpty,
               let meters = work.meters, meters <= PlannedStepConstants.stridesMaxMeters else { return false }
-        return work.kind == .active && back.kind == .recovery && back.target == nil && back.meters == meters
+        guard work.kind == .active, back.target == nil else { return false }
+        return back.kind == .recovery && back.meters == meters || back.kind == .rest && back.meters == nil && back.seconds != nil
     }
 
     public var isAccelerations: Bool {

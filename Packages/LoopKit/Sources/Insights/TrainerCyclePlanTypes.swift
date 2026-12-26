@@ -4,12 +4,36 @@ import LoopCore
 public enum TrainerFocus: String, Codable, Sendable, CaseIterable {
     case performance
     case volume
+    case endurance
+    case speed
     case maintenance
     case comeback
 
     public init(from decoder: Decoder) throws {
         let value = try decoder.singleValueContainer().decode(String.self)
         self = TrainerFocus(rawValue: value) ?? .performance
+    }
+}
+
+public enum TrainerEmphasis: String, Codable, Sendable, CaseIterable {
+    case long
+    case threshold
+    case vo2
+
+    public init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer().decode(String.self)
+        self = TrainerEmphasis(rawValue: value) ?? .long
+    }
+}
+
+public enum TrainerEmphasisCause: String, Codable, Sendable {
+    case regularity
+    case leastProgress
+    case rotation
+
+    public init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer().decode(String.self)
+        self = TrainerEmphasisCause(rawValue: value) ?? .rotation
     }
 }
 
@@ -20,9 +44,12 @@ public struct TrainerCycleSettings: Codable, Sendable, Equatable {
     public var continuous: Bool
     public var increaseMeters: Double
     public var maximumPeakMeters: Double
+    public var emphasis: TrainerEmphasis?
+    public var emphasisCause: TrainerEmphasisCause?
 
     public init(
-        focus: TrainerFocus, referenceMeters: Double? = nil, weeks: Int, continuous: Bool, increaseMeters: Double, maximumPeakMeters: Double
+        focus: TrainerFocus, referenceMeters: Double? = nil, weeks: Int, continuous: Bool, increaseMeters: Double, maximumPeakMeters: Double,
+        emphasis: TrainerEmphasis? = nil, emphasisCause: TrainerEmphasisCause? = nil
     ) {
         self.focus = focus
         self.referenceMeters = referenceMeters
@@ -30,6 +57,8 @@ public struct TrainerCycleSettings: Codable, Sendable, Equatable {
         self.continuous = continuous
         self.increaseMeters = increaseMeters
         self.maximumPeakMeters = maximumPeakMeters
+        self.emphasis = emphasis
+        self.emphasisCause = emphasisCause
     }
 }
 
@@ -37,15 +66,17 @@ public struct TrainerWeekCycle: Codable, Sendable, Equatable {
     public var focus: TrainerFocus
     public var weeks: Int
     public var referenceMeters: Double?
+    public var emphasis: TrainerEmphasis?
 
-    public init(focus: TrainerFocus, weeks: Int, referenceMeters: Double? = nil) {
+    public init(focus: TrainerFocus, weeks: Int, referenceMeters: Double? = nil, emphasis: TrainerEmphasis? = nil) {
         self.focus = focus
         self.weeks = weeks
         self.referenceMeters = referenceMeters
+        self.emphasis = emphasis
     }
 
     init(_ settings: TrainerCycleSettings) {
-        self.init(focus: settings.focus, weeks: settings.weeks, referenceMeters: settings.referenceMeters)
+        self.init(focus: settings.focus, weeks: settings.weeks, referenceMeters: settings.referenceMeters, emphasis: settings.emphasis)
     }
 }
 
@@ -59,12 +90,14 @@ public struct TrainerCycleRecord: Codable, Sendable, Equatable, Identifiable {
     public var doneShare: Double
     public var verdict: TrainerCycleVerdict
     public var reason: String
+    public var emphasis: TrainerEmphasis?
+    public var missedRuns: TrainerMissedRuns?
 
     public var id: Int { number }
 
     public init(
         number: Int, focus: TrainerFocus, first: Day, last: Day, startMeters: Double, peakMeters: Double, doneShare: Double,
-        verdict: TrainerCycleVerdict, reason: String
+        verdict: TrainerCycleVerdict, reason: String, emphasis: TrainerEmphasis? = nil, missedRuns: TrainerMissedRuns? = nil
     ) {
         self.number = number
         self.focus = focus
@@ -75,6 +108,8 @@ public struct TrainerCycleRecord: Codable, Sendable, Equatable, Identifiable {
         self.doneShare = doneShare
         self.verdict = verdict
         self.reason = reason
+        self.emphasis = emphasis
+        self.missedRuns = missedRuns
     }
 }
 
@@ -129,7 +164,7 @@ public struct TrainerNextPlan: Codable, Sendable, Equatable {
 public struct TrainerCycleWeekSummary: Sendable, Equatable, Identifiable {
     public var week: TrainerWeek
     public var sessions: [String]
-    public var finishMeters: Double?
+    public var strongLong: TrainerStrongLong?
     public var hillRun: String?
 
     public var id: Int { week.index }
@@ -151,6 +186,7 @@ public struct TrainerCycleOutlook: Sendable, Equatable, Identifiable {
     public var weekMeters: [Double]
     public var state: TrainerCycleState
     public var holdsPeak: Bool
+    public var emphasis: TrainerEmphasis?
 
     public var id: Int { number }
 }

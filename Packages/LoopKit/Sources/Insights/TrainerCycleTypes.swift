@@ -76,6 +76,9 @@ public struct TrainerCycleReview: Sendable, Equatable {
     public var currentPeakMeters: Double
     public var suggestedStartMeters: Double
     public var suggestedPeakMeters: Double
+    public var nextEmphasis: TrainerEmphasis?
+    public var nextEmphasisCause: TrainerEmphasisCause?
+    public var missedRuns: TrainerMissedRuns?
 
     public var doneMeters: Double { weeks.reduce(0) { $0 + $1.doneMeters } }
     public var plannedMeters: Double { weeks.reduce(0) { $0 + $1.plannedMeters } }

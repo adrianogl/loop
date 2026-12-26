@@ -238,7 +238,7 @@ extension TrainerEngine {
 
     static func stimulusLong(
         day: Day, week: TrainerWeek, weeks: [TrainerWeek] = [], stimulus: TrainerLongStimulus, paces: TrainerPaces, target: TrainerTarget,
-        extras: [String], note: String?, finishMeters: Double = C.fastFinishMeters
+        extras: [String], note: String?, finishMeters: Double = C.fastFinishMeters, block: TrainerQualityBlock? = nil
     ) -> TrainerWorkout? {
         let meters = week.longMeters
         let easy = band(paces.long, C.easyBand)
@@ -273,6 +273,21 @@ extension TrainerEngine {
             text = T.fastFinishReason(meters: finishMeters, pace: pace)
             title = T.title(kind: .long, meters: meters, variant: .fastFinish)
             variant = .fastFinish
+        case .marathonBlocks:
+            guard let block, paces.marathonPace < paces.long else { return nil }
+            let work = band(paces.marathonPace, C.qualityBand)
+            let used = Double(block.repeats) * block.meters + Double(block.repeats - 1) * C.racePaceLongJogMeters
+            steps.append(TrainerStep(kind: .steady, meters: meters - used, paceLow: easy.low, paceHigh: easy.high))
+            steps.append(TrainerStep(
+                kind: .work, repeats: block.repeats, meters: block.meters, paceLow: work.low, paceHigh: work.high, method: .racePace,
+                zone: TrainerZonesConstants.marathon
+            ))
+            steps.append(TrainerStep(
+                kind: .recovery, repeats: block.repeats - 1, meters: C.racePaceLongJogMeters, paceLow: easy.low, paceHigh: easy.high
+            ))
+            text = T.marathonBlocksReason(block: block, pace: paces.marathonPace, jog: C.racePaceLongJogMeters)
+            title = T.title(kind: .long, meters: meters, variant: .marathonBlocksLong)
+            variant = .marathonBlocksLong
         case .racePace:
             guard let block = racePaceLongBlock(week: week, target: target) else { return nil }
             let pace = targetPace(paces: paces, target: target, week: week, weeks: weeks)
@@ -299,12 +314,12 @@ extension TrainerEngine {
 
     static func stridesWorkout(day: Day, meters: Double, paces: TrainerPaces, rationale: String) -> TrainerWorkout {
         let easy = band(paces.easy, C.easyBand)
-        let fast = band(paces.vo2max - C.repetitionBelowVo2, C.qualityBand)
+        let fast = repetitionBand(paces)
         let strides = Double(C.stridesRepeats) * C.stridesMeters
         let steps = [
             TrainerStep(kind: .steady, meters: meters - strides, paceLow: easy.low, paceHigh: easy.high),
             TrainerStep(kind: .work, repeats: C.stridesRepeats, meters: C.stridesMeters, paceLow: fast.low, paceHigh: fast.high),
-            TrainerStep(kind: .recovery, repeats: C.stridesRepeats - 1, meters: 0, restSeconds: C.stridesRestSeconds),
+            TrainerStep(kind: .recovery, repeats: C.stridesRepeats - 1, meters: 0, restSeconds: C.stridesRestSeconds, method: .repetition),
         ]
         return TrainerWorkout(
             day: day, kind: .easy, title: T.title(kind: .easy, meters: meters, variant: .strides), totalMeters: meters, steps: steps,

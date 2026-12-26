@@ -12,12 +12,13 @@ public enum TrainerEngine {
         target: TrainerTarget, structure: [Int: TrainerDayKind], strength: [TrainerStrengthSession],
         history: TrainerHistory, today: Day, now: Date, startMeters: Double? = nil, peakMeters: Double? = nil,
         lightWeeks: [Day] = [], longMode: TrainerLongMode = .continuous, dayPreference: TrainerDayPreference? = nil,
-        paceOverrides: [TrainerPaceKind: Double] = [:], outAndBack: Bool = false, start: Day? = nil, hills: Bool = true
+        paceOverrides: [TrainerPaceKind: Double] = [:], outAndBack: Bool = false, start: Day? = nil, hills: Bool = true,
+        longFinish: TrainerLongFinish = .progressive
     ) -> TrainerPlan {
         var plan = build(
             target: target, structure: structure, strength: strength, history: history, today: max(today, start ?? today), offset: 0,
             startMeters: startMeters, peakMeters: peakMeters, lightWeeks: lightWeeks, longMode: longMode, paceOverrides: paceOverrides,
-            outAndBack: outAndBack, hills: hills
+            outAndBack: outAndBack, hills: hills, longFinish: longFinish
         )
         if let dayPreference { plan.dayPreference = dayPreference }
         let first = TrainerChange(
@@ -53,7 +54,7 @@ public enum TrainerEngine {
         history: TrainerHistory, today: Day, offset: Int, startMeters: Double?, peakMeters: Double?, lightWeeks: [Day] = [],
         longMode: TrainerLongMode = .continuous, longStage: Int? = nil, paceOverrides: [TrainerPaceKind: Double] = [:],
         earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], lastRecovery: Int? = nil, outAndBack: Bool = false, kept: [TrainerWeek] = [],
-        hills: Bool = true
+        hills: Bool = true, longFinish: TrainerLongFinish = .progressive, longPendingFrom: Day? = nil
     ) -> TrainerPlan {
         let volume = startMeters ?? averageWeeklyMeters(history: history, today: today)
         let peak = max(volume, peakMeters ?? defaultPeak(from: volume))
@@ -78,7 +79,7 @@ public enum TrainerEngine {
             wavedLongs(sized, from: offset + 1, structure: structure, target: target, paces: paces, mode: longMode),
             structure: structure, target: target, history: history, today: today, paces: paces
         ), paces: paces), from: skeleton.first?.index ?? offset + 1)
-        var long = TrainerLongPlan(mode: longMode)
+        var long = TrainerLongPlan(mode: longMode, finish: longFinish, pendingFrom: longPendingFrom)
         if longMode == .blocks {
             long.stage = longStage ?? initialLongStage(
                 history: history, plan: nil, today: today, meters: currentLongMeters(weeks, today: today)
@@ -94,7 +95,7 @@ public enum TrainerEngine {
             weeks: withPlannedMeters(weeks, workouts: workouts, structure: structure, target: target, history: history, today: today, paces: paces),
             workouts: workouts, versions: [], strength: strength, startMeters: startMeters, peakMeters: peakMeters,
             lightWeeks: lightWeeks, earlyLightWeeks: earlyLightWeeks, calmWeeks: calmWeeks, longMode: long.mode, longStage: long.stage, paceOverrides: paceOverrides,
-            outAndBack: outAndBack, hills: hills
+            outAndBack: outAndBack, hills: hills, longFinish: target.cycle == nil ? nil : longFinish
         )
     }
 }

@@ -36,7 +36,9 @@ enum TrainerSendBuilder {
                 let next = index + 1 < steps.count ? steps[index + 1] : nil
                 if step.repeats > 1, let next, next.kind == .recovery,
                    next.repeats == step.repeats - 1 || next.isStrides && next.repeats == step.repeats {
-                    result += series(step.repeats, interval: interval, recovery: recovery(next))
+                    result += workout.variant.map(C.exactJogVariants.contains) == true
+                        ? endingInWork(step.repeats, interval: interval, recovery: recovery(next))
+                        : series(step.repeats, interval: interval, recovery: recovery(next))
                     index += 2
                     index += coveredRest(steps, at: index, by: next.restSeconds) ? 1 : 0
                     continue
@@ -68,9 +70,14 @@ enum TrainerSendBuilder {
         [.repeated(times: repeats, steps: [interval, recovery])]
     }
 
+    private static func endingInWork(_ repeats: Int, interval: PlannedRunStep, recovery: PlannedRunStep) -> [PlannedRunStep] {
+        guard repeats > 2 else { return [interval, recovery, interval] }
+        return series(repeats - 1, interval: interval, recovery: recovery) + [interval]
+    }
+
     private static func recovery(_ step: TrainerStep) -> PlannedRunStep {
         if let seconds = step.restSeconds, seconds > 0 { return .rest(seconds: seconds) }
-        return .recovery(meters: step.meters)
+        return .recovery(meters: step.meters, fastest: step.paceLow, slowest: step.paceHigh)
     }
 
     static func strengthExercises(_ exercises: [GeneratedExercise]) -> [PlannedStrengthExercise] {

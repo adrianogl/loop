@@ -69,12 +69,18 @@ extension TrainerEngine {
             progressed: settings.focus != .performance || heartCostFell(history: history, first: review.first, last: review.last),
             needsProgress: settings.focus == .performance
         )
-        let missedRuns = outcome.verdict == .increase && !didEnoughRuns(plan, history: history, first: review.first, last: min(today, review.last))
+        let runs = cycleRuns(plan, history: history, first: review.first, last: min(today, review.last))
+        let missedRuns = outcome.verdict == .increase && Double(runs.done) < Double(runs.total) * C.cycleRunsShare
         result.verdict = missedRuns ? .keep : outcome.verdict
         result.reasons = outcome.reasons
+        result.missedRuns = Self.missedRuns(result, runs: runs)
+        if settings.focus == .performance {
+            let choice = nextEmphasis(plan, review: result, history: history, today: today)
+            result.nextEmphasis = choice.emphasis
+            result.nextEmphasisCause = choice.cause
+        }
         let next = cycleStep(
-            after: settings, startMeters: volumes.start, peakMeters: volumes.peak,
-            performanceCycles: plan.cycleRecords.filter { $0.focus == .performance }.count + (settings.focus == .performance ? 1 : 0),
+            after: settings, startMeters: volumes.start, peakMeters: volumes.peak, emphasis: result.nextEmphasis, cause: result.nextEmphasisCause,
             verdict: result.verdict
         )
         result.currentStartMeters = volumes.start
@@ -84,12 +90,16 @@ extension TrainerEngine {
         return result
     }
 
-    private static func didEnoughRuns(_ plan: TrainerPlan, history: TrainerHistory, first: Day, last: Day) -> Bool {
+    static func didEnoughRuns(_ plan: TrainerPlan, history: TrainerHistory, first: Day, last: Day) -> Bool {
+        let runs = cycleRuns(plan, history: history, first: first, last: last)
+        return Double(runs.done) >= Double(runs.total) * C.cycleRunsShare
+    }
+
+    static func cycleRuns(_ plan: TrainerPlan, history: TrainerHistory, first: Day, last: Day) -> TrainerCycleCount {
         let planned = plan.workouts.filter {
             $0.day >= first && $0.day <= last && $0.kind != .off && $0.kind != .optionalEasy
         }.count
-        let done = Set(history.runs.filter { $0.day >= first && $0.day <= last }.map(\.day)).count
-        return Double(done) >= Double(planned) * C.cycleRunsShare
+        return TrainerCycleCount(done: Set(history.runs.filter { $0.day >= first && $0.day <= last }.map(\.day)).count, total: planned)
     }
 
     private static func heartCostFell(history: TrainerHistory, first: Day, last: Day) -> Bool {
@@ -210,12 +220,12 @@ extension TrainerEngine {
         }
     }
 
-    private static func cycleCount(_ workouts: [TrainerWorkout], plan: TrainerPlan, history: TrainerHistory, today: Day) -> TrainerCycleCount {
+    static func cycleCount(_ workouts: [TrainerWorkout], plan: TrainerPlan, history: TrainerHistory, today: Day) -> TrainerCycleCount {
         let done = workouts.filter { status(of: $0, history: history, today: today, plan: plan).status == .done }.count
         return TrainerCycleCount(done: done, total: workouts.count)
     }
 
-    private static func averageReadiness(_ weeks: ArraySlice<TrainerWeek>, history: TrainerHistory) -> Double? {
+    static func averageReadiness(_ weeks: ArraySlice<TrainerWeek>, history: TrainerHistory) -> Double? {
         let values = weeks
             .flatMap { week in (0..<C.daysPerWeek).map { week.start.adding(days: $0) } }
             .compactMap { history.readiness[$0] }

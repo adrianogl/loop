@@ -181,7 +181,7 @@ extension TrainerText {
     private static func tags(_ workout: TrainerWorkout, strength: [TrainerStrengthLine], stage: Int?, moved: Bool) -> [TrainerDayTag] {
         var result: [TrainerDayTag] = []
         if workout.kind == .optionalEasy { result.append(TrainerDayTag(text: optionalTag, style: .plain)) }
-        if let closing = workout.steps.first(where: { $0.method == .repetition }) {
+        if let closing = workout.steps.first(where: { $0.kind == .work && $0.method == .repetition }) {
             result.append(TrainerDayTag(text: "+ \(closing.repeats) × \(distance(closing.meters))", style: .plain))
         }
         if let stage { result.append(TrainerDayTag(text: "etapa \(stage) de \(TrainerEngine.longStageCount)", style: .plain)) }

@@ -24,6 +24,7 @@ struct TrainerAdjustView: View {
     @State private var newDay: Day?
     @State private var keptDays: Set<Day> = []
     @State private var showsProposal = false
+    @State private var isReading = false
     @FocusState private var focused: Bool
 
     private typealias T = TrainerAdjustText
@@ -122,10 +123,10 @@ struct TrainerAdjustView: View {
                 .foregroundStyle(BrandColors.attentionText)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        if model.isWorking && proposal == nil {
+        if (model.isWorking || isReading) && proposal == nil {
             HStack(spacing: DSSpacing.s2) {
                 BrandLoader(size: .mini)
-                Text(T.thinking).font(.footnote).foregroundStyle(BrandColors.dim)
+                Text(isReading ? TrainerAskedChangeConstants.thinking : T.thinking).font(.footnote).foregroundStyle(BrandColors.dim)
             }
         }
     }
@@ -162,7 +163,10 @@ struct TrainerAdjustView: View {
                 Spacer(minLength: DSSpacing.s3)
                 Button(T.requestChange) { send(.change) }
                     .buttonStyle(.ds(.text))
-                    .disabled(!canRequest || applying)
+                    .disabled(!canRequest || applying || isReading)
+            }
+            if readsWithGemini {
+                Text(TrainerAskedChangeConstants.notice).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.top, DSSpacing.s2)
@@ -306,9 +310,57 @@ struct TrainerAdjustView: View {
     }
 
     private func send(_ intent: TrainerAdjustIntent) {
-        guard intent == .ask || canRequest, !applying, let plan = model.plan else { return }
+        guard intent == .ask || canRequest, !applying, !isReading, let plan = model.plan else { return }
         focused = false
         notice = nil
+        if intent == .change, chip != .pain, readsWithGemini { return read(text) }
+        submit(intent, plan: plan)
+    }
+
+    private var readsWithGemini: Bool { app.gemini.block(.conversation) == nil }
+
+    private func read(_ body: String) {
+        let days = TrainerAskedChangeReader.days(workouts: model.plan?.workouts ?? [], today: today, isVisible: model.isVisible)
+        previewTask?.cancel()
+        proposal = nil
+        isReading = true
+        previewTask = Task {
+            let answer = await app.gemini.write(TrainerAskedChangeReader.prompt(body, days: days), use: .conversation)
+            isReading = false
+            guard !Task.isCancelled, body == text, let plan = model.plan else { return }
+            guard case .text(let reply) = answer, let change = TrainerAskedChangeReader.change(reply, days: days, today: today) else {
+                return submit(.change, plan: plan)
+            }
+            show(change, text: body)
+        }
+    }
+
+    private func show(_ change: TrainerAskedChange, text body: String) {
+        switch change {
+        case .swap(let first, let second): showSwap(TrainerChatSwap(first: first, second: second))
+        case .move(let origin, let day):
+            guard let target = model.dayChangeTargets(from: origin).first(where: { $0.day == day }) else { return notice = T.noChangeDay }
+            proposal = model.dayChangeProposal(from: origin, to: target)
+            notice = proposal == nil ? T.noChangeDay : nil
+        case .edit(let day):
+            guard model.adjustableDays().contains(day) else { return notice = T.noDay }
+            closesOnChange = true
+            sheet = .edit(TrainerAdjustEditTarget(day: day, swap: nil))
+        case .lightWeek(let start):
+            guard !model.isLightWeek(start) else { return notice = T.noLightWeek }
+            chip = .lighterWeek
+            proposeLightWeek(start)
+        case .request(let category, let start, let end):
+            if category == .pain { chip = .pain }
+            if let start { from = TrainerWeekBoard.date(start) }
+            hasUntil = end != nil
+            if let end { until = TrainerWeekBoard.date(end) }
+            propose(category, text: body)
+        case .question(let question): notice = question
+        }
+    }
+
+    private func submit(_ intent: TrainerAdjustIntent, plan: TrainerPlan) {
         switch TrainerAdjustRouter.submit(text: text, chip: chip, intent: intent, plan: plan, today: today, isVisible: model.isVisible) {
         case .chat(let question): sheet = .chat(question.isEmpty ? nil : question)
         case .swap(let swap): showSwap(swap)

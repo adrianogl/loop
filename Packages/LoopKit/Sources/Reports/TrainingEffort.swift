@@ -6,10 +6,14 @@ private typealias C = TrainingEffortConstants
 private func recentSessions(_ sessions: [TrainingSession], minimumMeters: Double, today: Day) -> [TrainingSession] {
     Array(
         sessions
-            .filter { $0.day <= today && $0.day >= today.adding(days: -C.windowDays) && $0.work.meters >= minimumMeters }
+            .filter { $0.day <= today && $0.day >= trainingHistoryStart(on: today) && $0.work.meters >= minimumMeters }
             .sorted { $0.day > $1.day }
             .prefix(C.sessions)
     )
+}
+
+public func trainingHistoryStart(on day: Day) -> Day {
+    day.adding(days: -C.windowDays)
 }
 
 func trainingEffort(_ rule: TrainingEffortRule, sessions: [TrainingSession], today: Day) -> Effort? {

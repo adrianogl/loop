@@ -10,7 +10,7 @@ enum TrainerEngineConstants {
         1: .easy, 2: .threshold, 3: .easy, 4: .vo2max, 5: .optionalEasy, 6: .long, 7: .off,
     ]
     static let metersPerKilometer = 1_000.0
-    static let prescriptionRulesVersion = 7
+    static let prescriptionRulesVersion = 8
     static let daysPerWeek = 7
     static let paceWindowDays = 90
     static let workPaceRuns = 4
@@ -104,12 +104,13 @@ enum TrainerEngineConstants {
     static let vo2TaperRepeats = 3
     static let closingRepeats = 3
     static let closingMeters = 200.0
-    static let closingJogMeters = 200.0
-    static let repetitionBelowVo2 = 6.0
+    static let closingRestSeconds = 90.0
+    static let repetitionBelowVo2 = 15.0
     static let vo2StridesRepeats = 4
     static let vo2StridesMeters = 100.0
-    static let stridesWalkPaceLow = 600.0
-    static let stridesWalkPaceHigh = 720.0
+    static let shortRepsRestPerMeter = 0.45
+    static let hillWalkPaceLow = 600.0
+    static let hillWalkPaceHigh = 720.0
     static let raceMinimumRaceMeters = 21_000.0
     static let raceBlockMeters = 4_000.0
     static let raceStartMeters = 8_000.0

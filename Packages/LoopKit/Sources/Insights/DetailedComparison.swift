@@ -11,6 +11,17 @@ func paceOutliers(_ paces: [Double?]) -> [Bool] {
     return paces.map { pace in pace.map { abs($0 - reference) / reference >= C.outlierShare } ?? false }
 }
 
+extension DetailedMetricKind {
+    public func direction(_ difference: Double) -> DetailedDirection {
+        let step = switch self {
+        case .pace: C.paceStep
+        case .heartRate: C.heartRateStep
+        case .distance: C.distanceStep
+        }
+        return difference >= step ? .higher : difference <= -step ? .lower : .same
+    }
+}
+
 func detailedComparison(kind: RunKind, current: DetailedRunPoint, similar: [DetailedRunPoint], plannedMeters: Double?, usesBlocks: Bool, windowDays: Int, hasSameKind: Bool = false) -> DetailedComparison? {
     let regular = similar.filter { !$0.isOutlier }
     var metrics: [DetailedMetric] = []

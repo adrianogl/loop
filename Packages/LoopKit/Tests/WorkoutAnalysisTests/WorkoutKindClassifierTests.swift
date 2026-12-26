@@ -16,6 +16,14 @@ import Testing
         classifyRun(record, longGoalKm: 16, raceGoalKms: [10])
     }
 
+    @Test(arguments: [
+        ("Ritmo de maratona 20 km", true), ("Marathon pace", true), ("Ritmo de meia maratona", false), ("Half marathon pace", false), ("Limiar 10 km", false),
+    ])
+    func recognizesMarathonPaceByName(name: String, expected: Bool) {
+        #expect(isMarathonPaceByName(record(name, meters: 20_000)) == expected)
+        #expect(isMarathonPaceByName(record("Corrida", meters: 20_000, workoutName: name)) == expected)
+    }
+
     @Test func prescribedRepeatsAreIntervals() {
         let steps = [
             PrescribedStep(index: 0, intensity: .active, duration: .distance(meters: 1_000), target: .open),

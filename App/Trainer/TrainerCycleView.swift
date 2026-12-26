@@ -5,6 +5,7 @@ struct TrainerCycleView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var editor: TrainerCycleEditor?
+    @State private var textSource: PageSource?
 
     private var model: TrainerModel { app.trainer }
 
@@ -18,8 +19,10 @@ struct TrainerCycleView: View {
                     extraDay: model.extraDay,
                     onKeepDays: { model.keepDays() },
                     onMoreDays: { open(suggested: true, days: model.extraDay?.preference) },
-                    renewal: model.cycleReview == nil ? plan.cycleRecords.last : nil
+                    renewal: model.cycleReview == nil ? plan.cycleRecords.last : nil,
+                    texts: texts
                 )
+                .task(id: review) { await write(review) }
                 .padding(.horizontal, BrandConstants.screenPadding)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
@@ -44,6 +47,19 @@ struct TrainerCycleView: View {
         }
     }
 
+    private var texts: [WrittenText] {
+        guard let textSource else { return [] }
+        let page = app.pages.written(textSource)
+        return textSource.parts.compactMap { page.parts[$0.key] }
+    }
+
+    private func write(_ review: TrainerCycleReview) async {
+        let source = await app.cycleSource(review)
+        guard !Task.isCancelled else { return }
+        textSource = source
+        await app.pages.open(source)
+    }
+
     private func leaveWhenGone() {
         if model.closedCycleReview == nil { dismiss() }
     }
@@ -64,6 +80,7 @@ struct TrainerCycleContent: View {
     var onKeepDays: () -> Void = {}
     var onMoreDays: () -> Void = {}
     var renewal: TrainerCycleRecord?
+    var texts: [WrittenText] = []
     @State private var showsRule = false
 
     private var dated: Bool { plan.target.date != nil }
@@ -83,6 +100,7 @@ struct TrainerCycleContent: View {
                     DSAnswerHeadline(primary: banner.primary, secondary: banner.secondary, level: .subpage)
                 }
             }
+            WrittenTextView(title: WrittenViewConstants.coachTitle, texts: texts).padding(.top, texts.isEmpty ? 0 : DSSpacing.s4)
             DSSectionTitle(TrainerCycleText.nextTitle).padding(.top, DSSpacing.s4)
             if let renewal {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
@@ -93,7 +111,7 @@ struct TrainerCycleContent: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .brandCard()
             } else {
-                TrainerCycleSuggestionCard(review: review, dated: dated, ended: ended, onSuggestion: onSuggestion, onOther: onOther)
+                TrainerCycleSuggestionCard(review: review, ended: ended, onSuggestion: onSuggestion, onOther: onOther)
             }
             if let extraDay {
                 TrainerExtraDayCard(suggestion: extraDay, currentRuns: plan.dayPreference.runs, keep: onKeepDays, review: onMoreDays)

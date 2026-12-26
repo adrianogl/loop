@@ -65,9 +65,9 @@ extension TrainerEngine {
     }
 
     public static func moveWarning(_ plan: TrainerPlan, from: Day, to: Day, candidates: [Day]) -> TrainerSwapWarning? {
-        if let warning = swapWarning(plan: plan, day: from, other: to, candidates: candidates) { return warning }
-        guard var moved = plan.workouts.first(where: { $0.day == from }), C.qualityKinds.contains(moved.kind),
-              let long = plan.workouts.first(where: { $0.day == to.adding(days: -1) && $0.kind == .long }) else { return nil }
+        let warning = swapWarning(plan: plan, day: from, other: to, candidates: candidates)
+        guard swapConflict(plan.workouts, from, to) == nil, var moved = plan.workouts.first(where: { $0.day == from }), C.qualityKinds.contains(moved.kind),
+              let long = plan.workouts.first(where: { $0.day == to.adding(days: -1) && $0.kind == .long }) else { return warning }
         moved.day = to
         return T.movedQualityAfterLong(moved: moved, long: long)
     }

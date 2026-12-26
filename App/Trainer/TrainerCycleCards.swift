@@ -3,18 +3,18 @@ import SwiftUI
 
 struct TrainerCycleSuggestionCard: View {
     let review: TrainerCycleReview
-    let dated: Bool
     let ended: Bool
     let onSuggestion: () -> Void
     let onOther: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(TrainerCycleText.verdictTitle(review.verdict)).font(.headline).foregroundStyle(BrandColors.text)
-                Spacer(minLength: DSSpacing.s2)
-                Text(TrainerCycleText.volumes(review, dated: dated)).font(.caption).foregroundStyle(BrandColors.dim)
-                    .multilineTextAlignment(.trailing)
+            Text(TrainerCycleText.verdictTitle(review.verdict)).font(.headline).foregroundStyle(BrandColors.text)
+            VStack(alignment: .leading, spacing: 0) {
+                volume(CyclePageConstants.nextPeakTitle, from: review.currentPeakMeters, to: review.suggestedPeakMeters)
+                Rectangle().fill(BrandColors.line).frame(height: 1)
+                volume(CyclePageConstants.nextStartTitle, from: review.currentStartMeters, to: review.suggestedStartMeters)
+                Text(CyclePageConstants.nextCaption).font(.caption).foregroundStyle(BrandColors.dim)
             }
             if !review.reasons.isEmpty {
                 Text(review.reasons.prefix(TrainerCycleConstants.maximumReasons).map(TrainerCycleText.reason).joined(separator: " "))
@@ -29,6 +29,18 @@ struct TrainerCycleSuggestionCard: View {
                 .frame(maxWidth: .infinity)
         }
         .brandCard()
+    }
+
+    private func volume(_ title: String, from current: Double, to next: Double) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+            Spacer(minLength: DSSpacing.s2)
+            Text(TrainerCycleText.nextVolume(from: current, to: next)).fontWeight(.semibold).monospacedDigit()
+        }
+        .font(.callout)
+        .foregroundStyle(BrandColors.text)
+        .padding(.vertical, DSSpacing.s3)
+        .accessibilityElement(children: .combine)
     }
 }
 

@@ -62,7 +62,7 @@ private final class VisibleWeekClock: @unchecked Sendable {
         #expect(model.plan?.workouts.first { $0.day == missed.day }?.kind == .off)
         #expect(row.workout.kind == .threshold)
         #expect(row.status == .missed)
-        #expect(TrainerWeekBoardText.status(row, today: clock.day)?.text.contains(TrainerText.missedStatus) == true)
+        #expect(TrainerWeekBoardText.detail(row, runs: [])?.text == TrainerText.missedStatus)
         #expect(abs((group.plannedKilometers ?? 0) * 1_000 - planned) < 1)
         #expect(abs((SidebarWeekText.summary(model)?.plannedMeters ?? 0) - planned) < 1)
         #expect(model.activeWorkouts.first { $0.day == missed.day }?.kind == .threshold)
@@ -200,6 +200,24 @@ private final class VisibleWeekClock: @unchecked Sendable {
             before: plan.workouts, after: after, versions: [], kind: .adjustPlan, today: clock.day, now: .now, isVisible: model.isVisible
         )
         #expect(email == nil)
+    }
+
+    @Test func workoutAnalysisDoesNotRevealTheNextWeek() async throws {
+        let defaults = GeminiFixtures.defaults()
+        let app = try AppModel(
+            container: TrainingSchema.container(inMemory: true), keyStore: MemoryKeyStore(), transport: FakeSyncServer(), remoteKeyStore: MemoryKeyStore(nil),
+            watchTokenStore: MemoryKeyStore(nil), geminiKeyStore: MemoryKeyStore(nil), remoteDefaults: defaults,
+            trainerStore: TrainerStore(url: FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).json"), defaults: defaults),
+            remoteBaseURL: URL(string: "https://sync.example.test")!, autoSyncEnabled: false
+        )
+        let target = TrainerTarget(kind: .race, name: "Meia", date: Self.monday.adding(days: 16 * 7), distanceMeters: 21_097.5, goalSeconds: 5_940)
+        await app.trainer.createPlan(target: target, structure: TrainerEngine.defaultStructure, strength: [], startMeters: 60_000, peakMeters: 80_000)
+        let runs = try #require(app.trainer.plan).workouts.filter { $0.kind != .off && $0.kind != .race }
+        let visible = try #require(runs.first { app.trainer.isVisible($0.day) })
+        let hidden = try #require(runs.first { !app.trainer.isVisible($0.day) })
+
+        #expect(app.narratives.nextWorkout(visible.day.adding(days: -1).iso) != nil)
+        #expect(app.narratives.nextWorkout(hidden.day.adding(days: -1).iso) == nil)
     }
 
     @Test func monthListsPlannedOnlyWithoutAnOngoingCycle() async throws {

@@ -14,10 +14,11 @@ extension TrainerEngine {
             runs.filter { $0.kind == kind }.map { $0.seconds / $0.meters * C.metersPerKilometer }
         }
         let easyPaces = paces(of: .easy)
-        let tempoPaces = paces(of: .tempo)
+        let thresholdRuns = runs.filter { $0.kind == .tempo && !$0.isMarathonPace }
+        let tempoPaces = thresholdRuns.map { $0.seconds / $0.meters * C.metersPerKilometer }
         let allPaces = runs.map { $0.seconds / $0.meters * C.metersPerKilometer }
         let easyMedian = median(easyPaces) ?? median(allPaces) ?? C.fallbackEasyPace
-        let thresholdWork = runs.filter { $0.kind == .tempo && ($0.workPaceSeconds ?? 0) > 0 }
+        let thresholdWork = thresholdRuns.filter { ($0.workPaceSeconds ?? 0) > 0 }
             .sorted { $0.day > $1.day }
             .prefix(C.workPaceRuns)
             .compactMap { run in run.workPaceSeconds.map { $0 + (run.workFractioned ? C.thresholdFractionedOffset : 0) } }

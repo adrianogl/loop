@@ -43,7 +43,7 @@ enum TrainerPlanPageText {
 
     static func weekHeadline(_ week: TrainerWeek?) -> String {
         guard let week, week.number == nil else { return weekHeadline(index: week?.number) }
-        return C.entryDays
+        return week.easyOnly ? TrainerRenewalChoiceText.easyWeekName + C.period : C.entryDays
     }
 
     static func weekEyebrow(index: Int?, total: Int, cells: [TrainerWeekCell]) -> String? {

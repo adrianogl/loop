@@ -8,6 +8,8 @@ struct TrainerWeekSplit: View {
     @Query private var records: [ActivityRecord]
     @State private var selected: TrainerRoute
     @State private var width: CGFloat = 0
+    @State private var hidesNavigationBar = false
+    @Environment(\.dismiss) private var dismiss
     private let route: TrainerRoute
     private let iso: String?
 
@@ -28,13 +30,16 @@ struct TrainerWeekSplit: View {
     }
 
     var body: some View {
+        let isSplit = sizeClass == .regular && width >= C.splitMinimumWidth && start != nil
         HStack(spacing: 0) {
-            if sizeClass == .regular, width >= C.splitMinimumWidth, let start {
-                TrainerWeekPane(start: start, selected: $selected).frame(width: C.width)
+            if isSplit, let start {
+                TrainerWeekPane(start: start, selected: $selected, onBack: hidesNavigationBar ? { dismiss() } : nil).frame(width: C.width)
                 Rectangle().fill(BrandColors.line).frame(width: 1).ignoresSafeArea()
             }
-            detail.id(selected).frame(maxWidth: .infinity)
+            detail.id(selected).frame(maxWidth: .infinity).environment(\.isInWeekSplit, isSplit)
         }
+        .onPreferenceChange(TrainerHidesNavigationBarKey.self) { hidesNavigationBar = $0 }
+        .toolbarVisibility(hidesNavigationBar ? .hidden : .automatic, for: .navigationBar)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onChange(of: DeepLinkCenter.shared.trainerOpenings) { selected = route }
     }

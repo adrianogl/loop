@@ -15,6 +15,7 @@ enum TrainerStrengthText {
     static let save = "Salvar"
     static let remove = "Tirar este dia"
     static let painButton = "Algum desconforto?"
+    static let painAction = "Estou com dor"
     static let painTitle = "Algum desconforto?"
     static let painHint = "O treinador evita exercícios que carregam a região até você desmarcar."
     static let swapButton = "Trocar"
@@ -38,27 +39,14 @@ enum TrainerStrengthText {
     static let markedLabel = "✓ marcado"
     static let unmarkedMark = "○"
     static let moreLabel = "Mais opções"
-    static let restDetailFormat = "descanso %d s"
 
     static func dayTitle(_ day: Day) -> String {
         let weekday = TrainerText.weekdayShort(day)
         return weekday.prefix(1).uppercased() + weekday.dropFirst() + " \(day.day)"
     }
 
-    static func dayHeadline(_ workout: GeneratedStrengthWorkout) -> String {
-        "\(focusName(workout.group)) \(placePhrase(workout.place))."
-    }
-
-    static func exercisesCount(_ count: Int) -> String {
-        String(format: exercisesFormat, count) + "."
-    }
-
-    static func rowDetail(_ exercise: GeneratedExercise) -> String {
-        if let replaced = exercise.replacedName { return String(format: replacedFormat, replaced) }
-        return String(format: restDetailFormat, exercise.restSeconds)
-    }
     static let cancel = "Cancelar"
-    static let keepOriginal = "Manter original"
+    static let keepOriginal = "Manter o original"
     static let ok = "Ok"
     static let replacedFormat = "trocado por você · era %@"
     static let restLabel = "Sem força hoje"

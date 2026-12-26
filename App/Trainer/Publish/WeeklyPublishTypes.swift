@@ -31,6 +31,12 @@ struct WeeklyPendingEmail: Codable, Equatable {
     let trigger: WeeklyPublishTrigger
     let publishedAt: Date
     var body: Data?
+    var textTries: Int?
+}
+
+struct WeeklyTextWaits: Equatable {
+    var active = WeeklyPublishConstants.activeTextWait
+    var background = WeeklyPublishConstants.backgroundTextWait
 }
 
 struct WeeklyPublishNotice: Equatable {

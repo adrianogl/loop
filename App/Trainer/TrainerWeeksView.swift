@@ -68,6 +68,7 @@ struct TrainerWeekPage: View {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
                 if let group {
                     TrainerWeekBoard(group: group, currentDay: model.currentDay, difficulty: model.weekDifficulty(group), timeline: recordTimeline.timeline(records: history))
+                    if let partial = model.cyclePartial(group.start) { TrainerCyclePartialSection(partial: partial) }
                     if group.start >= model.visibleWindow.weekStart {
                         Button { adjust = TrainerAdjustEntry(day: group.start, chip: .lighterWeek) } label: {
                             Text(model.isLightWeek(group.start) ? TrainerText.unmarkLight : TrainerText.markLight)

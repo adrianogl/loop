@@ -152,7 +152,7 @@ import WorkoutAnalysis
                 ForEach(items) { item in
                     switch item {
                     case .planned(let row), .plannedDone(let row, _):
-                        DSLane(title: TrainerText.dayName(row.workout), value: TrainerWeekBoardText.status(row, today: row.workout.day)?.text ?? "", style: .text)
+                        DSLane(title: TrainerText.dayName(row.workout), value: TrainerWeekBoardText.detail(row, runs: [])?.text ?? "", style: .text)
                     case .done(let row): WorkoutLane(row: row)
                     }
                 }
