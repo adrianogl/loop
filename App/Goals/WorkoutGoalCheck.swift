@@ -86,12 +86,8 @@ enum WorkoutGoalCheck {
             )
         }
         guard kind == .intervals || kind == .tempo, C.paceGoalDistances.contains(goal.distanceKm) else { return nil }
-        let active = blocks.filter { $0.kind == .active }
-        let activeMeters = active.map(\.distance).reduce(0, +)
-        let activeSeconds = active.map(\.seconds).reduce(0, +)
-        guard activeMeters > 0, activeSeconds > 0 else { return nil }
-        let pace = activeSeconds / (activeMeters / 1_000)
-        let delta = Int((pace - goalPace).rounded())
+        guard let pace = workPace(blocks: blocks)?.pace else { return nil }
+        let delta = Int(pace.rounded() - goalPace.rounded())
         let line: String
         if abs(Double(delta)) < C.paceTolerance {
             line = String(format: C.blocksEqualFormat, WorkoutFormat.clock(pace))
@@ -101,7 +97,8 @@ enum WorkoutGoalCheck {
             line = String(format: C.blocksSlowerFormat, WorkoutFormat.clock(pace), delta, WorkoutFormat.clock(goalPace))
         }
         return WorkoutGoalEntry(
-            id: goal.id.uuidString, title: title, status: C.paceStatus, good: delta <= 0, lines: [line, C.blocksNote],
+            id: goal.id.uuidString, title: title, status: C.paceStatus, good: delta <= 0,
+            lines: [line, String(format: C.goalPaceFormat, WorkoutFormat.clock(goalPace), GoalsText.distanceLabel(goal.distanceKm))],
             summary: String(format: C.paceSummaryFormat, WorkoutFormat.clock(pace), WorkoutFormat.clock(goalPace)),
             verdict: abs(Double(delta)) < C.paceTolerance
                 ? C.paceEqual : String(format: delta < 0 ? SessionEffortConstants.fasterFormat : SessionEffortConstants.slowerFormat, abs(delta))

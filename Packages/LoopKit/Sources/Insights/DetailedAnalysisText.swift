@@ -58,7 +58,7 @@ enum DetailedAnalysisText {
     static let weekCoolLightTitle = "Semana um pouco mais leve antes deste treino"
     static let weekCoolTitle = "Semana mais leve antes deste treino"
     static let weekLast = "%d dias antes"
-    static let weekAverage = "média de %d sem."
+    static let weekAverage = "média de %d semanas"
     static let weekAbove = "%d%% acima da média"
     static let weekBelow = "%d%% abaixo da média"
     static let weekEqual = "Igual à média"
@@ -82,7 +82,7 @@ enum DetailedAnalysisText {
     static let repsRecovery = " Na recuperação, a FC caiu %d bpm em média."
 
     static let goalTitle = "Meta: %@"
-    static let goalText = "%@. %@"
+    static let goalStatusEnd = "."
 
     static let startRecommendation = "Primeiros %d km a %@/km"
     static let startReason = "Nos treinos parecidos sem queda antes do km %d, os %d primeiros km saíram a %@/km (mediana); neste treino foram a %@/km."

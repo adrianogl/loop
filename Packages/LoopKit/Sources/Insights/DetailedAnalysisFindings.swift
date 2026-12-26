@@ -55,26 +55,32 @@ func readinessGroups(_ context: DetailedContext) -> (low: [Double], high: [Doubl
     return low.isEmpty || high.isEmpty ? nil : (low, high, today)
 }
 
-func weekLoad(_ context: DetailedContext) -> (lastKm: Double, averageKm: Double, percent: Double, hadIntervals: Bool)? {
+func weekLoad(_ context: DetailedContext) -> DetailedWeekLoad? {
     let today = context.current.day
     let recentStart = today.adding(days: -C.recentDays)
     let baselineStart = recentStart.adding(days: -C.baselineWeeks * C.recentDays)
     var last = 0.0
     var baseline = 0.0
     var hadIntervals = false
+    var activityIds: [Int64] = []
     for record in context.runs {
         let day = PreparedRun.day(of: record)
         let kilometers = (record.distance ?? 0) / C.metersPerKilometer
         if day >= recentStart && day < today {
             last += kilometers
+            activityIds.append(record.activityId)
             if classifyRun(record, longGoalKm: context.longGoalKm, raceGoalKms: context.raceGoalKms) == .intervals { hadIntervals = true }
         } else if day >= baselineStart && day < recentStart {
             baseline += kilometers
+            activityIds.append(record.activityId)
         }
     }
     let averageKm = baseline / Double(C.baselineWeeks)
     guard last > 0, averageKm > 0 else { return nil }
-    return (last, averageKm, (last / averageKm - 1) * 100, hadIntervals)
+    return DetailedWeekLoad(
+        lastKilometers: last, averageKilometers: averageKm, percent: (last / averageKm - 1) * 100, hadIntervals: hadIntervals,
+        days: C.recentDays, averageWeeks: C.baselineWeeks, activityIds: activityIds
+    )
 }
 
 private func bars(_ rows: [(label: String, value: String, amount: Double, isCurrent: Bool)], full: Double? = nil) -> [DetailedBar] {
@@ -254,12 +260,12 @@ private func weekLoadFinding(_ context: DetailedContext) -> DetailedFinding? {
         kind: .weekLoad, tone: load.percent >= C.heavyWeekPercent ? .fix : .info, title: title,
         text: versus + (load.hadIntervals ? T.weekIntervals : "") + ".",
         bars: bars([
-            (String(format: T.weekLast, C.recentDays), kilometersText(load.lastKm), load.lastKm, true),
-            (String(format: T.weekAverage, C.baselineWeeks), kilometersText(load.averageKm), load.averageKm, false),
+            (String(format: T.weekLast, C.recentDays), kilometersText(load.lastKilometers), load.lastKilometers, true),
+            (String(format: T.weekAverage, C.baselineWeeks), kilometersText(load.averageKilometers), load.averageKilometers, false),
         ]),
         evidence: [
-            DetailedEvidence(key: K.weekKm, value: load.lastKm),
-            DetailedEvidence(key: K.weekAverageKm, value: load.averageKm),
+            DetailedEvidence(key: K.weekKm, value: load.lastKilometers),
+            DetailedEvidence(key: K.weekAverageKm, value: load.averageKilometers),
             DetailedEvidence(key: K.percent, value: load.percent),
             DetailedEvidence(key: K.hadIntervals, value: load.hadIntervals ? 1 : 0),
         ]
@@ -336,14 +342,7 @@ private func repetitionsFinding(_ context: DetailedContext) -> DetailedFinding? 
         .map { $0.timerSeconds / ($0.distance / C.metersPerKilometer) }
     guard paces.count >= C.minimumReps, let spread = standardDeviation(paces) else { return nil }
     let samples = SampleStore.samples(context.current.record)
-    let drops = laps.filter { $0.intensity == .recovery }.compactMap { lap -> Double? in
-        let rates = samples
-            .filter { $0.t >= lap.startOffset && $0.t <= lap.startOffset + lap.timerSeconds }
-            .sorted { $0.t < $1.t }
-            .compactMap(\.heartRate)
-        guard let first = rates.first, let last = rates.last else { return nil }
-        return Double(first - last)
-    }
+    let drops = laps.filter { $0.intensity == .recovery }.compactMap { heartRateDrop(from: $0.startOffset, to: $0.startOffset + $0.timerSeconds, samples: samples) }
     var text = String(format: T.repsText, paces.count, DetailedFormat.whole(spread))
     var evidence = [
         DetailedEvidence(key: K.repetitions, value: Double(paces.count)),
@@ -356,10 +355,23 @@ private func repetitionsFinding(_ context: DetailedContext) -> DetailedFinding? 
     return DetailedFinding(kind: .repsConsistency, tone: .info, title: T.repsTitle, text: text, evidence: evidence)
 }
 
+func recoveryDrops(_ blocks: [WorkoutBlock], samples: [FITSample]) -> [Int: Double] {
+    blocks.indices.reduce(into: [:]) { result, index in
+        guard blocks[index].kind == .recovery, index > blocks.startIndex, let first = blocks[index].laps.first, let last = blocks[index].laps.last else { return }
+        result[index - 1] = heartRateDrop(from: first.startOffset, to: last.startOffset + last.timerSeconds, samples: samples)
+    }
+}
+
+private func heartRateDrop(from start: Double, to end: Double, samples: [FITSample]) -> Double? {
+    let rates = samples.filter { $0.t >= start && $0.t < end }.sorted { $0.t < $1.t }.compactMap(\.heartRate)
+    guard let first = rates.first, let last = rates.last else { return nil }
+    return Double(first - last)
+}
+
 private func goalFinding(_ context: DetailedContext) -> DetailedFinding? {
     guard let goal = context.goals.first else { return nil }
     return DetailedFinding(
         kind: .goal, tone: goal.isMet ? .good : .info, title: String(format: T.goalTitle, goal.title),
-        text: String(format: T.goalText, goal.status, goal.lines.joined(separator: " ")), evidence: []
+        text: ([goal.status.map { $0.prefix(1).uppercased() + $0.dropFirst() + T.goalStatusEnd }].compactMap { $0 } + goal.lines).joined(separator: " "), evidence: []
     )
 }

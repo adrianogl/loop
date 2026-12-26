@@ -24,7 +24,7 @@ enum DetailedScreenConstants {
     static let similarFormat = "%d treinos parecidos"
     static let readinessDayOne = "1 dia"
     static let readinessDaysFormat = "%d dias"
-    static let barLabelWidth: CGFloat = 104
+    static let barLabelWidth: CGFloat = 128
     static let barValueWidth: CGFloat = 62
     static let barHeight: CGFloat = 10
     static let metricValueSize: CGFloat = 30

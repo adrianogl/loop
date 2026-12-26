@@ -8,7 +8,7 @@ enum DetailedNarrativeConstants {
     static let enabledKey = "workoutNarrative.gemini"
     static let firstDayKey = "workoutNarrative.firstDay"
     static let waitKeyPrefix = "workoutNarrative.wait."
-    static let attemptsKey = "workoutNarrative.attempts"
+    static let attemptsKey = "workoutNarrative.attempts.v2"
     static let storeKey = "detailed.workout.v3"
     static let backfillLimitError = "narrative_backfill_limit"
     static let alreadyGeneratedError = "narrative_already_generated"
@@ -35,6 +35,7 @@ enum DetailedNarrativeFactsConstants {
     static let distanceFormat = "Distância total: %@ km."
     static let plannedFormat = "Distância planejada: %@ km."
     static let workFormat = "Nos %@: %@ km, média de %@/km."
+    static let workOnTargetFormat = "Total nos %@, no alvo contando até 3%% mais rápido: %d de %d."
     static let paceFormat = "Pace médio: %@/km."
     static let heartRateFormat = "FC média: %d bpm."
     static let workHeartRateFormat = "FC média nos %@: %d bpm."
@@ -76,31 +77,33 @@ enum DetailedNarrativeFactsConstants {
     static let ordinalFormat = "%dº %@"
     static let unfinishedFormat = "%dº não foi completado: %@ de %@."
     static let itemSeparator = ", "
-}
-
-enum DetailedNarrativeFallbackConstants {
-    static let minimumPaceRange = 5
-    static let minimumClimb = 10.0
-    static let averageFormat = "O pace médio foi de %@/km em %@ km."
-    static let workFormat = "Foram %@ km no total, com %@ km nos %@ a %@/km."
-    static let onTargetAllFormat = "Todos os %d %@ saíram no alvo."
-    static let onTargetFormat = "%d de %d %@ saíram no alvo."
-    static let onTargetNoneFormat = "Nenhum dos %d %@ saiu no alvo."
-    static let workHeartRateFormat = "A FC média nos %@ foi de %d bpm."
-    static let slowestClimbFormat = "O km %d subiu %d m e saiu a %@/km, o mais lento."
-    static let slowestFormat = "O km %d foi o mais lento, a %@/km."
-    static let steadyFormat = "Todos os km ficaram entre %@ e %@/km."
-    static let heartRateFormat = "A FC foi de %d para %d bpm do começo ao fim."
-    static let easyFormat = "Você rodou %@ a %@/km"
-    static let easyHeartRateFormat = ", com FC média de %d bpm"
-    static let easyStridesFormat = ", e fez %@ de strides"
-    static let onlyStridesFormat = "Você fez %@ de strides"
-    static let singleFormat = "Você fez %@ a %@/km"
-    static let singleOnTarget = ", no alvo"
-    static let singleOffTarget = ", fora do alvo"
-    static let seriesFormat = "A média foi de %@/km."
-    static let extremesFormat = "O mais rápido foi o %dº, a %@/km, e o mais lento foi o %dº, a %@/km."
-    static let seriesHeartRateFormat = "A FC média passou de %d bpm no primeiro para %d bpm no último."
-    static let seriesHeartRateSameFormat = "A FC média foi de %d bpm no primeiro e no último."
-    static let period = "."
+    static let minimumHalfRepeats = 4
+    static let halvesFormat = "Média do 1º ao %dº: %@/km; do %dº ao %dº: %@/km."
+    static let placePrefixes: [DetailedTargetPlace: String] = [
+        .inside: "Dentro do alvo: ", .slightlyFaster: "Um pouco acima do alvo, até 3% mais rápido: ", .faster: "Mais rápido que o alvo, além de 3%: ",
+        .slower: "Mais lento que o alvo: ", .heartRateAbove: "FC acima do alvo: ", .heartRateBelow: "FC abaixo do alvo: ",
+    ]
+    static let placeItemFormat = "%dº"
+    static let recoveryDropFormat = "Queda média da FC nas recuperações: %d bpm."
+    static let earlierOtherFormat = "Treino do mesmo tipo %@, em formato diferente: %@, média de %@/km."
+    static let earlierFormat = "Outro treino parecido, %@: %@, média de %@/km."
+    static let earlierDaysFormat = "%d dias antes"
+    static let earlierDayOne = "1 dia antes"
+    static let earlierSameDay = "no mesmo dia"
+    static let earlierDistanceFormat = "%@ km"
+    static let earlierSeriesSeparator = " + "
+    static let maxEarlier = 3
+    static let maxGoals = 2
+    static let weekLoadFormat = "Carga: %@ km nos %d dias antes deste treino; média de %@ km por semana nas %d semanas anteriores a eles (%@)."
+    static let weekLoadEqual = "igual à média"
+    static let weekLoadAbove = "%d%% acima da média"
+    static let weekLoadBelow = "%d%% abaixo da média"
+    static let goalFormat = "Meta de tempo: %@ a %@/km."
+    static let goalGapFormat = "O ritmo %@ ficou %d s/km mais %@ que o dessa meta."
+    static let goalSameFormat = "O ritmo %@ ficou igual ao dessa meta."
+    static let goalWorkFormat = "nos %@"
+    static let goalWhole = "do treino"
+    static let goalEasyNote = "Rodagem e longão são mesmo mais lentos que o ritmo da meta."
+    static let goalFast = "rápido"
+    static let goalSlow = "lento"
 }

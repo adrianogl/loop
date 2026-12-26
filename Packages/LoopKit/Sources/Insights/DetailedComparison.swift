@@ -11,7 +11,7 @@ func paceOutliers(_ paces: [Double?]) -> [Bool] {
     return paces.map { pace in pace.map { abs($0 - reference) / reference >= C.outlierShare } ?? false }
 }
 
-func detailedComparison(kind: RunKind, current: DetailedRunPoint, similar: [DetailedRunPoint], plannedMeters: Double?, usesBlocks: Bool, windowDays: Int) -> DetailedComparison? {
+func detailedComparison(kind: RunKind, current: DetailedRunPoint, similar: [DetailedRunPoint], plannedMeters: Double?, usesBlocks: Bool, windowDays: Int, hasSameKind: Bool = false) -> DetailedComparison? {
     let regular = similar.filter { !$0.isOutlier }
     var metrics: [DetailedMetric] = []
     if let pace = current.pace?.rounded() {
@@ -36,11 +36,11 @@ func detailedComparison(kind: RunKind, current: DetailedRunPoint, similar: [Deta
         metrics.append(DetailedMetric(kind: .distance, value: distance, average: mean, planned: planned, tone: tone, isRecord: false))
     }
     guard !metrics.isEmpty else { return nil }
-    let headline = headline(kind: kind, metrics: metrics, hasSimilar: !regular.isEmpty, usesBlocks: usesBlocks, windowDays: windowDays)
+    let headline = headline(kind: kind, metrics: metrics, hasSimilar: !regular.isEmpty, usesBlocks: usesBlocks, windowDays: windowDays, hasSameKind: hasSameKind)
     return DetailedComparison(metrics: metrics.filter { $0.kind == headline.lead } + metrics.filter { $0.kind != headline.lead }, headline: headline, usesBlocks: usesBlocks)
 }
 
-private func headline(kind: RunKind, metrics: [DetailedMetric], hasSimilar: Bool, usesBlocks: Bool, windowDays: Int) -> DetailedHeadline {
+private func headline(kind: RunKind, metrics: [DetailedMetric], hasSimilar: Bool, usesBlocks: Bool, windowDays: Int, hasSameKind: Bool) -> DetailedHeadline {
     let noun = DetailedKindNoun.of(kind)
     let pace = metrics.first { $0.kind == .pace }
     let heartRate = metrics.first { $0.kind == .heartRate }
@@ -51,7 +51,9 @@ private func headline(kind: RunKind, metrics: [DetailedMetric], hasSimilar: Bool
     }
     guard hasSimilar, let paceGap = pace?.difference ?? (heartRate?.difference == nil ? nil : 0) else {
         return DetailedHeadline(
-            primary: String(format: T.first, noun.form("Primeiro", "Primeira"), noun.singular, windowDays),
+            primary: hasSameKind
+                ? String(format: noun.form(T.otherFormat, T.otherFormatFeminine), noun.singular, windowDays)
+                : String(format: T.first, noun.form("Primeiro", "Primeira"), noun.singular, windowDays),
             secondary: pace.map { alone($0, distance: distance, usesBlocks: usesBlocks) } ?? "", lead: pace == nil ? metrics[0].kind : .pace
         )
     }

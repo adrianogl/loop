@@ -58,6 +58,23 @@ import UIKit
         try await capture("ajustes", NarrativeSettingsContent(isOn: .constant(false)).frame(maxWidth: BrandConstants.readableWidth).frame(maxWidth: .infinity), height: 760)
     }
 
+    @Test func appTextPagesRender() async throws {
+        let goal = GoalRecord(kind: .time, distanceKm: 10, targetSeconds: 2_400)
+        func week() -> [ActivityRecord] {
+            [(12, 2), (10, 4), (40, 12), (40, 20)].map { F.steady(kilometers: $0.0, id: F.garminId + 600 + Int64($0.1), daysAgo: $0.1) }
+        }
+        let repeats = [F.record(F.twelve, name: "VO2 12x400", id: F.garminId + 640), F.record(F.thresholds(), name: "Tiros 3x2km", id: F.garminId + 641, daysAgo: 9)] + week()
+        let long = [F.record(F.long, name: "Longão 16 km", id: F.garminId + 642, climbingKm: 15), F.steady(kilometers: 14, id: F.garminId + 643, daysAgo: 7, name: "Longão 14 km")] + week()
+        for (name, records) in [("tiros", repeats), ("longao", long)] {
+            let container = try F.container(records, goals: [GoalRecord(kind: .time, distanceKm: 10, targetSeconds: 2_400)])
+            let blocks = DetailedNarrativeSource.load(activityId: records[0].activityId, container: container, watch: .garmin)?.workoutBlocks ?? []
+            let entries = WorkoutGoalCheck.entries(record: records[0], runs: records, blocks: blocks, goals: [goal])
+            let model = DetailedAnalysisModel(activityId: records[0].activityId, goalEntries: entries, plannedMeters: nil, context: container.mainContext)
+            #expect(model.analysis?.finding(.weekLoad) != nil)
+            try await capture(name, DetailedAnalysisContent(model: model, narrative: nil, status: .app), height: 2_600)
+        }
+    }
+
     private func capture(_ name: String, _ view: some View, height: CGFloat) async throws {
         guard let output = Self.output else { return }
         for (device, width) in [("iphone", 440.0), ("ipad", 1_032)] {

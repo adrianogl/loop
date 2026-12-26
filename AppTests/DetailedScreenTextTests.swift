@@ -33,6 +33,9 @@ import WorkoutAnalysis
         #expect(T.caption(analysis(similar), title: "Limiar progressivo 9 km") == "Limiar progressivo, 15 de dezembro. Comparado com 2 limiares dos últimos 90 dias.")
         #expect(T.caption(analysis(similar, planned: nil), title: "Cidade Corrida").hasPrefix("Limiar de 9,1 km, 15 de dezembro."))
         #expect(T.caption(analysis([]), title: "Limiar").hasSuffix("Sem limiares para comparar nos últimos 90 dias."))
+        var otherFormat = analysis([])
+        otherFormat.sameKind = [DetailedKindRun(activityId: 2, kilometers: 9, day: Day(iso: "2026-12-01")!)]
+        #expect(T.caption(otherFormat, title: "Limiar").hasSuffix("Sem limiares de formato parecido nos últimos 90 dias."))
     }
 
     @Test func tilesTellTheDifference() throws {

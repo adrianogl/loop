@@ -8,7 +8,7 @@ function items(value: unknown): Record<string, unknown>[] {
 }
 
 export function interactionJson(interaction: Record<string, unknown> | undefined): unknown {
-  if (interaction?.status !== 'completed') throw new NarrativeError('gemini_not_completed')
+  if (interaction?.status !== 'completed') throw new NarrativeError(interaction?.status === 'incomplete' ? 'gemini_incomplete' : 'gemini_not_completed')
   const text = items(interaction.steps)
     .filter((step) => step.type === 'model_output')
     .flatMap((step) => items(step.content))

@@ -40,7 +40,7 @@ export const GEMINI = {
   url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
   revision: '2026-05-20',
   model: 'gemini-helium',
-  thinkingLevel: 'high',
+  thinkingLevel: 'medium',
   maxInputTokens: 36 * 1024,
   maxOutputTokens: 8192,
   inputNanosPerToken: 1500,

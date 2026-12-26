@@ -31,6 +31,8 @@ enum DetailedComparisonText {
     static let shortPlan = "Ficou abaixo do plano."
     static let shortPlanDetail = "%@ de %@ km planejados."
     static let first = "%@ %@ em %d dias."
+    static let otherFormat = "Nenhum %@ de formato parecido em %d dias."
+    static let otherFormatFeminine = "Nenhuma %@ de formato parecido em %d dias."
     static let fastest = "%@ %@ mais %@."
     static let lowestHeartRate = "Sua FC mais baixa n%@ %@."
     static let faster = "Mais %@ que %@ %@."

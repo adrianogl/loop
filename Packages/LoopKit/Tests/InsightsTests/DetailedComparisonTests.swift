@@ -81,4 +81,12 @@ import WorkoutAnalysis
         #expect(fastest.headline.primary == "Seu limiar mais rápido.")
         #expect(first.headline == DetailedHeadline(primary: "Primeiro longão em 90 dias.", secondary: "4:49/km em 21,5 km.", lead: .pace))
     }
+
+    @Test func otherFormatsOfTheSameKindAreNotTheFirst() throws {
+        let comparison = try #require(detailedComparison(
+            kind: .intervals, current: run(228, 150, 10), similar: [], plannedMeters: nil, usesBlocks: true, windowDays: 90, hasSameKind: true
+        ))
+
+        #expect(comparison.headline.primary == "Nenhum treino de tiros de formato parecido em 90 dias.")
+    }
 }
