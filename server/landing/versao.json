@@ -1,13 +1,25 @@
 {
-  "versao": "1.144.0",
-  "build": 224,
-  "versao_app": "1.144.0",
+  "versao": "1.144.1",
+  "build": 225,
+  "versao_app": "1.144.1",
   "notas": [
-    "Refaz a página do treino feito e compara com o previsto",
-    "Usa o Gemini com a chave da pessoa e detalha a análise",
-    "Inclui plano contínuo, gel e motivo de cada treino"
+    "Padroniza os números do treino planejado"
   ],
   "historico": [
+    {
+      "versao": "1.144.1",
+      "notas": [
+        "Padroniza os números do treino planejado"
+      ],
+      "novidades": [
+        {
+          "titulo": "Números do treino alinhados",
+          "detalhe": "Carga, distância, tempo e pace agora têm o mesmo tamanho e ficam na mesma linha. O pace aparece em todo treino com ritmo definido, inclusive no longão, no limiar e no VO2.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-26"
+    },
     {
       "versao": "1.144.0",
       "notas": [
@@ -163,37 +175,13 @@
         }
       ],
       "data": "2026-12-24"
-    },
-    {
-      "versao": "1.138.0",
-      "notas": [
-        "Volta a semana à original e sugere outra após treino perdido"
-      ],
-      "novidades": [
-        {
-          "titulo": "Perdeu um treino? O loop sugere a semana",
-          "detalhe": "Quando um limiar, VO2 ou longão passa sem corrida, o app propõe como encaixar o treino sem juntar dois dias fortes. E, se você mexer na semana e se arrepender, dá para voltar à original.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-24"
     }
   ],
   "novidades": [
     {
-      "titulo": "Treino feito com previsto e realizado",
-      "detalhe": "A página do treino mostra as séries agrupadas, o gráfico no topo e uma tabela com o que estava previsto e o que você fez. A força também mostra cada série contra o previsto.",
+      "titulo": "Números do treino alinhados",
+      "detalhe": "Carga, distância, tempo e pace agora têm o mesmo tamanho e ficam na mesma linha. O pace aparece em todo treino com ritmo definido, inclusive no longão, no limiar e no VO2.",
       "onde": "treinos"
-    },
-    {
-      "titulo": "Análise detalhada mais completa e Gemini com a sua chave",
-      "detalhe": "A análise conta como o treino evoluiu, o que ele trabalhou e como ficou perto dos anteriores e da sua meta. Para o Gemini escrever os textos e as conversas, cadastre a sua chave em Você › Ajustes › Análise com IA.",
-      "onde": "treinos"
-    },
-    {
-      "titulo": "Plano contínuo e treino planejado mais claro",
-      "detalhe": "O plano sem prova agora segue em ciclos, com revisão a cada 4 semanas. Cada treino mostra para que serve, de onde vem o ritmo e quando tomar gel.",
-      "onde": "treinador"
     }
   ],
   "loop": {
