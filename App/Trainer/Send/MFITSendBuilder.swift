@@ -45,7 +45,7 @@ enum MFITSendBuilder {
         return nil
     }
 
-    private static func seconds(_ exercises: [PlannedStrengthExercise]) -> Double {
+    static func seconds(_ exercises: [PlannedStrengthExercise]) -> Double {
         exercises.reduce(0) { total, exercise in
             let work = Double(exercise.seconds ?? (exercise.reps ?? 0) * C.secondsPerRep)
             return total + Double(exercise.sets) * (work + Double(exercise.restSeconds))

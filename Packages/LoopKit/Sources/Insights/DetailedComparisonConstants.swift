@@ -5,6 +5,7 @@ enum DetailedComparisonConstants {
     static let outlierMinimumRuns = 3
     static let paceStep = 5.0
     static let heartRateStep = 3.0
+    static let distanceStep = 0.1
     static let recordMinimumRuns = 3
     static let nouns: [RunKind: DetailedKindNoun] = [
         .easy: DetailedKindNoun(singular: "rodagem", plural: "rodagens", isFeminine: true),

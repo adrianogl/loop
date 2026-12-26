@@ -58,6 +58,9 @@ import UserNotifications
         self.model = nil
         publish(nil)
         stopBackgroundWork()
+        model.gemini.close()
+        model.pages.close()
+        model.appleTexts.close()
         await model.stopWork()
         if erasing { model.scope.erase() }
     }

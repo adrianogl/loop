@@ -25,8 +25,8 @@ import WorkoutAnalysis
 
     @Test func numbersShowDistanceMinutesAndTheMainPart() {
         let items = TrainerDayScreenText.numbers(Self.threshold, estimate: RunTimeRange(fastest: 58.4 * 60, slowest: 60.6 * 60))
-        #expect(items.map(\.value) == ["12 km", "58–61", "9 km"])
-        #expect(items.map(\.caption) == ["distância", "minutos", "no limiar"])
+        #expect(items.map(\.value) == ["12 km", "58 min–1h01", "9 km"])
+        #expect(items.map(\.caption) == ["distância", "tempo previsto", "no limiar"])
     }
 
     @Test func seriesBecomesOneStage() {
@@ -39,11 +39,11 @@ import WorkoutAnalysis
 
     @Test func weekPaneSelectsTheDoneRunOfThePlannedDay() {
         let row = TrainerDayRow(workout: Self.threshold, status: .today, run: nil, isChanged: false)
-        let planned = TrainerWeekPaneText.row(.planned(row), selected: .day("2026-12-22"), today: Self.day)
-        #expect(planned.day == "ter 22")
+        let planned = TrainerWeekPaneText.row(.planned(row), selected: .day("2026-12-22"), today: Self.day, difficulty: nil)
+        #expect(planned.lane.day == Day(iso: "2026-12-22"))
         #expect(planned.route == .day("2026-12-22"))
-        #expect(planned.distance == "12 km")
+        #expect(planned.lane.meters == 12_000)
         #expect(planned.isSelected)
-        #expect(!TrainerWeekPaneText.row(.planned(row), selected: .day("2026-12-23"), today: Self.day).isSelected)
+        #expect(!TrainerWeekPaneText.row(.planned(row), selected: .day("2026-12-23"), today: Self.day, difficulty: nil).isSelected)
     }
 }

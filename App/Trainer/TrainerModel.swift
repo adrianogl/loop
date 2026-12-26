@@ -514,9 +514,12 @@ import LoopCore
         if success { successPulse += 1 } else { failurePulse += 1 }
     }
 
-    func timeEstimate(_ workout: TrainerWorkout, run: TrainerRun?) -> RunTimeRange? {
-        guard run == nil, workout.day >= currentDay else { return nil }
-        return TrainerEngine.timeEstimate(workout, fallback: easyPaceBand)
+    func reason(for workout: TrainerWorkout) -> TrainerReason? {
+        TrainerEngine.reason(for: workout, manualPaces: Set((plan?.paceOverrides ?? [:]).keys))
+    }
+
+    func timeEstimate(_ workout: TrainerWorkout) -> RunTimeRange? {
+        TrainerEngine.timeEstimate(workout, fallback: easyPaceBand)
     }
 
     func previewPaces() -> TrainerPaces {
@@ -1210,7 +1213,7 @@ import LoopCore
         return TrainerDayRow(
             workout: workout, status: result.status, run: result.run, isChanged: context.changedDays.contains(workout.day), strength: lines,
             longStage: workout.day == context.nextLongDay ? plan?.longStage : nil,
-            estimate: result.run == nil && workout.day >= context.today ? TrainerEngine.timeEstimate(workout, fallback: context.paceBand) : nil,
+            estimate: result.run == nil ? TrainerEngine.timeEstimate(workout, fallback: context.paceBand) : nil,
             postponed: postponeRole(workout.day), hosted: result.hosted
         )
     }

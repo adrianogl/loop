@@ -10,31 +10,36 @@ enum PlannedBriefingBuilder {
 
     static func briefing(_ input: BriefingInput) -> PlannedBriefing {
         let plan = input.plan
-        let kind = kind(plan)
+        let kind = input.loop?.isLong == true ? .long : kind(plan)
         let target = paceTarget(plan)
         let kilometers = (plan.estimatedMeters ?? 0) / WorkoutConstants.metersPerKilometer
         let heart = heartRange(input.similar)
         let maxHeart = average(input.similar.filter(\.isHeartRateComparable).compactMap(\.maxHeartRate))
+        let phases = phases(kind, plan: plan, target: target, kilometers: kilometers, heart: heart, zones: input.zones)
+        let reps = kind == .intervals ? reps(plan, target: target, maxHeart: maxHeart) : []
         return PlannedBriefing(
             kind: kind,
-            stats: stats(plan, target: target, kilometers: kilometers, similar: input.similar, goal: timeGoal(kind, goals: input.goals), estimate: input.completed == nil ? PlannedTimeEstimate.total(plan, fallback: input.easyBand) : nil),
+            stats: stats(plan, target: target, kilometers: kilometers, similar: input.similar, goal: timeGoal(kind, goals: input.goals), estimate: input.completed == nil ? input.loop?.time ?? PlannedTimeEstimate.total(plan, fallback: input.easyBand) : nil),
             summary: summary(kind, plan: plan, target: target, kilometers: kilometers, input: input),
             tags: tags(input, kind: kind, target: target),
-            phases: phases(kind, plan: plan, target: target, kilometers: kilometers, heart: heart, zones: input.zones),
-            reps: kind == .intervals ? reps(plan, target: target, maxHeart: maxHeart) : [],
+            phases: phases,
+            reps: reps,
             repsNote: kind == .intervals && target != nil ? C.repsNote : nil,
+            progression: progression(reps: reps, entry: phases.first { $0.when == C.phaseEntryWhen }, heart: heart),
             expectations: expectations(input.similar, heart: heart),
             expectationNote: input.similar.isEmpty ? nil : expectationNote(kind),
+            context: context(input),
+            expected: input.completed == nil ? expected(input, kind: kind, target: target) : nil,
             attention: attention(kind, input: input, kilometers: kilometers),
-            planB: planB(kind, plan: plan, target: target, kilometers: kilometers),
+            planB: planB(kind, input: input, target: target, kilometers: kilometers),
             previous: Array(input.similar.prefix(C.similarLimit)),
             previousNote: previousNote(input.similar),
             carry: carry(kind, plan: plan),
-            raceNote: raceNote(kind, kilometers: kilometers, race: input.race),
+            raceNote: isRaceDay(input) ? nil : raceNote(kind, kilometers: kilometers, race: input.race),
             course: input.course,
             comparison: comparison(input.completed, plan: plan, target: target, heart: heart),
             comparisonNote: comparisonNote(input.completed, plan: plan, target: target, heart: heart),
-            watchTip: watchTip(kind, plan: plan, target: target, heart: heart)
+            watchTip: watchTip(input.gel, target: target, heart: heart)
         )
     }
 
@@ -138,7 +143,7 @@ enum PlannedBriefingBuilder {
         return tags
     }
 
-    private static func timeGoal(_ kind: PlannedKind, goals: [GoalSnapshot]) -> GoalSnapshot? {
+    static func timeGoal(_ kind: PlannedKind, goals: [GoalSnapshot]) -> GoalSnapshot? {
         guard kind == .intervals || kind == .tempo else { return nil }
         return goals.first { $0.kind == .time && C.goalTimeDistances.contains($0.distanceKm) && $0.targetPaceSecondsPerKm != nil }
     }
@@ -162,11 +167,12 @@ enum PlannedBriefingBuilder {
     ) -> [BriefingPhase] {
         let single = plan.steps.count == 1 && plan.steps[0].children.isEmpty
         guard kind != .intervals, single, let target, kilometers >= 5 else {
-            return plan.steps.map { step in
+            return plan.steps.enumerated().map { index, step in
                 if step.isStrides {
                     return BriefingPhase(
                         when: PlanText.stridesTitle(step, workout: plan.title), length: nil, title: PlanText.stridesDetail(step, workout: plan.title),
-                        detail: TrainerHillsText.isHillRun(plan.title) ? TrainerHillsText.note : TodayConstants.stridesNote,
+                        detail: TrainerHillsText.isHillRun(plan.title) ? TrainerHillsText.note
+                            : index == plan.steps.count - 1 ? TodayConstants.stridesClosingNote : TodayConstants.stridesNote,
                         zone: step.children.first.flatMap { zones?.zone($0) }
                     )
                 }
@@ -202,37 +208,104 @@ enum PlannedBriefingBuilder {
         ]
     }
 
-    private static func reps(_ plan: PlannedWorkout, target: (fast: Double, slow: Double)?, maxHeart: Double?) -> [BriefingRep] {
+    static func reps(_ plan: PlannedWorkout, target: (fast: Double, slow: Double)?, maxHeart: Double?) -> [BriefingRep] {
         guard let target, let group = plan.steps.first(where: { $0.repeats > 1 && !$0.children.isEmpty && !$0.isAccelerations }) else { return [] }
         let count = group.repeats
         let middle = mid(target)
         let early = middle + (target.slow - middle) / 2
         let late = middle - (middle - target.fast) / 2
-        let heart = { (offset: Double) in maxHeart.map { String(format: C.repsHeartFormat, Int(($0 - offset).rounded())) } }
+        let beats = { (offset: Double) in maxHeart.map { Int(($0 - offset).rounded()) } }
+        let rep = { (label: String, pace: Double, offset: Double, note: String) in
+            BriefingRep(label: label, pace: clock(pace), heartRate: beats(offset).map { String(format: C.repsHeartFormat, $0) }, note: note, heartBeats: beats(offset), paceSeconds: pace)
+        }
         guard count >= 6 else {
             let half = count / 2
             return [
-                BriefingRep(label: label(1, half), pace: clock(early), heartRate: heart(6), note: C.repsEarly),
-                BriefingRep(label: label(half + 1, count), pace: clock(late), heartRate: heart(0), note: C.repsLate),
+                rep(label(1, half), early, 6, C.repsEarly),
+                rep(label(half + 1, count), late, 0, C.repsLate),
             ]
         }
         return [
-            BriefingRep(label: label(1, 2), pace: clock(early), heartRate: heart(8), note: C.repsEarly),
-            BriefingRep(label: label(3, count - 3), pace: clock(middle), heartRate: heart(4), note: C.repsMiddle),
-            BriefingRep(label: label(count - 2, count), pace: clock(late), heartRate: heart(0), note: C.repsLate),
+            rep(label(1, 2), early, 8, C.repsEarly),
+            rep(label(3, count - 3), middle, 4, C.repsMiddle),
+            rep(label(count - 2, count), late, 0, C.repsLate),
         ]
+    }
+
+    private static func progression(reps: [BriefingRep], entry: BriefingPhase?, heart: (low: Double, high: Double)?) -> String? {
+        if let first = reps.first, let last = reps.last {
+            if reps.count > 2 {
+                let middle = reps[1]
+                let pace = String(format: C.progressionMiddleFormat, first.pace, middle.pace, last.pace)
+                guard let low = first.heartBeats, let mid = middle.heartBeats, let high = last.heartBeats else { return pace }
+                return pace + " " + String(format: C.progressionHeartMiddleFormat, low, mid, high)
+            }
+            let pace = first.pace == last.pace ? String(format: C.progressionSteadyFormat, first.pace) : String(format: C.progressionPaceFormat, first.pace, last.pace)
+            guard let low = first.heartBeats, let high = last.heartBeats else { return pace }
+            return pace + " " + String(format: C.progressionHeartFormat, low, high)
+        }
+        let average = heart.map { String(format: C.progressionAverageFormat, Int($0.low.rounded()), Int($0.high.rounded())) }
+        let parts = [entry?.detail, average].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
+    private static func context(_ input: BriefingInput) -> [BriefingStat] {
+        var stats: [BriefingStat] = []
+        if input.completed == nil, input.plan.day == input.today.iso, let readiness = input.readiness {
+            stats.append(BriefingStat(value: "\(readiness)", label: C.readinessCaption))
+        }
+        if input.completed == nil, !isRaceDay(input), let days = input.race?.days, days > 0 {
+            stats.append(BriefingStat(value: days == 1 ? C.raceDay : String(format: C.raceDaysFormat, days), label: C.raceCaption))
+        }
+        return stats
+    }
+
+    private static func expected(_ input: BriefingInput, kind: PlannedKind, target: (fast: Double, slow: Double)?) -> PlannedExpected? {
+        var rows: [BriefingStat] = []
+        let effects = input.similar.compactMap(\.aerobicEffect)
+        if let range = effectRange(effects) { rows.append(BriefingStat(value: range, label: C.expectedEffect)) }
+        if let hours = recovery(effects) { rows.append(BriefingStat(value: hours, label: C.expectedRecovery)) }
+        if let load = average(input.similar.compactMap(\.load)) { rows.append(BriefingStat(value: "\(Int(load.rounded()))", label: C.expectedLoad)) }
+        var note: String?
+        if let goal = timeGoal(kind, goals: input.goals), let pace = goal.targetPaceSecondsPerKm {
+            rows.append(BriefingStat(value: clock(pace), label: String(format: C.expectedGoalFormat, km(goal.distanceKm))))
+            note = target.map { goalNote(goalGap(mid($0), goalPace: pace)) }
+        }
+        return rows.isEmpty ? nil : PlannedExpected(rows: rows, goalNote: note)
+    }
+
+    static func goalGap(_ pace: Double, goalPace: Double) -> Int { Int((pace - goalPace).rounded()) }
+
+    private static func goalNote(_ gap: Int) -> String {
+        guard abs(gap) >= Int(C.goalPaceTolerance) else { return C.goalOnPace }
+        return String(format: gap > 0 ? C.goalSlowerFormat : C.goalFasterFormat, abs(gap))
+    }
+
+    static func effectBounds(_ effects: [Double]) -> ClosedRange<Double>? {
+        guard let low = effects.min(), let high = effects.max() else { return nil }
+        return low...high
+    }
+
+    private static func effectRange(_ effects: [Double]) -> String? {
+        effectBounds(effects).map(effectText)
+    }
+
+    static func effectText(_ bounds: ClosedRange<Double>) -> String {
+        let (low, high) = (decimal(bounds.lowerBound), decimal(bounds.upperBound))
+        return low == high ? low : "\(low)–\(high)"
+    }
+
+    private static func recovery(_ effects: [Double]) -> String? {
+        guard let effect = average(effects) else { return nil }
+        return C.recoveryHours.last { effect >= $0.effect }?.hours ?? C.recoveryHours.first?.hours
     }
 
     private static func expectations(_ similar: [SimilarRun], heart: (low: Double, high: Double)?) -> [BriefingStat] {
         var stats: [BriefingStat] = []
         if let heart { stats.append(BriefingStat(value: "\(Int(heart.low.rounded()))–\(Int(heart.high.rounded()))", label: C.expectHeart)) }
         let effects = similar.compactMap(\.aerobicEffect)
-        if let low = effects.min(), let high = effects.max() {
-            stats.append(BriefingStat(value: low == high ? decimal(low) : "\(decimal(low))–\(decimal(high))", label: C.expectEffect))
-        }
-        if let effect = average(effects), let hours = C.recoveryHours.last(where: { effect >= $0.effect })?.hours ?? C.recoveryHours.first?.hours {
-            stats.append(BriefingStat(value: hours, label: C.expectRecovery))
-        }
+        if let range = effectRange(effects) { stats.append(BriefingStat(value: range, label: C.expectEffect)) }
+        if let hours = recovery(effects) { stats.append(BriefingStat(value: hours, label: C.expectRecovery)) }
         return stats
     }
 
@@ -258,7 +331,9 @@ enum PlannedBriefingBuilder {
             let short = days < 2
             items.append(BriefingItem(
                 title: C.attentionRecoveryTitle,
-                detail: String(format: short ? C.attentionRecoveryShortFormat : C.attentionRecoveryGoodFormat, days),
+                detail: short
+                    ? String(format: recoveryFormat(input.loop), days == 0 ? C.sameDay : C.dayBefore)
+                    : String(format: C.attentionRecoveryGoodFormat, days),
                 tone: short ? .warn : .good
             ))
         }
@@ -271,21 +346,29 @@ enum PlannedBriefingBuilder {
         return items
     }
 
-    private static func planB(_ kind: PlannedKind, plan: PlannedWorkout, target: (fast: Double, slow: Double)?, kilometers: Double) -> [BriefingItem] {
+    private static func recoveryFormat(_ loop: BriefingLoopDay?) -> String {
+        guard let loop else { return C.attentionRecoveryShortFormat }
+        return loop.canChange ? C.attentionRecoveryChangeFormat : C.attentionRecoveryReducedFormat
+    }
+
+    private static func planB(_ kind: PlannedKind, input: BriefingInput, target: (fast: Double, slow: Double)?, kilometers: Double) -> [BriefingItem] {
         let reduced: String
         switch kind {
         case .long:
-            let easy = (target?.slow ?? 300) + C.reducedEasyPaceExtra
-            reduced = String(format: C.planBLongFormat, km((kilometers * C.reducedLongShare).rounded()), clock(easy))
+            let easy = input.loop == nil ? nil : input.easyBand.map { "\(clock($0.fastest))–\(clock($0.slowest))" }
+            let pace = easy ?? clock((target?.slow ?? 300) + C.reducedEasyPaceExtra)
+            reduced = String(format: C.planBLongFormat, km((kilometers * C.reducedLongShare).rounded()), pace)
         case .intervals:
-            let count = plan.steps.first { $0.repeats > 1 && !$0.isAccelerations }?.repeats ?? 0
+            let count = input.plan.steps.first { $0.repeats > 1 && !$0.isAccelerations }?.repeats ?? 0
             reduced = String(format: C.planBIntervalsFormat, max(1, Int((Double(count) * C.reducedRepsShare).rounded())), count)
-        case .tempo, .easy:
-            reduced = C.planBDefault
+        case .tempo:
+            reduced = C.planBTempo
+        case .easy:
+            reduced = C.planBEasy
         }
         return [
             BriefingItem(title: String(format: C.planBLowTitleFormat, C.readinessLow), detail: reduced, tone: .warn),
-            BriefingItem(title: C.planBPainTitle, detail: C.planBPain, tone: .bad),
+            BriefingItem(title: C.planBPainTitle, detail: input.loop == nil ? C.planBPain : C.planBPainLoop, tone: .bad),
         ]
     }
 
@@ -304,6 +387,11 @@ enum PlannedBriefingBuilder {
         items.append(C.carryWatch)
         if kind == .long { items.append(C.carryShoes) }
         return items
+    }
+
+    private static func isRaceDay(_ input: BriefingInput) -> Bool {
+        guard let race = input.race, let day = Day(iso: input.plan.day) else { return false }
+        return input.today.days(until: day) == race.days
     }
 
     private static func raceNote(_ kind: PlannedKind, kilometers: Double, race: PlannedRaceContext?) -> String? {
@@ -339,13 +427,10 @@ enum PlannedBriefingBuilder {
         return rows.allSatisfy(\.ok) ? C.compareDoneNote : C.comparePartialNote
     }
 
-    private static func watchTip(_ kind: PlannedKind, plan: PlannedWorkout, target: (fast: Double, slow: Double)?, heart: (low: Double, high: Double)?) -> String? {
+    private static func watchTip(_ gel: GelPlan?, target: (fast: Double, slow: Double)?, heart: (low: Double, high: Double)?) -> String? {
         let text: String?
         if let heart, let target {
-            let minutes = (plan.estimatedSeconds ?? 0) / 60
-            let extra = minutes >= C.gelMinutes
-                ? String(format: C.watchGel, max(1, Int((C.gelEveryMinutes * 60 / mid(target)).rounded())))
-                : String(format: C.watchPaceFormat, clock(mid(target)))
+            let extra = gel?.gels.first.map { String(format: C.watchGel, GelPlanText.kilometer($0.km)) } ?? String(format: C.watchPaceFormat, clock(mid(target)))
             text = String(format: C.watchHeartFormat, Int(heart.high.rounded()), extra)
         } else {
             text = target.map { String(format: C.watchPaceFormat, clock(mid($0))) }
@@ -353,7 +438,7 @@ enum PlannedBriefingBuilder {
         return text.map { String($0.prefix(C.watchTipLength)) }
     }
 
-    private static func heartRange(_ similar: [SimilarRun]) -> (low: Double, high: Double)? {
+    static func heartRange(_ similar: [SimilarRun]) -> (low: Double, high: Double)? {
         let values = similar.filter(\.isHeartRateComparable).compactMap(\.averageHeartRate)
         guard let low = values.min(), let high = values.max() else { return nil }
         return low == high ? (low - 3, high + 3) : (low, high)
@@ -372,10 +457,10 @@ enum PlannedBriefingBuilder {
         return step.seconds.map { "\(Int(($0 / 60).rounded())) min" }
     }
 
-    private static func mid(_ target: (fast: Double, slow: Double)) -> Double { (target.fast + target.slow) / 2 }
-    private static func average(_ values: [Double]) -> Double? { values.isEmpty ? nil : values.reduce(0, +) / Double(values.count) }
+    static func mid(_ target: (fast: Double, slow: Double)) -> Double { (target.fast + target.slow) / 2 }
+    static func average(_ values: [Double]) -> Double? { values.isEmpty ? nil : values.reduce(0, +) / Double(values.count) }
     private static func clock(_ seconds: Double) -> String { WorkoutFormat.clock(seconds) }
-    private static func km(_ value: Double) -> String { TodayText.decimal(value, fractionDigits: value.rounded() == value ? 0 : 1) }
+    static func km(_ value: Double) -> String { TodayText.decimal(value, fractionDigits: value.rounded() == value ? 0 : 1) }
     private static func decimal(_ value: Double) -> String { TodayText.decimal(value, fractionDigits: 1) }
     private static func minutes(_ seconds: Double) -> String { String(format: C.lengthMinutesFormat, Int((seconds / 60).rounded())) }
     private static func shortDate(_ day: Day) -> String { day.chartDate.formatted(.dateTime.day().month(.abbreviated).locale(WorkoutConstants.locale)) }

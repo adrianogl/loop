@@ -11,12 +11,10 @@ enum WorkoutConstants {
     static let fromPlan = "do plano"
     static let metricsSeparator = " · "
     static let plannedToday = "hoje"
-    static let plannedBadge = "Planejado"
     static let strengthSetsFormat = "%d séries"
     static let newBadge = "novo"
     static let freeRunKind = "Corrida livre"
     static let plannedKind = "Treino planejado"
-    static let plannedDetailSubtitle = "Planejado no Garmin Connect"
     static let plannedDays = 6
     static let plannedMaxDays = 180
     static let plannedStructure = "Estrutura"

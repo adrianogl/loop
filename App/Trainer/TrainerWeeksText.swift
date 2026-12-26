@@ -17,10 +17,10 @@ enum TrainerWeeksText {
     }
 
     static func status(_ cell: TrainerWeekCell, board: TrainerScoreboard?) -> TrainerBoardStatus? {
-        if cell.isCurrent { return TrainerBoardStatus(text: C.now, tone: .good, isSymbol: false) }
+        if cell.isCurrent { return TrainerBoardStatus(text: C.now, tone: .good) }
         guard let closed = board?.longClosed else { return nil }
         return closed
-            ? TrainerBoardStatus(text: C.longClosed, tone: .done, isSymbol: false)
-            : TrainerBoardStatus(text: C.longOpen, tone: .attention, isSymbol: false)
+            ? TrainerBoardStatus(text: C.longClosed, tone: .done)
+            : TrainerBoardStatus(text: C.longOpen, tone: .attention)
     }
 }

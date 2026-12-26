@@ -21,9 +21,8 @@ enum PlannedBriefingLoader {
         easyBand: PaceBand? = nil
     ) -> BriefingInput {
         let planDay = Day(iso: plan.day) ?? today
-        let runs = ((try? context.fetch(FetchDescriptor<ActivityRecord>(sortBy: [SortDescriptor(\.start, order: .reverse)]))) ?? [])
-            .filter { ActivityTypeKey.isRun($0.typeKey) && $0.hasStart }
-        let earlier = runs.filter { ($0.localDay.flatMap(Day.init(iso:)) ?? planDay) < planDay }
+        let runs = runs(context)
+        let earlier = earlier(runs, than: planDay)
         return BriefingInput(
             plan: plan,
             today: today,
@@ -39,6 +38,22 @@ enum PlannedBriefingLoader {
             easyBand: easyBand,
             goals: (try? goalSnapshots(context: context, today: today)) ?? []
         )
+    }
+
+    static func forecast(plan: PlannedWorkout, day: Day, context: ModelContext, goalDay: Day, easyBand: PaceBand?, time: RunTimeRange? = nil) -> PlannedForecast {
+        PlannedForecastBuilder.forecast(
+            plan, similar: similar(plan, runs: earlier(runs(context), than: day)), goals: (try? goalSnapshots(context: context, today: goalDay)) ?? [],
+            time: time ?? PlannedRunPageBuilder.time(plan, easyBand: easyBand)
+        )
+    }
+
+    private static func runs(_ context: ModelContext) -> [ActivityRecord] {
+        ((try? context.fetch(FetchDescriptor<ActivityRecord>(sortBy: [SortDescriptor(\.start, order: .reverse)]))) ?? [])
+            .filter { ActivityTypeKey.isRun($0.typeKey) && $0.hasStart }
+    }
+
+    private static func earlier(_ runs: [ActivityRecord], than day: Day) -> [ActivityRecord] {
+        runs.filter { ($0.localDay.flatMap(Day.init(iso:)) ?? day) < day }
     }
 
     static func similar(_ plan: PlannedWorkout, runs: [ActivityRecord]) -> [SimilarRun] {

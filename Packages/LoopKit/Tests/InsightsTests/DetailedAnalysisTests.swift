@@ -34,12 +34,12 @@ import Testing
         #expect(analysis.findings.map(\.kind) == [.completion, .fadeKm, .hrDrift, .readiness, .weekLoad, .startPace])
         let start = try #require(analysis.finding(.startPace))
         #expect(start.tone == .info)
-        #expect(start.title == "O começo rápido não pesou desta vez")
+        #expect(start.title == "O começo rápido não pesou antes do km 10")
         #expect(start.value("fastFaded") == 3)
         #expect(start.value("fastTotal") == 5)
         #expect(start.value("slowFaded") == 0)
         #expect(start.value("slowTotal") == 3)
-        #expect(start.text == "Você fez os 5 primeiros km a 4:31. Dos 5 longões que começaram mais rápido que 4:35, 3 caíram antes do km 10. Dos 3 mais lentos, nenhum.")
+        #expect(start.text == "Você fez os 5 primeiros km a 4:31/km. Dos 5 longões que começaram mais rápido que 4:35/km, 3 perderam ritmo antes do km 10. Dos 3 que começaram mais devagar, nenhum perdeu ritmo.")
         #expect(start.bars.isEmpty)
     }
 
@@ -60,7 +60,7 @@ import Testing
         #expect(rhythm.tone == .good)
         #expect(rhythm.title == "Não perdeu ritmo no fim")
         #expect(rhythm.bars.map(\.label) == ["km 1–4", "km 5–9"])
-        #expect(rhythm.text.contains("Nos outros longões, 4 de 8 caíram antes do fim."))
+        #expect(rhythm.text.contains("Nos outros longões, 4 de 8 perderam ritmo antes do fim."))
     }
 
     @Test func weekTitleFollowsTheDifference() throws {
@@ -85,7 +85,7 @@ import Testing
         #expect(readiness.title == "Prontidão baixa encurta o treino")
         #expect(readiness.bars.map(\.label) == ["abaixo de 60", "60 ou mais"])
         #expect(readiness.bars.map(\.isCurrent) == [true, false])
-        #expect(readiness.text == "Distância completada nos parecidos. Sua prontidão era 58. Só 2 treinos abaixo de 60.")
+        #expect(readiness.text == "Sua prontidão era 58. Só 2 treinos abaixo de 60.")
     }
 
     @Test func weekLoadComparesSevenDaysWithTheFourWeeksBefore() throws {
@@ -165,6 +165,21 @@ import Testing
 
         #expect(analysis.finding(.readiness)?.tone == .info)
         #expect(analysis.recommendations.map(\.kind) == [.fuel, .easeWeek])
+    }
+
+    @Test func noGelAdviceUnderSeventyFiveMinutes() throws {
+        let analysis = try #require(detailedScenario(plan: 15).analysis())
+
+        #expect(analysis.fadeKm == 10)
+        #expect(!analysis.recommendations.contains { $0.kind == .fuel })
+    }
+
+    @Test func noGelAdviceWhenThePaceFellInTheFirstHalfHour() throws {
+        let paces: [Double] = [271, 271, 271, 271, 283, 291, 299, 299, 299, 299, 299, 299]
+        let analysis = try #require(detailedScenario(paces: paces).analysis())
+
+        #expect(analysis.fadeKm == 5)
+        #expect(!analysis.recommendations.contains { $0.kind == .fuel })
     }
 
     @Test func noGelAdviceWhenTheRunHeldUntilTheEnd() throws {

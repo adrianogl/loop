@@ -8,8 +8,8 @@ enum TrainerCyclePlanConstants {
         DSSegmentOption(value: .monday, title: "Segunda"),
         DSSegmentOption(value: .date, title: "Data"),
     ]
-    static let foci: [TrainerFocus] = [.performance, .volume, .maintenance, .comeback]
-    static let progressiveFoci: Set<TrainerFocus> = [.performance, .volume]
+    static let foci: [TrainerFocus] = [.performance, .volume, .endurance, .speed, .maintenance, .comeback]
+    static let progressiveFoci: Set<TrainerFocus> = [.performance, .volume, .endurance]
     static let defaultReferenceMeters = 10_000.0
     static let comebackRuns = 5
     static let increaseStepMeters = 1_000.0

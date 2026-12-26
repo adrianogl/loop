@@ -73,6 +73,35 @@ extension TrainerModel {
         await rewritePlan(kind: .manualEdit) { TrainerEngine.keepingPeak($0, history: history, today: currentDay, now: .now) }
     }
 
+    func cyclePartial(_ week: Day) -> TrainerCyclePartial? {
+        guard let plan, let start = plan.week(displayedFrom: week)?.start else { return nil }
+        return TrainerEngine.cyclePartial(plan, week: start, history: cycleHistory, today: currentDay)
+    }
+
+    func decide(week: Day, suggestion: TrainerCycleSuggestion, accepted: Bool) async {
+        await rewritePlan(kind: .manualEdit) {
+            TrainerEngine.deciding($0, week: week, suggestion: suggestion, accepted: accepted, history: history, today: currentDay, now: .now)
+        }
+    }
+
+    var renewalSuggestion: TrainerCycleSuggestion? { renewal == nil ? nil : plan.flatMap(TrainerEngine.renewalSuggestion) }
+
+    var renewalOffer: TrainerRenewalOffer? {
+        renewal == nil ? nil : plan.flatMap { TrainerEngine.renewalOffer($0, history: history, today: currentDay) }
+    }
+
+    var canUndoRenewalChoice: Bool { plan.map { TrainerEngine.canUndoRenewalChoice($0, history: history, today: currentDay) } == true }
+
+    func chooseRenewal(_ option: TrainerRenewalOption) async {
+        await rewritePlan(kind: .manualEdit) {
+            TrainerEngine.choosingRenewal($0, option: option, history: history, today: currentDay, now: .now)
+        }
+    }
+
+    func undoRenewalChoice() async {
+        await rewritePlan(kind: .manualEdit) { TrainerEngine.undoingRenewalChoice($0, history: history, today: currentDay, now: .now) }
+    }
+
     var closedCycleReview: TrainerCycleReview? {
         cycleReview ?? plan.flatMap { TrainerEngine.renewedCycleReview($0, history: cycleHistory, today: currentDay) }
     }

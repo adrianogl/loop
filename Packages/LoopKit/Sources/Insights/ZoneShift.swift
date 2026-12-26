@@ -9,7 +9,7 @@ public func runZoneSeconds(_ runs: [ActivityRecord], context: ModelContext, toda
 
 public func zoneShift(runs: [ZoneSeconds], windowStart: Day, today: Day) -> ZoneShift? {
     guard windowStart <= today, let now = zoneShares(runs.filter { $0.day >= windowStart && $0.day <= today }) else { return nil }
-    let previousStart = windowStart.adding(days: -(windowStart.days(until: today) + 1))
+    let previousStart = CalculationHistory.previousZonesStart(windowStart: windowStart, today: today)
     let hasFullPreviousPeriod = runs.contains { $0.day <= previousStart }
     let before = hasFullPreviousPeriod ? zoneShares(runs.filter { $0.day >= previousStart && $0.day < windowStart }) : nil
     return ZoneShift(now: now, before: before)

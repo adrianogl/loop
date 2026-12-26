@@ -41,7 +41,8 @@ enum WorkoutChatContextBuilder {
             dayLine: daily.map(dayLine),
             suggestions: blocks.contains { $0.label.hasPrefix(WorkoutDetailConstants.repeatLabelPrefix) }
                 ? WorkoutChatConstants.suggestionsIntervals
-                : WorkoutChatConstants.suggestionsContinuous
+                : WorkoutChatConstants.suggestionsContinuous,
+            sharing: .workout
         )
     }
 

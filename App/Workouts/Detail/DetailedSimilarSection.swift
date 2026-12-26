@@ -4,38 +4,49 @@ import SwiftUI
 
 struct DetailedSimilarSection: View {
     let analysis: DetailedAnalysis
+    let rows: [DetailedComparedRow]
+    let text: WrittenSection?
     @State private var kind: DetailedMetricKind
 
     private typealias C = DetailedScreenConstants
     private typealias T = DetailedScreenText
 
-    init(analysis: DetailedAnalysis) {
+    init(analysis: DetailedAnalysis, rows: [DetailedComparedRow], text: WrittenSection?) {
         self.analysis = analysis
+        self.rows = rows
+        self.text = text
         _kind = State(initialValue: analysis.comparison?.headline.lead ?? .pace)
     }
 
     var body: some View {
-        let series = T.series(analysis, kind: kind)
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            DSSectionTitle(T.similarTitle(analysis.kind))
-            DSSegmentBar(
-                options: DetailedMetricKind.allCases.map { kind in
-                    DSSegmentOption(value: kind, title: T.metricTitles[kind] ?? "", isEnabled: analysis.comparison?.metric(kind)?.average != nil)
-                },
-                selection: $kind
-            )
-            DetailedSimilarChart(series: series)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack {
-                    Text(series.direction)
-                    Spacer(minLength: DSSpacing.s2)
-                    if let average = series.averageLabel { Text(average) }
-                }
-                if let note = series.outlierNote { Text("◇\u{FE0E} " + note).fixedSize(horizontal: false, vertical: true) }
-            }
-            .font(.footnote)
-            .foregroundStyle(BrandColors.dim)
+            DSSectionTitle(NarrativeDraftConstants.sectionTitles[.compared] ?? "")
+            DetailedComparedTable(rows: rows)
+            if let text { WrittenSectionText(item: text) }
+            if !analysis.compared.isEmpty { chart }
         }
+    }
+
+    @ViewBuilder
+    private var chart: some View {
+        let series = T.series(analysis, kind: kind)
+        DSSegmentBar(
+            options: DetailedMetricKind.allCases.map { kind in
+                DSSegmentOption(value: kind, title: T.metricTitles[kind] ?? "", isEnabled: analysis.comparison?.metric(kind)?.average != nil)
+            },
+            selection: $kind
+        )
+        DetailedSimilarChart(series: series)
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(series.direction)
+                Spacer(minLength: DSSpacing.s2)
+                if let average = series.averageLabel { Text(average) }
+            }
+            if let note = series.outlierNote { Text("◇\u{FE0E} " + note).fixedSize(horizontal: false, vertical: true) }
+        }
+        .font(.footnote)
+        .foregroundStyle(BrandColors.dim)
     }
 }
 

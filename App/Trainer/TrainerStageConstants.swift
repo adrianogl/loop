@@ -7,7 +7,8 @@ enum TrainerStageConstants {
     static let restBarHeight: CGFloat = 16
     static let rowPadding: CGFloat = 10
     static let valueSize: CGFloat = 20
-    static let chartHeight: CGFloat = 60
+    static let chartHeight: CGFloat = 72
+    static let wideChartHeight: CGFloat = 130
 
     static let times = "×"
     static let each = " cada"
@@ -18,14 +19,15 @@ enum TrainerStageConstants {
     static let listSeparator = ", "
     static let heartRatePrefix = "FC "
     static let restBetweenFormat = "%@ parado entre eles"
+    static let movingBetweenFormat = "%@ andando ou trotando leve entre eles"
     static let jogBetweenFormat = "%@ de trote entre eles"
-    static let hillJogFormat = "%@ de trote leve na descida"
+    static let hillJogFormat = "desça os %@ trotando leve ou andando"
     static let hillWalkFormat = "%@ de volta caminhando até recuperar"
     static let hillZone = 5
     static let hillName = "Subida"
     static let longPauseFormat = "%@ parado entre eles, água e gel"
     static let atPaceFormat = " a %@"
     static let seriesNames = [
-        "Limiar": " no limiar", "Subida": " em subida", "VO2 máx": " em VO2", "Pace-alvo": " no pace-alvo", "Repetição R": " em pace R", "Ritmo de prova": " no ritmo de prova", "Longão": " em ritmo de longão",
+        "Limiar": " no limiar", "Subida": " em subida", "VO2 máx": " em VO2", "Pace-alvo": " no pace-alvo", "Repetição R": " em pace R", "Ritmo de prova": " no ritmo de prova", "Longão": " em ritmo de longão", "Bloco": "",
     ]
 }

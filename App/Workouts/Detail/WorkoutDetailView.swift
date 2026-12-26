@@ -11,7 +11,9 @@ struct WorkoutDetailView: View {
     @Environment(\.modelContext) private var context
     @State private var model: WorkoutDetailModel?
     @State private var showsShare = false
-    @State private var planCheck: PlannedBriefing?
+    @State private var planTable: PlanDoneTable?
+    @State private var garminPlan: PlannedWorkout?
+    @State private var checkedGarmin = false
     @State private var goalEntries: [WorkoutGoalEntry] = []
     @State private var showsChat = false
     @State private var stravaSending = false
@@ -50,16 +52,12 @@ struct WorkoutDetailView: View {
         .background(BrandBackground())
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(model?.localDay.flatMap(Day.init(iso:)).map(TrainerText.longDate) ?? "")
-        .toolbar {
-            if model?.isRun == true, model?.shareSource != nil || app.strava.status.connected {
-                ToolbarItem(placement: .topBarTrailing) { actionsMenu }
-            }
-        }
+        .trainerHeaderActions(id: actionsKey, isVisible: model?.isRun == true && (model?.shareSource != nil || app.strava.status.connected)) { actionsMenu }
         .task(id: activityId) {
             await load()
             await refreshMissingWeather()
-            app.narratives.request([activityId])
         }
+        .task(id: planDoneKey) { refreshPlanTable() }
         .onChange(of: app.dataToken) {
             guard model?.scorePending != nil || model?.scoreWithoutWind == true else { return }
             Task { await load() }
@@ -114,193 +112,18 @@ struct WorkoutDetailView: View {
     }
 
     private func run(_ model: WorkoutDetailModel, summary: WorkoutSummary, proxy: ScrollViewProxy) -> some View {
-        let plannedRow = WorkoutPrescriptionBuilder.plannedRow(model.localDay.flatMap(app.trainer.row(for:)), row: app.trainer.row(for:))
-        let planned = WorkoutPrescriptionBuilder.workout(row: plannedRow, activityId: activityId, isRun: model.isRun)
-        let difficulty = plannedRow.flatMap { $0.run?.activityId == activityId ? app.trainer.difficulty(for: $0) : nil }
-        let blocksResult = SummaryHeaderText.blocksResult(model.blocks)
-        let effortHeadline = model.effort.flatMap(SessionEffortText.headline)
-        return VStack(alignment: .leading, spacing: DSSpacing.s4) {
-            SummaryHeadline(
-                title: summary.title, score: model.score?.value, result: blocksResult ?? effortHeadline ?? model.evolutionText,
-                perfectLine: model.perfectLine, freeRunHeadline: model.freeRunHeadline
-            )
-            DSTwoColumns {
-                SummaryHeader(
-                    summary: summary, weather: model.weather, score: model.score?.value, scorePending: model.scorePending, withoutWind: model.scoreWithoutWind,
-                    activityId: activityId, isFreeRun: model.isFreeRun, difficulty: difficulty, plannedMeters: planned?.totalMeters
-                )
-                analysis(model, plannedMeters: planned?.totalMeters)
-                planLink(planned)
-                let groups = availableGroups(model)
-                if groups.count > 1, width < DSTwoColumnsConstants.minimumWidth {
-                    groupChips(groups, hasPrescription: model.hasPrescription, proxy: proxy)
-                }
-                planCheckGroup
-                blocksGroup(model)
-            } trailing: {
-                effortGroup(model, showsHeadline: model.freeRunHeadline != nil || (blocksResult != nil && model.effort?.kind != .differentBlocks))
-                routeGroup(model)
-                historyGroup(model)
-                if model.chatContext != nil { chatButton }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func analysis(_ model: WorkoutDetailModel, plannedMeters: Double?) -> some View {
-        WorkoutAnalysisCard(
-            summary: model.analysisSummary(next: app.trainer.upNext?.next.workout), activityId: activityId, goalEntries: goalEntries, aboveExpected: model.aboveExpected,
-            plannedMeters: plannedMeters
+        let plannedRow = plannedRow(model)
+        return WorkoutRunPage(
+            model: model, summary: summary, planned: WorkoutPrescriptionBuilder.workout(row: plannedRow, activityId: activityId, isRun: model.isRun),
+            difficulty: plannedRow.flatMap { $0.run?.activityId == activityId ? app.trainer.difficulty(for: $0) : nil }, next: app.trainer.upNext?.next.workout,
+            goalEntries: goalEntries, stops: stops, planTable: planTable, garminMeters: garminPlan?.estimatedMeters, savedCourseName: savedCourseName, showsPlanLink: onShowPlanned == nil, width: width,
+            onSaveCourse: {
+                saveOptions = CourseSave.options(track: model.track)
+                savesCourse = true
+            },
+            onAsk: { showsChat = true },
+            onScroll: { group in withAnimation(.snappy) { proxy.scrollTo(group, anchor: .top) } }
         )
-        if !model.freeRunLanes.isEmpty { FreeRunEfficiencyCard(lanes: model.freeRunLanes) }
-        if model.scorePending == nil, let score = model.score, !model.scoreRows.isEmpty {
-            DSFold(title: WorkoutDetailConstants.scoreDisclosureTitle, detail: "\(score.value)") {
-                ScoreSummaryCard(rows: model.scoreRows)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func planLink(_ planned: TrainerWorkout?) -> some View {
-        if onShowPlanned == nil, let planned {
-            DSLaneGroup {
-                NavigationLink { TrainerDayView(iso: planned.day.iso) } label: { DSLaneLink(title: WorkoutPrescriptionText.dayLink) }
-                    .buttonStyle(.cardLink)
-            }
-        }
-    }
-
-    private func availableGroups(_ model: WorkoutDetailModel) -> [WorkoutDetailSection] {
-        var groups: [WorkoutDetailSection] = []
-        if !model.blocks.isEmpty || model.structureMissing { groups.append(.blocks) }
-        if hasEffort(model) { groups.append(.effortGroup) }
-        if hasRoute(model) { groups.append(.routeGroup) }
-        if hasHistory(model) { groups.append(.historyGroup) }
-        return groups
-    }
-
-    private func hasEffort(_ model: WorkoutDetailModel) -> Bool {
-        model.effort != nil || model.ruler != nil || !model.zoneShares.isEmpty || model.trainingEffect != nil
-    }
-
-    private func hasRoute(_ model: WorkoutDetailModel) -> Bool {
-        !model.route.isEmpty || model.courseReview != nil || !stops.isEmpty
-    }
-
-    private func hasHistory(_ model: WorkoutDetailModel) -> Bool {
-        (model.comparison != nil && !model.comparisonRows.isEmpty) || !goalEntries.isEmpty || !model.recordHits.isEmpty
-    }
-
-    private func groupChips(_ groups: [WorkoutDetailSection], hasPrescription: Bool, proxy: ScrollViewProxy) -> some View {
-        let C = WorkoutDetailConstants.self
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: C.chipSpacing) {
-                ForEach(groups, id: \.rawValue) { group in
-                    DSFilterChip(title: group == .blocks && !hasPrescription ? C.sectionSplits : C.groupChips[group] ?? "") {
-                        withAnimation(.snappy) { proxy.scrollTo(group, anchor: .top) }
-                    }
-                }
-            }
-        }
-        .scrollClipDisabled()
-    }
-
-    @ViewBuilder
-    private var planCheckGroup: some View {
-        if let planCheck, !planCheck.comparison.isEmpty {
-            PlanComparisonCard(rows: planCheck.comparison, note: planCheck.comparisonNote, title: WorkoutDetailConstants.sectionPlan)
-                .id(WorkoutDetailSection.plan)
-        }
-    }
-
-    @ViewBuilder
-    private func blocksGroup(_ model: WorkoutDetailModel) -> some View {
-        let C = WorkoutDetailConstants.self
-        if !model.blocks.isEmpty || model.structureMissing {
-            DSSectionTitle(
-                model.hasPrescription ? C.sectionBlocks : C.sectionSplits,
-                trailing: model.bars.contains { $0.metric == .speed } ? C.fasterHint : nil
-            )
-            .padding(.top, DSSpacing.s2)
-            .id(WorkoutDetailSection.blocks)
-        }
-        if model.structureMissing {
-            DSStatusLine(tone: .attention, title: C.structureMissingTitle, text: C.structureMissingText)
-        }
-        if !model.blocks.isEmpty {
-            BlocksSection(blocks: model.blocks, bars: model.bars, kilometers: model.kilometers, showsTarget: model.hasPrescription, workoutName: model.workoutName)
-        }
-    }
-
-    @ViewBuilder
-    private func effortGroup(_ model: WorkoutDetailModel, showsHeadline: Bool) -> some View {
-        if hasEffort(model) {
-            groupTitle(SessionEffortConstants.title).id(WorkoutDetailSection.effortGroup)
-            if let effort = model.effort {
-                SessionEffortSection(review: effort, showsHeadline: showsHeadline)
-            }
-            if let effect = model.trainingEffect { TrainingEffectCard(effect: effect) }
-            if model.ruler != nil || !model.zoneShares.isEmpty {
-                DSFold(title: SessionEffortConstants.zonesDisclosure) {
-                    VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                        DSSectionTitle(WorkoutDetailConstants.sectionZones)
-                        if let ruler = model.ruler {
-                            ZoneRuler(data: ruler)
-                        } else {
-                            ZonesBar(shares: model.zoneShares)
-                        }
-                    }
-                }
-                .id(WorkoutDetailSection.zones)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func routeGroup(_ model: WorkoutDetailModel) -> some View {
-        if hasRoute(model) {
-            groupTitle(WorkoutDetailConstants.groupRoute, trailing: RouteStopsText.summary(stops)).id(WorkoutDetailSection.routeGroup)
-            if model.route.isEmpty {
-                RouteStopsList(stops: stops)
-            } else {
-                RouteMapView(
-                    route: model.route, altitude: model.altitude, meters: model.meters, stops: stops, savedCourseName: savedCourseName,
-                    onSaveCourse: model.track.count > 1 ? {
-                        saveOptions = CourseSave.options(track: model.track)
-                        savesCourse = true
-                    } : nil
-                )
-                .id(WorkoutDetailSection.route)
-            }
-            if let review = model.courseReview {
-                DSSectionTitle(CourseReviewText.section)
-                CourseTargetsCard(review: review)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func historyGroup(_ model: WorkoutDetailModel) -> some View {
-        let C = WorkoutDetailConstants.self
-        if hasHistory(model) {
-            groupTitle(C.groupHistory).id(WorkoutDetailSection.historyGroup)
-            if !goalEntries.isEmpty { WorkoutGoalCard(entries: goalEntries) }
-            if !model.recordHits.isEmpty {
-                DSSectionTitle(RecordText.section(model.recordHits.count))
-                WorkoutRecordsCard(hits: model.recordHits, steps: model.recordSteps, activityId: activityId)
-            }
-            if model.comparison != nil, !model.comparisonRows.isEmpty {
-                DSSectionTitle(C.sectionComparison).id(WorkoutDetailSection.comparison)
-                ComparisonSection(
-                    title: C.comparisonHeader,
-                    rows: model.comparisonRows,
-                    evolution: model.evolutionText,
-                    evolutionOnDevice: model.reading.evolutionOnDevice,
-                    notice: model.comparisonNotice,
-                    showsTarget: model.hasPrescription
-                )
-            }
-        }
     }
 
     private func load() async {
@@ -309,12 +132,13 @@ struct WorkoutDetailView: View {
         loaded.updateEffort(paces: app.trainer.planZones.paces)
         model = loaded
         goalEntries = WorkoutGoalCheck.entries(activityId: activityId, blocks: loaded.blocks, context: context)
-        async let plan = loadPlanCheck()
+        async let plan = loadGarminPlan(loaded)
         if loaded.isRun {
             let found = await WorkoutStopsLoader.load(activityId: activityId, container: context.container)
             if !Task.isCancelled { stops = found }
         }
-        planCheck = await plan
+        garminPlan = await plan
+        checkedGarmin = true
     }
 
     private func refreshMissingWeather() async {
@@ -335,8 +159,11 @@ struct WorkoutDetailView: View {
         savedCourseName = name
     }
 
-    private func groupTitle(_ title: String, trailing: String? = nil) -> some View {
-        DSSectionTitle(title, trailing: trailing).padding(.top, DSSpacing.s2)
+    private var actionsKey: WorkoutActionsKey {
+        WorkoutActionsKey(
+            activityId: activityId, canShare: model?.shareSource != nil, isConnected: app.strava.status.connected,
+            isSent: app.strava.ledger.isSent(activityId), isSending: stravaSending
+        )
     }
 
     private var actionsMenu: some View {
@@ -364,20 +191,29 @@ struct WorkoutDetailView: View {
         .accessibilityLabel(WorkoutDetailConstants.actionsTitle)
     }
 
-    private func loadPlanCheck() async -> PlannedBriefing? {
-        guard let model, model.hasPrescription, let iso = model.localDay, let day = Day(iso: iso),
-              let done = model.completedCheck, let client = app.garminAccount.client,
-              let plan = (try? await PlannedWorkouts.fetch(client: client, from: day, through: day, ignoring: TrainerSendStore().settings().ignoredProviders))?.first else { return nil }
-        let input = PlannedBriefingLoader.input(plan: plan, week: [plan], context: context, today: day, weeklyGoalKm: 0, course: nil)
-        return PlannedBriefingBuilder.briefing(BriefingInput(
-            plan: input.plan, today: input.today, similar: input.similar, readiness: input.readiness,
-            weekDoneKm: input.weekDoneKm, weekPlannedKm: input.weekPlannedKm, weekGoalKm: input.weekGoalKm,
-            daysSinceHard: input.daysSinceHard, race: input.race, course: nil, completed: done, goals: input.goals
-        ))
+    private func plannedRow(_ model: WorkoutDetailModel) -> TrainerDayRow? {
+        WorkoutPrescriptionBuilder.plannedRow(model.localDay.flatMap(app.trainer.row(for:)), row: app.trainer.row(for:))
     }
 
-    private var chatButton: some View {
-        AskIntelligenceLink(title: WorkoutChatConstants.ask, isPrimary: true) { showsChat = true }
+    private var planDoneKey: PlanDoneKey {
+        PlanDoneKey(
+            model: model.map(ObjectIdentifier.init), planned: model.flatMap { WorkoutPrescriptionBuilder.workout(row: plannedRow($0), activityId: activityId, isRun: $0.isRun) },
+            garminPlan: garminPlan, checkedGarmin: checkedGarmin, easyBand: app.trainer.easyPaceBand
+        )
+    }
+
+    private func refreshPlanTable() {
+        let key = planDoneKey
+        planTable = model.flatMap { model in
+            PlanDoneSource.plan(trainer: key.planned, garmin: garminPlan, checkedGarmin: checkedGarmin, workoutName: model.workoutName)
+                .flatMap { PlanDoneLoader.table(model, plan: $0, easyBand: key.easyBand, context: context) }
+        }
+    }
+
+    private func loadGarminPlan(_ model: WorkoutDetailModel) async -> PlannedWorkout? {
+        guard model.hasPrescription, let day = model.localDay.flatMap(Day.init(iso:)), let client = app.garminAccount.client else { return nil }
+        if let planned = planDoneKey.planned, PlanDoneSource.isFromTrainer(planned, workoutName: model.workoutName) { return nil }
+        return (try? await PlannedWorkouts.fetch(client: client, from: day, through: day, ignoring: TrainerSendStore().settings().ignoredProviders))?.first
     }
 
     private static func debugChatQuestion(defaults: UserDefaults = .standard) -> String? {

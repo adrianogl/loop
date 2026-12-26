@@ -9,7 +9,7 @@ import LoopCore
 enum WatchFaceBuilder {
     private typealias C = WatchFaceConstants
 
-    static func face(context: ModelContext, summary: TodaySummary, today: Day, planned: [PlannedWorkout], weeklyGoalKm: Int, events: [WatchEvent]? = nil, trainingStatus: String? = nil, nextWeek: String? = nil, run: WatchFaceRun? = nil, sendsDoneKm: Bool = true, layout: WatchFaceLayout = .standard, badge: WatchFaceBadge? = nil, plannedCache: [String: Double] = [:], plan: [Day: Double] = [:]) -> WatchFace? {
+    static func face(context: ModelContext, summary: TodaySummary, today: Day, planned: [PlannedWorkout], weeklyGoalKm: Int, events: [WatchEvent]? = nil, trainingStatus: String? = nil, nextWeek: String? = nil, run: WatchFaceRun? = nil, sendsDoneKm: Bool = true, layout: WatchFaceLayout = .standard, badge: WatchFaceBadge? = nil, plannedCache: [String: Double] = [:], plan: [Day: Double] = [:], gel: GelPlan? = nil) -> WatchFace? {
         let race = try? targetRace(in: context, today: today)
         let goal = race == nil ? goalLine(goalSnapshots: (try? goalSnapshots(context: context, today: today)) ?? [], today: today) : nil
         let todayPlan = planned.first { $0.day == today.iso }
@@ -21,10 +21,9 @@ enum WatchFaceBuilder {
             workout: todayPlan?.title,
             workoutShape: todayPlan.flatMap { shape($0.steps) },
             workoutTip: todayPlan.flatMap { plan in
-                PlannedBriefingBuilder.briefing(PlannedBriefingLoader.input(
-                    plan: plan, week: planned, context: context, today: today,
-                    weeklyGoalKm: weeklyGoalKm, course: nil
-                )).watchTip
+                var input = PlannedBriefingLoader.input(plan: plan, week: planned, context: context, today: today, weeklyGoalKm: weeklyGoalKm, course: nil)
+                input.gel = gel
+                return PlannedBriefingBuilder.briefing(input).watchTip
             },
             raceName: race?.name ?? goal?.name,
             raceDay: race?.day ?? goal?.day,

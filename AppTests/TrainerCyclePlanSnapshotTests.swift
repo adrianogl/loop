@@ -21,7 +21,10 @@ import Testing
     }
 
     private static func write(_ view: some View, name: String) throws {
-        for (suffix, scheme, width) in [("iphone-escuro", ColorScheme.dark, 430.0), ("ipad-claro", .light, 640.0)] {
+        for (suffix, scheme, width) in [
+            ("iphone-440-claro", ColorScheme.light, 440.0), ("iphone-440-escuro", .dark, 440), ("ipad-1192-claro", .light, 1_192),
+            ("ipad-1192-escuro", .dark, 1_192), ("ipad-1590-claro", .light, 1_590), ("ipad-1590-escuro", .dark, 1_590),
+        ] {
             let renderer = ImageRenderer(content: view.padding(16).frame(width: width).background(BrandColors.background).environment(\.colorScheme, scheme))
             renderer.scale = 2
             let image = try #require(renderer.uiImage)
@@ -106,5 +109,98 @@ import Testing
         app.trainer.persist(plan)
         try Self.write(TrainerNextPlanSection().environment(app), name: "ciclo-plano-novo")
         try Self.write(TrainerRenewalSection().environment(app), name: "ciclo-renovacao")
+    }
+
+    private static func app(_ plan: TrainerPlan) throws -> AppModel {
+        let app = try AppModel(
+            container: TrainingSchema.container(inMemory: true), keyStore: MemoryKeyStore(), transport: FakeSyncServer(),
+            remoteKeyStore: MemoryKeyStore(nil), watchTokenStore: MemoryKeyStore(nil),
+            remoteDefaults: UserDefaults(suiteName: "TrainerCyclePlanSnapshotTests.\(UUID().uuidString)")!,
+            trainerStore: TrainerStore(
+                url: FileManager.default.temporaryDirectory.appending(path: "cycle-snapshot-\(UUID().uuidString).json"),
+                defaults: UserDefaults(suiteName: "cycle-snapshot-\(UUID().uuidString)")!
+            ),
+            remoteBaseURL: URL(string: "https://sync.example.test")!, autoSyncEnabled: false
+        )
+        app.trainer.persist(plan)
+        return app
+    }
+
+    @Test func partials() throws {
+        let app = try Self.app(Self.plan())
+        let samples = TrainerCyclePartialFixtures.all
+        for (name, partial) in samples {
+            try Self.write(TrainerCyclePartialSection(partial: partial).environment(app), name: "ciclo-parcial-\(name)")
+        }
+    }
+
+    @Test func newFoci() throws {
+        for (focus, weeks) in [(TrainerFocus.endurance, 12), (.speed, 8)] {
+            var form = TrainerCycleForm()
+            form.choose(focus)
+            form.weeks = weeks
+            try Self.write(
+                VStack(alignment: .leading, spacing: 16) {
+                    TrainerFocusCard(form: .constant(form))
+                    TrainerCycleLengthCard(form: .constant(form), minimumWeeks: 0)
+                    TrainerFocusSummary(focus: focus, weeks: weeks)
+                },
+                name: "ciclo-formulario-\(focus.rawValue)"
+            )
+            let volumes = TrainerEngine.cycleSuggestedVolumes(focus: focus, weeks: weeks, normalMeters: 72_000, comfortableMeters: 95_000, runs: 6)
+            let plan = TrainerEngine.create(
+                target: form.target(peakMeters: volumes.peak),
+                structure: TrainerEngine.suggestedStructure(TrainerDayPreference(runs: 6, optional: false, offDays: [7], longDay: 6)),
+                strength: [], history: TrainerHistory(runs: []), today: Self.today, now: .now, startMeters: volumes.start, peakMeters: volumes.peak,
+                paceOverrides: [.easy: 303, .long: 300, .threshold: 250], start: Self.monday
+            )
+            try Self.write(TrainerPlanReviewContent(plan: plan, today: Self.today), name: "ciclo-revisao-\(focus.rawValue)")
+        }
+    }
+
+    @Test func renewals() throws {
+        for (name, focus) in [("performance", TrainerFocus.performance), ("volume", .volume)] {
+            var form = TrainerCycleForm()
+            form.choose(focus)
+            var plan = Self.plan(form, start: Day.today().isoWeekStart)
+            if focus == .performance {
+                plan.target.cycle?.emphasis = .threshold
+                plan.target.cycle?.emphasisCause = .leastProgress
+            }
+            plan.cycleNumber = 2
+            plan.peakMeters = 90_000
+            plan.cycleRecords = [TrainerCycleRecord(
+                number: 1, focus: focus, first: Self.monday.adding(days: -84), last: Self.monday.adding(days: -1), startMeters: 67_000, peakMeters: 85_000,
+                doneShare: 0.94, verdict: .increase, reason: "Cumpriu 94% do volume do ciclo. O pico sobe de 85 km para 90 km.",
+                emphasis: focus == .performance ? .long : nil
+            )]
+            let app = try Self.app(plan)
+            try Self.write(TrainerRenewalSection().environment(app), name: "ciclo-renovacao-\(name)")
+            try Self.write(TrainerCycleOutlookView(outlook: TrainerEngine.cycleOutlook(plan, today: Day.today())), name: "ciclo-pagina-\(name)")
+        }
+    }
+
+    @Test func renewalChoices() async throws {
+        let first = Day.today().isoWeekStart.adding(days: 7)
+        for (name, verdict, option) in [("manteve", TrainerCycleVerdict.keep, TrainerRenewalOption.fewerRuns), ("reduziu", .decrease, .easyWeek)] {
+            let app = try Self.app(TrainerRenewalChoiceFixtures.plan(verdict: verdict, first: first))
+            let before = try #require(app.trainer.plan)
+            #expect(app.trainer.renewalOffer != nil)
+            try Self.write(TrainerRenewalSection().environment(app), name: "ciclo-renovacao-\(name)")
+            await app.trainer.chooseRenewal(option)
+            #expect(app.trainer.canUndoRenewalChoice)
+            #expect(app.trainer.renewalOffer == nil)
+            try Self.write(TrainerRenewalSection().environment(app), name: "ciclo-renovacao-\(name)-escolhido")
+            if option == .easyWeek, let plan = app.trainer.plan {
+                try Self.write(
+                    TrainerCycleCard(plan: plan, cells: app.trainer.weekCells, week: plan.week(covering: first), today: first).environment(app), name: "ciclo-cartao-rodagem"
+                )
+            }
+            await app.trainer.undoRenewalChoice()
+            #expect(app.trainer.plan?.firstDay == before.firstDay)
+            #expect(app.trainer.plan?.structure == before.structure)
+            #expect(app.trainer.plan?.peakMeters == before.peakMeters)
+            #expect(app.trainer.renewalOffer != nil)
+        }
     }
 }

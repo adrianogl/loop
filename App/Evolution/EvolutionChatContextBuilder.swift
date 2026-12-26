@@ -15,18 +15,19 @@ enum EvolutionChatContextBuilder {
         cards: [MetricCardData],
         records: [PersonalRecord],
         zoneWeeks: [ZoneWeek],
-        goals: [GoalSnapshot] = []
+        goals: [GoalSnapshot] = [],
+        period: EvolutionChatPeriod? = nil,
+        today: Day = .today()
     ) -> WorkoutChatContext {
-        var facts = [verdictTitle + ".", sentence]
-        facts += indicators.map { indicator in
+        let indicatorLines = indicators.map { indicator in
             "\(indicator.name): \(indicator.todayText)"
                 + (indicator.deltaText.map { String(format: C.deltaFormat, $0) } ?? "")
                 + (indicator.goalText.map { String(format: C.goalFormat, $0) } ?? "") + "."
         }
-        if let today = outlook.today { facts.append(String(format: C.predictionFormat, outlook.label, WorkoutFormat.clock(today))) }
-        if let goal = outlook.goalSeconds { facts.append(String(format: C.raceGoalFormat, WorkoutFormat.clock(goal))) }
-        if let days = countdownDays { facts.append(String(format: C.countdownFormat, days)) }
-        facts += GoalsChatFacts.lines(goals)
+        let prediction = outlook.today.map { String(format: C.predictionFormat, outlook.label, WorkoutFormat.clock($0)) }
+        let goal = outlook.goalSeconds.map { String(format: C.raceGoalFormat, WorkoutFormat.clock($0)) }
+        let countdown = countdownDays.map { String(format: C.countdownFormat, $0) }
+        let facts = [verdictTitle + ".", sentence] + indicatorLines + [prediction, goal, countdown].compactMap { $0 } + GoalsChatFacts.lines(goals)
         let order = EvolutionConstants.cardKinds
         return WorkoutChatContext(
             copy: WorkoutChatConstants.evolutionCopy,
@@ -37,7 +38,20 @@ enum EvolutionChatContextBuilder {
                 String(format: C.recordFormat, record.label, WorkoutFormat.clock(record.seconds), record.date.formatted(.dateTime.day().month(.abbreviated).year().locale(WorkoutConstants.locale)))
             },
             dayLine: zoneWeeks.isEmpty ? nil : zoneWeeks.suffix(C.zoneWeeks).map(zoneLine).joined(separator: "\n"),
-            suggestions: WorkoutChatConstants.suggestionsEvolution
+            suggestions: WorkoutChatConstants.suggestionsEvolution,
+            sharing: period.map { period in
+                let shownZones = zoneWeeks.suffix(C.zoneWeeks)
+                let shared = [
+                    SharedFact.make(verdictTitle + ".", .runs(since: nil)), .make(sentence, .runs(since: nil)),
+                    .make(prediction, .runs(since: CalculationHistory.predictionStart(on: today))), .make(goal), .make(countdown),
+                    .make(shownZones.isEmpty ? nil : ChatSharingConstants.zonesPrefix + shownZones.map(zoneShares).joined(separator: ", ") + ".", .runs(since: shownZones.first?.start)),
+                ] + zip(indicators, indicatorLines).map { indicator, line in
+                    .make(line, .runs(since: CalculationHistory.indicatorStart(indicator.kind, on: period.comparison)))
+                } + cards.filter { !C.bodyKinds.contains($0.kind) }.map { card in
+                    .make(metricLine(card), .runs(since: period.windowStart.flatMap { CalculationHistory.metricStart(card.kind, from: $0) }))
+                }
+                return ChatSharedFacts.evolution(facts: shared, records: records, goals: goals, today: today)
+            } ?? .none
         )
     }
 
@@ -52,6 +66,10 @@ enum EvolutionChatContextBuilder {
         ]
         if let change = EvolutionText.delta(stats.change, format) { parts.append(String(format: C.changeFormat, change)) }
         return (EvolutionConstants.metricNames[card.kind] ?? card.kind.rawValue) + ": " + parts.joined(separator: ", ")
+    }
+
+    private static func zoneShares(_ week: ZoneWeek) -> String {
+        "(" + week.seconds.enumerated().map { index, seconds in "Z\(index + 1) \(Int((seconds / 60).rounded())) min" }.joined(separator: ", ") + ")"
     }
 
     private static func zoneLine(_ week: ZoneWeek) -> String {

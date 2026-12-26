@@ -1,7 +1,6 @@
 enum CoursePointsConstants {
     static let minimumGrade = 0.02
     static let minimumClimbMeters = 400.0
-    static let gelEveryMinutes = 40.0
     static let defaultsPrefix = "raceWater."
     static let separator = ","
     static let title = "Água e gel"

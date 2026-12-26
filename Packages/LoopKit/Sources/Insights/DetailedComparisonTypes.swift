@@ -4,6 +4,10 @@ public enum DetailedMetricKind: String, Sendable, Equatable, CaseIterable {
     case pace, heartRate, distance
 }
 
+public enum DetailedDirection: Sendable, Equatable {
+    case lower, same, higher
+}
+
 public enum DetailedMetricTone: Sendable, Equatable {
     case better, worse, neutral
 }
@@ -33,5 +37,11 @@ public struct DetailedComparison: Sendable, Equatable {
 
     public func metric(_ kind: DetailedMetricKind) -> DetailedMetric? {
         metrics.first { $0.kind == kind }
+    }
+
+    public var highlight: DetailedMetric? {
+        metric(headline.lead).flatMap { metric in
+            metric.kind != .distance && metric.difference.map { metric.kind.direction($0) != .same } == true ? metric : nil
+        }
     }
 }

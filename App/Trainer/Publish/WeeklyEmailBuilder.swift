@@ -59,8 +59,24 @@ enum WeeklyEmailBuilder {
 
     static func analysis(_ sections: [WeeklyReviewSection]) -> [WeeklyEmailSection] {
         sections.prefix(C.sectionsLimit).map {
-            WeeklyEmailSection(title: clip($0.title, C.sectionTitleLimit), text: clip($0.text, C.sectionTextLimit, keepsLines: true))
+            WeeklyEmailSection(title: clip($0.title, C.sectionTitleLimit), text: clipSentences($0.text, C.sectionTextLimit))
         }
+    }
+
+    static func coachText(_ page: PageText) -> String? {
+        let texts = [WeekPageConstants.outcome, WeekPageConstants.body].compactMap { page.parts?[$0] }
+        guard !texts.isEmpty else { return nil }
+        let limit = C.sectionTextLimit - C.coachTextMark.unicodeScalars.count - 1
+        return clipSentences(texts.joined(separator: "\n"), limit) + "\n" + C.coachTextMark
+    }
+
+    static func sections(_ sections: [WeeklyReviewSection], text: String?) -> [WeeklyReviewSection] {
+        guard let text else { return sections }
+        var kept = Array(sections.prefix(C.sectionsLimit))
+        if kept.count == C.sectionsLimit, let last = kept.popLast(), let previous = kept.popLast() {
+            kept.append(WeeklyReviewSection(title: previous.title, text: [previous.text, last.title + ".", last.text].joined(separator: "\n")))
+        }
+        return [WeeklyReviewSection(title: C.coachTextTitle, text: text)] + kept
     }
 
     static func next(_ input: WeeklyPublishInput) -> WeeklyEmailNext {
@@ -86,6 +102,14 @@ enum WeeklyEmailBuilder {
         guard let version, version.changes.contains(where: { $0.kind != .unchanged }) else { return nil }
         let summary = version.summary.trimmingCharacters(in: .whitespaces)
         return summary.isEmpty ? nil : summary
+    }
+
+    static func clipSentences(_ text: String, _ limit: Int) -> String {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.unicodeScalars.count > limit else { return text }
+        let head = String(String.UnicodeScalarView(text.unicodeScalars.prefix(limit + 1)))
+        guard let end = head.range(of: C.sentenceEndPattern, options: [.regularExpression, .backwards]) else { return clip(text, limit, keepsLines: true) }
+        return String(head[..<end.lowerBound]) + String(head[end].prefix(1))
     }
 
     static func clip(_ text: String, _ limit: Int, keepsLines: Bool = false) -> String {

@@ -11,7 +11,9 @@ struct WorkoutChatSheet: View {
     @State private var messages: [ChatMessage] = []
     @State private var question = ""
     @State private var thinking = false
-    @State private var engine: WorkoutChatEngine?
+    @State private var sharedFacts: [String]?
+    @State private var isReady = false
+    @Environment(AppModel.self) private var app: AppModel?
     @FocusState private var focused: Bool
 
     private typealias C = WorkoutChatConstants
@@ -50,7 +52,7 @@ struct WorkoutChatSheet: View {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 1) {
                         Text(context.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                        Text(C.onDevice).font(.caption2).foregroundStyle(BrandColors.dim)
+                        Text(caption).font(.caption2).foregroundStyle(BrandColors.dim)
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -60,13 +62,41 @@ struct WorkoutChatSheet: View {
         }
         .task {
             messages = await store.messages(for: activityId)
-            engine = WorkoutChatEngine(context: context, history: messages)
+            sharedFacts = await responder.sharedFacts()
+            isReady = true
             if let autoQuestion { send(autoQuestion) }
+        }
+    }
+
+    private var responder: ChatResponder {
+        ChatResponder(context: context, activityId: activityId, gemini: app?.gemini, container: app?.container, watch: app?.watchKind)
+    }
+
+    private var caption: String {
+        guard isReady else { return C.thinking }
+        return switch responder.source(facts: sharedFacts) {
+        case .gemini: ChatSharingConstants.gemini
+        case .apple: C.onDevice
+        case nil: ChatSharingConstants.unavailableCaption
+        }
+    }
+
+    private var notice: String? {
+        guard isReady, let gemini = app?.gemini, gemini.isOn else { return nil }
+        guard sharedFacts != nil else { return ChatSharingConstants.localNotice }
+        return switch gemini.block(.conversation) {
+        case nil: ChatSharingConstants.notice
+        case .conversationLimit: String(format: ChatSharingConstants.conversationLimitFormat, GeminiCalendar.nextMonthName())
+        case .monthLimit: String(format: ChatSharingConstants.monthLimitFormat, GeminiCalendar.nextMonthName())
+        default: nil
         }
     }
 
     private var composer: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if let notice {
+                Text(notice).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+            }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(context.suggestions, id: \.self) { suggestion in
@@ -91,17 +121,18 @@ struct WorkoutChatSheet: View {
             }
         }
         .padding(12)
-        .disabled(thinking || engine == nil)
+        .disabled(thinking || !isReady)
     }
 
     private func send(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !thinking, let engine else { return }
+        guard !trimmed.isEmpty, !thinking, isReady else { return }
         question = ""
+        let history = messages
         messages.append(ChatMessage(role: .user, text: trimmed))
         thinking = true
         Task {
-            let reply = await engine.answer(trimmed)
+            let reply = await responder.answer(trimmed, facts: sharedFacts, history: history)
             messages.append(reply)
             thinking = false
             await store.save(messages, for: activityId)
@@ -111,7 +142,7 @@ struct WorkoutChatSheet: View {
     @ViewBuilder
     private func bubble(_ message: ChatMessage) -> some View {
         if message.role == .user {
-            Text(message.text)
+            Text(message.text.unbrokenPace)
                 .padding(.horizontal, 12).padding(.vertical, 9)
                 .foregroundStyle(BrandColors.text)
                 .background(BrandColors.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -123,7 +154,10 @@ struct WorkoutChatSheet: View {
                     Label(note, systemImage: "arrow.triangle.2.circlepath")
                         .font(.caption2).foregroundStyle(BrandColors.dim)
                 }
-                Text(message.text).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+                Text(message.text.unbrokenPace).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+                if let source = message.source {
+                    Text(source == .gemini ? ChatSharingConstants.gemini : C.onDevice).font(.caption2).foregroundStyle(BrandColors.dim)
+                }
                 if message.unverified {
                     Label(C.unverified, systemImage: "exclamationmark.triangle")
                         .font(.caption).foregroundStyle(BrandColors.attentionText)

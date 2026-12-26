@@ -40,9 +40,9 @@ private let sets: [ExerciseSetUpload] = [
     @Test func payloadReadsBackAsTheSameActiveSets() throws {
         let data = try ExerciseSetsUpload.payload(activityId: 42, sets: sets)
         #expect(try ExerciseSets.parse(data) == [
-            StrengthSet(category: "BENCH_PRESS", exerciseKey: "INCLINE_DUMBBELL_BENCH_PRESS", reps: 10, weight: 22.5),
-            StrengthSet(category: "PUSH_UP", exerciseKey: "PUSH_UP", reps: 15, weight: nil),
-            StrengthSet(category: "PLANK", exerciseKey: nil, reps: nil, weight: nil),
+            StrengthSet(category: "BENCH_PRESS", exerciseKey: "INCLINE_DUMBBELL_BENCH_PRESS", reps: 10, weight: 22.5, seconds: 42),
+            StrengthSet(category: "PUSH_UP", exerciseKey: "PUSH_UP", reps: 15, weight: nil, seconds: 35),
+            StrengthSet(category: "PLANK", exerciseKey: nil, reps: nil, weight: nil, seconds: 45),
         ])
     }
 

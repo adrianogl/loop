@@ -17,6 +17,10 @@ struct TrainerPlanReviewContent: View {
             volume
             phaseSummary(phases)
             if let cycle = plan.cycle { expectation(cycle) }
+            if plan.cycle?.focus == .performance {
+                let emphasis = TrainerEngine.currentEmphasis(plan)
+                section(T.emphasisTitle(emphasis), T.emphasisText(emphasis, runs: plan.structure.values.filter { $0 != .off && $0 != .race }.count))
+            }
             ForEach(phases) { phase in
                 DSLaneGroup(title: phase.name, first: true) {
                     ForEach(phase.weeks) { TrainerReviewWeekLane(week: $0) }
@@ -87,6 +91,7 @@ struct TrainerPlanReviewContent: View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             DSLaneGroup(title: T.reviewsTitle, first: true) {
                 DSLane(title: T.weeklyReview, value: T.weeklyReviewValue, style: .text)
+                ForEach(B.partials(plan), id: \.value) { DSLane(title: $0.title, detail: $0.detail, value: $0.value) }
                 DSLane(title: T.fullReview, value: T.reviewDay(week: cycle.weeks, day: last))
             }
             if cycle.focus == .performance { caption(T.testHint) }

@@ -17,36 +17,22 @@ struct PlannedWhyBuilderTests {
         return [TrainerSendConstants.runKeyPrefix + iso: record]
     }
 
-    private func workout(rationale: String = "Sobe o limiar sem pesar a semana.", method: TrainerMethod? = nil) -> TrainerWorkout {
-        TrainerWorkout(
-            day: Day(iso: iso) ?? Day.today(), kind: .threshold, title: "Limiar 10 km", totalMeters: 10_000, steps: [],
-            rationale: rationale, method: method
-        )
+    private func workout() -> TrainerWorkout {
+        TrainerWorkout(day: Day(iso: iso) ?? Day.today(), kind: .threshold, title: "Limiar 10 km", totalMeters: 10_000, steps: [], rationale: "")
     }
 
-    @Test func garminWorkoutSentByTheTrainerShowsTheRationale() throws {
-        let why = try #require(PlannedWhyBuilder.why(plan: plan(), records: records(), workout: workout()))
-        #expect(why.rationale == "Sobe o limiar sem pesar a semana.")
-        #expect(why.methodLine == nil)
-    }
-
-    @Test func methodLineAppearsOnlyWithMethod() throws {
-        let why = try #require(PlannedWhyBuilder.why(plan: plan(), records: records(), workout: workout(method: .cruiseIntervals)))
-        #expect(why.methodLine == TrainerText.methodLine(.cruiseIntervals))
+    @Test func garminWorkoutSentByTheTrainerMatchesThePlan() {
+        #expect(PlannedWhyBuilder.trainerWorkout(plan: plan(), records: records(), workout: workout()) == workout())
     }
 
     @Test func manualGarminWorkoutOnTheSameDayDoesNotMatch() {
-        #expect(PlannedWhyBuilder.why(plan: plan(id: 1_234), records: records(), workout: workout()) == nil)
-        #expect(PlannedWhyBuilder.why(plan: plan(), records: [:], workout: workout()) == nil)
-        #expect(PlannedWhyBuilder.why(plan: plan(), records: records(kind: .strength), workout: workout()) == nil)
+        #expect(PlannedWhyBuilder.trainerWorkout(plan: plan(id: 1_234), records: records(), workout: workout()) == nil)
+        #expect(PlannedWhyBuilder.trainerWorkout(plan: plan(), records: [:], workout: workout()) == nil)
+        #expect(PlannedWhyBuilder.trainerWorkout(plan: plan(), records: records(kind: .strength), workout: workout()) == nil)
     }
 
     @Test func workoutFromAnotherDayDoesNotMatch() {
-        #expect(PlannedWhyBuilder.why(plan: plan(day: "2026-12-09"), records: records(), workout: workout()) == nil)
-        #expect(PlannedWhyBuilder.why(plan: plan(), records: records(), workout: nil) == nil)
-    }
-
-    @Test func emptyRationaleHidesTheCard() {
-        #expect(PlannedWhyBuilder.why(plan: plan(), records: records(), workout: workout(rationale: "  \n")) == nil)
+        #expect(PlannedWhyBuilder.trainerWorkout(plan: plan(day: "2026-12-09"), records: records(), workout: workout()) == nil)
+        #expect(PlannedWhyBuilder.trainerWorkout(plan: plan(), records: records(), workout: nil) == nil)
     }
 }

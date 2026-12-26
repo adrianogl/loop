@@ -57,12 +57,14 @@ public struct StrengthSet: Sendable, Equatable, Codable {
     public var exerciseKey: String?
     public var reps: Int?
     public var weight: Double?
+    public var seconds: Double?
 
-    public init(category: String?, exerciseKey: String?, reps: Int?, weight: Double?) {
+    public init(category: String?, exerciseKey: String?, reps: Int?, weight: Double?, seconds: Double? = nil) {
         self.category = category
         self.exerciseKey = exerciseKey
         self.reps = reps
         self.weight = weight
+        self.seconds = seconds
     }
 }
 
@@ -76,6 +78,7 @@ struct ExerciseSetsDTO: Decodable {
         let exercises: [Exercise]?
         let repetitionCount: Int?
         let weight: Double?
+        let duration: Double?
         let setType: String?
         let startTime: String?
     }

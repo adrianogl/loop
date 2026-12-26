@@ -6,7 +6,7 @@ private typealias T = TrainerEngineText
 
 extension TrainerEngine {
     public static func swapWarning(plan: TrainerPlan, day: Day, other: Day, candidates: [Day]) -> TrainerSwapWarning? {
-        guard let conflict = swapConflict(plan.workouts, day, other) else { return nil }
+        guard let conflict = swapConflict(plan.workouts, day, other) else { return strongLongSwapWarning(plan, day, other) }
         let alternative = candidates
             .filter { $0 != other && $0 != day }
             .sorted { (abs(day.days(until: $0)), $0) < (abs(day.days(until: $1)), $1) }

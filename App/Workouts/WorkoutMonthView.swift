@@ -186,7 +186,7 @@ struct WorkoutMonthView: View {
             }
         case .planned(let id):
             if let plan = planned.first(where: { $0.id == id }) {
-                PlannedWorkoutDetailView(plan: plan, week: planned)
+                PlannedWorkoutDestination(plan: plan, week: planned)
             }
         case .strength(let id):
             if let trainer = trainerStrength(id) {

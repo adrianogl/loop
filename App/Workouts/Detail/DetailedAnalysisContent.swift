@@ -3,43 +3,47 @@ import SwiftUI
 
 struct DetailedAnalysisContent: View {
     let model: DetailedAnalysisModel
-    let narrative: DetailedNarrative?
+    let written: WrittenAnalysis
     let status: DetailedNarrativeStatus
 
     private typealias C = DetailedScreenConstants
 
     var body: some View {
         if let analysis = model.analysis {
-            DSTwoColumns {
-                header
-                if let coach = model.coach(narrative: narrative, status: status) {
-                    DetailedCoachSection(coach: coach).padding(.top, DSSpacing.s2)
+            DSInterleavedColumns {
+                column {
+                    header
+                    DetailedWrittenText(written: written, kinds: C.openingKinds)
+                }
+                .accessibilitySortPriority(C.openingPriority)
+                column {
                     if model.blocks.isEmpty {
-                        DetailedKilometerSection(analysis: analysis).padding(.top, DSSpacing.s2)
+                        DetailedKilometerSection(analysis: analysis)
                     } else {
-                        DetailedBlocksSection(
-                            analysis: analysis, blocks: model.blocks, texts: model.blockTexts(narrative: narrative), summaryMark: coach.mark
-                        )
-                        .padding(.top, DSSpacing.s2)
+                        DetailedBlocksSection(analysis: analysis, blocks: model.blocks, texts: written.parts, oldTexts: written.oldBlocks)
+                    }
+                    if !model.compared.isEmpty {
+                        DetailedSimilarSection(analysis: analysis, rows: model.compared, text: written.sections([.compared]).first)
                     }
                 }
-                if !analysis.compared.isEmpty {
-                    DetailedSimilarSection(analysis: analysis).padding(.top, DSSpacing.s2)
+                .accessibilitySortPriority(C.trailingPriority)
+                column {
+                    DetailedWrittenText(written: written, kinds: C.closingKinds)
+                    VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                        WrittenMarkLabel(sources: written.sources)
+                        if let sources = model.sourcesText { WrittenCaption(text: sources) }
+                    }
                 }
-            } trailing: {
-                if !analysis.findings.isEmpty {
-                    DetailedFindingsList(findings: analysis.findings).padding(.top, DSSpacing.s2)
-                }
-                if !analysis.recommendations.isEmpty {
-                    DetailedRecommendationsList(recommendations: analysis.recommendations).padding(.top, DSSpacing.s2)
-                }
-                if let sources = model.sourcesText {
-                    Text(sources).font(.caption2).foregroundStyle(BrandColors.dim)
-                }
+                .accessibilitySortPriority(C.closingPriority)
             }
+            .accessibilityElement(children: .contain)
         } else if model.isLoaded {
             Text(C.unavailable).font(.subheadline).foregroundStyle(BrandColors.dim).padding(.top, 16)
         }
+    }
+
+    private func column(@ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.sectionTop, content: content).frame(maxWidth: .infinity, alignment: .topLeading).accessibilityElement(children: .contain)
     }
 
     private var header: some View {
@@ -54,6 +58,7 @@ struct DetailedAnalysisContent: View {
             if !model.tiles.isEmpty {
                 DetailedMetricRow(tiles: model.tiles).padding(.top, DSSpacing.s2)
             }
+            DetailedStatusCaption(status: status)
         }
         .padding(.top, DSSpacing.s3)
     }

@@ -50,6 +50,7 @@ enum BackgroundSync {
     @MainActor private static func handle(_ task: BGTask, model: AppModel) {
         schedule(readinessComplete: false)
         nonisolated(unsafe) let task = task
+        model.backgroundDeadline = .now.addingTimeInterval(WeeklyPublishConstants.backgroundRefreshBudget)
         let work = Task {
             await model.quickMorningNotice()
             await WorkoutFinishNotifier.shared.refresh(model: model)
@@ -57,6 +58,8 @@ enum BackgroundSync {
             let succeeded = await model.syncNow(.background)
             await model.trainer.settleAutoAdjust()
             await model.backgroundSend()
+            await model.finishWeeklyEmail()
+            model.backgroundDeadline = nil
             schedule(readinessComplete: model.todayReadinessComplete)
             task.setTaskCompleted(success: succeeded && !Task.isCancelled)
         }
@@ -64,6 +67,7 @@ enum BackgroundSync {
             Task { @MainActor in
                 work.cancel()
                 model.cancelSync()
+                model.weeklyEmailTask?.cancel()
                 model.trainer.cancelAutoAdjust()
             }
         }

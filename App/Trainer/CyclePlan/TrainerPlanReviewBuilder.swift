@@ -49,15 +49,25 @@ enum TrainerPlanReviewBuilder {
             let long = workouts.first { $0.kind == .long }?.totalMeters ?? (plan.target.date.map { $0 >= week.start && $0 <= end } == true ? 0 : week.longMeters)
             var details: [String] = []
             if long > 0 {
-                details.append([T.long(long), summaries[week.index]?.finishMeters.map(T.finish)].compactMap { $0 }.joined(separator: ", "))
+                details.append([T.long(long), summaries[week.index]?.strongLong.map(T.strongLong)].compactMap { $0 }.joined(separator: ", "))
             }
             if let race = workouts.first(where: { $0.kind == .race }) { details.append(race.title) }
             if week.isRecovery { details.append(T.lightWeek) }
+            if let cycle = plan.cycle, TrainerEngine.isPartialWeek(week.index, of: cycle.weeks) { details.append(T.partialMark) }
             if week.index == last, plan.cycle != nil { details.append(T.completeReview) }
             return TrainerReviewWeek(
                 id: week.index, title: "S\(week.index)", start: P.date(week.start),
                 sessions: sessions.isEmpty ? T.easyOnly : sessions.joined(separator: "\n"),
                 detail: details.joined(separator: P.separator), value: P.wholeKilometers(week.plannedMeters)
+            )
+        }
+    }
+
+    static func partials(_ plan: TrainerPlan) -> [TrainerReviewLane] {
+        guard let cycle = plan.cycle, let first = plan.firstDay else { return [] }
+        return (1...cycle.weeks).filter { TrainerEngine.isPartialWeek($0, of: cycle.weeks) }.map { week in
+            TrainerReviewLane(
+                title: T.partialReview, value: T.reviewDay(week: week, day: first.adding(days: week * TrainerConstants.weekdayCount - 1)), detail: T.partialDetail
             )
         }
     }

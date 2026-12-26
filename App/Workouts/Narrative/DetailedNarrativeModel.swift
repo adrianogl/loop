@@ -6,13 +6,13 @@ import SwiftData
 import UIKit
 
 @MainActor @Observable final class DetailedNarrativeModel {
-    @ObservationIgnored var client: () -> DetailedNarrativeClient? = { nil }
     @ObservationIgnored var watch: () -> WatchKind? = { nil }
     @ObservationIgnored var isActive: () -> Bool = { UIApplication.shared.applicationState != .background }
     @ObservationIgnored var pull: () async -> Void = {}
     @ObservationIgnored var push: () -> Void = {}
     @ObservationIgnored var settleScores: () async -> Void = {}
     @ObservationIgnored var plannedMeters: (_ activityId: Int64, _ day: String) -> Double? = { _, _ in nil }
+    @ObservationIgnored var nextWorkout: (_ day: String) -> String? = { _ in nil }
 
     private(set) var queue: [DetailedNarrativeJob] = []
     private(set) var writing: Int64?
@@ -20,14 +20,18 @@ import UIKit
     @ObservationIgnored private var runner: Task<Void, Never>?
     @ObservationIgnored private var background = UIBackgroundTaskIdentifier.invalid
     @ObservationIgnored private let container: ModelContainer
+    @ObservationIgnored private let gemini: GeminiModel
+    @ObservationIgnored private let apple: AppleTextModel
     @ObservationIgnored private let store: DetailedNarrativeStore
     @ObservationIgnored private let preference: DetailedNarrativePreference
     @ObservationIgnored private let now: () -> Date
 
     private typealias C = DetailedNarrativeConstants
 
-    init(container: ModelContainer, defaults: UserDefaults, now: @escaping () -> Date = { .now }) {
+    init(container: ModelContainer, defaults: UserDefaults, gemini: GeminiModel, apple: AppleTextModel, now: @escaping () -> Date = { .now }) {
         self.container = container
+        self.gemini = gemini
+        self.apple = apple
         self.store = DetailedNarrativeStore(defaults: defaults)
         self.preference = DetailedNarrativePreference(defaults: defaults)
         self.now = now
@@ -38,10 +42,18 @@ import UIKit
         return store.narrative(activityId)
     }
 
+    func written(_ activityId: Int64, drafts: NarrativeDrafts) -> WrittenAnalysis {
+        WrittenAnalysis.resolve(gemini: narrative(activityId), apple: apple.texts(DetailedNarrativeKey.make(activityId)), drafts: drafts)
+    }
+
+    func summary(_ activityId: Int64) -> WrittenSummary {
+        WrittenSummary(activityId: activityId, gemini: narrative(activityId)?.topics)
+    }
+
     func status(_ activityId: Int64) -> DetailedNarrativeStatus {
         _ = revision
-        if isQueued(activityId) { return .writing }
-        guard let record = pending(activityId), store.wait(backfill: !isRecent(record), now: now())?.isLimit == true else { return .app }
+        if isQueued(activityId) || apple.writing.contains(DetailedNarrativeKey.make(activityId)) { return .writing }
+        guard let record = pending(activityId), gemini.block(.workout, isBackfill: !isRecent(record))?.isLimit == true else { return .app }
         return .limit
     }
 
@@ -61,9 +73,17 @@ import UIKit
         })
     }
 
-    func open(_ activityId: Int64) {
-        guard let record = pending(activityId) else { return }
-        enqueue([job(record, isRecent(record) ? .recent : .opened)])
+    func open(_ activityId: Int64, drafts: NarrativeDrafts) {
+        if let record = pending(activityId) { enqueue([job(record, isRecent(record) ? .recent : .opened)]) }
+        Task { [weak self] in
+            await self?.finish()
+            await self?.writeOnDevice(activityId, drafts: drafts)
+        }
+    }
+
+    func writeOnDevice(_ activityId: Int64, drafts: NarrativeDrafts) async {
+        guard store.narrative(activityId) == nil, isActive() else { return }
+        await apple.write(drafts.sections.flatMap(\.paragraphs), for: DetailedNarrativeKey.make(activityId))
     }
 
     private func job(_ record: ActivityRecord, _ priority: DetailedNarrativePriority) -> DetailedNarrativeJob {
@@ -131,34 +151,30 @@ import UIKit
         guard let record = pending(activityId) else { return }
         let backfill = !isRecent(record)
         let planned = record.localDay.flatMap { plannedMeters(activityId, $0) }
+        let next = record.localDay.flatMap(nextWorkout)
         let container = container
         let watch = watch()
         let request = await Task.detached(priority: .userInitiated) { () -> DetailedNarrativeRequest? in
-            DetailedNarrativeSource.load(activityId: activityId, container: container, watch: watch, plannedMeters: planned)
-                .map { DetailedNarrativeFacts.request($0, key: DetailedNarrativeKey.make(activityId), backfill: backfill) }
+            DetailedNarrativeSource.load(activityId: activityId, container: container, watch: watch, plannedMeters: planned, nextWorkout: next)
+                .map { DetailedNarrativeFacts.request($0) }
         }.value
-        guard let request, let client = client(), canRequest(activityId), !Task.isCancelled else { return }
+        guard let request, canRequest(activityId), !Task.isCancelled else { return }
         let attempts = store.attempts(activityId)
         store.setAttempts(attempts + 1, for: activityId)
-        switch await client.generate(request) {
-        case .written(let reply):
-            await finish(DetailedNarrativeCheck.accepted(reply, request: request), for: activityId)
+        switch await gemini.write(DetailedNarrativePrompt.make(request), use: .workout, text: DetailedNarrativeKey.make(activityId), isBackfill: backfill) {
+        case .text(let text):
+            let reply = try? JSONDecoder().decode(DetailedNarrativeReply.self, from: Data(text.utf8))
+            await finish(reply.map { DetailedNarrativeCheck.accepted($0, request: request) } ?? .empty, for: activityId)
         case .failed:
             giveUp(activityId)
         case .lost:
             break
-        case .inProgress:
-            store.setAttempts(attempts, for: activityId)
-            await pull()
-        case .alreadyGenerated:
+        case .blocked(.alreadyWritten):
             await pull()
             giveUp(activityId)
-        case .dailyLimit, .backfillLimit:
-            hold(backfill ? .backfill : .recent, until: DetailedNarrativeQuota.nextDay(after: now()), activityId: activityId, attempts: attempts)
-        case .monthlyLimit:
-            hold(.all, until: DetailedNarrativeQuota.nextMonth(after: now()), activityId: activityId, attempts: attempts)
-        case .unavailable:
-            hold(.all, until: DetailedNarrativeQuota.nextDay(after: now()), isLimit: false, activityId: activityId, attempts: attempts)
+        case .blocked(let block):
+            store.setAttempts(attempts, for: activityId)
+            if case .paused = block { queue.removeAll() }
         case .offline:
             store.setAttempts(attempts, for: activityId)
             queue.removeAll()
@@ -180,15 +196,9 @@ import UIKit
         revision += 1
     }
 
-    private func hold(_ scope: DetailedNarrativeScope, until: Date, isLimit: Bool = true, activityId: Int64, attempts: Int) {
-        store.setAttempts(attempts, for: activityId)
-        store.setWait(DetailedNarrativeWait(until: until, isLimit: isLimit), scope: scope)
-        revision += 1
-    }
-
     private func canRequest(_ activityId: Int64) -> Bool {
-        guard client() != nil, isActive(), let record = pending(activityId) else { return false }
-        return store.wait(backfill: !isRecent(record), now: now()) == nil
+        guard isActive(), let record = pending(activityId) else { return false }
+        return gemini.block(.workout, isBackfill: !isRecent(record)) == nil
     }
 
     private func pending(_ activityId: Int64) -> ActivityRecord? {

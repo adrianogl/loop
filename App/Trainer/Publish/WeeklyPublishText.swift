@@ -96,7 +96,7 @@ enum WeeklyPublishText {
         return count > 0 ? "\(week) no relógio" : "\(week) publicada"
     }
 
-    static func noticeBody(count: Int, first: Day, last: Day, closedIndex: Int?, doneKm: Double, plannedKm: Double?, email: Bool) -> String {
+    static func noticeBody(count: Int, first: Day, last: Day, closedIndex: Int?, doneKm: Double, plannedKm: Double?, email: Bool, hasPartial: Bool = false) -> String {
         var parts: [String] = []
         if count > 0 {
             let days = "de \(TrainerText.weekdayShort(first)) a \(TrainerText.weekdayShort(last))"
@@ -105,6 +105,7 @@ enum WeeklyPublishText {
         let week = closedIndex.map { "A semana \($0)" } ?? "A semana passada"
         let total = plannedKm.map { "\(km(doneKm)) de \(km($0)) km" } ?? "\(km(doneKm)) km"
         parts.append("\(week) fechou com \(total).")
+        if hasPartial { parts.append(TrainerCyclePartialText.notice) }
         if email { parts.append(emailDone) }
         return parts.joined(separator: " ")
     }

@@ -1,12 +1,13 @@
 import SwiftUI
 
 struct AskIntelligenceLink: View {
+    @Environment(AppModel.self) private var app: AppModel?
     let title: String
     var isPrimary = false
     let action: () -> Void
 
     var body: some View {
-        if WorkoutChatEngine.isAvailable {
+        if WorkoutChatEngine.isAvailable || app?.gemini.isOn == true {
             if isPrimary {
                 Button(title, action: action)
                     .buttonStyle(.ds(.primary))
@@ -15,7 +16,7 @@ struct AskIntelligenceLink: View {
                     .buttonStyle(.cardLink)
             }
         } else {
-            Text(WorkoutChatConstants.unavailable)
+            Text(ChatSharingConstants.askUnavailable)
                 .font(.caption)
                 .foregroundStyle(BrandColors.dim)
                 .fixedSize(horizontal: false, vertical: true)

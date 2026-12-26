@@ -28,7 +28,7 @@ extension TrainerModel {
         guard row.run == nil, let course = resolvedCourse(for: row.workout) else {
             return TrainerText.dayLine(row.workout, strength: row.strength, longStage: row.longStage, estimate: row.estimate)
         }
-        let estimate = timeEstimate(CourseResolver.coursed(row.workout, course), run: row.run) ?? row.estimate
+        let estimate = timeEstimate(CourseResolver.coursed(row.workout, course)) ?? row.estimate
         let line = TrainerText.dayLine(row.workout, strength: row.strength, longStage: row.longStage, estimate: estimate)
         let detail = [line.detail, CourseText.laps(course)].filter { !$0.isEmpty }.joined(separator: CourseText.separator)
         return TrainerDayLine(title: line.title, detail: detail, tags: line.tags)

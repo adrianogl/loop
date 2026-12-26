@@ -65,8 +65,8 @@ As zonas de corrida do app partem do limiar vigente (ver "Limiar e FC máxima"):
 | Pausa | intervalo de mais de 10 s andando a menos de 0,5 m/s | `AnalysisConstants.pauseGapSeconds`, `pauseMaximumSpeed` |
 | Pausa fora do planejado (treinador) | pausa que não começa numa volta de descanso ou recuperação da estrutura do relógio (15 s de folga) e passa de 60 s, ou de 2 min quando é parada de cruzamento. Corrida sem estrutura do relógio conta todas as pausas. É a contagem que o treinador usa para o longão com pausas | `PlannedStops.unplanned`, `crossingToleratedSeconds` |
 | Parada de cruzamento | o ponto em que a pausa começou fica a até 30 m de pausas de 2 ou mais outras corridas dos últimos 28 dias (ponto fixo do percurso), ou a até 25 m de um semáforo ou faixa de pedestre do OpenStreetMap (`highway=traffic_signals` ou `crossing`, baixados por bloco de 0,05°, cache de 90 dias). Pausa sem coordenada nunca é de cruzamento. O card da corrida no dia do treinador mostra "Pausas" com as que contam para o treinador e, quando houve alguma, "Paradas em cruzamento" com as paradas de cruzamento fora dos descansos (só em corrida com estrutura do relógio). O mapa é buscado depois do aviso de fim de treino, fora da atualização das notas e antes do fechamento da semana, que espera a busca por até 20 s (`closeWaitLimit`); é uma busca por vez, até 4 blocos, e o cache guarda só os blocos com parada nos últimos 28 dias; resposta do Overpass com erro (`remark`) conta como falha e é tentada de novo no dia seguinte. Parada a menos de 25 m da borda também busca o bloco vizinho | `StopCrossings`, `repeatRadiusMeters`, `repeatMinimumRuns`, `mapRadiusMeters`, `CrossingMapStore` |
-| Paradas no percurso | a seção Percurso do detalhe lista as pausas da corrida. Pausas a menos de 50 m uma da outra viram uma parada só, com as durações somadas, e só aparece a parada de 20 s ou mais. O motivo é o primeiro que servir, nesta ordem: descanso do treino (a pausa começa numa volta de descanso ou recuperação da estrutura do relógio), cruzamento (a até 25 m de um semáforo ou faixa de pedestre do mapa), lugar onde você costuma parar (a até 30 m de pausas de 2 ou mais outras corridas dos últimos 28 dias) e sem motivo identificado. O mapa junta num marcador só as paradas no mesmo lugar ("1 · 3"). É só leitura: não muda a nota nem a contagem do treinador | `WorkoutStops.list`, `WorkoutStops.pins`, `WorkoutStopsLoader` |
-| Bloco dividido por km | bloco de pelo menos 3 km ou 15 min. Com volta automática de 1 km (até 10 m de diferença, a última pode ser menor), tempo, distância e FC de cada km são os da volta do relógio; sem ela, saem das amostras. Na tela, esse bloco não abre a lista de voltas, que repetiria os km; o alvo aparece embaixo do nome, uma vez por sequência de blocos com o mesmo alvo | `splitBlockMinimumDistance`, `splitBlockMinimumSeconds` |
+| Paradas no percurso | a seção Percurso do detalhe lista as pausas da corrida. Pausas a menos de 50 m uma da outra viram uma parada só, com as durações somadas, e só aparece a parada de 20 s ou mais. O motivo é o primeiro que servir, nesta ordem: descanso do treino (a pausa começa numa volta de descanso ou recuperação da estrutura do relógio), cruzamento (a até 25 m de um semáforo ou faixa de pedestre do mapa), lugar onde você costuma parar (a até 30 m de pausas de 2 ou mais outras corridas dos últimos 28 dias) e sem motivo identificado. O mapa junta num marcador só as paradas no mesmo lugar ("1 · 3"). Os descansos do treino aparecem numa linha só, com a quantidade e o tempo somado, que abre a lista; a parada fora do plano aparece uma a uma. É só leitura: não muda a nota nem a contagem do treinador | `WorkoutStops.list`, `WorkoutStops.pins`, `WorkoutStopsLoader` |
+| Bloco dividido por km | bloco de pelo menos 3 km ou 15 min. Com volta automática de 1 km (até 10 m de diferença, a última pode ser menor), tempo, distância e FC de cada km são os da volta do relógio; sem ela, saem das amostras. Na tela, esse bloco não abre a lista de voltas, que repetiria os km; o alvo aparece embaixo do nome do bloco | `splitBlockMinimumDistance`, `splitBlockMinimumSeconds` |
 | Volta cheia | pelo menos 500 m | `fullLapMinimumDistance` |
 | Regras de volta | só em bloco ativo com pelo menos 3 voltas cheias | `minimumFullLaps` |
 | Bloco completo | 95% do prescrito | `completionRatio` |
@@ -105,7 +105,7 @@ Quando um bloco fica incompleto, a análise procura a causa e cita só o que enc
 
 ### Textos do card Análise
 
-Montados por regra, sem o modelo do iPhone. Arquivos: `App/Workouts/Detail/WorkoutFeedback*.swift`, `BlockSeriesBuilder.swift` e `BlockNaming.swift`. Testes: `AppTests/WorkoutFeedbackRulesTests.swift`, `WorkoutFeedbackTests.swift`.
+Montados por regra, sem o modelo do iPhone. São a base e a reserva dos tópicos escritos pelo Gemini ou pela Apple Intelligence (ver "Texto do Gemini"). Arquivos: `App/Workouts/Detail/WorkoutFeedback*.swift`, `BlockSeriesBuilder.swift` e `BlockNaming.swift`. Testes: `AppTests/WorkoutFeedbackRulesTests.swift`, `WorkoutFeedbackTests.swift`.
 
 | Regra | Como funciona |
 | --- | --- |
@@ -119,7 +119,55 @@ Montados por regra, sem o modelo do iPhone. Arquivos: `App/Workouts/Detail/Worko
 | Volta de stride | não entra na lista |
 | Ordem da lista | treino cumprido: o que foi bem, as séries, os pontos de atenção e o resto. Fora do alvo: os pontos de atenção primeiro |
 
-O aviso de fim de treino usa o título e a primeira frase. O chat do treino recebe o texto inteiro.
+O aviso de fim de treino usa o título e a primeira frase. O chat do treino recebe o texto inteiro. O card mostra os tópicos abaixo, montados desses itens e dos blocos.
+
+### Tópicos do card Análise
+
+Arquivos: `App/Workouts/Detail/Topics/`. Testes: `AppTests/SummaryTopicBuilderTests.swift`.
+
+| Regra | Como funciona |
+| --- | --- |
+| Quantidade | de 3 a 5 tópicos, com até 3 pontos de atenção quando há outros para mostrar. O resto fica em "Mostrar mais N", com subida, descida e vento por último. Com menos de 3, completa com distância, aquecimento, strides, ritmo médio, FC média e o km mais rápido (só na corrida sem alvo), nessa ordem |
+| Marca | ✓ deu certo, ↗ se destacou, ! atenção. Os de atenção ficam no fim |
+| Série no alvo | ritmo médio e, quando o mais lento passa da média em 2 s ou mais, qual foi. Até 3 repetições, lista o ritmo de cada uma |
+| Série fora do alvo | quantas ficaram no alvo, quais saíram mais lentas ou mais rápidas, o maior desvio em s/km e a explicação do item correspondente da análise |
+| Final forte | série de 6 repetições ou mais, com as 3 últimas pelo menos 2 s/km mais rápidas que a média das anteriores e nenhuma mais lenta que o alvo |
+| Bloco contínuo | "Começou rápido demais" quando o km 1 sai mais rápido que o alvo. "O ritmo caiu no fim" com 2 km ou mais seguidos mais lentos que o alvo até o último. Os outros km fora contam em "N de M km no alvo", que só é atenção quando passam de 1/4 dos km |
+| Distância completa | o feito alcança o planejado, arredondado a 100 m. A temperatura entra a partir de 25 °C |
+
+### Previsto e realizado
+
+Tabela da página do treino feito. O previsto sai da mesma conta da tela do treino previsto. Código: `PlannedForecastBuilder`, `PlannedBriefingLoader.forecast` e `App/Workouts/Detail/PlanDone/`. Testes: `AppTests/PlanDoneTableTests.swift`.
+
+| Regra | Valor |
+| --- | --- |
+| Quando aparece | treino com estrutura, com treino previsto e pelo menos um valor previsto. Corrida livre, ou sem previsto, mostra "Efeito do treino" e a carga no topo |
+| De onde vem o previsto | do plano do loop, sem rede, quando o nome do treino feito é do mesmo tipo do planejado. Senão, do treino do dia na Garmin; sem ele, do plano do loop |
+| Treinos parecidos | os 3 mais recentes anteriores ao dia em que o treino foi feito. Os do mesmo dia e os posteriores não entram, mesmo com a página aberta semanas depois |
+| Tempo | faixa da estimativa do plano, em minutos cheios. Se o plano tem pausa por tempo, o realizado é o tempo do cronômetro, e a linha vira "Tempo com os descansos" quando difere do tempo em movimento do topo |
+| FC média | menor e maior FC dos parecidos de formato parecido (com um só valor, 3 bpm para cada lado). Em blocos, é a FC dos blocos |
+| Do primeiro ao último tiro | tiros concluídos da série principal, com mesmo tamanho e alvo. A palavra compara o último tiro com o último previsto; "igual no fim" quando só o primeiro saiu diferente |
+| Ritmo no fim | no contínuo, ou sem série de tiros iguais. "Dentro" até 6 s/km de queda, "caiu no fim" a partir daí |
+| Efeito aeróbico e carga do relógio | faixa do efeito e média da carga dos parecidos |
+| Diferença para a meta | só limiar e tiros, com meta de tempo de 5 ou 10 km. Usa a meta cadastrada hoje, não a que valia no dia do treino. Valor com "−" é ritmo mais rápido que o da meta |
+| Efeito anaeróbico e tempo em Z4–Z5 | sem previsão, com "–" no previsto |
+| Palavra | "dentro" na faixa, "igual" no valor único, senão a distância até a borda mais próxima. Sempre na cor secundária: ficar fora do previsto não é erro |
+| Linhas | sem realizado, a linha não aparece; sem previsto, mostra "–" |
+| Prontidão no dia | entra no topo só com a tabela na tela e quando o dia tem nota |
+
+### Ritmo no treino
+
+Arquivos: `App/Workouts/Detail/Bars/`. Testes: `AppTests/WorkoutSectionBuilderTests.swift` e `TargetFitBuilderTests.swift`.
+
+O gráfico mostra o treino inteiro na ordem em que foi feito: aquecimento, bloco contínuo e corrida livre por km, strides e tiros por repetição, pausa e trote como barras baixas. Os quadradinhos de "Blocos" usam os mesmos trechos e a mesma classificação.
+
+| Estado | Quando |
+| --- | --- |
+| No alvo | dentro da faixa, até 3% mais rápido (`isFasterWithinTolerance`) ou até 1 s/km mais lento, por arredondamento (`roundingSeconds`) |
+| Mais rápido, mais lento | fora dessas folgas. Com alvo de FC, vale o status do bloco |
+| Sem alvo | a barra é igual à do alvo, e a legenda e o texto não falam em alvo |
+
+A folga de 1 s vale para o gráfico, os quadradinhos, o título e os tópicos. A nota e o texto do aviso de fim de treino seguem o status do bloco, sem ela.
 
 ## Acima do esperado
 
@@ -132,9 +180,9 @@ Compara o treino com a média dos treinos iguais usados na nota (até 4), só os
 | FC no mesmo ritmo | FC média dos blocos ativos pelo menos 3 bpm menor que a média dos treinos iguais, com velocidade igual ou até 2% menor | `aboveExpectedHeartRateMargin`, `sameSpeedTolerance` |
 | Queda de FC na recuperação | queda média do pico do bloco até a recuperação de pelo menos 25 bpm e 5 bpm maior que a média dos treinos iguais | `goodRecoveryDrop`, `aboveExpectedRecoveryMargin` |
 
-No detalhe do treino, o grupo tem a seta ↗ em `ready` no título e uma raia por sinal, com as barras dos últimos treinos iguais e de hoje em cinza (hoje é a mais clara).
+No detalhe do treino, cada sinal vira um tópico ↗ do card Análise, com o valor de hoje e a média dos treinos iguais.
 
-Quando um sinal aparece, o item equivalente sai do grupo "bom": "FC menor que antes" no primeiro, "Boa recuperação" no segundo.
+Quando um sinal aparece, o item equivalente sai da lista: "FC menor que antes" no primeiro, "Boa recuperação" no segundo.
 
 ## Esforço
 
@@ -352,6 +400,18 @@ Quando falta alguma parte (sem prescrição, sem FC, sem zonas ou sem treino igu
 
 A versão da nota está em `AnalysisConstants.scoreVersion` (8, desde que a temperatura saiu da análise). A chave guardada inclui o vento de cada treino, então a nota é refeita quando o clima chega. Testes: `WorkoutScoreTests.swift`, `RaceScoreTests.swift`, `ComparisonTests.swift`, `RaceDetectionTests.swift` (`RaceIndexTests`) e, no app, `ComparisonSelectionTests.swift`.
 
+## Motivo do treino da Garmin
+
+Arquivos: `Insights/PlannedRunReader.swift`, `PlannedRunReason.swift` e `PlannedRunReasonText.swift`. Testes: `InsightsTests/PlannedRunTests.swift`.
+
+| Regra | Valor |
+| --- | --- |
+| Tipo do treino | pelo nome (prova, longão, limiar, VO2, rodagem) e, sem nome conhecido, pela zona do alvo. Longão também a partir de 15 km ou 75 min |
+| Tipo não reconhecido | o motivo diz que o treino enviado não informa o objetivo |
+| Ritmo | "Do seu treinador, no treino enviado pela Garmin". Compara o meio da faixa com a faixa de limiar vigente: dentro, mais rápido ou mais lento. Sem plano do loop ou com limiar estimado, sem comparação |
+| Sem alvo de ritmo | "O treino não traz ritmo." Com alvo de FC, "O treino não traz ritmo, só a faixa de FC." |
+| Treino enviado pelo treinador do loop | usa o motivo do próprio treinador |
+
 ## Nota de dificuldade
 
 Arquivos: `Insights/TrainerDifficulty*.swift`, `App/Trainer/Difficulty/`. Testes: `InsightsTests/TrainerDifficultyTests.swift` e, no app, `TrainerDifficultyTextTests.swift`.
@@ -367,6 +427,8 @@ A nota do treino diz como o treino foi executado; a dificuldade diz o que ele pe
 | Carga do treino | carga ÷ 35, arredondada, entre 1 e 10. Escala fixa, sem histórico: uma rodagem de 10 km dá 3, um longão de 20 km em Z2 dá 6 | `workoutScale` |
 | Carga da semana | carga da semana ÷ 125, arredondada, entre 1 e 10 | `weekScale` |
 | Motivo da diferença | quando a intensidade feita muda ou a carga difere 2 pontos ou mais: a zona que mais mudou em minutos (só Z3 a Z5 quando a intensidade mudou), com "Mais forte que o previsto", "Mais leve que o previsto", "Custou mais que o previsto" ou "Custou menos que o previsto". Com o dia abafado (orvalho de 18 °C ou mais), entra "Calor de 29 °C, dia abafado." | `reasonGap` |
+
+O treino previsto que vem da Garmin usa a mesma conta (`TrainerDifficulty.planned`). Pausa conta como Z1, aquecimento e desaquecimento sem alvo como Z2 e acelerações sem alvo como Z5. A carga não aparece quando um passo de trabalho não tem alvo, um passo termina no botão ou o alvo não cai numa zona conhecida.
 
 Corrida sem FC (Strava sem relógio, sensor que falhou) fica só com a prevista: o Feito mostra "sem FC" e a barra prevista. Força não entra.
 
@@ -391,10 +453,13 @@ Arquivos: `Insights/DetailedAnalysis*.swift`, `DetailedComparison*.swift`, `Deta
 | Título | o resultado contra a média dos parecidos. A métrica que mais mudou, em passos de 5 s/km e 3 bpm, vai primeiro; dentro dos dois passos é "No seu padrão". "Mais rápido" e "mais baixa" como recorde pedem pelo menos 3 parecidos. Menos de 80% do planejado vira "Ficou abaixo do plano." |
 | Melhor ou pior | decidido depois de arredondar: pace no segundo, FC no bpm. Diferença zero é "igual à média". Pace mais lento em rodagem é neutro |
 | Distância | com treino prescrito, compara com o planejado; sem prescrição, com a média dos parecidos. O planejado é a distância do treino no plano do loop; sem ela, a soma das etapas gravadas pelo relógio |
-| Ordem da página | título e números, texto do treinador, "Bloco a bloco" ou "Km a km", treinos anteriores, histórico e recomendações. No iPad, o texto fica no topo da coluna da esquerda |
+| Ordem da página | título e números, "Em resumo", "Como o treino evoluiu", "O que a FC mostra", "O que este treino trabalhou", "Bloco a bloco" ou "Km a km", "Comparado com os anteriores", "No contexto dos seus treinos", "Na sua meta", "O que saiu bem" e "Para o próximo treino assim". No iPad, blocos ou km e "Comparado" ficam na coluna da direita e o resto, na esquerda, na mesma ordem (`DSInterleavedColumns`). Seção sem dado não aparece. A legenda de quem escreveu e as fontes aparecem uma vez, no fim |
+| Comparado com os anteriores | tabela montada pelo app, nunca pelo Gemini: este treino em destaque e até 3 anteriores, com data, formato da série principal (ou distância), pace e FC. Primeiro os parecidos, do mais novo para o mais antigo; sobrando lugar, os do mesmo tipo marcados como "outro formato", que não entram em média nem em conclusão. Com parecidos, o gráfico Pace, FC e Distância vem depois do texto. Pace e FC melhores ao mesmo tempo "pode indicar" gasto menor, nunca certeza |
+| O que este treino trabalhou | o objetivo do tipo de treino nas palavras do plano (`DetailedPurpose`, com os textos de `TrainerEngineReasonText`), o tempo somado nos tiros ou no trecho forte (sem blocos, o tempo correndo), o tempo em Z4–Z5 e o efeito aeróbico com a palavra da tela do treino feito. Prova e treino de ritmo sem nome conhecido ficam sem objetivo |
+| Na sua meta | só com meta de tempo cadastrada. Compara o ritmo do treino, ou dos blocos, com o da meta. Em rodagem e longão, diz que mais lento é o esperado. Não promete resultado de prova. Prova na distância da meta diz se ela foi batida |
 | Bloco a bloco | só em treino com blocos, no lugar do "Km a km". Aquecimento (com os strides), cada série e desaquecimento, com pace ou FC média, alvo e texto próprio. Série é a sequência de tiros de mesma distância e mesmo alvo. Uma barra por tiro na cor lisa da zona do alvo, com a faixa do alvo tracejada no Ritmo. Em FC, sem faixa |
 | Km a km | só em corrida sem blocos (rodagem, longão, prova; longão com blocos de ritmo conta como longão). Barra mais alta é mais rápida (ou FC maior), na cor da zona do pace do treino. Km com mais subida que descida e efeito de 10 s ou mais fica cinza, com o equivalente no plano. |
-| Achado com dois números | vira duas barras e uma frase curta; os outros ficam só na frase. Achado de treino completo só aparece abaixo de 95%, porque o número da distância já mostra |
+| Item com dois números | os dois entram numa frase do texto, como "O pace foi de 4:31/km (km 1–9) para 4:51/km (km 10–12)". Não há barras. Os textos explicam em frase inteira, sem "(desvio padrão)" nem "(mediana)". Item de treino completo só aparece abaixo de 95%, porque o número da distância já mostra |
 | Semana antes do treino | "um pouco" entre 5% e 10%; acima de 20% pede ajuste |
 | Prontidão nos parecidos | só há diferença a partir de 5 pontos percentuais |
 | Queda a partir do km X | km pelo menos 8 s/km mais lento que a mediana dos km anteriores, confirmado por 4 s/km no resto; só depois do km 3. O pace de cada km conta só o tempo em movimento (amostras a mais de 0,5 m/s): pausa planejada entre blocos e parada curta com o relógio gravando não entram no km (`detailedSplits`) |
@@ -407,8 +472,8 @@ Arquivos: `Insights/DetailedAnalysis*.swift`, `DetailedComparison*.swift`, `Deta
 | Completo / aceitável | 95% / 80% do planejado |
 | FC no mesmo ritmo | longão e rodagem, com pelo menos 3 treinos |
 | Limites da tela | até 6 itens e 3 recomendações |
-| Texto do treinador | escrito pelo Gemini quando a opção está ligada; nos outros casos, montado pelo app com os mesmos números (ver "Texto do Gemini") |
-| Recomendação de gel | só em treino de pelo menos 15 km, feitos ou planejados, quando houve queda; o gel vai 1 km antes da queda |
+| Texto do treinador | escrito pelo Gemini com a chave da pessoa, pela Apple Intelligence ou montado pelo app, nessa ordem, com os mesmos números (ver "Texto do Gemini") |
+| Recomendação de gel | só quando houve queda e a distância, feita ou planejada, passa de 1h15 no ritmo do treino, o mesmo mínimo da sugestão de gel (ver `prescricao.md`); o gel vai 1 km antes da queda, e nunca antes de 30 min de corrida |
 
 ### Treino em blocos
 
@@ -417,24 +482,24 @@ Treino de qualidade com blocos é julgado pelos blocos. Da corrida inteira, só 
 | Regra | Valor | Onde |
 | --- | --- | --- |
 | Treino em blocos | prescrição com passo ativo, classificada como tempo ou tiros, e nome sem longão, rodagem, regenerativo ou leve. Longão com blocos de ritmo de prova e rodagem com strides continuam por km | `WorkoutAnalysis/BlockWork.swift` (`blockWork`, `isBlockWorkout`) |
-| Rodagem com strides | repetição em que todo passo ativo repetido tem até 100 m, o tamanho dos strides do plano, e a soma desses passos é de até 1.000 m (6 × 100 m) não conta como tiros: a corrida segue pelo nome (rodagem, longão) e, sem nome, nem as voltas ativas repetidas viram tiros. Subidas de 6 × 200 m e 8 × 200 m continuam tiros. Na análise por km (queda, pace e FC por km, deriva), a corrida termina onde começam os strides do fim, porque as voltas andando entre eles contam como tempo em movimento. A página do treino planejado usa a mesma regra: rodagem com strides não ganha "Alvo de cada tiro", e o resumo diz que as repetições são acelerações | `classifyRun`, `stridesMaxRepMeters`, `stridesMaxTotalMeters`; no planejado, `PlannedStep.isAccelerations` |
+| Rodagem com strides | repetição em que todo passo ativo repetido tem até 100 m, o tamanho dos strides do plano, e a soma desses passos é de até 1.000 m (6 × 100 m) não conta como tiros: a corrida segue pelo nome (rodagem, longão) e, sem nome, nem as voltas ativas repetidas viram tiros. Subidas de 6 × 200 m e 8 × 200 m continuam tiros. Na análise por km (queda, pace e FC por km, deriva), a corrida termina onde começam os strides do fim, porque as voltas andando entre eles contam como tempo em movimento. A página do treino planejado usa a mesma regra: em rodagem com strides, a linha embaixo das etapas não dá ritmo de primeiro e último tiro | `classifyRun`, `stridesMaxRepMeters`, `stridesMaxTotalMeters`; no planejado, `PlannedStep.isAccelerations` |
 | Strides dentro do treino | o repeat que segue a regra acima ganha numeração própria ("Stride 1", "Volta do stride 1"). Os tiros começam do 1 depois dele, e os strides ficam fora do aviso de bloco fora do alvo, da contagem de tiros no alvo, da consistência dos tiros e das barras da série no compartilhamento | `buildBlocks`, `WorkoutBlock.strides` |
-| Strides na tela | em "Blocos × prescrito", strides antes do último bloco ativo (VO2) ficam no aquecimento, um por linha. Strides depois dele (rodagem com strides no fim) vão para a seção "Strides no fim", depois da parte principal, numa linha só: "6 × 100 m", alvo, pace médio dos strides, uma fileira com o pace de cada um e a nota com a volta prescrita ("Voltas de 1 min andando entre eles"). Na "Rodagem com subidas", a linha diz "6 × 100 m em subida" e a nota avisa que o pace dela não conta como erro. Stride não mostra FC nem zona e só ganha "!" quando sai mais lento que a faixa; mais rápido fica ✓. É só a tela: nota e status da análise não mudam | `BlockNaming.sections`, `StridesSummaryBuilder` |
+| Strides na tela | em "Blocos", os strides são um bloco só, na ordem em que foram feitos: "Strides 6 × 100 m", alvo, pausa, pace médio e um quadradinho por stride. Tocar abre a FC e a pausa de cada um e a nota com a volta prescrita ("Voltas de 1 min andando entre eles"). Na "Rodagem com subidas", a linha diz "6 × 100 m em subida" e a nota avisa que o pace dela não conta como erro. O bloco só ganha "!" quando sai mais lento que a faixa; mais rápido fica ✓. É só a tela: nota e status da análise não mudam | `WorkoutSectionBuilder`, `StridesSummaryBuilder` |
 | Distância do bloco | a partir de 1.000 m em km com até uma casa ("10,4 km", "2 km"); abaixo disso em metros. Vale para a tabela de blocos, o texto da análise, o chat do treino e o resumo do Strava. O último pedaço parcial de um bloco dividido por km aparece como "Últimos 400 m" (arredondado a 10 m) | `WorkoutFormat.blockDistance`, `BlockNaming.kilometerLabel` |
 | Bloco único | treino com um só bloco ativo (fora os strides) e nome com rodagem, longão, regenerativo ou prova usa esse nome no lugar de "1º bloco" na tabela e na seção, e no texto: "a rodagem de 10,4 km saiu no alvo", "deriva cardíaca na rodagem" | `BlockNaming.workoutNoun` |
 | Limiar fracionado | prescrição com repetição é tempo quando o nome cita limiar, tempo ou progressivo ("ritmo" fica de fora para o ritmo de prova continuar tiros e não entrar no pace de limiar), ou o passo ativo tem alvo na Z4, e o nome não cita tiro nem intervalado. O resto com repetição continua tiros | `classifyRun` |
 | Pace dos blocos | pace de trabalho (`WorkPace`): voltas dos blocos ativos de 200 m ou mais | `workPace(blocks:)` |
 | FC dos blocos | média dos blocos ativos ponderada pelo tempo de cada bloco | `BlockWork.heartRate` |
 | Texto de cada bloco | pace médio, alvo, tiros no alvo (até 3% mais rápido conta), pace e FC de cada tiro e a recuperação depois dele; aquecimento e desaquecimento separados | `DetailedNarrativeFacts`, `DetailedNarrativeFallback` |
-| Texto montado pelo app | conta a evolução. Série regular: menos de 5 s/km entre a mais rápida e a mais lenta. Caiu e voltou, caiu ou ganhou ritmo: diferença de 4 s/km ou mais. FC do primeiro para o último só com 5 bpm ou mais e pace que não explique a mudança. "Um pouco acima do alvo" é até 3% mais rápido que a faixa. Ajuste só em série de 4 repetições ou mais: segurar o 1º (abriu acima do alvo e o ritmo caiu), começar mais contido (caiu sem abrir acima) ou repetir a distribuição (série regular no alvo). Só repetição concluída entra na leitura de ritmo, na FC e no conselho; com a última abandonada, o texto diz que ela não foi completada e não fala em terminar mais forte nem em sobrar ritmo | `DetailedPaceReading`, `DetailedNarrativeSeries` |
-| Texto do bloco contínuo | lê só voltas cheias (90% da maior volta ou mais) e diz "última volta cheia" quando a do fim foi descartada. Voltas todas dentro do alvo não viram perda de ritmo. Começar mais contido só com 4 voltas cheias ou mais, bloco completo, alguma volta mais lenta que o alvo e sem peso da subida. A subida pesa quando explica 4 s/km ou mais da perda, ou mais da metade dela | `DetailedNarrativeLaps` |
+| Texto montado pelo app | conta a evolução. Série regular: menos de 5 s/km entre a mais rápida e a mais lenta. Caiu e voltou, caiu ou ganhou ritmo: diferença de 4 s/km ou mais. FC do primeiro para o último só com 5 bpm ou mais e pace que não explique a mudança. "Um pouco acima do alvo" é até 3% mais rápido que a faixa. O ajuste fica em "Para o próximo treino assim" (`DetailedStepsText`), só em série de 4 repetições ou mais: segurar o 1º (abriu acima do alvo e o ritmo caiu), começar mais contido (caiu sem abrir acima) ou repetir a distribuição (série regular no alvo). Só repetição concluída entra na leitura de ritmo, na FC e no conselho; com a última abandonada, o texto diz que ela não foi completada e não fala em terminar mais forte nem em sobrar ritmo | `DetailedPaceReading`, `DetailedNarrativeSeries` |
+| Texto do bloco contínuo | lê só voltas cheias (90% da maior volta ou mais) e diz "última volta cheia" quando a do fim foi descartada. Voltas todas dentro do alvo não viram perda de ritmo. Começar mais contido só com 4 voltas cheias ou mais, bloco completo, alguma volta mais lenta que o alvo e sem peso da subida. A subida pesa quando explica 4 s/km ou mais da perda, ou mais da metade dela. O texto diz "A subida pesou" quando o trecho começa em subida e "O relevo pesou" quando começa em descida | `DetailedNarrativeLaps` |
 | Texto da corrida sem blocos | compara as duas metades por km, com 4 s/km de diferença mínima. "A subida explica a maior parte" pede mais da metade da diferença. "Manteve o ritmo" e o conselho de repetir só com menos de 15 s/km entre os km, descontada a subida e fora o km 1; acima disso, diz que as metades saíram quase iguais e que o ritmo variou. Treino de tiros sem blocos não compara metades | `DetailedNarrativeRunning` |
 | Pace da linha da meta | o mesmo pace dos blocos da tela, com voltas de 200 m ou mais (strides de 100 m ficam fora) | `WorkoutGoalCheck` |
 | Perda de ritmo e deriva | dentro de cada bloco, com os critérios de "Perda de ritmo" e "Deriva cardíaca" da análise do treino (3 voltas cheias ou mais) | `blockLapFindings` |
 | Fora do texto | pace médio de todos os km, faixa por km, FC do primeiro ao último km, queda e deriva da corrida inteira. `fadeKm` e a deriva ficam vazios, e o card do treinador não mostra queda | `PreparedRun` |
 | Treinos parecidos | compara pace e FC dos blocos, só com parecidos que também têm blocos e formato parecido. No Hoje vale o mesmo, e corrida sem blocos só se compara com corrida sem blocos. No resumo do Strava, o formato só vale para a linha da FC; "Melhor limiar das últimas 6 semanas" continua olhando todos | `DetailedRunPoint`, `isHeartRateComparable`, `LastRunBuilder.sameBase` |
 | Formato parecido | a FC de dois treinos só é comparada quando o tamanho típico do bloco (média ponderada pela distância, sem strides) difere até 30% e a pausa média entre blocos até 30 s. 12 × 400 m não se compara com 3 × 1,5 km; 3 + 2 + 1 km se compara com 3 × 2 km. Rodagem, longão e blocos típicos de 5 km ou mais seguem sem esse limite. Vale para "FC menor que antes", "Acima do esperado", evolução do treino, card de evolução do compartilhamento, chat, análise detalhada, Hoje e Strava. A tabela e o gráfico continuam mostrando a FC de cada treino. No treino planejado, a faixa de FC esperada e a FC por tiro usam só os treinos com o formato do plano; sem nenhum, a FC não aparece | `WorkoutAnalysis/BlockFormat.swift`, `App/Workouts/Planned/PlannedBlocks.swift` |
-| Fim do treino | no Planejado × feito, fim contra começo do último bloco ativo (terço final contra o primeiro terço das amostras do bloco). Sem blocos, os últimos 20% contra o meio da corrida | `lastBlockFade` |
+| Fim do treino | no Planejado × feito do treino planejado e, no treino feito, em "Previsto e realizado" quando não há série de tiros iguais, fim contra começo do último bloco ativo (terço final contra o primeiro terço das amostras do bloco). Sem blocos, os últimos 20% contra o meio da corrida | `lastBlockFade` |
 | Pace e FC na tela | card Feito do treinador ("Pace nos blocos", "FC nos blocos"), comparação do Treinador × beta, contexto do chat, Planejado × feito, último treino do Hoje e comparação com os parecidos, clima do texto do treino, e-mail e card da semana, "FC menor" do resumo no Strava. O cabeçalho do treino, a lista e o aviso pós-treino continuam com o total | `TrainerRun.blocksPaceSeconds`, `LastRunBuilder.paceSeconds`, `LastRunBuilder.heartRate` |
 | No alvo na semana | limiar e VO2 contam no alvo no card e no e-mail da semana com 90% do km e o dia no alvo pela mesma conta do status do treinador. Dia de qualidade fora do alvo não entra em "O que foi bem" | `WeeklyReportBuilder.blocksOffTarget`, `WeeklyReviewDay.offTarget` |
 | Dia no alvo | limiar e VO2 ficam no alvo com pelo menos 90% dos metros prescritos dos blocos principais no alvo ou mais rápidos. Blocos curtos (ver "Nota do treino") não entram na conta nem nos "X de Y trechos" dos textos. Corrida analisada antes, sem os metros guardados, segue a conta antiga: todos os blocos ativos no alvo | `blockTarget`, `blocksOffTarget`, `TrainerRun.blocksOffTarget`, `mainOnTargetShare` |
@@ -443,34 +508,80 @@ Testes: `WorkoutAnalysisTests/BlockWorkTests.swift`, `BlockFormatTests.swift`, `
 
 ## Texto do Gemini
 
-O texto do treinador e o de cada bloco da análise detalhada são escritos pelo Gemini, pela rota `POST /api/v1/narratives/generate`, só quando a pessoa liga Você › Ajustes › "Análise com IA". A opção vem desligada e vale para todos os aparelhos da conta. Arquivos: `App/Workouts/Narrative/DetailedNarrative*.swift`. Testes: `AppTests/DetailedNarrative*Tests.swift`.
+O Gemini escreve as análises e responde às conversas com a chave de cada pessoa. Sem chave, com a opção desligada, sem rede, no limite ou quando a resposta é recusada, quem escreve é a Apple Intelligence, no aparelho, nos parágrafos e nas conversas. Tópicos, passos e partes de bloco, e tudo em aparelho sem Apple Intelligence, ficam com o texto montado pelo app. A conversa não tem texto do app: sem Gemini e sem Apple Intelligence, ela fica indisponível.
+
+Arquivos: `App/Workouts/Narrative/` (`Gemini/` faz a chamada, o custo e os limites; `Apple/` escreve no aparelho; `Pages/` monta semana, Evolução, prova, véspera e ciclo), `App/Workouts/Chat/` e `App/Settings/Narrative/`. Testes: `AppTests/GeminiModelTests.swift`, `GeminiSettingsTests.swift`, `DetailedNarrative*Tests.swift`, `PageTextTests.swift`, `ReadinessWindowTests.swift`, `DetailedAnalysisLossTests.swift`, `InsightsTests/CalculationHistoryTests.swift`, `ChatResponderTests.swift` e `TrainerAskedChangeTests.swift`.
 
 | Regra | Valor |
 | --- | --- |
-| Quando pede | com o app aberto: depois do sync, ao ligar a opção e ao abrir a análise detalhada. Corrida que chega em segundo plano é pedida na próxima vez que o app abrir, porque a resposta pode levar 100 s |
-| Quais corridas | vindas da Garmin, com o `.FIT` processado e a nota pronta. As da semana em que a pessoa ligou a opção em diante são escritas sozinhas. As mais antigas só quando a pessoa abre a análise detalhada; abrir o detalhe do treino não pede. O pedido segue se ela sair da tela com o app aberto |
-| Começo da semana | o primeiro dia da semana em que a opção foi ligada, pelo início de semana escolhido em Ajustes. A data é guardada ao ligar e não anda: desligar e ligar de novo mantém a mais antiga, e entre dois aparelhos também vale a mais antiga (`DeviceSyncConstants.earliestKeys`) |
+| Chave | uma por aparelho, no Keychain da conta do app, sem iCloud (`GeminiConstants.keychainAccount`). Não vai para o servidor, o sync nem o log. Sair da conta apaga e impede que um "Testar e salvar" em andamento grave a chave. "Testar e salvar" consulta o modelo, sem gastar tokens; isso confirma que a chave existe, não que a conta do Google tem faturamento |
+| Chamada | do aparelho direto para o Google (`v1beta/interactions`, `gemini-helium`, `store: false`), com a chave no header. Análise: raciocínio médio e até 16.384 tokens de saída. Conversa e Pedir mudança: raciocínio baixo e até 4.096 |
+| Custo | US$ 1,50 por milhão de tokens de entrada e US$ 7,50 de saída, com o raciocínio na saída. O app reserva o pior caso antes de chamar e acerta com o uso da resposta. Resposta sem uso, ou perdida no meio, conta o pior caso. Recusa do Google e chamada que não saiu do aparelho não contam |
+| Limites | por conta do app: US$ 3,20 por mês; conversa até US$ 1,00, dentro desse total; 40 textos por mês e 3 novos por dia. O dia e o mês viram à meia-noite do Pacífico. Texto de corrida ou prova antiga não conta no limite do dia, mas só sai quando sobra cota do mês para as corridas novas |
+| Dois aparelhos | cada um grava o próprio gasto e o app soma os dois pelo sync, cifrado, sem a chave. Antes de um texto, o app sincroniza, reserva e sincroniza de novo: se os dois reservaram o mesmo, vale quem reservou primeiro. Cada texto é gerado no máximo duas vezes. A primeira chamada depois de abrir o app espera um sync e confere de novo opção, chave e limites, também na conversa. As outras mensagens da conversa não esperam; com os dois aparelhos em uso ao mesmo tempo, o limite pode passar no máximo o pior caso de uma chamada |
+| Pausa | chave recusada para o Gemini até a pessoa trocar a chave. Conta sem crédito para por 1 hora; excesso de pedidos ou erro do Google, por 10 minutos |
+| Texto da Apple não é definitivo | o que a Apple ou o app escreveu continua na fila do Gemini, que escreve quando a rede ou o limite volta |
+| Texto da Apple | ela só junta ou reordena as frases do app, um parágrafo por vez. Cada frase precisa aparecer inteira, com as mesmas palavras e na mesma ordem. Duas frases podem virar uma, ligadas por "e" ou "enquanto" (`AppleTextWriter`). Palavra trocada, frase que faltou, três frases emendadas ou texto igual ao do app: vale o do app, sem a legenda da Apple. Na prática, a maior parte dos parágrafos fica com o texto do app |
+| Tipos de uso | conversa; treino (resumo e análise detalhada); plano (semana fechada e Evolução); fechamento (prova concluída, véspera e fim de ciclo) |
+| Legenda | "✦ escrito pelo Gemini", "✦ escrito em parte pelo Gemini" quando algum trecho foi trocado, "✦ escrito pela Apple Intelligence", "✦ escrito em parte pela Apple Intelligence" ou nada, quando o texto é do app. Na conversa, "Gemini" ou "Apple Intelligence · no aparelho" em cada resposta |
+| Conferência | todo número precisa estar nos fatos enviados (`DetailedNarrativeCheck`, `CoachFeedback.accepts`). Horas, minutos e segundos por extenso, lesão, dor, doença e sono só passam se estiverem nos fatos. O tópico ou trecho reprovado é trocado pelo da Apple ou pelo do app, sem derrubar o resto. Na conversa, número fora dos fatos aparece com aviso, como já acontecia no texto da Apple |
+| O que nunca vai | nome, local, data, id, nome de prova, sono e HRV de um dia, e corrida do Apple Saúde ou importada do Strava. Número calculado com um treino que não pode sair fica inteiro de fora. O texto que usa um desses números é escrito pela Apple ou pelo app |
+| Janela de cada número | o app confere a mesma janela que o cálculo usa (`CalculationHistory`, lida das constantes do cálculo) e tira só o fato afetado (`SharedHistory`). Previsão: 365 dias antes do ponto mais antigo comparado. Ritmo de limiar: 90 dias. Ritmo na Z2: 28. Volume mensal: 30. Zonas: desde o começo do período anterior; se só ele tiver corrida que não sai, vai a parte de agora. Prontidão: os 28 dias de carga antes do primeiro dia usado (`LoadConstants.chronicDays`). Forma, VO2 máx, recorde e frase geral da Evolução: todo o histórico. Estratégia da prova: a janela da previsão, ou nenhuma quando ela vem só da meta. Sem nenhum indicador que possa sair, a Evolução não pede texto |
+| Treino prescrito | distância e ritmo do treino marcado vão como prescrição. Os ritmos atuais do plano e o motivo de cada treino saem das corridas, então seguem a janela da previsão |
+| Médias | sono e HRV da semana vão quando todos os dias usados vieram da Garmin. Prontidão da semana, do ciclo e das conversas precisa disso e de nenhuma corrida do Apple Saúde ou do Strava na janela de carga dela, porque a carga pesa 20% da nota. Dia sem registro não vale como permissão |
+| Prontidão do dia | só vai com relógio Garmin, com estresse ou Body Battery no dia e sem corrida do Apple Saúde ou do Strava nos 28 dias antes. Sem isso, o contexto do treino planejado é montado sem prontidão, e o motivo de treino que cita prontidão fica de fora |
+| Nota na semana | a nota de cada dia e a melhor nota seguem a regra da análise do treino: relógio Garmin e nenhuma corrida do Apple Saúde nem do Strava no histórico, porque a nota compara com treinos anteriores sem limite de data |
+| Fora do Gemini | prontidão, motivo e ritmo do treino, notificações e força |
+| Desligar ou remover a chave | interrompe os envios. Os textos já escritos continuam |
+| Versões anteriores | a rota `POST /api/v1/narratives/generate` do servidor continua atendendo a v1.143.1 e anteriores. O app não a usa mais. Textos salvos no formato antigo continuam abrindo |
+
+### Análise do treino
+
+| Regra | Valor |
+| --- | --- |
+| Conteúdo | 3 a 5 tópicos para o card; as nove seções da análise detalhada (ver "Ordem da página"); e partes por bloco. "Em resumo" tem de 2 a 4 frases; evolução e FC, até 2 parágrafos; cada parte de bloco, de 1 a 3 frases; cada passo diz o motivo e como fazer. Não muda o plano nem prescreve ritmo, distância ou treino |
+| Quando pede | com o app aberto: depois do sync, ao ligar a opção e ao abrir a análise detalhada. Corrida que chega em segundo plano é pedida na próxima vez que o app abrir |
+| Texto já aberto | os tópicos do card Análise ficam como estavam quando a pessoa abriu o treino. O texto que chega nesse meio tempo aparece ao voltar da análise detalhada ou na próxima abertura. Na análise detalhada, um aviso diz que o texto está a caminho, e ele entra quando chega |
+| Complemento do texto do Gemini | item ou orientação do app que o Gemini não citou aparece embaixo do parágrafo da mesma seção, ou como mais um passo em "Para o próximo treino assim". Frase que só explica ("Até 5% é normal." ou "Nesses dias também teve treino de tiros.") acompanha a frase do número e some junto com ela. O que a tabela ou o gráfico de "Comparado com os anteriores" já mostram não se repete. Uma frase só some quando todos os números dela, com a unidade, já estão em frases sobre o mesmo assunto; na dúvida, aparece. A legenda vira "escrito em parte pelo Gemini". Isso acontece no aparelho e não muda o que vai para o Google (`NarrativeNote`) |
+| Elogio à saída | "a saída foi na medida" e "Repita essa saída" só saem com o ritmo constante, todos os tiros no alvo (ou treino sem alvo) e o treino completo. Na corrida sem blocos, também com deriva da FC abaixo de 5%. "Guardou força para o fim" pede treino completo e ritmo equivalente no plano pelo menos 4 s/km mais rápido; sem isso, o texto diz que a descida ajudou |
+| Queda escondida pela descida | se o ritmo só cai descontado o desnível, o texto diz que o fim foi mais rápido com a ajuda da descida e dá a queda "descontado o desnível". Se um km antes da queda já tinha sido mais lento que o fim, o texto não culpa o começo |
+| Ritmo pedido no bloco | "Você segurou o ritmo pedido" só com alvo de ritmo, um bloco só, média no alvo e voltas constantes ou todas no alvo. Em alvo de FC, o texto fala da FC média |
+| FC e ritmo na mesma série | a seção da FC usa a mesma leitura de ritmo da evolução (`DetailedPaceReading`) |
+| Tempo em Z4–Z5 | é do treino inteiro, inclusive aquecimento e pausas. Em treino com blocos, sai em frase própria: "No treino inteiro, foram 14:00 em Z4–Z5." |
+| Comparação com volume diferente | com ritmo e FC parecidos, mais ou menos tiros, ou 1 km ou mais de diferença, viram "Você fez mais (ou menos) com ritmo e FC parecidos". A diferença para a média dos parecidos aparece só em "Em resumo" |
+| Queda nos parecidos | uma nota só: o grupo de quem começou mais rápido ou mais devagar, quando alguém perdeu ritmo; senão, quantos caíram antes do fim |
+| Diferença de ritmo | em s/km até 59; a partir de 60, em min/km ("1:30/km mais lento") |
+| Seções da análise detalhada | o que o histórico mostra e as orientações entram nas seções. A seção sem dado não aparece, e "Comparado com os anteriores" e "Na sua meta" somem mesmo que o Gemini escreva algo. Começo e queda dos parecidos vão para "Comparado"; semana e prontidão, para "No contexto". Texto salvo antes das nove seções continua valendo: as que faltam saem com o texto do app, sem nova chamada. "Em resumo" e "Como o treino evoluiu" só ficam de fora quando o texto antigo tem resumo |
+| Quais corridas | vindas da Garmin, com o `.FIT` processado e a nota pronta. As da semana em que a pessoa ligou a opção em diante são escritas sozinhas. As mais antigas, só ao abrir a análise detalhada |
+| Começo da semana | o primeiro dia da semana em que a opção foi ligada, pelo início de semana escolhido em Ajustes. Desligar e ligar de novo mantém a data mais antiga, também entre dois aparelhos (`DeviceSyncConstants.earliestKeys`) |
 | Ordem | uma por vez: corrida dos últimos 2 dias, depois a aberta na análise detalhada, depois as outras da semana, da mais nova para a mais antiga |
-| Corrida com mais de 2 dias | vai com `backfill: true`. O servidor recusa com `narrative_backfill_limit` quando a cota do mês precisa ficar para as corridas novas. A recusa segura só essas até o dia seguinte. O limite por dia não vale para elas |
-| Quantas vezes | uma por treino. O app sincroniza antes de cada pedido da fila e antes de gravar. Se outro aparelho já tiver o texto, vale o que já existe. A opção é conferida de novo logo antes do envio |
-| Dois aparelhos | o pedido leva uma chave da corrida, igual em todos os aparelhos da conta (`DetailedNarrativeKey`), que fica no servidor do loop e não vai ao Google. Se outro aparelho pediu há menos de 10 minutos, o servidor recusa com `narrative_in_progress`: o app sincroniza, segue a fila e tenta na próxima abertura, sem contar a tentativa. Depois de 2 gerações da corrida, recusa com `narrative_already_generated`: o app sincroniza e, sem texto, desiste neste aparelho |
-| O que vai | tipo do treino, distância, ritmo, FC, subida e descida por km, paradas, alvo, recuperações, deriva, temperatura, nota, prontidão do dia e a diferença para o treino parecido anterior (com quantos dias antes). Em série: média de cada metade (4 repetições ou mais), quais ficaram dentro, acima ou abaixo do alvo e a queda média da FC nas recuperações. Também vão até 3 outros treinos do mesmo tipo nos 90 dias (dias antes, formato ou distância e pace, sem FC; formato diferente vai avisado), os km dos 7 dias antes com a média das 4 semanas, iguais aos da tela, e até 2 metas de tempo (distância, pace e diferença para o pace do treino), sem nome de prova. A distância planejada é a mesma da tela. "Maior distância" olha todos os treinos do tipo na janela de 90 dias e pede ao menos 0,1 km a mais. Bloco sem nenhum fato não vai |
-| O que não vai | nome da pessoa e do treino, local, data, id, sono, HRV |
-| Apple Saúde e Strava | corrida importada de um dos dois não é enviada. Com relógio que não é Garmin, ou com corrida do Apple Saúde no histórico, a nota e a prontidão ficam de fora; a comparação, os outros treinos do mesmo tipo e a carga só entram se todos os treinos usados em cada um vieram da Garmin (`DetailedNarrativePrivacy`); basta um que não possa sair para o fato inteiro ficar de fora. A prontidão também fica de fora no dia sem estresse nem Body Battery, que só a Garmin preenche. O banco não guarda a origem de cada medida, então um dia com dados dos dois não é reconhecido |
-| Tamanho e conteúdo | resumo de até 100 palavras e bloco de até 70; sem blocos, resumo de até 130. O texto faz a leitura do treino (destaque, começo, meio e fim) e pode trazer um ajuste de execução para um treino assim. Não muda o plano nem prescreve ritmo, distância ou treino |
-| Conferência | todo número do texto precisa estar nos fatos (`CoachFeedback.accepts`). O resumo é conferido contra todos os fatos, e cada bloco contra os fatos gerais e os dele. Horas, minutos e segundos por extenso, lesão, dor, doença e sono só passam se estiverem nos fatos (`CoachFeedbackConstants.backedClaims`). Contagem ou medida por extenso ("cinco dos oito tiros") reprova. "Segundo tiro" e "cada um dos 8 tiros" passam. O par de tiro ou km com ritmo só é conferido quando a ligação é direta, como em "4º tiro a 3:59/km" ou "3:59/km no 4º tiro" (`DetailedNarrativePairs`). Em "de X para Y", intervalo ou frase indireta, vale só a conferência de que o número existe. O que não passa é trocado pelo texto do app, sem derrubar o resto |
-| Falha | resposta inválida ou erro do modelo não é tentado de novo no mesmo aparelho. A falha não sincroniza, para não apagar o texto que outro aparelho recebeu. Conexão perdida no meio tem mais uma tentativa. Sem internet, a tentativa não conta |
-| Limite | limite do dia ou da conta segura as corridas novas até o dia seguinte; limite do mês espera o mês virar. As duas viradas são à meia-noite do Pacífico |
-| Legenda | "✦ escrito pelo Gemini · números conferidos", "◌ o texto completo chega em cerca de 1 minuto", "texto montado pelo app" ou "texto montado pelo app · limite de textos do Gemini atingido". O bloco só mostra a própria legenda quando a origem é diferente da do resumo |
-| Desligar | interrompe os envios. Os textos já escritos continuam |
+| O que vai | tipo do treino, distância, ritmo, FC, subida e descida por km, paradas, alvo, recuperações, deriva, temperatura, nota, prontidão do dia e a diferença para o treino parecido anterior (com quantos dias antes). Também vão o objetivo do tipo de treino, o tempo somado nos tiros, o tempo em Z4–Z5, o efeito aeróbico, a diferença para a média dos parecidos e a diferença para o ritmo da meta. Em série: média de pace e FC de cada terço (6 repetições ou mais) ou de cada metade (4 ou 5), quais ficaram dentro, acima ou abaixo do alvo e a queda média da FC nas recuperações. Também vão até 3 treinos anteriores do mesmo tipo nos 90 dias, com o formato e quantos dias antes (a data fica só na tela), os km dos 7 dias antes com a média das 4 semanas e até 2 metas de tempo, sem nome de prova. Bloco sem nenhum fato não vai |
+| Apple Saúde e Strava | com relógio que não é Garmin, ou com corrida do Apple Saúde no histórico, a nota e a prontidão ficam de fora (`DetailedNarrativePrivacy`). Corrida do Strava no histórico tira a nota; nos 28 dias antes do treino, tira também a prontidão. O treino do dia seguinte só vai se a semana dele já estiver visível no plano. A prontidão também fica de fora no dia sem estresse nem Body Battery, que só a Garmin preenche. O banco não guarda a origem de cada medida, então um dia com dados dos dois não é reconhecido |
+| Par de tiro ou km com ritmo | só é conferido quando a ligação é direta, como em "4º tiro a 3:59/km" (`DetailedNarrativePairs`). Em intervalo ou frase indireta, vale a conferência de que o número existe |
+| Custo de um texto | estimativa por tokens, sem medição: perto de US$ 0,05 (3 mil tokens de entrada, 2 mil de texto e 4 mil de raciocínio). A reserva do pior caso fica perto de US$ 0,14 |
+| Falha | resposta inválida não é tentada de novo no mesmo aparelho. Conexão perdida no meio tem mais uma tentativa. Sem internet, a tentativa não conta |
 
-Conta administradora vê o gasto do mês na mesma página, por `GET /api/v1/narratives/spending` (`App/Settings/Narrative/NarrativeSpending*.swift`). O aviso de limite aparece quando os textos chegam ao teto ou quando o saldo não cobre o pior caso de mais um texto, US$ 0,116736, que é a mesma conta do servidor.
+### Semana, Evolução, prova, véspera e ciclo
 
-"Crédito restante" aparece quando o servidor devolve `credit`. O aviso é "Crédito acabando." com saldo menor que o limite do mês, "Crédito esgotado." com saldo zero e "Crédito vencido." depois do dia de validade, com o valor em zero. O saldo só informa: não bloqueia pedido.
+| Texto | Quando o Gemini escreve | Regra |
+| --- | --- | --- |
+| Semana fechada | uma vez, depois da publicação da semana ou ao abrir a semana fechada. Na tela Semana, o texto fica entre os números e a lista de dias | só a última semana fechada. A anterior mostra o texto salvo. O e-mail da semana usa o texto salvo ou pede o texto antes de sair (ver "Análise da semana no e-mail") |
+| Evolução, "O que explica" | na primeira abertura depois que a semana fecha | três tópicos, só no período em que a tela abre. Trocar de período mostra só os tópicos do app, sem consulta e sem o texto salvo; voltar mostra o texto de novo. O texto anterior continua na tela, com a semana dele, enquanto o novo é escrito |
+| Prova concluída | ao abrir a prova | leitura e um texto para largada, meio e final, com os mesmos trechos da estratégia (`racePhase`). Prova antiga conta como texto antigo |
+| Véspera, "Para amanhã" e "Para hoje" | ao abrir a prova, da véspera até a hora da largada; sem hora cadastrada, até o resultado entrar. O título acompanha a virada do dia com a tela aberta | os ritmos são os da estratégia do app. Se meta, estratégia ou percurso mudar, o texto antigo some e o Gemini escreve no máximo mais uma vez. Subida só aparece com percurso cadastrado e trecho de 2% ou mais |
+| Fim de ciclo | ao abrir a análise do ciclo encerrado | o texto explica. O volume do próximo ciclo sai das regras do plano |
+
+### Conversa e Pedir mudança
+
+- A pergunta, as últimas mensagens respondidas pelo Gemini e os dados da tela vão numa chamada. O dado que não pode sair fica de fora e o resto vai. Quando nenhum número das corridas pode sair, a conversa inteira fica com a Apple Intelligence, e a tela avisa.
+- "Perguntar", em Ajustar a semana, envia a pergunta ao abrir a conversa. O aviso de que ela vai ao Google fica na tela de ajuste, embaixo dos dois botões.
+- Em Pedir mudança, o Gemini só escolhe uma ação da lista que o app já sabe fazer (trocar dias, mudar de dia, encurtar, semana leve, dor, viagem, cansaço, mais tempo, meta) e os dias. O app valida, calcula o ajuste pelas regras de `prescricao.md` e mostra a proposta. Sem entender, o Gemini devolve uma pergunta. Sem Gemini, o app lê o pedido por palavras, como antes.
+
+"Crédito restante" aparece quando a pessoa informa o valor e a data da compra. O saldo é a compra menos o que o app gastou desde o dia dela, com validade de um ano. O aviso é "Crédito acabando." com saldo menor que o limite do mês, "Crédito esgotado." e "Crédito vencido.". O saldo só informa: não bloqueia pedido.
 
 ## Texto gerado no aparelho
 
-O card Análise do detalhe do treino não usa o modelo: o texto dele é montado por regra (ver "Textos do card Análise"). O modelo do aparelho (Apple Intelligence) escreve o estado geral da Evolução e as leituras dos treinos parecidos. Arquivos: `Narrative/FoundationModelsInsightNarrator.swift`, `Narrative/NarrativeCheck.swift`. Testes: `NarrativeTests/NarratorTests.swift`.
+No card Análise do detalhe do treino, a Apple Intelligence reescreve os tópicos montados por regra quando o Gemini não escreveu (ver "Texto do Gemini"). O modelo do aparelho (Apple Intelligence) escreve o estado geral da Evolução e as leituras dos treinos parecidos. Arquivos: `Narrative/FoundationModelsInsightNarrator.swift`, `Narrative/NarrativeCheck.swift`. Testes: `NarrativeTests/NarratorTests.swift`.
 
 - O texto só usa números que estão nos fatos e no mesmo formato. Um ritmo como `4:53` conta como um número só.
 - "Hora", "minuto" e "segundo" só passam se estiverem nos fatos.
@@ -493,6 +604,20 @@ Arquivos: `Insights/Strength*.swift`. Testes: `InsightsTests/StrengthTests.swift
 - Dia de pernas: pelo menos 50% das séries em pernas.
 - Aviso quando limiar, VO2 ou longão cai no dia seguinte a um dia de pernas.
 
+### Página do treino de força
+
+Arquivos: `Insights/StrengthOverview*.swift`, `App/Strength/Page/` e `App/Strength/Sets/`. Testes: `InsightsTests/StrengthOverviewTests.swift` e `AppTests/StrengthPageTests.swift`.
+
+- **Tempo previsto:** no MFIT, soma de séries × (tempo do exercício ou 4 s por repetição + descanso), arredondada para cima em minutos, a mesma conta da meta de tempo do Apple Watch. A diferença é o bi-set, em que o descanso entra uma vez por volta. Exercício sem repetições nem tempo esconde o número. No plano, é a duração estimada pelo gerador.
+- **Volume:** séries × repetições × carga, com os dois lados no unilateral. Só aparece quando todo exercício por repetição tem carga conhecida ou é de peso corporal (equipamento do catálogo ou marcado por quem treina). Exercício por tempo não entra. No treino feito, também some quando sobra série sem exercício correspondente.
+- **Origem das séries feitas:** a sessão ao vivo do app de força e, sem ela, as séries que a Garmin tem na atividade. O app guarda o previsto e as séries por atividade, na pasta da conta. A sessão ao vivo tem prioridade.
+- **Série da Garmin × exercício:** na ordem do treino, primeiro pelo mesmo exercício e depois pela mesma categoria. Série a mais fica no exercício correspondente. A que não casa com nenhum é contada num aviso e não entra em nenhuma conta.
+- **Quadradinho da série:** a carga decide antes das repetições, como no chip do resumo ao vivo. Carga maior que a prevista é acima, mesmo com menos repetições; carga menor é abaixo, mesmo com mais repetições. Com a mesma carga, decidem as repetições (ou os segundos). Sem alvo para comparar, o quadradinho fica neutro.
+- **Resumo:** de 1 a 4 tópicos por regra, sem modelo de linguagem: treino completo ou séries que faltaram, recorde (maior carga do dia acima de todos os registros anteriores do exercício), repetições ou segundos que faltaram, carga abaixo e carga acima do previsto. Com só o primeiro e tudo igual ao previsto, entra "Tudo como previsto".
+- **Próximo treino:** `LiveStrengthReport.nextLoads`. Some quando já existe uma sessão mais nova do mesmo treino.
+- **Músculos:** no previsto, contam as séries previstas; no feito, as séries feitas. Exercício sem músculo definido fica fora do mapa, com aviso.
+- **Sem séries registradas:** a página mostra só o previsto, sem volume e sem séries feitas. Sem MFIT nem sessão ao vivo para comparar, mostra só os números da sessão.
+
 ## Km planejado da semana
 
 Arquivos: `App/Today/TodayModel.swift` (`plannedWeeks`, card Semana do Hoje, gráfico de volume e e-mail da semana) e `App/Watch/WatchFaceBuilder.swift` (`weekPlannedKm`, km da semana no mostrador, que reaproveita `plannedWeeks`). Testes: `AppTests/WeeklyPublishTests.swift` e `AppTests/WatchFaceBuilderTests.swift`.
@@ -503,8 +628,9 @@ O "X de Y km" da semana usa, nesta ordem: o total do plano do treinador para a s
 
 Arquivos: `Insights/WeeklyReview*.swift`, montado em `App/Trainer/Publish/WeeklyEmailClosedBuilder.swift`. Testes: `InsightsTests/WeeklyReviewTests.swift` e `AppTests/WeeklyEmailTests.swift`.
 
-O e-mail da semana leva a análise da semana fechada em até quatro seções, montadas por regra, sem Foundation Models. Seção sem nenhuma frase sai do e-mail.
+O e-mail da semana leva a análise da semana fechada em até quatro seções, montadas por regra. Seção sem nenhuma frase sai do e-mail. O texto do Gemini entra primeiro, em "Texto do treinador", e termina com "✦ escrito pelo Gemini"; como o servidor aceita quatro seções, as duas últimas viram uma só. Seção acima de 1.200 caracteres termina na última frase completa que cabe. Isso vale também quando a semana traz "Como está o ciclo".
 
+- **Texto do Gemini:** sem texto salvo da versão atual, o app pede o da semana fechada com a mesma `PageSource`, a mesma privacidade e o mesmo limite da tela, e a tela depois mostra esse texto sem nova consulta. A espera é de até 30 s com o app aberto e 12 s em segundo plano, ou menos quando o iOS já deu quase todo o tempo (`WeeklyTextWaits`). Sem chave, no limite, com falha ou fora do prazo, o e-mail sai com o texto do app. O texto só é pedido de novo quando o próprio e-mail não saiu e vai ser tentado outra vez, no máximo duas vezes. Testes: `AppTests/WeeklyEmailTextTests.swift`.
 - **Status do dia:** o mesmo do card Semana do Hoje (`WeeklyReportBuilder`). Feito (≥ 90% do km planejado do dia), parcial (abaixo disso), faltou (planejado sem corrida antes do dia da publicação), a fazer (`upcoming`: planejado sem corrida no dia da publicação ou depois, como a força de domingo quando a semana fecha no sábado), folga e extra (corrida em dia sem planejado). Dia a fazer não aparece em "O que não fechou" e o km dele sai do planejado na conta do volume (90% e "Faltaram X km").
 - **Força da semana fechada:** cada atividade de força casa com no máximo uma sessão planejada. Primeiro com uma sessão do mesmo dia; a que sobra casa com a sessão pendente mais próxima da semana, e o feito mostra o dia em que foi ("qui · 40 min · FC 98"). Sessão sem atividade no dia da publicação ou depois fica a fazer (`upcoming`) e não conta como não feita. O resumo, a análise e o `closed.strength` usam essa mesma contagem.
 - **O que foi bem:** volume com ≥ 90% do planejado ("Corrida quase completa: 66,6 de 68 km", ou "Volume completo" a partir de 100%), com "e as N corridas feitas" quando o número de corridas alcança o planejado; sem plano, o total e o número de corridas. Limiar e VO2 com status feito ficam "no alvo". Longão feito. Melhor nota da semana com o tipo e o dia, entre os treinos prescritos e as provas. Força completa quando todas as sessões planejadas tiveram atividade de força no dia.

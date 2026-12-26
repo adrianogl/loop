@@ -55,13 +55,6 @@ enum BlockNaming {
         return lastPart(covered)
     }
 
-    static func targetLabel(_ positions: [Int], index: Int, blocks: [WorkoutBlock]) -> String? {
-        let block = blocks[positions[index]]
-        guard block.kind != .recovery, let target = block.prescribed?.target, let text = SessionEffortText.target(target) else { return nil }
-        let previous = positions[..<index].last { blocks[$0].kind != .recovery }
-        return previous.map { blocks[$0].prescribed?.target } == target ? nil : String(format: C.targetFormat, text)
-    }
-
     static func lastPart(_ meters: Double) -> String {
         String(format: C.lastPartialFormat, rounded(meters))
     }
@@ -88,21 +81,6 @@ enum BlockNaming {
             let format = isRepeat(block) ? C.tableRepeatFormat : C.tableBlockFormat
             return (String(format: format, block.ordinal), detail)
         }
-    }
-
-    static func rowTitle(_ block: WorkoutBlock, noun: BlockName? = nil) -> String {
-        let label = tableLabel(block, noun: noun)
-        if block.kind == .recovery {
-            guard case .distance? = block.prescribed?.duration, let detail = label.detail else { return label.title }
-            return label.title + C.rowSeparator + detail
-        }
-        let title = switch block.kind {
-        case .warmup where !block.strides: C.rowWarmup
-        case .cooldown where !block.strides: C.rowCooldown
-        case .active where !block.strides && noun == nil && isNumbered(block): String(format: C.rowOrdinalFormat, block.ordinal)
-        default: label.title
-        }
-        return [title, label.detail].compactMap { $0 }.joined(separator: C.rowSeparator)
     }
 
     static func durationText(_ duration: StepDuration) -> String? {

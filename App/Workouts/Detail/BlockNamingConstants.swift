@@ -29,8 +29,6 @@ enum BlockNamingConstants {
     static let tableRecovery = "Trote"
     static let tableWarmup = "Aquec."
     static let tableCooldown = "Desaquec."
-    static let rowWarmup = "Aquece"
-    static let rowCooldown = "Desaquece"
     static let rowOrdinalFormat = "%dº"
     static let rowSeparator = ", "
     static let sectionStridesAtEnd = "Strides no fim"
@@ -40,7 +38,6 @@ enum BlockNamingConstants {
         ("regenerativ", "regenerativo", false),
         ("prova", "prova", true),
     ]
-    static let targetFormat = "alvo %@"
     static let lastPartialFormat = "Últimos %d m"
     static let partialRounding = 10.0
     static let minuteUnit = "min"

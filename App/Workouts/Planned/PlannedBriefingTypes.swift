@@ -50,17 +50,25 @@ struct BriefingInput {
     let plan: PlannedWorkout
     let today: Day
     let similar: [SimilarRun]
-    let readiness: Int?
+    var readiness: Int?
     let weekDoneKm: Double
     let weekPlannedKm: Double
     let weekGoalKm: Double?
     let daysSinceHard: Int?
     let race: PlannedRaceContext?
     let course: CourseSuggestion?
-    let completed: CompletedCheck?
+    var completed: CompletedCheck?
     var easyBand: PaceBand? = nil
     var goals: [GoalSnapshot] = []
     var zones: PlanZones?
+    var gel: GelPlan?
+    var loop: BriefingLoopDay?
+}
+
+struct BriefingLoopDay: Equatable {
+    let isLong: Bool
+    let canChange: Bool
+    let time: RunTimeRange?
 }
 
 struct BriefingStat: Equatable {
@@ -86,6 +94,8 @@ struct BriefingRep: Equatable {
     let pace: String
     let heartRate: String?
     let note: String
+    var heartBeats: Int?
+    var paceSeconds: Double?
 }
 
 struct BriefingItem: Equatable {
@@ -101,6 +111,11 @@ struct BriefingComparison: Equatable {
     let ok: Bool
 }
 
+struct PlannedExpected: Equatable {
+    let rows: [BriefingStat]
+    let goalNote: String?
+}
+
 struct PlannedBriefing: Equatable {
     let kind: PlannedKind
     let stats: [BriefingStat]
@@ -109,8 +124,11 @@ struct PlannedBriefing: Equatable {
     let phases: [BriefingPhase]
     let reps: [BriefingRep]
     let repsNote: String?
+    let progression: String?
     let expectations: [BriefingStat]
     let expectationNote: String?
+    let context: [BriefingStat]
+    let expected: PlannedExpected?
     let attention: [BriefingItem]
     let planB: [BriefingItem]
     let previous: [SimilarRun]

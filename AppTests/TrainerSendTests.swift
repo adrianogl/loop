@@ -282,4 +282,30 @@ import LoopCore
         #expect(runs.count == 1)
         #expect(!runs[0].steps.isEmpty)
     }
+
+    @Test(arguments: [2, 3])
+    func longWithBlocksSendsTheSameDistanceThePlanShows(repeats: Int) {
+        let work = Double(repeats) * 3_000 + Double(repeats - 1) * 1_000
+        let workout = TrainerWorkout(day: day, kind: .long, title: "Longão 20 km", totalMeters: 20_000, steps: [
+            TrainerStep(kind: .steady, meters: 20_000 - work),
+            TrainerStep(kind: .work, repeats: repeats, meters: 3_000),
+            TrainerStep(kind: .recovery, repeats: repeats - 1, meters: 1_000),
+        ], rationale: "", variant: .marathonBlocksLong)
+
+        let steps = TrainerSendBuilder.runSteps(workout)
+
+        #expect(Self.meters(steps) == workout.totalMeters)
+        #expect(steps.last == .interval(meters: 3_000, fastest: nil, slowest: nil))
+    }
+
+    private static func meters(_ steps: [PlannedRunStep]) -> Double {
+        steps.reduce(0) { total, step in
+            switch step {
+            case .warmup(let meters, _, _, _), .cooldown(let meters, _, _, _), .interval(let meters, _, _, _): total + meters
+            case .recovery(let meters, _, _): total + meters
+            case .rest: total
+            case .repeated(let times, let steps): total + Double(times) * Self.meters(steps)
+            }
+        }
+    }
 }

@@ -118,7 +118,7 @@ extension TrainerEngine {
     public static func reorderWarnings(_ plan: TrainerPlan, draft: TrainerReorderDraft) -> [TrainerReorderWarning] {
         let byDay = Dictionary(reorderedWeek(plan, draft: draft).map { ($0.day, $0) }, uniquingKeysWith: { lhs, _ in lhs })
         let editable = Set(draft.days)
-        return (0..<(C.daysPerWeek - 1)).compactMap { offset in
+        let warnings: [TrainerReorderWarning] = (0..<(C.daysPerWeek - 1)).compactMap { offset in
             let first = draft.week.adding(days: offset)
             let second = first.adding(days: 1)
             guard editable.contains(first) || editable.contains(second),
@@ -132,6 +132,13 @@ extension TrainerEngine {
             }
             return nil
         }
+        let everyDay = Dictionary(plan.workouts.map { ($0.day, $0) }, uniquingKeysWith: { lhs, _ in lhs }).merging(byDay) { _, new in new }
+        guard let conflict = strongLongConflict(everyDay, changed: editable),
+              !warnings.contains(where: { $0.first == conflict.long.day && $0.kind == .afterLong }) else { return warnings }
+        return warnings + [TrainerReorderWarning(
+            kind: .strongLongRest, first: conflict.long.day, second: conflict.quality.day, title: T.strongLongRestTitle,
+            text: T.strongLongRest(long: conflict.long, quality: conflict.quality), fix: nil
+        )]
     }
 
     private static func longFix(draft: TrainerReorderDraft, long: Day) -> TrainerReorderFix? {

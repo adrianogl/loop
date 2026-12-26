@@ -102,7 +102,7 @@ import WorkoutAnalysis
                 title: "Corrida Limiar Anaeróbio Fracio", dateText: "ter., 17 de nov., 19:09", distanceText: "11,3",
                 durationText: "51:26", paceText: "4:34/km", averageHeartRateText: "157", elevationText: "+10 m", loadText: "301", hasPrescription: true, place: "Curitiba"
             ), weather: sunny)
-            BlocksSection(blocks: rows, bars: [], kilometers: [:], showsTarget: false)
+            BlocksSection(blocks: rows, sections: WorkoutSectionBuilder.sections(rows, kilometers: [:], workoutName: nil), showsTarget: false, expanded: [0])
         }
         for scheme in [ColorScheme.light, .dark] {
             let renderer = ImageRenderer(content: content.padding(16).frame(width: 390).background(BrandColors.background).environment(\.colorScheme, scheme))

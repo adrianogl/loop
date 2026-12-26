@@ -122,7 +122,7 @@ struct IndicatorSource {
     }
 
     private func window(_ days: Int, endingOn day: Day) -> [ActivityRecord] {
-        let first = day.adding(days: 1 - days)
+        let first = CalculationHistory.windowStart(days, endingOn: day)
         return zip(runs, runDays).filter { $0.1 >= first && $0.1 <= day }.map(\.0)
     }
 }

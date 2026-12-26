@@ -110,7 +110,7 @@ actor WorkoutChatEngine {
 
     func answer(_ question: String) async -> ChatMessage {
         guard let response = try? await session.respond(to: question) else {
-            return ChatMessage(role: .assistant, text: C.failed)
+            return ChatMessage(role: .assistant, text: C.failed, source: .apple)
         }
         let (notes, outputs) = await log.drain()
         let text = response.content.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -119,7 +119,8 @@ actor WorkoutChatEngine {
             role: .assistant,
             text: text,
             toolNote: notes.isEmpty ? nil : notes.joined(separator: " · "),
-            unverified: !Self.numbersMatch(text, source: source)
+            unverified: !Self.numbersMatch(text, source: source),
+            source: .apple
         )
     }
 

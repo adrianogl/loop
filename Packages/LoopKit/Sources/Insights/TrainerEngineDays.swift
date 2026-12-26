@@ -152,12 +152,12 @@ extension TrainerEngine {
         max(floorKilometers(C.optionalMaximumSeconds / paces.easy * C.metersPerKilometer), easyMinimum(paces: paces))
     }
 
-    static func longLimit(weekMeters: Double, paces: TrainerPaces) -> Double {
-        min(floorKilometers(C.longMaximumSeconds / paces.long * C.metersPerKilometer), floorKilometers(weekMeters * C.longWeekShare))
+    static func longLimit(weekMeters: Double, paces: TrainerPaces, share: Double = C.longWeekShare) -> Double {
+        min(floorKilometers(C.longMaximumSeconds / paces.long * C.metersPerKilometer), floorKilometers(weekMeters * share))
     }
 
-    static func sizedLong(_ meters: Double, weekMeters: Double, paces: TrainerPaces) -> Double {
-        max(min(meters, longLimit(weekMeters: weekMeters, paces: paces)), min(meters, C.minimumLongMeters))
+    static func sizedLong(_ meters: Double, weekMeters: Double, paces: TrainerPaces, share: Double = C.longWeekShare) -> Double {
+        max(min(meters, longLimit(weekMeters: weekMeters, paces: paces, share: share)), min(meters, C.minimumLongMeters))
     }
 
     static func cappedQuality(_ session: TrainerQualitySession, weekMeters: Double) -> TrainerQualitySession {
@@ -217,7 +217,10 @@ extension TrainerEngine {
     static func sizedWeeks(_ weeks: [TrainerWeek], paces: TrainerPaces) -> [TrainerWeek] {
         weeks.map { week in
             var sized = week
-            sized.longMeters = sizedLong(week.longMeters, weekMeters: week.skeletonMeters, paces: paces)
+            sized.longMeters = sizedLong(
+                week.longMeters, weekMeters: week.skeletonMeters, paces: paces,
+                share: week.cycle?.focus == .endurance ? C.cycleEnduranceLongestShare : C.longWeekShare
+            )
             return sized
         }
     }
@@ -236,6 +239,11 @@ extension TrainerEngine {
 
     private static func offset(_ weekday: Int, from long: Int) -> Int {
         (weekday - long + C.daysPerWeek) % C.daysPerWeek
+    }
+
+    static func expendableRun(_ structure: [Int: TrainerDayKind]) -> Int? {
+        let long = (1...C.daysPerWeek).first { structure[$0] == .long } ?? TrainerDayPreference.standard.longDay
+        return (1...C.daysPerWeek).filter { structure[$0] == .easy }.max { rank($0, long: long, in: C.easyOffsets) < rank($1, long: long, in: C.easyOffsets) }
     }
 
     private static func rank(_ weekday: Int, long: Int, in offsets: [Int]) -> Int {

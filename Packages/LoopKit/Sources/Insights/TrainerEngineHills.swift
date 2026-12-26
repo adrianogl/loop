@@ -10,19 +10,20 @@ extension TrainerEngine {
         switch cycle.focus {
         case .performance: return week.phase == .base && (slot % C.blockLength).isMultiple(of: C.hillEvery)
         case .maintenance: return number % C.cycleMaintenanceHillEvery == C.hillEvery
-        case .volume, .comeback: return false
+        case .speed: return week.phase == .base && slot == 0
+        case .volume, .endurance, .comeback: return false
         }
     }
 
     static func isHillRunWeek(_ week: TrainerWeek, weeks: [TrainerWeek]) -> Bool {
         guard week.hills, !week.isRecovery, !week.calm, let cycle = week.cycle, let number = week.number else { return false }
         switch cycle.focus {
-        case .volume:
+        case .volume, .endurance:
             return week.phase == .base && (cycleSlot(of: week, in: weeks) % C.blockLength).isMultiple(of: C.hillEvery)
         case .comeback:
             let half = cycle.weeks / 2
             return number > half && !(number - half).isMultiple(of: C.hillEvery)
-        case .performance, .maintenance:
+        case .performance, .speed, .maintenance:
             return false
         }
     }

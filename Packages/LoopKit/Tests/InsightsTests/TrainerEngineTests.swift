@@ -55,6 +55,20 @@ import WorkoutAnalysis
         try #require(plan.workouts.first { $0.day == day })
     }
 
+    @Test func marathonPaceRunsLeaveTheThresholdAlone() {
+        let threshold = TrainerRun(activityId: 901, day: monday.adding(days: -7), meters: 10_000, seconds: 2_700, kind: .tempo, workPaceSeconds: 255)
+        let marathon = TrainerRun(
+            activityId: 902, day: monday.adding(days: -3), meters: 20_000, seconds: 5_600, kind: .tempo, workPaceSeconds: 280, isMarathonPace: true
+        )
+
+        let alone = TrainerEngine.paces(history: TrainerHistory(runs: [threshold]), today: monday)
+        let mixed = TrainerEngine.paces(history: TrainerHistory(runs: [threshold, marathon]), today: monday)
+
+        #expect(mixed.threshold == alone.threshold)
+        #expect(mixed.threshold == 255)
+        #expect(mixed.thresholdRuns == 1)
+    }
+
     @Test func pacesUseMedianAndPredictions() {
         let paces = TrainerEngine.paces(history: baseHistory(), today: monday)
 

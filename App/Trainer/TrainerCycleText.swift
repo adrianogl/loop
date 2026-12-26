@@ -73,13 +73,9 @@ enum TrainerCycleText {
         }
     }
 
-    static func volumes(_ review: TrainerCycleReview, dated: Bool) -> String {
-        let startLabel = dated ? "Início" : "Base"
-        let peakLabel = "pico"
-        let start = km(review.currentStartMeters)
-        let peak = km(review.currentPeakMeters)
-        if review.verdict == .keep { return "\(startLabel) \(start) km · \(peakLabel) \(peak) km, como neste ciclo" }
-        return "\(startLabel) \(start) → \(km(review.suggestedStartMeters)) km · \(peakLabel) \(peak) → \(km(review.suggestedPeakMeters)) km"
+    static func nextVolume(from current: Double, to next: Double) -> String {
+        let (current, next) = (km(current), km(next))
+        return current == next ? String(format: CyclePageConstants.sameFormat, next) : String(format: CyclePageConstants.changeFormat, current, next)
     }
 
     static func reason(_ reason: TrainerCycleReason) -> String {

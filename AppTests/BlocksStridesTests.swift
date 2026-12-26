@@ -147,6 +147,7 @@ import WorkoutAnalysis
         let fast = StepTarget.speed(low: 1_000 / 253, high: 1_000 / 247)
         let blocks = [block(.active, slow), block(.recovery, .open), block(.active, slow), block(.recovery, .open), block(.active, fast)]
 
-        #expect(blocks.indices.map { BlockNaming.targetLabel(Array(blocks.indices), index: $0, blocks: blocks) } == ["alvo 4:12–4:18", nil, nil, nil, "alvo 4:07–4:13"])
+        let sections = WorkoutSectionBuilder.sections(blocks, kilometers: [:], workoutName: nil)
+        #expect(sections.map(WorkoutBarText.detail) == ["alvo 4:12–4:18 · trote 1 km", "alvo 4:07–4:13"])
     }
 }

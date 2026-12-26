@@ -38,12 +38,14 @@ import WorkoutAnalysis
         similar: [SimilarRun] = PlannedBriefingTests.similar,
         readiness: Int? = 74,
         completed: CompletedCheck? = nil,
-        goals: [GoalSnapshot] = []
+        goals: [GoalSnapshot] = [],
+        daysSinceHard: Int = 4,
+        raceDays: Int = 45
     ) -> BriefingInput {
         BriefingInput(
             plan: plan, today: today, similar: similar, readiness: readiness,
-            weekDoneKm: 31, weekPlannedKm: 51, weekGoalKm: 45, daysSinceHard: 4,
-            race: PlannedRaceContext(name: "Meia", days: 45, longestKilometers: 18, longTargetKilometers: 19),
+            weekDoneKm: 31, weekPlannedKm: 51, weekGoalKm: 45, daysSinceHard: daysSinceHard,
+            race: PlannedRaceContext(name: "Meia", days: raceDays, longestKilometers: 18, longTargetKilometers: 19),
             course: nil, completed: completed, goals: goals
         )
     }
@@ -166,11 +168,17 @@ import WorkoutAnalysis
         #expect(briefing.phases[1].detail.contains("Mire 4:32/km"))
         #expect(briefing.phases[1].detail.contains("162 bpm"))
         #expect(briefing.expectations.first?.value == "158–162")
+        #expect(briefing.progression?.hasPrefix("Comece perto de 4:50/km e chegue em 4:40/km") == true)
+        #expect(briefing.progression?.hasSuffix("A FC média deve ficar entre 158 e 162.") == true)
+        #expect(PlannedBriefingBuilder.briefing(Self.input(Self.intervals, similar: [])).progression == "Comece em 3:41, faça o meio em 3:38 e termine em 3:34.")
         #expect(briefing.attention.map(\.title).contains("Queda de ritmo no fim"))
         #expect(briefing.planB.first?.detail == "Faça 14 km em Z2, a 5:10/km.")
         #expect(briefing.raceNote?.contains("fica cumprido") == true)
         #expect(!briefing.carry.contains { $0.contains("gel") })
-        #expect(briefing.watchTip == "FC até 162 · gel no km 9")
+        #expect(briefing.watchTip == "FC até 162 · Mire 4:32/km")
+        var fueled = Self.input(Self.long)
+        fueled.gel = GelPlanner.plan(GelPlanInput(meters: 20_000, seconds: 20 * 272, isLong: true))
+        #expect(PlannedBriefingBuilder.briefing(fueled).watchTip == "FC até 162 · gel no km 7")
     }
 
     @Test func intervalsGetTargetPerRepGroup() {
@@ -179,8 +187,14 @@ import WorkoutAnalysis
         #expect(briefing.reps.map(\.label) == ["1º e 2º", "3º a 6º", "7º a 9º"])
         #expect(briefing.reps.map(\.pace) == ["3:41", "3:38", "3:34"])
         #expect(briefing.reps.first?.heartRate == "até 166")
+        #expect(briefing.progression == "Comece em 3:41, faça o meio em 3:38 e termine em 3:34. A FC deve subir de 166 para 170 no meio e chegar perto de 174.")
         #expect(briefing.summary.hasPrefix("Intervalado de 9 × 1000 m."))
         #expect(briefing.planB.first?.detail == "Faça 6 tiros em vez de 9, no mesmo alvo.")
+    }
+
+    @Test func easyRunPlanBTalksAboutNoHardBlocks() {
+        let briefing = PlannedRunFixtures.briefing(PlannedRunFixtures.easy)
+        #expect(briefing.planB.first?.detail == "Encurte a corrida e vá mais leve, ou descanse.")
     }
 
     private static func intervalPlan(count: Int, step: PlannedStep) -> PlannedWorkout {
@@ -290,5 +304,42 @@ import WorkoutAnalysis
         #expect(context.similarLines.first == "8 de nov.: 18,0 km, pace 4:38/km, FC média 162 bpm, ritmo caiu 9 s/km no fim")
         #expect(context.dayLine == "prontidão de hoje 74; semana com 31,0 km feitos de 51,0 km planejados, meta de 45 km; 4 dias desde o último treino forte; prova Meia em 45 dias.")
         #expect(context.suggestions == WorkoutChatConstants.suggestionsPlannedIntervals)
+    }
+
+    @Test
+    func raceDayHasNoLongRunNote() throws {
+        let day = try #require(Day(iso: Self.long.day))
+
+        #expect(PlannedBriefingBuilder.briefing(Self.input(Self.long, raceDays: Self.today.days(until: day))).raceNote == nil)
+        #expect(PlannedBriefingBuilder.briefing(Self.input(Self.long)).raceNote != nil)
+    }
+
+    @Test
+    func hardWorkoutOnTheDayBeforeIsNamed() {
+        let briefing = PlannedBriefingBuilder.briefing(Self.input(Self.intervals, daysSinceHard: 1))
+
+        #expect(briefing.attention.contains { $0.detail.hasPrefix("O último treino forte foi na véspera.") })
+    }
+
+    @Test
+    func readinessShowsOnlyOnTheDayAndRaceDaysOnlyBeforeTheRace() throws {
+        var onTheDay = Self.long
+        onTheDay.day = Self.today.iso
+        var later = Self.long
+        later.day = Self.today.adding(days: 2).iso
+
+        #expect(PlannedBriefingBuilder.briefing(Self.input(onTheDay)).context.map(\.value) == ["74", "45 dias"])
+        #expect(PlannedBriefingBuilder.briefing(Self.input(later)).context.map(\.value) == ["45 dias"])
+        #expect(PlannedBriefingBuilder.briefing(Self.input(onTheDay, readiness: nil, raceDays: 0)).context.isEmpty)
+    }
+
+    @Test
+    func expectedNumbersComeFromSimilarRunsAndTheGoal() throws {
+        let goal = Self.timeGoal(distanceKm: 10, seconds: 2_100)
+        let expected = try #require(PlannedBriefingBuilder.briefing(Self.input(Self.intervals, goals: [goal])).expected)
+
+        #expect(expected.rows.map(\.value) == ["3,5–3,8", "24–36 h", "198", "3:30"])
+        #expect(expected.goalNote == "Este treino é 8 s/km mais lento que a meta.")
+        #expect(PlannedBriefingBuilder.briefing(Self.input(Self.intervals, similar: [])).expected == nil)
     }
 }

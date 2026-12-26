@@ -1,15 +1,6 @@
 import Foundation
 import Insights
 
-enum CoachTextMark: Equatable {
-    case gemini, waiting, app, limit
-}
-
-struct CoachText: Equatable {
-    let text: String
-    let mark: CoachTextMark
-}
-
 struct DetailedMetricTile: Identifiable, Equatable {
     let id: DetailedMetricKind
     let caption: String
@@ -39,4 +30,13 @@ struct DetailedSimilarSeries: Equatable {
 
 enum DetailedKilometerMetric: Hashable, Sendable {
     case pace, heartRate
+}
+
+struct DetailedComparedRow: Identifiable, Equatable {
+    let id: Int64
+    let title: String
+    let pace: String
+    let heartRate: String?
+    let isCurrent: Bool
+    let isOtherFormat: Bool
 }

@@ -114,12 +114,15 @@ import LoopCore
         session(id: id)?.workoutId.flatMap { known[$0]?.blocks } ?? []
     }
 
-    func levels(for workout: StrengthWorkout) -> [MuscleGroup: Int] {
-        Self.levels(workout.blocks, scale: .session)
+    func isLatest(_ session: StrengthSession) -> Bool {
+        !sessions.contains { $0.day > session.day && $0.workoutId == session.workoutId && (session.workoutId != nil || $0.title == session.title) }
     }
 
-    func levels(forSession id: Int64) -> [MuscleGroup: Int] {
-        Self.levels(blocks(forSession: id), scale: .session)
+    func previousBest(_ plan: LiveStrengthPlan?, before day: Day) -> [String: Double] {
+        let exercises = plan?.blocks.flatMap(\.exercises) ?? []
+        return Dictionary(exercises.compactMap { exercise in
+            loadSeries(key: MFITParser.exerciseKey(exercise.name))?.points.filter { $0.day < day }.map(\.top).max().map { (exercise.id, $0) }
+        }) { first, _ in first }
     }
 
     var weekGroupTotals: [StrengthGroupTotal] {
@@ -232,10 +235,6 @@ import LoopCore
 
     nonisolated private static func entries(_ blocks: [StrengthBlock]) -> [(category: String?, sets: Int)] {
         blocks.flatMap { block in block.exercises.map { (category: $0.category, sets: block.sets) } }
-    }
-
-    private static func levels(_ blocks: [StrengthBlock], scale: StrengthScale) -> [MuscleGroup: Int] {
-        StrengthMuscles.sets(entries(blocks)).mapValues { StrengthMuscles.level($0, scale: scale) }
     }
 
     struct Record: Sendable {

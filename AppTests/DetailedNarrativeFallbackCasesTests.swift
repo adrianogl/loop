@@ -28,24 +28,24 @@ import WorkoutAnalysis
     @Test func abandonedLastRepeatIsNotReadAsAStrongFinish() throws {
         let source = try repeats([234, 240, 243, 241, 237, 236], heartRates: [163, 162, 160, 158, 157, 155], lastMeters: 500, id: 800)
         let text = DetailedNarrativeFallback.text(source.blocks[0])
-        let summary = DetailedNarrativeFallback.summary(source.analysis, blocks: source.blocks)
+        let summary = DetailedNarrativeFallback.summary(source)
 
-        #expect(text == "Você abriu a 3:54/km, um pouco acima do alvo. O ritmo caiu até o 3º, a 4:03/km, e depois voltou: o último completo saiu a 3:57/km. Dos 6 tiros, 4 ficaram dentro do alvo, 1 saiu um pouco acima e 1 saiu sem completar a distância. Segurar o 1º dentro do alvo deve deixar a série mais regular na próxima vez que você fizer um treino assim.")
+        #expect(text == "Você abriu a 3:54/km, um pouco acima do alvo. O ritmo caiu até o 3º, a 4:03/km, e depois voltou: o último completo saiu a 3:57/km. Dos 6 tiros, 4 ficaram dentro do alvo, 1 saiu um pouco acima e 1 saiu sem completar a distância.")
         #expect(summary.hasPrefix("Você não completou o último tiro de 1 km."))
-        #expect(!(text + summary).contains("Sobrou ritmo") && !summary.contains("mais forte"))
+        #expect(!DetailedEvolutionText.paragraphs(source).joined().contains("reserva") && !summary.contains("mais forte"))
     }
 
     @Test func completeSeriesKeepsTheStrongFinish() throws {
         let source = try repeats([234, 240, 243, 241, 237, 236], heartRates: [163, 162, 160, 158, 157, 155], lastMeters: 1_000, id: 801)
 
-        #expect(DetailedNarrativeFallback.text(source.blocks[0]).contains("Sobrou ritmo no fim."))
-        #expect(DetailedNarrativeFallback.summary(source.analysis, blocks: source.blocks).hasPrefix("Você terminou mais forte"))
+        #expect(DetailedEvolutionText.paragraphs(source).last?.contains("sinal de que ainda tinha reserva") == true)
+        #expect(DetailedNarrativeFallback.summary(source).hasPrefix("Você terminou mais forte"))
     }
 
     @Test func threeCompleteRepeatsAreNotEnoughForAdvice() throws {
         let source = try repeats([240, 245, 250, 236], heartRates: [150, 150, 150, 150], lastMeters: 500, id: 802)
 
-        #expect(!DetailedNarrativeFallback.text(source.blocks[0]).contains("próxima vez"))
+        #expect(DetailedNarrativeSeries.advice(source.blocks[0]) == nil)
     }
 
     private func running(_ paces: [Double], climbs: [Double] = [], kind: RunKind = .long) -> String {
@@ -53,12 +53,11 @@ import WorkoutAnalysis
             DetailedSplit(km: index + 1, paceSeconds: pace, heartRate: 140, climb: climbs.isEmpty ? 0 : climbs[index])
         }
         let current = DetailedRunPoint(activityId: 1, day: Day(iso: "2026-12-15")!, pace: paces.reduce(0, +) / Double(paces.count), heartRate: 140, kilometers: Double(paces.count))
-        return DetailedNarrativeFallback.summary(
-            DetailedAnalysis(
+        let analysis = DetailedAnalysis(
                 kind: kind, kpis: DetailedKPIs(), splits: splits, fadeKm: nil, pauseKilometers: [], current: current, similar: [], comparison: nil,
                 plannedMeters: nil, windowDays: 90, readinessDays: 0, findings: [], recommendations: []
-            ), blocks: []
-        )
+            )
+        return DetailedEvolutionText.paragraphs(DetailedNarrativeSource(analysis: analysis, blocks: [])).joined(separator: "\n")
     }
 
     @Test func climbOnlyExplainsTheFallWhenItIsMostOfIt() throws {
@@ -66,15 +65,15 @@ import WorkoutAnalysis
         let small = running(flat + Array(repeating: 304, count: 4), climbs: Array(repeating: 0, count: 7) + [6])
         let large = running(flat + Array(repeating: 310, count: 4), climbs: Array(repeating: 0, count: 4) + Array(repeating: 12, count: 4))
 
-        #expect(small == "O ritmo caiu na segunda metade: de 5:00/km para 5:04/km. Foram 8,0 km a 5:02/km.")
+        #expect(small == "O ritmo caiu na segunda metade: de 5:00/km para 5:04/km. Quando o ritmo cai antes do fim, o começo pode ter sido forte demais para a distância.")
         #expect(large.hasPrefix("A segunda metade saiu a 5:10/km, contra 5:00/km na primeira, e a subida explica a maior parte da diferença."))
-        #expect(!large.contains("próxima vez"))
+        #expect(!large.contains("forte demais"))
     }
 
     @Test func equalHalvesWithVariedKilometersAreNotSteady() {
         let text = running([300, 300, 330, 330, 330, 330, 300, 300])
 
-        #expect(text == "As duas metades saíram quase iguais, a 5:15/km e 5:15/km, mas o ritmo variou entre os km, de 5:00 a 5:30/km. Foram 8,0 km a 5:15/km. O km 3 foi o mais lento, a 5:30/km.")
+        #expect(text == "As duas metades saíram quase iguais, a 5:15/km e 5:15/km, mas o ritmo variou entre os km, de 5:00 a 5:30/km. O km 3 foi o mais lento, a 5:30/km.")
     }
 
     @Test(arguments: [(314.0, true), (315.0, false)])
@@ -82,18 +81,18 @@ import WorkoutAnalysis
         let text = running([300, 300, slowest, 300, 300, slowest, 300, 300])
 
         #expect(text.contains("Você manteve o ritmo") == isSteady)
-        #expect(text.contains("Vale repetir") == isSteady)
+        #expect(text.contains("na medida") == isSteady)
     }
 
     @Test func intervalsWithoutBlocksDoNotCompareHalves() {
-        #expect(running([300, 240, 240, 240, 300, 300], kind: .intervals) == "Foram 6,0 km a 4:30/km. Os km ficaram entre 4:00 e 5:00/km.")
+        #expect(running([300, 240, 240, 240, 300, 300], kind: .intervals) == "Os km ficaram entre 4:00 e 5:00/km.")
     }
 
-    private func continuous(_ laps: [(pace: Double, meters: Double, climb: Double)], target: StepTarget = SyntheticRun.pace(236, 250)) throws -> (text: String, summary: String) {
+    private func continuous(_ laps: [(pace: Double, meters: Double, climb: Double)], target: StepTarget = SyntheticRun.pace(236, 250), firstDescent: Double = 0) throws -> (text: String, summary: String, advice: DetailedAdvice?) {
         let meters = laps.reduce(0) { $0 + $1.meters }
         let seconds = laps.reduce(0) { $0 + $1.pace * $1.meters / 1_000 }
-        let done = laps.map {
-            LapSummary(startOffset: 0, timerSeconds: $0.pace * $0.meters / 1_000, distance: $0.meters, avgSpeed: 1_000 / $0.pace, avgHeartRate: 160, climb: $0.climb)
+        let done = laps.enumerated().map { index, lap in
+            LapSummary(startOffset: 0, timerSeconds: lap.pace * lap.meters / 1_000, distance: lap.meters, avgSpeed: 1_000 / lap.pace, avgHeartRate: 160, climb: lap.climb, descent: index == 0 ? firstDescent : 0)
         }
         let average = seconds * 1_000 / meters
         let block = WorkoutBlock(
@@ -106,7 +105,9 @@ import WorkoutAnalysis
             kind: .tempo, kpis: DetailedKPIs(), splits: [], fadeKm: nil, pauseKilometers: [], current: current, similar: [], comparison: nil,
             plannedMeters: nil, windowDays: 90, readinessDays: 0, findings: [], recommendations: []
         )
-        return (DetailedNarrativeFallback.text(try #require(blocks.first)), DetailedNarrativeFallback.summary(analysis, blocks: blocks))
+        let first = try #require(blocks.first)
+        let summary = DetailedNarrativeFallback.summary(DetailedNarrativeSource(analysis: analysis, blocks: blocks))
+        return (DetailedNarrativeFallback.text(first), summary, DetailedNarrativeLaps(first.reps[0])?.advice)
     }
 
     @Test func lapsInsideTheTargetAreNotALoss() throws {
@@ -121,7 +122,8 @@ import WorkoutAnalysis
         let four = try continuous([(245, 1_000, 0), (252, 1_000, 0), (258, 1_000, 0), (262, 1_000, 0)])
 
         #expect(three.text.hasSuffix("Você abriu a 4:05/km e perdeu ritmo: a última volta saiu a 4:18/km."))
-        #expect(four.text.hasSuffix("a última volta saiu a 4:22/km. Na próxima vez que fizer um treino assim, começar um pouco mais contido deve ajudar a segurar o ritmo até o fim."))
+        #expect(four.text.hasSuffix("a última volta saiu a 4:22/km."))
+        #expect(three.advice == nil && four.advice == .startEasier)
         #expect(four.summary.hasPrefix("O ritmo caiu ao longo do"))
     }
 
@@ -130,6 +132,13 @@ import WorkoutAnalysis
 
         #expect(result.text.hasSuffix("Você abriu a 4:05/km, e a última volta saiu a 4:22/km. A subida pesou nessa diferença."))
         #expect(!result.summary.contains("caiu"))
+    }
+
+    @Test func downhillStartIsNotToldAsAClimb() throws {
+        let result = try continuous([(240, 1_000, 0), (250, 1_000, 0), (254, 1_000, 0), (258, 1_000, 0)], firstDescent: 30)
+
+        #expect(result.text.hasSuffix("Você abriu a 4:00/km, e a última volta saiu a 4:18/km. O relevo pesou nessa diferença."))
+        #expect(!result.text.contains("subida") && !result.summary.contains("caiu"))
     }
 
     @Test func discardedPartialLapIsTold() throws {
@@ -145,6 +154,6 @@ import WorkoutAnalysis
 
         #expect(inside.count == 2)
         #expect(inside.joined().matches(of: /\d+º/).count == 60)
-        #expect(facts.allSatisfy { $0.count <= 240 } && facts.count <= 20)
+        #expect(facts.allSatisfy { $0.count <= 240 } && facts.count <= 26)
     }
 }

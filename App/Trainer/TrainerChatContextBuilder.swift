@@ -26,7 +26,10 @@ enum TrainerChatContextBuilder {
             blockLines: upcoming.map { "\(TrainerText.dayMonth($0.day)): \(C.rationalePrefix)\($0.rationale)" },
             similarLines: recentRuns(history, today: today),
             dayLine: changesLine(plan),
-            suggestions: C.suggestions
+            suggestions: C.suggestions,
+            sharing: ChatSharedFacts.trainer(
+                plan, facts: [weekLine(plan, today: today), longLine(plan), C.rules], history: history, today: today, upcoming: upcoming
+            )
         )
     }
 
@@ -40,7 +43,7 @@ enum TrainerChatContextBuilder {
 
     private static func weekLine(_ plan: TrainerPlan, today: Day) -> String {
         guard let week = plan.weeks.first(where: { $0.start <= today && today < $0.start.adding(days: TrainerConstants.weekdayCount) }) else { return C.noWeek }
-        guard let number = week.number else { return C.entryDays }
+        guard let number = week.number else { return week.easyOnly ? C.easyWeek : C.entryDays }
         let phase = TrainerText.phases.first { $0.0 == week.phase }?.1 ?? ""
         return String(
             format: C.weekFormat, number, plan.weekCount, phase,
@@ -48,7 +51,7 @@ enum TrainerChatContextBuilder {
         ) + (week.isRecovery ? C.recoverySuffix : "") + "."
     }
 
-    private static func pacesLine(_ paces: TrainerPaces) -> String {
+    static func pacesLine(_ paces: TrainerPaces) -> String {
         func source(_ value: TrainerPaceSource?) -> String {
             value.flatMap { C.sourceNames[$0] }.map { String(format: C.sourceFormat, $0) } ?? ""
         }

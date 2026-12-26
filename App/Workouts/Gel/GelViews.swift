@@ -93,6 +93,9 @@ struct GelRouteLine: View {
 
 struct GelSection: View {
     let plan: GelPlan
+    @AppStorage(GelPreferenceConstants.gramsDefaultsKey) private var storedGrams = GelPreferenceConstants.defaultGrams
+
+    private typealias T = GelPlanTextConstants
 
     var body: some View {
         VStack(alignment: .leading, spacing: GelViewConstants.rowSpacing) {
@@ -111,6 +114,16 @@ struct GelSection: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(GelPlanText.laneAccessibility(gel))
                 }
+                DSLane(title: T.totalTitle, value: GelPlanText.total(plan))
+                DSStepperLane(
+                    title: T.gramsTitle, value: GelPlanText.grams(grams),
+                    canDecrement: grams > GelPlanner.gramsPerGel.lowerBound, canIncrement: grams < GelPlanner.gramsPerGel.upperBound,
+                    onDecrement: { storedGrams = grams - 1 }, onIncrement: { storedGrams = grams + 1 }
+                )
+                .fixedSize(horizontal: false, vertical: true)
+                Text(T.gramsHelp).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, DSLaneConstants.horizontalPadding)
+                    .padding(.bottom, DSLaneConstants.verticalPadding)
             }
             .overlay(alignment: .bottom) { Rectangle().fill(BrandColors.line).frame(height: 1) }
             if let fade = GelPlanText.fadeNote(plan) {
@@ -121,4 +134,6 @@ struct GelSection: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    private var grams: Int { plan.gramsPerGel }
 }

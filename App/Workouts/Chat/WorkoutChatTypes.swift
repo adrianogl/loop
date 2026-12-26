@@ -11,14 +11,16 @@ struct ChatMessage: Codable, Equatable, Identifiable, Sendable {
     let date: Date
     var toolNote: String?
     var unverified = false
+    var source: ChatSource?
 
-    init(role: ChatRole, text: String, date: Date = .now, toolNote: String? = nil, unverified: Bool = false) {
+    init(role: ChatRole, text: String, date: Date = .now, toolNote: String? = nil, unverified: Bool = false, source: ChatSource? = nil) {
         self.id = UUID()
         self.role = role
         self.text = text
         self.date = date
         self.toolNote = toolNote
         self.unverified = unverified
+        self.source = source
     }
 }
 
@@ -47,6 +49,7 @@ struct WorkoutChatContext: Sendable {
     let similarLines: [String]
     let dayLine: String?
     let suggestions: [String]
+    var sharing = ChatSharing.none
 }
 
 enum WorkoutChatStyle {

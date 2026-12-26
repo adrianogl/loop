@@ -1,37 +1,37 @@
+import Insights
 import LoopCore
-import SwiftUI
 
 enum TrainerWeekPaneText {
-    private typealias C = TrainerWeekPaneConstants
+    static func rows(_ items: [TrainerWeekItem], selected: TrainerRoute, today: Day, difficulty: TrainerWeekDifficulty?) -> [TrainerWeekPaneRow] {
+        let rows = items.map { row($0, selected: selected, today: today, difficulty: difficulty) }
+        return rows.indices.map { index in
+            guard index > 0, rows[index - 1].isSelected else { return rows[index] }
+            var lane = rows[index].lane
+            lane.hidesTopLine = true
+            return TrainerWeekPaneRow(id: rows[index].id, route: rows[index].route, lane: lane, isSelected: rows[index].isSelected)
+        }
+    }
 
-    static func row(_ item: TrainerWeekItem, selected: TrainerRoute, today: Day) -> TrainerWeekPaneRow {
+    static func row(_ item: TrainerWeekItem, selected: TrainerRoute, today: Day, difficulty: TrainerWeekDifficulty?) -> TrainerWeekPaneRow {
         switch item {
         case .planned(let row):
-            return planned(item, row: row, runs: [], route: .day(row.id), selected: selected, today: today)
+            return planned(item, row: row, runs: [], route: .day(row.id), selected: selected, today: today, difficulty: difficulty)
         case .plannedDone(let row, let runs):
-            return planned(item, row: row, runs: runs, route: runs.first.map { .workout($0.activityId) } ?? .day(row.id), selected: selected, today: today)
+            let route = runs.first.map { TrainerRoute.workout($0.activityId) } ?? .day(row.id)
+            return planned(item, row: row, runs: runs, route: route, selected: selected, today: today, difficulty: difficulty)
         case .done(let run):
-            return TrainerWeekPaneRow(
-                id: item.id, route: .workout(run.activityId), day: day(run.dayIso), title: Text(run.title),
-                distance: run.kilometers.map { TrainerText.distance($0 * TrainerConstants.metersPerKilometer) },
-                score: run.score, status: nil, isSelected: selected == .workout(run.activityId)
-            )
+            let route = TrainerRoute.workout(run.activityId)
+            return TrainerWeekPaneRow(id: item.id, route: route, lane: TrainerWeekBoardText.extraLane(run, today: today), isSelected: selected == route)
         }
     }
 
     private static func planned(
-        _ item: TrainerWeekItem, row: TrainerDayRow, runs: [WorkoutRowData], route: TrainerRoute, selected: TrainerRoute, today: Day
+        _ item: TrainerWeekItem, row: TrainerDayRow, runs: [WorkoutRowData], route: TrainerRoute, selected: TrainerRoute, today: Day,
+        difficulty: TrainerWeekDifficulty?
     ) -> TrainerWeekPaneRow {
-        let lane = TrainerWeekBoardText.lane(row, runs: runs, today: today, difficulty: nil)
-        let score = runs.compactMap(\.score).first
-        return TrainerWeekPaneRow(
-            id: item.id, route: route, day: day(row.id), title: lane.title, distance: lane.meters.map(TrainerText.distance),
-            score: score, status: score == nil ? lane.status : nil,
+        TrainerWeekPaneRow(
+            id: item.id, route: route, lane: TrainerWeekBoardText.lane(row, runs: runs, today: today, difficulty: difficulty),
             isSelected: selected == .day(row.id) || runs.contains { selected == .workout($0.activityId) }
         )
-    }
-
-    private static func day(_ iso: String) -> String {
-        Day(iso: iso).map { String(format: C.dayFormat, TrainerText.weekdayShort($0), $0.day) } ?? iso
     }
 }

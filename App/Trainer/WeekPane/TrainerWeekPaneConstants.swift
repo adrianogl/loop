@@ -3,8 +3,10 @@ import CoreGraphics
 enum TrainerWeekPaneConstants {
     static let width: CGFloat = 380
     static let splitMinimumWidth: CGFloat = width + DSTwoColumnsConstants.minimumWidth + BrandConstants.screenPadding * 2
-    static let selectionOutset: CGFloat = 10
-    static let scoreMinimumWidth: CGFloat = 28
-    static let dayFormat = "%@ %d"
-    static let scoreAccessibilityFormat = "nota %d"
+    static let headerHeight: CGFloat = 48
+    static let headerSpacing: CGFloat = 12
+    static let headlineSize: CGFloat = 20
+    static let backSize: CGFloat = 44
+    static let backSymbol = "chevron.left"
+    static let backLabel = "Voltar"
 }

@@ -16,13 +16,12 @@ import Testing
     }
 
     private func text(_ request: DetailedNarrativeRequest) throws -> String {
-        try #require(String(data: JSONEncoder().encode(request), encoding: .utf8))
+        DetailedNarrativePrompt.make(request).input
     }
 
     @Test func repeatsAreSentBlockByBlock() throws {
         let request = try request([F.record(F.repeats(), name: "VO2 Fulano")])
 
-        #expect(request.kind == "workout")
         #expect(request.blocks.map(\.id) == ["1", "2", "3"])
         #expect(request.blocks.map(\.title) == ["Aquecimento", "8 × 400 m", "3 × 200 m"])
         #expect(request.blocks[0].facts == ["3 km a 5:00/km.", "FC média: 140 bpm.", "Strides (acelerações curtas): 4 × 100 m."])
@@ -139,9 +138,16 @@ import Testing
         #expect(!DetailedNarrativeFacts.request(source).facts.contains { $0.contains("Prontidão") })
     }
 
-    @Test func backfillIsInTheBody() throws {
-        let source = try #require(try F.source([F.record(F.easy, name: "Rodagem 10 km")]))
+    @Test func pausesRepeatTimesAndTheNextDayAreSent() throws {
+        var source = try #require(try F.source([F.record(F.repeats(), name: "VO2")]))
+        source.nextWorkout = "Rodagem, 10 km"
+        let request = DetailedNarrativeFacts.request(source)
 
-        #expect(try text(DetailedNarrativeFacts.request(source, backfill: true)).contains(#""backfill":true"#))
+        #expect(request.blocks[1].facts.contains("Pausas fora do previsto, em minutos e segundos: depois do 4º 1:30 (previsto 1:00)"))
+        #expect(request.blocks[1].facts.contains { $0.hasPrefix("Duração de cada um, em minutos e segundos: 1º 1:30") })
+        #expect(request.facts.last == "Treino planejado para o dia seguinte: Rodagem, 10 km.")
+        #expect(request.blocks.map(\.parts) == [
+            [""], ["Começo, 1º ao 3º: 3:50/km", "Meio, 4º ao 5º: 3:58/km", "Fim, 6º ao 8º: 3:51/km", "Pausas"], ["Ritmo: 3:41/km", "Pausas"],
+        ])
     }
 }

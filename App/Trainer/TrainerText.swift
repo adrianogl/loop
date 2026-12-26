@@ -52,6 +52,7 @@ enum TrainerText {
     static let unmarkLight = "Desmarcar semana leve"
     static let lightCell = "semana leve"
     static let restStepTitle = "Descanso parado"
+    static let movingPauseTitle = "Pausa andando ou trotando leve"
     static let restBeforeNextTitle = "Descanso antes da próxima série"
     static let longBlockPauseTitle = "Pausa parada · água e gel"
     static let longModeTitle = "Longão"
@@ -82,7 +83,7 @@ enum TrainerText {
     static let workoutEditTitle = "Treino"
     static let repeatsLabel = "Repetições"
     static let blockLabel = "Bloco"
-    static let restLabel = "Descanso parado"
+    static let restLabel = "Pausa"
     static let totalDistanceLabel = "Distância"
     static let swapTitle = "Trocar de dia"
     static let swapEmpty = "Não há outro dia livre nesta semana para trocar."
@@ -378,7 +379,7 @@ enum TrainerText {
             let next = index + 1 < steps.count ? steps[index + 1] : nil
             distance += step.meters * Double(step.repeats)
             if step.isStrides, step.kind == .work {
-                rows.append(stridesRow(step, in: workout, id: rows.count))
+                rows.append(stridesRow(step, rest: next?.restSeconds, in: workout, id: rows.count))
                 if let next, next.isStrides, next.kind == .recovery {
                     distance += next.meters * Double(next.repeats)
                     index += 1
@@ -422,11 +423,11 @@ enum TrainerText {
         }
     }
 
-    private static func stridesRow(_ step: TrainerStep, in workout: TrainerWorkout, id: Int) -> TrainerStepRow {
+    private static func stridesRow(_ step: TrainerStep, rest: Double?, in workout: TrainerWorkout, id: Int) -> TrainerStepRow {
         TrainerStepRow(
             id: id, kind: step.kind, title: String(format: TodayConstants.stridesTitleFormat, step.repeats, Self.distance(step.meters)),
             detail: paceRange(low: step.paceLow, high: step.paceHigh) ?? "", zone: TrainerZones.zone(step, in: workout),
-            subtitle: TodayConstants.stridesWalkBack
+            subtitle: PlanText.stridesPause(rest)
         )
     }
 
@@ -520,7 +521,7 @@ enum TrainerText {
         let repeats = single ? 1 : step.repeats
         if let rest = step.restSeconds {
             let isTransition = !isNested && step.repeats <= 1 && index + 1 < steps.count && steps[index + 1].kind == .work
-            let title = isTransition ? restBeforeNextTitle : repeated(repeats, restStepTitle)
+            let title = isTransition ? restBeforeNextTitle : repeated(repeats, step.isMovingPause ? movingPauseTitle : restStepTitle)
             return TrainerStepRow(id: id, kind: step.kind, title: title, detail: restClock(rest), isNested: isNested)
         }
         let zone = TrainerZones.zone(step, in: workout)

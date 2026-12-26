@@ -48,8 +48,8 @@ enum WeeklyEmailNextBuilder {
         case let .interval(meters, fastest, slowest, heartRate):
             let size = single ? "\(E.distance(meters)) \(E.continuous)" : E.distance(meters)
             return [line(size, pace: E.paceRange(fastest, slowest), time: time(meters, fastest, slowest, repeated: false), heartRate: heartRate, bands: bands)]
-        case let .recovery(meters):
-            return [line("\(E.trot) \(E.distance(meters))", pace: nil, heartRate: nil, bands: bands)]
+        case let .recovery(meters, fastest, slowest):
+            return [line("\(E.trot) \(E.distance(meters))", pace: E.paceRange(fastest, slowest), heartRate: nil, bands: bands)]
         case let .rest(seconds):
             return [line(E.rest(seconds), pace: nil, heartRate: nil, bands: bands)]
         case let .repeated(times, inner):
@@ -62,8 +62,8 @@ enum WeeklyEmailNextBuilder {
                     )]
                 case let .rest(seconds):
                     return [line(E.between(long: long, E.rest(seconds)), pace: nil, heartRate: nil, bands: bands)]
-                case let .recovery(meters):
-                    return [line(E.between(long: long, E.trotPause(meters)), pace: nil, heartRate: nil, bands: bands)]
+                case let .recovery(meters, fastest, slowest):
+                    return [line(E.between(long: long, E.trotPause(meters)), pace: E.paceRange(fastest, slowest), heartRate: nil, bands: bands)]
                 default:
                     return lines(step, single: false, long: long, bands: bands)
                 }

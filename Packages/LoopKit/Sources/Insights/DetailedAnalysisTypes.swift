@@ -139,6 +139,10 @@ public struct DetailedKindRun: Sendable, Equatable {
     public var day: Day
 }
 
+public enum DetailedWeekLevel: Sendable, Equatable, CaseIterable {
+    case heavy, warm, slightlyWarm, even, slightlyCool, cool
+}
+
 public struct DetailedWeekLoad: Sendable, Equatable {
     public var lastKilometers: Double
     public var averageKilometers: Double
@@ -147,6 +151,17 @@ public struct DetailedWeekLoad: Sendable, Equatable {
     public var days: Int
     public var averageWeeks: Int
     public var activityIds: [Int64]
+
+    public var level: DetailedWeekLevel {
+        switch percent.rounded() {
+        case DetailedAnalysisConstants.heavyWeekPercent...: .heavy
+        case DetailedAnalysisConstants.warmWeekPercent...: .warm
+        case DetailedAnalysisConstants.evenWeekPercent...: .slightlyWarm
+        case (-DetailedAnalysisConstants.evenWeekPercent).nextUp...: .even
+        case (-DetailedAnalysisConstants.warmWeekPercent).nextUp...: .slightlyCool
+        default: .cool
+        }
+    }
 }
 
 public struct DetailedAnalysis: Sendable, Equatable {

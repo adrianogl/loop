@@ -5,31 +5,68 @@ import WorkoutAnalysis
 enum DetailedNarrativeRunning {
     private typealias C = DetailedNarrativeFallbackConstants
 
-    static func sentences(_ analysis: DetailedAnalysis) -> [String] {
+    static func total(_ source: DetailedNarrativeSource) -> String? {
+        let current = source.analysis.current
+        guard let pace = current.pace else { return nil }
+        let text = String(format: C.runningFormat, TodayText.decimal(current.kilometers, fractionDigits: 1), WorkoutFormat.clock(pace))
+        return text + (current.heartRate.map { String(format: C.easyHeartRateFormat, Int($0.rounded())) } ?? "") + C.period
+    }
+
+    static func evolution(_ analysis: DetailedAnalysis) -> [String] {
         let splits = analysis.splits
-        let total = analysis.current.pace.map { String(format: C.runningFormat, TodayText.decimal(analysis.current.kilometers, fractionDigits: 1), WorkoutFormat.clock($0)) }
-        guard splits.count >= C.minimumSplits, analysis.kind != .intervals else { return [total, range(splits)].compactMap { $0 } }
+        guard let halves = halves(analysis) else { return [range(splits)].compactMap { $0 } }
+        guard analysis.fadeKm == nil else { return [slowest(splits)].compactMap { $0 } }
+        let text = if halves.isSlower {
+            halves.climbExplainsAll
+                ? String(format: C.halvesClimbFormat, clock(halves.second), clock(halves.first))
+                : String(format: C.halvesSlowerFormat, clock(halves.first), clock(halves.second))
+        } else if halves.isEqual {
+            equalHalves(clock(halves.first), clock(halves.second), splits: splits, isRegular: halves.isRegular)
+        } else {
+            String(format: C.halvesFasterFormat, clock(halves.first), clock(halves.second))
+        }
+        return [text, halves.descentHelps ? C.descentHelped : nil, slowest(splits)].compactMap { $0 }
+    }
+
+    static func shape(_ analysis: DetailedAnalysis) -> DetailedPaceShape? {
+        guard analysis.fadeKm == nil else { return fadesAfterFasterKilometers(analysis) ? .faded : nil }
+        guard let halves = halves(analysis) else { return nil }
+        if halves.isEqual { return halves.isRegular ? .steady : .uneven }
+        if halves.isSlower { return halves.climbExplainsMost ? nil : .faded }
+        return halves.descentHelps ? nil : .built
+    }
+
+    static func descentHidesFade(_ analysis: DetailedAnalysis) -> Bool {
+        guard let parts = fadeParts(analysis) else { return false }
+        return mean(parts.after) < mean(parts.before)
+    }
+
+    private static func fadesAfterFasterKilometers(_ analysis: DetailedAnalysis) -> Bool {
+        guard let parts = fadeParts(analysis) else { return true }
+        return (parts.before.dropFirst().max() ?? 0) < Double(mean(parts.after))
+    }
+
+    private static func fadeParts(_ analysis: DetailedAnalysis) -> (before: [Double], after: [Double])? {
+        guard let kilometer = analysis.fadeKm else { return nil }
+        let before = analysis.splits.filter { $0.km < kilometer }.map(\.paceSeconds)
+        let after = analysis.splits.filter { $0.km >= kilometer }.map(\.paceSeconds)
+        return before.isEmpty || after.isEmpty ? nil : (before, after)
+    }
+
+    static func advice(_ analysis: DetailedAnalysis) -> DetailedAdvice? {
+        guard let halves = halves(analysis) else { return nil }
+        if halves.isSlower { return halves.levelChange >= C.halfStep && !halves.climbExplainsMost ? .startEasier : nil }
+        return analysis.fadeKm == nil && analysis.finding(.completion) == nil && halves.isEqual && halves.isRegular && (analysis.kpis.driftPercent ?? 0) < C.highDriftPercent ? .keepPacing : nil
+    }
+
+    static func halves(_ analysis: DetailedAnalysis) -> DetailedHalves? {
+        let splits = analysis.splits
+        guard splits.count >= C.minimumSplits, analysis.kind != .intervals else { return nil }
         let half = splits.count / 2
         let first = mean(splits.prefix(half).map(\.paceSeconds))
         let second = mean(splits.dropFirst(half).map(\.paceSeconds))
-        let change = second - first
         let levelChange = mean(splits.dropFirst(half).map(\.levelPace)) - mean(splits.prefix(half).map(\.levelPace))
-        let isSlower = change >= C.halfStep
-        let climbExplainsMost = (change - levelChange) * 2 > change
-        let isEqual = abs(change) < C.halfStep
-        let isRegular = spread(splits.map(\.levelPace)) < C.maximumKilometerRange
-        let halves = if isSlower {
-            levelChange < C.halfStep && climbExplainsMost
-                ? String(format: C.halvesClimbFormat, clock(second), clock(first))
-                : String(format: C.halvesSlowerFormat, clock(first), clock(second))
-        } else if isEqual {
-            equalHalves(clock(first), clock(second), splits: splits, isRegular: isRegular)
-        } else {
-            String(format: C.halvesFasterFormat, clock(first), clock(second))
-        }
-        let advice: String? = isSlower && levelChange >= C.halfStep && !climbExplainsMost ? C.startEasier
-            : isEqual && isRegular && (analysis.kpis.driftPercent ?? 0) < C.highDriftPercent ? C.keepPacing : nil
-        return [halves, total, slowest(splits), analysis.kpis.driftPercent.map(drift), advice].compactMap { $0 }
+        return DetailedHalves(first: first, second: second, levelChange: levelChange, spread: spread(splits.map(\.levelPace)))
     }
 
     private static func equalHalves(_ first: String, _ second: String, splits: [DetailedSplit], isRegular: Bool) -> String {
@@ -58,12 +95,6 @@ enum DetailedNarrativeRunning {
     private static func range(_ splits: [DetailedSplit]) -> String? {
         guard splits.count > 1, let fast = splits.map(\.paceSeconds).min(), let slow = splits.map(\.paceSeconds).max(), WorkoutFormat.clock(fast) != WorkoutFormat.clock(slow) else { return nil }
         return String(format: C.rangeFormat, WorkoutFormat.clock(fast), WorkoutFormat.clock(slow))
-    }
-
-    private static func drift(_ percent: Double) -> String {
-        let whole = Int(percent.rounded())
-        if whole < 1 { return C.driftNone }
-        return String(format: percent < C.highDriftPercent ? C.driftNormalFormat : C.driftHighFormat, whole)
     }
 
     private static func mean(_ values: [Double]) -> Int { Int((values.reduce(0, +) / Double(values.count)).rounded()) }

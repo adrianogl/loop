@@ -11,7 +11,8 @@ enum TrainerWeekBoardText {
     static func title(_ row: TrainerDayRow) -> Text {
         let workout = row.workout
         let name = workout.kind == .off ? TrainerText.restTitle : TrainerText.dayName(workout)
-        var text = Text(name).foregroundStyle(row.hosted == nil ? BrandColors.text : BrandColors.dim)
+        let isDim = row.hosted != nil || row.workout.kind == .off || row.status == .missed || row.status == .skipped
+        var text = Text(name).foregroundStyle(isDim ? BrandColors.dim : BrandColors.text)
         let strength = row.strength.map(\.name)
         if !strength.isEmpty {
             text = text + Text(C.strengthJoiner + strength.joined(separator: C.strengthJoiner)).font(.caption).foregroundStyle(BrandColors.strength)
@@ -21,18 +22,19 @@ enum TrainerWeekBoardText {
 
     static func lane(_ row: TrainerDayRow, runs: [WorkoutRowData], today: Day, difficulty: TrainerWeekDifficulty?) -> TrainerWeekLaneData {
         let isRun = row.workout.kind != .off && row.hosted == nil
-        let status = status(row, today: today)
-        let showsDistance = isRun && status?.hidesDistance != true
+        let isPending = row.status == .missed || row.status == .skipped
         let day = difficulty?.days.first { $0.day == row.workout.day }
         return TrainerWeekLaneData(
             day: row.workout.day,
             isToday: row.workout.day == today,
+            isRest: row.workout.kind == .off && row.hosted == nil,
             title: title(row),
-            load: isRun ? day.flatMap { load($0, isPending: showsDistance) } : nil,
+            load: isRun ? day.flatMap { load($0, isPending: isPending) } : nil,
             zone: isRun ? TrainerZones.mainZone(of: row.workout) : nil,
-            meters: showsDistance ? meters(row, runs: runs) : nil,
-            time: showsDistance ? time(row, runs: runs) : nil,
-            status: status
+            meters: isRun ? meters(row, runs: runs) : nil,
+            isDistancePending: isPending,
+            detail: detail(row, runs: runs),
+            mark: mark(row)
         )
     }
 
@@ -41,7 +43,32 @@ enum TrainerWeekBoardText {
             guard day.plannedScore != nil || day.doneScore != nil else { return nil }
             return .done(planned: day.plannedScore, done: day.doneScore)
         }
-        return isPending ? day.plannedScore.map(TrainerWeekLaneLoad.planned) : nil
+        return day.plannedScore.map { isPending ? .missed($0) : .planned($0) }
+    }
+
+    static func detail(_ row: TrainerDayRow, runs: [WorkoutRowData]) -> TrainerWeekLaneDetail? {
+        if row.hosted != nil { return TrainerWeekLaneDetail(text: TrainerText.swappedStatus) }
+        guard row.workout.kind != .off else { return nil }
+        if let score = runs.compactMap(\.score).first { return scoreDetail(score) }
+        return switch row.status {
+        case .missed: TrainerWeekLaneDetail(text: TrainerText.missedStatus)
+        case .skipped: TrainerWeekLaneDetail(text: TrainerText.skippedStatus)
+        case .partial: TrainerWeekLaneDetail(
+            text: String(format: C.plannedDistanceFormat, TrainerText.distance(row.workout.totalMeters)), tone: .attention
+        )
+        case .offTarget: TrainerWeekLaneDetail(text: TrainerText.offTargetStatus, tone: .attention)
+        case .done, .today, .planned: time(row, runs: runs).map { TrainerWeekLaneDetail(text: $0) }
+        }
+    }
+
+    private static func scoreDetail(_ score: Int) -> TrainerWeekLaneDetail {
+        TrainerWeekLaneDetail(text: String(format: C.scoreFormat, score))
+    }
+
+    static func mark(_ row: TrainerDayRow) -> String? {
+        guard row.hosted == nil, row.workout.kind != .off else { return nil }
+        guard let run = row.run else { return row.status == .done ? doneMark : nil }
+        return run.day == row.workout.day ? doneMark : doneMark + C.space + TrainerText.weekdayShort(run.day)
     }
 
     static func hidingLinesAroundToday(_ lanes: [TrainerWeekLaneData]) -> [TrainerWeekLaneData] {
@@ -58,8 +85,8 @@ enum TrainerWeekBoardText {
             isToday: !run.isStrength && run.dayIso == today.iso,
             title: Text(run.title).foregroundStyle(BrandColors.text),
             meters: run.kilometers.map { $0 * TrainerConstants.metersPerKilometer },
-            time: run.movingSeconds.map(RunTimeText.total),
-            status: TrainerBoardStatus(text: doneMark, tone: .done, isSymbol: true)
+            detail: run.score.map(scoreDetail) ?? run.movingSeconds.map { TrainerWeekLaneDetail(text: RunTimeText.total($0)) },
+            mark: doneMark
         )
     }
 
@@ -77,6 +104,7 @@ enum TrainerWeekBoardText {
         let prefix = Text(zone.map { ZoneText.short($0) + C.captionSeparator } ?? "").foregroundStyle(BrandColors.dim)
         switch load {
         case .planned(let score): return prefix + scaledLoad(score, label: C.loadLabel)
+        case .missed(let score): return prefix + Text(C.plannedLoadLabel + "\(score)" + C.loadScale).foregroundStyle(BrandColors.dim)
         case .done(let planned, let done?):
             let caption = prefix + scaledLoad(done, label: C.doneLoadLabel)
             guard let planned else { return caption }
@@ -88,23 +116,6 @@ enum TrainerWeekBoardText {
     private static func scaledLoad(_ score: Int, label: String) -> Text {
         Text(label).foregroundStyle(BrandColors.dim)
             + Text("\(score)" + C.loadScale).fontWeight(.semibold).foregroundStyle(BrandColors.text)
-    }
-
-    static func status(_ row: TrainerDayRow, today: Day) -> TrainerBoardStatus? {
-        if row.hosted != nil { return TrainerBoardStatus(text: TrainerText.swappedStatus, tone: .dim, isSymbol: false, hidesDistance: true) }
-        if row.workout.kind == .off {
-            return row.workout.day == today ? TrainerBoardStatus(text: TrainerText.todayStatus, tone: .good, isSymbol: false) : nil
-        }
-        let other = row.run.flatMap { $0.day != row.workout.day ? C.space + TrainerText.weekdayShort($0.day) : nil } ?? ""
-        switch row.status {
-        case .done: return TrainerBoardStatus(text: doneMark + other, tone: .done, isSymbol: true)
-        case .partial: return TrainerBoardStatus(text: C.attention + TrainerText.distance(row.run?.meters ?? 0), tone: .attention, isSymbol: false, hidesDistance: true)
-        case .offTarget: return TrainerBoardStatus(text: C.attention + TrainerText.offTargetStatus, tone: .attention, isSymbol: false)
-        case .missed: return TrainerBoardStatus(text: C.attention + TrainerText.missedStatus, tone: .attention, isSymbol: false, hidesDistance: true)
-        case .skipped: return TrainerBoardStatus(text: TrainerText.skippedStatus, tone: .dim, isSymbol: false, hidesDistance: true)
-        case .today: return TrainerBoardStatus(text: TrainerText.todayStatus, tone: .good, isSymbol: false)
-        case .planned: return nil
-        }
     }
 
     static func color(_ tone: TrainerBoardTone) -> Color {

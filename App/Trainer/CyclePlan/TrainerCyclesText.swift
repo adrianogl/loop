@@ -14,8 +14,12 @@ enum TrainerCyclesText {
     static let peakMeters = "Km no pico"
 
     static func detail(_ cycle: TrainerCycleOutlook) -> String {
-        let focus = P.info(cycle.focus).name + (cycle.holdsPeak ? ", \(samePeak)" : "")
-        return "\(P.range(cycle.first, cycle.last))\n\(focus)"
+        let lines = [P.range(cycle.first, cycle.last), P.info(cycle.focus).name + (cycle.focus != .performance && cycle.holdsPeak ? ", \(samePeak)" : "")]
+        guard cycle.focus == .performance else { return lines.joined(separator: "\n") }
+        let emphasis = cycle.emphasis.map(TrainerEmphasisText.legend)
+            ?? (cycle.state == .forecast ? TrainerEmphasisText.byReview : nil)
+        guard let emphasis else { return lines.joined(separator: "\n") }
+        return (lines + [emphasis + (cycle.holdsPeak ? ", \(samePeak)" : "")]).joined(separator: "\n")
     }
 
     static func volume(_ cycle: TrainerCycleOutlook) -> String {
@@ -42,6 +46,7 @@ enum TrainerCyclesText {
 
     static func cardTitle(_ plan: TrainerPlan, week: TrainerWeek?) -> String {
         let progress = week.flatMap { TrainerText.weekProgress(index: $0.number, total: plan.weekCount) }
+            ?? (week?.easyOnly == true ? TrainerRenewalChoiceText.easyWeekName.lowercased() : nil)
         guard plan.cycle?.continuous == true || plan.cycleNumber > 1 else {
             return TrainerPlanPageText.capitalized(progress ?? "dias de entrada")
         }

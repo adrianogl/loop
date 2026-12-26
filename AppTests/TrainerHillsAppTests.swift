@@ -50,7 +50,7 @@ import Testing
 
         #expect(TrainerText.daySummary(hills) == "8 × 200 m em subida.")
         #expect(Self.stages(hills).last?.title == "8 × 200 m em subida")
-        #expect(Self.stages(hills).last?.detail?.contains("esforço forte, sem pace · 200 m de trote leve na descida") == true)
+        #expect(Self.stages(hills).last?.detail?.contains("esforço forte, sem pace · desça os 200 m trotando leve ou andando") == true)
         #expect(TrainerText.dayName(run) == "Rodagem com subidas")
         #expect(TrainerText.daySummary(run) == "6 × 100 m em subida.")
         #expect(Self.stages(run).last?.title == "6 × 100 m em subida")

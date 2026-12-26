@@ -97,7 +97,7 @@ struct TrainerStore: Sendable {
     }
 
     private func recordChange(deleted: Bool) {
-        let floor = storedStamp.map { $0.addingTimeInterval(0.001) } ?? .distantPast
+        let floor = storedStamp.map { $0.addingTimeInterval(TrainerConstants.syncStampStep) } ?? .distantPast
         store(stamp: max(Self.rounded(now()), floor), deleted: deleted, needsPush: true)
     }
 
@@ -155,7 +155,12 @@ extension TrainerStore: RemoteTrainerStore {
             store(stamp: remote.updatedAt, deleted: true, needsPush: false)
             return true
         }
-        guard (try? Self.decoder.decode(TrainerPlan.self, from: data)) != nil, (try? data.write(to: url, options: .atomic)) != nil else { return false }
+        guard let incoming = try? Self.decoder.decode(TrainerPlan.self, from: data) else { return false }
+        if let local = load(), local.losesCycleDecisions(to: incoming) {
+            store(stamp: remote.updatedAt.addingTimeInterval(TrainerConstants.syncStampStep), deleted: false, needsPush: true)
+            return false
+        }
+        guard (try? data.write(to: url, options: .atomic)) != nil else { return false }
         markStrengthMigrated()
         store(stamp: remote.updatedAt, deleted: false, needsPush: false)
         return true

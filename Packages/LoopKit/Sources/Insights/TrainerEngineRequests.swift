@@ -74,6 +74,7 @@ extension TrainerEngine {
             var moved = workout
             moved.day = destination
             moved.rationale = T.travelMoved(workout.title, from: request.from, to: destination, until: until)
+            moved.context = moved.rationale
             workouts[at] = moved
             workouts[from] = offWorkout(day: workout.day, rationale: T.travelVacated(from: request.from, until: until))
         }
@@ -85,12 +86,19 @@ extension TrainerEngine {
             var back = workout
             back.day = day
             back.rationale = T.travelLongReturn(from: request.from, until: until, to: day)
+            back.context = back.rationale
             workouts[at] = back
         }
     }
 
+    private static func explained(_ workout: TrainerWorkout) -> TrainerWorkout {
+        var result = workout
+        result.context = workout.rationale
+        return result
+    }
+
     private static func travelEasy(_ day: Day, _ request: TrainerRequest, _ until: Day, _ paces: TrainerPaces) -> TrainerWorkout {
-        easyWorkout(day: day, meters: C.travelRunMeters, paces: paces, rationale: T.travelDropped(from: request.from, until: until))
+        explained(easyWorkout(day: day, meters: C.travelRunMeters, paces: paces, rationale: T.travelDropped(from: request.from, until: until)))
     }
 
     private static func replace(_ day: Day, in workouts: inout [TrainerWorkout], with workout: TrainerWorkout) {
@@ -104,14 +112,14 @@ extension TrainerEngine {
             let workout = workouts[index]
             switch workout.kind {
             case .threshold, .vo2max:
-                workouts[index] = easyWorkout(day: workout.day, meters: C.painQualityMeters, paces: paces, rationale: reason)
+                workouts[index] = explained(easyWorkout(day: workout.day, meters: C.painQualityMeters, paces: paces, rationale: reason))
             case .easy, .optionalEasy, .long:
                 let meters = max(C.painMinimumMeters, roundKilometers(workout.totalMeters * C.painScale))
                 let isLong = workout.kind == .long
-                workouts[index] = steadyWorkout(
+                workouts[index] = explained(steadyWorkout(
                     day: workout.day, kind: workout.kind, meters: meters, pace: isLong ? paces.long : paces.easy,
                     band: C.easyBand, title: T.title(kind: workout.kind, meters: meters), note: workout.note, rationale: reason
-                )
+                ))
             case .off, .race:
                 break
             }
@@ -122,10 +130,10 @@ extension TrainerEngine {
         let until = end(of: request)
         for index in workouts.indices
         where workouts[index].kind == .optionalEasy && (request.from...until).contains(workouts[index].day) {
-            workouts[index] = easyWorkout(
+            workouts[index] = explained(easyWorkout(
                 day: workouts[index].day, meters: C.moreTimeMeters, paces: paces,
                 rationale: T.moreTimeReason(from: request.from, until: until)
-            )
+            ))
         }
     }
 }

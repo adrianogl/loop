@@ -106,6 +106,7 @@ final class StrengthLiveModel {
         if current.finish?.upload == .sent { current.finish?.upload = .resend }
         withAnimation(.snappy) { snapshot = current }
         persist()
+        saveSets()
         if current.finish?.saved == true { store.saveNextLoads(LiveStrengthReport.nextLoads(current.session)) }
         uploadPending()
     }
@@ -208,11 +209,17 @@ final class StrengthLiveModel {
             current.finish?.activityId = result.activityId
             self.snapshot = current
             persist()
+            saveSets()
             if let activityId = result.activityId, result.state == .sent { ActivityExclusionStore().markOwn(activityId) }
             if result.state == .sent, let activityId = result.activityId {
                 _ = StrengthProgramStore().replaceLiveLoads(Self.loadRecords(current.session), day: current.session.plan.day, activity: activityId)
             }
         }
+    }
+
+    private func saveSets() {
+        guard let activityId = snapshot?.finish?.activityId, let record = StrengthSetsModel.record(snapshot, activityId: activityId) else { return }
+        StrengthSetsStore().save(record)
     }
 
     static func loadRecords(_ session: LiveStrengthSession) -> [MFITLoadRecord] {

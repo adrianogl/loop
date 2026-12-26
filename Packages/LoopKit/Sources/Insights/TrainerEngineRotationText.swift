@@ -16,7 +16,7 @@ extension TrainerEngineText {
 
     static func vo2FormatReason(_ format: TrainerVo2Format) -> String {
         switch format {
-        case .hills: "Subidas na fase base: força e mecânica de corrida com menos impacto que o tiro no plano. A volta é trotando na descida."
+        case .hills: "Subidas na fase base: força e mecânica de corrida com menos impacto que o tiro no plano. Desça trotando leve ou andando."
         case .oneKm: "Tiros de 1 km: o formato base do pace I."
         case .eightHundred: "Tiros de 800 m: mais repetições no mesmo pace, com a recuperação mais curta."
         case .longReps: "Tiros de 1,5 km: mais tempo perto do VO2 em cada repetição."
@@ -60,6 +60,10 @@ extension TrainerEngineText {
 
     static func racePaceLongReason(block: TrainerQualityBlock, pace: Double, race: String, jog: Double) -> String {
         "\(block.repeats) × \(distance(block.meters)) no ritmo \(race) (\(self.pace(pace))/km) com \(distance(jog)) leve entre os blocos: ensaio do ritmo com cansaço. \(stimulusShorter)"
+    }
+
+    static func marathonBlocksReason(block: TrainerQualityBlock, pace: Double, jog: Double) -> String {
+        "\(block.repeats) × \(distance(block.meters)) em ritmo de maratona (\(self.pace(pace))/km), com \(distance(jog)) leve entre os blocos. \(stimulusShorter)"
     }
 
     static func stridesReason(rest: Double) -> String {

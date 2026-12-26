@@ -132,7 +132,7 @@ public struct ReportBuilder {
         var sessions: [RunKind: [TrainingSession]] = [:]
         for run in all where run.hasStart && ActivityTypeKey.isRun(run.typeKey) {
             let kind = classifyRun(run, longGoalKm: nil, raceGoalKms: raceKms)
-            guard kind == .tempo || kind == .intervals, let work = workPace(run) else { continue }
+            guard kind == .tempo || kind == .intervals, !isMarathonPaceByName(run), let work = workPace(run) else { continue }
             sessions[kind, default: []].append(TrainingSession(day: day(of: run.start), work: work))
         }
         return sessions

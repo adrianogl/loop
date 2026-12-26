@@ -21,6 +21,7 @@ enum TrainerSendConstants {
     static let lastFailureKey = "trainerSendLastFailure"
     static let perSideSuffix = " - cada lado"
     static let skippedKinds: Set<TrainerDayKind> = [.off, .race]
+    static let exactJogVariants: Set<TrainerVariant> = [.racePaceLong, .marathonBlocksLong, .fartlek]
     static let runKeyPrefix = "run|"
     static let strengthKeyPrefix = "strength|"
     static let mfitKeyPrefix = "mfit|"

@@ -9,6 +9,8 @@ import WorkoutAnalysis
     private(set) var analysis: DetailedAnalysis?
     private(set) var caption = ""
     private(set) var blocks: [DetailedBlock] = []
+    private(set) var compared: [DetailedComparedRow] = []
+    private(set) var drafts = NarrativeDrafts()
     private(set) var isLoaded = false
 
     private typealias C = DetailedScreenConstants
@@ -20,7 +22,7 @@ import WorkoutAnalysis
         guard let record = records.first(where: { $0.activityId == activityId }) else { return }
         let daily = (try? context.fetch(FetchDescriptor<DailyRecord>())) ?? []
         let goals = (try? activeGoals(in: context)) ?? []
-        let notes = goalEntries.map { DetailedGoalNote(title: $0.title, status: $0.verdict == nil ? $0.status : nil, isMet: $0.good, lines: $0.lines) }
+        let notes = goalEntries.map { DetailedGoalNote(title: $0.title, status: $0.summary == nil ? $0.status : nil, isMet: $0.good, lines: $0.lines) }
         analysis = detailedAnalysis(
             record: record,
             history: records,
@@ -30,29 +32,13 @@ import WorkoutAnalysis
             raceGoalKms: goals.filter { $0.goalKind == .time }.map(\.distanceKm),
             plannedMeters: plannedMeters
         )
-        blocks = analysis?.work.map { DetailedBlockBuilder.blocks($0.blocks) } ?? []
+        if let analysis {
+            let source = DetailedNarrativeSource.local(analysis: analysis, record: record, history: records, daily: daily.first { $0.day == analysis.current.day.iso }, goals: goals)
+            blocks = source.blocks
+            compared = T.rows(source)
+            drafts = NarrativeDrafts.make(source)
+        }
         caption = analysis.map { T.caption($0, title: record.displayTitle) } ?? ""
-    }
-
-    func coach(narrative: DetailedNarrative?, status: DetailedNarrativeStatus) -> CoachText? {
-        guard let analysis else { return nil }
-        if let summary = narrative?.summary { return CoachText(text: summary, mark: .gemini) }
-        return CoachText(text: DetailedNarrativeFallback.summary(analysis, blocks: blocks), mark: Self.mark(status))
-    }
-
-    func blockTexts(narrative: DetailedNarrative?) -> [String: CoachText] {
-        blocks.reduce(into: [:]) { result, block in
-            result[block.id] = narrative?.blocks[block.id].map { CoachText(text: $0, mark: .gemini) }
-                ?? CoachText(text: DetailedNarrativeFallback.text(block), mark: .app)
-        }
-    }
-
-    private static func mark(_ status: DetailedNarrativeStatus) -> CoachTextMark {
-        switch status {
-        case .writing: .waiting
-        case .limit: .limit
-        case .app: .app
-        }
     }
 
     var sourcesText: String? {

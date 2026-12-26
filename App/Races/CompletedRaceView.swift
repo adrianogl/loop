@@ -29,6 +29,9 @@ struct CompletedRaceView: View {
                     )
                     .padding(.top, DSSpacing.s3)
                 }
+                if summary.resultSeconds != nil {
+                    RaceTextView(summary: summary).padding(.top, DSLaneConstants.groupTop)
+                }
                 activityLanes
                 if !summary.splits.isEmpty {
                     splitsBlock

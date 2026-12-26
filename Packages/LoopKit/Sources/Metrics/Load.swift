@@ -31,11 +31,16 @@ public func fitnessFatigueForm(dailyLoad: [Day: Double], from: Day, to: Day) -> 
     return points
 }
 
+public enum LoadConstants {
+    public static let acuteDays = 7
+    public static let chronicDays = 28
+}
+
 public func acuteChronicRatio(dailyLoad: [Day: Double], on: Day) -> Double? {
     func sum(days: Int) -> Double {
         (0..<days).reduce(0) { $0 + (dailyLoad[on.adding(days: -$1)] ?? 0) }
     }
-    let chronicSum = sum(days: 28)
+    let chronicSum = sum(days: LoadConstants.chronicDays)
     guard chronicSum > 0 else { return nil }
-    return sum(days: 7) / (chronicSum / 4)
+    return sum(days: LoadConstants.acuteDays) / (chronicSum / (Double(LoadConstants.chronicDays) / Double(LoadConstants.acuteDays)))
 }

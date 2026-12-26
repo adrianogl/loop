@@ -16,6 +16,10 @@ enum GelPlanText {
         plan.gels.map { String(format: C.kilometerFormat, kilometer($0.km)) }.joined(separator: C.separator)
     }
 
+    static func fact(_ plan: GelPlan) -> String {
+        String(format: C.factFormat, plan.gels.map { String(format: C.kilometerFormat, kilometer($0.km)) }.joined(separator: C.factSeparator), plan.gramsPerGel)
+    }
+
     static func todayNote(_ plan: GelPlan) -> String {
         plan.gels.contains(where: \.inPause) ? C.pauseNote : C.waterNote
     }
@@ -33,7 +37,16 @@ enum GelPlanText {
     }
 
     static func rule(_ plan: GelPlan) -> String {
-        plan.hasPauses ? C.ruleWithPauses : C.ruleContinuous
+        let base = String(format: plan.spacing.isSpread ? C.spreadFormat : C.everyFormat, plan.spacing.minutes)
+        return base + (plan.hasPauses ? C.pauseRule : "") + C.lastWindowRule
+    }
+
+    static func total(_ plan: GelPlan) -> String {
+        String(format: C.totalFormat, plan.totalGrams, Int(plan.gramsPerHour.rounded()))
+    }
+
+    static func grams(_ grams: Int) -> String {
+        String(format: C.gramsFormat, grams)
     }
 
     static func fadeNote(_ plan: GelPlan) -> String? {

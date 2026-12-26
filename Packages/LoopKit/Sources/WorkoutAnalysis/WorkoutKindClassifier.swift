@@ -35,6 +35,12 @@ func isVO2ByName(_ record: ActivityRecord, structure: WorkoutStructure) -> Bool 
     mentions(normalized(workoutNames(record, structure: structure)), C.intervalWords + C.vo2Words)
 }
 
+public func isMarathonPaceByName(_ record: ActivityRecord) -> Bool {
+    let structure = record.structureData.flatMap { try? JSONDecoder().decode(WorkoutStructure.self, from: $0) }
+    let text = normalized(workoutNames(record, structure: structure))
+    return mentions(text, C.marathonWords) && !mentions(text, C.halfMarathonWords)
+}
+
 private func workoutNames(_ record: ActivityRecord, structure: WorkoutStructure?) -> String {
     [record.workoutName, structure?.prescription?.name, record.name].compactMap { $0 }.joined(separator: " ")
 }

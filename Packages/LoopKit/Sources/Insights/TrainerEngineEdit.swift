@@ -181,7 +181,7 @@ extension TrainerEngine {
             return nil
         case .threshold, .vo2max:
             guard let main = mainStep(of: workout), let pace = center(low: main.paceLow, high: main.paceHigh) else { return nil }
-            let rest = workout.steps.first { $0.kind == .recovery && $0.restSeconds != nil }?.restSeconds ?? C.editDefaultRestSeconds
+            let rest = mainPause(of: workout)?.restSeconds ?? C.editDefaultRestSeconds
             return TrainerWorkoutDraft(
                 isQuality: true, repeats: main.repeats, blockMeters: main.meters, pace: pace, restSeconds: rest, totalMeters: workout.totalMeters
             )
@@ -203,16 +203,25 @@ extension TrainerEngine {
         return result
     }
 
+    private static func mainPause(of workout: TrainerWorkout) -> TrainerStep? {
+        guard let first = workout.steps.firstIndex(where: \.isMainWork) else { return nil }
+        return workout.steps[first...].first { $0.kind == .recovery && $0.restSeconds != nil }
+    }
+
     private static func qualityEdit(_ draft: TrainerWorkoutDraft, _ workout: TrainerWorkout) -> TrainerWorkout {
         guard let first = workout.steps.firstIndex(where: \.isMainWork),
               let main = mainStep(of: workout) else { return workout }
         let band = band(draft.pace, C.qualityBand)
-        let closing = workout.steps.firstIndex { $0.method == .repetition }
+        let closing = workout.steps.firstIndex { $0.kind == .work && $0.method == .repetition }
         var steps = Array(workout.steps[..<first])
         steps.append(TrainerStep(
             kind: .work, repeats: draft.repeats, meters: draft.blockMeters, paceLow: band.low, paceHigh: band.high, method: main.method
         ))
-        if draft.repeats > 1 { steps.append(TrainerStep(kind: .recovery, repeats: draft.repeats - 1, meters: 0, restSeconds: draft.restSeconds)) }
+        if draft.repeats > 1 {
+            steps.append(TrainerStep(
+                kind: .recovery, repeats: draft.repeats - 1, meters: 0, restSeconds: draft.restSeconds, method: mainPause(of: workout)?.method
+            ))
+        }
         if let closing {
             steps.append(TrainerStep(kind: .recovery, meters: 0, restSeconds: draft.restSeconds))
             steps += workout.steps[closing...]

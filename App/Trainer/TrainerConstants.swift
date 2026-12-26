@@ -14,6 +14,7 @@ enum TrainerConstants {
     static let storeFileName = "trainer-plan.json"
     static let seenVersionDefaultsKey = "trainerSeenVersion"
     static let strengthMigratedDefaultsKey = "trainerStrengthMigrated"
+    static let syncStampStep: TimeInterval = 0.001
     static let syncUpdatedAtDefaultsKey = "trainerSyncUpdatedAt"
     static let syncDeletedDefaultsKey = "trainerSyncDeleted"
     static let syncNeedsPushDefaultsKey = "trainerSyncNeedsPush"
@@ -43,6 +44,7 @@ enum TrainerConstants {
     static let turnMarkWidth: CGFloat = 2
     static let turnRowPadding: CGFloat = 10
     static let turnRowRadius: CGFloat = 12
+    static let shapeRadius: CGFloat = 2
     static let shapeMinimumWidth: CGFloat = 3
     static let shapeRestWidth: CGFloat = 6
     static let goalIconSize: CGFloat = 38

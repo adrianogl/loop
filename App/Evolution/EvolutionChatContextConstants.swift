@@ -1,4 +1,7 @@
+import Insights
+
 enum EvolutionChatContextConstants {
+    static let bodyKinds: Set<MetricKind> = [.restingHeartRate, .hrv, .sleep, .bodyBattery]
     static let deltaFormat = ", variação %@"
     static let goalFormat = ", meta %@"
     static let predictionFormat = "Previsão de hoje para %@: %@."

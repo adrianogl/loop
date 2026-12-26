@@ -129,6 +129,7 @@ enum TrainerThresholdFormat: Equatable {
 enum TrainerLongStimulus: Equatable {
     case progressive
     case fastFinish
+    case marathonBlocks
     case racePace
 }
 
@@ -161,6 +162,9 @@ struct TrainerLongPlan: Equatable {
     var stage = 1
     var streak = 0
     var misses = 0
+    var finish = TrainerLongFinish.progressive
+    var finishMisses = 0
+    var pendingFrom: Day?
 }
 
 struct TrainerLongMiss: Equatable {

@@ -21,6 +21,8 @@ enum TrainerHillsText {
         switch focus {
         case .performance: "Na base, em semanas alternadas: 8 × 200 m no lugar dos tiros curtos."
         case .volume: "Na base, em semanas alternadas: 6 × 100 m no fim de uma rodagem."
+        case .endurance: "Na base, em semanas alternadas: 6 × 100 m no fim de uma rodagem."
+        case .speed: "Na base, na primeira semana de cada bloco: 8 × 200 m no lugar dos tiros curtos."
         case .maintenance: "Um VO2 sim, um não: 8 × 200 m no lugar dos tiros no plano."
         case .comeback: "Só na segunda metade, junto com o limiar: 6 × 100 m no fim de uma rodagem, em semanas alternadas."
         case nil: "Na base, em semanas alternadas: 8 × 200 m no lugar do VO2 no plano."
@@ -31,6 +33,8 @@ enum TrainerHillsText {
         switch focus {
         case .performance: "Na base, os tiros curtos ficam todos no plano."
         case .volume: "As rodagens da base ficam sem subida."
+        case .endurance: "As rodagens da base ficam sem subida."
+        case .speed: "Os tiros curtos ficam todos no plano."
         case .maintenance: "O VO2 fica todo no plano."
         case .comeback: "As rodagens ficam sem subida."
         case nil: "Na base, o VO2 fica todo no plano."

@@ -30,20 +30,6 @@ struct DetailedNarrativeStore {
         defaults.set(all, forKey: C.attemptsKey)
     }
 
-    func wait(backfill: Bool, now: Date) -> DetailedNarrativeWait? {
-        stored(.all, now: now) ?? stored(backfill ? .backfill : .recent, now: now)
-    }
-
-    func setWait(_ wait: DetailedNarrativeWait, scope: DetailedNarrativeScope) {
-        defaults.set(try? JSONEncoder().encode(wait), forKey: C.waitKeyPrefix + scope.rawValue)
-    }
-
-    private func stored(_ scope: DetailedNarrativeScope, now: Date) -> DetailedNarrativeWait? {
-        defaults.data(forKey: C.waitKeyPrefix + scope.rawValue)
-            .flatMap { try? JSONDecoder().decode(DetailedNarrativeWait.self, from: $0) }
-            .flatMap { $0.until > now ? $0 : nil }
-    }
-
     private var allAttempts: [String: Int] {
         (defaults.dictionary(forKey: C.attemptsKey) as? [String: Int]) ?? [:]
     }

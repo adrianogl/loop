@@ -22,7 +22,7 @@ O chip de filtro selecionado (`DSFilterChip`) usa `chipSelectedFill` com texto `
 | --- | --- | --- |
 | ✓ | feito, conectado, selecionado, deu certo, no alvo | `accent` ou `ready` |
 | ↗ ↘ | só comparação: melhor ou pior que o plano, que antes ou que os parecidos | `accent`/`ready` e `attentionText`. Em texto, o caractere leva o seletor `\u{FE0E}`, senão o iOS desenha o emoji |
-| ↗ de "Acima do esperado" | o mesmo ↗, no detalhe do treino (`arrow.up.right`), com barras cinza em `zoneShade(2)` para os últimos e `intensityHard` para hoje | `ready` |
+| ✓ ↗ ! dos tópicos da análise | deu certo, se destacou, atenção (`SummaryTopicsView`) | `accent`, `accent`, `attentionText` |
 | = | só comparação estável: igual ao plano, a antes ou aos parecidos | `dim` |
 | ! | atenção: fora do alvo, pendente, falta chegar | `attentionText` |
 | ✕ | erro ou perdido | `danger` |
@@ -61,13 +61,28 @@ Todas passam de 3:1 com o fundo (`#0D1014` e `#F3F4F0`), o mínimo para gráfico
 
 A escala vale no tempo em zona do detalhe e do último treino (barra de zonas, faixas do gráfico de FC, régua de zonas), nas zonas do Garmin, na pilha de tempo em zona por semana da página Corrida (`ZoneWeeksCard`, com a legenda), nas barras de Tempo por zona da Evolução (`EvolutionZonesView`), na faixa-alvo do gráfico de Zonas e ritmos, no quadrado de cada etapa e no desenho do treino. O desenho do treino no Plano pinta cada etapa pela zona-alvo (`TrainerZones.zone`); sem zona, aquecimento, recuperação e desaquecimento usam Z1, contínuo usa Z2 e tiro usa Z4. O desenho de treino do Garmin no Hoje usa o nível da etapa como zona. No gráfico de Zonas e ritmos, a faixa do alvo é a cor da zona a 30%, a sua linha fica em tinta (mais forte na zona em foco) e o limiar da meta tracejado em `dim`. Chips de zona são neutros: texto `dim` com contorno `line`, e o chip ativo fica em tinta (`text`). Fora do alvo aparece com ↘ e a nota em `attentionText`, nunca só pela cor.
 
-`zoneShades` (cinco degraus de cinza, um por zona, com a Z5 no maior contraste) fica só para a opção Cinza do compartilhar e para as barras de comparação, que não são zona: o ↗ "Acima do esperado" e as categorias da análise detalhada.
+`zoneShades` (cinco degraus de cinza, um por zona, com a Z5 no maior contraste) fica só para a opção Cinza do compartilhar e para as barras de comparação, que não são zona: as categorias da análise detalhada.
 
-No quadro da semana, a carga de cada treino é uma barra de 10 segmentos na cor da zona do trecho principal (`TrainerZones.mainZone`), com a prevista a 45% de opacidade em cima da feita. A zona vai escrita embaixo ("Z5 · carga 6/10"). A carga da semana, no topo, fica em tinta porque soma zonas diferentes. No detalhe do treino, a barra da carga é `accentFill`, com a prevista a 50% de opacidade.
+### Trecho contra o alvo
+
+O gráfico "Ritmo no treino" e os quadradinhos de "Blocos" não usam cor para dizer se o trecho acertou. A forma diz, e o rótulo de acessibilidade repete em palavras.
+
+| Trecho | Barra | Quadradinho |
+| --- | --- | --- |
+| No alvo ou sem alvo | cheia, `text` a 62% | `track` |
+| Mais rápido | só a borda contínua, `accent` | só a borda contínua, `accent` |
+| Mais lento | só a borda tracejada, `accent` | só a borda tracejada, `accent` |
+| Pausa ou trote | baixa e cheia, `text` a 22% | não tem |
+
+O botão "Ver análise detalhada" usa `accentFill` a 24%. O verde cheio na página fica só em "Perguntar sobre o treino" e no seletor.
+
+No quadro da semana, a carga de cada treino é uma barra de 10 segmentos na cor da zona do trecho principal (`TrainerZones.mainZone`), com a prevista a 45% de opacidade em cima da feita. A zona vai escrita embaixo ("Z5 · carga 6/10"). Treino não feito não é estado de atenção: a barra fica vazia e o km e o "não feito" ficam em `dim`, sem !. Na lista de treinos da semana, "fora do alvo" e "de 12 km" (treino pela metade) usam `attentionText` sem !, e "editado", no dia planejado, também. A carga da semana, no topo, fica em tinta porque soma zonas diferentes. No detalhe do treino, a barra da carga é `accentFill`, com a prevista a 50% de opacidade.
 
 Nos blocos do treino feito, a faixa do alvo é `accentFill` com opacidade, centrada em cada linha, e o ritmo feito é uma marca em `text`. O estado vem do ✓ ou do !, não da cor da barra.
 
-Na Força, o mapa corporal e a tabela de volume por grupo usam a mesma escala (`StrengthConstants.heat` = `intensityLight`, `intensityModerate`, `intensityHard`), com o número de séries escrito na célula. O gráfico de carga de um exercício fica em tinta: os treinos A, B... se distinguem pela forma do ponto (círculo, quadrado, triângulo, losango), e o recorde é uma linha tracejada em `dim` com rótulo. Subida de carga é ↗ em `accent`, queda é ↘ em `attentionText` e parado é = em `dim`. O recorde novo da Força é "↗ RP" em `accent`, sem o dourado.
+Na página do treino de força, o mapa corporal usa o verde em três níveis: `accentFill` a 45%, a 75% e `#5F8200` no claro ou `#C8F05A` no escuro (`StrengthConstants.bodyPalette`), e as barras de séries por músculo são `accentFill`. O quadradinho de cada série é `track` quando saiu como previsto, contorno contínuo em `accent` acima e tracejado em `accent` abaixo, com a legenda escrita e o estado no texto de acessibilidade.
+
+Na Força, a tabela de volume por grupo usa a escala neutra (`StrengthConstants.heat` = `intensityLight`, `intensityModerate`, `intensityHard`), com o número de séries escrito na célula. O gráfico de carga de um exercício fica em tinta: os treinos A, B... se distinguem pela forma do ponto (círculo, quadrado, triângulo, losango), e o recorde é uma linha tracejada em `dim` com rótulo. Subida de carga é ↗ em `accent`, queda é ↘ em `attentionText` e parado é = em `dim`. O recorde novo da Força é "↗ RP" em `accent`, sem o dourado.
 
 Na página Corrida, o tempo em zona por semana (`ZoneWeeksCard`) empilha as zonas com `ZoneColorBar`, na escala de `zones`, no gráfico e na legenda. Em Tempo por zona, a barra na cor da zona é o período atual e o traço vertical em `text` é o período anterior; o valor anterior fica em `dim` e o atual em verde quando melhora, `attentionText` quando piora e `text` quando muda menos de 3 pontos. O calendário de Atividades (`HeatmapCard`) pinta o dia com corrida em `fitness`, com opacidade pelo km do dia (de 25% a 100% no escuro e de 50% a 100% no claro), o dia só de força em `strength` cheio e o dia com os dois dividido na diagonal. A legenda escreve "corrida", "força" e "os dois". O dia da prova é contornado em `accent`, e os dias que ainda não chegaram ficam em `track`. Dia sem atividade é `track` com contorno `heatmapEmptyBorder` no claro. Os selos de Conquistas (`BadgeIcon`) são o oval de pista: ganho com contorno em `text` e ★, faltando tracejado em `dim`; nenhum selo usa a cor da categoria. Recorde recente nas raias de recordes leva ★ e `record`.
 

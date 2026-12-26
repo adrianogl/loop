@@ -25,12 +25,14 @@ enum TrainerEngineText {
 
     static func restSummary(_ seconds: Double) -> String { "parado \(restClock(seconds))" }
 
+    static func movingPauseSummary(_ seconds: Double) -> String { "pausa \(restClock(seconds))" }
+
     static func methodTitle(_ method: TrainerMethod) -> String {
         switch method {
         case .cruiseIntervals: "Cruise intervals"
         case .tempo: "Tempo run"
-        case .intervals: "Intervalado em pace I"
-        case .repetition: "Repetições em pace R"
+        case .intervals: "Intervalado"
+        case .repetition: "Repetições curtas"
         case .racePace: "Ritmo específico"
         case .goalPace: "Extensão do ritmo específico"
         case .strides: "Strides"
@@ -171,7 +173,7 @@ enum TrainerEngineText {
 
     static func weeksLabel(_ count: Int) -> String { "\(count) semanas" }
 
-    static func newWeek(_ week: TrainerWeek) -> String { week.number.map { "Semana \($0) detalhada" } ?? "Dias de entrada detalhados" }
+    static func newWeek(_ week: TrainerWeek) -> String { week.number.map { "Semana \($0) detalhada" } ?? (week.easyOnly ? "Semana de rodagem detalhada" : "Dias de entrada detalhados") }
 
     static func newWeekReason(count: Int, meters: Double) -> String {
         "A janela de 15 dias chegou a essa semana: \(count) treinos, \(kilometers(meters)) planejados."
@@ -291,7 +293,7 @@ enum TrainerEngineText {
     }
 
     static func weekReclosed(_ week: TrainerWeek) -> String {
-        week.number.map { "Fechamento da semana \($0) refeito." } ?? "Fechamento dos dias de entrada refeito."
+        week.number.map { "Fechamento da semana \($0) refeito." } ?? (week.easyOnly ? "Fechamento da semana de rodagem refeito." : "Fechamento dos dias de entrada refeito.")
     }
 
     static func weekClosed(_ index: Int) -> String {
@@ -299,6 +301,7 @@ enum TrainerEngineText {
     }
 
     static let skeletonDelay = ", e o esqueleto atrasa uma semana"
+    static let easyWeekClosed = "A semana de rodagem terminou. A semana 1 começa agora."
     static let leadWeekClosed = "Os dias de entrada terminaram. A semana 1 começa agora."
 
     static let fatigueSummary = "Cansaço relatado. O volume da próxima semana cai 10%."
@@ -371,7 +374,7 @@ enum TrainerEngineText {
         let volume = kilometers(session.blocks.reduce(0) { $0 + Double($1.repeats) * $1.meters })
         let rest = restClock(restSeconds)
         if session.variant == .hills { return hillsRule }
-        if session.variant == .shortReps { return shortRepsRule }
+        if session.variant == .shortReps { return shortRepsRule(session.blocks, rest: restSeconds) }
         if session.variant == .progressiveThreshold { return progressiveThresholdRule(session.blocks, rest: restSeconds) }
         switch session.method {
         case .cruiseIntervals:
@@ -380,7 +383,7 @@ enum TrainerEngineText {
         case .tempo:
             return "Tempo run de \(label) (Daniels), \(rest) parado entre os blocos: 60 s por km de bloco, no máximo 4 min. Volume de \(volume)."
         case .intervals:
-            return "Intervalado em pace I (Daniels): \(label), descanso de \(rest) parado, 0,7 da duração do tiro. Antes do primeiro tiro, 4 × 100 m de strides em pace R com volta andando. Fecha com 3 × 200 m em pace R (Daniels), com 200 m de trote entre eles."
+            return "Intervalado em pace I (Daniels): \(label), descanso de \(rest) parado, 0,7 da duração do tiro. Antes do primeiro tiro, 4 × 100 m de strides em pace R, com 1:00 andando entre eles. Fecha com 3 × 200 m em pace R (Daniels), com 1:30 andando ou trotando leve entre eles."
         case .racePace:
             return "Ritmo específico (Canova, Pfitzinger): \(label) no pace da prova, descanso de \(rest) parado. Entra no lugar do limiar uma semana sim, outra não, e cresce até cerca de 70% da prova em contínuo."
         case .repetition:
@@ -399,6 +402,7 @@ enum TrainerEngineText {
         if let goal { return goalPaceRationale(title: title, session: session, restSeconds: restSeconds, note: goal) }
         let name = kindName(kind)
         if miss != nil, session.variant == .hills { return "\(title), com menos repetições porque o último \(name) ficou fora do alvo. \(hillsRule) \(basis)" }
+        if miss != nil, session.variant == .shortReps { return "\(title), com menos repetições porque o último \(name) ficou fora do alvo. \(shortRepsRule(session.blocks, rest: restSeconds)) \(basis)" }
         if let miss {
             return "\(name) uma etapa abaixo. Descanso de \(restClock(restSeconds)) parado, 1 min a mais porque o último ficou fora do alvo em \(miss.total - miss.onTarget) de \(miss.total) trechos. \(basis)"
         }
@@ -425,6 +429,20 @@ enum TrainerEngineText {
         }
         if let shortfall = note.shortfall { text += " \(shortfall)" }
         return text
+    }
+
+    static func missContext(_ miss: TrainerQualityMiss, session: TrainerQualitySession) -> String {
+        let last = "O último \(miss.kind == .vo2max ? "VO2" : kindName(miss.kind).lowercased()) ficou fora do alvo"
+        let keepsPause = session.variant == .hills || session.variant == .shortReps
+        return keepsPause ? "\(last), então este tem menos repetições." : "\(last), então este desce uma etapa e ganha 1 min de pausa."
+    }
+
+    static func goalContext(_ note: TrainerGoalPaceNote) -> String? {
+        switch note.previousClosed {
+        case true?: "O anterior fechou no alvo, então o bloco cresceu."
+        case false?: "O anterior não fechou no alvo, então a sessão repete."
+        case nil: nil
+        }
     }
 
     static func goalPaceShortfall(reached: Double, target: Double) -> String {

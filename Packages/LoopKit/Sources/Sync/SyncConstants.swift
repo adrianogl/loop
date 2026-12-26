@@ -1,5 +1,6 @@
 import Foundation
 import os
+import Metrics
 
 public enum SyncConstants {
     static let externalMatchWindow: TimeInterval = 15 * 60
@@ -24,7 +25,7 @@ public enum SyncConstants {
     static let incrementalOverlapDays = 3
     static let morningDaysBack = 1
     static let incrementalActivityOverlap: TimeInterval = 3 * 86_400
-    static let chronicLoadDays = 28
+    static let chronicLoadDays = LoadConstants.chronicDays
     static let readinessVersion = 2
     static let backgroundFitLimit = 3
     public static let maxFitTransientFailures = 5

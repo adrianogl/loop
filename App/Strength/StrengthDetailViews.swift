@@ -6,78 +6,73 @@ import SwiftUI
 struct StrengthWorkoutView: View {
     let model: StrengthModel
     let workoutId: Int64
+    @State private var detail: ExerciseDetailInput?
+    @State private var revision = 0
 
     var body: some View {
-        ScrollView {
-            if let workout = model.workout(id: workoutId) {
-                VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                    Text(StrengthText.exercisesCount(workout.blocks.reduce(0) { $0 + $1.exercises.count }))
-                        .font(BrandFonts.number(StrengthConstants.bigNumberSize))
-                        .foregroundStyle(BrandColors.text)
-                    DSAnswerHeadline(primary: StrengthText.mfitHeadline(workout.title), secondary: StrengthText.inOrder + ".")
-                    DSLaneGroup {
-                        DSLane(title: StrengthText.workoutSubtitle) { DSChip(text: StrengthText.mfitChip) }
-                    }
-                    StrengthBlockList(blocks: workout.blocks, workoutDay: workout.day)
-                    StrengthMusclesSection(levels: model.levels(for: workout))
-                }
-                .padding(.horizontal, BrandConstants.screenPadding)
-                .padding(.top, DSSpacing.s2)
-                .padding(.bottom, DSSpacing.s6)
+        let workout = model.workout(id: workoutId)
+        StrengthPageScroll { isWide in
+            if let workout {
+                StrengthPlannedPage(
+                    content: StrengthPageBuilder.planned(mfit: workout, bodyweightKeys: StrengthLiveStore().bodyweightKeys()), isWide: isWide,
+                    onOpen: { detail = $0.detail }
+                )
+                .id(revision)
             }
         }
-        .background(BrandBackground())
-        .navigationTitle(model.workout(id: workoutId).flatMap { Day(iso: $0.day) }.map(StrengthText.dayTitle) ?? StrengthText.workoutTitle)
+        .navigationTitle(workout.flatMap { Day(iso: $0.day) }.map(StrengthText.dayTitle) ?? StrengthText.workoutTitle)
         .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-struct StrengthMusclesSection: View {
-    let levels: [MuscleGroup: Int]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DSSectionTitle(StrengthText.musclesShort)
-            BodyMapView(levels: levels, height: StrengthConstants.detailMapHeight)
-            BodyMapLegend()
-        }
-        .padding(.top, DSSpacing.s4)
+        .dsModal(item: $detail, onDismiss: { revision += 1 }) { input in ExerciseDetailSheet(input: input) }
     }
 }
 
 struct StrengthSessionView: View {
     let model: StrengthModel
+    let sets: StrengthSetsModel
     let sessionId: Int64
+    @State private var detail: ExerciseDetailInput?
+    @State private var correcting: StrengthCorrection?
+    @State private var revision = 0
+
+    private var live: StrengthLiveSnapshot? {
+        StrengthLiveModel.shared.finished.flatMap { $0.finish?.activityId == sessionId ? $0 : nil }
+    }
 
     var body: some View {
-        ScrollView {
-            if let session = model.session(id: sessionId) {
-                let blocks = model.blocks(forSession: sessionId)
-                VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                    DSAnswerHeadline(
-                        primary: blocks.isEmpty ? StrengthText.doneNoMFIT : StrengthText.doneHeadline(session.title),
-                        secondary: blocks.isEmpty ? StrengthText.noMFITToCompare : session.effort.map(StrengthText.effortSentence)
-                    )
-                    let numbers = StrengthText.sessionNumbers(session, exercises: blocks.reduce(0) { $0 + $1.exercises.count })
-                    if !numbers.isEmpty { DSStatGrid(items: numbers, columns: max(numbers.count, DSStatConstants.gridColumns)).dsRuled() }
-                    Text(blocks.isEmpty ? StrengthText.noWorkoutLine : StrengthText.sessionSource)
-                        .font(.footnote)
-                        .foregroundStyle(BrandColors.dim)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !blocks.isEmpty {
-                        DSSectionTitle(StrengthText.sessionWorkout).padding(.top, DSSpacing.s3)
-                        StrengthBlockList(blocks: blocks, workoutDay: session.day.iso)
-                        StrengthMusclesSection(levels: model.levels(forSession: sessionId))
-                    }
-                }
-                .padding(.horizontal, BrandConstants.screenPadding)
-                .padding(.top, DSSpacing.s2)
-                .padding(.bottom, DSSpacing.s6)
+        let session = model.session(id: sessionId)
+        StrengthPageScroll { isWide in
+            if let session {
+                StrengthDonePage(
+                    content: StrengthDoneBuilder.content(input(session)), isWide: isWide, onOpen: { detail = $0.detail },
+                    onCorrect: live == nil ? nil : { row, index in correcting = correction(row.id, index: index) }
+                )
+                .id(revision)
             }
         }
-        .background(BrandBackground())
-        .navigationTitle(model.session(id: sessionId).map { StrengthText.dayTitle($0.day) } ?? StrengthText.sessionTitle)
+        .navigationTitle(session.map { StrengthText.dayTitle($0.day) } ?? StrengthText.sessionTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: live?.session.events.count) { sets.showStored(activityId: sessionId, live: live) }
+        .dsModal(item: $detail, onDismiss: { revision += 1 }) { input in ExerciseDetailSheet(input: input) }
+        .dsModal(item: $correcting) { item in
+            StrengthLiveCorrectSheet(exercise: item.exercise, sets: item.sets, initialIndex: item.index) { index, reps, weight in
+                correcting = nil
+                StrengthLiveModel.shared.correct(exerciseId: item.id, setIndex: index, reps: reps, weight: weight)
+            }
+            .dsModalDetents([.height(StrengthLiveViewConstants.correctSheetHeight)])
+        }
+    }
+
+    private func input(_ session: StrengthSession) -> StrengthDoneInput {
+        let workout = session.workoutId.flatMap(model.workout)
+        return StrengthDoneInput(
+            session: session, workout: workout, state: sets.state, bodyweightKeys: StrengthLiveStore().bodyweightKeys(),
+            previousBest: model.previousBest(sets.state.record?.plan, before: session.day), showsNext: model.isLatest(session)
+        )
+    }
+
+    private func correction(_ exerciseId: String, index: Int) -> StrengthCorrection? {
+        guard let live, let exercise = live.session.plan.exercise(exerciseId), let done = live.session.done[exerciseId], !done.isEmpty else { return nil }
+        return StrengthCorrection(exercise: exercise, sets: done, index: index)
     }
 }
 

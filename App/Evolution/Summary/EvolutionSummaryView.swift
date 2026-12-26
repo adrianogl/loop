@@ -18,6 +18,7 @@ struct EvolutionSummaryView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: C.blockSpacing) {
             DSAnswerHeadline(primary: T.headlinePrimary(model.verdictTitle), secondary: model.overallSentence)
+            EvolutionWhyView(model: model)
             if sizeClass == .regular {
                 HStack(alignment: .top, spacing: C.columnSpacing) {
                     VStack(alignment: .leading, spacing: C.blockSpacing) {

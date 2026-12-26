@@ -11,10 +11,7 @@ enum StrengthText {
     static let noWeek = "Nenhum treino do MFIT nesta semana."
     static let noSessions = "Nenhuma sessão de força ainda. Elas aparecem quando você conclui o treino no MFIT ou grava a força no relógio."
     static let workoutTitle = "Treino de hoje"
-    static let workoutSubtitle = "Montado pelo seu professor no MFIT"
-    static let inOrder = "Na ordem do professor"
     static let sessionTitle = "Força"
-    static let sessionWorkout = "Treino do professor"
     static let effort = "esforço"
     static let volumeTitle = "Volume por grupo"
     static let volumeLastWeek = "últ."
@@ -240,35 +237,15 @@ enum StrengthText {
     static let mfitChip = "MFIT"
     static let musclesShort = "Músculos"
     static let doneNoMFIT = "Força feita."
-    static let noMFITToCompare = "Sem treino do MFIT para comparar."
-    static let sessionSource = "Força, comparada com o treino do MFIT."
-    static let noWorkoutLine = "Esta sessão não casou com nenhum treino do MFIT."
+    static let noWorkoutLine = "Sem treino do MFIT nem do plano para comparar."
 
     static func dayTitle(_ day: Day) -> String {
         let name = weekday(day)
         return name.prefix(1).uppercased() + name.dropFirst() + " \(day.day)"
     }
 
-    static func exercisesCount(_ count: Int) -> String {
-        count == 1 ? "1 exercício" : "\(count) exercícios"
-    }
-
-    static func mfitHeadline(_ title: String) -> String { "\(title), do MFIT." }
-
-    static func doneHeadline(_ title: String) -> String { "\(title) feito." }
-
     static func effortLevel(_ effort: Int) -> TrainerIntensity {
         effort <= 3 ? .light : effort <= 6 ? .moderate : .hard
-    }
-
-    static func sessionNumbers(_ session: StrengthSession, exercises: Int) -> [DSStatItem] {
-        [
-            session.minutes.map { DSStatItem(value: "\($0)", caption: "minutos") },
-            session.averageHR.map { DSStatItem(value: "\($0)", caption: "FC média") },
-            session.maxHR.map { DSStatItem(value: "\($0)", caption: "FC máx") },
-            session.effort.map { DSStatItem(value: "\($0)", caption: "esforço") },
-            exercises > 0 ? DSStatItem(value: "\(exercises)", caption: exercises == 1 ? "exercício" : "exercícios") : nil,
-        ].compactMap { $0 }
     }
 
     static func effortSentence(_ effort: Int) -> String {

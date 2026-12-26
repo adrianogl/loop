@@ -99,10 +99,14 @@ enum WorkoutGoalCheck {
         return WorkoutGoalEntry(
             id: goal.id.uuidString, title: title, status: C.paceStatus, good: delta <= 0,
             lines: [line, String(format: C.goalPaceFormat, WorkoutFormat.clock(goalPace), GoalsText.distanceLabel(goal.distanceKm))],
-            summary: String(format: C.paceSummaryFormat, WorkoutFormat.clock(pace), WorkoutFormat.clock(goalPace)),
-            verdict: abs(Double(delta)) < C.paceTolerance
-                ? C.paceEqual : String(format: delta < 0 ? SessionEffortConstants.fasterFormat : SessionEffortConstants.slowerFormat, abs(delta))
+            summary: paceSummary(kind: kind, pace: pace, delta: delta)
         )
+    }
+
+    private static func paceSummary(kind: RunKind, pace: Double, delta: Int) -> String {
+        let noun = kind == .intervals ? BlockNamingConstants.repeatPlural : BlockNamingConstants.blockPlural
+        guard abs(Double(delta)) >= C.paceTolerance else { return String(format: C.paceEqualFormat, noun, WorkoutFormat.clock(pace)) }
+        return String(format: delta < 0 ? C.paceFasterFormat : C.paceSlowerFormat, noun, WorkoutFormat.clock(pace), abs(delta))
     }
 
     private static func km(_ value: Double) -> String {

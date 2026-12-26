@@ -2,6 +2,7 @@ import Foundation
 import Insights
 import Testing
 import LoopCore
+import RemoteSync
 @testable import loop
 
 @Suite struct TrainerStoreTests {
@@ -144,5 +145,29 @@ import LoopCore
         #expect(store.seenVersion == 0)
         store.markSeen(3)
         #expect(store.seenVersion == 3)
+    }
+
+    @Test func planRewrittenByAnOlderVersionDoesNotEraseTheFocus() throws {
+        let store = Self.store()
+        var local = Self.plan()
+        local.target.cycle = TrainerCycleSettings(focus: .endurance, weeks: 12, continuous: true, increaseMeters: 5_000, maximumPeakMeters: 90_000)
+        local.rulesVersion = 8
+        try store.save(local)
+        var older = local
+        older.target.cycle?.focus = .performance
+        older.rulesVersion = 7
+        let stamp = Date.now.addingTimeInterval(60)
+        let source = Self.store()
+        try source.save(older)
+        let data = try Data(contentsOf: source.url)
+
+        #expect(!store.apply(RemoteTrainerState(data: data, updatedAt: stamp)))
+        #expect(store.load()?.cycle?.focus == .endurance)
+        #expect(try #require(store.pending()).updatedAt > stamp)
+
+        older.versions[0].createdAt = Date(timeIntervalSince1970: 1_794_000_000)
+        try source.save(older)
+        #expect(store.apply(RemoteTrainerState(data: try Data(contentsOf: source.url), updatedAt: stamp.addingTimeInterval(60))))
+        #expect(store.load()?.cycle?.focus == .performance)
     }
 }

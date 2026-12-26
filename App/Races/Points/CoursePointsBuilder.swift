@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 
 enum CoursePointsBuilder {
     private typealias C = CoursePointsConstants
@@ -27,12 +28,10 @@ enum CoursePointsBuilder {
         return climbs
     }
 
-    static func gels(distance: Double, targetSeconds: Double?) -> [Double] {
-        guard let targetSeconds, targetSeconds > 0, distance > 0 else { return [] }
-        let paceSeconds = targetSeconds / (distance / 1_000)
-        let everyKm = (C.gelEveryMinutes * 60 / paceSeconds).rounded()
-        guard everyKm > 0 else { return [] }
-        return stride(from: everyKm, to: distance / 1_000 - 1, by: everyKm).map { $0 }
+    static func gels(distance: Double, targetSeconds: Double?, gramsPerGel: Int) -> [Double] {
+        guard let targetSeconds else { return [] }
+        let input = GelPlanInput(meters: distance, seconds: targetSeconds, isLong: false, gramsPerGel: gramsPerGel)
+        return GelPlanner.plan(input)?.gels.map(\.km) ?? []
     }
 
     static func water(_ text: String) -> [Double] {

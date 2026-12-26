@@ -9,6 +9,8 @@ struct TrainerCycleForm: Equatable {
     var continuous = true
     var increaseMeters: Double?
     var maximumPeakMeters: Double?
+    var emphasis: TrainerEmphasis?
+    var emphasisCause: TrainerEmphasisCause?
     var name: String?
     var text: String?
 
@@ -21,6 +23,8 @@ struct TrainerCycleForm: Equatable {
         continuous = settings.continuous
         increaseMeters = settings.increaseMeters
         maximumPeakMeters = settings.maximumPeakMeters
+        emphasis = settings.emphasis
+        emphasisCause = settings.emphasisCause
     }
 
     init(target: TrainerTarget, plan: TrainerPlan, today: Day) {
@@ -46,6 +50,8 @@ struct TrainerCycleForm: Equatable {
         focus = next
         weeks = TrainerEngine.defaultCycleWeeks(next)
         name = nil
+        emphasis = nil
+        emphasisCause = nil
     }
 
     func increase(peakMeters: Double) -> Double {
@@ -59,7 +65,7 @@ struct TrainerCycleForm: Equatable {
     func settings(peakMeters: Double) -> TrainerCycleSettings {
         TrainerCycleSettings(
             focus: focus, referenceMeters: focus == .performance ? referenceMeters : nil, weeks: weeks, continuous: continuous,
-            increaseMeters: increase(peakMeters: peakMeters), maximumPeakMeters: maximum(peakMeters: peakMeters)
+            increaseMeters: increase(peakMeters: peakMeters), maximumPeakMeters: maximum(peakMeters: peakMeters), emphasis: emphasis, emphasisCause: emphasisCause
         )
     }
 

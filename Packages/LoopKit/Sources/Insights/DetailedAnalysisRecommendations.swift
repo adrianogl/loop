@@ -28,13 +28,21 @@ private func startPaceRecommendation(_ context: DetailedContext) -> DetailedReco
 }
 
 private func fuelRecommendation(_ context: DetailedContext) -> DetailedRecommendation? {
-    guard let fade = context.current.fadeKm, max(context.current.meters, context.current.plannedMeters ?? 0) >= C.fuelMinimumMeters else { return nil }
-    let km = max(1, fade - 1)
-    var reason = String(format: T.fuelReason, fade)
+    guard let fade = context.current.fadeKm, let pace = context.current.averagePace, pace > 0 else { return nil }
+    let kilometers = max(context.current.meters, context.current.plannedMeters ?? 0) / C.metersPerKilometer
+    guard GelPlanner.isLongEnough(seconds: kilometers * pace) else { return nil }
+    let km = max(fade - 1, GelPlanner.earliestKilometer(secondsPerKilometer: pace))
+    guard km < fade else { return nil }
+    var reason = String(format: descentHidesFade(context.current.splits, fade: fade) ? T.fuelLevelReason : T.fuelReason, fade)
     if let similar = median(context.similar.compactMap { $0.fadeKm.map(Double.init) }) {
         reason += String(format: T.fuelSimilar, DetailedFormat.whole(similar))
     }
     return DetailedRecommendation(kind: .fuel, title: String(format: T.fuelRecommendation, km), reason: reason, number: Double(km))
+}
+
+func descentHidesFade(_ splits: [DetailedSplit], fade: Int) -> Bool {
+    guard let before = average(splits.filter { $0.km < fade }.map(\.paceSeconds)), let after = average(splits.filter { $0.km >= fade }.map(\.paceSeconds)) else { return false }
+    return after.rounded() < before.rounded()
 }
 
 private func swapDayRecommendation(_ context: DetailedContext) -> DetailedRecommendation? {

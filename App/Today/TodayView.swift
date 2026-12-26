@@ -78,7 +78,7 @@ struct TodayView: View {
                     if let challenge = app.gamification.snapshot?.challenge { ChallengeDetailView(challenge: challenge, allLinkTally: app.gamification.challengeTally) }
                 case .planned(let id):
                     if let model, let plan = model.planned.values.joined().first(where: { $0.id == id }) {
-                        PlannedWorkoutDetailView(plan: plan, week: model.planned.values.joined().sorted { $0.day < $1.day })
+                        PlannedWorkoutDestination(plan: plan, week: model.planned.values.joined().sorted { $0.day < $1.day })
                             .navigationTransition(.zoom(sourceID: TodayConstants.workoutZoomID, in: zoom))
                     }
                 case .trainerDay(let iso):

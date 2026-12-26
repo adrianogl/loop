@@ -117,6 +117,11 @@ struct MetricDetailLoad: Sendable {
     var garminLatest: Double? = nil
 }
 
+struct EvolutionChatPeriod {
+    let windowStart: Day?
+    let comparison: Day
+}
+
 struct EvolutionRacesKey: Equatable {
     let data: SyncDataToken
     let records: [Date]

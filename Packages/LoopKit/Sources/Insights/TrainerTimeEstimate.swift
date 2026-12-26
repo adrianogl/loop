@@ -24,7 +24,7 @@ extension TrainerEngine {
             let count = Double(max(step.repeats, 0))
             if let rest = step.restSeconds { parts.append(TrainerTimedPart(part: .fixed(seconds: rest * count), zone: nil)) }
             guard step.meters > 0 else { continue }
-            let pace = paceBand(step) ?? (step.kind == .recovery ? (step.isStrides || workout.variant == .hillSprints ? stridesWalkBand : easy) : nil)
+            let pace = paceBand(step) ?? (step.kind == .recovery ? (step.isStrides || workout.variant == .hillSprints ? walkBand : easy) : nil)
             parts.append(TrainerTimedPart(part: .distance(meters: step.meters * count, pace: pace), zone: TrainerZones.zone(step, in: workout)))
             covered += step.meters * count
         }
@@ -36,7 +36,7 @@ extension TrainerEngine {
         return parts
     }
 
-    static let stridesWalkBand = PaceBand(fastest: C.stridesWalkPaceLow, slowest: C.stridesWalkPaceHigh)
+    static let walkBand = PaceBand(fastest: C.hillWalkPaceLow, slowest: C.hillWalkPaceHigh)
 
     static func easyPaceBand(_ paces: TrainerPaces) -> PaceBand {
         let range = band(paces.easy, C.easyBand)

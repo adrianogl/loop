@@ -79,6 +79,14 @@ private let continuous = [warmup, Segment(intensity: .active, seconds: 1_200, me
         #expect(estimate == 168)
     }
 
+    @Test func marathonPaceGivesNoEstimate() throws {
+        let estimate = estimateThresholdHeartRate(
+            try record(name: "Ritmo de maratona 4 km", segments: continuous), samples: samples(continuous), raceGoalKms: []
+        )
+
+        #expect(estimate == nil)
+    }
+
     @Test func pauseLongerThanThirtySecondsInsideTheBlockDiscardsTheRun() throws {
         let run = try record(name: "Limiar 4 km", segments: continuous)
 

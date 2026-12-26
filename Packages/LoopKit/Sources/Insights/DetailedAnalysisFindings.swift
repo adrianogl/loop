@@ -124,9 +124,11 @@ private func rhythmFinding(_ context: DetailedContext) -> DetailedFinding? {
     let held = Int(second - first) <= C.rhythmStep
     var sentences: [String] = []
     if let drift = context.current.drift, DetailedFormat.whole(drift) < 1, held { sentences.append(T.rhythmDriftNone) }
+    var evidence = [DetailedEvidence(key: K.baselinePace, value: first), DetailedEvidence(key: K.secondHalfPace, value: second)]
     if !context.similar.isEmpty {
         let noun = DetailedKindNoun.of(context.kind)
         let fell = context.similar.filter { $0.fadeKm != nil }.count
+        evidence += [DetailedEvidence(key: K.fellRuns, value: Double(fell)), DetailedEvidence(key: K.similarRuns, value: Double(context.similar.count))]
         sentences.append(String(
             format: T.rhythmSimilar, noun.form("Nos", "Nas"), noun.form("os", "as"), noun.plural, fell, context.similar.count, fell == 1 ? T.fell : T.fellPlural
         ))
@@ -136,7 +138,7 @@ private func rhythmFinding(_ context: DetailedContext) -> DetailedFinding? {
         bars: bars([
             (kmLabel(1, half), DetailedFormat.pace(first), first, false), (kmLabel(half + 1, splits.count), DetailedFormat.pace(second), second, true),
         ]),
-        evidence: [DetailedEvidence(key: K.baselinePace, value: first), DetailedEvidence(key: K.secondHalfPace, value: second)]
+        evidence: evidence
     )
 }
 
@@ -198,14 +200,14 @@ private func startPaceFinding(_ context: DetailedContext) -> DetailedFinding? {
         ? String(format: T.startFastOne, noun.form("O", "A"), noun.singular, threshold, groups.fastFaded == 1 ? T.didFall : T.didNotFall, C.earlyFadeKm)
         : String(
             format: T.startFast, noun.form("Dos", "Das"), groups.fastTotal, noun.plural, "começaram", threshold,
-            groups.fastFaded == 0 ? T.none + " " + T.fell : fell(groups.fastFaded), C.earlyFadeKm
+            groups.fastFaded == 0 ? T.none + " " + T.didFall : fell(groups.fastFaded), C.earlyFadeKm
         )
     let slow = groups.slowTotal == 1
         ? String(format: T.startSlowOne, groups.slowFaded == 1 ? T.didFall : T.didNotFall)
-        : String(format: T.startSlow, groups.slowTotal, fell(groups.slowFaded))
+        : String(format: T.startSlow, groups.slowTotal, groups.slowFaded == 0 ? T.none + " " + T.didFall : fell(groups.slowFaded))
     return DetailedFinding(
         kind: .startPace, tone: weighs && fadedEarly ? .fix : .info,
-        title: weighs ? (fadedEarly ? T.startFastTitle : T.startHeldTitle) : String(format: T.startTitle, C.startKm),
+        title: weighs ? (fadedEarly ? T.startFastTitle : (context.current.fadeKm == nil ? T.startHeldTitle : String(format: T.startHeldUntilTitle, C.earlyFadeKm))) : String(format: T.startTitle, C.startKm),
         text: String(format: T.startText, C.startKm, DetailedFormat.pace(start)) + fast + slow,
         evidence: [
             DetailedEvidence(key: K.startPace, value: start),
@@ -247,13 +249,13 @@ private func readinessFinding(_ context: DetailedContext) -> DetailedFinding? {
 private func weekLoadFinding(_ context: DetailedContext) -> DetailedFinding? {
     guard let load = weekLoad(context) else { return nil }
     let percent = load.percent.rounded()
-    let title = switch percent {
-    case C.heavyWeekPercent...: T.weekHeavyTitle
-    case C.warmWeekPercent...: T.weekWarmTitle
-    case C.evenWeekPercent...: T.weekWarmLightTitle
-    case (-C.evenWeekPercent).nextUp...: T.weekEvenTitle
-    case (-C.warmWeekPercent).nextUp...: T.weekCoolLightTitle
-    default: T.weekCoolTitle
+    let title = switch load.level {
+    case .heavy: T.weekHeavyTitle
+    case .warm: T.weekWarmTitle
+    case .slightlyWarm: T.weekWarmLightTitle
+    case .even: T.weekEvenTitle
+    case .slightlyCool: T.weekCoolLightTitle
+    case .cool: T.weekCoolTitle
     }
     let versus = percent == 0 ? T.weekEqual : String(format: percent > 0 ? T.weekAbove : T.weekBelow, Int(abs(percent)))
     return DetailedFinding(

@@ -18,7 +18,8 @@ extension TrainerText {
     }
 
     static func phaseName(of week: TrainerWeek) -> String? {
-        week.cycle?.focus == .maintenance ? TrainerCyclePlanText.stablePhase.lowercased() : phaseName(week.phase)
+        if week.easyOnly { return TrainerRenewalChoiceText.easyWeekName.lowercased() }
+        return week.cycle?.focus == .maintenance ? TrainerCyclePlanText.stablePhase.lowercased() : phaseName(week.phase)
     }
 
     static func weekCellTitle(_ week: TrainerWeek) -> String {

@@ -15,7 +15,7 @@ enum TrainerCyclePlanText {
     static let firstWeek = "Semana 1"
     static let increase = "Aumento por ciclo"
     static let maximum = "Pico máximo"
-    static let progressionHint = "O pico só sobe se a análise liberar. A cada três ciclos de Performance, um mantém o pico."
+    static let progressionHint = "O pico só sobe se a análise liberar. No ciclo com ênfase em VO2, ele se mantém."
     static let gain = "Ganho"
     static let cost = "Custo"
     static let reviewButton = "Revisar plano"
@@ -33,6 +33,14 @@ enum TrainerCyclePlanText {
         case .volume: TrainerFocusInfo(
             name: "Volume", description: "Acostumar o corpo a correr mais por semana.", volume: "sobe até o confortável", quality: "só limiar",
             long: "cresce com a semana", gain: "mais base para os próximos ciclos", cost: "perde um pouco de velocidade", bestWeeks: [12, 16]
+        )
+        case .endurance: TrainerFocusInfo(
+            name: "Resistência", description: "Aguentar mais tempo sem perder ritmo no fim.", volume: "sobe até 25%", quality: "só limiar",
+            long: "prioridade, com blocos", gain: "quebra menos no fim", cost: "longão toma mais tempo", bestWeeks: [12, 16]
+        )
+        case .speed: TrainerFocusInfo(
+            name: "Velocidade", description: "Ganhar velocidade sem aumentar muito os km.", volume: "sobe até 10%", quality: "VO2 e tiros curtos",
+            long: "fica estável", gain: "mais velocidade em provas curtas", cost: "resistência não avança", bestWeeks: [8]
         )
         case .maintenance: TrainerFocusInfo(
             name: "Manutenção", description: "Segurar a forma em fase corrida ou entre provas.", volume: "fica igual", quality: "um por semana",
@@ -70,6 +78,30 @@ enum TrainerCyclePlanText {
         case (.volume, 16): TrainerFocusFit(
             summary: "A subida mais completa: dá para chegar ao fim da faixa confortável e consolidar o volume novo.",
             caution: "É o maior volume de todos. Fique de olho em dores e na rotina da semana."
+        )
+        case (.endurance, 8): TrainerFocusFit(
+            summary: "O longão ganha um trecho em ritmo, mas quase não tem tempo de crescer.",
+            caution: "Serve para um ajuste rápido. Para quebrar menos no fim, prefira 12 ou 16 semanas."
+        )
+        case (.endurance, 12): TrainerFocusFit(
+            summary: "O longão cresce e o trecho em ritmo avança até os blocos, com um limiar na semana para sustentar o ritmo.",
+            caution: "Reserve tempo no dia do longão e deixe os dois dias seguintes leves."
+        )
+        case (.endurance, 16): TrainerFocusFit(
+            summary: "O longão cresce sem pressa e tem mais semanas para repetir os blocos em ritmo.",
+            caution: "É a opção que mais ocupa o fim de semana, por 4 meses."
+        )
+        case (.speed, 8): TrainerFocusFit(
+            summary: "Curto e intenso: tiros e VO2 com os km quase estáveis. É o tempo em que a velocidade mais responde.",
+            caution: "Exige panturrilha e posterior em dia. Não pule o aquecimento."
+        )
+        case (.speed, 12): TrainerFocusFit(
+            summary: "A velocidade ganha mais semanas, mas a maior parte do avanço costuma vir antes do fim.",
+            caution: "Se as últimas semanas ficarem pesadas, troque o foco para Manutenção."
+        )
+        case (.speed, 16): TrainerFocusFit(
+            summary: "Tiro toda semana por 4 meses. O ganho tende a estacionar, e o cansaço não.",
+            caution: "Prefira 8 semanas e depois um ciclo de Performance."
         )
         case (.maintenance, 8): TrainerFocusFit(
             summary: "Dois meses segurando a forma, com um treino forte por semana e os km iguais.",
@@ -134,6 +166,12 @@ enum TrainerCyclePlanText {
         case (.volume, .base): "Limiar curto e muita rodagem leve."
         case (.volume, .build): "A maior parte da subida de km acontece aqui."
         case (.volume, .specific): "O corpo se firma no volume novo."
+        case (.endurance, .base): "O longão ainda é quase todo leve. Um deles termina mais forte."
+        case (.endurance, .build): "O longão cresce, e um deles ganha um final forte."
+        case (.endurance, .specific): "O maior longão do ciclo. Se os anteriores saíram bem, entram os blocos em ritmo."
+        case (.speed, .base): "\(hills ? "Subidas" : "Tiros curtos") e limiar se revezam na terça. O VO2 já entra, com tiros de até 1,2 km."
+        case (.speed, .build): "VO2 com tiros mais longos."
+        case (.speed, .specific): "VO2 no maior volume, com limiar para sustentar."
         case (.comeback, .base): "Só rodagem leve."
         case (.comeback, .build): "Longão cresce e o limiar volta curto."
         case (.comeback, .specific): "Limiar toda semana, sem VO2."

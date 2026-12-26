@@ -18,7 +18,7 @@ struct TrainerWorkoutDestination: View {
            TrainerDayTabs.opensDay(isRun: ActivityTypeKey.isRun(record.typeKey), hasPlan: app.trainer.row(for: iso) != nil) {
             TrainerDayScreen(iso: iso, tab: .done, activityId: activityId)
         } else {
-            WorkoutDetailView(activityId: activityId)
+            WorkoutDetailView(activityId: activityId).environment(\.isInWeekSplit, false)
         }
     }
 }
