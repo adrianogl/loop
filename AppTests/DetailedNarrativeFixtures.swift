@@ -1,0 +1,97 @@
+import FITReader
+import Foundation
+import Insights
+import LoopCore
+import Storage
+import SwiftData
+@testable import loop
+
+enum DetailedNarrativeFixtures {
+    static let garminId: Int64 = 20_000_000_001
+    static let now = Date(timeIntervalSince1970: 1_773_144_000)
+
+    private typealias S = SyntheticRun
+
+    static func repeats(_ paces: [Double] = [226, 231, 234, 239, 236, 233, 232, 228], short: [Double] = [217, 224, 222], heartRate: Double = 160) -> SyntheticRun {
+        let strides = [220.0, 222, 224, 221].flatMap { pace in
+            [
+                S.Segment(step: 1, intensity: .active, meters: 100, seconds: pace / 10, heartRateFrom: 130, heartRateTo: 140),
+                S.Segment(step: 2, intensity: .rest, meters: 10, seconds: 60, heartRateFrom: 140, heartRateTo: 130),
+            ]
+        }
+        let long = paces.enumerated().flatMap { index, pace in
+            [
+                S.Segment(step: 4, intensity: .active, meters: 400, seconds: pace * 0.4, heartRateFrom: heartRate + Double(index), heartRateTo: heartRate + Double(index)),
+                S.Segment(step: 5, intensity: .rest, meters: 10, seconds: index == 3 ? 90 : 60, heartRateFrom: 150, heartRateTo: 130),
+            ]
+        }
+        let final = short.flatMap { pace in
+            [
+                S.Segment(step: 7, intensity: .active, meters: 200, seconds: pace * 0.2, heartRateFrom: heartRate, heartRateTo: heartRate),
+                S.Segment(step: 8, intensity: .rest, meters: 10, seconds: 60, heartRateFrom: 150, heartRateTo: 130),
+            ]
+        }
+        return SyntheticRun(
+            steps: [
+                S.step(0, .warmup, meters: 3_000), S.step(1, .active, meters: 100, target: S.pace(220, 226)), S.rest(2, seconds: 60), S.repeats(3, from: 1, count: 4),
+                S.step(4, .active, meters: 400, target: S.pace(230, 236)), S.rest(5, seconds: 60), S.repeats(6, from: 4, count: paces.count),
+                S.step(7, .active, meters: 200, target: S.pace(220, 226)), S.rest(8, seconds: 60), S.repeats(9, from: 7, count: short.count),
+            ],
+            segments: [S.Segment(step: 0, intensity: .warmup, meters: 3_000, seconds: 900, heartRateFrom: 140, heartRateTo: 140)] + strides + long + final
+        )
+    }
+
+    static func continuous(_ paces: [Double], heartRates: [Double]) -> SyntheticRun {
+        SyntheticRun(
+            steps: [S.step(0, .active, meters: Double(paces.count) * 1_000)],
+            segments: zip(paces, heartRates).map { S.Segment(step: 0, intensity: .active, meters: 1_000, seconds: $0, heartRateFrom: $1, heartRateTo: $1) }
+        )
+    }
+
+    static let easy = continuous([310, 306, 304, 300, 302, 299, 298, 296, 294, 290], heartRates: [130, 138, 140, 142, 143, 144, 146, 147, 148, 150])
+    static let long = continuous(
+        [300, 296, 294, 292, 290, 291, 289, 290, 288, 290, 287, 289, 288, 286, 310, 285], heartRates: [130, 138, 140, 142, 143, 144, 145, 145, 146, 146, 147, 147, 148, 149, 152, 150]
+    )
+
+    static func record(_ run: SyntheticRun, name: String, id: Int64 = garminId, daysAgo: Int = 0, climbingKm: Int? = nil, pauseAtKm: Int? = nil) -> ActivityRecord {
+        var samples = run.samples
+        if let climbingKm {
+            samples = samples.map { sample in
+                var sample = sample
+                let done = min(max((sample.distance ?? 0) - Double(climbingKm - 1) * 1_000, 0), 1_000)
+                sample.altitude = 800 + done * 0.03
+                return sample
+            }
+        }
+        if let pauseAtKm, let index = samples.firstIndex(where: { ($0.distance ?? 0) >= Double(pauseAtKm) * 1_000 - 500 }) {
+            for later in samples.indices where later >= index { samples[later].t += 90 }
+        }
+        let start = now.addingTimeInterval(-Double(daysAgo) * 86_400 - 7_200)
+        let meters = run.segments.reduce(0) { $0 + $1.meters }
+        let seconds = run.segments.reduce(0) { $0 + $1.seconds }
+        let record = ActivityRecord(
+            activityId: id, typeKey: "running", name: "Praça Inventada", start: start, locationName: "Cidade Inventada", distance: meters, duration: seconds, movingDuration: seconds,
+            samplesData: try? JSONEncoder().encode(samples), fitProcessed: true, localDay: Day.today(now: start).iso, workoutName: name,
+            structureData: try? JSONEncoder().encode(run.structure), scoreValue: 90
+        )
+        record.weatherTemperature = 25
+        record.weatherCheckedAt = start
+        return record
+    }
+
+    @MainActor static func container(_ records: [ActivityRecord], readiness: Int? = 60, stress: Int? = 30) throws -> ModelContainer {
+        let container = try TrainingSchema.container(inMemory: true)
+        records.forEach(container.mainContext.insert)
+        if let readiness, let day = records.first?.localDay {
+            let daily = DailyRecord(day: day, sleepScore: 77, readinessScore: readiness)
+            daily.stressAvg = stress
+            container.mainContext.insert(daily)
+        }
+        try container.mainContext.save()
+        return container
+    }
+
+    @MainActor static func source(_ records: [ActivityRecord], watch: WatchKind? = .garmin, stress: Int? = 30, plannedMeters: Double? = nil) throws -> DetailedNarrativeSource? {
+        DetailedNarrativeSource.load(activityId: records[0].activityId, container: try container(records, stress: stress), watch: watch, plannedMeters: plannedMeters)
+    }
+}

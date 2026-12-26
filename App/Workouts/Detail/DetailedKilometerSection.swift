@@ -16,14 +16,7 @@ struct DetailedKilometerSection: View {
             HStack(spacing: DSSpacing.s2) {
                 DSSectionTitle(C.kmTitle)
                 if rows.contains(where: { $0.split.heartRate != nil }) {
-                    DSSegmentBar(
-                        options: [
-                            DSSegmentOption(value: DetailedKilometerMetric.pace, title: T.kilometerPace),
-                            DSSegmentOption(value: .heartRate, title: T.kilometerHeartRate),
-                        ],
-                        selection: $metric
-                    )
-                    .frame(width: C.kilometerPickerWidth)
+                    DetailedMetricPicker(metric: $metric)
                 }
             }
             DetailedKilometerBars(rows: rows, metric: metric)
@@ -34,15 +27,29 @@ struct DetailedKilometerSection: View {
     private func footer(_ rows: [DetailedKilometer]) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.s1) {
             DSFlowLayout(spacing: DSSpacing.s3) {
-                ForEach(T.legend(rows, analysis: analysis)) { item in
-                    DetailedSwatchText(text: item.text, color: BrandColors.zone(item.zone))
-                }
                 ForEach(T.climbs(rows), id: \.self) { DetailedSwatchText(text: $0, color: BrandColors.neutralBar) }
             }
-            ForEach(T.notes(rows, analysis: analysis), id: \.self) { note in
+            if let note = T.pauses(analysis) {
                 Text(note).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+}
+
+struct DetailedMetricPicker: View {
+    @Binding var metric: DetailedKilometerMetric
+
+    private typealias T = DetailedScreenText
+
+    var body: some View {
+        DSSegmentBar(
+            options: [
+                DSSegmentOption(value: DetailedKilometerMetric.pace, title: T.kilometerPace),
+                DSSegmentOption(value: .heartRate, title: T.kilometerHeartRate),
+            ],
+            selection: $metric
+        )
+        .frame(width: DetailedScreenConstants.kilometerPickerWidth)
     }
 }
 

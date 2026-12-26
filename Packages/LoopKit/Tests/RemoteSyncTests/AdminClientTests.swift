@@ -72,4 +72,25 @@ import Testing
         #expect(transport.requests.map { $0.url?.path } == ["/api/v1/admin/invites/action", "/api/v1/admin/invite-requests/action", "/api/v1/admin/users"])
         #expect(transport.requests.last?.url?.query == "id=u1")
     }
+
+    @Test func narrativeSpendingDecodesTheMonthAndTheHistory() async throws {
+        let body = #"{"month":"2026-12","spentUsd":0.84,"limitUsd":3.2,"texts":21,"textLimit":40,"averageUsd":0.04,"failed":1,"estimated":2,"history":[{"month":"2026-11","spentUsd":0.96,"texts":24}]}"#
+        let transport = ScriptedTransport([.json(200, body)])
+
+        let spending = try await AdminClient(baseURL: Self.baseURL, token: "sessao", transport: transport).narrativeSpending()
+
+        #expect(transport.requests.first?.url?.path == "/api/v1/narratives/spending")
+        #expect(spending == NarrativeSpending(
+            month: "2026-12", spentUsd: 0.84, limitUsd: 3.2, texts: 21, textLimit: 40, averageUsd: 0.04, failed: 1, estimated: 2,
+            history: [NarrativeMonth(month: "2026-11", spentUsd: 0.96, texts: 24)]
+        ))
+    }
+
+    @Test(arguments: [(#"{"totalUsd":20.5,"remainingUsd":18,"expiresOn":"2027-10-15"}"#, NarrativeCredit(totalUsd: 20.5, remainingUsd: 18, expiresOn: "2027-10-15")), ("null", nil)])
+    func narrativeSpendingDecodesTheCredit(json: String, credit: NarrativeCredit?) async throws {
+        let body = #"{"month":"2026-12","spentUsd":0,"limitUsd":3.2,"texts":0,"textLimit":40,"averageUsd":0,"failed":0,"estimated":0,"history":[],"credit":\#(json)}"#
+        let transport = ScriptedTransport([.json(200, body)])
+
+        #expect(try await AdminClient(baseURL: Self.baseURL, token: "sessao", transport: transport).narrativeSpending().credit == credit)
+    }
 }

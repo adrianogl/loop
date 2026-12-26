@@ -21,7 +21,7 @@ private func sizeUnknown(_ block: WorkoutBlock) -> Bool {
     return true
 }
 
-func minorBlockIndices(_ blocks: [WorkoutBlock]) -> Set<Int> {
+public func minorBlockIndices(_ blocks: [WorkoutBlock]) -> Set<Int> {
     let active = blocks.indices.filter { blocks[$0].kind == .active }
     guard let longestIndex = active.max(by: { plannedMeters(blocks[$0]) < plannedMeters(blocks[$1]) }) else { return [] }
     let longest = plannedMeters(blocks[longestIndex])
@@ -64,4 +64,12 @@ func fasterCredit(_ block: WorkoutBlock) -> Double {
     let excess = speed / high - 1
     guard excess > C.fasterTolerance else { return 1 }
     return max(0, 1 - (excess - C.fasterTolerance) / (C.fasterZeroCredit - C.fasterTolerance))
+}
+
+public func meetsTarget(_ block: WorkoutBlock) -> Bool {
+    block.status == .inTarget || isFasterWithinTolerance(block)
+}
+
+public func isFasterWithinTolerance(_ block: WorkoutBlock) -> Bool {
+    block.status == .faster && fasterCredit(block) == 1
 }

@@ -120,10 +120,9 @@ import WorkoutAnalysis
 
         let summary = WorkoutFeedback.summary(assessment: assessment, blocks: Self.easyWithStrides, workoutName: "Rodagem 10,4 km + 6 × 100 m")
 
-        #expect(summary.feedback.first == "Treino cumprido: a rodagem de 10,4 km saiu no alvo, com média de 4:54/km.")
-        #expect(summary.entries.map(\.title).contains("Deriva cardíaca na rodagem"))
-        #expect(summary.entries.map(\.title).contains("A rodagem de 10,4 km no alvo"))
-        #expect(summary.feedback.contains { $0.hasPrefix("Para ajustar: deriva cardíaca na rodagem") })
+        #expect(summary.headline == "A FC subiu 5% com o ritmo igual")
+        #expect(summary.paragraph == "10,4 km a 4:54/km, dentro do alvo. A FC foi de 144 para 151 bpm.")
+        #expect(summary.entries.map(\.title) == ["Rodagem de 10,4 km no ritmo", "FC subindo no fim"])
     }
 
     @Test func analysisTextWithoutTheWorkoutNameUsesTheBlockInKilometers() {
@@ -135,8 +134,8 @@ import WorkoutAnalysis
 
         let summary = WorkoutFeedback.summary(assessment: assessment, blocks: Self.easyWithStrides)
 
-        #expect(summary.feedback.first == "Treino cumprido: o bloco de 10,4 km saiu no alvo, com média de 4:54/km.")
-        #expect(summary.entries.map(\.title).contains("Primeiro bloco de 10,4 km com deriva cardíaca"))
+        #expect(summary.sentences.first == "O bloco de 10,4 km saiu a 4:54/km, dentro do alvo.")
+        #expect(summary.entries.map(\.title) == ["Bloco de 10,4 km no ritmo", "FC subindo no fim"])
     }
 
     @Test func targetShowsOnceForEachSequenceOfEqualBlocks() {

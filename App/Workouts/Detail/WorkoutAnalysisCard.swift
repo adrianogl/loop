@@ -8,18 +8,14 @@ struct WorkoutAnalysisCard: View {
     let goalEntries: [WorkoutGoalEntry]
     var aboveExpected: [AboveExpectedSignal] = []
     var plannedMeters: Double?
-    var extraFacts: [String] = []
     @State private var showsAll = false
-    @State private var coach: String?
-    @State private var isGenerating = false
-    @State private var timedOut = false
 
     private typealias C = WorkoutDetailConstants
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             DSSectionTitle(C.analysisTitle)
-            if !summary.feedback.isEmpty { feedback }
+            if let headline = summary.headline { feedback(headline) }
             if let next = summary.next { nextCard(next) }
             if !aboveExpected.isEmpty {
                 AboveExpectedGroup(signals: aboveExpected)
@@ -44,34 +40,6 @@ struct WorkoutAnalysisCard: View {
             detailedLink
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .task(id: facts) { await generateCoach() }
-    }
-
-    private var facts: [String] {
-        summary.coachFacts + extraFacts
-    }
-
-    private var showsSkeleton: Bool {
-        isGenerating && coach == nil && !timedOut
-    }
-
-    private func generateCoach() async {
-        coach = nil
-        timedOut = false
-        let facts = facts
-        if let cached = await CoachFeedbackCache.shared.cached(for: facts) {
-            coach = cached
-            return
-        }
-        guard CoachFeedback.isAvailable else { return }
-        isGenerating = true
-        let timer = Task {
-            try? await Task.sleep(for: .seconds(DetailedScreenConstants.coachTimeoutSeconds))
-            if !Task.isCancelled { timedOut = true }
-        }
-        coach = await CoachFeedbackCache.shared.text(for: facts)
-        timer.cancel()
-        isGenerating = false
     }
 
     private var detailedLink: some View {
@@ -91,32 +59,26 @@ struct WorkoutAnalysisCard: View {
         showsAll ? 0 : max(summary.entries.count - C.visibleAnalysisEntries, 0)
     }
 
-    private var feedback: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let coach {
-                Text(coach)
+    private func feedback(_ headline: String) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text(headline)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(BrandColors.text)
+                .fixedSize(horizontal: false, vertical: true)
+            if let paragraph = summary.paragraph {
+                Text(paragraph)
                     .font(.body)
                     .foregroundStyle(BrandColors.text)
                     .fixedSize(horizontal: false, vertical: true)
-                OnDeviceCaption()
-            } else if showsSkeleton {
-                GeneratingSkeleton()
-            } else {
-                ForEach(Array(summary.feedback.enumerated()), id: \.offset) { _, paragraph in
-                    Text(paragraph)
-                        .font(.body)
-                        .foregroundStyle(BrandColors.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             }
         }
         .frame(maxWidth: C.feedbackMaxWidth, alignment: .leading)
     }
 
-    private func nextCard(_ text: String) -> some View {
+    private func nextCard(_ next: AnalysisNext) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(C.nextTag).font(.footnote).foregroundStyle(BrandColors.dim)
-            Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+            Text(next.title).font(.footnote).foregroundStyle(BrandColors.dim)
+            Text(next.text).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
         }
         .padding(DSSpacing.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -147,10 +109,12 @@ struct WorkoutAnalysisCard: View {
                     .padding(.vertical, 3)
                     .background(BrandColors.track, in: RoundedRectangle(cornerRadius: DSRadius.small, style: .continuous))
             }
-            Text(entry.why)
-                .font(.caption)
-                .foregroundStyle(BrandColors.dim)
-                .fixedSize(horizontal: false, vertical: true)
+            if let why = entry.why {
+                Text(why)
+                    .font(.caption)
+                    .foregroundStyle(BrandColors.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

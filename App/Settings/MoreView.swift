@@ -11,6 +11,7 @@ struct MoreView: View {
     @Query private var syncStates: [SyncState]
     @AppStorage(BackgroundConstants.noticeEnabledDefaultsKey) private var noticeEnabled = BackgroundConstants.defaultNoticeEnabled
     @AppStorage(BackgroundConstants.noticeMinimumMinutesDefaultsKey) private var noticeMinimumMinutes = BackgroundConstants.defaultMinimumMinutes
+    @AppStorage(DetailedNarrativeConstants.enabledKey) private var narrativeEnabled = false
     @State private var year = ProfileYearModel()
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(AppConstants.appearanceDefaultsKey, store: .standard) private var appearance = AppearanceOption.system.rawValue
@@ -131,6 +132,7 @@ struct MoreView: View {
         case .notice: noticeStatus
         case .week: MoreStatus.lowercasedFirst(WeekStartText.option(model.week.start))
         case .appearance: MoreStatus.lowercasedFirst(AppearanceOption(rawValue: appearance)?.title ?? "")
+        case .narrative: narrativeEnabled ? T.narrativeOn : T.narrativeOff
         case .account: model.account.sessions.isEmpty ? "" : T.devices(model.account.sessions.count)
         case .about: model.appUpdate.summary.installed
         case .garmin, .strava, .mfit, .claude: ""

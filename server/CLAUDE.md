@@ -1,6 +1,6 @@
 # Servidor
 
-Vercel Functions (Node 22, ESM) com Postgres no Neon. Atende só o que o app usa: conta e sessões, sync de registros (`/api/v1/changes`), sessão da Garmin, Strava, nota do relógio, convites e administração, e-mail da semana (`/api/v1/weekly-email`), e-mail de mudança no plano (`/api/v1/plan-change-email`), MCP de força (`/mcp`) e o cron do catálogo da Garmin. Rotas, variáveis de ambiente e protocolo de sync estão em `server/README.md`.
+Vercel Functions (Node 22, ESM) com Postgres no Neon. Atende só o que o app usa: conta e sessões, sync de registros (`/api/v1/changes`), sessão da Garmin, Strava, nota do relógio, convites e administração, e-mail da semana (`/api/v1/weekly-email`), e-mail de mudança no plano (`/api/v1/plan-change-email`), texto da análise do treino pelo Gemini (`/api/v1/narratives/generate`), MCP de força (`/mcp`) e o cron do catálogo da Garmin. Rotas, variáveis de ambiente e protocolo de sync estão em `server/README.md`.
 
 Não existe mais versão web. Não adicionar análise, cálculo de treino nem paridade de regra aqui.
 
@@ -22,7 +22,7 @@ npm --prefix server run typecheck
 - Constantes em `src/constants.ts` (ou `<area>Constants.ts`), tipos em `src/types.ts` ou `<arquivo>.types.ts`. Não declarar dentro do handler.
 - Erro volta como `{"error":"<código>"}` com o status certo. Código novo de erro entra na tabela do `README.md`.
 - Payload de registro é cifrado com `DATA_KEY` antes de gravar. Nada de saúde, payload, Bearer ou IP vai para log.
-- Testes usam `test/helpers.ts` (`migratedSql`, `makeRequest`, `makeToken`). Sem rede: Garmin, Strava e Resend entram como fake.
+- Testes usam `test/helpers.ts` (`migratedSql`, `makeRequest`, `makeToken`). Sem rede: Garmin, Strava e Resend entram como fake, e o Gemini também.
 
 ## Migrations
 

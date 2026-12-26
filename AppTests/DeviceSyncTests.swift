@@ -158,4 +158,25 @@ import Testing
         #expect(ipad.apply(signOut[0]))
         #expect((try? tabletKeys.read()) == nil)
     }
+
+    @Test func earliestNarrativeDayWinsOnBothSides() throws {
+        let key = DetailedNarrativeConstants.firstDayKey
+        func remote(_ day: String, after seconds: Double) throws -> RemoteBlob {
+            let source = Self.defaults()
+            source.set(day, forKey: key)
+            return try #require(PreferenceSyncStore(defaults: source, now: { Self.stamp.addingTimeInterval(seconds) }).pendingBlobs().first)
+        }
+        let defaults = Self.defaults()
+        let store = PreferenceSyncStore(defaults: defaults, now: { Self.stamp })
+        defaults.set("2026-03-09", forKey: key)
+        store.markBlobsPushed(store.pendingBlobs())
+
+        #expect(try !store.apply(remote("2026-03-23", after: 60)))
+        #expect(defaults.string(forKey: key) == "2026-03-09")
+        #expect(store.pendingBlobs().map(\.id) == [key])
+
+        #expect(try store.apply(remote("2026-03-02", after: -60)))
+        #expect(defaults.string(forKey: key) == "2026-03-02")
+        #expect(store.pendingBlobs().isEmpty)
+    }
 }

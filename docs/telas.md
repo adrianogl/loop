@@ -54,7 +54,7 @@ O app `loop` no relógio roda o treino de força do dia, que o iPhone manda depo
 
 ### Análise detalhada
 
-Compara o treino com até 8 parecidos dos últimos 90 dias: título com o resultado, pace, FC e distância com a diferença, gráfico por data, km a km em barras, o que o histórico mostra e um texto do treinador só sobre o treino.
+Compara o treino com até 8 parecidos dos últimos 90 dias: título com o resultado, pace, FC e distância com a diferença, o texto do treinador logo abaixo dos números, gráfico por data e o que o histórico mostra. Treino com blocos traz "Bloco a bloco", com uma barra por tiro, a faixa do alvo e um texto por bloco; rodagem e longão trazem "Km a km". As duas seções alternam entre Ritmo e FC. O texto é montado pelo app ou, com Você › Ajustes › "Análise com IA" ligada, escrito pelo Gemini. Com a opção ligada, o Gemini escreve as corridas da semana em que você ligou em diante; as mais antigas, quando você abre a análise detalhada. Essa página lista o que é e o que não é enviado ao Google. Para conta administradora, mostra também o gasto do mês em dólares, o crédito restante com a validade (quando configurado no servidor), os textos escritos, a média por texto e os meses anteriores.
 
 ### Excluir treino
 

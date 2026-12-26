@@ -30,6 +30,15 @@ import WorkoutAnalysis
         #expect(SummaryHeaderText.blocksResult([hit, Self.block("Trote", status: .inTarget, kind: .recovery)]) == nil)
     }
 
+    @Test func resultForgivesUpToThreePercentFaster() {
+        let hit = Self.block("Tiro 1", status: .inTarget)
+        let target = SyntheticRun.pace(200, 210)
+        let slightly = Self.block("Tiro 2", status: .faster, target: target, speed: 1_000 / 195)
+        let tooFast = Self.block("Tiro 3", status: .faster, target: target, speed: 1_000 / 190)
+        #expect(SummaryHeaderText.blocksResult([hit, slightly]) == "Os dois tiros no alvo.")
+        #expect(SummaryHeaderText.blocksResult([hit, slightly, tooFast]) == "2 de 3 tiros no alvo.")
+    }
+
     @Test func numbersFollowTheOrderOfTheMock() {
         let items = SummaryHeaderText.numbers(Self.summary, plannedMeters: 9_000)
         #expect(items.map(\.value) == ["9,1 km", "40:11", "4:25", "4:02", "158", "173", "+8 m", "221"])

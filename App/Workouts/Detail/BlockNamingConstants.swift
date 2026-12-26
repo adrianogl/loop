@@ -1,9 +1,11 @@
 enum BlockNamingConstants {
-    static let ordinals = [
-        "primeiro", "segundo", "terceiro", "quarto", "quinto", "sexto", "sétimo", "oitavo", "nono", "décimo",
-        "décimo primeiro", "décimo segundo", "décimo terceiro", "décimo quarto", "décimo quinto",
-        "décimo sexto", "décimo sétimo", "décimo oitavo", "décimo nono", "vigésimo",
-    ]
+    static let maxListedOrdinals = 4
+    static let countFormat = "%d dos %d %@"
+    static let allFormat = "os %d %@"
+    static let recoveryCountFormat = "%d das %d recuperações"
+    static let allRecoveriesFormat = "as %d recuperações"
+    static let stretchNoun = "trecho"
+    static let stretchPlural = "trechos"
     static let repeatNoun = "tiro"
     static let repeatPlural = "tiros"
     static let blockNoun = "bloco"

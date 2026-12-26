@@ -14,7 +14,7 @@ public enum HealthMapping {
                 hash = hash &* C.fnvPrime
             }
         }
-        return Int64(bitPattern: (hash & C.activityIdMask) | C.activityIdMarker)
+        return HealthActivityId.make(hash)
     }
 
     public static func localString(_ date: Date, calendar: Calendar = .current) -> String {

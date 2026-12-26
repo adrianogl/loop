@@ -123,10 +123,10 @@ public func detailedAnalysis(
     let kind = classifyRun(record, longGoalKm: longGoalKm, raceGoalKms: raceGoalKms)
     let windowStart = current.day.adding(days: -C.windowDays)
     let runs = history.filter { ActivityTypeKey.isRun($0.typeKey) && $0.activityId != record.activityId }
-    let similarRecords = runs
+    let sameKind = runs
         .filter { $0.start < record.start && PreparedRun.day(of: $0) >= windowStart && classifyRun($0, longGoalKm: longGoalKm, raceGoalKms: raceGoalKms) == kind }
         .sorted { $0.start > $1.start }
-        .prefix(C.maxSimilar)
+    let similarRecords = sameKind.prefix(C.maxSimilar)
     let usesBlocks = current.work != nil
     let candidates = similarRecords.reversed().map { PreparedRun($0) }
     let outliers = paceOutliers(candidates.map { $0.point(usesBlocks: usesBlocks).pace })
@@ -172,7 +172,9 @@ public func detailedAnalysis(
         findings: findings,
         recommendations: detailedRecommendations(context),
         work: current.work,
-        blockFindings: current.blockFindings
+        blockFindings: current.blockFindings,
+        pauseSeconds: (current.continuity?.pauses ?? []).map(\.seconds),
+        sameKind: sameKind.map { DetailedKindRun(activityId: $0.activityId, kilometers: ($0.distance ?? 0) / C.metersPerKilometer) }
     )
 }
 

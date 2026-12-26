@@ -52,6 +52,9 @@ struct PreferenceSyncStore: RemoteBlobStore {
             if C.unionKeys.contains(blob.id), let remote = value as? [Any] {
                 return applyUnion(remote, blob: blob, state: &state)
             }
+            if C.earliestKeys.contains(blob.id), let remote = value as? String {
+                return applyEarliest(remote, blob: blob, state: &state)
+            }
             if let local = state[blob.id], RemoteTimestamp.milliseconds(local.updatedAt) >= RemoteTimestamp.milliseconds(blob.updatedAt) {
                 return false
             }
@@ -61,6 +64,18 @@ struct PreferenceSyncStore: RemoteBlobStore {
             saveState(state)
             return true
         }
+    }
+
+    private func applyEarliest(_ remote: String, blob: RemoteBlob, state: inout [String: PreferenceSyncEntry]) -> Bool {
+        let local = defaults.string(forKey: blob.id)
+        let earliest = min(local ?? remote, remote)
+        let matchesRemote = earliest == remote
+        defaults.set(earliest, forKey: blob.id)
+        let digest = encoded(earliest).map(Self.digest) ?? ""
+        let stamp = Date(timeIntervalSince1970: Double(RemoteTimestamp.milliseconds(now())) / 1_000)
+        state[blob.id] = PreferenceSyncEntry(digest: digest, updatedAt: matchesRemote ? blob.updatedAt : max(stamp, blob.updatedAt), pending: !matchesRemote)
+        saveState(state)
+        return earliest != local
     }
 
     private func applyUnion(_ remote: [Any], blob: RemoteBlob, state: inout [String: PreferenceSyncEntry]) -> Bool {

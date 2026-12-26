@@ -102,28 +102,51 @@ struct DetailedRecommendationsList: View {
     }
 }
 
-struct DetailedCoachText: View {
-    let state: CoachTextState
+struct DetailedCoachSection: View {
+    let coach: CoachText
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             DSSectionTitle(DetailedScreenConstants.coachTitle)
-            switch state {
-            case .pending: GeneratingSkeleton()
-            case .generated(let text):
-                paragraph(text)
-                OnDeviceCaption()
-            case .fallback(let text): paragraph(text)
+            DetailedCoachText(coach: coach)
+        }
+    }
+}
+
+struct DetailedCoachText: View {
+    let coach: CoachText
+    var showsMark = true
+
+    private typealias C = DetailedNarrativeConstants
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            ForEach(Array(coach.text.components(separatedBy: C.paragraphSeparator).enumerated()), id: \.offset) { _, paragraph in
+                Text(paragraph)
+                    .font(.callout)
+                    .foregroundStyle(BrandColors.text)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            if showsMark { mark }
         }
         .frame(maxWidth: DetailedScreenConstants.contentMaxWidth, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func paragraph(_ text: String) -> some View {
+    @ViewBuilder
+    private var mark: some View {
+        switch coach.mark {
+        case .gemini: DSAIMark(text: C.geminiMark)
+        case .waiting: caption(C.waitingMark)
+        case .app: caption(C.appMark)
+        case .limit: caption(C.limitMark)
+        }
+    }
+
+    private func caption(_ text: String) -> some View {
         Text(text)
-            .font(.callout)
-            .foregroundStyle(BrandColors.text)
+            .font(.caption2)
+            .foregroundStyle(BrandColors.dim)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

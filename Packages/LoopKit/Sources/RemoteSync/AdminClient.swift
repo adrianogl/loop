@@ -13,6 +13,10 @@ public struct AdminClient: Sendable {
         try client.decode(try await client.send("GET", C.overviewPath))
     }
 
+    public func narrativeSpending() async throws -> NarrativeSpending {
+        try client.decode(try await client.send("GET", C.narrativeSpendingPath))
+    }
+
     public func createInvite(name: String, channel: InviteChannel, email: String?) async throws -> InviteDelivery {
         let body = AdminInviteBody(name: name, channel: channel, email: channel == .email ? email : nil)
         return try client.decode(try await client.send("POST", C.invitesPath, data: try JSONEncoder().encode(body)))
