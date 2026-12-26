@@ -5,7 +5,7 @@ import { DAYS_PER_WEEK, NARRATIVE } from './narrativeConstants.js'
 import { chargeFromUsage, NOT_BILLED_CHARGE, WORST_CASE_CHARGE } from './narrativeCost.js'
 import { NarrativeError } from './narrativeError.js'
 import { narrativePrompt } from './narrativePrompt.js'
-import type { NarrativeClaim, NarrativeClaimRow, NarrativeEnv, NarrativeInput, NarrativeOutput, NarrativeResult } from './narrative.types.js'
+import type { NarrativeCharge, NarrativeClaim, NarrativeClaimRow, NarrativeEnv, NarrativeInput, NarrativeOutput, NarrativeResult } from './narrative.types.js'
 import { asObject } from './weeklyEmailValidate.js'
 
 const L = NARRATIVE.limits
@@ -122,6 +122,10 @@ function failureReason(error: unknown): string {
   return error instanceof Error ? error.name : 'unknown'
 }
 
+function withTokens(reason: string, charge: NarrativeCharge): string {
+  return reason === 'gemini_incomplete' ? `${reason} output_tokens=${charge.outputTokens ?? 'desconhecido'}` : reason
+}
+
 export async function generateNarrative(env: NarrativeEnv, apiKey: string, input: NarrativeInput): Promise<NarrativeResult> {
   let charge = WORST_CASE_CHARGE
   try {
@@ -134,6 +138,6 @@ export async function generateNarrative(env: NarrativeEnv, apiKey: string, input
     charge = chargeFromUsage(interaction?.usage)
     return { ok: true, charge, output: readOutput(input, interactionJson(interaction)) }
   } catch (error) {
-    return { ok: false, charge, reason: failureReason(error) }
+    return { ok: false, charge, reason: withTokens(failureReason(error), charge) }
   }
 }

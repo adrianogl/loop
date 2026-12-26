@@ -20,7 +20,7 @@ import WorkoutAnalysis
         guard let record = records.first(where: { $0.activityId == activityId }) else { return }
         let daily = (try? context.fetch(FetchDescriptor<DailyRecord>())) ?? []
         let goals = (try? activeGoals(in: context)) ?? []
-        let notes = goalEntries.map { DetailedGoalNote(title: $0.title, status: $0.status, isMet: $0.good, lines: $0.lines) }
+        let notes = goalEntries.map { DetailedGoalNote(title: $0.title, status: $0.verdict == nil ? $0.status : nil, isMet: $0.good, lines: $0.lines) }
         analysis = detailedAnalysis(
             record: record,
             history: records,

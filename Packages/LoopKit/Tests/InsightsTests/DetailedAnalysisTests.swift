@@ -98,6 +98,12 @@ import Testing
         #expect(abs(percent - (34.0 / 21 - 1) * 100) < 0.001)
         #expect(week.value("hadIntervals") == 1)
         #expect(week.tone == .fix)
+        #expect(week.bars.map(\.label) == ["7 dias antes", "média de 4 semanas"])
+        let load = try #require(analysis.weekLoad)
+        #expect(load.lastKilometers == 34)
+        #expect(load.averageKilometers == 21)
+        #expect(!load.activityIds.isEmpty)
+        #expect(!load.activityIds.contains(analysis.current.activityId))
     }
 
     @Test func completionFindingNeedsAPlan() throws {
@@ -223,6 +229,19 @@ import Testing
         #expect(finding.title == "Meta: Longo contínuo 16 km")
         #expect(finding.text == "Quase. Maior trecho: 12,7 km.")
         #expect(finding.tone == .info)
+    }
+
+    @Test func goalStatusStartsWithACapitalLetterOrStaysOut() throws {
+        func text(_ status: String?) throws -> String? {
+            let note = DetailedGoalNote(title: "10 km em 40:00", status: status, isMet: false, lines: ["Blocos fortes a 3:50/km."])
+            var scenario = detailedScenario()
+            scenario.daily = []
+            scenario.history = []
+            return try #require(scenario.analysis(goals: [note])).finding(.goal)?.text
+        }
+
+        #expect(try text("ainda não") == "Ainda não. Blocos fortes a 3:50/km.")
+        #expect(try text(nil) == "Blocos fortes a 3:50/km.")
     }
 
     @Test func pausesFindingReportsTheLongestStretch() throws {

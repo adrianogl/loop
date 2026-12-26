@@ -1,7 +1,14 @@
 import FITReader
+import WorkoutAnalysis
 
 enum DetailedBlockRole: Equatable {
     case warmup, series, cooldown, strides
+}
+
+struct DetailedLap: Equatable {
+    let pace: Double
+    let levelPace: Double
+    let place: DetailedTargetPlace?
 }
 
 struct DetailedRep: Identifiable, Equatable {
@@ -10,6 +17,24 @@ struct DetailedRep: Identifiable, Equatable {
     let pace: Double?
     let heartRate: Int?
     let isOnTarget: Bool
+    let status: BlockStatus
+    let laps: [DetailedLap]
+    let dropsLastLap: Bool
+
+    var isFinished: Bool { pace != nil && place != .unfinished }
+    var opensAboveTarget: Bool { place == .slightlyFaster || place == .faster }
+
+    var place: DetailedTargetPlace? {
+        switch status {
+        case .inTarget: .inside
+        case .faster: isOnTarget ? .slightlyFaster : .faster
+        case .slower: .slower
+        case .aboveTarget: .heartRateAbove
+        case .belowTarget: .heartRateBelow
+        case .incomplete, .notExecuted: .unfinished
+        case .noTarget: nil
+        }
+    }
 }
 
 struct DetailedBlock: Identifiable, Equatable {
@@ -27,6 +52,7 @@ struct DetailedBlock: Identifiable, Equatable {
     let strides: String?
 
     var showsChart: Bool { role == .series }
+    var abandonsLast: Bool { reps.last?.place == .unfinished }
 }
 
 struct DetailedBlockChart: Equatable {

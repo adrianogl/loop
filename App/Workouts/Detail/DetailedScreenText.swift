@@ -18,7 +18,9 @@ enum DetailedScreenText {
         let name = analysis.plannedMeters != nil && !bare.isEmpty ? bare : "\(noun.singular.prefix(1).uppercased())\(noun.singular.dropFirst()) de \(kilometers) km"
         let head = "\(name), \(analysis.current.day.day) de \(TodayConstants.months[analysis.current.day.month - 1])."
         let compared = analysis.compared.count
-        guard compared > 0 else { return head + " Sem \(noun.plural) para comparar nos últimos \(analysis.windowDays) dias." }
+        guard compared > 0 else {
+            return head + " Sem \(noun.plural) \(analysis.sameKind.isEmpty ? "para comparar" : "de formato parecido") nos últimos \(analysis.windowDays) dias."
+        }
         return head + " \(noun.form("Comparado", "Comparada")) com \(compared) \(compared == 1 ? noun.singular : noun.plural) dos últimos \(analysis.windowDays) dias."
     }
 

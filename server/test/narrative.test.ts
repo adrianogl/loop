@@ -111,13 +111,25 @@ describe('POST /api/v1/narratives/generate', () => {
     expect(calls[0]?.url).toBe('https://generativelanguage.googleapis.com/v1beta/interactions')
     expect(new Headers(calls[0]?.init.headers).get('x-goog-api-key')).toBe('chave-falsa')
     expect(Object.keys(body).sort()).toEqual(['generation_config', 'input', 'model', 'response_format', 'store', 'system_instruction'])
-    expect(body).toMatchObject({ model: 'gemini-helium', store: false, generation_config: { thinking_level: 'high', max_output_tokens: 8192 } })
+    expect(body).toMatchObject({ model: 'gemini-helium', store: false, generation_config: { thinking_level: 'medium', max_output_tokens: 8192 } })
     expect(body.response_format).toMatchObject({ type: 'text', mime_type: 'application/json' })
     expect(body.system_instruction).not.toContain(FACT)
     expect(body.system_instruction).toContain('Escreva toda quantidade em algarismos')
     expect(body.system_instruction).toContain('Só atribua um ritmo ou uma FC à repetição ou ao km')
+    expect(body.system_instruction).toContain('não prescreva ritmo, distância ou treino novo')
+    expect(body.system_instruction).toContain('"summary": até 100 palavras')
+    expect(body.system_instruction).toContain('Cada "text" tem até 70 palavras')
     expect(JSON.parse(body.input).facts).toEqual([FACT])
     for (const secret of [accountId, token, 'atleta@exemplo.com', 'Atleta Teste', 'bloco-a', 'chave-falsa', KEY]) expect(sent).not.toContain(secret)
+  })
+
+  it('sem blocos pede o resumo maior, com o ajuste de execução', async () => {
+    await post()
+    const { system_instruction: instructions } = JSON.parse(String(calls[0]?.init.body))
+
+    expect(instructions).toContain('"summary": até 130 palavras')
+    expect(instructions).toContain('um ajuste de execução para a próxima vez que fizer um treino assim')
+    expect(instructions).not.toContain('"blocks"')
   })
 
   it('exige sessão de usuário', async () => {
@@ -225,6 +237,13 @@ describe('POST /api/v1/narratives/generate', () => {
     expect(await used()).toBe(1)
     expect(logged).toHaveBeenCalledTimes(1)
     expect(JSON.stringify(logged.mock.calls)).not.toContain('5:00')
+  })
+
+  it('loga o status e os tokens da geração incompleta', async () => {
+    reply = async () => interaction({ summary: 'Resumo.' }, 'incomplete')
+    await post()
+
+    expect(String(logged.mock.calls[0]?.[0])).toMatch(/gemini_incomplete output_tokens=(\d+|desconhecido)/)
   })
 
   it('responde 502 quando o Gemini passa do tempo', async () => {

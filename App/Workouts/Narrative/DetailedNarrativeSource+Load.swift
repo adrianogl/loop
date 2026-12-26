@@ -15,6 +15,6 @@ extension DetailedNarrativeSource {
             longGoalKm: goals.filter { $0.goalKind == .continuousLong }.map(\.distanceKm).min(),
             raceGoalKms: goals.filter { $0.goalKind == .time }.map(\.distanceKm), plannedMeters: plannedMeters
         ) else { return nil }
-        return make(analysis: analysis, record: record, runs: records.map(\.activityId), daily: daily.first { $0.day == analysis.current.day.iso }, watch: watch)
+        return make(analysis: analysis, record: record, history: records, daily: daily.first { $0.day == analysis.current.day.iso }, goals: goals, watch: watch)
     }
 }

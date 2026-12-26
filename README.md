@@ -191,7 +191,7 @@ O aviso de versão nova, as notificações e os e-mails estão em [`docs/avisos.
 ## Privacidade
 
 - Dados de saúde e treinos da Garmin vão do Garmin Connect direto para o aparelho. Dados do Apple Saúde não saem do aparelho.
-- O texto da análise detalhada só vai ao Google (Gemini) se você ligar "Análise com IA", que vem desligada: as corridas da semana em que você ligou em diante e as mais antigas quando você abre a análise detalhada. Vão números da corrida, nota, prontidão do dia e temperatura; não vão nome, local, data, sono, HRV nem dado do Apple Saúde. Detalhes em [`docs/dados.md`](docs/dados.md).
+- O texto da análise detalhada só vai ao Google (Gemini) se você ligar "Análise com IA", que vem desligada: as corridas da semana em que você ligou em diante e as mais antigas quando você abre a análise detalhada. Vão números da corrida, nota, prontidão do dia, temperatura, treinos anteriores do mesmo tipo, km da semana e meta de tempo; não vão nome, local, data, sono, HRV nem dado do Apple Saúde. Detalhes em [`docs/dados.md`](docs/dados.md).
 - O mapa de semáforos pede ao OpenStreetMap só o retângulo de uns 5 km onde houve parada, nunca o trajeto.
 - O servidor guarda só o que sincroniza entre aparelhos, os tokens das integrações e a nota que o mostrador lê (prontidão, veredito, treino do dia, prova e agenda), tudo cifrado com `DATA_KEY`. Da nota do relógio, só o dia fica em claro. Quem administra o servidor tem essa chave.
 - A senha da Garmin não é guardada, só a sessão, cifrada. Em Você dá para desconectar o Garmin, o MFIT e o Strava (o app pede confirmação antes), revogar o token do Claude e apagar a conta com tudo o que ela tinha no servidor.

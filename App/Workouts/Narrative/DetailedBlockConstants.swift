@@ -17,6 +17,7 @@ enum DetailedBlockConstants {
     static let spokenFormat = "%dº %@: %@"
     static let missing = "sem dado"
     static let minimumShare = 0.3
+    static let fullLapShare = 0.9
     static let paceRange = 10.0
     static let heartRateRange = 15.0
     static let maxLabels = 15

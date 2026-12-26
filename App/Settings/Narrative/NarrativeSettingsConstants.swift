@@ -6,7 +6,9 @@ enum NarrativeSettingsText {
         "Ritmo, FC, distância, subida e paradas",
         "Alvo, nota e prontidão do dia",
         "Temperatura",
-        "Diferença para o treino parecido anterior",
+        "Comparação com treinos anteriores do mesmo tipo",
+        "Km da semana e média de 4 semanas",
+        "Meta de tempo, sem o nome da prova",
     ]
     static let keptTitle = "O que não é enviado"
     static let kept = [

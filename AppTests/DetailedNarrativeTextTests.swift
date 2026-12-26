@@ -40,17 +40,17 @@ import Testing
     @Test func appTextUsesOnlyTheNumbersOfTheWorkout() throws {
         let source = try #require(try F.source([F.record(F.long, name: "Longão 16 km", climbingKm: 15)]))
 
-        #expect(DetailedNarrativeFallback.summary(source.analysis, blocks: []) == "O pace médio foi de 4:52/km em 16,0 km. O km 15 subiu 30 m e saiu a 5:10/km, o mais lento. A FC foi de 130 para 150 bpm do começo ao fim.")
+        #expect(DetailedNarrativeFallback.summary(source.analysis, blocks: []) == "Você manteve o ritmo: 4:53/km na primeira metade e 4:50/km na segunda. Foram 16,0 km a 4:52/km. O km 15, com 30 m de subida, foi o mais lento, a 5:10/km. A FC subiu 4% para o mesmo ritmo entre as duas metades, dentro do normal. Vale repetir essa distribuição de ritmo quando fizer um treino assim.")
     }
 
     @Test func appTextDescribesEachBlock() throws {
         let source = try #require(try F.source([F.record(F.repeats(), name: "VO2")]))
         let texts = source.blocks.map(DetailedNarrativeFallback.text)
 
-        #expect(DetailedNarrativeFallback.summary(source.analysis, blocks: source.blocks).contains("com 3,8 km nos tiros a 3:51/km. 10 de 11 tiros saíram no alvo. A FC média nos tiros foi de 160 bpm."))
+        #expect(DetailedNarrativeFallback.summary(source.analysis, blocks: source.blocks).contains("com 3,8 km nos tiros a 3:51/km e FC média de 160 bpm. 10 dos 11 tiros ficaram no alvo ou um pouco acima dele."))
         #expect(texts[0] == "Você rodou 3 km a 5:00/km, com FC média de 140 bpm, e fez 4 × 100 m de strides.")
-        #expect(texts[1] == "A média foi de 3:52/km. 7 de 8 tiros saíram no alvo. O mais rápido foi o 1º, a 3:46/km, e o mais lento foi o 4º, a 3:59/km. A FC média passou de 160 bpm no primeiro para 167 bpm no último.")
-        #expect(texts[2].hasPrefix("A média foi de 3:41/km. Todos os 3 tiros saíram no alvo."))
+        #expect(texts[1] == "Você abriu a 3:46/km, um pouco acima do alvo. O ritmo caiu até o 4º, a 3:59/km, e depois voltou: o último saiu a 3:48/km. Dos 8 tiros, 5 ficaram dentro do alvo, 2 saíram um pouco acima e 1 saiu mais lento. A FC média subiu de 160 bpm no primeiro para 167 no último, em ritmo parecido: o fim custou mais. Segurar o 1º dentro do alvo deve deixar a série mais regular na próxima vez que você fizer um treino assim.")
+        #expect(texts[2] == "Você abriu a 3:37/km, um pouco acima do alvo. Depois o ritmo entrou no alvo, e o último saiu a 3:42/km. Dos 3 tiros, 2 ficaram dentro do alvo e 1 saiu um pouco acima.")
     }
 
     @Test func barsShareTheScaleWithTheTargetBand() throws {

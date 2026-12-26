@@ -56,7 +56,8 @@ enum DetailedBlockBuilder {
         let reps = positions.enumerated().map { index, position in
             let block = blocks[position]
             return DetailedRep(
-                id: index + 1, position: position, pace: pace([position], blocks: blocks), heartRate: block.avgHeartRate, isOnTarget: meetsTarget(block)
+                id: index + 1, position: position, pace: pace([position], blocks: blocks), heartRate: block.avgHeartRate, isOnTarget: meetsTarget(block),
+                status: block.status, laps: laps(block), dropsLastLap: block.laps.last.map { !isFull($0, in: block) } ?? false
             )
         }
         return { id in
@@ -65,6 +66,28 @@ enum DetailedBlockBuilder {
                 heartRate: heartRate(positions, blocks: blocks), target: series.target == .open ? nil : series.target, reps: reps, strides: nil
             )
         }
+    }
+
+    private static func isFull(_ lap: LapSummary, in block: WorkoutBlock) -> Bool {
+        lap.distance > 0 && lap.timerSeconds > 0 && lap.distance >= (block.laps.map(\.distance).max() ?? 0) * C.fullLapShare
+    }
+
+    private static func laps(_ block: WorkoutBlock) -> [DetailedLap] {
+        block.laps.filter { isFull($0, in: block) }.map { lap in
+            let pace = lap.timerSeconds * WorkoutConstants.metersPerKilometer / lap.distance
+            return DetailedLap(
+                pace: pace, levelPace: flatPace(pace, distance: lap.distance, climb: lap.climb ?? 0, descent: lap.descent ?? 0),
+                place: lapPlace(lap, pace: pace, target: block.prescribed?.target)
+            )
+        }
+    }
+
+    private static func lapPlace(_ lap: LapSummary, pace: Double, target: StepTarget?) -> DetailedTargetPlace? {
+        if let band = band(target, metric: .pace) {
+            return pace.rounded() < (-band.upperBound).rounded() ? .faster : pace.rounded() > (-band.lowerBound).rounded() ? .slower : .inside
+        }
+        guard let band = band(target, metric: .heartRate), let heartRate = lap.avgHeartRate.map(Double.init) else { return nil }
+        return heartRate > band.upperBound ? .heartRateAbove : heartRate < band.lowerBound ? .heartRateBelow : .inside
     }
 
     private static func easy(_ role: DetailedBlockRole, _ positions: [Int], strides: [Int], blocks: [WorkoutBlock]) -> ((String) -> DetailedBlock)? {

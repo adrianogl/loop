@@ -27,7 +27,8 @@ import WorkoutAnalysis
     }
 
     private func block(_ kind: BlockKind, meters: Double, seconds: Double) -> WorkoutBlock {
-        WorkoutBlock(kind: kind, ordinal: 0, label: "", prescribed: nil, laps: [], seconds: seconds, distance: meters, avgSpeed: meters / seconds, avgHeartRate: nil, maxHeartRate: nil, dominantZone: nil, status: .noTarget)
+        let lap = LapSummary(stepIndex: 0, intensity: nil, startOffset: 0, timerSeconds: seconds, distance: meters, avgSpeed: meters / seconds, avgHeartRate: nil, maxHeartRate: nil)
+        return WorkoutBlock(kind: kind, ordinal: 0, label: "", prescribed: nil, laps: [lap], seconds: seconds, distance: meters, avgSpeed: meters / seconds, avgHeartRate: nil, maxHeartRate: nil, dominantZone: nil, status: .noTarget)
     }
 
     @Test func longRunWithAStopShowsWhereAndComparesWithThePreviousOne() {
@@ -62,7 +63,19 @@ import WorkoutAnalysis
         let entry = WorkoutGoalCheck.entries(record: current, runs: [current], blocks: blocks, goals: [goal]).first
 
         #expect(entry?.lines.first == "Blocos fortes a 3:58/km, 2 s/km mais rápido que o pace da meta (4:00/km).")
+        #expect(entry?.lines.last == "Para bater a meta, o ritmo é de 4:00/km do começo ao fim dos 10 km.")
         #expect(entry?.good == true)
+    }
+
+    @Test func goalUsesTheSamePaceAsTheBlocksOnTheScreen() throws {
+        let goal = GoalRecord(kind: .time, distanceKm: 10, targetSeconds: 2_400)
+        let current = run(9, day: "2026-11-10", meters: 9_800, seconds: 3_300, name: "Tiros 6x1000")
+        let blocks = [block(.active, meters: 100, seconds: 19), block(.active, meters: 100, seconds: 19), block(.active, meters: 1_000, seconds: 230)]
+
+        let entry = WorkoutGoalCheck.entries(record: current, runs: [current], blocks: blocks, goals: [goal]).first
+
+        #expect(entry?.lines.first == "Blocos fortes a 3:50/km, 10 s/km mais rápido que o pace da meta (4:00/km).")
+        #expect(workPace(blocks: blocks)?.pace.rounded() == 230)
     }
 
     @Test func raceAtTheGoalDistanceComparesTheTime() {

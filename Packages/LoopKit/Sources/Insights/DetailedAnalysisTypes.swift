@@ -121,11 +121,11 @@ public struct DetailedRecommendation: Sendable, Equatable, Identifiable {
 
 public struct DetailedGoalNote: Sendable, Equatable {
     public var title: String
-    public var status: String
+    public var status: String?
     public var isMet: Bool
     public var lines: [String]
 
-    public init(title: String, status: String, isMet: Bool, lines: [String]) {
+    public init(title: String, status: String?, isMet: Bool, lines: [String]) {
         self.title = title
         self.status = status
         self.isMet = isMet
@@ -136,6 +136,17 @@ public struct DetailedGoalNote: Sendable, Equatable {
 public struct DetailedKindRun: Sendable, Equatable {
     public var activityId: Int64
     public var kilometers: Double
+    public var day: Day
+}
+
+public struct DetailedWeekLoad: Sendable, Equatable {
+    public var lastKilometers: Double
+    public var averageKilometers: Double
+    public var percent: Double
+    public var hadIntervals: Bool
+    public var days: Int
+    public var averageWeeks: Int
+    public var activityIds: [Int64]
 }
 
 public struct DetailedAnalysis: Sendable, Equatable {
@@ -156,6 +167,8 @@ public struct DetailedAnalysis: Sendable, Equatable {
     public var blockFindings: [Finding] = []
     public var pauseSeconds: [Double] = []
     public var sameKind: [DetailedKindRun] = []
+    public var weekLoad: DetailedWeekLoad? = nil
+    public var recoveryDrops: [Int: Double] = [:]
 
     public var compared: [DetailedRunPoint] { similar.filter { !$0.isOutlier } }
 

@@ -274,9 +274,9 @@ Em `spending`, `texts` são todas as gerações do mês, com falhas e corridas a
 
 `credit.remainingUsd` é `GEMINI_CREDIT_USD` menos o custo das gerações com dia igual ou posterior a `GEMINI_CREDIT_DATE`, nunca abaixo de 0. `expiresOn` é a data da compra mais 1 ano (29/02 vence em 28/02). A retenção de 12 meses além do atual cobre toda a validade. Variável em formato inválido vira `null` e loga `narrative_credit_invalid`. O valor é uma estimativa para a tela: não muda o teto de US$ 3,20 nem bloqueia pedido. Numa compra nova, troque as duas variáveis; a conta considera uma compra só.
 
-A chamada usa a Interactions API com o modelo `gemini-helium`, raciocínio `high`, saída em JSON com schema, `store: false` e nenhuma ferramenta. Vão só os fatos e os títulos dos blocos, sem nome, e-mail, id da conta, `key` nem `id` de bloco. Fatos e resposta não vão para o log nem para o banco; o log de falha leva só um código. O projeto do Google precisa estar com faturamento ativo: nesse plano, os termos dizem que o conteúdo enviado não é usado para melhorar produtos. No gratuito, o uso é permitido e revisores humanos podem ler o conteúdo.
+A chamada usa a Interactions API com o modelo `gemini-helium`, raciocínio `medium`, saída em JSON com schema, `store: false` e nenhuma ferramenta. Vão só os fatos e os títulos dos blocos, sem nome, e-mail, id da conta, `key` nem `id` de bloco. Fatos e resposta não vão para o log nem para o banco; o log de falha leva só um código. O projeto do Google precisa estar com faturamento ativo: nesse plano, os termos dizem que o conteúdo enviado não é usado para melhorar produtos. No gratuito, o uso é permitido e revisores humanos podem ler o conteúdo.
 
-O raciocínio alto leva perto de um minuto. A função usa a duração padrão da Vercel com Fluid compute, 300 s, então o limite de 100 s da chamada cabe sem `maxDuration`. O cliente precisa de um timeout maior que 100 s.
+Com raciocínio `medium`, a resposta ainda pode levar dezenas de segundos. A função usa a duração padrão da Vercel com Fluid compute, 300 s, então o limite de 100 s da chamada cabe sem `maxDuration`. O cliente precisa de um timeout maior que 100 s.
 
 ## MCP
 

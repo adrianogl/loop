@@ -27,7 +27,8 @@ enum DetailedNarrativeFacts {
         ]
         if let planned = analysis.plannedMeters { facts.append(String(format: C.plannedFormat, kilometers(planned / WorkoutConstants.metersPerKilometer))) }
         if let work = DetailedNarrativeWork(source.blocks) {
-            facts.append(String(format: C.workFormat, work.noun, kilometers(work.meters / WorkoutConstants.metersPerKilometer), WorkoutFormat.clock(work.pace)))
+            facts.append(String(format: C.workFormat, work.noun, kilometers(work.meters / WorkoutConstants.metersPerKilometer), WorkoutFormat.clock(analysis.current.pace ?? work.pace)))
+            if work.hasTarget, work.count > 1 { facts.append(String(format: C.workOnTargetFormat, work.noun, work.onTarget, work.count)) }
             if let heartRate = analysis.current.heartRate { facts.append(String(format: C.workHeartRateFormat, work.noun, whole(heartRate))) }
         } else {
             if let pace = analysis.current.pace { facts.append(String(format: C.paceFormat, WorkoutFormat.clock(pace))) }
@@ -61,7 +62,31 @@ enum DetailedNarrativeFacts {
         if let score = source.score { facts.append(String(format: C.scoreFormat, score)) }
         if let readiness = source.readiness { facts.append(String(format: C.readinessFormat, readiness)) }
         if let previous = source.previous { facts += comparison(previous, source: source) }
+        facts += source.earlier.map(earlier)
         if let gain = source.longestGainKilometers { facts.append(String(format: C.longestFormat, source.analysis.windowDays, kilometers(gain))) }
+        if let load = source.weekLoad { facts.append(weekLoad(load)) }
+        facts += source.goals.flatMap { goal($0, source: source) }
+        return facts.filter { $0.count <= L.maxFactLength }
+    }
+
+    private static func earlier(_ run: DetailedEarlierRun) -> String {
+        let days = run.daysBefore == 0 ? C.earlierSameDay : run.daysBefore == 1 ? C.earlierDayOne : String(format: C.earlierDaysFormat, run.daysBefore)
+        return String(format: run.isOtherFormat ? C.earlierOtherFormat : C.earlierFormat, days, run.format, WorkoutFormat.clock(run.pace))
+    }
+
+    private static func weekLoad(_ load: DetailedWeekLoad) -> String {
+        let percent = whole(load.percent)
+        let versus = percent == 0 ? C.weekLoadEqual : String(format: percent > 0 ? C.weekLoadAbove : C.weekLoadBelow, abs(percent))
+        return String(format: C.weekLoadFormat, kilometers(load.lastKilometers), load.days, kilometers(load.averageKilometers), load.averageWeeks, versus)
+    }
+
+    private static func goal(_ goal: DetailedTimeGoal, source: DetailedNarrativeSource) -> [String] {
+        var facts = [String(format: C.goalFormat, GoalsText.distanceLabel(goal.kilometers), WorkoutFormat.clock(goal.pace))]
+        guard let pace = source.analysis.current.pace else { return facts }
+        let gap = whole(pace) - whole(goal.pace)
+        let part = DetailedNarrativeWork(source.blocks).map { String(format: C.goalWorkFormat, $0.noun) } ?? C.goalWhole
+        facts.append(gap == 0 ? String(format: C.goalSameFormat, part) : String(format: C.goalGapFormat, part, abs(gap), gap < 0 ? C.goalFast : C.goalSlow))
+        if gap > 0, [.easy, .long].contains(source.analysis.kind) { facts.append(C.goalEasyNote) }
         return facts
     }
 
@@ -89,18 +114,42 @@ enum DetailedNarrativeFacts {
         if let pace = block.pace { facts.append(String(format: C.averageFormat, WorkoutFormat.clock(pace))) }
         if let heartRate = block.heartRate { facts.append(String(format: C.heartRateFormat, heartRate)) }
         let blocks = source.workoutBlocks
-        facts += unfinished(block, blocks: blocks)
         if block.reps.count > 1 {
             facts += chunks(C.repeatPacePrefix, items: block.reps.compactMap { rep in rep.pace.map { ordinal(rep.id, WorkoutFormat.clock($0)) } })
+            facts += halves(block) + places(block)
             facts += chunks(C.repeatHeartRatePrefix, items: block.reps.compactMap { rep in rep.heartRate.map { ordinal(rep.id, "\($0)") } })
             facts += chunks(C.restPrefix, items: block.reps.compactMap { rep in rest(after: rep.position, blocks: blocks).map { ordinal(rep.id, WorkoutFormat.clock($0)) } })
+            facts += recoveryDrop(block, drops: source.analysis.recoveryDrops)
         } else if let position = block.reps.first?.position, blocks[position].laps.count > 1 {
             facts += chunks(C.lapPacePrefix, items: blocks[position].laps.enumerated().compactMap { index, lap in
                 guard let speed = lap.avgSpeed, speed > 0 else { return nil }
                 return ordinal(index + 1, WorkoutFormat.clock(WorkoutConstants.metersPerKilometer / speed))
             })
         }
-        return facts
+        return facts + unfinished(block, blocks: blocks)
+    }
+
+    private static func halves(_ block: DetailedBlock) -> [String] {
+        let paces = block.reps.filter(\.isFinished).compactMap(\.pace)
+        guard paces.count == block.reps.count, paces.count >= C.minimumHalfRepeats else { return [] }
+        let half = paces.count / 2
+        func mean(_ part: ArraySlice<Double>) -> String { WorkoutFormat.clock(part.reduce(0, +) / Double(part.count)) }
+        return [String(format: C.halvesFormat, half, mean(paces.prefix(half)), half + 1, paces.count, mean(paces.dropFirst(half)))]
+    }
+
+    private static func places(_ block: DetailedBlock) -> [String] {
+        DetailedTargetPlace.allCases.flatMap { place -> [String] in
+            let reps = block.reps.filter { $0.place == place }
+            guard let prefix = C.placePrefixes[place] else { return [] }
+            return chunks(prefix, items: reps.map { String(format: C.placeItemFormat, $0.id) })
+        }
+    }
+
+    private static func recoveryDrop(_ block: DetailedBlock, drops: [Int: Double]) -> [String] {
+        let known = block.reps.compactMap { drops[$0.position] }
+        guard !known.isEmpty else { return [] }
+        let mean = whole(known.reduce(0, +) / Double(known.count))
+        return mean > 0 ? [String(format: C.recoveryDropFormat, mean)] : []
     }
 
     private static func easy(_ block: DetailedBlock) -> [String] {

@@ -12,7 +12,7 @@ enum DetailedNarrativeFixtures {
 
     private typealias S = SyntheticRun
 
-    static func repeats(_ paces: [Double] = [226, 231, 234, 239, 236, 233, 232, 228], short: [Double] = [217, 224, 222], heartRate: Double = 160) -> SyntheticRun {
+    static func repeats(_ paces: [Double] = [226, 231, 234, 239, 236, 233, 232, 228], short: [Double] = [217, 224, 222], heartRate: Double = 160, heartRateStep: Double = 1) -> SyntheticRun {
         let strides = [220.0, 222, 224, 221].flatMap { pace in
             [
                 S.Segment(step: 1, intensity: .active, meters: 100, seconds: pace / 10, heartRateFrom: 130, heartRateTo: 140),
@@ -21,7 +21,7 @@ enum DetailedNarrativeFixtures {
         }
         let long = paces.enumerated().flatMap { index, pace in
             [
-                S.Segment(step: 4, intensity: .active, meters: 400, seconds: pace * 0.4, heartRateFrom: heartRate + Double(index), heartRateTo: heartRate + Double(index)),
+                S.Segment(step: 4, intensity: .active, meters: 400, seconds: pace * 0.4, heartRateFrom: heartRate + Double(index) * heartRateStep, heartRateTo: heartRate + Double(index) * heartRateStep),
                 S.Segment(step: 5, intensity: .rest, meters: 10, seconds: index == 3 ? 90 : 60, heartRateFrom: 150, heartRateTo: 130),
             ]
         }
@@ -39,6 +39,24 @@ enum DetailedNarrativeFixtures {
             ],
             segments: [S.Segment(step: 0, intensity: .warmup, meters: 3_000, seconds: 900, heartRateFrom: 140, heartRateTo: 140)] + strides + long + final
         )
+    }
+
+    static let twelve = repeats([226, 231, 232, 233, 234, 234, 235, 233, 231, 230, 231, 230], short: [222, 221, 220], heartRate: 163, heartRateStep: -0.7)
+
+    static func thresholds(pace: Double = 240) -> SyntheticRun {
+        SyntheticRun(
+            steps: [S.step(0, .active, meters: 2_000, target: S.pace(236, 244)), S.rest(1, seconds: 120), S.repeats(2, from: 0, count: 3)],
+            segments: (0 ..< 3).flatMap { _ in
+                [
+                    S.Segment(step: 0, intensity: .active, meters: 2_000, seconds: pace * 2, heartRateFrom: 165, heartRateTo: 165),
+                    S.Segment(step: 1, intensity: .rest, meters: 10, seconds: 120, heartRateFrom: 165, heartRateTo: 130),
+                ]
+            }
+        )
+    }
+
+    static func steady(kilometers: Int, id: Int64, daysAgo: Int, name: String = "Rodagem") -> ActivityRecord {
+        record(continuous(Array(repeating: 300, count: kilometers), heartRates: Array(repeating: 140, count: kilometers)), name: name, id: id, daysAgo: daysAgo)
     }
 
     static func continuous(_ paces: [Double], heartRates: [Double]) -> SyntheticRun {
@@ -79,9 +97,10 @@ enum DetailedNarrativeFixtures {
         return record
     }
 
-    @MainActor static func container(_ records: [ActivityRecord], readiness: Int? = 60, stress: Int? = 30) throws -> ModelContainer {
+    @MainActor static func container(_ records: [ActivityRecord], readiness: Int? = 60, stress: Int? = 30, goals: [GoalRecord] = []) throws -> ModelContainer {
         let container = try TrainingSchema.container(inMemory: true)
         records.forEach(container.mainContext.insert)
+        goals.forEach(container.mainContext.insert)
         if let readiness, let day = records.first?.localDay {
             let daily = DailyRecord(day: day, sleepScore: 77, readinessScore: readiness)
             daily.stressAvg = stress
@@ -91,7 +110,7 @@ enum DetailedNarrativeFixtures {
         return container
     }
 
-    @MainActor static func source(_ records: [ActivityRecord], watch: WatchKind? = .garmin, stress: Int? = 30, plannedMeters: Double? = nil) throws -> DetailedNarrativeSource? {
-        DetailedNarrativeSource.load(activityId: records[0].activityId, container: try container(records, stress: stress), watch: watch, plannedMeters: plannedMeters)
+    @MainActor static func source(_ records: [ActivityRecord], watch: WatchKind? = .garmin, stress: Int? = 30, plannedMeters: Double? = nil, goals: [GoalRecord] = []) throws -> DetailedNarrativeSource? {
+        DetailedNarrativeSource.load(activityId: records[0].activityId, container: try container(records, stress: stress, goals: goals), watch: watch, plannedMeters: plannedMeters)
     }
 }

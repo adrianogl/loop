@@ -46,8 +46,23 @@ struct DetailedNarrativeSource {
     var readiness: Int?
     var previous: DetailedRunPoint?
     var longestGainKilometers: Double?
+    var earlier: [DetailedEarlierRun] = []
+    var weekLoad: DetailedWeekLoad?
+    var goals: [DetailedTimeGoal] = []
 
     var workoutBlocks: [WorkoutBlock] { analysis.work?.blocks ?? [] }
+}
+
+struct DetailedEarlierRun: Equatable {
+    let daysBefore: Int
+    let format: String
+    let pace: Double
+    let isOtherFormat: Bool
+}
+
+struct DetailedTimeGoal: Equatable {
+    let kilometers: Double
+    let pace: Double
 }
 
 enum DetailedNarrativeOutcome: Equatable {

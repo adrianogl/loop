@@ -53,7 +53,7 @@ private func easeWeekRecommendation(_ context: DetailedContext) -> DetailedRecom
     return DetailedRecommendation(
         kind: .easeWeek,
         title: T.weekRecommendation,
-        reason: String(format: T.weekReason, DetailedFormat.kilometers(load.lastKm), DetailedFormat.whole(load.percent)),
+        reason: String(format: T.weekReason, DetailedFormat.kilometers(load.lastKilometers), DetailedFormat.whole(load.percent)),
         number: load.percent
     )
 }

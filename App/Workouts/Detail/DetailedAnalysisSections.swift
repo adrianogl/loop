@@ -73,11 +73,10 @@ struct DetailedBarRow: View {
 
     var body: some View {
         HStack(spacing: DSSpacing.s2) {
-            Text(bar.label).font(.footnote).foregroundStyle(BrandColors.dim).frame(width: labelWidth, alignment: .leading)
+            Text(bar.label).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true).frame(width: labelWidth, alignment: .leading)
             DSProgressBar(value: bar.share, color: bar.isCurrent ? BrandColors.accentFill : BrandColors.neutralBar, height: DetailedScreenConstants.barHeight)
-            Text(bar.value).font(.footnote.weight(.bold)).foregroundStyle(BrandColors.text).monospacedDigit().frame(width: valueWidth, alignment: .trailing)
+            Text(bar.value).font(.footnote.weight(.bold)).foregroundStyle(BrandColors.text).monospacedDigit().lineLimit(1).frame(width: valueWidth, alignment: .trailing)
         }
-        .lineLimit(1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(bar.label): \(bar.value)")
     }

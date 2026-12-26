@@ -164,7 +164,8 @@ public func detailedAnalysis(
         current: point,
         similar: points,
         comparison: detailedComparison(
-            kind: kind, current: point, similar: points, plannedMeters: current.plannedMeters, usesBlocks: usesBlocks, windowDays: C.windowDays
+            kind: kind, current: point, similar: points, plannedMeters: current.plannedMeters, usesBlocks: usesBlocks, windowDays: C.windowDays,
+            hasSameKind: !sameKind.isEmpty
         ),
         plannedMeters: current.plannedMeters,
         windowDays: C.windowDays,
@@ -174,7 +175,9 @@ public func detailedAnalysis(
         work: current.work,
         blockFindings: current.blockFindings,
         pauseSeconds: (current.continuity?.pauses ?? []).map(\.seconds),
-        sameKind: sameKind.map { DetailedKindRun(activityId: $0.activityId, kilometers: ($0.distance ?? 0) / C.metersPerKilometer) }
+        sameKind: sameKind.map { DetailedKindRun(activityId: $0.activityId, kilometers: ($0.distance ?? 0) / C.metersPerKilometer, day: PreparedRun.day(of: $0)) },
+        weekLoad: weekLoad(context),
+        recoveryDrops: current.work.map { recoveryDrops($0.blocks, samples: SampleStore.samples(record)) } ?? [:]
     )
 }
 
