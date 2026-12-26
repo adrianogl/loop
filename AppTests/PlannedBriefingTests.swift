@@ -322,18 +322,6 @@ import WorkoutAnalysis
     }
 
     @Test
-    func readinessShowsOnlyOnTheDayAndRaceDaysOnlyBeforeTheRace() throws {
-        var onTheDay = Self.long
-        onTheDay.day = Self.today.iso
-        var later = Self.long
-        later.day = Self.today.adding(days: 2).iso
-
-        #expect(PlannedBriefingBuilder.briefing(Self.input(onTheDay)).context.map(\.value) == ["74", "45 dias"])
-        #expect(PlannedBriefingBuilder.briefing(Self.input(later)).context.map(\.value) == ["45 dias"])
-        #expect(PlannedBriefingBuilder.briefing(Self.input(onTheDay, readiness: nil, raceDays: 0)).context.isEmpty)
-    }
-
-    @Test
     func expectedNumbersComeFromSimilarRunsAndTheGoal() throws {
         let goal = Self.timeGoal(distanceKm: 10, seconds: 2_100)
         let expected = try #require(PlannedBriefingBuilder.briefing(Self.input(Self.intervals, goals: [goal])).expected)

@@ -1,10 +1,6 @@
 import SwiftUI
 import WorkoutAnalysis
 
-extension PlannedBriefing {
-    var contextItems: [DSStatItem] { context.map { DSStatItem(value: $0.value, caption: $0.label) } }
-}
-
 struct PlannedTitledSection<Content: View>: View {
     let title: String
     @ViewBuilder var content: Content

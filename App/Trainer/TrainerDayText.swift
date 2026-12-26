@@ -86,14 +86,25 @@ extension TrainerText {
             return groupedBlocks(main).map { "\(blockCount($0.count)) \(distance($0.meters))" }.joined(separator: blockSeparator) + " " + target.pace + "."
         }
         let detail = dayDetail(workout, pauses: TrainerEngine.plannedPauses(of: workout) > 0)
-        guard !detail.isEmpty else { return nil }
-        return (detail.first?.isNumber == true && detail.hasSuffix("/km") ? "A \(detail)" : detail) + "."
+        guard !detail.isEmpty, detail != paceRange(low: workout.paceLow, high: workout.paceHigh) else { return nil }
+        return detail + "."
     }
 
     static func mainNumber(_ workout: TrainerWorkout) -> DSStatItem? {
         let meters = workout.steps.filter(\.isMainWork).reduce(0) { $0 + $1.meters * Double($1.repeats) }
         guard meters > 0, let target = mainTarget(workout) else { return nil }
         return DSStatItem(value: distance(meters), caption: target.caption)
+    }
+
+    static func paceNumber(_ workout: TrainerWorkout) -> DSStatItem? {
+        let work = workout.steps.filter(\.isMainWork)
+        if !work.isEmpty, let target = mainTarget(workout) {
+            guard let pace = barePace(low: work.compactMap(\.paceLow).min(), high: work.compactMap(\.paceHigh).max()) else { return nil }
+            return DSStatItem(value: pace, caption: PlannedRunPageText.paceCaption(target.caption))
+        }
+        let steady = workout.steps.filter { $0.kind == .steady }
+        let pace = barePace(low: workout.paceLow, high: workout.paceHigh) ?? barePace(low: steady.compactMap(\.paceLow).min(), high: steady.compactMap(\.paceHigh).max())
+        return pace.map { DSStatItem(value: $0, caption: TrainerDayScreenConstants.paceLabel) }
     }
 
     private static func mainTarget(_ workout: TrainerWorkout) -> (pace: String, caption: String)? {

@@ -19,6 +19,10 @@ enum TrainerDifficultyText {
         String(format: C.loadCaptionFormat, intensityName(intensity))
     }
 
+    static func plannedLoadCaption(_ intensity: TrainerIntensity) -> String {
+        String(format: C.plannedLoadCaptionFormat, intensityName(intensity))
+    }
+
     static func loadAccessibility(_ score: Int, caption: String) -> String {
         String(format: C.loadAccessibilityFormat, caption, score)
     }

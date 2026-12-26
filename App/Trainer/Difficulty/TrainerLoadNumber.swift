@@ -28,10 +28,20 @@ struct TrainerPlannedLoad: View {
 
     var body: some View {
         HStack(spacing: DSSpacing.s4) {
-            TrainerLoadNumber(score: difficulty.plannedScore, caption: TrainerDifficultyText.loadCaption(difficulty.plannedIntensity))
+            VStack(alignment: .leading, spacing: 0) {
+                (Text("\(difficulty.plannedScore)").foregroundStyle(BrandColors.text) + Text(C.outOf).foregroundStyle(BrandColors.dim))
+                    .font(BrandFonts.number(DSStatConstants.largeSize))
+                Text(caption).font(.footnote).foregroundStyle(BrandColors.dim)
+            }
+            .fixedSize()
+            .frame(minWidth: C.plannedLoadWidth, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(TrainerDifficultyText.loadAccessibility(difficulty.plannedScore, caption: caption))
             TrainerDifficultySegments(score: difficulty.plannedScore, color: BrandColors.accentFill, height: C.loadBarHeight, emptyColor: BrandColors.track)
         }
     }
+
+    private var caption: String { TrainerDifficultyText.plannedLoadCaption(difficulty.plannedIntensity) }
 }
 
 struct TrainerDoneLoad: View {

@@ -37,9 +37,8 @@ enum TrainerDayScreenText {
         if let estimate { items.append(time(estimate)) }
         if let main = TrainerText.mainNumber(workout) {
             items.append(main)
-        } else if let pace = TrainerText.paceRange(low: workout.paceLow, high: workout.paceHigh) {
-            items.append(DSStatItem(value: pace.replacingOccurrences(of: TrainerStageConstants.paceUnit, with: ""), caption: C.paceLabel))
         }
+        if let pace = TrainerText.paceNumber(workout) { items.append(pace) }
         return items
     }
 

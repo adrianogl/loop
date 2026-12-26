@@ -77,10 +77,6 @@ enum PlannedBriefingConstants {
     static let progressionHeartFormat = "A FC deve subir de %d para perto de %d."
     static let progressionAverageFormat = "A FC média deve ficar entre %d e %d."
 
-    static let readinessCaption = "prontidão hoje"
-    static let raceCaption = "até a prova"
-    static let raceDaysFormat = "%d dias"
-    static let raceDay = "1 dia"
     static let expectedEffect = "Efeito aeróbico do treino"
     static let expectedRecovery = "Recuperação estimada"
     static let expectedLoad = "Carga média dos parecidos"

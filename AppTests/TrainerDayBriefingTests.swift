@@ -85,7 +85,6 @@ import WorkoutAnalysis
         #expect(app.garminAccount.client == nil)
         let briefing = try Self.briefing(app, workout: Self.threshold)
         #expect(briefing.kind == .intervals)
-        #expect(briefing.context.map(\.value) == ["72", "64 dias"])
         #expect(briefing.progression?.hasPrefix("Comece em 4:15") == true)
         #expect(briefing.expected?.rows.map(\.label).contains("Pace da meta de 10 km") == true)
         #expect(briefing.previous.count == 3)
@@ -125,13 +124,6 @@ import WorkoutAnalysis
         let briefing = try Self.briefing(try await Self.app(Self.easy, similar: false), workout: Self.easy)
         #expect(briefing.expected == nil)
         #expect(briefing.previous.isEmpty)
-    }
-
-    @Test func readinessBelongsToTheDayOfTheWorkout() async throws {
-        let app = try await Self.app(Self.threshold)
-        var tomorrow = Self.threshold
-        tomorrow.day = Self.today.adding(days: 1)
-        #expect(try Self.briefing(app, workout: tomorrow).context.map(\.label) == ["até a prova"])
     }
 
     @Test func onlyUpcomingRunsGetTheBriefing() async throws {
