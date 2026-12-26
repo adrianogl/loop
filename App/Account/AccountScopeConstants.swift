@@ -15,6 +15,7 @@ enum AccountScopeConstants {
         AppConstants.watchTokenKeychainAccount,
         AppConstants.garminSessionKeychainAccount,
         AppConstants.mfitTokenKeychainAccount,
+        GeminiConstants.keychainAccount,
     ]
 
     static var legacySupportItems: [String] {

@@ -51,6 +51,11 @@ struct DetailedBlock: Identifiable, Equatable {
     let reps: [DetailedRep]
     let strides: String?
 
+    var asksPace: Bool {
+        if case .speed = target { return true }
+        return false
+    }
+
     var showsChart: Bool { role == .series }
     var abandonsLast: Bool { reps.last?.place == .unfinished }
 }

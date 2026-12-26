@@ -155,7 +155,8 @@ struct EvolutionView: View {
             verdictTitle: model.verdictTitle, sentence: model.overallSentence, indicators: model.indicators,
             outlook: model.outlook, countdownDays: model.raceContext.countdownDays,
             cards: Array(model.cardData.values), records: model.records, zoneWeeks: model.zoneWeeks,
-            goals: (try? goalSnapshots(context: ModelContext(app.container), today: Day.today())) ?? []
+            goals: (try? goalSnapshots(context: ModelContext(app.container), today: Day.today())) ?? [],
+            period: model.chatPeriod, today: model.today
         )
     }
 

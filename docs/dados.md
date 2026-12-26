@@ -42,11 +42,17 @@ Para não contar parada de semáforo como pausa do longão, o app baixa do OpenS
 
 ## Texto e conversa
 
-Foundation Models da Apple, no aparelho, a partir de números já calculados. Sem o modelo, o app usa templates com os mesmos números.
+O texto e a resposta partem de números já calculados. Quem escreve, nesta ordem: o Gemini, do Google, se a pessoa cadastrou a própria chave; a Apple Intelligence, no aparelho, que só junta e reordena as frases do app; e, sem ela, o app, com frases montadas dos mesmos números. A conversa precisa de um dos dois primeiros.
 
-O texto da análise detalhada é a exceção. Com Você › Ajustes › "Análise com IA" ligada (vem desligada), o app manda os números da corrida ao servidor, que pede o texto ao Gemini, do Google. Vão ritmo, FC, distância, subida, paradas, alvo, temperatura, nota, prontidão do dia, a diferença para o treino parecido anterior, outros treinos do mesmo tipo, os km da semana e a meta de tempo. Se um dos treinos usados na comparação ou nos km da semana não puder sair, esse dado fica de fora. Não vão nome, local, data, id, sono, HRV nem corrida do Apple Saúde ou importada do Strava; quando há corrida do Apple Saúde no histórico, a nota e a prontidão também ficam de fora. Vão as corridas da semana em que você ligou em diante; as mais antigas, só quando você abre a análise detalhada. Desligar interrompe novos envios, e os textos já escritos continuam. O texto aprovado sincroniza, cifrado, entre os aparelhos da conta. Para dois aparelhos não pedirem a mesma corrida, o app manda ao servidor do loop uma chave calculada do id da atividade (SHA-256). O servidor guarda a chave com o custo da geração, por até 12 meses além do atual, e não a repassa ao Google. A chave usa o plano pago da API: o Google não usa os números para melhorar os produtos dele e registra pedido e resposta por tempo limitado, para detectar abuso e cumprir obrigação legal. Com a opção desligada, sem internet ou no limite, o app monta o texto com os mesmos números.
+A chave do Gemini é cadastrada em Você › Ajustes › "Análise com IA" e fica no Keychain daquele aparelho, separada por conta do loop. Ela não vai para o iCloud, para o servidor nem para o outro aparelho, e sair da conta apaga a chave. O app fala direto com o Google; o servidor do loop não participa.
 
-O card Análise do detalhe do treino é sempre montado por regra, sem o modelo.
+Vão para o Google: ritmo, FC, distância, subida, paradas, alvo, temperatura, nota e prontidão do dia do treino, a diferença para o treino parecido anterior, outros treinos do mesmo tipo, os km da semana com a média de 4 semanas, a meta de tempo, a estratégia e as parciais de prova, as médias de prontidão, sono e HRV da semana, a prontidão média do ciclo e o que você escreve nas conversas e em Pedir mudança. Não vão nome, local, data, id, nome de prova, sono e HRV de um dia, nem corrida do Apple Saúde ou importada do Strava. Se um número depende de um treino que não pode sair, ele fica de fora, incluída a prontidão com esse treino nos 28 dias de carga. O que você digita na conversa vai como foi escrito.
+
+O pedido leva `store: false`. Com faturamento ativo, o Google não usa os dados para melhorar os produtos dele e registra pedido e resposta por tempo limitado, para detectar abuso. Na chave gratuita, ele pode usar o que recebe. O gasto é cobrado na conta Google da pessoa. O app calcula o total, limita a US$ 3,20 por mês e sincroniza só os valores, cifrados, para somar iPhone e iPad. Os textos aprovados também sincronizam, cifrados.
+
+A v1.143.1 e as anteriores pedem o texto da análise detalhada pelo servidor do loop, com uma chave única. O servidor guarda uma chave calculada do id da atividade (SHA-256) com o custo da geração, por até 12 meses além do atual.
+
+Os tópicos do card Análise, no detalhe do treino, seguem a mesma ordem. A nota, o título e a orientação para o próximo treino são sempre montados por regra, sem o modelo.
 
 ## Mostrador e campo Etapas
 

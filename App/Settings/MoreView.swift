@@ -132,7 +132,7 @@ struct MoreView: View {
         case .notice: noticeStatus
         case .week: MoreStatus.lowercasedFirst(WeekStartText.option(model.week.start))
         case .appearance: MoreStatus.lowercasedFirst(AppearanceOption(rawValue: appearance)?.title ?? "")
-        case .narrative: narrativeEnabled ? T.narrativeOn : T.narrativeOff
+        case .narrative: narrativeEnabled && model.gemini.hasKey ? T.narrativeOn : T.narrativeOff
         case .account: model.account.sessions.isEmpty ? "" : T.devices(model.account.sessions.count)
         case .about: model.appUpdate.summary.installed
         case .garmin, .strava, .mfit, .claude: ""

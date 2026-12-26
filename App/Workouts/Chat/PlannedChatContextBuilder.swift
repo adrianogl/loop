@@ -19,6 +19,7 @@ enum PlannedChatContextBuilder {
         if let note = briefing.expectationNote { facts.append(note) }
         facts += briefing.attention.map { C.attentionPrefix + "\($0.title). \($0.detail)" }
         facts += briefing.planB.map { C.planBPrefix + "\($0.title). \($0.detail)" }
+        if let gel = input.gel { facts.append(GelPlanText.fact(gel)) }
         if let race = briefing.raceNote { facts.append(race) }
         if let course = briefing.course {
             facts.append(String(format: C.courseFormat, course.name, TodayText.decimal(course.lapKilometers, fractionDigits: 1), course.laps))
@@ -36,7 +37,8 @@ enum PlannedChatContextBuilder {
             dayLine: dayLine(input),
             suggestions: briefing.kind == .intervals
                 ? WorkoutChatConstants.suggestionsPlannedIntervals
-                : WorkoutChatConstants.suggestionsPlannedContinuous
+                : WorkoutChatConstants.suggestionsPlannedContinuous,
+            sharing: .planned(input)
         )
     }
 

@@ -37,6 +37,7 @@ final class AccountScope: Sendable {
 
     var trainerURL: URL { supportFolder.appending(path: TrainerConstants.storeFileName) }
     var strengthProgramURL: URL { supportFolder.appending(path: StrengthConstants.programFileName) }
+    var strengthSetsURL: URL { supportFolder.appending(path: StrengthSetsConstants.fileName) }
     var exerciseFeedbackURL: URL { supportFolder.appending(path: ExerciseFeedbackConstants.fileName) }
     var exerciseNotesURL: URL { supportFolder.appending(path: ExerciseNotesConstants.fileName) }
     var strengthSetCountsURL: URL { supportFolder.appending(path: ProfileYearConstants.fileName) }

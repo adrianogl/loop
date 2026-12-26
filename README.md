@@ -54,6 +54,7 @@ flowchart LR
   subgraph aparelho[iPhone e iPad]
     app[App SwiftUI] <--> kit[LoopKit: sync, cálculos e SwiftData]
     kit --> fm[Foundation Models: texto e conversa]
+    kit -. chave da pessoa .-> gemini[Gemini: texto e conversa]
   end
   app -->|treinos da semana| garmin
   app -->|WorkoutKit| watch[Apple Watch]
@@ -66,7 +67,7 @@ flowchart LR
 
 - **O cálculo é no aparelho.** Os dados do Garmin e do Apple Saúde vão direto para o app, e a lógica toda fica no `LoopKit`, que roda e é testado no Mac, sem simulador.
 - **O servidor não calcula treino.** Guarda a conta, as sessões das integrações e os registros que sincronizam entre aparelhos, cifrados com `DATA_KEY`.
-- **O texto parte de números prontos.** O Foundation Models, no aparelho, escreve a partir do que o `LoopKit` já calculou. O texto da análise detalhada pode vir do Gemini, só para quem liga a opção. Sem o modelo, entram templates com os mesmos números.
+- **O texto parte de números prontos.** Quem escreve e conversa parte do que o `LoopKit` já calculou: o Gemini, com a chave de cada pessoa, o Foundation Models, no aparelho, ou, sem os dois, templates com os mesmos números.
 - **As regras são documentadas.** Fórmulas e limites ficam em [`docs/regras/`](docs/regras/), e mudança de regra atualiza o arquivo no mesmo commit.
 
 O caminho de cada dado está em [`docs/dados.md`](docs/dados.md), e o comportamento de cada tela, em [`docs/telas.md`](docs/telas.md).
@@ -191,7 +192,7 @@ O aviso de versão nova, as notificações e os e-mails estão em [`docs/avisos.
 ## Privacidade
 
 - Dados de saúde e treinos da Garmin vão do Garmin Connect direto para o aparelho. Dados do Apple Saúde não saem do aparelho.
-- O texto da análise detalhada só vai ao Google (Gemini) se você ligar "Análise com IA", que vem desligada: as corridas da semana em que você ligou em diante e as mais antigas quando você abre a análise detalhada. Vão números da corrida, nota, prontidão do dia, temperatura, treinos anteriores do mesmo tipo, km da semana e meta de tempo; não vão nome, local, data, sono, HRV nem dado do Apple Saúde. Detalhes em [`docs/dados.md`](docs/dados.md).
+- Nada vai ao Google sem você cadastrar a sua chave do Gemini, que fica só no Keychain do aparelho. Com ela, vão números de treino e prova, médias da semana e o que você escreve nas conversas; não vão nome, local, data, sono e HRV de um dia nem dado do Apple Saúde ou do Strava. Detalhes em [`docs/dados.md`](docs/dados.md).
 - O mapa de semáforos pede ao OpenStreetMap só o retângulo de uns 5 km onde houve parada, nunca o trajeto.
 - O servidor guarda só o que sincroniza entre aparelhos, os tokens das integrações e a nota que o mostrador lê (prontidão, veredito, treino do dia, prova e agenda), tudo cifrado com `DATA_KEY`. Da nota do relógio, só o dia fica em claro. Quem administra o servidor tem essa chave.
 - A senha da Garmin não é guardada, só a sessão, cifrada. Em Você dá para desconectar o Garmin, o MFIT e o Strava (o app pede confirmação antes), revogar o token do Claude e apagar a conta com tudo o que ela tinha no servidor.

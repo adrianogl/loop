@@ -110,6 +110,30 @@ enum DetailedNarrativeFixtures {
         return container
     }
 
+    static let fading = continuous(Array(repeating: 271, count: 9) + [283, 291, 299], heartRates: (0 ..< 12).map { 159 + Double($0) })
+
+    @MainActor static func fadingLong() throws -> ModelContainer {
+        let specs: [(daysAgo: Int, start: Double, fade: Int?, readiness: Int)] = [
+            (84, 270, nil, 82), (74, 273, 9, 55), (64, 280, nil, 75), (54, 272, 8, 70), (44, 282, 13, 65), (34, 271, 9, 50), (24, 285, nil, 85), (14, 270, nil, 90),
+        ]
+        let similar = specs.enumerated().map { index, spec in
+            let count = spec.readiness < 60 ? 14 : 20
+            let paces = (1 ... count).map { km in spec.fade.map { km >= $0 ? spec.start + 12 : spec.start } ?? spec.start }
+            let run = continuous(paces, heartRates: Array(repeating: 161 - Double(index), count: count))
+            return record(SyntheticRun(steps: [S.step(0, .active, meters: 20_000)], segments: run.segments), name: "Longão 20 km", id: garminId + 700 + Int64(index), daysAgo: spec.daysAgo)
+        }
+        let week = [(12, 2), (14, 3), (12, 5)].map { steady(kilometers: $0.0, id: garminId + 720 + Int64($0.1), daysAgo: $0.1) }
+        let container = try container([record(fading, name: "Longão 20 km")] + similar + week, readiness: 58)
+        for (record, spec) in zip(similar, specs) {
+            guard let day = record.localDay else { continue }
+            let daily = DailyRecord(day: day, readinessScore: spec.readiness)
+            daily.stressAvg = 30
+            container.mainContext.insert(daily)
+        }
+        try container.mainContext.save()
+        return container
+    }
+
     @MainActor static func source(_ records: [ActivityRecord], watch: WatchKind? = .garmin, stress: Int? = 30, plannedMeters: Double? = nil, goals: [GoalRecord] = []) throws -> DetailedNarrativeSource? {
         DetailedNarrativeSource.load(activityId: records[0].activityId, container: try container(records, stress: stress, goals: goals), watch: watch, plannedMeters: plannedMeters)
     }

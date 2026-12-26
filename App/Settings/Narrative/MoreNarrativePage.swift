@@ -5,36 +5,36 @@ struct MoreNarrativePage: View {
     @AppStorage(DetailedNarrativeConstants.enabledKey) private var isOn = false
 
     var body: some View {
+        let gemini = model.gemini
         TrainerPlanPageFrame(title: MoreText.narrative) {
-            NarrativeSettingsContent(isOn: $isOn)
-            if model.account.user?.isAdmin == true { NarrativeSpendingSection(account: model.account) }
+            GeminiKeyCard(
+                hasKey: gemini.hasKey, pause: gemini.pause?.reason, isOn: $isOn, save: { await gemini.save($0) }, remove: { gemini.removeKey() }
+            )
+            NarrativeSharingLists()
+            if gemini.hasKey {
+                GeminiSpendingView(spending: gemini.spending)
+                GeminiCreditForm(credit: gemini.credit) { gemini.setCredit($0) }
+                Text(GeminiSpendingConstants.footer).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .onChange(of: isOn) {
-            model.narratives.requestAutomatic()
-            model.remoteSync.scheduleSync()
-        }
+        .onChange(of: isOn) { changed() }
+        .onChange(of: gemini.hasKey) { changed() }
+    }
+
+    private func changed() {
+        model.gemini.refresh()
+        model.narratives.requestAutomatic()
+        model.remoteSync.scheduleSync()
     }
 }
 
-struct NarrativeSettingsContent: View {
-    @Binding var isOn: Bool
-
+struct NarrativeSharingLists: View {
     private typealias T = NarrativeSettingsText
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            Toggle(isOn: $isOn) {
-                VStack(alignment: .leading, spacing: DSLaneConstants.detailSpacing) {
-                    Text(T.toggle).font(.body.weight(.semibold)).foregroundStyle(BrandColors.text)
-                    Text(T.toggleDetail).font(.footnote).foregroundStyle(BrandColors.dim)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            .tint(BrandColors.accentFill)
-            .brandCard()
             list(T.sentTitle, T.sent)
             list(T.keptTitle, T.kept)
-            Text(T.footer).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
         }
     }
 

@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 import Metrics
 import LoopCore
 import WorkoutAnalysis
@@ -11,7 +12,7 @@ enum RaceChatContextBuilder {
         return bytes.reduce(Int64(0)) { ($0 << 8) | Int64($1) }
     }
 
-    static func next(info: RaceInfo, today: Day, outlook: RaceOutlookFacts, checklist: [ChecklistItem], blockReading: String, strategy: [KmPlan], block: [BlockWeek], taper: TaperPlan?, targetText: String?) -> WorkoutChatContext {
+    static func next(info: RaceInfo, today: Day, outlook: RaceOutlookFacts, checklist: [ChecklistItem], blockReading: String, strategy: [KmPlan], block: [BlockWeek], taper: TaperPlan?, target: StrategyTarget? = nil, targetText: String?) -> WorkoutChatContext {
         var facts = [header(info), String(format: C.countdownFormat, max(today.days(until: info.day), 0))]
         if let goal = info.goalSeconds {
             facts.append(String(format: C.goalFormat, WorkoutFormat.clock(goal), RacesText.goalPaceText(goalSeconds: goal, distance: info.distance)))
@@ -33,7 +34,10 @@ enum RaceChatContextBuilder {
                 String(format: C.weekFormat, week.start.day, week.start.month, TodayText.decimal(week.km, fractionDigits: 1)) + (week.projected ? C.projectedSuffix : "")
             },
             dayLine: taper.map(taperLine),
-            suggestions: WorkoutChatConstants.suggestionsNextRace
+            suggestions: WorkoutChatConstants.suggestionsNextRace,
+            sharing: ChatSharedFacts.nextRace(
+                info: info, today: today, outlook: outlook, checklist: checklist, blockReading: blockReading, strategy: strategy, target: target, block: block, taper: taper
+            )
         )
     }
 
@@ -62,7 +66,8 @@ enum RaceChatContextBuilder {
             },
             similarLines: lessonLines,
             dayLine: dayParts.isEmpty ? nil : dayParts.joined(separator: " "),
-            suggestions: WorkoutChatConstants.suggestionsCompletedRace
+            suggestions: WorkoutChatConstants.suggestionsCompletedRace,
+            sharing: ChatSharedFacts.completedRace(summary)
         )
     }
 

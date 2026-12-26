@@ -128,6 +128,14 @@ import LoopCore
         return facts
     }
 
+    var chatPeriod: EvolutionChatPeriod {
+        EvolutionChatPeriod(
+            windowStart: overallPeriod.windowStart(today: today, planStart: planStart), comparison: overallPeriod.comparisonDay(today: today, planStart: planStart, firstRun: firstWeek)
+        )
+    }
+
+    var isOpeningPeriod: Bool { overallPeriod == MetricPeriodOption.opening(planStart: planStart) }
+
     var verdictTitle: String { EvolutionText.verdictTitle(overall.facts, period: overallPeriod) }
 
     var indicators: [IndicatorDumbbellData] {

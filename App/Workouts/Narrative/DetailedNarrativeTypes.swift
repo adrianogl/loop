@@ -1,40 +1,106 @@
 import Foundation
 import Insights
+import LoopCore
 import WorkoutAnalysis
 
-struct DetailedNarrativeRequest: Encodable, Equatable {
-    struct Block: Encodable, Equatable {
+struct DetailedNarrativeRequest: Equatable, Sendable {
+    struct Block: Equatable, Sendable {
         let id: String
         let title: String
         let facts: [String]
+        var parts: [String] = []
     }
 
-    var kind = DetailedNarrativeConstants.kind
-    var key = ""
     let facts: [String]
     let blocks: [Block]
-    var backfill = false
 }
 
-struct DetailedNarrativeReply: Decodable, Equatable {
-    struct Block: Decodable, Equatable {
-        let id: String
+struct DetailedNarrativeReply: Decodable, Equatable, Sendable {
+    struct Section: Decodable, Equatable, Sendable {
+        let part: String
         let text: String
     }
 
-    let summary: String
-    let blocks: [Block]
+    struct Block: Decodable, Equatable, Sendable {
+        let number: Int
+        let texts: [String]
+    }
+
+    var topics: [SummaryTopic] = []
+    var sections: [Section] = []
+    var steps: [NarrativePart] = []
+    var blocks: [Block]?
 }
 
-struct DetailedNarrativeFailure: Decodable {
-    let error: String
+enum NarrativeSectionKind: String, Codable, CaseIterable, Sendable {
+    case summary, workout, heartRate, worked, compared, context, goal, positive, next
 }
 
-struct DetailedNarrative: Codable, Equatable {
+struct NarrativePart: Codable, Equatable, Sendable {
+    let title: String
+    let text: String
+}
+
+struct NarrativeSection: Codable, Equatable, Sendable {
+    let kind: NarrativeSectionKind
+    var text = ""
+    var steps: [NarrativePart] = []
+}
+
+struct DetailedNarrative: Codable, Equatable, Sendable {
     var summary: String?
     var blocks: [String: String]
+    var topics: [SummaryTopic]?
+    var sections: [NarrativeSection]?
+    var parts: [String: [NarrativePart?]]?
 
     static let empty = DetailedNarrative(summary: nil, blocks: [:])
+}
+
+struct NarrativeNote: Equatable, Sendable {
+    var title = ""
+    let sentences: [String]
+    var topics: [String] = []
+}
+
+struct NarrativeDrafts: Equatable, Sendable {
+    var topics: [SummaryTopic] = []
+    var sections: [NarrativeSection] = []
+    var notes: [NarrativeSectionKind: [NarrativeNote]] = [:]
+    var parts: [String: [NarrativePart]] = [:]
+}
+
+struct WrittenTopic: Equatable, Sendable {
+    let topic: SummaryTopic
+    let source: SummaryTopicSource
+}
+
+struct WrittenSummary: Equatable, Sendable {
+    let activityId: Int64
+    var gemini: [SummaryTopic]?
+}
+
+struct WrittenSection: Equatable, Sendable {
+    let section: NarrativeSection
+    let source: SummaryTopicSource
+    var notes: [String] = []
+    var steps: [NarrativePart] = []
+    var isPartial = false
+
+    var sources: [SummaryTopicSource] { isPartial || !notes.isEmpty || !steps.isEmpty ? [source, .app] : [source] }
+}
+
+struct WrittenPart: Equatable, Sendable {
+    let part: NarrativePart
+    let source: SummaryTopicSource
+}
+
+struct WrittenAnalysis: Equatable, Sendable {
+    let topics: [WrittenTopic]
+    let sections: [WrittenSection]
+    let parts: [String: [WrittenPart]]
+    let oldSummary: String?
+    let oldBlocks: [String: String]
 }
 
 struct DetailedNarrativeSource {
@@ -44,42 +110,52 @@ struct DetailedNarrativeSource {
     var temperature: Double?
     var score: Int?
     var readiness: Int?
-    var previous: DetailedRunPoint?
+    var compared: [DetailedComparedRun] = []
+    var averages: DetailedComparison?
     var longestGainKilometers: Double?
-    var earlier: [DetailedEarlierRun] = []
     var weekLoad: DetailedWeekLoad?
     var goals: [DetailedTimeGoal] = []
+    var nextWorkout: String?
+    var heartRateNotice: String?
+    var effect: TrainingEffectData?
+    var seconds: Double?
+    var purpose: String?
 
     var workoutBlocks: [WorkoutBlock] { analysis.work?.blocks ?? [] }
 }
 
-struct DetailedEarlierRun: Equatable {
-    let daysBefore: Int
+struct DetailedComparedRun: Identifiable, Equatable {
+    let activityId: Int64
+    let day: Day
     let format: String
+    let repeats: Int?
+    let size: String?
+    let kilometers: Double
     let pace: Double
+    let heartRate: Double?
     let isOtherFormat: Bool
+
+    var id: Int64 { activityId }
+}
+
+struct DetailedThird: Equatable {
+    let first: Int
+    let last: Int
+    let pace: Double
+    let heartRate: Int?
+
+    var count: Int { last - first + 1 }
+}
+
+enum DetailedAdvice: Equatable {
+    case holdFirst, startEasier, keepPacing
 }
 
 struct DetailedTimeGoal: Equatable {
     let kilometers: Double
     let pace: Double
-}
 
-enum DetailedNarrativeOutcome: Equatable {
-    case written(DetailedNarrativeReply)
-    case dailyLimit, monthlyLimit, backfillLimit
-    case inProgress, alreadyGenerated
-    case unavailable, offline
-    case failed, lost
-}
-
-enum DetailedNarrativeScope: String {
-    case recent, backfill, all
-}
-
-struct DetailedNarrativeWait: Codable, Equatable {
-    let until: Date
-    let isLimit: Bool
+    var seconds: Double { kilometers * pace }
 }
 
 enum DetailedNarrativePriority: Int, Comparable {

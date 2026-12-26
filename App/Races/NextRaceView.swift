@@ -82,7 +82,7 @@ struct NextRaceView: View {
             info: info, today: model.today,
             outlook: RaceOutlookFacts(today: model.outlook.today, sentence: model.goalSummary?.sentence),
             checklist: model.checklist, blockReading: model.blockReading, strategy: model.strategy,
-            block: model.block, taper: model.taper, targetText: model.targetText
+            block: model.block, taper: model.taper, target: model.target, targetText: model.targetText
         )
     }
 

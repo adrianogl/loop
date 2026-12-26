@@ -2,14 +2,13 @@ enum DetailedNarrativeFallbackConstants {
     static let period = "."
     static let itemSeparator = ", "
     static let andSeparator = " e "
+    static let secondsPerMinute = 60
     static let minimumClimb = 10.0
     static let minimumSplits = 4
     static let halfStep = 4
     static let minimumSlowKilometer = 10.0
-    static let heartRateStep = 5
     static let climbStep = 4.0
     static let maximumKilometerRange = 15.0
-    static let samePaceStep = 5
     static let minimumAdviceRepeats = 4
     static let highDriftPercent = 5.0
 
@@ -22,22 +21,35 @@ enum DetailedNarrativeFallbackConstants {
         .built: "Você foi mais rápido no fim do que no começo %@.",
         .uneven: "O ritmo oscilou ao longo %@.",
     ]
+    static let runningReadings: [DetailedPaceShape: String] = [
+        .steady: "Você manteve o ritmo do começo ao fim.",
+        .built: "Você terminou mais rápido do que começou.",
+        .faded: "O ritmo caiu na segunda metade.",
+        .uneven: "As duas metades saíram parecidas, com variação de um km para o outro.",
+    ]
+    static let fadeReadingFormat = "O ritmo caiu a partir do km %d."
+    static let fadeDescentReadingFormat = "A partir do km %d você foi mais rápido, com a ajuda da descida."
+    static let descentReading = "Você terminou mais rápido do que começou, com a ajuda da descida."
+    static let highlightPace = (lower: "O que mais muda em relação aos treinos parecidos é o ritmo, %@ mais rápido que a média.", higher: "O que mais muda em relação aos treinos parecidos é o ritmo, %@ mais lento que a média.")
+    static let highlightHeartRate = (lower: "O que mais chama a atenção é a FC, %@ bpm abaixo da média dos treinos parecidos.", higher: "O que mais chama a atenção é a FC, %@ bpm acima da média dos treinos parecidos.")
+    static let highlightNone = "O ritmo e a FC ficaram perto da média dos seus treinos parecidos."
     static let readingManyFormat = "dos %@"
     static let readingOneFormat = "do %@"
-    static let workFormat = "Foram %@ km no total, com %@ km nos %@ a %@/km"
+    static let workFormat = "Foram %@ km no total, com %@ km %@ a %@/km"
+    static let partManyFormat = "nos %@"
+    static let partOneFormat = "no %@"
     static let workHeartRateFormat = " e FC média de %d bpm"
-    static let hitAllFormat = "Todos os %d %@ ficaram no alvo%@."
+    static let hitAllFormat = "Os %d %@ ficaram no alvo%@."
     static let hitFormat = "%d dos %d %@ %@ no alvo%@."
     static let hitNoneFormat = "Nenhum dos %d %@ ficou no alvo."
     static let hitTolerance = " ou um pouco acima dele"
     static let stayedOne = "ficou"
     static let stayedMany = "ficaram"
-    static let finalSeriesFormat = "Mesmo no fim, os %d %@ de %@ ficaram no alvo%@."
 
     static let easyFormat = "Você rodou %@ a %@/km"
     static let easyHeartRateFormat = ", com FC média de %d bpm"
-    static let easyStridesFormat = ", e fez %@ de strides"
-    static let onlyStridesFormat = "Você fez %@ de strides"
+    static let easyStridesFormat = "As acelerações de %@ no fim soltaram a passada para a parte forte."
+    static let onlyStridesFormat = "Você fez %@ de acelerações para soltar a passada."
 
     static let singleFormat = "Você fez %@ a %@/km"
     static let lapSameFormat = "Todas as voltas%@ saíram a %@/km."
@@ -49,6 +61,7 @@ enum DetailedNarrativeFallbackConstants {
     static let lapInsideFormat = "As voltas%@ foram de %@ a %@/km, todas dentro do alvo."
     static let lapNeutralFormat = "Você abriu a %@/km, e a última volta%@ saiu a %@/km, sempre no ritmo pedido ou mais rápido."
     static let lapClimbFormat = "Você abriu a %@/km, e a última volta%@ saiu a %@/km. A subida pesou nessa diferença."
+    static let lapReliefFormat = "Você abriu a %@/km, e a última volta%@ saiu a %@/km. O relevo pesou nessa diferença."
     static let fullLapOne = " cheia"
     static let fullLapMany = " cheias"
     static let lapUnevenFormat = "As voltas%@ oscilaram entre %@ e %@/km."
@@ -89,18 +102,11 @@ enum DetailedNarrativeFallbackConstants {
     static let seriesBuiltFormat = "Depois ganhou ritmo, e o último%@ saiu a %@/km, o mais rápido."
     static let seriesBuiltEarlierFormat = "Depois ganhou ritmo: o %dº foi o mais rápido, a %@/km, e o último%@ saiu a %@/km."
     static let seriesUnevenFormat = "O ritmo oscilou: o mais rápido foi o %dº, a %@/km, e o mais lento, o %dº, a %@/km."
-    static let heartRateHigherFormat = "A FC média subiu de %d bpm no primeiro para %d no último%@, %@: o fim custou mais."
-    static let heartRateLowerFormat = "No último, a FC média foi de %d bpm, contra %d no primeiro, %@. Sobrou ritmo no fim."
-    static let similarPace = "em ritmo parecido"
-    static let slowerPace = "mesmo com o ritmo mais lento"
-    static let fasterPace = "mesmo com o ritmo mais rápido"
-    static let holdFirst = "Segurar o 1º dentro do alvo deve deixar a série mais regular na próxima vez que você fizer um treino assim."
-    static let startEasier = "Na próxima vez que fizer um treino assim, começar um pouco mais contido deve ajudar a segurar o ritmo até o fim."
-    static let keepPacing = "Vale repetir essa distribuição de ritmo quando fizer um treino assim."
 
-    static let runningFormat = "Foram %@ km a %@/km."
+    static let runningFormat = "Você correu %@ km a %@/km"
     static let halvesSteadyFormat = "Você manteve o ritmo: %@/km na primeira metade e %@/km na segunda."
     static let halvesFasterFormat = "Você terminou mais rápido do que começou: %@/km na primeira metade e %@/km na segunda."
+    static let descentHelped = "A descida ajudou nessa diferença."
     static let halvesSlowerFormat = "O ritmo caiu na segunda metade: de %@/km para %@/km."
     static let halvesClimbFormat = "A segunda metade saiu a %@/km, contra %@/km na primeira, e a subida explica a maior parte da diferença."
     static let halvesEqualFormat = "As duas metades saíram quase iguais, a %@/km e %@/km."
@@ -108,7 +114,4 @@ enum DetailedNarrativeFallbackConstants {
     static let slowestClimbFormat = "O km %d, com %d m de subida, foi o mais lento, a %@/km."
     static let slowestFormat = "O km %d foi o mais lento, a %@/km."
     static let rangeFormat = "Os km ficaram entre %@ e %@/km."
-    static let driftNone = "A FC não subiu para o mesmo ritmo: a segunda metade custou o mesmo que a primeira."
-    static let driftNormalFormat = "A FC subiu %d%% para o mesmo ritmo entre as duas metades, dentro do normal."
-    static let driftHighFormat = "A FC subiu %d%% para o mesmo ritmo entre as duas metades: a segunda custou mais."
 }

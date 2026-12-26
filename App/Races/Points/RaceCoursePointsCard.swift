@@ -5,6 +5,7 @@ struct RaceCoursePointsCard: View {
     let targetSeconds: Double?
     var weather: RaceWeatherReading?
     @AppStorage private var waterText: String
+    @AppStorage(GelPreferenceConstants.gramsDefaultsKey) private var gelGrams = GelPreferenceConstants.defaultGrams
     @State private var editingWater = false
     @FocusState private var focused: Bool
 
@@ -19,7 +20,7 @@ struct RaceCoursePointsCard: View {
 
     var body: some View {
         let water = CoursePointsBuilder.water(waterText)
-        let gels = CoursePointsBuilder.gels(distance: distance, targetSeconds: targetSeconds)
+        let gels = CoursePointsBuilder.gels(distance: distance, targetSeconds: targetSeconds, gramsPerGel: gelGrams)
         VStack(alignment: .leading, spacing: 0) {
             DSSectionTitle(C.title).padding(.bottom, DSSpacing.s2)
             if !gels.isEmpty {

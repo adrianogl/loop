@@ -10,8 +10,6 @@ enum DetailedNarrativeSeries {
         var sentences = reading.map { evolution($0, reps: reps, block: block) } ?? []
         let places = block.target != nil && (reading?.shape != .steady || commonPlace(block) == nil) ? places(block) : nil
         if let places { sentences.append(places) } else if block.abandonsLast { sentences.append(abandoned(block)) }
-        if let heartRate = heartRate(reps, abandonsLast: block.abandonsLast) { sentences.append(heartRate) }
-        if let reading, let advice = advice(reading, reps: reps, block: block) { sentences.append(advice) }
         if sentences.isEmpty, let pace = block.pace { sentences.append(String(format: C.seriesAverageFormat, WorkoutFormat.clock(pace))) }
         return sentences.joined(separator: " ")
     }
@@ -75,23 +73,14 @@ enum DetailedNarrativeSeries {
         (count > 1 ? C.shortPlacesMany[place] : nil) ?? C.shortPlacesOne[place] ?? label(place, count: count)
     }
 
-    private static func heartRate(_ reps: [DetailedRep], abandonsLast: Bool) -> String? {
-        guard reps.count > 1, let first = reps.first, first.id == 1, let last = reps.last, let firstRate = first.heartRate, let lastRate = last.heartRate,
-              let firstPace = first.pace, let lastPace = last.pace else { return nil }
-        let change = Int(lastPace.rounded()) - Int(firstPace.rounded())
-        let pace = abs(change) < C.samePaceStep ? C.similarPace : change > 0 ? C.slowerPace : C.fasterPace
-        if lastRate - firstRate >= C.heartRateStep, change > -C.samePaceStep { return String(format: C.heartRateHigherFormat, firstRate, lastRate, abandonsLast ? C.finishedOne : "", pace) }
-        if !abandonsLast, firstRate - lastRate >= C.heartRateStep, change < C.samePaceStep { return String(format: C.heartRateLowerFormat, lastRate, firstRate, pace) }
-        return nil
-    }
-
-    private static func advice(_ reading: DetailedPaceReading, reps: [DetailedRep], block: DetailedBlock) -> String? {
-        guard reps.count >= C.minimumAdviceRepeats, reps[reading.first].id == 1 else { return nil }
+    static func advice(_ block: DetailedBlock) -> DetailedAdvice? {
+        let reps = block.reps.filter(\.isFinished)
+        guard let reading = DetailedPaceReading(reps), reps.count >= C.minimumAdviceRepeats, reps[reading.first].id == 1 else { return nil }
         let openedFast = block.target != nil && reps[reading.first].opensAboveTarget
         switch reading.shape {
-        case .recovered, .settled: return openedFast ? C.holdFirst : nil
-        case .faded, .partlyRecovered: return openedFast ? C.holdFirst : C.startEasier
-        case .steady: return reps.count == block.reps.count && (block.target == nil || reps.allSatisfy(\.isOnTarget)) ? C.keepPacing : nil
+        case .recovered, .settled: return openedFast ? .holdFirst : nil
+        case .faded, .partlyRecovered: return openedFast ? .holdFirst : .startEasier
+        case .steady: return reps.count == block.reps.count && (block.target == nil || reps.allSatisfy(\.isOnTarget)) ? .keepPacing : nil
         case .built, .uneven: return nil
         }
     }

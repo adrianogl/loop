@@ -8,20 +8,20 @@ import Testing
     private let request = DetailedNarrativeRequest(
         facts: ["Distância total: 10,0 km."],
         blocks: [
-            .init(id: "1", title: "8 × 400 m", facts: ["Média: 3:50/km."]),
-            .init(id: "2", title: "3 × 200 m", facts: ["Média: 3:40/km."]),
+            .init(id: "1", title: "8 × 400 m", facts: ["Média: 3:50/km."], parts: ["Ritmo"]),
+            .init(id: "2", title: "3 × 200 m", facts: ["Média: 3:40/km."], parts: ["Ritmo"]),
         ]
     )
 
     private func reply(_ summary: String, _ first: String, _ second: String) -> DetailedNarrativeReply {
-        DetailedNarrativeReply(summary: summary, blocks: [.init(id: "1", text: first), .init(id: "2", text: second)])
+        DetailedNarrativeReply(sections: [.init(part: "workout", text: summary)], blocks: [.init(number: 1, texts: [first]), .init(number: 2, texts: [second])])
     }
 
     @Test func eachPartIsCheckedOnItsOwn() {
         let result = DetailedNarrativeCheck.accepted(reply("Foram 10,0 km, com tiros a 3:50/km.", "A média foi de 3:49/km.", "A média foi de 3:40/km."), request: request)
 
         #expect(result.summary == "Foram 10,0 km, com tiros a 3:50/km.")
-        #expect(result.blocks == ["2": "A média foi de 3:40/km."])
+        #expect(result.blocks == ["2": "Ritmo. A média foi de 3:40/km."])
     }
 
     @Test func aBlockCannotUseTheNumberOfAnotherBlock() {
@@ -34,22 +34,22 @@ import Testing
     @Test func paragraphsAreKept() {
         let result = DetailedNarrativeCheck.accepted(reply("Foram 10,0 km.\n\n  Ritmo   firme.\n", "", ""), request: request)
 
-        #expect(result == DetailedNarrative(summary: "Foram 10,0 km.\n\nRitmo firme.", blocks: [:]))
+        #expect(result.summary == "Foram 10,0 km.\n\nRitmo firme." && result.blocks.isEmpty)
     }
 
     @Test func appTextUsesOnlyTheNumbersOfTheWorkout() throws {
         let source = try #require(try F.source([F.record(F.long, name: "Longão 16 km", climbingKm: 15)]))
 
-        #expect(DetailedNarrativeFallback.summary(source.analysis, blocks: []) == "Você manteve o ritmo: 4:53/km na primeira metade e 4:50/km na segunda. Foram 16,0 km a 4:52/km. O km 15, com 30 m de subida, foi o mais lento, a 5:10/km. A FC subiu 4% para o mesmo ritmo entre as duas metades, dentro do normal. Vale repetir essa distribuição de ritmo quando fizer um treino assim.")
+        #expect(DetailedNarrativeFallback.summary(source) == "Você correu 16,0 km a 4:52/km, com FC média de 145 bpm. Você manteve o ritmo do começo ao fim.")
     }
 
     @Test func appTextDescribesEachBlock() throws {
         let source = try #require(try F.source([F.record(F.repeats(), name: "VO2")]))
         let texts = source.blocks.map(DetailedNarrativeFallback.text)
 
-        #expect(DetailedNarrativeFallback.summary(source.analysis, blocks: source.blocks).contains("com 3,8 km nos tiros a 3:51/km e FC média de 160 bpm. 10 dos 11 tiros ficaram no alvo ou um pouco acima dele."))
-        #expect(texts[0] == "Você rodou 3 km a 5:00/km, com FC média de 140 bpm, e fez 4 × 100 m de strides.")
-        #expect(texts[1] == "Você abriu a 3:46/km, um pouco acima do alvo. O ritmo caiu até o 4º, a 3:59/km, e depois voltou: o último saiu a 3:48/km. Dos 8 tiros, 5 ficaram dentro do alvo, 2 saíram um pouco acima e 1 saiu mais lento. A FC média subiu de 160 bpm no primeiro para 167 no último, em ritmo parecido: o fim custou mais. Segurar o 1º dentro do alvo deve deixar a série mais regular na próxima vez que você fizer um treino assim.")
+        #expect(DetailedNarrativeFallback.summary(source).contains("com 3,8 km nos tiros a 3:51/km e FC média de 160 bpm. 10 dos 11 tiros ficaram no alvo ou um pouco acima dele."))
+        #expect(texts[0] == "Você rodou 3 km a 5:00/km, com FC média de 140 bpm. As acelerações de 4 × 100 m no fim soltaram a passada para a parte forte.")
+        #expect(texts[1] == "Você abriu a 3:46/km, um pouco acima do alvo. O ritmo caiu até o 4º, a 3:59/km, e depois voltou: o último saiu a 3:48/km. Dos 8 tiros, 5 ficaram dentro do alvo, 2 saíram um pouco acima e 1 saiu mais lento.")
         #expect(texts[2] == "Você abriu a 3:37/km, um pouco acima do alvo. Depois o ritmo entrou no alvo, e o último saiu a 3:42/km. Dos 3 tiros, 2 ficaram dentro do alvo e 1 saiu um pouco acima.")
     }
 
@@ -68,20 +68,12 @@ import Testing
         #expect(DetailedBlockText.caption(blocks[0], metric: .pace, explains: false) == "3 km e 4 × 100 m")
     }
 
-    @Test func quotaTurnsAtMidnightInThePacific() throws {
-        let format = Date.ISO8601FormatStyle()
-        let now = try format.parse("2026-12-31T07:30:00Z")
-
-        #expect(DetailedNarrativeQuota.nextDay(after: now) == (try format.parse("2026-12-31T08:00:00Z")))
-        #expect(DetailedNarrativeQuota.nextMonth(after: now) == (try format.parse("2027-01-01T08:00:00Z")))
-    }
-
     private static let repeatFacts = ["8 tiros de 400 m.", "No alvo, contando até 3% mais rápido: 7 de 8.", "Média: 3:52/km.", "Alvo: 3:50 a 3:56/km.", "Pace de cada um, em ordem: 1º 3:46, 2º 3:51, 3º 3:54, 4º 3:59, 5º 3:56, 6º 3:53, 7º 3:52, 8º 3:48"]
     private static let kilometerFacts = ["Pace de cada km: km 1 5:00, km 2 4:56, km 15 5:10, km 16 4:45", "Pace médio: 4:52/km.", "Subida dos km com desnível, em metros: km 15 30", "Os km 14 e 15 levaram o pace de 4:50/km para 5:10/km."]
 
     private func isAccepted(_ text: String) -> Bool {
         let facts = Self.repeatFacts + Self.kilometerFacts
-        let request = DetailedNarrativeRequest(facts: facts, blocks: [.init(id: "1", title: "8 × 400 m", facts: Self.repeatFacts)])
+        let request = DetailedNarrativeRequest(facts: facts, blocks: [.init(id: "1", title: "8 × 400 m", facts: Self.repeatFacts, parts: ["Ritmo"])])
         let result = DetailedNarrativeCheck.accepted(reply(text, text, ""), request: request)
         #expect((result.summary == nil) == (result.blocks["1"] == nil))
         return result.summary != nil
@@ -110,11 +102,33 @@ import Testing
     }
 
     @Test func wrongPairDropsOnlyItsPart() {
-        let request = DetailedNarrativeRequest(facts: ["Distância total: 10,0 km."], blocks: [.init(id: "1", title: "8 × 400 m", facts: Self.repeatFacts)])
+        let request = DetailedNarrativeRequest(facts: ["Distância total: 10,0 km."], blocks: [.init(id: "1", title: "8 × 400 m", facts: Self.repeatFacts, parts: ["Ritmo"])])
         let result = DetailedNarrativeCheck.accepted(
-            DetailedNarrativeReply(summary: "Foram 10,0 km.", blocks: [.init(id: "1", text: "O 4º tiro saiu a 3:48/km.")]), request: request
+            DetailedNarrativeReply(sections: [.init(part: "workout", text: "Foram 10,0 km.")], blocks: [.init(number: 1, texts: ["O 4º tiro saiu a 3:48/km."])]), request: request
         )
 
-        #expect(result == DetailedNarrative(summary: "Foram 10,0 km.", blocks: [:]))
+        #expect(result.summary == "Foram 10,0 km." && result.blocks.isEmpty)
+    }
+
+    @Test func oldTextsStillOpen() throws {
+        let old = try JSONDecoder().decode(DetailedNarrative.self, from: Data(#"{"summary":"Foram 10,0 km.","blocks":{"1":"Ritmo firme."}}"#.utf8))
+        let written = WrittenAnalysis.resolve(gemini: old, apple: [:], drafts: NarrativeDrafts())
+
+        #expect(written.oldSummary == "Foram 10,0 km." && written.oldBlocks == ["1": "Ritmo firme."])
+    }
+
+    @Test func rejectedPiecesUseTheAppText() throws {
+        let topics = ["A", "B", "C"].map { SummaryTopic(mark: .good, title: $0, detail: "Texto \($0).") }
+        let drafts = NarrativeDrafts(topics: topics, sections: [NarrativeSection(kind: .workout, text: "Do app.")], parts: ["1": [NarrativePart(title: "Ritmo", text: "x"), NarrativePart(title: "FC", text: "y")]])
+        let gemini = DetailedNarrative(
+            blocks: [:], topics: [SummaryTopic(mark: .attention, title: "B", detail: "Novo.")], sections: [NarrativeSection(kind: .positive, text: "Bom.")],
+            parts: ["1": [nil, NarrativePart(title: "FC", text: "z")]]
+        )
+        let written = WrittenAnalysis.resolve(gemini: gemini, apple: ["Do app.": "Da Apple."], drafts: drafts)
+
+        #expect(written.topics.map(\.source) == [.gemini, .app, .app])
+        #expect(written.topics.map(\.topic.title) == ["B", "A", "C"])
+        #expect(written.sections.map(\.source) == [.apple, .gemini])
+        #expect(written.parts["1"]?.map(\.source) == [.app, .gemini])
     }
 }

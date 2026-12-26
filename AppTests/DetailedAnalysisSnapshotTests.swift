@@ -16,6 +16,15 @@ import UIKit
             "2": "Você abriu a 3:46/km, um pouco acima do ritmo pedido. O quarto tiro caiu para 3:59/km e teve a recuperação mais longa, de 1:30. Depois o ritmo voltou para o alvo e fechou a 3:48/km.",
         ]
     )
+    private static let vo2 = DetailedNarrative(
+        summary: nil, blocks: [:], topics: nil,
+        sections: [
+            NarrativeSection(kind: .workout, text: "Você completou os 12 tiros de 400 m e os 3 de 200 m. O ritmo ficou perto de 3:52/km nos de 400 m, com pouca variação entre eles. Isso mostra que você controlou a saída e não precisou acelerar no fim para compensar."),
+            NarrativeSection(kind: .heartRate, text: "A FC média nos tiros foi de 163 bpm. Tiro de 400 m dura pouco, e a FC demora a subir, então aqui o ritmo diz mais sobre o esforço."),
+            NarrativeSection(kind: .positive, text: "Os últimos tiros de 400 m saíram no mesmo ritmo dos primeiros, e ainda sobrou velocidade para os de 200 m."),
+        ],
+        parts: ["2": [NarrativePart(title: "Começo, 1º ao 4º: 3:51/km", text: "A saída foi controlada, entre 3:46 e 3:53/km."), nil, nil, nil]]
+    )
     private static let long = DetailedNarrative(
         summary: "Você completou 16,0 km a 4:52/km, com o trecho mais lento no km 15, que subiu 30 m e saiu a 5:10/km.\n\nA FC foi de 130 no primeiro km para 150 no último, com o ritmo estável entre o km 5 e o km 14. A subida pode explicar os 152 bpm do km 15.",
         blocks: [:]
@@ -25,7 +34,7 @@ import UIKit
         let container = try F.container(records)
         let model = DetailedAnalysisModel(activityId: records[0].activityId, goalEntries: [], plannedMeters: nil, context: container.mainContext)
         #expect(model.analysis != nil)
-        return (model, DetailedAnalysisContent(model: model, narrative: narrative, status: status))
+        return (model, DetailedAnalysisContent(model: model, written: .resolve(gemini: narrative, apple: [:], drafts: model.drafts), status: status))
     }
 
     @Test func pagesRender() async throws {
@@ -38,24 +47,10 @@ import UIKit
         try await capture("blocos-gemini", try page(repeatRuns(), Self.repeats).1, height: 2_300)
         try await capture("blocos-app", try page(repeatRuns(), nil).1, height: 2_300)
         try await capture("blocos-espera", try page(repeatRuns(), nil, .writing).1, height: 2_300)
+        try await capture("vo2-gemini", try page([F.record(F.twelve, name: "VO2 12x400")], Self.vo2).1, height: 2_100)
         try await capture("rodagem-limite", try page(easyRuns(), nil, .limit).1, height: 1_100)
         try await capture("rodagem-espera", try page(easyRuns(), nil, .writing).1, height: 1_100)
         try await capture("longao-gemini", try page(longRuns(), Self.long).1, height: 2_000)
-        let spending: [(String, NarrativeSpendingState)] = [
-            ("gasto-normal", .loaded(NarrativeSpendingTests.normal)), ("gasto-limite", .loaded(NarrativeSpendingTests.reached)), ("gasto-erro", .failed),
-            ("gasto-credito-normal", .loaded(NarrativeSpendingTests.credited)), ("gasto-credito-acabando", .loaded(NarrativeSpendingTests.creditLow)),
-            ("gasto-credito-e-limite", .loaded(NarrativeSpendingTests.bothWarnings)),
-        ]
-        for (name, state) in spending {
-            let page = VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                NarrativeSettingsContent(isOn: .constant(true))
-                NarrativeSpendingContent(state: state, today: NarrativeSpendingTests.today) {}
-            }
-            try await capture(name, page.frame(maxWidth: BrandConstants.readableWidth).frame(maxWidth: .infinity), height: 1_400)
-        }
-        let large = NarrativeSpendingContent(state: .loaded(NarrativeSpendingTests.bothWarnings), today: NarrativeSpendingTests.today) {}
-        try await capture("gasto-credito-letra-grande", large.dynamicTypeSize(.accessibility5), height: 2_700)
-        try await capture("ajustes", NarrativeSettingsContent(isOn: .constant(false)).frame(maxWidth: BrandConstants.readableWidth).frame(maxWidth: .infinity), height: 760)
     }
 
     @Test func appTextPagesRender() async throws {
@@ -71,13 +66,26 @@ import UIKit
             let entries = WorkoutGoalCheck.entries(record: records[0], runs: records, blocks: blocks, goals: [goal])
             let model = DetailedAnalysisModel(activityId: records[0].activityId, goalEntries: entries, plannedMeters: nil, context: container.mainContext)
             #expect(model.analysis?.finding(.weekLoad) != nil)
-            try await capture(name, DetailedAnalysisContent(model: model, narrative: nil, status: .app), height: 2_600)
+            try await capture(name, DetailedAnalysisContent(model: model, written: .resolve(gemini: nil, apple: [:], drafts: model.drafts), status: .app), height: 2_600)
+        }
+    }
+
+    @Test func findingsAndRecommendationsStayWithBothTexts() async throws {
+        let week = [(12, 2), (10, 4), (40, 12), (40, 20)].map { F.steady(kilometers: $0.0, id: F.garminId + 600 + Int64($0.1), daysAgo: $0.1) }
+        let vo2 = try F.container([F.record(F.twelve, name: "VO2 12x400"), F.record(F.repeats(heartRate: 166), name: "VO2 8x400", id: F.garminId + 1, daysAgo: 9)] + week)
+        for (name, container, narrative, planned) in [("vo2", vo2, Self.vo2, nil), ("longao", try F.fadingLong(), DetailedAnalysisLossTests.narrative, 20_000 as Double?)] {
+            let model = DetailedAnalysisModel(activityId: F.garminId, goalEntries: [], plannedMeters: planned, context: container.mainContext)
+            #expect(model.analysis?.finding(.weekLoad) != nil)
+            for (text, gemini) in [("gemini", narrative), ("app", nil)] {
+                let written = WrittenAnalysis.resolve(gemini: gemini, apple: [:], drafts: model.drafts)
+                try await capture("completo-\(name)-\(text)", DetailedAnalysisContent(model: model, written: written, status: .app), height: 2_700)
+            }
         }
     }
 
     private func capture(_ name: String, _ view: some View, height: CGFloat) async throws {
         guard let output = Self.output else { return }
-        for (device, width) in [("iphone", 440.0), ("ipad", 1_032)] {
+        for (device, width) in [("iphone", 440.0), ("ipad-1192", 1_192), ("ipad-1590", 1_590)] {
             for scheme in [ColorScheme.light, .dark] {
                 let content = view
                     .padding(.horizontal, BrandConstants.screenPadding)
@@ -85,7 +93,7 @@ import UIKit
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .background(BrandColors.background)
                     .environment(\.colorScheme, scheme)
-                    .environment(\.horizontalSizeClass, device == "ipad" ? .regular : .compact)
+                    .environment(\.horizontalSizeClass, device != "iphone" ? .regular : .compact)
                     .ignoresSafeArea()
                 let host = UIHostingController(rootView: content)
                 host.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light

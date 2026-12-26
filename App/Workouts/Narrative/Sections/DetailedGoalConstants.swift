@@ -1,0 +1,18 @@
+enum DetailedGoalConstants {
+    static let nameFormat = "%@ em %@"
+    static let firstFormat = "A sua meta é %@, ou %@/km."
+    static let otherFormat = "Na meta de %@, são %@/km."
+    static let whole = "neste treino"
+    static let sameFormat = "O ritmo %@ foi igual ao dela."
+    static let fasterFormat = "O ritmo %@ foi %@ mais rápido que isso."
+    static let slowerFormat = "O ritmo %@ foi %@ mais lento que isso."
+    static let raceFormat = "Você fez %@"
+    static let raceOther = "A comparação é só do ritmo. Se a distância da prova for outra, o esforço também muda."
+    static let easySlower = "É o esperado: rodagem é para correr leve, e não mostra se você está perto ou longe da meta."
+    static let easyFaster = "Um treino leve não precisa chegar ao ritmo da meta, e isso não garante o tempo na prova."
+    static let longSlower = "É o esperado: o longão treina correr por mais tempo, não o ritmo da meta."
+    static let workFaster = "Você chegou ao ritmo da meta com pausa no meio. Segurar esse ritmo sem parar é outra exigência, e este treino não mostra isso."
+    static let singleFaster = "Você chegou ao ritmo da meta neste trecho. Segurar esse ritmo pela distância inteira é outra exigência, e este treino não mostra isso."
+    static let workSlower = "O tipo de treino pesa nessa diferença: cada um pede um ritmo próprio, que não precisa ser o da meta."
+    static let workMixed = "Cada meta pede um ritmo próprio, e este treino sozinho não diz se você já está pronto para elas."
+}
