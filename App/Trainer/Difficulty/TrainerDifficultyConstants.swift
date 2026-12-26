@@ -9,6 +9,7 @@ enum TrainerDifficultyConstants {
     static let plannedOpacity = 0.5
     static let loadNumberSize: CGFloat = 48
     static let loadOutOfSize: CGFloat = 17
+    static let plannedLoadWidth: CGFloat = 78
     static let loadBarHeight: CGFloat = 10
     static let compactBarHeight: CGFloat = 6
     static let compactBarSpacing: CGFloat = 2
@@ -22,6 +23,7 @@ enum TrainerDifficultyConstants {
     static let weekOutOfFormat = "de %d"
     static let separator = " · "
     static let loadCaptionFormat = "carga, %@"
+    static let plannedLoadCaptionFormat = "carga %@"
     static let loadAccessibilityFormat = "%@: %d de 10"
     static let noHeartRate = "sem FC"
     static let plannedIntensityFormat = "previsto %@"

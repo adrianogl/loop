@@ -127,7 +127,6 @@ struct PlannedBriefing: Equatable {
     let progression: String?
     let expectations: [BriefingStat]
     let expectationNote: String?
-    let context: [BriefingStat]
     let expected: PlannedExpected?
     let attention: [BriefingItem]
     let planB: [BriefingItem]

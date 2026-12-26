@@ -28,7 +28,6 @@ enum PlannedBriefingBuilder {
             progression: progression(reps: reps, entry: phases.first { $0.when == C.phaseEntryWhen }, heart: heart),
             expectations: expectations(input.similar, heart: heart),
             expectationNote: input.similar.isEmpty ? nil : expectationNote(kind),
-            context: context(input),
             expected: input.completed == nil ? expected(input, kind: kind, target: target) : nil,
             attention: attention(kind, input: input, kilometers: kilometers),
             planB: planB(kind, input: input, target: target, kilometers: kilometers),
@@ -247,17 +246,6 @@ enum PlannedBriefingBuilder {
         let average = heart.map { String(format: C.progressionAverageFormat, Int($0.low.rounded()), Int($0.high.rounded())) }
         let parts = [entry?.detail, average].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
-    }
-
-    private static func context(_ input: BriefingInput) -> [BriefingStat] {
-        var stats: [BriefingStat] = []
-        if input.completed == nil, input.plan.day == input.today.iso, let readiness = input.readiness {
-            stats.append(BriefingStat(value: "\(readiness)", label: C.readinessCaption))
-        }
-        if input.completed == nil, !isRaceDay(input), let days = input.race?.days, days > 0 {
-            stats.append(BriefingStat(value: days == 1 ? C.raceDay : String(format: C.raceDaysFormat, days), label: C.raceCaption))
-        }
-        return stats
     }
 
     private static func expected(_ input: BriefingInput, kind: PlannedKind, target: (fast: Double, slow: Double)?) -> PlannedExpected? {

@@ -39,8 +39,8 @@ enum PlannedRunPageBuilder {
             return [shape, run.isBlocks ? run.kind.flatMap { C.zoneCaptions[$0] } : nil].compactMap { $0 }.joined(separator: " ") + C.period
         }
         let work = plan.steps.first { ($0.kind == .active || $0.kind == .other) && $0.children.isEmpty }
-        guard let work, let target = PlanText.target(work) else { return nil }
-        return String(format: C.continuousPaceFormat, target) + C.period
+        guard run.paces.isEmpty, let work, let target = PlanText.target(work) else { return nil }
+        return String(format: C.continuousTargetFormat, target) + C.period
     }
 
     private static func label(_ block: PlannedRunBlock) -> String? {
@@ -59,10 +59,12 @@ enum PlannedRunPageBuilder {
         var items: [DSStatItem] = []
         if let meters = plan.estimatedMeters, meters > 0 { items.append(DSStatItem(value: TrainerText.distance(meters), caption: C.distance)) }
         if let range = time(plan, easyBand: easyBand) { items.append(DSStatItem(value: RunTimeText.range(range), caption: C.time)) }
+        let zone = run.kind.flatMap { C.zoneCaptions[$0] } ?? C.blocks
         if run.isBlocks, let main = run.mainMeters.map(TrainerText.distance) ?? run.mainSeconds.map(PlannedRunStages.duration) {
-            items.append(DSStatItem(value: main, caption: run.kind.flatMap { C.zoneCaptions[$0] } ?? C.blocks))
-        } else if !run.isBlocks, let fastest = run.paces.map(\.fastest).min(), let slowest = run.paces.map(\.slowest).max() {
-            items.append(DSStatItem(value: "\(WorkoutFormat.clock(fastest))–\(WorkoutFormat.clock(slowest))", caption: C.pace))
+            items.append(DSStatItem(value: main, caption: zone))
+        }
+        if let fastest = run.paces.map(\.fastest).min(), let slowest = run.paces.map(\.slowest).max() {
+            items.append(DSStatItem(value: "\(WorkoutFormat.clock(fastest))–\(WorkoutFormat.clock(slowest))", caption: run.isBlocks ? PlannedRunPageText.paceCaption(zone) : C.pace))
         }
         return items
     }

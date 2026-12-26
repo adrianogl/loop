@@ -7,11 +7,12 @@ enum PlannedRunPageConstants {
     static let distance = "distância"
     static let time = "tempo previsto"
     static let pace = "pace"
+    static let blocksPace = "pace dos blocos"
     static let blocks = "nos blocos"
     static let blockSeparator = " + "
     static let seriesFormat = "%d × %@"
     static let partsFormat = "%d trechos"
-    static let continuousPaceFormat = "A %@"
+    static let continuousTargetFormat = "A %@"
     static let maximumListedBlocks = 3
     static let zoneCaptions: [TrainerDayKind: String] = [.threshold: "no limiar", .vo2max: "em VO2"]
     static let workNames: [TrainerDayKind: String] = [.threshold: "Limiar", .vo2max: "VO2 máx"]

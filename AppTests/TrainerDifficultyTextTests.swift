@@ -23,6 +23,7 @@ import LoopCore
         difficulty.heavier = TrainerDifficultyComparison(workout: workout(.threshold, meters: 11_000, offset: 2), score: 7)
         #expect(difficulty.plannedScore == 6)
         #expect(TrainerDifficultyText.loadCaption(difficulty.plannedIntensity) == "carga, leve")
+        #expect(TrainerDifficultyText.plannedLoadCaption(difficulty.plannedIntensity) == "carga leve")
         #expect(TrainerDifficultyText.plannedContext(difficulty) == "Quase tudo em Z2, mas são 1h40: o treino mais longo da semana. Uma rodagem de 10 km tem carga 3; um limiar de 11 km, 7.")
     }
 

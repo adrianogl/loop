@@ -60,14 +60,8 @@ struct PlannedRunPage: View {
 
     @ViewBuilder
     private var numbers: some View {
-        if isWide, let difficulty = data.difficulty {
-            TrainerDayNumbers(difficulty: difficulty, items: data.numbers + contextItems, width: width)
-        } else {
-            if let difficulty = data.difficulty { TrainerPlannedLoad(difficulty: difficulty) }
-            VStack(spacing: 0) {
-                if !data.numbers.isEmpty { DSNumberRow(items: data.numbers) }
-                if !contextItems.isEmpty { DSNumberRow(items: contextItems, hasTopRule: data.numbers.isEmpty, fillsWidth: false) }
-            }
+        if data.difficulty != nil || !data.numbers.isEmpty {
+            TrainerDayNumbers(difficulty: data.difficulty, items: data.numbers, isWide: isWide)
         }
     }
 
@@ -86,8 +80,6 @@ struct PlannedRunPage: View {
     private var comparison: some View {
         if !briefing.comparison.isEmpty { PlanComparisonCard(rows: briefing.comparison, note: briefing.comparisonNote) }
     }
-
-    private var contextItems: [DSStatItem] { briefing.contextItems }
 
     @ViewBuilder
     private var gelSection: some View {

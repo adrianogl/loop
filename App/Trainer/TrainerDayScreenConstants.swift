@@ -4,7 +4,9 @@ enum TrainerDayScreenConstants {
     static let runChipSpacing: CGFloat = 6
     static let tabsMaximumWidth: CGFloat = 300
     static let runItems = 2
-    static let loadShare: CGFloat = 0.38
+    static let wideLoadWidth: CGFloat = 270
+    static let singleRowItems = 3
+    static let pairColumns = 2
     static let numbersSpacing: CGFloat = 24
     static let period = "."
     static let weekFormat = "Semana %d"

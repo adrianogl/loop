@@ -25,8 +25,29 @@ import WorkoutAnalysis
 
     @Test func numbersShowDistanceMinutesAndTheMainPart() {
         let items = TrainerDayScreenText.numbers(Self.threshold, estimate: RunTimeRange(fastest: 58.4 * 60, slowest: 60.6 * 60))
-        #expect(items.map(\.value) == ["12 km", "58 min–1h01", "9 km"])
-        #expect(items.map(\.caption) == ["distância", "tempo previsto", "no limiar"])
+        #expect(items.map(\.value) == ["12 km", "58 min–1h01", "9 km", "4:02–4:08"])
+        #expect(items.map(\.caption) == ["distância", "tempo previsto", "no limiar", "pace no limiar"])
+    }
+
+    @Test func continuousRunShowsThePaceOnlyInTheNumbers() {
+        for kind in [TrainerDayKind.easy, .long] {
+            var run = TrainerWorkout(
+                day: Self.day, kind: kind, title: "", totalMeters: 22_000,
+                steps: [TrainerStep(kind: .steady, meters: 22_000, paceLow: 293, paceHigh: 307)], paceLow: 293, paceHigh: 307, rationale: ""
+            )
+            #expect(TrainerText.daySummary(run) == nil)
+            #expect(TrainerDayScreenText.numbers(run, estimate: nil).map(\.value) == ["22 km", "4:53–5:07"])
+            run.paceLow = nil
+            run.paceHigh = nil
+            #expect(TrainerDayScreenText.numbers(run, estimate: nil).last?.value == "4:53–5:07")
+        }
+    }
+
+    @Test func workoutWithoutPaceShowsNoPaceNumber() {
+        let hills = TrainerWorkout(
+            day: Self.day, kind: .vo2max, title: "", totalMeters: 8_000, steps: [TrainerStep(kind: .work, repeats: 8, meters: 200)], rationale: "", variant: .hills
+        )
+        #expect(TrainerDayScreenText.numbers(hills, estimate: nil).map(\.caption) == ["distância", "em subida"])
     }
 
     @Test func seriesBecomesOneStage() {

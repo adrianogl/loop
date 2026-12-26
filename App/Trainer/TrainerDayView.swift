@@ -72,11 +72,7 @@ struct TrainerDayView: View {
         if workout.kind == .off {
             restDay(row, workout: workout)
         } else if isWide {
-            if let difficulty {
-                TrainerDayNumbers(difficulty: difficulty, items: numbers(workout) + (briefing?.contextItems ?? []), width: width)
-            } else {
-                DSNumberRow(items: numbers(workout) + (briefing?.contextItems ?? []))
-            }
+            TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: true)
             if !workout.steps.isEmpty { chart(workout, course: course) }
             DSTwoColumns {
                 stages(workout, course: course, progression: briefing?.progression)
@@ -91,11 +87,7 @@ struct TrainerDayView: View {
                 if briefing != nil { ask }
             }
         } else {
-            if let difficulty { TrainerPlannedLoad(difficulty: difficulty) }
-            VStack(spacing: 0) {
-                DSNumberRow(items: numbers(workout))
-                if let items = briefing?.contextItems, !items.isEmpty { DSNumberRow(items: items, hasTopRule: false, fillsWidth: false) }
-            }
+            TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: false)
             if !workout.steps.isEmpty {
                 VStack(alignment: .leading, spacing: DSSpacing.s3) {
                     DSSectionTitle(TrainerDayScreenText.stepsTitle)
