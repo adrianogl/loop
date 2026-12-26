@@ -1,6 +1,5 @@
 import Foundation
 import Insights
-import Narrative
 import Observation
 import Storage
 import SwiftData
@@ -9,10 +8,9 @@ import WorkoutAnalysis
 @MainActor @Observable final class DetailedAnalysisModel {
     private(set) var analysis: DetailedAnalysis?
     private(set) var caption = ""
-    private(set) var coach = CoachTextState.pending
+    private(set) var blocks: [DetailedBlock] = []
     private(set) var isLoaded = false
 
-    private let store = GeneratedTextStore()
     private typealias C = DetailedScreenConstants
     private typealias T = DetailedScreenText
 
@@ -32,28 +30,36 @@ import WorkoutAnalysis
             raceGoalKms: goals.filter { $0.goalKind == .time }.map(\.distanceKm),
             plannedMeters: plannedMeters
         )
+        blocks = analysis?.work.map { DetailedBlockBuilder.blocks($0.blocks) } ?? []
         caption = analysis.map { T.caption($0, title: record.displayTitle) } ?? ""
     }
 
-    func generateCoach() async {
-        guard let facts = analysis.map(DetailedCoach.facts(for:)), !facts.isEmpty else { return }
-        let key = [C.coachKey] + facts
-        if let cached = store.text(for: key) {
-            coach = .generated(cached)
-            return
+    func coach(narrative: DetailedNarrative?, status: DetailedNarrativeStatus) -> CoachText? {
+        guard let analysis else { return nil }
+        if let summary = narrative?.summary { return CoachText(text: summary, mark: .gemini) }
+        return CoachText(text: DetailedNarrativeFallback.summary(analysis, blocks: blocks), mark: Self.mark(status))
+    }
+
+    func blockTexts(narrative: DetailedNarrative?) -> [String: CoachText] {
+        blocks.reduce(into: [:]) { result, block in
+            result[block.id] = narrative?.blocks[block.id].map { CoachText(text: $0, mark: .gemini) }
+                ?? CoachText(text: DetailedNarrativeFallback.text(block), mark: .app)
         }
-        guard CoachFeedback.isAvailable, let reply = await DetailedCoach.generate(facts) else {
-            coach = .fallback(facts.joined(separator: " "))
-            return
+    }
+
+    private static func mark(_ status: DetailedNarrativeStatus) -> CoachTextMark {
+        switch status {
+        case .writing: .waiting
+        case .limit: .limit
+        case .app: .app
         }
-        let text = reply.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        store.save(text, for: key)
-        coach = .generated(text)
     }
 
     var sourcesText: String? {
         guard let analysis, !analysis.similar.isEmpty else { return nil }
-        return String(format: C.sourcesFormat, analysis.similar.count, analysis.readinessDays, analysis.windowDays)
+        let similar = analysis.similar.count == 1 ? C.similarOne : String(format: C.similarFormat, analysis.similar.count)
+        let days = analysis.readinessDays == 1 ? C.readinessDayOne : String(format: C.readinessDaysFormat, analysis.readinessDays)
+        return String(format: C.sourcesFormat, similar, days, analysis.windowDays)
     }
 
     var tiles: [DetailedMetricTile] {

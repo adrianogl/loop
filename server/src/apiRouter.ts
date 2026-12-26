@@ -38,6 +38,7 @@ import {
   putPhotoRoute,
   putWatchTokenRoute,
 } from './routes.js'
+import { narrativeRoute, narrativeSpendingRoute } from './narrativeRoutes.js'
 import { planChangeEmailRoute } from './planChangeEmailRoutes.js'
 import { weeklyEmailRoute } from './weeklyEmailRoutes.js'
 
@@ -88,6 +89,8 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   install: { POST: (request, sql) => installRoute(request, sql) },
   'weekly-email': { POST: (request, sql) => weeklyEmailRoute(request, sql) },
   'plan-change-email': { POST: (request, sql) => planChangeEmailRoute(request, sql) },
+  'narratives/generate': { POST: (request, sql) => narrativeRoute(request, sql) },
+  'narratives/spending': { GET: (request, sql) => narrativeSpendingRoute(request, sql) },
 }
 
 export function routeKey(request: Request): string {

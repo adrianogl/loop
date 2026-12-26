@@ -1,14 +1,14 @@
 import SwiftUI
 
 enum MoreItem: String, CaseIterable, Identifiable, Hashable, Codable {
-    case watch, notice, week, appearance, garmin, strava, mfit, claude, account, about
+    case watch, notice, week, appearance, narrative, garmin, strava, mfit, claude, account, about
 
     var id: String { rawValue }
 
     var section: MoreSection {
         switch self {
         case .garmin, .strava, .mfit, .claude: .connections
-        case .watch, .notice, .week, .appearance: .settings
+        case .watch, .notice, .week, .appearance, .narrative: .settings
         case .account, .about: .account
         }
     }
@@ -24,6 +24,7 @@ enum MoreItem: String, CaseIterable, Identifiable, Hashable, Codable {
         case .notice: MoreText.notice
         case .appearance: MoreText.appearance
         case .week: MoreText.weekStart
+        case .narrative: MoreText.narrative
         case .about: MoreText.aboutApp
         }
     }

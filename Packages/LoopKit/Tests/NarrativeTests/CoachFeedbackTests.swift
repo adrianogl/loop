@@ -1,57 +1,65 @@
 import Testing
 @testable import Narrative
 
-private struct FixedFeedback: FeedbackGenerator {
-    let text: String
-    func generate(instructions: String, prompt: String) async throws -> String { text }
-}
-
 @Suite struct CoachFeedbackTests {
-    private let facts = [
-        "Bom treino: 7 dos 9 tiros de 1000 m saíram no alvo, com média de 3:45/km.",
-        "Para ajustar: recuperação depois do terceiro tiro em Z3 (148 bpm).",
-    ]
+    private let facts = ["Tiros de 1 km, alvo de 3:40 a 3:50/km.", "Ritmo de cada tiro: 1º 3:45/km, 2º 3:48/km.", "FC média de 150 bpm."]
 
-    @Test func acceptsTextUsingOnlySourceNumbers() async {
-        let text = "Bom treino: sete dos nove tiros no alvo, a 3:45/km. O trote depois do terceiro tiro ficou em Z3, com 148 bpm."
-        #expect(await CoachFeedback.rewrite(facts: facts, generator: FixedFeedback(text: text)) == text)
+    private func accepts(_ text: String, facts: [String]? = nil, maxCharacters: Int = 200) -> Bool {
+        CoachFeedback.accepts(text, facts: facts ?? self.facts, maxCharacters: maxCharacters)
     }
 
-    @Test func rejectsInventedNumbersAndExclamations() async {
-        #expect(await CoachFeedback.rewrite(facts: facts, generator: FixedFeedback(text: "Ótimo treino a 3:40/km.")) == nil)
-        #expect(await CoachFeedback.rewrite(facts: facts, generator: FixedFeedback(text: "Ótimo treino!")) == nil)
+    @Test func acceptsTextUsingOnlyTheNumbersOfTheFacts() {
+        #expect(accepts("Você abriu a 3:45/km e fechou a 3:48/km, com FC média de 150."))
     }
 
-    @Test func rejectsPaceRewrittenAsHours() async {
-        let paceFacts = ["Bloco de 12 km a 4:53/km, com a última volta em 4:59/km.", "Comece alguns segundos por km mais lento."]
-        let hours = "O bloco de 12 km saiu em 4 horas e 53 minutos, e a última volta em 4 horas e 59 minutos."
-        let split = "O bloco de 12 km saiu a 4 53 por km, e a última volta a 4:59/km."
-        let right = "O bloco de 12 km saiu a 4:53/km e a última volta a 4:59/km. Comece alguns segundos por km mais lento."
-
-        #expect(await CoachFeedback.rewrite(facts: paceFacts, generator: FixedFeedback(text: hours)) == nil)
-        #expect(await CoachFeedback.rewrite(facts: paceFacts, generator: FixedFeedback(text: split)) == nil)
-        #expect(await CoachFeedback.rewrite(facts: paceFacts, generator: FixedFeedback(text: right)) == right)
+    @Test func rejectsNumbersThatAreNotInTheFacts() {
+        #expect(!accepts("Você abriu a 3:44/km."))
+        #expect(!accepts("Você abriu a 3:45/km, com FC média de 151."))
+        #expect(!accepts("Você abriu a 3:45/km e melhorou 3%."))
     }
 
-    @Test func rejectsPluralYouAndThirdPerson() async {
-        let plural = "Vocês fizeram sete dos nove tiros no alvo, a 3:45/km."
-        let third = "O atleta fez sete dos nove tiros no alvo, a 3:45/km."
-        #expect(await CoachFeedback.rewrite(facts: facts, generator: FixedFeedback(text: plural)) == nil)
-        #expect(await CoachFeedback.rewrite(facts: facts, generator: FixedFeedback(text: third)) == nil)
+    @Test func rejectsPaceRewrittenAsHours() {
+        #expect(!accepts("Você abriu em 3 horas e 45 minutos."))
+        #expect(!accepts("O tiro durou 1 hora."))
+        #expect(accepts("O descanso foi de 1 minuto.", facts: ["Descanso previsto: 1 minuto."]))
     }
 
-    @Test func rejectsClaimsTheFactsDoNotBack() async {
-        let events = "Sete dos nove tiros saíram no alvo, a 3:45/km, apesar dos eventos violentos da semana."
-        let offTarget = "Os tiros saíram fora do alvo, a 3:45/km."
-        let tired = "O cansaço apareceu no terceiro tiro, em Z3 com 148 bpm."
-        #expect(await CoachFeedback.rewrite(facts: facts, generator: FixedFeedback(text: events)) == nil)
-        #expect(await CoachFeedback.rewrite(facts: facts, generator: FixedFeedback(text: offTarget)) == nil)
-        #expect(await CoachFeedback.rewrite(facts: facts, generator: FixedFeedback(text: tired)) == nil)
+    @Test func rejectsHealthClaimsWithoutAFact() {
+        #expect(!accepts("A FC de 150 pode indicar dor."))
+        #expect(!accepts("Você dormiu mal e a FC foi a 150."))
+        #expect(accepts("O calor pode explicar a FC de 150."))
     }
 
-    @Test func acceptsClaimsPresentInTheFacts() async {
-        let hotFacts = ["O calor custou cerca de 6 s/km.", "Os 8 tiros saíram fora do alvo."]
-        let text = "O calor custou cerca de 6 s/km e os 8 tiros saíram fora do alvo. O corredor manteve o ritmo."
-        #expect(await CoachFeedback.rewrite(facts: hotFacts, generator: FixedFeedback(text: text)) == text)
+    @Test func rejectsEmptyLongAndFormattedText() {
+        #expect(!accepts(""))
+        #expect(!accepts("**Bom** ritmo."))
+        #expect(!accepts("Bom ritmo.", maxCharacters: 5))
+    }
+
+    @Test(arguments: ["Cinco dos oito tiros saíram no alvo.", "Você fez cinco tiros.", "Foram dois quilômetros fortes.", "Três dos 8 tiros caíram.", "Os três últimos tiros caíram.", "Subiu quinze bpm."])
+    func rejectsSpelledCounts(text: String) {
+        #expect(!accepts(text, facts: ["8 tiros."]))
+    }
+
+    @Test(arguments: ["Você começou um pouco forte.", "O primeiro tiro foi o mais lento.", "Foi uma rodagem firme.", "Um dos tiros caiu.", "Todos os tiros saíram no alvo.", "As duas metades foram parecidas."])
+    func acceptsWordsThatAreNotCounts(text: String) {
+        #expect(accepts(text, facts: ["8 tiros."]))
+    }
+
+    @Test func secondIsAUnitOnlyAfterAQuantity() {
+        #expect(accepts("O segundo tiro saiu a 3:48/km."))
+        #expect(accepts("O segundo quilômetro e a segunda repetição foram firmes."))
+        #expect(!accepts("O tiro ficou um segundo mais lento."))
+        #expect(accepts("O segundo e o terceiro tiro foram firmes."))
+        #expect(accepts("O segundo mais rápido veio no fim."))
+        #expect(!accepts("Um segundo separou os tiros."))
+        #expect(!accepts("Faltou meio segundo."))
+        #expect(!accepts("Foram 45 segundos."))
+        #expect(!NarrativeCheck.matches("O segundo tiro foi firme.", template: "Foi firme.", words: []))
+    }
+
+    @Test func eachOneOfTheRepeatsIsNotACount() {
+        #expect(accepts("Cada um dos 8 tiros ficou no alvo.", facts: ["8 tiros."]))
+        #expect(!accepts("Um dos 8 tiros caiu.", facts: ["8 tiros."]))
     }
 }

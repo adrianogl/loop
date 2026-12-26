@@ -1,0 +1,20 @@
+import Foundation
+import Insights
+import Storage
+import SwiftData
+
+extension DetailedNarrativeSource {
+    static func load(activityId: Int64, container: ModelContainer, watch: WatchKind?, plannedMeters: Double? = nil) -> DetailedNarrativeSource? {
+        let context = ModelContext(container)
+        let records = (try? context.fetch(FetchDescriptor<ActivityRecord>(sortBy: [SortDescriptor(\.start, order: .reverse)]))) ?? []
+        guard let record = records.first(where: { $0.activityId == activityId }) else { return nil }
+        let daily = (try? context.fetch(FetchDescriptor<DailyRecord>())) ?? []
+        let goals = (try? activeGoals(in: context)) ?? []
+        guard let analysis = detailedAnalysis(
+            record: record, history: records, daily: daily,
+            longGoalKm: goals.filter { $0.goalKind == .continuousLong }.map(\.distanceKm).min(),
+            raceGoalKms: goals.filter { $0.goalKind == .time }.map(\.distanceKm), plannedMeters: plannedMeters
+        ) else { return nil }
+        return make(analysis: analysis, record: record, runs: records.map(\.activityId), daily: daily.first { $0.day == analysis.current.day.iso }, watch: watch)
+    }
+}

@@ -7,7 +7,7 @@ enum SummaryHeaderText {
     static func blocksResult(_ blocks: [WorkoutBlock]) -> String? {
         let main = blocks.filter { $0.kind == .active && !$0.strides && $0.status != .noTarget }
         guard main.count > 1 else { return nil }
-        let done = main.filter { $0.status == .inTarget }.count
+        let done = main.filter(meetsTarget).count
         let noun = main.allSatisfy { $0.label.hasPrefix(WorkoutDetailConstants.repeatLabelPrefix) } ? BlockNamingConstants.repeatPlural : BlockNamingConstants.blockPlural
         let count = C.numberWords[main.count] ?? "\(main.count)"
         if done == main.count { return String(format: C.allOnTargetFormat, count, noun) }

@@ -69,9 +69,9 @@ import LoopCore
     @Test func profileHasThreeSectionsWithoutPlan() {
         #expect(MoreSection.allCases.map(\.title) == ["Conexões", "Ajustes", "Conta"])
         #expect(MoreSection.connections.items == [.garmin, .strava, .mfit, .claude])
-        #expect(MoreSection.settings.items == [.watch, .notice, .week, .appearance])
+        #expect(MoreSection.settings.items == [.watch, .notice, .week, .appearance, .narrative])
         #expect(MoreSection.account.items == [.account, .about])
-        #expect(MoreItem.allCases.count == 10)
+        #expect(MoreItem.allCases.count == 11)
         #expect(MoreItem(rawValue: "run") == nil)
         #expect(MoreItem(rawValue: "goals") == nil)
     }

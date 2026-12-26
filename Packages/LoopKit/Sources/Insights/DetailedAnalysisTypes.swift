@@ -133,6 +133,11 @@ public struct DetailedGoalNote: Sendable, Equatable {
     }
 }
 
+public struct DetailedKindRun: Sendable, Equatable {
+    public var activityId: Int64
+    public var kilometers: Double
+}
+
 public struct DetailedAnalysis: Sendable, Equatable {
     public var kind: RunKind
     public var kpis: DetailedKPIs
@@ -149,6 +154,8 @@ public struct DetailedAnalysis: Sendable, Equatable {
     public var recommendations: [DetailedRecommendation]
     public var work: BlockWork? = nil
     public var blockFindings: [Finding] = []
+    public var pauseSeconds: [Double] = []
+    public var sameKind: [DetailedKindRun] = []
 
     public var compared: [DetailedRunPoint] { similar.filter { !$0.isOutlier } }
 

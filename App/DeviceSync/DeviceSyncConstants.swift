@@ -48,6 +48,8 @@ enum DeviceSyncConstants {
         GamificationConstants.analysesDefaultsKey,
         GamificationConstants.ceilingsDefaultsKey,
         GamificationConstants.challengeWeeksDefaultsKey,
+        DetailedNarrativeConstants.enabledKey,
+        DetailedNarrativeConstants.firstDayKey,
     ] + NotificationPreferencesConstants.syncedKeys
     static let unionKeys: Set<String> = [
         WorkoutNoticeConstants.notifiedKey,
@@ -60,6 +62,7 @@ enum DeviceSyncConstants {
         GamificationConstants.ceilingsDefaultsKey,
         GamificationConstants.challengeWeeksDefaultsKey,
     ]
+    static let earliestKeys: Set<String> = [DetailedNarrativeConstants.firstDayKey]
     static let watchTokenId = "watchToken"
     static let mfitTokenId = "mfitToken"
     static let garminKeyId = "garminApiKey"

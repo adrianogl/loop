@@ -2,9 +2,12 @@ import { execFileSync, spawn, spawnSync, type ChildProcessWithoutNullStreams } f
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { SqlStatement } from '../src/db.js'
+import type { Sql, SqlStatement } from '../src/db.js'
 import { createAccountStatements } from '../src/account.js'
 import { pullStatement, pushStatements } from '../src/merge.js'
+import { NARRATIVE } from '../src/narrativeConstants.js'
+import { WORST_CASE_CHARGE } from '../src/narrativeCost.js'
+import { claimNarrative, quotaDay, storedWorkoutKey } from '../src/narratives.js'
 import { replaceWatchTokenStatements } from '../src/watch.js'
 import { incomingRecord, migrationsDir } from './helpers.js'
 
@@ -17,6 +20,18 @@ function quote(value: unknown): string {
 
 function bound(statement: SqlStatement): string {
   return `${statement.text}\n\\bind ${statement.params.map(quote).join(' ')} \\g\n`
+}
+
+async function claimScript(now: Date, key: string): Promise<string> {
+  let script = ''
+  const capture = {
+    transaction: async (statements: SqlStatement[]) => {
+      script = statements.map(bound).join('')
+      return [[{ id: '1', total: 0, month: 0, over_budget: false, in_progress: false, generations: 0 }]]
+    },
+  } as unknown as Sql
+  await claimNarrative(capture, account, now, false, key)
+  return script
 }
 
 class PsqlSession {
@@ -169,5 +184,47 @@ describe('push concorrente contra Postgres real', () => {
 
     const tokens = await reader.run(`select token_hash from watch_tokens where account_id = ${quote(account)};`)
     expect(tokens).toEqual(['b'.repeat(64)])
+  })
+
+  it('pedidos simultâneos de texto não passam do teto do mês', async () => {
+    const first = new PsqlSession(container)
+    const second = new PsqlSession(container)
+    const reader = new PsqlSession(container)
+    sessions.push(first, second, reader)
+    const now = new Date('2026-12-15T18:00:00Z')
+    const spent = NARRATIVE.maxMicrosPerMonth - WORST_CASE_CHARGE.costMicros
+    await reader.run(
+      `insert into narrative_generations (day, cost_micros, backfill) values (${quote(quotaDay(now))}, ${spent}, true);`,
+    )
+
+    await first.run(`begin;\n${await claimScript(now, 'a'.repeat(64))}`)
+    let secondFinished = false
+    const secondDone = second.run(`begin;\n${await claimScript(now, 'b'.repeat(64))}commit;`).then(() => {
+      secondFinished = true
+    })
+    await waitForLockWait(reader, secondDone)
+    expect(secondFinished).toBe(false)
+    await first.run('commit;')
+    await secondDone
+
+    const rows = await reader.run('select count(*), sum(cost_micros) from narrative_generations;')
+    expect(rows).toEqual([`2|${NARRATIVE.maxMicrosPerMonth}`])
+  })
+
+  it('duas sessões com a mesma corrida gravam uma só geração', async () => {
+    const first = new PsqlSession(container)
+    const second = new PsqlSession(container)
+    const reader = new PsqlSession(container)
+    sessions.push(first, second, reader)
+    await reader.run('delete from narrative_generations;')
+    const claim = await claimScript(new Date('2026-12-15T18:00:00Z'), 'c'.repeat(64))
+
+    await first.run(`begin;\n${claim}`)
+    const secondDone = second.run(`begin;\n${claim}commit;`)
+    await waitForLockWait(reader, secondDone)
+    await first.run('commit;')
+
+    expect(await secondDone).toContain('|1|1|f|t|1')
+    expect(await reader.run('select workout_key from narrative_generations;')).toEqual([storedWorkoutKey(account, 'c'.repeat(64))])
   })
 })

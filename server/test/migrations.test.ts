@@ -24,6 +24,7 @@ describe('applyMigrations', () => {
       'invites',
       'login_attempts',
       'mcp_tokens',
+      'narrative_generations',
       'plan_change_emails',
       'readiness',
       'records',
@@ -44,7 +45,7 @@ describe('applyMigrations', () => {
     const first = await applyMigrations(sql, migrationsDir)
     const second = await applyMigrations(sql, migrationsDir)
 
-    expect(first).toEqual(['001_init.sql', '002_request_log.sql', '003_watch.sql', '004_watch_face.sql', '005_readiness_optional_score.sql', '006_users.sql', '007_garmin.sql', '008_invites.sql', '009_garmin_data.sql', '010_sync_version.sql', '011_records_format.sql', '012_activity_laps.sql', '013_activity_fit.sql', '014_invite_requests.sql', '015_records_goal.sql', '016_activity_fit_metrics_version.sql', '017_records_trainer.sql', '018_strava.sql', '019_invite_app_access.sql', '020_records_narrative.sql', '021_records_preference_chat.sql', '022_mcp_tokens.sql', '023_drop_site_data.sql', '024_weekly_emails.sql', '025_plan_change_emails.sql', '026_readiness_sealed.sql', '027_install_codes.sql', '028_account_photos.sql'])
+    expect(first).toEqual(['001_init.sql', '002_request_log.sql', '003_watch.sql', '004_watch_face.sql', '005_readiness_optional_score.sql', '006_users.sql', '007_garmin.sql', '008_invites.sql', '009_garmin_data.sql', '010_sync_version.sql', '011_records_format.sql', '012_activity_laps.sql', '013_activity_fit.sql', '014_invite_requests.sql', '015_records_goal.sql', '016_activity_fit_metrics_version.sql', '017_records_trainer.sql', '018_strava.sql', '019_invite_app_access.sql', '020_records_narrative.sql', '021_records_preference_chat.sql', '022_mcp_tokens.sql', '023_drop_site_data.sql', '024_weekly_emails.sql', '025_plan_change_emails.sql', '026_readiness_sealed.sql', '027_install_codes.sql', '028_account_photos.sql', '029_narrative_generations.sql'])
     expect(second).toEqual([])
   })
 

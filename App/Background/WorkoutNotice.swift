@@ -23,7 +23,10 @@ enum WorkoutNotice {
         let analysis = WorkoutAnalysisContext.build(record: record, records: records, in: context)
         let score = analysis.score?.value
         guard score != nil || (analysis.isFreeRun && !analysis.blocks.isEmpty) else { return .unavailable }
-        let opening = WorkoutFeedback.summary(assessment: analysis.assessment, blocks: analysis.blocks, workoutName: record.workoutName).feedback.first
+        let opening = WorkoutFeedback.summary(
+            assessment: analysis.assessment, blocks: analysis.blocks, workoutName: record.workoutName,
+            context: .build(analysis: analysis, record: record, records: records, score: analysis.score)
+        ).opening
         let goals = (try? goalSnapshots(context: context, today: Day.today())) ?? []
         PersonalRecords.refreshEfforts(in: context)
         let highlights = PersonalRecords.timeline(PersonalRecords.runEfforts(records))[record.activityId] ?? .empty

@@ -1,6 +1,5 @@
 import FITReader
 import Foundation
-import Narrative
 import Storage
 @testable import Insights
 
@@ -106,10 +105,4 @@ func detailedScenario(
     var daily = specs.map { DailyRecord(day: daysAgo($0.offset).iso, readinessScore: $0.readiness) }
     if let todayReadiness { daily.append(DailyRecord(day: fixtureToday.iso, readinessScore: todayReadiness)) }
     return DetailedScenario(record: record, history: history, daily: daily)
-}
-
-struct FakeGenerator: FeedbackGenerator {
-    let reply: String
-
-    func generate(instructions: String, prompt: String) async throws -> String { reply }
 }

@@ -79,16 +79,32 @@ struct AnalysisEntry: Identifiable, Equatable {
     let tag: AnalysisTag
     let title: String
     let evidence: String?
-    let why: String
+    let why: String?
+}
+
+struct AnalysisNext: Equatable {
+    let title: String
+    let text: String
 }
 
 struct WorkoutAnalysisSummary: Equatable {
-    let feedback: [String]
-    let next: String?
+    let headline: String?
+    let sentences: [String]
+    let next: AnalysisNext?
     let entries: [AnalysisEntry]
 
+    var paragraph: String? {
+        sentences.isEmpty ? nil : sentences.joined(separator: " ")
+    }
+
+    var opening: String? {
+        headline.map { [$0 + ".", sentences.first].compactMap { $0 }.joined(separator: " ") }
+    }
+
     var coachFacts: [String] {
-        feedback + entries.map { entry in [entry.title, entry.evidence, entry.why].compactMap { $0 }.joined(separator: ". ") } + [next].compactMap { $0 }
+        [headline.map { $0 + "." }, paragraph].compactMap { $0 }
+            + entries.map { entry in [entry.title, entry.evidence, entry.why].compactMap { $0 }.joined(separator: ". ") }
+            + [next.map { "\($0.title): \($0.text)" }].compactMap { $0 }
     }
 }
 

@@ -149,7 +149,26 @@ enum BlockNaming {
     }
 
     static func ordinal(_ value: Int) -> String {
-        C.ordinals.indices.contains(value - 1) ? C.ordinals[value - 1] : "\(value)º"
+        String(format: C.rowOrdinalFormat, value)
+    }
+
+    static func list(_ values: [String]) -> String {
+        guard values.count > 1 else { return values.first ?? "" }
+        return values.dropLast().joined(separator: C.rowSeparator) + " \(C.and) " + values[values.count - 1]
+    }
+
+    static func countedNoun(_ positions: [Int], blocks: [WorkoutBlock], plural: Bool) -> String {
+        let chosen = positions.map { blocks[$0] }
+        if chosen.allSatisfy(isRepeat) { return plural ? C.repeatPlural : C.repeatNoun }
+        if chosen.allSatisfy(isNumbered) { return plural ? C.blockPlural : C.blockNoun }
+        return plural ? C.stretchPlural : C.stretchNoun
+    }
+
+    static func sizedNoun(_ positions: [Int], blocks: [WorkoutBlock], plural: Bool) -> String {
+        let noun = countedNoun(positions, blocks: blocks, plural: plural)
+        let sizes = Set(positions.map { blocks[$0].prescribed.flatMap { durationText($0.duration) } })
+        guard sizes.count == 1, let size = sizes.first ?? nil else { return noun }
+        return "\(noun) \(C.of) \(size)"
     }
 
     private static func isRepeat(_ block: WorkoutBlock) -> Bool {
@@ -162,47 +181,61 @@ enum BlockNaming {
 
     private static func actives(_ positions: [Int], blocks: [WorkoutBlock]) -> BlockName {
         let chosen = positions.map { blocks[$0] }
+        let plural = chosen.count > 1
         guard chosen.allSatisfy(isNumbered) else {
-            return BlockName(text: chosen.map { $0.label.lowercased() }.joined(separator: ", "), feminine: false, plural: chosen.count > 1)
+            return BlockName(text: chosen.map { $0.label.lowercased() }.joined(separator: C.rowSeparator), feminine: false, plural: plural)
         }
-        let repeats = chosen.allSatisfy(isRepeat)
-        let pluralNoun = chosen.count > 1 && !isRun(chosen.map(\.ordinal))
-        let noun = repeats ? (pluralNoun ? C.repeatPlural : C.repeatNoun) : (pluralNoun ? C.blockPlural : C.blockNoun)
-        let sizes = Set(chosen.compactMap { $0.prescribed.flatMap { durationText($0.duration) } })
-        let size = sizes.count == 1 ? sizes.first.map { " \(C.of) \($0)" } ?? "" : ""
-        return BlockName(text: "\(sequence(chosen.map(\.ordinal), article: nil)) \(noun)\(size)", feminine: false, plural: chosen.count > 1)
+        let series = BlockSeriesBuilder.series(blocks)
+        let shared = series.first { Set($0.positions).isSuperset(of: positions) }
+        if positions.count > C.maxListedOrdinals {
+            let pool = shared?.positions ?? series.flatMap(\.positions)
+            let noun = sizedNoun(shared == nil ? pool : positions, blocks: blocks, plural: true)
+            let text = positions.count == pool.count
+                ? String(format: C.allFormat, pool.count, noun)
+                : String(format: C.countFormat, positions.count, pool.count, noun)
+            return BlockName(text: text, feminine: false, plural: true)
+        }
+        let ordinals = positions.compactMap { BlockSeriesBuilder.ordinal($0, series: series, blocks: blocks) }
+        guard ordinals.count == positions.count, shared != nil || !plural else {
+            let names = positions.map { position in
+                [BlockSeriesBuilder.ordinal(position, series: series, blocks: blocks).map(ordinal), sizedNoun([position], blocks: blocks, plural: false)]
+                    .compactMap { $0 }.joined(separator: " ")
+            }
+            return BlockName(text: list(names), feminine: false, plural: plural)
+        }
+        return BlockName(text: "\(list(ordinals.map(ordinal))) \(sizedNoun(positions, blocks: blocks, plural: plural))", feminine: false, plural: plural)
     }
 
     private static func recoveries(_ positions: [Int], blocks: [WorkoutBlock]) -> BlockName {
         let previous = positions.compactMap { position in
-            blocks[..<position].last { $0.kind == .active && isNumbered($0) }
+            blocks[..<position].lastIndex { $0.kind == .active && isNumbered($0) }
         }
         let plural = positions.count > 1
         let noun = plural ? C.recoveryPlural : C.recoverySingular
-        guard previous.count == positions.count, let first = previous.first else {
+        guard previous.count == positions.count else {
             return BlockName(text: noun, feminine: true, plural: plural)
         }
-        let activeNoun = isRepeat(first) ? C.repeatNoun : C.blockNoun
-        let ordinals = previous.map(\.ordinal)
+        let series = BlockSeriesBuilder.series(blocks)
+        let shared = series.first { Set($0.positions).isSuperset(of: previous) }
+        let ordinals = previous.compactMap { BlockSeriesBuilder.ordinal($0, series: series, blocks: blocks) }
+        guard positions.count <= C.maxListedOrdinals, shared != nil, ordinals.count == previous.count else {
+            guard plural else {
+                return BlockName(text: "\(noun) \(C.after) \(single(previous[0], blocks: blocks).text)", feminine: true, plural: false)
+            }
+            let total = blocks.filter { $0.kind == .recovery && !$0.strides }.count
+            let format = positions.count == total ? C.allRecoveriesFormat : C.recoveryCountFormat
+            let text = positions.count == total ? String(format: format, total) : String(format: format, positions.count, total)
+            return BlockName(text: text, feminine: true, plural: true)
+        }
+        let activeNoun = series.count > 1 ? sizedNoun(previous, blocks: blocks, plural: false) : countedNoun(previous, blocks: blocks, plural: false)
         if isRun(ordinals) {
             return BlockName(text: "\(noun) \(C.from) \(ordinal(ordinals[0])) \(C.to) \(ordinal(ordinals[ordinals.count - 1])) \(activeNoun)", feminine: true, plural: true)
         }
-        return BlockName(text: "\(noun) \(C.after) \(sequence(ordinals, article: C.from)) \(activeNoun)", feminine: true, plural: plural)
+        let places = ordinals.enumerated().map { $0.offset == 0 ? ordinal($0.element) : "\(C.from) \(ordinal($0.element))" }
+        return BlockName(text: "\(noun) \(C.after) \(list(places)) \(activeNoun)", feminine: true, plural: plural)
     }
 
     private static func isRun(_ ordinals: [Int]) -> Bool {
         ordinals.count >= 3 && zip(ordinals, ordinals.dropFirst()).allSatisfy { $1 == $0 + 1 }
-    }
-
-    private static func sequence(_ ordinals: [Int], article: String?) -> String {
-        if isRun(ordinals) {
-            return "\(C.from) \(ordinal(ordinals[0])) \(C.to) \(ordinal(ordinals[ordinals.count - 1]))"
-        }
-        let words = ordinals.enumerated().map { index, value in
-            guard index > 0, let article else { return ordinal(value) }
-            return "\(article) \(ordinal(value))"
-        }
-        guard words.count > 1 else { return words.joined() }
-        return words.dropLast().joined(separator: ", ") + " \(C.and) " + words[words.count - 1]
     }
 }

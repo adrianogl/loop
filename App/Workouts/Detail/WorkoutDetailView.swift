@@ -58,6 +58,7 @@ struct WorkoutDetailView: View {
         .task(id: activityId) {
             await load()
             await refreshMissingWeather()
+            app.narratives.request([activityId])
         }
         .onChange(of: app.dataToken) {
             guard model?.scorePending != nil || model?.scoreWithoutWind == true else { return }
@@ -148,9 +149,8 @@ struct WorkoutDetailView: View {
     @ViewBuilder
     private func analysis(_ model: WorkoutDetailModel, plannedMeters: Double?) -> some View {
         WorkoutAnalysisCard(
-            summary: model.analysisSummary, activityId: activityId, goalEntries: goalEntries, aboveExpected: model.aboveExpected,
-            plannedMeters: plannedMeters,
-            extraFacts: WorkoutCoachFacts.facts(model, goals: goalEntries, plan: planCheck)
+            summary: model.analysisSummary(next: app.trainer.upNext?.next.workout), activityId: activityId, goalEntries: goalEntries, aboveExpected: model.aboveExpected,
+            plannedMeters: plannedMeters
         )
         if !model.freeRunLanes.isEmpty { FreeRunEfficiencyCard(lanes: model.freeRunLanes) }
         if model.scorePending == nil, let score = model.score, !model.scoreRows.isEmpty {

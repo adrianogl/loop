@@ -41,6 +41,7 @@ import WorkoutAnalysis
     let strava: StravaModel
     let trainer: TrainerModel
     let gamification: GamificationModel
+    let narratives: DetailedNarrativeModel
     let garminZones: GarminZonesModel
     let week: WeekStartModel
     let exerciseFeedback: ExerciseFeedbackStore
@@ -111,6 +112,7 @@ import WorkoutAnalysis
         self.scope = scope
         self.notices = NoticeInboxModel(store: NoticeInboxStore(defaults: scope.defaults))
         self.gamification = GamificationModel(defaults: scope.defaults)
+        self.narratives = DetailedNarrativeModel(container: container, defaults: remoteDefaults)
         self.missingNight = MissingNightNotifier(defaults: scope.defaults)
         self.hasLocalData = Self.storeHasData(container: container)
         self.historyComplete = Self.storeHistoryComplete(container: container)
@@ -235,6 +237,19 @@ import WorkoutAnalysis
             guard let self, let token = self.account.token else { return nil }
             return AuthClient(baseURL: remoteBaseURL, token: token, transport: transport)
         }
+        narratives.client = { [weak self] in
+            guard let self, let token = self.account.token else { return nil }
+            return DetailedNarrativeClient(baseURL: remoteBaseURL, token: token, transport: transport)
+        }
+        narratives.watch = { [weak self] in self?.watchKind }
+        narratives.pull = { [weak self] in await self?.remoteSync.syncNow() }
+        narratives.push = { [weak self] in self?.remoteSync.scheduleSync() }
+        narratives.plannedMeters = { [weak self] activityId, day in
+            guard let trainer = self?.trainer else { return nil }
+            let row = WorkoutPrescriptionBuilder.plannedRow(trainer.row(for: day), row: trainer.row(for:))
+            return WorkoutPrescriptionBuilder.workout(row: row, activityId: activityId, isRun: true)?.totalMeters
+        }
+        narratives.settleScores = { [weak self] in await self?.scoreRefresher.finish() }
         strava.imported = { [weak self] ids in await self?.didImportExternalRuns(ids) }
         StravaNotificationHandler.shared.handle = { [weak self] action, runId in await self?.strava.handleNotification(action: action, runId: runId) }
         strava.registerCategory()
@@ -387,6 +402,7 @@ import WorkoutAnalysis
         Task {
             await appBecameActive(syncs: syncs)
             await refreshAwaitedWeather()
+            narratives.requestAutomatic()
         }
     }
 
@@ -438,6 +454,7 @@ import WorkoutAnalysis
     func syncNow(_ trigger: SyncTrigger) async -> Bool {
         guard await syncStore(trigger) else { return syncStatus.isFinished }
         await finishSync(trigger)
+        if !trigger.runsInBackground { narratives.requestAutomatic() }
         return syncStatus.isFinished
     }
 
@@ -688,6 +705,7 @@ import WorkoutAnalysis
             deferredFITTask.cancel()
             await deferredFITTask.value
         }
+        await narratives.stop()
         await scoreRefresher.finish()
     }
 

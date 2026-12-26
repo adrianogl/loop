@@ -1,5 +1,6 @@
 import LoopCore
 import FITReader
+import Insights
 import Narrative
 import Foundation
 import Storage
@@ -83,8 +84,32 @@ import WorkoutAnalysis
         #expect(!summary.entries.isEmpty)
         #expect(summary.entries.contains { $0.tag == .expected })
         #expect(Set(summary.entries.map(\.id)).count == summary.entries.count)
-        #expect(summary.feedback.first?.isEmpty == false)
+        #expect(summary.headline?.isEmpty == false)
         #expect(summary.next != nil)
+    }
+
+    @Test func analysisSummaryCitesThePreviousDayAndUsesThePlanOnlyInTheLatestRun() throws {
+        let container = try TrainingSchema.container(inMemory: true)
+        let context = container.mainContext
+        var harder = F.intervalStructure()
+        harder.laps = harder.laps.map { lap in
+            var lap = lap
+            lap.avgHeartRate = lap.avgHeartRate.map { $0 + 6 }
+            return lap
+        }
+        context.insert(F.run(id: 1, meters: 5_900, workoutName: "Tiros 3 x 1 km", structure: F.intervalStructure()))
+        context.insert(F.run(id: 2, daysAgo: 7, meters: 5_900, workoutName: "Tiros 3 x 1 km", structure: harder))
+        try context.save()
+        let latest = WorkoutDetailModel(activityId: 1, context: context)
+        let older = WorkoutDetailModel(activityId: 2, context: context)
+        let day = try #require(latest.localDay.flatMap(Day.init(iso:)))
+        let next = TrainerWorkout(day: day.adding(days: 1), kind: .easy, title: "", totalMeters: 8_000, steps: [], rationale: "")
+
+        let summary = latest.analysisSummary(next: next)
+
+        #expect(summary.sentences.last == "Sua FC ficou 6 bpm mais baixa que em \(day.adding(days: -7).dayMonth), no mesmo pace.")
+        #expect(summary.next?.text.hasPrefix("Faça os 8 km de rodagem bem leves.") == true)
+        #expect(older.analysisSummary(next: next).next == older.analysisSummary.next)
     }
 
     @Test func comparisonUsesSameWorkoutName() throws {

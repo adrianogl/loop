@@ -59,22 +59,23 @@ import WorkoutAnalysis
         let summary = WorkoutFeedback.summary(assessment: assessment, blocks: Self.blocks)
 
         #expect(summary.entries.map(\.title) == [
-            "Segundo e quarto tiros de 1 km mais lentos que o alvo",
-            "Recuperação depois do terceiro tiro em Z3",
-            "3 de 5 tiros de 1 km no alvo",
+            "2º e 4º tiros de 1 km mais lentos que o alvo",
+            "Recuperação depois do 3º tiro em Z3",
+            "3 dos 5 tiros de 1 km no ritmo",
         ])
         #expect(summary.entries.map(\.tag) == [.fix, .fix, .expected])
-        #expect(summary.entries[0].evidence == "3:46 e 3:45/km · alvo 3:31–3:44")
-        #expect(summary.entries[0].why.contains("quarto tiro de 1 km"))
-        #expect(summary.entries[1].why.contains("O quarto tiro de 1 km, logo depois, ficou abaixo do alvo."))
-        #expect(summary.feedback.first == "Bom treino: 3 dos 5 tiros de 1 km saíram no alvo, com média de 3:40/km.")
-        #expect(summary.next == WorkoutFeedbackConstants.nextSlower)
+        #expect(summary.entries[0].evidence == "3:46 · 3:45/km · alvo 3:31–3:44")
+        #expect(summary.entries[0].why?.contains("4º tiro de 1 km") == true)
+        #expect(summary.entries[1].why?.contains("O 4º tiro de 1 km, logo depois, ficou abaixo do alvo.") == true)
+        #expect(summary.headline == "Faltou ritmo em 2 dos 5 tiros")
+        #expect(summary.paragraph == "O 2º e o 4º tiros de 1 km saíram 2 s/km mais lentos que o alvo.")
+        #expect(summary.next?.text == "Na próxima, mire 3:38/km desde o primeiro.")
     }
 
     @Test func runOfRecoveriesUsesRange() {
         let name = BlockNaming.name([1, 3, 5], blocks: Self.blocks)
 
-        #expect(name?.text == "recuperações do primeiro ao terceiro tiro")
+        #expect(name?.text == "recuperações do 1º ao 3º tiro")
         #expect(name?.feminine == true)
     }
 
@@ -120,15 +121,13 @@ import WorkoutAnalysis
 
         let summary = WorkoutFeedback.summary(assessment: assessment, blocks: Self.longRun, workoutName: "Longão")
 
-        #expect(summary.feedback == [
-            "Você fez 12,66 dos 20 km do longão (63%), a 4:35/km.",
-            "O pace se manteve até o km 9 e caiu 15 s/km a partir do km 10, e a FC subiu 9 bpm.",
-        ])
-        #expect(summary.entries.map(\.title) == ["Longão parou no km 12,7"])
+        #expect(summary.headline == "Você parou no km 12,7 de 20")
+        #expect(summary.sentences == ["O ritmo ficou firme até o km 9 e depois caiu 15 s/km, e a FC subiu 9 bpm."])
+        #expect(summary.entries.map(\.title) == ["Longão incompleto"])
         #expect(summary.entries[0].evidence == "12,66 de 20 km · 63%")
-        #expect(summary.entries[0].why == "O pace se manteve até o km 9 e caiu 15 s/km a partir do km 10, e a FC subiu 9 bpm.")
+        #expect(summary.entries[0].why == "Faltaram 7,3 km para fechar a distância planejada.")
         #expect(summary.entries[0].tag == .fix)
-        #expect(summary.next == "Comece os primeiros km 15 s/km mais devagar.")
+        #expect(summary.next?.text == "No próximo, comece 10 s/km mais devagar e tome gel antes do km 8.")
         #expect(!summary.coachFacts.joined().contains("0 dos 1"))
     }
 
@@ -139,17 +138,17 @@ import WorkoutAnalysis
 
         let summary = WorkoutFeedback.summary(assessment: assessment, blocks: Self.longRun, workoutName: "Longão 20 km")
 
-        #expect(summary.entries[0].why == "Você parou 2 vezes, a primeira no km 8,2, e ficou 1 min 40 s parado no total. A prontidão do dia era 42 de 100.")
-        #expect(summary.next == "Beba água ou tome gel antes do km 8. Tente de novo num dia de prontidão melhor.")
+        #expect(summary.paragraph == "Você fez 2 pausas, a primeira no km 8,2. Sua prontidão estava em 42 de 100, o que pode explicar.")
+        #expect(summary.next?.text == "No próximo, tome gel antes do km 8.")
     }
 
     @Test func longRunWithoutSignalsAsksForThePlannedDistanceAndKeepsCauseOut() {
         let summary = WorkoutFeedback.summary(assessment: Self.incompleteAssessment([:]), blocks: Self.longRun, workoutName: nil)
 
-        #expect(summary.feedback == ["Você fez 12,66 dos 20 km do treino (63%), a 4:35/km."])
-        #expect(summary.entries[0].title == "Treino parou no km 12,7")
-        #expect(summary.entries[0].why == "Faltaram 7,34 km para fechar a distância planejada.")
-        #expect(summary.next == "Complete a distância planejada.")
+        #expect(summary.sentences == ["Você fez 63% do treino, a 4:35/km."])
+        #expect(summary.entries[0].title == "Treino incompleto")
+        #expect(summary.entries[0].why == "Faltaram 7,3 km para fechar a distância planejada.")
+        #expect(summary.next?.text == "Complete a distância planejada.")
     }
 
     @Test func intervalsNotDoneAgreeInNumberAndAskForAllBlocks() {
@@ -169,8 +168,9 @@ import WorkoutAnalysis
 
         let summary = WorkoutFeedback.summary(assessment: assessment, blocks: blocks)
 
-        #expect(summary.feedback.first == "Treino abaixo do planejado: 1 dos 4 tiros de 1 km saiu no alvo, com média de 3:34/km.")
-        #expect(summary.next == WorkoutFeedbackConstants.nextCompleteBlocks)
+        #expect(summary.headline == "Faltaram 3 dos 4 tiros de 1 km")
+        #expect(summary.paragraph == "Você completou 1 dos 4 tiros de 1 km, a 3:34/km.")
+        #expect(summary.next?.text == WorkoutFeedbackConstants.nextCompleteBlocks)
     }
 
     @Test func singleBlockInTargetNeverReadsAsPlural() {
@@ -182,7 +182,8 @@ import WorkoutAnalysis
 
         let summary = WorkoutFeedback.summary(assessment: assessment, blocks: blocks)
 
-        #expect(summary.feedback.first == "Treino cumprido: o tiro de 1 km saiu no alvo, com média de 3:34/km.")
-        #expect(summary.entries.first?.title == "O tiro de 1 km no alvo")
+        #expect(summary.headline == "Treino cumprido")
+        #expect(summary.paragraph == "O tiro de 1 km saiu a 3:34/km, dentro do alvo.")
+        #expect(summary.entries.first?.title == "Tiro de 1 km no ritmo")
     }
 }

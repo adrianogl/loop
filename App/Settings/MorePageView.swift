@@ -11,6 +11,7 @@ struct MorePageView: View {
         case .notice: MoreNoticePage()
         case .appearance: MoreAppearancePage()
         case .week: MoreWeekPage()
+        case .narrative: MoreNarrativePage()
         case .about: MoreAboutPage()
         case .account: AccountSettingsView()
         case .strava: TrainerPlanPageFrame(title: item.title) { StravaSection(model: model.strava) }

@@ -23,7 +23,7 @@ enum ShareSourceBuilder {
             seriesTitle: BlockNaming.sections(blocks).first { $0.positions.contains { blocks[$0].kind == .active && !blocks[$0].strides } }?.title,
             seriesSummary: seriesSummary(series),
             evolution: evolution(comparisonRows),
-            feedbackLine: analysis.entries.first { $0.tag == .good }?.title ?? analysis.feedback.first
+            feedbackLine: analysis.entries.first { $0.tag == .good }?.title ?? analysis.opening
         )
     }
 

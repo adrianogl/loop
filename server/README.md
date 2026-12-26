@@ -14,6 +14,9 @@ API da sincronização entre aparelhos do loop: Vercel Functions (Node 22) com P
 | `APP_URL` | Base dos links dos e-mails (`/convite`, `/confirmar`, `/redefinir-senha`). Esses caminhos abrem `landing/link.html`, que leva ao app pelo esquema `loop://`. |
 | `DATA_KEY` | Chave de 32 bytes em base64url que cifra a sessão da Garmin (e os dados de saúde, nos próximos módulos). Gerar com `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Sem ela, as rotas da Garmin e a nota do relógio respondem 503. Trocar a chave invalida o que já foi cifrado. |
 | `BLOB_READ_WRITE_TOKEN` | Token do store privado do Vercel Blob onde fica o `.ipa` (`ipa/loop-X.Y.Z.ipa`; os antigos `ipa/trAIning-X.Y.Z.ipa` continuam valendo). A Vercel cria ao ligar o store ao projeto. Sem ele, `POST /api/v1/install` responde 500. No Mac, o `npm run deploy` lê o mesmo token de `~/.config/loop/blob-token` para enviar o arquivo. |
+| `GEMINI_API_KEY` | Chave da API do Gemini (Google AI Studio) para o texto da análise do treino. Fica só no servidor. Sem ela, `POST /api/v1/narratives/generate` responde 503 `narrative_unavailable`. |
+| `GEMINI_CREDIT_USD` | Opcional. Crédito comprado no Google, em dólares, com ponto decimal (ex.: `20.50`). Só alimenta a tela de gasto. |
+| `GEMINI_CREDIT_DATE` | Opcional. Dia da compra no horário do Pacífico, `AAAA-MM-DD` (ex.: `2026-10-15`). Sem as duas variáveis, a tela não mostra o crédito. |
 | `MAX_ACCOUNT_BYTES` | Cota de payload por conta em bytes (padrão 52428800, 50 MB). Push que passa da cota responde 413 `quota_exceeded` e não grava nada. |
 
 ## Comandos
@@ -223,6 +226,57 @@ A cada mudança no plano (automática ou do usuário), o app manda um evento e o
 | `changes` | de 1 a 30, ordenadas por dia no e-mail; `day` é `YYYY-MM-DD`; `before` ou `after` `null` mostra "criado" ou "removido", os dois `null` é inválido. `title` até 80, `summary` até 160 ou `null`, `km` de 0 a 200 ou `null`, `pace` até 30 ou `null`, nenhum com quebra de linha |
 
 O destinatário é o e-mail confirmado da sessão; sem confirmação, responde `unverified` sem gravar nada. A tabela `plan_change_emails` guarda `(user_id, event_id)`: cada evento gera no máximo um e-mail, e o registro sai quando o Resend falha. A chamada ao Resend leva `Idempotency-Key: plan-change-<userId>-<eventId>`. O botão abre sempre `loop://treinos`. O visual é o do e-mail da semana versão 2.
+
+## Texto da análise do treino
+
+O app manda os fatos do treino já calculados e o servidor pede o texto ao Gemini. As instruções ficam em `src/narrativePrompt.ts`; o app não envia prompt.
+
+| Rota | Resposta |
+| --- | --- |
+| `POST /api/v1/narratives/generate` | Exige sessão de usuário; a chave antiga de sync responde 401. Corpo `{"kind":"workout","key":"…","facts":["…"],"blocks":[{"id","title","facts":["…"]}]}`, até 32 KB; `blocks` é obrigatório e vai vazio em rodagem e longão. `backfill: true` marca corrida antiga. 200 `{"summary","blocks":[{"id","text"}],"model"}`, com os blocos na ordem enviada; 400 `invalid_json`, `invalid_kind`, `invalid_key`, `invalid_facts`, `invalid_blocks`, `invalid_backfill`; 413 `body_too_large`; 409 `narrative_in_progress` ou `narrative_already_generated` para a mesma corrida; 429 `narrative_monthly_limit` ou `narrative_daily_limit` (todas as contas) ou `narrative_account_limit` (a conta), e `narrative_backfill_limit` para corrida antiga; 502 `narrative_failed` quando o Gemini falha, passa de 100 s ou responde fora do formato; 503 `narrative_unavailable` sem `GEMINI_API_KEY` |
+| `GET /api/v1/narratives/spending` | Gasto do Gemini. Só administrador (403 `forbidden` para os outros). 200 `{"month","spentUsd","limitUsd","texts","textLimit","averageUsd","failed","estimated","history":[{"month","spentUsd","texts"}],"credit":{"totalUsd","remainingUsd","expiresOn"}}`; `credit` vem `null` sem as variáveis do crédito |
+
+| Campo | Regra |
+| --- | --- |
+| `kind` | só `workout` |
+| `key` | obrigatória, 64 caracteres hexadecimais minúsculos: o SHA-256 de um texto fixo do app com o id da atividade. Identifica a corrida na conta. O banco guarda só o SHA-256 dela com o id da conta, que não dá para ligar à atividade depois que a conta é apagada. Não vai ao Google |
+| `facts` | de 1 a 80, cada um com até 240 caracteres e sem quebra de linha |
+| `blocks` | até 20; `id` único de até 64, `title` até 80, `facts` de 1 a 20 com o mesmo limite de tamanho |
+| `backfill` | opcional, booleano; ausente ou `false` = corrida nova |
+
+O limite é de 40 gerações e US$ 3,20 por mês, o que vier primeiro, e de 3 por dia no total e 2 por dia em cada conta. O dia e o mês viram à meia-noite do Pacífico (4h ou 5h de Brasília). Toda chamada feita ao Google conta, mesmo quando falha. Pedido inválido ou sem chave não conta. Apagar a conta não devolve as gerações dela aos limites.
+
+Dois aparelhos da conta podem pedir a mesma corrida. Dentro do mesmo lock dos limites, o servidor procura por conta e `key`:
+
+| Situação | Resposta |
+| --- | --- |
+| geração pendente ou com sucesso, iniciada há menos de 10 minutos | 409 `narrative_in_progress` |
+| já há 2 gerações, com sucesso ou não, em qualquer mês guardado | 409 `narrative_already_generated` |
+
+A ordem das recusas é: `narrative_in_progress`, `narrative_already_generated` e depois os limites. Para corrida nova, `narrative_monthly_limit`, `narrative_daily_limit` e `narrative_account_limit`; para corrida antiga, sempre `narrative_backfill_limit`. Nenhuma recusa grava linha nem conta nos limites ou no gasto. A mesma `key` em outra conta não interfere. Uma geração que falhou libera a segunda na hora.
+
+Corrida antiga (`backfill: true`) não passa pelos limites do dia nem conta para eles, mas conta no mês e no gasto. Ela só é aceita se sobrar cota para as corridas novas do resto do mês: `ceil(dias restantes, contando hoje, × 6/7)` textos. O dinheiro segue a mesma conta, com o custo médio dos textos do mês que deram certo e têm custo confirmado, ou o pior caso enquanto não houver nenhum. Por isso, sem média, a carga pode ser recusada no primeiro dia de um mês de 31 dias.
+
+### Gasto
+
+`narrative_generations` guarda por geração o dia, a hora de início, a conta, o SHA-256 da `key` com a conta, os tokens de entrada e de saída e o custo em microdólares (US$ 1 = 1.000.000), por 12 meses além do atual. Fatos e textos não são gravados. Os preços ficam em `src/narrativeConstants.ts`: US$ 1,50 por milhão de tokens de entrada e US$ 7,50 por milhão de saída, raciocínio incluído ([preços](https://aistudio.google.com/docs/pricing)). O desconto de cache implícito não é aplicado, então o valor pode ficar um pouco acima da fatura. Impostos não entram.
+
+Antes da chamada, o servidor reserva o pior caso, US$ 0,116736: 36.864 tokens de entrada (32 KB de corpo mais 4 KB de instruções e schema, contando um token por byte) e 8.192 de saída. A checagem e a reserva rodam na mesma transação, com advisory lock. Quando a resposta chega, a reserva vira o custo real:
+
+| Resultado | Custo gravado |
+| --- | --- |
+| Resposta com `usage`, inclusive `incomplete` ou fora do formato | o real |
+| Timeout, queda de conexão ou resposta sem `usage` | o pior caso, como estimado |
+| Erro HTTP 4xx ou 5xx do Google | zero, porque o Google [não cobra](https://aistudio.google.com/docs/billing) |
+| Função interrompida ou falha ao gravar o custo | a reserva continua, como estimada |
+
+Em `spending`, `texts` são todas as gerações do mês, com falhas e corridas antigas; `failed` e `estimated` são quantas delas falharam e quantas têm custo estimado; `averageUsd` é `spentUsd / texts`. `history` vem do mês mais recente para o mais antigo, sem os meses que não tiveram geração.
+
+`credit.remainingUsd` é `GEMINI_CREDIT_USD` menos o custo das gerações com dia igual ou posterior a `GEMINI_CREDIT_DATE`, nunca abaixo de 0. `expiresOn` é a data da compra mais 1 ano (29/02 vence em 28/02). A retenção de 12 meses além do atual cobre toda a validade. Variável em formato inválido vira `null` e loga `narrative_credit_invalid`. O valor é uma estimativa para a tela: não muda o teto de US$ 3,20 nem bloqueia pedido. Numa compra nova, troque as duas variáveis; a conta considera uma compra só.
+
+A chamada usa a Interactions API com o modelo `gemini-helium`, raciocínio `high`, saída em JSON com schema, `store: false` e nenhuma ferramenta. Vão só os fatos e os títulos dos blocos, sem nome, e-mail, id da conta, `key` nem `id` de bloco. Fatos e resposta não vão para o log nem para o banco; o log de falha leva só um código. O projeto do Google precisa estar com faturamento ativo: nesse plano, os termos dizem que o conteúdo enviado não é usado para melhorar produtos. No gratuito, o uso é permitido e revisores humanos podem ler o conteúdo.
+
+O raciocínio alto leva perto de um minuto. A função usa a duração padrão da Vercel com Fluid compute, 300 s, então o limite de 100 s da chamada cabe sem `maxDuration`. O cliente precisa de um timeout maior que 100 s.
 
 ## MCP
 

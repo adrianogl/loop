@@ -20,10 +20,10 @@ import WorkoutAnalysis
         )
     }
 
-    private func kilometer(_ km: Int, pace: Double, climb: Double = 0, hasBreak: Bool = false, isClimb: Bool = false) -> DetailedKilometer {
+    private func kilometer(_ km: Int, pace: Double, climb: Double = 0, isClimb: Bool = false) -> DetailedKilometer {
         DetailedKilometer(
             split: DetailedSplit(km: km, paceSeconds: pace, heartRate: 150, climb: climb, descent: 0),
-            segment: nil, zone: 2, hasBreak: hasBreak, isClimb: isClimb
+            zone: 2, isClimb: isClimb
         )
     }
 
@@ -53,15 +53,17 @@ import WorkoutAnalysis
         #expect(series.outlierNote == "09/12 (5:00) está fora do padrão e não entra na média.")
     }
 
-    @Test func kilometerNotesExplainClimbAndBreak() {
+    @Test func kilometerNotesExplainClimbAndPause() {
         let rows = [
-            kilometer(5, pace: 260, hasBreak: true), kilometer(7, pace: 255, hasBreak: true),
-            kilometer(8, pace: 309, climb: 23, isClimb: true),
+            kilometer(5, pace: 260), kilometer(7, pace: 255), kilometer(8, pace: 309, climb: 23, isClimb: true),
         ]
 
         let level = WorkoutFormat.clock(rows[2].split.levelPace)
         #expect(level != "5:09")
         #expect(T.climbs(rows) == ["km 8, subida de 23 m: 5:09, igual a \(level) no plano"])
-        #expect(T.notes(rows, analysis: analysis([])) == ["Os km 5 e 7 têm a troca de bloco no meio, por isso saem mais lentos."])
+        var paused = analysis([], kind: .easy)
+        #expect(T.pauses(paused) == nil)
+        paused.pauseKilometers = [4.5, 6.2, 6.8]
+        #expect(T.pauses(paused) == "Pausas nos km 5 e 7.")
     }
 }

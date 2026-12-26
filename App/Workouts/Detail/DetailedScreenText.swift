@@ -62,18 +62,8 @@ enum DetailedScreenText {
         [point.dateLabel, point.isCurrent ? "este treino" : nil, point.valueLabel, point.isOutlier ? "fora do padrão" : nil].compactMap { $0 }.joined(separator: ", ")
     }
 
-    static func legend(_ rows: [DetailedKilometer], analysis: DetailedAnalysis) -> [DetailedKilometerLegend] {
-        guard let work = analysis.work else { return [] }
-        let zone = rows.first { $0.segment == .work }?.zone
-        return [
-            (easy("aquecimento", blocks: work.blocks.filter { $0.kind == .warmup }), rows.first { $0.segment == .warmup }?.zone),
-            (blocks(work.active), zone),
-            (easy("desaquecimento", blocks: work.blocks.filter { $0.kind == .cooldown }), rows.first { $0.segment == .cooldown }?.zone),
-        ].enumerated().compactMap { index, item in item.0.map { DetailedKilometerLegend(id: index, text: $0, zone: item.1) } }
-    }
-
-    static func notes(_ rows: [DetailedKilometer], analysis: DetailedAnalysis) -> [String] {
-        [breaks(rows.filter(\.hasBreak).map(\.id)), analysis.work == nil && analysis.finding(.pauses) == nil ? pauses(analysis.pauseKilometers) : nil].compactMap { $0 }
+    static func pauses(_ analysis: DetailedAnalysis) -> String? {
+        analysis.finding(.pauses) == nil ? pauses(analysis.pauseKilometers) : nil
     }
 
     static func climbs(_ rows: [DetailedKilometer]) -> [String] {
@@ -85,7 +75,7 @@ enum DetailedScreenText {
     static func spoken(_ row: DetailedKilometer) -> String {
         [
             "km \(row.id)", WorkoutFormat.clock(row.split.paceSeconds) + "/km", row.split.heartRate.map { "FC \(Int($0.rounded()))" },
-            row.segment.map { ["aquecimento", "bloco", "desaquecimento"][$0 == .warmup ? 0 : $0 == .work ? 1 : 2] }, row.isClimb ? "subida" : nil,
+            row.isClimb ? "subida" : nil,
         ].compactMap { $0 }.joined(separator: ", ")
     }
 
@@ -111,27 +101,6 @@ enum DetailedScreenText {
         guard let first = points.first else { return nil }
         guard points.count > 1 else { return "\(first.dateLabel) (\(first.valueLabel)) está fora do padrão e não entra na média." }
         return "\(points.map(\.dateLabel).formatted(.list(type: .and).locale(WorkoutFormat.locale))) estão fora do padrão e não entram na média."
-    }
-
-    private static func easy(_ name: String, blocks: [WorkoutBlock]) -> String? {
-        let meters = blocks.reduce(0) { $0 + $1.distance }
-        let seconds = blocks.reduce(0) { $0 + $1.seconds }
-        guard meters > 0, seconds > 0 else { return nil }
-        return "\(name) \(WorkoutFormat.clock(seconds * WorkoutConstants.metersPerKilometer / meters))"
-    }
-
-    private static func blocks(_ blocks: [WorkoutBlock]) -> String? {
-        let paces = blocks.filter { !$0.strides }.compactMap(\.avgSpeed).filter { $0 > 0 }.map { WorkoutConstants.metersPerKilometer / $0 }
-        guard let fastest = paces.min(), let slowest = paces.max() else { return nil }
-        guard paces.count > DetailedScreenConstants.blocksListed else { return "blocos " + paces.map(WorkoutFormat.clock).joined(separator: ", ") }
-        return "\(paces.count) blocos de \(WorkoutFormat.clock(fastest)) a \(WorkoutFormat.clock(slowest))"
-    }
-
-    private static func breaks(_ kilometers: [Int]) -> String? {
-        guard let first = kilometers.first else { return nil }
-        if kilometers.count == 1 { return "O km \(first) tem a troca de bloco no meio, por isso sai mais lento." }
-        guard kilometers.count <= DetailedScreenConstants.breaksListed else { return "Os km com troca de bloco no meio saem mais lentos." }
-        return "Os km \(list(kilometers)) têm a troca de bloco no meio, por isso saem mais lentos."
     }
 
     private static func pauses(_ marks: [Double]) -> String? {
