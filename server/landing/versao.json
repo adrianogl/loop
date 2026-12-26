@@ -1,11 +1,32 @@
 {
-  "versao": "1.142.1",
-  "build": 221,
-  "versao_app": "1.142.1",
+  "versao": "1.143.0",
+  "build": 222,
+  "versao_app": "1.143.0",
   "notas": [
-    "Usa cor lisa em todos os gráficos de zona e intensidade"
+    "Reescreve os textos da análise e detalha bloco a bloco",
+    "Recalibra a FC de limiar e compara só treinos parecidos"
   ],
   "historico": [
+    {
+      "versao": "1.143.0",
+      "notas": [
+        "Reescreve os textos da análise e detalha bloco a bloco",
+        "Recalibra a FC de limiar e compara só treinos parecidos"
+      ],
+      "novidades": [
+        {
+          "titulo": "Análise do treino mais clara",
+          "detalhe": "O texto diz o que aconteceu no treino e o que fazer depois. Nos treinos de bloco, a análise detalhada mostra cada série com o alvo e o que você fez.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Zonas de FC recalibradas",
+          "detalhe": "O limiar volta a acompanhar seus treinos recentes, e o tempo em cada zona do histórico é recalculado. A FC só é comparada entre treinos de formato parecido.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-25"
+    },
     {
       "versao": "1.142.1",
       "notas": [
@@ -143,38 +164,17 @@
         }
       ],
       "data": "2026-12-22"
-    },
-    {
-      "versao": "1.136.0",
-      "notas": [
-        "Reorganiza treino planejado e feito e marca as paradas",
-        "Reorganiza provas, página da prova e perfil",
-        "Reorganiza o hoje, o menu lateral e a análise detalhada"
-      ],
-      "novidades": [
-        {
-          "titulo": "Paradas no percurso",
-          "detalhe": "O treino feito mostra onde você parou, por quanto tempo e o motivo provável.",
-          "onde": "treinos"
-        },
-        {
-          "titulo": "Provas em linha do tempo",
-          "detalhe": "Cada prova mostra a meta e quanto falta. O Você ganha os totais do ano de corrida e força.",
-          "onde": "provas"
-        },
-        {
-          "titulo": "Hoje mais direto",
-          "detalhe": "Prontidão, treino, semana e metas numa leitura só. A análise detalhada compara com seus treinos parecidos.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-22"
     }
   ],
   "novidades": [
     {
-      "titulo": "Gráficos de treino padronizados",
-      "detalhe": "As zonas e a intensidade agora aparecem sempre em cor lisa, sem o tracejado na diagonal que surgia em algumas telas.",
+      "titulo": "Análise do treino mais clara",
+      "detalhe": "O texto diz o que aconteceu no treino e o que fazer depois. Nos treinos de bloco, a análise detalhada mostra cada série com o alvo e o que você fez.",
+      "onde": "treinos"
+    },
+    {
+      "titulo": "Zonas de FC recalibradas",
+      "detalhe": "O limiar volta a acompanhar seus treinos recentes, e o tempo em cada zona do histórico é recalculado. A FC só é comparada entre treinos de formato parecido.",
       "onde": "treinos"
     }
   ],
