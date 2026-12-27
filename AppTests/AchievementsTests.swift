@@ -39,6 +39,21 @@ import UIKit
         badge("goal", .goal, "Meta da prova", due: "2030-04-07"),
     ], next: long20)
 
+    private static let history = HistoryBadges.board(
+        activities: (0..<260).map { index in
+            HistoryBadgeActivity(
+                id: Int64(index), start: Date(timeIntervalSince1970: Double(index)), day: day("2028-01-03").adding(days: index * 2), isRun: true,
+                meters: index % 12 == 0 ? 21_100 : 10_000, ascent: 60
+            )
+        } + (0..<60).map { index in
+            HistoryBadgeActivity(
+                id: Int64(1_000 + index), start: Date(timeIntervalSince1970: Double(index)), day: day("2028-01-04").adding(days: index * 5), isRun: false,
+                seconds: 2_400
+            )
+        },
+        stored: [], today: day("2029-06-10")
+    )
+
     private static func challenge(_ states: [PhaseChallengeTickState]) -> PhaseChallenge {
         PhaseChallenge(
             key: "k", kind: .easyHeartRate, phase: .build, heartRateCeiling: 150, evidence: PhaseChallengeEvidence(flagged: 3, total: 8),
@@ -58,6 +73,26 @@ import UIKit
         #expect(status["goal"] == GamificationText.shortDate(Self.day("2030-04-07")))
     }
 
+    @Test func pageAddsThePlanAndTheHistory() {
+        let history = Self.history.board
+        #expect(GamificationText.boardScore(plan: Self.board, history: history) == "\(2 + history.earnedCount) de \(13 + history.badges.count)")
+        #expect(GamificationText.boardScore(plan: nil, history: nil) == "0")
+        #expect(GamificationText.boardCaption(plan: Self.board) == "selos ganhos · 2 neste plano")
+        #expect(GamificationText.boardCaption(plan: nil) == "selos ganhos")
+        #expect(GamificationText.recentlyEarned(plan: Self.board, history: history).map(\.id) == ["long-10", "long-15"])
+        #expect(GamificationText.recentlyEarned(plan: nil, history: history).count == 2)
+    }
+
+    @Test func historyShowsTheYearAndGroupsThousands() throws {
+        let earned = try #require(Self.history.badges(.runCount).first)
+        #expect(GamificationText.badgeStatus(earned).hasSuffix("/2028"))
+        let open = try #require(Self.history.badges(.totalDistance).first { $0.earned == nil })
+        #expect(GamificationText.badgeStatus(open) == "2.844 de 5.000")
+        #expect(GamificationText.nextDetail(open) == "2.844 de 5.000 km.")
+        #expect(HistoryBadgeBoard.kinds.allSatisfy { !GamificationText.historySection($0).isEmpty && !GamificationText.historyTotal($0, Self.history.totals).isEmpty })
+        #expect(GamificationText.badgeStatus(PlanBadge(id: "w", kind: .weekScore, title: "", earned: nil, progress: nil, isOpen: true, bestScore: 84)) == "melhor: 84")
+    }
+
     @Test func nextDetailNamesTheLongestRunAndTheNextChance() {
         #expect(GamificationText.nextDetail(Self.long20).hasPrefix("Seu maior até agora: 18 km. O próximo é domingo"))
         #expect(GamificationText.nextDetail(Self.badge("long-10", .long, "Longão 10 km", progress: (0, 10))) == "Nenhum longão ainda.")
@@ -73,9 +108,11 @@ import UIKit
     @Test func snapshots() async throws {
         guard let dir = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] else { return }
         let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
-        let page = EvolutionAchievementsPage(board: Self.board, challenge: Self.challenge([.done, .pending]), tally: PhaseChallengeTally(done: 3, missed: 1, streak: 2))
+        let tally = PhaseChallengeTally(done: 3, missed: 1, streak: 2)
+        let page = EvolutionAchievementsPage(board: Self.board, history: Self.history, challenge: Self.challenge([.done, .pending]), tally: tally)
+        let historyPage = EvolutionAchievementsPage(board: Self.board, history: Self.history, challenge: nil, tally: tally, tab: .history)
         func section(_ challenge: PhaseChallenge?, board: PlanBadgeBoard? = Self.board) -> some View {
-            ScrollView { EvolutionAchievementsSection(board: board, challenge: challenge).padding(16) }.background(BrandColors.background)
+            ScrollView { EvolutionAchievementsSection(board: board, history: Self.history, challenge: challenge).padding(16) }.background(BrandColors.background)
         }
         func save(_ view: some View, _ name: String, width: CGFloat, height: CGFloat, regular: Bool, dark: Bool, type: DynamicTypeSize = .large) async throws {
             let root = NavigationStack { view }
@@ -96,10 +133,14 @@ import UIKit
             try await save(section(Self.challenge([.done, .pending])), "secao-iphone-\(theme)", width: 440, height: 620, regular: false, dark: dark)
             try await save(section(Self.challenge([.done, .failed, .pending, .pending])), "secao-ipad-\(theme)", width: 560, height: 420, regular: true, dark: dark)
             try await save(page, "pagina-iphone-\(theme)", width: 440, height: 1200, regular: false, dark: dark)
+            try await save(historyPage, "historico-iphone-\(theme)", width: 440, height: 1700, regular: false, dark: dark)
+            try await save(historyPage, "historico-ipad-\(theme)", width: 1192, height: 1300, regular: true, dark: dark)
+            try await save(historyPage, "historico-ipad-largo-\(theme)", width: 1590, height: 1300, regular: true, dark: dark)
             try await save(page, "pagina-ipad-\(theme)", width: 1192, height: 900, regular: true, dark: dark)
             try await save(page, "pagina-ipad-largo-\(theme)", width: 1590, height: 900, regular: true, dark: dark)
         }
         try await save(section(Self.challenge([.done, .pending])), "secao-letra-grande", width: 440, height: 1100, regular: false, dark: false, type: .accessibility3)
+        try await save(historyPage, "historico-letra-grande", width: 440, height: 1700, regular: false, dark: false, type: .accessibility3)
         try await save(section(nil, board: nil), "secao-sem-plano", width: 440, height: 300, regular: false, dark: false)
     }
 }

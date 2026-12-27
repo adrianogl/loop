@@ -8,6 +8,7 @@ import WorkoutAnalysis
 
 @MainActor @Observable final class GamificationModel {
     private(set) var snapshot: GamificationSnapshot?
+    private(set) var historyBoard: HistoryBadgeBoard?
     private(set) var challengeWeeks: [PhaseChallengeWeek] = []
     @ObservationIgnored var onBadgeToday: (() -> Void)?
     @ObservationIgnored private let store: GamificationStore
@@ -19,6 +20,7 @@ import WorkoutAnalysis
     }
 
     func refresh(trainer: TrainerModel, container: ModelContainer) async {
+        await refreshHistory(today: trainer.currentDay, isComplete: trainer.historyReady(), container: container)
         guard let plan = trainer.plan else {
             snapshot = nil
             challengeWeeks = store.challengeWeeks()
@@ -61,7 +63,21 @@ import WorkoutAnalysis
         store.addBadges(fresh)
         snapshot = result.snapshot
         if fresh.contains(where: { $0.day == input.today }) { onBadgeToday?() }
-        await notifier.notify(fresh, streak: result.snapshot.streak.current, today: input.today, defaults: store.defaults)
+        await notifier.notify(fresh + trainer.takeFinishedPlanBadges(), streak: result.snapshot.streak.current, today: input.today, defaults: store.defaults)
+    }
+
+    private func refreshHistory(today: Day, isComplete: Bool, container: ModelContainer) async {
+        let stored = store.badges()
+        let board = await Task.detached(priority: .utility) {
+            HistoryBadges.board(activities: Self.historyActivities(container: container), stored: stored, today: today)
+        }.value
+        guard !Task.isCancelled else { return }
+        historyBoard = board
+        guard isComplete else { return }
+        let fresh = PlanBadges.newlyEarned(board.board, stored: store.badges())
+        store.addBadges(fresh)
+        if fresh.contains(where: { $0.day == today }) { onBadgeToday?() }
+        await notifier.notify(fresh, streak: 0, today: today, defaults: store.defaults)
     }
 
     func weekScore(displayedFrom start: Day) -> WeekScoreDisplay? {
@@ -83,7 +99,7 @@ import WorkoutAnalysis
     ) -> (snapshot: GamificationSnapshot, challenges: Set<String>) {
         let results = PlanStreak.weeks(plan: input.plan, history: input.history, strength: input.strength, today: input.today)
         let ledger = PlanStreak.merged(weeks, with: results)
-        let board = PlanBadges.board(plan: input.plan, history: input.history, strength: input.strength, records: records, stored: badges, today: input.today)
+        let board = PlanBadges.board(plan: input.plan, history: input.history, strength: input.strength, records: records, stored: badges, storedWeeks: ledger, today: input.today)
         let challenge = input.isActive
             ? PhaseChallenges.state(
                 plan: input.plan, history: input.history, today: input.today, heartRateCeiling: input.heartRateCeiling, completed: challenges,
@@ -108,6 +124,22 @@ import WorkoutAnalysis
         merged.strength = cycle.strength.filter { !strengthIds.contains($0.activityId) } + recent.strength
         merged.sleepSeconds = cycle.sleepSeconds.merging(recent.sleepSeconds) { _, new in new }
         return merged
+    }
+
+    nonisolated static func historyActivities(container: ModelContainer) -> [HistoryBadgeActivity] {
+        var descriptor = FetchDescriptor<ActivityRecord>()
+        descriptor.propertiesToFetch = [
+            \.activityId, \.start, \.localDay, \.typeKey, \.distance, \.elevationGain, \.duration,
+        ]
+        let activities = (try? ModelContext(container).fetch(descriptor)) ?? []
+        return activities.compactMap { activity in
+            let isRun = ActivityTypeKey.isRun(activity.typeKey)
+            guard activity.hasStart, isRun || ActivityTypeKey.isStrength(activity.typeKey) else { return nil }
+            return HistoryBadgeActivity(
+                id: activity.activityId, start: activity.start, day: activity.localDay.flatMap(Day.init(iso:)) ?? Day.today(now: activity.start),
+                isRun: isRun, meters: activity.distance ?? 0, ascent: activity.elevationGain ?? 0, seconds: activity.duration ?? 0
+            )
+        }
     }
 
     nonisolated static func records(container: ModelContainer, since: Day) -> [PlanBadgeRecord] {

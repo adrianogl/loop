@@ -7,7 +7,7 @@ struct BadgeWorkoutLink<Label: View>: View {
 
     var body: some View {
         if let id = badge.earned?.activityId {
-            NavigationLink(value: badge.kind == .strength ? EvolutionRoute.strengthWorkout(id) : .workout(id)) {
+            NavigationLink(value: [.strength, .strengthCount].contains(badge.kind) ? EvolutionRoute.strengthWorkout(id) : .workout(id)) {
                 label.contentShape(Rectangle())
             }
             .buttonStyle(.cardLink)

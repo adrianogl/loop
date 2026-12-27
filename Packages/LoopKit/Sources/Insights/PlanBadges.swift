@@ -11,7 +11,7 @@ public enum PlanBadges {
 
     public static func board(
         plan: TrainerPlan, history: TrainerHistory, strength: PlanStrengthSchedule, records: [PlanBadgeRecord],
-        stored: [PlanBadgeEarned], today: Day
+        stored: [PlanBadgeEarned], storedWeeks: [PlanStreakWeek] = [], today: Day
     ) -> PlanBadgeBoard {
         let block = blockKey(plan)
         let first = plan.weeks.map(\.start).min() ?? today
@@ -24,16 +24,28 @@ public enum PlanBadges {
         badges += lightBadges(plan: plan, weeks: weeks, runs: runs, block: block)
         badges += goalBadges(plan: plan, records: records, first: first, last: last, block: block, today: today)
         badges += recordBadges(records: records, first: first, last: last, block: block)
+        badges += weekBadges(plan: plan, weeks: weeks, storedWeeks: storedWeeks, runs: runs, block: block)
+        badges += finishBadges(plan: plan, weeks: weeks, history: history, block: block, today: today)
+        badges = keepingStored(badges, stored: stored, block: block)
+        return PlanBadgeBoard(block: block, name: plan.target.name, badges: badges, next: next(badges))
+    }
+
+    static func keepingStored(_ badges: [PlanBadge], stored: [PlanBadgeEarned], block: String) -> [PlanBadge] {
         let saved = Dictionary(stored.filter { $0.block == block }.map { ($0.id, $0) }, uniquingKeysWith: earliest)
-        badges = badges.map { badge in
+        let known = Set(badges.map(\.id))
+        return badges.map { badge in
             guard let kept = saved[badge.id] else { return badge }
             let earned = badge.earned.map { earliest($0, kept) } ?? kept
-            return PlanBadge(id: badge.id, kind: badge.kind, title: badge.title, earned: earned, progress: badge.progress, isOpen: badge.isOpen, dueDay: badge.dueDay)
-        }
-        let known = Set(badges.map(\.id))
-        badges += saved.values.filter { !known.contains($0.id) }.sorted { $0.day < $1.day }
+            return PlanBadge(
+                id: badge.id, kind: badge.kind, title: badge.title, earned: earned, progress: badge.progress, isOpen: badge.isOpen,
+                dueDay: badge.dueDay, bestScore: badge.bestScore
+            )
+        } + saved.values.filter { !known.contains($0.id) }.sorted { $0.day < $1.day }
             .map { PlanBadge(id: $0.id, kind: $0.kind, title: $0.title, earned: $0, progress: nil, isOpen: false) }
-        let next = badges
+    }
+
+    static func next(_ badges: [PlanBadge]) -> PlanBadge? {
+        badges
             .filter { $0.earned == nil && $0.isOpen && $0.progress != nil }
             .max { lhs, rhs in
                 let left = lhs.progress?.share ?? 0
@@ -41,7 +53,6 @@ public enum PlanBadges {
                 if left != right { return left < right }
                 return (lhs.progress?.nextDay ?? C.farDay) > (rhs.progress?.nextDay ?? C.farDay)
             }
-        return PlanBadgeBoard(block: block, name: plan.target.name, badges: badges, next: next)
     }
 
     public static func newlyEarned(_ board: PlanBadgeBoard, stored: [PlanBadgeEarned]) -> [PlanBadgeEarned] {
@@ -66,7 +77,7 @@ public enum PlanBadges {
         second.day < first.day ? second : first
     }
 
-    private static func id(_ kind: PlanBadgeKind, _ parameter: String) -> String {
+    static func id(_ kind: PlanBadgeKind, _ parameter: String) -> String {
         kind.rawValue + C.idSeparator + parameter
     }
 

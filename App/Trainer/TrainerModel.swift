@@ -48,6 +48,7 @@ import LoopCore
     @ObservationIgnored private let changeNotifier: TrainerChangeNotifier
     @ObservationIgnored let watchPendingNotifier: WatchPendingNotifier
     @ObservationIgnored var hasGarminAccount: @MainActor () -> Bool = { false }
+    @ObservationIgnored private(set) var finishedPlanBadges: [PlanBadgeEarned] = []
     @ObservationIgnored var historyReady: @MainActor () -> Bool = { true }
     @ObservationIgnored var pullRemote: @MainActor () async -> Void = {}
     @ObservationIgnored let strengthPlanStore: StrengthPlanStore
@@ -1071,6 +1072,18 @@ import LoopCore
         current.strength = detected
         persist(TrainerEngine.adjust(current, history: history, today: currentDay, now: .now, trigger: .strengthChanged))
         store.markStrengthMigrated()
+    }
+
+    func recordFinishedPlan(_ badge: PlanBadgeEarned) {
+        let store = GamificationStore(defaults: defaults)
+        guard !store.badges().contains(where: { $0.block == badge.block && $0.id == badge.id }) else { return }
+        store.addBadges([badge])
+        finishedPlanBadges.append(badge)
+    }
+
+    func takeFinishedPlanBadges() -> [PlanBadgeEarned] {
+        defer { finishedPlanBadges = [] }
+        return finishedPlanBadges
     }
 
     private func applyPending() -> [TrainerVersion] {

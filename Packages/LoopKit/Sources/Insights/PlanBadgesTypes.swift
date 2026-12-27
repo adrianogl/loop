@@ -9,6 +9,15 @@ public enum PlanBadgeKind: String, Codable, Sendable {
     case lightWeek
     case goal
     case record
+    case planStreak
+    case weekScore
+    case planDone
+    case totalDistance
+    case runCount
+    case longRun
+    case totalAscent
+    case strengthCount
+    case runWeeks
 }
 
 public struct PlanBadgeEarned: Codable, Sendable, Equatable {
@@ -51,8 +60,9 @@ public struct PlanBadge: Sendable, Equatable, Identifiable {
     public let progress: PlanBadgeProgress?
     public let isOpen: Bool
     public let dueDay: Day?
+    public let bestScore: Int?
 
-    public init(id: String, kind: PlanBadgeKind, title: String, earned: PlanBadgeEarned?, progress: PlanBadgeProgress?, isOpen: Bool, dueDay: Day? = nil) {
+    public init(id: String, kind: PlanBadgeKind, title: String, earned: PlanBadgeEarned?, progress: PlanBadgeProgress?, isOpen: Bool, dueDay: Day? = nil, bestScore: Int? = nil) {
         self.id = id
         self.kind = kind
         self.title = title
@@ -60,6 +70,7 @@ public struct PlanBadge: Sendable, Equatable, Identifiable {
         self.progress = progress
         self.isOpen = isOpen
         self.dueDay = dueDay
+        self.bestScore = bestScore
     }
 }
 

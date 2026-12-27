@@ -29,7 +29,8 @@ struct EvolutionView: View {
                         if let model, model.isLoaded, !app.showsSkeleton {
                             EvolutionSummaryView(
                                 model: model, goals: races?.goals ?? [], plan: app.trainer.hasActivePlan ? app.trainer.shownPlan : nil,
-                                board: app.gamification.snapshot?.board, challenge: app.gamification.snapshot?.challenge,
+                                board: app.gamification.snapshot?.board, history: app.gamification.historyBoard,
+                                challenge: app.gamification.snapshot?.challenge,
                                 opensStrength: app.mfitAccount.isSignedIn,
                                 onChat: { showsChat = true }
                             )
@@ -140,7 +141,10 @@ struct EvolutionView: View {
         case .running:
             EvolutionRunningPage(model: model)
         case .achievements:
-            EvolutionAchievementsPage(board: app.gamification.snapshot?.board, challenge: app.gamification.snapshot?.challenge, tally: app.gamification.challengeTally)
+            EvolutionAchievementsPage(
+                board: app.gamification.snapshot?.board, history: app.gamification.historyBoard, challenge: app.gamification.snapshot?.challenge,
+                tally: app.gamification.challengeTally
+            )
         case .strength:
             EvolutionStrengthPage(model: strength)
         case .challenge:

@@ -250,6 +250,67 @@ enum GamificationText {
         "\(board.earnedCount) de \(board.badges.count)"
     }
 
+    static func boardScore(plan: PlanBadgeBoard?, history: PlanBadgeBoard?) -> String {
+        let boards = [plan, history].compactMap { $0 }
+        guard !boards.isEmpty else { return emptyBoardScore }
+        return "\(boards.reduce(0) { $0 + $1.earnedCount }) de \(boards.reduce(0) { $0 + $1.badges.count })"
+    }
+
+    static func boardCaption(plan: PlanBadgeBoard?) -> String {
+        plan.map { "selos ganhos · \($0.earnedCount) neste plano" } ?? "selos ganhos"
+    }
+
+    static func recentlyEarned(plan: PlanBadgeBoard?, history: PlanBadgeBoard?) -> [PlanBadge] {
+        ((history?.earned ?? []) + (plan?.earned ?? []))
+            .sorted { isEarlier($0, $1) }
+            .suffix(C.summaryEarnedCount)
+    }
+
+    private static func isEarlier(_ first: PlanBadge, _ second: PlanBadge) -> Bool {
+        guard let left = first.earned?.day, let right = second.earned?.day else { return false }
+        return left < right
+    }
+
+    static func historySentence(_ board: PlanBadgeBoard) -> String {
+        (board.earnedCount == 1 ? "1 selo" : "\(board.earnedCount) selos") + " no histórico."
+    }
+
+    static func historyNext(_ board: PlanBadgeBoard) -> String? {
+        board.next.map { "Mais perto: \($0.title.prefix(1).lowercased() + $0.title.dropFirst())." }
+    }
+
+    static func tabTitle(_ title: String, board: PlanBadgeBoard?) -> String {
+        board.map { "\(title) · \(boardScore($0))" } ?? title
+    }
+
+    static func historySection(_ kind: PlanBadgeKind) -> String {
+        switch kind {
+        case .totalDistance: "Distância total"
+        case .runCount: "Corridas"
+        case .longRun: "Corridas longas"
+        case .totalAscent: "Subida acumulada"
+        case .strengthCount: "Força"
+        case .runWeeks: "Constância"
+        default: ""
+        }
+    }
+
+    static func historyTotal(_ kind: PlanBadgeKind, _ totals: HistoryBadgeTotals) -> String {
+        switch kind {
+        case .totalDistance: "\(grouped(totals.kilometers)) km"
+        case .runCount: totals.runs == 1 ? "1 corrida" : "\(grouped(totals.runs)) corridas"
+        case .longRun: "\(totals.longRuns) de 20 km ou mais"
+        case .totalAscent: "\(grouped(totals.ascent)) m"
+        case .strengthCount: totals.strength == 1 ? "1 treino" : "\(grouped(totals.strength)) treinos"
+        case .runWeeks: (totals.weeks == 1 ? "1 semana seguida" : "\(totals.weeks) semanas seguidas") + " · recorde \(totals.weeksRecord)"
+        default: ""
+        }
+    }
+
+    static func grouped(_ value: Int) -> String {
+        TodayText.decimal(Double(value), fractionDigits: 0)
+    }
+
     static func boardSentence(_ board: PlanBadgeBoard) -> String {
         let count = board.earnedCount
         return (count == 1 ? "1 selo" : "\(count) selos") + " no bloco \(board.name)."
@@ -278,7 +339,9 @@ enum GamificationText {
         switch badge.kind {
         case .long: return (progress.done > 0 ? "Seu maior até agora: \(progress.done) km." : "Nenhum longão ainda.") + next
         case .strength: return "\(progress.done) de \(progress.total) semanas com a força em dia."
-        default: return "\(progress.done) de \(progress.total)." + next
+        case .planStreak: return "\(progress.done) de \(progress.total) semanas seguidas no plano."
+        case .weekScore: return "\(progress.done) de \(progress.total) semanas seguidas."
+        default: return progressText(progress) + unit(badge.kind) + "." + next
         }
     }
 
@@ -287,18 +350,22 @@ enum GamificationText {
     static let closedSection = "Não dá mais neste plano"
     static let earnedHint = "toque para ver o treino"
     static let nextBadgeTitle = "Próximo selo"
-    static let boardCaption = "selos ganhos neste plano"
+    static let planTab = "Plano"
+    static let historyTab = "Histórico"
     static let earnedValue = "ganho"
 
     static func badgeStatus(_ badge: PlanBadge) -> String {
-        if let earned = badge.earned { return shortDate(earned.day) }
+        if let earned = badge.earned {
+            return HistoryBadgeBoard.kinds.contains(badge.kind) ? "\(shortDate(earned.day))/\(earned.day.year)" : shortDate(earned.day)
+        }
         return badge.isOpen ? openStatus(badge) : closedStatus(badge)
     }
 
     private static func openStatus(_ badge: PlanBadge) -> String {
         if let progress = badge.progress {
-            return "\(progress.done) de \(progress.total)" + (badge.kind == .long ? " km" : "")
+            return progressText(progress) + (badge.kind == .long ? unit(.long) : "")
         }
+        if badge.kind == .weekScore { return badge.bestScore.map { "melhor: \($0)" } ?? missing }
         guard let day = badge.dueDay else { return missing }
         return badge.kind == .lightWeek ? "semana de \(shortDate(day))" : shortDate(day)
     }
@@ -310,7 +377,25 @@ enum GamificationText {
         case .threshold, .vo2max: "fora do alvo"
         case .lightWeek: "fora do plano"
         case .goal: "prova encerrada"
-        case .record: missing
+        case .planStreak: badge.progress.map(progressText) ?? missing
+        case .weekScore: badge.progress.map(progressText) ?? badge.bestScore.map { "melhor: \($0)" } ?? missing
+        case .planDone: "não concluído"
+        case .record, .totalDistance, .runCount, .longRun, .totalAscent, .strengthCount, .runWeeks: missing
+        }
+    }
+
+    private static func progressText(_ progress: PlanBadgeProgress) -> String {
+        "\(grouped(progress.done)) de \(grouped(progress.total))"
+    }
+
+    private static func unit(_ kind: PlanBadgeKind) -> String {
+        switch kind {
+        case .long, .totalDistance: " km"
+        case .totalAscent: " m"
+        case .strengthCount: " treinos"
+        case .runCount: " corridas"
+        case .runWeeks: " semanas seguidas"
+        default: ""
         }
     }
 

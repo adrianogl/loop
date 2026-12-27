@@ -6,8 +6,13 @@ struct DSSectionHeader: View {
     var trailingColor: Color = BrandColors.dim
     var showsChevron = false
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: DSSpacing.s2))
+        layout {
             DSSectionTitle(title)
             DSSectionTrailing(text: trailing, color: trailingColor, showsChevron: showsChevron)
         }

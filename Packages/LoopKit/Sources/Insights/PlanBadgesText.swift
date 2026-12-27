@@ -22,6 +22,13 @@ enum PlanBadgesText {
 
     static func lightWeek(_ week: Int) -> String { "Semana leve · sem \(week)" }
     static let goal = "Meta da prova"
+    static let greatWeek = "Semana com nota \(PlanBadgesConstants.greatScore)"
+    static let steadyWeeks = "\(PlanBadgesConstants.steadyWeeks) semanas com nota \(PlanBadgesConstants.steadyScore)"
+    static let planDone = "Plano concluído"
+
+    static func streak(_ weeks: Int) -> String { "\(weeks) semanas seguidas no plano" }
+
+    static func cycleDone(_ number: Int) -> String { "Ciclo \(number) concluído" }
 
     static func record(_ meters: Double) -> String { "Recorde \(distance(meters))" }
 

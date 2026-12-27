@@ -9,7 +9,10 @@ enum GamificationConstants {
     static let compactSeparator = " · "
     static let badgeSymbols: [PlanBadgeKind: String] = [
         .long: "figure.run", .threshold: "speedometer", .vo2max: "bolt.heart", .strength: "dumbbell",
-        .lightWeek: "leaf", .goal: "flag.checkered", .record: "trophy",
+        .lightWeek: "leaf", .goal: "flag.checkered", .record: "trophy", .planStreak: "calendar", .weekScore: "star.fill",
+        .planDone: "checkmark.seal", .totalDistance: "road.lanes", .runCount: "figure.run",
+        .longRun: "point.bottomleft.forward.to.point.topright.scurvepath", .totalAscent: "mountain.2", .strengthCount: "dumbbell",
+        .runWeeks: "calendar",
     ]
     static let weeksDefaultsKey = "gamification.weeks"
     static let badgesDefaultsKey = "gamification.badges"
@@ -43,6 +46,7 @@ enum GamificationConstants {
     static let tickPadding: CGFloat = 9
     static let tickDoneOpacity = 0.24
     static let tickFailedOpacity = 0.14
+    static let achievementsTabWidth: CGFloat = 460
     static let boardNumberSize: CGFloat = 52
     static let secondsPerHour = 3_600
     static let secondsPerMinute = 60

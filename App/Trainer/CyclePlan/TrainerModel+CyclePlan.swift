@@ -10,6 +10,9 @@ extension TrainerModel {
         let start = max(next.start, currentDay)
         let review = TrainerEngine.finishingReview(current, history: cycleHistory, today: currentDay, nextStart: start)
         archiveCycle(current, review: review, replacement: started, on: start)
+        if let review, let badge = PlanBadges.finished(current, doneShare: review.doneShare, nextStart: start, today: currentDay) {
+            recordFinishedPlan(badge)
+        }
         return started
     }
 

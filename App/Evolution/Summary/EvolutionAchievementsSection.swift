@@ -3,6 +3,7 @@ import SwiftUI
 
 struct EvolutionAchievementsSection: View {
     let board: PlanBadgeBoard?
+    let history: HistoryBadgeBoard?
     let challenge: PhaseChallenge?
 
     private typealias C = EvolutionSummaryConstants
@@ -14,16 +15,16 @@ struct EvolutionAchievementsSection: View {
             VStack(alignment: .leading, spacing: 0) {
                 EvolutionSectionLink(title: C.achievements, route: .achievements)
                 HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-                    Text(board.map(T.boardScore) ?? T.emptyBoardScore)
+                    Text(T.boardScore(plan: board, history: history?.board))
                         .font(BrandFonts.number(C.tileValueSize))
                         .foregroundStyle(BrandColors.text)
-                    Text(board == nil ? T.emptyBoardDetail : T.boardCaption).font(.caption).foregroundStyle(BrandColors.dim)
+                    Text(T.boardCaption(plan: board)).font(.caption).foregroundStyle(BrandColors.dim)
                 }
                 .accessibilityElement(children: .combine)
             }
-            if board?.next != nil || challenge != nil {
+            if next != nil || challenge != nil {
                 LazyVGrid(columns: columns(G.summaryCardColumn), spacing: G.badgeSpacing) {
-                    if let next = board?.next {
+                    if let next {
                         NavigationLink(value: EvolutionRoute.achievements) { NextBadgeCard(badge: next) }.buttonStyle(.cardLink)
                     }
                     if let challenge {
@@ -31,7 +32,8 @@ struct EvolutionAchievementsSection: View {
                     }
                 }
             }
-            if let earned = board?.earned.suffix(G.summaryEarnedCount), !earned.isEmpty {
+            let earned = T.recentlyEarned(plan: board, history: history?.board)
+            if !earned.isEmpty {
                 LazyVGrid(columns: columns(G.summaryEarnedColumn), alignment: .leading, spacing: G.badgeSpacing) {
                     ForEach(earned) { badge in
                         BadgeWorkoutLink(badge: badge) { row(badge) }
@@ -40,6 +42,8 @@ struct EvolutionAchievementsSection: View {
             }
         }
     }
+
+    private var next: PlanBadge? { board?.next ?? history?.board.next }
 
     private func columns(_ minimum: CGFloat) -> [GridItem] {
         [GridItem(.adaptive(minimum: minimum), spacing: G.badgeSpacing, alignment: .topLeading)]

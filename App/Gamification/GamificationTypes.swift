@@ -19,6 +19,11 @@ struct GamificationSnapshot: Equatable {
     }
 }
 
+enum AchievementsTab: Hashable, Sendable {
+    case plan
+    case history
+}
+
 struct WeekScoreDisplay: Equatable {
     let score: PlanWeekScore
     let headline: String
