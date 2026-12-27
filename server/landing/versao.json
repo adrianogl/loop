@@ -1,12 +1,25 @@
 {
-  "versao": "1.145.0",
-  "build": 226,
-  "versao_app": "1.145.0",
+  "versao": "1.146.0",
+  "build": 227,
+  "versao_app": "1.146.0",
   "notas": [
-    "Organiza as conquistas por próximo selo e desafio",
-    "Mostra a previsão das provas em cards"
+    "Detalha só o bloco tocado e refaz o gráfico de ritmo e FC"
   ],
   "historico": [
+    {
+      "versao": "1.146.0",
+      "notas": [
+        "Detalha só o bloco tocado e refaz o gráfico de ritmo e FC"
+      ],
+      "novidades": [
+        {
+          "titulo": "Treino feito mais fácil de ler",
+          "detalhe": "O gráfico mostra o ritmo na lateral, com o alvo e a sua média de ponta a ponta. Tocar num km ou tiro abre só o detalhe dele, com ritmo, FC, cadência e passada.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-27"
+    },
     {
       "versao": "1.145.0",
       "notas": [
@@ -156,44 +169,13 @@
         }
       ],
       "data": "2026-12-25"
-    },
-    {
-      "versao": "1.140.0",
-      "notas": [
-        "Ajusta a semana quando você faz o treino de outro dia",
-        "Inclui treinos em subida em todos os planos",
-        "Mostra a hora em que o app vence e como renovar"
-      ],
-      "novidades": [
-        {
-          "titulo": "Fiz outro treino",
-          "detalhe": "Se você corre hoje o treino de outro dia, o app percebe e sugere como ficam os próximos. Você confirma, arrasta ou escolhe outro treino antes de aplicar.",
-          "onde": "treinos"
-        },
-        {
-          "titulo": "Treinos em subida no plano",
-          "detalhe": "Os planos ganham no máximo um treino em subida por semana, em semanas alternadas, para dar força com menos impacto. Dá para desligar em Subidas, ao criar ou editar o plano.",
-          "onde": "treinador"
-        },
-        {
-          "titulo": "Aviso de validade mais claro",
-          "detalhe": "Na véspera e no último dia, o Hoje mostra a hora em que o app vence. Toque para ver como renovar e se o aparelho está no Wi-Fi.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-25"
     }
   ],
   "novidades": [
     {
-      "titulo": "Conquistas mais claras",
-      "detalhe": "A Evolução mostra o próximo selo, com o que falta para ganhar, e o desafio da semana dia a dia. A página separa os selos ganhos, os em aberto e os que não dá mais para ganhar neste plano.",
-      "onde": "evolucao"
-    },
-    {
-      "titulo": "Previsão das provas em cards",
-      "detalhe": "Cada distância mostra o tempo previsto, quanto mudou e a diferença para o seu recorde. No gráfico, toque num ponto para ver o treino que mudou a previsão. A Evolução agora abre em 6 meses.",
-      "onde": "evolucao"
+      "titulo": "Treino feito mais fácil de ler",
+      "detalhe": "O gráfico mostra o ritmo na lateral, com o alvo e a sua média de ponta a ponta. Tocar num km ou tiro abre só o detalhe dele, com ritmo, FC, cadência e passada.",
+      "onde": "treinos"
     }
   ],
   "loop": {
