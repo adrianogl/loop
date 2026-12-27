@@ -1,11 +1,32 @@
 {
-  "versao": "1.147.0",
-  "build": 228,
-  "versao_app": "1.147.0",
+  "versao": "1.148.0",
+  "build": 229,
+  "versao_app": "1.148.0",
   "notas": [
-    "Deixa os gráficos estáveis e explica cada indicador"
+    "Adiciona selos do histórico e novos selos do plano",
+    "Mostra data e previsão ao tocar no gráfico"
   ],
   "historico": [
+    {
+      "versao": "1.148.0",
+      "notas": [
+        "Adiciona selos do histórico e novos selos do plano",
+        "Mostra data e previsão ao tocar no gráfico"
+      ],
+      "novidades": [
+        {
+          "titulo": "33 conquistas novas",
+          "detalhe": "A página de Conquistas ganhou a aba Histórico, com selos por tudo o que você já correu, e o plano ganhou selos de constância e de conclusão.",
+          "onde": "evolucao"
+        },
+        {
+          "titulo": "Previsão do dia ao tocar no gráfico",
+          "detalhe": "O balão mostra a data e a previsão daquele dia. Os indicadores que abrem ao toque agora têm uma seta.",
+          "onde": "evolucao"
+        }
+      ],
+      "data": "2026-12-27"
+    },
     {
       "versao": "1.147.0",
       "notas": [
@@ -155,26 +176,17 @@
         }
       ],
       "data": "2026-12-25"
-    },
-    {
-      "versao": "1.141.1",
-      "notas": [
-        "Padroniza fechar, datas, pace e alinhamento das telas"
-      ],
-      "novidades": [
-        {
-          "titulo": "Telas mais padronizadas",
-          "detalhe": "Fechar fica sempre à esquerda, datas e paces têm um formato só e a semana alinha carga e volume. Corrida e Força ganham ícone no seu perfil, e a tela de validade explica como renovar longe do Mac.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-25"
     }
   ],
   "novidades": [
     {
-      "titulo": "Gráficos mais estáveis e explicados",
-      "detalhe": "Um treino só não faz mais a linha saltar, e cada gráfico diz o que mede e o que melhora na corrida. Toque no \"i\" ao lado do título para ver a explicação.",
+      "titulo": "33 conquistas novas",
+      "detalhe": "A página de Conquistas ganhou a aba Histórico, com selos por tudo o que você já correu, e o plano ganhou selos de constância e de conclusão.",
+      "onde": "evolucao"
+    },
+    {
+      "titulo": "Previsão do dia ao tocar no gráfico",
+      "detalhe": "O balão mostra a data e a previsão daquele dia. Os indicadores que abrem ao toque agora têm uma seta.",
       "onde": "evolucao"
     }
   ],
