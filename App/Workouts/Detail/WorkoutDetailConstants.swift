@@ -86,13 +86,6 @@ enum WorkoutDetailConstants {
     static let sectionComparison = "Treinos parecidos"
     static let groupRoute = "Percurso"
     static let groupHistory = "Histórico"
-    static let groupChips: [WorkoutDetailSection: String] = [
-        .blocks: sectionBlocks,
-        .effortGroup: "Efeito",
-        .routeGroup: "Percurso",
-        .historyGroup: "Histórico",
-    ]
-    static let chipSpacing: CGFloat = 6
     static let scoreDisclosureTitle = "Como a nota foi calculada"
     static let comparisonHeader = "Treino"
     static let structureMissingTitle = "Estrutura do treino ainda não baixada"

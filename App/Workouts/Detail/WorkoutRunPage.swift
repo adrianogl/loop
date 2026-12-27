@@ -17,7 +17,6 @@ struct WorkoutRunPage: View {
     let width: CGFloat
     var onSaveCourse: () -> Void = {}
     var onAsk: () -> Void = {}
-    var onScroll: (WorkoutDetailSection) -> Void = { _ in }
 
     @Environment(AppModel.self) private var app: AppModel?
     @State private var opened: WrittenSummary?
@@ -37,12 +36,11 @@ struct WorkoutRunPage: View {
                 activityId: model.activityId, isFreeRun: model.isFreeRun, difficulty: difficulty, plannedMeters: plannedMeters, isInPlan: planned != nil, scoreRows: model.scoreRows,
                 showsLoad: planTable?.showsLoad != true, readiness: planTable == nil ? nil : model.readiness, width: width
             )
-            WorkoutBarsChart(sections: model.sections, height: isWide ? WorkoutBarConstants.regularHeight : WorkoutBarConstants.compactHeight)
+            WorkoutBarsChart(sections: model.sections, easyHeartRate: model.easyHeartRate, height: isWide ? WorkoutBarConstants.regularHeight : WorkoutBarConstants.compactHeight)
                 .padding(.vertical, DSSpacing.s2)
             DSTwoColumns {
                 analysis
                 planLink
-                if groups.count > 1, !isWide { groupChips }
                 blocksGroup
             } trailing: {
                 effectGroup(showsHeadline: model.freeRunHeadline != nil || (blocksResult != nil && model.effort?.kind != .differentBlocks))
@@ -83,31 +81,11 @@ struct WorkoutRunPage: View {
         }
     }
 
-    private var groups: [WorkoutDetailSection] {
-        var groups: [WorkoutDetailSection] = []
-        if !model.blocks.isEmpty || model.structureMissing { groups.append(.blocks) }
-        if hasEffect { groups.append(.effortGroup) }
-        if hasRoute { groups.append(.routeGroup) }
-        if hasHistory { groups.append(.historyGroup) }
-        return groups
-    }
-
     private var hasZones: Bool { model.effort != nil || model.ruler != nil || !model.zoneShares.isEmpty }
     private var hasEffect: Bool { hasZones || model.trainingEffect != nil || planTable != nil }
     private var hasRoute: Bool { !model.route.isEmpty || model.courseReview != nil || !stops.isEmpty }
     private var hasComparison: Bool { model.comparison != nil && !model.comparisonRows.isEmpty }
     private var hasHistory: Bool { hasComparison || !goalEntries.isEmpty || !model.recordHits.isEmpty }
-
-    private var groupChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: C.chipSpacing) {
-                ForEach(groups, id: \.rawValue) { group in
-                    DSFilterChip(title: group == .blocks && !model.hasPrescription ? C.sectionSplits : C.groupChips[group] ?? "") { onScroll(group) }
-                }
-            }
-        }
-        .scrollClipDisabled()
-    }
 
     @ViewBuilder
     private var blocksGroup: some View {

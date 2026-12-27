@@ -155,9 +155,9 @@ Tabela da página do treino feito. O previsto sai da mesma conta da tela do trei
 | Linhas | sem realizado, a linha não aparece; sem previsto, mostra "–" |
 | Prontidão no dia | entra no topo só com a tabela na tela e quando o dia tem nota |
 
-### Ritmo no treino
+### Ritmo e FC
 
-Arquivos: `App/Workouts/Detail/Bars/`. Testes: `AppTests/WorkoutSectionBuilderTests.swift` e `TargetFitBuilderTests.swift`.
+Arquivos: `App/Workouts/Detail/Bars/`. Testes: `AppTests/WorkoutSectionBuilderTests.swift`, `WorkoutChartTextTests.swift` e `TargetFitBuilderTests.swift`.
 
 O gráfico mostra o treino inteiro na ordem em que foi feito: aquecimento, bloco contínuo e corrida livre por km, strides e tiros por repetição, pausa e trote como barras baixas. Os quadradinhos de "Blocos" usam os mesmos trechos e a mesma classificação.
 
@@ -168,6 +168,26 @@ O gráfico mostra o treino inteiro na ordem em que foi feito: aquecimento, bloco
 | Sem alvo | a barra é igual à do alvo, e a legenda e o texto não falam em alvo |
 
 A folga de 1 s vale para o gráfico, os quadradinhos, o título e os tópicos. A nota e o texto do aviso de fim de treino seguem o status do bloco, sem ela.
+
+| Parte do gráfico | Regra |
+| --- | --- |
+| Alvo e média | cada parte principal tem a sua faixa e a sua média, emendadas de ponta a ponta. Com uma parte só, o rótulo fica no topo; com mais de uma, o alvo vai em cima de cada parte e a média embaixo, ao lado do nome. Alvo de FC em bpm vira faixa na linha da FC |
+| Escala do ritmo | segue a parte principal. Aquecimento e desaquecimento bem mais lentos ficam abaixo de uma quebra no eixo (`cutThreshold`), sem proporção exata; stride mais rápido que a escala encosta no topo |
+| Frase | soma todas as partes principais e conta só km inteiros. Em partes de tipos diferentes, diz em qual parte ficou o que saiu do alvo. Até 2 trechos fora do alvo aparecem com os segundos; acima disso, só a contagem |
+| FC (botão Ritmo \| FC) | strides e pausas ficam fora da linha. A faixa da Z2 aparece em rodagem, longão e regenerativo (`easyNouns`) |
+
+### Detalhe do trecho
+
+Arquivos: `WorkoutAnalysis/StretchDetail.swift` e, no app, `App/Workouts/Detail/Bars/StretchDetail*.swift`. Testes: `WorkoutAnalysisTests/StretchDetailTests.swift` e `AppTests/StretchDetailTextTests.swift`.
+
+| Número | Regra | Constante |
+| --- | --- | --- |
+| Cadência e contato com o solo | média dos blocos de 5 s do trecho, sem os parados. Só nas corridas com esses dados (ver "Dinâmica de corrida") | `pauseMaximumSpeed` |
+| Passada | velocidade média do trecho dividida pela cadência; o relógio não manda esse número | `strideMeters` |
+| Queda da FC na pausa | primeira FC da pausa menos a última. Sem amostra, mostra só a duração da pausa | `PauseHeartRate` |
+| Curvas de ritmo e FC | até 12 pontos, em trecho de pelo menos 60 s. Depois de uma pausa, o ritmo ignora os 10 s iniciais, em que o relógio ainda está subindo para o ritmo do tiro | `curvePoints`, `minimumCurveSeconds`, `startSeconds` |
+| Subida e descida na frase | aparece quando o trecho tem o desnível mínimo e a diferença vai no mesmo sentido (mais lento com subida, mais rápido com descida) | `elevationMinimum` |
+| Comparação | contra a média da série, pesada pelo tempo. Em série de 3 ou mais, diz se foi o mais rápido ou o mais lento | `minimumRanked` |
 
 ## Acima do esperado
 
@@ -188,7 +208,7 @@ Quando um sinal aparece, o item equivalente sai da lista: "FC menor que antes" n
 
 Arquivos: `WorkoutAnalysis/SessionEffort*.swift`; na tela, `App/Workouts/Detail/SessionEffort*.swift`. Testes: `WorkoutAnalysisTests/SessionEffortTests.swift` e, no app, `SessionEffortTextTests.swift`, `SessionEffortSnapshotTests.swift`.
 
-A seção "Esforço" do detalhe da corrida (atalho "Esforço") mostra uma frase, a comparação, o gráfico "Ao longo do treino" (Ritmo ou FC, um por vez) e o tempo na FC alvo. Ela só compara o começo com o fim quando a distância e o alvo são os mesmos. Aquecimento, recuperação, volta leve e strides ficam fora; passo ativo de até 100 m solto conta como stride quando há bloco maior.
+A seção "Esforço" do detalhe da corrida mostra uma frase, a comparação, o gráfico "Ao longo do treino" (Ritmo ou FC, um por vez) e o tempo na FC alvo. Ela só compara o começo com o fim quando a distância e o alvo são os mesmos. Aquecimento, recuperação, volta leve e strides ficam fora; passo ativo de até 100 m solto conta como stride quando há bloco maior.
 
 | Caso | Quando | O que mostra |
 | --- | --- | --- |

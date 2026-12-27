@@ -73,7 +73,7 @@ struct TrainerDayView: View {
             restDay(row, workout: workout)
         } else if isWide {
             TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: true)
-            if !workout.steps.isEmpty { chart(workout, course: course) }
+            if !workout.steps.isEmpty, !hasSingleStage(workout, course: course) { chart(workout, course: course) }
             DSTwoColumns {
                 stages(workout, course: course, progression: briefing?.progression)
                 PlannedExpectedSection(expected: briefing?.expected)
@@ -90,8 +90,8 @@ struct TrainerDayView: View {
             TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: false)
             if !workout.steps.isEmpty {
                 VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                    DSSectionTitle(TrainerDayScreenText.stepsTitle)
-                    chart(workout, course: course)
+                    DSSectionTitle(hasSingleStage(workout, course: course) ? TrainerDayScreenText.singleStepTitle : TrainerDayScreenText.stepsTitle)
+                    if !hasSingleStage(workout, course: course) { chart(workout, course: course) }
                     stages(workout, course: course, progression: briefing?.progression)
                 }
             }
@@ -120,9 +120,17 @@ struct TrainerDayView: View {
         TrainerDayScreenText.numbers(workout, estimate: app.trainer.timeEstimate(workout))
     }
 
+    private func bars(_ workout: TrainerWorkout, course: ResolvedCourse?) -> [TrainerShapeBar] {
+        course == nil ? TrainerText.shapeBars(workout.steps, in: workout) : CourseStructure.bars(workout.steps)
+    }
+
+    private func hasSingleStage(_ workout: TrainerWorkout, course: ResolvedCourse?) -> Bool {
+        stepRows(workout, course: course).count == 1 && bars(workout, course: course).count <= 1
+    }
+
     private func chart(_ workout: TrainerWorkout, course: ResolvedCourse?) -> some View {
         TrainerShapeChart(
-            bars: course == nil ? TrainerText.shapeBars(workout.steps, in: workout) : CourseStructure.bars(workout.steps),
+            bars: bars(workout, course: course),
             height: isWide ? TrainerStageConstants.wideChartHeight : TrainerStageConstants.chartHeight
         )
     }
@@ -132,7 +140,7 @@ struct TrainerDayView: View {
         if !workout.steps.isEmpty {
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 TrainerStageList(
-                    rows: TrainerStageText.rows(stepRows(workout, course: course), bands: app.trainer.planZones.bands), hidesFirstLine: isWide
+                    rows: TrainerStageText.rows(stepRows(workout, course: course), bands: app.trainer.planZones.bands), hidesFirstLine: isWide || hasSingleStage(workout, course: course)
                 )
                 if workout.steps.contains(where: \.isStrides) {
                     Text(TodayConstants.stridesNote).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)

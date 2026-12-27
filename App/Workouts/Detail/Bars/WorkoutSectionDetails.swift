@@ -11,9 +11,9 @@ struct WorkoutSectionDetails: View {
         VStack(alignment: .leading, spacing: WorkoutSectionConstants.detailSpacing) {
             ForEach(section.bars) { bar in
                 VStack(alignment: .leading, spacing: 2) {
-                    line(WorkoutSectionText.title(bar), value: WorkoutSectionText.value(bar), heartRate: WorkoutSectionText.heartRate(bar.block), isPause: bar.isPause)
-                    conditions(bar.block)
-                    laps(bar)
+                    WorkoutDetailLine(title: WorkoutSectionText.title(bar), value: WorkoutSectionText.value(bar), heartRate: WorkoutSectionText.heartRate(bar.block), isPause: bar.isPause)
+                    WorkoutConditionLines(block: bar.block)
+                    WorkoutLapRows(bar: bar)
                 }
                 .padding(.leading, bar.isPause ? C.kilometerIndent : 0)
                 .accessibilityElement(children: .combine)
@@ -23,8 +23,15 @@ struct WorkoutSectionDetails: View {
             }
         }
     }
+}
 
-    private func line(_ title: String, value: String, heartRate: String?, isPause: Bool) -> some View {
+struct WorkoutDetailLine: View {
+    let title: String
+    let value: String
+    let heartRate: String?
+    let isPause: Bool
+
+    var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s4) {
             Text(title)
             Spacer(minLength: 0)
@@ -35,25 +42,24 @@ struct WorkoutSectionDetails: View {
         .monospacedDigit()
         .foregroundStyle(BrandColors.dim)
         .lineLimit(1)
-        .minimumScaleFactor(C.labelScale)
+        .minimumScaleFactor(WorkoutDetailConstants.labelScale)
     }
+}
 
-    @ViewBuilder
-    private func conditions(_ block: WorkoutBlock) -> some View {
-        if let elevation = KilometerElevationBuilder.elevation(block) { elevationLine(elevation) }
-        if let wind = KilometerWindBuilder.wind(block) { windLine(wind) }
-    }
+struct WorkoutLapRows: View {
+    let bar: WorkoutBar
 
-    @ViewBuilder
-    private func laps(_ bar: WorkoutBar) -> some View {
+    private typealias C = WorkoutDetailConstants
+
+    var body: some View {
         if bar.kilometers.count > 1 {
             ForEach(Array(bar.kilometers.enumerated()), id: \.offset) { index, kilometer in
                 VStack(alignment: .leading, spacing: 2) {
-                    line(
-                        (BlockNaming.kilometerLabel(bar.kilometers, index: index) ?? kilometer.label).lowercased(),
+                    WorkoutDetailLine(
+                        title: (BlockNaming.kilometerLabel(bar.kilometers, index: index) ?? kilometer.label).lowercased(),
                         value: WorkoutListModel.paceClock(metersPerSecond: kilometer.avgSpeed) ?? C.missingValue, heartRate: WorkoutSectionText.heartRate(kilometer), isPause: true
                     )
-                    conditions(kilometer)
+                    WorkoutConditionLines(block: kilometer)
                 }
                 .padding(.leading, C.kilometerIndent)
             }
@@ -71,6 +77,17 @@ struct WorkoutSectionDetails: View {
                 .padding(.leading, C.kilometerIndent)
             }
         }
+    }
+}
+
+struct WorkoutConditionLines: View {
+    let block: WorkoutBlock
+
+    private typealias C = WorkoutDetailConstants
+
+    var body: some View {
+        if let elevation = KilometerElevationBuilder.elevation(block) { elevationLine(elevation) }
+        if let wind = KilometerWindBuilder.wind(block) { windLine(wind) }
     }
 
     private func elevationLine(_ elevation: KilometerElevation) -> some View {
