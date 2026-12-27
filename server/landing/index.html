@@ -683,13 +683,16 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 .ap-evo .chart { border-radius: 26px; padding: clamp(18px, 2.4vw, 28px); }
 .ap-evo .chart > svg { height: auto; }
 .ap-evo .ap-hd { margin-top: 0; }
-.ap-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
-.ap-chips span { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; color: var(--dim); }
-.ap-chips .on { border-color: var(--lime); background: var(--lime-deep); color: var(--lime); font-weight: 600; }
-.ap-big { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-.ap-big b { font-size: clamp(38px, 4.4vw, 56px); line-height: 1; font-weight: 800; }
-.ap-big span { text-align: right; font-size: 13px; color: var(--dim); }
-.ap-big span b { display: block; font-size: 22px; color: var(--ink); }
+.ap-fc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 22px; }
+.ap-fc > div { display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+.ap-fc .on { grid-column: 1 / -1; border-color: var(--lime); }
+.ap-fc span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.ap-fc small { font: 400 13px Inter, sans-serif; color: var(--dim); }
+.ap-fc b { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; font-size: 26px; line-height: 1.1; font-weight: 800; }
+.ap-fc .on b { font-size: clamp(34px, 4vw, 48px); }
+.ap-fc em, .ap-fc i { font-size: 13px; font-style: normal; color: var(--dim); }
+.ap-fc .up { color: var(--lime); font-weight: 600; }
+.ap-fc .rec { color: #c99a26; font-weight: 600; }
 .ap-cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-auto-columns: minmax(0, 1fr); gap: 4px; }
 .ap-cal i { aspect-ratio: 1; border-radius: 4px; background: var(--card-2); }
 .ap-cal .r { background: var(--sky); }
@@ -1223,25 +1226,28 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
     <div class="wrap">
       <p class="eyebrow">Evolução</p>
       <h2 id="evolucao-title" class="display" style="font-size: clamp(34px, 4.6vw, 64px); max-width: 16ch">Se você está melhorando, dá para ver.</h2>
-      <p class="lede">A Evolução abre com a resposta: se você está melhor, estável ou pior que no início do plano. Depois vêm os gráficos, de cada distância à zona em que você mais corre.</p>
+      <p class="lede">A Evolução abre com a resposta: se você está melhor, estável ou pior que há 6 meses. Depois vêm a previsão de cada distância, com os treinos que mudaram o tempo, e os gráficos, do volume à zona em que você mais corre.</p>
       <div class="ap-evo">
         <div class="chart">
-          <div class="ap-tt">Melhor que no início do plano. <span>Faltam 2:10 para a meta.</span></div>
-          <div class="ap-chips"><span class="on">Meia</span><span>5 km</span><span>10 km</span><span>Maratona</span></div>
-          <div class="ap-big"><b class="num">1:26:10</b><span><b class="num">1:24:00</b>meta, em 90 dias</span></div>
-          <svg class="ap-hist" viewBox="0 0 620 200" role="img" aria-label="Previsão da meia caindo de 1:29:20 para 1:26:10, com a meta de 1:24:00 e o recorde de 1:27:40"><path d="M0 28H90L104 52H210L226 84H350L366 108H480L494 124H620V200H0Z" fill="var(--sky)" opacity=".12"/><line x1="0" x2="620" y1="180" y2="180" stroke="var(--lime)" stroke-width="2" stroke-dasharray="6 6"/><line x1="0" x2="620" y1="84" y2="84" stroke="#e0b340" stroke-width="1.5" stroke-dasharray="2 5"/><path class="draw" style="stroke-dasharray:800;stroke-dashoffset:calc(800 - 800 * clamp(0, var(--p) / 0.7, 1))" d="M0 28H90L104 52H210L226 84H350L366 108H480L494 124H620" fill="none" stroke="var(--sky)" stroke-width="3.5" stroke-linejoin="round"/><circle cx="620" cy="124" r="6" fill="var(--lime)"/><text x="0" y="172" style="fill:var(--lime);font-size:14px">meta 1:24:00</text><text x="620" y="76" text-anchor="end" style="fill:#c99a26;font-size:14px">recorde 1:27:40</text></svg>
+          <div class="ap-tt">Melhor que há 6 meses. <span>Faltam 2:10 para a meta.</span></div>
+          <div class="ap-fc">
+            <div class="on"><span>21,1 km<small>Prova em 21 de março · 90 dias</small></span><b class="num">1:26:10<small>→ 1:24:00, faltam 2min10</small></b><em class="up">↗ 3min10 mais rápida</em></div>
+            <div><span>5 km</span><b class="num">18:42</b><em class="up">↗ 21 s mais rápida</em><i class="rec">★ 8 s abaixo do RP</i></div>
+            <div><span>10 km</span><b class="num">38:40</b><em class="up">↗ 45 s mais rápida</em><i>12 s acima do RP</i></div>
+          </div>
+          <svg class="ap-hist" viewBox="0 0 620 200" role="img" aria-label="Previsão da meia caindo de 1:29:20 para 1:26:10, com a meta de 1:24:00 e o recorde de 1:27:40"><path d="M0 172H104V148H226V116H366V92H494V76H620V200H0Z" fill="var(--sky)" opacity=".12"/><line x1="0" x2="620" y1="20" y2="20" stroke="var(--lime)" stroke-width="2" stroke-dasharray="6 6"/><line x1="0" x2="620" y1="116" y2="116" stroke="#e0b340" stroke-width="1.5" stroke-dasharray="2 5"/><path class="draw" style="stroke-dasharray:800;stroke-dashoffset:calc(800 - 800 * clamp(0, var(--p) / 0.7, 1))" d="M0 172H104V148H226V116H366V92H494V76H620" fill="none" stroke="var(--sky)" stroke-width="3.5" stroke-linejoin="round"/><g fill="var(--sky)"><circle cx="104" cy="148" r="5"/><circle cx="226" cy="116" r="5"/><circle cx="366" cy="92" r="5"/><circle cx="494" cy="76" r="5"/></g><circle cx="620" cy="76" r="6" fill="var(--lime)"/><text x="0" y="38" style="fill:var(--lime);font-size:14px">meta 1:24:00</text><text x="620" y="134" text-anchor="end" style="fill:#c99a26;font-size:14px">recorde 1:27:40</text></svg>
         </div>
         <div class="chart ap-inds">
-          <div class="ap-hd">Indicadores<small>desde o início do plano</small></div>
+          <div class="ap-hd">Indicadores<small>vs. 6 meses atrás</small></div>
           <div class="ap-ind"><span>Pace de limiar</span><svg viewBox="0 0 84 26" aria-hidden="true"><path class="draw" d="M2 5L22 8L42 12L62 17L82 22" fill="none" stroke="var(--sky)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b class="num">4:14</b><small>7 s mais rápido</small></span></div><div class="ap-ind"><span>Pace na Z2</span><svg viewBox="0 0 84 26" aria-hidden="true"><path class="draw" d="M2 6L22 5L42 12L62 15L82 20" fill="none" stroke="var(--sky)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b class="num">5:06</b><small>9 s mais rápido</small></span></div><div class="ap-ind"><span>VO2 máx</span><svg viewBox="0 0 84 26" aria-hidden="true"><path class="draw" d="M2 21L22 19L42 19L62 10L82 6" fill="none" stroke="var(--sky)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b class="num">54</b><small>2 a mais</small></span></div><div class="ap-ind"><span>Fitness</span><svg viewBox="0 0 84 26" aria-hidden="true"><path class="draw" d="M2 22L22 17L42 14L62 9L82 5" fill="none" stroke="var(--sky)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b class="num">61</b><small>8 a mais</small></span></div>
         </div>
         <div class="chart">
-          <div class="ap-hd">Atividades<small>até o dia da prova</small></div>
+          <div class="ap-hd">Atividades<small>no plano, até o dia da prova</small></div>
           <div class="ap-cal" role="img" aria-label="Calendário de treinos do plano, com corrida, força e o dia da prova"><i class="rf"></i><i class="r"></i><i></i><i class="rf"></i><i class="r"></i><i class="r"></i><i></i><i class="rf"></i><i class="r"></i><i></i><i class="rf"></i><i></i><i class="r"></i><i></i><i class="rf"></i><i class="r"></i><i></i><i class="rf"></i><i class="r"></i><i class="r"></i><i></i><i class="r"></i><i class="r"></i><i></i><i class="rf"></i><i class="r"></i><i class="r"></i><i></i><i class="rf"></i><i class="r"></i><i></i><i class="r"></i><i class="r"></i><i class="r"></i><i></i><i class="rf"></i><i class="r"></i><i></i><i class="rf"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="goal"></i></div>
           <div class="legend" style="margin-top:14px"><span style="--c:var(--sky)">corrida</span><span style="--c:#b586f4">força</span><span style="--c:var(--lime)">prova</span></div>
         </div>
         <div class="chart ap-inds">
-          <div class="ap-hd">Tempo por zona<small>traço: antes do plano</small></div>
+          <div class="ap-hd">Tempo por zona<small>traço: 6 meses antes</small></div>
           <div class="ap-zone"><span>Z1</span><div><i style="--v:25;--c:#5c9df0"></i><u style="--b:23"></u></div><span class="num">23% → <b>25%</b></span></div><div class="ap-zone"><span>Z2</span><div><i style="--v:35;--c:#4ccfb0"></i><u style="--b:26"></u></div><span class="num">26% → <b>35%</b></span></div><div class="ap-zone"><span>Z3</span><div><i style="--v:22;--c:#e8c547"></i><u style="--b:30"></u></div><span class="num">30% → <b>22%</b></span></div><div class="ap-zone"><span>Z4</span><div><i style="--v:16;--c:#ff8a4c"></i><u style="--b:20"></u></div><span class="num">20% → <b>16%</b></span></div><div class="ap-zone"><span>Z5</span><div><i style="--v:2;--c:#f05c72"></i><u style="--b:1"></u></div><span class="num">1% → <b>2%</b></span></div>
         </div>
       </div>

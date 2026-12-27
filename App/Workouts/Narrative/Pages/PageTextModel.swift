@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 import LoopCore
 import Observation
 import UIKit
@@ -41,16 +42,16 @@ import UIKit
         return writing.contains(source.id) || canWrite(source)
     }
 
-    func previousEvolution(before week: Day) -> PreviousEvolution? {
+    func previousEvolution(before week: Day, period: MetricPeriod) -> PreviousEvolution? {
         _ = revision
         return (1...EvolutionPageConstants.previousWeeks).lazy.map { week.adding(days: -$0 * EvolutionPageConstants.daysPerWeek) }.compactMap { [store] start in
-            store.text(.evolution, key: start.iso)?.topics.map { PreviousEvolution(week: start, topics: $0.map { WrittenTopic(topic: $0, source: .gemini) }) }
+            store.text(PageSource(kind: .evolution, key: start.iso, version: period.rawValue))?.topics.map { PreviousEvolution(week: start, topics: $0.map { WrittenTopic(topic: $0, source: .gemini) }) }
         }.first
     }
 
     func evolution(_ source: PageSource, input: EvolutionPageInput) -> EvolutionWhyText {
         guard input.isOpening else { return .app(source) }
-        if isExpecting(source), let previous = previousEvolution(before: input.week) { return EvolutionWhyText(week: previous.week, topics: previous.topics) }
+        if isExpecting(source), let previous = previousEvolution(before: input.week, period: input.period) { return EvolutionWhyText(week: previous.week, topics: previous.topics) }
         let topics = written(source).topics
         return EvolutionWhyText(week: topics.contains { $0.source == .gemini } ? input.week : nil, topics: topics)
     }

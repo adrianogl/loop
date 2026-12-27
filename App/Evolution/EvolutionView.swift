@@ -105,7 +105,7 @@ struct EvolutionView: View {
             let loaded = EvolutionModel(
                 container: app.container,
                 today: Day.today(),
-                period: model.flatMap { $0.hasChosenPeriod ? $0.period : nil } ?? MetricPeriodOption.opening(planStart: planStart),
+                period: model.flatMap { $0.hasChosenPeriod ? $0.period : nil } ?? MetricPeriodOption.opening,
                 planStart: planStart,
                 hasChosenPeriod: model?.hasChosenPeriod ?? false,
                 snapshots: app.snapshots

@@ -26,7 +26,8 @@ public func metricSeries(
         stats: stats,
         monthly: monthlyMeans(points),
         lastYear: lastYear,
-        reading: reading(kind, stats: stats)
+        reading: reading(kind, stats: stats),
+        events: raw.events.filter { $0.day > start && $0.day <= today }
     )
 }
 
@@ -130,7 +131,8 @@ func rawMetric(_ kind: MetricKind, context: ModelContext, since lower: Day?, tod
         let activities = try fetchActivities(context, since: lower?.adding(days: -C.raceEffortWindowDays), through: today)
         let efforts = try ReportBuilder(context: context, today: today, memo: memo).efforts(from: activities)
         guard let first = lower ?? efforts.map(\.day).min() else { return RawMetric(values: []) }
-        return RawMetric(values: chunkedPredictionSeries(distance: distance, efforts: efforts, from: first, to: today))
+        let history = predictionHistory(distance: distance, efforts: efforts, activities: activities, from: first, to: today)
+        return RawMetric(values: history.points, events: history.events)
     }
 }
 

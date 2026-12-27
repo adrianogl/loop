@@ -312,6 +312,9 @@ Arquivos: `App/Races/Weather/`, `Reports/ReportBuilder.swift`. Testes: `AppTests
 - "Estou pronto?" (`RaceChecklistExtras`): longão, ritmo de prova e ensaio dependem do bloco. Antes de ele começar, ficam como "começam com o bloco, em <data>" e não contam como falta nem atenção (`waitingForBlock`).
 - A média de km das últimas 4 semanas usa as semanas corridas antes de hoje, dentro ou fora do bloco (`recentAverage`).
 - Na Evolução, a distância da prova-alvo vem primeiro e as outras em ordem crescente (`EvolutionDistances`). A linha vai do começo do período até hoje.
+- **Mudança no período, nos cards da Evolução:** até 0,5% do tempo do começo do período, "estável" (a mesma margem do indicador de previsão, `InsightsConstants.margins`). Acima disso, "10 s mais rápida" ou "1min36 mais lenta".
+- **Pontos do gráfico:** um dia vira ponto quando a previsão muda mais de 0,06% e mais de 0,5 s de um dia para o outro (`predictionHistory`). O ponto leva o nome do treino do dia que entrou na conta e fez diferença, na ordem prova, limiar, VO2, melhor 5 km e melhor 1 km. Sem um treino assim, a mudança veio de um esforço que passou da validade e aparece como "Resultado antigo saiu da conta". A variação diária pela idade dos esforços fica na linha, sem ponto.
+- **Escala do gráfico:** a faixa de tempo tem no mínimo 1,6% da previsão de hoje, para uma mudança de poucos segundos não parecer grande (`EvolutionForecastSeries.scale`).
 
 ## Provas do Garmin
 

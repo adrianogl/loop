@@ -1,82 +1,72 @@
 import Insights
 import SwiftUI
-import WorkoutAnalysis
 
 struct EvolutionForecastView: View {
     let distances: [EvolutionDistance]
     let period: MetricPeriod
     @State private var selectedMeters: Double?
+    @State private var selectedEvent: EvolutionForecastSelection?
 
-    private typealias C = EvolutionSummaryConstants
-    private typealias T = EvolutionSummaryText
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private typealias C = EvolutionForecastConstants
 
     private var selected: EvolutionDistance? {
         distances.first { $0.meters == selectedMeters } ?? EvolutionDistances.initial(distances)
     }
 
+    private var rows: [[EvolutionDistance]] {
+        EvolutionDistances.rows(distances, columns: typeSize.isAccessibilitySize ? 1 : C.columns)
+    }
+
     var body: some View {
         if let selected {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                chips(selected)
+                cards(selected)
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    figures(selected)
-                    EvolutionForecastChart(distance: selected)
-                }
-            }
-        }
-    }
-
-    private func chips(_ selected: EvolutionDistance) -> some View {
-        HStack(spacing: DSSpacing.tight) {
-            ForEach(distances) { distance in
-                let isSelected = distance.id == selected.id
-                Button { selectedMeters = distance.meters } label: {
-                    HStack(spacing: DSSpacing.s1) {
-                        if distance.isRace { Image(systemName: C.raceSymbol).font(.caption2) }
-                        Text(distance.label)
+                    heading(selected)
+                    EvolutionForecastChart(distance: selected, eventIndex: eventIndex(selected)) { index in
+                        selectedEvent = EvolutionForecastSelection(meters: selected.meters, day: selected.events[index].day)
                     }
-                    .font(.caption.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(C.chipScale)
-                    .foregroundStyle(isSelected ? BrandColors.chipSelectedText : BrandColors.dim)
-                    .padding(.horizontal, C.chipPadding)
-                    .frame(maxWidth: .infinity, minHeight: DSButtonConstants.textHeight)
-                    .background(isSelected ? BrandColors.chipSelectedFill : .clear, in: Capsule())
-                    .overlay(Capsule().strokeBorder(isSelected ? BrandColors.accentFill.opacity(DSFilterChipConstants.selectedBorderOpacity) : BrandColors.line))
-                    .contentShape(Capsule())
+                    if let index = eventIndex(selected) { EvolutionForecastEventRow(event: selected.events[index]) }
                 }
-                .buttonStyle(.cardLink)
-                .accessibilityLabel(distance.isRace ? String(format: C.raceChipFormat, distance.label) : distance.label)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
     }
 
-    private func figures(_ distance: EvolutionDistance) -> some View {
-        HStack(alignment: .lastTextBaseline, spacing: DSSpacing.s2) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(distance.caption).font(.caption).foregroundStyle(BrandColors.dim)
-                Text(WorkoutFormat.clock(distance.today))
-                    .font(BrandFonts.number(C.heroSize))
-                    .foregroundStyle(BrandColors.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(C.chipScale)
-            }
-            Spacer(minLength: DSSpacing.s2)
-            VStack(alignment: .trailing, spacing: 0) {
-                if let target = distance.target {
-                    Text(String(format: C.targetFormat, WorkoutFormat.clock(target)))
-                        .font(BrandFonts.number(C.targetSize))
-                        .foregroundStyle(BrandColors.text)
-                    Text(T.remaining(today: distance.today, target: target))
-                        .font(.caption)
-                        .foregroundStyle(BrandColors.dim)
-                } else if let change = T.predictionChange(distance.change) {
-                    DSDelta(text: change.text, trend: change.trend, font: .subheadline.weight(.semibold))
-                    Text(C.changeCaptions[period] ?? "").font(.caption).foregroundStyle(BrandColors.dim)
+    private func eventIndex(_ distance: EvolutionDistance) -> Int? {
+        let chosen = selectedEvent.flatMap { selection in
+            selection.meters == distance.meters ? distance.events.firstIndex { $0.day == selection.day } : nil
+        }
+        return chosen ?? distance.events.indices.last
+    }
+
+    private func cards(_ selected: EvolutionDistance) -> some View {
+        VStack(spacing: DSSpacing.s3) {
+            ForEach(rows, id: \.first?.id) { row in
+                HStack(spacing: DSSpacing.s3) {
+                    ForEach(row) { distance in
+                        EvolutionForecastCard(distance: distance, isSelected: distance.id == selected.id) {
+                            selectedMeters = distance.meters
+                            selectedEvent = nil
+                        }
+                    }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    private func heading(_ distance: EvolutionDistance) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+            Text(distance.label).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
+            if !distance.isRace, distance.target != nil {
+                Text(distance.caption).font(.caption).foregroundStyle(BrandColors.dim)
+            }
+            Spacer(minLength: 0)
+            Text(EvolutionSummaryConstants.changeCaptions[period] ?? "").font(.caption).foregroundStyle(BrandColors.dim)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }

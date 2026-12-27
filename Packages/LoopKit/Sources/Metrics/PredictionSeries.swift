@@ -6,11 +6,15 @@ public func predictionSeries(distance: Double, efforts: [Effort], from: Day, to:
 }
 
 public func predictions(distance: Double, efforts: [Effort], on days: [Day]) -> [(Day, Double)] {
+    predictionSteps(distance: distance, efforts: efforts, on: days).map { ($0.day, $0.seconds) }
+}
+
+func predictionSteps(distance: Double, efforts: [Effort], on days: [Day]) -> [PredictionStep] {
     let candidates = efforts.enumerated().compactMap { predictionCandidate($0.element, index: $0.offset, target: distance) }
     var windows = Dictionary(grouping: candidates, by: \.effort.kind).map { kind, group in
         (kind: kind, window: PredictionKindWindow(candidates: group.sorted { ($0.effort.start, $0.index) < ($1.effort.start, $1.index) }))
     }
-    var series: [(Day, Double)] = []
+    var steps: [PredictionStep] = []
     for day in days.sorted() {
         var best: [Effort] = []
         for position in windows.indices {
@@ -19,9 +23,10 @@ public func predictions(distance: Double, efforts: [Effort], on days: [Day]) -> 
                 : windows[position].window.minimum(on: day)
             if let found { best.append(found) }
         }
-        if let seconds = blendedPrediction(best.sorted { ($1.day, $0.kind.rawValue) < ($0.day, $1.kind.rawValue) }, target: distance, on: day) { series.append((day, seconds)) }
+        best.sort { ($1.day, $0.kind.rawValue) < ($0.day, $1.kind.rawValue) }
+        if let seconds = blendedPrediction(best, target: distance, on: day) { steps.append(PredictionStep(day: day, seconds: seconds, best: best)) }
     }
-    return series
+    return steps
 }
 
 private func predictionCandidate(_ effort: Effort, index: Int, target: Double) -> PredictionCandidate? {

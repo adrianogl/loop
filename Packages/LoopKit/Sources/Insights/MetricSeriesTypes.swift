@@ -1,4 +1,5 @@
 import LoopCore
+import Metrics
 
 public enum MetricKind: String, CaseIterable, Sendable, Codable {
     case vo2max, zone2Pace, fitness, monthlyVolume, loadFocus, thresholdPace, thresholdHeartRate
@@ -53,6 +54,7 @@ public struct MetricSeries: Sendable {
     public var monthly: [(Day, Double)]
     public var lastYear: [(Day, Double)]
     public var reading: String
+    public var events: [PredictionEvent]
 
     public init(
         kind: MetricKind,
@@ -62,7 +64,8 @@ public struct MetricSeries: Sendable {
         stats: MetricStats,
         monthly: [(Day, Double)],
         lastYear: [(Day, Double)],
-        reading: String
+        reading: String,
+        events: [PredictionEvent] = []
     ) {
         self.kind = kind
         self.points = points
@@ -72,6 +75,7 @@ public struct MetricSeries: Sendable {
         self.monthly = monthly
         self.lastYear = lastYear
         self.reading = reading
+        self.events = events
     }
 }
 
@@ -84,4 +88,5 @@ enum MetricFormat {
 struct RawMetric {
     var values: [(Day, Double)]
     var normalBand: ClosedRange<Double>?
+    var events: [PredictionEvent] = []
 }

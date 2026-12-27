@@ -73,7 +73,7 @@ import Testing
         )
         let outlook = RaceOutlook(distance: 21_097.5, label: "21,1 km", today: 6_000, yearAgo: nil, series: [], goalSeconds: nil, assessment: nil)
         let distances = EvolutionDistances.make(EvolutionDistanceSource(
-            outlook: outlook, raceDay: today.adding(days: 30), racePoints: [], cards: [:], goals: [goal], records: [], today: today
+            outlook: outlook, raceDay: today.adding(days: 30), racePoints: [], raceEvents: [], cards: [:], goals: [goal], records: [], today: today
         ))
         #expect(distances.map(\.target) == [5_940])
     }

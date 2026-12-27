@@ -98,3 +98,20 @@ func distanceLabel(_ meters: Double) -> String {
 func chunkedPredictionSeries(distance: Double, efforts: [Effort], from: Day, to: Day) -> [(Day, Double)] {
     predictionSeries(distance: distance, efforts: efforts, from: from, to: to)
 }
+
+func predictionHistory(distance: Double, efforts: [Effort], activities: [ActivityRecord], from: Day, to: Day) -> PredictionHistory {
+    var history = predictionHistory(distance: distance, efforts: efforts, from: from, to: to)
+    let days = Set(history.events.filter { $0.kind != nil && $0.kilometers == nil }.map(\.day))
+    guard !days.isEmpty else { return history }
+    let kilometers = activities.filter(isRun).reduce(into: [Day: Double]()) { result, run in
+        let day = activityDay(run)
+        guard days.contains(day), let distance = run.distance else { return }
+        result[day] = max(result[day] ?? 0, distance / InsightsConstants.metersPerKm)
+    }
+    history.events = history.events.map { event in
+        var event = event
+        if event.kind != nil { event.kilometers = event.kilometers ?? kilometers[event.day] }
+        return event
+    }
+    return history
+}

@@ -57,14 +57,17 @@ import LoopCore
         let context = try makeContext(improvingRuns(over: 400))
         let planStart = fixtureToday.adding(days: -40)
 
-        let series = try racePredictionSeries(distance: 5_000, context: context, today: fixtureToday, period: .plan, planStart: planStart)
+        let history = try racePredictionHistory(distance: 5_000, context: context, today: fixtureToday, period: .plan, planStart: planStart)
         let outlook = raceOutlook(
             distance: 5_000, goalSeconds: nil, efforts: try raceEfforts(context: context, today: fixtureToday), today: fixtureToday
         )
 
+        let series = history.points
         #expect(series.first?.0 == planStart)
         #expect(series.last?.0 == fixtureToday)
         #expect(series.last?.1 == outlook.today)
+        #expect(!history.events.isEmpty)
+        #expect(history.events.allSatisfy { $0.day > planStart && $0.kind != nil && $0.kilometers == 10 })
     }
 
     @Test func chunkedSeriesMatchesPredictionSeries() {
