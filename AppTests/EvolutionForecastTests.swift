@@ -38,23 +38,15 @@ import Testing
         #expect(T.goal(today: 1_212, target: 1_200) == "alvo 20:00 · faltam 12\u{00A0}s")
     }
 
-    @Test func eventNamesTheWorkout() {
-        func name(_ kind: EffortKind?, _ kilometers: Double?) -> String {
-            T.name(PredictionEvent(day: Self.start, seconds: 3_000, change: 10, kind: kind, kilometers: kilometers))
-        }
-        #expect(name(.threshold, 9.24) == "Limiar 9,2 km")
-        #expect(name(.interval, 8.02) == "VO2 8 km")
-        #expect(name(.split5k, 12) == "Corrida de 12 km")
-        #expect(name(.race, 10.13) == "Prova de 10 km")
-        #expect(name(.race, 21.24) == "Prova de 21,1 km")
-        #expect(name(.race, 42.5) == "Prova de 42,2 km")
-        #expect(name(.threshold, nil) == "Limiar")
-        #expect(name(nil, nil) == "Treino antigo saiu da conta")
+    @Test func balloonShowsTheDayAndTheForecast() {
+        let point = ChartPoint(date: Self.start.chartDate, value: 3_000)
+        #expect(T.day(point) == "1 jan 2026")
+        #expect(T.spoken(point) == "1 jan 2026, previsão de 50:00")
     }
 
-    @Test func voiceOverReadsTheWholeEvent() {
-        let event = PredictionEvent(day: Self.start, seconds: 3_000, change: -55, kind: .threshold, kilometers: 9)
-        #expect(T.spoken(event) == "Limiar 9 km, 1 jan 2026, 50:00, 55\u{00A0}s mais rápida")
+    @Test func onlyAHorizontalDragMovesTheBalloon() {
+        #expect(HorizontalDragCoordinator.isHorizontal(CGPoint(x: -200, y: 40)))
+        #expect(!HorizontalDragCoordinator.isHorizontal(CGPoint(x: 40, y: -200)))
     }
 
     @Test func lineGoesThroughTheStartTheEventsAndToday() {
@@ -90,9 +82,9 @@ import Testing
         #expect(!EvolutionForecastSeries.rule(3_090, in: 2_900...3_100).isBelow)
     }
 
-    @Test func tapPicksTheNearestEvent() {
-        let events = [0, 10, 30].map { PredictionEvent(day: Self.start.adding(days: $0), seconds: 3_000, change: 5, kind: nil) }
-        #expect(EvolutionForecastSeries.nearest(events, to: Self.start.adding(days: 14).chartDate) == 1)
+    @Test func tapPicksTheNearestPoint() {
+        let points = [0, 10, 30].map { ChartPoint(date: Self.start.adding(days: $0).chartDate, value: 3_000) }
+        #expect(EvolutionForecastSeries.nearest(points, to: Self.start.adding(days: 14).chartDate) == 1)
         #expect(EvolutionForecastSeries.nearest([], to: .now) == nil)
     }
 

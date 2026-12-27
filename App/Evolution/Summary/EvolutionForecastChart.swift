@@ -4,7 +4,7 @@ import SwiftUI
 
 struct EvolutionForecastChart: View {
     let distance: EvolutionDistance
-    let eventIndex: Int?
+    let selectedIndex: Int?
     let onSelect: (Int) -> Void
 
     private typealias C = EvolutionForecastConstants
@@ -24,11 +24,11 @@ struct EvolutionForecastChart: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(format: C.chartLabelFormat, distance.label))
-        .accessibilityValue(eventIndex.map { T.spoken(distance.events[$0]) } ?? C.noEvents)
+        .accessibilityValue((selectedIndex.map { distance.points[$0] } ?? distance.points.last).map(T.spoken) ?? "")
         .accessibilityAdjustableAction { direction in
-            guard let eventIndex else { return }
-            let next = direction == .increment ? eventIndex + 1 : eventIndex - 1
-            if distance.events.indices.contains(next) { onSelect(next) }
+            let current = selectedIndex ?? distance.points.count - 1
+            let next = direction == .increment ? current + 1 : current - 1
+            if distance.points.indices.contains(next) { onSelect(next) }
         }
     }
 
@@ -41,12 +41,13 @@ struct EvolutionForecastChart: View {
             if let target = distance.target {
                 rule(EvolutionForecastSeries.rule(target, in: scale.domain), label: S.targetLabel, alignment: .leading, color: BrandColors.accent)
             }
-            events
+            races
             if let last = distance.points.last {
                 PointMark(x: .value("Dia", last.date), y: .value("Previsão", last.value))
                     .foregroundStyle(BrandColors.accentFill)
                     .symbolSize(C.todaySize)
             }
+            selection
         }
         .modifier(MetricChartYScale(domain: scale.domain, reversed: true))
         .chartXScale(range: .plotDimension(endPadding: C.todayPadding))
@@ -73,15 +74,20 @@ struct EvolutionForecastChart: View {
         .chartOverlay { proxy in
             GeometryReader { geometry in
                 Rectangle().fill(.clear).contentShape(Rectangle())
-                    .onTapGesture { location in
-                        guard let frame = proxy.plotFrame, let date = proxy.value(atX: location.x - geometry[frame].minX, as: Date.self),
-                              let index = EvolutionForecastSeries.nearest(distance.events, to: date) else { return }
-                        onSelect(index)
-                    }
+                    .onTapGesture { select(at: $0, proxy: proxy, geometry: geometry) }
+                    .gesture(HorizontalDragGesture { select(at: $0, proxy: proxy, geometry: geometry) })
             }
         }
         .frame(height: C.chartHeight)
+        .padding(.top, C.balloonHeight + C.balloonSpacing)
         .dynamicTypeSize(...C.largestChartType)
+    }
+
+    private func select(at location: CGPoint, proxy: ChartProxy, geometry: GeometryProxy) {
+        guard let frame = proxy.plotFrame else { return }
+        let x = min(max(location.x - geometry[frame].minX, 0), geometry[frame].width)
+        guard let date = proxy.value(atX: x, as: Date.self), let index = EvolutionForecastSeries.nearest(distance.points, to: date) else { return }
+        onSelect(index)
     }
 
     @ChartContentBuilder
@@ -99,24 +105,32 @@ struct EvolutionForecastChart: View {
         }
     }
 
-    private var events: some ChartContent {
-        ForEach(Array(distance.events.enumerated()), id: \.element.day) { index, event in
-            let isSelected = index == eventIndex
-            let isRace = event.kind == .race
-            if isSelected || isRace {
-                let size = isSelected ? C.selectedEventSize : C.raceEventSize
-                PointMark(x: .value("Dia", event.day.chartDate), y: .value("Previsão", event.seconds))
-                    .symbol {
-                        Circle()
-                            .fill(isSelected ? BrandColors.fitness : BrandColors.background)
-                            .overlay(Circle().strokeBorder(BrandColors.fitness, lineWidth: C.eventLineWidth))
-                            .frame(width: size, height: size)
-                    }
-                    .annotation(position: .bottom, spacing: C.raceLabelSpacing) {
-                        if isRace { Text(C.raceLabel).font(.caption2.weight(.semibold)).foregroundStyle(BrandColors.text) }
-                    }
-            }
+    private var races: some ChartContent {
+        ForEach(distance.events.filter { $0.kind == .race }, id: \.day) { event in
+            PointMark(x: .value("Dia", event.day.chartDate), y: .value("Previsão", event.seconds))
+                .symbol { dot(fill: BrandColors.background, border: BrandColors.fitness, size: C.raceEventSize) }
+                .annotation(position: .bottom, spacing: C.raceLabelSpacing) {
+                    Text(C.raceLabel).font(.caption2.weight(.semibold)).foregroundStyle(BrandColors.text)
+                }
         }
+    }
+
+    @ChartContentBuilder
+    private var selection: some ChartContent {
+        if let point = selectedIndex.map({ distance.points[$0] }) {
+            RuleMark(x: .value("Dia", point.date))
+                .foregroundStyle(BrandColors.text.opacity(C.guideOpacity))
+                .lineStyle(StrokeStyle(lineWidth: 1))
+                .annotation(position: .top, spacing: C.balloonSpacing, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                    EvolutionForecastBalloon(point: point)
+                }
+            PointMark(x: .value("Dia", point.date), y: .value("Previsão", point.value))
+                .symbol { dot(fill: BrandColors.fitness, border: BrandColors.background, size: C.selectedEventSize) }
+        }
+    }
+
+    private func dot(fill: Color, border: Color, size: CGFloat) -> some View {
+        Circle().fill(fill).overlay(Circle().strokeBorder(border, lineWidth: C.eventLineWidth)).frame(width: size, height: size)
     }
 
     private func rule(_ rule: EvolutionForecastRule, label: String, alignment: Alignment, color: Color) -> some ChartContent {

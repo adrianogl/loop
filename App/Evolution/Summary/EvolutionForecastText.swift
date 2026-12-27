@@ -1,6 +1,5 @@
 import Foundation
 import LoopCore
-import Metrics
 
 enum EvolutionForecastText {
     private typealias C = EvolutionForecastConstants
@@ -26,26 +25,11 @@ enum EvolutionForecastText {
         String(format: C.goalFormat, WorkoutListModel.clockText(target), EvolutionSummaryText.remaining(today: today, target: target))
     }
 
-    static func name(_ event: PredictionEvent) -> String {
-        guard let kind = event.kind else { return C.expiredEvent }
-        guard let format = C.eventNames[kind], let kilometers = event.kilometers else { return C.eventShortNames[kind] ?? "" }
-        return String(format: format, distance(kind == .race ? official(kilometers) : kilometers))
+    static func day(_ point: ChartPoint) -> String {
+        EvolutionSummaryText.formatted(Day.today(now: point.date), C.dayFormat).replacingOccurrences(of: ".", with: "")
     }
 
-    static func day(_ day: Day) -> String {
-        EvolutionSummaryText.formatted(day, C.eventDayFormat).replacingOccurrences(of: ".", with: "")
-    }
-
-    static func spoken(_ event: PredictionEvent) -> String {
-        String(format: C.eventValueFormat, name(event), day(event.day), WorkoutListModel.clockText(event.seconds), change(event.change))
-    }
-
-    private static func official(_ kilometers: Double) -> Double {
-        [C.halfKilometers, C.marathonKilometers].first { abs(kilometers - $0) / $0 <= C.raceTolerance } ?? max(kilometers.rounded(), 1)
-    }
-
-    private static func distance(_ kilometers: Double) -> String {
-        let rounded = (kilometers * 10).rounded() / 10
-        return TodayText.decimal(rounded, fractionDigits: rounded == rounded.rounded() ? 0 : 1)
+    static func spoken(_ point: ChartPoint) -> String {
+        String(format: C.pointValueFormat, day(point), WorkoutListModel.clockText(point.value))
     }
 }

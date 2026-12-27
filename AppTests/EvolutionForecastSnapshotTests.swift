@@ -45,7 +45,7 @@ import WorkoutAnalysis
             let model = EvolutionModel(container: container, today: Self.today, period: period)
             await model.load()
             let page = ScrollView {
-                EvolutionSummaryView(model: model, goals: [], plan: nil, board: nil, challenge: nil, opensStrength: false, onChat: {})
+                EvolutionSummaryView(model: model, goals: [], plan: nil, board: nil, history: nil, challenge: nil, opensStrength: false, onChat: {})
                     .padding(BrandConstants.screenPadding)
             }
             .background(BrandColors.background)
@@ -53,6 +53,19 @@ import WorkoutAnalysis
             try await TrainerPlannedDaySnapshotTests.render(page, name: "ipad-1192-\(suffix)", dir: dir, size: CGSize(width: 1_192, height: 1_300), sizeClass: .regular)
             try await TrainerPlannedDaySnapshotTests.render(page, name: "ipad-1590-\(suffix)", dir: dir, size: CGSize(width: 1_590, height: 1_192), sizeClass: .regular)
             guard period == EvolutionConstants.defaultPeriod else { continue }
+            let distance = try #require(model.distances(goals: []).first)
+            let touched = VStack(spacing: DSSpacing.s6) {
+                ForEach([0, distance.points.count / 2, distance.points.count - 1], id: \.self) { index in
+                    EvolutionForecastChart(distance: distance, selectedIndex: index) { _ in }
+                }
+            }
+            .padding(BrandConstants.screenPadding)
+            .background(BrandColors.background)
+            for (device, width) in [("iphone-440", 440.0), ("ipad-1192", 556), ("ipad-1590", 755)] {
+                try await TrainerPlannedDaySnapshotTests.render(
+                    touched, name: "toque-\(device)", dir: dir, size: CGSize(width: width, height: 1_120), sizeClass: .compact
+                )
+            }
             let large = page.environment(\.dynamicTypeSize, .accessibility3)
             try await TrainerPlannedDaySnapshotTests.render(large, name: "iphone-440-letra-grande", dir: dir, size: CGSize(width: 440, height: 2_400), sizeClass: .compact)
             let half = ScrollView {

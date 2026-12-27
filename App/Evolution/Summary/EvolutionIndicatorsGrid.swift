@@ -34,7 +34,11 @@ struct EvolutionIndicatorsGrid: View {
     private func tile(_ indicator: IndicatorDumbbellData) -> some View {
         NavigationLink(value: EvolutionRoute.metric(indicator.kind.metric)) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(indicator.name).font(.caption).foregroundStyle(BrandColors.dim)
+                HStack(spacing: DSSpacing.s2) {
+                    Text(indicator.name).font(.caption).foregroundStyle(BrandColors.dim)
+                    Spacer(minLength: 0)
+                    CardLinkChevron()
+                }
                 HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
                     Text(indicator.todayText)
                         .font(BrandFonts.number(C.tileValueSize))

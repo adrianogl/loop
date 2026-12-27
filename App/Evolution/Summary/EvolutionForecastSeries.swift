@@ -53,7 +53,7 @@ enum EvolutionForecastSeries {
         )
     }
 
-    static func nearest(_ events: [PredictionEvent], to date: Date) -> Int? {
-        events.indices.min { abs(events[$0].day.chartDate.timeIntervalSince(date)) < abs(events[$1].day.chartDate.timeIntervalSince(date)) }
+    static func nearest(_ points: [ChartPoint], to date: Date) -> Int? {
+        points.indices.min { abs(points[$0].date.timeIntervalSince(date)) < abs(points[$1].date.timeIntervalSince(date)) }
     }
 }
