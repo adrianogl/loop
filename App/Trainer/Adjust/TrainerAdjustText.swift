@@ -28,6 +28,7 @@ enum TrainerAdjustText {
     static let untilToggle = "Tem data para acabar"
     static let until = "Até"
     static let thisWeek = "só esta semana"
+    static let endWeek = "Encerrar a semana"
     static let recloseButton = "Refazer fechamento"
     static let noReclose = "O fechamento refeito não muda nenhum treino."
     static let chooseDays = "Escolha o que entra em cada dia."
@@ -60,6 +61,7 @@ enum TrainerAdjustText {
         case .reorderWeek: "Reorganizar"
         case .lighterWeek: "Deixar mais leve"
         case .pain: "Estou com dor"
+        case .endWeek: endWeek
         }
     }
 

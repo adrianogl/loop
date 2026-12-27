@@ -147,13 +147,17 @@ struct TrainerProgressionPeaks: View {
     let form: TrainerCycleForm
     let startMeters: Double
     let peakMeters: Double
-    let runs: Int
+    let structure: [Int: TrainerDayKind]
+    let paces: TrainerPaces
+    let target: TrainerTarget
 
     private typealias T = TrainerCyclePlanText
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            Text(T.peaks(TrainerEngine.cyclePeaks(settings: form.settings(peakMeters: peakMeters), startMeters: startMeters, peakMeters: peakMeters, runs: runs)))
+            Text(T.peaks(TrainerEngine.cyclePeaks(
+                settings: form.settings(peakMeters: peakMeters), startMeters: startMeters, peakMeters: peakMeters, structure: structure, paces: paces, target: target
+            )))
                 .font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
             Text(T.progressionHint).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
         }

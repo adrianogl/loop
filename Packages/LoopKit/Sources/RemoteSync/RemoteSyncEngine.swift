@@ -92,7 +92,9 @@ public actor RemoteSyncEngine {
         let pages = try await pullAll(since: cursor)
 
         let context = ModelContext(container)
-        if let trainerPending, push.accepted.contains(RemoteRecordKey(kind: .trainer, id: C.trainerRecordId)) {
+        let trainerKey = RemoteRecordKey(kind: .trainer, id: C.trainerRecordId)
+        let trainerIgnored = push.ignored.contains(trainerKey)
+        if let trainerPending, push.accepted.contains(trainerKey), !trainerIgnored {
             trainerStore?.markPushed(updatedAt: trainerPending.updatedAt)
         }
         narrativeStore?.markNarrativesPushed(narratives.filter { push.accepted.contains(RemoteRecordKey(kind: .narrative, id: $0.id)) })
@@ -124,6 +126,7 @@ public actor RemoteSyncEngine {
                 applied += 1
             }
         }
+        if let trainerPending, trainerIgnored { trainerStore?.markPushed(updatedAt: trainerPending.updatedAt) }
         for key in push.confirmedTombstones {
             try purgeTombstone(key, in: context)
         }
@@ -151,14 +154,16 @@ public actor RemoteSyncEngine {
         )
     }
 
-    private func pushAll(_ records: [RemoteRecord]) async throws -> (accepted: Set<RemoteRecordKey>, count: Int, rejected: [RemoteRecordKey], confirmedTombstones: [RemoteRecordKey], quotaExceeded: Bool) {
+    private func pushAll(_ records: [RemoteRecord]) async throws -> (accepted: Set<RemoteRecordKey>, ignored: Set<RemoteRecordKey>, count: Int, rejected: [RemoteRecordKey], confirmedTombstones: [RemoteRecordKey], quotaExceeded: Bool) {
         var accepted: Set<RemoteRecordKey> = []
+        var refused: Set<RemoteRecordKey> = []
         var count = 0
         var rejected: [RemoteRecordKey] = []
         var confirmed: [RemoteRecordKey] = []
         func record(_ sent: [RemoteRecord], ignored: Set<RemoteRecordKey>) {
             count += sent.count
             accepted.formUnion(sent.map(Self.key))
+            refused.formUnion(ignored)
             confirmed += sent.filter { $0.deleted && !ignored.contains(Self.key($0)) }.map(Self.key)
         }
         do {
@@ -176,9 +181,9 @@ public actor RemoteSyncEngine {
                 }
             }
         } catch RemoteSyncError.quotaExceeded {
-            return (accepted, count, rejected, confirmed, true)
+            return (accepted, refused, count, rejected, confirmed, true)
         }
-        return (accepted, count, rejected, confirmed, false)
+        return (accepted, refused, count, rejected, confirmed, false)
     }
 
     private func pullAll(since start: Int64) async throws -> (records: [RemoteRecord], cursor: Int64) {

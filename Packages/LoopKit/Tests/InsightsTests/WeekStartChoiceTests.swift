@@ -29,9 +29,9 @@ import LoopCore
             TrainerStrengthSession(weekday: 3, group: .lower, legLoad: .heavy, name: "MMII", source: .mfit),
             TrainerStrengthSession(weekday: 7, group: .core, legLoad: .light, name: "Mob", source: .trainer),
         ]
-        let done: Set<Day> = [Day(iso: "2026-11-18")!, sunday]
+        let done = [Day(iso: "2026-11-18")!: 1, sunday: 1]
 
-        #expect(StrengthTally.week(start: sunday, sessions: sessions, doneDays: done) == [
+        #expect(StrengthTally.week(start: sunday, sessions: sessions, done: done) == [
             StrengthSourceTally(source: .mfit, done: 1, planned: 1),
             StrengthSourceTally(source: .trainer, done: 1, planned: 1),
         ])

@@ -76,8 +76,38 @@ struct StrengthPlanProgressTests {
         #expect(value.week(on: Day(iso: "2026-12-08")!) == 3)
         #expect(value.week(on: Day(iso: "2026-11-01")!) == 1)
         #expect(value.week(on: Day(iso: "2027-03-01")!) == 8)
-        let done: Set<Day> = [Day(iso: "2026-11-24")!, Day(iso: "2026-11-25")!, Day(iso: "2026-11-26")!, Day(iso: "2026-11-17")!]
-        #expect(value.doneCount(doneDays: done) == 2)
+        let done = [Day(iso: "2026-11-24")!: 1, Day(iso: "2026-11-25")!: 1, Day(iso: "2026-11-26")!: 1, Day(iso: "2026-11-17")!: 1]
+        #expect(value.doneCount(done: done) == 2)
+    }
+
+    @Test func teacher_sessions_do_not_count_for_the_plan() {
+        let value = plan(start: "2026-11-23", validity: .weeks(4), weekdays: [5])
+        let teacher = [1, 3].map { TrainerStrengthSession(weekday: $0, group: .upper, legLoad: .light, name: "Sup", source: .mfit) }
+        let monday = Day(iso: "2026-11-23")!
+        let done = Dictionary(uniqueKeysWithValues: (0..<4).flatMap { week in [0, 2].map { (monday.adding(days: week * 7 + $0), 1) } })
+        #expect(value.plannedCount() == 4)
+        #expect(value.doneCount(done: done, mfit: teacher) == 0)
+        #expect(value.doneCount(done: done.merging([monday.adding(days: 4): 1]) { $1 }, mfit: teacher) == 1)
+        let paused = MFITPauses(items: [MFITPause(start: monday, end: monday.adding(days: 6))])
+        #expect(value.doneCount(done: done, mfit: teacher, pauses: paused) == 1)
+    }
+
+    @Test func week_sessions_respect_start_and_end() {
+        let value = plan(start: "2026-11-25", validity: .weeks(1), weekdays: [1, 5])
+        #expect(value.sessions(weekStarting: Day(iso: "2026-11-23")!).map(\.weekday) == [5])
+        #expect(value.sessions(weekStarting: Day(iso: "2026-11-30")!).map(\.weekday) == [1])
+        #expect(value.sessions(weekStarting: Day(iso: "2026-12-07")!).isEmpty)
+        #expect(value.sessions(weekStarting: Day(iso: "2026-11-22")!).map(\.weekday) == [5])
+    }
+
+    @Test func three_days_before_the_race_have_no_planned_session() {
+        let race = Day(iso: "2026-12-13")!
+        let untilRace = plan(start: "2026-11-30", validity: .untilRace(raceId: "r", raceDay: race), weekdays: [2, 5])
+        #expect(untilRace.plannedCount() == 3)
+        #expect(untilRace.lastSessionDay() == Day(iso: "2026-12-08")!)
+        let weeks = plan(start: "2026-11-30", validity: .weeks(2), weekdays: [2, 5])
+        #expect(weeks.plannedCount() == 4)
+        #expect(weeks.plannedCount(raceDay: race) == 3)
     }
 
     @Test func first_session_day_is_inclusive() {

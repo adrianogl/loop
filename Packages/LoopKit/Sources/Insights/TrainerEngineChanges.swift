@@ -35,7 +35,7 @@ extension TrainerEngine {
     }
 
     static func sameBlocks(_ old: TrainerWorkout, _ new: TrainerWorkout) -> Bool {
-        let blocks = { (workout: TrainerWorkout) in unturnedSteps(workout.steps).filter(\.isMainWork).map { [Double($0.repeats), $0.meters] } }
+        let blocks = { (workout: TrainerWorkout) in workout.variant == .strides ? [] : unturnedSteps(workout.steps).filter(\.isMainWork).map { [Double($0.repeats), $0.meters] } }
         return blocks(old) == blocks(new)
     }
 

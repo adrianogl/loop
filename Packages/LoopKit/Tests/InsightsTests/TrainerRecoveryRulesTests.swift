@@ -90,6 +90,6 @@ import Testing
     }
 
     @Test func savedPlansAreRefreshedWithTheNewRules() {
-        #expect(TrainerEngineConstants.prescriptionRulesVersion == 8)
+        #expect(TrainerEngineConstants.prescriptionRulesVersion == 9)
     }
 }

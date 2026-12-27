@@ -320,7 +320,7 @@ import WorkoutAnalysis
             TrainerStrengthSession(weekday: 1, group: .upper, legLoad: .light, name: "Sup", source: .mfit),
             TrainerStrengthSession(weekday: 3, group: .lower, legLoad: .heavy, name: "MMII", source: .trainer),
         ]
-        let tally = StrengthTally.week(start: monday, sessions: sessions, doneDays: [monday, monday.adding(days: 4)])
+        let tally = StrengthTally.week(start: monday, sessions: sessions, done: [monday: 1, monday.adding(days: 4): 1])
         #expect(tally == [
             StrengthSourceTally(source: .mfit, done: 1, planned: 1),
             StrengthSourceTally(source: .trainer, done: 1, planned: 1),
@@ -328,7 +328,7 @@ import WorkoutAnalysis
         let strengthPlan = StrengthPlan(
             objective: .strength, sessions: [sessions[1]], start: monday, validity: .weeks(4), builder: .trainer
         )
-        #expect(strengthPlan.doneCount(doneDays: [monday.adding(days: 4), monday.adding(days: 5), monday.adding(days: 8)]) == 2)
+        #expect(strengthPlan.doneCount(done: [monday.adding(days: 4): 1, monday.adding(days: 5): 1, monday.adding(days: 8): 1]) == 2)
     }
 
     @Test func weeksLeftOpenCloseInOrderOnce() {

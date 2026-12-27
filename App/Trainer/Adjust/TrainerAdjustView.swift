@@ -45,7 +45,7 @@ struct TrainerAdjustView: View {
                         } else {
                             if proposal == nil, !applying, let week = model.reclosableWeek() { recloseNotice(week) }
                             dayStrip
-                            TrainerAdjustActionGroups(selected: chip, day: selectedCell, isLightWeek: model.isLightWeek(focusWeek), onSelect: select) {
+                            TrainerAdjustActionGroups(selected: chip, day: selectedCell, isLightWeek: model.isLightWeek(focusWeek), endWeekHint: model.endWeekHint, onSelect: select) {
                                 expanded
                             }
                             if chip == nil || hidesChip { status }
@@ -303,6 +303,8 @@ struct TrainerAdjustView: View {
         case .reorderWeek:
             closesOnChange = true
             sheet = .reorder
+        case .endWeek:
+            proposeEndWeek()
         case .request(let category):
             if text.isEmpty { text = TrainerConstants.shortcuts.first { $0.category == category }?.prefix ?? "" }
             focused = true
@@ -400,6 +402,16 @@ struct TrainerAdjustView: View {
         }
     }
 
+    private func proposeEndWeek() {
+        previewTask = Task {
+            let result = await model.endWeekProposal()
+            guard !Task.isCancelled, chip == .endWeek else { return }
+            proposal = result
+            showsProposal = result != nil
+            notice = result == nil ? TrainerEndWeekText.unavailable : nil
+        }
+    }
+
     private func refreshRequest() {
         guard !applying, case .request(let request) = proposal?.action else { return }
         propose(request.category, text: request.text, keepsCurrent: true)
@@ -439,9 +451,11 @@ struct TrainerAdjustView: View {
         previewTask?.cancel()
         proposal = nil
         showsProposal = false
+        if chip == .endWeek { chip = nil }
     }
 
     private func applyTitle(_ proposal: TrainerAdjustProposal) -> String {
+        if proposal.action.endsWeek { return T.endWeek }
         let kept = proposal.rows.filter { keptDays.contains($0.day) }.count
         guard proposal.choosesDays, kept > 0 else { return T.apply }
         return T.applyCount(proposal.rows.count - kept, of: proposal.rows.count)
@@ -452,7 +466,11 @@ struct TrainerAdjustView: View {
         applying = true
         previewTask?.cancel()
         Task {
-            await model.apply(proposal, keeping: proposal.choosesDays ? keptDays : [])
+            if proposal.action.endsWeek {
+                await app.endWeek(proposal)
+            } else {
+                await model.apply(proposal, keeping: proposal.choosesDays ? keptDays : [])
+            }
             dismiss()
         }
     }

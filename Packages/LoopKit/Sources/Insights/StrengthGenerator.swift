@@ -21,6 +21,9 @@ public enum StrengthGenerator {
         )
         guard !plan.empty else { return workout }
         workout.exercises = select(plan: plan, place: session.place, context: context)
+        if !workout.exercises.isEmpty, workout.estimatedMinutes < plan.minutes - C.toleranceMinutes {
+            workout.minutes = Int(workout.estimatedMinutes.rounded())
+        }
         if !context.pain.isEmpty, !workout.exercises.isEmpty {
             workout.adjustments.append(.pain(context.pain))
         }
@@ -61,6 +64,7 @@ public enum StrengthGenerator {
         if !context.keepOriginal, let kind = context.runKind, C.qualityKinds.contains(kind), C.legGroups.contains(session.group) {
             plan.group = .core
             plan.intensity = .light
+            plan.minutes = min(plan.minutes, Double(StrengthSessionConstants.mobilityMinutes))
             plan.adjustments.append(.qualityDay(original: session.group))
         }
         if context.isRecoveryWeek {
@@ -86,7 +90,9 @@ public enum StrengthGenerator {
 
         let target = plan.minutes * 60
         let tolerance = C.toleranceMinutes * 60
+        let setLimit = lightSetLimit(plan: plan, place: place, context: context)
         var chosen: [GeneratedExercise] = []
+        var sets: Int { chosen.reduce(0) { $0 + $1.sets } }
         var used: Set<String> = []
         var total = 0.0
         var progressed = true
@@ -98,7 +104,7 @@ public enum StrengthGenerator {
                     let exercise = generated(candidate, plan: plan, context: context, used: used)
                     used.insert(candidate.id)
                     used.insert(exercise.exerciseId)
-                    guard total + exercise.estimatedSeconds <= target + tolerance else { continue }
+                    guard total + exercise.estimatedSeconds <= target + tolerance, sets + exercise.sets <= setLimit else { continue }
                     chosen.append(exercise)
                     total += exercise.estimatedSeconds
                     progressed = true
@@ -107,16 +113,24 @@ public enum StrengthGenerator {
             }
         }
         var extra = 0
-        while total < target - tolerance, extra < C.maxExtraSets, !chosen.isEmpty {
+        let extraLimit = plan.intensity == .light && !plan.mobilityOnly ? C.maxLightExtraSets : C.maxExtraSets
+        while total < target - tolerance, extra < extraLimit, !chosen.isEmpty {
             extra += 1
             for index in chosen.indices where total < target - tolerance {
                 let perSet = chosen[index].workSeconds + Double(chosen[index].restSeconds)
-                guard total + perSet <= target + tolerance else { continue }
+                guard total + perSet <= target + tolerance, sets < setLimit else { continue }
                 chosen[index].sets += 1
                 total += perSet
             }
         }
         return chosen
+    }
+
+    private static func lightSetLimit(plan: Plan, place: StrengthPlace, context: StrengthContext) -> Int {
+        guard plan.intensity == .light, !plan.mobilityOnly else { return .max }
+        var heavy = plan
+        heavy.intensity = .heavy
+        return select(plan: heavy, place: place, context: context).reduce(0) { $0 + $1.sets }
     }
 
     private static func objectiveOrder(_ group: TrainerStrengthGroup, objective: StrengthObjective?) -> [MovementPattern] {
@@ -144,21 +158,32 @@ public enum StrengthGenerator {
         }
         let prescription = prescription(exercise, intensity: plan.intensity, recovery: plan.adjustments.contains(.recoveryWeek))
         let loaded = C.loadedEquipment.contains(exercise.equipment)
-        let progressed = loaded ? StrengthProgression.next(context.loads[exercise.id]) : nil
-        let suggestion = loaded && progressed == nil ? StrengthLoadSuggestion.suggest(for: exercise, history: context.loads) : nil
-        let weight = progressed ?? suggestion?.weight
+        let load = loaded ? load(for: exercise, reps: prescription.reps, context: context) : nil
         return GeneratedExercise(
             exerciseId: exercise.id, name: exercise.name, category: exercise.category, exerciseName: exercise.exerciseName,
             sets: prescription.sets, reps: prescription.reps, seconds: prescription.seconds, restSeconds: prescription.rest,
-            weight: weight, perSide: exercise.unilateral, replacedName: replaced, replacedId: replacedId,
-            suggestedLoad: suggestion
+            weight: load?.weight, perSide: exercise.unilateral, replacedName: replaced, replacedId: replacedId,
+            suggestedLoad: load?.suggestion
         )
+    }
+
+    static func load(for exercise: CatalogExercise, reps: Int?, context: StrengthContext) -> StrengthLoad? {
+        if let records = context.loads[exercise.id], !records.isEmpty {
+            return StrengthProgression.load(
+                reps: reps, equipment: exercise.equipment, records: records, day: context.day, isRecoveryWeek: context.isRecoveryWeek
+            ).map { StrengthLoad(weight: $0, suggestion: nil) }
+        }
+        return StrengthLoadSuggestion.suggest(for: exercise, reps: reps, history: context.loads).map { StrengthLoad(weight: $0.weight, suggestion: $0) }
     }
 
     private static func prescription(_ exercise: CatalogExercise, intensity: TrainerStrengthIntensity, recovery: Bool) -> StrengthPrescription {
         let base = basePrescription(exercise, intensity: intensity)
         guard recovery else { return base }
-        return StrengthPrescription(sets: max(1, Int((Double(base.sets) * C.recoveryShare).rounded())), reps: base.reps, seconds: base.seconds, rest: base.rest)
+        return StrengthPrescription(sets: recoverySets(base.sets), reps: base.reps, seconds: base.seconds, rest: base.rest)
+    }
+
+    static func recoverySets(_ sets: Int) -> Int {
+        max(1, Int((Double(sets) * C.recoveryShare).rounded()))
     }
 
     private static func basePrescription(_ exercise: CatalogExercise, intensity: TrainerStrengthIntensity) -> StrengthPrescription {
@@ -198,7 +223,7 @@ public enum StrengthGenerator {
 
     private static func ordered(_ exercises: [CatalogExercise], block: Int) -> [CatalogExercise] {
         exercises
-            .map { (exercise: $0, key: (isolation($0), rank($0), complexity($0), shuffle($0.id, block: block))) }
+            .map { (exercise: $0, key: ($0.isIsolation ? 1 : 0, $0.isAdvanced ? 1 : 0, rank($0), C.basicExercises.contains($0.id) ? 0 : 1, complexity($0), shuffle($0.id, block: block))) }
             .sorted { $0.key < $1.key }
             .map(\.exercise)
     }
@@ -209,14 +234,9 @@ public enum StrengthGenerator {
         return preference.firstIndex(of: exercise.equipment) ?? preference.count
     }
 
-    private static func isolation(_ exercise: CatalogExercise) -> Int {
-        C.mainPatterns.contains(exercise.pattern) && !exercise.focus.contains(.fullBody) ? 1 : 0
-    }
-
     private static func complexity(_ exercise: CatalogExercise) -> Int {
         let tokens = exercise.exerciseName.split(separator: "_")
-        let advanced = C.advancedWords.contains { "_\(exercise.exerciseName)_".contains("_\($0)_") }
-        if tokens.count > C.simpleTokenLimit || tokens.contains(where: C.comboWords.contains) || advanced { return 2 }
+        if tokens.count > C.simpleTokenLimit || exercise.isCombo || exercise.isAdvanced { return 2 }
         return exercise.exerciseName.hasPrefix(C.weightedPrefix) ? 1 : 0
     }
 

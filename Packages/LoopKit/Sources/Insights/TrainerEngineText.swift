@@ -203,6 +203,15 @@ enum TrainerEngineText {
         fields.isEmpty ? "Plano editado por você." : "Plano editado por você: \(fields.joined(separator: ", "))."
     }
 
+    static let currentWeekKeptTitle = "Semana atual mantida"
+
+    static func currentWeekKept(_ hold: TrainerWeekHold, from day: Day) -> String {
+        switch hold {
+        case .days: "Os treinos desta semana ficam nos mesmos dias. A mudança de dias e rodagens vale a partir de \(dayLabel(day))."
+        case .goal: "A semana atual já começou e fica como está. O plano novo vale a partir de \(dayLabel(day))."
+        }
+    }
+
     static func editedWorkoutSummary(_ day: Day) -> String { "Treino de \(dayLabel(day)) editado por você." }
 
     static func editedSwapSummary(_ first: Day, _ second: Day) -> String {
@@ -242,6 +251,10 @@ enum TrainerEngineText {
 
     static func longSkipped(day: Day, delays: Bool = true) -> String {
         "O longão de \(date(day)) não foi feito. O próximo longão repete a distância\(delays ? skeletonDelay : "")."
+    }
+
+    static func longRecounted(_ day: Day) -> String {
+        "O longão de \(date(day)) foi recontado com a corrida que chegou depois do fechamento."
     }
 
     static func longFailure(_ findings: TrainerFindings, day: Day, next: Double?, confirmation: TrainerMissConfirmation?, delays: Bool = true) -> String {
@@ -386,7 +399,7 @@ enum TrainerEngineText {
         case .intervals:
             return "Intervalado em pace I (Daniels): \(label), descanso de \(rest) parado, 0,7 da duração do tiro. Antes do primeiro tiro, 4 × 100 m de strides em pace R, com 1:00 andando entre eles. Fecha com 3 × 200 m em pace R (Daniels), com 1:30 andando ou trotando leve entre eles."
         case .racePace:
-            return "Ritmo específico (Canova, Pfitzinger): \(label) no pace da prova, descanso de \(rest) parado. Entra no lugar do limiar uma semana sim, outra não, e cresce até cerca de 70% da prova em contínuo."
+            return "Ritmo específico (Canova, Pfitzinger): \(label) no pace da prova, descanso de \(rest) parado. Entra no lugar do limiar uma semana sim, outra não, e cresce até cerca de 70% da prova, sem passar de 20% da semana."
         case .repetition:
             return "Repetições em pace R (Daniels)."
         case .strides:
@@ -424,10 +437,12 @@ enum TrainerEngineText {
         let rest = session.blocks[0].repeats > 1 ? ", \(restClock(restSeconds)) parado" : ""
         var text = "Pace-alvo \(blocks) a \(pace(note.pace))\(rest)."
         switch note.previousClosed {
-        case true?: text += " O anterior fechou no alvo, então o bloco cresce."
+        case true? where note.grows: text += " O anterior fechou no alvo, então o bloco cresce."
+        case true?: text += " \(goalPaceTopped)"
         case false?: text += " O anterior não fechou no alvo, então a sessão repete."
         case nil: text += " Primeira sessão no pace-alvo: a progressão só sobe quando a anterior fecha no alvo."
         }
+        if let gap = goalPaceGap(note) { text += " \(gap)" }
         if let shortfall = note.shortfall { text += " \(shortfall)" }
         return text
     }
@@ -439,19 +454,34 @@ enum TrainerEngineText {
     }
 
     static func goalContext(_ note: TrainerGoalPaceNote) -> String? {
-        switch note.previousClosed {
-        case true?: "O anterior fechou no alvo, então o bloco cresceu."
+        let progression: String? = switch note.previousClosed {
+        case true?: note.grows ? "O anterior fechou no alvo, então o bloco cresceu." : goalPaceTopped
         case false?: "O anterior não fechou no alvo, então a sessão repete."
         case nil: nil
         }
+        let parts = [progression, goalPaceGap(note)].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
-    static func goalPaceShortfall(reached: Double, target: Double) -> String {
-        "No ritmo da progressão, o pace-alvo chega a \(kilometers(reached)) até o prazo, abaixo dos \(kilometers(target)) da meta."
+    static let goalPaceTopped = "O anterior fechou no alvo, e este bloco já é o maior que cabe na distância e na semana."
+
+    static func goalPaceGap(_ note: TrainerGoalPaceNote) -> String? {
+        guard let goal = note.goal, goal.rounded() != note.pace.rounded() else { return nil }
+        if note.pace < goal {
+            return "O ritmo é \(pace(note.pace))/km, mais rápido que o da meta (\(pace(goal))/km), porque é o que o seu limiar indica hoje para essa distância."
+        }
+        let head = "O ritmo é \(pace(note.pace))/km, ainda não o da meta (\(pace(goal))/km),"
+        if note.pace.rounded() <= note.threshold.rounded() { return "\(head) porque o pace-alvo nunca fica mais rápido que o seu limiar." }
+        return "\(head) porque o plano parte do que o seu limiar indica hoje para essa distância e se aproxima da meta na fase específica."
     }
 
-    static func goalPaceLong(meters: Double, from: Double, to: Double) -> String {
-        "Últimos \(kilometers(meters)) progressivos, do pace do longão (\(pace(from))/km) até \(pace(to))/km, o pace-alvo mais 18 s."
+    static func goalPaceShortfall(reached: Double, full: Double) -> String {
+        "Até o prazo, o pace-alvo chega a blocos de \(kilometers(reached)). A progressão completa iria até \(kilometers(full))."
+    }
+
+    static func goalPaceLong(meters: Double, from: Double, to: Double, isMarathonPace: Bool) -> String {
+        let end = isMarathonPace ? "o seu ritmo de maratona" : "o pace da meta mais \(Int(TrainerEngineConstants.goalPaceLongOffset)) s"
+        return "Últimos \(kilometers(meters)) progressivos, do pace do longão (\(pace(from))/km) até \(pace(to))/km, \(end)."
     }
 
     static func thresholdNeed(current: Double, goal: Double, meters: Double, needed: Double) -> String {
@@ -513,9 +543,9 @@ enum TrainerEngineText {
         "Rodagem opcional de \(kilometers(meters)), 70% da rodagem da semana, e conta no volume. Só entra se a prontidão da manhã estiver em 60 ou mais."
     }
 
-    static func raceRationale(target: TrainerTarget, pace: Double?) -> String {
-        let goal = pace.map { " Pace de prova \(self.pace($0))/km." } ?? ""
-        return "Dia da prova: \(target.name).\(goal)"
+    static func raceRationale(target: TrainerTarget, pace: Double, hasGoal: Bool) -> String {
+        let source = hasGoal ? "Pace de prova \(self.pace(pace))/km." : "Sem meta, o ritmo é \(self.pace(pace))/km, o que o seu limiar indica para a distância."
+        return "Dia da prova: \(target.name). \(source)"
     }
 
     static let raceWeekEasy = "Semana da prova: rodagem curta para soltar as pernas."

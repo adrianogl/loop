@@ -33,8 +33,8 @@ import Testing
         #expect(profile.intensityLevel == 3)
         #expect(profile.qualityPerWeek == 2)
         #expect(profile.increaseLevel == 4)
-        #expect(profile.longMeters == 25_000)
-        #expect(profile.longLevel == 3)
+        #expect(profile.longMeters == 21_000)
+        #expect(profile.longLevel == 2)
     }
 
     @Test func aPeakAboveTheLargestWeekIsVeryHigh() throws {

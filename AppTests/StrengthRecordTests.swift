@@ -28,6 +28,36 @@ import LoopCore
         #expect(records.allSatisfy { $0.fromWatch == true && $0.workoutId == 7 })
     }
 
+    @Test func watchRecordClosesOnlyWithEverySetAndRepetition() {
+        func sets(_ reps: [Int?]) -> [StrengthSet] {
+            reps.map { StrengthSet(category: "BENCH_PRESS", exerciseKey: nil, reps: $0, weight: 20) }
+        }
+        let single = [blocks[0]]
+        func record(_ reps: [Int?]) -> MFITLoadRecord? {
+            StrengthWatchLoads.records(sets: sets(reps), blocks: single, workoutId: 7, day: "2026-11-30").first
+        }
+        #expect(record([10, 10, 10])?.completed == true)
+        #expect(record([10, 10, 10])?.reps == 10)
+        #expect(record([10, 10, 8])?.completed == false)
+        #expect(record([10, 10])?.completed == false)
+        #expect(record([10, 10, nil])?.completed == false)
+    }
+
+    @Test func watchImportDoesNotDuplicateTheLiveRecord() {
+        let url = FileManager.default.temporaryDirectory.appending(path: "loads-\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = StrengthProgramStore(url: url)
+        func record(_ key: String, reps: Int?) -> MFITLoadRecord {
+            MFITLoadRecord(exercise: key, key: key, day: "2026-11-30", loads: [20], workoutId: 7, fromWatch: true, reps: reps, completed: reps.map { _ in true })
+        }
+        _ = store.replaceLiveLoads([record("supino", reps: 10)], day: "2026-11-30", activity: nil)
+        #expect(store.load().watchProcessed.isEmpty)
+        let cache = store.addWatchLoads([record("supino", reps: nil), record("remada", reps: 8)], activity: 3)
+        #expect(cache.loads.map(\.key) == ["supino", "remada"])
+        #expect(cache.loads.first?.reps == 10)
+        #expect(cache.watchProcessed == [3])
+    }
+
     @Test func flagsNewRecordOnlyWhenAboveEveryEarlierLoad() {
         let workout = MFITWorkout(id: 7, title: "Superiores", order: 0, blocks: blocks, completions: [])
         func record(_ day: String, _ loads: [Double], watch: Bool = false) -> MFITLoadRecord {

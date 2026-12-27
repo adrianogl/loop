@@ -5,7 +5,7 @@ import Insights
 enum TrainerAdjustConstants {
     static let groups: [TrainerAdjustGroup: [TrainerAdjustChip]] = [
         .workout: [.changeDay, .editWorkout],
-        .week: [.reorderWeek, .lighterWeek, .pain],
+        .week: [.reorderWeek, .lighterWeek, .pain, .endWeek],
     ]
     static let categoryHints: [TrainerAdjustChip: TrainerRequestCategory] = [.pain: .pain, .lighterWeek: .fatigue]
     static let excludedCategories: [TrainerAdjustChip: Set<TrainerRequestCategory>] = [.editWorkout: [.moreTime]]

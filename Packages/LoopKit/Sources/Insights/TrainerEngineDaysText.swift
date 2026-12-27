@@ -33,7 +33,7 @@ extension TrainerEngineText {
     static let noRestWarning = "A semana não tem dia off: nenhum dia de descanso."
 
     static func minimumVolumeWarning(runs: Int, minimum: Double, peak: Double) -> String {
-        "Com \(runs) corridas e rodagens de pelo menos 40 min, a semana passa de \(kilometers(minimum)), acima do pico de \(kilometers(peak)). Use \(runs - 1) corridas ou suba o pico."
+        "Com \(runs) corridas e rodagens de pelo menos \(kilometers(TrainerEngineConstants.shortestEasyMeters)), a semana passa de \(kilometers(minimum)), acima do pico de \(kilometers(peak)). Use \(runs - 1) corridas ou suba o pico."
     }
 
     static func optionalVolumeWarning(possible: Double, peak: Double) -> String {
@@ -43,6 +43,8 @@ extension TrainerEngineText {
     static func easyVolumeWarning(possible: Double, peak: Double) -> String {
         "Com rodagens de até 75 min, cabem \(wholeKilometers(possible)) dos \(kilometers(peak))."
     }
+
+    static let raceWeekRest = "Semana da prova: descanso, porque o volume dos treinos cai para a metade."
 
     static func renewalVolume(possible: Double, peak: Double, fix: TrainerVolumeFix) -> String {
         let setting = fix == .fixedRun ? "troque o treino opcional por rodagem" : "ligue Rodagens de até 90 min"

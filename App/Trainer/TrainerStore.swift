@@ -69,6 +69,18 @@ struct TrainerStore: Sendable {
         recordChange(deleted: false)
     }
 
+    func saveLocalRewrite(_ plan: TrainerPlan) throws {
+        guard storedStamp != nil else { return try save(plan) }
+        try Self.encoder.encode(plan).write(to: url, options: .atomic)
+        defaults.set(true, forKey: TrainerConstants.syncLocalRewriteDefaultsKey)
+    }
+
+    func publishLocalRewrite() -> Bool {
+        guard defaults.bool(forKey: TrainerConstants.syncLocalRewriteDefaultsKey), !isTombstone else { return false }
+        recordChange(deleted: false)
+        return true
+    }
+
     func delete() throws {
         defaults.removeObject(forKey: TrainerConstants.seenVersionDefaultsKey)
         defaults.removeObject(forKey: TrainerConstants.strengthMigratedDefaultsKey)
@@ -99,12 +111,18 @@ struct TrainerStore: Sendable {
     private func recordChange(deleted: Bool) {
         let floor = storedStamp.map { $0.addingTimeInterval(TrainerConstants.syncStampStep) } ?? .distantPast
         store(stamp: max(Self.rounded(now()), floor), deleted: deleted, needsPush: true)
+        defaults.removeObject(forKey: TrainerConstants.syncLocalRewriteDefaultsKey)
     }
 
     private func store(stamp: Date, deleted: Bool, needsPush: Bool) {
         defaults.set(stamp.timeIntervalSince1970, forKey: TrainerConstants.syncUpdatedAtDefaultsKey)
         defaults.set(deleted, forKey: TrainerConstants.syncDeletedDefaultsKey)
         defaults.set(needsPush, forKey: TrainerConstants.syncNeedsPushDefaultsKey)
+    }
+
+    private func keepLocal(over remote: RemoteTrainerState) {
+        store(stamp: remote.updatedAt.addingTimeInterval(TrainerConstants.syncStampStep), deleted: false, needsPush: true)
+        defaults.removeObject(forKey: TrainerConstants.syncLocalRewriteDefaultsKey)
     }
 
     private static func rounded(_ date: Date) -> Date {
@@ -149,6 +167,7 @@ extension TrainerStore: RemoteTrainerStore {
 
     func apply(_ remote: RemoteTrainerState) -> Bool {
         guard let data = remote.data else {
+            defaults.removeObject(forKey: TrainerConstants.syncLocalRewriteDefaultsKey)
             try? FileManager.default.removeItem(at: url)
             defaults.removeObject(forKey: TrainerConstants.seenVersionDefaultsKey)
             defaults.removeObject(forKey: TrainerConstants.strengthMigratedDefaultsKey)
@@ -156,12 +175,13 @@ extension TrainerStore: RemoteTrainerStore {
             return true
         }
         guard let incoming = try? Self.decoder.decode(TrainerPlan.self, from: data) else { return false }
-        if let local = load(), local.losesCycleDecisions(to: incoming) {
-            store(stamp: remote.updatedAt.addingTimeInterval(TrainerConstants.syncStampStep), deleted: false, needsPush: true)
+        if let local = load(), local.losesCycleDecisions(to: incoming) || needsPush && local.losesPendingChanges(to: incoming) {
+            keepLocal(over: remote)
             return false
         }
         guard (try? data.write(to: url, options: .atomic)) != nil else { return false }
         markStrengthMigrated()
+        defaults.removeObject(forKey: TrainerConstants.syncLocalRewriteDefaultsKey)
         store(stamp: remote.updatedAt, deleted: false, needsPush: false)
         return true
     }

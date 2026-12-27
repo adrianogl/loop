@@ -52,8 +52,12 @@ import LoopCore
         )
     }
 
+    private func legs(_ day: Day) -> String? {
+        day.isoWeekday == 3 ? "MMII" : nil
+    }
+
     @Test func suggestsSwappingQualityAwayFromHeavyLegDay() throws {
-        let swap = try #require(TrainerLegSwapFinder.find(plan: plan(), today: monday, kept: []))
+        let swap = try #require(TrainerLegSwapFinder.find(plan: plan(), today: monday, kept: [], heavyLegsName: legs))
         #expect(swap.quality.day == monday.adding(days: 3))
         #expect(swap.easy.day == monday.adding(days: 1))
         #expect(swap.strengthName == "MMII")
@@ -63,7 +67,12 @@ import LoopCore
         #expect(next.workouts.first { $0.day == monday.adding(days: 1) }?.kind == .vo2max)
         #expect(next.workouts.first { $0.day == monday.adding(days: 3) }?.kind == .easy)
         #expect(next.versions.last?.summary == "VO2 máx 5 × 1 km foi para terça e a rodagem para quinta, para não cair no dia seguinte ao MMII de quarta.")
-        #expect(TrainerLegSwapFinder.find(plan: next, today: monday, kept: []) == nil)
-        #expect(TrainerLegSwapFinder.find(plan: plan(), today: monday, kept: [monday.adding(days: 3).iso]) == nil)
+        #expect(TrainerLegSwapFinder.find(plan: next, today: monday, kept: [], heavyLegsName: legs) == nil)
+        #expect(TrainerLegSwapFinder.find(plan: plan(), today: monday, kept: [monday.adding(days: 3).iso], heavyLegsName: legs) == nil)
+    }
+
+    @Test func withoutHeavyLegsOnTheDayThereIsNothingToSwap() {
+        #expect(TrainerLegSwapFinder.find(plan: plan(), today: monday, kept: [], heavyLegsName: { _ in nil }) == nil)
+        #expect(TrainerLegSwapFinder.find(plan: plan(), today: monday, kept: [], heavyLegsName: { $0 == monday.adding(days: 5) ? "MMII" : nil }) == nil)
     }
 }

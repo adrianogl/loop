@@ -14,6 +14,18 @@
   "BENCH_PRESS/DECLINE_DUMBBELL_BENCH_PRESS": {
     "nome": "Supino declinado com halteres"
   },
+  "BENCH_PRESS/ONE_ARM_FLOOR_PRESS": {
+    "equipamento": "dumbbell"
+  },
+  "CORE/MODIFIED_FRONT_LEVER": {
+    "equipamento": "machine"
+  },
+  "CORE/OVERHEAD_WALK": {
+    "equipamento": "barbell"
+  },
+  "CORE/TOES_TO_ELBOWS": {
+    "equipamento": "machine"
+  },
   "DEADLIFT/BARBELL_STRAIGHT_LEG_DEADLIFT": {
     "nome": "Levantamento terra com pernas estendidas e barra"
   },
@@ -38,6 +50,9 @@
   },
   "LUNGE/OVERHEAD_DUMBBELL_LUNGE": {
     "nome": "Afundo com halteres sobre a cabeça"
+  },
+  "LUNGE/OVERHEAD_LUNGE": {
+    "equipamento": "barbell"
   },
   "LUNGE/SHIFTING_SIDE_LUNGE": {
     "nome": "Afundo lateral alternado"
@@ -88,6 +103,9 @@
   },
   "SQUAT/SAFETY_BAR_SQUAT": {
     "nome": "Agachamento com safety bar"
+  },
+  "SQUAT/SQUAT_AMERICAN_SWING": {
+    "equipamento": "kettlebell"
   },
   "SUSPENSION/CHEST_PRESS": {
     "nome": "Supino na suspensão"

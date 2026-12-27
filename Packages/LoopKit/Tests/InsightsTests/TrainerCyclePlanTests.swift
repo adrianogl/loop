@@ -58,7 +58,7 @@ import WorkoutAnalysis
         let plan = plan(settings())
 
         #expect(kilometers(plan, \.targetMeters) == [72, 72, 72, 58, 79, 79, 79, 63, 85, 85, 85, 68])
-        #expect(kilometers(plan, \.longMeters) == [18, 19, 18, 14, 20, 23, 20, 15, 21, 25, 21, 16])
+        #expect(kilometers(plan, \.longMeters) == [18, 19, 18, 14, 18, 19, 18, 14, 20, 21, 20, 15])
         #expect(plan.ownWeeks.map(\.phase) == Array(repeating: .base, count: 4) + Array(repeating: .build, count: 4) + Array(repeating: .specific, count: 4))
         #expect(plan.lastDay == start.adding(days: 83))
     }
@@ -67,7 +67,7 @@ import WorkoutAnalysis
         let summaries = TrainerEngine.cycleSummaries(plan(settings()))
 
         #expect(summaries.map(\.sessions.first) == [
-            "Limiar 4 × 2 km", "Limiar 2 × 4 km", "Limiar 3 × 2 km", "Limiar 2 × 2 km", "Limiar 4 × 2 km", "Limiar 3 × 3 km", "Limiar 2 × 3 km",
+            "Limiar 4 × 2 km", "Limiar 2 × 4 km", "Limiar 3 × 2 km", "Limiar 2 × 2 km", "Limiar 4 × 2 km", "Limiar 2 × 3 km", "Limiar 2 × 3 km",
             "Limiar 2 × 2 km", "Limiar 3 × 3 km", "Ritmo de 10 km 8 × 1 km", "Tempo 8 km", "Limiar 2 × 3 km",
         ])
         #expect(summaries.prefix(4).map { $0.sessions.last?.hasPrefix("Tiros curtos") } == [false, true, false, true])
@@ -124,7 +124,7 @@ import WorkoutAnalysis
         let closed = running(plan(settings(maximum: 110_000), start: 82_000, peak: 88_000), weeks: 12).plan
         let record = try #require(closed.cycleRecords.first)
 
-        #expect(closed.peakMeters == 93_000)
+        #expect(closed.peakMeters == 88_000)
         #expect(record.reason.contains("ligue Rodagens de até 90 min em Dias de corrida."))
     }
 
@@ -196,10 +196,10 @@ import WorkoutAnalysis
         let record = try #require(renewed.cycleRecords.first)
 
         #expect(record.verdict == .increase)
-        #expect(record.reason.contains("sobe de 85 km para 90 km"))
+        #expect(record.reason.contains("sobe de 85 km para 88 km"))
         #expect(renewed.cycleNumber == 2)
         #expect(renewed.startMeters == 77_000)
-        #expect(renewed.peakMeters == 90_000)
+        #expect(renewed.peakMeters == 88_000)
         #expect(renewed.weekCount == 12)
         #expect(renewed.firstDay == start.adding(days: 84))
         #expect(renewed.weeks.filter { $0.index <= 0 }.compactMap(\.number) == Array(1...12))
@@ -210,9 +210,9 @@ import WorkoutAnalysis
     @Test func theThirdPerformanceCycleHoldsThePeak() {
         let renewed = running(plan(settings()), weeks: 36).plan
 
-        #expect(renewed.cycleRecords.map(\.peakMeters) == [85_000, 90_000, 90_000])
+        #expect(renewed.cycleRecords.map(\.peakMeters) == [85_000, 88_000, 88_000])
         #expect(renewed.cycleNumber == 4)
-        #expect(renewed.peakMeters == 95_000)
+        #expect(renewed.peakMeters == 88_000)
         #expect(renewed.weekCount == 12)
         #expect(Set(renewed.weeks.map(\.start)).count == renewed.weeks.count)
         #expect(Set(renewed.weeks.map(\.index)).count == renewed.weeks.count)
@@ -269,7 +269,7 @@ import WorkoutAnalysis
         let outlook = TrainerEngine.cycleOutlook(running(plan(settings()), weeks: 12).plan, today: start.adding(days: 84))
 
         #expect(outlook.map(\.number) == [1, 2, 3, 4])
-        #expect(outlook.map(\.peakMeters) == [85_000, 90_000, 90_000, 95_000])
+        #expect(outlook.map(\.peakMeters) == [85_000, 88_000, 88_000, 88_000])
         #expect(outlook[1].state == .current(week: 1))
         #expect(outlook[2].holdsPeak)
         #expect(outlook[3].state == .forecast)

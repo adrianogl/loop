@@ -25,6 +25,10 @@ extension TrainerEngineText {
         }
     }
 
+    static func vo2TimedReason(_ meters: Double) -> String {
+        "Tiros de até \(distance(meters)): no seu pace de VO2, um tiro maior passaria de 5 min."
+    }
+
     static let hillsRule = "Tiros em subida, por esforço forte e não por pace."
 
     static func thresholdFormatReason(_ format: TrainerThresholdFormat, meters: Double) -> String {
@@ -67,7 +71,7 @@ extension TrainerEngineText {
     }
 
     static func stridesReason(rest: Double) -> String {
-        "No fim, 6 × 100 m de aceleração com \(restClock(rest)) parado entre elas: solta a passada sem custo de recuperação."
+        "No fim, 6 × 100 m de aceleração com \(restClock(rest)) andando entre elas: solta a passada sem custo de recuperação."
     }
 
     static func mediumLongReason(meters: Double, week: Double) -> String {
@@ -78,8 +82,8 @@ extension TrainerEngineText {
         "só se a prontidão ≥ 60; senão rodagem leve de \(kilometers(meters))"
     }
 
-    static func fartlekReason(warmup: Double, meters: Double) -> String {
-        "Fartlek de \(kilometers(meters)): \(kilometers(warmup)) leves e 6 × 500 m forte com 500 m leve entre eles. Entra uma semana sim, outra não, para mexer no ritmo sem virar outro treino de qualidade. Só se a prontidão da manhã estiver em 60 ou mais; senão, rodagem leve na mesma distância."
+    static func fartlekReason(warmup: Double, meters: Double, repeats: Int) -> String {
+        "Fartlek de \(kilometers(meters)): \(kilometers(warmup)) leves e \(repeats) × 500 m forte com 500 m leve entre eles. Entra uma semana sim, outra não, para mexer no ritmo sem virar outro treino de qualidade. Só se a prontidão da manhã estiver em 60 ou mais; senão, rodagem leve na mesma distância."
     }
 
     static func fartlekSkipped(_ score: Int, meters: Double) -> String {

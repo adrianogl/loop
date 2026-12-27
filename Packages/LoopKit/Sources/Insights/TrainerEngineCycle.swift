@@ -81,7 +81,7 @@ extension TrainerEngine {
         }
         let next = cycleStep(
             after: settings, startMeters: volumes.start, peakMeters: volumes.peak, emphasis: result.nextEmphasis, cause: result.nextEmphasisCause,
-            verdict: result.verdict
+            verdict: result.verdict, room: cycleRoom(structure: plan.structure, paces: plan.paces, target: plan.target)
         )
         result.currentStartMeters = volumes.start
         result.currentPeakMeters = volumes.peak

@@ -10,6 +10,10 @@ extension TrainerStrengthDone {
 
 extension TrainerHistory {
     public var strengthDoneDays: Set<Day> { Set(strength.filter(\.counts).map(\.day)) }
+
+    public var strengthDoneCounts: [Day: Int] {
+        Dictionary(grouping: strength.filter(\.counts), by: \.day).mapValues(\.count)
+    }
 }
 
 extension TrainerEngine {
@@ -30,11 +34,16 @@ extension TrainerEngine {
     }
 
     public static func strengthStatus(
-        day: Day, plan: TrainerPlan, history: TrainerHistory
+        day: Day, plan: TrainerPlan, history: TrainerHistory, isShown: (TrainerStrengthSession) -> Bool = { _ in true }
     ) -> [(session: TrainerStrengthSession, done: TrainerStrengthDone?)] {
         let weekday = weekdayNumber(day)
-        let done = history.strength.first { $0.day == day && $0.counts }
-        return plan.strength.filter { $0.weekday == weekday }.map { (session: $0, done: done) }
+        let done = history.strength.filter { $0.day == day && $0.counts }
+        let sessions = plan.strength.filter { $0.weekday == weekday && isShown($0) }
+        let order = TrainerStrengthSource.allCases.flatMap { source in sessions.filter { $0.source == source } }
+        return sessions.map { session in
+            let position = order.firstIndex { $0.id == session.id } ?? 0
+            return (session: session, done: done.indices.contains(position) ? done[position] : nil)
+        }
     }
 
     static func weekdayNumber(_ day: Day) -> Int {
@@ -86,7 +95,7 @@ extension TrainerEngine {
         let kind = structure[weekday] ?? .off
         if let raceDay = target.date, raceDay.isoWeekStart == week.start {
             if day == raceDay { return target.distanceMeters ?? 0 }
-            return day > raceDay || kind == .off || kind == .optionalEasy ? 0 : C.raceWeekEasyMeters
+            return raceWeekDays(week: week, structure: structure, target: target).contains(weekday) ? C.raceWeekEasyMeters : 0
         }
         switch kind {
         case .long: return week.longMeters

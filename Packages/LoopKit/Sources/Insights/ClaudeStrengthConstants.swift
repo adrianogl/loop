@@ -13,4 +13,5 @@ enum ClaudeStrengthConstants {
     static let legPatterns: Set<MovementPattern> = [.squat, .hinge, .singleLeg, .plyo]
     static let loadedEquipment: Set<StrengthEquipment> = [.barbell, .machine, .dumbbell, .kettlebell]
     static let heavyLegExercises = 2
+    static let heavyLegOffsets = 0...2
 }

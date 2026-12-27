@@ -64,6 +64,21 @@ import LoopCore
         #expect(raise == TrainerQualityRaise(kind: .threshold, first: done[0].day, second: done[1].day))
     }
 
+    @Test func sessionsEditedToASlowerPaceDoNotRaiseTheNextOne() throws {
+        var original = plan()
+        let today = try sessions(original)[1].day
+        for session in try sessions(original).prefix(2) {
+            var draft = try #require(TrainerEngine.draft(of: session))
+            draft.pace += 20
+            original = TrainerEngine.editWorkout(original, TrainerEngine.applying(draft, to: session), now: now)
+        }
+        let raise = TrainerEngine.qualityRaise(
+            .threshold, past: original.workouts.filter { $0.day <= today }, history: try history(original, fast: [true, true]), today: today, plan: original
+        )
+
+        #expect(raise == nil)
+    }
+
     @Test func oneSessionInTheSlowHalfKeepsThePace() throws {
         let original = plan()
         let today = try sessions(original)[1].day

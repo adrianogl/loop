@@ -39,7 +39,9 @@ extension TrainerEngine {
         return result.versions.last?.changes ?? []
     }
 
-    static func applyEdit(_ plan: TrainerPlan, edit: TrainerEdit, history: TrainerHistory, today: Day, now: Date) -> TrainerPlan {
+    static func applyEdit(
+        _ plan: TrainerPlan, edit: TrainerEdit, history: TrainerHistory, today: Day, now: Date, keepsWeek: Bool = true
+    ) -> TrainerPlan {
         var source = plan
         if let target = edit.target { source.target = target }
         if let start = edit.startMeters { source.startMeters = start }
@@ -67,8 +69,11 @@ extension TrainerEngine {
             plan, from: source, history: history, today: today, now: now, trigger: .edited(edit),
             summary: T.editedPlanSummary(fields), reasons: reasons, leading: [], notify: { _ in true }
         )
+        let hold = keepsWeek ? currentWeekHold(plan, source: source, history: history, today: today) : nil
         let leading = editChanges(old: plan, new: rebuilt, today: today)
-        var result = rebuilt
+        var result = hold.map { hold in
+            keepingWeek(plan, source: source, edited: rebuilt, hold: hold, edit: edit, history: history, today: today, now: now)
+        } ?? rebuilt
         var version = result.versions.removeLast()
         version.changes = leading + version.changes
         result.versions.append(version)

@@ -84,7 +84,7 @@ extension TrainerEngine {
             guard let finish = longFinish(of: workout),
                   let week = plan.weeks.first(where: { $0.start == workout.day.isoWeekStart }), let cycle = week.cycle,
                   let run = matchedRun(for: workout, plan: plan, history: history, today: week.start.adding(days: C.daysPerWeek - 1)),
-                  !plan.processedActivityIds.contains(run.activityId) else { continue }
+                  !isPartlyProcessed(run, in: plan) else { continue }
             let miss = longMiss(workout, run: run, plan: plan)
             var reasons: [String] = []
             if miss.short { reasons.append(T.longMissShort) }

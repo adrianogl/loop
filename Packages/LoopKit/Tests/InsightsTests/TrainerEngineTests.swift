@@ -123,7 +123,7 @@ import WorkoutAnalysis
         #expect(base[0] == 17_000)
         #expect(base[1] == 19_000)
         #expect(base[2] == 21_000)
-        #expect(weeks[3].longMeters == (base[2] * 0.75 / 1_000).rounded() * 1_000)
+        #expect(weeks[3].longMeters == (weeks[2].longMeters * 0.75 / 1_000).rounded() * 1_000)
         #expect(base.max() == 22_000)
         #expect(weeks.map(\.longMeters).max() == 24_000)
         #expect(weeks[12].longMeters < weeks[11].longMeters)
@@ -377,18 +377,18 @@ import WorkoutAnalysis
         let plan = createPlan(history: TrainerHistory(runs: [], predictions: [:]), startMeters: 40_000)
 
         let easy = try workout(plan, monday)
-        #expect(easy.totalMeters >= 6_000 && easy.totalMeters <= 14_000)
+        #expect(easy.totalMeters >= 5_000 && easy.totalMeters <= 14_000)
         #expect(!easy.rationale.contains("últimas"))
     }
 
-    @Test func easyRunBaseStaysWithinSixAndFourteenKilometers() {
+    @Test func easyRunBaseStartsAtSixKilometers() {
         func base(km: Double) -> Double {
             let history = TrainerHistory(runs: [run(1, monday.adding(days: -3), km: km, pace: 340, kind: .easy)])
             return TrainerEngine.easyBase(history: history, today: monday).meters
         }
 
         #expect(base(km: 3) == 6_000)
-        #expect(base(km: 20) == 14_000)
+        #expect(base(km: 20) == 20_000)
         #expect(base(km: 10.3) == 10_500)
     }
 

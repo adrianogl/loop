@@ -48,7 +48,7 @@ struct TrainerPlanDaysSheet: View {
             suggested: TrainerEngine.suggestedStructure(preference),
             meters: TrainerEngine.peakWeekMeters(structure: structure, peakMeters: peak, paces: plan.paces, target: target),
             peakMeters: peak,
-            warnings: TrainerEngine.dayWarnings(structure: structure, strength: model.strengthSessions, peakMeters: peak, paces: plan.paces, target: target),
+            warnings: TrainerEngine.dayWarnings(structure: structure, strength: model.heavyLegSessions(model.strengthSessions), peakMeters: peak, paces: plan.paces, target: target),
             showsStrength: false
         )
     }

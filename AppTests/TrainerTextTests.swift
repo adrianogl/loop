@@ -24,6 +24,13 @@ import LoopCore
         #expect(TrainerText.normalAverage(two) == "Sua média das semanas normais: 55 km. Ficaram de fora as semanas de 26 out (abaixo do normal) e 16 nov (semana leve).")
         #expect(TrainerText.normalAverage(TrainerNormalVolume(meters: 49_000, excluded: [], fromNormalWeeks: false)) == "Sua média das últimas 4 semanas: 49 km")
 
+        let restart = TrainerNormalVolume(
+            meters: 60_000, excluded: [TrainerExcludedWeek(start: low, reason: .low)], fromNormalWeeks: true, restartMeters: 36_000
+        )
+        #expect(TrainerText.normalAverage(restart) == "Sua média das semanas normais: 60 km. Depois de 2 semanas ou mais sem correr, a volta começa em 36 km, 60% dela.")
+        #expect(TrainerText.volumeSuggestionReason(TrainerVolumeSuggestion(startMeters: 36_000, peakMeters: 45_000, limit: .growth, base: restart))
+            == "Depois das semanas sem correr, começa em 60% da sua média e sobe 25% no ciclo.")
+
         let growth = TrainerVolumeSuggestion(startMeters: 55_000, peakMeters: 68_000, limit: .growth, base: base)
         #expect(TrainerText.volumeSuggestionTitle(start: 55_000, peak: 68_000) == "Sugerido: 55 → 68 km")
         #expect(TrainerText.volumeSuggestionReason(growth) == "Começa na sua média das semanas normais e sobe 25% no ciclo.")

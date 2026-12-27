@@ -30,6 +30,8 @@ struct TrainerSkeletonContext {
     var generalWeeks = 0
     var outAndBack = false
     var hills = true
+    var firstDay: Day?
+    var earlierMeters = 0.0
 
     func longCap(at volume: Double) -> Double {
         longCapByVolume.map { max(longCap, $0(volume)) } ?? longCap
@@ -44,6 +46,7 @@ struct TrainerSkeletonState {
     var started: Bool
     var returning = false
     var lastRecovery: Int?
+    var taperVolume: Double?
 }
 
 struct TrainerSkeletonAdjustment {
@@ -51,6 +54,19 @@ struct TrainerSkeletonAdjustment {
     var longCap: Double?
     var fatigueWeeks: [Day: Double] = [:]
     var heldLongs: [Day: Double] = [:]
+}
+
+enum TrainerWeekHold: Equatable {
+    case days
+    case goal
+}
+
+struct TrainerBuildProgress {
+    var plan: TrainerPlan
+    var changesStart: Bool
+    var requests: [TrainerRequest] = []
+    var adjustment = TrainerSkeletonAdjustment()
+    var longCaps: [Day: Double] = [:]
 }
 
 struct TrainerQualityMiss: Equatable {
@@ -147,7 +163,10 @@ struct TrainerStrengthKind {
 
 struct TrainerGoalPaceNote {
     var pace: Double
+    var goal: Double?
+    var threshold: Double
     var previousClosed: Bool?
+    var grows = true
     var shortfall: String?
 }
 

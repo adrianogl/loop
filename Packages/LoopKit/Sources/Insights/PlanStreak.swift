@@ -25,9 +25,11 @@ public enum PlanStreak {
         let runs = history.runs.filter { days.contains($0.day) }
         let done = runs.reduce(0) { $0 + $1.meters }
         let strong = strongOutcome(workouts, plan: plan, history: history, statusDay: statusDay, today: today)
-        let strengthPlanned = strengthPlanned(strength, days: days)
-        let strengthDays = history.strengthDoneDays.filter { days.contains($0) }
-        let strengthDone = min(strengthPlanned, strengthDays.count)
+        let raceDay = plan.target.kind == .race ? plan.target.date : nil
+        let strengthByDay = strengthByDay(strength, days: days, raceDay: raceDay)
+        let strengthPlanned = strengthByDay.values.reduce(0, +)
+        let strengthCredits = StrengthTally.credits(done: history.strengthDoneCounts.filter { days.contains($0.key) }, planned: strengthByDay)
+        let strengthDone = min(strengthPlanned, strengthCredits.values.reduce(0, +))
         let strengthNeeded = Int((Double(strengthPlanned) * C.strengthShare).rounded(.up))
         let volumeOK = planned <= 0 || done >= planned * C.volumeShare
         let counts = volumeOK && strong.missed == 0 && strong.pending == 0 && strengthDone >= strengthNeeded
@@ -96,10 +98,15 @@ public enum PlanStreak {
         [plan.endedOn, plan.target.date].compactMap { $0 }.min()
     }
 
-    static func strengthPlanned(_ schedule: PlanStrengthSchedule, days: [Day]) -> Int {
-        let mfit = schedule.mfit.filter { session in days.contains { $0.isoWeekday == session.weekday && !schedule.pauses.covers($0) } }.count
-        guard let plan = schedule.plan else { return mfit }
-        return mfit + days.reduce(0) { $0 + plan.sessions(on: $1).count }
+    static func strengthPlanned(_ schedule: PlanStrengthSchedule, days: [Day], raceDay: Day? = nil) -> Int {
+        strengthByDay(schedule, days: days, raceDay: raceDay).values.reduce(0, +)
+    }
+
+    private static func strengthByDay(_ schedule: PlanStrengthSchedule, days: [Day], raceDay: Day?) -> [Day: Int] {
+        Dictionary(uniqueKeysWithValues: days.map { day in
+            let mfit = schedule.pauses.covers(day) ? 0 : schedule.mfit.filter { $0.weekday == day.isoWeekday }.count
+            return (day, mfit + (schedule.plan?.countedSessions(on: day, raceDay: raceDay).count ?? 0))
+        })
     }
 
     private static func activeDays(_ week: TrainerWeek, last: Day?) -> [Day] {

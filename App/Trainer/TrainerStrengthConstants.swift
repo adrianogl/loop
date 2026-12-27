@@ -4,7 +4,6 @@ import Insights
 enum TrainerStrengthConstants {
     static let prefsKey = "trainerStrengthPrefs"
     static let standaloneKey = "trainerStrengthStandalone"
-    static let completedSets = 3
     static let painReviewDays = 7
     static let minuteOptions = [15, 20, 25, 30, 45, 60]
     static let focusOrder: [TrainerStrengthGroup] = [.upper, .lower, .fullBody, .core, .mobility]

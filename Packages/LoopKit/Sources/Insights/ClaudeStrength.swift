@@ -69,7 +69,7 @@ public enum ClaudeStrengthValidator {
                 weight: item.kilograms, perSide: exercise.unilateral
             ))
         }
-        if isHeavyLegs(catalog), [1, 2].contains(where: { context.runKinds[day.adding(days: $0)].map(C.qualityKinds.contains) ?? false }) {
+        if isHeavyLegs(catalog), C.heavyLegOffsets.contains(where: { context.runKinds[day.adding(days: $0)].map(C.qualityKinds.contains) ?? false }) {
             result.errors.append(.heavyLegsBeforeQuality)
         }
         if let race = context.raceDay, C.raceRestDays.contains(day.days(until: race)) {

@@ -11,7 +11,7 @@ export const ISSUE = {
   invalidFocus: (value: string) => `foco "${value}" inválido; use upper, lower, fullBody, core ou mobility`,
   noExercises: 'sem exercícios',
   tooManyExercises: 'mais de 12 exercícios',
-  heavyLegsBeforeQuality: 'perna pesada nas 48 h antes de limiar, VO2 ou longão',
+  heavyLegsBeforeQuality: 'perna pesada no dia ou nas 48 h antes de limiar, VO2 ou longão',
   nearRace: 'força nos 3 dias antes da prova',
   durationOff: (estimated: number, planned: number) => `${estimated} min estimados para ${planned} marcados`,
   loadJump: (id: string) => `carga de "${id}" mais de 5% acima da última`,

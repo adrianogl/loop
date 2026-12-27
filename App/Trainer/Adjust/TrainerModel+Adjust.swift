@@ -104,6 +104,7 @@ extension TrainerModel {
         case .undoMove(let move): saveUndoMove(move)
         case .placeMissed(let draft): savePlacedMissed(draft)
         case .reclose: await saveReclose(keeping: keeping)
+        case .endWeek(let week): await saveEndWeek(week)
         }
     }
 }

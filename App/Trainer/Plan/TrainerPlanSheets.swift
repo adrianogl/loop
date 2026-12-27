@@ -25,7 +25,7 @@ struct TrainerPlanSheetContent: View {
         case .publishTime: TrainerPlanSheetFrame(title: TrainerPlanScreenText.publishSection) { TrainerPublishTimeLanes() }
         case .adjust(let entry): TrainerAdjustView(entry: entry)
         case .strengthForm(let request):
-            StrengthPlanFormView(draft: model.strengthPlanDraft(for: request), today: model.currentDay, onSave: { plan in
+            StrengthPlanFormView(draft: model.strengthPlanDraft(for: request), today: model.currentDay, structure: model.strengthWeekStructure(), raceDay: model.runRaceDay, onSave: { plan in
                 Task { await model.saveStrengthPlan(model.resolvedStrengthPlan(plan)) }
             }, onEnd: {
                 Task { await model.endStrengthPlan() }

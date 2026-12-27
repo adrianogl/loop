@@ -78,7 +78,7 @@ struct TrainerStrengthView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(TrainerConstants.strengthTitle)
         .dsModal(item: $formRequest) { request in
-            StrengthPlanFormView(draft: model.strengthPlanDraft(for: request), today: model.currentDay, onSave: { plan in
+            StrengthPlanFormView(draft: model.strengthPlanDraft(for: request), today: model.currentDay, structure: model.strengthWeekStructure(), raceDay: model.runRaceDay, onSave: { plan in
                 Task {
                     await model.saveStrengthPlan(model.resolvedStrengthPlan(plan))
                     offersClaude = plan.builder == .claude
@@ -105,7 +105,7 @@ struct TrainerStrengthView: View {
     @ViewBuilder
     private var endedSection: some View {
         if let plan = model.strengthPlan, model.isStrengthPlanEnded {
-            StrengthPlanEndedNotice(summary: StrengthPlanDraftLogic.endedSummary(plan, done: model.strengthPlanDone(plan)))
+            StrengthPlanEndedNotice(summary: StrengthPlanDraftLogic.endedSummary(plan, done: model.strengthPlanDone(plan), raceDay: model.runRaceDay))
             Button(StrengthPlanText.nextPlan) { formRequest = .new(plan.objective) }
                 .buttonStyle(.ds(.primary))
             Button(StrengthPlanText.repeatPlan) { Task { await model.repeatStrengthPlan() } }
@@ -177,7 +177,7 @@ struct TrainerStrengthEditView: View {
                     segmented(TrainerStrengthText.durationLabel, selection: $session.minutes, options: TrainerStrengthConstants.minuteOptions) { String(format: TrainerStrengthText.minutesFormat, $0) }
                     segmented(TrainerStrengthText.placeLabel, selection: $session.place, options: TrainerStrengthConstants.placeOrder, name: TrainerStrengthText.placeName)
                     Button(TrainerStrengthText.save) {
-                        session.legLoad = StrengthSessions.legLoad(group: session.group, intensity: session.intensity)
+                        session.legLoad = StrengthSessions.legLoad(group: session.group, intensity: session.intensity, minutes: session.minutes, place: session.place)
                         session.name = TrainerStrengthText.focusName(session.group)
                         session.source = .trainer
                         onResult(.save(session))

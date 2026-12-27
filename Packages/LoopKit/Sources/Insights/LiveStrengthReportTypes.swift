@@ -33,6 +33,8 @@ public struct LiveStrengthRealLoad: Sendable, Equatable {
     public var name: String
     public var loadKey: String
     public var loads: [Double]
+    public var reps: Int?
+    public var completed: Bool
 }
 
 public struct LiveStrengthNextLoad: Sendable, Equatable, Identifiable {

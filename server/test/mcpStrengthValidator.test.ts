@@ -117,7 +117,9 @@ describe('validador de força (paridade com ClaudeStrengthTests.swift)', () => {
     ]
     const entry = day('2026-11-26', legs, 'lower', 45, 'gym')
     const [quality] = validateResponse(response([entry]), context({ corrida: [{ dia: '2026-11-28', tipo: 'long', nome: 'Longão' }] }))
-    expect(quality?.erros).toContain('perna pesada nas 48 h antes de limiar, VO2 ou longão')
+    expect(quality?.erros).toContain('perna pesada no dia ou nas 48 h antes de limiar, VO2 ou longão')
+    const [sameDay] = validateResponse(response([entry]), context({ corrida: [{ dia: '2026-11-26', tipo: 'long', nome: 'Longão' }] }))
+    expect(sameDay?.erros).toContain('perna pesada no dia ou nas 48 h antes de limiar, VO2 ou longão')
     const [race] = validateResponse(response([entry]), context({ prova: { nome: 'Meia', dia: '2026-11-28' } }))
     expect(race?.erros).toContain('força nos 3 dias antes da prova')
   })

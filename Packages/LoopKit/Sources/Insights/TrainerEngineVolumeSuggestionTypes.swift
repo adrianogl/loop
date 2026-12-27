@@ -19,11 +19,15 @@ public struct TrainerNormalVolume: Sendable, Equatable {
     public let meters: Double
     public let excluded: [TrainerExcludedWeek]
     public let fromNormalWeeks: Bool
+    public let restartMeters: Double?
 
-    public init(meters: Double, excluded: [TrainerExcludedWeek], fromNormalWeeks: Bool) {
+    public var startMeters: Double { restartMeters ?? meters }
+
+    public init(meters: Double, excluded: [TrainerExcludedWeek], fromNormalWeeks: Bool, restartMeters: Double? = nil) {
         self.meters = meters
         self.excluded = excluded
         self.fromNormalWeeks = fromNormalWeeks
+        self.restartMeters = restartMeters
     }
 }
 

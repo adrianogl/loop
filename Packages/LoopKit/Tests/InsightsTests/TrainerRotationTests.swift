@@ -203,7 +203,10 @@ import WorkoutAnalysis
                 case .easy, .optionalEasy:
                     #expect(item.totalMeters.truncatingRemainder(dividingBy: 1_000) == 0)
                     if halfMarathon.date?.weekStart != week.start {
-                        #expect(item.totalMeters >= easyMinimum)
+                        let easy = days(plan, week).filter { $0.kind == .easy || $0.kind == .optionalEasy }
+                        let missing = easy.reduce(0) { $0 + max(0, easyMinimum - $1.totalMeters) }
+                        #expect(item.totalMeters >= 5_000)
+                        #expect(item.totalMeters >= easyMinimum || week.plannedMeters + missing > week.targetMeters)
                         if item.variant != .fartlek { #expect(item.totalMeters <= easyLimit) }
                     }
                     if item.variant == .fartlek {

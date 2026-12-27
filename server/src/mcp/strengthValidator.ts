@@ -116,7 +116,7 @@ function validateDay(entry: ResponseDay, context: StrengthContext): DayReport {
     seconds += estimatedSeconds(item, exercise)
   }
   const heavy = known.filter((exercise) => (STRENGTH.legPatterns as readonly string[]).includes(exercise.padrao) && (STRENGTH.loadedEquipment as readonly string[]).includes(exercise.equipamento)).length >= STRENGTH.heavyLegExercises
-  const quality = [1, 2].some((offset) => {
+  const quality = [0, 1, 2].some((offset) => {
     const run = context.corrida.find((item) => item.dia === addDays(day, offset))
     return run !== undefined && (STRENGTH.qualityKinds as readonly string[]).includes(run.tipo)
   })

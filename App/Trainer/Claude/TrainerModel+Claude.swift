@@ -50,7 +50,7 @@ extension TrainerModel {
         return ClaudeContextInput(
             today: currentDay, first: first, last: last, trainerSessions: strengthSessions, mfit: mfitWeek,
             runs: claudeRuns(first: first, last: last), readiness: readiness, pain: prefs.pain,
-            loads: TrainerStrengthContextBuilder.loads(cache.loads).mapValues(\.weight), race: race,
+            loads: TrainerStrengthContextBuilder.loads(cache.loads).compactMapValues(\.first?.weight), race: race,
             notes: ExerciseNotesStore().allActive(), planLocked: claudeBuildingPlan != nil, homeEquipment: prefs.effectiveHomeEquipment
         )
     }

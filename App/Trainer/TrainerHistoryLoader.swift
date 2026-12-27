@@ -38,7 +38,8 @@ enum TrainerHistoryLoader {
             hrv: series(daily) { $0.hrvLastNight },
             restingHeartRate: series(daily) { $0.restingHR },
             sleepSeconds: series(daily) { $0.sleepSeconds },
-            dailyLoad: dailyLoad(activities)
+            dailyLoad: dailyLoad(activities),
+            syncedOn: syncedOn(context: context)
         )
     }
 
@@ -62,6 +63,11 @@ enum TrainerHistoryLoader {
         var descriptor = FetchDescriptor<ActivityRecord>(predicate: #Predicate { $0.start >= lower && $0.start < upper })
         descriptor.sortBy = [SortDescriptor(\.start)]
         return ((try? context.fetch(descriptor)) ?? []).filter(\.hasStart)
+    }
+
+    private nonisolated static func syncedOn(context: ModelContext) -> Day? {
+        let states = (try? context.fetch(FetchDescriptor<SyncState>(predicate: #Predicate { $0.firstLoadCompleted }))) ?? []
+        return states.compactMap(\.lastSync).max().map { Day.today(now: $0) }
     }
 
     private nonisolated static func dailyLoad(_ activities: [ActivityRecord]) -> [Day: Double] {

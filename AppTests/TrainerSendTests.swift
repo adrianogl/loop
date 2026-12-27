@@ -91,6 +91,18 @@ import LoopCore
         #expect(steps[2] == .repeated(times: 5, steps: [.interval(meters: 1_000, fastest: 224, slowest: 228, heartRate: 175...190), .rest(seconds: 150)]))
     }
 
+    @Test func stridesAtTheEndOfTheEasyRunGoWithoutHeartRate() {
+        let workout = TrainerWorkout(day: day, kind: .easy, title: "Rodagem 9 km", totalMeters: 9_000, steps: [
+            TrainerStep(kind: .steady, meters: 8_400, paceLow: 295, paceHigh: 310),
+            TrainerStep(kind: .work, repeats: 6, meters: 100, paceLow: 212, paceHigh: 218, method: .strides),
+            TrainerStep(kind: .recovery, repeats: 5, meters: 0, restSeconds: 60, method: .strides),
+        ], rationale: "", variant: .strides)
+
+        let steps = TrainerSendBuilder.runSteps(workout, thresholdHeartRate: 172, maxHeartRate: 190)
+
+        #expect(steps.last == .repeated(times: 6, steps: [.interval(meters: 100, fastest: 212, slowest: 218), .rest(seconds: 60)]))
+    }
+
     @Test func garminNameIsTheWorkoutTitleWithoutPrefix() throws {
         let item = try #require(TrainerSendBuilder.runItem(threshold()))
         let body = try #require(try JSONSerialization.jsonObject(with: item.payload) as? [String: Any])

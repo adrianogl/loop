@@ -45,19 +45,22 @@ enum WorkoutSender {
 
     private static func plan(for day: Day, trainer: TrainerModel, inputs: WorkoutSenderInputs) -> LiveStrengthPlan? {
         let cache = inputs.cache
-        let suggested = inputs.suggested
         let bodyweight = inputs.bodyweight
         let mfit = trainer.replacesMFIT(on: day) ? nil : StrengthSchedule().workouts(cache.program, from: day, through: day).first
         if let mfit {
             let reader = LiveStrengthMFITReader(loadKey: MFITParser.exerciseKey, target: MFITParser.target)
-            return LiveStrengthPlans.from(mfit: mfit, reader: reader, history: LiveStrengthWatch.history(inputs.loads, before: day.iso), suggested: suggested, bodyweight: bodyweight)
+            return LiveStrengthPlans.from(
+                mfit: mfit, reader: reader, history: LiveStrengthWatch.history(inputs.loads, before: day.iso),
+                records: inputs.records.mapValues { $0.filter { ($0.day ?? "") < day.iso } },
+                isRecoveryWeek: trainer.isRecoveryWeek(day), bodyweight: bodyweight
+            )
         }
         guard let session = trainer.trainerSessions(on: day).first,
               let generated = trainer.strengthWorkout(sessionId: session.id, day: day, prefs: inputs.prefs, cache: cache) else { return nil }
         return LiveStrengthPlans.from(
             trainer: generated, day: day.iso, title: TrainerStrengthText.focusName(generated.group),
             history: TrainerStrengthContextBuilder.lastSets(cache.loads, before: day.iso),
-            suggested: suggested, bodyweight: bodyweight
+            bodyweight: bodyweight
         )
     }
 }

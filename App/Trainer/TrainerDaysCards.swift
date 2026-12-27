@@ -217,7 +217,7 @@ struct TrainerDaysCards: View {
         strength.removeAll { $0.weekday == weekday }
         guard let group else { return }
         strength.append(TrainerStrengthSession(
-            weekday: weekday, group: group, legLoad: TrainerConstants.defaultLoad(for: group), name: TrainerText.groupName(group)
+            weekday: weekday, group: group, legLoad: StrengthSessions.legLoad(group: group, intensity: .moderate), name: TrainerText.groupName(group)
         ))
     }
 }

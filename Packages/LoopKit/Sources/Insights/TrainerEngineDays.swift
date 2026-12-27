@@ -179,7 +179,7 @@ extension TrainerEngine {
     }
 
     static func sizedLong(_ meters: Double, weekMeters: Double, paces: TrainerPaces, share: Double = C.longWeekShare) -> Double {
-        max(min(meters, longLimit(weekMeters: weekMeters, paces: paces, share: share)), min(meters, C.minimumLongMeters))
+        max(min(meters, longLimit(weekMeters: weekMeters, paces: paces, share: share)), min(meters, C.shortestLongMeters))
     }
 
     static func cappedQuality(_ session: TrainerQualitySession, weekMeters: Double) -> TrainerQualitySession {
@@ -207,24 +207,62 @@ extension TrainerEngine {
     }
 
     static func longestLongs(
-        _ weeks: [TrainerWeek], structure: [Int: TrainerDayKind], target: TrainerTarget, history: TrainerHistory, today: Day, paces: TrainerPaces
+        _ weeks: [TrainerWeek], structure: [Int: TrainerDayKind], target: TrainerTarget, history: TrainerHistory, today: Day, paces: TrainerPaces,
+        kept: [TrainerWeek] = []
     ) -> [TrainerWeek] {
-        weeks.map { week in
-            let kinds = weekStructure(structure, week: week)
-            guard kinds.values.contains(.long) else { return week }
-            let longest = longestOtherRun(week: week, weeks: weeks, structure: kinds, target: target, history: history, today: today, paces: paces)
-            guard longest > week.longMeters else { return week }
+        let all = kept + weeks
+        let timeCap = floorKilometers(C.longMaximumSeconds / paces.long * C.metersPerKilometer)
+        var normals: [Double] = []
+        for week in kept { recordLong(week, in: &normals) }
+        return weeks.map { week in
             var sized = week
-            sized.longMeters = min(ceilKilometers(longest), floorKilometers(C.longMaximumSeconds / paces.long * C.metersPerKilometer))
+            defer { recordLong(sized, in: &normals) }
+            let kinds = weekStructure(structure, week: week)
+            guard kinds.values.contains(.long) else { return sized }
+            var cap = timeCap
+            if week.isRecovery, let last = normals.last, let shortest = normals.min() {
+                let rested = min(roundKilometers(last * C.recoveryLongShare), shortest - C.metersPerKilometer)
+                sized.longMeters = max(rested, C.shortestLongMeters)
+                cap = sized.longMeters
+            }
+            sized.longMeters = min(sized.longMeters, max(C.shortestLongMeters, floorKilometers(longRoomAtShortest(
+                week: sized, weeks: all, structure: kinds, target: target, paces: paces
+            ))))
+            while sized.longMeters < cap, sized.longMeters < longestOtherRun(
+                week: sized, weeks: all, structure: kinds, target: target, history: history, today: today, paces: paces
+            ) {
+                sized.longMeters = min(floorKilometers(sized.longMeters) + C.metersPerKilometer, cap)
+            }
             return sized
         }
+    }
+
+    private static func recordLong(_ week: TrainerWeek, in normals: inout [Double]) {
+        if isProgressionWeek(week) { normals.append(week.longMeters) } else { normals = [] }
+    }
+
+    private static func longRoomAtShortest(
+        week: TrainerWeek, weeks: [TrainerWeek], structure: [Int: TrainerDayKind], target: TrainerTarget, paces: TrainerPaces
+    ) -> Double {
+        structure.values.reduce(week.openMeters) { room, kind in
+            switch kind {
+            case .easy, .optionalEasy: room - shortestEasy(paces: paces, week: week)
+            case .threshold, .vo2max:
+                room - qualityMeters(qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: false))
+            case .long, .off, .race: room
+            }
+        }
+    }
+
+    static func shortestEasy(paces: TrainerPaces, week: TrainerWeek) -> Double {
+        min(easyMinimum(paces: paces, week: week), C.shortestEasyMeters)
     }
 
     static func longestOtherRun(
         week: TrainerWeek, weeks: [TrainerWeek], structure: [Int: TrainerDayKind], target: TrainerTarget, history: TrainerHistory,
         today: Day, paces: TrainerPaces
     ) -> Double {
-        let share = easyShare(week: week, weeks: weeks, target: target, structure: structure, history: history, today: today, paces: paces)
+        let share = easyShare(week: week, weeks: weeks, target: target, structure: structure, history: history, today: today, paces: paces, followsLong: false)
         return structure.values.reduce(0.0) { longest, kind in
             let meters: Double = switch kind {
             case .easy: max(share.meters, share.first ?? 0, share.mediumLong ?? 0) + C.easyLongGapMeters
@@ -241,7 +279,7 @@ extension TrainerEngine {
             var sized = week
             sized.longMeters = sizedLong(
                 week.longMeters, weekMeters: week.skeletonMeters, paces: paces,
-                share: cycleLongestShare(week.cycle, standard: C.longWeekShare)
+                share: cycleLongestShare(week.cycle, standard: C.longWeekShare, weekMeters: week.skeletonMeters)
             )
             return sized
         }
@@ -279,10 +317,11 @@ extension TrainerEngine {
     private static func suggestionCost(runs: [Int], quality: [Int], long: Int) -> Int {
         let strong = Set(quality + [long])
         let inARow = strong.filter { strong.contains(shifted($0, by: 1)) }.count
+        let together = quality.filter { quality.contains(shifted($0, by: 1)) }.count
         let eve = quality.filter { shifted($0, by: 1) == long }.count
         let qualityRank = quality.reduce(0) { $0 + rank($1, long: long, in: C.qualityOffsets) }
         let easyRank = runs.filter { !quality.contains($0) }.reduce(0) { $0 + rank($1, long: long, in: C.easyOffsets) }
-        return (inARow + eve) * C.ruleBreakCost + qualityRank * C.qualityRankWeight + easyRank
+        return (inARow + eve + together * C.strongTogetherWeight) * C.ruleBreakCost + qualityRank * C.qualityRankWeight + easyRank
     }
 
     private static func combinations(_ items: [Int], _ size: Int) -> [[Int]] {
@@ -307,11 +346,12 @@ extension TrainerEngine {
 
     static func minimumWeek(structure: [Int: TrainerDayKind], meters: Double, paces: TrainerPaces, target: TrainerTarget) -> Double {
         let week = previewWeek(meters: meters, paces: paces, target: target, structure: structure)
+        let easy = shortestEasy(paces: paces, week: week)
         return (1...C.daysPerWeek).reduce(0.0) { total, day in
             let kind = cycleKind(structure[day] ?? .off, week: week)
             let meters: Double = switch kind {
-            case .easy, .optionalEasy: easyMinimum(paces: paces, week: week)
-            case .long: week.longMeters
+            case .easy, .optionalEasy: easy
+            case .long: max(week.longMeters, easy + C.easyLongGapMeters)
             case .threshold, .vo2max: qualityMeters(qualitySession(kind, week: week, weeks: [week], target: target, paces: paces, lowered: false))
             case .off, .race: 0
             }

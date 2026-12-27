@@ -15,6 +15,8 @@ public struct TrainerClosingState: Codable, Sendable, Equatable {
     public var runs: [Int64]?
     public var longFinish: TrainerLongFinish?
     public var longFinishMisses: Int?
+    public var comeback: TrainerComeback?
+    public var endedByHand: Bool?
 
     public init(_ plan: TrainerPlan, runs: [Int64]? = nil) {
         heldLongs = Dictionary(uniqueKeysWithValues: plan.heldLongs.map { ($0.key.iso, $0.value) })
@@ -28,6 +30,7 @@ public struct TrainerClosingState: Codable, Sendable, Equatable {
         longStageScale = TrainerEngineConstants.longStageCount
         cappedLongs = Dictionary(uniqueKeysWithValues: plan.cappedLongs.map { ($0.key.iso, $0.value) })
         self.runs = runs
+        comeback = plan.comeback
         if plan.cycle != nil {
             longFinish = plan.longPlan.finish
             longFinishMisses = plan.longFinishMisses
@@ -35,14 +38,19 @@ public struct TrainerClosingState: Codable, Sendable, Equatable {
     }
 
     func apply(to plan: inout TrainerPlan) {
+        applyLong(to: &plan)
+        plan.earlyLightWeeks = Self.days(earlyLightWeeks)
+        plan.calmWeeks = calmWeeks.compactMap(Day.init(iso:))
+        plan.fatigueWeeks = Self.days(fatigueWeeks)
+        plan.comeback = comeback
+    }
+
+    func applyLong(to plan: inout TrainerPlan) {
         plan.heldLongs = Self.days(heldLongs)
         plan.skippedLongs = Dictionary(skippedLongs.compactMap { key, value in
             guard let day = Day(iso: key), let week = Day(iso: value) else { return nil }
             return (day, week)
         }, uniquingKeysWith: { first, _ in first })
-        plan.earlyLightWeeks = Self.days(earlyLightWeeks)
-        plan.calmWeeks = calmWeeks.compactMap(Day.init(iso:))
-        plan.fatigueWeeks = Self.days(fatigueWeeks)
         plan.longStage = currentLongStage
         plan.longStageStreak = currentLongStageStreak
         plan.longStageMisses = longStageMisses

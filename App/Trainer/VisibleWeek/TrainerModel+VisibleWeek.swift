@@ -11,7 +11,10 @@ extension TrainerModel {
     }
 
     var releasedWeekStart: Day {
-        TrainerSendWindow.weekStart(today: currentDay, published: publishedWeek)
+        let released = TrainerSendWindow.weekStart(today: currentDay, published: publishedWeek)
+        let today = currentDay.isoWeekStart
+        guard hasActivePlan, plan?.isEndedByHand(week: today) == true else { return released }
+        return max(released, today.adding(days: C.daysPerWeek).weekStart)
     }
 
     var visibleReferenceDay: Day {

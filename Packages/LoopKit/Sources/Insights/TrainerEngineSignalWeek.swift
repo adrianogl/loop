@@ -5,6 +5,8 @@ private typealias C = TrainerEngineConstants
 
 extension TrainerWeek {
     var skeletonMeters: Double { baseMeters ?? targetMeters }
+
+    var openMeters: Double { targetMeters - (earlierMeters ?? 0) }
 }
 
 extension TrainerEngine {
@@ -28,7 +30,9 @@ extension TrainerEngine {
     }
 
     static func weekStructure(_ structure: [Int: TrainerDayKind], week: TrainerWeek) -> [Int: TrainerDayKind] {
-        let rotated = week.cycle == nil ? weekStructure(structure, index: week.number ?? week.index) : structure.mapValues { cycleKind($0, week: week) }
+        let whole = week.cycle == nil ? weekStructure(structure, index: week.number ?? week.index) : structure.mapValues { cycleKind($0, week: week) }
+        let rotated = week.firstDay.map { first in whole.filter { week.start.adding(days: $0.key - 1) >= first } } ?? whole
+        if week.easyOnly && week.number != nil { return rotated.mapValues { C.qualityKinds.contains($0) ? .easy : $0 } }
         guard let light = week.lightKind else { return rotated }
         return rotated.mapValues { kind in
             switch (light, kind) {

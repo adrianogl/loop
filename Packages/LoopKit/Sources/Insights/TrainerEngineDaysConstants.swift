@@ -8,6 +8,8 @@ extension TrainerEngineConstants {
     static let longMaximumSeconds = 150.0 * 60
     static let longWeekShare = 0.30
     static let easyMinimumSeconds = 40.0 * 60
+    static let shortestEasyMeters = raceWeekEasyMeters
+    static let shortestLongMeters = shortestEasyMeters + easyLongGapMeters
     static let easyComfortSeconds = 60.0 * 60
     static let volumeRangeCeilingMeters = 200_000.0
     static let thresholdWeekShare = 0.17
@@ -24,6 +26,7 @@ extension TrainerEngineConstants {
     static let optionalOffsets = [-1, 1, -3, -5, -2, -4]
     static let qualityRankWeight = 3
     static let ruleBreakCost = 1_000
+    static let strongTogetherWeight = 2
     static let strongKinds: Set<TrainerDayKind> = [.threshold, .vo2max, .long]
     static let qualityKinds: Set<TrainerDayKind> = [.threshold, .vo2max]
     static let legGroups: Set<TrainerStrengthGroup> = [.lower, .fullBody]

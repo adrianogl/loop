@@ -12,6 +12,7 @@ enum TrainerAdjustRouter {
         case .lighterWeek: .lightWeek((focusDay ?? today).isoWeekStart)
         case .reorderWeek: .reorderWeek
         case .pain: .request(.pain)
+        case .endWeek: .endWeek
         }
     }
 

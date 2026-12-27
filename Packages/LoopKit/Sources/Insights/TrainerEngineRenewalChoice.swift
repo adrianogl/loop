@@ -11,7 +11,8 @@ extension TrainerEngine {
 
     public static func renewalOffer(_ plan: TrainerPlan, history: TrainerHistory, today: Day) -> TrainerRenewalOffer? {
         guard currentRenewalChoice(plan) == nil, let record = plan.cycleRecords.last, record.number == plan.cycleNumber - 1,
-              let first = plan.firstDay, isBeforeCycle(plan, history: history, today: today) else { return nil }
+              let first = plan.firstDay, plan.comeback?.offset(of: first) == nil,
+              isBeforeCycle(plan, history: history, today: today) else { return nil }
         switch record.verdict {
         case .increase:
             return nil
@@ -50,7 +51,7 @@ extension TrainerEngine {
             preference.offDays.insert(fewer.weekday)
             result = applyEdit(
                 plan, edit: TrainerEdit(startMeters: fewer.startMeters, peakMeters: fewer.peakMeters, structure: structure, dayPreference: preference),
-                history: history, today: first, now: now
+                history: history, today: first, now: now, keepsWeek: false
             )
         case (.easyWeek, .startNow):
             result = plan

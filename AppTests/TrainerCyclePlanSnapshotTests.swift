@@ -45,7 +45,7 @@ import UIKit
                     choice: .constant(.monday), date: .constant(.now), start: Self.monday, today: Self.today, cycleWeeks: 12, startsAfterTarget: false
                 )
                 TrainerProgressionLanes(form: .constant(form), peakMeters: 85_000)
-                TrainerProgressionPeaks(form: form, startMeters: 72_000, peakMeters: 85_000, runs: 6)
+                TrainerProgressionPeaks(form: form, startMeters: 72_000, peakMeters: 85_000, structure: TrainerEngine.suggestedStructure(TrainerDayPreference(runs: 6, optional: false, offDays: [7], longDay: 6)), paces: TrainerPaces(easy: 300, long: 300, threshold: 250, vo2max: 230), target: TrainerTarget(kind: .text, name: "Ciclo"))
                 TrainerFocusSummary(focus: .performance, weeks: 12)
             },
             name: "ciclo-formulario"

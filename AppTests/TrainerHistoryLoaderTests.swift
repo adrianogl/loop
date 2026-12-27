@@ -202,4 +202,14 @@ import WorkoutAnalysis
         )]
         #expect(workPace(blocks: blocks)?.pace == 240)
     }
+
+    @Test func syncedDayComesFromTheLastFinishedSync() throws {
+        let container = try Self.container()
+        #expect(TrainerHistoryLoader.load(container: container, today: Self.today).syncedOn == nil)
+        let context = ModelContext(container)
+        let last = Date(timeIntervalSince1970: 1_800_000_000)
+        context.insert(SyncState(firstLoadCompleted: true, lastSync: last))
+        try context.save()
+        #expect(TrainerHistoryLoader.load(container: container, today: Self.today).syncedOn == Day.today(now: last))
+    }
 }

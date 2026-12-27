@@ -58,4 +58,25 @@ public struct CatalogExercise: Codable, Sendable, Equatable, Identifiable {
     public var takesLoad: Bool {
         StrengthGeneratorConstants.loadedEquipment.contains(equipment)
     }
+
+    var isIsolation: Bool {
+        StrengthGeneratorConstants.mainPatterns.contains(pattern) && !focus.contains(.fullBody)
+    }
+
+    var isAdvanced: Bool {
+        StrengthGeneratorConstants.advancedWords.contains(where: hasWord)
+            || ClaudeStrengthConstants.legPatterns.contains(pattern) && hasWord(StrengthGeneratorConstants.overheadWord)
+    }
+
+    var isCombo: Bool {
+        exerciseName.split(separator: "_").contains(where: StrengthGeneratorConstants.comboWords.contains)
+    }
+
+    var isAssisted: Bool { hasWord(StrengthGeneratorConstants.assistedWord) }
+
+    var hasOwnLoad: Bool { StrengthLoadSuggestionConstants.ownLoadWords.contains(where: exerciseName.contains) }
+
+    private func hasWord(_ word: String) -> Bool {
+        "_\(exerciseName)_".contains("_\(word)_")
+    }
 }

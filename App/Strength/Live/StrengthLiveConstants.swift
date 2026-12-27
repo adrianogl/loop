@@ -4,7 +4,6 @@ enum StrengthLiveConstants {
     static let sessionFile = "strength-live-session.json"
     static let plansFile = "strength-live-plans-v2.json"
     static let plansKeptDays = 3
-    static let nextLoadsFile = "strength-next-loads.json"
     static let bodyweightFile = "strength-bodyweight.json"
     static let phoneEventPrefix = "iphone-"
     static let resyncInterval: TimeInterval = 30

@@ -143,7 +143,7 @@ struct TrainerDayView: View {
                     rows: TrainerStageText.rows(stepRows(workout, course: course), bands: app.trainer.planZones.bands), hidesFirstLine: isWide || hasSingleStage(workout, course: course)
                 )
                 if workout.steps.contains(where: \.isStrides) {
-                    Text(TodayConstants.stridesNote).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
+                    Text(workout.variant == .strides ? TodayConstants.stridesClosingNote : TodayConstants.stridesNote).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
                 }
                 if let progression { PlannedFootnote(text: progression) }
             }

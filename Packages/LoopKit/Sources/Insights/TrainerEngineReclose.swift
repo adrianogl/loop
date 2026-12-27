@@ -33,6 +33,7 @@ extension TrainerEngine {
         case .weekRevisited(let revisited): revisited == week.index
         case .strengthChanged: true
         case .lightWeek(let day): day > week.start.adding(days: C.daysPerWeek)
+        case .edited(let edit): !edit.days.isEmpty && edit == TrainerEdit(days: edit.days) && edit.days.allSatisfy { $0.isoWeekStart == week.start }
         default: isRulesRefresh(trigger)
         }
     }
@@ -59,7 +60,7 @@ extension TrainerEngine {
             let otherRuns = Set(history.runs.filter { days.contains($0.day) && !longRuns.contains($0.activityId) }.map(\.activityId))
             restored.processedActivityIds.removeAll { otherRuns.contains($0) }
         }
-        var result = adjust(restored, history: history, today: today, now: now, trigger: .weekEnded(week.index))
+        var result = adjust(restored, history: history, today: today, now: now, trigger: .weekEnded(week.index), endsByHand: closure?.closing?.endedByHand == true)
         guard result.versions.count > plan.versions.count, let last = result.versions.indices.last else { return nil }
         result.versions[last].summary = [T.weekReclosed(week), result.versions[last].summary].joined(separator: " ")
         let holdDropped = plan.heldLongs.keys.contains { $0 >= next } && !result.heldLongs.keys.contains { $0 >= next }

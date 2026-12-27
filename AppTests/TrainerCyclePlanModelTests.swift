@@ -234,7 +234,7 @@ private final class CycleClock: @unchecked Sendable {
         #expect(phases.flatMap(\.weeks).count == 12)
         #expect(phases.last?.weeks.last?.detail.contains("análise completa") == true)
         #expect(TrainerPlanReviewBuilder.firstWeek(review.plan).count == 7)
-        #expect(TrainerPlanReviewBuilder.stats(review.plan)[1].value == "85 km")
+        #expect(TrainerPlanReviewBuilder.stats(review.plan)[1].value == "82 km")
     }
 
     @Test func planPulledDuringLoadClosesWithTheRunHistory() async throws {
@@ -256,7 +256,7 @@ private final class CycleClock: @unchecked Sendable {
             container: container, store: store, today: { clock.day },
             defaults: UserDefaults(suiteName: "cycle-plan-model-\(UUID().uuidString)")!, planChangeEmails: .some(nil)
         )
-        model.pullRemote = { try? store.save(remote) }
+        model.pullRemote = { (try? store.save(remote)) != nil }
 
         await model.load()
 

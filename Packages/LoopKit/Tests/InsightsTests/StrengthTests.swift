@@ -50,4 +50,13 @@ import LoopCore
 
         #expect(warnings == ["Limiar no dia seguinte à força de pernas de segunda.", "Longão no dia seguinte à força de pernas de sábado."])
     }
+
+    @Test func legsOnSundayWarnAboutMondayQuality() {
+        let monday = Day(year: 2026, month: 11, day: 16)
+        let days = (0..<7).map { StrengthWeekDay(day: monday.adding(days: $0), run: $0 == 0 ? .threshold : nil, legs: $0 == 6) }
+        #expect(StrengthWeek.legWarnings(days) == ["Limiar no dia seguinte à força de pernas de domingo."])
+        let sundayFirst = (0..<7).map { StrengthWeekDay(day: monday.adding(days: $0 - 1), run: $0 == 1 ? .threshold : nil, legs: $0 == 0) }
+        #expect(StrengthWeek.legWarnings(sundayFirst) == ["Limiar no dia seguinte à força de pernas de domingo."])
+        #expect(StrengthWeek.legWarnings([]).isEmpty)
+    }
 }

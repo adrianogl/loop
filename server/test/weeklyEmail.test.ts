@@ -182,7 +182,7 @@ describe('validação do payload', () => {
     ['weekStart fora de segunda e domingo', JSON.stringify(payload({ weekStart: '2026-11-24' })), 'invalid_week_start'],
     ['weekStart inexistente', JSON.stringify(payload({ weekStart: '2026-02-30' })), 'invalid_week_start'],
     ['publishedAt sem fuso', JSON.stringify(payload({ publishedAt: '2026-11-28T18:42:00' })), 'invalid_published_at'],
-    ['trigger', JSON.stringify(payload({ trigger: 'manual' })), 'invalid_trigger'],
+    ['trigger', JSON.stringify(payload({ trigger: 'other' })), 'invalid_trigger'],
     ['label longo', JSON.stringify(payload({ closed: { ...(payload().closed as object), label: 'x'.repeat(61) } })), 'invalid_closed'],
     ['km negativo', JSON.stringify(payload({ closed: { ...(payload().closed as object), doneKm: -1 } })), 'invalid_closed'],
     ['nota acima de 100', JSON.stringify(payload({ closed: { ...(payload().closed as object), bestScore: 101 } })), 'invalid_closed'],

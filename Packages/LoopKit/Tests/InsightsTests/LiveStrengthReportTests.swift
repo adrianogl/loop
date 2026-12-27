@@ -61,15 +61,15 @@ private func mockSession(leaveOutTriceps: Bool = false) -> LiveStrengthSession {
     @Test func realLoadsFeedTheNextSuggestion() {
         let loads = LiveStrengthReport.loads(mockSession())
 
-        #expect(loads["mfit:supino reto com halteres"] == StrengthLoadRecord(weight: 25, completedAllSets: false, day: "2026-11-23"))
-        #expect(loads["mfit:desenvolvimento com halteres"] == StrengthLoadRecord(weight: 16, completedAllSets: true, day: "2026-11-23"))
-        #expect(loads["mfit:rosca direta"] == StrengthLoadRecord(weight: 12, completedAllSets: false, day: "2026-11-23"))
+        #expect(loads["mfit:supino reto com halteres"] == StrengthLoadRecord(weight: 25, completedAllSets: false, day: "2026-11-23", reps: 10))
+        #expect(loads["mfit:desenvolvimento com halteres"] == StrengthLoadRecord(weight: 16, completedAllSets: true, day: "2026-11-23", reps: 12))
+        #expect(loads["mfit:rosca direta"] == StrengthLoadRecord(weight: 12, completedAllSets: false, day: "2026-11-23", reps: 12))
     }
 
     @Test func nextLoadRisesOnlyWhenEverySetClosed() {
         let next = Dictionary(uniqueKeysWithValues: LiveStrengthReport.nextLoads(mockSession()).map { ($0.loadKey, $0) })
 
-        #expect(next["mfit:remada curvada"]?.next == 31)
+        #expect(next["mfit:remada curvada"]?.next == 32.5)
         #expect(next["mfit:desenvolvimento com halteres"]?.next == 17)
         #expect(next["mfit:supino reto com halteres"]?.next == 25)
         #expect(next["mfit:supino reto com halteres"]?.rises == false)

@@ -63,8 +63,9 @@ public enum StrengthHistory {
 public enum StrengthWeek {
     public static func legWarnings(_ days: [StrengthWeekDay]) -> [String] {
         days.enumerated().compactMap { index, day in
-            guard index > 0, let run = day.run, StrengthConstants.runsAfterLegs.contains(run), days[index - 1].legs else { return nil }
-            return TrainerEngineText.afterLegStrengthWarning(run, weekday: index)
+            let previous = index > 0 ? days[index - 1] : days[days.count - 1]
+            guard let run = day.run, StrengthConstants.runsAfterLegs.contains(run), previous.legs else { return nil }
+            return TrainerEngineText.afterLegStrengthWarning(run, weekday: previous.day.isoWeekday)
         }
     }
 }

@@ -95,6 +95,8 @@ extension TrainerEngineText {
         if step.peakMeters < before { return "\(done) O pico desce de \(kilometers(before)) para \(peak)\(decreaseCause(review))." }
         if step.settings.focus == .maintenance || step.settings.focus == .speed { return "\(done) O volume fica em \(peak)." }
         if step.holdsPeak { return "\(done) O pico fica em \(peak) porque a ênfase passa para o VO2, e volume e intensidade não sobem juntos." }
+        if step.wishedPeakMeters != nil { return "\(done) O pico fica em \(peak), o máximo que cabe na sua semana." }
+        if step.isAboveRoom { return "\(done) O pico fica em \(peak) porque já passa do que cabe na sua semana." }
         if review.verdict == .increase { return "\(done) O pico fica em \(peak), o limite que você definiu." }
         return "\(done) O pico fica em \(peak)\(keepCause(review))."
     }

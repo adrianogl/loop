@@ -112,7 +112,7 @@ extension TrainerText {
         case .threshold where workout.method == .racePace: ("no ritmo de prova", "no ritmo de prova")
         case .threshold where workout.variant == .referencePace: ("no ritmo-alvo", "no ritmo-alvo")
         case .threshold: ("no pace de limiar", "no limiar")
-        case .vo2max where workout.method == .goalPace: ("no pace da meta", "no pace da meta")
+        case .vo2max where workout.method == .goalPace: ("no pace-alvo", "no pace-alvo")
         case .vo2max where workout.variant == .shortReps: ("em tiros curtos", "em tiros curtos")
         case .vo2max where workout.variant == .hills: ("em subida", "em subida")
         case .easy where workout.variant == .hillSprints: ("em subida", "em subida")
