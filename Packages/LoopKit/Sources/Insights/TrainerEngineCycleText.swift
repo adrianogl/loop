@@ -37,7 +37,8 @@ extension TrainerEngineText {
 
     static func referencePaceRule(_ session: TrainerQualitySession, week: TrainerWeek, restSeconds: Double) -> String {
         let reference = week.cycle?.referenceMeters.map(referenceName) ?? "prova"
-        return "\(sessionLabel(session.blocks)) no ritmo de \(reference) que o seu limiar indica, descanso de \(restClock(restSeconds)) parado."
+        let rests = session.blocks.contains { $0.repeats > 1 }
+        return "\(sessionLabel(session.blocks)) no ritmo de \(reference) que o seu limiar indica\(rests ? ", descanso de \(restClock(restSeconds)) parado" : ", sem parar")."
     }
 
     static func repetitionBasis(_ band: (low: Double, high: Double)) -> String {
@@ -52,6 +53,7 @@ extension TrainerEngineText {
     static func referenceName(_ meters: Double) -> String {
         switch meters {
         case 21_000..<21_200: "meia"
+        case C.marathonMeters: "maratona"
         default: kilometers(meters)
         }
     }

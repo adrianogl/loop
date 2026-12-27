@@ -76,6 +76,58 @@ import WorkoutAnalysis
         #expect(summaries.map(\.strongLong?.finish) == [nil, nil, .progressive, nil, nil, nil, .fastFinish, nil, nil, nil, .fastFinish, nil])
     }
 
+    @Test func marathonGrowsTheLongAndAddsMarathonPace() throws {
+        let marathon = plan(settings(reference: 42_195))
+        let half = plan(settings(reference: 21_097.5))
+        let summaries = TrainerEngine.cycleSummaries(marathon)
+
+        #expect(kilometers(marathon, \.targetMeters) == kilometers(half, \.targetMeters))
+        #expect(kilometers(marathon, \.longMeters).suffix(4) == [24, 28, 24, 18])
+        #expect(marathon.ownWeeks.allSatisfy { $0.longMeters <= $0.skeletonMeters * 0.33 + 1 })
+        #expect(summaries[9].sessions.first == "Ritmo de maratona 10 km")
+        #expect(summaries[10].strongLong?.finish == .marathonBlocks || summaries[10].strongLong?.finish == .fastFinish)
+        let session = try #require(marathon.workouts.first { $0.variant == .referencePace })
+        let work = try #require(session.steps.first { $0.isMainWork })
+        #expect(work.zone == 3)
+        #expect(session.rationale.contains("no ritmo de maratona que o seu limiar indica, sem parar"))
+        #expect(!session.steps.contains { $0.kind == .recovery })
+    }
+
+    @Test func marathonPaceShrinksInASmallWeek() {
+        let small = TrainerEngine.cycleSummaries(plan(settings(reference: 42_195), start: 50_000, peak: 60_000))
+
+        #expect(small[9].sessions.first == "Ritmo de maratona 7 km")
+    }
+
+    @Test func marathonBlocksUseFortyPercentOfTheLong() throws {
+        let marathon = plan(settings(reference: 42_195))
+        let week = marathon.ownWeeks[10]
+        let strong = try #require(TrainerEngine.strongLong(week, weeks: marathon.weeks, long: TrainerLongPlan(finish: .marathonBlocks), today: week.start))
+
+        #expect(strong == TrainerStrongLong(finish: .marathonBlocks, repeats: 2, meters: 4_000))
+    }
+
+    @Test func longerEasyRunsKeepTheMediumLongWithinSeventyFiveMinutes() throws {
+        var target = TrainerTarget(kind: .text, name: "Ciclo", cycle: settings())
+        target.allowsLongerEasyRuns = true
+        let week = try #require(plan(settings()).ownWeeks.first { $0.index == 9 })
+        let share = TrainerEngine.easyShare(
+            week: week, weeks: [week], target: target, structure: TrainerEngine.suggestedStructure(days), history: TrainerHistory(runs: []), today: start,
+            paces: TrainerPaces(easy: 300, long: 300, threshold: 250, vo2max: 230)
+        )
+
+        #expect((share.mediumLong ?? 0) <= 15_000)
+        #expect(share.meters <= 18_000)
+    }
+
+    @Test func renewalSaysHowToFitTheNewPeak() throws {
+        let closed = running(plan(settings(maximum: 110_000), start: 82_000, peak: 88_000), weeks: 12).plan
+        let record = try #require(closed.cycleRecords.first)
+
+        #expect(closed.peakMeters == 93_000)
+        #expect(record.reason.contains("ligue Rodagens de até 90 min em Dias de corrida."))
+    }
+
     @Test func everyWeekStaysCloseToItsVolume() {
         for focus in TrainerFocus.allCases {
             for weeks in TrainerEngine.cycleLengths {

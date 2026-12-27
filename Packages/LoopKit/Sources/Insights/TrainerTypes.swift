@@ -395,12 +395,19 @@ public struct TrainerDayWarning: Sendable, Equatable, Hashable {
     public var days: [Int]
     public var text: String
     public var isSoft: Bool
+    public var fix: TrainerVolumeFix?
 
-    public init(days: [Int], text: String, isSoft: Bool = false) {
+    public init(days: [Int], text: String, isSoft: Bool = false, fix: TrainerVolumeFix? = nil) {
         self.days = days
         self.text = text
         self.isSoft = isSoft
+        self.fix = fix
     }
+}
+
+public enum TrainerVolumeFix: Sendable, Equatable, Hashable {
+    case fixedRun
+    case longerEasyRuns
 }
 
 public struct TrainerStrengthDone: Sendable, Equatable {
@@ -433,8 +440,9 @@ public struct TrainerTarget: Codable, Sendable, Equatable {
     public var text: String?
     public var goalPace: Double?
     public var cycle: TrainerCycleSettings?
+    public var longerEasyRuns: Bool?
 
-    public init(kind: TrainerTargetKind, name: String, raceId: UUID? = nil, date: Day? = nil, distanceMeters: Double? = nil, goalSeconds: Double? = nil, text: String? = nil, goalPace: Double? = nil, cycle: TrainerCycleSettings? = nil) {
+    public init(kind: TrainerTargetKind, name: String, raceId: UUID? = nil, date: Day? = nil, distanceMeters: Double? = nil, goalSeconds: Double? = nil, text: String? = nil, goalPace: Double? = nil, cycle: TrainerCycleSettings? = nil, longerEasyRuns: Bool? = nil) {
         self.kind = kind
         self.name = name
         self.raceId = raceId
@@ -444,6 +452,22 @@ public struct TrainerTarget: Codable, Sendable, Equatable {
         self.text = text
         self.goalPace = goalPace
         self.cycle = cycle
+        self.longerEasyRuns = longerEasyRuns
+    }
+
+    public var allowsLongerEasyRuns: Bool {
+        get { longerEasyRuns == true }
+        set { longerEasyRuns = newValue ? true : nil }
+    }
+
+    var easyMaximumSeconds: Double {
+        allowsLongerEasyRuns ? TrainerEngineConstants.easyLongerMaximumSeconds : TrainerEngineConstants.easyMaximumSeconds
+    }
+
+    func isSameGoal(as other: TrainerTarget) -> Bool {
+        var other = other
+        other.longerEasyRuns = longerEasyRuns
+        return self == other
     }
 }
 

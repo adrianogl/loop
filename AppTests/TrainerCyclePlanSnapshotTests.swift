@@ -4,6 +4,7 @@ import LoopCore
 import Storage
 import SwiftUI
 import Testing
+import UIKit
 @testable import loop
 
 @MainActor
@@ -43,7 +44,8 @@ import Testing
                 TrainerStartCard(
                     choice: .constant(.monday), date: .constant(.now), start: Self.monday, today: Self.today, cycleWeeks: 12, startsAfterTarget: false
                 )
-                TrainerProgressionCard(form: .constant(form), startMeters: 72_000, peakMeters: 85_000, runs: 6)
+                TrainerProgressionLanes(form: .constant(form), peakMeters: 85_000)
+                TrainerProgressionPeaks(form: form, startMeters: 72_000, peakMeters: 85_000, runs: 6)
                 TrainerFocusSummary(focus: .performance, weeks: 12)
             },
             name: "ciclo-formulario"
@@ -58,6 +60,32 @@ import Testing
             },
             name: "ciclo-formulario-retomada"
         )
+    }
+
+    @Test func marathonForm() throws {
+        var form = TrainerCycleForm()
+        form.referenceMeters = 42_195
+        #expect(TrainerCyclePlanText.info(form).quality == "limiar, VO2 e ritmo de maratona")
+        #expect(TrainerPlanReviewText.subtitle(Self.plan(form)).hasSuffix("foco em maratona"))
+        try Self.write(TrainerFocusCard(form: .constant(form)), name: "maratona-foco")
+        form.choose(.volume)
+        #expect(!form.isMarathon)
+        #expect(form.settings(peakMeters: 85_000).referenceMeters == nil)
+    }
+
+    @Test func profile() throws {
+        let weeks = Dictionary(uniqueKeysWithValues: (1...8).map { (Self.today.isoWeekStart.adding(days: -7 * $0), $0 == 8 ? 86_000.0 : 54_000) })
+        var form = TrainerCycleForm()
+        form.referenceMeters = 42_195
+        let profile = try #require(TrainerEngine.profile(of: Self.plan(form), weeklyMeters: weeks, today: Self.today))
+        let rows = TrainerPlanProfileText.rows(profile, focus: .performance)
+        #expect(TrainerPlanProfileText.name(profile.character) == "Plano pesado")
+        #expect(rows.map(\.word) == ["alto", "alta", "muito longo", "muito alto"])
+        #expect(rows.map(\.detail) == [
+            "pico de 85 km; sua maior semana até hoje teve 86 km", "2 treinos fortes por semana", "até 28 km, cerca de 2h20",
+            "47% acima da sua média recente, de 58 km",
+        ])
+        try Self.write(TrainerPlanProfileCard(profile: profile, focus: .performance), name: "plano-resumo")
     }
 
     @Test func review() throws {
@@ -124,6 +152,52 @@ import Testing
         )
         app.trainer.persist(plan)
         return app
+    }
+
+    private static func scrollView(in view: UIView) -> UIScrollView? {
+        if let scroll = view as? UIScrollView, scroll.contentSize.height > scroll.bounds.height { return scroll }
+        return view.subviews.lazy.compactMap { scrollView(in: $0) }.first
+    }
+
+    @Test func wholeForm() async throws {
+        let app = try Self.app(Self.plan())
+        let today = app.trainer.currentDay
+        let context = app.trainer.container.mainContext
+        for week in 1...12 {
+            for (offset, kilometers) in [(0, 12.0), (1, 12), (3, 12), (5, 20)] {
+                let day = today.isoWeekStart.adding(days: -7 * week + offset)
+                let start = try #require(Calendar.current.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 7)))
+                context.insert(ActivityRecord(
+                    activityId: Int64(week * 10 + offset), typeKey: "running", name: "Corrida", start: start, distance: kilometers * 1_000,
+                    duration: kilometers * 300
+                ))
+            }
+        }
+        try context.save()
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        for width in [440.0, 1_192, 1_590] {
+            let size = CGSize(width: width, height: 2_000)
+            let host = UIHostingController(rootView: TrainerNewPlanView(suggestedVolumes: (72, 85)).environment(app))
+            let window = UIWindow(windowScene: scene)
+            window.frame = CGRect(origin: .zero, size: size)
+            window.overrideUserInterfaceStyle = width == 440 ? .dark : .light
+            window.rootViewController = host
+            window.makeKeyAndVisible()
+            try await Task.sleep(for: .seconds(3))
+            let scroll = Self.scrollView(in: host.view)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let bottom: CGFloat = scroll.map { $0.contentSize.height - $0.bounds.height } ?? 0
+            for (part, offset) in [CGFloat.zero, bottom].enumerated() {
+                scroll?.contentOffset.y = offset
+                try await Task.sleep(for: .milliseconds(500))
+                let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+                    host.view.drawHierarchy(in: CGRect(origin: .zero, size: size), afterScreenUpdates: true)
+                }
+                if let output = Self.output { try image.pngData()?.write(to: output.appending(path: "plano-formulario-inteiro-\(Int(width))-\(part).png")) }
+            }
+            window.isHidden = true
+        }
     }
 
     @Test func partials() throws {

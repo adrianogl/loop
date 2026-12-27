@@ -16,6 +16,9 @@ extension TrainerEngineConstants {
     static let cycleLongShare: [TrainerFocus: Double] = [
         .performance: 0.25, .volume: 0.25, .endurance: 0.28, .speed: 0.22, .maintenance: 0.22, .comeback: 0.30,
     ]
+    static let cycleMarathonLongShare = 0.28
+    static let cycleMarathonLongestShare = 0.33
+    static let cycleMarathonFinishLongShare = 0.40
     static let cycleLongestExtraMeters = [1_000.0, 3_000.0, 4_000.0]
     static let cycleLongestShare = 0.30
     static let cycleEnduranceLongestShare = 0.33
@@ -42,13 +45,15 @@ extension TrainerEngineConstants {
     static let cycleThresholdSmallShare = 0.8
     static let cycleTempoMaximumMeters = 8_000.0
     static let cycleLongerBlockMeters = [3_000.0, 4_000.0]
-    static let cycleRacePaceMeters: [Double] = [5_000, 10_000, 21_097.5]
+    static let cycleRacePaceMeters: [Double] = [5_000, 10_000, 21_097.5, marathonMeters]
     static let cycleRacePaceBlocks: [Double: TrainerQualityBlock] = [
         5_000: TrainerQualityBlock(repeats: 5, meters: 1_000),
         10_000: TrainerQualityBlock(repeats: 8, meters: 1_000),
         21_097.5: TrainerQualityBlock(repeats: 2, meters: 5_000),
+        marathonMeters: TrainerQualityBlock(repeats: 1, meters: 10_000),
     ]
     static let cycleRacePaceWeekShare = 0.12
+    static let cycleRacePaceMinimumMeters = 1_000.0
     static let cycleShortReps: [TrainerQualityBlock] = [
         TrainerQualityBlock(repeats: 10, meters: 300), TrainerQualityBlock(repeats: 8, meters: 400), TrainerQualityBlock(repeats: 12, meters: 300),
     ]

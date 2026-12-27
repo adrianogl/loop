@@ -48,7 +48,8 @@ extension TrainerEngine {
         let finish = long.finish.moved(by: before, last: lastLongFinish(cycle))
         let strongShare = week.longMeters * C.cycleFinishLongShare
         if finish == .marathonBlocks {
-            let meters = min(floorKilometers(strongShare / Double(C.cycleMarathonBlockRepeats)), C.cycleMarathonBlockMaximumMeters)
+            let blocksShare = week.longMeters * (cycle.isMarathon ? C.cycleMarathonFinishLongShare : C.cycleFinishLongShare)
+            let meters = min(floorKilometers(blocksShare / Double(C.cycleMarathonBlockRepeats)), C.cycleMarathonBlockMaximumMeters)
             if meters >= C.cycleMarathonBlockMinimumMeters {
                 return TrainerStrongLong(finish: .marathonBlocks, repeats: C.cycleMarathonBlockRepeats, meters: meters)
             }

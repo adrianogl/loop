@@ -36,6 +36,21 @@ extension TrainerEngineText {
         "Com \(runs) corridas e rodagens de pelo menos 40 min, a semana passa de \(kilometers(minimum)), acima do pico de \(kilometers(peak)). Use \(runs - 1) corridas ou suba o pico."
     }
 
+    static func optionalVolumeWarning(possible: Double, peak: Double) -> String {
+        "Com o treino opcional, cabem \(wholeKilometers(possible)) dos \(kilometers(peak))."
+    }
+
+    static func easyVolumeWarning(possible: Double, peak: Double) -> String {
+        "Com rodagens de até 75 min, cabem \(wholeKilometers(possible)) dos \(kilometers(peak))."
+    }
+
+    static func renewalVolume(possible: Double, peak: Double, fix: TrainerVolumeFix) -> String {
+        let setting = fix == .fixedRun ? "troque o treino opcional por rodagem" : "ligue Rodagens de até 90 min"
+        return "Na sua semana cabem \(wholeKilometers(possible)) dos \(kilometers(peak)). Para chegar lá, \(setting) em Dias de corrida."
+    }
+
+    private static func wholeKilometers(_ meters: Double) -> Int { Int((meters / TrainerEngineConstants.metersPerKilometer).rounded()) }
+
     static func volumeWarning(runs: Int, possible: Double, peak: Double, nextPossible: Double?) -> String {
         let base = "Com \(runs) corridas, o pico possível é \(kilometers(possible)), não \(kilometers(peak))."
         guard let nextPossible else { return base }

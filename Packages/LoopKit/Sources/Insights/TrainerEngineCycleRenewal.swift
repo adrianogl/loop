@@ -101,10 +101,14 @@ extension TrainerEngine {
             after: settings, startMeters: volumes.start, peakMeters: volumes.peak, emphasis: review.nextEmphasis, cause: review.nextEmphasisCause,
             verdict: review.verdict
         )
+        var renewedTarget = plan.target
+        renewedTarget.cycle = step.settings
+        let volumeNote = volumeFix(structure: plan.structure, peak: step.peakMeters, paces: plan.paces, target: renewedTarget)
+        let reason = T.cycleRenewed(review: review, before: volumes.peak, step: step)
         var renewed = closingCycleWeeks(plan)
         renewed.cycleRecords.append(TrainerCycleRecord(
             number: plan.cycleNumber, focus: settings.focus, first: first, last: last, startMeters: volumes.start, peakMeters: volumes.peak,
-            doneShare: review.doneShare, verdict: review.verdict, reason: T.cycleRenewed(review: review, before: volumes.peak, step: step),
+            doneShare: review.doneShare, verdict: review.verdict, reason: [reason, volumeNote].compactMap { $0 }.joined(separator: " "),
             emphasis: settings.focus == .performance ? currentEmphasis(plan) : nil, missedRuns: review.missedRuns
         ))
         renewed.cycleNumber += 1
@@ -113,6 +117,13 @@ extension TrainerEngine {
         renewed.startMeters = step.startMeters
         renewed.peakMeters = step.peakMeters
         return renewed
+    }
+
+    static func volumeFix(structure: [Int: TrainerDayKind], peak: Double, paces: TrainerPaces, target: TrainerTarget) -> String? {
+        let possible = possiblePeak(structure: structure, peakMeters: peak, paces: paces, target: target)
+        guard possible < peak,
+              let fix = volumeWarning(structure: structure, possible: possible, peak: peak, paces: paces, target: target).fix else { return nil }
+        return T.renewalVolume(possible: possible, peak: peak, fix: fix)
     }
 
     public static func renewedCycleReview(_ plan: TrainerPlan, history: TrainerHistory, today: Day) -> TrainerCycleReview? {

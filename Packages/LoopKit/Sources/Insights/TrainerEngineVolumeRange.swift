@@ -5,7 +5,7 @@ private typealias C = TrainerEngineConstants
 
 extension TrainerEngine {
     public static func volumeRange(structure: [Int: TrainerDayKind], paces: TrainerPaces, target: TrainerTarget) -> TrainerVolumeRange {
-        let limit = largestWeek(structure: structure, paces: paces, target: target, easySeconds: C.easyMaximumSeconds)
+        let limit = largestWeek(structure: structure, paces: paces, target: target, easySeconds: target.easyMaximumSeconds)
         let comfortable = largestWeek(structure: structure, paces: paces, target: target, easySeconds: C.easyComfortSeconds)
         var minimum = C.metersPerKilometer
         while minimum < limit && minimumWeek(structure: structure, meters: minimum, paces: paces, target: target) > minimum {

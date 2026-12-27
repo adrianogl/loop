@@ -842,12 +842,14 @@ import LoopCore
         markSeen()
     }
 
-    func saveDays(preference: TrainerDayPreference, structure: [Int: TrainerDayKind]) async {
+    func saveDays(preference: TrainerDayPreference, structure: [Int: TrainerDayKind], longerEasyRuns: Bool) async {
         guard let current = plan else { return }
         isWorking = true
         defer { isWorking = false }
         history = await loadHistory()
-        let next = TrainerEngine.changeDays(current, preference: preference, structure: structure, history: history, today: currentDay, now: .now)
+        let next = TrainerEngine.changeDays(
+            current, preference: preference, structure: structure, longerEasyRuns: longerEasyRuns, history: history, today: currentDay, now: .now
+        )
         guard next != current else { return }
         persist(next)
         recordPlanChange(from: current, kind: .manualEdit)

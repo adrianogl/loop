@@ -39,7 +39,7 @@ extension TrainerEngine {
         return index <= table.base + table.build ? .build : .specific
     }
 
-    static func runCount(_ structure: [Int: TrainerDayKind]) -> Int {
+    public static func runCount(_ structure: [Int: TrainerDayKind]) -> Int {
         structure.values.filter { $0 != .off && $0 != .race }.count
     }
 
@@ -106,12 +106,18 @@ extension TrainerEngine {
 
     private static func cycleLong(_ week: TrainerWeek, full: Double, block: Int, slot: Int) -> Double {
         guard let cycle = week.cycle else { return week.longMeters }
-        let share = C.cycleLongShare[cycle.focus] ?? C.longVolumeShare
+        let share = cycle.isMarathon ? C.cycleMarathonLongShare : C.cycleLongShare[cycle.focus] ?? C.longVolumeShare
         let regular = roundKilometers(full * share)
         if week.isRecovery { return roundKilometers(regular * (cycle.focus == .maintenance || cycle.focus == .speed ? C.cycleStableLightLongShare : C.recoveryLongShare)) }
         guard slot == C.cycleLongestSlot, C.cycleLongestFoci.contains(cycle.focus) else { return regular }
         let extra = C.cycleLongestExtraMeters[min(block, C.cycleLongestExtraMeters.count - 1)]
-        return max(regular, min(regular + extra, floorKilometers(full * (cycle.focus == .endurance ? C.cycleEnduranceLongestShare : C.cycleLongestShare))))
+        return max(regular, min(regular + extra, floorKilometers(full * cycleLongestShare(cycle, standard: C.cycleLongestShare))))
+    }
+
+    static func cycleLongestShare(_ cycle: TrainerWeekCycle?, standard: Double) -> Double {
+        guard let cycle else { return standard }
+        if cycle.isMarathon { return C.cycleMarathonLongestShare }
+        return cycle.focus == .endurance ? C.cycleEnduranceLongestShare : standard
     }
 
     private static func cycleLightWeeks(before week: TrainerWeek, in weeks: [TrainerWeek]) -> [TrainerWeek] {

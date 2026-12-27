@@ -3,6 +3,8 @@ import LoopCore
 
 extension TrainerEngineConstants {
     static let easyMaximumSeconds = 75.0 * 60
+    static let easyLongerMaximumSeconds = 90.0 * 60
+    static let easyLongerMinimumRuns = 6
     static let longMaximumSeconds = 150.0 * 60
     static let longWeekShare = 0.30
     static let easyMinimumSeconds = 40.0 * 60

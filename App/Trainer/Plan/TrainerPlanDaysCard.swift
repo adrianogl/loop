@@ -8,6 +8,7 @@ struct TrainerPlanDaysSheet: View {
     @State private var preference = TrainerDayPreference.standard
     @State private var structure: [Int: TrainerDayKind] = [:]
     @State private var strength: [TrainerStrengthSession] = []
+    @State private var longerEasyRuns = false
     @State private var loaded = false
 
     private typealias T = TrainerPlanScreenText
@@ -31,21 +32,23 @@ struct TrainerPlanDaysSheet: View {
 
     private var changed: Bool {
         guard let plan = model.plan else { return false }
-        return preference != plan.dayPreference || structure != plan.structure
+        return preference != plan.dayPreference || structure != plan.structure || longerEasyRuns != plan.target.allowsLongerEasyRuns
     }
 
     private func cards(_ plan: TrainerPlan) -> some View {
         let peak = model.editVolumes().map { Double($0.peak) * TrainerConstants.metersPerKilometer } ?? plan.peakMeters ?? 0
+        var target = plan.target
+        target.allowsLongerEasyRuns = longerEasyRuns
         return TrainerDaysCards(
             preference: Binding(get: { preference }, set: { next in
                 preference = next
                 structure = TrainerEngine.suggestedStructure(next)
             }),
-            structure: $structure, strength: $strength,
+            structure: $structure, strength: $strength, longerEasyRuns: $longerEasyRuns,
             suggested: TrainerEngine.suggestedStructure(preference),
-            meters: TrainerEngine.peakWeekMeters(structure: structure, peakMeters: peak, paces: plan.paces, target: plan.target),
+            meters: TrainerEngine.peakWeekMeters(structure: structure, peakMeters: peak, paces: plan.paces, target: target),
             peakMeters: peak,
-            warnings: TrainerEngine.dayWarnings(structure: structure, strength: model.strengthSessions, peakMeters: peak, paces: plan.paces, target: plan.target),
+            warnings: TrainerEngine.dayWarnings(structure: structure, strength: model.strengthSessions, peakMeters: peak, paces: plan.paces, target: target),
             showsStrength: false
         )
     }
@@ -55,14 +58,16 @@ struct TrainerPlanDaysSheet: View {
         preference = plan.dayPreference
         structure = plan.structure
         strength = plan.strength
+        longerEasyRuns = plan.target.allowsLongerEasyRuns
         loaded = true
     }
 
     private func save() {
         let preference = preference
         let structure = structure
+        let longerEasyRuns = longerEasyRuns
         Task {
-            await model.saveDays(preference: preference, structure: structure)
+            await model.saveDays(preference: preference, structure: structure, longerEasyRuns: longerEasyRuns)
             dismiss()
         }
     }

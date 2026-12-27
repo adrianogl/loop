@@ -5,7 +5,6 @@ import LoopCore
 enum TrainerCyclePlanText {
     static let cycleSection = "Ciclo"
     static let startSection = "Começo"
-    static let progressionSection = "Progressão"
     static let continuousToggle = "Ciclo contínuo"
     static let referenceCaption = "Distância que você quer melhorar"
     static let volumeLane = "Volume"
@@ -14,8 +13,10 @@ enum TrainerCyclePlanText {
     static let startDate = "Data de início"
     static let firstWeek = "Semana 1"
     static let increase = "Aumento por ciclo"
-    static let maximum = "Pico máximo"
-    static let progressionHint = "O pico só sobe se a análise liberar. No ciclo com ênfase em VO2, ele se mantém."
+    static let cyclePeak = "Pico deste ciclo"
+    static let maximum = "Meta de longo prazo"
+    static let maximumDetail = "o app sobe aos poucos, a cada ciclo"
+    static let progressionHint = "Picos dos próximos quatro ciclos, se a análise liberar. No ciclo com ênfase em VO2, o pico se mantém."
     static let gain = "Ganho"
     static let cost = "Custo"
     static let reviewButton = "Revisar plano"
@@ -51,6 +52,15 @@ enum TrainerCyclePlanText {
             long: "volta aos poucos", gain: "volta com menos risco de exagerar", cost: "o ritmo demora mais para voltar", bestWeeks: [8]
         )
         }
+    }
+
+    static func info(_ form: TrainerCycleForm) -> TrainerFocusInfo {
+        var result = info(form.focus)
+        if form.isMarathon {
+            result.quality = "limiar, VO2 e ritmo de maratona"
+            result.long = "cresce mais, com blocos em ritmo"
+        }
+        return result
     }
 
     static func fit(_ focus: TrainerFocus, weeks: Int) -> TrainerFocusFit? {
@@ -149,6 +159,7 @@ enum TrainerCyclePlanText {
         switch meters {
         case 5_000: "5 km"
         case 10_000: "10 km"
+        case TrainerCyclePlanConstants.marathonMeters: "Maratona"
         default: "Meia"
         }
     }
@@ -183,6 +194,7 @@ enum TrainerCyclePlanText {
         switch meters {
         case 5_000: "VO2 no maior volume, perto do ritmo de 5 km."
         case 21_097.5: "Limiar contínuo e final forte no longão, perto do ritmo de meia."
+        case TrainerCyclePlanConstants.marathonMeters: "Longão grande e ritmo de maratona, com limiar e VO2."
         default: "Limiar longo e VO2, perto do ritmo de 10 km."
         }
     }

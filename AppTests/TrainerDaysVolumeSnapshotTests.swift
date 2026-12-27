@@ -12,14 +12,14 @@ import Testing
     private static let target = TrainerTarget(kind: .text, name: "Ficar mais forte", text: "ficar mais forte")
     private static let five = TrainerDayPreference(runs: 5, optional: false, offDays: [7], longDay: 6)
 
-    static func save(_ view: some View, name: String) throws {
+    static func save(_ view: some View, name: String, width: CGFloat = 390) throws {
         for (scheme, suffix) in [(ColorScheme.dark, ""), (.light, "-light")] {
-            let content = view.padding(16).frame(width: 390).fixedSize(horizontal: false, vertical: true).background(BrandColors.background)
+            let content = view.padding(16).frame(width: width).fixedSize(horizontal: false, vertical: true).background(BrandColors.background)
             let host = UIHostingController(rootView: content)
             host.safeAreaRegions = []
             host.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
-            let fitted = host.sizeThatFits(in: CGSize(width: 390, height: 4_000))
-            let size = CGSize(width: 390, height: fitted.height)
+            let fitted = host.sizeThatFits(in: CGSize(width: width, height: 4_000))
+            let size = CGSize(width: width, height: fitted.height)
             let window = UIWindow(frame: CGRect(origin: .zero, size: size))
             window.overrideUserInterfaceStyle = host.overrideUserInterfaceStyle
             window.rootViewController = host
@@ -49,7 +49,7 @@ import Testing
         }
         let structure = TrainerEngine.suggestedStructure(Self.five)
         let cards = TrainerDaysCards(
-            preference: .constant(Self.five), structure: .constant(structure), strength: .constant([]),
+            preference: .constant(Self.five), structure: .constant(structure), strength: .constant([]), longerEasyRuns: .constant(false),
             suggested: structure,
             meters: TrainerEngine.peakWeekMeters(structure: structure, peakMeters: peak, paces: Self.paces, target: Self.target),
             peakMeters: peak,
@@ -59,6 +59,30 @@ import Testing
             suggestedRuns: TrainerEngine.suggestedRuns(ranges: ranges, current: 5, peakMeters: peak)
         )
         try Self.save(VStack(alignment: .leading, spacing: 10) { DSSectionTitle(TrainerText.daysSection); cards }, name: "trainer-days-volume")
+    }
+
+    @Test func daysWithNames() throws {
+        let days = TrainerDayPreference(runs: 6, optional: true, offDays: [7], longDay: 6)
+        let structure = TrainerEngine.suggestedStructure(days)
+        let strength = [
+            TrainerStrengthSession(weekday: 1, group: .upper, legLoad: .light, name: "Superiores"),
+            TrainerStrengthSession(weekday: 3, group: .lower, legLoad: .heavy, name: "MMII"),
+        ]
+        for (name, width, optional, peak) in [("iphone", 440.0, true, 95_000.0), ("ipad-1192", 1_192, false, 95_000), ("ipad-1590", 1_590, false, 80_000)] {
+            let current = optional ? structure : TrainerEngine.fixingOptional(structure)
+            var preference = days
+            preference.optional = optional
+            let cards = TrainerDaysCards(
+                preference: .constant(preference), structure: .constant(current), strength: .constant(strength), longerEasyRuns: .constant(false),
+                suggested: current, meters: TrainerEngine.peakWeekMeters(structure: current, peakMeters: peak, paces: Self.paces, target: Self.target),
+                peakMeters: peak,
+                warnings: TrainerEngine.dayWarnings(structure: current, strength: [], peakMeters: peak, paces: Self.paces, target: Self.target),
+                showsStrength: true
+            )
+            try Self.save(VStack(alignment: .leading, spacing: 10) { DSSectionTitle(TrainerText.daysSection); cards }, name: "dias-nomes-\(name)", width: width)
+        }
+        #expect(TrainerDaysText.group(.lower) == "Pernas")
+        #expect(TrainerDaysText.kind(.optionalEasy) == "Opcional")
     }
 
     @Test func extraDayCard() throws {

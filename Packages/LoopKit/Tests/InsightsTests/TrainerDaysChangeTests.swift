@@ -49,6 +49,19 @@ import WorkoutAnalysis
         #expect(changed.versions.last?.changes.allSatisfy { change in change.day.map { $0 >= nextMonday } ?? true } == true)
     }
 
+    @Test func longerEasyRunsAreSavedAsADaysChange() {
+        let plan = createPlan()
+        let changed = TrainerEngine.changeDays(
+            plan, preference: plan.dayPreference, structure: plan.structure, longerEasyRuns: true, history: history, today: wednesday, now: now
+        )
+
+        #expect(changed.target.allowsLongerEasyRuns)
+        #expect(changed.target.isSameGoal(as: plan.target))
+        #expect(changed.versions.last?.summary.contains("tamanho das rodagens") == true)
+        #expect(changed.versions.last?.summary.contains("objetivo") == false)
+        #expect(changed.workouts.filter { $0.day < nextMonday } == plan.workouts.filter { $0.day < nextMonday })
+    }
+
     @Test func sameDaysChangeNothing() {
         let plan = createPlan()
         let same = TrainerEngine.changeDays(plan, preference: plan.dayPreference, structure: plan.structure, history: history, today: wednesday, now: now)
