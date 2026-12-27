@@ -6,6 +6,7 @@ struct EvolutionSummaryView: View {
     let goals: [GoalSnapshot]
     let plan: TrainerPlan?
     let board: PlanBadgeBoard?
+    let history: HistoryBadgeBoard?
     let challenge: PhaseChallenge?
     let opensStrength: Bool
     let onChat: () -> Void
@@ -71,7 +72,7 @@ struct EvolutionSummaryView: View {
         if !model.strengthWeeks.isEmpty || opensStrength {
             EvolutionStrengthSection(weeks: model.strengthWeeks, route: opensStrength ? .strength : nil)
         }
-        EvolutionAchievementsSection(board: board, challenge: challenge)
+        EvolutionAchievementsSection(board: board, history: history, challenge: challenge)
     }
 
     private var chat: some View {

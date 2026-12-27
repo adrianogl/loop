@@ -1,4 +1,4 @@
-import LoopCore
+import Foundation
 
 struct EvolutionForecastRule {
     let value: Double
@@ -12,5 +12,5 @@ struct EvolutionForecastScale: Equatable {
 
 struct EvolutionForecastSelection: Equatable {
     let meters: Double
-    let day: Day
+    let date: Date
 }

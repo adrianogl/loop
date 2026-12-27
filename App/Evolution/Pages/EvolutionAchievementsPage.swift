@@ -3,32 +3,41 @@ import SwiftUI
 
 struct EvolutionAchievementsPage: View {
     let board: PlanBadgeBoard?
+    let history: HistoryBadgeBoard?
     let challenge: PhaseChallenge?
     let tally: PhaseChallengeTally
 
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    @State private var tab: AchievementsTab
+
     private typealias C = GamificationConstants
     private typealias T = GamificationText
+
+    init(board: PlanBadgeBoard?, history: HistoryBadgeBoard?, challenge: PhaseChallenge?, tally: PhaseChallengeTally, tab: AchievementsTab? = nil) {
+        self.board = board
+        self.history = history
+        self.challenge = challenge
+        self.tally = tally
+        _tab = State(initialValue: tab ?? (board == nil ? .history : .plan))
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    Text(board.map(T.boardScore) ?? T.emptyBoardScore)
+                    Text(T.boardScore(plan: board, history: history?.board))
                         .font(BrandFonts.number(C.boardNumberSize))
                         .foregroundStyle(BrandColors.text)
-                    if let board {
-                        DSAnswerHeadline(primary: T.boardSentence(board), secondary: T.boardNext(board), level: .subpage)
-                    } else {
-                        DSAnswerHeadline(primary: T.emptyBoardTitle + ".", secondary: T.emptyBoardDetail, level: .subpage)
-                    }
+                    headline
                 }
-                if let board {
-                    section(T.earnedSection, badges: board.earned, hint: board.earned.contains { $0.earned?.activityId != nil } ? T.earnedHint : nil)
-                    section(T.openSection, badges: board.open)
-                    section(T.closedSection, badges: board.closed, opacity: C.badgeClosedOpacity)
+                DSSegmentBar(options: tabs, selection: $tab)
+                    .frame(maxWidth: C.achievementsTabWidth)
+                    .padding(.top, DSSpacing.s4)
+                switch tab {
+                case .plan: planSections
+                case .history: historySections
                 }
                 DSLaneGroup(title: T.challengeThisWeekTitle) {
                     if let challenge {
@@ -49,6 +58,43 @@ struct EvolutionAchievementsPage: View {
         .background(BrandBackground())
         .navigationTitle(T.achievementsTab)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var tabs: [DSSegmentOption<AchievementsTab>] {
+        let isLarge = typeSize.isAccessibilitySize
+        return [
+            DSSegmentOption(value: .plan, title: T.tabTitle(T.planTab, board: isLarge ? nil : board)),
+            DSSegmentOption(value: .history, title: T.tabTitle(T.historyTab, board: isLarge ? nil : history?.board)),
+        ]
+    }
+
+    @ViewBuilder
+    private var headline: some View {
+        if tab == .history {
+            if let history { DSAnswerHeadline(primary: T.historySentence(history.board), secondary: T.historyNext(history.board), level: .subpage) }
+        } else if let board {
+            DSAnswerHeadline(primary: T.boardSentence(board), secondary: T.boardNext(board), level: .subpage)
+        } else {
+            DSAnswerHeadline(primary: T.emptyBoardTitle + ".", secondary: T.emptyBoardDetail, level: .subpage)
+        }
+    }
+
+    @ViewBuilder
+    private var planSections: some View {
+        if let board {
+            section(T.earnedSection, badges: board.earned, hint: board.earned.contains { $0.earned?.activityId != nil } ? T.earnedHint : nil)
+            section(T.openSection, badges: board.open)
+            section(T.closedSection, badges: board.closed, opacity: C.badgeClosedOpacity)
+        }
+    }
+
+    @ViewBuilder
+    private var historySections: some View {
+        if let history {
+            ForEach(HistoryBadgeBoard.kinds, id: \.self) { kind in
+                section(T.historySection(kind), badges: history.badges(kind), hint: T.historyTotal(kind, history.totals))
+            }
+        }
     }
 
     @ViewBuilder

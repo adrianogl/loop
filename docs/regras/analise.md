@@ -333,7 +333,7 @@ Arquivos: `App/Races/Weather/`, `Reports/ReportBuilder.swift`. Testes: `AppTests
 - A média de km das últimas 4 semanas usa as semanas corridas antes de hoje, dentro ou fora do bloco (`recentAverage`).
 - Na Evolução, a distância da prova-alvo vem primeiro e as outras em ordem crescente (`EvolutionDistances`). A linha vai do começo do período até hoje.
 - **Mudança no período, nos cards da Evolução:** até 0,5% do tempo do começo do período, "estável" (a mesma margem do indicador de previsão, `InsightsConstants.margins`). Acima disso, "10 s mais rápida" ou "1min36 mais lenta".
-- **Linha do gráfico:** um dia entra na linha quando a previsão muda mais de 0,06% e mais de 0,5 s de um dia para o outro (`predictionHistory`). Ele leva o nome do treino do dia que entrou na conta e fez diferença, na ordem prova, limiar, VO2, melhor 5 km e melhor 1 km. Sem um treino assim, a mudança veio de um esforço que passou da validade e aparece como "Treino antigo saiu da conta". A linha é contínua e passa pelo começo do período, por esses dias e por hoje (`EvolutionForecastSeries.line`), sem degraus. O gráfico marca só o treino tocado, as provas (com "prova" embaixo) e hoje; tocar perto de outro dia escolhe o treino dele.
+- **Linha do gráfico:** um dia entra na linha quando a previsão muda mais de 0,06% e mais de 0,5 s de um dia para o outro (`predictionHistory`). A linha é contínua e passa pelo começo do período, por esses dias e por hoje (`EvolutionForecastSeries.line`), sem degraus. O gráfico marca as provas (com "prova" embaixo) e hoje. Tocar ou arrastar para o lado mostra um balão com a data e a previsão daquele dia, sem o treino. O balão para nos dias que a linha marca, porque entre eles a linha é uma curva e pode se afastar da previsão real do dia.
 - **Escala do gráfico:** a faixa de tempo tem no mínimo 1,6% da previsão de hoje, para uma mudança de poucos segundos não parecer grande (`EvolutionForecastSeries.scale`).
 
 ### Gráficos dos indicadores
@@ -680,9 +680,9 @@ O e-mail da semana leva a análise da semana fechada em até quatro seções, mo
 
 ## Gamificação: sequência, nota da semana, conquistas e desafio
 
-Premia seguir o plano. Km além do planejado, dias seguidos correndo e ritmo absoluto não contam em nada. Tudo é calculado no pacote; o app só monta as telas.
+Premia seguir o plano. Km além do planejado, dias seguidos correndo e ritmo absoluto não contam na sequência, na nota da semana, no desafio nem nos selos do plano. A exceção são os selos do histórico, que somam o que já foi corrido. Tudo é calculado no pacote; o app só monta as telas.
 
-Arquivos: `Insights/PlanStreak*.swift`, `Insights/PlanBadges*.swift`, `Insights/PhaseChallenge*.swift` e `Insights/PhaseChallenges.swift`. Telas em `App/Gamification/`. Testes: `InsightsTests/PlanStreakTests.swift`, `InsightsTests/PlanBadgesTests.swift`, `InsightsTests/PhaseChallengesTests.swift`, `InsightsTests/PhaseChallengeHistoryTests.swift`.
+Arquivos: `Insights/PlanStreak*.swift`, `Insights/PlanBadges*.swift`, `Insights/HistoryBadges*.swift`, `Insights/PhaseChallenge*.swift` e `Insights/PhaseChallenges.swift`. Telas em `App/Gamification/`. Testes: `InsightsTests/PlanStreakTests.swift`, `InsightsTests/PlanBadgesTests.swift`, `InsightsTests/PhaseChallengesTests.swift`, `InsightsTests/PhaseChallengeHistoryTests.swift`.
 
 A semana aqui é a do plano (segunda a domingo, `TrainerWeek.start`), a mesma do motor. Na tela da semana, que segue a opção de primeiro dia em Ajustes, a nota mostrada é a da semana do plano que contém a semana exibida (`week(displayedFrom:)`).
 
@@ -718,7 +718,7 @@ Histórico das últimas 5 semanas em barras. **Acima do esperado** (↗ em `read
 
 ### Conquistas
 
-Página Conquistas, aberta pela Evolução, com os selos do bloco (plano ativo ou o último plano). O bloco é identificado pela segunda-feira da primeira semana do plano: Ajustar plano, edição e semana leve refazem só as semanas de hoje em diante e mantêm as anteriores, então a chave só muda com plano novo. Cada selo ganho tem data e abre o treino que o gerou. A página separa os selos em três grupos (`PlanBadgeBoard`): **Ganhos**, pela data; **Em aberto**, com a próxima primeiro e as outras pelo progresso; e **Não dá mais neste plano**, para o selo que fechou sem ser ganho (limiar ou VO2 fora do alvo na fase, longão sem outro planejado dessa distância, semanas de força que não cabem mais, semana leve fora do plano ou prova passada). Selo em aberto mostra o feito e o total; semana leve e meta da prova, que não têm progresso, mostram a semana e o dia da prova (`dueDay`).
+Página Conquistas, aberta pela Evolução, com duas abas: **Plano**, com os selos do bloco (plano ativo ou o último plano), e **Histórico**, com os selos de tudo o que já foi corrido. O número do topo soma as duas. Sem plano, a página abre no Histórico. O bloco é identificado pela segunda-feira da primeira semana do plano: Ajustar plano, edição e semana leve refazem só as semanas de hoje em diante e mantêm as anteriores, então a chave só muda com plano novo. Cada selo ganho tem data e abre o treino que o gerou. A aba Plano separa os selos em três grupos (`PlanBadgeBoard`): **Ganhos**, pela data; **Em aberto**, com a próxima primeiro e as outras pelo progresso; e **Não dá mais neste plano**, para o selo que fechou sem ser ganho (limiar ou VO2 fora do alvo na fase, longão sem outro planejado dessa distância, semanas de força que não cabem mais, semana leve fora do plano ou prova passada). Selo em aberto mostra o feito e o total; semana leve e meta da prova, que não têm progresso, mostram a semana e o dia da prova (`dueDay`).
 
 | Selo | Ganha quando | Constante |
 | --- | --- | --- |
@@ -728,8 +728,25 @@ Página Conquistas, aberta pela Evolução, com os selos do bloco (plano ativo o
 | Semana leve | semana leve fechada que contou como semana no plano sem passar de 110% do planejado | `lightCeilingShare` |
 | Meta da prova | um esforço do bloco na distância da meta (±1%) no tempo da meta ou abaixo | `goalDistanceTolerance` |
 | Recorde | recorde pessoal (não a primeira vez) no bloco em 1, 5, 10 e 15 km, meia ou maratona | `recordDistances` |
+| N semanas seguidas no plano | N semanas fechadas seguidas que contaram como semana no plano (4, 8, 12, até o tamanho do plano). Usa o histórico de semanas salvo, como a sequência | `streakMilestones` |
+| Semana com nota 90 | semana fechada do plano com nota da semana ≥ 90. Em aberto, mostra a melhor nota | `greatScore` |
+| 4 semanas com nota 85 | 4 semanas fechadas seguidas com nota ≥ 85 | `steadyScore`, `steadyWeeks` |
+| Plano concluído | o último dia do plano (a prova ou o fim da última semana) passou, o plano não foi encerrado antes e a corrida feita soma ≥ 80% do planejado. No ciclo contínuo, há um selo por ciclo ("Ciclo N concluído"). Quando outro plano começa logo em seguida, o selo é gravado na troca (`PlanBadges.finished`) | `finishShare` |
 
-"Próxima" é o selo aberto com mais progresso (empate: o que tem o próximo treino mais cedo). Selos ganhos ficam salvos por conta (`gamification.badges`, sincronizado por união) e continuam ganhos mesmo se o histórico mudar. Selo novo dispara aviso local ("Selos do bloco", grupo Plano em Mais › Avisos) só quando é dos últimos 3 dias, para não avisar selos antigos na primeira abertura.
+Selos do histórico (`HistoryBadges`), calculados com todas as corridas e treinos de força do app, sem depender do plano:
+
+| Tema | Selos | Conta |
+| --- | --- | --- |
+| Distância total | 1.000, 2.500, 5.000, 7.500 e 10.000 km | soma das corridas |
+| Corridas | 100, 250, 500, 750 e 1.000 | número de corridas |
+| Corridas longas | primeira de 15 km, meia, 30 km e maratona; 10 e 50 corridas de 20 km | corrida com ≥ 98% da distância (`longReachShare`) |
+| Subida acumulada | 10.000, 25.000 e 50.000 m | soma do ganho de elevação das corridas |
+| Força | 50, 100, 200 e 300 treinos | treinos de pelo menos 10 min |
+| Constância | 12, 26, 52 e 100 semanas correndo | semanas seguidas (segunda a domingo) com pelo menos uma corrida. Uma semana sem corrida zera a contagem; a semana atual sem corrida ainda não zera |
+
+A data é a do treino que completou a marca. Enquanto a primeira importação não termina, os selos do histórico aparecem mas não são gravados nem avisados. Não há selo de km por semana ou mês nem de dias seguidos, porque incentivariam correr além do plano. Os cortes foram escolhidos para o app, sem fonte externa.
+
+"Próxima" é o selo aberto do plano (sem plano, o do histórico) com mais progresso (empate: o que tem o próximo treino mais cedo). Selos ganhos ficam salvos por conta (`gamification.badges`, sincronizado por união) e continuam ganhos mesmo se o histórico mudar. Selo novo dispara aviso local ("Selos do bloco", grupo Plano em Mais › Avisos) só quando é dos últimos 3 dias, para não avisar selos antigos na primeira abertura.
 
 #### Comemoração no relógio
 

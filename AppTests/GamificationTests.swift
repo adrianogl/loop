@@ -1,5 +1,7 @@
 import Foundation
 import Insights
+import Storage
+import SwiftData
 import Testing
 import LoopCore
 import WorkoutAnalysis
@@ -142,6 +144,32 @@ import WorkoutAnalysis
         ))
         #expect(json.contains("\"execution\":92"))
         #expect(WeeklyEmailBuilder.weekScore(nil) == nil)
+    }
+
+    @Test func finishedPlanIsSavedOnceAndNoticedOnce() throws {
+        let defaults = try #require(UserDefaults(suiteName: "finished-\(UUID().uuidString)"))
+        let container = try TrainingSchema.container(inMemory: true)
+        let trainer = TrainerModel(container: container, defaults: defaults)
+        let badge = PlanBadgeEarned(id: "planDone-2030-01-07", block: "2030-01-07", kind: .planDone, title: "Plano concluído", day: monday, activityId: nil)
+        trainer.recordFinishedPlan(badge)
+        trainer.recordFinishedPlan(badge)
+        #expect(GamificationStore(defaults: defaults).badges() == [badge])
+        #expect(trainer.takeFinishedPlanBadges() == [badge])
+        #expect(trainer.takeFinishedPlanBadges().isEmpty)
+    }
+
+    @Test func partialHistoryIsShownButNotSaved() async throws {
+        let defaults = try #require(UserDefaults(suiteName: "partial-\(UUID().uuidString)"))
+        let container = try TrainingSchema.container(inMemory: true)
+        let context = ModelContext(container)
+        context.insert(ActivityRecord(activityId: 1, typeKey: "running", name: "Corrida", start: .now.addingTimeInterval(-86_400), distance: 21_100, duration: 7_000))
+        try context.save()
+        let trainer = TrainerModel(container: container, defaults: defaults)
+        let model = GamificationModel(defaults: defaults)
+        trainer.historyReady = { false }
+        await model.refresh(trainer: trainer, container: container)
+        #expect(model.historyBoard?.board.earnedCount == 2)
+        #expect(GamificationStore(defaults: defaults).badges().isEmpty)
     }
 
     @Test func badgeNoticeIsAPlanPreference() {

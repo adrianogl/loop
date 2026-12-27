@@ -137,4 +137,60 @@ import WorkoutAnalysis
         #expect(board.badges.filter { $0.kind == .strength }.allSatisfy { $0.earned == nil })
         #expect(board.badges.first { $0.kind == .strength }?.progress?.done == 1)
     }
+
+    private var finishId: String { "planDone-" + (plan.firstDay?.iso ?? "") }
+
+    private func ledger(_ scores: [Int], counted: Bool = true) -> [PlanStreakWeek] {
+        zip(plan.weeks.sorted { $0.start < $1.start }, scores).map { PlanStreakWeek(start: $0.start, counted: counted, score: $1) }
+    }
+
+    private func badges(_ stored: [PlanStreakWeek], today: Day? = nil, plan other: TrainerPlan? = nil, runs: TrainerHistory = TrainerHistory(runs: [])) -> [String: PlanBadge] {
+        let day = today ?? monday
+        let board = PlanBadges.board(plan: other ?? plan, history: runs, strength: .none, records: [], stored: [], storedWeeks: stored, today: day)
+        return Dictionary(uniqueKeysWithValues: board.badges.map { ($0.id, $0) })
+    }
+
+    @Test func fourWeeksInARowEarnTheStreakBadge() throws {
+        let result = badges(ledger([80, 80, 80, 80, 80]))
+        #expect(result["planStreak-4"]?.earned?.day == plan.weeks.map(\.start).sorted()[3].adding(days: 6))
+        #expect(result["planStreak-8"]?.progress?.done == 5)
+
+        var broken = ledger([80, 80, 80, 80, 80])
+        broken[2] = PlanStreakWeek(start: broken[2].start, counted: false, score: 80)
+        #expect(badges(broken)["planStreak-4"]?.earned == nil)
+        #expect(badges(broken)["planStreak-4"]?.progress?.done == 2)
+    }
+
+    @Test func weekScoresEarnTheirBadges() {
+        let steady = badges(ledger([84, 85, 86, 87, 88]))
+        #expect(steady["weekScore-90"]?.earned == nil)
+        #expect(steady["weekScore-90"]?.bestScore == 88)
+        #expect(steady["weekScore-85x4"]?.earned != nil)
+        let great = badges(ledger([91, 60]))
+        #expect(great["weekScore-90"]?.earned?.day == plan.weeks.map(\.start).min()?.adding(days: 6))
+        #expect(great["weekScore-85x4"]?.progress?.done == 0)
+    }
+
+    @Test func planIsDoneOnlyAtTheEndWithMostOfTheVolume() throws {
+        let last = try #require(plan.target.date ?? plan.lastDay)
+        let full = history(plan, done: 1)
+        #expect(badges([], today: last, runs: full)[finishId]?.isOpen == true)
+        #expect(badges([], today: last.adding(days: 1), runs: full)[finishId]?.earned?.day == last)
+        let skipped = badges([], today: last.adding(days: 1))[finishId]
+        #expect(skipped?.earned == nil && skipped?.isOpen == false)
+
+        var stopped = plan
+        stopped.endedOn = last.adding(days: -30)
+        let early = badges([], today: last.adding(days: 1), plan: stopped, runs: full)[finishId]
+        #expect(early?.earned == nil && early?.isOpen == false)
+    }
+
+    @Test func badgesWithoutEnoughWeeksLeftClose() throws {
+        var stopped = plan
+        stopped.endedOn = monday.adding(days: 13)
+        let result = badges([], today: monday.adding(days: 20), plan: stopped)
+        #expect(result["planStreak-4"]?.isOpen == false)
+        #expect(result["weekScore-90"]?.isOpen == false)
+        #expect(result["weekScore-85x4"]?.isOpen == false)
+    }
 }

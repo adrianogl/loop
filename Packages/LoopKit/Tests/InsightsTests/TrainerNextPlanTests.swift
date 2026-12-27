@@ -109,6 +109,27 @@ import Testing
         #expect(TrainerEngine.cycleReview(plan: started, history: history, today: start.adding(days: 84))?.first == start)
     }
 
+    @Test func theNewPlanDoesNotInheritTheFinishedBadge() throws {
+        let (old, history) = running(plan(cycle(continuous: false)), weeks: 12)
+        let saturday = monday.adding(days: 82)
+        let start = monday.adding(days: 84)
+        var waiting = old
+        waiting.next = next(cycle(), start: start, from: old)
+        waiting = TrainerEngine.adjust(waiting, history: history, today: saturday, now: now, trigger: .weekEnded(12))
+        let review = try #require(TrainerEngine.finishingReview(waiting, history: history, today: saturday, nextStart: start))
+        let earned = try #require(PlanBadges.finished(waiting, doneShare: review.doneShare, nextStart: start, today: saturday))
+        #expect(earned.title == "Plano concluído" && earned.day == saturday)
+        #expect(PlanBadges.finished(waiting, doneShare: 0.5, nextStart: start, today: saturday) == nil)
+        #expect(PlanBadges.finished(waiting, doneShare: 1, nextStart: saturday, today: saturday) == nil)
+
+        let started = TrainerEngine.startingNextPlan(waiting, history: history, today: saturday, now: now)
+        #expect(PlanBadges.blockKey(started) == earned.block)
+        let board = PlanBadges.board(plan: started, history: history, strength: .none, records: [], stored: [earned], today: start)
+        let done = board.badges.filter { $0.kind == .planDone }
+        #expect(done.filter { $0.earned != nil }.map(\.title) == ["Plano concluído"])
+        #expect(done.filter { $0.earned == nil }.map(\.isOpen) == [true])
+    }
+
     @Test func startingOnTheSaturdayCloseKeepsTheClosedWeek() {
         let (old, history) = running(plan(cycle(continuous: false)), weeks: 12)
         let saturday = monday.adding(days: 82)
