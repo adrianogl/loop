@@ -6,7 +6,7 @@ private typealias T = TrainerEngineText
 
 extension TrainerEngine {
     static func isProgressionWeek(_ week: TrainerWeek) -> Bool {
-        !week.isRecovery && week.phase != .taper
+        !week.isRecovery && week.phase != .taper && !(week.easyOnly && week.number != nil)
     }
 
     static func progressionOrdinal(of week: TrainerWeek, in weeks: [TrainerWeek]) -> Int {
@@ -32,14 +32,13 @@ extension TrainerEngine {
         func session(_ blocks: [TrainerQualityBlock], closing: Bool = true, variant: TrainerVariant? = nil) -> TrainerQualitySession {
             TrainerQualitySession(kind: .vo2max, method: .intervals, blocks: blocks, closing: closing, variant: variant)
         }
-        if week.phase == .taper || lowered {
-            let repeats = week.phase == .taper ? C.vo2TaperRepeats : C.vo2RecoveryRepeats
-            return session([TrainerQualityBlock(repeats: repeats, meters: C.vo2OneKmMeters)])
-        }
+        if week.phase == .taper { return session([TrainerQualityBlock(repeats: C.vo2TaperRepeats, meters: C.vo2OneKmMeters)]) }
+        let format = vo2Format(week: week, weeks: weeks)
+        if lowered && format != .hills { return session([TrainerQualityBlock(repeats: C.vo2RecoveryRepeats, meters: C.vo2OneKmMeters)]) }
         let light = week.isRecovery
-        switch vo2Format(week: week, weeks: weeks) {
+        switch format {
         case .hills:
-            let repeats = light ? C.hillRecoveryRepeats : C.hillRepeats
+            let repeats = light || lowered ? C.hillRecoveryRepeats : C.hillRepeats
             return session([TrainerQualityBlock(repeats: repeats, meters: C.hillMeters)], closing: false, variant: .hills)
         case .oneKm:
             return session([TrainerQualityBlock(repeats: light ? C.vo2RecoveryRepeats : C.vo2OneKmRepeats, meters: C.vo2OneKmMeters)])
@@ -59,6 +58,22 @@ extension TrainerEngine {
                 TrainerQualityBlock(repeats: repeats, meters: C.vo2OneKmMeters),
             ])
         }
+    }
+
+    static func timedVo2(_ session: TrainerQualitySession, paces: TrainerPaces) -> TrainerQualitySession {
+        guard session.kind == .vo2max, session.method == .intervals, session.variant == nil else { return session }
+        func isLong(_ meters: Double) -> Bool { meters / C.metersPerKilometer * paces.vo2max > C.vo2RepMaximumSeconds }
+        guard session.blocks.contains(where: { isLong($0.meters) }) else { return session }
+        var result = session
+        result.blocks = session.blocks.reduce(into: []) { blocks, block in
+            var sized = block
+            if isLong(block.meters), let size = C.vo2ShorterRepMeters.first(where: { $0 < block.meters && !isLong($0) }) ?? C.vo2ShorterRepMeters.last {
+                let repeats = (Double(block.repeats) * block.meters / size).rounded(.toNearestOrEven)
+                sized = TrainerQualityBlock(repeats: max(1, Int(repeats)), meters: size)
+            }
+            if let last = blocks.last, last.meters == sized.meters { blocks[blocks.count - 1].repeats += sized.repeats } else { blocks.append(sized) }
+        }
+        return result
     }
 
     static func labeledVo2(_ weeks: [TrainerWeek], from first: Int) -> [TrainerWeek] {
@@ -106,13 +121,22 @@ extension TrainerEngine {
         !week.calm && isProgressionWeek(week) && progressionOrdinal(of: week, in: weeks) % C.fartlekEvery == 1
     }
 
-    static func fartlekMinimumMeters() -> Double {
-        ceilKilometers(C.warmupMeters + Double(2 * C.fartlekRepeats - 1) * C.fartlekMeters)
+    static func fartlekBlockMeters(repeats: Int) -> Double {
+        Double(2 * repeats - 1) * C.fartlekMeters
+    }
+
+    static func fartlekRepeats(fitting meters: Double) -> Int? {
+        (C.minimumQualityRepeats...C.fartlekRepeats).last { ceilKilometers(C.warmupMeters + fartlekBlockMeters(repeats: $0)) <= meters }
+    }
+
+    static func fartlekMinimumMeters(paces: TrainerPaces, unit: Double) -> Double? {
+        fartlekRepeats(fitting: floorRun(optionalLimit(paces: paces), unit: unit))
+            .map { ceilRun(ceilKilometers(C.warmupMeters + fartlekBlockMeters(repeats: $0)), unit: unit) }
     }
 
     static func mediumLongDay(week: TrainerWeek, structure: [Int: TrainerDayKind]) -> Int? {
         if week.cycle != nil { return cycleMediumLongDay(week: week, structure: structure) }
-        guard week.targetMeters >= C.mediumLongWeekMeters, isProgressionWeek(week) else { return nil }
+        guard week.firstDay == nil, week.targetMeters >= C.mediumLongWeekMeters, isProgressionWeek(week) else { return nil }
         let thresholds = (1...C.daysPerWeek).filter { structure[$0] == .threshold }
         let vo2s = (1...C.daysPerWeek).filter { structure[$0] == .vo2max }
         return (1...C.daysPerWeek).first { day in
@@ -166,7 +190,8 @@ extension TrainerEngine {
         }
         let easyDays = Double(kinds.filter { $0 == .easy }.count)
         let optionalDays = Double(kinds.filter { $0 == .optionalEasy }.count)
-        let optional = isFartlekWeek(week, weeks: weeks) ? max(fartlekMinimumMeters(), easyMinimum(paces: paces)) : easyMinimum(paces: paces)
+        let fartlek = isFartlekWeek(week, weeks: weeks) ? fartlekMinimumMeters(paces: paces, unit: runUnit(week)) : nil
+        let optional = max(fartlek ?? 0, easyMinimum(paces: paces))
         return week.skeletonMeters - quality - easyDays * easyMinimum(paces: paces) - optionalDays * optional
     }
 
@@ -177,6 +202,7 @@ extension TrainerEngine {
         guard mode == .continuous, target.cycle == nil else { return weeks }
         let roles = longRoles(weeks, target: target)
         let timeCap = floorKilometers(C.longMaximumSeconds / paces.long * C.metersPerKilometer)
+        let ceiling = (target.distanceMeters ?? 0) > C.marathonZoneRaceMeters ? longCap(for: target) : C.longCeilingMeters
         func room(_ week: TrainerWeek) -> Double {
             floorKilometers(longRoom(week: week, weeks: weeks, structure: structure, target: target, paces: paces))
         }
@@ -185,8 +211,8 @@ extension TrainerEngine {
             let wave = min(max(week.longMeters, min(
                 roundKilometers(week.longMeters * C.longestGrowth), roundKilometers(longCap(for: target, weekMeters: week.skeletonMeters, paces: paces) * C.longestOverRaceCap),
                 floorKilometers(week.skeletonMeters * C.longestWeekShare), timeCap
-            )), C.longCeilingMeters)
-            return (wave, min(max(week.longMeters, min(wave, room(week))), C.longCeilingMeters))
+            )), ceiling)
+            return (wave, min(max(week.longMeters, min(wave, room(week))), ceiling))
         }
         var blocks: [[TrainerWeek]] = []
         var run = 0
@@ -318,8 +344,8 @@ extension TrainerEngine {
         let strides = Double(C.stridesRepeats) * C.stridesMeters
         let steps = [
             TrainerStep(kind: .steady, meters: meters - strides, paceLow: easy.low, paceHigh: easy.high),
-            TrainerStep(kind: .work, repeats: C.stridesRepeats, meters: C.stridesMeters, paceLow: fast.low, paceHigh: fast.high),
-            TrainerStep(kind: .recovery, repeats: C.stridesRepeats - 1, meters: 0, restSeconds: C.stridesRestSeconds, method: .repetition),
+            TrainerStep(kind: .work, repeats: C.stridesRepeats, meters: C.stridesMeters, paceLow: fast.low, paceHigh: fast.high, method: .strides),
+            TrainerStep(kind: .recovery, repeats: C.stridesRepeats - 1, meters: 0, restSeconds: C.stridesRestSeconds, method: .strides),
         ]
         return TrainerWorkout(
             day: day, kind: .easy, title: T.title(kind: .easy, meters: meters, variant: .strides), totalMeters: meters, steps: steps,
@@ -338,16 +364,17 @@ extension TrainerEngine {
     static func fartlekWorkout(day: Day, meters: Double, paces: TrainerPaces) -> TrainerWorkout {
         let easy = band(paces.easy, C.easyBand)
         let strong = band((paces.threshold + paces.vo2max) / 2, C.qualityBand)
-        let block = Double(2 * C.fartlekRepeats - 1) * C.fartlekMeters
+        let repeats = fartlekRepeats(fitting: meters) ?? C.minimumQualityRepeats
+        let block = fartlekBlockMeters(repeats: repeats)
         let steps = [
             TrainerStep(kind: .warmup, meters: meters - block, paceLow: easy.low, paceHigh: easy.high),
-            TrainerStep(kind: .work, repeats: C.fartlekRepeats, meters: C.fartlekMeters, paceLow: strong.low, paceHigh: strong.high),
-            TrainerStep(kind: .recovery, repeats: C.fartlekRepeats - 1, meters: C.fartlekMeters, paceLow: easy.low, paceHigh: easy.high),
+            TrainerStep(kind: .work, repeats: repeats, meters: C.fartlekMeters, paceLow: strong.low, paceHigh: strong.high),
+            TrainerStep(kind: .recovery, repeats: repeats - 1, meters: C.fartlekMeters, paceLow: easy.low, paceHigh: easy.high),
         ]
         return TrainerWorkout(
             day: day, kind: .optionalEasy, title: T.title(kind: .optionalEasy, meters: meters, variant: .fartlek), totalMeters: meters,
             steps: steps, paceLow: easy.low, paceHigh: easy.high, note: T.fartlekNote(meters),
-            rationale: T.fartlekReason(warmup: meters - block, meters: meters), variant: .fartlek
+            rationale: T.fartlekReason(warmup: meters - block, meters: meters, repeats: repeats), variant: .fartlek
         )
     }
 }

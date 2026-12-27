@@ -48,7 +48,7 @@ O plano de força tem objetivo (Performance na corrida, Força, Prevenção, Mob
 
 ### Observações e carga sugerida
 
-Cada exercício guarda observações permanentes, de qualquer origem (treinador, Claude ou MFIT), e elas entram no contexto de força do Claude. As observações das séries do MFIT aparecem só para leitura. Nos treinos do Treinador e do Claude, o exercício com carga que você nunca fez recebe uma carga sugerida pelo histórico do mesmo padrão de movimento ou da mesma categoria da Garmin, e o app mostra a conta. Treino do MFIT mantém a carga do professor, a não ser no app de força no relógio: depois de um treino com todas as séries fechadas, o próximo começa com a carga que subiu, se ela passar a do professor. A regra está em [`prescricao.md`](regras/prescricao.md).
+Cada exercício guarda observações permanentes, de qualquer origem (treinador, Claude ou MFIT), e elas entram no contexto de força do Claude. As observações das séries do MFIT aparecem só para leitura. Nos treinos do Treinador e do Claude, o exercício com carga que você nunca fez recebe uma carga sugerida pelo histórico de um exercício comparável, da mesma categoria da Garmin e do mesmo tipo, e o app mostra a conta. Treino do MFIT mantém a carga do professor, a não ser no app de força no relógio: depois de um treino com todas as séries fechadas, o próximo começa com a carga que subiu, se ela passar a do professor. A regra está em [`prescricao.md`](regras/prescricao.md).
 
 ### Página do treino de força
 

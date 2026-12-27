@@ -40,7 +40,7 @@ import LoopCore
         draft.sessions = Self.plan().sessions
         draft.start = Self.start
         let size = try Self.render("1-form", StrengthPlanFormContent(
-            draft: .constant(draft), confirmingEnd: .constant(false), today: Day(iso: "2026-11-20")!,
+            draft: .constant(draft), confirmingEnd: .constant(false), today: Day(iso: "2026-11-20")!, raceDay: nil,
             onEditSession: { _ in }, onAddDay: {}, onSubmit: {}, onEnd: {}
         ))
         #expect(size.height > 700)

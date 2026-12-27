@@ -118,11 +118,28 @@ private let reader = LiveStrengthMFITReader(
         #expect(!plan.blocks[3].exercises[0].bodyweight)
     }
 
-    @Test func suggestedLoadReplacesALowerTeacherLoadInMFIT() {
-        let plan = LiveStrengthPlans.from(mfit: superiores, reader: reader, suggested: ["remada curvada": 32.5, "supino reto com halteres": 20])
+    @Test func ownLoadReplacesALowerTeacherLoadInMFIT() {
+        let records = [
+            "remada curvada": [StrengthLoadRecord(weight: 30, completedAllSets: true, day: "2026-11-18", reps: 10)],
+            "supino reto com halteres": [StrengthLoadRecord(weight: 20, completedAllSets: true, day: "2026-11-18", reps: 10)],
+        ]
+        let plan = LiveStrengthPlans.from(mfit: superiores, reader: reader, records: records)
         let byName = Dictionary(uniqueKeysWithValues: plan.blocks.flatMap(\.exercises).map { ($0.name, $0.weight) })
         #expect(byName["Remada curvada"] == 32.5)
         #expect(byName["Supino reto com halteres"] == 22.5)
+        let recovery = LiveStrengthPlans.from(mfit: superiores, reader: reader, records: records, isRecoveryWeek: true)
+        #expect(recovery.blocks[0].exercises[1].weight == 30)
+    }
+
+    @Test func ownLoadFromFewerRepetitionsDoesNotFillAnMFITExercise() {
+        let workout = StrengthWorkout(id: 1, day: "2026-11-25", title: "Superiores", blocks: [
+            StrengthBlock(exercises: [StrengthExercise(name: "Remada curvada", detail: nil, category: "ROW", exerciseKey: nil, reps: 12, seconds: nil, weight: nil)], sets: 3, restSeconds: 60),
+        ])
+        let history = ["remada curvada": [LiveStrengthSetResult(reps: 6, weight: 60)]]
+        let records = ["remada curvada": [StrengthLoadRecord(weight: 60, completedAllSets: true, day: "2026-11-18", reps: 6)]]
+        let exercise = LiveStrengthPlans.from(mfit: workout, reader: reader, history: history, records: records).blocks[0].exercises[0]
+        #expect(exercise.weight == nil)
+        #expect(!exercise.bodyweight)
     }
 
     @Test func bodyweightChosenOnThePhoneDropsTheLoad() {

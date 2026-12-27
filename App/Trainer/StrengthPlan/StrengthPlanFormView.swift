@@ -8,12 +8,16 @@ struct StrengthPlanFormView: View {
     @State private var editing: TrainerStrengthDraft?
     @State private var confirmingEnd = false
     let today: Day
+    let structure: [Int: TrainerDayKind]
+    let raceDay: Day?
     let onSave: (StrengthPlan) -> Void
     let onEnd: () -> Void
 
-    init(draft: StrengthPlanDraft, today: Day, onSave: @escaping (StrengthPlan) -> Void, onEnd: @escaping () -> Void = {}) {
+    init(draft: StrengthPlanDraft, today: Day, structure: [Int: TrainerDayKind], raceDay: Day?, onSave: @escaping (StrengthPlan) -> Void, onEnd: @escaping () -> Void = {}) {
         _draft = State(initialValue: draft)
         self.today = today
+        self.structure = structure
+        self.raceDay = raceDay
         self.onSave = onSave
         self.onEnd = onEnd
     }
@@ -22,7 +26,7 @@ struct StrengthPlanFormView: View {
         DSModalStack {
             ScrollView {
                 StrengthPlanFormContent(
-                    draft: $draft, confirmingEnd: $confirmingEnd, today: today,
+                    draft: $draft, confirmingEnd: $confirmingEnd, today: today, raceDay: raceDay,
                     onEditSession: { editing = TrainerStrengthDraft(session: $0, isNew: false) },
                     onAddDay: addDay,
                     onSubmit: submit,
@@ -51,7 +55,7 @@ struct StrengthPlanFormView: View {
     }
 
     private func addDay() {
-        guard let weekday = StrengthPlanDraftLogic.nextFreeWeekday(draft.sessions) else { return }
+        guard let weekday = StrengthPlanDraftLogic.nextFreeWeekday(draft.sessions, objective: draft.objective, structure: structure) else { return }
         editing = TrainerStrengthDraft(session: StrengthPlanDraftLogic.newSession(objective: draft.objective, weekday: weekday), isNew: true)
     }
 
@@ -83,6 +87,7 @@ struct StrengthPlanFormContent: View {
     @Binding var draft: StrengthPlanDraft
     @Binding var confirmingEnd: Bool
     let today: Day
+    let raceDay: Day?
     let onEditSession: (TrainerStrengthSession) -> Void
     let onAddDay: () -> Void
     let onSubmit: () -> Void
@@ -108,7 +113,7 @@ struct StrengthPlanFormContent: View {
                 StrengthHomeEquipmentCard()
             }
             if let plan = StrengthPlanDraftLogic.plan(draft) {
-                Text(T.summarySentence(end: plan.end, planned: plan.plannedCount())).font(.subheadline).foregroundStyle(BrandColors.dim)
+                Text(T.summarySentence(end: plan.end, planned: plan.plannedCount(raceDay: raceDay))).font(.subheadline).foregroundStyle(BrandColors.dim)
                     .padding(.top, DSSpacing.s3)
             }
             Button(draft.isNew ? T.createPlan : T.save, action: onSubmit)
@@ -167,7 +172,7 @@ struct StrengthPlanFormContent: View {
                 }
                 .buttonStyle(.cardLink)
             }
-            if StrengthPlanDraftLogic.nextFreeWeekday(draft.sessions) != nil {
+            if StrengthPlanDraftLogic.nextFreeWeekday(draft.sessions, objective: draft.objective, structure: [:]) != nil {
                 Button(T.addDay, action: onAddDay).buttonStyle(.ds(.text))
             }
         }

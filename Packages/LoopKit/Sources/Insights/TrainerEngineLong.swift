@@ -224,7 +224,7 @@ extension TrainerEngine {
         guard long.mode == .blocks else { return outcome }
         for workout in workouts.sorted(by: { $0.day < $1.day }) where workout.kind == .long {
             guard let run = matchedRun(for: workout, plan: plan, history: history, today: workout.day.isoWeekStart.adding(days: C.daysPerWeek - 1)),
-                  !plan.processedActivityIds.contains(run.activityId),
+                  !isPartlyProcessed(run, in: plan),
                   let week = plan.weeks.first(where: { $0.start == workout.day.isoWeekStart }),
                   week.phase != .taper else { continue }
             let miss = longMiss(workout, run: run, plan: plan)

@@ -9,7 +9,7 @@ extension TrainerEngine {
         let weekDays = (0..<C.daysPerWeek).map { week.start.adding(days: $0) }
         let baselineDays = (1...C.signalBaselineDays).map { week.start.adding(days: -$0) }
         let end = weekDays[weekDays.count - 1]
-        return TrainerSignal.allCases.filter { signal in
+        let present = TrainerSignal.allCases.filter { signal in
             switch signal {
             case .hrv:
                 guard let pair = series(history.hrv, weekDays, baselineDays) else { return false }
@@ -32,6 +32,7 @@ extension TrainerEngine {
                 return mean(values) < C.readinessWeek
             }
         }
+        return present.contains(where: C.readinessPartSignals.contains) ? present.filter { $0 != .readiness } : present
     }
 
     private static func series(
@@ -46,8 +47,8 @@ extension TrainerEngine {
     private static func hasLoadData(_ load: [Day: Double], end: Day) -> Bool {
         let window = (0..<C.signalLoadWindowDays).map { end.adding(days: -$0) }
         let loaded = window.filter { (load[$0] ?? 0) > 0 }
-        let beforeWeek = loaded.filter { $0 <= end.adding(days: -C.daysPerWeek) }
-        return loaded.count >= C.signalLoadMinimumDays && beforeWeek.count >= C.signalLoadMinimumBaselineDays
+        let weeks = Set(loaded.map { $0.days(until: end) / C.daysPerWeek })
+        return loaded.count >= C.signalLoadMinimumDays && weeks.count >= C.signalLoadMinimumWeeks
     }
 
     private static func qualityStreakOffTarget(plan: TrainerPlan, history: TrainerHistory, start: Day, end: Day) -> Bool {

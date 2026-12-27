@@ -1,4 +1,5 @@
 import Foundation
+import LoopCore
 import Testing
 @testable import Insights
 
@@ -47,11 +48,14 @@ import Testing
         #expect(StrengthSessions.sameMFIT([mfit], [trainer, mfit]))
     }
 
-    @Test func legLoadFollowsFocusAndIntensity() {
-        #expect(StrengthSessions.legLoad(group: .lower, intensity: .moderate) == .heavy)
-        #expect(StrengthSessions.legLoad(group: .lower, intensity: .light) == .light)
-        #expect(StrengthSessions.legLoad(group: .fullBody, intensity: .heavy) == .heavy)
-        #expect(StrengthSessions.legLoad(group: .upper, intensity: .heavy) == .light)
+    @Test func legLoadFollowsTheGeneratedWorkout() {
+        for intensity in TrainerStrengthIntensity.allCases {
+            #expect(StrengthSessions.legLoad(group: .lower, intensity: intensity) == .heavy)
+            #expect(StrengthSessions.legLoad(group: .fullBody, intensity: intensity) == .heavy)
+            #expect(StrengthSessions.legLoad(group: .lower, intensity: intensity, place: .bodyweight) == .light)
+            #expect(StrengthSessions.legLoad(group: .upper, intensity: intensity) == .light)
+            #expect(StrengthSessions.legLoad(group: .core, intensity: intensity) == .light)
+        }
     }
 
     private static let week: [Int: TrainerDayKind] = [1: .easy, 2: .threshold, 3: .easy, 4: .off, 5: .easy, 6: .long, 7: .off]
@@ -63,6 +67,27 @@ import Testing
         let days = suggested.filter { $0.source == .trainer }
         #expect(days.allSatisfy { $0.group == .core && $0.intensity == .light && $0.legLoad == .light })
         #expect(suggested.filter { $0.source == .mfit } == mfit)
+    }
+
+    @Test func standardWeekStillGetsLoadedLegs() {
+        let week: [Int: TrainerDayKind] = [1: .easy, 2: .threshold, 3: .easy, 4: .vo2max, 5: .easy, 6: .long, 7: .off]
+        let trainer = [1, 3, 5].map { TrainerStrengthSession(weekday: $0, group: .core, legLoad: .light, name: "x", source: .trainer, minutes: 45) }
+        let byDay = Dictionary(uniqueKeysWithValues: StrengthSuggestion.suggest(trainer, structure: week).map { ($0.weekday, $0) })
+        #expect(byDay[3]?.group == .lower && byDay[3]?.intensity == .moderate && byDay[3]?.minutes == 45)
+        #expect(byDay[1]?.group == .core && byDay[5]?.group == .core)
+        let onlyQuality = [2, 4].map { TrainerStrengthSession(weekday: $0, group: .core, legLoad: .light, name: "x", source: .trainer) }
+        #expect(StrengthSuggestion.suggest(onlyQuality, structure: week).allSatisfy { $0.group == .core })
+        let farther = [1, 7].map { TrainerStrengthSession(weekday: $0, group: .core, legLoad: .light, name: "x", source: .trainer) }
+        #expect(StrengthSuggestion.suggest(farther, structure: week).first { $0.group == .lower }?.weekday == 7)
+    }
+
+    @Test func newPerformanceDayAvoidsTheEveOfAStrongDay() {
+        let week: [Int: TrainerDayKind] = [2: .threshold, 4: .vo2max, 6: .long]
+        #expect(StrengthSuggestion.freeWeekday([], structure: week, avoidingEves: true) == 7)
+        #expect(StrengthSuggestion.freeWeekday([], structure: week, avoidingEves: false) == 1)
+        let sunday = TrainerStrengthSession(weekday: 7, group: .lower, legLoad: .heavy, name: "x", source: .trainer)
+        #expect(StrengthSuggestion.freeWeekday([sunday], structure: week, avoidingEves: true) == 1)
+        #expect(StrengthSuggestion.freeWeekday((1...7).map { TrainerStrengthSession(weekday: $0, group: .core, legLoad: .light, name: "x") }, structure: week, avoidingEves: true) == nil)
     }
 
     @Test func suggestionKeepsHeavyLegsAwayFromQuality() {

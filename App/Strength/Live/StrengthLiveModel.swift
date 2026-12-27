@@ -107,7 +107,7 @@ final class StrengthLiveModel {
         withAnimation(.snappy) { snapshot = current }
         persist()
         saveSets()
-        if current.finish?.saved == true { store.saveNextLoads(LiveStrengthReport.nextLoads(current.session)) }
+        if current.finish?.saved == true { saveLoads(current) }
         uploadPending()
     }
 
@@ -166,7 +166,7 @@ final class StrengthLiveModel {
         )
         snapshot = current
         persist()
-        if saved { store.saveNextLoads(LiveStrengthReport.nextLoads(current.session)) }
+        if saved { saveLoads(current) }
         if let id = activity?.id {
             Task { await Self.end(id, content: nil, dismissal: .immediate) }
             activity = nil
@@ -211,10 +211,13 @@ final class StrengthLiveModel {
             persist()
             saveSets()
             if let activityId = result.activityId, result.state == .sent { ActivityExclusionStore().markOwn(activityId) }
-            if result.state == .sent, let activityId = result.activityId {
-                _ = StrengthProgramStore().replaceLiveLoads(Self.loadRecords(current.session), day: current.session.plan.day, activity: activityId)
-            }
+            if result.state == .sent, result.activityId != nil { saveLoads(current) }
         }
+    }
+
+    private func saveLoads(_ snapshot: StrengthLiveSnapshot) {
+        let activity = snapshot.finish?.upload == .sent ? snapshot.finish?.activityId : nil
+        _ = StrengthProgramStore().replaceLiveLoads(Self.loadRecords(snapshot.session), day: snapshot.session.plan.day, activity: activity)
     }
 
     private func saveSets() {
@@ -231,7 +234,9 @@ final class StrengthLiveModel {
                 day: plan.day,
                 loads: load.loads,
                 workoutId: plan.sourceId ?? 0,
-                fromWatch: true
+                fromWatch: true,
+                reps: load.reps,
+                completed: load.completed
             )
         }
     }

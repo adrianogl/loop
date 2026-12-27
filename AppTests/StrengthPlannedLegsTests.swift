@@ -48,12 +48,37 @@ import LoopCore
         #expect(legs.sets >= legs.legSets)
     }
 
-    @Test func trainerLightOrUpperDayDoesNotCount() throws {
+    @Test func trainerUpperDayDoesNotCount() throws {
         let (model, planStore, _) = try makeModel()
         try activate(.upper, intensity: .heavy, model: model, store: planStore)
         #expect(model.plannedLegs(on: monday) == nil)
+        #expect(model.heavyLegsName()(monday) == nil)
+    }
+
+    @Test func fullBodyDayWithLoadedLegsCounts() throws {
+        let (model, planStore, _) = try makeModel()
         try activate(.fullBody, intensity: .moderate, model: model, store: planStore)
+        #expect(model.plannedLegs(on: monday) != nil)
+        #expect(model.heavyLegsName()(monday) == "S")
+    }
+
+    @Test func heavyLegsNameFollowsThePlanValidity() throws {
+        let (model, planStore, _) = try makeModel()
+        try activate(.lower, intensity: .moderate, model: model, store: planStore)
+        #expect(model.heavyLegsName()(monday) == "S")
+        #expect(model.heavyLegsName()(monday.adding(days: 21)) == nil)
+    }
+
+    @Test func raceWeekHasNoHeavyLegs() throws {
+        let (model, planStore, _) = try makeModel()
+        let session = TrainerStrengthSession(weekday: 1, group: .lower, legLoad: .heavy, name: "S", source: .trainer, intensity: .moderate)
+        try planStore.save(StrengthPlan(
+            objective: .strength, sessions: [session], start: monday.adding(days: -7),
+            validity: .untilRace(raceId: "race", raceDay: monday.adding(days: 2)), builder: .trainer
+        ))
+        model.reloadStrengthPlan()
         #expect(model.plannedLegs(on: monday) == nil)
+        #expect(model.heavyLegsName()(monday) == nil)
     }
 
     @Test func claudeHeavyLegWorkoutCounts() throws {

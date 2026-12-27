@@ -46,7 +46,7 @@ enum StrengthPlanDraftLogic {
         case .maintenance: (group, intensity, minutes, place) = (.fullBody, .light, 25, .gym)
         }
         return TrainerStrengthSession(
-            weekday: weekday, group: group, legLoad: StrengthSessions.legLoad(group: group, intensity: intensity),
+            weekday: weekday, group: group, legLoad: StrengthSessions.legLoad(group: group, intensity: intensity, minutes: minutes, place: place),
             name: TrainerStrengthText.focusName(group), source: .trainer, intensity: intensity, minutes: minutes, place: place
         )
     }
@@ -55,9 +55,8 @@ enum StrengthPlanDraftLogic {
         Calendar.current.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) ?? .now
     }
 
-    static func nextFreeWeekday(_ sessions: [TrainerStrengthSession]) -> Int? {
-        let used = Set(sessions.map(\.weekday))
-        return (1...Insights.StrengthPlanConstants.daysPerWeek).first { !used.contains($0) }
+    static func nextFreeWeekday(_ sessions: [TrainerStrengthSession], objective: StrengthObjective, structure: [Int: TrainerDayKind]) -> Int? {
+        StrengthSuggestion.freeWeekday(sessions, structure: structure, avoidingEves: objective == .performance)
     }
 
     static func defaultStart(_ sessions: [TrainerStrengthSession], today: Day) -> Day {
@@ -97,10 +96,10 @@ enum StrengthPlanDraftLogic {
         )
     }
 
-    static func endedSummary(_ plan: StrengthPlan, done: Int) -> StrengthPlanEndedSummary {
+    static func endedSummary(_ plan: StrengthPlan, done: Int, raceDay: Day? = nil) -> StrengthPlanEndedSummary {
         StrengthPlanEndedSummary(
             title: StrengthPlanText.endedTitle(plan.objective, end: plan.end),
-            body: StrengthPlanText.endedBody(done: done, planned: plan.plannedCount(), weekdays: plan.weekdays)
+            body: StrengthPlanText.endedBody(done: done, planned: plan.plannedCount(raceDay: raceDay), weekdays: plan.weekdays)
         )
     }
 

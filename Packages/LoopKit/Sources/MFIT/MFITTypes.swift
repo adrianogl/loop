@@ -75,8 +75,12 @@ public struct MFITLoadRecord: Sendable, Equatable, Codable {
     public var loads: [Double]
     public var workoutId: Int64
     public var fromWatch: Bool?
+    public var reps: Int?
+    public var completed: Bool?
 
-    public init(exercise: String, key: String, day: String, loads: [Double], workoutId: Int64, fromWatch: Bool? = nil) {
+    public init(exercise: String, key: String, day: String, loads: [Double], workoutId: Int64, fromWatch: Bool? = nil, reps: Int? = nil, completed: Bool? = nil) {
+        self.reps = reps
+        self.completed = completed
         self.exercise = exercise
         self.key = key
         self.day = day

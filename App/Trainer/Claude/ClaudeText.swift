@@ -136,7 +136,7 @@ enum ClaudeText {
         case .doseOutOfRange(let id): "\"\(id)\" com séries, repetições, segundos ou descanso fora da faixa"
         case .noExercises: "sem exercícios"
         case .tooManyExercises: "mais de 12 exercícios"
-        case .heavyLegsBeforeQuality: "perna pesada nas 48 h antes de limiar, VO2 ou longão"
+        case .heavyLegsBeforeQuality: "perna pesada no dia ou nas 48 h antes de limiar, VO2 ou longão"
         case .nearRace: "força nos 3 dias antes da prova"
         case .durationOff(let estimated, let planned): "\(estimated) min estimados para \(planned) marcados"
         case .loadJump(let id): "carga de \"\(id)\" mais de 5% acima da última"
@@ -157,7 +157,7 @@ enum ClaudeText {
     static let catalogFormat = "id|padrao|equipamento|regioes que carrega|focos|marcas (u = unilateral, i = isometria, em segundos)"
 
     static let rules = [
-        "Perna pesada (2 ou mais exercícios de agachamento, terra, unilateral ou pliometria com carga) nunca nas 48 h antes de limiar, VO2 ou longão.",
+        "Perna pesada (2 ou mais exercícios de agachamento, terra, unilateral ou pliometria com carga) nunca no dia nem nas 48 h antes de limiar, VO2 ou longão.",
         "Em dia de limiar, VO2 ou longão, só mobilidade e core, ou superiores.",
         "Nos 3 dias antes da prova, sem força; de 4 a 7 dias antes, só mobilidade curta.",
         "Nenhum exercício que carregue uma região com dor marcada.",

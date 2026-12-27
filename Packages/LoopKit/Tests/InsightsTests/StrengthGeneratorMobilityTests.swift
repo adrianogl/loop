@@ -23,7 +23,7 @@ import LoopCore
     }
 
     @Test func mobility_session_has_no_weight() {
-        let loads = Dictionary(uniqueKeysWithValues: StrengthCatalog.all.map { ($0.id, StrengthLoadRecord(weight: 40, completedAllSets: true, day: "2026-11-01")) })
+        let loads = Dictionary(uniqueKeysWithValues: StrengthCatalog.all.map { ($0.id, [StrengthLoadRecord(weight: 40, completedAllSets: true, day: "2026-11-01")]) })
         let workout = StrengthGenerator.workout(for: session(), context: StrengthContext(loads: loads))
         #expect(workout.exercises.allSatisfy { $0.weight == nil && $0.suggestedLoad == nil })
         #expect(workout.intensity == .light)

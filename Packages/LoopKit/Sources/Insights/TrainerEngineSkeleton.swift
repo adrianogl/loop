@@ -41,22 +41,33 @@ extension TrainerEngine {
 
     static func skeletonContext(
         target: TrainerTarget, datedWeeks: Int?, openTotal: Int, peakVolume: Double, paces: TrainerPaces, lightWeeks: [Day] = [],
-        earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], outAndBack: Bool = false, hills: Bool = true
+        earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], outAndBack: Bool = false, hills: Bool = true,
+        structure: [Int: TrainerDayKind] = [:], firstDay: Day? = nil, earlierMeters: Double = 0
     ) -> TrainerSkeletonContext {
         let cap = longCap(for: target)
         let byVolume: (Double) -> Double = { volumeLongCap(for: target, weekMeters: $0, longPace: paces.long) }
         guard let datedWeeks else {
             return TrainerSkeletonContext(
                 total: openTotal, taperWeeks: 0, openEnded: true, longCap: cap, longCapByVolume: byVolume, peakVolume: peakVolume,
-                lightWeeks: lightWeeks, earlyLightWeeks: earlyLightWeeks, calmWeeks: calmWeeks, outAndBack: outAndBack, hills: hills
+                lightWeeks: lightWeeks, earlyLightWeeks: earlyLightWeeks, calmWeeks: calmWeeks, outAndBack: outAndBack, hills: hills,
+                firstDay: firstDay, earlierMeters: earlierMeters
             )
         }
-        let taper = (target.distanceMeters ?? .infinity) <= C.shortRaceMeters ? C.shortRaceTaperWeeks : C.taperWeeks
+        let taper = taperWeeks(for: target, structure: structure)
         return TrainerSkeletonContext(
             total: datedWeeks, taperWeeks: min(taper, datedWeeks), openEnded: false, longCap: cap, longCapByVolume: byVolume,
             peakVolume: peakVolume, lightWeeks: lightWeeks, earlyLightWeeks: earlyLightWeeks, calmWeeks: calmWeeks,
-            generalWeeks: max(0, datedWeeks - blockWeeks(for: target)), outAndBack: outAndBack, hills: hills
+            generalWeeks: max(0, datedWeeks - blockWeeks(for: target)), outAndBack: outAndBack, hills: hills,
+            firstDay: firstDay, earlierMeters: earlierMeters
         )
+    }
+
+    static func taperWeeks(for target: TrainerTarget, structure: [Int: TrainerDayKind]) -> Int {
+        guard (target.distanceMeters ?? .infinity) <= C.shortRaceMeters else { return C.taperWeeks }
+        guard let race = target.date?.isoWeekday, let long = (1...C.daysPerWeek).first(where: { structure[$0] == .long }), race < long else {
+            return C.shortRaceTaperWeeks
+        }
+        return C.taperWeeks
     }
 
     static func blockWeeks(for target: TrainerTarget) -> Int {
@@ -93,17 +104,30 @@ extension TrainerEngine {
 
     static func derivedState(from weeks: [TrainerWeek]) -> TrainerSkeletonState? {
         let progression = weeks.filter { !$0.isRecovery && $0.phase != .taper && $0.phase != .general }
-        guard let last = progression.last else { return nil }
+        let whole = progression.filter { $0.firstDay == nil }
+        let reached = normalPeak(weeks)
+        guard let last = whole.last else {
+            return progression.last.map { entry in
+                TrainerSkeletonState(
+                    volume: entry.skeletonMeters, long: entry.baseLongMeters ?? entry.longMeters, stage: 0, weeksAtStage: 0, started: false,
+                    lastRecovery: weeks.last { $0.isRecovery }?.index, reached: reached
+                )
+            }
+        }
         let stage = stageIndex(of: last.thresholdFocus)
         var level = 0
-        for week in progression.reversed() where stageIndex(of: week.thresholdFocus) == stage {
+        for week in whole.reversed() where stageIndex(of: week.thresholdFocus) == stage {
             level += 1
         }
         return TrainerSkeletonState(
             volume: last.skeletonMeters, long: last.baseLongMeters ?? last.longMeters, stage: stage,
             weeksAtStage: min(level, C.stagesAtLevel), started: true, returning: weeks.last?.isRecovery == true,
-            lastRecovery: weeks.last { $0.isRecovery }?.index
+            lastRecovery: weeks.last { $0.isRecovery }?.index, reached: reached
         )
+    }
+
+    static func normalPeak(_ weeks: [TrainerWeek]) -> Double {
+        weeks.filter { $0.index > 0 && !$0.isRecovery && $0.phase != .taper }.map(\.skeletonMeters).max() ?? 0
     }
 
     static func stageIndex(of label: String) -> Int {
@@ -133,6 +157,7 @@ extension TrainerEngine {
             let first = index == firstIndex
             let phase = phase(of: index, in: context)
             let start = firstStart.adding(days: (index - firstIndex) * C.daysPerWeek)
+            let midweek = context.firstDay.flatMap { $0 > start && $0.isoWeekStart == start ? $0 : nil }
             let early = phase == .taper ? nil : context.earlyLightWeeks[start]
             if let held = adjustment.heldLongs[start] {
                 holdPending = true
@@ -144,9 +169,8 @@ extension TrainerEngine {
             var long: Double
             var stage: Int
             if phase == .taper {
-                let position = max(0, index - (context.total - context.taperWeeks) - 1)
-                let share = C.taperShares[min(position, C.taperShares.count - 1)]
-                volume = roundKilometers(context.peakVolume * share)
+                let share = C.taperShares[max(0, C.taperShares.count - 1 - (context.total - index))]
+                volume = roundKilometers(min(context.peakVolume, state.reached > 0 ? state.reached : state.volume) * share)
                 long = roundKilometers(state.long * share)
                 stage = max(0, state.stage - 1)
             } else if recovery {
@@ -165,8 +189,8 @@ extension TrainerEngine {
                 stage = 0
             } else {
                 if !state.started {
-                    state.started = true
-                    state.weeksAtStage = 1
+                    state.started = midweek == nil
+                    state.weeksAtStage = midweek == nil ? 1 : 0
                 } else if let scale = adjustment.fatigueWeeks[start] {
                     state.volume = roundKilometers(state.volume * scale)
                     state.weeksAtStage = min(C.stagesAtLevel, state.weeksAtStage + 1)
@@ -203,15 +227,25 @@ extension TrainerEngine {
             }
             if first && (phase == .taper || recovery), let cap = adjustment.longCap { long = min(long, cap) }
             let calm = !recovery && phase != .taper && context.calmWeeks.contains(start)
-            let base = calm ? volume : nil
+            let normal = !recovery && phase != .taper
+            if normal { state.reached = max(state.reached, volume) }
+            let entry = normal && !calm ? midweek : nil
+            let base = calm || entry != nil ? volume : nil
+            if let entry { volume = entryMeters(volume, from: entry, earlierMeters: context.earlierMeters) }
             if calm { volume = roundKilometers(volume * C.signalCalmScale) }
             weeks.append(TrainerWeek(
                 index: index, start: start, phase: phase,
                 isRecovery: recovery, plannedMeters: volume, targetMeters: volume, longMeters: long,
                 thresholdFocus: TrainerEngineText.stageLabel(C.thresholdBlocks[stage]), vo2Focus: "", calm: calm, lightKind: early,
-                baseMeters: base, outAndBack: context.outAndBack, hills: context.hills
+                baseMeters: base, outAndBack: context.outAndBack, hills: context.hills, firstDay: entry,
+                earlierMeters: entry != nil && context.earlierMeters > 0 ? context.earlierMeters : nil
             ))
         }
         return weeks
+    }
+
+    static func entryMeters(_ week: Double, from day: Day, earlierMeters: Double) -> Double {
+        let share = Double(C.daysPerWeek + 1 - day.isoWeekday) / Double(C.daysPerWeek)
+        return earlierMeters + max(0, min(roundKilometers(week * share), week - earlierMeters))
     }
 }

@@ -111,6 +111,14 @@ import LoopCore
         #expect(StrengthPlanDraftLogic.defaultStart(empty.sessions, today: Day(iso: "2026-11-20")!) == start)
     }
 
+    @Test func new_performance_day_avoids_the_eve_of_a_strong_run() {
+        let structure: [Int: TrainerDayKind] = [2: .threshold, 4: .vo2max, 6: .long]
+        let first = StrengthPlanDraftLogic.nextFreeWeekday([], objective: .performance, structure: structure)
+        #expect(first.map { structure[$0 % 7 + 1] == nil } == true)
+        let all = (1...7).map { StrengthPlanDraftLogic.newSession(objective: .performance, weekday: $0) }
+        #expect(StrengthPlanDraftLogic.nextFreeWeekday(all, objective: .performance, structure: structure) == nil)
+    }
+
     @Test func texts_match_the_mock() {
         let value = plan()
         #expect(StrengthPlanText.summary(end: value.end, planned: value.plannedCount()) == "Termina seg. 18/01 · 16 treinos")

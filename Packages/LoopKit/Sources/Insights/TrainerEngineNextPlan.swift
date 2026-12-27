@@ -16,11 +16,17 @@ extension TrainerEngine {
     public static func startingNextPlan(_ plan: TrainerPlan, history: TrainerHistory, today: Day, now: Date) -> TrainerPlan {
         guard let next = plan.next else { return plan }
         let start = max(next.start, today)
+        let earlier = (0..<start.isoWeekStart.days(until: start)).reduce(0.0) { total, offset in
+            let day = start.isoWeekStart.adding(days: offset)
+            let done = history.runs.filter { $0.day == day }.reduce(0.0) { $0 + $1.meters }
+            guard done == 0, day >= today, day <= plan.endedOn ?? day else { return total + done }
+            return total + (plan.workouts.first { $0.day == day }?.totalMeters ?? 0)
+        }
         let fresh = create(
             target: next.target, structure: next.structure, strength: plan.strength, history: history, today: today, now: now,
             startMeters: next.startMeters, peakMeters: next.peakMeters, lightWeeks: next.lightWeeks, longMode: next.longMode,
             dayPreference: next.dayPreference, paceOverrides: next.paceOverrides, outAndBack: plan.outAndBack, start: start,
-            hills: next.hills, longFinish: plan.cycle == nil ? .progressive : plan.longPlan.finish
+            hills: next.hills, longFinish: plan.cycle == nil ? .progressive : plan.longPlan.finish, earlierMeters: earlier
         )
         guard let firstWeek = fresh.weeks.map(\.start).min() else { return plan }
         let ending = min(start.adding(days: -1), plan.endedOn ?? start)

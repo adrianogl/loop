@@ -13,12 +13,12 @@ public enum TrainerEngine {
         history: TrainerHistory, today: Day, now: Date, startMeters: Double? = nil, peakMeters: Double? = nil,
         lightWeeks: [Day] = [], longMode: TrainerLongMode = .continuous, dayPreference: TrainerDayPreference? = nil,
         paceOverrides: [TrainerPaceKind: Double] = [:], outAndBack: Bool = false, start: Day? = nil, hills: Bool = true,
-        longFinish: TrainerLongFinish = .progressive
+        longFinish: TrainerLongFinish = .progressive, earlierMeters: Double = 0
     ) -> TrainerPlan {
         var plan = build(
             target: target, structure: structure, strength: strength, history: history, today: max(today, start ?? today), offset: 0,
             startMeters: startMeters, peakMeters: peakMeters, lightWeeks: lightWeeks, longMode: longMode, paceOverrides: paceOverrides,
-            outAndBack: outAndBack, hills: hills, longFinish: longFinish
+            outAndBack: outAndBack, hills: hills, longFinish: longFinish, startsOn: max(today, start ?? today), earlierMeters: earlierMeters
         )
         if let dayPreference { plan.dayPreference = dayPreference }
         let first = TrainerChange(
@@ -54,7 +54,9 @@ public enum TrainerEngine {
         history: TrainerHistory, today: Day, offset: Int, startMeters: Double?, peakMeters: Double?, lightWeeks: [Day] = [],
         longMode: TrainerLongMode = .continuous, longStage: Int? = nil, paceOverrides: [TrainerPaceKind: Double] = [:],
         earlyLightWeeks: [Day: TrainerLightKind] = [:], calmWeeks: [Day] = [], lastRecovery: Int? = nil, outAndBack: Bool = false, kept: [TrainerWeek] = [],
-        hills: Bool = true, longFinish: TrainerLongFinish = .progressive, longPendingFrom: Day? = nil
+        hills: Bool = true, longFinish: TrainerLongFinish = .progressive, longPendingFrom: Day? = nil,
+        startsOn: Day? = nil, earlierMeters: Double = 0,
+        progress: TrainerBuildProgress? = nil
     ) -> TrainerPlan {
         let volume = startMeters ?? averageWeeklyMeters(history: history, today: today)
         let peak = max(volume, peakMeters ?? defaultPeak(from: volume))
@@ -65,30 +67,50 @@ public enum TrainerEngine {
         let context = skeletonContext(
             target: target, datedWeeks: datedWeeks.map { $0 + offset }, openTotal: offset + C.openHorizonWeeks,
             peakVolume: peak, paces: paces, lightWeeks: lightWeeks, earlyLightWeeks: earlyLightWeeks, calmWeeks: calmWeeks,
-            outAndBack: outAndBack, hills: hills
+            outAndBack: outAndBack, hills: hills, structure: structure, firstDay: startsOn, earlierMeters: earlierMeters
         )
-        var state = initialState(history: history, today: today, longCap: context.longCap(at: volume), volume: volume)
-        state.lastRecovery = lastRecovery
-        let skeleton = target.cycle.map { settings in
-            cycleSkeleton(settings: settings, context: context, kept: kept, from: today, startMeters: volume, runs: runCount(structure))
-        } ?? buildWeeks(
-            context: context, firstIndex: offset + 1, firstStart: today.isoWeekStart, state: state, adjustment: TrainerSkeletonAdjustment()
-        )
+        let adjustment = progress?.adjustment ?? TrainerSkeletonAdjustment()
+        let comeback = progress.flatMap { $0.changesStart ? nil : $0.plan.comeback }
+        let entry = target.cycle.map { cycleEntry(settings: $0, context: context, kept: kept, from: today, startMeters: volume) }
+        let skeleton = (entry?.lead.map { [$0] } ?? []) + skeletonWeeks(
+            cycle: target.cycle, context: context, kept: target.cycle == nil && progress == nil ? [] : kept, firstIndex: entry?.firstIndex ?? offset + 1,
+            firstStart: entry?.firstStart ?? today.isoWeekStart, startMeters: volume, runs: runCount(structure), adjustment: adjustment,
+            comeback: comeback
+        ) { reachedWeeks in
+            var state = initialState(history: history, today: today, longCap: context.longCap(at: volume), volume: volume)
+            if let progress, let reached = derivedState(from: reachedWeeks.filter { $0.index > 0 }) {
+                state = continuing(reached, startMeters: progress.changesStart ? volume : nil, context: context)
+            }
+            state.lastRecovery = lastRecovery
+            state.reached = max(state.reached, normalPeak(kept))
+            return state
+        }
         let sized = sizedWeeks(skeleton, paces: paces)
-        let weeks = labeledVo2(evenLongs(longestLongs(
-            wavedLongs(sized, from: offset + 1, structure: structure, target: target, paces: paces, mode: longMode),
-            structure: structure, target: target, history: history, today: today, paces: paces
-        ), paces: paces), from: skeleton.first?.index ?? offset + 1)
+        let before = progress == nil ? [] : kept.filter { $0.index > 0 }
+        let waved = Array(wavedLongs(
+            before + sized, from: offset + 1, structure: structure, target: target, paces: paces, mode: longMode
+        ).dropFirst(before.count))
+        let evened = evenLongs(
+            longestLongs(waved, structure: structure, target: target, history: history, today: today, paces: paces, kept: kept), paces: paces
+        ).map { week in
+            var capped = week
+            if let cap = progress?.longCaps[week.start] { capped.longMeters = min(week.longMeters, cap) }
+            return capped
+        }
+        let rebuilt = cappingComebackLongs(evened, comeback: comeback, kept: kept, history: history, today: today)
+        let labeled = labeledVo2(before + rebuilt, from: skeleton.first?.index ?? offset + 1)
+        let weeks = Array(labeled.dropFirst(before.count))
         var long = TrainerLongPlan(mode: longMode, finish: longFinish, pendingFrom: longPendingFrom)
         if longMode == .blocks {
             long.stage = longStage ?? initialLongStage(
                 history: history, plan: nil, today: today, meters: currentLongMeters(weeks, today: today)
             )
-            long.evidence = longEvidence(history: history, plan: nil, today: today)
+            long.evidence = longEvidence(history: history, plan: progress?.plan, today: today)
         }
         let workouts = detailWorkouts(
-            weeks: weeks, structure: structure, paces: paces, history: history, target: target, today: today, past: [],
-            requests: [], peakVolume: peak, long: long
+            weeks: labeled, structure: structure, paces: paces, history: history, target: target, today: today,
+            past: progress.map { $0.plan.workouts.filter { $0.day < today } } ?? [], requests: progress?.requests ?? [], peakVolume: peak, long: long,
+            plan: progress?.plan
         )
         return TrainerPlan(
             target: target, structure: structure, paces: paces,

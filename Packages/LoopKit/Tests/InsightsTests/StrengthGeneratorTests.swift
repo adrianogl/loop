@@ -13,7 +13,10 @@ import LoopCore
                 for minutes in [25, 45, 60] {
                     for intensity in TrainerStrengthIntensity.allCases {
                         let workout = StrengthGenerator.workout(for: session(group, intensity, minutes: minutes, place: place), context: StrengthContext())
-                        #expect(abs(workout.estimatedMinutes - Double(minutes)) <= 5, "\(group) \(place) \(minutes) \(intensity): \(workout.estimatedMinutes)")
+                        let label = "\(group) \(place) \(minutes) \(intensity): \(workout.estimatedMinutes)"
+                        #expect(workout.estimatedMinutes <= Double(minutes) + 5, "\(label)")
+                        #expect(abs(workout.estimatedMinutes - Double(workout.minutes)) <= 5, "\(label)")
+                        #expect(workout.minutes == minutes || (intensity == .light && group != .mobility), "\(label)")
                         #expect(workout.exercises.allSatisfy { StrengthCatalog.exercise($0.exerciseId) != nil })
                         #expect(Set(workout.exercises.map(\.exerciseId)).count == workout.exercises.count)
                     }
@@ -85,14 +88,51 @@ import LoopCore
         #expect(swapped.exercises[0].replacedName == StrengthCatalog.exercise(first)?.name)
     }
 
-    @Test func progressionAddsLoadOnlyWhenAllSetsWereDone() {
-        #expect(StrengthProgression.next(StrengthLoadRecord(weight: 60, completedAllSets: true)) == 62)
-        #expect(StrengthProgression.next(StrengthLoadRecord(weight: 20, completedAllSets: true)) == 21)
-        #expect(StrengthProgression.next(StrengthLoadRecord(weight: 60, completedAllSets: false)) == 60)
-        #expect(StrengthProgression.next(nil) == nil)
-        let main = StrengthGenerator.workout(for: session(.lower, .heavy), context: StrengthContext()).exercises[0].exerciseId
-        let workout = StrengthGenerator.workout(for: session(.lower, .heavy), context: StrengthContext(loads: [main: StrengthLoadRecord(weight: 60, completedAllSets: true)]))
-        #expect(workout.exercises.first { $0.exerciseId == main }?.weight == 62)
+    @Test func mainExercisesAreBasicsAndChangeWithTheBlock() {
+        let basics: [TrainerStrengthGroup: Set<String>] = [
+            .lower: ["SQUAT/BARBELL_BACK_SQUAT", "SQUAT/BARBELL_FRONT_SQUAT", "DEADLIFT/BARBELL_DEADLIFT", "DEADLIFT/ROMANIAN_DEADLIFT"],
+            .upper: ["BENCH_PRESS/BARBELL_BENCH_PRESS", "BENCH_PRESS/INCLINE_BARBELL_BENCH_PRESS", "ROW/BARBELL_ROW", "ROW/BENT_OVER_ROW_WITH_BARBELL"],
+        ]
+        for (group, allowed) in basics {
+            let firsts = (0..<12).map { StrengthGenerator.workout(for: session(group, .heavy), context: StrengthContext(block: $0)).exercises.prefix(2).map(\.exerciseId) }
+            #expect(firsts.allSatisfy { $0.allSatisfy(allowed.contains) }, "\(firsts)")
+            #expect(Set(firsts).count > 1)
+        }
+    }
+
+    @Test func advancedVariationsAreNeverTheMainExercise() {
+        for block in 0..<20 {
+            for group in [TrainerStrengthGroup.lower, .upper, .fullBody] {
+                for place in StrengthPlace.allCases {
+                    let workout = StrengthGenerator.workout(for: session(group, .heavy, place: place), context: StrengthContext(block: block))
+                    let mains = workout.exercises.compactMap { StrengthCatalog.exercise($0.exerciseId) }.filter { StrengthGeneratorConstants.mainPatterns.contains($0.pattern) }
+                    #expect(mains.allSatisfy { !$0.isAdvanced }, "\(mains.filter(\.isAdvanced).map(\.id))")
+                }
+            }
+        }
+    }
+
+    @Test func qualityDayUsesTheMobilityDuration() {
+        let workout = StrengthGenerator.workout(for: session(.lower, .heavy, minutes: 60), context: StrengthContext(runKind: .threshold))
+        #expect(workout.minutes <= 25)
+        #expect(workout.estimatedMinutes <= 30)
+        #expect(workout.exercises == StrengthGenerator.workout(for: session(.lower, .heavy, minutes: 25), context: StrengthContext(runKind: .threshold)).exercises)
+    }
+
+    @Test func lightDayNeverHasMoreSetsThanTheHeavyDay() {
+        for group in TrainerStrengthGroup.allCases {
+            for place in StrengthPlace.allCases {
+                for minutes in [15, 20, 25, 30, 45, 60] {
+                    for block in 0..<4 {
+                        let context = StrengthContext(block: block)
+                        let light = StrengthGenerator.workout(for: session(group, .light, minutes: minutes, place: place), context: context)
+                        let heavy = StrengthGenerator.workout(for: session(group, .heavy, minutes: minutes, place: place), context: context)
+                        #expect(!light.exercises.isEmpty)
+                        #expect(light.totalSets <= heavy.totalSets, "\(group) \(place) \(minutes) \(block): \(light.totalSets) > \(heavy.totalSets)")
+                    }
+                }
+            }
+        }
     }
 
     @Test func heavyLowerAtTheGymStartsWithABarbellSquat() {

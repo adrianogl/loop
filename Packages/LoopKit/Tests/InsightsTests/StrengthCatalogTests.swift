@@ -35,6 +35,13 @@ import Testing
         #expect(bodyweight.allSatisfy { $0.equipment == .bodyweight })
     }
 
+    @Test func exercisesWithBarOrKettlebellStayOutOfBodyweightOnly() {
+        for id in ["LUNGE/OVERHEAD_LUNGE", "SQUAT/SQUAT_AMERICAN_SWING", "BENCH_PRESS/ONE_ARM_FLOOR_PRESS", "CORE/OVERHEAD_WALK", "CORE/TOES_TO_ELBOWS", "CORE/MODIFIED_FRONT_LEVER"] {
+            #expect(StrengthCatalog.exercise(id)?.fits(.bodyweight) == false, "\(id)")
+            #expect(StrengthCatalog.exercise(id)?.fits(.gym) == true, "\(id)")
+        }
+    }
+
     @Test func everyExerciseIsAnOfficialGarminExercise() {
         #expect(StrengthCatalog.all.count > 1000)
         for exercise in StrengthCatalog.all {

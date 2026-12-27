@@ -166,11 +166,17 @@ enum TrainerText {
     static func normalAverage(_ base: TrainerNormalVolume) -> String {
         let kilometers = Int((base.meters / TrainerConstants.metersPerKilometer).rounded())
         guard base.fromNormalWeeks else { return weeklyAverage(kilometers) }
-        let text = "Sua média das semanas normais: \(kilometers) km."
+        let normal = "Sua média das semanas normais: \(kilometers) km."
+        if base.restartMeters != nil { return "\(normal) \(restartReason(base))" }
+        let text = normal
         guard !base.excluded.isEmpty else { return text }
         let weeks = base.excluded.map { "\(dayMonth($0.start)) (\(excludedReason($0.reason)))" }
         let list = weeks.count == 1 ? weeks[0] : weeks.dropLast().joined(separator: ", ") + " e " + (weeks.last ?? "")
         return text + (weeks.count == 1 ? " Ficou de fora a semana de \(list)." : " Ficaram de fora as semanas de \(list).")
+    }
+
+    static func restartReason(_ base: TrainerNormalVolume) -> String {
+        "Depois de 2 semanas ou mais sem correr, a volta começa em \(Int((base.startMeters / TrainerConstants.metersPerKilometer).rounded())) km, 60% dela."
     }
 
     static func excludedReason(_ reason: TrainerExcludedWeekReason) -> String {
@@ -187,7 +193,13 @@ enum TrainerText {
     }
 
     static func volumeSuggestionReason(_ suggestion: TrainerVolumeSuggestion) -> String {
-        let base = suggestion.base.fromNormalWeeks ? "Começa na sua média das semanas normais" : "Começa na sua média das últimas 4 semanas"
+        let base = if suggestion.base.restartMeters != nil {
+            "Depois das semanas sem correr, começa em 60% da sua média"
+        } else if suggestion.base.fromNormalWeeks {
+            "Começa na sua média das semanas normais"
+        } else {
+            "Começa na sua média das últimas 4 semanas"
+        }
         let peak = Int((suggestion.peakMeters / TrainerConstants.metersPerKilometer).rounded())
         switch suggestion.limit {
         case .cycle(let verdict):

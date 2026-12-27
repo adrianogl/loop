@@ -25,12 +25,17 @@ extension TrainerEngine {
         guard normal.count >= C.normalMinimumWeeks, mean > 0 else {
             return TrainerNormalVolume(meters: averageWeeklyMeters(history: history, today: today), excluded: [], fromNormalWeeks: false)
         }
-        return TrainerNormalVolume(meters: roundKilometers(mean), excluded: excluded.sorted { $0.start < $1.start }, fromNormalWeeks: true)
+        let ran = Set(history.runs.filter { $0.meters > 0 }.map(\.day.isoWeekStart))
+        let idle = starts.reversed().prefix { !ran.contains($0) }.count
+        return TrainerNormalVolume(
+            meters: roundKilometers(mean), excluded: excluded.sorted { $0.start < $1.start }, fromNormalWeeks: true,
+            restartMeters: idle >= C.restartIdleWeeks ? roundKilometers(mean * C.restartShare) : nil
+        )
     }
 
     public static func volumeSuggestion(
         history: TrainerHistory, today: Day, plan: TrainerPlan?, review: TrainerCycleReview?, structure: [Int: TrainerDayKind],
-        paces: TrainerPaces, target: TrainerTarget
+        paces: TrainerPaces, target: TrainerTarget, start planned: Day? = nil
     ) -> TrainerVolumeSuggestion {
         let base = normalWeeklyMeters(history: history, today: today, plan: plan)
         if let review {
@@ -38,7 +43,8 @@ extension TrainerEngine {
                 startMeters: review.suggestedStartMeters, peakMeters: review.suggestedPeakMeters, limit: .cycle(review.verdict), base: base
             )
         }
-        let start = base.meters
+        let start = base.startMeters
+        let first = max(planned ?? today, today)
         var peak = defaultPeak(from: start)
         var limit = TrainerVolumeLimit.growth
         let comfortable = floorKilometers(volumeRange(structure: structure, paces: paces, target: target).comfortable)
@@ -46,11 +52,11 @@ extension TrainerEngine {
             peak = max(comfortable, start)
             limit = .comfortable(runs: structure.values.filter { $0 != .off && $0 != .race }.count)
         }
-        if let date = target.date, date >= today {
-            let weeks = today.isoWeekStart.days(until: date.isoWeekStart) / C.daysPerWeek + 1
-            let taper = (target.distanceMeters ?? .infinity) <= C.shortRaceMeters ? C.shortRaceTaperWeeks : C.taperWeeks
+        if let date = target.date, date >= first {
+            let weeks = first.isoWeekStart.days(until: date.isoWeekStart) / C.daysPerWeek + 1
+            let taper = taperWeeks(for: target, structure: structure)
             let general = max(0, weeks - blockWeeks(for: target))
-            let available = max(weeks - taper - general, 0)
+            let available = max(weeks - taper - general - (general == 0 && first != first.isoWeekStart ? 1 : 0), 0)
             var reachable = peak
             while reachable > start, weeksToPeak(startMeters: start, peakMeters: reachable) > available {
                 reachable -= C.metersPerKilometer

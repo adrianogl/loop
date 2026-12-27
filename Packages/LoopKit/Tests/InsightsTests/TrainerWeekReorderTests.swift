@@ -181,7 +181,7 @@ import LoopCore
         #expect(updated.sessions(on: day(4)).isEmpty)
         #expect(updated.sessions(on: day(6)).map(\.name) == ["Mobilidade e core"])
         #expect(updated.sessions(on: day(6)).first?.weekday == 7)
-        #expect(updated.sessions(inWeekOf: monday).count == 1)
+        #expect(updated.sessions(weekStarting: monday).count == 1)
         #expect(updated.sessions(on: day(9)).map(\.name) == ["Superiores"])
         #expect(updated.sessions(on: day(11)).map(\.name) == ["Mobilidade e core"])
     }

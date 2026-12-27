@@ -32,6 +32,10 @@ extension TrainerEngine {
         }
     }
 
+    private static func mainPaces(_ workout: TrainerWorkout) -> [Double] {
+        workout.steps.filter(\.isMainWork).compactMap { step in step.paceLow.flatMap { low in step.paceHigh.map { (low + $0) / 2 } } }
+    }
+
     private static func mainRest(_ workout: TrainerWorkout) -> Double? { mainRests(workout).first }
 
     private static func closing(_ workout: TrainerWorkout) -> TrainerReasonClosing? {
@@ -66,14 +70,17 @@ extension TrainerEngine {
         let isFractioned = rest != nil && blocks.allSatisfy { $0.meters <= C.thresholdFractionedMeters }
         return TrainerReason(
             purpose: T.thresholdPurpose, format: format,
-            pace: T.thresholdPace(isManual: manualPaces.contains(.threshold), isFractioned: isFractioned)
+            pace: T.thresholdPace(isManual: manualPaces.contains(.threshold), isFractioned: isFractioned, blockPaces: mainPaces(workout))
         )
     }
 
     private static func vo2Reason(_ workout: TrainerWorkout, manualPaces: Set<TrainerPaceKind>) -> TrainerReason {
         let blocks = mainBlocks(workout)
         let rest = mainRest(workout)
-        if workout.method == .goalPace { return T.goalPace(blocks, rest: rest) }
+        if workout.method == .goalPace {
+            let isLongRace = workout.steps.first(where: \.isMainWork)?.zone == TrainerZonesConstants.marathon
+            return T.goalPace(blocks, rest: rest, pace: mainPaces(workout).first, isLongRace: isLongRace)
+        }
         if workout.variant == .hills { return T.hills(blocks) }
         let isManual = manualPaces.contains(.vo2max)
         if workout.variant == .shortReps { return T.shortReps(blocks, rest: rest, isManual: isManual) }

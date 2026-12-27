@@ -292,7 +292,7 @@ private final class GarminSettingsTransport: HTTPTransport, @unchecked Sendable 
         let sessions = [TrainerStrengthSession(weekday: 3, group: .lower, legLoad: .heavy, name: "MMII", source: .trainer)]
         let sunday = Day(iso: "2026-11-22")!
 
-        let tally = StrengthTally.week(start: sunday, sessions: sessions, doneDays: [Day(iso: "2026-11-25")!])
+        let tally = StrengthTally.week(start: sunday, sessions: sessions, done: [Day(iso: "2026-11-25")!: 1])
 
         #expect(tally == [StrengthSourceTally(source: .trainer, done: 1, planned: 1)])
     }

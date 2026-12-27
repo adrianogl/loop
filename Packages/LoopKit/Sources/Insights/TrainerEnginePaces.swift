@@ -66,7 +66,7 @@ extension TrainerEngine {
         guard let meters = target.distanceMeters, meters > 0 else { return max(goal ?? paces.threshold, paces.threshold) }
         if meters >= C.marathonZoneRaceMeters { return max(goal ?? paces.marathonPace, paces.threshold) }
         let start = equivalentPace(threshold: paces.threshold, meters: meters)
-        let end = max(goal ?? paces.threshold, paces.threshold)
+        let end = max(goal ?? start, paces.threshold)
         let specific = weeks.filter { $0.phase == .specific }.map(\.index).sorted()
         let progress: Double
         if let week, let first = specific.first, let last = specific.last {

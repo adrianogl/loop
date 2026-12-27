@@ -18,6 +18,7 @@ enum TrainerConstants {
     static let syncUpdatedAtDefaultsKey = "trainerSyncUpdatedAt"
     static let syncDeletedDefaultsKey = "trainerSyncDeleted"
     static let syncNeedsPushDefaultsKey = "trainerSyncNeedsPush"
+    static let syncLocalRewriteDefaultsKey = "trainerSyncLocalRewrite"
     static let cycleSummariesDefaultsKey = "trainerCycleSummaries"
     static let seenCycleEndDefaultsKey = "trainerSeenCycleEnd"
     static let keptDaysCycleEndDefaultsKey = "trainerKeptDaysCycleEnd"
@@ -95,10 +96,6 @@ enum TrainerConstants {
         case .off: BrandColors.track
         case .race: BrandColors.accentFill
         }
-    }
-
-    static func defaultLoad(for group: TrainerStrengthGroup) -> TrainerStrengthLoad {
-        group == .lower ? .heavy : .light
     }
 
     static func color(for phase: TrainerPhase) -> Color {

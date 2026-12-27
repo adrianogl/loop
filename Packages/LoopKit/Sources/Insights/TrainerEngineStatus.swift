@@ -26,8 +26,9 @@ extension TrainerEngine {
         let own = dayRun(history.runs, on: workout.day)
         guard let plan else { return own }
         let moved = movedRuns(plan: plan, week: workout.day.isoWeekStart, history: history, today: today)
+        if isStrong(workout.kind), let run = moved[workout.day] { return run }
         if let own { return moved.values.contains { $0.day == workout.day } ? nil : own }
-        return isStrong(workout.kind) ? moved[workout.day] : nil
+        return nil
     }
 
     public static func hostedWorkout(on day: Day, plan: TrainerPlan, history: TrainerHistory, today: Day) -> TrainerWorkout? {
@@ -40,6 +41,7 @@ extension TrainerEngine {
         let sameDay = runs.filter { $0.day == day }
         guard var combined = sameDay.max(by: { $0.meters < $1.meters }) else { return nil }
         guard sameDay.count > 1 else { return combined }
+        combined.combinedIds = sameDay.map(\.activityId)
         combined.meters = sameDay.reduce(0) { $0 + $1.meters }
         combined.seconds = sameDay.reduce(0) { $0 + $1.seconds }
         combined.pauses = summed(sameDay.map(\.pauses))
@@ -108,9 +110,14 @@ extension TrainerEngine {
             !plan.replacedDays.contains(day) && C.moveHostKinds.contains(planned[day]?.kind ?? .off) && runs.contains { $0.day == day }
         }
         var result: [Day: TrainerRun] = [:]
-        let open = planned.values.filter { isStrong($0.kind) && $0.day <= today && dayRun(runs, on: $0.day) == nil }.sorted { $0.day < $1.day }
-        for workout in open {
-            guard let at = hosts.firstIndex(where: { day in runs.contains { $0.day == day && fits($0, workout) } }),
+        let strong = planned.values.filter { isStrong($0.kind) && $0.day <= today }.sorted { $0.day < $1.day }
+        let missing = strong.filter { dayRun(runs, on: $0.day) == nil }
+        let stopped = strong.filter { workout in dayRun(runs, on: workout.day).map { $0.meters < workout.totalMeters * C.doneShare } ?? false }
+        for workout in missing + stopped {
+            let minimum = stopped.contains(workout) ? workout.totalMeters * C.doneShare : 0
+            guard let at = hosts.firstIndex(where: { day in
+                runs.contains { $0.day == day && fits($0, workout) } && dayRun(runs, on: day).map { $0.meters >= minimum } == true
+            }),
                   let run = dayRun(runs, on: hosts[at]) else { continue }
             result[workout.day] = run
             hosts.remove(at: at)
@@ -171,7 +178,7 @@ extension TrainerEngine {
                 }
                 continue
             }
-            guard marked || !plan.processedActivityIds.contains(run.activityId) else { continue }
+            guard marked || !isProcessed(run, in: plan) else { continue }
             switch workout.kind {
             case .long:
                 let miss = longMiss(workout, run: run, plan: plan)

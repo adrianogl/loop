@@ -1,9 +1,9 @@
 public enum StrengthLoadSuggestion {
     private typealias C = StrengthLoadSuggestionConstants
 
-    public static func suggest(for exercise: CatalogExercise, history: [String: StrengthLoadRecord]) -> SuggestedLoad? {
-        guard !exercise.isMobility, let increment = C.increments[exercise.equipment] else { return nil }
-        guard let base = base(for: exercise, history: history) else { return nil }
+    public static func suggest(for exercise: CatalogExercise, reps: Int?, history: [String: [StrengthLoadRecord]]) -> SuggestedLoad? {
+        guard isComparable(exercise), let increment = C.increments[exercise.equipment] else { return nil }
+        guard let base = base(for: exercise, reps: reps, history: history) else { return nil }
         let raw = steps(from: base.exercise, weight: base.record.weight, to: exercise).last?.weight ?? base.record.weight
         let rounded = (raw / increment).rounded(.down) * increment
         guard rounded >= increment else { return nil }
@@ -31,9 +31,10 @@ public enum StrengthLoadSuggestion {
         }
     }
 
-    private static func base(for exercise: CatalogExercise, history: [String: StrengthLoadRecord]) -> (exercise: CatalogExercise, record: StrengthLoadRecord)? {
+    private static func base(for exercise: CatalogExercise, reps: Int?, history: [String: [StrengthLoadRecord]]) -> (exercise: CatalogExercise, record: StrengthLoadRecord)? {
         let candidates: [(exercise: CatalogExercise, record: StrengthLoadRecord)] = StrengthCatalog.all.compactMap { other in
-            guard other.id != exercise.id, other.pattern == exercise.pattern || other.category == exercise.category, let record = history[other.id] else { return nil }
+            guard other.id != exercise.id, other.category == exercise.category, other.isIsolation == exercise.isIsolation, isComparable(other),
+                  let record = history[other.id].flatMap({ StrengthProgression.record(reps: reps, in: $0) }) else { return nil }
             guard !(other.unilateral && !exercise.unilateral) else { return nil }
             return (other, record)
         }
@@ -41,6 +42,10 @@ public enum StrengthLoadSuggestion {
         if let best = latest(same) { return best }
         let paired = candidates.filter { isPair($0.exercise.equipment, exercise.equipment) }
         return latest(paired)
+    }
+
+    private static func isComparable(_ exercise: CatalogExercise) -> Bool {
+        !exercise.isMobility && !exercise.timed && !exercise.isAdvanced && !exercise.isCombo && !exercise.isAssisted
     }
 
     private static func isPair(_ base: StrengthEquipment, _ target: StrengthEquipment) -> Bool {

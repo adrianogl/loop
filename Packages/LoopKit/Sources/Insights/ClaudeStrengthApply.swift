@@ -10,7 +10,12 @@ public enum ClaudeStrengthApply {
         if overriding { return fallback }
         var result = imported
         if session.source == .trainer {
-            result.exercises = result.exercises.map { suggesting($0, context: context) }
+            result.exercises = result.exercises.map { loaded($0, context: context) }
+        }
+        if context.isRecoveryWeek {
+            result.exercises = result.exercises.map(reduced)
+            result.minutes = Int((Double(result.minutes) * StrengthGeneratorConstants.recoveryShare).rounded())
+            result.adjustments.append(.recoveryWeek)
         }
         guard !context.pain.isEmpty else { return result }
         result.exercises.removeAll { StrengthCatalog.exercise($0.exerciseId)?.loads.isDisjoint(with: context.pain) == false }
@@ -20,14 +25,18 @@ public enum ClaudeStrengthApply {
         return result
     }
 
-    private static func suggesting(_ exercise: GeneratedExercise, context: StrengthContext) -> GeneratedExercise {
-        guard exercise.weight == nil, context.loads[exercise.exerciseId] == nil,
-              let catalog = StrengthCatalog.exercise(exercise.exerciseId),
-              StrengthGeneratorConstants.loadedEquipment.contains(catalog.equipment),
-              let suggestion = StrengthLoadSuggestion.suggest(for: catalog, history: context.loads) else { return exercise }
+    private static func reduced(_ exercise: GeneratedExercise) -> GeneratedExercise {
         var result = exercise
-        result.weight = suggestion.weight
-        result.suggestedLoad = suggestion
+        result.sets = StrengthGenerator.recoverySets(exercise.sets)
+        return result
+    }
+
+    private static func loaded(_ exercise: GeneratedExercise, context: StrengthContext) -> GeneratedExercise {
+        guard exercise.weight == nil, let catalog = StrengthCatalog.exercise(exercise.exerciseId), catalog.takesLoad,
+              let load = StrengthGenerator.load(for: catalog, reps: exercise.reps, context: context) else { return exercise }
+        var result = exercise
+        result.weight = load.weight
+        result.suggestedLoad = load.suggestion
         return result
     }
 }

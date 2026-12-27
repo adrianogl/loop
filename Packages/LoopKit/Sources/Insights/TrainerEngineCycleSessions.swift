@@ -14,6 +14,7 @@ extension TrainerEngine {
         }
         if !lowered, let session = cycleRacePace(week, slot: slot) { return session }
         let session = cycleThreshold(week, slot: slot, lowered: lowered)
+        if week.cycle?.emphasis == .vo2, week.phase == .build, !week.isRecovery { return smallerThreshold(session) }
         return week.cycle?.emphasis == .threshold && !week.isRecovery && !lowered && week.phase != .specific ? longerBlocks(session) : session
     }
 
@@ -45,13 +46,26 @@ extension TrainerEngine {
         )
     }
 
+    static func smallerThreshold(_ session: TrainerQualitySession) -> TrainerQualitySession {
+        guard let block = session.blocks.first else { return session }
+        let limit = max(Double(block.repeats) * block.meters * C.cycleThresholdSmallShare, C.cycleThresholdMinimumMeters)
+        let options = Set([block.meters, C.thresholdFractionedMeters])
+            .map { TrainerQualityBlock(repeats: min(Int(limit / $0), block.repeats), meters: $0) }
+            .filter { $0.repeats > 1 && $0.meters <= block.meters }
+        guard let best = options.max(by: { (Double($0.repeats) * $0.meters, $0.meters) < (Double($1.repeats) * $1.meters, $1.meters) }) else { return session }
+        var smaller = session
+        smaller.blocks = [best]
+        return smaller
+    }
+
     static func cycleThreshold(_ week: TrainerWeek, slot: Int, lowered: Bool) -> TrainerQualitySession {
-        let share = week.cycle?.emphasis == .vo2 && week.phase == .build ? C.cycleThresholdShare * C.cycleThresholdSmallShare : C.cycleThresholdShare
-        let work = min(max(week.skeletonMeters * share, C.cycleThresholdMinimumMeters), C.cycleThresholdMaximumMeters)
+        let work = min(max(week.skeletonMeters * C.cycleThresholdShare, C.cycleThresholdMinimumMeters), C.cycleThresholdMaximumMeters)
         func fitted(_ size: Double, _ meters: Double, minimum: Int = 1) -> TrainerQualityBlock {
-            let most = max(minimum, Int(C.cycleThresholdMaximumMeters / size))
-            let repeats = min(max(Int((meters / size).rounded()), minimum), most) - (lowered ? 1 : 0)
-            return TrainerQualityBlock(repeats: max(repeats, 1), meters: size)
+            let wanted = max(Int((meters / size).rounded()), minimum)
+            let repeats = min(wanted, Int(min(work + C.cycleThresholdSlackMeters, C.cycleThresholdMaximumMeters) / size))
+            let isTooSmall = Double(repeats) * size < C.cycleThresholdMinimumMeters || repeats == 1 && wanted > 1
+            if isTooSmall, size > C.thresholdFractionedMeters { return fitted(size - C.metersPerKilometer, meters, minimum: minimum) }
+            return TrainerQualityBlock(repeats: max(repeats - (lowered ? 1 : 0), 1), meters: size)
         }
         func intervals(_ block: TrainerQualityBlock) -> TrainerQualitySession {
             TrainerQualitySession(kind: .threshold, method: .cruiseIntervals, blocks: [block], closing: false)

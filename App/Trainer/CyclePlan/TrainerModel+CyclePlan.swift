@@ -128,9 +128,10 @@ extension TrainerModel {
 
     func suggestedCycleVolumes(focus: TrainerFocus, weeks: Int, structure: [Int: TrainerDayKind], target: TrainerTarget) -> (start: Double, peak: Double) {
         let range = TrainerEngine.volumeRange(structure: structure, paces: plan?.paces ?? previewPaces(), target: target)
+        let normal = normalVolume()
         return TrainerEngine.cycleSuggestedVolumes(
-            focus: focus, weeks: weeks, normalMeters: normalVolume().meters, comfortableMeters: range.comfortable,
-            runs: structure.values.filter { $0 != .off && $0 != .race }.count
+            focus: focus, weeks: weeks, normalMeters: normal.meters, comfortableMeters: range.comfortable,
+            runs: structure.values.filter { $0 != .off && $0 != .race }.count, restartMeters: normal.restartMeters
         )
     }
 }

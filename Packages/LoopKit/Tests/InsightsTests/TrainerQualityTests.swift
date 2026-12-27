@@ -242,7 +242,8 @@ import WorkoutAnalysis
         #expect(specific.count == 3)
         #expect(sessions.map { $0 != nil } == [true, false, true])
         #expect(sessions[0]?.blocks == [TrainerQualityBlock(repeats: 2, meters: 4_000)])
-        #expect(sessions[2]?.blocks == [TrainerQualityBlock(repeats: 3, meters: 4_000)])
+        #expect(sessions[2]?.blocks == [TrainerQualityBlock(repeats: 2, meters: 4_000)])
+        #expect(specific[2].skeletonMeters * 0.2 < 12_000)
         #expect(sessions[0]?.method == .racePace)
         for week in plan.weeks where week.phase != .specific {
             #expect(TrainerEngine.racePaceSession(week: week, weeks: plan.weeks, target: plan.target) == nil)
@@ -257,18 +258,18 @@ import WorkoutAnalysis
     }
 
     @Test func racePaceGrowsUpToSeventyPercentInOneBlock() {
-        func totals(_ meters: Double) -> [Double] {
+        func totals(_ meters: Double, week weekMeters: Double) -> [Double] {
             let weeks = (1...40).map {
                 TrainerWeek(
-                    index: $0, start: monday.adding(days: ($0 - 1) * 7), phase: .specific, isRecovery: false, plannedMeters: 50_000,
+                    index: $0, start: monday.adding(days: ($0 - 1) * 7), phase: .specific, isRecovery: false, plannedMeters: weekMeters,
                     longMeters: 20_000, thresholdFocus: "", vo2Focus: ""
                 )
             }
             let goal = target(weeks: 40, meters: meters)
             return weeks.compactMap { TrainerEngine.racePaceSession(week: $0, weeks: weeks, target: goal) }.map(total)
         }
-        let half = totals(21_097.5)
-        let marathon = totals(42_195)
+        let half = totals(21_097.5, week: 80_000)
+        let marathon = totals(42_195, week: 100_000)
 
         #expect(half.first == 8_000)
         #expect(half == half.sorted())
@@ -354,15 +355,13 @@ import WorkoutAnalysis
         #expect(repeated.rationale.contains("O anterior não fechou no alvo, então a sessão repete."))
     }
 
-    @Test func goalPaceLadderEndsOnTheTargetDistance() {
+    @Test func goalPaceLadderStopsAtFifteenKilometers() {
         let steps = (0..<14).map { TrainerEngine.goalPaceBlock(step: $0, distance: 21_000) }
 
         #expect(steps.prefix(8).map { "\($0.repeats)x\(Int($0.meters))" } == [
             "4x2000", "3x3000", "2x5000", "2x6000", "1x8000", "1x10000", "1x12000", "1x15000",
         ])
-        #expect(steps[8].meters == 18_000 && steps[9].meters == 21_000)
-        #expect(steps[13].meters == 21_000 && steps[13].repeats == 1)
-        #expect(TrainerEngine.goalPaceBlock(step: 3, distance: 10_000) == TrainerQualityBlock(repeats: 1, meters: 10_000))
+        #expect(steps.dropFirst(8).allSatisfy { $0 == TrainerQualityBlock(repeats: 1, meters: 15_000) })
     }
 
     @Test func goalPaceBlocksStayWithinTwentyPercentOfTheWeek() {
@@ -399,7 +398,8 @@ import WorkoutAnalysis
         #expect(progressive.allSatisfy { $0.meters == 1_000 })
         let paces = progressive.compactMap { $0.paceLow }
         #expect(paces == paces.sorted(by: >))
-        #expect(progressive.last?.paceLow == 255 && progressive.last?.paceHigh == 261)
+        #expect(abs((progressive.last?.paceLow ?? 0) + 3 - plan.paces.marathonPace) <= 1)
+        #expect(plan.paces.marathonPace > 258 && long.rationale.contains("o seu ritmo de maratona"))
         #expect(long.rationale.contains("Últimos 3 km progressivos"))
         #expect(progressive.allSatisfy { $0.zone == 3 })
         #expect(long.steps.first?.zone == nil)
@@ -412,12 +412,12 @@ import WorkoutAnalysis
             kind: .paceDistance, name: "meta", date: monday.adding(days: 6 * 7 + 5), distanceMeters: 21_000, goalPace: 262
         )
         let warned = try thursday(create(short), week: 1)
-        #expect(warned.rationale.contains("abaixo dos 21 km da meta"))
+        #expect(warned.rationale.contains("A progressão completa iria até 15 km."))
 
         let comfortable = TrainerTarget(
             kind: .paceDistance, name: "meta", date: monday.adding(days: 30 * 7 + 5), distanceMeters: 21_000, goalPace: 262
         )
-        #expect(!(try thursday(create(comfortable), week: 1)).rationale.contains("abaixo dos"))
+        #expect(!(try thursday(create(comfortable), week: 1)).rationale.contains("A progressão completa"))
     }
 
     @Test func goalPaceStaysOutWhileTheGoalIsFarFromTheThreshold() throws {

@@ -50,6 +50,27 @@ import WorkoutAnalysis
         #expect(withNone.first?.counts == false)
     }
 
+    @Test func twoSessionsOnTheSameDayCloseWithTwoActivities() {
+        let base = history(plan, done: 1)
+        let tuesday = monday.adding(days: 1)
+        let done = (1...2).map { TrainerStrengthDone(activityId: Int64($0), day: tuesday, name: "Força", seconds: 2_400) }
+        let both = PlanStrengthSchedule(mfit: [TrainerStrengthSession(weekday: 2, group: .upper, legLoad: .light, name: "Sup", source: .mfit)], plan: schedule([session(2)]).plan)
+        func strengthDone(_ count: Int, _ schedule: PlanStrengthSchedule) -> Int? {
+            let history = TrainerHistory(runs: base.runs, strength: Array(done.prefix(count)))
+            return PlanStreak.weeks(plan: plan, history: history, strength: schedule, today: monday.adding(days: 7)).first?.strengthDone
+        }
+        #expect(strengthDone(1, both) == 1)
+        #expect(strengthDone(2, both) == 2)
+        #expect(strengthDone(2, schedule([session(2), session(4)])) == 1)
+    }
+
+    @Test func daysBeforeTheRaceHaveNoPlannedStrength() {
+        let week = (0..<7).map { monday.adding(days: $0) }
+        let value = schedule([session(2), session(5)])
+        #expect(PlanStreak.strengthPlanned(value, days: week) == 2)
+        #expect(PlanStreak.strengthPlanned(value, days: week, raceDay: monday.adding(days: 6)) == 1)
+    }
+
     @Test func lightWeekCountsWithItsOwnPlan() throws {
         let light = try #require(plan.weeks.first { PlanStreak.isLight($0, plan: plan) })
         let results = PlanStreak.weeks(plan: plan, history: history(plan, done: 1), strength: .none, today: light.start.adding(days: 7))

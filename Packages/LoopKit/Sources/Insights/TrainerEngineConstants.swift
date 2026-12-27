@@ -78,6 +78,8 @@ enum TrainerEngineConstants {
     static let vo2MinimumRestSeconds = 150.0
     static let vo2ShortRestMinimumSeconds = 60.0
     static let vo2ShortRepMeters = 600.0
+    static let vo2RepMaximumSeconds = 300.0
+    static let vo2ShorterRepMeters = [1_200.0, 1_000, 800, 400]
     static let restStepSeconds = 30.0
     static let extraRestSeconds = ThresholdRestConstants.extraSeconds
     static let thresholdBlocks = [1_000.0, 2_000, 3_000, 4_000, 0]
@@ -117,6 +119,7 @@ enum TrainerEngineConstants {
     static let raceStepMeters = 4_000.0
     static let raceShare = 0.7
     static let raceMaximumMeters = 20_000.0
+    static let raceWeekShare = 0.2
     static let raceRestSeconds = 90.0
     static let raceRestStepSeconds = 30.0
     static let raceRestMaximumSeconds = 150.0
@@ -124,14 +127,13 @@ enum TrainerEngineConstants {
     static let goalPaceLadder: [(repeats: Int, meters: Double)] = [
         (4, 2_000), (3, 3_000), (2, 5_000), (2, 6_000), (1, 8_000), (1, 10_000), (1, 12_000), (1, 15_000),
     ]
-    static let goalPaceExtraMeters = 3_000.0
+    static let goalPaceMaximumMeters = 15_000.0
     static let goalPaceEvery = 2
     static let goalPaceThresholdGap = 5.0
     static let goalPaceBlockShare = 0.2
     static let goalPaceShortBlockMeters = 3_000.0
     static let goalPaceShortRestSeconds = 90.0
     static let goalPaceLongRestSeconds = 120.0
-    static let goalPaceStepLimit = 60
     static let goalPaceLongOffset = 18.0
     static let goalPaceLongMinimumMeters = 3_000.0
     static let goalPaceLongMaximumMeters = 6_000.0
@@ -140,7 +142,6 @@ enum TrainerEngineConstants {
     static let thresholdEquivalenceMeters = 10_000.0
     static let stagesAtLevel = 2
     static let minimumEasyMeters = 6_000.0
-    static let maximumEasyMeters = 14_000.0
     static let fallbackEasyMeters = 8_000.0
     static let easyWindowDays = 42
     static let halfKilometer = 500.0

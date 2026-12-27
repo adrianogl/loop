@@ -92,6 +92,8 @@ import LoopCore
         let response = try ClaudeStrengthParser.parse(json(day("2026-11-26", legs, foco: "lower", minutos: 45, local: "gym")))
         let quality = ClaudeStrengthValidator.validate(response, context: context(runKinds: [monday.adding(days: 5): .long]))[0].errors
         #expect(quality.contains(.heavyLegsBeforeQuality))
+        let sameDay = ClaudeStrengthValidator.validate(response, context: context(runKinds: [monday.adding(days: 3): .long]))[0].errors
+        #expect(sameDay.contains(.heavyLegsBeforeQuality))
         let race = ClaudeStrengthValidator.validate(response, context: context(race: monday.adding(days: 5)))[0].errors
         #expect(race.contains(.nearRace))
     }
@@ -125,6 +127,24 @@ import LoopCore
         #expect(low.adjustments.contains(.lowReadiness(score: 40)))
         #expect(low.exercises.allSatisfy { StrengthCatalog.exercise($0.exerciseId)?.isMobility == true })
         #expect(ClaudeStrengthApply.apply(imported(), session: session, context: StrengthContext(readiness: 40, keepOriginal: true)) == imported())
+    }
+
+    @Test func recoveryWeekReducesTheImport() {
+        let result = ClaudeStrengthApply.apply(imported(), session: session, context: StrengthContext(isRecoveryWeek: true))
+        #expect(result.exercises.map(\.sets) == [3, 2])
+        #expect(result.exercises.first?.weight == 60)
+        #expect(result.minutes == 31)
+        #expect(result.adjustments == [.recoveryWeek])
+    }
+
+    @Test func missingLoadComesFromTheOwnRecord() {
+        var workout = imported()
+        workout.exercises[0].weight = nil
+        let day = Day(iso: "2026-11-24")!
+        let records = ["SQUAT/BARBELL_BACK_SQUAT": [StrengthLoadRecord(weight: 60, completedAllSets: true, day: "2026-11-17", reps: 6)]]
+        workout.exercises[0].exerciseId = "SQUAT/BARBELL_BACK_SQUAT"
+        let result = ClaudeStrengthApply.apply(workout, session: session, context: StrengthContext(loads: records, day: day))
+        #expect(result.exercises[0].weight == 62.5)
     }
 
     @Test func raceWeekOverridesTheImport() {

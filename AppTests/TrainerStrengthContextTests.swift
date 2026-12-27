@@ -20,13 +20,28 @@ import LoopCore
             MFITLoadRecord(exercise: "Agachamento livre", key: MFITParser.exerciseKey("Agachamento livre"), day: "2026-11-12", loads: [60, 60, 60], workoutId: 2),
         ]
         let loads = TrainerStrengthContextBuilder.loads(records)
-        #expect(loads["SQUAT/BARBELL_BACK_SQUAT"] == StrengthLoadRecord(weight: 60, completedAllSets: true, day: "2026-11-12"))
+        #expect(loads["SQUAT/BARBELL_BACK_SQUAT"] == [
+            StrengthLoadRecord(weight: 60, completedAllSets: false, day: "2026-11-12"),
+            StrengthLoadRecord(weight: 58, completedAllSets: false, day: "2026-11-10"),
+        ])
         #expect(loads["SQUAT/LEG_PRESS"] == nil)
     }
 
     @Test func loadsAlsoMatchTheGarminName() {
         let records = [MFITLoadRecord(exercise: "Agachamento Goblet", key: MFITParser.exerciseKey("Agachamento Goblet"), day: "2026-11-12", loads: [20, 20], workoutId: 1)]
-        #expect(TrainerStrengthContextBuilder.loads(records)["SQUAT/GOBLET_SQUAT"] == StrengthLoadRecord(weight: 20, completedAllSets: false, day: "2026-11-12"))
+        #expect(TrainerStrengthContextBuilder.loads(records)["SQUAT/GOBLET_SQUAT"] == [StrengthLoadRecord(weight: 20, completedAllSets: false, day: "2026-11-12")])
+    }
+
+    @Test func recordKeepsRepetitionsAndOnlyAKnownCompletionCounts() {
+        let key = MFITParser.exerciseKey("Agachamento Goblet")
+        let records = [
+            MFITLoadRecord(exercise: "Agachamento Goblet", key: key, day: "2026-11-12", loads: [22, 20], workoutId: 0, fromWatch: true, reps: 10, completed: true),
+            MFITLoadRecord(exercise: "Agachamento Goblet", key: key, day: "2026-11-12", loads: [18], workoutId: 1),
+            MFITLoadRecord(exercise: "Agachamento Goblet", key: key, day: "2026-11-19", loads: [24], workoutId: 0, fromWatch: true, reps: 8, completed: false),
+        ]
+        #expect(TrainerStrengthContextBuilder.loads(records)["SQUAT/GOBLET_SQUAT"]?.map(\.reps) == [8, 10, nil])
+        #expect(TrainerStrengthContextBuilder.loads(records, before: "2026-11-19")["SQUAT/GOBLET_SQUAT"]?.first
+            == StrengthLoadRecord(weight: 20, completedAllSets: true, day: "2026-11-12", reps: 10))
     }
 
     @Test func coveredPatternsComeFromTheMFITWeek() {

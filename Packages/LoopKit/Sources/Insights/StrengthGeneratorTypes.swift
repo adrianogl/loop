@@ -1,9 +1,13 @@
+import LoopCore
+
 public struct StrengthLoadRecord: Codable, Sendable, Equatable {
     public var weight: Double
     public var completedAllSets: Bool
     public var day: String?
+    public var reps: Int?
 
-    public init(weight: Double, completedAllSets: Bool, day: String? = nil) {
+    public init(weight: Double, completedAllSets: Bool, day: String? = nil, reps: Int? = nil) {
+        self.reps = reps
         self.weight = weight
         self.completedAllSets = completedAllSets
         self.day = day
@@ -17,19 +21,21 @@ public struct StrengthContext: Sendable, Equatable {
     public var readiness: Int?
     public var pain: Set<BodyRegion>
     public var coveredPatterns: Set<MovementPattern>
-    public var loads: [String: StrengthLoadRecord]
+    public var loads: [String: [StrengthLoadRecord]]
     public var swaps: [String: String]
     public var keepOriginal: Bool
     public var block: Int
     public var objective: StrengthObjective?
     public var homeEquipment: Set<StrengthEquipment>?
+    public var day: Day?
 
     public init(
         runKind: TrainerDayKind? = nil, isRecoveryWeek: Bool = false, daysToRace: Int? = nil, readiness: Int? = nil,
-        pain: Set<BodyRegion> = [], coveredPatterns: Set<MovementPattern> = [], loads: [String: StrengthLoadRecord] = [:],
+        pain: Set<BodyRegion> = [], coveredPatterns: Set<MovementPattern> = [], loads: [String: [StrengthLoadRecord]] = [:],
         swaps: [String: String] = [:], keepOriginal: Bool = false, block: Int = 0, objective: StrengthObjective? = nil,
-        homeEquipment: Set<StrengthEquipment>? = nil
+        homeEquipment: Set<StrengthEquipment>? = nil, day: Day? = nil
     ) {
+        self.day = day
         self.objective = objective
         self.homeEquipment = homeEquipment
         self.runKind = runKind
@@ -137,4 +143,9 @@ struct StrengthPrescription {
     let reps: Int?
     let seconds: Int?
     let rest: Int
+}
+
+struct StrengthLoad {
+    let weight: Double
+    let suggestion: SuggestedLoad?
 }

@@ -42,20 +42,17 @@ public struct StrengthPlan: Codable, Sendable, Equatable, Identifiable {
         start <= day && day <= end
     }
 
-    public func lastSessionDay() -> Day? {
-        sessionDays().last
+    public func lastSessionDay(raceDay: Day? = nil) -> Day? {
+        activeDays.last { !countedSessions(on: $0, raceDay: raceDay).isEmpty }
     }
 
-    public func plannedCount() -> Int {
-        sessionDays().count
+    public func plannedCount(raceDay: Day? = nil) -> Int {
+        activeDays.reduce(0) { $0 + countedSessions(on: $1, raceDay: raceDay).count }
     }
 
-    private func sessionDays() -> [Day] {
-        let weekdays = Set(sessions.map(\.weekday))
+    private var activeDays: [Day] {
         let span = start.days(until: end)
         guard span >= 0 else { return [] }
-        return (0...span).map { start.adding(days: $0) }.filter { day in
-            weekdays.contains(day.isoWeekday)
-        }
+        return (0...span).map { start.adding(days: $0) }
     }
 }

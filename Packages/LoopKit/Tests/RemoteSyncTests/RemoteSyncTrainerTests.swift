@@ -20,6 +20,7 @@ private final class FakeTrainerStore: RemoteTrainerStore {
         var stamp: Date?
         var needsPush: Bool
         var pushedStamps: [Date] = []
+        var pendingOnApply: [Bool] = []
     }
 
     private let state: Mutex<State>
@@ -31,6 +32,7 @@ private final class FakeTrainerStore: RemoteTrainerStore {
     var data: Data? { state.withLock { $0.data } }
     var stamp: Date? { state.withLock { $0.stamp } }
     var needsPush: Bool { state.withLock { $0.needsPush } }
+    var pendingOnApply: [Bool] { state.withLock { $0.pendingOnApply } }
     var pushedStamps: [Date] { state.withLock { $0.pushedStamps } }
 
     func pending() -> RemoteTrainerState? {
@@ -57,6 +59,7 @@ private final class FakeTrainerStore: RemoteTrainerStore {
 
     func apply(_ remote: RemoteTrainerState) -> Bool {
         state.withLock { state in
+            state.pendingOnApply.append(state.needsPush)
             state.data = remote.data
             state.stamp = remote.updatedAt
             state.needsPush = false
@@ -220,5 +223,25 @@ private func remote(_ data: Data?, at stamp: Date, seq: Int64 = 3, sealed: Bool 
         await #expect(throws: RemoteSyncError.tamperedPayload) {
             _ = try await run(store, [.json(200, #"{"records":\#(encoded),"cursor":3,"hasMore":false}"#)])
         }
+    }
+
+    @Test func planIgnoredByTheServerIsStillPendingWhenTheNewerOneArrives() async throws {
+        let store = FakeTrainerStore(data: plan, stamp: base, needsPush: true)
+        let newer = Data(#"{"name":"do outro aparelho"}"#.utf8)
+
+        _ = try await run(store, [accepted(ignored: #"[{"kind":"trainer","id":"plan"}]"#), try remote(newer, at: base.addingTimeInterval(60))])
+
+        #expect(store.pendingOnApply == [true])
+        #expect(store.data == newer)
+        #expect(store.needsPush == false)
+    }
+
+    @Test func planAlreadyOnTheServerStopsBeingPending() async throws {
+        let store = FakeTrainerStore(data: plan, stamp: base, needsPush: true)
+
+        _ = try await run(store, [accepted(ignored: #"[{"kind":"trainer","id":"plan"}]"#), try remote(plan, at: base)])
+
+        #expect(store.pendingOnApply.isEmpty)
+        #expect(store.needsPush == false)
     }
 }

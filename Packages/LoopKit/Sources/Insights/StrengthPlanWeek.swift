@@ -21,13 +21,21 @@ extension StrengthPlan {
         }
     }
 
-    public func sessions(inWeekOf day: Day) -> [TrainerStrengthSession] {
-        weekEntries(day).compactMap { entry in
-            guard let moved = entry.day else { return nil }
-            var session = entry.session
-            session.weekday = moved.isoWeekday
-            return session
-        }
+    public func countedSessions(on day: Day, raceDay: Day? = nil) -> [TrainerStrengthSession] {
+        isRaceRest(day, raceDay: raceDay) ? [] : sessions(on: day)
+    }
+
+    public func sessions(weekStarting start: Day, raceDay: Day? = nil) -> [TrainerStrengthSession] {
+        (0..<StrengthPlanConstants.daysPerWeek).flatMap { countedSessions(on: start.adding(days: $0), raceDay: raceDay) }
+    }
+
+    public var ownRaceDay: Day? {
+        guard case .untilRace(_, let day) = validity else { return nil }
+        return day
+    }
+
+    private func isRaceRest(_ day: Day, raceDay: Day?) -> Bool {
+        [raceDay, ownRaceDay].compactMap { $0 }.contains { (0...StrengthGeneratorConstants.raceRestDays).contains(day.days(until: $0)) }
     }
 
     public func replacingWeekMoves(_ week: Day, with entries: [StrengthWeekEntry]) -> StrengthPlan {

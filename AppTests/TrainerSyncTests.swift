@@ -22,14 +22,18 @@ private final class FakeRecordsServer: HTTPTransport {
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let body: Data = state.withLock { state in
             if request.httpMethod == "POST" {
+                var ignored: [[String: Any]] = []
                 let incoming = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data()) as? [String: Any])?["records"] as? [[String: Any]] ?? []
                 for record in incoming {
                     let key = "\(record["kind"] as? String ?? "")/\(record["id"] as? String ?? "")"
-                    if let current = state.records[key], (current["updatedAt"] as? String ?? "") >= (record["updatedAt"] as? String ?? "") { continue }
+                    if let current = state.records[key], (current["updatedAt"] as? String ?? "") >= (record["updatedAt"] as? String ?? "") {
+                        ignored.append(["kind": record["kind"] ?? "", "id": record["id"] ?? ""])
+                        continue
+                    }
                     state.seq += 1
                     state.records[key] = record.merging(["seq": state.seq]) { _, new in new }
                 }
-                return Data(#"{"cursor":\#(state.seq),"ignored":[]}"#.utf8)
+                return (try? JSONSerialization.data(withJSONObject: ["cursor": state.seq, "ignored": ignored])) ?? Data()
             }
             let since = Int(URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "since" }?.value ?? "0") ?? 0
             let page = state.records.values.filter { ($0["seq"] as? Int ?? 0) > since }.sorted { ($0["seq"] as? Int ?? 0) < ($1["seq"] as? Int ?? 0) }
@@ -209,7 +213,7 @@ private final class FakeRecordsServer: HTTPTransport {
         try await a.sync()
 
         let model = TrainerModel(container: b.container, store: b.store, today: { Day(iso: "2027-06-01")! })
-        model.pullRemote = { _ = try? await b.sync() }
+        model.pullRemote = { (try? await b.sync()) != nil }
         await model.load()
         try await b.sync()
         try await a.sync()
@@ -233,5 +237,98 @@ private final class FakeRecordsServer: HTTPTransport {
         #expect(changes == 1)
         #expect(store.load() == nil)
         #expect(store.pending()?.deleted == true)
+    }
+
+    private static func requested(_ plan: TrainerPlan, summary: String, trigger: TrainerTrigger = .lightWeek(Day(iso: "2027-06-07")!)) -> TrainerPlan {
+        var next = plan
+        next.versions.append(TrainerVersion(number: plan.versions.count + 1, createdAt: base, trigger: trigger, summary: summary, changes: []))
+        return next
+    }
+
+    @Test func pendingEditIsKeptWhenTheNewerServerPlanDoesNotHaveIt() async throws {
+        let server = FakeRecordsServer()
+        let a = try Self.device(server, clock: Self.base)
+        let b = try Self.device(server, clock: Self.base.addingTimeInterval(60))
+        try a.store.save(TrainerStoreTests.plan())
+        try await a.sync()
+        try await b.sync()
+
+        let fromA = Self.requested(TrainerStoreTests.plan(), summary: "semana leve no aparelho A")
+        try a.store.save(fromA)
+        try b.store.save(Self.requested(TrainerStoreTests.plan(), summary: "semana fechada no aparelho B", trigger: .weekEnded(1)))
+        try await b.sync()
+        try await a.sync()
+
+        #expect(a.store.load() == fromA)
+        #expect(a.store.pending() != nil)
+        try await a.sync()
+        try await b.sync()
+        #expect(b.store.load() == fromA)
+        #expect(a.store.pending() == nil)
+    }
+
+    @Test func pendingWeekClosingGivesWayToTheNewerServerPlan() async throws {
+        let server = FakeRecordsServer()
+        let a = try Self.device(server, clock: Self.base)
+        let b = try Self.device(server, clock: Self.base.addingTimeInterval(60))
+        try a.store.save(TrainerStoreTests.plan())
+        try await a.sync()
+        try await b.sync()
+
+        let fromB = Self.requested(TrainerStoreTests.plan(), summary: "semana leve no aparelho B")
+        try a.store.save(Self.requested(TrainerStoreTests.plan(), summary: "semana fechada", trigger: .weekEnded(1)))
+        try b.store.save(fromB)
+        try await b.sync()
+        try await a.sync()
+
+        #expect(a.store.load() == fromB)
+    }
+
+    @Test func rewriteWithoutConnectionDoesNotOverrideAnotherDevice() async throws {
+        let server = FakeRecordsServer()
+        let a = try Self.device(server, clock: Self.base.addingTimeInterval(60))
+        let b = try Self.device(server, clock: Self.base.addingTimeInterval(120))
+        var plan = TrainerStoreTests.plan()
+        plan.rulesVersion = nil
+        try a.store.save(plan)
+        try await a.sync()
+        try await b.sync()
+        let postponed = Self.requested(plan, summary: "longão adiado para domingo")
+        try a.store.save(postponed)
+        try await a.sync()
+
+        let model = TrainerModel(container: b.container, store: b.store, today: { Day(iso: "2027-06-01")! })
+        model.pullRemote = { false }
+        await model.load()
+        #expect(model.plan != plan)
+        #expect(b.store.load()?.workouts == model.plan?.workouts)
+        #expect(b.store.load()?.versions.map(\.summary) == model.plan?.versions.map(\.summary))
+        #expect(b.store.pending() == nil)
+
+        model.pullRemote = { (try? await b.sync()) != nil }
+        await model.autoAdjust()
+        #expect(model.plan?.versions.contains { $0.summary == "longão adiado para domingo" } == true)
+    }
+
+    @Test func rewriteWithoutConnectionIsSentAfterTheNextPull() async throws {
+        let server = FakeRecordsServer()
+        let b = try Self.device(server, clock: Self.base)
+        var plan = TrainerStoreTests.plan()
+        plan.rulesVersion = nil
+        try b.store.save(plan)
+        try await b.sync()
+
+        let model = TrainerModel(container: b.container, store: b.store, today: { Day(iso: "2027-06-01")! })
+        model.pullRemote = { false }
+        await model.load()
+        let rewritten = try #require(model.plan)
+        #expect(b.store.pending() == nil)
+
+        model.pullRemote = { (try? await b.sync()) != nil }
+        await model.autoAdjust()
+        #expect(b.store.pending() != nil)
+        #expect(b.store.load()?.versions.count ?? 0 >= rewritten.versions.count)
+        try await b.sync()
+        #expect(b.store.pending() == nil)
     }
 }

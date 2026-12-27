@@ -31,18 +31,38 @@ public enum LiveStrengthReport {
     }
 
     public static func realLoads(_ session: LiveStrengthSession) -> [LiveStrengthRealLoad] {
-        session.plan.blocks.flatMap(\.exercises).compactMap { exercise in
-            let loads = (session.done[exercise.id] ?? []).compactMap(\.weight).filter { $0 > 0 }
-            return loads.isEmpty ? nil : LiveStrengthRealLoad(name: exercise.name, loadKey: exercise.loadKey, loads: loads)
+        session.plan.blocks.flatMap { block in
+            block.exercises.compactMap { exercise in
+                let done = session.done[exercise.id] ?? []
+                let loads = done.compactMap(\.weight).filter { $0 > 0 }
+                return loads.isEmpty ? nil : LiveStrengthRealLoad(
+                    name: exercise.name, loadKey: exercise.loadKey, loads: loads, reps: exercise.reps, completed: closed(exercise, rounds: block.rounds, done: done)
+                )
+            }
         }
     }
 
     public static func nextLoads(_ session: LiveStrengthSession) -> [LiveStrengthNextLoad] {
         let records = loads(session)
         return session.plan.blocks.flatMap(\.exercises).compactMap { exercise in
-            guard let record = records[exercise.loadKey], let next = StrengthProgression.next(record) else { return nil }
+            guard let record = records[exercise.loadKey] else { return nil }
+            let next = record.reps == nil ? record.weight : StrengthProgression.next(record, equipment: equipment(exercise))
             return LiveStrengthNextLoad(name: exercise.name, loadKey: exercise.loadKey, weight: record.weight, next: next)
         }
+    }
+
+    public static func closed(sets: Int, target: Int, done: [Int?]) -> Bool {
+        done.count >= sets && done.allSatisfy { $0.map { $0 >= target } ?? false }
+    }
+
+    static func closed(_ exercise: LiveStrengthExercise, rounds: Int, done: [LiveStrengthSetResult]) -> Bool {
+        let target = exercise.kind == .timed ? exercise.seconds : exercise.reps
+        guard let target else { return false }
+        return closed(sets: rounds, target: target, done: done.map { (exercise.kind == .timed ? $0.seconds : $0.reps) ?? target })
+    }
+
+    static func equipment(_ exercise: LiveStrengthExercise) -> StrengthEquipment? {
+        (StrengthCatalog.exercise(exercise.loadKey) ?? StrengthCatalogMatch.exercise(named: exercise.name))?.equipment
     }
 
     public static func loads(_ session: LiveStrengthSession) -> [String: StrengthLoadRecord] {
@@ -51,8 +71,9 @@ public enum LiveStrengthReport {
             for exercise in block.exercises {
                 let done = session.done[exercise.id] ?? []
                 guard let weight = done.last(where: { $0.weight != nil })?.weight, weight > 0 else { continue }
-                let complete = done.count >= block.rounds && offPlanShort(exercise, done: done) == 0
-                records[exercise.loadKey] = StrengthLoadRecord(weight: weight, completedAllSets: complete, day: session.plan.day)
+                records[exercise.loadKey] = StrengthLoadRecord(
+                    weight: weight, completedAllSets: closed(exercise, rounds: block.rounds, done: done), day: session.plan.day, reps: exercise.reps
+                )
             }
         }
         return records
@@ -83,17 +104,6 @@ public enum LiveStrengthReport {
         case .timed:
             guard let target = exercise.seconds else { return 0 }
             return done.filter { $0.seconds.map { $0 != target } ?? false }.count
-        }
-    }
-
-    static func offPlanShort(_ exercise: LiveStrengthExercise, done: [LiveStrengthSetResult]) -> Int {
-        switch exercise.kind {
-        case .reps:
-            guard let target = exercise.reps else { return 0 }
-            return done.filter { ($0.reps ?? target) < target }.count
-        case .timed:
-            guard let target = exercise.seconds else { return 0 }
-            return done.filter { ($0.seconds ?? target) < target }.count
         }
     }
 }

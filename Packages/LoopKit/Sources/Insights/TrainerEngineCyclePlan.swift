@@ -75,13 +75,18 @@ extension TrainerEngine {
         guard firstIndex <= settings.weeks else { return [] }
         let own = kept.filter { $0.index > 0 }
         let step = cycleStep(start: startMeters, peak: context.peakVolume, weeks: settings.weeks, runs: runs)
-        var level = own.filter { $0.isRecovery && $0.lightKind == nil }.count
-        var lastRecovery = own.last { $0.isRecovery }?.index ?? 0
+        var level = 0
+        var lastRecovery = 0
+        for week in own.sorted(by: { $0.index < $1.index }) where week.isRecovery {
+            if week.lightKind == nil, week.index - lastRecovery >= C.recoveryEvery { level += 1 }
+            lastRecovery = week.index
+        }
         var weeks: [TrainerWeek] = []
         for index in firstIndex...settings.weeks {
             let start = firstStart.adding(days: (index - firstIndex) * C.daysPerWeek)
             let early = context.earlyLightWeeks[start]
-            let recovery = context.lightWeeks.contains(start) || early != nil || index - lastRecovery >= C.recoveryEvery
+            let scheduled = index - lastRecovery >= C.recoveryEvery
+            let recovery = context.lightWeeks.contains(start) || early != nil || scheduled
             let full = cycleVolume(start: startMeters, peak: context.peakVolume, step: step, level: level)
             var volume = recovery ? roundKilometers(full * lightVolumeShare(early)) : full
             let calm = !recovery && context.calmWeeks.contains(start)
@@ -99,7 +104,7 @@ extension TrainerEngine {
             weeks.append(week)
             guard recovery else { continue }
             lastRecovery = index
-            if early == nil { level += 1 }
+            if early == nil, scheduled { level += 1 }
         }
         return weeks
     }
@@ -107,15 +112,24 @@ extension TrainerEngine {
     private static func cycleLong(_ week: TrainerWeek, full: Double, block: Int, slot: Int) -> Double {
         guard let cycle = week.cycle else { return week.longMeters }
         let share = cycle.isMarathon ? C.cycleMarathonLongShare : C.cycleLongShare[cycle.focus] ?? C.longVolumeShare
-        let regular = roundKilometers(full * share)
+        let cap = floorKilometers(full * cycleLongestShare(cycle, standard: C.cycleLongestShare, weekMeters: full))
+        let wished = roundKilometers(full * share)
+        let regular = isShortReference(cycle, weekMeters: full) ? min(wished, cap - C.metersPerKilometer) : wished
         if week.isRecovery { return roundKilometers(regular * (cycle.focus == .maintenance || cycle.focus == .speed ? C.cycleStableLightLongShare : C.recoveryLongShare)) }
         guard slot == C.cycleLongestSlot, C.cycleLongestFoci.contains(cycle.focus) else { return regular }
         let extra = C.cycleLongestExtraMeters[min(block, C.cycleLongestExtraMeters.count - 1)]
-        return max(regular, min(regular + extra, floorKilometers(full * cycleLongestShare(cycle, standard: C.cycleLongestShare))))
+        return max(regular, min(regular + extra, cap))
     }
 
-    static func cycleLongestShare(_ cycle: TrainerWeekCycle?, standard: Double) -> Double {
+    static func isShortReference(_ cycle: TrainerWeekCycle, weekMeters: Double) -> Bool {
+        cycle.focus == .performance && (cycle.referenceMeters ?? .infinity) <= C.shortRaceMeters && weekMeters > C.cycleShortReferenceWeekMeters
+    }
+
+    static func cycleLongestShare(_ cycle: TrainerWeekCycle?, standard: Double, weekMeters: Double) -> Double {
         guard let cycle else { return standard }
+        if isShortReference(cycle, weekMeters: weekMeters) {
+            return max(C.cycleShortReferenceWeekMeters * standard / weekMeters, C.longVolumeShare)
+        }
         if cycle.isMarathon { return C.cycleMarathonLongestShare }
         return cycle.focus == .endurance ? C.cycleEnduranceLongestShare : standard
     }
@@ -178,23 +192,28 @@ extension TrainerEngine {
         return (restored(plan), restored(source))
     }
 
-    static func cycleSkeleton(
-        settings: TrainerCycleSettings, context: TrainerSkeletonContext, kept: [TrainerWeek], from day: Day, startMeters: Double, runs: Int
-    ) -> [TrainerWeek] {
+    static func cycleEntry(
+        settings: TrainerCycleSettings, context: TrainerSkeletonContext, kept: [TrainerWeek], from day: Day, startMeters: Double
+    ) -> (lead: TrainerWeek?, firstIndex: Int, firstStart: Day) {
         let last = kept.last { $0.index > 0 }
         let monday = day.isoWeekStart
         let entered = last == nil && kept.contains { $0.start == monday }
         let enters = last == nil && day != monday && !entered
         let firstStart = enters || entered ? monday.adding(days: C.daysPerWeek) : monday
-        let weeks = cycleWeeks(
-            settings: settings, context: context, kept: kept, firstIndex: (last?.index ?? 0) + 1, firstStart: firstStart,
-            startMeters: startMeters, runs: runs, adjustment: TrainerSkeletonAdjustment()
-        )
-        return (enters ? [cycleLeadWeek(settings: settings, start: monday, meters: startMeters)] : []) + weeks
+        return (enters ? cycleLeadWeek(settings: settings, start: monday, meters: startMeters, entry: day, earlierMeters: context.earlierMeters) : nil, (last?.index ?? 0) + 1, firstStart)
     }
 
-    static func cycleLeadWeek(settings: TrainerCycleSettings, start: Day, meters: Double) -> TrainerWeek {
+    static func cycleLeadWeek(
+        settings: TrainerCycleSettings, start: Day, meters: Double, entry: Day? = nil, earlierMeters: Double = 0
+    ) -> TrainerWeek {
         let volume = roundKilometers(meters * C.recoveryVolumeShare)
+        if let entry, earlierMeters > 0 {
+            return TrainerWeek(
+                index: 0, start: start, phase: .base, isRecovery: false, plannedMeters: entryMeters(volume, from: entry, earlierMeters: earlierMeters),
+                longMeters: 0, thresholdFocus: "", vo2Focus: "", baseMeters: volume, cycle: TrainerWeekCycle(settings), firstDay: entry,
+                earlierMeters: earlierMeters
+            )
+        }
         return TrainerWeek(
             index: 0, start: start, phase: .base, isRecovery: false, plannedMeters: volume, longMeters: 0, thresholdFocus: "", vo2Focus: "",
             cycle: TrainerWeekCycle(settings)
@@ -216,13 +235,16 @@ extension TrainerEngine {
     }
 
     public static func cycleSuggestedVolumes(
-        focus: TrainerFocus, weeks: Int, normalMeters: Double, comfortableMeters: Double, runs: Int
+        focus: TrainerFocus, weeks: Int, normalMeters: Double, comfortableMeters: Double, runs: Int, restartMeters: Double? = nil
     ) -> (start: Double, peak: Double) {
+        if focus != .comeback, let restartMeters {
+            return cycleSuggestedVolumes(focus: focus, weeks: weeks, normalMeters: restartMeters, comfortableMeters: comfortableMeters, runs: runs)
+        }
         switch focus {
         case .maintenance:
             return (normalMeters, normalMeters)
         case .comeback:
-            let start = max(roundKilometers(normalMeters * C.cycleComebackShare), C.metersPerKilometer)
+            let start = max(min(roundKilometers(normalMeters * C.cycleComebackShare), restartMeters ?? .infinity), C.metersPerKilometer)
             return (start, cycleReach(start: start, peak: normalMeters, weeks: weeks, runs: runs))
         case .performance, .volume, .endurance, .speed:
             let wished = roundKilometers(normalMeters * (C.cyclePeakShare[focus] ?? 1))

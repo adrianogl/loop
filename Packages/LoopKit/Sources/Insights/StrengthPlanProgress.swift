@@ -18,13 +18,13 @@ extension StrengthPlan {
         min(max(start.days(until: day) / StrengthPlanConstants.daysPerWeek + 1, 1), totalWeeks)
     }
 
-    public func doneCount(doneDays: Set<Day>) -> Int {
-        let weekdays = weekdays
-        let byWeek = Dictionary(grouping: doneDays.filter { isActive(on: $0) }) { $0.isoWeekStart }
-        return byWeek.reduce(0) { total, entry in
-            let planned = (0..<StrengthPlanConstants.daysPerWeek).map { entry.key.adding(days: $0) }
-                .filter { isActive(on: $0) && weekdays.contains(Self.weekday(of: $0)) }.count
-            return total + min(planned, entry.value.count)
+    public func doneCount(done: [Day: Int], mfit: [TrainerStrengthSession] = [], pauses: MFITPauses = .none, raceDay: Day? = nil) -> Int {
+        Set(done.keys.filter { isActive(on: $0) }.map(\.isoWeekStart)).reduce(0) { total, week in
+            let teacher = mfit.filter { !pauses.covers(week.firstDay(onISOWeekday: $0.weekday)) }
+            let tally = StrengthTally.week(
+                start: week, sessions: teacher + sessions(weekStarting: week, raceDay: raceDay), done: done, isPlanActive: isActive
+            )
+            return total + (tally.first { $0.source == .trainer }?.done ?? 0)
         }
     }
 

@@ -12,16 +12,17 @@ extension TrainerModel {
         return (0..<7).flatMap { offset -> [TrainerStrengthWeekRow] in
             let day = start.adding(days: offset)
             let weekday = TrainerText.weekdayName(day.isoWeekday - 1)
-            let isDone = history.strengthDoneDays.contains(day)
+            let done = history.strengthDoneCounts[day] ?? 0
             let isToday = day == currentDay
-            let mfit = replacesMFIT(on: day) ? [] : mfitSessions(on: day).map {
-                TrainerStrengthWeekRow(id: "\(day.iso)-\($0.id)", weekday: weekday, title: TrainerStrengthText.weekTitle($0), origin: TrainerStrengthText.originMFIT, isDone: isDone, isToday: isToday)
+            let teacher = replacesMFIT(on: day) ? [] : mfitSessions(on: day)
+            let mfit = teacher.enumerated().map { index, session in
+                TrainerStrengthWeekRow(id: "\(day.iso)-\(session.id)", weekday: weekday, title: TrainerStrengthText.weekTitle(session), origin: TrainerStrengthText.originMFIT, isDone: index < done, isToday: isToday)
             }
-            let trainer = trainerSessions(on: day).map {
+            let trainer = trainerSessions(on: day).enumerated().map { index, session in
                 TrainerStrengthWeekRow(
-                    id: "\(day.iso)-\($0.id)", weekday: weekday, title: TrainerStrengthText.weekTitle($0),
+                    id: "\(day.iso)-\(session.id)", weekday: weekday, title: TrainerStrengthText.weekTitle(session),
                     origin: isClaudeDay(day) ? ClaudeText.source : TrainerStrengthText.originPlan,
-                    route: .strengthDay(day.iso, $0.id), isDone: isDone, isToday: isToday
+                    route: .strengthDay(day.iso, session.id), isDone: teacher.count + index < done, isToday: isToday
                 )
             }
             return mfit + trainer
@@ -33,7 +34,7 @@ extension TrainerModel {
     }
 
     func strengthPlanDone(_ plan: StrengthPlan) -> Int {
-        plan.doneCount(doneDays: history.strengthDoneDays)
+        plan.doneCount(done: history.strengthDoneCounts, mfit: storedMFITSessions, pauses: mfitPauses, raceDay: runRaceDay)
     }
 
     func strengthTargetRace() -> TrainerRaceOption? {

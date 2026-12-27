@@ -94,6 +94,14 @@ import SwiftData
 
     var isEnabled: Bool { status != .off }
 
+    var receivedLatest: Bool {
+        switch status {
+        case .waitingForNetwork: false
+        case .failed(let problem): problem == .quotaExceeded
+        case .off, .idle, .syncing: true
+        }
+    }
+
     var chip: RemoteSyncChip? {
         switch status {
         case .waitingForNetwork(let pending): .waiting(C.waiting(pending))

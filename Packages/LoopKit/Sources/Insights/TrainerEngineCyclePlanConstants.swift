@@ -22,6 +22,7 @@ extension TrainerEngineConstants {
     static let cycleLongestExtraMeters = [1_000.0, 3_000.0, 4_000.0]
     static let cycleLongestShare = 0.30
     static let cycleEnduranceLongestShare = 0.33
+    static let cycleShortReferenceWeekMeters = 64_000.0
     static let cycleLongestFoci: Set<TrainerFocus> = [.performance, .volume, .endurance]
     static let cycleMediumLongFoci: Set<TrainerFocus> = [.performance, .volume, .endurance]
     static let cycleStrongLongFoci: Set<TrainerFocus> = [.performance, .endurance]
@@ -42,6 +43,7 @@ extension TrainerEngineConstants {
     static let cycleThresholdShare = 0.10
     static let cycleThresholdMinimumMeters = 4_000.0
     static let cycleThresholdMaximumMeters = 9_000.0
+    static let cycleThresholdSlackMeters = 1_000.0
     static let cycleThresholdSmallShare = 0.8
     static let cycleTempoMaximumMeters = 8_000.0
     static let cycleLongerBlockMeters = [3_000.0, 4_000.0]

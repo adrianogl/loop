@@ -37,16 +37,21 @@ extension TrainerEngine {
         let runs = recent.compactMap { workout -> TrainerRun? in
             let outcome = status(of: workout, history: history, today: today, plan: plan)
             guard outcome.status == .done, let run = outcome.run, let pace = run.blocksPaceSeconds,
-                  let middle = middlePace(workout), pace <= middle else { return nil }
+                  let middle = middlePace(workout), pace <= min(middle, plan.map { currentPace(kind, in: $0.paces) } ?? middle) else { return nil }
             return run
         }
         guard runs.count == C.raiseSessions, let last = runs.last else { return nil }
+        if let comeback = plan?.comeback, first.day < comeback.start, second.day < comeback.end { return nil }
         if let plan, let week = plan.weeks.last(where: { $0.start <= second.day }),
            signals(plan: plan, history: history, week: week).count >= C.confirmationSignals { return nil }
         let sameBlocks = sessions.filter { $0.day < second.day && mainBlockMeters($0) == mainBlockMeters(second) }.last
         if let sameBlocks, let previous = status(of: sameBlocks, history: history, today: today, plan: plan).run,
            let before = previous.blocksHeartRate, let now = last.blocksHeartRate, now > before { return nil }
         return TrainerQualityRaise(kind: kind, first: first.day, second: second.day)
+    }
+
+    private static func currentPace(_ kind: TrainerDayKind, in paces: TrainerPaces) -> Double {
+        kind == .threshold ? paces.threshold : paces.vo2max
     }
 
     private static func inLightWeek(_ day: Day, plan: TrainerPlan?) -> Bool {

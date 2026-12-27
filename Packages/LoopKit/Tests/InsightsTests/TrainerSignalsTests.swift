@@ -133,10 +133,39 @@ import LoopCore
         #expect(signals(TrainerHistory(runs: [], dailyLoad: load)).isEmpty)
     }
 
-    @Test func loadWithEightDaysIncludingOneBeforeTheWeekFires() {
-        var load: [Day: Double] = [start.adding(days: -1): 10]
+    private func loadHistory(weeksBefore: [Int]) -> TrainerHistory {
+        var load: [Day: Double] = [:]
         for offset in 0..<7 { load[start.adding(days: offset)] = 50 }
-        #expect(signals(TrainerHistory(runs: [], dailyLoad: load)) == [.load])
+        for week in weeksBefore { load[start.adding(days: -7 * week)] = 10 }
+        return TrainerHistory(runs: [], dailyLoad: load)
+    }
+
+    @Test(arguments: [[1], [3], []]) func loadInFewerThanThreeWeeksDoesNotFire(weeksBefore: [Int]) {
+        #expect(signals(loadHistory(weeksBefore: weeksBefore)).isEmpty)
+    }
+
+    @Test(arguments: [[1, 2], [1, 3], [1, 2, 3]]) func loadInThreeOfTheFourWeeksFires(weeksBefore: [Int]) {
+        #expect(signals(loadHistory(weeksBefore: weeksBefore)) == [.load])
+    }
+
+    @Test func readinessIsNotASecondSignalOfTheSameCause() {
+        var tired = hrvHistory(week: 30)
+        tired.readiness = weekValues(40)
+        #expect(signals(tired) == [.hrv])
+
+        let asleep = TrainerHistory(
+            runs: [], readiness: weekValues(40), sleepSeconds: baseline({ _ in 28_800 }).merging(weekValues(24_000)) { $1 }
+        )
+        #expect(signals(asleep) == [.sleep])
+
+        var loaded = loadHistory(week: 15)
+        loaded.readiness = weekValues(40)
+        #expect(signals(loaded) == [.load])
+
+        let resting = TrainerHistory(
+            runs: [], readiness: weekValues(40), restingHeartRate: baseline({ _ in 50 }).merging(weekValues(53)) { $1 }
+        )
+        #expect(signals(resting) == [.restingHeartRate, .readiness])
     }
 
     @Test func readinessBelowFiftyFiveFires() {
@@ -254,6 +283,6 @@ import LoopCore
         var history = hrvHistory(week: 30)
         history.readiness = weekValues(40)
         history.restingHeartRate = baseline({ _ in 50 }).merging(weekValues(60)) { $1 }
-        #expect(signals(history) == [.hrv, .restingHeartRate, .readiness])
+        #expect(signals(history) == [.hrv, .restingHeartRate])
     }
 }

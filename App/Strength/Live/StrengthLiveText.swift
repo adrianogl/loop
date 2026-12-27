@@ -220,8 +220,8 @@ enum StrengthLiveText {
 
     static func nextNote(rises: Bool) -> String {
         rises
-            ? "Fechou todas as séries: sobe 2,5%, no mínimo 1 kg. O relógio já começa com essas cargas."
-            : "Nenhum exercício com todas as séries fechadas: as cargas ficam iguais."
+            ? "Fechou todas as séries: sobe um passo do equipamento, sem passar de 10%. O relógio já começa com essas cargas."
+            : "As cargas ficam iguais: faltou fechar as séries ou o próximo peso passaria de 10%."
     }
 
     static func uploadChip(_ state: StrengthLiveUploadState) -> String {

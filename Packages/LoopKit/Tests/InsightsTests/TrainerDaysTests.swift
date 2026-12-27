@@ -101,7 +101,7 @@ import WorkoutAnalysis
         #expect(TrainerEngine.qualityPerWeek(result) == 2)
         #expect(!strongInARow(result))
         #expect(warnings.map(\.text).first == "A semana não tem dia off: nenhum dia de descanso.")
-        #expect(warnings.contains { $0.text.hasPrefix("Com 7 corridas e rodagens de pelo menos 40 min") })
+        #expect(!warnings.contains { $0.text.contains("rodagens de pelo menos") })
     }
 
     @Test func offDaysNeverGetARun() {
@@ -238,8 +238,8 @@ import WorkoutAnalysis
         #expect(TrainerEngine.longLimit(weekMeters: 70_000, paces: paces) == 21_000)
         #expect(TrainerEngine.longLimit(weekMeters: 120_000, paces: paces) == 31_000)
         #expect(TrainerEngine.sizedLong(25_000, weekMeters: 70_000, paces: paces) == 21_000)
-        #expect(TrainerEngine.sizedLong(14_000, weekMeters: 30_000, paces: paces) == 10_000)
-        #expect(TrainerEngine.sizedLong(8_000, weekMeters: 20_000, paces: paces) == 8_000)
+        #expect(TrainerEngine.sizedLong(14_000, weekMeters: 30_000, paces: paces) == 9_000)
+        #expect(TrainerEngine.sizedLong(8_000, weekMeters: 20_000, paces: paces) == 7_000)
     }
 
     @Test func generatedDistancesAreWholeKilometersWithinTheLimits() {
@@ -250,8 +250,11 @@ import WorkoutAnalysis
             #expect(workout.totalMeters.truncatingRemainder(dividingBy: 1_000) == 0)
         }
         for workout in created.workouts where workout.kind == .easy { #expect(workout.totalMeters <= easyCap) }
-        for workout in created.workouts where workout.kind == .optionalEasy { #expect((9_000...10_000).contains(workout.totalMeters)) }
-        for workout in created.workouts where workout.kind == .easy { #expect(workout.totalMeters >= 9_000) }
+        let light = Set(created.weeks.filter(\.isRecovery).map(\.start))
+        for workout in created.workouts where [.easy, .optionalEasy].contains(workout.kind) {
+            #expect(workout.totalMeters >= (light.contains(workout.day.isoWeekStart) ? 5_000 : 9_000))
+        }
+        for workout in created.workouts where workout.kind == .optionalEasy { #expect(workout.totalMeters <= 10_000) }
         for week in created.weeks {
             let longest = week.baseLongMeters.map { week.longMeters > $0 } ?? false
             let share = longest ? 0.35 : 0.30
@@ -278,11 +281,11 @@ import WorkoutAnalysis
         #expect(TrainerEngine.easyMinimum(paces: TrainerPaces(easy: 300, long: 285, threshold: 250, vo2max: 230)) == 8_000)
     }
 
-    @Test func weekTooSmallForFortyMinuteRunsWarns() {
+    @Test func weekTooSmallForTheShortestRunsWarns() {
         let six = TrainerEngine.suggestedStructure(.standard)
-        let warnings = TrainerEngine.dayWarnings(structure: six, strength: [], peakMeters: 50_000, paces: paces, target: openTarget)
+        let warnings = TrainerEngine.dayWarnings(structure: six, strength: [], peakMeters: 30_000, paces: paces, target: openTarget)
 
-        #expect(warnings.contains { $0.text.hasPrefix("Com 6 corridas e rodagens de pelo menos 40 min") })
+        #expect(warnings.contains { $0.text.hasPrefix("Com 6 corridas e rodagens de pelo menos 5 km") })
     }
 
     @Test func qualityStaysProportionalToALowVolume() {

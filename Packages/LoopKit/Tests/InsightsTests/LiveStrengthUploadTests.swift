@@ -101,6 +101,6 @@ import Testing
             LiveStrengthEvent(id: "3", sequence: 3, action: .setDone(exerciseId: "b2e1", result: LiveStrengthSetResult(reps: 12, start: at(300), durationSeconds: 30))),
         ])
         let loads = LiveStrengthReport.realLoads(session)
-        #expect(loads == [LiveStrengthRealLoad(name: "Supino", loadKey: "supino", loads: [22.5, 25])])
+        #expect(loads == [LiveStrengthRealLoad(name: "Supino", loadKey: "supino", loads: [22.5, 25], reps: 10, completed: false)])
     }
 }

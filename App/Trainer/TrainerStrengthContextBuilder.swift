@@ -18,11 +18,12 @@ enum TrainerStrengthContextBuilder {
             readiness: readiness,
             pain: prefs.pain,
             coveredPatterns: covered(program: cache.program, schedule: schedule, week: day.isoWeekStart),
-            loads: loads(cache.loads),
+            loads: loads(cache.loads, before: day.iso),
             swaps: prefs.swaps[day.iso] ?? [:],
             keepOriginal: prefs.keptOriginal.contains(day.iso),
             block: StrengthGenerator.block(for: day),
-            homeEquipment: prefs.effectiveHomeEquipment
+            homeEquipment: prefs.effectiveHomeEquipment,
+            day: day
         )
     }
 
@@ -44,7 +45,7 @@ enum TrainerStrengthContextBuilder {
     }
 
     private static let catalogKeys: [(id: String, keys: [String])] = StrengthCatalog.all.map { exercise in
-        (exercise.id, StrengthCatalog.names(of: exercise).map(MFITParser.exerciseKey))
+        (exercise.id, Set(StrengthCatalog.names(of: exercise).map(MFITParser.exerciseKey)).sorted())
     }
 
     static func lastSets(_ records: [MFITLoadRecord], before day: String) -> [String: [LiveStrengthSetResult]] {
@@ -61,19 +62,30 @@ enum TrainerStrengthContextBuilder {
         return result
     }
 
-    static func loads(_ records: [MFITLoadRecord]) -> [String: StrengthLoadRecord] {
-        var latestByKey: [String: MFITLoadRecord] = [:]
-        for record in records where !record.loads.isEmpty {
-            if let current = latestByKey[record.key], current.day >= record.day { continue }
-            latestByKey[record.key] = record
-        }
-        guard !latestByKey.isEmpty else { return [:] }
-        var result: [String: StrengthLoadRecord] = [:]
+    static func loads(_ records: [MFITLoadRecord], before day: String? = nil) -> [String: [StrengthLoadRecord]] {
+        let byKey = history(records, before: day)
+        guard !byKey.isEmpty else { return [:] }
+        var result: [String: [StrengthLoadRecord]] = [:]
         for (id, keys) in catalogKeys {
-            let latest = keys.compactMap { latestByKey[$0] }.max { $0.day < $1.day }
-            guard let latest, let top = latest.loads.max() else { continue }
-            result[id] = StrengthLoadRecord(weight: top, completedAllSets: latest.loads.count >= TrainerStrengthConstants.completedSets, day: latest.day)
+            let own = newestFirst(keys.flatMap { byKey[$0] ?? [] })
+            if !own.isEmpty { result[id] = own }
         }
         return result
+    }
+
+    static func history(_ records: [MFITLoadRecord], before day: String? = nil) -> [String: [StrengthLoadRecord]] {
+        let valid = records.filter { record in !record.loads.isEmpty && day.map { record.day < $0 } ?? true }
+        return Dictionary(grouping: valid, by: \.key).mapValues { newestFirst($0.map(record)) }
+    }
+
+    private static func record(_ record: MFITLoadRecord) -> StrengthLoadRecord {
+        StrengthLoadRecord(
+            weight: (record.completed == nil ? record.loads.max() : record.loads.last) ?? 0, completedAllSets: record.completed ?? false,
+            day: record.day, reps: record.reps
+        )
+    }
+
+    private static func newestFirst(_ records: [StrengthLoadRecord]) -> [StrengthLoadRecord] {
+        records.sorted { ($0.day ?? "", $0.reps == nil ? 0 : 1) > ($1.day ?? "", $1.reps == nil ? 0 : 1) }
     }
 }

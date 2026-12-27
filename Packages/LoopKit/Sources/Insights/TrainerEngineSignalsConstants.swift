@@ -10,7 +10,8 @@ extension TrainerEngineConstants {
     static let signalLoadRatio = 1.3
     static let signalLoadWindowDays = 28
     static let signalLoadMinimumDays = 8
-    static let signalLoadMinimumBaselineDays = 1
+    static let signalLoadMinimumWeeks = 3
+    static let readinessPartSignals: Set<TrainerSignal> = [.hrv, .sleep, .load]
     static let signalPerformanceHeartRate = 5.0
     static let signalPerformancePaceBand = 10.0
     static let signalPerformanceQualityStreak = 2

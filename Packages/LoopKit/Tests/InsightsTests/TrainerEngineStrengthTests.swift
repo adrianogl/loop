@@ -182,7 +182,7 @@ import WorkoutAnalysis
             TrainerEngine.qualitySession(kind, week: week, weeks: plan.weeks, target: plan.target, paces: plan.paces, lowered: false)
         }
         let quality = TrainerEngine.qualityMeters(session(.threshold)) + TrainerEngine.qualityMeters(session(.vo2max))
-        #expect(week.plannedMeters == week.longMeters + quality + 2 * share.meters + share.optional)
+        #expect(week.plannedMeters == week.longMeters + quality + (share.first ?? share.meters) + share.meters + share.optional)
     }
 
     @Test func strengthStatusMarksTheDoneSession() {
@@ -199,5 +199,21 @@ import WorkoutAnalysis
         #expect(status.first?.done == done)
         #expect(TrainerEngine.strengthStatus(day: monday.adding(days: 4), plan: plan, history: history).first?.done == nil)
         #expect(TrainerEngine.strengthStatus(day: monday, plan: plan, history: history).isEmpty)
+    }
+
+    @Test func eachActivityMarksOneSessionOfTheDay() {
+        var plan = createPlan(strength: [mmii])
+        let wednesday = monday.adding(days: 2)
+        let own = TrainerStrengthSession(weekday: 3, group: .core, legLoad: .light, name: "Core", source: .trainer)
+        let teacher = TrainerStrengthSession(weekday: 3, group: .upper, legLoad: .light, name: "Sup", source: .mfit)
+        plan.strength = [own, teacher]
+        let first = TrainerStrengthDone(activityId: 7, day: wednesday, name: "A", seconds: 2_700)
+        let second = TrainerStrengthDone(activityId: 8, day: wednesday, name: "B", seconds: 1_500)
+        let one = TrainerEngine.strengthStatus(day: wednesday, plan: plan, history: baseHistory(strength: [first]))
+        #expect(one.map { $0.done != nil } == [false, true])
+        let both = TrainerEngine.strengthStatus(day: wednesday, plan: plan, history: baseHistory(strength: [first, second]))
+        #expect(both.map { $0.done != nil } == [true, true])
+        let paused = TrainerEngine.strengthStatus(day: wednesday, plan: plan, history: baseHistory(strength: [first])) { $0.source == .trainer }
+        #expect(paused.map { $0.done != nil } == [true])
     }
 }

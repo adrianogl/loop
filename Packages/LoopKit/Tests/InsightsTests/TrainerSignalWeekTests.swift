@@ -89,7 +89,7 @@ import LoopCore
     }
 
     @Test func twoSignalsCutTenPercentAndDropStridesAndFartlek() throws {
-        let adjusted = closing(1, [.sleep, .readiness])
+        let adjusted = closing(1, [.restingHeartRate, .sleep])
         let next = adjusted.weeks[1]
         #expect(next.calm)
         #expect(!next.isRecovery)
@@ -113,7 +113,7 @@ import LoopCore
 
     @Test func olderWeekClosedInBatchSkipsTheSignals() {
         let closed = week(1)
-        let history = signalHistory(closed, [.sleep, .readiness])
+        let history = signalHistory(closed, [.restingHeartRate, .sleep])
         let onTime = TrainerEngine.adjust(plan, history: history, today: week(2).start, now: now, trigger: .weekEnded(1))
         #expect(onTime.calmWeeks == [week(2).start])
         let late = TrainerEngine.adjust(plan, history: history, today: week(3).start, now: now, trigger: .weekEnded(1))
@@ -124,7 +124,7 @@ import LoopCore
     }
 
     @Test func weekAfterTheCalmWeekKeepsThePlannedProgression() {
-        let adjusted = closing(1, [.sleep, .readiness])
+        let adjusted = closing(1, [.restingHeartRate, .sleep])
         let later = TrainerEngine.adjust(
             adjusted, history: withPlannedLongs(makeHistory(), adjusted, before: week(3).start), today: week(3).start, now: now, trigger: .weekEnded(2)
         )
@@ -139,7 +139,7 @@ import LoopCore
     }
 
     @Test func recreatingThePlanKeepsTheCalmWeek() throws {
-        let adjusted = closing(1, [.sleep, .readiness])
+        let adjusted = closing(1, [.restingHeartRate, .sleep])
         let request = TrainerRequest(category: .other, text: "recriar", from: week(2).start)
         let today = week(2).start
         let recreated = TrainerEngine.adjust(adjusted, history: makeHistory(), today: today, now: now, trigger: .request(request))
@@ -165,7 +165,7 @@ import LoopCore
         let closed = general.weeks[0]
         let today = closed.start.adding(days: 7)
         let calm = TrainerEngine.adjust(
-            general, history: signalHistory(closed, [.sleep, .readiness]), today: today, now: now, trigger: .weekEnded(1)
+            general, history: signalHistory(closed, [.restingHeartRate, .sleep]), today: today, now: now, trigger: .weekEnded(1)
         )
         let reference = TrainerEngine.adjust(general, history: makeHistory(), today: today, now: now, trigger: .weekEnded(1))
         #expect(calm.weeks[1].calm)
@@ -174,12 +174,12 @@ import LoopCore
     }
 
     @Test func twoSignalsExplainTheLighterWeek() throws {
-        let adjusted = closing(1, [.sleep, .readiness])
+        let adjusted = closing(1, [.restingHeartRate, .sleep])
         let version = try #require(adjusted.versions.last)
         #expect(version.trigger == .weekEnded(1))
-        #expect(version.summary.hasPrefix("Semana mais leve: sono e prontidão fora do seu normal."))
+        #expect(version.summary.hasPrefix("Semana mais leve: FC de repouso e sono fora do seu normal."))
         let skeleton = try #require(version.changes.first { $0.kind == .skeleton })
-        #expect(skeleton.reason.hasPrefix("Semana mais leve: sono e prontidão fora do seu normal."))
+        #expect(skeleton.reason.hasPrefix("Semana mais leve: FC de repouso e sono fora do seu normal."))
     }
 
     @Test func hrvAndRestingAnticipateABodyLightWeek() throws {
@@ -228,7 +228,7 @@ import LoopCore
     }
 
     @Test func trainingSignalsAnticipateATrainingLightWeek() throws {
-        let adjusted = closing(6, [.load, .performance, .readiness])
+        let adjusted = closing(6, [.sleep, .load, .performance])
         let light = adjusted.weeks[6]
         #expect(light.isRecovery)
         #expect(light.lightKind == .training)
@@ -244,7 +244,7 @@ import LoopCore
         }
         #expect(generated.filter { $0.variant == .strides }.count == 2)
         #expect(!generated.contains { $0.variant == .fartlek })
-        #expect(adjusted.versions.last?.summary.hasPrefix("Semana leve antecipada: carga, desempenho e prontidão fora do seu normal.") == true)
+        #expect(adjusted.versions.last?.summary.hasPrefix("Semana leve antecipada: sono, carga e desempenho fora do seu normal.") == true)
     }
 
     @Test func recentLightWeekFallsBackToTenPercent() {
@@ -277,7 +277,7 @@ import LoopCore
     @Test func scheduledLightWeekStaysAsIs() {
         let baseline = plain(7).weeks
         #expect(closing(7, [.hrv, .restingHeartRate, .sleep]).weeks == baseline)
-        #expect(closing(7, [.sleep, .readiness]).weeks == baseline)
+        #expect(closing(7, [.restingHeartRate, .sleep]).weeks == baseline)
     }
 
     @Test func tieBetweenBodyAndTrainingIsBody() {
@@ -325,7 +325,7 @@ import LoopCore
         #expect(object["earlyLightWeeks"] as? [String: String] == [week(7).start.iso: "body"])
         let decoded = try JSONDecoder().decode(TrainerPlan.self, from: data)
         #expect(decoded == adjusted)
-        let calm = closing(1, [.sleep, .readiness])
+        let calm = closing(1, [.restingHeartRate, .sleep])
         let decodedCalm = try JSONDecoder().decode(TrainerPlan.self, from: JSONEncoder().encode(calm))
         #expect(decodedCalm == calm)
         #expect(decodedCalm.weeks[1].calm)
@@ -370,7 +370,7 @@ extension TrainerSignalWeekTests {
     }
 
     @Test func offTargetQualitiesBeforeALightWeekDoNotFireAgain() throws {
-        let adjusted = closing(6, [.load, .performance, .readiness])
+        let adjusted = closing(6, [.sleep, .load, .performance])
         let light = adjusted.weeks[6]
         #expect(light.lightKind == .training)
         let qualities = workouts(adjusted, week: 6).filter { $0.kind == .threshold || $0.kind == .vo2max }

@@ -9,6 +9,8 @@ struct TrainerCycleStep: Equatable {
     var startMeters: Double
     var peakMeters: Double
     var holdsPeak: Bool
+    var wishedPeakMeters: Double? = nil
+    var isAboveRoom = false
 }
 
 extension TrainerEngine {
@@ -26,7 +28,7 @@ extension TrainerEngine {
 
     static func cycleStep(
         after settings: TrainerCycleSettings, startMeters: Double, peakMeters: Double, emphasis: TrainerEmphasis?, cause: TrainerEmphasisCause? = nil,
-        verdict: TrainerCycleVerdict
+        verdict: TrainerCycleVerdict, room: ((Double, TrainerCycleSettings) -> Double)? = nil
     ) -> TrainerCycleStep {
         var next = settings
         if settings.focus == .performance {
@@ -41,6 +43,14 @@ extension TrainerEngine {
         func step(_ start: Double, _ peak: Double, holds: Bool = false) -> TrainerCycleStep {
             TrainerCycleStep(settings: next, startMeters: min(start, peak), peakMeters: peak, holdsPeak: holds)
         }
+        func raised(to wished: Double, start: (Double) -> Double) -> TrainerCycleStep {
+            let fitting = room?(wished, next) ?? wished
+            let peak = max(peakMeters, min(wished, fitting))
+            var result = step(start(peak), peak)
+            result.isAboveRoom = peak > fitting
+            if peak < wished, !result.isAboveRoom { result.wishedPeakMeters = wished }
+            return result
+        }
         if verdict == .decrease {
             return step(floorKilometers(startMeters * C.cycleDecreaseFactor), floorKilometers(peakMeters * C.cycleDecreaseFactor))
         }
@@ -50,14 +60,23 @@ extension TrainerEngine {
             return step(startMeters, peakMeters)
         case .comeback:
             guard verdict == .increase else { return step(peakMeters, peakMeters) }
-            return step(peakMeters, min(floorKilometers(peakMeters * (C.cyclePeakShare[.performance] ?? 1)), maximum))
+            return raised(to: min(floorKilometers(peakMeters * (C.cyclePeakShare[.performance] ?? 1)), maximum)) { _ in peakMeters }
         case .performance, .volume, .endurance:
             guard verdict == .increase else { return step(startMeters, peakMeters) }
             let holds = settings.focus == .performance && emphasis == .vo2
             let raise = min(settings.increaseMeters, cycleIncreaseLimit(peakMeters: peakMeters))
-            let peak = holds ? peakMeters : min(peakMeters + raise, maximum)
-            let start = min(floorKilometers(startMeters * C.cycleIncreaseFactor), floorKilometers(peak * C.cycleStartPeakShare))
-            return step(max(start, min(startMeters, peak)), peak, holds: holds)
+            func start(_ peak: Double) -> Double {
+                max(min(floorKilometers(startMeters * C.cycleIncreaseFactor), floorKilometers(peak * C.cycleStartPeakShare)), min(startMeters, peak))
+            }
+            return holds ? step(start(peakMeters), peakMeters, holds: true) : raised(to: min(peakMeters + raise, maximum), start: start)
+        }
+    }
+
+    static func cycleRoom(structure: [Int: TrainerDayKind], paces: TrainerPaces, target: TrainerTarget) -> (Double, TrainerCycleSettings) -> Double {
+        { peak, settings in
+            var next = target
+            next.cycle = settings
+            return possiblePeak(structure: structure, peakMeters: peak, paces: paces, target: next)
         }
     }
 
@@ -99,11 +118,11 @@ extension TrainerEngine {
         let volumes = chosenVolumes(plan, history: history, today: today)
         let step = cycleStep(
             after: settings, startMeters: volumes.start, peakMeters: volumes.peak, emphasis: review.nextEmphasis, cause: review.nextEmphasisCause,
-            verdict: review.verdict
+            verdict: review.verdict, room: cycleRoom(structure: plan.structure, paces: plan.paces, target: plan.target)
         )
         var renewedTarget = plan.target
         renewedTarget.cycle = step.settings
-        let volumeNote = volumeFix(structure: plan.structure, peak: step.peakMeters, paces: plan.paces, target: renewedTarget)
+        let volumeNote = volumeFix(structure: plan.structure, peak: step.wishedPeakMeters ?? step.peakMeters, paces: plan.paces, target: renewedTarget)
         let reason = T.cycleRenewed(review: review, before: volumes.peak, step: step)
         var renewed = closingCycleWeeks(plan)
         renewed.cycleRecords.append(TrainerCycleRecord(
@@ -121,8 +140,9 @@ extension TrainerEngine {
 
     static func volumeFix(structure: [Int: TrainerDayKind], peak: Double, paces: TrainerPaces, target: TrainerTarget) -> String? {
         let possible = possiblePeak(structure: structure, peakMeters: peak, paces: paces, target: target)
-        guard possible < peak,
-              let fix = volumeWarning(structure: structure, possible: possible, peak: peak, paces: paces, target: target).fix else { return nil }
+        guard possible < peak else { return nil }
+        let warning = volumeWarning(structure: structure, possible: possible, peak: peak, paces: paces, target: target)
+        guard let fix = warning.fix else { return warning.text }
         return T.renewalVolume(possible: possible, peak: peak, fix: fix)
     }
 
@@ -170,14 +190,15 @@ extension TrainerEngine {
         let forecast = cycleForecast(
             settings: settings, number: plan.cycleNumber, first: last.adding(days: 1), startMeters: start, peakMeters: peak,
             emphasis: currentEmphasis(plan), runs: runCount(plan.structure),
-            count: max(1, C.cycleOutlookCount - done.count - 1)
+            count: max(1, C.cycleOutlookCount - done.count - 1),
+            room: cycleRoom(structure: plan.structure, paces: plan.paces, target: plan.target)
         )
         return done + [current] + (settings.continuous ? forecast : [])
     }
 
     static func cycleForecast(
         settings: TrainerCycleSettings, number: Int, first: Day, startMeters: Double, peakMeters: Double, emphasis: TrainerEmphasis, runs: Int,
-        count: Int
+        count: Int, room: ((Double, TrainerCycleSettings) -> Double)? = nil
     ) -> [TrainerCycleOutlook] {
         var result: [TrainerCycleOutlook] = []
         var current = TrainerCycleStep(settings: settings, startMeters: startMeters, peakMeters: peakMeters, holdsPeak: false)
@@ -188,7 +209,8 @@ extension TrainerEngine {
             emphasis = current.settings.focus == .performance ? followingEmphasis(emphasis) : .long
             if current.settings.focus == .performance, emphasis == .long { known = false }
             current = cycleStep(
-                after: current.settings, startMeters: current.startMeters, peakMeters: current.peakMeters, emphasis: emphasis, verdict: .increase
+                after: current.settings, startMeters: current.startMeters, peakMeters: current.peakMeters, emphasis: emphasis, verdict: .increase,
+                room: room
             )
             let weeks = current.settings.weeks
             result.append(TrainerCycleOutlook(
@@ -203,10 +225,13 @@ extension TrainerEngine {
         return result
     }
 
-    public static func cyclePeaks(settings: TrainerCycleSettings, startMeters: Double, peakMeters: Double, runs: Int) -> [Double] {
+    public static func cyclePeaks(
+        settings: TrainerCycleSettings, startMeters: Double, peakMeters: Double, structure: [Int: TrainerDayKind], paces: TrainerPaces, target: TrainerTarget
+    ) -> [Double] {
         [peakMeters] + cycleForecast(
             settings: settings, number: 1, first: C.previewWeekStart, startMeters: startMeters, peakMeters: peakMeters,
-            emphasis: settings.emphasis ?? .long, runs: runs, count: C.cycleOutlookCount - 1
+            emphasis: settings.emphasis ?? .long, runs: runCount(structure), count: C.cycleOutlookCount - 1,
+            room: cycleRoom(structure: structure, paces: paces, target: target)
         ).map(\.peakMeters)
     }
 }

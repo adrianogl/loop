@@ -161,7 +161,7 @@ struct TrainerNewPlanView: View {
             suggested: TrainerEngine.suggestedStructure(dayPreference),
             meters: TrainerEngine.peakWeekMeters(structure: structure, peakMeters: peak, paces: paces, target: goal),
             peakMeters: peak,
-            warnings: TrainerEngine.dayWarnings(structure: structure, strength: followsStrengthPlan ? model.strengthSessions : strength, peakMeters: peak, paces: paces, target: goal),
+            warnings: TrainerEngine.dayWarnings(structure: structure, strength: model.heavyLegSessions(followsStrengthPlan ? model.strengthSessions : strength), peakMeters: peak, paces: paces, target: goal),
             showsStrength: !followsStrengthPlan,
             volumeRows: volumeRows(ranges),
             suggestedRuns: TrainerEngine.suggestedRuns(ranges: ranges, current: dayPreference.runs, peakMeters: peak)
@@ -302,7 +302,7 @@ struct TrainerNewPlanView: View {
 
     private var volumeSuggestion: TrainerVolumeSuggestion {
         let paces = isEditing ? model.plan?.paces ?? model.previewPaces() : model.previewPaces()
-        return model.volumeSuggestion(structure: structure, paces: paces, target: target() ?? TrainerDaysConstants.fallbackTarget)
+        return model.volumeSuggestion(structure: structure, paces: paces, target: target() ?? TrainerDaysConstants.fallbackTarget, start: startDay)
     }
 
     private func kilometers(_ meters: Double) -> Int {
@@ -366,7 +366,10 @@ struct TrainerNewPlanView: View {
                 if mode != .focus { suggestionBox }
             }
             if showsProgression {
-                TrainerProgressionPeaks(form: form, startMeters: meters(start), peakMeters: meters(peak), runs: runCount)
+                TrainerProgressionPeaks(
+                    form: form, startMeters: meters(start), peakMeters: meters(peak), structure: structure, paces: model.plan?.paces ?? model.previewPaces(),
+                    target: target() ?? TrainerDaysConstants.fallbackTarget
+                )
             }
             Text(mode == .focus
                 ? TrainerCyclePlanText.volume(start: meters(start), peak: meters(peak))

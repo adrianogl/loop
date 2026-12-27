@@ -642,7 +642,7 @@ Arquivos: `Insights/Strength*.swift`. Testes: `InsightsTests/StrengthTests.swift
 - Séries por grupo muscular: o músculo principal conta 1 série e o secundário conta 0,5.
 - Nível da sessão: 5 e 10 séries por grupo. Nível da semana: 7 e 15.
 - Dia de pernas: pelo menos 50% das séries em pernas.
-- Aviso quando limiar, VO2 ou longão cai no dia seguinte a um dia de pernas.
+- Aviso quando limiar, VO2 ou longão cai no dia seguinte a um dia de pernas, inclusive na segunda depois de um domingo. O dia de pernas do plano do loop usa a regra de perna pesada de [`prescricao.md`](prescricao.md#força).
 
 ### Página do treino de força
 
@@ -692,7 +692,7 @@ A semana aqui é a do plano (segunda a domingo, `TrainerWeek.start`), a mesma do
 | --- | --- | --- |
 | Volume | corrida da semana ≥ 80% do planejado (soma dos treinos da semana, inclusive o perdido que saiu ao reorganizar, sem a rodagem opcional, que pode ser pulada; ou `plannedMeters` sem treinos) | `PlanStreakConstants.volumeShare` |
 | Treinos fortes | todos no alvo: limiar e VO2 (inclui pace-alvo e ritmo de prova, que são desses tipos) com status feito, como no placar de "fortes no alvo"; longão fechado (`longClosed`: ≥ 90% sem pausa além das planejadas e, em blocos, sem queda, o mesmo critério do motor). A corrida de cada treino é a do motor: atividades do dia somadas e, sem corrida no dia, a do mesmo tipo feita em dia de folga ou rodagem da mesma semana (ver "Corrida do treino" em `prescricao.md`) | `TrainerEngine.status`, `TrainerEngine.longClosed` |
-| Força | atividades de força de pelo menos 10 min em dias distintos da semana ≥ metade das sessões planejadas (arredondado para cima). Sessão do MFIT conta sempre, menos nos dias de pausa do MFIT (`MFITPauses`, desde a segunda-feira da semana em que a pausa começa); sessão do treinador só nos dias em que o plano de força está ativo (`StrengthPlan.isActive(on:)`). Vale também para a parte de força da nota, o selo de força e o "falta força" | `PlanStreakConstants.strengthShare`, `PlanStrengthSchedule` |
+| Força | atividades de força de pelo menos 10 min na semana ≥ metade das sessões planejadas (arredondado para cima). Sessão do MFIT conta sempre, menos nos dias de pausa do MFIT (`MFITPauses`, desde a segunda-feira da semana em que a pausa começa); sessão do treinador só nos dias em que o plano de força está ativo (`StrengthPlan.isActive(on:)`), sem os 3 dias antes da prova e o dia dela. Num dia com duas sessões, contam até duas atividades; nos outros, uma. Vale também para a parte de força da nota, o selo de força e o "falta força" | `PlanStreakConstants.strengthShare`, `PlanStrengthSchedule` |
 | Semana leve e folga | contam igual, cada uma contra o próprio planejado | — |
 | Sem plano ativo | a semana não entra no histórico: pausa a sequência, não zera nem soma | — |
 | Plano encerrado no meio da semana | a semana avalia só os dias até o encerramento (`endedOn`, ou a data da prova), como `activeWorkouts`, e fecha no dia seguinte. Sem treino nesses dias, a semana não entra no histórico | `PlanStreak.lastActiveDay` |

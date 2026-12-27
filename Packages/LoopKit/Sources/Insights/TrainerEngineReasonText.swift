@@ -12,7 +12,7 @@ enum TrainerEngineReasonText {
 
     static let easyPurpose = "Somar km e recuperar entre os treinos fortes."
     static let easyFormat = "Um trecho contínuo e leve, sem blocos nem pausas, para não virar mais um treino forte na semana."
-    static let easyStridesFormat = "Quase tudo leve. No fim, \(C.stridesRepeats) × \(T.distance(C.stridesMeters)) de aceleração soltam a passada, com \(T.restClock(C.stridesRestSeconds)) entre elas para você sair descansado em cada uma."
+    static let easyStridesFormat = "Quase tudo leve. No fim, \(C.stridesRepeats) × \(T.distance(C.stridesMeters)) de aceleração soltam a passada, com \(T.restClock(C.stridesRestSeconds)) andando entre elas para você sair descansado em cada uma."
     static let stridesPace = "As acelerações vão no ritmo dos tiros curtos, mais rápido que o de VO2, sem virar sprint."
     static let hillRunFormat = "Quase tudo leve. No fim, \(C.hillSprintRepeats) × \(T.distance(C.hillSprintMeters)) em subida dão um estímulo curto de força, sem virar outro treino forte. Volte caminhando até recuperar."
     static let hillRunPace = "Nas subidas não há ritmo: vá solto e rápido."
@@ -29,7 +29,7 @@ enum TrainerEngineReasonText {
     static let longMarathonPurpose = "Aumentar a sua resistência e se acostumar a voltar ao ritmo forte já cansado."
     static let longMarathonPace = "Os blocos vão no seu ritmo de maratona, calculado pelo limiar."
     static let longStrongPace = "O trecho forte vai até o seu ritmo de maratona, calculado pelo limiar."
-    static let longGoalPace = "O trecho forte vai até o pace da sua meta mais \(Int(C.goalPaceLongOffset)) s/km."
+    static let longGoalPace = "O trecho forte vai até o pace da sua meta mais \(Int(C.goalPaceLongOffset)) s/km, sem ficar mais rápido que o seu ritmo de maratona, calculado pelo limiar."
     static let longRacePace = "Os blocos vão no ritmo da prova, nunca mais rápido que o seu limiar."
 
     private static let manual = "Você ajustou este ritmo à mão no plano."
@@ -46,8 +46,12 @@ enum TrainerEngineReasonText {
         isManual ? manual : "Dos seus longões dos últimos 90 dias, sem passar do ritmo leve máximo que o seu limiar indica."
     }
 
-    static func thresholdPace(isManual: Bool, isFractioned: Bool) -> String {
+    static func thresholdPace(isManual: Bool, isFractioned: Bool, blockPaces: [Double]) -> String {
         let source = isManual ? manual : "É o seu limiar atual, medido nos seus últimos treinos de limiar ou estimado pela previsão de 10 km."
+        if let last = blockPaces.last, Set(blockPaces.map { $0.rounded() }).count > 1 {
+            let list = "\(blockPaces.dropLast().map(T.pace).joined(separator: ", ")) e \(T.pace(last))/km"
+            return "\(source) Na ordem, os blocos saem a \(list)."
+        }
         return isFractioned ? "\(source) Como os blocos são de até 2 km e têm pausa, saem 5 s/km mais rápidos." : source
     }
 
@@ -68,8 +72,8 @@ enum TrainerEngineReasonText {
     static func racePace(_ blocks: [TrainerQualityBlock], rest: Double?) -> TrainerReason {
         TrainerReason(
             purpose: "Acostumar o corpo ao ritmo que você vai usar na prova.",
-            format: "\(T.sessionLabel(blocks)) somam \(T.kilometers(meters(blocks))) no ritmo da prova. O total cresce aos poucos, até no máximo 70% da distância.\(standing(rest))",
-            pace: "Da sua meta e do ritmo que o seu limiar indica para a distância. Nunca fica mais rápido que o limiar."
+            format: "\(T.sessionLabel(blocks)) somam \(T.kilometers(meters(blocks))) no ritmo da prova. O total cresce aos poucos, até 70% da distância ou 20% da semana.\(standing(rest))",
+            pace: "Do ritmo que o seu limiar indica para a distância e, quando há meta, também dela. Nunca fica mais rápido que o limiar."
         )
     }
 
@@ -81,11 +85,13 @@ enum TrainerEngineReasonText {
         )
     }
 
-    static func goalPace(_ blocks: [TrainerQualityBlock], rest: Double?) -> TrainerReason {
+    static func goalPace(_ blocks: [TrainerQualityBlock], rest: Double?, pace: Double?, isLongRace: Bool) -> TrainerReason {
         TrainerReason(
-            purpose: "Aguentar cada vez mais tempo no pace da sua meta.",
-            format: "\(T.sessionLabel(blocks)) no pace da meta. O bloco só cresce quando o treino anterior fecha no alvo.\(standing(rest))",
-            pace: "É o pace da sua meta. Ele entra no plano quando o limiar está a no máximo 5 s/km dele."
+            purpose: "Aguentar cada vez mais tempo num ritmo próximo do da sua meta.",
+            format: "\(T.sessionLabel(blocks))\(pace.map { " a \(T.pace($0))/km" } ?? ""). O bloco só cresce quando o treino anterior fecha no alvo.\(standing(rest))",
+            pace: isLongRace
+                ? "Do pace da sua meta, sem ficar mais rápido que o seu limiar. O treino entra no plano quando o limiar está a no máximo 5 s/km da meta."
+                : "Do ritmo que o seu limiar indica para a distância. Ele se aproxima do da meta na fase específica, sem ficar mais rápido que o limiar. O treino entra no plano quando o limiar está a no máximo 5 s/km da meta."
         )
     }
 

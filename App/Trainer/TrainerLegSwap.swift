@@ -12,13 +12,15 @@ struct TrainerLegSwap: Equatable {
 enum TrainerLegSwapFinder {
     private typealias C = TrainerMFITConstants
 
-    static func find(plan: TrainerPlan, today: Day, kept: Set<String>, pauses: MFITPauses = .none, isVisible: (Day) -> Bool = { _ in true }) -> TrainerLegSwap? {
-        let heavy = plan.strength.filter { $0.legLoad == .heavy || $0.group == .lower }
-        guard !heavy.isEmpty else { return nil }
-        let heavyName: (Day) -> String? = { day in
-            heavy.first { $0.weekday == day.isoWeekday && ($0.source != .mfit || !pauses.covers(day)) }?.name
+    static func find(plan: TrainerPlan, today: Day, kept: Set<String>, heavyLegsName: (Day) -> String?, isVisible: (Day) -> Bool = { _ in true }) -> TrainerLegSwap? {
+        var known: [Day: String?] = [:]
+        func heavyName(_ day: Day) -> String? {
+            if let name = known[day] { return name }
+            let name = heavyLegsName(day)
+            known[day] = .some(name)
+            return name
         }
-        let afterHeavy: (Day) -> String? = { day in heavyName(day.adding(days: -1)) }
+        func afterHeavy(_ day: Day) -> String? { heavyName(day.adding(days: -1)) }
         let upcoming = plan.workouts.filter { $0.day >= today && $0.day < today.weekStart.adding(days: 14) && isVisible($0.day) }
         for quality in upcoming.sorted(by: { $0.day < $1.day }) where C.qualityKinds.contains(quality.kind.rawValue) && !kept.contains(quality.day.iso) {
             guard let name = afterHeavy(quality.day) else { continue }

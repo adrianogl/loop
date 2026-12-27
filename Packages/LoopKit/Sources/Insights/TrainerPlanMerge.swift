@@ -9,4 +9,13 @@ extension TrainerPlan {
             || renewalChoice != incoming.renewalChoice
             || longFinish != incoming.longFinish
     }
+
+    public func losesPendingChanges(to incoming: TrainerPlan) -> Bool {
+        guard versions.first?.createdAt == incoming.versions.first?.createdAt else { return false }
+        return versions.contains { version in
+            !version.trigger.isAutomatic && !incoming.versions.contains {
+                $0.createdAt == version.createdAt && $0.trigger == version.trigger && $0.summary == version.summary
+            }
+        }
+    }
 }
