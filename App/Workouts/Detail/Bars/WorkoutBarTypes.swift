@@ -21,6 +21,8 @@ struct WorkoutBar: Identifiable, Equatable {
     let block: WorkoutBlock
     let fit: TargetFit
     var kilometers: [WorkoutBlock] = []
+    var number: Int?
+    var detail: StretchDetail?
 
     var target: StepTarget? { isPause ? nil : block.prescribed?.target }
     var isMissing: Bool { block.status == .notExecuted || block.seconds <= 0 }
@@ -38,9 +40,10 @@ struct WorkoutSection: Identifiable, Equatable {
     let chartTitle: String
     let target: StepTarget?
     let positions: [Int]
-    let bars: [WorkoutBar]
+    var bars: [WorkoutBar]
     let averages: WorkoutBarAverages
 
+    var isMain: Bool { kind == .repeats || kind == .single || kind == .continuous || kind == .free }
     var efforts: [WorkoutBar] { bars.filter { !$0.isPause } }
     var pauses: [WorkoutBar] { bars.filter(\.isPause) }
     var hasTiles: Bool { efforts.count > 1 && kind != .warmup && kind != .cooldown }

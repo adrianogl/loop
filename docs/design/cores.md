@@ -65,7 +65,7 @@ A escala vale no tempo em zona do detalhe e do último treino (barra de zonas, f
 
 ### Trecho contra o alvo
 
-O gráfico "Ritmo no treino" e os quadradinhos de "Blocos" não usam cor para dizer se o trecho acertou. A forma diz, e o rótulo de acessibilidade repete em palavras.
+O gráfico "Ritmo e FC" e os quadradinhos de "Blocos" não usam cor para dizer se o trecho acertou. A forma diz, e o rótulo de acessibilidade repete em palavras.
 
 | Trecho | Barra | Quadradinho |
 | --- | --- | --- |
@@ -73,6 +73,8 @@ O gráfico "Ritmo no treino" e os quadradinhos de "Blocos" não usam cor para di
 | Mais rápido | só a borda contínua, `accent` | só a borda contínua, `accent` |
 | Mais lento | só a borda tracejada, `accent` | só a borda tracejada, `accent` |
 | Pausa ou trote | baixa e cheia, `text` a 22% | não tem |
+
+No gráfico "Ritmo e FC", a faixa do alvo é `accentFill` a 30%, atrás das barras, com as bordas em `accentFill` na frente; a média é uma linha em `text` com contorno do fundo, e a da FC é `dim`. A faixa da Z2 na FC é `text` a 12%, porque é referência e não alvo.
 
 O botão "Ver análise detalhada" usa `accentFill` a 24%. O verde cheio na página fica só em "Perguntar sobre o treino" e no seletor.
 

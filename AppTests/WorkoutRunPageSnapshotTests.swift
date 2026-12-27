@@ -95,9 +95,9 @@ import WorkoutAnalysis
             let content = VStack(alignment: .leading, spacing: DSSpacing.s6) {
                 ScoreSummaryCard(rows: rows, isWide: width > 680)
                 WorkoutBarsChart(sections: sections, selection: bar.id)
-                WorkoutBarsChart(sections: sections, metric: .heartRate)
+                WorkoutBarsChart(sections: sections, metric: .heartRate, selection: bar.id)
                 RouteStopsList(stops: Self.rests + [WorkoutStop(number: 8, startMeters: 6_500, seconds: 40, reason: .habitual)], showsRests: true)
-                BlocksSection(blocks: blocks, sections: sections, showsTarget: true, workoutName: "VO2", expanded: [1, 2])
+                BlocksSection(blocks: blocks, sections: sections, showsTarget: true, workoutName: "VO2", expanded: [0], selection: bar.id)
             }
             .padding(BrandConstants.screenPadding)
             for scheme in [ColorScheme.light, .dark] {

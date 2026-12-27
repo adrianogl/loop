@@ -31,7 +31,7 @@ struct WorkoutDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if let model {
-                        content(model, proxy: proxy)
+                        content(model)
                     } else {
                         BrandLoader(size: .regular).frame(maxWidth: .infinity).padding(.vertical, 24)
                     }
@@ -95,10 +95,10 @@ struct WorkoutDetailView: View {
     }
 
     @ViewBuilder
-    private func content(_ model: WorkoutDetailModel, proxy: ScrollViewProxy) -> some View {
+    private func content(_ model: WorkoutDetailModel) -> some View {
         if let summary = model.summary {
             if model.isRun {
-                run(model, summary: summary, proxy: proxy)
+                run(model, summary: summary)
             } else {
                 SimpleWorkoutDetail(summary: summary, zoneShares: model.zoneShares)
             }
@@ -111,7 +111,7 @@ struct WorkoutDetailView: View {
         }
     }
 
-    private func run(_ model: WorkoutDetailModel, summary: WorkoutSummary, proxy: ScrollViewProxy) -> some View {
+    private func run(_ model: WorkoutDetailModel, summary: WorkoutSummary) -> some View {
         let plannedRow = plannedRow(model)
         return WorkoutRunPage(
             model: model, summary: summary, planned: WorkoutPrescriptionBuilder.workout(row: plannedRow, activityId: activityId, isRun: model.isRun),
@@ -121,8 +121,7 @@ struct WorkoutDetailView: View {
                 saveOptions = CourseSave.options(track: model.track)
                 savesCourse = true
             },
-            onAsk: { showsChat = true },
-            onScroll: { group in withAnimation(.snappy) { proxy.scrollTo(group, anchor: .top) } }
+            onAsk: { showsChat = true }
         )
     }
 

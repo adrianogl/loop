@@ -5,8 +5,8 @@ import WorkoutAnalysis
 enum WorkoutBarText {
     private typealias C = WorkoutBarConstants
 
-    static func average(_ averages: WorkoutBarAverages, metric: WorkoutBarMetric) -> String {
-        (metric == .pace ? averages.paceSeconds.map(WorkoutFormat.clock) : averages.heartRate.map(String.init)) ?? WorkoutDetailConstants.missingValue
+    static func pace(_ averages: WorkoutBarAverages) -> String {
+        averages.paceSeconds.map(WorkoutFormat.clock) ?? WorkoutDetailConstants.missingValue
     }
 
     static func value(_ bar: WorkoutBar) -> String {
@@ -54,9 +54,21 @@ enum WorkoutBarText {
 
     static func hint(_ sections: [WorkoutSection]) -> String {
         let hasTarget = sections.contains { $0.bars.contains { $0.target.flatMap(SessionEffortText.target) != nil } }
-        let byKilometer = sections.count == 1 && (sections[0].kind == .continuous || sections[0].kind == .free)
-        if byKilometer { return hasTarget ? C.kilometerHint : C.kilometerHintWithoutTarget }
-        return hasTarget ? C.barHint : C.barHintWithoutTarget
+        return String(format: hasTarget ? C.barHintFormat : C.barHintWithoutTargetFormat, touchNoun(sections))
+    }
+
+    static func noun(_ section: WorkoutSection) -> (single: String, plural: String) {
+        switch section.kind {
+        case .continuous, .free: (C.kilometer, C.kilometer)
+        case .repeats where section.efforts.allSatisfy { $0.block.label.hasPrefix(WorkoutDetailConstants.repeatLabelPrefix) }:
+            (BlockNamingConstants.repeatNoun, BlockNamingConstants.repeatPlural)
+        case .warmup, .strides, .repeats, .single, .cooldown: (BlockNamingConstants.blockNoun, BlockNamingConstants.blockPlural)
+        }
+    }
+
+    private static func touchNoun(_ sections: [WorkoutSection]) -> String {
+        let nouns = Set(sections.filter(\.isMain).map { noun($0).single })
+        return nouns.count == 1 ? nouns.first ?? C.bar : C.bar
     }
 
     static func detail(_ section: WorkoutSection) -> String? {
@@ -66,9 +78,8 @@ enum WorkoutBarText {
     }
 
     static func sectionHint(_ sections: [WorkoutSection]) -> String {
-        guard sections.count == 1, sections[0].pauses.isEmpty else { return C.sectionHint }
-        let hasElevation = sections[0].efforts.contains { KilometerElevationBuilder.elevation($0.block) != nil }
-        return hasElevation ? C.kilometerSectionHint : C.kilometerSectionHintWithoutElevation
+        let nouns = Set(sections.filter(\.hasTiles).map { noun($0).single })
+        return String(format: C.sectionHintFormat, nouns.count == 1 ? nouns.first ?? BlockNamingConstants.blockNoun : BlockNamingConstants.blockNoun)
     }
 
     private static func pauseDetail(_ pauses: [WorkoutBar]) -> String? {

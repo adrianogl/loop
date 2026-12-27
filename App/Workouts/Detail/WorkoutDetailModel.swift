@@ -19,6 +19,7 @@ import WorkoutAnalysis
     private(set) var structureMissing = false
     private(set) var blocks: [WorkoutBlock] = []
     private(set) var sections: [WorkoutSection] = []
+    private(set) var easyHeartRate: ClosedRange<Int>?
     private(set) var kilometers: BlockKilometers = [:]
     private(set) var assessment = WorkoutAssessment(positives: [], negatives: [], attention: [])
     private(set) var comparison: WorkoutComparison?
@@ -90,7 +91,8 @@ import WorkoutAnalysis
         )
         blocks = analysis.blocks
         kilometers = analysis.kilometers
-        sections = WorkoutSectionBuilder.sections(blocks, kilometers: kilometers, workoutName: record.workoutName)
+        sections = WorkoutSectionBuilder.sections(blocks, kilometers: kilometers, workoutName: record.workoutName, samples: samples)
+        easyHeartRate = WorkoutChartText.easyHeartRate(blocks, workoutName: record.workoutName, zones: analysis.zones)
         route = ChartData.routePoints(Self.route(record))
         track = CourseSave.track(samples.compactMap { sample in
             guard let lat = sample.lat, let lon = sample.lon else { return nil }

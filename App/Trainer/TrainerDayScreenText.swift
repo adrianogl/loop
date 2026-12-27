@@ -11,6 +11,7 @@ enum TrainerDayScreenText {
     static let runSeparator = " · "
     static let labelSeparator = " · "
     static let stepsTitle = "Etapas"
+    static let singleStepTitle = "Etapa"
     static let purposeTitle = "Para que serve"
     static let formatTitle = "Por que neste formato"
     static let paceTitle = "De onde vem o ritmo"

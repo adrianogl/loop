@@ -7,16 +7,18 @@ struct BlocksSection: View {
     let showsTarget: Bool
     var workoutName: String?
     @State private var expanded: Set<Int>
+    @State private var selection: Int?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private typealias C = WorkoutBarConstants
 
-    init(blocks: [WorkoutBlock], sections: [WorkoutSection], showsTarget: Bool, workoutName: String? = nil, expanded: Set<Int> = []) {
+    init(blocks: [WorkoutBlock], sections: [WorkoutSection], showsTarget: Bool, workoutName: String? = nil, expanded: Set<Int> = [], selection: Int? = nil) {
         self.blocks = blocks
         self.sections = sections
         self.showsTarget = showsTarget
         self.workoutName = workoutName
         _expanded = State(initialValue: expanded)
+        _selection = State(initialValue: selection)
     }
 
     var body: some View {
@@ -24,7 +26,9 @@ struct BlocksSection: View {
             ForEach(sections) { section in
                 row(section)
             }
-            Text(WorkoutBarText.sectionHint(sections)).font(.footnote).foregroundStyle(BrandColors.dim).padding(.top, DSSpacing.s1)
+            if sections.contains(where: \.hasTiles) {
+                Text(WorkoutBarText.sectionHint(sections)).font(.footnote).foregroundStyle(BrandColors.dim).padding(.top, DSSpacing.s1)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -33,27 +37,40 @@ struct BlocksSection: View {
         let strides = section.kind == .strides
             ? StridesSummaryBuilder.summary(section.positions, blocks: blocks, hills: TrainerHillsText.isHillRun(workoutName)) : nil
         return VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            Button {
-                withAnimation(.snappy) {
-                    if expanded.contains(section.id) { expanded.remove(section.id) } else { expanded.insert(section.id) }
+            if section.hasTiles {
+                title(section, tone: tone(section, strides: strides)).accessibilityElement(children: .combine)
+                tiles(section.efforts)
+                if let bar = section.efforts.first(where: { $0.id == selection }) {
+                    StretchDetailView(bar: bar, section: section, note: strides?.note)
                 }
-            } label: {
-                VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                    title(section, tone: tone(section, strides: strides))
-                    if section.hasTiles { tiles(section.efforts) }
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityValue(expanded.contains(section.id) ? DSFoldConstants.open : DSFoldConstants.closed)
-            if expanded.contains(section.id) {
-                WorkoutSectionDetails(section: section, note: strides?.note)
+            } else {
+                foldable(section, tone: tone(section, strides: strides), note: strides?.note)
             }
         }
         .padding(.vertical, DSSpacing.s4)
         .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
         .opacity(section.efforts.allSatisfy(\.isMissing) ? WorkoutDetailConstants.notExecutedOpacity : 1)
+    }
+
+    @ViewBuilder
+    private func foldable(_ section: WorkoutSection, tone: DSStateTone?, note: String?) -> some View {
+        Button {
+            withAnimation(.snappy) {
+                if expanded.contains(section.id) { expanded.remove(section.id) } else { expanded.insert(section.id) }
+            }
+        } label: {
+            title(section, tone: tone).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(expanded.contains(section.id) ? DSFoldConstants.open : DSFoldConstants.closed)
+        if expanded.contains(section.id) {
+            if section.efforts.count == 1, !section.efforts[0].isMissing {
+                StretchDetailView(bar: section.efforts[0], section: section, note: note)
+            } else {
+                WorkoutSectionDetails(section: section, note: note)
+            }
+        }
     }
 
     private func title(_ section: WorkoutSection, tone: DSStateTone?) -> some View {
@@ -67,7 +84,7 @@ struct BlocksSection: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 0) {
-                Text(WorkoutBarText.average(section.averages, metric: .pace)).font(BrandFonts.number(C.sectionValueSize)).foregroundStyle(BrandColors.text)
+                Text(WorkoutBarText.pace(section.averages)).font(BrandFonts.number(C.sectionValueSize)).foregroundStyle(BrandColors.text)
                 if let caption = caption(section) {
                     Text(caption).font(.footnote.monospacedDigit()).foregroundStyle(BrandColors.dim)
                 }
@@ -100,12 +117,24 @@ struct BlocksSection: View {
     }
 
     private func tiles(_ efforts: [WorkoutBar]) -> some View {
+        let isDimmed = efforts.contains { $0.id == selection }
         let columns = typeSize.isAccessibilitySize ? C.largeTextTileColumns : C.tileColumns
         let rows = stride(from: 0, to: efforts.count, by: columns).map { Array(efforts[$0..<min($0 + columns, efforts.count)]) }
         return Grid(horizontalSpacing: C.tileSpacing, verticalSpacing: C.tileSpacing) {
             ForEach(rows, id: \.first?.id) { row in
                 GridRow {
-                    ForEach(row) { WorkoutBarTile(bar: $0) }
+                    ForEach(row) { bar in
+                        Button {
+                            withAnimation(.snappy) { selection = selection == bar.id ? nil : bar.id }
+                        } label: {
+                            WorkoutBarTile(bar: bar)
+                                .opacity(isDimmed && selection != bar.id ? C.unselectedOpacity : 1)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(WorkoutBarText.sentence(bar))
+                        .accessibilityValue(selection == bar.id ? DSFoldConstants.open : DSFoldConstants.closed)
+                    }
                     ForEach(row.count..<columns, id: \.self) { _ in
                         Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                     }
@@ -128,6 +157,7 @@ struct WorkoutBarTile: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(C.minimumTextScale)
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, DSSpacing.tight)
         .padding(.horizontal, 2)
         .frame(maxWidth: .infinity)

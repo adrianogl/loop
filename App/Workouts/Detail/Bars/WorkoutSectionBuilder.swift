@@ -18,7 +18,7 @@ enum WorkoutSectionBuilder {
         let isFree: Bool
     }
 
-    static func sections(_ blocks: [WorkoutBlock], kilometers: BlockKilometers, workoutName: String?) -> [WorkoutSection] {
+    static func sections(_ blocks: [WorkoutBlock], kilometers: BlockKilometers, workoutName: String?, samples: [FITSample] = []) -> [WorkoutSection] {
         let source = Source(
             blocks: blocks, kilometers: kilometers, series: BlockSeriesBuilder.series(blocks), noun: BlockNaming.workoutNoun(blocks, workoutName: workoutName),
             isHills: TrainerHillsText.isHillRun(workoutName), isFree: blocks.allSatisfy { $0.prescribed == nil }
@@ -26,8 +26,19 @@ enum WorkoutSectionBuilder {
         let keys = keys(source)
         var order: [Key] = []
         for key in keys where !order.contains(key) { order.append(key) }
-        return order.enumerated().map { index, key in
+        let sections = order.enumerated().map { index, key in
             section(index, key: key, positions: blocks.indices.filter { keys[$0] == key }, source: source)
+        }
+        return samples.isEmpty ? sections : detailed(sections, samples: samples)
+    }
+
+    private static func detailed(_ sections: [WorkoutSection], samples: [FITSample]) -> [WorkoutSection] {
+        let bars = sections.flatMap(\.bars).filter { !$0.block.laps.isEmpty }.sorted { $0.id < $1.id }
+        let details = Dictionary(uniqueKeysWithValues: zip(bars.map(\.id), stretchDetails(bars.map(\.block), samples: samples)))
+        return sections.map { section in
+            var section = section
+            for index in section.bars.indices { section.bars[index].detail = details[section.bars[index].id] ?? nil }
+            return section
         }
     }
 
@@ -161,13 +172,21 @@ enum WorkoutSectionBuilder {
                 let name = kind == .continuous ? own : String(format: C.partKilometerFormat, kind == .warmup ? C.warmup : kind == .cooldown ? C.cooldown : C.block, index + 1)
                 return WorkoutBar(
                     id: base + index, name: part ?? name, shortName: part == nil ? String(format: C.kilometerShortFormat, index + 1) : WorkoutFormat.blockDistance(row.distance),
-                    isPause: false, block: row, fit: TargetFitBuilder.fit(row)
+                    isPause: false, block: row, fit: TargetFitBuilder.fit(row), number: kind == .continuous && part == nil ? index + 1 : nil
                 )
             }
         }
         let ordinal = (actives.firstIndex(of: position) ?? 0) + 1
         let names = names(block, ordinal: ordinal, count: actives.count, kind: kind, source: source)
-        return [WorkoutBar(id: base, name: names.name, shortName: names.short, isPause: false, block: block, fit: TargetFitBuilder.fit(block), kilometers: rows)]
+        return [WorkoutBar(id: base, name: names.name, shortName: names.short, isPause: false, block: block, fit: TargetFitBuilder.fit(block), kilometers: rows, number: number(block, ordinal: ordinal, kind: kind))]
+    }
+
+    private static func number(_ block: WorkoutBlock, ordinal: Int, kind: WorkoutSectionKind) -> Int? {
+        switch kind {
+        case .repeats: ordinal
+        case .free: block.distance < WorkoutConstants.metersPerKilometer * C.fullKilometerShare ? nil : ordinal
+        case .warmup, .cooldown, .strides, .continuous, .single: nil
+        }
     }
 
     private static func names(_ block: WorkoutBlock, ordinal: Int, count: Int, kind: WorkoutSectionKind, source: Source) -> (name: String, short: String) {

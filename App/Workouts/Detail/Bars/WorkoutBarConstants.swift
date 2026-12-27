@@ -9,10 +9,6 @@ enum WorkoutBarConstants {
     static let largestWeight = 4.5
     static let pauseWeight = 0.5
     static let pauseShare = 0.07
-    static let scalePaddingRatio = 0.6
-    static let minimumPacePadding = 35.0
-    static let minimumHeartRatePadding = 20.0
-    static let topPaddingRatio = 0.06
 
     static let onTargetOpacity = 0.62
     static let pauseOpacity = 0.22
@@ -27,10 +23,8 @@ enum WorkoutBarConstants {
     static let minimumGroupWidth: CGFloat = 38
     static let compactHeight: CGFloat = 130
     static let regularHeight: CGFloat = 150
-    static let averageSize: CGFloat = 16
     static let minimumTextScale = 0.6
     static let largestChartText = DynamicTypeSize.xLarge
-    static let toggleWidth: CGFloat = 170
     static let legendSwatch: CGFloat = 9
     static let legendRadius: CGFloat = 2.5
 
@@ -40,16 +34,15 @@ enum WorkoutBarConstants {
     static let tileValueSize: CGFloat = 17
     static let sectionValueSize: CGFloat = 20
 
-    static let paceTitle = "Ritmo no treino"
-    static let heartRateTitle = "FC no treino"
-    static let paceSubtitle = "barra mais alta é mais rápida"
-    static let heartRateSubtitle = "barra mais alta é FC mais alta"
+    static let chartTitle = "Ritmo e FC"
     static let paceOption = "Ritmo"
     static let heartRateOption = "FC"
-    static let barHint = "Toque numa barra para ver o ritmo, o alvo e a FC."
-    static let barHintWithoutTarget = "Toque numa barra para ver o ritmo e a FC."
-    static let kilometerHint = "Toque num km para ver o ritmo e o alvo."
-    static let kilometerHintWithoutTarget = "Toque num km para ver o ritmo e a FC."
+    static let toggleWidth: CGFloat = 170
+    static let bar = "trecho"
+    static let kilometer = "km"
+    static let barHintFormat = "Toque num %@ para ver o ritmo, o alvo e a FC."
+    static let barHintWithoutTargetFormat = "Toque num %@ para ver o ritmo e a FC."
+    static let sectionHintFormat = "Toque num %@ para ver o detalhe dele."
 
     static let legendOnTarget = "no alvo"
     static let legendFaster = "mais rápido"
@@ -100,7 +93,4 @@ enum WorkoutBarConstants {
     static let jogDetailFormat = "trote %@"
     static let detailSeparator = " · "
     static let average = "média"
-    static let sectionHint = "Toque num bloco para ver a FC e a pausa de cada trecho."
-    static let kilometerSectionHint = "Toque para ver a FC e o desnível de cada km."
-    static let kilometerSectionHintWithoutElevation = "Toque para ver a FC de cada km."
 }

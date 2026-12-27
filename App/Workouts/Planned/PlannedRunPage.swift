@@ -19,7 +19,7 @@ struct PlannedRunPage: View {
                 Text(data.origin).font(.footnote).foregroundStyle(BrandColors.dim)
             }
             numbers
-            if !data.stages.isEmpty { TrainerShapeChart(bars: data.bars, height: isWide ? TrainerStageConstants.wideChartHeight : TrainerStageConstants.chartHeight) }
+            if !data.stages.isEmpty, !hasSingleStage { TrainerShapeChart(bars: data.bars, height: isWide ? TrainerStageConstants.wideChartHeight : TrainerStageConstants.chartHeight) }
             if isWide {
                 DSTwoColumns {
                     column {
@@ -52,6 +52,7 @@ struct PlannedRunPage: View {
     }
 
     private var isWide: Bool { width >= DSTwoColumnsConstants.minimumWidth }
+    private var hasSingleStage: Bool { data.stages.count == 1 && data.bars.count <= 1 }
 
     private func column<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: C.sectionSpacing) { content() }
@@ -69,7 +70,7 @@ struct PlannedRunPage: View {
     private var stages: some View {
         if !data.stages.isEmpty || briefing.progression != nil {
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                TrainerStageList(rows: data.stages, hidesFirstLine: isWide)
+                TrainerStageList(rows: data.stages, hidesFirstLine: isWide || hasSingleStage)
                 if let note = data.stridesNote { PlannedFootnote(text: note) }
                 if let progression = briefing.progression { PlannedFootnote(text: progression) }
             }
