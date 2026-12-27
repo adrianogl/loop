@@ -14,6 +14,7 @@ struct ReadinessHeroCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
+            DSExplainedTitle(ExplanationConstants.readinessTitle, items: ExplanationConstants.readiness)
             if model.readinessStage == .final, app.watchKind == .appleWatch, model.summary.readiness != nil, model.summary.readinessRaw[.hrv] == nil {
                 DSStatusLine(tone: nil, title: C.appleBaselineTitle, text: C.appleBaselineText)
             }

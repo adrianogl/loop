@@ -67,7 +67,7 @@ import LoopCore
         let item = RaceChecklistExtras.thresholdItem(workPace: 246, raceDistance: 10_000, goalSeconds: 2_400)
 
         #expect(item.title == "Limiar")
-        #expect(item.detail == "4:06/km aponta 39:50")
+        #expect(item.detail == "4:06/km aponta 39:40")
         #expect(item.status == .ok)
     }
 

@@ -36,6 +36,10 @@ enum StretchDetailText {
         ].compactMap { $0 }
     }
 
+    static func isRunningForm(_ number: StretchNumber) -> Bool {
+        C.runningFormCaptions.contains(number.caption)
+    }
+
     static func curves(_ bar: WorkoutBar, section: WorkoutSection) -> [StretchCurve] {
         guard let detail = bar.detail else { return [] }
         let noun = WorkoutBarText.noun(section).single

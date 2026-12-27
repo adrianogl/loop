@@ -224,7 +224,7 @@ import WorkoutAnalysis
         let cards = [MetricKind.cadence, .monthlyVolume, .vo2max].map { kind in
             MetricCardData(
                 kind: kind, stats: MetricStats(current: 50, average: 50, minimum: 50, maximum: 50, change: nil),
-                chart: MetricChartData.make(series: MetricSeries(kind: kind, points: [], movingAverage7: [], normalBand: nil, stats: MetricStats(current: nil, average: nil, minimum: nil, maximum: nil, change: nil), monthly: [], lastYear: [], reading: ""), markers: [], today: Self.today, compact: true)
+                chart: MetricChartData.make(series: MetricSeries(kind: kind, points: [], trend: [], normalBand: nil, stats: MetricStats(current: nil, average: nil, minimum: nil, maximum: nil, change: nil), monthly: [], lastYear: [], reading: ""), markers: [], today: Self.today, compact: true)
             )
         }
         let context = EvolutionChatContextBuilder.context(
@@ -233,8 +233,8 @@ import WorkoutAnalysis
         )
         let facts = try #require(await shared(context, strava: [80])).joined(separator: "\n")
 
-        for local in ["Evoluindo", "Forma", "Previsão 10 km", "Pace na Z2", "VO2", "Volume mensal"] { #expect(!facts.contains(local), "\(local)") }
-        for kept in ["Cadência", "Z2 50 min", "Prova em 9 dias."] { #expect(facts.contains(kept), "\(kept)") }
+        for local in ["Evoluindo", "Forma", "Previsão 10 km", "Pace na Z2", "VO2", "Volume mensal", "Cadência"] { #expect(!facts.contains(local), "\(local)") }
+        for kept in ["Z2 50 min", "Prova em 9 dias."] { #expect(facts.contains(kept), "\(kept)") }
     }
 
     @Test func stravaRaceStaysInTheDevice() async throws {

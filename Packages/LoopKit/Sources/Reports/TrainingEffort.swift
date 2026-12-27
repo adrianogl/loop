@@ -3,13 +3,25 @@ import LoopCore
 
 private typealias C = TrainingEffortConstants
 
-private func recentSessions(_ sessions: [TrainingSession], minimumMeters: Double, today: Day) -> [TrainingSession] {
+private func recentSessions(_ sessions: [TrainingSession], rule: TrainingEffortRule, today: Day) -> [TrainingSession] {
     Array(
         sessions
-            .filter { $0.day <= today && $0.day >= trainingHistoryStart(on: today) && $0.work.meters >= minimumMeters }
+            .filter { $0.day <= today && $0.day >= trainingHistoryStart(on: today) && $0.work.meters >= rule.minimumMeters }
             .sorted { $0.day > $1.day }
             .prefix(C.sessions)
     )
+}
+
+private func workPace(_ sessions: [TrainingSession], rule: TrainingEffortRule) -> Double? {
+    median(sessions.map { workPace($0, rule: rule) })
+}
+
+private func workPace(_ session: TrainingSession, rule: TrainingEffortRule) -> Double {
+    session.work.pace + (session.work.fractioned ? rule.fractionedOffset : 0)
+}
+
+public func thresholdWorkPaces(_ sessions: [TrainingSession]) -> [(Day, Double)] {
+    sessions.filter { $0.work.meters >= C.threshold.minimumMeters }.map { ($0.day, workPace($0, rule: C.threshold)) }
 }
 
 public func trainingHistoryStart(on day: Day) -> Day {
@@ -17,8 +29,8 @@ public func trainingHistoryStart(on day: Day) -> Day {
 }
 
 func trainingEffort(_ rule: TrainingEffortRule, sessions: [TrainingSession], today: Day) -> Effort? {
-    let recent = recentSessions(sessions, minimumMeters: rule.minimumMeters, today: today)
-    guard let latest = recent.first, let pace = median(recent.map(\.work.pace)) else { return nil }
+    let recent = recentSessions(sessions, rule: rule, today: today)
+    guard let latest = recent.first, let pace = workPace(recent, rule: rule) else { return nil }
     let seconds = (pace + rule.paceOffset) * rule.distance / C.metersPerKilometer
     return Effort(distance: rule.distance, seconds: seconds, day: latest.day, kind: rule.effortKind)
 }
@@ -34,7 +46,7 @@ func trainingEffortHistory(_ rule: TrainingEffortRule, sessions: [TrainingSessio
 }
 
 public func thresholdWorkPace(_ sessions: [TrainingSession], on day: Day) -> Double? {
-    median(recentSessions(sessions, minimumMeters: C.threshold.minimumMeters, today: day).map(\.work.pace))
+    workPace(recentSessions(sessions, rule: C.threshold, today: day), rule: C.threshold)
 }
 
 public func thresholdRaceSeconds(workPace: Double, raceDistance: Double) -> Double {

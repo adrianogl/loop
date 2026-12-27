@@ -3,6 +3,8 @@ import SwiftUI
 struct TrainerWeekLoadBlock: View {
     let data: TrainerWeekLoadData
 
+    @State var isExplained = false
+
     private typealias C = TrainerWeekLoadConstants
     private typealias T = TrainerWeekLoadText
 
@@ -10,13 +12,14 @@ struct TrainerWeekLoadBlock: View {
         if data.score != nil || data.kilometers != nil {
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 numbers
+                if isExplained { DSExplanationText(items: ExplanationConstants.trainingLoad) }
                 if let score = data.score { bar(score) }
                 legend
             }
             .padding(.vertical, DSSpacing.s4)
             .padding(.horizontal, DSLaneConstants.horizontalPadding)
             .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .contain)
         }
     }
 
@@ -34,7 +37,10 @@ struct TrainerWeekLoadBlock: View {
 
     private func stat(_ title: String, value: String, suffix: String, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 0) {
-            Text(title).font(.footnote).foregroundStyle(BrandColors.dim)
+            HStack(spacing: DSSpacing.s2) {
+                Text(title).font(.footnote).foregroundStyle(BrandColors.dim)
+                if title == C.title { DSExplanationButton(subject: title, isOpen: $isExplained) }
+            }
             (Text(value).font(BrandFonts.number(C.numberSize)).foregroundStyle(BrandColors.text) + Text(suffix).font(.subheadline).foregroundStyle(BrandColors.dim))
                 .lineLimit(1)
                 .minimumScaleFactor(C.numberScale)

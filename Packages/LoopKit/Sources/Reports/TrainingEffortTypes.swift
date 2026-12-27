@@ -8,6 +8,7 @@ struct TrainingEffortRule {
     var minimumMeters: Double
     var distance: Double
     var paceOffset: Double
+    var fractionedOffset: Double
 }
 
 public struct TrainingSession: Sendable, Equatable {

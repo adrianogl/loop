@@ -222,7 +222,7 @@ import LoopCore
             records: EvolutionExtras.records(runs),
             strengthDays: strengthDays,
             volume: EvolutionVolumeBuilder.make(kilometers: kilometers, windowStart: windowStart, period: period, today: today),
-            racePoints: EvolutionForecastSeries.steps(raceHistory.points),
+            racePoints: EvolutionForecastSeries.line(raceHistory.points, events: raceHistory.events),
             raceEvents: raceHistory.events,
             firstWeek: firstWeek
         )
@@ -242,7 +242,7 @@ import LoopCore
                 chart: MetricChartData.make(series: series, markers: [], today: today, compact: true),
                 monthly: series.monthly.suffix(C.monthlyBars).map { MonthlyMean(date: $0.0.chartDate, value: $0.1) },
                 garmin: (try? latestGarminPrediction(kind, context: context, today: today)) ?? nil,
-                points: kind.predictionMeters == nil ? nil : EvolutionForecastSeries.steps(series.points),
+                points: kind.predictionMeters == nil ? nil : EvolutionForecastSeries.line(series.points, events: series.events),
                 events: kind.predictionMeters == nil ? nil : series.events
             )
         }

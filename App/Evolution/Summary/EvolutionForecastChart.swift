@@ -36,10 +36,10 @@ struct EvolutionForecastChart: View {
         Chart {
             line(bottom: scale.domain.upperBound)
             if let record = distance.record {
-                rule(EvolutionForecastSeries.rule(record, avoiding: nil, in: scale.domain), label: S.recordLabel, color: BrandColors.record)
+                rule(EvolutionForecastSeries.rule(record, in: scale.domain), label: S.recordLabel, alignment: .trailing, color: BrandColors.record)
             }
             if let target = distance.target {
-                rule(EvolutionForecastSeries.rule(target, avoiding: distance.record, in: scale.domain), label: S.targetLabel, color: BrandColors.accent)
+                rule(EvolutionForecastSeries.rule(target, in: scale.domain), label: S.targetLabel, alignment: .leading, color: BrandColors.accent)
             }
             events
             if let last = distance.points.last {
@@ -88,12 +88,12 @@ struct EvolutionForecastChart: View {
     private func line(bottom: Double) -> some ChartContent {
         ForEach(distance.points) { point in
             AreaMark(x: .value("Dia", point.date), yStart: .value("Base", bottom), yEnd: .value("Previsão", point.value))
-                .interpolationMethod(.stepEnd)
+                .interpolationMethod(.monotone)
                 .foregroundStyle(BrandColors.fitness.opacity(C.areaOpacity))
         }
         ForEach(distance.points) { point in
             LineMark(x: .value("Dia", point.date), y: .value("Previsão", point.value))
-                .interpolationMethod(.stepEnd)
+                .interpolationMethod(.monotone)
                 .foregroundStyle(BrandColors.fitness)
                 .lineStyle(StrokeStyle(lineWidth: C.lineWidth, lineCap: .round, lineJoin: .round))
         }
@@ -102,21 +102,28 @@ struct EvolutionForecastChart: View {
     private var events: some ChartContent {
         ForEach(Array(distance.events.enumerated()), id: \.element.day) { index, event in
             let isSelected = index == eventIndex
-            PointMark(x: .value("Dia", event.day.chartDate), y: .value("Previsão", event.seconds))
-                .symbol {
-                    Circle()
-                        .fill(isSelected ? BrandColors.fitness : BrandColors.background)
-                        .overlay(Circle().strokeBorder(BrandColors.fitness, lineWidth: C.eventLineWidth))
-                        .frame(width: isSelected ? C.selectedEventSize : C.eventSize, height: isSelected ? C.selectedEventSize : C.eventSize)
-                }
+            let isRace = event.kind == .race
+            if isSelected || isRace {
+                let size = isSelected ? C.selectedEventSize : C.raceEventSize
+                PointMark(x: .value("Dia", event.day.chartDate), y: .value("Previsão", event.seconds))
+                    .symbol {
+                        Circle()
+                            .fill(isSelected ? BrandColors.fitness : BrandColors.background)
+                            .overlay(Circle().strokeBorder(BrandColors.fitness, lineWidth: C.eventLineWidth))
+                            .frame(width: size, height: size)
+                    }
+                    .annotation(position: .bottom, spacing: C.raceLabelSpacing) {
+                        if isRace { Text(C.raceLabel).font(.caption2.weight(.semibold)).foregroundStyle(BrandColors.text) }
+                    }
+            }
         }
     }
 
-    private func rule(_ rule: EvolutionForecastRule, label: String, color: Color) -> some ChartContent {
+    private func rule(_ rule: EvolutionForecastRule, label: String, alignment: Alignment, color: Color) -> some ChartContent {
         RuleMark(y: .value(label, rule.value))
             .foregroundStyle(color)
             .lineStyle(StrokeStyle(lineWidth: C.ruleWidth, dash: C.ruleDash))
-            .annotation(position: rule.isBelow ? .bottom : .top, alignment: rule.isTrailing ? .trailing : .leading, spacing: C.ruleLabelSpacing) {
+            .annotation(position: rule.isBelow ? .bottom : .top, alignment: alignment, spacing: C.ruleLabelSpacing) {
                 Text(String(format: S.ruleFormat, label, WorkoutListModel.clockText(rule.value)))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(color)

@@ -9,7 +9,7 @@ struct EvolutionForecastSparkline: View {
         GeometryReader { proxy in
             let positions = positions(in: proxy.size)
             if let last = positions.last {
-                let line = line(positions)
+                let line = EvolutionForecastSeries.curve(positions)
                 area(line, from: positions[0].x, to: last.x, bottom: proxy.size.height).fill(BrandColors.fitness.opacity(C.areaOpacity))
                 line.stroke(BrandColors.fitness, style: StrokeStyle(lineWidth: C.sparklineWidth, lineJoin: .round))
                 Circle().fill(BrandColors.accentFill).frame(width: C.sparklineDot, height: C.sparklineDot).position(last)
@@ -17,16 +17,6 @@ struct EvolutionForecastSparkline: View {
         }
         .frame(height: C.sparklineHeight)
         .accessibilityHidden(true)
-    }
-
-    private func line(_ positions: [CGPoint]) -> Path {
-        Path { path in
-            path.move(to: positions[0])
-            for (previous, point) in zip(positions, positions.dropFirst()) {
-                path.addLine(to: CGPoint(x: point.x, y: previous.y))
-                path.addLine(to: point)
-            }
-        }
     }
 
     private func area(_ line: Path, from start: CGFloat, to end: CGFloat, bottom: CGFloat) -> Path {

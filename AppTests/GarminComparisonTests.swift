@@ -42,7 +42,7 @@ import Testing
         let today = Day(year: 2026, month: 11, day: 18)
         let points = (0..<10).map { (today.adding(days: -$0), 2_400.0 + Double($0)) }.reversed()
         let series = MetricSeries(
-            kind: .prediction10k, points: Array(points), movingAverage7: Array(points), normalBand: nil,
+            kind: .prediction10k, points: Array(points), trend: Array(points), normalBand: nil,
             stats: MetricStats(current: 2_400, average: 2_404, minimum: 2_400, maximum: 2_409, change: -9),
             monthly: [], lastYear: [(today, 2_590)], reading: ""
         )
@@ -55,12 +55,14 @@ import Testing
         #expect(chart.garmin.map(\.value) == [2_390, 2_382])
         let selection = chart.selection(at: today.chartDate.addingTimeInterval(3_600))
         #expect(selection == MetricChartSelection(date: today.chartDate, loop: 2_400, garmin: 2_382, loopLastYear: 2_590, garminLastYear: 2_396))
-        let other = MetricChartData.make(series: MetricSeries(
-            kind: .prediction1k, points: series.points, movingAverage7: series.movingAverage7, normalBand: nil,
-            stats: series.stats, monthly: [], lastYear: [], reading: ""
-        ), markers: [], today: today, compact: false)
-        #expect(!other.comparesGarmin)
-        #expect(!other.daily.isEmpty)
+        for (kind, rule) in [(MetricKind.prediction1k, MetricTrendRule.rolling), (.cadence, .runs)] {
+            let other = MetricChartData.make(series: MetricSeries(
+                kind: kind, points: series.points, trend: series.trend, trendRule: rule, normalBand: nil,
+                stats: series.stats, monthly: [], lastYear: [], reading: ""
+            ), markers: [], today: today, compact: false)
+            #expect(!other.comparesGarmin)
+            #expect(other.daily.isEmpty == (rule == .rolling))
+        }
     }
 
     @MainActor @Test func detailChartWithGarminRenders() throws {

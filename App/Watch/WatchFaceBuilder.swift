@@ -89,7 +89,7 @@ enum WatchFaceBuilder {
 
     static func vo2Delta(context: ModelContext, today: Day) -> Double? {
         let start = today.adding(days: -C.vo2WindowDays)
-        let points = ((try? metricSeries(.vo2max, context: context, today: today, period: .sixMonths))?.points ?? [])
+        let points = ((try? metricSeries(.vo2max, context: context, today: today, period: .sixMonths))?.trend ?? [])
             .filter { $0.0 >= start }
         guard let first = points.first?.1, let last = points.last?.1, points.count >= 2 else { return nil }
         return ((last - first) * C.vo2Precision).rounded() / C.vo2Precision

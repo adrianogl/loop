@@ -45,10 +45,15 @@ public struct MetricStats: Sendable, Equatable, Codable {
     }
 }
 
+public enum MetricTrendRule: Sendable, Equatable {
+    case runs, threshold, daily, rolling
+}
+
 public struct MetricSeries: Sendable {
     public var kind: MetricKind
     public var points: [(Day, Double)]
-    public var movingAverage7: [(Day, Double)]
+    public var trend: [(Day, Double)]
+    public var trendRule: MetricTrendRule
     public var normalBand: ClosedRange<Double>?
     public var stats: MetricStats
     public var monthly: [(Day, Double)]
@@ -59,7 +64,8 @@ public struct MetricSeries: Sendable {
     public init(
         kind: MetricKind,
         points: [(Day, Double)],
-        movingAverage7: [(Day, Double)],
+        trend: [(Day, Double)],
+        trendRule: MetricTrendRule = .rolling,
         normalBand: ClosedRange<Double>?,
         stats: MetricStats,
         monthly: [(Day, Double)],
@@ -69,7 +75,8 @@ public struct MetricSeries: Sendable {
     ) {
         self.kind = kind
         self.points = points
-        self.movingAverage7 = movingAverage7
+        self.trend = trend
+        self.trendRule = trendRule
         self.normalBand = normalBand
         self.stats = stats
         self.monthly = monthly
@@ -88,5 +95,7 @@ enum MetricFormat {
 struct RawMetric {
     var values: [(Day, Double)]
     var normalBand: ClosedRange<Double>?
+    var trendRule = MetricTrendRule.rolling
+    var trendSource: [(Day, Double)]?
     var events: [PredictionEvent] = []
 }

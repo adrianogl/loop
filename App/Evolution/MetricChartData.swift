@@ -33,7 +33,7 @@ struct MetricChartData: Sendable, Codable {
         series: MetricSeries, garmin: GarminPredictionSeries? = nil, markers: [RaceMarker], today: Day, compact: Bool
     ) -> MetricChartData {
         let comparesGarmin = series.kind.comparesWithGarmin
-        let average = series.movingAverage7.map { ChartPoint(date: $0.0.chartDate, value: $0.1) }
+        let average = series.trend.map { ChartPoint(date: $0.0.chartDate, value: $0.1) }
         let first = average.first?.date ?? today.chartDate
         let visibleMarkers = compact ? [] : markers
             .map { MetricChartMarker(date: $0.day.chartDate, name: $0.name) }
@@ -41,7 +41,7 @@ struct MetricChartData: Sendable, Codable {
             .sorted { $0.date < $1.date }
         return MetricChartData(
             kind: series.kind,
-            daily: compact || comparesGarmin ? [] : series.points.map { ChartPoint(date: $0.0.chartDate, value: $0.1) },
+            daily: compact || comparesGarmin || (series.trendRule == .rolling && series.points.count > 1) ? [] : series.points.map { ChartPoint(date: $0.0.chartDate, value: $0.1) },
             average: compact ? downsample(average, limit: EvolutionConstants.compactPointLimit) : average,
             lastYear: compact ? [] : series.lastYear.map { ChartPoint(date: $0.0.chartDate, value: $0.1) },
             normalBand: series.normalBand,

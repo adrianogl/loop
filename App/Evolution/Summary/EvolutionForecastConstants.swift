@@ -26,7 +26,9 @@ enum EvolutionForecastConstants {
     static let todaySize: CGFloat = 80
     static let todayPadding: CGFloat = 8
     static let largestChartType = DynamicTypeSize.xxLarge
-    static let eventSize: CGFloat = 7
+    static let raceEventSize: CGFloat = 10
+    static let raceLabelSpacing: CGFloat = 2
+    static let raceLabel = "prova"
     static let selectedEventSize: CGFloat = 13
     static let eventLineWidth: CGFloat = 2
     static let infoDot: CGFloat = 10
@@ -57,7 +59,7 @@ enum EvolutionForecastConstants {
     static let eventShortNames: [EffortKind: String] = [
         .race: "Prova", .threshold: "Limiar", .interval: "VO2", .split5k: "Corrida", .split1k: "Corrida",
     ]
-    static let expiredEvent = "Resultado antigo saiu da conta"
+    static let expiredEvent = "Treino antigo saiu da conta"
     static let eventDayFormat = "d MMM yyyy"
     static let halfKilometers = 21.1
     static let marathonKilometers = 42.2

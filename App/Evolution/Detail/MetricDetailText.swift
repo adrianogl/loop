@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 
 enum MetricDetailText {
     typealias C = MetricDetailConstants
@@ -14,6 +15,15 @@ enum MetricDetailText {
         }
         let average = String(format: C.averageFormat, EvolutionText.value(stats.average, EvolutionConstants.metricFormats[model.kind]))
         return (primary, change == nil ? nil : average)
+    }
+
+    static func legend(rule: MetricTrendRule, chart: MetricChartData) -> String {
+        [C.trendLegends[rule], chart.normalBand == nil ? nil : C.normalLegend, chart.lastYear.isEmpty ? nil : C.lastYearLegend]
+            .compactMap { $0 }.joined(separator: " ")
+    }
+
+    static func explanation(_ kind: MetricKind) -> [DSExplanationItem] {
+        kind.predictionMeters == nil ? MetricExplanationConstants.items[kind] ?? [] : ExplanationConstants.forecast
     }
 
     private static func capitalized(_ text: String) -> String {
