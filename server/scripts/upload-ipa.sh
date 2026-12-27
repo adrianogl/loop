@@ -21,4 +21,4 @@ PLIST="$(mktemp)"
 trap 'rm -f "$PLIST"' EXIT
 unzip -p "$ORIGEM" 'Payload/loop.app/Info.plist' > "$PLIST"
 VERSAO="$(plutil -extract CFBundleShortVersionString raw "$PLIST")"
-node "$SERVIDOR/scripts/upload-ipa.mjs" "$ORIGEM" "$VERSAO"
+node --experimental-strip-types "$SERVIDOR/scripts/uploadIpa.ts" "$ORIGEM" "$VERSAO"

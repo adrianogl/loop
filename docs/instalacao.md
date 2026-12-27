@@ -81,4 +81,4 @@ scripts/gerar-ipa.sh                 # compila Release sem assinatura e grava ~/
 npm --prefix server run deploy       # envia o .ipa ao Vercel Blob privado (ipa/loop-X.Y.Z.ipa) e publica
 ```
 
-O `.ipa` não entra no git nem na pasta pública. O deploy lê o token do Blob de `~/.config/loop/blob-token` e pula o envio se a versão já estiver lá. Gere de novo a cada release, antes do deploy.
+O `.ipa` não entra no git nem na pasta pública. O deploy lê o token do Blob de `~/.config/loop/blob-token`, envia a versão nova se ela ainda não estiver lá e apaga as anteriores, porque o plano gratuito tem 1 GB e cada `.ipa` ocupa perto de 60 MB. Com o Blob suspenso, o deploy avisa e publica o site mesmo assim; o download em `/instalar` só volta quando a Vercel liberar. Gere de novo a cada release, antes do deploy.
