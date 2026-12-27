@@ -184,4 +184,7 @@ enum EvolutionRoute: Hashable, Codable {
     case running
     case achievements
     case strength
+    case challenge
+    case workout(Int64)
+    case strengthWorkout(Int64)
 }

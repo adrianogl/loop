@@ -27,17 +27,6 @@ enum EvolutionSummaryText {
         return (text, phrase.trend)
     }
 
-    static func achievementsCaption(challenge: PhaseChallenge?) -> String {
-        guard let challenge else { return C.badges }
-        return C.badges + C.joiner + String(format: C.challengeFormat, GamificationText.challengeDoneCount(challenge), challenge.ticks.count)
-    }
-
-    static func shownBadges(_ board: PlanBadgeBoard) -> [PlanBadge] {
-        let earned = board.badges.filter { $0.earned != nil }.suffix(C.shownBadges)
-        let missing = board.badges.filter { $0.earned == nil }.prefix(C.shownBadges - earned.count)
-        return Array(earned) + missing
-    }
-
     static func sessions(_ average: Double) -> String {
         TodayText.decimal(average, fractionDigits: average.rounded() == average ? 0 : 1)
     }

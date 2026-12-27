@@ -681,7 +681,7 @@ Histórico das últimas 5 semanas em barras. **Acima do esperado** (↗ em `read
 
 ### Conquistas
 
-Página Conquistas, aberta pela Evolução, com os selos do bloco (plano ativo ou o último plano). O bloco é identificado pela segunda-feira da primeira semana do plano: Ajustar plano, edição e semana leve refazem só as semanas de hoje em diante e mantêm as anteriores, então a chave só muda com plano novo. Cada selo ganho tem data e abre o treino que o gerou; os não ganhos ficam cinza.
+Página Conquistas, aberta pela Evolução, com os selos do bloco (plano ativo ou o último plano). O bloco é identificado pela segunda-feira da primeira semana do plano: Ajustar plano, edição e semana leve refazem só as semanas de hoje em diante e mantêm as anteriores, então a chave só muda com plano novo. Cada selo ganho tem data e abre o treino que o gerou. A página separa os selos em três grupos (`PlanBadgeBoard`): **Ganhos**, pela data; **Em aberto**, com a próxima primeiro e as outras pelo progresso; e **Não dá mais neste plano**, para o selo que fechou sem ser ganho (limiar ou VO2 fora do alvo na fase, longão sem outro planejado dessa distância, semanas de força que não cabem mais, semana leve fora do plano ou prova passada). Selo em aberto mostra o feito e o total; semana leve e meta da prova, que não têm progresso, mostram a semana e o dia da prova (`dueDay`).
 
 | Selo | Ganha quando | Constante |
 | --- | --- | --- |

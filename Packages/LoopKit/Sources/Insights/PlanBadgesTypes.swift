@@ -34,6 +34,12 @@ public struct PlanBadgeProgress: Sendable, Equatable {
     public let total: Int
     public let nextDay: Day?
 
+    public init(done: Int, total: Int, nextDay: Day?) {
+        self.done = done
+        self.total = total
+        self.nextDay = nextDay
+    }
+
     public var share: Double { total > 0 ? min(1, Double(done) / Double(total)) : 0 }
 }
 
@@ -44,6 +50,17 @@ public struct PlanBadge: Sendable, Equatable, Identifiable {
     public let earned: PlanBadgeEarned?
     public let progress: PlanBadgeProgress?
     public let isOpen: Bool
+    public let dueDay: Day?
+
+    public init(id: String, kind: PlanBadgeKind, title: String, earned: PlanBadgeEarned?, progress: PlanBadgeProgress?, isOpen: Bool, dueDay: Day? = nil) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.earned = earned
+        self.progress = progress
+        self.isOpen = isOpen
+        self.dueDay = dueDay
+    }
 }
 
 public struct PlanBadgeRecord: Sendable, Equatable {
@@ -68,5 +85,34 @@ public struct PlanBadgeBoard: Sendable, Equatable {
     public let badges: [PlanBadge]
     public let next: PlanBadge?
 
-    public var earnedCount: Int { badges.filter { $0.earned != nil }.count }
+    public init(block: String, name: String, badges: [PlanBadge], next: PlanBadge?) {
+        self.block = block
+        self.name = name
+        self.badges = badges
+        self.next = next
+    }
+
+    public var earnedCount: Int { earned.count }
+
+    public var earned: [PlanBadge] {
+        badges.filter { $0.earned != nil }.enumerated()
+            .sorted { lhs, rhs in
+                guard let left = lhs.element.earned?.day, let right = rhs.element.earned?.day, left != right else { return lhs.offset < rhs.offset }
+                return left < right
+            }
+            .map(\.element)
+    }
+
+    public var open: [PlanBadge] {
+        let others = badges.filter { $0.earned == nil && $0.isOpen && $0.id != next?.id }.enumerated()
+            .sorted { lhs, rhs in
+                let left = lhs.element.progress?.share ?? 0
+                let right = rhs.element.progress?.share ?? 0
+                return left == right ? lhs.offset < rhs.offset : left > right
+            }
+            .map(\.element)
+        return [next].compactMap { $0 } + others
+    }
+
+    public var closed: [PlanBadge] { badges.filter { $0.earned == nil && !$0.isOpen } }
 }

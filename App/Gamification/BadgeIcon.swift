@@ -2,25 +2,37 @@ import Insights
 import SwiftUI
 
 struct BadgeIcon: View {
-    let kind: PlanBadgeKind
-    let earned: Bool
+    let badge: PlanBadge
+    let width: CGFloat
 
     private typealias C = GamificationConstants
 
     var body: some View {
         ZStack {
-            if earned {
-                DSTrackOvalShape(inset: C.badgeLine / 2).stroke(BrandColors.text, lineWidth: C.badgeLine)
-                Text(C.earnedMark).font(.system(size: C.badgeSymbolSize, weight: .bold)).foregroundStyle(BrandColors.text)
+            if badge.earned != nil {
+                DSTrackOvalShape().fill(BrandColors.accentFill)
             } else {
-                DSTrackOvalShape(inset: C.badgeLine / 2)
-                    .stroke(BrandColors.dim, style: StrokeStyle(lineWidth: DSTrackOvalConstants.waitingLine, dash: DSTrackOvalConstants.waitingDash))
-                Image(systemName: C.badgeSymbols[kind] ?? C.fallbackSymbol)
-                    .font(.system(size: C.badgeSymbolSize, weight: .semibold))
-                    .foregroundStyle(BrandColors.dim)
+                DSTrackOvalShape(inset: line / 2).stroke(BrandColors.iconTile, lineWidth: line)
+                if share > 0 {
+                    DSTrackOvalShape(inset: line / 2)
+                        .trim(from: 0, to: share)
+                        .stroke(BrandColors.accentFill, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                }
             }
+            Image(systemName: C.badgeSymbols[badge.kind] ?? C.fallbackSymbol)
+                .font(.system(size: width * C.badgeSymbolRatio, weight: .semibold))
+                .foregroundStyle(symbolColor)
         }
-        .frame(width: C.badgeIconSize, height: C.badgeIconSize * DSTrackOvalConstants.heightRatio)
+        .frame(width: width, height: width * DSTrackOvalConstants.heightRatio)
         .accessibilityHidden(true)
+    }
+
+    private var line: CGFloat { width * DSTrackOvalConstants.lineRatio }
+
+    private var share: Double { badge.isOpen ? badge.progress?.share ?? 0 : 0 }
+
+    private var symbolColor: Color {
+        if badge.earned != nil { return BrandColors.onAccent }
+        return share > 0 ? BrandColors.text : BrandColors.dim
     }
 }

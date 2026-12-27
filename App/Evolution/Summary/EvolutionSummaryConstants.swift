@@ -8,9 +8,6 @@ enum EvolutionSummaryConstants {
         .all: "vs. o começo", .plan: "vs. início do plano",
     ]
     static let achievements = "Conquistas"
-    static let badges = "selos"
-    static let challengeFormat = "desafio da semana %d/%d"
-    static let shownBadges = 5
     static let joiner = " · "
     static let firstSyncPrimary = "Ainda sem histórico."
     static let firstSyncSecondary = "Trazendo 180 dias da Garmin."

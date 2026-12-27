@@ -143,6 +143,12 @@ struct EvolutionView: View {
             EvolutionAchievementsPage(board: app.gamification.snapshot?.board, challenge: app.gamification.snapshot?.challenge, tally: app.gamification.challengeTally)
         case .strength:
             EvolutionStrengthPage(model: strength)
+        case .challenge:
+            if let challenge = app.gamification.snapshot?.challenge { ChallengeDetailView(challenge: challenge, allLinkTally: app.gamification.challengeTally) }
+        case .workout(let id):
+            WorkoutDetailView(activityId: id)
+        case .strengthWorkout(let id):
+            StrengthActivityDetailView(activityId: id)
         }
     }
 

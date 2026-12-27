@@ -12,7 +12,6 @@ enum GamificationText {
     static let sleep = "Sono médio"
     static let missing = "—"
     static let achievementsTab = "Conquistas"
-    static let nextLabel = "Próxima"
     static let emptyBoardTitle = "Sem bloco ativo"
     static let whyLabel = "Por que este"
     static let thisWeekLabel = "Esta semana"
@@ -277,10 +276,60 @@ enum GamificationText {
         guard let progress = badge.progress else { return "" }
         let next = progress.nextDay.map { " O próximo é \(WeeklyReportBuilder.weekdayName($0)) \(shortDate($0))." } ?? ""
         switch badge.kind {
-        case .long: return "Maior até agora: \(progress.done) de \(progress.total) km." + next
+        case .long: return (progress.done > 0 ? "Seu maior até agora: \(progress.done) km." : "Nenhum longão ainda.") + next
         case .strength: return "\(progress.done) de \(progress.total) semanas com a força em dia."
         default: return "\(progress.done) de \(progress.total)." + next
         }
+    }
+
+    static let earnedSection = "Ganhos"
+    static let openSection = "Em aberto"
+    static let closedSection = "Não dá mais neste plano"
+    static let earnedHint = "toque para ver o treino"
+    static let nextBadgeTitle = "Próximo selo"
+    static let boardCaption = "selos ganhos neste plano"
+    static let earnedValue = "ganho"
+
+    static func badgeStatus(_ badge: PlanBadge) -> String {
+        if let earned = badge.earned { return shortDate(earned.day) }
+        return badge.isOpen ? openStatus(badge) : closedStatus(badge)
+    }
+
+    private static func openStatus(_ badge: PlanBadge) -> String {
+        if let progress = badge.progress {
+            return "\(progress.done) de \(progress.total)" + (badge.kind == .long ? " km" : "")
+        }
+        guard let day = badge.dueDay else { return missing }
+        return badge.kind == .lightWeek ? "semana de \(shortDate(day))" : shortDate(day)
+    }
+
+    private static func closedStatus(_ badge: PlanBadge) -> String {
+        switch badge.kind {
+        case .long: badge.progress.map { "\($0.done) de \($0.total) km" } ?? missing
+        case .strength: badge.progress.map { "\($0.done) de \($0.total)" } ?? missing
+        case .threshold, .vo2max: "fora do alvo"
+        case .lightWeek: "fora do plano"
+        case .goal: "prova encerrada"
+        case .record: missing
+        }
+    }
+
+    static func challengeDay(_ tick: PhaseChallengeTick, count: Int) -> String {
+        let name = count <= C.fullWeekdayLimit ? WeeklyReportBuilder.weekdayName(tick.day) : TrainerText.weekdayShort(tick.day)
+        return switch tick.state {
+        case .done: C.tickDoneMark + name
+        case .failed: C.tickFailedMark + name
+        case .pending: name
+        }
+    }
+
+    static func challengeDayLabel(_ tick: PhaseChallengeTick) -> String {
+        let state = switch tick.state {
+        case .done: challengeDone.lowercased()
+        case .failed: challengeMissed.lowercased()
+        case .pending: tickPending
+        }
+        return "\(WeeklyReportBuilder.weekdayName(tick.day)), \(state)"
     }
 
     static func badgeNotice(_ badge: PlanBadgeEarned, streak: Int) -> String {

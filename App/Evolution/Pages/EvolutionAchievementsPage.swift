@@ -6,6 +6,9 @@ struct EvolutionAchievementsPage: View {
     let challenge: PhaseChallenge?
     let tally: PhaseChallengeTally
 
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     private typealias C = GamificationConstants
     private typealias T = GamificationText
 
@@ -23,15 +26,9 @@ struct EvolutionAchievementsPage: View {
                     }
                 }
                 if let board {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: C.badgeSpacing), count: C.badgeColumns), spacing: C.badgeSpacing) {
-                        ForEach(board.badges) { cell($0) }
-                    }
-                    .padding(.top, DSSpacing.s5)
-                    if let next = board.next, next.progress != nil {
-                        DSLaneGroup(title: T.nextLabel) {
-                            DSLane(title: next.title, detail: T.nextDetail(next))
-                        }
-                    }
+                    section(T.earnedSection, badges: board.earned, hint: board.earned.contains { $0.earned?.activityId != nil } ? T.earnedHint : nil)
+                    section(T.openSection, badges: board.open)
+                    section(T.closedSection, badges: board.closed, opacity: C.badgeClosedOpacity)
                 }
                 DSLaneGroup(title: T.challengeThisWeekTitle) {
                     if let challenge {
@@ -55,32 +52,40 @@ struct EvolutionAchievementsPage: View {
     }
 
     @ViewBuilder
-    private func cell(_ badge: PlanBadge) -> some View {
-        if let earned = badge.earned, let id = earned.activityId {
-            NavigationLink {
-                if badge.kind == .strength { StrengthActivityDetailView(activityId: id) } else { WorkoutDetailView(activityId: id) }
-            } label: {
-                label(badge)
+    private func section(_ title: String, badges: [PlanBadge], hint: String? = nil, opacity: Double = 1) -> some View {
+        if !badges.isEmpty {
+            VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                DSSectionHeader(title: title, trailing: hint)
+                LazyVGrid(columns: columns, spacing: C.badgeRowSpacing) {
+                    ForEach(badges) { badge in
+                        BadgeWorkoutLink(badge: badge) { label(badge) }
+                    }
+                }
+                .opacity(opacity)
             }
-            .buttonStyle(.plain)
-        } else {
-            label(badge)
+            .padding(.top, DSSpacing.s5)
+            .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+            .padding(.top, DSSpacing.s6)
         }
+    }
+
+    private var columns: [GridItem] {
+        if sizeClass == .regular || typeSize.isAccessibilitySize {
+            return [GridItem(.adaptive(minimum: C.badgeWideColumn), spacing: C.badgeSpacing, alignment: .top)]
+        }
+        return Array(repeating: GridItem(.flexible(), spacing: C.badgeSpacing, alignment: .top), count: C.badgeColumns)
     }
 
     private func label(_ badge: PlanBadge) -> some View {
         VStack(spacing: DSSpacing.s1) {
-            BadgeIcon(kind: badge.kind, earned: badge.earned != nil)
-            Text(badge.title)
-                .font(.caption)
-                .foregroundStyle(badge.earned != nil ? BrandColors.text : BrandColors.dim)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-            Text(badge.earned.map { T.shortDate($0.day) } ?? T.missing)
-                .font(.caption2)
-                .foregroundStyle(BrandColors.dim)
+            BadgeIcon(badge: badge, width: C.badgePageWidth)
+            Text(badge.title).font(.caption).foregroundStyle(BrandColors.text)
+            Text(T.badgeStatus(badge)).font(.caption2).foregroundStyle(BrandColors.dim)
         }
-        .frame(maxWidth: .infinity, minHeight: DSButtonConstants.height)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, minHeight: DSButtonConstants.height, alignment: .top)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(badge.earned == nil ? "" : T.earnedValue)
     }
 }

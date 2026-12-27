@@ -3,7 +3,6 @@ import Insights
 
 enum GamificationConstants {
     static let titleSize: CGFloat = 26
-    static let badgeSymbolSize: CGFloat = 15
     static let fallbackSymbol = "seal"
     static let tickDoneMark = "✓\u{00A0}"
     static let tickFailedMark = "✕\u{00A0}"
@@ -29,10 +28,21 @@ enum GamificationConstants {
     static let barSpacing: CGFloat = 5
     static let barRadius: CGFloat = 4
     static let badgeColumns = 3
+    static let badgeWideColumn: CGFloat = 160
     static let badgeSpacing: CGFloat = 10
-    static let badgeIconSize: CGFloat = 64
-    static let badgeLine: CGFloat = 3
-    static let earnedMark = "★"
+    static let badgeRowSpacing: CGFloat = 18
+    static let badgePageWidth: CGFloat = 72
+    static let badgeNextWidth: CGFloat = 84
+    static let badgeSummaryWidth: CGFloat = 56
+    static let badgeSymbolRatio = 0.26
+    static let badgeClosedOpacity = 0.55
+    static let summaryCardColumn: CGFloat = 230
+    static let summaryEarnedColumn: CGFloat = 170
+    static let summaryEarnedCount = 2
+    static let fullWeekdayLimit = 2
+    static let tickPadding: CGFloat = 9
+    static let tickDoneOpacity = 0.24
+    static let tickFailedOpacity = 0.14
     static let boardNumberSize: CGFloat = 52
     static let secondsPerHour = 3_600
     static let secondsPerMinute = 60

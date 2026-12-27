@@ -20,10 +20,6 @@ import Testing
         #expect(EvolutionSummaryText.sessions(2) == "2")
     }
 
-    @Test func achievementsCaptionWithoutChallenge() {
-        #expect(EvolutionSummaryText.achievementsCaption(challenge: nil) == "selos")
-    }
-
     @Test func verdictTitleFollowsThePeriod() {
         func facts(_ verdict: OverallVerdict, total: Int = 6) -> OverallFacts {
             OverallFacts(verdict: verdict, improved: 0, worsened: 0, total: total, goalGapSeconds: nil)
@@ -53,7 +49,7 @@ import Testing
     }
 
     @Test func evolutionRouteRoundTripsThroughCodable() throws {
-        let routes: [EvolutionRoute] = [.metric(.vo2max), .running, .achievements, .strength]
+        let routes: [EvolutionRoute] = [.metric(.vo2max), .running, .achievements, .strength, .challenge, .workout(1), .strengthWorkout(2)]
         let data = try JSONEncoder().encode(routes)
         #expect(try JSONDecoder().decode([EvolutionRoute].self, from: data) == routes)
     }

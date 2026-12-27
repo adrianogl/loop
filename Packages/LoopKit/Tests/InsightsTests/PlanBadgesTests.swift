@@ -84,6 +84,27 @@ import WorkoutAnalysis
         #expect(next.isOpen)
     }
 
+    @Test func boardSplitsBadgesIntoEarnedOpenAndClosed() throws {
+        let board = PlanBadges.board(plan: plan, history: history(plan, done: 1), strength: .none, records: [], stored: [], today: monday.adding(days: 14))
+        let shares = board.open.dropFirst().map { $0.progress?.share ?? 0 }
+        let days = board.earned.compactMap { $0.earned?.day }
+
+        #expect(board.open.first?.id == board.next?.id)
+        #expect(shares == shares.sorted(by: >))
+        #expect(days == days.sorted())
+        #expect(Set((board.earned + board.open + board.closed).map(\.id)) == Set(board.badges.map(\.id)))
+        #expect(board.earned.count + board.open.count + board.closed.count == board.badges.count)
+    }
+
+    @Test func badgesWithoutProgressCarryTheirDay() throws {
+        let board = PlanBadges.board(plan: plan, history: TrainerHistory(runs: []), strength: .none, records: [], stored: [], today: monday)
+        let light = board.badges.filter { $0.kind == .lightWeek }
+
+        #expect(!light.isEmpty)
+        #expect(light.allSatisfy { badge in plan.weeks.contains { $0.start == badge.dueDay } })
+        #expect(board.badges.first { $0.kind == .goal }?.dueDay == plan.target.date)
+    }
+
     @Test func storageRoundTripKeepsTheEarliestDay() throws {
         let early = PlanBadgeEarned(id: "goal-21097", block: "b", kind: .goal, title: "Meta da prova", day: monday, activityId: 1)
         let late = PlanBadgeEarned(id: "goal-21097", block: "b", kind: .goal, title: "Meta da prova", day: monday.adding(days: 3), activityId: 2)
