@@ -84,7 +84,8 @@ extension TrainerEngine {
               let meters = cycle.referenceMeters, var block = C.cycleRacePaceBlocks[meters] else { return nil }
         let cap = week.skeletonMeters * C.cycleRacePaceWeekShare
         while block.repeats > 1, Double(block.repeats) * block.meters > cap { block.repeats -= 1 }
-        guard Double(block.repeats) * block.meters <= cap else { return nil }
+        if cycle.isMarathon { block.meters = min(block.meters, floorKilometers(cap)) }
+        guard Double(block.repeats) * block.meters <= cap, block.meters >= C.cycleRacePaceMinimumMeters else { return nil }
         return TrainerQualitySession(kind: .threshold, method: .racePace, blocks: [block], closing: false, variant: .referencePace)
     }
 

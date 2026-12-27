@@ -740,16 +740,6 @@ enum TrainerText {
         }
     }
 
-    static func groupShort(_ group: TrainerStrengthGroup) -> String {
-        switch group {
-        case .upper: "Sup."
-        case .lower: "MMII"
-        case .fullBody: "Full"
-        case .core: "Core"
-        case .mobility: "Mob."
-        }
-    }
-
     static func strengthTag(_ line: TrainerStrengthLine) -> String {
         let mark = line.isDone ? "✓" : "+"
         return line.source == .trainer ? "\(mark) \(line.name) · \(TrainerStrengthText.sourceName(line.source).lowercased())" : "\(mark) \(line.name)"

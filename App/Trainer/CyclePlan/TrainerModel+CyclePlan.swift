@@ -17,12 +17,23 @@ extension TrainerModel {
     }
 
     func previewPlan(_ draft: TrainerPlanDraft) -> TrainerPlanReview {
-        let plan = TrainerEngine.create(
-            target: draft.target, structure: draft.structure, strength: draft.strength, history: history, today: currentDay, now: .now,
-            startMeters: draft.startMeters, peakMeters: draft.peakMeters, lightWeeks: draft.lightWeeks, longMode: draft.longMode,
-            dayPreference: draft.dayPreference, paceOverrides: draft.paceOverrides, start: draft.start, hills: draft.hills
-        )
+        let plan = draft.plan(history: history, today: currentDay)
         return TrainerPlanReview(draft: draft, plan: plan, today: currentDay)
+    }
+
+    func weeklyRunMeters() async -> [Day: Double] {
+        let container = container
+        return await Task.detached(priority: .utility) {
+            TrainerEngine.weeklyRunMeters(GamificationModel.historyActivities(container: container))
+        }.value
+    }
+
+    func profile(_ request: TrainerPlanProfileRequest) async -> TrainerPlanProfile? {
+        let history = history
+        let today = currentDay
+        return await Task.detached(priority: .userInitiated) {
+            TrainerEngine.profile(of: request.draft.plan(history: history, today: today), weeklyMeters: request.weeklyMeters, today: today)
+        }.value
     }
 
     var runningPlan: TrainerPlan? {

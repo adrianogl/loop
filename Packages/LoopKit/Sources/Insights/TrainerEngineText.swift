@@ -234,6 +234,7 @@ enum TrainerEngineText {
     static let editFieldTarget = "meta"
     static let editFieldVolumes = "volumes"
     static let editFieldStructure = "estrutura"
+    static let editFieldEasyRuns = "tamanho das rodagens"
     static let editFieldStrength = "força"
     static let editFieldLong = "longão"
     static let editFieldPaces = "paces"

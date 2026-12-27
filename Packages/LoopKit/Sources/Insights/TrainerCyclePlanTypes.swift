@@ -75,6 +75,8 @@ public struct TrainerWeekCycle: Codable, Sendable, Equatable {
         self.emphasis = emphasis
     }
 
+    var isMarathon: Bool { focus == .performance && referenceMeters == TrainerEngineConstants.marathonMeters }
+
     init(_ settings: TrainerCycleSettings) {
         self.init(focus: settings.focus, weeks: settings.weeks, referenceMeters: settings.referenceMeters, emphasis: settings.emphasis)
     }

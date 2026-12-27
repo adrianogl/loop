@@ -28,6 +28,9 @@ struct TrainerNewPlanView: View {
     @State private var lightWeeks: Set<Day> = []
     @State private var longMode = TrainerLongMode.continuous
     @State private var hills = true
+    @State private var longerEasyRuns = false
+    @State private var weeklyMeters: [Day: Double] = [:]
+    @State private var profile: TrainerPlanProfile?
     @State private var paceOverrides: [TrainerPaceKind: Double] = [:]
     @State private var preview: [TrainerChange] = []
     @State private var prefilled = false
@@ -53,10 +56,6 @@ struct TrainerNewPlanView: View {
                     }
                     section(TrainerText.volumeSection)
                     volumeCard
-                    if mode == .focus, form.isProgressive {
-                        section(TrainerCyclePlanText.progressionSection)
-                        TrainerProgressionCard(form: $form, startMeters: meters(chosenStart), peakMeters: meters(chosenPeak), runs: runCount)
-                    }
                     if !isEditing { lightWeeksCard }
                     section(TrainerText.daysSection)
                     daysCards
@@ -79,6 +78,9 @@ struct TrainerNewPlanView: View {
                         pacesCard
                     }
                     if mode == .focus { TrainerFocusSummary(focus: form.focus, weeks: form.weeks).padding(.top, DSSpacing.s4) }
+                    if let profile, !isEditing {
+                        TrainerPlanProfileCard(profile: profile, focus: mode == .focus ? form.focus : nil).padding(.top, DSSpacing.s4)
+                    }
                     if isEditing, startsAfterTarget { TrainerWarningLine(text: TrainerCyclePlanText.raceBeforeStart) }
                     Button { isEditing ? save() : openReview() } label: {
                         HStack(spacing: 8) {
@@ -105,6 +107,18 @@ struct TrainerNewPlanView: View {
         .onChange(of: form.weeks) { useCycleSuggestion() }
         .onChange(of: mode) { _, mode in if mode == .focus { useCycleSuggestion() } else if !isEditing { useSuggestion() } }
         .onChange(of: currentEdit) { _, edit in preview = edit.map(model.previewEdit) ?? [] }
+        .task(id: profileRequest) {
+            guard let request = profileRequest else { return profile = nil }
+            try? await Task.sleep(for: TrainerPlanProfileCardConstants.delay)
+            guard !Task.isCancelled else { return }
+            let next = await model.profile(request)
+            guard !Task.isCancelled else { return }
+            profile = next
+        }
+        .task {
+            guard !isEditing else { return }
+            weeklyMeters = await model.weeklyRunMeters()
+        }
         .task {
             await model.load()
             prefill()
@@ -143,7 +157,7 @@ struct TrainerNewPlanView: View {
                 dayPreference = next
                 structure = TrainerEngine.suggestedStructure(next)
             }),
-            structure: $structure, strength: $strength,
+            structure: $structure, strength: $strength, longerEasyRuns: $longerEasyRuns,
             suggested: TrainerEngine.suggestedStructure(dayPreference),
             meters: TrainerEngine.peakWeekMeters(structure: structure, peakMeters: peak, paces: paces, target: goal),
             peakMeters: peak,
@@ -217,6 +231,7 @@ struct TrainerNewPlanView: View {
         strength = current.strength
         longMode = current.longMode
         hills = current.hills
+        longerEasyRuns = target.allowsLongerEasyRuns
         paceOverrides = current.paceOverrides
         strengthLoaded = true
         applySuggestion()
@@ -233,6 +248,7 @@ struct TrainerNewPlanView: View {
         structure = previous.structure
         longMode = previous.longMode
         hills = previous.hills
+        longerEasyRuns = previous.target.allowsLongerEasyRuns
         paceOverrides = previous.paceOverrides
     }
 
@@ -241,7 +257,7 @@ struct TrainerNewPlanView: View {
         return model.currentWeek?.number ?? 0
     }
 
-    private var runCount: Int { structure.values.filter { $0 != .off && $0 != .race }.count }
+    private var runCount: Int { TrainerEngine.runCount(structure) }
 
     private func meters(_ kilometers: Int) -> Double { Double(kilometers) * TrainerConstants.metersPerKilometer }
 
@@ -342,11 +358,15 @@ struct TrainerNewPlanView: View {
                     onDecrement: { startKilometers = start - 1 }, onIncrement: { startKilometers = start + 1 }
                 )
                 DSStepperLane(
-                    title: TrainerText.peakTitle, value: TrainerText.weeklyValue(peak),
+                    title: showsProgression ? TrainerCyclePlanText.cyclePeak : TrainerText.peakTitle, value: TrainerText.weeklyValue(peak),
                     canDecrement: peak > start, canIncrement: canRaisePeak(peak),
                     onDecrement: { peakKilometers = peak - 1 }, onIncrement: { peakKilometers = peak + 1 }
                 )
+                if showsProgression { TrainerProgressionLanes(form: $form, peakMeters: meters(peak)) }
                 if mode != .focus { suggestionBox }
+            }
+            if showsProgression {
+                TrainerProgressionPeaks(form: form, startMeters: meters(start), peakMeters: meters(peak), runs: runCount)
             }
             Text(mode == .focus
                 ? TrainerCyclePlanText.volume(start: meters(start), peak: meters(peak))
@@ -355,6 +375,8 @@ struct TrainerNewPlanView: View {
             Text(TrainerText.weeklyHint).font(.caption).foregroundStyle(BrandColors.dim)
         }
     }
+
+    private var showsProgression: Bool { mode == .focus && form.isProgressive }
 
     private func canRaisePeak(_ peak: Int) -> Bool {
         guard peak < TrainerConstants.peakKilometersCeiling else { return false }
@@ -508,15 +530,31 @@ struct TrainerNewPlanView: View {
     }
 
     private func openReview() {
-        guard let target = target() else { return }
-        review = model.previewPlan(TrainerPlanDraft(
+        guard let draft else { return }
+        review = model.previewPlan(draft)
+    }
+
+    private var profileRequest: TrainerPlanProfileRequest? {
+        guard !isEditing, strengthLoaded, startKilometers != nil, canCreate, !weeklyMeters.isEmpty, let draft else { return nil }
+        return TrainerPlanProfileRequest(draft: draft, weeklyMeters: weeklyMeters)
+    }
+
+    private var draft: TrainerPlanDraft? {
+        guard let target = target() else { return nil }
+        return TrainerPlanDraft(
             target: target, structure: structure, strength: strength, startMeters: meters(chosenStart), peakMeters: meters(chosenPeak),
             lightWeeks: lightWeeks.filter { $0 >= startDay.isoWeekStart }.sorted(), longMode: longMode, dayPreference: dayPreference, paceOverrides: paceOverrides, start: startDay,
             hills: hills
-        ))
+        )
     }
 
     private func target() -> TrainerTarget? {
+        var target = goal()
+        target?.allowsLongerEasyRuns = longerEasyRuns
+        return target
+    }
+
+    private func goal() -> TrainerTarget? {
         switch mode {
         case .race:
             guard let race = selectedRace else { return nil }

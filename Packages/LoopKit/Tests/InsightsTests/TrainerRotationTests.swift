@@ -128,7 +128,7 @@ import WorkoutAnalysis
     @Test(arguments: [80_000.0, 70_000.0])
     func mediumLongOnlyFromSixtyFiveKilometers(peak: Double) {
         let plan = plan(peak: peak)
-        let limit = TrainerEngine.easyLimit(paces: plan.paces)
+        let limit = TrainerEngine.easyLimit(paces: plan.paces, target: TrainerTarget(kind: .text, name: ""))
         var found = 0
         for week in plan.weeks {
             for item in days(plan, week) where item.variant == .mediumLong {
@@ -184,7 +184,7 @@ import WorkoutAnalysis
     func limitsStillHold(peak: Double) {
         let plan = plan(peak: peak)
         let easyMinimum = TrainerEngine.easyMinimum(paces: plan.paces)
-        let easyLimit = TrainerEngine.easyLimit(paces: plan.paces)
+        let easyLimit = TrainerEngine.easyLimit(paces: plan.paces, target: TrainerTarget(kind: .text, name: ""))
         for week in plan.weeks {
             for item in days(plan, week) {
                 let work = item.steps.filter(\.isMainWork)

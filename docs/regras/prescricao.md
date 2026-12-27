@@ -125,12 +125,24 @@ Plano sem prova nem pace de meta segue um foco. Arquivos: `TrainerEngineCyclePla
 
 | Foco | Pico sugerido | Treinos fortes | Longão | Duração padrão |
 | --- | --- | --- | --- | --- |
-| Performance | 1,18 × o volume de partida | limiar e VO2; na base, tiros curtos de 300 a 400 m ou subidas no lugar do VO2 | 25% da semana | 12 semanas |
+| Performance | 1,18 × o volume de partida | limiar e VO2; na base, tiros curtos de 300 a 400 m ou subidas no lugar do VO2 | 25% da semana (28% com distância de maratona) | 12 semanas |
 | Volume | 1,25 × o volume de partida | só limiar | 25% da semana | 12 semanas |
 | Resistência | 1,25 × o volume de partida | só limiar | 28% da semana | 12 semanas |
 | Velocidade | 1,10 × o volume de partida | VO2 toda semana; o outro alterna tiros curtos (semanas ímpares) e limiar de 2 em 2 km (pares e leves) | 22% do volume de partida, sem crescer | 8 semanas |
 | Manutenção | igual ao volume de partida | um por semana, alternando limiar e VO2 | 22% da semana | 8 semanas |
 | Retomada | começa em 70% do volume normal e sobe até ele | só limiar, na segunda metade | 30% da semana | 8 semanas |
+
+### Distância de maratona
+
+Em Performance, a distância a melhorar pode ser 5 km, 10 km, meia ou maratona. A maratona muda só o longão e o treino de ritmo-alvo; volume, limiar, VO2 e semanas leves são iguais aos das outras distâncias. O ciclo não tem polimento: para uma prova marcada, o caminho é o plano de prova. Constantes em `TrainerEngineCyclePlanConstants.swift`.
+
+| O que muda | Regra | Constante |
+| --- | --- | --- |
+| Longão | 28% da semana, e o maior de cada bloco até 33%, com o limite geral de 150 min | `cycleMarathonLongShare`, `cycleMarathonLongestShare` |
+| Ritmo-alvo | 10 km contínuos em ritmo de maratona, até 12% da semana; em semana menor, o bloco encolhe de km em km | `cycleRacePaceBlocks`, `cycleRacePaceWeekShare` |
+| Blocos no longão | até 40% do longão em ritmo de maratona, contra 30% nas outras distâncias | `cycleMarathonFinishLongShare` |
+
+Humphrey calcula o longão [entre 25% e 33% da semana](https://lukehumphreyrunning.com/hansons-marathon-method-the-16-miler/). Em [92 planos de maratona](https://pmc.ncbi.nlm.nih.gov/articles/PMC11065819/), os de 65 a 90 km por semana têm longão médio de 23 km e maior longão de 32,5 km. Os 12% ficam abaixo dos 20% da semana que [um blog atribui ao livro de Daniels](https://samueljtanner.blog/2021/05/02/711/). Um [guia que resume Pfitzinger](https://rundatalab.com/articles/long-run-training-guide) fala em 12 a 20 km em ritmo de maratona dentro do longão. O bloco de 10 km e o limite de 40% são escolha do app, sem fonte.
 
 ### Treinos em subida
 
@@ -158,10 +170,10 @@ A opção "Treinos em subida" (seção Subidas, no formulário de criar e de edi
 | Duração e fases | 8 semanas: 2 de base, 3 de construção e 3 de específico; 12: 4, 4 e 4; 16: 4, 8 e 4. Manutenção tem uma fase só, "estável" | `cycleLengths`, `cyclePhases` |
 | Volume em degraus | três semanas no mesmo volume e uma leve a 80%, depois sobe. O degrau é de até 9 km (8 km abaixo de 60 km por semana) e até 1,5 km por corrida da semana | `cycleSteps`, `cycleStepMeters`, `cycleStepSmallMeters`, `cycleStepPerRunMeters` |
 | Pico sugerido | nunca passa do fim da faixa confortável nem do que os degraus alcançam na duração escolhida | `cyclePeakShare` |
-| Maior longão do bloco | em Performance, Volume e Resistência, a segunda semana de cada bloco leva 1, 3 ou 4 km a mais, até 30% da semana (33% em Resistência) | `cycleLongestExtraMeters`, `cycleLongestShare`, `cycleEnduranceLongestShare` |
+| Maior longão do bloco | em Performance, Volume e Resistência, a segunda semana de cada bloco leva 1, 3 ou 4 km a mais, até 30% da semana (33% em Resistência e na maratona) | `cycleLongestExtraMeters`, `cycleLongestShare`, `cycleEnduranceLongestShare` |
 | Longão com trecho forte | em Performance e Resistência, só na terceira semana de cada bloco (ver "Longão com trecho forte") | `cycleStrongLongFoci`, `cycleFinishSlot` |
 | Limiar | 10% da semana, entre 4 e 9 km | `cycleThresholdShare`, `cycleThresholdMinimumMeters`, `cycleThresholdMaximumMeters` |
-| Ritmo-alvo | em Performance, a segunda semana do específico (a primeira no ciclo de 8) troca o limiar por blocos no ritmo da distância escolhida: 5 × 1 km, 8 × 1 km ou 2 × 5 km, até 12% da semana | `cycleRacePaceBlocks`, `cycleRacePaceWeekShare` |
+| Ritmo-alvo | em Performance, a segunda semana do específico (a primeira no ciclo de 8) troca o limiar por blocos no ritmo da distância escolhida: 5 × 1 km, 8 × 1 km, 2 × 5 km ou, na maratona, 10 km contínuos, até 12% da semana | `cycleRacePaceBlocks`, `cycleRacePaceWeekShare` |
 | Média-longa | três dias antes do longão, com 65 km ou mais na semana, até 80% do longão | `cycleMediumLongBeforeLongDays`, `cycleMediumLongLongShare` |
 | Rodagem | mínimo de 45 min; em Retomada, semana leve e dias de entrada valem os 40 min gerais | `cycleEasyMinimumSeconds` |
 
@@ -171,7 +183,7 @@ A opção "Treinos em subida" (seção Subidas, no formulário de criar e de edi
 
 | Resultado | Próximo ciclo |
 | --- | --- |
-| Aumenta | Performance, Volume e Resistência: o pico sobe o "Aumento por ciclo" (padrão 5 km, até 8% do pico), sem passar do "Pico máximo" (padrão 95 km, até 110 km). O começo sobe 8%, até 88% do pico novo |
+| Aumenta | Performance, Volume e Resistência: o pico sobe o "Aumento por ciclo" (padrão 5 km, até 8% do pico), sem passar da "Meta de longo prazo" (padrão 95 km, até 110 km). O começo sobe 8%, até 88% do pico novo |
 | Mantém | mesmo começo e mesmo pico |
 | Reduz | começo e pico caem 10% |
 
@@ -186,7 +198,7 @@ Aparecem no cartão do ciclo que terminou, valem até o primeiro treino do novo 
 **Menos uma corrida ("Mudar para cinco corridas"):** quando o ciclo manteve o pico porque faltaram corridas (menos de 90% feitas, sem queda de prontidão e sem parar de evoluir) e o plano tem 4 corridas ou mais.
 
 - Sai uma rodagem: a última na ordem de preferência que a sugestão de dias já usa (`easyOffsets`). Limiar, VO2, longão e rodagem opcional ficam.
-- Se o volume não cabe nos dias que sobram, com a rodagem no máximo de 75 min, começo e pico descem até caber (`possiblePeak`). O cartão mostra o dia que sai e o volume novo.
+- Se o volume não cabe nos dias que sobram, com a rodagem no máximo de 75 min (90 min com a opção ligada), começo e pico descem até caber (`possiblePeak`). O cartão mostra o dia que sai e o volume novo.
 
 **Ciclo que reduziu o pico:**
 
@@ -236,7 +248,7 @@ Vale no longão contínuo, em Performance e Resistência, na terceira semana de 
 | --- | --- |
 | Progressivo | 3 a 5 km, acelerando a cada km até o ritmo de maratona |
 | Final forte | 5 km em ritmo de maratona (6 km a partir do segundo bloco), até 30% do longão |
-| Blocos | 2 blocos de 3 a 7 km em ritmo de maratona, com 1 km leve entre eles, até 30% do longão. Só com distância de meia ou em Resistência. Com menos de 20 km de longão, fica no final forte |
+| Blocos | 2 blocos de 3 a 7 km em ritmo de maratona, com 1 km leve entre eles, até 30% do longão (40% na maratona). Só com distância de meia ou maratona, ou em Resistência. Com menos de 20 km de longão, fica no final forte |
 
 - **Avança** um passo quando o longão fecha com os blocos no alvo, sem queda de pace e com deriva de FC abaixo de 5%, o mesmo critério do longão muito bom em estágios. Longão bom sem isso repete o passo.
 - **Volta** um passo depois de 2 falhas seguidas: abaixo de 90%, com pausas, com queda ou com o trecho fora do alvo.
@@ -249,9 +261,9 @@ As fontes são de treino para maratona. Humphrey usa [final de 2 a 4 milhas](htt
 
 | Corrida | Regra | Constante |
 | --- | --- | --- |
-| Rodagem | 40 a 75 min, entre 6 e 14 km, pelo tamanho das rodagens das últimas 6 semanas | `easyMinimumSeconds`, `easyMaximumSeconds`, `minimumEasyMeters`, `maximumEasyMeters`, `easyWindowDays` |
+| Rodagem | 40 a 75 min (90 min com "Rodagens de até 90 min" ligada), entre 6 e 14 km, pelo tamanho das rodagens das últimas 6 semanas | `easyMinimumSeconds`, `easyMaximumSeconds`, `easyLongerMaximumSeconds`, `minimumEasyMeters`, `maximumEasyMeters`, `easyWindowDays` |
 | Opcional | 70% da rodagem, só com prontidão de pelo menos 60 e até 50 min | `optionalEasyShare`, `optionalReadiness`, `optionalMaximumSeconds` |
-| Longão | até 150 min e até 30% da semana (33% no foco Resistência), mínimo de 10 km, sobe de 2 em 2 km; fica pelo menos 2 km acima de qualquer rodagem da semana | `longMaximumSeconds`, `longWeekShare`, `minimumLongMeters`, `longStep`, `easyLongGapMeters` |
+| Longão | até 150 min e até 30% da semana (33% no foco Resistência e na distância de maratona), mínimo de 10 km, sobe de 2 em 2 km; fica pelo menos 2 km acima de qualquer rodagem da semana | `longMaximumSeconds`, `longWeekShare`, `minimumLongMeters`, `longStep`, `easyLongGapMeters` |
 | Teto do longão | o maior entre o teto da prova e 25% da semana. O teto pela semana para em 120 min de longão para prova até 15 km, 135 min até 30 km e 150 min acima ou sem distância | `longCaps`, `longVolumeShare`, `longTimeCaps` |
 | Teto da prova | prova até 7,5 km: 14 km; até 15 km: 16 km; até 30 km: 22 km; acima: 32 km | `longCaps` |
 | Maior longão do bloco | a cada 3 semanas de progressão, a segunda tem o maior longão: até 1,2 × o longão, 1,1 × o teto, 35% da semana e 150 min. As outras ficam em 85% dele | `longestGrowth`, `longestOverRaceCap`, `longestWeekShare`, `stimulusShare` |
@@ -415,9 +427,24 @@ O km planejado de cada semana na avaliação (e no placar da semana, `TrainerEng
 
 Constantes: `TrainerEngineDaysConstants.swift`. Testes: `TrainerDaysTests.swift`.
 
-- **Faixa por número de corridas:** para cada número de corridas, a tela de dias mostra a faixa de volume semanal. O início é a semana com rodagens de 40 min (`easyMinimumSeconds`); o confortável vai até rodagens de 60 min (`easyComfortSeconds`); o limite usa rodagens de 75 min e longão de 150 min, o mesmo do pico possível.
+- **Faixa por número de corridas:** para cada número de corridas, a tela de dias mostra a faixa de volume semanal. O início é a semana com rodagens de 40 min (`easyMinimumSeconds`); o confortável vai até rodagens de 60 min (`easyComfortSeconds`); o limite usa rodagens de 75 min (90 min com a opção ligada) e longão de 150 min, o mesmo do pico possível.
+- **Rodagens de até 90 min:** opção desligada por padrão, guardada em `TrainerTarget.longerEasyRuns`, que vale para qualquer objetivo e continua na renovação do ciclo. Só muda o teto da rodagem; a média-longa continua em até 75 min e 16 km. Os 90 min são escolha do app, sem fonte.
+- **Pico que não cabe:** o aviso oferece uma saída por vez, sem tirar o dia de folga. Com treino opcional, trocar o opcional por rodagem. Sem opcional e com 6 corridas ou mais (`easyLongerMinimumRuns`), aceitar rodagens de até 90 min. Se nenhuma ajuda, sugere uma corrida a mais. Cada saída só aparece quando aumenta o volume que cabe. Na renovação do ciclo, o motivo do pico novo traz a mesma saída quando ele não cabe.
 - **Sugestão na escolha:** se o pico ficar fora do confortável, o texto indica o número de corridas mais próximo em que ele fica no confortável.
 - **Um dia a mais:** na análise do ciclo, com o pico sugerido, se a rodagem média passar de 60 min, houver dia livre e a corrida a mais encurtar a rodagem ou fizer a semana caber mais do volume planejado, aparece "Um dia a mais de corrida?" com a semana atual e a semana com uma corrida a mais. "Ver com N" abre a edição dos dias já com a corrida a mais; nada muda sem salvar. "Manter" esconde a sugestão até o próximo ciclo.
+
+## Resumo do plano
+
+"Como este plano vai ser", no fim do formulário de criar, só informa: não bloqueia nem muda treino. Código em `TrainerPlanProfile.swift`, números em `TrainerPlanProfileConstants.swift`. Os valores saem do plano montado, sem as semanas leves e o polimento. As faixas são escolha do app, sem fonte.
+
+| Linha | Medida | Faixas |
+| --- | --- | --- |
+| Volume | maior semana planejada contra a maior semana de todo o histórico | baixo até 70%, moderado até 90%, alto até 100%, muito alto acima |
+| Intensidade | média de treinos fortes por semana | baixa até 0,75, moderada até 1,75, alta acima |
+| Longão | duração do maior longão, no ritmo de longão do plano | curto até 90 min, médio até 120, longo até 140, muito longo acima |
+| Aumento | maior semana planejada contra a média das últimas 8 semanas completas (menos, se o histórico for mais curto) | baixo até 10%, moderado até 25%, alto até 45%, muito alto acima |
+
+O nome sai de volume e intensidade: "pesado" com os dois altos, "de muito volume" ou "de muita intensidade" com só um, "leve" com os dois no nível mais baixo e "equilibrado" no resto. Sem corrida nas últimas 8 semanas, o resumo não aparece.
 
 ## Semana leve por sinais
 

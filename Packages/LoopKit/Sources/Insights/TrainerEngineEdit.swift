@@ -83,7 +83,8 @@ extension TrainerEngine {
         let before = chosenVolumes(old, history: history, today: today)
         let after = chosenVolumes(new, history: history, today: today)
         var fields: [String] = []
-        if old.target != new.target { fields.append(T.editFieldTarget) }
+        if !old.target.isSameGoal(as: new.target) { fields.append(T.editFieldTarget) }
+        if old.target.allowsLongerEasyRuns != new.target.allowsLongerEasyRuns { fields.append(T.editFieldEasyRuns) }
         if before.start != after.start || before.peak != after.peak { fields.append(T.editFieldVolumes) }
         if old.structure != new.structure || old.dayPreference != new.dayPreference { fields.append(T.editFieldStructure) }
         if sortedStrength(old.strength) != sortedStrength(new.strength) { fields.append(T.editFieldStrength) }
@@ -96,7 +97,7 @@ extension TrainerEngine {
 
     private static func editChanges(old: TrainerPlan, new: TrainerPlan, today: Day) -> [TrainerChange] {
         var changes: [TrainerChange] = []
-        if old.target != new.target {
+        if !old.target.isSameGoal(as: new.target) {
             changes.append(TrainerChange(
                 kind: .changed, title: T.editTargetTitle, before: old.target.name, after: new.target.name, reason: T.editedByYouReason
             ))

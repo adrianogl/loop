@@ -11,6 +11,7 @@ enum TrainerCyclePlanConstants {
     static let foci: [TrainerFocus] = [.performance, .volume, .endurance, .speed, .maintenance, .comeback]
     static let progressiveFoci: Set<TrainerFocus> = [.performance, .volume, .endurance]
     static let defaultReferenceMeters = 10_000.0
+    static let marathonMeters = 42_195.0
     static let comebackRuns = 5
     static let increaseStepMeters = 1_000.0
     static let maximumStepMeters = 5_000.0

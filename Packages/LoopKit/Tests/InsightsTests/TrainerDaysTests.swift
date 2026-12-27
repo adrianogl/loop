@@ -175,6 +175,40 @@ import WorkoutAnalysis
         ).isEmpty)
     }
 
+    @Test func highVolumeWarningOffersAWayThatKeepsTheRestDay() throws {
+        let optional = TrainerEngine.suggestedStructure(.standard)
+        let fixed = TrainerEngine.fixingOptional(optional)
+        var longer = openTarget
+        longer.allowsLongerEasyRuns = true
+        func warning(_ structure: [Int: TrainerDayKind], _ target: TrainerTarget) -> TrainerDayWarning? {
+            TrainerEngine.dayWarnings(structure: structure, strength: [], peakMeters: 100_000, paces: paces, target: target).first
+        }
+
+        #expect(warning(optional, openTarget)?.fix == .fixedRun)
+        #expect(warning(optional, openTarget)?.text.hasPrefix("Com o treino opcional, cabem ") == true)
+        #expect(warning(fixed, openTarget)?.fix == .longerEasyRuns)
+        #expect(warning(fixed, openTarget)?.text.hasPrefix("Com rodagens de até 75 min, cabem ") == true)
+        #expect(warning(fixed, longer)?.fix == nil)
+        #expect(fixed.values.filter { $0 == .off }.count == 1)
+        let before = TrainerEngine.possiblePeak(structure: fixed, peakMeters: 100_000, paces: paces, target: openTarget)
+        let after = TrainerEngine.possiblePeak(structure: fixed, peakMeters: 100_000, paces: paces, target: longer)
+        #expect(after > before)
+    }
+
+    @Test func longerEasyRunsReachNinetyMinutesOnlyWhenAllowed() {
+        var longer = openTarget
+        longer.allowsLongerEasyRuns = true
+        let six = TrainerEngine.fixingOptional(TrainerEngine.defaultStructure)
+        let normal = plan(six, peak: 95_000).workouts.filter { $0.kind == .easy }.map(\.totalMeters).max() ?? 0
+        let long = plan(six, target: longer, peak: 95_000).workouts.filter { $0.kind == .easy }.map(\.totalMeters).max() ?? 0
+
+        #expect(normal == 15_000)
+        #expect(long > normal && long <= TrainerEngine.easyLimit(paces: paces, target: longer))
+        #expect(TrainerEngine.easyLimit(paces: paces, target: longer) == 18_000)
+        longer.allowsLongerEasyRuns = false
+        #expect(longer == openTarget)
+    }
+
     @Test func volumeRangeGrowsWithEachRunAndKeepsComfortBelowTheLimit() {
         let ranges = (4...6).map { TrainerEngine.volumeRange(structure: TrainerEngine.suggestedStructure(preference($0)), paces: paces, target: openTarget) }
 
@@ -200,7 +234,7 @@ import WorkoutAnalysis
     }
 
     @Test func limitsComeFromTimeAndRoundDown() {
-        #expect(TrainerEngine.easyLimit(paces: paces) == 15_000)
+        #expect(TrainerEngine.easyLimit(paces: paces, target: openTarget) == 15_000)
         #expect(TrainerEngine.longLimit(weekMeters: 70_000, paces: paces) == 21_000)
         #expect(TrainerEngine.longLimit(weekMeters: 120_000, paces: paces) == 31_000)
         #expect(TrainerEngine.sizedLong(25_000, weekMeters: 70_000, paces: paces) == 21_000)
@@ -210,7 +244,7 @@ import WorkoutAnalysis
 
     @Test func generatedDistancesAreWholeKilometersWithinTheLimits() {
         let created = plan(TrainerEngine.defaultStructure, peak: 70_000)
-        let easyCap = TrainerEngine.easyLimit(paces: created.paces)
+        let easyCap = TrainerEngine.easyLimit(paces: created.paces, target: openTarget)
 
         for workout in created.workouts where [.easy, .optionalEasy, .long].contains(workout.kind) {
             #expect(workout.totalMeters.truncatingRemainder(dividingBy: 1_000) == 0)
@@ -232,7 +266,7 @@ import WorkoutAnalysis
         let four = TrainerEngine.suggestedStructure(preference(4))
         let created = plan(four, peak: 70_000)
         let week = created.workouts.prefix(7)
-        let cap = TrainerEngine.easyLimit(paces: created.paces)
+        let cap = TrainerEngine.easyLimit(paces: created.paces, target: openTarget)
 
         #expect(week.filter { $0.kind == .easy }.allSatisfy { $0.totalMeters == cap })
         #expect(created.weeks[0].plannedMeters < created.weeks[0].targetMeters)

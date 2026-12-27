@@ -212,7 +212,7 @@ extension TrainerEngine {
         let fartlekWeek = optionalCount > 0 && isFartlekWeek(week, weeks: weeks)
         let unit = runUnit(week)
         let minimum = ceilRun(easyMinimum(paces: paces, week: week), unit: unit)
-        let limit = floorRun(easyLimit(paces: paces), unit: unit)
+        let limit = floorRun(easyLimit(paces: paces, target: target), unit: unit)
         func allocate(mediumDay: Int?, mediumLong: Double) -> TrainerEasyShare {
             let regular = easyDays.filter { $0 != mediumDay }
             let count = Double(regular.count)
@@ -234,12 +234,13 @@ extension TrainerEngine {
             let target = roundKilometers(week.targetMeters * C.mediumLongShare)
             let optional = fartlekWeek ? max(ceilRun(fartlekMinimumMeters(), unit: unit), minimum) : minimum
             let room = week.targetMeters - longMeters - quality - Double(easyDays.count - 1) * minimum - optionalCount * optional
+            let mediumLimit = min(limit, floorRun(floorKilometers(C.easyMaximumSeconds / paces.easy * C.metersPerKilometer), unit: unit))
             let meters = floorRun(min(
-                max(target, C.mediumLongMinimumMeters), C.mediumLongMaximumMeters, limit, floorKilometers(week.longMeters * (week.cycle == nil ? C.mediumLongLongShare : C.cycleMediumLongLongShare)),
+                max(target, C.mediumLongMinimumMeters), C.mediumLongMaximumMeters, mediumLimit, floorKilometers(week.longMeters * (week.cycle == nil ? C.mediumLongLongShare : C.cycleMediumLongLongShare)),
                 floorKilometers(room)
             ), unit: unit)
             let share = allocate(mediumDay: day, mediumLong: meters)
-            if meters >= min(C.mediumLongMinimumMeters, limit), meters > max(share.meters, share.first ?? 0) { return share }
+            if meters >= min(C.mediumLongMinimumMeters, mediumLimit), meters > max(share.meters, share.first ?? 0) { return share }
         }
         return allocate(mediumDay: nil, mediumLong: 0)
     }

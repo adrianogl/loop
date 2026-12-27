@@ -8,7 +8,7 @@ struct TrainerFocusCard: View {
     private typealias T = TrainerCyclePlanText
 
     var body: some View {
-        let info = T.info(form.focus)
+        let info = T.info(form)
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
             DSFlowLayout(spacing: DSSpacing.s2) {
                 ForEach(TrainerCyclePlanConstants.foci, id: \.self) { focus in
@@ -117,11 +117,9 @@ struct TrainerStartCard: View {
     }
 }
 
-struct TrainerProgressionCard: View {
+struct TrainerProgressionLanes: View {
     @Binding var form: TrainerCycleForm
-    let startMeters: Double
     let peakMeters: Double
-    let runs: Int
 
     private typealias T = TrainerCyclePlanText
     private typealias C = TrainerCyclePlanConstants
@@ -130,20 +128,31 @@ struct TrainerProgressionCard: View {
         let increase = form.increase(peakMeters: peakMeters)
         let maximum = form.maximum(peakMeters: peakMeters)
         let range = TrainerEngine.cycleMaximumRange(peakMeters: peakMeters)
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DSLaneGroup {
-                DSStepperLane(
-                    title: T.increase, value: T.kilometers(increase), canDecrement: increase > 0,
-                    canIncrement: increase < TrainerEngine.cycleIncreaseLimit(peakMeters: peakMeters),
-                    onDecrement: { form.increaseMeters = max(increase - C.increaseStepMeters, 0) },
-                    onIncrement: { form.increaseMeters = increase + C.increaseStepMeters }
-                )
-                DSStepperLane(
-                    title: T.maximum, value: T.kilometers(maximum), canDecrement: maximum > range.lowerBound, canIncrement: maximum < range.upperBound,
-                    onDecrement: { form.maximumPeakMeters = max(maximum - C.maximumStepMeters, range.lowerBound) },
-                    onIncrement: { form.maximumPeakMeters = min(maximum + C.maximumStepMeters, range.upperBound) }
-                )
-            }
+        DSStepperLane(
+            title: T.increase, value: T.kilometers(increase), canDecrement: increase > 0,
+            canIncrement: increase < TrainerEngine.cycleIncreaseLimit(peakMeters: peakMeters),
+            onDecrement: { form.increaseMeters = max(increase - C.increaseStepMeters, 0) },
+            onIncrement: { form.increaseMeters = increase + C.increaseStepMeters }
+        )
+        DSStepperLane(
+            title: T.maximum, detail: T.maximumDetail, value: T.kilometers(maximum), canDecrement: maximum > range.lowerBound,
+            canIncrement: maximum < range.upperBound,
+            onDecrement: { form.maximumPeakMeters = max(maximum - C.maximumStepMeters, range.lowerBound) },
+            onIncrement: { form.maximumPeakMeters = min(maximum + C.maximumStepMeters, range.upperBound) }
+        )
+    }
+}
+
+struct TrainerProgressionPeaks: View {
+    let form: TrainerCycleForm
+    let startMeters: Double
+    let peakMeters: Double
+    let runs: Int
+
+    private typealias T = TrainerCyclePlanText
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
             Text(T.peaks(TrainerEngine.cyclePeaks(settings: form.settings(peakMeters: peakMeters), startMeters: startMeters, peakMeters: peakMeters, runs: runs)))
                 .font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
             Text(T.progressionHint).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)

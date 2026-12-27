@@ -63,16 +63,7 @@ extension TrainerEngine {
         let peak = roundKilometers(peakMeters)
         let possible = possiblePeak(structure: structure, peakMeters: peak, paces: paces, target: target)
         if possible < peak {
-            let runs = kinds.filter { $0 != .off }.count
-            let free = (1...C.daysPerWeek).first { kind($0) == .off }
-            let next = free.map { day -> Double in
-                var wider = structure
-                wider[day] = .easy
-                return possiblePeak(structure: wider, peakMeters: peak, paces: paces, target: target)
-            }
-            warnings.append(TrainerDayWarning(
-                days: [], text: T.volumeWarning(runs: runs, possible: possible, peak: peak, nextPossible: runs < C.daysPerWeek ? next : nil)
-            ))
+            warnings.append(volumeWarning(structure: structure, possible: possible, peak: peak, paces: paces, target: target))
         }
         let minimum = minimumWeek(structure: structure, meters: peak, paces: paces, target: target)
         if minimum > peak {
@@ -80,6 +71,37 @@ extension TrainerEngine {
             warnings.append(TrainerDayWarning(days: [], text: T.minimumVolumeWarning(runs: runs, minimum: minimum, peak: peak)))
         }
         return warnings
+    }
+
+    static func volumeWarning(
+        structure: [Int: TrainerDayKind], possible: Double, peak: Double, paces: TrainerPaces, target: TrainerTarget
+    ) -> TrainerDayWarning {
+        func reachable(_ structure: [Int: TrainerDayKind], _ target: TrainerTarget) -> Double {
+            possiblePeak(structure: structure, peakMeters: peak, paces: paces, target: target)
+        }
+        if structure.values.contains(.optionalEasy), reachable(fixingOptional(structure), target) > possible {
+            return TrainerDayWarning(days: [], text: T.optionalVolumeWarning(possible: possible, peak: peak), fix: .fixedRun)
+        }
+        var longer = target
+        longer.allowsLongerEasyRuns = true
+        if !target.allowsLongerEasyRuns, offersLongerEasyRuns(structure), reachable(structure, longer) > possible {
+            return TrainerDayWarning(days: [], text: T.easyVolumeWarning(possible: possible, peak: peak), fix: .longerEasyRuns)
+        }
+        let runs = runCount(structure)
+        let next = (1...C.daysPerWeek).first { (structure[$0] ?? .off) == .off }.map { day in
+            var wider = structure
+            wider[day] = .easy
+            return reachable(wider, target)
+        }
+        return TrainerDayWarning(days: [], text: T.volumeWarning(runs: runs, possible: possible, peak: peak, nextPossible: next))
+    }
+
+    public static func offersLongerEasyRuns(_ structure: [Int: TrainerDayKind]) -> Bool {
+        runCount(structure) >= C.easyLongerMinimumRuns
+    }
+
+    public static func fixingOptional(_ structure: [Int: TrainerDayKind]) -> [Int: TrainerDayKind] {
+        structure.mapValues { $0 == .optionalEasy ? .easy : $0 }
     }
 
     public static func peakWeekMeters(
@@ -135,8 +157,8 @@ extension TrainerEngine {
         }
     }
 
-    static func easyLimit(paces: TrainerPaces) -> Double {
-        floorKilometers(C.easyMaximumSeconds / paces.easy * C.metersPerKilometer)
+    static func easyLimit(paces: TrainerPaces, target: TrainerTarget) -> Double {
+        floorKilometers(target.easyMaximumSeconds / paces.easy * C.metersPerKilometer)
     }
 
     static func easyMinimum(paces: TrainerPaces) -> Double {
@@ -219,7 +241,7 @@ extension TrainerEngine {
             var sized = week
             sized.longMeters = sizedLong(
                 week.longMeters, weekMeters: week.skeletonMeters, paces: paces,
-                share: week.cycle?.focus == .endurance ? C.cycleEnduranceLongestShare : C.longWeekShare
+                share: cycleLongestShare(week.cycle, standard: C.longWeekShare)
             )
             return sized
         }
@@ -298,13 +320,13 @@ extension TrainerEngine {
     }
 
     static func capacity(
-        structure: [Int: TrainerDayKind], meters: Double, paces: TrainerPaces, target: TrainerTarget, easySeconds: Double = C.easyMaximumSeconds
+        structure: [Int: TrainerDayKind], meters: Double, paces: TrainerPaces, target: TrainerTarget, easySeconds: Double? = nil
     ) -> Double {
         let week = previewWeek(meters: meters, paces: paces, target: target, structure: structure)
         return (1...C.daysPerWeek).reduce(0.0) { total, day in
             let kind = cycleKind(structure[day] ?? .off, week: week)
             let meters: Double = switch kind {
-            case .easy: floorKilometers(easySeconds / paces.easy * C.metersPerKilometer)
+            case .easy: floorKilometers((easySeconds ?? target.easyMaximumSeconds) / paces.easy * C.metersPerKilometer)
             case .optionalEasy: optionalLimit(paces: paces)
             case .long: week.longMeters
             case .threshold, .vo2max: qualityMeters(qualitySession(kind, week: week, weeks: [week], target: target, paces: paces, lowered: false))

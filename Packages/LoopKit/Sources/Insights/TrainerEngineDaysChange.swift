@@ -5,12 +5,15 @@ private typealias C = TrainerEngineConstants
 
 extension TrainerEngine {
     public static func changeDays(
-        _ plan: TrainerPlan, preference: TrainerDayPreference, structure: [Int: TrainerDayKind], history: TrainerHistory, today: Day, now: Date
+        _ plan: TrainerPlan, preference: TrainerDayPreference, structure: [Int: TrainerDayKind], longerEasyRuns: Bool? = nil,
+        history: TrainerHistory, today: Day, now: Date
     ) -> TrainerPlan {
+        var target = plan.target
+        if let longerEasyRuns { target.allowsLongerEasyRuns = longerEasyRuns }
         let edit = TrainerEdit(
-            structure: structure != plan.structure ? structure : nil, dayPreference: preference != plan.dayPreference ? preference : nil
+            target: target != plan.target ? target : nil, structure: structure != plan.structure ? structure : nil, dayPreference: preference != plan.dayPreference ? preference : nil
         )
-        guard edit.structure != nil || edit.dayPreference != nil else { return plan }
+        guard edit.target != nil || edit.structure != nil || edit.dayPreference != nil else { return plan }
         let edited = applyEdit(plan, edit: edit, history: history, today: today, now: now)
         guard edited.versions.count > plan.versions.count else { return plan }
         let currentWeek = today.isoWeekStart

@@ -43,6 +43,8 @@ struct TrainerCycleForm: Equatable {
         text = target.text
     }
 
+    var isMarathon: Bool { focus == .performance && referenceMeters == TrainerCyclePlanConstants.marathonMeters }
+
     var isProgressive: Bool { continuous && TrainerCyclePlanConstants.progressiveFoci.contains(focus) }
 
     mutating func choose(_ next: TrainerFocus) {

@@ -7,21 +7,38 @@ enum TrainerDaysText {
     static let suggestionTitle = "Sugestão"
     static let backToSuggestion = "Voltar à sugestão"
     static let noKilometers = "—"
-    static let legend = "R rodagem · Q qualidade · L longão"
-    static let optionalLane = "Treino opcional · conta no volume"
+    static let changeHint = "Toque num treino para trocar."
+    static let runRow = "Corrida"
+    static let strengthRow = "Força"
+    static let addStrength = "+ Força"
+    static let optionalKind = "Opcional"
+    static let optionalLane = "Treino opcional · até 50 min"
+    static let longerRunsLane = "Rodagens de até 90 min"
+    static let longerRunsDetail = "em vez de 75 min"
     static let offLane = "Dia off · nunca tem corrida"
-    static let allRulesLane = "Segue todas as regras"
+    static let allRulesDetail = "Segue todas as regras"
+    static let fixedRunFix = "Trocar o opcional por rodagem"
+    static let longerRunsFix = "Aceitar rodagens de até 90 min"
     static let warnedMark = "! "
     static let noDay = "nenhum"
 
-    static func letter(_ kind: TrainerDayKind) -> String {
-        switch kind {
-        case .easy, .optionalEasy: "R"
-        case .threshold, .vo2max: "Q"
-        case .long: "L"
-        case .race: "P"
-        case .off: "off"
+    static func kind(_ kind: TrainerDayKind) -> String {
+        kind == .optionalEasy ? optionalKind : TrainerText.kindName(kind)
+    }
+
+    static func group(_ group: TrainerStrengthGroup) -> String {
+        group == .lower ? "Pernas" : TrainerText.groupName(group)
+    }
+
+    static func fix(_ fix: TrainerVolumeFix) -> String {
+        switch fix {
+        case .fixedRun: fixedRunFix
+        case .longerEasyRuns: longerRunsFix
         }
+    }
+
+    static func fits(peakMeters: Double, runs: Int) -> String {
+        "Os \(kilometers(peakMeters)) cabem em \(runs) corridas"
     }
 
     static func dayList(_ days: [Int], weekdays: [Int]) -> String {
