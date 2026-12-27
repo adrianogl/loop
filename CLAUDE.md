@@ -32,6 +32,7 @@ Rode só a parte que a mudança tocou, filtrada. A suíte inteira do app leva mi
 ## Regras do projeto
 
 - **Regras de negócio em `docs/regras/`.** Análise (prontidão, nota do treino, texto gerado, força) fica em `analise.md`; prescrição do treinador em `prescricao.md`. Mudança de regra atualiza o arquivo no mesmo commit.
+- **Motor de treino com o modelo mais forte.** Mudar ou revisar o motor (`TrainerEngine*`, geração e progressão de força, regras de `prescricao.md`) é sempre com o modelo mais forte disponível, hoje o Fable (`model: fable` no subagente ou `/model` na sessão). Sem acesso a ele, avise e espere a decisão em vez de usar um menor.
 - **Cantos concêntricos.** Raio interno = raio externo − padding. Tokens e regra em `docs/design/cantos.md`; leia antes de mexer em layout.
 - **Cores pela proporção áurea.** Cor de estado segue a sequência de 137,5° a partir do accent. Regra, exceções e onde cada hex se repete em `docs/design/cores.md`.
 - **Mock antes de código.** Funcionalidade nova e mudança de layout (app, landing, mostrador) passam por um mock aprovado antes da implementação. Mostre atual × proposta só no trecho que mudou e espere a aprovação do layout antes de propor commit.
