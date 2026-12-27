@@ -192,7 +192,8 @@ import Testing
         await model.open(.evolution(previous, history: SharedHistory()))
 
         #expect(model.isExpecting(current))
-        #expect(model.previousEvolution(before: F.day)?.week == F.day.adding(days: -14))
+        #expect(model.previousEvolution(before: F.day, period: .plan)?.week == F.day.adding(days: -14))
+        #expect(model.previousEvolution(before: F.day, period: .sixMonths) == nil)
         #expect(!model.isExpecting(.evolution(F.evolution, history: nil)))
         await model.open(current)
         #expect(!model.isExpecting(current))
@@ -228,6 +229,18 @@ import Testing
         #expect(text(other).week == nil && !text(other).topics.isEmpty && text(other).topics.allSatisfy { $0.source == .app })
         #expect(text(opening).topics.contains { $0.source == .gemini } && server.requests.count == 1)
         #expect(!PageSource.evolution(other, history: SharedHistory()).canSend)
+    }
+
+    @Test func textSavedForAnotherOpeningPeriodIsNotShown() async {
+        let topics = PageSource.evolution(F.evolution, history: SharedHistory()).topics
+        let model = pages(FakeSyncServer([G.route: [G.reply(F.reply(topics: topics)), .status(400, "{}")]]))
+        let halfYear = F.evolution(period: .sixMonths)
+
+        await model.openEvolution(.evolution(F.evolution, history: SharedHistory()), input: F.evolution)
+        await model.openEvolution(.evolution(halfYear, history: SharedHistory()), input: halfYear)
+
+        #expect(model.evolution(.evolution(F.evolution, history: SharedHistory()), input: F.evolution).topics.contains { $0.source == .gemini })
+        #expect(model.evolution(.evolution(halfYear, history: SharedHistory()), input: halfYear).topics.allSatisfy { $0.source == .app })
     }
 
     @Test func topicsWithoutGeminiAreTheAppOnes() async {

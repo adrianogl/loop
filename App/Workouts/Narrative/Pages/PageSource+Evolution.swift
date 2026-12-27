@@ -26,7 +26,7 @@ extension PageSource {
     static func evolution(_ input: EvolutionPageInput, history: SharedHistory?) -> PageSource {
         let history = input.isOpening ? history : nil
         let sendsIndicator = history.map { history in input.indicators.contains { history.sharesRuns(since: start(of: $0, input)) } } ?? false
-        var source = PageSource(kind: .evolution, key: input.week.iso, canSend: sendsIndicator)
+        var source = PageSource(kind: .evolution, key: input.week.iso, version: input.period.rawValue, canSend: sendsIndicator)
         source.topics = Array(topics(input).prefix(PageTextConstants.topicCount))
         source.facts = history.map { $0.shared(facts(input, history: $0)) } ?? []
         return source

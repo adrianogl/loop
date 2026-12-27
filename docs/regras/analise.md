@@ -312,6 +312,9 @@ Arquivos: `App/Races/Weather/`, `Reports/ReportBuilder.swift`. Testes: `AppTests
 - "Estou pronto?" (`RaceChecklistExtras`): longão, ritmo de prova e ensaio dependem do bloco. Antes de ele começar, ficam como "começam com o bloco, em <data>" e não contam como falta nem atenção (`waitingForBlock`).
 - A média de km das últimas 4 semanas usa as semanas corridas antes de hoje, dentro ou fora do bloco (`recentAverage`).
 - Na Evolução, a distância da prova-alvo vem primeiro e as outras em ordem crescente (`EvolutionDistances`). A linha vai do começo do período até hoje.
+- **Mudança no período, nos cards da Evolução:** até 0,5% do tempo do começo do período, "estável" (a mesma margem do indicador de previsão, `InsightsConstants.margins`). Acima disso, "10 s mais rápida" ou "1min36 mais lenta".
+- **Pontos do gráfico:** um dia vira ponto quando a previsão muda mais de 0,06% e mais de 0,5 s de um dia para o outro (`predictionHistory`). O ponto leva o nome do treino do dia que entrou na conta e fez diferença, na ordem prova, limiar, VO2, melhor 5 km e melhor 1 km. Sem um treino assim, a mudança veio de um esforço que passou da validade e aparece como "Resultado antigo saiu da conta". A variação diária pela idade dos esforços fica na linha, sem ponto.
+- **Escala do gráfico:** a faixa de tempo tem no mínimo 1,6% da previsão de hoje, para uma mudança de poucos segundos não parecer grande (`EvolutionForecastSeries.scale`).
 
 ## Provas do Garmin
 
@@ -678,7 +681,7 @@ Histórico das últimas 5 semanas em barras. **Acima do esperado** (↗ em `read
 
 ### Conquistas
 
-Página Conquistas, aberta pela Evolução, com os selos do bloco (plano ativo ou o último plano). O bloco é identificado pela segunda-feira da primeira semana do plano: Ajustar plano, edição e semana leve refazem só as semanas de hoje em diante e mantêm as anteriores, então a chave só muda com plano novo. Cada selo ganho tem data e abre o treino que o gerou; os não ganhos ficam cinza.
+Página Conquistas, aberta pela Evolução, com os selos do bloco (plano ativo ou o último plano). O bloco é identificado pela segunda-feira da primeira semana do plano: Ajustar plano, edição e semana leve refazem só as semanas de hoje em diante e mantêm as anteriores, então a chave só muda com plano novo. Cada selo ganho tem data e abre o treino que o gerou. A página separa os selos em três grupos (`PlanBadgeBoard`): **Ganhos**, pela data; **Em aberto**, com a próxima primeiro e as outras pelo progresso; e **Não dá mais neste plano**, para o selo que fechou sem ser ganho (limiar ou VO2 fora do alvo na fase, longão sem outro planejado dessa distância, semanas de força que não cabem mais, semana leve fora do plano ou prova passada). Selo em aberto mostra o feito e o total; semana leve e meta da prova, que não têm progresso, mostram a semana e o dia da prova (`dueDay`).
 
 | Selo | Ganha quando | Constante |
 | --- | --- | --- |

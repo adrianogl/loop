@@ -21,14 +21,14 @@ public func raceEfforts(context: ModelContext, today: Day, memo: ReportMemo = Re
     return try ReportBuilder(context: context, today: today, memo: memo).efforts(from: activities)
 }
 
-public func racePredictionSeries(
+public func racePredictionHistory(
     distance: Double, context: ModelContext, today: Day, period: MetricPeriod, planStart: Day?, memo: ReportMemo = ReportMemo()
-) throws -> [(Day, Double)] {
+) throws -> PredictionHistory {
     let lower = period.windowStart(today: today, planStart: planStart)
     let activities = try fetchActivities(context, since: lower?.adding(days: -InsightsConstants.raceEffortWindowDays), through: today)
     let efforts = try ReportBuilder(context: context, today: today, memo: memo).efforts(from: activities)
-    guard let first = lower ?? efforts.map(\.day).min() else { return [] }
-    return chunkedPredictionSeries(distance: distance, efforts: efforts, from: first, to: today)
+    guard let first = lower ?? efforts.map(\.day).min() else { return PredictionHistory() }
+    return predictionHistory(distance: distance, efforts: efforts, activities: activities, from: first, to: today)
 }
 
 func raceOutlook(race: RaceRecord?, efforts: [Effort], today: Day) -> RaceOutlook {

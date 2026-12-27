@@ -28,7 +28,7 @@ public enum PlanBadges {
         badges = badges.map { badge in
             guard let kept = saved[badge.id] else { return badge }
             let earned = badge.earned.map { earliest($0, kept) } ?? kept
-            return PlanBadge(id: badge.id, kind: badge.kind, title: badge.title, earned: earned, progress: badge.progress, isOpen: badge.isOpen)
+            return PlanBadge(id: badge.id, kind: badge.kind, title: badge.title, earned: earned, progress: badge.progress, isOpen: badge.isOpen, dueDay: badge.dueDay)
         }
         let known = Set(badges.map(\.id))
         badges += saved.values.filter { !known.contains($0.id) }.sorted { $0.day < $1.day }
@@ -159,7 +159,7 @@ public enum PlanBadges {
             return PlanBadge(
                 id: badgeId, kind: .lightWeek, title: title,
                 earned: respected ? PlanBadgeEarned(id: badgeId, block: block, kind: .lightWeek, title: title, day: end, activityId: longest?.activityId) : nil,
-                progress: nil, isOpen: result?.isClosed != true
+                progress: nil, isOpen: result?.isClosed != true, dueDay: week.start
             )
         }
     }
@@ -173,7 +173,7 @@ public enum PlanBadges {
         return [PlanBadge(
             id: badgeId, kind: .goal, title: T.goal,
             earned: hit.map { PlanBadgeEarned(id: badgeId, block: block, kind: .goal, title: T.goal, day: $0.day, activityId: $0.activityId) },
-            progress: nil, isOpen: plan.target.date.map { today <= $0 } ?? true
+            progress: nil, isOpen: plan.target.date.map { today <= $0 } ?? true, dueDay: plan.target.date
         )]
     }
 

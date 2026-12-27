@@ -15,6 +15,11 @@ enum EvolutionDistances {
         distances.first(where: \.isRace) ?? distances.first { $0.target != nil } ?? distances.first
     }
 
+    static func rows(_ distances: [EvolutionDistance], columns: Int) -> [[EvolutionDistance]] {
+        let others = distances.filter { !$0.isRace }
+        return distances.filter(\.isRace).map { [$0] } + stride(from: 0, to: others.count, by: columns).map { Array(others[$0..<min($0 + columns, others.count)]) }
+    }
+
     static func matches(_ first: Double, _ second: Double) -> Bool {
         second > 0 && abs(first - second) / second <= C.distanceTolerance
     }
@@ -31,7 +36,8 @@ enum EvolutionDistances {
             change: points.first.map { prediction - $0.value },
             target: source.outlook.goalSeconds ?? openGoal(source, meters: source.outlook.distance)?.targetSeconds,
             record: EvolutionExtras.record(for: source.outlook.distance, in: source.records)?.seconds,
-            points: points
+            points: points,
+            events: source.raceEvents
         )
     }
 
@@ -50,7 +56,8 @@ enum EvolutionDistances {
             change: card.stats.change,
             target: goal?.targetSeconds,
             record: EvolutionExtras.record(for: meters, in: source.records)?.seconds,
-            points: card.points ?? card.chart.average
+            points: card.points ?? card.chart.average,
+            events: card.events ?? []
         )
     }
 

@@ -142,9 +142,35 @@ import LoopCore
         #expect(columns.flatMap { $0 }.contains { $0.kilometers > 0 })
     }
 
-    @Test func openingPeriodFollowsThePlan() {
-        #expect(MetricPeriodOption.opening(planStart: Self.today.adding(days: -20)) == .plan)
-        #expect(MetricPeriodOption.opening(planStart: nil) == .sixMonths)
+    @Test func pageOpensInSixMonthsAndKeepsThePlanInTheMenu() {
+        #expect(MetricPeriodOption.opening == .sixMonths)
+        #expect(MetricPeriodOption.options(planStart: Self.today.adding(days: -20)).first?.period == .plan)
+    }
+
+    @Test func forecastKeepsTheWorkoutsThatChangedIt() async throws {
+        let model = EvolutionModel(container: try Self.store(), today: Self.today)
+        await model.load()
+
+        let distances = model.distances(goals: [])
+        #expect(distances.count == 4)
+        for distance in distances where distance.meters > 5_000 {
+            let event = try #require(distance.events.last)
+            #expect(distance.points.contains { $0.date == event.day.chartDate && $0.value == event.seconds })
+            #expect(event.kind == .split5k)
+            #expect(event.kilometers == 5.9)
+            #expect(distance.points.last?.date == Self.today.chartDate)
+        }
+    }
+
+    @Test func overviewSavedWithoutEventsStillOpens() async throws {
+        let model = EvolutionModel(container: try Self.store(), today: Self.today)
+        await model.load()
+        let card = try #require(model.cardData[.prediction5k])
+        var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(card)) as? [String: Any])
+        #expect(json.removeValue(forKey: "events") != nil)
+        let old = try JSONDecoder().decode(MetricCardData.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(old.events == nil)
+        #expect(old.points?.count == card.points?.count)
     }
 
     @Test func planPeriodRunsTheCalendarUntilTheRace() async throws {

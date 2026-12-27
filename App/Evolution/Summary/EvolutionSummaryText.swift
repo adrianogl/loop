@@ -27,17 +27,6 @@ enum EvolutionSummaryText {
         return (text, phrase.trend)
     }
 
-    static func achievementsCaption(challenge: PhaseChallenge?) -> String {
-        guard let challenge else { return C.badges }
-        return C.badges + C.joiner + String(format: C.challengeFormat, GamificationText.challengeDoneCount(challenge), challenge.ticks.count)
-    }
-
-    static func shownBadges(_ board: PlanBadgeBoard) -> [PlanBadge] {
-        let earned = board.badges.filter { $0.earned != nil }.suffix(C.shownBadges)
-        let missing = board.badges.filter { $0.earned == nil }.prefix(C.shownBadges - earned.count)
-        return Array(earned) + missing
-    }
-
     static func sessions(_ average: Double) -> String {
         TodayText.decimal(average, fractionDigits: average.rounded() == average ? 0 : 1)
     }
@@ -56,12 +45,14 @@ enum EvolutionSummaryText {
     static func remaining(today: Double, target: Double) -> String {
         let gap = (today - target).rounded()
         guard gap != 0 else { return C.onTarget }
-        return String(format: gap > 0 ? C.remainingFormat : C.beyondTargetFormat, seconds(abs(gap)))
+        return String(format: gap > 0 ? C.remainingFormat : C.beyondTargetFormat, EvolutionForecastText.duration(gap))
     }
 
-    static func predictionChange(_ change: Double?) -> (text: String, trend: DSTrend)? {
-        guard let change = change?.rounded() else { return nil }
-        return (seconds(abs(change)), change == 0 ? .same : change < 0 ? .better : .worse)
+    static func predictionChange(_ change: Double?, today: Double) -> (text: String, trend: DSTrend)? {
+        guard let change else { return nil }
+        let margin = (indicatorMargin(.racePrediction)?.value ?? 0) * (today - change)
+        guard abs(change) > margin else { return (EvolutionForecastConstants.stable, .same) }
+        return (EvolutionForecastText.change(change), change < 0 ? .better : .worse)
     }
 
     static func volumeCaption(span: EvolutionVolumeSpan, average: Double?) -> String {
@@ -94,11 +85,7 @@ enum EvolutionSummaryText {
 
     private static func longDay(_ day: Day) -> String { formatted(day, C.raceDayFormat) }
 
-    private static func seconds(_ value: Double) -> String {
-        value < EvolutionConstants.secondsPerMinute ? "\(Int(value))\(EvolutionConstants.nonBreakingSpace)s" : WorkoutListModel.clockText(value)
-    }
-
-    private static func formatted(_ day: Day, _ format: String) -> String {
+    static func formatted(_ day: Day, _ format: String) -> String {
         let formatter = DateFormatter()
         formatter.locale = WorkoutConstants.locale
         formatter.dateFormat = format

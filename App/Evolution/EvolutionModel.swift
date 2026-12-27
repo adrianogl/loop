@@ -29,6 +29,7 @@ import LoopCore
     private(set) var strengthDays: Set<Day> = []
     private(set) var volume = EvolutionVolume.empty
     private(set) var racePoints: [ChartPoint] = []
+    private(set) var raceEvents: [PredictionEvent] = []
     private(set) var firstWeek: Day?
     private(set) var zoneWeeks: [ZoneWeek] = []
     private(set) var zoneShift: ZoneShift?
@@ -54,7 +55,7 @@ import LoopCore
 
     static func restored(container: ModelContainer, snapshots: ScreenSnapshotStore, planStart: Day?) async -> EvolutionModel? {
         guard let snapshot = await snapshots.read(EvolutionSnapshot.self, for: .evolution),
-              MetricPeriodOption.opening(planStart: planStart) == snapshot.period else { return nil }
+              MetricPeriodOption.opening == snapshot.period else { return nil }
         let model = EvolutionModel(
             container: container, today: snapshot.today, period: snapshot.period, planStart: planStart, snapshots: snapshots
         )
@@ -85,7 +86,7 @@ import LoopCore
         cardData = data
         isLoadingPeriod = false
         isStale = false
-        guard requested == MetricPeriodOption.opening(planStart: planStart) else { return }
+        guard requested == MetricPeriodOption.opening else { return }
         await snapshots?.write(EvolutionSnapshot(today: today, period: requested, overview: overview, cards: data), for: .evolution)
     }
 
@@ -97,6 +98,7 @@ import LoopCore
         strengthDays = overview.strengthDays
         volume = overview.volume
         racePoints = overview.racePoints
+        raceEvents = overview.raceEvents ?? []
         firstWeek = overview.firstWeek
         zoneWeeks = overview.zoneWeeks
         zoneShift = overview.zoneShift
@@ -134,7 +136,7 @@ import LoopCore
         )
     }
 
-    var isOpeningPeriod: Bool { overallPeriod == MetricPeriodOption.opening(planStart: planStart) }
+    var isOpeningPeriod: Bool { overallPeriod == MetricPeriodOption.opening }
 
     var verdictTitle: String { EvolutionText.verdictTitle(overall.facts, period: overallPeriod) }
 
@@ -179,7 +181,7 @@ import LoopCore
 
     func distances(goals: [GoalSnapshot]) -> [EvolutionDistance] {
         EvolutionDistances.make(EvolutionDistanceSource(
-            outlook: outlook, raceDay: raceContext.countdownDays.map { today.adding(days: $0) }, racePoints: racePoints,
+            outlook: outlook, raceDay: raceContext.countdownDays.map { today.adding(days: $0) }, racePoints: racePoints, raceEvents: raceEvents,
             cards: cardData, goals: goals, records: records, today: today
         ))
     }
@@ -207,9 +209,9 @@ import LoopCore
         let kilometers = runs.reduce(into: [Day: Double]()) { result, run in
             result[Day.today(now: run.start), default: 0] += (run.distance ?? 0) / EvolutionSummaryConstants.metersPerKilometer
         }
-        let racePoints = target == nil ? [] : (try? racePredictionSeries(
+        let raceHistory = target == nil ? PredictionHistory() : (try? racePredictionHistory(
             distance: outlook.distance, context: context, today: today, period: period, planStart: planStart, memo: memo
-        )) ?? []
+        )) ?? PredictionHistory()
         let zones = (try? runZoneSeconds(runs, context: context, today: today)) ?? []
         return EvolutionOverview(
             overall: overall, heatmap: heatmap, outlook: outlook, race: race, markers: raceMarkers(context: context),
@@ -220,13 +222,10 @@ import LoopCore
             records: EvolutionExtras.records(runs),
             strengthDays: strengthDays,
             volume: EvolutionVolumeBuilder.make(kilometers: kilometers, windowStart: windowStart, period: period, today: today),
-            racePoints: chartPoints(racePoints),
+            racePoints: EvolutionForecastSeries.steps(raceHistory.points),
+            raceEvents: raceHistory.events,
             firstWeek: firstWeek
         )
-    }
-
-    nonisolated private static func chartPoints(_ points: [(Day, Double)]) -> [ChartPoint] {
-        MetricChartData.downsample(points.map { ChartPoint(date: $0.0.chartDate, value: $0.1) }, limit: EvolutionSummaryConstants.pointLimit)
     }
 
     nonisolated private static func computeCards(
@@ -243,7 +242,8 @@ import LoopCore
                 chart: MetricChartData.make(series: series, markers: [], today: today, compact: true),
                 monthly: series.monthly.suffix(C.monthlyBars).map { MonthlyMean(date: $0.0.chartDate, value: $0.1) },
                 garmin: (try? latestGarminPrediction(kind, context: context, today: today)) ?? nil,
-                points: kind.predictionMeters == nil ? nil : chartPoints(series.points)
+                points: kind.predictionMeters == nil ? nil : EvolutionForecastSeries.steps(series.points),
+                events: kind.predictionMeters == nil ? nil : series.events
             )
         }
         return result

@@ -105,7 +105,7 @@ struct EvolutionView: View {
             let loaded = EvolutionModel(
                 container: app.container,
                 today: Day.today(),
-                period: model.flatMap { $0.hasChosenPeriod ? $0.period : nil } ?? MetricPeriodOption.opening(planStart: planStart),
+                period: model.flatMap { $0.hasChosenPeriod ? $0.period : nil } ?? MetricPeriodOption.opening,
                 planStart: planStart,
                 hasChosenPeriod: model?.hasChosenPeriod ?? false,
                 snapshots: app.snapshots
@@ -143,6 +143,12 @@ struct EvolutionView: View {
             EvolutionAchievementsPage(board: app.gamification.snapshot?.board, challenge: app.gamification.snapshot?.challenge, tally: app.gamification.challengeTally)
         case .strength:
             EvolutionStrengthPage(model: strength)
+        case .challenge:
+            if let challenge = app.gamification.snapshot?.challenge { ChallengeDetailView(challenge: challenge, allLinkTally: app.gamification.challengeTally) }
+        case .workout(let id):
+            WorkoutDetailView(activityId: id)
+        case .strengthWorkout(let id):
+            StrengthActivityDetailView(activityId: id)
         }
     }
 

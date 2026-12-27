@@ -211,7 +211,7 @@ private final class VisibleWeekClock: @unchecked Sendable {
             remoteBaseURL: URL(string: "https://sync.example.test")!, autoSyncEnabled: false
         )
         let target = TrainerTarget(kind: .race, name: "Meia", date: Self.monday.adding(days: 16 * 7), distanceMeters: 21_097.5, goalSeconds: 5_940)
-        await app.trainer.createPlan(target: target, structure: TrainerEngine.defaultStructure, strength: [], startMeters: 60_000, peakMeters: 80_000)
+        await app.trainer.createPlan(target: target, structure: TrainerEngine.defaultStructure, strength: [], startMeters: 60_000, peakMeters: 80_000, start: Self.monday)
         let runs = try #require(app.trainer.plan).workouts.filter { $0.kind != .off && $0.kind != .race }
         let visible = try #require(runs.first { app.trainer.isVisible($0.day) })
         let hidden = try #require(runs.first { !app.trainer.isVisible($0.day) })
