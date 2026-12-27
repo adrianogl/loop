@@ -11,6 +11,7 @@ enum TrainerEndWeekText {
     @MainActor static var sendNote: String { StrengthPlanEndNotifier.runsOnPhone ? watchNote : phoneNote }
     static let hintNow = "A próxima sai agora"
     static let unavailable = "Esta semana já foi encerrada."
+    static let notReady = "Não deu para calcular agora. Tente de novo em instantes."
 
     static func hint(waitsUntil minutes: Int?) -> String {
         guard let minutes else { return hintNow }

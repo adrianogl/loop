@@ -195,7 +195,7 @@ import WorkoutAnalysis
         )
         self.account = account ?? AccountModel(transport: transport, baseURL: remoteBaseURL)
         self.strava = StravaModel(container: container, defaults: remoteDefaults)
-        self.trainer = TrainerModel(container: container, store: trainerStore, defaults: remoteDefaults, strengthPlanStore: strengthPlanStore, courseLibraryStore: courseLibraryStore)
+        self.trainer = TrainerModel(container: container, store: trainerStore, today: today, defaults: remoteDefaults, strengthPlanStore: strengthPlanStore, courseLibraryStore: courseLibraryStore)
         self.garminZones = GarminZonesModel(defaults: remoteDefaults)
         self.week = WeekStartModel(defaults: remoteDefaults)
         self.snapshots = snapshots
