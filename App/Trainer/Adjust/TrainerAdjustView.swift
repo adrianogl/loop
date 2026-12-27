@@ -287,9 +287,9 @@ struct TrainerAdjustView: View {
 
     private func select(_ item: TrainerAdjustChip) {
         guard !applying else { return }
+        discard()
         chip = item
         notice = nil
-        discard()
         switch TrainerAdjustRouter.flow(for: item, selectedDay: selectedDay, focusDay: selectedDay ?? entry.day, today: today) {
         case .editDay(let day):
             closesOnChange = true
@@ -408,7 +408,7 @@ struct TrainerAdjustView: View {
             guard !Task.isCancelled, chip == .endWeek else { return }
             proposal = result
             showsProposal = result != nil
-            notice = result == nil ? TrainerEndWeekText.unavailable : nil
+            notice = result != nil ? nil : model.endableWeek == nil ? TrainerEndWeekText.unavailable : TrainerEndWeekText.notReady
         }
     }
 
