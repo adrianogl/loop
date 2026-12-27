@@ -1,11 +1,32 @@
 {
-  "versao": "1.144.1",
-  "build": 225,
-  "versao_app": "1.144.1",
+  "versao": "1.145.0",
+  "build": 226,
+  "versao_app": "1.145.0",
   "notas": [
-    "Padroniza os números do treino planejado"
+    "Organiza as conquistas por próximo selo e desafio",
+    "Mostra a previsão das provas em cards"
   ],
   "historico": [
+    {
+      "versao": "1.145.0",
+      "notas": [
+        "Organiza as conquistas por próximo selo e desafio",
+        "Mostra a previsão das provas em cards"
+      ],
+      "novidades": [
+        {
+          "titulo": "Conquistas mais claras",
+          "detalhe": "A Evolução mostra o próximo selo, com o que falta para ganhar, e o desafio da semana dia a dia. A página separa os selos ganhos, os em aberto e os que não dá mais para ganhar neste plano.",
+          "onde": "evolucao"
+        },
+        {
+          "titulo": "Previsão das provas em cards",
+          "detalhe": "Cada distância mostra o tempo previsto, quanto mudou e a diferença para o seu recorde. No gráfico, toque num ponto para ver o treino que mudou a previsão. A Evolução agora abre em 6 meses.",
+          "onde": "evolucao"
+        }
+      ],
+      "data": "2026-12-27"
+    },
     {
       "versao": "1.144.1",
       "notas": [
@@ -161,27 +182,18 @@
         }
       ],
       "data": "2026-12-25"
-    },
-    {
-      "versao": "1.139.0",
-      "notas": [
-        "Cria planos por foco com ciclos que se renovam"
-      ],
-      "novidades": [
-        {
-          "titulo": "Plano por foco e ciclo contínuo",
-          "detalhe": "Sem prova marcada, escolha o foco, a duração e a data de início, e veja o plano inteiro antes de criar. No ciclo contínuo, o próximo começa sozinho com o volume ajustado pela análise.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-24"
     }
   ],
   "novidades": [
     {
-      "titulo": "Números do treino alinhados",
-      "detalhe": "Carga, distância, tempo e pace agora têm o mesmo tamanho e ficam na mesma linha. O pace aparece em todo treino com ritmo definido, inclusive no longão, no limiar e no VO2.",
-      "onde": "treinos"
+      "titulo": "Conquistas mais claras",
+      "detalhe": "A Evolução mostra o próximo selo, com o que falta para ganhar, e o desafio da semana dia a dia. A página separa os selos ganhos, os em aberto e os que não dá mais para ganhar neste plano.",
+      "onde": "evolucao"
+    },
+    {
+      "titulo": "Previsão das provas em cards",
+      "detalhe": "Cada distância mostra o tempo previsto, quanto mudou e a diferença para o seu recorde. No gráfico, toque num ponto para ver o treino que mudou a previsão. A Evolução agora abre em 6 meses.",
+      "onde": "evolucao"
     }
   ],
   "loop": {
