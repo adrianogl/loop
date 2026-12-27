@@ -45,7 +45,7 @@ public enum StrengthLoadSuggestion {
     }
 
     private static func isComparable(_ exercise: CatalogExercise) -> Bool {
-        !exercise.isMobility && !exercise.timed && !exercise.isAdvanced && !exercise.isCombo && !exercise.isAssisted
+        !exercise.isMobility && !exercise.timed && !exercise.isAdvanced && !exercise.isCombo && !exercise.isAssisted && !exercise.hasOwnLoad
     }
 
     private static func isPair(_ base: StrengthEquipment, _ target: StrengthEquipment) -> Bool {

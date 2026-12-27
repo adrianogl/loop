@@ -16,6 +16,7 @@ public struct TrainerClosingState: Codable, Sendable, Equatable {
     public var longFinish: TrainerLongFinish?
     public var longFinishMisses: Int?
     public var comeback: TrainerComeback?
+    public var endedByHand: Bool?
 
     public init(_ plan: TrainerPlan, runs: [Int64]? = nil) {
         heldLongs = Dictionary(uniqueKeysWithValues: plan.heldLongs.map { ($0.key.iso, $0.value) })

@@ -10,7 +10,7 @@ enum TrainerEngineConstants {
         1: .easy, 2: .threshold, 3: .easy, 4: .vo2max, 5: .optionalEasy, 6: .long, 7: .off,
     ]
     static let metersPerKilometer = 1_000.0
-    static let prescriptionRulesVersion = 8
+    static let prescriptionRulesVersion = 9
     static let daysPerWeek = 7
     static let paceWindowDays = 90
     static let workPaceRuns = 4
@@ -20,6 +20,7 @@ enum TrainerEngineConstants {
     static let detailDays = 15
     static let revisitWeeksBack = 2
     static let pendingCloseWeeks = 4
+    static let firstDayToEndWeek = 5
     static let moveHostKinds: Set<TrainerDayKind> = [.off, .easy, .optionalEasy]
     static let qualityBand = 3.0
     static let easyBand = 7.0

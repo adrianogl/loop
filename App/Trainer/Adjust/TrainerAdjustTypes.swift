@@ -8,6 +8,7 @@ enum TrainerAdjustChip: String, CaseIterable, Identifiable {
     case reorderWeek
     case lighterWeek
     case pain
+    case endWeek
 
     var id: String { rawValue }
 }
@@ -71,6 +72,7 @@ enum TrainerAdjustFlow: Equatable {
     case lightWeek(Day)
     case reorderWeek
     case request(TrainerRequestCategory)
+    case endWeek
 }
 
 enum TrainerAdjustIntent: Equatable {
@@ -94,6 +96,11 @@ enum TrainerAdjustAction: Equatable {
     case undoMove(TrainerWorkoutMove)
     case placeMissed(TrainerReorderDraft)
     case reclose(Int)
+    case endWeek(Day)
+
+    var endsWeek: Bool {
+        if case .endWeek = self { true } else { false }
+    }
 }
 
 struct TrainerAdjustCell: Equatable {

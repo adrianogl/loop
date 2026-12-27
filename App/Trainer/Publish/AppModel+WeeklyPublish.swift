@@ -11,8 +11,13 @@ extension AppModel {
     private typealias C = WeeklyPublishConstants
     private static var isPublishingWeek = false
 
-    func publishWeekIfDue(now: Date = .now) async {
-        guard autoSyncEnabled, StrengthPlanEndNotifier.runsOnPhone, historyComplete, !Self.isPublishingWeek else { return }
+    func endWeek(_ proposal: TrainerAdjustProposal) async {
+        guard await trainer.endWeek(proposal) else { return }
+        Task { await publishWeekIfDue(endedByHand: true) }
+    }
+
+    func publishWeekIfDue(now: Date = .now, endedByHand: Bool = false) async {
+        guard autoSyncEnabled || endedByHand, StrengthPlanEndNotifier.runsOnPhone, historyComplete, !Self.isPublishingWeek else { return }
         Self.isPublishingWeek = true
         defer { Self.isPublishingWeek = false }
         let store = WeeklyPublishStore(defaults: trainer.defaults)
@@ -21,7 +26,8 @@ extension AppModel {
         let decision = WeeklyPublishRule.decide(
             today: today, hour: clock.hour ?? 0, minute: clock.minute ?? 0, published: store.publishedWeek(),
             runDone: { [self] in runDone(on: $0) },
-            lastRun: { [self] in WeeklyPublishRule.lastRun(plan: activePlan, closed: $0) }, publishMinutes: store.publishMinutes
+            lastRun: { [self] in WeeklyPublishRule.lastRun(plan: activePlan, closed: $0) }, publishMinutes: store.publishMinutes,
+            endedByHand: { [self] in activePlan?.isEndedByHand(week: $0.mainISOWeekStart) == true }
         )
         var report: WeeklyReport?
         if let decision {
@@ -87,6 +93,7 @@ extension AppModel {
         let races = (try? raceIndex(in: ModelContext(container), withStrategies: false)) ?? RaceIndex()
         let closedRuns = Self.closedRuns(records, start: closed, races: races)
         let publishedOn = Day.today(now: pending.publishedAt)
+        let runsUntil = plan?.isEndedByHand(week: closed.mainISOWeekStart) == true ? next : publishedOn
         let strengthDays = WeeklyEmailClosedBuilder.strengthDays(
             planned: plannedStrength(closed), done: Self.strengthActivities(records, start: closed), publishedOn: publishedOn
         )
@@ -96,12 +103,12 @@ extension AppModel {
         let strength = WeeklyEmailNextBuilder.sessions(nextStrength(next))
         let review = Self.weeklyReview(
             weekReport, plan: plan, workouts: workouts, closed: closed, next: next, runs: closedRuns, strengthDays: strengthDays,
-            recovery: Self.recovery(container: container, records: records, start: closed), publishedOn: publishedOn, reason: reason
+            recovery: Self.recovery(container: container, records: records, start: closed), publishedOn: runsUntil, reason: reason
         )
         let input = WeeklyPublishInput(
             closedStart: closed, nextStart: next, trigger: pending.trigger, publishedAt: pending.publishedAt,
             report: weekReport, closedIndex: closedWeek?.number, planWeeks: plan?.weekCount,
-            closedDays: WeeklyEmailClosedBuilder.days(weekReport, workouts: workouts.filter { $0.day.weekStart == closed }, runs: closedRuns, publishedOn: publishedOn),
+            closedDays: WeeklyEmailClosedBuilder.days(weekReport, workouts: workouts.filter { $0.day.weekStart == closed }, runs: closedRuns, publishedOn: runsUntil),
             strengthDays: strengthDays,
             analysis: WeeklyEmailBuilder.sections(
                 TrainerCyclePartialText.sections(WeeklyReview.sections(review), partial: plan == nil ? nil : trainer.cyclePartial(closed)), text: text
@@ -122,11 +129,12 @@ extension AppModel {
         let races = (try? raceIndex(in: ModelContext(container), withStrategies: false)) ?? RaceIndex()
         let publishedOn = min(Day.today(), closed.adding(days: C.lastDayOffset))
         let plan = activePlan
+        let runsUntil = plan?.isEndedByHand(week: closed.mainISOWeekStart) == true ? next : publishedOn
         return Self.weeklyReview(
             report, plan: plan, workouts: plan == nil ? [] : trainer.shownPlan?.workouts ?? [], closed: closed, next: next,
             runs: Self.closedRuns(records, start: closed, races: races),
             strengthDays: WeeklyEmailClosedBuilder.strengthDays(planned: plannedStrength(closed), done: Self.strengthActivities(records, start: closed), publishedOn: publishedOn),
-            recovery: Self.recovery(container: container, records: records, start: closed), publishedOn: publishedOn, reason: nil
+            recovery: Self.recovery(container: container, records: records, start: closed), publishedOn: runsUntil, reason: nil
         )
     }
 

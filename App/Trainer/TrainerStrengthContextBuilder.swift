@@ -80,7 +80,7 @@ enum TrainerStrengthContextBuilder {
 
     private static func record(_ record: MFITLoadRecord) -> StrengthLoadRecord {
         StrengthLoadRecord(
-            weight: (record.completed == nil ? record.loads.max() : record.loads.last) ?? 0, completedAllSets: record.completed ?? false,
+            weight: record.loads.last ?? 0, completedAllSets: record.completed ?? false,
             day: record.day, reps: record.reps
         )
     }

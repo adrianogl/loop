@@ -82,7 +82,6 @@ public enum TrainerEngine {
                 state = continuing(reached, startMeters: progress.changesStart ? volume : nil, context: context)
             }
             state.lastRecovery = lastRecovery
-            state.reached = max(state.reached, normalPeak(kept))
             return state
         }
         let sized = sizedWeeks(skeleton, paces: paces)

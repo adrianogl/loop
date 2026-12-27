@@ -74,6 +74,8 @@ public struct CatalogExercise: Codable, Sendable, Equatable, Identifiable {
 
     var isAssisted: Bool { hasWord(StrengthGeneratorConstants.assistedWord) }
 
+    var hasOwnLoad: Bool { StrengthLoadSuggestionConstants.ownLoadWords.contains(where: exerciseName.contains) }
+
     private func hasWord(_ word: String) -> Bool {
         "_\(exerciseName)_".contains("_\(word)_")
     }

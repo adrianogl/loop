@@ -7,11 +7,15 @@ enum WeeklyPublishRule {
 
     static func decide(
         today: Day, hour: Int, minute: Int = 0, published: Day?, runDone: (Day) -> Bool,
-        lastRun: (Day) -> WeeklyPublishLastRun = { Self.lastRun(plan: nil, closed: $0) }, publishMinutes: Int = C.defaultPublishMinutes
+        lastRun: (Day) -> WeeklyPublishLastRun = { Self.lastRun(plan: nil, closed: $0) },
+        publishMinutes: Int = C.defaultPublishMinutes, endedByHand: (Day) -> Bool = { _ in false }
     ) -> WeeklyPublishDecision? {
         let current = today.weekStart
         let clock = hour * C.minutesPerHour + minute
         for closed in [current, current.adding(days: -C.daysPerWeek)] {
+            if endedByHand(closed), !isPublished(closed, published: published) {
+                return WeeklyPublishDecision(closedStart: closed, nextStart: closed.adding(days: C.daysPerWeek), trigger: .manual)
+            }
             let anchor = anchor(closed: closed, lastRun: lastRun(closed))
             if let decision = weekly(closed: closed, anchor: anchor, today: today, clock: clock, publishMinutes: publishMinutes, published: published, runDone: runDone) {
                 return decision
@@ -47,7 +51,7 @@ enum WeeklyPublishRule {
         closed: Day, anchor: WeeklyPublishAnchor, today: Day, clock: Int, publishMinutes: Int, published: Day?, runDone: (Day) -> Bool
     ) -> WeeklyPublishDecision? {
         let next = closed.adding(days: C.daysPerWeek)
-        if let published, published.mainISOWeekStart >= next.mainISOWeekStart { return nil }
+        guard !isPublished(closed, published: published) else { return nil }
         let anchorDay = anchor.day
         let catchUp = max(next, anchorDay.adding(days: 1))
         guard anchorDay <= today, today <= catchUp else { return nil }
@@ -56,6 +60,11 @@ enum WeeklyPublishRule {
         }
         guard today != anchorDay || today == catchUp || clock >= publishMinutes else { return nil }
         return WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .time)
+    }
+
+    private static func isPublished(_ closed: Day, published: Day?) -> Bool {
+        guard let published else { return false }
+        return published.mainISOWeekStart >= closed.adding(days: C.daysPerWeek).mainISOWeekStart
     }
 
     static func runDone(planned: TrainerDayKind?, hasRunPlan: Bool, runMeters: [Double]) -> Bool {

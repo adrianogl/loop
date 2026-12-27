@@ -13,6 +13,19 @@ import LoopCore
         StrengthProgression.load(reps: reps, equipment: equipment, records: records, day: day, isRecoveryWeek: recovery)
     }
 
+    @Test func newerRecordWithoutRepetitionsHoldsTheLighterLoad() {
+        #expect(load([record(30, reps: 10, daysAgo: 20), record(20, reps: nil, daysAgo: 6)]) == 20)
+        #expect(load([record(30, reps: 10, daysAgo: 20), record(40, reps: nil, daysAgo: 6)]) == 30)
+        #expect(load([record(30, reps: 10, daysAgo: 6), record(20, reps: nil, daysAgo: 20)]) == 32.5)
+    }
+
+    @Test func exercisesWithTheirOwnLoadGetNoSuggestion() throws {
+        let history = ["ROW/SEATED_CABLE_ROW": [record(60, reps: 12)], "SQUAT/BARBELL_BACK_SQUAT": [record(100, reps: 12)]]
+        for id in ["ROW/BANDED_FACE_PULLS", "SQUAT/SQUAT_AMERICAN_SWING"] {
+            #expect(StrengthLoadSuggestion.suggest(for: try #require(StrengthCatalog.exercise(id)), reps: 12, history: history) == nil)
+        }
+    }
+
     @Test func risesByTheEquipmentIncrement() {
         #expect(load([record(60, reps: 10)]) == 62.5)
         #expect(load([record(160, reps: 10)]) == 165)

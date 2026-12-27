@@ -205,6 +205,7 @@ public struct TrainerWeek: Codable, Sendable, Equatable, Identifiable {
     public var easyOnly: Bool
     public var firstDay: Day?
     public var earlierMeters: Double?
+    public var returning = false
 
     public var id: Int { index }
 
@@ -235,7 +236,7 @@ public struct TrainerWeek: Codable, Sendable, Equatable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case index, start, phase, isRecovery, plannedMeters, targetMeters, longMeters, thresholdFocus, vo2Focus, baseLongMeters, calm, lightKind, baseMeters
-        case outAndBack, cycle, closedNumber, hills, easyOnly, firstDay, earlierMeters
+        case outAndBack, cycle, closedNumber, hills, easyOnly, firstDay, earlierMeters, returning
     }
 
     public init(from decoder: Decoder) throws {
@@ -263,6 +264,7 @@ public struct TrainerWeek: Codable, Sendable, Equatable, Identifiable {
             firstDay: try container.decodeIfPresent(Day.self, forKey: .firstDay),
             earlierMeters: try container.decodeIfPresent(Double.self, forKey: .earlierMeters)
         )
+        returning = try container.decodeIfPresent(Bool.self, forKey: .returning) ?? false
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -287,6 +289,7 @@ public struct TrainerWeek: Codable, Sendable, Equatable, Identifiable {
         if easyOnly { try container.encode(easyOnly, forKey: .easyOnly) }
         try container.encodeIfPresent(firstDay, forKey: .firstDay)
         try container.encodeIfPresent(earlierMeters, forKey: .earlierMeters)
+        if returning { try container.encode(true, forKey: .returning) }
     }
 }
 

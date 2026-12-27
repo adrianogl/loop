@@ -47,7 +47,7 @@ struct TrainerAdjustProposalCard: View {
                 Text(note).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
             }
             if showsWatchNote {
-                Text(T.watchNote).font(.caption).foregroundStyle(BrandColors.dim)
+                Text(proposal.action.endsWeek ? TrainerEndWeekText.sendNote : T.watchNote).font(.caption).foregroundStyle(BrandColors.dim)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

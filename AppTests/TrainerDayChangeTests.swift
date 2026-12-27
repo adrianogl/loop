@@ -160,7 +160,7 @@ import Testing
             let targets = model.dayChangeTargets(from: Self.day(offset))
             let view = VStack(alignment: .leading, spacing: DSSpacing.s4) {
                 TrainerAdjustDayStrip(cells: cells, selected: .constant(Self.day(offset)))
-                TrainerAdjustActionGroups(selected: .changeDay, day: cells[offset], isLightWeek: false, onSelect: { _ in }) {
+                TrainerAdjustActionGroups(selected: .changeDay, day: cells[offset], isLightWeek: false, endWeekHint: nil, onSelect: { _ in }) {
                     DSFlowLayout(spacing: DSSpacing.s2) {
                         ForEach(targets) { DSFilterChip(title: $0.label, isSelected: false) {} }
                     }

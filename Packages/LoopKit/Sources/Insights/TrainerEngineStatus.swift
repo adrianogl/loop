@@ -7,11 +7,14 @@ private typealias C = TrainerEngineConstants
 
 extension TrainerEngine {
     public static func status(
-        of workout: TrainerWorkout, history: TrainerHistory, today: Day, plan: TrainerPlan? = nil
+        of workout: TrainerWorkout, history: TrainerHistory, today: Day, plan: TrainerPlan? = nil, endsByHand: Bool = false
     ) -> (status: TrainerDayStatus, run: TrainerRun?) {
-        if workout.day > today { return (.planned, nil) }
-        guard let run = matchedRun(for: workout, plan: plan, history: history, today: today) else {
-            if workout.day == today { return (.today, nil) }
+        let week = workout.day.isoWeekStart
+        let gaveUp = workout.day >= today && workout.day <= lastEndedDay(ofWeek: week) && workout.kind != .race
+            && (endsByHand || plan?.isEndedByHand(week: week) == true)
+        if workout.day > today, !gaveUp { return (.planned, nil) }
+        guard let run = matchedRun(for: workout, plan: plan, history: history, today: today, endsByHand: endsByHand) else {
+            if workout.day == today, !gaveUp { return (.today, nil) }
             let skippable = workout.kind == .optionalEasy || workout.kind == .off
             return (skippable ? .skipped : .missed, nil)
         }
@@ -22,17 +25,21 @@ extension TrainerEngine {
         return (.done, run)
     }
 
-    public static func matchedRun(for workout: TrainerWorkout, plan: TrainerPlan?, history: TrainerHistory, today: Day) -> TrainerRun? {
+    public static func matchedRun(
+        for workout: TrainerWorkout, plan: TrainerPlan?, history: TrainerHistory, today: Day, endsByHand: Bool = false
+    ) -> TrainerRun? {
         let own = dayRun(history.runs, on: workout.day)
         guard let plan else { return own }
-        let moved = movedRuns(plan: plan, week: workout.day.isoWeekStart, history: history, today: today)
+        let week = workout.day.isoWeekStart
+        let moved = movedRuns(plan: plan, week: week, history: history, today: matchingDay(plan, week: week, today: today, endsByHand: endsByHand))
         if isStrong(workout.kind), let run = moved[workout.day] { return run }
         if let own { return moved.values.contains { $0.day == workout.day } ? nil : own }
         return nil
     }
 
     public static func hostedWorkout(on day: Day, plan: TrainerPlan, history: TrainerHistory, today: Day) -> TrainerWorkout? {
-        let moved = movedRuns(plan: plan, week: day.isoWeekStart, history: history, today: today)
+        let week = day.isoWeekStart
+        let moved = movedRuns(plan: plan, week: week, history: history, today: matchingDay(plan, week: week, today: today, endsByHand: false))
         guard let planned = moved.first(where: { $0.value.day == day })?.key else { return nil }
         return plan.workouts.first { $0.day == planned }
     }
@@ -153,24 +160,32 @@ extension TrainerEngine {
         }
     }
 
-    static func skippedLong(_ workout: TrainerWorkout, week: TrainerWeek, plan: TrainerPlan, history: TrainerHistory, today: Day) -> Bool {
+    static func skippedLong(
+        _ workout: TrainerWorkout, week: TrainerWeek, plan: TrainerPlan, history: TrainerHistory, today: Day, endsByHand: Bool = false
+    ) -> Bool {
         let end = week.start.adding(days: C.daysPerWeek - 1)
         let oldest = today.isoWeekStart.adding(days: -C.revisitWeeksBack * C.daysPerWeek)
-        guard workout.totalMeters > 0, end < today, week.start >= oldest, !week.isRecovery, week.phase != .taper,
-              plan.skippedLongs[workout.day] == nil, matchedRun(for: workout, plan: plan, history: history, today: end) == nil
+        let givenUp = endsByHand && workout.day <= lastEndedDay(ofWeek: week.start)
+        guard workout.totalMeters > 0, givenUp || end < today, week.start >= oldest, !week.isRecovery, week.phase != .taper,
+              skippedDay(of: workout, plan: plan) == nil, matchedRun(for: workout, plan: plan, history: history, today: end) == nil
         else { return false }
         return !history.runs.contains { $0.kind == .long && $0.day >= week.start && $0.day <= end }
     }
 
+    static func skippedDay(of long: TrainerWorkout, plan: TrainerPlan) -> Day? {
+        plan.skippedLongs.keys.first { $0.isoWeekStart == long.day.isoWeekStart }
+    }
+
     static func findings(
-        workouts: [TrainerWorkout], week: TrainerWeek, plan: TrainerPlan, history: TrainerHistory, today: Day
+        workouts: [TrainerWorkout], week: TrainerWeek, plan: TrainerPlan, history: TrainerHistory, today: Day, endsByHand: Bool = false
     ) -> TrainerFindings {
         var result = TrainerFindings()
-        for workout in workouts where workout.day <= today {
-            let outcome = status(of: workout, history: history, today: today, plan: plan)
-            let marked = workout.kind == .long && plan.skippedLongs[workout.day].map { $0 != workout.day } == true
+        for workout in workouts where workout.day <= today || endsByHand {
+            let outcome = status(of: workout, history: history, today: today, plan: plan, endsByHand: endsByHand)
+            let skipped = workout.kind == .long ? skippedDay(of: workout, plan: plan) : nil
+            let marked = skipped.map { plan.skippedLongs[$0] != $0 } == true
             guard let run = outcome.run else {
-                if workout.kind == .long && skippedLong(workout, week: week, plan: plan, history: history, today: today) {
+                if workout.kind == .long && skippedLong(workout, week: week, plan: plan, history: history, today: today, endsByHand: endsByHand) {
                     result.longPlanned = workout.totalMeters
                     result.longDone = 0
                     result.longDay = workout.day
@@ -182,7 +197,7 @@ extension TrainerEngine {
             switch workout.kind {
             case .long:
                 let miss = longMiss(workout, run: run, plan: plan)
-                if marked { result.skipResolved = workout.day }
+                if marked { result.skipResolved = skipped }
                 guard !miss.closed else { continue }
                 result.longPlanned = workout.totalMeters
                 result.longDone = run.meters

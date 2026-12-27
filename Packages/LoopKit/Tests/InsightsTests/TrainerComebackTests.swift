@@ -18,7 +18,9 @@ import WorkoutAnalysis
         }
     }
 
-    private func plan(cycle: Bool, start: Double = 72_000, peak: Double = 85_000, weeks: Int = 16) -> TrainerPlan {
+    private func plan(cycle: Bool, start: Double = 72_000, peak: Double = 85_000, weeks: Int = 16, longDay: Int = 6) -> TrainerPlan {
+        let structure: [Int: TrainerDayKind] = longDay == 6
+            ? TrainerEngine.defaultStructure : [1: .easy, 2: .threshold, 3: .easy, 4: .vo2max, 5: .optionalEasy, 6: .off, 7: .long]
         let target = cycle
             ? TrainerTarget(kind: .text, name: "Performance", cycle: TrainerCycleSettings(
                 focus: .performance, referenceMeters: 10_000, weeks: 12, continuous: true, increaseMeters: 5_000, maximumPeakMeters: 95_000
@@ -27,9 +29,17 @@ import WorkoutAnalysis
                 kind: .race, name: "Meia", date: monday.adding(days: 7 * (weeks - 1) + 6), distanceMeters: 21_097.5, goalSeconds: 5_700
             )
         return TrainerEngine.create(
-            target: target, structure: TrainerEngine.defaultStructure, strength: [], history: TrainerHistory(runs: beforeRuns(weekly: 72_000)),
+            target: target, structure: structure, strength: [], history: TrainerHistory(runs: beforeRuns(weekly: 72_000)),
             today: monday, now: now, startMeters: start, peakMeters: peak
         )
+    }
+
+    private func long(_ plan: TrainerPlan, _ week: Int) -> Double {
+        plan.workouts.first { $0.kind == .long && $0.day.isoWeekStart == start(week) }?.totalMeters ?? 0
+    }
+
+    private func taper(_ plan: TrainerPlan) -> [Double] {
+        plan.weeks.filter { $0.phase == .taper }.map(\.targetMeters)
     }
 
     private func done(_ plan: TrainerPlan, weeks: Set<Int>) -> [TrainerRun] {
@@ -174,6 +184,116 @@ import WorkoutAnalysis
             previous = week.targetMeters
         }
         #expect(life.plan.weeks.first { $0.start == comeback.end }?.isRecovery == false)
+    }
+
+    @Test func aFlatCycleGrowsBackByWeekAndEndsTheReturn() throws {
+        var life = living(plan(cycle: true, start: 72_000, peak: 72_000), through: 6, resting: [5, 6])
+        #expect(life.plan.comeback != nil)
+        var previous = 0.0
+        for week in 7...11 {
+            let planned = try #require(life.plan.weeks.first { $0.start == start(week) })
+            if week > 9, !planned.isRecovery { #expect(planned.targetMeters <= previous * 1.06) }
+            if !planned.isRecovery { previous = planned.targetMeters }
+            life.runs += done(life.plan, weeks: [week])
+            life.plan = close(life, today: start(week + 1))
+        }
+        #expect(previous == 72_000)
+        #expect(life.plan.weeks.filter { $0.start >= start(12) && !$0.isRecovery }.allSatisfy { $0.targetMeters == 72_000 })
+    }
+
+    @Test(arguments: [false, true]) func aLightWeekByHandHoldsTheStepOfTheReturn(cycle: Bool) throws {
+        let life = living(cycle ? plan(cycle: true) : plan(cycle: false, start: 60_000, peak: 72_000), through: 6, resting: [4, 5, 6])
+        let light = TrainerEngine.adjust(
+            life.plan, history: history(life.runs, synced: start(7)), today: start(7), now: now, trigger: .lightWeek(start(8))
+        )
+        let second = kilometers(life.plan, 8...8)[0]
+        let first = Double(kilometers(life.plan, 7...7)[0])
+        #expect(kilometers(light, 8...8)[0] == Int((first * TrainerEngineConstants.recoveryVolumeShare).rounded()))
+        #expect(kilometers(light, 8...8)[0] < second)
+        #expect(kilometers(light, 9...9)[0] == second)
+    }
+
+    @Test func endingByHandOnTheReturnKeepsTheLongLimit() throws {
+        var life = living(plan(cycle: false, weeks: 18), through: 7, resting: [4, 5, 6, 7])
+        let friday = start(8).adding(days: 4)
+        life.runs += done(life.plan, weeks: [8]).filter { $0.day < friday }
+        let ended = try #require(TrainerEngine.endWeek(life.plan, history: history(life.runs, synced: friday), today: friday, now: now))
+        let longest = life.runs.filter { $0.day >= start(8) }.map(\.meters).max() ?? 0
+        #expect(long(ended, 9) == long(close(life, today: start(9)), 9))
+        #expect(long(ended, 9) <= longest * TrainerEngineConstants.comebackLongGrowth)
+        let revisited = close(Life(plan: ended, runs: life.runs), today: start(9))
+        #expect(long(revisited, 9) == long(ended, 9))
+    }
+
+    @Test func theLongOfTheNextShownWeekStillCountsWhenEndingByHand() throws {
+        func ended(_ first: WeekStart) throws -> TrainerPlan {
+            try WeekStart.$scoped.withValue(first) {
+                var life = living(plan(cycle: false, weeks: 18, longDay: 7), through: 7, resting: [4, 5, 6, 7])
+                let friday = start(8).adding(days: 4)
+                life.runs += done(life.plan, weeks: [8]).filter { $0.day < friday }
+                return try #require(TrainerEngine.endWeek(life.plan, history: history(life.runs, synced: friday), today: friday, now: now))
+            }
+        }
+        let sunday = try ended(.sunday)
+        #expect(long(sunday, 9) > long(try ended(.monday), 9))
+        #expect(long(sunday, 9) <= long(sunday, 8) * TrainerEngineConstants.comebackLongGrowth)
+    }
+
+    @Test func theTaperAfterTheRampIsTheSameAtEveryClosing() throws {
+        var life = living(plan(cycle: false, weeks: 12), through: 7, resting: [5, 6, 7])
+        let comeback = try #require(life.plan.comeback)
+        let expected = TrainerEngineConstants.taperShares.map { TrainerEngine.roundKilometers(min(comeback.normalMeters, 85_000) * $0) }
+        #expect(taper(life.plan) == expected)
+        for week in 8...10 {
+            life.runs += done(life.plan, weeks: [week])
+            life.plan = close(life, today: start(week + 1))
+            #expect(taper(life.plan) == expected)
+            let ramp = life.plan.weeks.filter { $0.start >= comeback.start && $0.phase != .taper }.map(\.targetMeters).max() ?? 0
+            #expect(taper(life.plan).allSatisfy { $0 <= ramp })
+        }
+        let lower = TrainerEngine.adjust(
+            life.plan, history: history(life.runs, synced: start(11)), today: start(10), now: now,
+            trigger: .edited(TrainerEdit(startMeters: 38_000, peakMeters: 85_000))
+        )
+        #expect(taper(lower).allSatisfy { $0 < expected[0] })
+        #expect(zip(taper(lower), expected).allSatisfy { $0 < $1 })
+    }
+
+    @Test func theLongBeforeTheBreakIsTheOneOfTheLastNormalWeek() throws {
+        let life = living(plan(cycle: false, weeks: 18), through: 7, resting: [5, 6, 7])
+        #expect(life.plan.weeks.first { $0.start == start(4) }?.isRecovery == true)
+        let normal = try #require(life.runs.last { $0.kind == .long && $0.day < start(4) })
+        let light = try #require(life.runs.last { $0.kind == .long && $0.day < start(5) })
+        #expect(light.meters < normal.meters)
+        #expect(life.plan.comeback?.longMeters == normal.meters)
+    }
+
+    @Test(arguments: [2, 3, 6], [false, true]) func weekByWeekTheLongKeepsTheLimitAndTheTaperNeverGrows(empty: Int, cycle: Bool) throws {
+        for byHand in [false, true] {
+            let resting = Set(4..<(4 + empty))
+            var life = living(plan(cycle: cycle, weeks: 20), through: 3 + empty, resting: resting)
+            let comeback = try #require(life.plan.comeback)
+            let last = cycle ? 4 + empty + comeback.weeks + TrainerEngineConstants.comebackLimitBlocks * TrainerEngineConstants.recoveryEvery : 18
+            var tapers = taper(life.plan)
+            for week in (4 + empty)...last {
+                if let active = life.plan.comeback {
+                    let longest = life.runs.filter { $0.day >= start(week).adding(days: -TrainerEngineConstants.comebackLongWindowDays) }.map(\.meters).max()
+                    let limit = longest.map { $0 * TrainerEngineConstants.comebackLongGrowth } ?? active.longMeters * TrainerEngineConstants.comebackLongShare
+                    if (longest ?? 0) < active.longMeters { #expect(long(life.plan, week) <= limit.rounded(.up), "semana \(week)") }
+                }
+                let friday = start(week).adding(days: 4)
+                let ends = byHand && week.isMultiple(of: 2)
+                life.runs += done(life.plan, weeks: [week]).filter { !ends || $0.day < friday }
+                if ends, let ended = TrainerEngine.endWeek(life.plan, history: history(life.runs, synced: friday), today: friday, now: now) {
+                    life.plan = ended
+                }
+                life.plan = close(life, today: start(week + 1))
+                let next = taper(life.plan)
+                #expect(zip(next, tapers).allSatisfy { $0 <= $1 }, "semana \(week)")
+                tapers = next
+            }
+            if cycle { #expect(life.plan.comeback == nil) }
+        }
     }
 
     @Test func theRampNeverPassesTheTaper() {

@@ -23,8 +23,10 @@ public enum StrengthProgression {
     static func record(reps: Int?, in records: [StrengthLoadRecord]) -> StrengthLoadRecord? {
         guard let reps else { return latest(records) }
         let known = records.filter { $0.reps != nil }
-        guard !known.isEmpty else { return latest(records) }
-        return latest(known.filter { $0.reps == reps }) ?? latest(known.filter { ($0.reps ?? 0) > reps })
+        guard !known.isEmpty, let newest = latest(records) else { return latest(records) }
+        guard let comparable = latest(known.filter { $0.reps == reps }) ?? latest(known.filter { ($0.reps ?? 0) > reps }) else { return nil }
+        guard newest.reps == nil else { return comparable }
+        return StrengthLoadRecord(weight: min(newest.weight, comparable.weight), completedAllSets: false, day: newest.day, reps: nil)
     }
 
     private static func latest(_ records: [StrengthLoadRecord]) -> StrengthLoadRecord? {

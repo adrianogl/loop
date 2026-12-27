@@ -685,20 +685,26 @@ import LoopCore
         return created
     }
 
-    func closeWeek(_ start: Day) async -> TrainerVersion? {
+    func closingHistory(_ current: TrainerPlan) async -> TrainerHistory? {
         guard historyReady() else { return nil }
-        reloadFromStore()
-        guard let current = plan, current.endedOn == nil, let week = current.week(displayedFrom: start) else { return nil }
-        if let closed = current.versions.last(where: { $0.trigger == .weekEnded(week.index) }) { return closed }
         let loaded = await loadHistory()
         let cycle = current.cycle == nil && current.next == nil ? cycleHistory : await loadCycleHistory()
         guard !Task.isCancelled, plan == current else { return nil }
         history = loaded
         cycleHistory = cycle
+        return current.cycle == nil ? history : cycleHistory
+    }
+
+    func closeWeek(_ start: Day, byHand: Bool = false) async -> TrainerVersion? {
+        guard historyReady() else { return nil }
+        reloadFromStore()
+        guard let current = plan, current.endedOn == nil, let week = current.week(displayedFrom: start) else { return nil }
+        if let closed = current.versions.last(where: { $0.trigger == .weekEnded(week.index) }) { return closed }
+        guard let source = await closingHistory(current) else { return nil }
         let previous = current.versions.last?.number ?? 0
         persist(startingNextIfDue(TrainerEngine.adjust(
-            current, history: current.cycle == nil ? history : cycleHistory, today: currentDay, now: .now, trigger: .weekEnded(week.index)
-        )), automatic: true)
+            current, history: source, today: currentDay, now: .now, trigger: .weekEnded(week.index), endsByHand: byHand
+        )), automatic: !byHand)
         guard let created = plan?.versions.last(where: { $0.number > previous && $0.trigger.closesWeek }) else { return nil }
         recordPlanChange(from: current, kind: current.next != nil && plan?.next == nil ? .newPlan : nil)
         await notifySignals([created])

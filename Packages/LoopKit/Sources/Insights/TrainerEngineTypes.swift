@@ -46,7 +46,7 @@ struct TrainerSkeletonState {
     var started: Bool
     var returning = false
     var lastRecovery: Int?
-    var reached = 0.0
+    var taperVolume: Double?
 }
 
 struct TrainerSkeletonAdjustment {

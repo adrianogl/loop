@@ -105,12 +105,11 @@ extension TrainerEngine {
     static func derivedState(from weeks: [TrainerWeek]) -> TrainerSkeletonState? {
         let progression = weeks.filter { !$0.isRecovery && $0.phase != .taper && $0.phase != .general }
         let whole = progression.filter { $0.firstDay == nil }
-        let reached = normalPeak(weeks)
         guard let last = whole.last else {
             return progression.last.map { entry in
                 TrainerSkeletonState(
                     volume: entry.skeletonMeters, long: entry.baseLongMeters ?? entry.longMeters, stage: 0, weeksAtStage: 0, started: false,
-                    lastRecovery: weeks.last { $0.isRecovery }?.index, reached: reached
+                    lastRecovery: weeks.last { $0.isRecovery }?.index
                 )
             }
         }
@@ -122,12 +121,8 @@ extension TrainerEngine {
         return TrainerSkeletonState(
             volume: last.skeletonMeters, long: last.baseLongMeters ?? last.longMeters, stage: stage,
             weeksAtStage: min(level, C.stagesAtLevel), started: true, returning: weeks.last?.isRecovery == true,
-            lastRecovery: weeks.last { $0.isRecovery }?.index, reached: reached
+            lastRecovery: weeks.last { $0.isRecovery }?.index
         )
-    }
-
-    static func normalPeak(_ weeks: [TrainerWeek]) -> Double {
-        weeks.filter { $0.index > 0 && !$0.isRecovery && $0.phase != .taper }.map(\.skeletonMeters).max() ?? 0
     }
 
     static func stageIndex(of label: String) -> Int {
@@ -170,7 +165,7 @@ extension TrainerEngine {
             var stage: Int
             if phase == .taper {
                 let share = C.taperShares[max(0, C.taperShares.count - 1 - (context.total - index))]
-                volume = roundKilometers(min(context.peakVolume, state.reached > 0 ? state.reached : state.volume) * share)
+                volume = roundKilometers(min(context.peakVolume, max(state.volume, state.taperVolume ?? 0)) * share)
                 long = roundKilometers(state.long * share)
                 stage = max(0, state.stage - 1)
             } else if recovery {
@@ -228,7 +223,6 @@ extension TrainerEngine {
             if first && (phase == .taper || recovery), let cap = adjustment.longCap { long = min(long, cap) }
             let calm = !recovery && phase != .taper && context.calmWeeks.contains(start)
             let normal = !recovery && phase != .taper
-            if normal { state.reached = max(state.reached, volume) }
             let entry = normal && !calm ? midweek : nil
             let base = calm || entry != nil ? volume : nil
             if let entry { volume = entryMeters(volume, from: entry, earlierMeters: context.earlierMeters) }

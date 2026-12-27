@@ -3,7 +3,7 @@ import Insights
 import LoopCore
 
 enum WeeklyPublishTrigger: String, Codable, Equatable {
-    case long, run, time
+    case long, run, time, manual
 }
 
 struct WeeklyPublishDecision: Equatable {

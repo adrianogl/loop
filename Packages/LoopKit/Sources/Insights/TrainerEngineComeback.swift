@@ -43,6 +43,7 @@ extension TrainerEngine {
                 )
             }
             var reached = state(kept)
+            if let comeback { reached.taperVolume = min(comeback.normalMeters, context.peakVolume) }
             if let lightIndex { reached.lastRecovery = max(reached.lastRecovery ?? 0, lightIndex) }
             return buildWeeks(context: context, firstIndex: index, firstStart: start, state: reached, adjustment: own)
         }
@@ -74,19 +75,20 @@ extension TrainerEngine {
         return .found(TrainerComeback(
             start: last.adding(days: C.daysPerWeek), weeks: C.comebackDurations.first { empty <= $0.upTo }?.weeks ?? C.comebackLongestDuration,
             emptyWeeks: empty, normalMeters: ongoing?.normalMeters ?? normalWeeklyMeters(history: history, today: first, plan: plan).meters,
-            longMeters: ongoing?.longMeters ?? longBefore(first, history: history)
+            longMeters: ongoing?.longMeters ?? longBefore(first, history: history, plan: plan)
         ))
     }
 
-    private static func longBefore(_ day: Day, history: TrainerHistory) -> Double {
+    private static func longBefore(_ day: Day, history: TrainerHistory, plan: TrainerPlan) -> Double {
         let before = history.runs.filter { $0.day < day }
-        if let long = before.filter({ $0.kind == .long }).max(by: { $0.day < $1.day }) { return long.meters }
+        let lighter = Set(plan.weeks.filter { $0.isRecovery || $0.calm || $0.phase == .taper }.map(\.start))
+        let longs = before.filter { $0.kind == .long }.sorted { $0.day < $1.day }
+        if let long = longs.last(where: { !lighter.contains($0.day.isoWeekStart) }) ?? longs.last { return long.meters }
         return before.filter { $0.day >= day.adding(days: -C.comebackLongWindowDays) }.map(\.meters).max() ?? 0
     }
 
     static func updatingComeback(_ plan: TrainerPlan, history: TrainerHistory, next: Day, today: Day) -> TrainerPlan {
         var result = plan
-        if let current = plan.comeback, next >= current.end.adding(days: C.comebackLimitBlocks * C.recoveryEvery * C.daysPerWeek) { result.comeback = nil }
         switch findComeback(plan, history: history, next: next, today: today) {
         case .unknown:
             return result
@@ -121,12 +123,16 @@ extension TrainerEngine {
 
     private static func returning(_ week: TrainerWeek, context: TrainerComebackContext, focus: String?) -> TrainerWeek {
         guard let offset = context.comeback.offset(of: week.start) else { return week }
-        let volume = min(context.comeback.volume(at: offset), context.skeleton.peakVolume)
+        let lightBefore = context.skeleton.lightWeeks.filter { $0 >= context.comeback.start && $0 < week.start }.count
+        let step = max(0, offset - lightBefore)
+        let volume = min(context.comeback.volume(at: step), context.skeleton.peakVolume)
         let longShare = week.longMeters / max(week.targetMeters, 1)
         var result = week
         if week.phase == .taper || week.isRecovery && context.skeleton.lightWeeks.contains(week.start) {
-            guard volume < week.targetMeters else { return week }
-            result.targetMeters = volume
+            let previous = min(context.comeback.volume(at: max(0, step - 1)), context.skeleton.peakVolume)
+            let limit = week.phase == .taper ? volume : roundKilometers(previous * lightVolumeShare(week.lightKind))
+            guard limit < week.targetMeters else { return week }
+            result.targetMeters = limit
         } else {
             let scale = (week.calm ? C.signalCalmScale : 1) * (context.fatigueWeeks[week.start] ?? 1)
             result.targetMeters = roundKilometers(volume * scale)
@@ -150,7 +156,7 @@ extension TrainerEngine {
         var block: Double?
         func limit() -> Double? {
             guard let full else { return nil }
-            guard let step = context.cycleStep else { return max(roundKilometers(full * (1 + C.weeklyGrowth)), full + C.metersPerKilometer) }
+            guard let step = context.cycleStep, step > 0 else { return max(roundKilometers(full * (1 + C.weeklyGrowth)), full + C.metersPerKilometer) }
             return (block ?? full) + step
         }
         func track(_ week: TrainerWeek) {
@@ -192,8 +198,18 @@ extension TrainerEngine {
             guard cap > 0, cap < week.longMeters else { return week }
             result.longMeters = week.outAndBack ? max(floorRun(cap, unit: C.outAndBackUnitMeters), C.outAndBackUnitMeters) : cap
             result.baseLongMeters = nil
+            result.returning = true
             return result
         }
+    }
+
+    static func comebackIsOver(
+        _ comeback: TrainerComeback, limited: [TrainerWeek], full: [TrainerWeek], history: TrainerHistory, next: Day
+    ) -> Bool {
+        guard next >= comeback.end, limited.map(\.targetMeters) == full.map(\.targetMeters) else { return false }
+        if next >= comeback.end.adding(days: C.comebackLimitBlocks * C.recoveryEvery * C.daysPerWeek) { return true }
+        let from = next.adding(days: -C.comebackLongWindowDays)
+        return history.runs.contains { $0.day >= from && $0.day < next && $0.meters >= comeback.longMeters }
     }
 
     private static func grownLong(_ meters: Double) -> Double {
@@ -204,7 +220,7 @@ extension TrainerEngine {
 
     static func comebackSentence(old: TrainerComeback?, new: TrainerComeback?, weeks: [TrainerWeek], next: Day) -> String? {
         guard let new else { return old.map { $0.end > next } == true ? T.comebackCancelled : nil }
-        guard let offset = new.offset(of: next), let meters = weeks.first(where: { $0.start == next })?.targetMeters else { return nil }
+        guard let offset = new.offset(of: next), let meters = weeks.first(where: { $0.start == next }).map({ roundKilometers($0.plannedMeters) }) else { return nil }
         if new == old { return T.comebackProgress(new, number: offset + 1, meters: meters) }
         return offset == 0 ? T.comebackStarted(new, meters: meters) : T.comebackResumed(new, number: offset + 1, meters: meters)
     }

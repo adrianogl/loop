@@ -32,8 +32,8 @@ public enum StrengthTally {
         for source in TrainerStrengthSource.allCases {
             let missing = sessions.filter { $0.source == source }.count - (exact[source] ?? 0)
             for _ in 0..<max(0, missing) {
-                let free = spare.filter { $0.value > 0 && (source == .mfit || isPlanActive($0.key)) }.keys.min()
-                guard let free else { break }
+                let days = spare.filter { $0.value > 0 }.keys.sorted()
+                guard let free = source == .mfit ? days.first { !isPlanActive($0) } ?? days.first : days.first(where: isPlanActive) else { break }
                 spare[free, default: 0] -= 1
                 extra[source, default: 0] += 1
             }

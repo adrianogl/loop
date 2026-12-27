@@ -233,7 +233,7 @@ extension TrainerEngine {
         func below(_ gap: Double) -> Double { max(floorRun(longMeters - gap, unit: unit), shortest) }
         let spaced = below(C.easyLongGapMeters)
         let filled = longMeters + quality + Double(easyDays.count) * min(timeLimit, spaced) + optionalCount * min(optionalTimeLimit, spaced)
-        let reachesLong = week.isRecovery && filled < week.openMeters
+        let reachesLong = (week.isRecovery || week.returning) && filled < week.openMeters
         let belowLong = followsLong && kinds.contains(.long) ? (reachesLong ? below(0) : spaced) : .infinity
         let fitting = easyRuns > 0 ? floorRun(max(week.openMeters - longMeters - quality, 0) / easyRuns, unit: unit) : 0
         let minimum = max(shortest, min(ceilRun(easyMinimum(paces: paces, week: week), unit: unit), fitting, belowLong))

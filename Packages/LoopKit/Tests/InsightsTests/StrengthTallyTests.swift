@@ -19,6 +19,18 @@ import LoopCore
         ])
     }
 
+    @Test func mfitTakesTheDaysThePlanCannotUseFirst() {
+        let monday = Day(iso: "2026-11-16")!
+        let sessions = [
+            TrainerStrengthSession(weekday: 1, group: .core, legLoad: .light, name: "Mob", source: .trainer),
+            TrainerStrengthSession(weekday: 5, group: .upper, legLoad: .light, name: "Sup", source: .mfit),
+        ]
+        let tally = StrengthTally.week(
+            start: monday, sessions: sessions, done: [monday.adding(days: 1): 1, monday.adding(days: 5): 1], isPlanActive: { $0 <= monday.adding(days: 2) }
+        )
+        #expect(tally.map(\.done) == [1, 1])
+    }
+
     @Test func twoSessionsOnOneDayNeedTwoActivities() {
         let monday = Day(iso: "2026-11-16")!
         let sessions = [

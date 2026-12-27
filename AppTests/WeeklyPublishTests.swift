@@ -106,6 +106,15 @@ import LoopCore
         #expect(WeeklyPublishRule.decide(today: saturday, hour: 20, published: closed, runDone: { _ in false })?.trigger == .time)
     }
 
+    @Test func weekEndedByHandPublishesAtOnceAndOnlyOnce() {
+        let friday = closed.adding(days: 4)
+        let decide = { (published: Day?) in
+            WeeklyPublishRule.decide(today: friday, hour: 9, published: published, runDone: { _ in false }, endedByHand: { $0 == closed })
+        }
+        #expect(decide(closed) == WeeklyPublishDecision(closedStart: closed, nextStart: next, trigger: .manual))
+        #expect(decide(next) == nil)
+    }
+
     @Test func alreadyPublishedWeekDoesNotPublishAgain() {
         let saturday = closed.adding(days: 5)
         #expect(WeeklyPublishRule.decide(today: saturday, hour: 21, published: next, runDone: { _ in true }) == nil)

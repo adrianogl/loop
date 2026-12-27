@@ -5,6 +5,7 @@ struct TrainerAdjustActionGroups<Expanded: View>: View {
     let selected: TrainerAdjustChip?
     let day: TrainerAdjustDayCell?
     let isLightWeek: Bool
+    let endWeekHint: String?
     let onSelect: (TrainerAdjustChip) -> Void
     @ViewBuilder var expanded: Expanded
 
@@ -41,7 +42,13 @@ struct TrainerAdjustActionGroups<Expanded: View>: View {
     private var groups: [TrainerAdjustGroup] { day == nil ? [.week] : TrainerAdjustGroup.allCases }
 
     private func chips(_ group: TrainerAdjustGroup) -> [TrainerAdjustChip] {
-        (C.groups[group] ?? []).filter { $0 != .editWorkout || day?.isEditable == true }
+        (C.groups[group] ?? []).filter { chip in
+            switch chip {
+            case .editWorkout: day?.isEditable == true
+            case .endWeek: endWeekHint != nil
+            default: true
+            }
+        }
     }
 
     private func title(_ chip: TrainerAdjustChip) -> String {
@@ -52,8 +59,11 @@ struct TrainerAdjustActionGroups<Expanded: View>: View {
         let isSelected = chip == selected
         return Button { onSelect(chip) } label: {
             HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-                Text(title(chip)).font(.subheadline.weight(isSelected ? .bold : .regular)).foregroundStyle(BrandColors.text)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                    Text(title(chip)).font(.subheadline.weight(isSelected ? .bold : .regular)).foregroundStyle(BrandColors.text)
+                    if chip == .endWeek, let endWeekHint { Text(endWeekHint).font(.caption).foregroundStyle(BrandColors.dim) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: DSSpacing.s2)
                 if isSelected {
                     Text(DSLaneConstants.checkMark).font(.subheadline.weight(.bold)).foregroundStyle(BrandColors.accent)
