@@ -1,11 +1,32 @@
 {
-  "versao": "1.149.0",
-  "build": 230,
-  "versao_app": "1.149.0",
+  "versao": "1.150.0",
+  "build": 231,
+  "versao_app": "1.150.0",
   "notas": [
-    "Adiciona maratona e resumo ao formulário do plano"
+    "Permite encerrar a semana à mão",
+    "Corrige o motor de treino após revisão completa"
   ],
   "historico": [
+    {
+      "versao": "1.150.0",
+      "notas": [
+        "Permite encerrar a semana à mão",
+        "Corrige o motor de treino após revisão completa"
+      ],
+      "novidades": [
+        {
+          "titulo": "Encerrar a semana",
+          "detalhe": "Quando um treino não vai acontecer, você fecha a semana a partir de sexta, em Ajustar plano, e a próxima já sai.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Treinos e cargas mais precisos",
+          "detalhe": "O plano calcula melhor o volume, o longão e a volta depois de uma parada. Na força, a carga leva em conta as repetições e só compara exercícios parecidos.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-27"
+    },
     {
       "versao": "1.149.0",
       "notas": [
@@ -161,26 +182,17 @@
         }
       ],
       "data": "2026-12-25"
-    },
-    {
-      "versao": "1.142.1",
-      "notas": [
-        "Usa cor lisa em todos os gráficos de zona e intensidade"
-      ],
-      "novidades": [
-        {
-          "titulo": "Gráficos de treino padronizados",
-          "detalhe": "As zonas e a intensidade agora aparecem sempre em cor lisa, sem o tracejado na diagonal que surgia em algumas telas.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-25"
     }
   ],
   "novidades": [
     {
-      "titulo": "Maratona e resumo no plano novo",
-      "detalhe": "Performance agora tem maratona, os dias mostram o nome de cada treino e o fim do formulário resume volume, intensidade, longão e aumento.",
+      "titulo": "Encerrar a semana",
+      "detalhe": "Quando um treino não vai acontecer, você fecha a semana a partir de sexta, em Ajustar plano, e a próxima já sai.",
+      "onde": "treinos"
+    },
+    {
+      "titulo": "Treinos e cargas mais precisos",
+      "detalhe": "O plano calcula melhor o volume, o longão e a volta depois de uma parada. Na força, a carga leva em conta as repetições e só compara exercícios parecidos.",
       "onde": "treinos"
     }
   ],
