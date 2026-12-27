@@ -1,11 +1,18 @@
 import Foundation
+import Insights
 
 enum MetricDetailConstants {
     static let numberSize: Double = 52
     static let numberScale = 0.6
     static let periodTitle = "No período"
-    static let legend = "linha: média de 7 dias · faixa: mín–máx · cinza: ano anterior"
-    static let legendWithGarmin = "linha: média de 7 dias · faixa: mín–máx · pontilhada: Garmin · cinza: ano anterior"
+    static let trendLegends: [MetricTrendRule: String] = [
+        .runs: "Pontos: cada corrida. Linha: valor do meio dos últimos 28 dias.",
+        .threshold: "Pontos: cada treino de limiar. Linha: últimos 8 limiares.",
+        .daily: "Pontos: cada dia. Linha: média de 7 dias.",
+        .rolling: "Linha: média de 7 dias.",
+    ]
+    static let normalLegend = "Faixa: o seu normal."
+    static let lastYearLegend = "Cinza: ano anterior."
     static let changeFormat = "%@ no período."
     static let averageFormat = "Média %@."
     static let garminFormat = "Garmin prevê %@."

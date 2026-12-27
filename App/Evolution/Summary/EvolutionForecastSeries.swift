@@ -1,15 +1,34 @@
 import Foundation
 import LoopCore
 import Metrics
+import SwiftUI
 
 enum EvolutionForecastSeries {
     private typealias C = EvolutionForecastConstants
 
-    static func steps(_ points: [(Day, Double)]) -> [ChartPoint] {
-        var steps: [(Day, Double)] = []
-        for point in points where steps.last.map({ $0.1.rounded() != point.1.rounded() }) ?? true { steps.append(point) }
-        if let last = points.last, let kept = steps.last, kept.0 != last.0 { steps.append(last) }
-        return steps.map { ChartPoint(date: $0.0.chartDate, value: $0.1) }
+    static func line(_ points: [(Day, Double)], events: [PredictionEvent]) -> [ChartPoint] {
+        let days = Set(events.map(\.day)).union([points.first?.0, points.last?.0].compactMap { $0 })
+        return points.filter { days.contains($0.0) }.map { ChartPoint(date: $0.0.chartDate, value: $0.1) }
+    }
+
+    static func curve(_ points: [CGPoint]) -> Path {
+        guard let first = points.first else { return Path() }
+        let slopes = zip(points, points.dropFirst()).map { ($1.y - $0.y) / ($1.x - $0.x) }
+        guard let start = slopes.first, let end = slopes.last else { return Path() }
+        let inner = zip(slopes, slopes.dropFirst()).map { $0 * $1 <= 0 ? 0 : 2 * $0 * $1 / ($0 + $1) }
+        let tangents = [start] + inner + [end]
+        return Path { path in
+            path.move(to: first)
+            for index in slopes.indices {
+                let (from, to) = (points[index], points[index + 1])
+                let third = (to.x - from.x) / 3
+                path.addCurve(
+                    to: to,
+                    control1: CGPoint(x: from.x + third, y: from.y + tangents[index] * third),
+                    control2: CGPoint(x: to.x - third, y: to.y - tangents[index + 1] * third)
+                )
+            }
+        }
     }
 
     static func scale(_ distance: EvolutionDistance, includesRules: Bool) -> EvolutionForecastScale {
@@ -26,11 +45,10 @@ enum EvolutionForecastSeries {
         )
     }
 
-    static func rule(_ value: Double, avoiding other: Double?, in domain: ClosedRange<Double>) -> EvolutionForecastRule {
+    static func rule(_ value: Double, in domain: ClosedRange<Double>) -> EvolutionForecastRule {
         let span = domain.upperBound - domain.lowerBound
         return EvolutionForecastRule(
             value: value,
-            isTrailing: other.map { abs($0 - value) < span * C.ruleLabelFraction } ?? false,
             isBelow: domain.upperBound - value > span * C.ruleLabelFraction
         )
     }

@@ -3,6 +3,10 @@ import Foundation
 enum PlanDoneText {
     private typealias C = PlanDoneConstants
 
+    static func explanation(_ table: PlanDoneTable) -> [DSExplanationItem] {
+        ExplanationConstants.trainingEffect.filter { item in table.rows.contains { $0.title == item.title } }
+    }
+
     static func spoken(_ row: PlanDoneRow) -> String {
         [
             speech(row.title), row.planned.map { "\(C.planned) \(speech($0))" } ?? C.missingSpoken, "\(C.done) \(speech(row.done))", row.word,

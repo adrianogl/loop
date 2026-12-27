@@ -5,6 +5,8 @@ import Storage
 private typealias C = WorkPaceConstants
 
 public struct WorkPace: Sendable, Equatable {
+    public static let fractionedThresholdOffset = 5.0
+
     public var seconds: Double
     public var meters: Double
     public var blocks: Int

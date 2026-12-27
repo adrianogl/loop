@@ -78,11 +78,6 @@ struct MetricDetailView: View {
             if model.kind.comparesWithGarmin, model.hasGarmin, showsGarminBlock {
                 garminBlock
             }
-            if let reading = model.reading {
-                Text(reading).font(.subheadline).foregroundStyle(BrandColors.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, DSSpacing.s3)
-            }
             if !model.monthly.isEmpty {
                 DSSectionTitle(EvolutionConstants.detailMonthly)
                     .padding(.top, DSLaneConstants.groupTop)
@@ -100,9 +95,13 @@ struct MetricDetailView: View {
             if let chart = shownChart {
                 MetricChart(data: chart, style: .full)
             }
-            if !model.kind.comparesWithGarmin {
-                Text(model.kind.comparesWithGarmin ? MetricDetailConstants.legendWithGarmin : MetricDetailConstants.legend).font(.caption).foregroundStyle(BrandColors.dim)
+            if !model.kind.comparesWithGarmin, let chart = shownChart, let rule = model.series?.trendRule {
+                Text(MetricDetailText.legend(rule: rule, chart: chart))
+                    .font(.caption)
+                    .foregroundStyle(BrandColors.dim)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            DSExplanationText(items: MetricDetailText.explanation(model.kind)).padding(.top, DSSpacing.s2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .opacity(model.isLoading ? 0.5 : 1)

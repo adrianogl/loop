@@ -50,11 +50,6 @@ import LoopCore
         series.flatMap { EvolutionText.change(kind: kind, stats: $0.stats) }
     }
 
-    var reading: String? {
-        guard let series, !series.points.isEmpty else { return nil }
-        return series.reading
-    }
-
     var hasGarmin: Bool { !(garmin?.isEmpty ?? true) || garminLatest != nil }
 
     var garminToday: GarminTodayComparison? {
@@ -63,7 +58,7 @@ import LoopCore
 
     var garminRangeText: String? {
         guard let series, let garmin else { return nil }
-        return predictionDifferenceRange(loop: series.movingAverage7, garmin: garmin.points).map(GarminComparisonText.range)
+        return predictionDifferenceRange(loop: series.trend, garmin: garmin.points).map(GarminComparisonText.range)
     }
 
     var garminLastYear: GarminLastYearValues? {

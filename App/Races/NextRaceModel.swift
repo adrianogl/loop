@@ -283,7 +283,7 @@ import WorkoutAnalysis
                 status: detail == nil ? .missing : (ok ? .ok : .attention)
             )
         }
-        let vo2 = (try? metricSeries(.vo2max, context: context, today: today, period: C.checklistPeriod))?.points ?? []
+        let vo2 = (try? metricSeries(.vo2max, context: context, today: today, period: C.checklistPeriod))?.trend ?? []
         let vo2Now = vo2.last?.1
         let vo2Start = vo2.last { $0.0 <= blockStart }?.1 ?? vo2.first?.1
         let vo2Detail = vo2Now.flatMap { now in

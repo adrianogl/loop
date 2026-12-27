@@ -45,7 +45,8 @@ private func lthr() -> ThresholdHistoryRecord {
         let series = try metricSeries(.thresholdPace, context: context, today: fixtureToday, period: .sixMonths)
 
         #expect(series.stats.current == 246)
-        #expect(series.points.map(\.1) == [246, 245, 246, 246])
+        #expect(series.trend.map(\.1) == [246, 245, 246, 246])
+        #expect(series.points.map(\.1) == [246, 244, 248, 246])
     }
 
     @Test func thresholdPaceFallsBackToHeartRateWithoutSessions() throws {

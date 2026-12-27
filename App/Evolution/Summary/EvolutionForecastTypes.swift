@@ -2,7 +2,6 @@ import LoopCore
 
 struct EvolutionForecastRule {
     let value: Double
-    let isTrailing: Bool
     let isBelow: Bool
 }
 

@@ -26,8 +26,10 @@ public enum CalculationHistory {
         case .monthlyVolume: windowStart(C.volumeWindowDays, endingOn: first)
         case .loadFocus, .zoneDistribution: windowStart(C.focusWindowDays, endingOn: first)
         case .thresholdPace: trainingHistoryStart(on: first)
-        case .zone2Pace, .thresholdHeartRate, .durability, .hillStrength, .cadence, .groundContact, .verticalOscillation,
-             .restingHeartRate, .hrv, .sleep, .bodyBattery: first
+        case .zone2Pace, .durability, .hillStrength, .cadence, .groundContact, .verticalOscillation:
+            windowStart(C.runTrendDays, endingOn: first)
+        case .restingHeartRate, .hrv, .sleep, .bodyBattery: windowStart(C.movingAverageDays, endingOn: first)
+        case .thresholdHeartRate: first
         }
     }
 

@@ -22,6 +22,7 @@ struct EvolutionForecastView: View {
     var body: some View {
         if let selected {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                DSExplainedTitle(ExplanationConstants.forecastTitle, items: ExplanationConstants.forecast)
                 cards(selected)
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
                     heading(selected)

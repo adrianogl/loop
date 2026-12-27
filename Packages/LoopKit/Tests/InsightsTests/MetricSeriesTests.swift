@@ -22,10 +22,10 @@ import LoopCore
 
         #expect(series.kind == kind)
         #expect(series.points.count == 121)
-        #expect(series.movingAverage7.count == series.points.count)
+        #expect(series.trend.count == (kind == .hrv ? 115 : 121))
         #expect(series.points.first?.0 == daysAgo(120))
         #expect(series.points.last?.0 == fixtureToday)
-        #expect(series.stats.current == series.points.last?.1)
+        #expect(series.stats.current == series.trend.last?.1)
         #expect(series.stats.minimum! <= series.stats.average! && series.stats.average! <= series.stats.maximum!)
         #expect(!series.monthly.isEmpty)
         #expect(series.lastYear.isEmpty)
@@ -36,6 +36,33 @@ import LoopCore
             #expect(series.normalBand == nil)
             #expect(series.points.last!.1 < 60)
         }
+    }
+
+    @Test func oneOddRunDoesNotMoveTheTrend() throws {
+        let models: [any PersistentModel] = (0...20).map { offset in
+            let record = run(id: Int64(offset + 1), daysAgo: offset * 3)
+            record.averageRunningCadenceInStepsPerMinute = offset == 0 ? 120 : 170
+            return record
+        }
+        let series = try metricSeries(.cadence, context: try makeContext(models), today: fixtureToday, period: .sixMonths)
+
+        #expect(series.trendRule == .runs)
+        #expect(series.points.last?.1 == 120)
+        #expect(series.trend.allSatisfy { $0.1 == 170 })
+        #expect(series.stats.current == 170 && series.stats.change == 0)
+        #expect(series.stats.minimum == 120 && series.stats.maximum == 170)
+    }
+
+    @Test func trendUsesTheRunsBeforeThePeriod() throws {
+        let models: [any PersistentModel] = [(25, 160.0), (22, 160), (19, 180)].enumerated().map { index, item in
+            let record = run(id: Int64(index + 1), daysAgo: item.0)
+            record.averageRunningCadenceInStepsPerMinute = item.1
+            return record
+        }
+        let series = try metricSeries(.cadence, context: try makeContext(models), today: fixtureToday, period: .plan, planStart: daysAgo(20))
+
+        #expect(series.points.map(\.1) == [180])
+        #expect(series.trend.map(\.1) == [160])
     }
 
     @Test func planPeriodStartsOnThePlanStart() throws {
@@ -64,17 +91,16 @@ import LoopCore
 
         let series = try metricSeries(.restingHeartRate, context: context, today: fixtureToday, period: .sixMonths)
 
-        #expect(series.movingAverage7.first?.1 == 10)
-        #expect(series.movingAverage7.last?.1 == 50)
+        #expect(series.trend.map(\.1) == [40, 50])
+        #expect(series.stats.change == 10)
     }
 
     @Test func lastYearShiftsWindowAndMonthlyAverages() throws {
         let models: [any PersistentModel] = [
             daily(daysAgo: 0, sleepScore: 80),
             daily(daysAgo: 1, sleepScore: 70),
-            daily(daysAgo: 365, sleepScore: 60),
             daily(daysAgo: 600, sleepScore: 10),
-        ]
+        ] + (365...371).map { daily(daysAgo: $0, sleepScore: 60) }
         let context = try makeContext(models)
 
         let series = try metricSeries(.sleep, context: context, today: fixtureToday, period: .sixMonths)

@@ -13,6 +13,8 @@ struct StretchDetailView: View {
         let summary = StretchDetailText.summary(bar, section: section)
         let curves = StretchDetailText.curves(bar, section: section)
         let numbers = StretchDetailText.numbers(bar, section: section)
+        let form = numbers.filter(StretchDetailText.isRunningForm)
+        let effort = numbers.filter { !StretchDetailText.isRunningForm($0) }
         VStack(alignment: .leading, spacing: C.rowSpacing) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline) {
@@ -29,7 +31,13 @@ struct StretchDetailView: View {
             }
             .accessibilityElement(children: .combine)
             if !curves.isEmpty { curveRow(curves) }
-            if !numbers.isEmpty { grid(numbers) }
+            if !effort.isEmpty { ruled { grid(effort) } }
+            if !form.isEmpty {
+                ruled {
+                    DSExplainedTitle(ExplanationConstants.runningFormTitle, items: ExplanationConstants.runningForm, style: .caption)
+                    grid(form)
+                }
+            }
             if bar.kilometers.count > 1 || bar.block.laps.count > 1 { WorkoutLapRows(bar: bar) }
             if let note {
                 Text(note).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
@@ -71,8 +79,12 @@ struct StretchDetailView: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(.top, C.rowSpacing)
-        .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
+    }
+
+    private func ruled(@ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: C.rowSpacing) { content() }
+            .padding(.top, C.rowSpacing)
+            .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
     }
 }
 

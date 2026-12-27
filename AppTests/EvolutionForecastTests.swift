@@ -13,7 +13,7 @@ import Testing
     ) -> EvolutionDistance {
         EvolutionDistance(
             meters: meters, label: "", isRace: isRace, caption: "", today: values.last ?? 0, change: nil, target: target, record: record,
-            points: EvolutionForecastSeries.steps(values.enumerated().map { (start.adding(days: $0), $1) }), events: []
+            points: values.enumerated().map { ChartPoint(date: start.adding(days: $0).chartDate, value: $1) }, events: []
         )
     }
 
@@ -49,7 +49,7 @@ import Testing
         #expect(name(.race, 21.24) == "Prova de 21,1 km")
         #expect(name(.race, 42.5) == "Prova de 42,2 km")
         #expect(name(.threshold, nil) == "Limiar")
-        #expect(name(nil, nil) == "Resultado antigo saiu da conta")
+        #expect(name(nil, nil) == "Treino antigo saiu da conta")
     }
 
     @Test func voiceOverReadsTheWholeEvent() {
@@ -57,12 +57,21 @@ import Testing
         #expect(T.spoken(event) == "Limiar 9 km, 1 jan 2026, 50:00, 55\u{00A0}s mais rápida")
     }
 
-    @Test func stepsDropOnlyDaysWithTheSameTime() {
+    @Test func lineGoesThroughTheStartTheEventsAndToday() {
         let points = [3_000, 3_000.2, 2_990, 2_990.1, 2_990.2].enumerated().map { (Self.start.adding(days: $0), $1) }
-        let steps = EvolutionForecastSeries.steps(points)
-        #expect(steps.map(\.value) == [3_000, 2_990, 2_990.2])
-        #expect(steps.last?.date == Self.start.adding(days: 4).chartDate)
-        #expect(EvolutionForecastSeries.steps([]).isEmpty)
+        let event = PredictionEvent(day: Self.start.adding(days: 2), seconds: 2_990, change: -10.2, kind: .threshold)
+        let line = EvolutionForecastSeries.line(points, events: [event])
+        #expect(line.map(\.value) == [3_000, 2_990, 2_990.2])
+        #expect(line.map(\.date) == [0, 2, 4].map { Self.start.adding(days: $0).chartDate })
+        #expect(EvolutionForecastSeries.line([], events: []).isEmpty)
+        #expect(EvolutionForecastSeries.line(Array(points.prefix(1)), events: []).count == 1)
+    }
+
+    @Test func curveNeverPassesTheValuesItConnects() {
+        let points = [CGPoint(x: 0, y: 10), CGPoint(x: 30, y: 40), CGPoint(x: 40, y: 12), CGPoint(x: 90, y: 12), CGPoint(x: 100, y: 30)]
+        let bounds = EvolutionForecastSeries.curve(points).boundingRect
+        #expect(abs(bounds.minY - 10) < 0.01 && abs(bounds.maxY - 40) < 0.01)
+        #expect(EvolutionForecastSeries.curve([]).isEmpty)
     }
 
     @Test func scaleNeverMagnifiesASmallChange() {
@@ -76,10 +85,9 @@ import Testing
         #expect(!EvolutionForecastSeries.scale(distance, includesRules: false).domain.contains(2_900))
     }
 
-    @Test func closeRulesDoNotShareTheSameSide() {
-        #expect(EvolutionForecastSeries.rule(3_000, avoiding: 3_005, in: 2_900...3_100).isTrailing)
-        #expect(!EvolutionForecastSeries.rule(3_000, avoiding: 3_050, in: 2_900...3_100).isTrailing)
-        #expect(!EvolutionForecastSeries.rule(3_090, avoiding: nil, in: 2_900...3_100).isBelow)
+    @Test func ruleLabelStaysInsideTheChart() {
+        #expect(EvolutionForecastSeries.rule(3_000, in: 2_900...3_100).isBelow)
+        #expect(!EvolutionForecastSeries.rule(3_090, in: 2_900...3_100).isBelow)
     }
 
     @Test func tapPicksTheNearestEvent() {

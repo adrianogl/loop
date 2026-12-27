@@ -37,7 +37,7 @@ enum TrainerEngineConstants {
     static let marathonMeters = 42_195.0
     static let marathonZoneRaceMeters = 30_000.0
     static let easyOverMarathon = 1.10
-    static let thresholdFractionedOffset = 5.0
+    static let thresholdFractionedOffset = WorkPace.fractionedThresholdOffset
     static let thresholdFractionedMeters = 2_000.0
     static let fallbackWeeklyMeters = 15_000.0
     static let minimumLongMeters = 10_000.0

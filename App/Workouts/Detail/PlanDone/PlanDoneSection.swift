@@ -8,7 +8,7 @@ struct PlanDoneSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DSSectionTitle(C.title, trailing: table.effectLabel)
+            DSExplainedTitle(C.title, items: PlanDoneText.explanation(table), trailing: table.effectLabel)
             if typeSize >= C.stackedTypeSize { stacked } else { grid }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -12,7 +12,7 @@ struct EvolutionZonesView: View {
             EvolutionZonesChart(shift: shift, period: period)
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                EvolutionSectionLink(title: C.title, route: .running)
+                EvolutionSectionLink(title: C.title, route: .running, explanation: ExplanationConstants.zones)
                 Text(C.empty).font(.caption).foregroundStyle(BrandColors.dim)
             }
         }
@@ -31,7 +31,7 @@ struct EvolutionZonesChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             VStack(alignment: .leading, spacing: 0) {
-                EvolutionSectionLink(title: C.title, route: .running)
+                EvolutionSectionLink(title: C.title, route: .running, explanation: ExplanationConstants.zones)
                 figures
                 Text(caption).font(.caption).foregroundStyle(BrandColors.dim)
             }

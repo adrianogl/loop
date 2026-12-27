@@ -19,6 +19,7 @@ enum InsightsConstants {
     static let volumeWindowDays = 30
     static let focusWindowDays = 28
     static let movingAverageDays = 7
+    static let runTrendDays = 28
     static let previousWeeks = 4
     static let volumeHistoryWeeks = 8
     static let daysPerWeek = 7

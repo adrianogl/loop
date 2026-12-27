@@ -10,7 +10,7 @@ import Metrics
     private let past = fixtureToday.adding(days: -90)
 
     private func values(extraDaysAgo: Int?) throws -> [IndicatorKind: Double?] {
-        var runs = everyOtherDay(over: 600) { id, offset in run(id: id, daysAgo: offset, split5k: 1_500, vo2max: 50) }
+        var runs = everyOtherDay(over: 600) { id, offset in run(id: id, daysAgo: offset, split5k: 1_500, vo2max: 40 + Double(offset % 30)) }
         if let extraDaysAgo { runs.append(run(id: 9_999, daysAgo: extraDaysAgo, split5k: 1_200, vo2max: 60)) }
         let state = try overallState(context: try makeContext(runs), today: fixtureToday, comparedWith: past)
         return Dictionary(uniqueKeysWithValues: state.indicators.map { indicator in
@@ -48,6 +48,8 @@ import Metrics
         #expect(CalculationHistory.indicatorStart(.racePrediction, on: fixtureToday) == fixtureToday.adding(days: -365))
         #expect(CalculationHistory.indicatorStart(.monthlyVolume, on: fixtureToday) == fixtureToday.adding(days: -29))
         #expect(CalculationHistory.indicatorStart(.fitness, on: fixtureToday) == nil && CalculationHistory.metricStart(.vo2max, from: fixtureToday) == nil)
+        #expect(CalculationHistory.metricStart(.cadence, from: fixtureToday) == fixtureToday.adding(days: -27))
+        #expect(CalculationHistory.metricStart(.hrv, from: fixtureToday) == fixtureToday.adding(days: -6))
         #expect(CalculationHistory.metricStart(.zoneDistribution, from: fixtureToday) == fixtureToday.adding(days: -27))
         #expect(CalculationHistory.previousZonesStart(windowStart: fixtureToday.adding(days: -9), today: fixtureToday) == fixtureToday.adding(days: -19))
     }

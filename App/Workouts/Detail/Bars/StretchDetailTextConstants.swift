@@ -30,6 +30,7 @@ enum StretchDetailTextConstants {
     static let strideFormat = "%@ m"
     static let stance = "contato com o solo"
     static let stanceFormat = "%d ms"
+    static let runningFormCaptions: Set<String> = [cadence, stride, stance]
     static let pauseFormat = "na pausa de %@"
     static let pauseAfter = "pausa depois"
     static let dropFormat = "−%d bpm"

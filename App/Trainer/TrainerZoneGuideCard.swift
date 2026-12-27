@@ -69,6 +69,7 @@ struct TrainerZoneGuideCard: View {
     private func chartBlock(_ trend: TrainerZoneTrend, index: Int) -> some View {
         let showsGoal = mode == .pace && shown.contains(4) && trend.goalThreshold != nil
         return VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            DSExplainedTitle(ExplanationConstants.zonesTitle, items: ExplanationConstants.zones)
             HStack(spacing: DSSpacing.s2) {
                 ForEach(C.zones, id: \.self, content: chip)
             }

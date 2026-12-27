@@ -86,7 +86,7 @@ struct IndicatorSource {
         self.distance = distance
         self.zone2ByDay = zone2ByDay
         self.thresholdHeartRate = thresholdHeartRate
-        vo2max = smoothedVo2max(runs.compactMap { run in run.vo2max.map { (activityDay(run), $0) } })
+        vo2max = movingMedian(runs.compactMap { run in run.vo2max.map { (activityDay(run), $0) } }, days: InsightsConstants.runTrendDays)
         var fitness: [Day: Double] = [:]
         if let first = load.keys.min(), first <= today {
             for point in fitnessFatigueForm(dailyLoad: load, from: first, to: today) {

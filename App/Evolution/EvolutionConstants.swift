@@ -179,7 +179,7 @@ enum EvolutionConstants {
 
     static let lowerIsBetter: Set<MetricKind> = [
         .zone2Pace, .thresholdPace, .prediction1k, .prediction3k, .prediction5k, .prediction10k, .predictionHalf, .predictionFull,
-        .restingHeartRate, .durability, .groundContact, .verticalOscillation,
+        .restingHeartRate, .durability, .verticalOscillation,
     ]
     static let higherIsBetter: Set<MetricKind> = [
         .vo2max, .fitness, .monthlyVolume, .hillStrength, .hrv, .sleep, .bodyBattery, .zoneDistribution,
@@ -198,6 +198,6 @@ enum EvolutionConstants {
     static let detailLastYearEqualFormat = "média de %@ há 12 meses, igual a hoje"
     static let detailNoData = "Ainda não há dados desta métrica no período escolhido."
     static let dailyLabel = "Diário"
-    static let averageLabel = "média de 7 dias"
+    static let averageLabel = "tendência"
     static let lastYearLabel = "ano anterior"
 }
