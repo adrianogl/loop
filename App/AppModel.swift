@@ -84,7 +84,6 @@ import WorkoutAnalysis
     @ObservationIgnored private var finishedSummary: (summary: TodaySummary, day: Day)?
     @ObservationIgnored private var lightSyncCycle = LightSyncCycle()
     @ObservationIgnored private var latestWatchReadiness: WatchReadiness?
-    private(set) var sidebarReadiness: WatchReadiness?
 
     var closedWeekSend = ClosedWeekSendState.none
     @ObservationIgnored var isPublishingWeek = false
@@ -616,6 +615,7 @@ import WorkoutAnalysis
         if !Task.isCancelled { await publishWeekIfDue() }
         WorkoutSender.send(trainer: trainer, today: today())
         StrengthLiveModel.shared.uploadPending()
+        if trigger == .workoutFinished, syncStatus.isFinished, !Task.isCancelled { await republishWatchReadiness() }
         if syncStatus.isFinished {
             await garminZones.sync(container: container, client: garminAccount.client)
             let sentDoneKm = week.watchNeedsWeekDoneKm
@@ -667,7 +667,6 @@ import WorkoutAnalysis
         let wantsGarmin = summary.readinessStage == .unavailable || (summary.readinessStage == nil && summary.readiness == nil)
         let garmin = wantsGarmin ? await GarminReadinessCache.refresh(client: garminAccount.client, day: day, defaults: scope.defaults) : nil
         var readiness = Self.watchReadiness(summary: summary, day: day, garmin: garmin)
-        sidebarReadiness = readiness
         let planned = await plannedForWatch(week: day.weekStart)
         let container = container
         let weeklyGoal = scope.defaults.integer(forKey: AppConstants.weeklyGoalDefaultsKey)
@@ -689,11 +688,12 @@ import WorkoutAnalysis
         let plannedCache = (scope.defaults.dictionary(forKey: AppConstants.plannedWeeksDefaultsKey) as? [String: Double]) ?? [:]
         let plan = trainer.sentPlanKilometers
         let gel = planned.first { $0.day == day.iso }.flatMap { trainer.gelPlan($0, grams: GelPreference.grams(scope.defaults)) }
+        let nextRuns = trainer.watchNextRuns
         readiness.face = await Task.detached(priority: .utility) {
             WatchFaceBuilder.face(
                 context: ModelContext(container), summary: summary, today: day, planned: planned, weeklyGoalKm: weeklyGoal,
                 events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run, sendsDoneKm: sendsDoneKm, layout: layout, badge: badge,
-                plannedCache: plannedCache, plan: plan, gel: gel
+                plannedCache: plannedCache, plan: plan, gel: gel, nextRuns: nextRuns
             )
         }.value
         guard readiness.score != nil || readiness.face != nil else { return }
@@ -704,11 +704,6 @@ import WorkoutAnalysis
     private func plannedForWatch(week start: Day) async -> [PlannedWorkout] {
         guard let client = garminAccount.client else { return [] }
         return (try? await PlannedWorkouts.fetch(client: client, from: start, through: start.adding(days: WatchFaceConstants.daysPerWeek - 1), ignoring: TrainerSendStore().settings().ignoredProviders)) ?? []
-    }
-
-    var todayReadinessScore: Int? {
-        guard let sidebarReadiness, sidebarReadiness.day == today().iso else { return nil }
-        return sidebarReadiness.score
     }
 
     private func todayWatchReadiness() -> WatchReadiness? {

@@ -20,6 +20,11 @@ module CivilDate {
         return era * 146097 + dayOfEra - 719468;
     }
 
+    function daysUntil(day, fromInfo) {
+        return daysFromCivil(day[:year], day[:month], day[:day])
+            - daysFromCivil(fromInfo.year, fromInfo.month, fromInfo.day);
+    }
+
     function daysBetween(fromInfo, toInfo) {
         return daysFromCivil(toInfo.year, toInfo.month, toInfo.day)
             - daysFromCivil(fromInfo.year, fromInfo.month, fromInfo.day);

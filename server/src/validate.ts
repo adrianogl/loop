@@ -5,6 +5,7 @@ import {
   FACE_LAYOUT_MIDDLES,
   FACE_MAX_EVENT_START,
   FACE_MAX_EVENTS,
+  FACE_MAX_NEXT_RUNS,
   FACE_MAX_RACE_SECONDS,
   FACE_MAX_SHAPE_STEPS,
   FACE_MAX_SHAPE_WEIGHT,
@@ -45,7 +46,7 @@ import {
   WATCH_TOKEN_HASH_PATTERN,
 } from './constants.js'
 import { plainPayloadError } from './recordPayload.js'
-import type { BodyParseResult, IncomingRecord, ParseResult, Readiness, RecordFormat, RecordKind, WatchEvent, WatchFace, WatchFaceBadge, WatchFaceLayout, WatchRun } from './types.js'
+import type { BodyParseResult, IncomingRecord, ParseResult, Readiness, RecordFormat, RecordKind, WatchEvent, WatchNextRace, WatchNextRun, WatchFace, WatchFaceBadge, WatchFaceLayout, WatchRun } from './types.js'
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -229,6 +230,23 @@ function isEvents(value: unknown): value is WatchEvent[] {
       && isText(event.title))
 }
 
+function isNextRuns(value: unknown): value is WatchNextRun[] {
+  return Array.isArray(value)
+    && value.length <= FACE_MAX_NEXT_RUNS
+    && value.every((run) => isObject(run)
+      && Object.keys(run).every((key) => key === 'day' || key === 'title')
+      && isDay(run.day)
+      && isText(run.title))
+}
+
+function isNextRace(value: unknown): value is WatchNextRace {
+  return isObject(value)
+    && Object.keys(value).every((key) => ['name', 'day', 'prediction'].includes(key))
+    && isText(value.name)
+    && isDay(value.day)
+    && (value.prediction === undefined || isIntegerIn(value.prediction, 1, FACE_MAX_RACE_SECONDS))
+}
+
 function isPace(value: unknown): boolean {
   return value === 0 || isIntegerIn(value, RUN_MIN_PACE, RUN_MAX_PACE)
 }
@@ -335,6 +353,8 @@ function parseFace(value: unknown): WatchFace | undefined {
     ['raceGoal', (field) => isIntegerIn(field, 1, FACE_MAX_RACE_SECONDS)],
     ['racePrediction', (field) => isIntegerIn(field, 1, FACE_MAX_RACE_SECONDS)],
     ['events', isEvents],
+    ['nextRuns', isNextRuns],
+    ['nextRace', isNextRace],
     ['layout', isLayout],
   ]
   const face: Record<string, unknown> = {}

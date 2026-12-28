@@ -26,15 +26,12 @@ import Testing
         #expect(events.first?.start == Int(Self.now.timeIntervalSince1970) + 195 * 60)
     }
 
-    @Test func dropsDuplicatesFromTwoCalendarsAndKeepsThree() {
+    @Test func dropsDuplicatesFromTwoCalendarsAndKeepsTen() {
         let items = [
             Self.item(10, "Daily MEF"),
             Self.item(10, "Daily MEF"),
-            Self.item(20, "A"),
-            Self.item(30, "B"),
-            Self.item(40, "C"),
-        ]
+        ] + (1...12).map { Self.item(Double(10 + $0), "E\($0)") }
 
-        #expect(WatchCalendar.events(items, now: Self.now).map(\.title) == ["Daily MEF", "A", "B"])
+        #expect(WatchCalendar.events(items, now: Self.now).map(\.title) == ["Daily MEF"] + (1...9).map { "E\($0)" })
     }
 }

@@ -213,4 +213,36 @@ import WorkoutAnalysis
 
         #expect(face?.badge == badge)
     }
+
+    @Test func todaysRunLeavesTheListOnceItIsRecorded() throws {
+        let context = ModelContext(try TrainingSchema.container(inMemory: true))
+        let runs = [WatchNextRun(day: Self.today.iso, title: "Rodagem 10 km"), WatchNextRun(day: Self.today.adding(days: 1).iso, title: "Longão 20 km")]
+        #expect(WatchFaceBuilder.pendingRuns(runs, context: context, today: Self.today) == runs)
+
+        for (id, type) in [(1, "strength_training"), (2, "running")] {
+            let record = ActivityRecord(activityId: Int64(id), typeKey: type, name: "Treino", start: .now, distance: 10_000, duration: 3_000, movingDuration: 3_000)
+            record.localDay = Self.today.iso
+            context.insert(record)
+            try context.save()
+            #expect(WatchFaceBuilder.pendingRuns(runs, context: context, today: Self.today) == (type == "running" ? Array(runs.dropFirst()) : runs))
+        }
+    }
+
+    @Test func nextRaceIsTheClosestOneAndUsesThePrediction() throws {
+        let context = ModelContext(try TrainingSchema.container(inMemory: true))
+        let goal = WatchGoalLine(name: "META 10K", day: "2026-12-20", goalSeconds: 2_400, predictionSeconds: 2_484)
+        #expect(WatchFaceBuilder.nextRace(context: context, target: nil, targetPrediction: nil, goal: goal, today: Self.today) == WatchNextRace(name: "META 10K", day: "2026-12-20", prediction: 2_484))
+        #expect(WatchFaceBuilder.nextRace(context: context, target: nil, targetPrediction: 9, goal: nil, today: Self.today) == nil)
+
+        let target = RaceRecord(name: "Meia", day: "2027-04-04", distance: 21_097.5)
+        target.goalSeconds = 5_400
+        context.insert(target)
+        context.insert(RaceRecord(name: "Passada", day: "2026-11-12", distance: 10_000))
+        try context.save()
+        #expect(WatchFaceBuilder.nextRace(context: context, target: target, targetPrediction: 5_699.6, goal: nil, today: Self.today) == WatchNextRace(name: "Meia", day: "2027-04-04", prediction: 5_700))
+
+        context.insert(RaceRecord(name: "10 km", day: "2026-11-29", distance: 10_000))
+        try context.save()
+        #expect(WatchFaceBuilder.nextRace(context: context, target: target, targetPrediction: 5_700, goal: nil, today: Self.today) == WatchNextRace(name: "10 km", day: "2026-11-29", prediction: nil))
+    }
 }

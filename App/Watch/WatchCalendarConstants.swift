@@ -2,7 +2,7 @@ import Foundation
 
 enum WatchCalendarConstants {
     static let windowSeconds: TimeInterval = 7 * 24 * 60 * 60
-    static let maxEvents = 3
+    static let maxEvents = 10
     static let rowTitle = "Agenda no relógio"
     static let badgeOn = "ligada"
     static let badgeOff = "desligada"

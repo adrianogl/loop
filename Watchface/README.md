@@ -31,7 +31,9 @@ No dia em que a pessoa ganha um selo do bloco, o app manda o `badge` na face (`t
 
 A prontidão ocupa o primeiro número, com o selo AI, e a cor segue a faixa: abaixo de 40 descanso, de 40 a 69 moderado, a partir de 70 forte. Os km planejados só aparecem se a nota for do dia.
 
-O app lê o Calendário do iPhone (Ajustes › Mostrador › Mostrar a agenda no relógio) e manda até 3 eventos dos próximos 7 dias, sem os de dia inteiro e os cancelados. O mostrador mostra o primeiro que ainda não começou: HOJE com quanto falta, AMANHÃ ou o dia da semana. O título desce de fonte e, se ainda não couber, é cortado na última palavra com reticências.
+O app lê o Calendário do iPhone (Ajustes › Mostrador › Mostrar a agenda no relógio) e manda até 10 eventos dos próximos 7 dias, sem os de dia inteiro e os cancelados. O mostrador mostra o primeiro que ainda não começou: HOJE com quanto falta, AMANHÃ ou o dia da semana. O título desce de fonte e, se ainda não couber, é cortado na última palavra com reticências.
+
+Sem evento nos próximos 7 dias, o rodapé da agenda mostra o próximo treino de corrida do plano (`nextRuns`, até 7, só da semana que já saiu); sem treino pela frente, mostra a próxima prova com os dias que faltam e a previsão atual, não a meta (`nextRace`). Sem prova cadastrada, entra a meta de tempo com prazo mais próximo. O treino de hoje sai da lista quando a corrida do dia é registrada. No fim de semana, a próxima semana continua na frente. O modo sempre ligado segue o mesmo rodapé.
 
 A hora usa a Archivo (OFL), só com os dígitos e os dois pontos. Na tela ativa, peso 900 sólido, cada caractere é um PNG com alpha em `resources/drawables/clock` (`packingFormat="png"`): fonte bitmap customizada sai sem antialias e o contorno fica serrilhado. No sempre ligado, peso 700 em fonte bitmap (`resources/fonts`), para ficar abaixo do limite de 10% de pixels acesos no AMOLED.
 
