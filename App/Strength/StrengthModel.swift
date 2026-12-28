@@ -301,7 +301,7 @@ import LoopCore
             let run = plan?.workouts.first { $0.day == day && $0.kind != .off }
             return StrengthDay(
                 day: day,
-                run: run.map { StrengthText.runLabel($0.kind, meters: $0.totalMeters) },
+                run: run.map(StrengthText.runLabel),
                 runKind: run?.kind,
                 strength: workouts.first { $0.day == day.iso }.map { StrengthText.shortTitle($0.title) }
             )

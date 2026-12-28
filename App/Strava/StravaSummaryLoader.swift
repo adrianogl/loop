@@ -44,7 +44,7 @@ enum StravaSummaryLoader {
         let similar = records
             .filter {
                 ActivityTypeKey.isRun($0.typeKey) && $0.activityId != record.activityId
-                    && $0.start < record.start && $0.start >= earliest && LastRunBuilder.kind(of: $0) == kind
+                    && $0.start < record.start && $0.start >= earliest && LastRunBuilder.kind(of: $0) == kind && $0.comparisonName == record.comparisonName
                     && LastRunBuilder.sameBase($0, record)
             }
             .sorted { $0.start > $1.start }
@@ -61,7 +61,8 @@ enum StravaSummaryLoader {
             isFreeRun: isFreeRun,
             efficiency: pending ? nil : analysis.efficiency,
             fadeKm: detailedAnalysis(record: record, history: records, daily: [])?.fadeKm,
-            similar: similar
+            similar: similar,
+            name: record.prescribedName
         )
     }
 

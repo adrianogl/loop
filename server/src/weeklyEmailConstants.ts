@@ -129,7 +129,7 @@ export const WEEKLY_EMAIL_COPY = {
   reasonPrefix: 'Por que mudou:',
   watchRemoved: 'saíram da biblioteca da Garmin.',
   button: 'Abrir a semana no app',
-  footer: 'Você recebe este e-mail toda vez que a semana é publicada. Para desligar: Mais › Avisos no app.',
+  footer: 'Você recebe este e-mail toda vez que a semana é publicada. Para desligar: Você › Avisos no app.',
 } as const
 
 export const WEEKLY_EMAIL_COPY_DETAILED = {

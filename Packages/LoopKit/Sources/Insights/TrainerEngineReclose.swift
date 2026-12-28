@@ -95,9 +95,9 @@ extension TrainerEngine {
     private static func qualityOnTarget(_ kind: TrainerDayKind, days: Set<Day>, plan: TrainerPlan, history: TrainerHistory, today: Day) -> String? {
         guard let workout = plan.workouts.filter({ $0.kind == kind && days.contains($0.day) }).max(by: { $0.day < $1.day }) else { return nil }
         let outcome = status(of: workout, history: history, today: today, plan: plan)
-        let missed = T.qualityMissPrefix(kind, day: workout.day)
-        guard plan.versions.contains(where: { $0.changes.contains { $0.reason.hasPrefix(missed) } }),
+        let missed = [T.qualityMissPrefix(workout.name, day: workout.day), T.savedQualityMissPrefix(kind, day: workout.day)]
+        guard plan.versions.contains(where: { $0.changes.contains { change in missed.contains { change.reason.hasPrefix($0) } } }),
               outcome.status == .done, let run = outcome.run, let on = run.activeOnTarget, let total = run.activeTotal else { return nil }
-        return T.recloseQualityOnTarget(kind, day: workout.day, onTarget: on, total: total)
+        return T.recloseQualityOnTarget(workout.name, day: workout.day, onTarget: on, total: total)
     }
 }

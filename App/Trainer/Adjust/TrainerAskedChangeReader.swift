@@ -11,7 +11,7 @@ enum TrainerAskedChangeReader {
             workouts.first { $0.day == day }.map { workout in
                 let name = TrainerAdjustText.weekdayName(day) + (day == today ? ", \(C.today)" : "")
                 let distance = workout.totalMeters > 0 ? ", " + TrainerText.distance(workout.totalMeters) : ""
-                return TrainerAskedDay(day: day, weekday: name, workout: TrainerText.kindName(workout.kind) + distance)
+                return TrainerAskedDay(day: day, weekday: name, workout: workout.name.title + distance)
             }
         }
     }

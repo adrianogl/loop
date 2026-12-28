@@ -1,3 +1,4 @@
+import Insights
 import LoopCore
 
 struct ReportRun: Equatable, Sendable, Codable {
@@ -30,6 +31,7 @@ struct WeeklyDay: Equatable, Identifiable {
     let label: String?
     let state: WeeklyDayState
     var offTarget = false
+    var name: TrainerWorkoutName? = nil
 
     var id: Day { day }
 }

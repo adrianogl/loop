@@ -40,7 +40,7 @@ extension TrainerEngine {
     }
 
     static func changeTitle(_ workout: TrainerWorkout) -> String {
-        "\(T.kindName(workout.kind)) de \(T.weekdayName(workout.day)), \(workout.day.day)"
+        "\(workout.displayName) de \(T.weekdayName(workout.day)), \(workout.day.day)"
     }
 
     static func describeChange(_ old: TrainerWorkout, _ new: TrainerWorkout) -> (before: String, after: String) {

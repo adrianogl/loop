@@ -124,7 +124,7 @@ public func detailedAnalysis(
     let windowStart = current.day.adding(days: -C.windowDays)
     let runs = history.filter { ActivityTypeKey.isRun($0.typeKey) && $0.activityId != record.activityId }
     let sameKind = runs
-        .filter { $0.start < record.start && PreparedRun.day(of: $0) >= windowStart && classifyRun($0, longGoalKm: longGoalKm, raceGoalKms: raceGoalKms) == kind }
+        .filter { $0.start < record.start && PreparedRun.day(of: $0) >= windowStart && classifyRun($0, longGoalKm: longGoalKm, raceGoalKms: raceGoalKms) == kind && $0.comparisonName == record.comparisonName }
         .sorted { $0.start > $1.start }
     let similarRecords = sameKind.filter { isHeartRateComparable($0, record) }.prefix(C.maxSimilar)
     let usesBlocks = current.work != nil

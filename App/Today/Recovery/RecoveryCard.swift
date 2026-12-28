@@ -104,13 +104,13 @@ struct RecoveryCard: View {
     }
 
     private var sourceArticle: String {
-        estimate.kind.flatMap { C.kindArticle[$0] } ?? C.fallbackArticle
+        RecoveryText.sourceArticle(estimate)
     }
 
     private var sourceName: String {
         let day = Day.today(now: estimate.end)
         let when = day == Day.today(now: estimate.now) ? C.todayWord : WeeklyReportBuilder.weekdayName(day)
-        return String(format: C.afterRunFormat, estimate.kind.flatMap { C.kindNoun[$0] } ?? C.fallbackNoun, when)
+        return String(format: C.afterRunFormat, RecoveryText.sourceNoun(estimate), when)
     }
 
     private var sourceDetail: String {

@@ -57,7 +57,7 @@ import Testing
         let hills = workout([TrainerQualityBlock(repeats: 8, meters: 200)], closing: false, variant: .hills)
         let back = try #require(hills.steps.last)
 
-        #expect(hills.totalMeters == 3_000 + 1_600 + 1_400)
+        #expect(hills.totalMeters == 3_000 + 1_600 + 1_600)
         #expect(back.meters == 200 && back.restSeconds == nil && back.paceLow == nil)
         #expect(TrainerEngineText.vo2FormatReason(.hills).contains("Desça trotando leve ou andando"))
         #expect(TrainerEngineText.cycleHillsReason.contains("Desça trotando leve ou andando"))
@@ -90,6 +90,6 @@ import Testing
     }
 
     @Test func savedPlansAreRefreshedWithTheNewRules() {
-        #expect(TrainerEngineConstants.prescriptionRulesVersion == 9)
+        #expect(TrainerEngineConstants.prescriptionRulesVersion == 10)
     }
 }

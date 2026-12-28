@@ -253,7 +253,7 @@ import WorkoutAnalysis
                 let plan = create(target, start: start, peak: peak, history: history)
                 for workout in plan.workouts where workout.totalMeters > 0 {
                     let label = "\(target.kind) \(target.distanceMeters ?? 0) \(seconds) \(workout.day) \(workout.title)"
-                    let sum = workout.steps.reduce(0) { $0 + Double($1.repeats) * $1.meters }
+                    let sum = workout.steps.reduce(0) { $0 + Double($1.repeats) * $1.meters } + (TrainerEngine.lastDescent(of: workout)?.meters ?? 0)
                     #expect(workout.steps.isEmpty || abs(sum - workout.totalMeters) < 1, "\(label)")
                     #expect((workout.paceLow ?? 0) <= (workout.paceHigh ?? .infinity), "\(label)")
                     #expect(workout.steps.allSatisfy { ($0.paceLow ?? 0) <= ($0.paceHigh ?? .infinity) && $0.repeats > 0 }, "\(label)")

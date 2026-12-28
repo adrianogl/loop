@@ -109,7 +109,7 @@ enum TrainerText {
     }
 
     static func editCaption(_ workout: TrainerWorkout, warmup: Double?) -> String {
-        let base = "\(kindName(workout.kind)) · \(weekdayShort(workout.day)) \(workout.day.day)"
+        let base = "\(workout.name.title) · \(weekdayShort(workout.day)) \(workout.day.day)"
         guard let warmup, warmup > 0 else { return base }
         return base + " · aquecimento \(distance(warmup))"
     }
@@ -117,7 +117,7 @@ enum TrainerText {
     static func swapChip(_ day: Day, workout: TrainerWorkout?) -> String {
         let label = "\(weekdayShort(day)) \(day.day)"
         guard let workout else { return label }
-        return label + " · " + kindName(workout.kind).lowercased()
+        return label + " · " + workout.name.inline
     }
 
     static func warningLine(_ text: String) -> String { "! " + text }
@@ -645,6 +645,7 @@ enum TrainerText {
         func zone(_ step: TrainerStep) -> Int? {
             workout.flatMap { TrainerZones.zone(step, in: $0) }
         }
+        let descentSeries = workout.flatMap(TrainerEngine.lastDescent) == nil ? nil : steps.lastIndex { $0.kind == .work && $0.repeats > 1 }
         var index = 0
         while index < steps.count {
             let step = steps[index]
@@ -652,7 +653,7 @@ enum TrainerText {
             if step.kind == .work, step.repeats > 1, let next, next.kind == .recovery {
                 for repeatIndex in 0..<step.repeats {
                     append(.work, step.meters, turnsAfter: step.turnsAfter == true && repeatIndex == step.repeats - 1, zone: zone(step))
-                    if repeatIndex < step.repeats - 1 || next.isStrides { append(.recovery, next.meters, isRest: next.restSeconds != nil, zone: zone(next)) }
+                    if repeatIndex < step.repeats - 1 || next.isStrides || index == descentSeries { append(.recovery, next.meters, isRest: next.restSeconds != nil, zone: zone(next)) }
                 }
                 index += 2
             } else {

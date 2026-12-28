@@ -44,6 +44,68 @@ import Testing
         #expect(steps.last == .repeated(times: 6, steps: [.interval(meters: 100, fastest: nil, slowest: nil), .recovery(meters: 100)]))
     }
 
+    @Test func savedHillStepsSendOneDescentPerClimb() throws {
+        let hills = TrainerWorkout(
+            day: Self.monday, kind: .vo2max, title: "Subidas 6,2 km", totalMeters: 6_200, steps: [
+                TrainerStep(kind: .warmup, meters: 3_000, paceLow: 292, paceHigh: 308),
+                TrainerStep(kind: .work, repeats: 8, meters: 200, method: .intervals),
+                TrainerStep(kind: .recovery, repeats: 7, meters: 200),
+            ], rationale: "", method: .intervals, variant: .hills
+        )
+        let run = TrainerWorkout(
+            day: Self.monday, kind: .easy, title: "Rodagem com subidas 10 km", totalMeters: 10_000, steps: [
+                TrainerStep(kind: .steady, meters: 8_800, paceLow: 292, paceHigh: 308),
+                TrainerStep(kind: .work, repeats: 6, meters: 100),
+                TrainerStep(kind: .recovery, repeats: 5, meters: 100),
+            ], paceLow: 292, paceHigh: 308, rationale: "", variant: .hillSprints
+        )
+
+        #expect(TrainerSendBuilder.runSteps(hills) == [
+            .warmup(meters: 3_000, fastest: 292, slowest: 308),
+            .repeated(times: 8, steps: [.interval(meters: 200, fastest: nil, slowest: nil), .recovery(meters: 200)]),
+        ])
+        #expect(TrainerSendBuilder.runSteps(run) == [
+            .interval(meters: 8_800, fastest: 292, slowest: 308),
+            .repeated(times: 6, steps: [.interval(meters: 100, fastest: nil, slowest: nil), .recovery(meters: 100)]),
+        ])
+    }
+
+    @Test func generatedHillDaysKeepTheSavedFormatAndSendTheirWholeDistance() throws {
+        for (focus, variant) in [(TrainerFocus.performance, TrainerVariant.hills), (.volume, .hillSprints)] {
+            let workout = try #require(Self.plan(focus).workouts.first { $0.variant == variant })
+            let work = try #require(workout.steps.first { $0.kind == .work })
+            let descent = try #require(workout.steps.last)
+
+            #expect(descent.kind == .recovery && descent.repeats == work.repeats - 1)
+            #expect(Self.sentMeters(TrainerSendBuilder.runSteps(workout)) == workout.totalMeters)
+        }
+    }
+
+    private static func sentMeters(_ steps: [PlannedRunStep]) -> Double {
+        steps.reduce(0.0) { total, step in
+            switch step {
+            case .warmup(let meters, _, _, _), .cooldown(let meters, _, _, _), .interval(let meters, _, _, _): total + meters
+            case .recovery(let meters, _, _): total + meters
+            case .repeated(let times, let inner): total + Double(times) * sentMeters(inner)
+            case .rest: total
+            }
+        }
+    }
+
+    @Test func hillDaysDrawEveryDescent() throws {
+        for (focus, variant) in [(TrainerFocus.performance, TrainerVariant.hills), (.volume, .hillSprints)] {
+            let workout = try #require(Self.plan(focus).workouts.first { $0.variant == variant })
+            let work = try #require(workout.steps.first { $0.kind == .work })
+            let bars = TrainerText.shapeBars(workout.steps, in: workout)
+
+            #expect(bars.filter { $0.kind == .work }.count == work.repeats)
+            #expect(bars.filter { $0.kind == .recovery }.count == work.repeats)
+            #expect(bars.last?.kind == .recovery)
+            #expect(bars.reduce(0.0) { $0 + $1.meters } == workout.totalMeters)
+            #expect(TrainerText.stepRows(workout).count == 4)
+        }
+    }
+
     @Test func hillDaysReadAsInTheApprovedMock() throws {
         let hills = try #require(Self.plan(.performance).workouts.first { $0.variant == .hills })
         let run = try #require(Self.plan(.volume).workouts.first { $0.variant == .hillSprints })
@@ -56,7 +118,7 @@ import Testing
         #expect(Self.stages(run).last?.title == "6 × 100 m em subida")
         #expect(Self.stages(run).last?.detail == "solto e rápido, sem pace · 100 m de volta caminhando até recuperar")
         #expect(Self.stages(run).last?.valueDetail == nil)
-        #expect(Self.stages(run).first?.title == "Rodagem leve, 8,9 km")
+        #expect(Self.stages(run).first?.title == "Rodagem leve, 8,8 km")
     }
 
     @Test func garminPlanNamesTheClimbsInsteadOfStrides() {

@@ -11,13 +11,11 @@ extension TrainerEngineText {
     }
 
     static func postponedLongBeforeQuality(long: TrainerWorkout, quality: TrainerWorkout) -> TrainerSwapWarning {
-        let name = titleName(kind: quality.kind, method: quality.method, variant: quality.variant)
-        let lowered = name == dayKindName(.vo2max) ? name : name.lowercased()
-        let article = qualityArticle(quality.variant)
+        let name = quality.name
         let longDay = weekdayName(long.day)
         let text = "Com o longão de \(kilometers(long.totalMeters)) \(weekdayPreposition(long.day)) \(longDay), "
-            + "\(article) \(lowered) \(weekdayPreposition(quality.day)) \(weekdayName(quality.day)) vem no dia seguinte, sem recuperar. "
+            + "\(name.withArticle) \(weekdayPreposition(quality.day)) \(weekdayName(quality.day)) \(comes(name)) no dia seguinte, sem recuperar. "
             + "Se der, troque \(weekdayName(quality.day)) com outro dia da semana."
-        return TrainerSwapWarning(title: "\(name) logo depois do longão", text: text)
+        return TrainerSwapWarning(title: "\(name.short) logo depois do longão", text: text)
     }
 }

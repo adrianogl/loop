@@ -28,6 +28,11 @@ extension TrainerEngine {
             parts.append(TrainerTimedPart(part: .distance(meters: step.meters * count, pace: pace), zone: TrainerZones.zone(step, in: workout)))
             covered += step.meters * count
         }
+        if let descent = lastDescent(of: workout) {
+            let pace = workout.variant == .hillSprints ? walkBand : easy
+            parts.append(TrainerTimedPart(part: .distance(meters: descent.meters, pace: pace), zone: TrainerZones.zone(descent, in: workout)))
+            covered += descent.meters
+        }
         let remaining = workout.totalMeters - covered
         if remaining >= 1 {
             let pace = workout.steps.isEmpty ? band(low: workout.paceLow, high: workout.paceHigh) : easy

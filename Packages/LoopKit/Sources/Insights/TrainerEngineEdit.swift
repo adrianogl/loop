@@ -250,6 +250,7 @@ extension TrainerEngine {
         let current = center(low: workout.paceLow, high: workout.paceHigh) ?? draft.pace
         let shift = draft.pace - current
         let total = min(max(draft.totalMeters, C.editMinimumDistanceMeters), C.editMaximumDistanceMeters)
+        let descent = lastDescent(of: workout)?.meters ?? 0
         var result = workout
         result.paceLow = workout.paceLow.map { $0 + shift }
         result.paceHigh = workout.paceHigh.map { $0 + shift }
@@ -265,17 +266,17 @@ extension TrainerEngine {
                 return shifted
             }
             if let index = steps.firstIndex(where: { ($0.kind == .steady || $0.kind == .warmup) && $0.meters > 0 }) {
-                let others = stepsMeters(steps) - steps[index].meters * Double(steps[index].repeats)
+                let others = stepsMeters(steps) + descent - steps[index].meters * Double(steps[index].repeats)
                 steps[index].meters = max(total - others, C.halfKilometer)
             }
             result.steps = steps
-            let meters = stepsMeters(steps)
+            let meters = stepsMeters(steps) + descent
             let base = T.title(kind: workout.kind, meters: workout.totalMeters)
             result.title = workout.variant == .racePaceLong && workout.title.hasPrefix(base)
                 ? T.title(kind: workout.kind, meters: meters) + workout.title.dropFirst(base.count)
                 : T.title(kind: workout.kind, meters: meters, variant: workout.variant)
         }
-        result.totalMeters = stepsMeters(result.steps)
+        result.totalMeters = stepsMeters(result.steps) + (lastDescent(of: result)?.meters ?? 0)
         return result
     }
 

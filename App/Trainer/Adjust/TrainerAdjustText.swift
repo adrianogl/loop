@@ -120,6 +120,8 @@ enum TrainerAdjustText {
     static let freeDay = "livre"
 
     static let undoMove = "Desfazer"
+    static let goesTo = (singular: "passa para", plural: "passam para")
+    static let leavesWeek = (singular: "sai da semana e fica em Reorganizar", plural: "saem da semana e ficam em Reorganizar")
 
     static func changeTarget(_ day: Day, occupant: TrainerWorkout, isPastOrigin: Bool, goesBack: Bool) -> String {
         if goesBack { return "Voltar para \(weekdayName(day))" }
@@ -129,15 +131,20 @@ enum TrainerAdjustText {
     }
 
     static func placeMissedSummary(_ workout: TrainerWorkout, to: Day, replacing occupant: TrainerWorkout?) -> String {
-        let text = "\(TrainerText.dayName(workout)) de \(weekdayName(workout.day)) passa para \(weekdayName(to))."
+        let text = "\(TrainerText.dayName(workout)) de \(weekdayName(workout.day)) \(goes(workout)) \(weekdayName(to))."
         guard let occupant else { return text }
-        return "\(text) \(TrainerText.dayName(occupant)) de \(weekdayName(to)) sai da semana e fica em Reorganizar, se quiser voltar."
+        let leaves = occupant.name.isPlural ? leavesWeek.plural : leavesWeek.singular
+        return "\(text) \(TrainerText.dayName(occupant)) de \(weekdayName(to)) \(leaves), se quiser voltar."
+    }
+
+    private static func goes(_ workout: TrainerWorkout) -> String {
+        workout.name.isPlural ? goesTo.plural : goesTo.singular
     }
 
     static func moveSummary(_ workout: TrainerWorkout, to: Day, freesDay: Bool, keepsStrength: Bool) -> String {
         let from = weekdayName(workout.day)
         let name = TrainerText.dayName(workout)
-        var text = "\(name) de \(from) passa para \(weekdayName(to))."
+        var text = "\(name) de \(from) \(goes(workout)) \(weekdayName(to))."
         if !freesDay { text += " A rodagem opcional de \(weekdayName(to)) vai para \(from)." }
         if keepsStrength { text += " A força de \(from) fica onde está." }
         return text

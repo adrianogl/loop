@@ -74,12 +74,24 @@ struct TrainerQualityMiss: Equatable {
     var day: Day
     var onTarget: Int
     var total: Int
+    var name: TrainerWorkoutName?
+    var earlier: TrainerWorkoutName?
+
+    static func == (lhs: TrainerQualityMiss, rhs: TrainerQualityMiss) -> Bool {
+        lhs.kind == rhs.kind && lhs.day == rhs.day && lhs.onTarget == rhs.onTarget && lhs.total == rhs.total
+    }
 }
 
 struct TrainerQualityRaise: Equatable {
     var kind: TrainerDayKind
     var first: Day
     var second: Day
+    var firstName: TrainerWorkoutName?
+    var secondName: TrainerWorkoutName?
+
+    static func == (lhs: TrainerQualityRaise, rhs: TrainerQualityRaise) -> Bool {
+        lhs.kind == rhs.kind && lhs.first == rhs.first && lhs.second == rhs.second
+    }
 }
 
 enum TrainerMissConfirmation: Equatable {

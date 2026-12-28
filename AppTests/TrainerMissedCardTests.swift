@@ -56,7 +56,7 @@ import Testing
         let fit = try #require(suggestion.fit)
 
         #expect(TrainerMissedText.title(suggestion.missed) == "O limiar de terça não foi feito.")
-        #expect(TrainerMissedText.body(suggestion) == "Dá para fazer na quinta, no lugar do VO2 máx. "
+        #expect(TrainerMissedText.body(suggestion) == "Dá para fazer na quinta, no lugar do VO2. "
             + "O limiar fica porque é o ritmo mais próximo da sua prova de 15 km. O longão continua no sábado.")
         #expect(TrainerMissedText.rows(fit).map(\.changed) == [true, false, false])
         #expect(TrainerMissedText.rows(fit).first?.before == "VO2 máx")

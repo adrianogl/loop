@@ -100,7 +100,7 @@ enum WeeklyEmailClosedBuilder {
             let dayRuns = runs.filter { $0.day == day.day }
             return WeeklyReviewDay(
                 weekday: WeeklyReportBuilder.weekdayName(day.day),
-                noun: day.kind.flatMap { WeeklyReportConstants.kindNouns[$0] },
+                noun: day.name.map(reviewNoun) ?? day.kind.flatMap { WeeklyReportConstants.kindNouns[$0] },
                 kind: day.kind.map(reviewKind),
                 plannedKm: day.plannedKm,
                 doneKm: day.doneKm,
@@ -109,6 +109,10 @@ enum WeeklyEmailClosedBuilder {
                 offTarget: day.offTarget
             )
         }
+    }
+
+    static func reviewNoun(_ name: TrainerWorkoutName) -> String {
+        name.isPlural ? "o \(name.session)" : name.withArticle
     }
 
     static func reviewKind(_ kind: SessionKind) -> WeeklyReviewKind {

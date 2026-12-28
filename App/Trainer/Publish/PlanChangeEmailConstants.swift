@@ -6,7 +6,7 @@ enum PlanChangeEmailConstants {
     static let pendingLimit = 20
     static let maxAge: TimeInterval = 7 * 24 * 3600
     static let changesLimit = 30
-    static let reasonLimit = 120
+    static let reasonLimit = 200
     static let labelLimit = 60
     static let titleLimit = 80
     static let summaryLimit = 160

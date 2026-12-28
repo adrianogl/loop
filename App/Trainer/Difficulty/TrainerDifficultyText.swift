@@ -53,7 +53,7 @@ enum TrainerDifficultyText {
     }
 
     static func workoutName(_ workout: TrainerWorkout) -> String {
-        String(format: C.workoutNameFormat, C.indefiniteNames[workout.kind] ?? "", TrainerText.kilometersNumber(workout.totalMeters))
+        String(format: C.workoutNameFormat, workout.name.indefinite, TrainerText.kilometersNumber(workout.totalMeters))
     }
 
     static func references(_ difficulty: TrainerWorkoutDifficulty) -> String? {
@@ -114,7 +114,7 @@ enum TrainerDifficultyText {
             let adjective = days.count == 1 ? intensityName(intensity) : (C.intensityPlurals[intensity] ?? "")
             var part = parts.isEmpty ? "\(count) \(days.count == 1 ? C.dayWord : C.daysWord) \(adjective)" : "\(count) \(adjective)"
             if C.namedIntensities.contains(intensity) {
-                part += " (\(list(days.compactMap { $0.kind.flatMap { C.shortNames[$0] } })))"
+                part += " (\(list(days.compactMap { $0.name?.inline ?? $0.kind.flatMap { C.shortNames[$0] } })))"
             }
             parts.append(part)
         }

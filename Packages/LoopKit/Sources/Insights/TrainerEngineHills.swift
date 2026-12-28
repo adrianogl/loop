@@ -39,9 +39,20 @@ extension TrainerEngine {
         return rested ?? days.first
     }
 
+    public static func lastDescent(of workout: TrainerWorkout) -> TrainerStep? {
+        guard workout.variant == .hills || workout.variant == .hillSprints,
+              let index = workout.steps.lastIndex(where: { $0.kind == .work && $0.method != .repetition && !$0.isStrides }),
+              index + 1 < workout.steps.count else { return nil }
+        let descent = workout.steps[index + 1]
+        guard descent.kind == .recovery, descent.meters > 0, descent.restSeconds == nil else { return nil }
+        var single = descent
+        single.repeats = 1
+        return single
+    }
+
     static func hillRunWorkout(day: Day, meters: Double, paces: TrainerPaces, rationale: String) -> TrainerWorkout {
         let easy = band(paces.easy, C.easyBand)
-        let hills = Double(2 * C.hillSprintRepeats - 1) * C.hillSprintMeters
+        let hills = Double(2 * C.hillSprintRepeats) * C.hillSprintMeters
         let steps = [
             TrainerStep(kind: .steady, meters: meters - hills, paceLow: easy.low, paceHigh: easy.high),
             TrainerStep(kind: .work, repeats: C.hillSprintRepeats, meters: C.hillSprintMeters),

@@ -26,7 +26,7 @@ extension TrainerEngineText {
         TrainerReorderWarning(
             kind: .backToBack, first: first.day, second: second.day, title: "Dois treinos fortes seguidos",
             text: "\(reorderName(first)) \(weekdayPreposition(first.day)) \(weekdayName(first.day)) e "
-                + "\(reorderName(second).lowercasedUnlessVO2) \(weekdayPreposition(second.day)) \(weekdayName(second.day)), sem dia leve no meio.",
+                + "\(second.name.inline) \(weekdayPreposition(second.day)) \(weekdayName(second.day)), sem dia leve no meio.",
             fix: nil
         )
     }
@@ -36,12 +36,6 @@ extension TrainerEngineText {
     }
 
     private static func reorderName(_ workout: TrainerWorkout) -> String {
-        titleName(kind: workout.kind, method: workout.method, variant: workout.variant)
-    }
-}
-
-private extension String {
-    var lowercasedUnlessVO2: String {
-        self == TrainerEngineText.dayKindName(.vo2max) ? self : lowercased()
+        workout.name.short
     }
 }

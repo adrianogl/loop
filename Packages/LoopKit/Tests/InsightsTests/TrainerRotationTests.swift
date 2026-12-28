@@ -190,7 +190,7 @@ import WorkoutAnalysis
                 let work = item.steps.filter(\.isMainWork)
                 let meters = work.reduce(0) { $0 + Double($1.repeats) * $1.meters }
                 #expect(!item.steps.contains { $0.kind == .cooldown })
-                #expect(abs(item.totalMeters - item.steps.reduce(0) { $0 + Double($1.repeats) * $1.meters }) < 1)
+                #expect(abs(item.totalMeters - item.steps.reduce(0) { $0 + Double($1.repeats) * $1.meters } - (TrainerEngine.lastDescent(of: item)?.meters ?? 0)) < 1)
                 switch item.kind {
                 case .threshold where item.method != .racePace:
                     #expect(meters <= week.targetMeters * 0.17 + 1)

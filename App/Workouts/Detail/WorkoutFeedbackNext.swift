@@ -14,7 +14,8 @@ enum WorkoutFeedbackNext {
         case today.adding(days: 1): C.nextTomorrow
         default: WorkoutDetailConstants.nextTag
         }
-        return AnalysisNext(title: title, text: [instruction(next), reason(session, next: next)].compactMap { $0 }.joined(separator: " "))
+        guard let instruction = instruction(next) else { return nil }
+        return AnalysisNext(title: title, text: [instruction, reason(session, next: next)].compactMap { $0 }.joined(separator: " "))
     }
 
     static func tip(_ session: FeedbackSession, firstFix: Finding?) -> String? {
@@ -32,9 +33,10 @@ enum WorkoutFeedbackNext {
         }
     }
 
-    private static func instruction(_ next: TrainerWorkout) -> String {
+    static func instruction(_ next: TrainerWorkout) -> String? {
+        guard next.name.hasPaceTarget else { return nil }
         let distance = TrainerText.distance(next.totalMeters)
-        return String(format: C.nextPlanFormats[next.kind] ?? C.nextPlanEasyFormat, distance)
+        return String(format: C.nextPlanFormats[next.kind] ?? C.nextPlanEasyFormat, distance, next.name.inline)
     }
 
     private static func reason(_ session: FeedbackSession, next: TrainerWorkout) -> String? {

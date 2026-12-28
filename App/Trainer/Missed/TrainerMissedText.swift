@@ -8,17 +8,21 @@ enum TrainerMissedText {
     static let understood = "Entendi"
     static let noFit = "Não cabe de novo nesta semana sem juntar dois treinos fortes. Siga o plano como está."
     static let longStays = "O longão continua %@."
+    static let notDone = (masculine: "não foi feito", feminine: "não foi feita", masculinePlural: "não foram feitos", femininePlural: "não foram feitas")
 
     static func title(_ missed: [TrainerWorkout]) -> String {
-        let names = missed.map { "o \(name($0.kind)) de \(weekday($0.day))" }
-        guard names.count > 1, let last = names.last else { return capitalized(names.first ?? "") + " não foi feito." }
+        let names = missed.map { "\($0.name.withArticle) de \(weekday($0.day))" }
+        guard names.count > 1, let last = names.last else {
+            let done = missed.first?.name.agreeing(notDone.masculine, notDone.feminine, notDone.masculinePlural, notDone.femininePlural) ?? notDone.masculine
+            return capitalized(names.first ?? "") + " \(done)."
+        }
         return capitalized(names.dropLast().joined(separator: ", ")) + " e \(last) não foram feitos."
     }
 
     static func body(_ suggestion: TrainerMissedSuggestion) -> String {
         guard let fit = suggestion.fit else { return noFit }
-        let subject = suggestion.missed.count > 1 ? "Dá para fazer o \(name(fit.workout.kind)) \(on(fit.target))" : "Dá para fazer \(on(fit.target))"
-        let place = fit.displaced.map { ", no lugar \(of($0.kind))" } ?? ", que está livre"
+        let subject = suggestion.missed.count > 1 ? "Dá para fazer \(fit.workout.name.withArticle) \(on(fit.target))" : "Dá para fazer \(on(fit.target))"
+        let place = fit.displaced.map { ", no lugar \(of($0))" } ?? ", que está livre"
         return [subject + place + ".", reason(fit), longLine(fit)].compactMap { $0 }.joined(separator: " ")
     }
 
@@ -32,7 +36,7 @@ enum TrainerMissedText {
     }
 
     private static func reason(_ fit: TrainerMissedFit) -> String? {
-        let name = name(fit.workout.kind)
+        let name = fit.workout.name.session
         switch fit.reason {
         case .freeDay, .replacesEasy: return nil
         case .longFirst: return "O longão vem primeiro porque é o treino mais importante da semana."
@@ -55,15 +59,11 @@ enum TrainerMissedText {
     }
 
     static func label(_ workout: TrainerWorkout?) -> String {
-        workout.map { TrainerText.kindName($0.kind == .optionalEasy ? .easy : $0.kind) } ?? TrainerReorderText.rest
+        workout.map(\.displayName) ?? TrainerReorderText.rest
     }
 
-    static func name(_ kind: TrainerDayKind) -> String {
-        kind == .vo2max ? TrainerText.kindName(kind) : TrainerText.kindName(kind).lowercased()
-    }
-
-    static func of(_ kind: TrainerDayKind) -> String {
-        kind == .easy || kind == .optionalEasy ? "da \(name(.easy))" : "do \(name(kind))"
+    static func of(_ workout: TrainerWorkout) -> String {
+        workout.name.ofName
     }
 
     static func on(_ day: Day) -> String {

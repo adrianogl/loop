@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 
 enum RecoveryText {
     private typealias C = RecoveryConstants
@@ -16,9 +17,17 @@ enum RecoveryText {
         return String(format: C.nextKilometersFormat, next.title, TodayText.decimal(km, fractionDigits: km.rounded() == km ? 0 : 1))
     }
 
+    static func sourceArticle(_ estimate: RecoveryEstimate) -> String {
+        TrainerWorkoutName(title: estimate.title)?.ofArticle ?? estimate.kind.flatMap { C.kindArticle[$0] } ?? C.fallbackArticle
+    }
+
+    static func sourceNoun(_ estimate: RecoveryEstimate) -> String {
+        TrainerWorkoutName(title: estimate.title)?.inline ?? estimate.kind.flatMap { C.kindNoun[$0] } ?? C.fallbackNoun
+    }
+
     static func heroLine(_ estimate: RecoveryEstimate, calendar: Calendar = .current) -> String {
-        let article = estimate.kind.flatMap { C.kindArticle[$0] } ?? C.fallbackArticle
-        let noun = estimate.kind.flatMap { C.kindNoun[$0] } ?? C.fallbackNoun
+        let article = sourceArticle(estimate)
+        let noun = sourceNoun(estimate)
         guard estimate.remainingHours <= 0 else {
             return String(format: C.heroPendingFormat, article, noun, dayHour(estimate.readyAt, calendar: calendar))
         }

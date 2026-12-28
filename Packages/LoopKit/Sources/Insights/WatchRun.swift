@@ -53,11 +53,21 @@ public enum WatchRun {
         switch workout.kind {
         case .long: return workout.variant == .progressiveLong ? C.progressiveLabel : C.longLabel
         case .easy: return C.easyLabel
-        case .optionalEasy: return C.recoveryLabel
+        case .optionalEasy: return workout.variant == .fartlek ? C.fartlekLabel : C.recoveryLabel
         case .threshold:
             if methods.contains(.racePace) { return C.paceLabel }
-            return workout.variant == .progressiveThreshold ? C.progressiveLabel : C.thresholdLabel
-        case .vo2max: return methods.contains(.goalPace) ? C.paceLabel : C.vo2Label
+            switch workout.variant {
+            case .progressiveThreshold?: return C.progressiveLabel
+            case .continuousTempo?: return C.tempoLabel
+            default: return C.thresholdLabel
+            }
+        case .vo2max:
+            if methods.contains(.goalPace) { return C.paceLabel }
+            switch workout.variant {
+            case .hills?: return C.hillsLabel
+            case .shortReps?: return C.shortRepsLabel
+            default: return C.vo2Label
+            }
         case .race, .off: return C.defaultLabel
         }
     }

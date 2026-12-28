@@ -17,11 +17,13 @@ enum TrainerDoneSwapText {
     static let noneNote = "O treino do dia sai dele e pode ir para outro dia da semana."
     static let extraRun = "Corrida extra"
     static let done = "feito ✓"
+    static let leavesWeek = (singular: "sai da semana", plural: "saem da semana")
+    static let doesNotFit = (singular: "não cabe em outro dia sem juntar dois treinos fortes", plural: "não cabem em outro dia sem juntar dois treinos fortes")
     static let longReason = "O longão vai para %@, para não ficar colado em outro treino forte."
 
     static func title(_ swap: TrainerDoneSwap) -> String? {
         guard let source = swap.choice.source, let done = swap.done else { return nil }
-        return "Você fez \(article(done.kind)) \(M.name(easy(done.kind))) de \(M.weekday(source.day))."
+        return "Você fez \(name(done).withArticle) de \(M.weekday(source.day))."
     }
 
     static func body(_ swap: TrainerDoneSwap, today: Day) -> String {
@@ -49,10 +51,12 @@ enum TrainerDoneSwapText {
             return "\(M.capitalized(M.on(source.day))) fica livre."
         }
         let origin = swap.day == today ? "hoje" : M.weekday(swap.day)
-        let subject = "\(article(replaced.kind).uppercased()) \(M.name(easy(replaced.kind))) de \(origin)"
+        let name = name(replaced)
+        let subject = "\(name.sentenceStart) de \(origin)"
         guard let target = swap.target else {
-            return easy(replaced.kind) == .easy
-                ? "\(subject) sai da semana." : "\(subject) não cabe em outro dia sem juntar dois treinos fortes e sai da semana."
+            let leaves = name.isPlural ? leavesWeek.plural : leavesWeek.singular
+            let noFit = name.isPlural ? doesNotFit.plural : doesNotFit.singular
+            return easy(replaced.kind) == .easy ? "\(subject) \(leaves)." : "\(subject) \(noFit) e \(leaves)."
         }
         let place = target == today ? "hoje" : target == today.adding(days: 1) ? "amanhã" : M.on(target)
         return easy(replaced.kind) == .easy ? "\(subject) passa para \(destination(target, today: today))." : "\(subject) ainda dá para fazer \(place)."
@@ -68,5 +72,7 @@ enum TrainerDoneSwapText {
 
     private static func easy(_ kind: TrainerDayKind) -> TrainerDayKind { kind == .optionalEasy ? .easy : kind }
 
-    private static func article(_ kind: TrainerDayKind) -> String { easy(kind) == .easy ? "a" : "o" }
+    private static func name(_ workout: TrainerWorkout) -> TrainerWorkoutName {
+        workout.kind == .optionalEasy && workout.variant != .fartlek ? TrainerWorkoutName(kind: .easy) : workout.name
+    }
 }

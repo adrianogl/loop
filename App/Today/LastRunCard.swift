@@ -40,14 +40,14 @@ struct LastRunCard: View {
                 Text(reading).font(.body).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true).padding(.top, DSSpacing.s4)
             }
             if let similar = lastRun.similar, !similar.isEmpty {
-                DSLaneGroup(title: lastRun.kind.flatMap { L.recentTitles[$0] } ?? C.lastRunTitle) {
+                DSLaneGroup(title: LastRunBuilder.recentTitle(lastRun) ?? C.lastRunTitle) {
                     lane(date: currentDateText, km: lastRun.kilometers, climb: lastRun.elevationGain, pace: lastRun.paceSeconds, heartRate: lastRun.averageHeartRate, highlight: true)
                     ForEach(similar) { item in
                         lane(date: item.dateText, km: item.kilometers, climb: item.elevationGain, pace: item.paceSeconds, heartRate: item.averageHeartRate, highlight: false)
                     }
                 }
             } else if lastRun.similar != nil {
-                Text(String(format: L.noSimilarFormat, lastRun.kind.flatMap { L.kindNames[$0] } ?? "")).font(.caption).foregroundStyle(BrandColors.dim).padding(.top, DSSpacing.s4)
+                Text(LastRunBuilder.noSimilar(lastRun)).font(.caption).foregroundStyle(BrandColors.dim).padding(.top, DSSpacing.s4)
             } else if lastRun.evolution == nil {
                 Text(C.lastRunNoComparison).font(.caption).foregroundStyle(BrandColors.dim).padding(.top, DSSpacing.s4)
             }

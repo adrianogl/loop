@@ -99,7 +99,7 @@ import WorkoutAnalysis
 
         let version = try #require(refreshed.versions.last)
         #expect(version.number == (stale.versions.last?.number ?? 0) + 1)
-        #expect(version.summary == "Treinos refeitos com as regras novas de zonas e ritmos.")
+        #expect(version.summary == "Treinos refeitos com as regras novas de prescrição.")
         #expect(TrainerEngine.isRulesRefresh(version.trigger))
         #expect(!version.changes.isEmpty)
         #expect(version.changes.allSatisfy { change in change.day.map { $0 >= tuesday } ?? true })

@@ -51,8 +51,9 @@ enum RecoveryConstants {
     static let easyBeforeFormat = "%d h antes de recuperar · rodagem leve não precisa esperar"
     static let afterReadyFormat = "%d h depois de recuperar"
     static let beforeReadyFormat = "%d h antes de recuperar"
-    static let adviceAlmostFormat = "%@ cai %d h antes da recuperação completa. Comece os primeiros 3 km mais devagar."
-    static let adviceEarlyFormat = "%@ cai %d h antes da recuperação completa. Se as pernas estiverem pesadas, troque por rodagem leve."
+    static let adviceFalls = (singular: "cai", plural: "caem")
+    static let adviceAlmostFormat = "%@ %@ %d h antes da recuperação completa. Comece os primeiros 3 km mais devagar."
+    static let adviceEarlyFormat = "%@ %@ %d h antes da recuperação completa. Se as pernas estiverem pesadas, troque por rodagem leve."
     static let adviceEasyFormat = "A rodagem de %@ pode ser feita como planejada, em Z2."
     static let adviceEasyCutFormat = " Se as pernas ainda estiverem pesadas, corte para %d km."
     static let nextKilometersFormat = "%@ %@ km"

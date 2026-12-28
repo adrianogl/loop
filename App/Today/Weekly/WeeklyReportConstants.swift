@@ -10,6 +10,7 @@ enum WeeklyReportConstants {
     static let weekdays = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"]
     static let weekdayNames = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"]
     static let kindLabels: [SessionKind: String] = [.easy: "fácil", .threshold: "limiar", .intervals: "VO2", .long: "longão", .race: "prova"]
+    static let labelLimit = 9
     static let kindNouns: [SessionKind: String] = [.easy: "a rodagem", .threshold: "o limiar", .intervals: "o VO2", .long: "o longão", .race: "a prova"]
     static let datePattern = #"\s+(?:(?:seg|ter|qua|qui|sex|s[áa]b|dom)\.?\s+)?\d{1,2}/\d{1,2}(?:/\d{2,4})?$"#
     static let headlineFormat = "%@ km em %d corridas"

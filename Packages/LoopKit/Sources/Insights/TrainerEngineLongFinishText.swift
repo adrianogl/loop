@@ -25,10 +25,9 @@ extension TrainerEngineText {
     static let strongLongRestTitle = "Pouco descanso depois do longão forte"
 
     static func strongLongRest(long: TrainerWorkout, quality: TrainerWorkout) -> String {
-        let name = titleName(kind: quality.kind, method: quality.method, variant: quality.variant)
-        let lowered = name == dayKindName(.vo2max) ? name : name.lowercased()
-        let gap = long.day.days(until: quality.day) > 1 ? "vem com só um dia leve no meio" : "vem logo no dia seguinte"
-        return "O longão \(weekdayPreposition(long.day)) \(weekdayName(long.day)) tem trecho forte, e \(qualityArticle(quality.variant)) \(lowered) "
+        let name = quality.name
+        let gap = long.day.days(until: quality.day) > 1 ? "\(comes(name)) com só um dia leve no meio" : "\(comes(name)) logo no dia seguinte"
+        return "O longão \(weekdayPreposition(long.day)) \(weekdayName(long.day)) tem trecho forte, e \(name.withArticle) "
             + "\(weekdayPreposition(quality.day)) \(weekdayName(quality.day)) \(gap). Prefira dois dias leves."
     }
 }

@@ -27,4 +27,7 @@ struct PlannedTrainerDay {
     let reason: TrainerReason
     let method: TrainerMethod?
     let difficulty: TrainerWorkoutDifficulty?
+    var name: String? = nil
+    var workName: String? = nil
+    var caption: String? = nil
 }
