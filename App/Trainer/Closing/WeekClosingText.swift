@@ -27,6 +27,7 @@ enum WeekClosingText {
     static let watchRemoved = "A semana anterior saiu da Garmin."
     static let nextWeek = "Semana seguinte"
     static let sending = "Enviando a semana nova ao relógio e o e-mail."
+    static let sendingWorkouts = "Enviando os treinos ao relógio."
     static let watchPending = "Falta enviar a semana nova ao relógio."
     static let emailPending = "Falta enviar o e-mail da semana."
     static let joiner = " · "
@@ -36,6 +37,7 @@ enum WeekClosingText {
         switch state {
         case .none: nil
         case .sending: WeekClosingStatus(text: sending, isPending: false)
+        case .sendingWorkouts: WeekClosingStatus(text: sendingWorkouts, isPending: false)
         case .watchPending: WeekClosingStatus(text: watchPending, isPending: true)
         case .emailPending: WeekClosingStatus(text: emailPending, isPending: true)
         }

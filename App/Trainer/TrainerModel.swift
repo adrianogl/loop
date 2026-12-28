@@ -32,7 +32,9 @@ import LoopCore
     private(set) var keptDoneSwapDays: Set<Day>
     private(set) var isLoaded = false
     private(set) var isWorking = false
-    var isSendingToGarmin = false
+    var isSendingToGarmin = false {
+        didSet { if isSendingToGarmin != oldValue { garminSends.sendingChanged() } }
+    }
     private(set) var successPulse = 0
     private(set) var failurePulse = 0
     private(set) var isAdjusting = false

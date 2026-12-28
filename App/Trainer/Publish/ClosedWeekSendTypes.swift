@@ -1,3 +1,3 @@
 enum ClosedWeekSendState: Equatable {
-    case none, sending, watchPending, emailPending
+    case none, sending, sendingWorkouts, watchPending, emailPending
 }

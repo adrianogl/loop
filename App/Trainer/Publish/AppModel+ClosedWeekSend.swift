@@ -13,6 +13,7 @@ extension AppModel {
         }
         sends.sync = { [weak self] in await self?.remoteSync.syncConfirmed() ?? .failed }
         trainer.lastActivitySync = { [weak self] in self?.lastActivitySync() }
+        sends.sendingChanged = { [weak self] in self?.refreshClosedWeekSend() }
         sends.finished = { [weak self] in self?.refreshClosedWeekSend() }
     }
 
@@ -33,10 +34,13 @@ extension AppModel {
         let waitsToPublish = activePlan?.isEndedByHand(week: week.mainISOWeekStart) == true
             && published.map { $0.mainISOWeekStart <= week.mainISOWeekStart } ?? true
         guard published != nil || waitsToPublish else { return .none }
-        if isPublishingWeek || trainer.isSendingToGarmin || weeklyEmailTask != nil { return .sending }
+        let emailPending = isEmailPending(published, store: store)
+        let isWeekPending = waitsToPublish || emailPending
+        if isSendingClosedWeek || (weeklyEmailTask != nil && emailPending) { return .sending }
+        if trainer.isSendingToGarmin { return isWeekPending ? .sending : .sendingWorkouts }
         let usesGarmin = watchKind != .appleWatch && TrainerSendStore(defaults: trainer.defaults).settings().auto != nil
         if usesGarmin, waitsToPublish || trainer.hasWatchWork() { return .watchPending }
-        return waitsToPublish || isEmailPending(published, store: store) ? .emailPending : .none
+        return isWeekPending ? .emailPending : .none
     }
 
     private func isEmailPending(_ published: Day?, store: WeeklyPublishStore) -> Bool {

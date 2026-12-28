@@ -30,6 +30,7 @@ import UIKit
     @Test func sendStatus() async throws {
         #expect(WeekClosingText.status(.none) == nil)
         #expect(WeekClosingText.status(.sending)?.isPending == false)
+        #expect(WeekClosingText.status(.sendingWorkouts) == WeekClosingStatus(text: "Enviando os treinos ao relógio.", isPending: false))
         #expect(WeekClosingText.status(.watchPending) == WeekClosingStatus(text: "Falta enviar a semana nova ao relógio.", isPending: true))
         #expect(WeekClosingText.status(.emailPending) == WeekClosingStatus(text: "Falta enviar o e-mail da semana.", isPending: true))
         let fixture = try await F.make(long: false)

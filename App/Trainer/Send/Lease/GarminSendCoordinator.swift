@@ -10,6 +10,7 @@ import UIKit
     @ObservationIgnored var holder: String?
     @ObservationIgnored var lease: () -> SendLeaseClient? = { nil }
     @ObservationIgnored var sync: () async -> RemoteSyncConfirmation = { .failed }
+    @ObservationIgnored var sendingChanged: () -> Void = {}
     @ObservationIgnored var finished: () -> Void = {}
     @ObservationIgnored var now: () -> Date = { .now }
     @ObservationIgnored var busyRetryDelay = C.busyRetryDelay
