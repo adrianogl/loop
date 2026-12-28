@@ -184,12 +184,6 @@ import Testing
     }
 
     @Test func columnFollowsTheAvailableSpace() {
-        #expect(WeekClosingRule.isSideBySide(CGSize(width: 1_590, height: 1_192)))
-        #expect(WeekClosingRule.isSideBySide(CGSize(width: 1_270, height: 1_130)))
-        #expect(!WeekClosingRule.isSideBySide(CGSize(width: 1_192, height: 1_590)))
-        #expect(!WeekClosingRule.isSideBySide(CGSize(width: 795, height: 1_192)))
-        #expect(!WeekClosingRule.isSideBySide(CGSize(width: 780, height: 700)))
-        #expect(!WeekClosingRule.isSideBySide(CGSize(width: 440, height: 956)))
         #expect(WeekClosingRule.isWide(CGSize(width: 1_192, height: 1_590)))
         #expect(!WeekClosingRule.isWide(CGSize(width: 440, height: 956)))
     }

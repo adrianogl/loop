@@ -16,7 +16,14 @@ struct TodayView: View {
     @State private var clock = Date.now
     @State private var weekSuggestion: TrainerWeekSuggestion?
     @State private var showsInstallExpiry = false
+    @State private var width: CGFloat = 0
     @Namespace private var zoom
+
+    private var opensPlan: Bool {
+        TrainerWeekSplitRule.isSplit(
+            width: width, isRegular: sizeClass == .regular, hasWeek: app.trainer.splitWeek == app.trainer.currentDay.weekStart
+        )
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -88,6 +95,7 @@ struct TodayView: View {
             }
         }
         .rootCornersClearance(!path.isEmpty)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .task(id: app.dataToken) {
             await Task.yield()
             if model == nil {
@@ -242,7 +250,7 @@ struct TodayView: View {
             let pick = workoutPick(model)
             TrainerWeekSuggestionSection { weekSuggestion = $0 }
             if let pick {
-                TodayWorkoutCard(model: model, trainer: app.trainer, pick: pick, legDay: legDay(model), zoom: zoom)
+                TodayWorkoutCard(model: model, trainer: app.trainer, pick: pick, legDay: legDay(model), zoom: zoom, opensPlan: opensPlan)
             }
             TodayStrengthCard(showsLabel: pick == nil) {
                 DSSectionTitle(TodayConstants.todayBlockTitle)

@@ -1,9 +1,6 @@
+import Insights
 import LoopCore
 import SwiftUI
-
-enum TrainerWeekLaneStyle {
-    case board, pane
-}
 
 enum TrainerWeekLaneLoad: Equatable {
     case planned(Int)
@@ -24,6 +21,7 @@ struct TrainerWeekLaneData {
     let title: Text
     var load: TrainerWeekLaneLoad?
     var zone: Int?
+    var intensity: TrainerIntensity?
     var meters: Double?
     var isDistancePending = false
     var detail: TrainerWeekLaneDetail?

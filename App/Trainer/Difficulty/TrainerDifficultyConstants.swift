@@ -3,6 +3,9 @@ import Insights
 
 enum TrainerDifficultyConstants {
     static let segments = 10
+    static let hardZone = 4
+    static let lowLoad = 3
+    static let highLoad = 6
     static let segmentHeight: CGFloat = 8
     static let segmentSpacing: CGFloat = 3
     static let rowLabelWidth: CGFloat = 48
@@ -31,6 +34,9 @@ enum TrainerDifficultyConstants {
     static let lightLongestFormat = "Quase tudo em Z%d, mas são %@: o treino mais longo da semana."
     static let lightFormat = "Quase tudo em Z%d: %@."
     static let aboveFormat = "%d min em Z%d ou acima, %d%% do tempo."
+    static let hardLowLoadFormat = "%d min fortes em um treino de cerca de %@. Por isso a carga é baixa."
+    static let lightHighLoadFormat = "Quase tudo em Z%d, mas são cerca de %@. A carga é alta pelo tempo, não pelo ritmo."
+    static let hillsLoad = "A carga conta só tempo e zona. O esforço das pernas na subida e na descida fica de fora."
     static let referencesFormat = "%@ tem carga %d; %@, %d."
     static let referenceFormat = "%@ tem carga %d."
     static let workoutNameFormat = "%@ de %@ km"

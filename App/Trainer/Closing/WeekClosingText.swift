@@ -21,8 +21,6 @@ enum WeekClosingText {
     static let noPlan = "fora do plano"
     static let extraRun = "Corrida"
     static let scoreLabel = "nota"
-    static let openTitle = "Ver o fechamento completo"
-    static let openDetail = "Corridas, força e a semana que começa"
     static let reasonPrefix = "Por que mudou: "
     static let watchRemoved = "A semana anterior saiu da Garmin."
     static let nextWeek = "Semana seguinte"

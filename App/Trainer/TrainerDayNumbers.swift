@@ -5,6 +5,7 @@ struct TrainerDayNumbers: View {
     let difficulty: TrainerWorkoutDifficulty?
     let items: [DSStatItem]
     let isWide: Bool
+    var explanation: TrainerLoadExplanation?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private typealias C = TrainerDayScreenConstants
@@ -13,14 +14,18 @@ struct TrainerDayNumbers: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 if let difficulty { TrainerPlannedLoad(difficulty: difficulty) }
+                if let explanation { TrainerLoadExplanationText(explanation: explanation) }
                 ForEach(items) { DSStatNumber(item: $0) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .dsRuled()
         } else if isWide {
-            ViewThatFits(in: .horizontal) {
-                wideRow
-                compactRows
+            VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                ViewThatFits(in: .horizontal) {
+                    wideRow
+                    compactRows
+                }
+                if let explanation { TrainerLoadExplanationText(explanation: explanation) }
             }
         } else {
             compactRows
@@ -39,7 +44,13 @@ struct TrainerDayNumbers: View {
 
     private var compactRows: some View {
         VStack(spacing: 0) {
-            if let difficulty { TrainerPlannedLoad(difficulty: difficulty).dsRuled() }
+            if let difficulty {
+                VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                    TrainerPlannedLoad(difficulty: difficulty)
+                    if !isWide, let explanation { TrainerLoadExplanationText(explanation: explanation) }
+                }
+                .dsRuled()
+            }
             if !items.isEmpty { compactItems.dsRuled(top: difficulty == nil) }
         }
     }

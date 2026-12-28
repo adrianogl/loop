@@ -56,6 +56,7 @@ struct TrainerDayView: View {
         let course = row.run == nil && row.hosted == nil ? app.trainer.resolvedCourse(for: row.workout) : nil
         let workout = CourseResolver.coursed(row.workout, course)
         let difficulty = app.trainer.difficulty(for: row)
+        let explanation = difficulty.flatMap { TrainerDifficultyText.loadExplanation($0, isHills: workout.variant == .hills) }
         let briefing = briefing(row)
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             DSAnswerHeadline(primary: TrainerDayScreenText.headline(workout, today: app.trainer.currentDay), secondary: TrainerText.daySummary(workout))
@@ -72,7 +73,7 @@ struct TrainerDayView: View {
         if workout.kind == .off {
             restDay(row, workout: workout)
         } else if isWide {
-            TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: true)
+            TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: true, explanation: explanation)
             if !workout.steps.isEmpty, !hasSingleStage(workout, course: course) { chart(workout, course: course) }
             DSTwoColumns {
                 stages(workout, course: course, progression: briefing?.progression)
@@ -87,7 +88,7 @@ struct TrainerDayView: View {
                 if briefing != nil { ask }
             }
         } else {
-            TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: false)
+            TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: false, explanation: explanation)
             if !workout.steps.isEmpty {
                 VStack(alignment: .leading, spacing: DSSpacing.s3) {
                     DSSectionTitle(hasSingleStage(workout, course: course) ? TrainerDayScreenText.singleStepTitle : TrainerDayScreenText.stepsTitle)

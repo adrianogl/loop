@@ -8,42 +8,26 @@ import WorkoutAnalysis
 struct TrainerView: View {
     @Environment(AppModel.self) private var app
     var header: AnyView?
+    var splitWidth: CGFloat?
+    @Binding var chosen: TrainerRoute?
     @State private var showsNewPlan = false
     @State private var adjust: TrainerAdjustEntry?
     @State private var weekSuggestion: TrainerWeekSuggestion?
     @Query private var history: [ActivityRecord]
     @State private var recordTimeline = RecordTimelineCache()
-    @State private var size = CGSize.zero
     @AppStorage(TrainerMFITConstants.keptDefaultsKey, store: AccountScope.current.defaults) private var keptSwaps = ""
 
     private typealias T = TrainerPlanPageText
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                if let header { header }
-                if !model.isSendingToGarmin, let failure = TrainerSendStore().lastFailure() {
-                    Button { DeepLinkCenter.shared.open(DeepLinkConstants.moreWatchURL) } label: {
-                        TrainerWarningLine(text: WeeklyPublishText.sendFailedTitle + T.sentenceJoiner + WeeklyPublishText.sendFailed(failure))
-                    }
-                    .buttonStyle(.plain)
-                }
-                if let plan = model.plan {
-                    if model.cycleEnded {
-                        endedContent(plan)
-                    } else {
-                        weekContent(plan)
-                    }
-                } else if model.isLoaded {
-                    noPlanContent
-                }
+        Group {
+            if let splitWidth, let plan = model.plan, let start = model.weekLayout.focus?.start {
+                splitContent(plan, start: start, width: splitWidth)
+            } else {
+                scrollContent
             }
-            .padding(.horizontal, BrandConstants.screenPadding)
-            .padding(.top, DSSpacing.s2)
-            .padding(.bottom, DSSpacing.s6)
         }
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .background(BrandBackground())
         .task(id: app.closingKey(model.lastClosedStart)) { await app.refreshClosing(model.lastClosedStart) }
         .navigationTitle(WorkoutConstants.listTitle)
@@ -66,6 +50,63 @@ struct TrainerView: View {
         }
     }
 
+    init(header: AnyView? = nil, splitWidth: CGFloat? = nil, chosen: Binding<TrainerRoute?> = .constant(nil)) {
+        self.header = header
+        self.splitWidth = splitWidth
+        _chosen = chosen
+    }
+
+    private var scrollContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                if let header { header }
+                sendFailure
+                if let plan = model.plan {
+                    if model.cycleEnded {
+                        endedContent(plan)
+                    } else {
+                        weekContent(plan)
+                    }
+                } else if model.isLoaded {
+                    noPlanContent
+                }
+            }
+            .padding(.horizontal, BrandConstants.screenPadding)
+            .padding(.top, DSSpacing.s2)
+            .padding(.bottom, DSSpacing.s6)
+        }
+    }
+
+    private func splitContent(_ plan: TrainerPlan, start: Day, width: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let header {
+                header.padding(.horizontal, BrandConstants.screenPadding).padding(.top, DSSpacing.s2)
+            }
+            TrainerWeekSplit(start: start, width: width, closed: closedWeek, chosen: $chosen) { selected in
+                sendFailure
+                notices
+                VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                    if isClosedOnTop { closedCard }
+                    weekHeader(plan)
+                    board(selected: selected)
+                }
+                .syncSkeleton(model.isAdjusting, height: SkeletonConstants.trainerWeekHeight)
+                goalCard(plan)
+                planActions(plan, closed: isClosedOnTop ? nil : closedWeek)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sendFailure: some View {
+        if !model.isSendingToGarmin, let failure = TrainerSendStore().lastFailure() {
+            Button { DeepLinkCenter.shared.open(DeepLinkConstants.moreWatchURL) } label: {
+                TrainerWarningLine(text: WeeklyPublishText.sendFailedTitle + T.sentenceJoiner + WeeklyPublishText.sendFailed(failure))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
     private var autoSendKey: String {
         let plan = model.plan
         return [String(plan?.versions.count ?? 0), String(plan?.strength.count ?? 0), model.currentDay.iso, String(app.garminAccount.isSignedIn)].joined(separator: "|")
@@ -74,12 +115,32 @@ struct TrainerView: View {
     @ViewBuilder
     private func weekContent(_ plan: TrainerPlan) -> some View {
         TrainerNextPlanSection()
+        if plan.cycle != nil { TrainerRenewalSection() }
+        goalCard(plan)
+        suggestions
+        weekHeader(plan)
+        planBody(plan)
+            .syncSkeleton(model.isAdjusting, height: SkeletonConstants.trainerWeekHeight)
+    }
+
+    @ViewBuilder
+    private var notices: some View {
+        TrainerNextPlanSection()
+        if model.plan?.cycle != nil { TrainerRenewalSection() }
+        suggestions
+    }
+
+    @ViewBuilder
+    private func goalCard(_ plan: TrainerPlan) -> some View {
         if plan.cycle == nil {
             TrainerGoalCard(plan: plan, weeksToTarget: model.weeksToTarget)
         } else {
-            TrainerRenewalSection()
             TrainerCycleCard(plan: plan, cells: model.weekCells, week: model.visibleWeek, today: model.currentDay)
         }
+    }
+
+    @ViewBuilder
+    private var suggestions: some View {
         TrainerWeekSuggestionSection { weekSuggestion = $0 }
         if let swap = model.legSwapSuggestion(kept: Set(keptSwaps.split(separator: ",").map(String.init))) {
             TrainerLegSwapCard(swap: swap) {
@@ -88,9 +149,6 @@ struct TrainerView: View {
                 keptSwaps = (keptSwaps.split(separator: ",").map(String.init) + [swap.quality.day.iso]).joined(separator: ",")
             }
         }
-        weekHeader(plan)
-        planBody(plan)
-            .syncSkeleton(model.isAdjusting, height: SkeletonConstants.trainerWeekHeight)
     }
 
     private func weekHeader(_ plan: TrainerPlan) -> some View {
@@ -106,19 +164,11 @@ struct TrainerView: View {
 
     @ViewBuilder
     private func planBody(_ plan: TrainerPlan) -> some View {
-        if let closed = closedWeek, WeekClosingRule.isSideBySide(size) {
-            HStack(alignment: .top, spacing: WeekClosingConstants.columnSpacing) {
-                VStack(alignment: .leading, spacing: DSSpacing.s4) { planWeek(plan, closed: nil) }
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                WeekClosingColumn(start: closed.start, title: closed.title, detail: closed.detail, closing: closed.closing, status: WeekClosingText.status(app.closedWeekSend))
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-            }
-        } else {
-            let isOnTop = !model.hasStartedReleasedWeek
-            if isOnTop { closedCard }
-            planWeek(plan, closed: isOnTop ? nil : closedWeek)
-        }
+        if isClosedOnTop { closedCard }
+        planWeek(plan, closed: isClosedOnTop ? nil : closedWeek)
     }
+
+    private var isClosedOnTop: Bool { !model.hasStartedReleasedWeek }
 
     private var closedWeek: WeekClosingHeader? {
         app.closedWeekHeader
@@ -131,17 +181,28 @@ struct TrainerView: View {
 
     @ViewBuilder
     private func planWeek(_ plan: TrainerPlan, closed: WeekClosingHeader?) -> some View {
-        let layout = model.weekLayout
-        let timeline = recordTimeline.timeline(records: history)
-        if let focus = layout.focus {
-            TrainerWeekBoard(group: focus, currentDay: model.currentDay, difficulty: model.weekDifficulty(focus), showsTitle: false, timeline: timeline)
-        }
+        board(selected: nil)
         if let upNext = model.upNext {
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 DSSectionTitle(upNext.next.workout.day == model.currentDay ? T.todayTitle : T.nextTitle)
                 TrainerUpNextCard(upNext: upNext, today: model.currentDay)
             }
         }
+        planActions(plan, closed: closed)
+    }
+
+    @ViewBuilder
+    private func board(selected: TrainerRoute?) -> some View {
+        if let focus = model.weekLayout.focus {
+            TrainerWeekBoard(
+                group: focus, currentDay: model.currentDay, difficulty: model.weekDifficulty(focus), showsTitle: false, selected: selected,
+                timeline: recordTimeline.timeline(records: history)
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func planActions(_ plan: TrainerPlan, closed: WeekClosingHeader?) -> some View {
         if model.saveFailed {
             TrainerWarningLine(text: TrainerText.saveError)
         }
@@ -268,7 +329,8 @@ struct TrainerDestinations: ViewModifier {
     func body(content: Content) -> some View {
         content.navigationDestination(for: TrainerRoute.self) { route in
             switch route {
-            case .workout, .day: TrainerWeekSplit(route: route).id(route)
+            case .workout(let id): TrainerWorkoutDestination(activityId: id)
+            case .day(let iso): TrainerDayScreen(iso: iso)
             case .changes: TrainerChangesView()
             case .strength: TrainerStrengthView()
             case .cycle: TrainerCycleView()

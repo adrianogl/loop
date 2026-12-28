@@ -31,6 +31,7 @@ enum TrainerWeekBoardText {
             title: title(row),
             load: isRun ? day.flatMap { load($0, isPending: isPending) } : nil,
             zone: isRun ? TrainerZones.mainZone(of: row.workout) : nil,
+            intensity: isRun ? day?.intensity ?? day?.plannedIntensity : nil,
             meters: isRun ? meters(row, runs: runs) : nil,
             isDistancePending: isPending,
             detail: detail(row, runs: runs),
@@ -100,8 +101,8 @@ enum TrainerWeekBoardText {
         return seconds > 0 ? RunTimeText.total(seconds) : row.estimate.map(RunTimeText.range)
     }
 
-    static func loadCaption(_ load: TrainerWeekLaneLoad, zone: Int?) -> Text {
-        let prefix = Text(zone.map { ZoneText.short($0) + C.captionSeparator } ?? "").foregroundStyle(BrandColors.dim)
+    static func loadCaption(_ load: TrainerWeekLaneLoad, zone: Int?, intensity: TrainerIntensity? = nil) -> Text {
+        let prefix = intensityPrefix(intensity) + Text(zone.map { ZoneText.short($0) + C.captionSeparator } ?? "").foregroundStyle(BrandColors.dim)
         switch load {
         case .planned(let score): return prefix + scaledLoad(score, label: C.loadLabel)
         case .missed(let score): return prefix + Text(C.plannedLoadLabel + "\(score)" + C.loadScale).foregroundStyle(BrandColors.dim)
@@ -111,6 +112,12 @@ enum TrainerWeekBoardText {
             return caption + Text(C.captionSeparator + C.plannedLoadLabel + "\(planned)" + C.loadScale).foregroundStyle(BrandColors.dim)
         case .done(let planned, nil): return planned.map { prefix + scaledLoad($0, label: C.plannedLoadLabel) } ?? prefix
         }
+    }
+
+    private static func intensityPrefix(_ intensity: TrainerIntensity?) -> Text {
+        guard let intensity else { return Text("") }
+        return Text(TrainerDifficultyText.intensityName(intensity).capitalized).foregroundStyle(BrandColors.text)
+            + Text(C.captionSeparator).foregroundStyle(BrandColors.dim)
     }
 
     private static func scaledLoad(_ score: Int, label: String) -> Text {

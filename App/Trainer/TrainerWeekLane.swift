@@ -3,8 +3,7 @@ import SwiftUI
 
 struct TrainerWeekLane: View {
     let data: TrainerWeekLaneData
-    var style: TrainerWeekLaneStyle = .board
-    var isSelected = false
+    var isSelected: Bool?
 
     private typealias C = TrainerWeekBoardConstants
     private typealias T = TrainerWeekBoardText
@@ -26,10 +25,10 @@ struct TrainerWeekLane: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAddTraits(isSelected == true ? .isSelected : [])
     }
 
-    private var isHighlighted: Bool { style == .pane ? isSelected : data.isToday }
+    private var isHighlighted: Bool { isSelected ?? data.isToday }
 
     private var run: some View {
         HStack(alignment: .center, spacing: C.spacing) {
@@ -103,17 +102,15 @@ struct TrainerWeekLane: View {
                 case .missed:
                     bar(0)
                 case .done(let planned, let done):
-                    if let planned, style == .board || done == nil { bar(planned, isPlanned: true) }
+                    if let planned { bar(planned, isPlanned: true) }
                     if let done { bar(done) }
                 }
             }
-            .frame(maxWidth: style == .pane ? C.paneLoadWidth : C.loadWidth)
-            if style == .board {
-                T.loadCaption(load, zone: data.zone)
-                    .font(.caption)
-                    .monospacedDigit()
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            .frame(maxWidth: C.loadWidth)
+            T.loadCaption(load, zone: data.zone, intensity: data.intensity)
+                .font(.caption)
+                .monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
