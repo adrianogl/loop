@@ -1,11 +1,32 @@
 {
-  "versao": "1.152.0",
-  "build": 236,
-  "versao_app": "1.152.0",
+  "versao": "1.152.1",
+  "build": 237,
+  "versao_app": "1.152.1",
   "notas": [
-    "Abre o treino dentro do plano no iPad e explica a carga"
+    "Reduz as colunas do plano no iPad",
+    "Envia a semana e o e-mail antes de limpar cópias antigas"
   ],
   "historico": [
+    {
+      "versao": "1.152.1",
+      "notas": [
+        "Reduz as colunas do plano no iPad",
+        "Envia a semana e o e-mail antes de limpar cópias antigas"
+      ],
+      "novidades": [
+        {
+          "titulo": "Plano mais limpo no iPad",
+          "detalhe": "Com o menu aberto, o treino usa uma coluna só. O seletor Planejado e Feito aparece apenas depois da corrida.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Semana nova chega antes ao relógio",
+          "detalhe": "Os treinos e o e-mail da semana saem primeiro. A limpeza de cópias antigas fica por último e continua depois se o tempo acabar.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-28"
+    },
     {
       "versao": "1.152.0",
       "notas": [
@@ -143,26 +164,17 @@
         }
       ],
       "data": "2026-12-27"
-    },
-    {
-      "versao": "1.146.0",
-      "notas": [
-        "Detalha só o bloco tocado e refaz o gráfico de ritmo e FC"
-      ],
-      "novidades": [
-        {
-          "titulo": "Treino feito mais fácil de ler",
-          "detalhe": "O gráfico mostra o ritmo na lateral, com o alvo e a sua média de ponta a ponta. Tocar num km ou tiro abre só o detalhe dele, com ritmo, FC, cadência e passada.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-27"
     }
   ],
   "novidades": [
     {
-      "titulo": "Treino dentro do plano no iPad",
-      "detalhe": "A semana fica à esquerda e o treino à direita, na mesma página. A carga agora mostra se o treino é leve, moderado ou forte e explica quando o número parece não combinar.",
+      "titulo": "Plano mais limpo no iPad",
+      "detalhe": "Com o menu aberto, o treino usa uma coluna só. O seletor Planejado e Feito aparece apenas depois da corrida.",
+      "onde": "treinos"
+    },
+    {
+      "titulo": "Semana nova chega antes ao relógio",
+      "detalhe": "Os treinos e o e-mail da semana saem primeiro. A limpeza de cópias antigas fica por último e continua depois se o tempo acabar.",
       "onde": "treinos"
     }
   ],
