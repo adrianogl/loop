@@ -1,5 +1,6 @@
 import Foundation
 import Storage
+import SwiftData
 import Synchronization
 import Testing
 @testable import RemoteSync
@@ -23,6 +24,19 @@ private final class FakeBlobStore: RemoteBlobStore {
     func pendingBlobs() -> [RemoteBlob] { state.withLock { $0.pending } }
     func markBlobsPushed(_ blobs: [RemoteBlob]) { state.withLock { $0.pushed += blobs } }
     func apply(_ blob: RemoteBlob) -> Bool { state.withLock { $0.applied.append(blob) }; return true }
+}
+
+private final class HistoryBlobStore: RemoteBlobStore {
+    let kind = RemoteRecordKind.preference
+    private let state = Mutex<(applied: [String], isRead: Bool)>(([], false))
+
+    var applied: [String] { state.withLock { $0.applied } }
+    var needsHistory: Bool { state.withLock { !$0.isRead } }
+
+    func pendingBlobs() -> [RemoteBlob] { [] }
+    func markBlobsPushed(_ blobs: [RemoteBlob]) {}
+    func apply(_ blob: RemoteBlob) -> Bool { state.withLock { $0.applied.append(blob.id) }; return true }
+    func markHistoryRead() { state.withLock { $0.isRead = true } }
 }
 
 private func run(_ stores: [FakeBlobStore], _ responses: [ScriptedTransport.Response]) async throws -> (RemoteSyncReport, ScriptedTransport) {
@@ -87,5 +101,34 @@ private func run(_ stores: [FakeBlobStore], _ responses: [ScriptedTransport.Resp
         #expect(chats.applied.map(\.id) == ["trainer"])
         #expect(preferences.applied.isEmpty)
         #expect(report.changedKinds == [.chat])
+    }
+
+    @Test func historyIsReadOnceAndOnlyForTheStoreThatNeedsIt() async throws {
+        let chats = FakeBlobStore(kind: .chat, pending: [])
+        let key = HistoryBlobStore()
+        let container = try TrainingSchema.container(inMemory: true)
+        let context = ModelContext(container)
+        context.insert(SyncState(remoteCursor: 5))
+        try context.save()
+        func record(_ kind: RemoteRecordKind, _ id: String, seq: Int64) throws -> RemoteRecord {
+            RemoteRecord(kind: kind, id: id, updatedAt: base, deleted: false, payload: try RemotePayload.plain(blob: Data("1".utf8)), seq: seq, format: .plain)
+        }
+        let records = [try record(.chat, "antiga", seq: 2), try record(.preference, "chave", seq: 3), try record(.chat, "nova", seq: 6)]
+        let encoded = String(data: try RemoteJSON.encoder().encode(records), encoding: .utf8)!
+        let transport = ScriptedTransport([
+            .failure(.timedOut),
+            .json(200, #"{"records":\#(encoded),"cursor":6,"hasMore":false}"#), .json(200, #"{"records":[],"cursor":6,"hasMore":false}"#),
+        ])
+        let client = RemoteClient(baseURL: URL(string: "https://sync.example.test")!, keys: keys, transport: transport)
+        let engine = RemoteSyncEngine(container: container, client: client, keys: keys, defaultsSuite: migratedSuite(), blobStores: [chats, key], now: { base })
+
+        _ = try? await engine.sync()
+        #expect(key.needsHistory)
+        _ = try await engine.sync()
+        _ = try await engine.sync()
+
+        #expect(transport.requests.map { $0.url?.query } == ["since=0", "since=0", "since=6"])
+        #expect(key.applied == ["chave"])
+        #expect(chats.applied.map(\.id) == ["nova"])
     }
 }

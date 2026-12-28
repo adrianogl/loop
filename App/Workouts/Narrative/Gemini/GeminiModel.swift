@@ -10,6 +10,7 @@ import UIKit
     @ObservationIgnored var push: () -> Void = {}
 
     private(set) var hasKey: Bool
+    @ObservationIgnored private var keyHash: String?
     private var revision = 0
     @ObservationIgnored private var isPulled = false
     @ObservationIgnored private var isClosed = false
@@ -30,7 +31,10 @@ import UIKit
         self.defaults = defaults
         self.ledger = GeminiLedger(defaults: defaults, device: device)
         self.now = now
-        self.hasKey = Self.read(keyStore) != nil
+        CredentialSyncStore.open(id: DeviceSyncConstants.geminiKeyId, defaults: defaults)
+        let key = Self.read(keyStore)
+        self.hasKey = key != nil
+        self.keyHash = key.map(Self.hash)
         ledger.recover()
     }
 
@@ -70,6 +74,16 @@ import UIKit
         revision += 1
     }
 
+    func reloadKey() {
+        guard !isClosed else { return }
+        let key = Self.read(keyStore)
+        let hash = key.map(Self.hash)
+        if hash != keyHash { setPause(nil) }
+        keyHash = hash
+        hasKey = key != nil
+        revision += 1
+    }
+
     func save(_ text: String) async -> GeminiKeyCheck {
         let key = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !key.isEmpty, key.unicodeScalars.allSatisfy({ $0.isASCII && $0.value > 32 }) else { return .rejected }
@@ -78,6 +92,8 @@ import UIKit
         guard !isClosed, (try? keyStore.save(key)) != nil else { return .unavailable }
         setPause(nil)
         DetailedNarrativePreference(defaults: defaults).set(true)
+        CredentialSyncStore.recordChange(id: DeviceSyncConstants.geminiKeyId, token: key, defaults: defaults, now: now())
+        keyHash = Self.hash(key)
         hasKey = true
         push()
         return .valid
@@ -85,12 +101,20 @@ import UIKit
 
     func close() {
         isClosed = true
-        removeKey()
+        CredentialSyncStore.forgetOnThisDevice(id: DeviceSyncConstants.geminiKeyId, tokenStore: keyStore, defaults: defaults)
+        forgetKey()
     }
 
     func removeKey() {
         guard (try? keyStore.delete()) != nil else { return }
+        CredentialSyncStore.recordSignOut(id: DeviceSyncConstants.geminiKeyId, defaults: defaults, now: now())
+        forgetKey()
+        push()
+    }
+
+    private func forgetKey() {
         setPause(nil)
+        keyHash = nil
         hasKey = false
     }
 
