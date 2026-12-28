@@ -1,11 +1,25 @@
 {
-  "versao": "1.151.0",
-  "build": 233,
-  "versao_app": "1.151.0",
+  "versao": "1.151.1",
+  "build": 234,
+  "versao_app": "1.151.1",
   "notas": [
-    "Mostra o fechamento da semana e envia por qualquer aparelho"
+    "Corrige nomes dos treinos, descidas e e-mail do plano"
   ],
   "historico": [
+    {
+      "versao": "1.151.1",
+      "notas": [
+        "Corrige nomes dos treinos, descidas e e-mail do plano"
+      ],
+      "novidades": [
+        {
+          "titulo": "Cada treino com o seu nome",
+          "detalhe": "Subidas, tiros curtos, tempo e os outros treinos aparecem com o próprio nome em todo o app, no relógio e nos e-mails. Nas subidas, a última descida entra na distância: 8 × 200 m passam de 6 para 6,2 km.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-28"
+    },
     {
       "versao": "1.151.0",
       "notas": [
@@ -149,39 +163,13 @@
         }
       ],
       "data": "2026-12-26"
-    },
-    {
-      "versao": "1.144.0",
-      "notas": [
-        "Refaz a página do treino feito e compara com o previsto",
-        "Usa o Gemini com a chave da pessoa e detalha a análise",
-        "Inclui plano contínuo, gel e motivo de cada treino"
-      ],
-      "novidades": [
-        {
-          "titulo": "Treino feito com previsto e realizado",
-          "detalhe": "A página do treino mostra as séries agrupadas, o gráfico no topo e uma tabela com o que estava previsto e o que você fez. A força também mostra cada série contra o previsto.",
-          "onde": "treinos"
-        },
-        {
-          "titulo": "Análise detalhada mais completa e Gemini com a sua chave",
-          "detalhe": "A análise conta como o treino evoluiu, o que ele trabalhou e como ficou perto dos anteriores e da sua meta. Para o Gemini escrever os textos e as conversas, cadastre a sua chave em Você › Ajustes › Análise com IA.",
-          "onde": "treinos"
-        },
-        {
-          "titulo": "Plano contínuo e treino planejado mais claro",
-          "detalhe": "O plano sem prova agora segue em ciclos, com revisão a cada 4 semanas. Cada treino mostra para que serve, de onde vem o ritmo e quando tomar gel.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-26"
     }
   ],
   "novidades": [
     {
-      "titulo": "Fechamento da semana no app",
-      "detalhe": "A semana fechada mostra tudo o que vai no e-mail: nota, análise, planejado e feito, força e a semana seguinte. E o iPad também envia ao relógio e manda o e-mail, sem depender do iPhone.",
-      "onde": "treinador"
+      "titulo": "Cada treino com o seu nome",
+      "detalhe": "Subidas, tiros curtos, tempo e os outros treinos aparecem com o próprio nome em todo o app, no relógio e nos e-mails. Nas subidas, a última descida entra na distância: 8 × 200 m passam de 6 para 6,2 km.",
+      "onde": "treinos"
     }
   ],
   "loop": {
