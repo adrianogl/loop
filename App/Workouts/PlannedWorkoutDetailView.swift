@@ -68,7 +68,10 @@ struct PlannedWorkoutDetailView: View {
         let row = Day(iso: plan.day).flatMap(app.trainer.todayRow)
         guard let row, let workout = PlannedWhyBuilder.trainerWorkout(plan: plan, records: TrainerSendStore().records(), workout: row.workout),
               let reason = app.trainer.reason(for: workout) else { return nil }
-        return PlannedTrainerDay(reason: reason, method: workout.method, difficulty: app.trainer.difficulty(for: row))
+        return PlannedTrainerDay(
+            reason: reason, method: workout.method, difficulty: app.trainer.difficulty(for: row),
+            name: workout.displayName, workName: TrainerText.mainWorkName(workout), caption: TrainerText.mainCaption(workout)
+        )
     }
 
     private func loadExtras() async {

@@ -208,7 +208,7 @@ extension TrainerEngine {
                 result.longReduced = run.meters < workout.totalMeters * C.longReduceShare
             case .threshold, .vo2max:
                 if outcome.status == .offTarget, let on = run.activeOnTarget, let total = run.activeTotal {
-                    result.misses.append(TrainerQualityMiss(kind: workout.kind, day: workout.day, onTarget: on, total: total))
+                    result.misses.append(TrainerQualityMiss(kind: workout.kind, day: workout.day, onTarget: on, total: total, name: workout.name))
                 }
             default:
                 break

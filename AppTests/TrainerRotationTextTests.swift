@@ -50,7 +50,7 @@ import LoopCore
         workout.paceLow = 240
         workout.paceHigh = 256
 
-        #expect(texts(TrainerText.dayLine(workout)) == ["Limiar · 9 km", "3 × 2 km a 4:00–4:16"])
+        #expect(texts(TrainerText.dayLine(workout)) == ["Limiar progressivo · 9 km", "3 × 2 km a 4:00–4:16"])
     }
 
     @Test func detailStepsNameHillsStridesAndFartlek() {

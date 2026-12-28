@@ -248,7 +248,7 @@ extension TrainerEngine {
             switch kind {
             case .easy, .optionalEasy: room - shortestEasy(paces: paces, week: week)
             case .threshold, .vo2max:
-                room - qualityMeters(qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: false))
+                room - qualityBudgetMeters(qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: false))
             case .long, .off, .race: room
             }
         }
@@ -267,7 +267,7 @@ extension TrainerEngine {
             let meters: Double = switch kind {
             case .easy: max(share.meters, share.first ?? 0, share.mediumLong ?? 0) + C.easyLongGapMeters
             case .optionalEasy: share.optional + C.easyLongGapMeters
-            case .threshold, .vo2max: qualityMeters(qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: false))
+            case .threshold, .vo2max: qualityBudgetMeters(qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: false))
             case .long, .off, .race: 0
             }
             return max(longest, meters)
@@ -352,7 +352,7 @@ extension TrainerEngine {
             let meters: Double = switch kind {
             case .easy, .optionalEasy: easy
             case .long: max(week.longMeters, easy + C.easyLongGapMeters)
-            case .threshold, .vo2max: qualityMeters(qualitySession(kind, week: week, weeks: [week], target: target, paces: paces, lowered: false))
+            case .threshold, .vo2max: qualityBudgetMeters(qualitySession(kind, week: week, weeks: [week], target: target, paces: paces, lowered: false))
             case .off, .race: 0
             }
             return total + meters
@@ -369,7 +369,7 @@ extension TrainerEngine {
             case .easy: floorKilometers((easySeconds ?? target.easyMaximumSeconds) / paces.easy * C.metersPerKilometer)
             case .optionalEasy: optionalLimit(paces: paces)
             case .long: week.longMeters
-            case .threshold, .vo2max: qualityMeters(qualitySession(kind, week: week, weeks: [week], target: target, paces: paces, lowered: false))
+            case .threshold, .vo2max: qualityBudgetMeters(qualitySession(kind, week: week, weeks: [week], target: target, paces: paces, lowered: false))
             case .off, .race: 0
             }
             return total + meters

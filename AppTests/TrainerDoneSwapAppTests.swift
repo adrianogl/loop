@@ -79,7 +79,7 @@ import Testing
         let (swap, initial) = try Self.swap(Self.plan())
 
         #expect(TrainerDoneSwapText.title(swap) == "Você fez a rodagem de sexta.")
-        #expect(TrainerDoneSwapText.body(swap, today: Self.day(3)) == "O VO2 máx de hoje ainda dá para fazer amanhã. "
+        #expect(TrainerDoneSwapText.body(swap, today: Self.day(3)) == "O VO2 de hoje ainda dá para fazer amanhã. "
             + "O longão vai para domingo, para não ficar colado em outro treino forte.")
         let rows = TrainerDoneSwapText.rows(swap, initial: initial)
         #expect(rows.map(\.day) == [3, 4, 5, 6].map(Self.day))

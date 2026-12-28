@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 import Storage
 import LoopCore
 import WorkoutAnalysis
@@ -16,7 +17,7 @@ enum LastRunBuilder {
         return records
             .filter {
                 ActivityTypeKey.isRun($0.typeKey) && $0.activityId != record.activityId
-                    && $0.start < record.start && $0.start >= earliest && Self.kind(of: $0) == kind && isHeartRateComparable($0, record)
+                    && $0.start < record.start && $0.start >= earliest && Self.kind(of: $0) == kind && $0.comparisonName == record.comparisonName && isHeartRateComparable($0, record)
             }
             .sorted { $0.start > $1.start }
             .prefix(C.maxSimilar)
@@ -89,13 +90,14 @@ enum LastRunBuilder {
         averageHeartRate: Int?,
         fadeKm: Int?,
         readiness: Int?,
-        reference: LastRunReference?
+        reference: LastRunReference?,
+        referenceName: TrainerWorkoutName? = nil
     ) -> String? {
-        guard let reference, let paceSeconds, let referencePace = reference.paceSeconds else { return nil }
-        let name = C.kindNames[kind] ?? ""
+        guard referenceName?.hasPaceTarget != false, let reference, let paceSeconds, let referencePace = reference.paceSeconds else { return nil }
+        let name = referenceName?.inline ?? C.kindNames[kind] ?? ""
         let feminine = C.feminineKinds.contains(kind)
-        let article = feminine ? C.articles.feminine : C.articles.masculine
-        let contraction = feminine ? C.contractions.feminine : C.contractions.masculine
+        let article = referenceName?.article ?? (feminine ? C.articles.feminine : C.articles.masculine)
+        let contraction = referenceName?.ofArticle ?? (feminine ? C.contractions.feminine : C.contractions.masculine)
         let delta = Int((paceSeconds - referencePace).rounded())
         var text: String
         if abs(Double(delta)) <= C.paceSameSeconds {
@@ -129,8 +131,25 @@ enum LastRunBuilder {
         }
     }
 
+    static func kindTitle(_ run: LastRunSummary) -> String? {
+        TrainerWorkoutName(title: run.title)?.dayTitle ?? run.kind.flatMap { C.kindTitles[$0] }
+    }
+
+    private static func isNamedApart(_ run: LastRunSummary) -> Bool {
+        guard let name = TrainerWorkoutName(title: run.title)?.dayTitle else { return false }
+        return name != run.kind.flatMap { C.kindTitles[$0] }
+    }
+
+    static func recentTitle(_ run: LastRunSummary) -> String? {
+        isNamedApart(run) ? C.similarTitle : run.kind.flatMap { C.recentTitles[$0] }
+    }
+
+    static func noSimilar(_ run: LastRunSummary) -> String {
+        isNamedApart(run) ? C.noSimilarNamed : String(format: C.noSimilarFormat, run.kind.flatMap { C.kindNames[$0] } ?? "")
+    }
+
     static func compactTitle(_ run: LastRunSummary) -> String {
-        let name = run.kind.flatMap { C.kindTitles[$0] } ?? run.title
+        let name = kindTitle(run) ?? run.title
         guard let km = run.kilometers else { return name }
         return String(format: C.compactTitleFormat, name, TodayText.decimal(km, fractionDigits: 1))
     }

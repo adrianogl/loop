@@ -75,7 +75,7 @@ describe('validação do evento de mudança', () => {
     ['reason vazio', { reason: '  ' }, 'invalid_reason'],
     ['reason com CR', { reason: 'a\rBcc: x@y.z' }, 'invalid_reason'],
     ['reason com LF', { reason: 'a\nb' }, 'invalid_reason'],
-    ['reason longo', { reason: 'a'.repeat(121) }, 'invalid_reason'],
+    ['reason longo', { reason: 'a'.repeat(201) }, 'invalid_reason'],
     ['planLabel com quebra', { planLabel: 'semana\n3' }, 'invalid_plan_label'],
     ['planLabel longo', { planLabel: 'a'.repeat(61) }, 'invalid_plan_label'],
     ['changes vazio', { changes: [] }, 'invalid_changes'],
@@ -116,7 +116,7 @@ describe('texto do e-mail de mudança', () => {
     expect(mail.html).toContain('Mudou terça, 1/12, às 07:12 · Sinais do corpo · semana 3 de 14')
     expect(mail.html).toContain('src="https://exemplo.dev/email-logo.png"')
     expect(mail.html).toContain('href="https://loop.aglv.dev/app/treinos"')
-    expect(mail.html).toContain('Mais › Avisos')
+    expect(mail.html).toContain('Você › Avisos')
   })
 
   it('mostra antes riscado, depois em destaque, criado e removido', () => {
@@ -124,7 +124,7 @@ describe('texto do e-mail de mudança', () => {
 
     expect(mail.html).toMatch(/text-decoration:line-through">Longão 20 km/)
     expect(mail.html).toMatch(/font-weight:700">Longão 16 km/)
-    expect(mail.html).toContain('contínuo · 16 km · 4:50–5:04/km')
+    expect(mail.html).toContain('contínuo · 4:50–5:04/km')
     expect(mail.html).toContain('>criado</span>')
     expect(mail.html).toContain('>removido</span>')
     expect(mail.html.indexOf('Qui 3/12')).toBeLessThan(mail.html.indexOf('Sáb 5/12'))
@@ -133,10 +133,63 @@ describe('texto do e-mail de mudança', () => {
   it('versão texto tem antes → depois, criado e removido', () => {
     const mail = planChangeEmailMail(input(), 'https://exemplo.dev')
 
-    expect(mail.text).toContain('- Sáb 5/12: Longão 20 km (5 × 4 km em blocos · 20 km · 4:28–4:42/km) → Longão 16 km (contínuo · 16 km · 4:50–5:04/km)')
-    expect(mail.text).toContain('- Qui 3/12: removido: VO2 9 km (5 × 1 km · 9 km)')
+    expect(mail.text).toContain('- Sáb 5/12: Longão 20 km (5 × 4 km em blocos · 4:28–4:42/km) → Longão 16 km (contínuo · 4:50–5:04/km)')
+    expect(mail.text).toContain('- Qui 3/12: removido: VO2 9 km (5 × 1 km)')
     expect(mail.text).toContain('- Sex 4/12: criado: Rodagem 6 km (6,5 km)')
     expect(mail.text).toContain('Abrir os treinos no app: https://loop.aglv.dev/app/treinos')
+  })
+
+  it('plano novo tem assunto, título e data próprios', () => {
+    const reason = 'Plano de 12 semanas para Performance: base, construção e específico. Os treinos de cada semana saem no fechamento da anterior.'
+    const mail = planChangeEmailMail(input({ kind: 'newPlan', reason, planLabel: null }), 'https://exemplo.dev')
+
+    expect(mail.subject).toBe('Plano novo: 12 semanas para Performance: base, construção e específico')
+    expect(mail.html).toContain('Plano novo.<br>')
+    expect(mail.html).toContain(reason)
+    expect(mail.html).toContain('>Criado terça, 1/12, às 07:12</div>')
+    expect(mail.html).not.toContain('Plano atualizado')
+    expect(mail.text).toContain(`Plano novo. ${reason}`)
+  })
+
+  it('não repete a distância do título nem o ritmo que já está no resumo', () => {
+    const after = { title: 'Rodagem 11 km', summary: '4:50–5:04/km', km: 11, pace: '4:50–5:04/km' }
+    const mail = planChangeEmailMail(input(withChange({ before: null, after })), 'https://exemplo.dev')
+
+    expect(mail.text).toContain('criado: Rodagem 11 km (4:50–5:04/km)')
+    expect(mail.html).toContain('>4:50–5:04/km</span>')
+  })
+
+  it('mantém a distância que difere do título', () => {
+    const after = { title: 'Rodagem 1 km', summary: null, km: 11, pace: null }
+
+    expect(planChangeEmailMail(input(withChange({ after })), 'https://exemplo.dev').text).toContain('Rodagem 1 km (11 km)')
+  })
+
+  it('plano novo sem treinos anteriores mostra só a primeira semana, com o total', () => {
+    const changes = [
+      { day: '2026-12-28', before: null, after: { title: 'Rodagem 11 km', summary: '4:50–5:04/km', km: 11, pace: '4:50–5:04/km' } },
+      { day: '2026-12-31', before: null, after: { title: 'Subidas 6,2 km', summary: null, km: 6.2, pace: null } },
+    ]
+    const mail = planChangeEmailMail(input({ kind: 'newPlan', planLabel: null, changes }), 'https://exemplo.dev')
+
+    expect(mail.html).toContain('>Primeira semana</td>')
+    expect(mail.html).toContain('>17,2 km</td>')
+    for (const text of ['>Antes<', '>Depois<', '>criado<', 'O que mudou']) expect(mail.html).not.toContain(text)
+    expect(mail.text).toContain('Primeira semana (17,2 km):\n- Seg 28/12: Rodagem 11 km (4:50–5:04/km)\n- Qui 31/12: Subidas 6,2 km')
+  })
+
+  it('plano novo que troca treinos mantém antes e depois', () => {
+    const mail = planChangeEmailMail(input({ kind: 'newPlan' }), 'https://exemplo.dev')
+
+    expect(mail.html).toContain('>Antes</td>')
+    expect(mail.html).not.toContain('Primeira semana')
+  })
+
+  it('primeira semana sem distância em algum treino fica sem total', () => {
+    const changes = [{ day: '2026-12-28', before: null, after: { title: 'Rodagem', summary: null, km: null, pace: null } }]
+    const mail = planChangeEmailMail(input({ kind: 'newPlan', changes }), 'https://exemplo.dev')
+
+    expect(mail.text).toContain('Primeira semana:\n- Seg 28/12: Rodagem')
   })
 
   it('escapa HTML dos campos do app', () => {

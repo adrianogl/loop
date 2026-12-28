@@ -48,6 +48,8 @@ enum LastRunConstants {
     static let fadeFormat = "queda no km %d"
     static let chartTitle = "Pace e FC por km"
     static let noSimilarFormat = "Sem outros treinos de %@ nos últimos 60 dias."
+    static let noSimilarNamed = "Sem outros treinos parecidos nos últimos 60 dias."
+    static let similarTitle = "Treinos parecidos"
     static let rowFormat = "%@ km"
     static let rowClimbFormat = "%@ km · +%d m"
 

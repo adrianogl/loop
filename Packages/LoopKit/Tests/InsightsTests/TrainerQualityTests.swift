@@ -160,7 +160,7 @@ import WorkoutAnalysis
         #expect(workout.variant == .hills)
         #expect(!workout.steps.contains { $0.method == .repetition })
         #expect(workout.steps.last == TrainerStep(kind: .recovery, repeats: 7, meters: 200))
-        #expect(workout.totalMeters == 3_000 + 1_600 + 1_400)
+        #expect(workout.totalMeters == 3_000 + 1_600 + 1_600)
     }
 
     @Test func vo2RestIsSeventyPercentRoundedWithMinimums() {

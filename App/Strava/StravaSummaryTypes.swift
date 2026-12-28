@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 import WorkoutAnalysis
 
 struct StravaBlockStep: Equatable, Sendable {
@@ -28,4 +29,5 @@ struct StravaSummaryInput: Equatable, Sendable {
     var efficiency: FreeRunEfficiency?
     var fadeKm: Int?
     var similar: [StravaSimilar] = []
+    var name: TrainerWorkoutName?
 }

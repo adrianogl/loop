@@ -63,12 +63,10 @@ extension TrainerEngineText {
 
 extension TrainerEngineText {
     static func swapEveOfLong(_ conflict: TrainerSwapConflict, alternative: Day?, longMove: Day?) -> TrainerSwapWarning {
-        let name = titleName(kind: conflict.quality.kind, method: conflict.quality.method, variant: conflict.quality.variant)
-        let lowered = name == dayKindName(.vo2max) ? name : name.lowercased()
-        let article = qualityArticle(conflict.quality.variant)
+        let name = conflict.quality.name
         let longDay = weekdayName(conflict.long.day)
         var text = "\(longDay.prefix(1).uppercased() + longDay.dropFirst()) tem longão de \(kilometers(conflict.long.totalMeters)). "
-            + "Com \(article) \(lowered) \(weekdayPreposition(conflict.quality.day)) \(weekdayName(conflict.quality.day)), você chega ao longão sem recuperar."
+            + "Com \(name.withArticle) \(weekdayPreposition(conflict.quality.day)) \(weekdayName(conflict.quality.day)), você chega ao longão sem recuperar."
         switch (alternative, longMove) {
         case let (alternative?, longMove?):
             text += " Prefira \(weekdayName(alternative)), ou passe o longão para \(weekdayName(longMove)) depois de trocar."
@@ -79,7 +77,7 @@ extension TrainerEngineText {
         case (nil, nil):
             break
         }
-        return TrainerSwapWarning(title: "\(name) na véspera do longão", text: text)
+        return TrainerSwapWarning(title: "\(name.short) na véspera do longão", text: text)
     }
 
     static func weekdayPreposition(_ day: Day) -> String {

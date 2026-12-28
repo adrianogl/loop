@@ -174,8 +174,8 @@ enum WorkoutFeedbackConstants {
         .easy: nextPlanEasyFormat,
         .optionalEasy: "Se for correr os %@ opcionais, vá bem leve.",
         .long: "Comece os %@ do longão devagar e guarde força para o fim.",
-        .threshold: "Nos %@ de limiar, comece o primeiro bloco no meio do alvo.",
-        .vo2max: "Nos %@ de VO2, comece o primeiro tiro no meio do alvo.",
+        .threshold: "Nos %@ de %@, comece o primeiro bloco no meio do alvo.",
+        .vo2max: "Nos %@ de %@, comece o primeiro tiro no meio do alvo.",
         .race: "Largue no ritmo da meta nos %@ da prova, sem passar dele no começo.",
     ]
     static let reasonToday = "Hoje"

@@ -78,19 +78,9 @@ enum TrainerPlanReviewBuilder {
             let day = first.adding(days: offset)
             guard let workout = plan.workouts.first(where: { $0.day == day }) else { return nil }
             return TrainerReviewLane(
-                title: "\(TrainerPlanPageText.capitalized(TrainerText.weekdayShort(day)))\(P.separator)\(name(workout))",
+                title: "\(TrainerPlanPageText.capitalized(TrainerText.weekdayShort(day)))\(P.separator)\(workout.name.title)",
                 value: workout.totalMeters > 0 ? P.kilometers(workout.totalMeters) : ""
             )
-        }
-    }
-
-    private static func name(_ workout: TrainerWorkout) -> String {
-        switch workout.variant {
-        case .mediumLong?: TrainerCycleText.keyMediumLong
-        case .shortReps?: TrainerText.shortRepsName
-        case .hills?: TrainerHillsText.section
-        case .hillSprints?: TrainerHillsText.runName
-        default: TrainerText.kindName(workout.kind)
         }
     }
 

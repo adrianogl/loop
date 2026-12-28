@@ -199,7 +199,7 @@ struct TodayView: View {
         var done = false
         if case .trainer(let row) = pick?.today, row.run != nil { done = true }
         if today == nil, model.weekRuns[model.today]?.isEmpty == false {
-            today = TodayAnswerWorkout(name: model.lastRun?.kind.flatMap { LastRunConstants.kindTitles[$0] } ?? TodayAnswerText.runFallback)
+            today = TodayAnswerWorkout(name: model.lastRun.flatMap(LastRunBuilder.kindTitle) ?? TodayAnswerText.runFallback)
             done = true
         }
         let tomorrow = model.today.adding(days: 1)
@@ -220,7 +220,7 @@ struct TodayView: View {
     private func answerWorkout(_ source: TodayWorkoutSource?) -> TodayAnswerWorkout? {
         switch source {
         case .garmin(let plan): TodayAnswerWorkout(name: PlanText.title(plan.title), kilometers: plan.estimatedMeters.map { $0 / WorkoutConstants.metersPerKilometer })
-        case .trainer(let row): TodayAnswerWorkout(name: TrainerText.kindName(row.workout.kind), kilometers: row.workout.totalMeters / WorkoutConstants.metersPerKilometer)
+        case .trainer(let row): TodayAnswerWorkout(name: row.workout.name.title, kilometers: row.workout.totalMeters / WorkoutConstants.metersPerKilometer)
         case nil: nil
         }
     }

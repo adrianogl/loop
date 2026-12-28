@@ -158,6 +158,7 @@ import WorkoutAnalysis
         let hills = try workout(plan, monday.adding(days: 3))
         #expect(hills.title.hasPrefix("Subidas ") && TrainerEngine.describe(hills).hasPrefix("8 × 200 m"))
         #expect(hills.steps.last == TrainerStep(kind: .recovery, repeats: 7, meters: 200))
+        #expect(hills.totalMeters == 6_200)
         #expect(hills.rationale.contains("Subidas na fase base"))
         let vo2 = try workout(plan, monday.adding(days: 10))
         #expect(vo2.method == .intervals)
@@ -175,7 +176,7 @@ import WorkoutAnalysis
             #expect(item.steps.allSatisfy { $0.meters > 0 || $0.restSeconds != nil })
             #expect(!item.title.contains("min"))
             #expect(!item.rationale.isEmpty)
-            #expect(abs(item.totalMeters - item.steps.reduce(0) { $0 + Double(max($1.repeats, 0)) * $1.meters }) < 1)
+            #expect(abs(item.totalMeters - item.steps.reduce(0) { $0 + Double(max($1.repeats, 0)) * $1.meters } - (TrainerEngine.lastDescent(of: item)?.meters ?? 0)) < 1)
         }
     }
 

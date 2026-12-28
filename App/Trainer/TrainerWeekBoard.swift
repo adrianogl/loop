@@ -84,7 +84,7 @@ struct TrainerWeekRestoreLine: View {
             TrainerLongRestoreButton(postpone: postpone)
         }
         if case .movedTo(let move) = row.postponed, let undo = app.trainer.undoableMove(on: row.workout.day) {
-            TrainerMoveUndoButton(move: undo, caption: TrainerWeekBoardText.moved(move))
+            TrainerMoveUndoButton(move: undo, caption: TrainerWeekBoardText.moved(move, workout: row.workout))
         }
     }
 }

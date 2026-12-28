@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 import LoopCore
 import WorkoutAnalysis
 
@@ -104,7 +105,9 @@ enum WeeklyReportBuilder {
         let done = dayRuns.reduce(0) { $0 + $1.kilometers }
         let daySessions = sessions.filter { $0.day == day }
         let plannedKm = daySessions.reduce(0) { $0 + $1.kilometers }
-        let kind = dayRuns.max { $0.kilometers < $1.kilometers }?.kind ?? daySessions.first?.kind
+        let mainRun = dayRuns.max { $0.kilometers < $1.kilometers }
+        let kind = mainRun?.kind ?? daySessions.first?.kind
+        let name = [mainRun?.title, daySessions.first?.title].compactMap { $0 }.compactMap(TrainerWorkoutName.init(title:)).first
         let state: WeeklyDayState
         if done > 0 {
             state = plannedKm > 0 && done < plannedKm * C.completeShare ? .partial : .done
@@ -119,10 +122,15 @@ enum WeeklyReportBuilder {
             plannedKm: plannedKm > 0 ? plannedKm : nil,
             doneKm: done > 0 ? done : nil,
             kind: kind,
-            label: kind.flatMap { C.kindLabels[$0] } ?? (state == .off ? C.dayOff : nil),
+            label: (kind?.isQuality == true ? name.map(label) : nil) ?? kind.flatMap { C.kindLabels[$0] } ?? (state == .off ? C.dayOff : nil),
             state: state,
-            offTarget: daySessions.contains { $0.kind.isQuality } && blocksOffTarget(dayRuns)
+            offTarget: daySessions.contains { $0.kind.isQuality } && blocksOffTarget(dayRuns),
+            name: name
         )
+    }
+
+    private static func label(_ name: TrainerWorkoutName) -> String {
+        name.label.count <= C.labelLimit ? name.label : String(name.label.prefix { $0 != " " })
     }
 
     static func blocksOffTarget(_ runs: [ReportRun]) -> Bool {
@@ -164,14 +172,15 @@ enum WeeklyReportBuilder {
     }
 
     private static func note(start: Day, days: [WeeklyDay], race: ReportRace?) -> String {
-        let missed = days.filter { $0.state == .missed }.map {
-            String(format: C.missedItemFormat, C.kindNouns[$0.kind ?? .easy] ?? "", weekdayName($0.day))
+        let missedDays = days.filter { $0.state == .missed }
+        let missed = missedDays.map {
+            String(format: C.missedItemFormat, $0.name?.withArticle ?? C.kindNouns[$0.kind ?? .easy] ?? "", weekdayName($0.day))
         }
         let stopped = days.first { $0.state == .partial && $0.kind == .long }?.doneKm
             .map { String(format: C.longStoppedFormat, TodayText.decimal($0, fractionDigits: 1)) }
         var sentence = ""
         if !missed.isEmpty {
-            sentence = String(format: missed.count == 1 ? C.missedSingularFormat : C.missedPluralFormat, missed.joined(separator: C.andJoin))
+            sentence = String(format: missed.count == 1 && missedDays.first?.name?.isPlural != true ? C.missedSingularFormat : C.missedPluralFormat, missed.joined(separator: C.andJoin))
         }
         if let stopped {
             sentence = sentence.isEmpty ? stopped.prefix(1).uppercased() + stopped.dropFirst() : sentence + C.andJoin + stopped

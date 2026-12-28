@@ -6,12 +6,12 @@ import LoopCore
 enum PlannedRunStages {
     private typealias C = PlannedRunPageConstants
 
-    static func rows(_ plan: PlannedWorkout, run: PlannedRun, zones: PlanZones) -> [TrainerStageRow] {
+    static func rows(_ plan: PlannedWorkout, run: PlannedRun, zones: PlanZones, workName: String? = nil) -> [TrainerStageRow] {
         var rows: [TrainerStepRow] = []
         var heartRates: [Int: String] = [:]
         func append(_ step: PlannedStep, isNested: Bool = false) {
             if case .heartRate(let low, let high) = step.target { heartRates[rows.count] = String(format: C.heartRateFormat, Int(low.rounded()), Int(high.rounded())) }
-            rows.append(row(step, run: run, zones: zones, id: rows.count, isNested: isNested))
+            rows.append(row(step, run: run, zones: zones, id: rows.count, isNested: isNested, workName: workName))
         }
         for step in plan.steps {
             if step.isAccelerations {
@@ -61,7 +61,7 @@ enum PlannedRunStages {
         return rest == 0 ? String(format: C.minutesFormat, minutes) : String(format: C.minutesAndSecondsFormat, minutes, rest)
     }
 
-    private static func row(_ step: PlannedStep, run: PlannedRun, zones: PlanZones, id: Int, isNested: Bool) -> TrainerStepRow {
+    private static func row(_ step: PlannedStep, run: PlannedRun, zones: PlanZones, id: Int, isNested: Bool, workName: String?) -> TrainerStepRow {
         if isPause(step), step.meters == nil {
             return TrainerStepRow(
                 id: id, kind: .recovery, title: step.kind == .rest ? TrainerText.restStepTitle : TrainerText.movingPauseTitle,
@@ -73,7 +73,7 @@ enum PlannedRunStages {
         if case .pace(let fastest, let slowest) = step.target { pace = TrainerText.paceRange(low: fastest, high: slowest) }
         let time = PlannedTimeEstimate.single(step)
         return TrainerStepRow(
-            id: id, kind: kind(step, run: run), title: title(step, run: run), detail: [size, pace].compactMap { $0 }.joined(separator: C.detailSeparator),
+            id: id, kind: kind(step, run: run), title: title(step, run: run, workName: workName), detail: [size, pace].compactMap { $0 }.joined(separator: C.detailSeparator),
             isNested: isNested, zone: zone(step, zones: zones), subtitle: time.map { RunTimeText.duration($0, repeated: isNested) }, time: time
         )
     }
@@ -88,13 +88,13 @@ enum PlannedRunStages {
         )
     }
 
-    private static func title(_ step: PlannedStep, run: PlannedRun) -> String {
+    private static func title(_ step: PlannedStep, run: PlannedRun, workName: String?) -> String {
         switch step.kind {
         case .warmup: C.warmupName
         case .cooldown: C.cooldownName
         case .recovery, .rest: C.recoveryName
         case .active, .other:
-            if run.isBlocks { run.kind.flatMap { C.workNames[$0] } ?? C.blockName } else { run.blocks.count > 1 ? C.partName : C.steadyName }
+            if run.isBlocks { workName ?? run.kind.flatMap { C.workNames[$0] } ?? C.blockName } else { run.blocks.count > 1 ? C.partName : C.steadyName }
         }
     }
 

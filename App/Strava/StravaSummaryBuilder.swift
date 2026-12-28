@@ -10,7 +10,7 @@ enum StravaSummaryBuilder {
     }
 
     static func title(_ input: StravaSummaryInput) -> String {
-        input.goalPace ? C.goalPaceTitle : C.kindTitles[input.kind] ?? ""
+        input.name?.dayTitle ?? (input.goalPace ? C.goalPaceTitle : C.kindTitles[input.kind] ?? "")
     }
 
     private static func isQuality(_ input: StravaSummaryInput) -> Bool {
@@ -61,8 +61,8 @@ enum StravaSummaryBuilder {
     }
 
     private static func bestPace(_ input: StravaSummaryInput) -> String? {
-        guard isQuality(input), let pace = input.workPace,
-              let name = input.goalPace ? C.goalPaceName : C.highlightNames[input.kind],
+        guard isQuality(input), input.name?.hasPaceTarget != false, let pace = input.workPace,
+              let name = input.name?.session ?? (input.goalPace ? C.goalPaceName : C.highlightNames[input.kind]),
               let best = input.similar.compactMap({ item in item.workPace.map { (item, $0) } }).min(by: { $0.1 < $1.1 })
         else { return nil }
         let delta = Int((best.1 - pace).rounded())

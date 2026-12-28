@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 import LoopCore
 
 enum RecoveryEstimator {
@@ -102,8 +103,10 @@ enum RecoveryEstimator {
     private static func advice(upcoming: [RecoveryNext], readyAt: Date, calendar: Calendar) -> String? {
         if let tight = upcoming.first(where: { $0.status == .almost || $0.status == .early }) {
             let gap = Int((-tight.hoursFromReady).rounded())
-            let subject = C.kindSubject[tight.kind] ?? ""
-            return String(format: tight.status == .almost ? C.adviceAlmostFormat : C.adviceEarlyFormat, subject, gap)
+            let name = TrainerWorkoutName(title: tight.title)
+            let subject = name?.sentenceStart ?? C.kindSubject[tight.kind] ?? ""
+            let falls = name?.isPlural == true ? C.adviceFalls.plural : C.adviceFalls.singular
+            return String(format: tight.status == .almost ? C.adviceAlmostFormat : C.adviceEarlyFormat, subject, falls, gap)
         }
         guard let first = upcoming.first, first.kind == .easy, first.start < readyAt else { return nil }
         var text = String(format: C.adviceEasyFormat, WeeklyReportBuilder.weekdayName(Day.today(in: calendar.timeZone, now: first.start)))

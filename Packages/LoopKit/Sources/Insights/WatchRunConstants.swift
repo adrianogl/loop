@@ -17,19 +17,29 @@ public enum WatchRunConstants {
     static let paceLabel = "RITMO"
     static let vo2Label = "VO2"
     static let progressiveLabel = "PROGRESSIVO"
+    static let hillsLabel = "SUBIDAS"
+    static let shortRepsLabel = "TIROS CURTOS"
+    static let tempoLabel = "TEMPO"
+    static let fartlekLabel = "FARTLEK"
     static let defaultLabel = "TREINO"
     static let titleLabels: [(keys: [String], label: String)] = [
         (["progressiv"], progressiveLabel),
         (["longao"], longLabel),
+        (["fartlek"], fartlekLabel),
         (["regenerativ", "opcional"], recoveryLabel),
+        (["rodagem com subidas"], easyLabel),
+        (["subidas"], hillsLabel),
+        (["tiros curtos"], shortRepsLabel),
         (["rodagem", "media-longa"], easyLabel),
         (["ritmo", "pace-alvo"], paceLabel),
         (["limiar"], thresholdLabel),
-        (["vo2", "subidas"], vo2Label),
+        (["vo2"], vo2Label),
+        (["tempo"], tempoLabel),
     ]
     static let blockLabels: [String: String] = [
         longLabel: "Longão", easyLabel: "Rodagem", recoveryLabel: "Regenerativo", thresholdLabel: "Limiar",
         paceLabel: "Ritmo", vo2Label: "VO2", progressiveLabel: "Progressivo", defaultLabel: "Treino",
+        hillsLabel: "Subidas", shortRepsLabel: "Tiros", tempoLabel: "Tempo", fartlekLabel: "Fartlek",
     ]
     static let warmupName = "Aquec."
     static let cooldownName = "Desaq."

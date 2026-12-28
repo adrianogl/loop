@@ -23,14 +23,6 @@ extension TrainerEngineText {
 
     static func renewalChoiceUndone(cycleStart: Day) -> String { "Escolha desfeita. O ciclo começa em \(date(cycleStart))." }
 
-    static func qualityArticle(_ variant: TrainerVariant?) -> String {
-        switch variant {
-        case .hills: "as"
-        case .shortReps: "os"
-        default: "o"
-        }
-    }
-
     static func shortRepsRule(_ blocks: [TrainerQualityBlock], rest: Double) -> String {
         "Tiros curtos em pace R (Daniels): \(sessionLabel(blocks)), com \(restClock(rest)) andando ou trotando leve entre eles, para repetir com a mesma técnica."
     }

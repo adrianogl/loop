@@ -10,10 +10,10 @@ struct PlannedSessionTitleTests {
         TrainerWorkout(day: day, kind: kind, title: title, totalMeters: meters, steps: [], rationale: "", variant: variant)
     }
 
-    @Test func trainerSessionsShowOnlyTheKind() {
+    @Test func trainerSessionsShowOnlyTheWorkoutName() {
         let cases: [(TrainerWorkout, String)] = [
             (workout(.vo2max, "VO2 máx pirâmide 2 × 1,5 km + 2 × 1 km", 9_000), "VO2 máx"),
-            (workout(.threshold, "Limiar progressivo 3 × 2 km", 9_000, variant: .progressiveThreshold), "Limiar"),
+            (workout(.threshold, "Limiar progressivo 3 × 2 km", 9_000, variant: .progressiveThreshold), "Limiar progressivo"),
             (workout(.long, "Longão 19 km com 3 × 3 km no ritmo da meia", 19_000, variant: .racePaceLong), "Longão"),
             (workout(.easy, "Média-longa 14 km", 14_000, variant: .mediumLong), "Média-longa"),
         ]

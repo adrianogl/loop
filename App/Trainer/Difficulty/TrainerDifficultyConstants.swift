@@ -59,7 +59,4 @@ enum TrainerDifficultyConstants {
     static let shortNames: [TrainerDayKind: String] = [
         .easy: "rodagem", .threshold: "limiar", .vo2max: "VO2", .optionalEasy: "opcional", .long: "longão", .race: "prova", .off: "folga",
     ]
-    static let indefiniteNames: [TrainerDayKind: String] = [
-        .easy: "uma rodagem", .threshold: "um limiar", .vo2max: "um VO2", .optionalEasy: "uma opcional", .long: "um longão", .race: "uma prova", .off: "uma folga",
-    ]
 }

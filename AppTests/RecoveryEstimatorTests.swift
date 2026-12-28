@@ -84,7 +84,7 @@ import LoopCore
 
     private func estimate(kind: SessionKind?, end: Date, now: Date, remaining: Int, readyAt: Date) -> RecoveryEstimate {
         RecoveryEstimate(
-            title: "Rodagem", kind: kind, kilometers: 12, averageHeartRate: 144, end: end, now: now, hours: 24, readyAt: readyAt,
+            title: "Corrida", kind: kind, kilometers: 12, averageHeartRate: 144, end: end, now: now, hours: 24, readyAt: readyAt,
             progress: remaining > 0 ? 0.5 : 1, remainingHours: remaining, upcoming: [], axisEnd: readyAt, advice: nil
         )
     }

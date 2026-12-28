@@ -3,19 +3,20 @@ import LoopCore
 
 extension TrainerEngineText {
     static func movedWorkoutSummary(_ move: TrainerWorkoutMove, title: String) -> String {
-        "\(title) de \(dayLabel(move.from)) adiado para \(dayLabel(move.to))."
+        let postponed = TrainerWorkoutName(title: title)?.agreeing("adiado", "adiada", "adiados", "adiadas") ?? "adiado"
+        return "\(title) de \(dayLabel(move.from)) \(postponed) para \(dayLabel(move.to))."
     }
 
     static func undoneMoveSummary(_ move: TrainerWorkoutMove, title: String) -> String {
-        "\(title) voltou para \(dayLabel(move.from))."
+        "\(title) \(TrainerWorkoutName(title: title)?.isPlural == true ? "voltaram" : "voltou") para \(dayLabel(move.from))."
     }
 
+    static func comes(_ name: TrainerWorkoutName) -> String { name.isPlural ? "vêm" : "vem" }
+
     static func movedQualityAfterLong(moved: TrainerWorkout, long: TrainerWorkout) -> TrainerSwapWarning {
-        let name = titleName(kind: moved.kind, method: moved.method, variant: moved.variant)
-        let lowered = name == dayKindName(.vo2max) ? name : name.lowercased()
-        let article = qualityArticle(moved.variant)
-        let text = "\(article.capitalized) \(lowered) \(weekdayPreposition(moved.day)) \(weekdayName(moved.day)) vem no dia seguinte "
+        let name = moved.name
+        let text = "\(name.sentenceStart) \(weekdayPreposition(moved.day)) \(weekdayName(moved.day)) \(comes(name)) no dia seguinte "
             + "ao longão de \(kilometers(long.totalMeters)), sem recuperar."
-        return TrainerSwapWarning(title: "\(name) logo depois do longão", text: text)
+        return TrainerSwapWarning(title: "\(name.short) logo depois do longão", text: text)
     }
 }

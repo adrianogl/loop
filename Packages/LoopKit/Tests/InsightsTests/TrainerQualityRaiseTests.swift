@@ -211,6 +211,6 @@ import LoopCore
         let nextRange = try #require(range(next))
         let referenceRange = try #require(range(reference))
         #expect(nextRange.low == referenceRange.low - 3)
-        #expect(next.rationale.contains("ficaram na metade rápida da faixa, sem sinais de cansaço na semana. O próximo limiar fica 3 s/km mais rápido."))
+        #expect(next.rationale.contains("ficaram na metade rápida da faixa, sem sinais de cansaço na semana. O próximo fica 3 s/km mais rápido."))
     }
 }

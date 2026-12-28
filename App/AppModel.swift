@@ -286,7 +286,7 @@ import WorkoutAnalysis
         }
         narratives.nextWorkout = { [weak self] day in
             guard let workout = Day(iso: day).flatMap({ self?.trainer.visibleRow(for: $0.adding(days: 1).iso)?.workout }), workout.kind != .off, workout.kind != .race else { return nil }
-            return "\(TrainerText.kindName(workout.kind)), \(TrainerText.distance(workout.totalMeters))"
+            return "\(workout.name.title), \(TrainerText.distance(workout.totalMeters))"
         }
         narratives.settleScores = { [weak self] in await self?.scoreRefresher.finish() }
         strava.imported = { [weak self] ids in await self?.didImportExternalRuns(ids) }

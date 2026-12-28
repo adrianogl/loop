@@ -131,7 +131,8 @@ enum TrainerWeekBoardText {
         zone == nil ? BrandColors.text : BrandColors.zone(zone)
     }
 
-    static func moved(_ move: TrainerWorkoutMove) -> String {
-        String(format: C.movedFormat, TrainerText.kindName(move.kind), TrainerText.weekdayShort(move.from), TrainerText.weekdayShort(move.to))
+    static func moved(_ move: TrainerWorkoutMove, workout: TrainerWorkout) -> String {
+        let format = workout.name.isPlural ? C.movedPluralFormat : C.movedFormat
+        return String(format: format, workout.displayName, TrainerText.weekdayShort(move.from), TrainerText.weekdayShort(move.to))
     }
 }

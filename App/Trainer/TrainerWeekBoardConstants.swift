@@ -28,4 +28,5 @@ enum TrainerWeekBoardConstants {
     static let unitSpacing: CGFloat = 3
     static let kilometerUnit = "km"
     static let movedFormat = "%@ de %@ foi para %@"
+    static let movedPluralFormat = "%@ de %@ foram para %@"
 }

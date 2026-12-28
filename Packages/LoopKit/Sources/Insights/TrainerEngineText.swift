@@ -109,52 +109,17 @@ enum TrainerEngineText {
     }
 
     static func titleName(kind: TrainerDayKind, method: TrainerMethod?, variant: TrainerVariant?) -> String {
-        switch kind {
-        case .threshold:
-            switch (method, variant) {
-            case (_, .referencePace?): "Ritmo específico"
-            case (.racePace?, _): "Ritmo de prova"
-            case (_, .continuousTempo?): "Tempo"
-            case (_, .progressiveThreshold?): "Limiar progressivo"
-            default: "Limiar"
-            }
-        case .vo2max:
-            switch (method, variant) {
-            case (.goalPace?, _): "Pace-alvo"
-            case (_, .hills?): hillsTitle
-            case (_, .shortReps?): "Tiros curtos"
-            default: "VO2"
-            }
-        case .long: "Longão"
-        case .optionalEasy: variant == .fartlek ? "Fartlek" : "Opcional"
-        case .easy:
-            switch variant {
-            case .mediumLong?: "Média-longa"
-            case .hillSprints?: hillRunName
-            default: "Rodagem"
-            }
-        case .race: "Prova"
-        case .off: offTitle
-        }
+        TrainerWorkoutName(kind: kind, method: method, variant: variant).short
     }
 
-    static func kindName(_ kind: TrainerDayKind) -> String {
-        switch kind {
-        case .threshold: "Limiar"
-        case .vo2max: "VO2 máx"
-        case .long: "Longão"
-        case .optionalEasy, .easy: "Rodagem"
-        case .race: "Prova"
-        case .off: "Folga"
-        }
-    }
+    static let savedKindNames: [TrainerDayKind: String] = [.threshold: "limiar", .vo2max: "vo2 máx"]
 
     static func skeletonSummary(_ week: TrainerWeek) -> String {
         "\(kilometers(week.plannedMeters)), longão \(kilometers(week.longMeters))"
     }
 
     static func createdSummary(weeks: Int, target: String, phases: String, goal: String? = nil, blockStart: Day? = nil) -> String {
-        var text = "Plano de \(weeks) semanas para \(target): \(phases). O detalhe treino a treino cobre os próximos 15 dias."
+        var text = "Plano de \(weeks) semanas para \(target): \(phases). Os treinos de cada semana saem no fechamento da anterior."
         if let blockStart { text += " \(blockStartsOn(blockStart))" }
         return goal.map { "\(text) \($0)" } ?? text
     }
@@ -239,7 +204,7 @@ enum TrainerEngineText {
         "Etapa do longão revista com a progressão nova: \(TrainerEngineConstants.longStageCount) etapas, um longão bom sobe uma etapa, um muito bom sobe duas, e a semana leve conta. O longão fica na etapa \(stage) de \(TrainerEngineConstants.longStageCount)."
     }
 
-    static let rulesRefreshed = "Treinos refeitos com as regras novas de zonas e ritmos."
+    static let rulesRefreshed = "Treinos refeitos com as regras novas de prescrição."
     static let editFieldTarget = "meta"
     static let editFieldVolumes = "volumes"
     static let editFieldStructure = "estrutura"
@@ -271,10 +236,10 @@ enum TrainerEngineText {
         return text
     }
 
-    static func confirmationText(_ confirmation: TrainerMissConfirmation, kind: TrainerDayKind) -> String {
+    static func confirmationText(_ confirmation: TrainerMissConfirmation, kind: TrainerDayKind, earlier: TrainerWorkoutName? = nil) -> String {
         switch confirmation {
         case .repeated:
-            let name = kindName(kind).lowercased()
+            let name = (earlier ?? TrainerWorkoutName(kind: kind)).session
             return kind == .long ? ", depois de outro longão com falha" : ", depois de outro \(name) fora do alvo"
         case .signals(let signals):
             let names = signals.map(signalName)
@@ -284,22 +249,28 @@ enum TrainerEngineText {
     }
 
     static func qualityRaised(_ raise: TrainerQualityRaise) -> String {
-        let name = kindName(raise.kind).lowercased()
-        return "O \(name) de \(date(raise.first)) e o de \(date(raise.second)) ficaram na metade rápida da faixa, sem sinais de cansaço na semana. O próximo \(name) fica 3 s/km mais rápido."
+        let first = (raise.firstName ?? TrainerWorkoutName(kind: raise.kind)).session
+        let second = (raise.secondName ?? TrainerWorkoutName(kind: raise.kind)).session
+        let pair = first == second ? "O \(first) de \(date(raise.first)) e o de \(date(raise.second))" : "O \(first) de \(date(raise.first)) e o \(second) de \(date(raise.second))"
+        return "\(pair) ficaram na metade rápida da faixa, sem sinais de cansaço na semana. O próximo fica 3 s/km mais rápido."
     }
 
-    static func qualityMissPrefix(_ kind: TrainerDayKind, day: Day) -> String {
-        "O \(kindName(kind).lowercased()) de \(date(day)) ficou fora do alvo"
+    static func qualityMissPrefix(_ name: TrainerWorkoutName, day: Day) -> String {
+        "O \(name.session) de \(date(day)) ficou fora do alvo"
+    }
+
+    static func savedQualityMissPrefix(_ kind: TrainerDayKind, day: Day) -> String {
+        "O \(savedKindNames[kind] ?? "") de \(date(day)) ficou fora do alvo"
     }
 
     static func qualityMiss(_ miss: TrainerQualityMiss, confirmation: TrainerMissConfirmation?) -> String {
-        let base = "\(qualityMissPrefix(miss.kind, day: miss.day)) em \(miss.total - miss.onTarget) de \(miss.total) trechos"
+        let base = "\(qualityMissPrefix(miss.name ?? TrainerWorkoutName(kind: miss.kind), day: miss.day)) em \(miss.total - miss.onTarget) de \(miss.total) trechos"
         guard let confirmation else { return base + ". Foi o primeiro seguido, então o próximo mantém a etapa." }
-        return base + confirmationText(confirmation, kind: miss.kind) + ". O próximo desce uma etapa e a recuperação sobe 200 m."
+        return base + confirmationText(confirmation, kind: miss.kind, earlier: miss.earlier) + ". O próximo desce uma etapa e a recuperação sobe 200 m."
     }
 
-    static func recloseQualityOnTarget(_ kind: TrainerDayKind, day: Day, onTarget: Int, total: Int) -> String {
-        "O \(kindName(kind).lowercased()) de \(date(day)) ficou no alvo em \(onTarget) de \(total) trechos. O próximo volta ao formato do esqueleto, sem descer etapa."
+    static func recloseQualityOnTarget(_ name: TrainerWorkoutName, day: Day, onTarget: Int, total: Int) -> String {
+        "O \(name.session) de \(date(day)) ficou no alvo em \(onTarget) de \(total) trechos. O próximo volta ao formato do esqueleto, sem descer etapa."
     }
 
     static func recloseHoldDropped(_ day: Day) -> String {
@@ -337,7 +308,7 @@ enum TrainerEngineText {
     }
 
     static func travelMoved(_ title: String, from: Day, to: Day, until: Day) -> String {
-        "Você viaja de \(date(from)) a \(date(until)). \(title) vem para \(weekday(to)) \(date(to)), antes do período."
+        "Você viaja de \(date(from)) a \(date(until)). \(title) \(TrainerWorkoutName(title: title).map(comes) ?? "vem") para \(weekday(to)) \(date(to)), antes do período."
     }
 
     static func travelDropped(from: Day, until: Day) -> String {
@@ -414,9 +385,10 @@ enum TrainerEngineText {
         miss: TrainerQualityMiss?, basis: String, restSeconds: Double, goal: TrainerGoalPaceNote? = nil, format: String? = nil
     ) -> String {
         if let goal { return goalPaceRationale(title: title, session: session, restSeconds: restSeconds, note: goal) }
-        let name = kindName(kind)
-        if miss != nil, session.variant == .hills { return "\(title), com menos repetições porque o último \(name) ficou fora do alvo. \(hillsRule) \(basis)" }
-        if miss != nil, session.variant == .shortReps { return "\(title), com menos repetições porque o último \(name) ficou fora do alvo. \(shortRepsRule(session.blocks, rest: restSeconds)) \(basis)" }
+        let name = TrainerWorkoutName(kind: kind, method: session.method, variant: session.variant).title
+        let last = (miss?.name ?? TrainerWorkoutName(kind: kind)).session
+        if miss != nil, session.variant == .hills { return "\(title), com menos repetições porque o último \(last) ficou fora do alvo. \(hillsRule) \(basis)" }
+        if miss != nil, session.variant == .shortReps { return "\(title), com menos repetições porque o último \(last) ficou fora do alvo. \(shortRepsRule(session.blocks, rest: restSeconds)) \(basis)" }
         if let miss {
             return "\(name) uma etapa abaixo. Descanso de \(restClock(restSeconds)) parado, 1 min a mais porque o último ficou fora do alvo em \(miss.total - miss.onTarget) de \(miss.total) trechos. \(basis)"
         }
@@ -448,7 +420,7 @@ enum TrainerEngineText {
     }
 
     static func missContext(_ miss: TrainerQualityMiss, session: TrainerQualitySession) -> String {
-        let last = "O último \(miss.kind == .vo2max ? "VO2" : kindName(miss.kind).lowercased()) ficou fora do alvo"
+        let last = "O último \((miss.name ?? TrainerWorkoutName(kind: miss.kind)).session) ficou fora do alvo"
         let keepsPause = session.variant == .hills || session.variant == .shortReps
         return keepsPause ? "\(last), então este tem menos repetições." : "\(last), então este desce uma etapa e ganha 1 min de pausa."
     }
@@ -563,7 +535,8 @@ enum TrainerEngineText {
     static func phasesList(_ phases: [TrainerPhase]) -> String {
         var seen: [TrainerPhase] = []
         for phase in phases where !seen.contains(phase) { seen.append(phase) }
-        return seen.map(phaseName).joined(separator: ", ")
+        let names = seen.map(phaseName)
+        return names.count > 1 ? "\(names.dropLast().joined(separator: ", ")) e \(names[names.count - 1])" : names.joined()
     }
 }
 

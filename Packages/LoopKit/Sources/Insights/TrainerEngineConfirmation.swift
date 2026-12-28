@@ -47,7 +47,7 @@ extension TrainerEngine {
         let sameBlocks = sessions.filter { $0.day < second.day && mainBlockMeters($0) == mainBlockMeters(second) }.last
         if let sameBlocks, let previous = status(of: sameBlocks, history: history, today: today, plan: plan).run,
            let before = previous.blocksHeartRate, let now = last.blocksHeartRate, now > before { return nil }
-        return TrainerQualityRaise(kind: kind, first: first.day, second: second.day)
+        return TrainerQualityRaise(kind: kind, first: first.day, second: second.day, firstName: first.name, secondName: second.name)
     }
 
     private static func currentPace(_ kind: TrainerDayKind, in paces: TrainerPaces) -> Double {

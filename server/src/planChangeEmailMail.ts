@@ -11,8 +11,18 @@ const cellStyle = `padding:11px 10px 11px 0;${rowLine};vertical-align:top;font-s
 const headStyle = `padding:0 10px 6px 0;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:${C.muted};text-align:left`
 const chipStyle = 'display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap'
 
+function isNewPlan(input: PlanChangeEmailInput): boolean {
+  return input.kind === 'newPlan'
+}
+
+function heading(input: PlanChangeEmailInput): string {
+  return isNewPlan(input) ? COPY.newPlan.heading : COPY.heading
+}
+
 export function planChangeEmailSubject(input: PlanChangeEmailInput): string {
-  return `${COPY.subjectPrefix} ${input.reason}`
+  if (!isNewPlan(input)) return `${COPY.subjectPrefix} ${input.reason}`
+  const { subjectPrefix, reasonPrefix, sentenceEnd } = COPY.newPlan
+  return `${subjectPrefix} ${input.reason.replace(reasonPrefix, '').replace(sentenceEnd, '')}`
 }
 
 export function changeDayLabel(day: string): string {
@@ -25,12 +35,17 @@ function occurredLine(input: PlanChangeEmailInput): string {
   const match = WEEKLY_EMAIL.publishedAtPattern.exec(input.occurredAt)
   const [, year = '', month = '', dayOfMonth = '', hour = '', minute = ''] = match ?? []
   const weekday = WEEKLY_EMAIL_WEEKDAYS[weekdayOf(`${year}-${month}-${dayOfMonth}`)] ?? ''
-  const when = `Mudou ${weekday}, ${Number(dayOfMonth)}/${Number(month)}, às ${hour}:${minute}`
-  return [when, PLAN_CHANGE_KIND_LABELS[input.kind], input.planLabel].filter((item) => item !== null).join(' · ')
+  const verb = isNewPlan(input) ? COPY.newPlan.createdOn : COPY.changedOn
+  const when = `${verb} ${weekday}, ${Number(dayOfMonth)}/${Number(month)}, às ${hour}:${minute}`
+  const label = isNewPlan(input) ? null : PLAN_CHANGE_KIND_LABELS[input.kind]
+  return [when, label, input.planLabel].filter((item) => item !== null).join(' · ')
 }
 
 function workoutDetail(workout: PlanChangeWorkout): string {
-  return [workout.summary, workout.km === null ? null : `${formatKm(workout.km)} km`, workout.pace].filter((item) => item !== null).join(' · ')
+  const distance = workout.km === null ? null : `${formatKm(workout.km)} km`
+  const km = distance !== null && workout.title.endsWith(` ${distance}`) ? null : distance
+  const pace = workout.pace !== null && workout.summary?.includes(workout.pace) === true ? null : workout.pace
+  return [workout.summary, km, pace].filter((item) => item !== null).join(' · ')
 }
 
 function workoutText(workout: PlanChangeWorkout): string {
@@ -67,13 +82,39 @@ function changeRow(change: PlanChange): string {
   return `<tr><td width="64" style="${cellStyle};width:64px;font-weight:700;white-space:nowrap">${escapeHtml(changeDayLabel(change.day))}</td>${beforeCell(change)}${afterCell(change)}</tr>`
 }
 
+function isFirstWeek(input: PlanChangeEmailInput): boolean {
+  return isNewPlan(input) && input.changes.every((change) => change.before === null && change.after !== null)
+}
+
+function totalKm(input: PlanChangeEmailInput): string | null {
+  const distances = input.changes.map((change) => change.after?.km ?? null).filter((km) => km !== null)
+  if (distances.length < input.changes.length) return null
+  return `${formatKm(distances.reduce((sum, km) => sum + km, 0))} km`
+}
+
+function firstWeekRow({ day, after }: PlanChange): string {
+  if (after === null) return ''
+  return `<tr><td width="84" style="${cellStyle};width:84px;font-weight:700;white-space:nowrap">${escapeHtml(changeDayLabel(day))}</td><td style="${cellStyle}">${workoutHtml(after, afterStyle, afterDetailStyle)}</td></tr>`
+}
+
+function firstWeekHtml(input: PlanChangeEmailInput): string {
+  const total = totalKm(input)
+  const totalCell = total === null ? '' : `<td align="right" style="font-size:13px;font-weight:700;color:${C.text};white-space:nowrap">${total}</td>`
+  const head = table('', `<tr><td style="${labelStyle}">${COPY.newPlan.week}</td>${totalCell}</tr>`)
+  return box(head + table('margin-top:10px;table-layout:fixed', input.changes.map(firstWeekRow).join('')))
+}
+
+function changesHtml(input: PlanChangeEmailInput): string {
+  const head = `<tr><td width="64" style="${headStyle};width:64px"></td><td style="${headStyle}">${COPY.before}</td><td style="${headStyle}">${COPY.after}</td></tr>`
+  return box(`<div style="${labelStyle}">${COPY.changesTable}</div>` + table('margin-top:10px;table-layout:fixed', head + input.changes.map(changeRow).join('')))
+}
+
 function headingHtml(input: PlanChangeEmailInput): string {
-  return `${COPY.heading}<br><span style="color:${C.accent}">${escapeHtml(input.reason)}</span>`
+  return `${heading(input)}<br><span style="color:${C.accent}">${escapeHtml(input.reason)}</span>`
 }
 
 function html(input: PlanChangeEmailInput, subject: string, siteUrl: string): string {
-  const head = `<tr><td width="64" style="${headStyle};width:64px"></td><td style="${headStyle}">${COPY.before}</td><td style="${headStyle}">${COPY.after}</td></tr>`
-  const changes = box(`<div style="${labelStyle}">${COPY.changesTable}</div>` + table('margin-top:10px;table-layout:fixed', head + input.changes.map(changeRow).join('')))
+  const changes = isFirstWeek(input) ? firstWeekHtml(input) : changesHtml(input)
   return htmlDocument(subject, headingHtml(input), occurredLine(input), changes, siteUrl, CTA)
 }
 
@@ -85,13 +126,21 @@ function changeLine(change: PlanChange): string {
   return `- ${day}: ${workoutText(change.before)} → ${workoutText(change.after)}`
 }
 
+function changesText(input: PlanChangeEmailInput): string[] {
+  if (!isFirstWeek(input)) return [`${COPY.changesTable} (${COPY.before} → ${COPY.after}):`, ...input.changes.map(changeLine)]
+  const total = totalKm(input)
+  return [
+    `${COPY.newPlan.week}${total === null ? '' : ` (${total})`}:`,
+    ...input.changes.map(({ day, after }) => `- ${changeDayLabel(day)}: ${after === null ? '' : workoutText(after)}`),
+  ]
+}
+
 function text(input: PlanChangeEmailInput): string {
   return [
-    `${COPY.heading} ${input.reason}`,
+    `${heading(input)} ${input.reason}`,
     occurredLine(input),
     '',
-    `${COPY.changesTable} (${COPY.before} → ${COPY.after}):`,
-    ...input.changes.map(changeLine),
+    ...changesText(input),
     ...textFooter(CTA),
   ].join('\n')
 }

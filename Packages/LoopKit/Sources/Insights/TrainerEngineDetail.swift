@@ -175,8 +175,15 @@ extension TrainerEngine {
     static func qualityMeters(_ session: TrainerQualitySession) -> Double {
         let work = session.blocks.reduce(0.0) { $0 + Double($1.repeats) * $1.meters }
         let closing = session.closing ? Double(C.closingRepeats) * C.closingMeters + stridesMeters : 0
-        let jog = session.variant == .hills ? session.blocks.reduce(0.0) { $0 + Double($1.repeats - 1) * $1.meters } : 0
+        let jog = session.variant == .hills ? session.blocks.reduce(0.0) { $0 + Double($1.repeats) * $1.meters } : 0
         return C.warmupMeters + work + closing + jog + session.tailMeters + session.warmupExtraMeters
+    }
+
+    static func qualityBudgetMeters(_ session: TrainerQualitySession) -> Double {
+        guard session.variant == .hills, let block = session.blocks.first else { return qualityMeters(session) }
+        let plain = qualityMeters(session) - session.tailMeters - session.warmupExtraMeters - block.meters
+        guard session.turnAfterRep != nil, let turn = turnGap(ends: repEnds(session), total: plain) else { return plain }
+        return plain + abs(turn.gap)
     }
 
     static func restSeconds(session: TrainerQualitySession, block: TrainerQualityBlock, paces: TrainerPaces, lowered: Bool) -> Double {
@@ -219,7 +226,7 @@ extension TrainerEngine {
         let kinds = (1...C.daysPerWeek).map { structure[$0] ?? .off }
         let quality = kinds.reduce(0.0) { total, kind in
             guard kind == .threshold || kind == .vo2max else { return total }
-            return total + qualityMeters(qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: false))
+            return total + qualityBudgetMeters(qualitySession(kind, week: week, weeks: weeks, target: target, paces: paces, lowered: false))
         }
         let longMeters = kinds.contains(.long) ? week.longMeters : 0
         let easyDays = (1...C.daysPerWeek).filter { kinds[$0 - 1] == .easy }
@@ -277,7 +284,8 @@ extension TrainerEngine {
         let result = status(of: last, history: history, today: today, plan: plan)
         guard result.status == .offTarget, let run = result.run,
               let on = run.activeOnTarget, let total = run.activeTotal else { return nil }
-        return TrainerQualityMiss(kind: kind, day: last.day, onTarget: on, total: total)
+        let earlier = past.filter { $0.kind == kind && $0.day < last.day }.max { $0.day < $1.day }
+        return TrainerQualityMiss(kind: kind, day: last.day, onTarget: on, total: total, name: last.name, earlier: earlier?.name)
     }
 
     static func steadyWorkout(

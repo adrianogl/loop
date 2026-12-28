@@ -23,7 +23,7 @@ A análise roda só no app, no pacote `Packages/LoopKit` (módulos `WorkoutAnaly
 | Prévia | antes das 10h, com HRV ou sono de hoje e faltando o outro, só quando ele veio na noite anterior (um fator que o relógio nunca manda não segura a nota): a nota aparece em cinza com "prévia", título "Falta o HRV" ou "Falta o sono", sem veredito, e o fator que falta diz "aguardando". O relógio recebe "Aguardando" e o aviso da manhã espera. Às 10h a prévia vira a nota do dia com o que tiver | `ReadinessStage.preview`, `InsightsConstants.nightComponents` |
 | Nota depois da prévia | se a nota final é diferente da prévia que o Hoje mostrou no mesmo dia, o card mostra "Era 86 na prévia; o HRV que chegou depois baixou a nota." | `ReadinessPreviewStore` |
 | Noite sem dados | já tem dado do dia (Body Battery ou estresse), passou das 10h e não veio HRV nem sono: o Hoje mostra "Sem dados desta noite" no mesmo layout da espera, com HRV e sono "não registrado", o relógio mostra "SEM DADOS", e o treinador e o aviso da manhã não usam a prontidão. A nota do Garmin, que conta o sono como zero, também não entra | `InsightsConstants.missingNightHour` |
-| A noite não chegou | com o aviso da manhã e o toggle "A noite não chegou" (Mais › Avisos) ligados, notificação "A noite não chegou" às 10h quando a prontidão de hoje ainda não tem HRV nem sono, pedindo para abrir o app ou o Garmin Connect. Fica agendada desde o dia anterior e é cancelada quando os dados da noite chegam num sync; desligar qualquer um dos dois cancela. Abre Hoje › Prontidão | `MissingNightNotifier` |
+| A noite não chegou | com o aviso da manhã e o toggle "A noite não chegou" (Você › Avisos) ligados, notificação "A noite não chegou" às 10h quando a prontidão de hoje ainda não tem HRV nem sono, pedindo para abrir o app ou o Garmin Connect. Fica agendada desde o dia anterior e é cancelada quando os dados da noite chegam num sync; desligar qualquer um dos dois cancela. Abre Hoje › Prontidão | `MissingNightNotifier` |
 
 Testes: `MetricsTests/ReadinessTests.swift`, `ReadinessBreakdownTests.swift`, `InsightsTests/MissingNightTests.swift`.
 
@@ -144,6 +144,7 @@ Tabela da página do treino feito. O previsto sai da mesma conta da tela do trei
 | Quando aparece | treino com estrutura, com treino previsto e pelo menos um valor previsto. Corrida livre, ou sem previsto, mostra "Efeito do treino" e a carga no topo |
 | De onde vem o previsto | do plano do loop, sem rede, quando o nome do treino feito é do mesmo tipo do planejado. Senão, do treino do dia na Garmin; sem ele, do plano do loop |
 | Treinos parecidos | os 3 mais recentes anteriores ao dia em que o treino foi feito. Os do mesmo dia e os posteriores não entram, mesmo com a página aberta semanas depois |
+| Treino com nome próprio | Subidas, Tiros curtos, Pace-alvo, Tempo, Limiar progressivo, Ritmo específico, Ritmo de prova, Média-longa, Fartlek e Rodagem com subidas só se comparam com corridas do mesmo nome prescrito (`ActivityRecord.comparisonName`), na análise detalhada, no card da última corrida e no texto do Strava. Sem outra do mesmo nome, não há comparação. Subidas não têm alvo de pace: não entram em "mais rápido que" nem em "melhor das últimas 6 semanas" |
 | Tempo | faixa da estimativa do plano, em minutos cheios. Se o plano tem pausa por tempo, o realizado é o tempo do cronômetro, e a linha vira "Tempo com os descansos" quando difere do tempo em movimento do topo |
 | FC média | menor e maior FC dos parecidos de formato parecido (com um só valor, 3 bpm para cada lado). Em blocos, é a FC dos blocos |
 | Do primeiro ao último tiro | tiros concluídos da série principal, com mesmo tamanho e alvo. A palavra compara o último tiro com o último previsto; "igual no fim" quando só o primeiro saiu diferente |
@@ -746,7 +747,7 @@ Selos do histórico (`HistoryBadges`), calculados com todas as corridas e treino
 
 A data é a do treino que completou a marca. Enquanto a primeira importação não termina, os selos do histórico aparecem mas não são gravados nem avisados. Não há selo de km por semana ou mês nem de dias seguidos, porque incentivariam correr além do plano. Os cortes foram escolhidos para o app, sem fonte externa.
 
-"Próxima" é o selo aberto do plano (sem plano, o do histórico) com mais progresso (empate: o que tem o próximo treino mais cedo). Selos ganhos ficam salvos por conta (`gamification.badges`, sincronizado por união) e continuam ganhos mesmo se o histórico mudar. Selo novo dispara aviso local ("Selos do bloco", grupo Plano em Mais › Avisos) só quando é dos últimos 3 dias, para não avisar selos antigos na primeira abertura.
+"Próxima" é o selo aberto do plano (sem plano, o do histórico) com mais progresso (empate: o que tem o próximo treino mais cedo). Selos ganhos ficam salvos por conta (`gamification.badges`, sincronizado por união) e continuam ganhos mesmo se o histórico mudar. Selo novo dispara aviso local ("Selos do bloco", grupo Plano em Você › Avisos) só quando é dos últimos 3 dias, para não avisar selos antigos na primeira abertura.
 
 #### Comemoração no relógio
 

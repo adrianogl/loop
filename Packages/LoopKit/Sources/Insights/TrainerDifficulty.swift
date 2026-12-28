@@ -115,7 +115,8 @@ public enum TrainerDifficulty {
             cost += load?.value ?? 0
             days.append(TrainerWeekDifficultyDay(
                 day: day, state: state, kind: workout?.kind, score: load.map { workoutScore($0.value) }, intensity: load?.intensity, isToday: day == today,
-                plannedScore: plannedDay.map { workoutScore($0.value) }, doneScore: done.map { workoutScore($0.value) }
+                plannedScore: plannedDay.map { workoutScore($0.value) }, doneScore: done.map { workoutScore($0.value) },
+                name: workout?.name
             ))
         }
         guard cost > 0 || planned > 0 else { return nil }

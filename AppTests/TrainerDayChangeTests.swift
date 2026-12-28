@@ -78,7 +78,7 @@ import Testing
         let model = try await Self.model(today: 2)
         let busy = try Self.target(model, from: 4, to: 3)
         #expect(busy.kind == .swap)
-        #expect(busy.label == "Qui 24 · troca com VO2 máx")
+        #expect(busy.label == "Qui 24 · troca com Subidas")
 
         await model.apply(try #require(model.dayChangeProposal(from: Self.day(4), to: busy)))
         #expect(model.plan?.workouts[3].kind == .optionalEasy)
@@ -113,11 +113,11 @@ import Testing
         #expect(model.adjustDayCells()[1].isMissed)
         let busy = try Self.target(model, from: 1, to: 3)
         #expect(busy.kind == .placeMissed)
-        #expect(busy.label == "Qui 24 · no lugar de VO2 máx")
+        #expect(busy.label == "Qui 24 · no lugar de Subidas")
         #expect(try Self.target(model, from: 1, to: 6).kind == .move)
 
         let proposal = try #require(model.dayChangeProposal(from: Self.day(1), to: busy))
-        #expect(proposal.summary == "Limiar de terça passa para quinta. VO2 máx de quinta sai da semana e fica em Reorganizar, se quiser voltar.")
+        #expect(proposal.summary == "Limiar de terça passa para quinta. Subidas de quinta saem da semana e ficam em Reorganizar, se quiser voltar.")
         await model.apply(proposal)
         #expect(model.plan?.workouts.map(\.kind) == [.easy, .off, .easy, .threshold, .optionalEasy, .long, .off])
         #expect(model.keptMissedDays.isEmpty)

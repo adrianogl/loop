@@ -164,7 +164,7 @@ enum ChatSharedFacts {
     static func describe(_ workout: TrainerWorkout) -> String {
         guard workout.kind != .off else { return TrainerText.restTitle + "." }
         let steps = TrainerText.stepRows(workout).map { $0.detail.isEmpty ? $0.title : "\($0.title) \($0.detail)" }
-        return ([TrainerText.kindName(workout.kind), TrainerText.distance(workout.totalMeters), TrainerText.paceRange(low: workout.paceLow, high: workout.paceHigh)].compactMap { $0 } + steps)
+        return ([workout.name.title, TrainerText.distance(workout.totalMeters), TrainerText.paceRange(low: workout.paceLow, high: workout.paceHigh)].compactMap { $0 } + steps)
             .joined(separator: C.itemSeparator) + "."
     }
 

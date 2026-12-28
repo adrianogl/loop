@@ -48,7 +48,7 @@ import WorkoutAnalysis
     }
 
     private func total(_ workout: TrainerWorkout) -> Double {
-        workout.steps.reduce(0.0) { $0 + $1.meters * Double($1.repeats) }
+        workout.steps.reduce(0.0) { $0 + $1.meters * Double($1.repeats) } + (TrainerEngine.lastDescent(of: workout)?.meters ?? 0)
     }
 
     private var continuous: Set<TrainerDayKind> { [.easy, .optionalEasy, .long] }

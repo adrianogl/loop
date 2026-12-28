@@ -148,7 +148,7 @@ extension TrainerEngine {
     static func withTurn(_ workout: TrainerWorkout) -> TrainerWorkout {
         guard workout.kind != .off, workout.kind != .race, !workout.steps.contains(where: { $0.turnsAfter == true }) else { return workout }
         var flat = expandedSteps(workout.steps)
-        let half = flat.reduce(0.0) { $0 + $1.meters } / 2
+        let half = (flat.reduce(0.0) { $0 + $1.meters } + (lastDescent(of: workout)?.meters ?? 0)) / 2
         var distance = 0.0
         for index in flat.indices {
             let end = distance + flat[index].meters

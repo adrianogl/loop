@@ -3,9 +3,7 @@ import LoopCore
 
 extension TrainerText {
     static let optionalTag = "opcional"
-    static let racePaceName = "Ritmo de prova"
-    static let mediumLongName = "Média-longa"
-    static let fartlekName = "Fartlek"
+    static let hostedDone = (masculine: "foi feito aqui", feminine: "foi feita aqui", masculinePlural: "foram feitos aqui", femininePlural: "foram feitas aqui")
     static let blockSeparator = " + "
     static let progressiveUntil = "progressivo até"
     static let postponedTag = "adiado"
@@ -38,7 +36,9 @@ extension TrainerText {
 
     static func otherDayNote(_ workout: TrainerWorkout, run: TrainerRun?, hosted: TrainerWorkout?) -> String? {
         if let hosted {
-            return "O \(hostedName(hosted)) de \(TrainerAdjustText.weekdayName(hosted.day)) foi feito aqui"
+            let name = hosted.name
+            let done = name.agreeing(hostedDone.masculine, hostedDone.feminine, hostedDone.masculinePlural, hostedDone.femininePlural)
+            return "\(name.sentenceStart) de \(TrainerAdjustText.weekdayName(hosted.day)) \(done)"
         }
         guard let run, run.day != workout.day else { return nil }
         var parts = ["Feito \(TrainerAdjustText.preposition(run.day)) \(TrainerAdjustText.weekdayName(run.day))", distance(run.meters)]
@@ -52,28 +52,11 @@ extension TrainerText {
         return "\(text.dropLast(doneMark.count)) \(short)\(doneMark)"
     }
 
-    private static func hostedName(_ workout: TrainerWorkout) -> String {
-        switch workout.kind {
-        case .vo2max where workout.method != .goalPace: kindName(.vo2max)
-        default: dayName(workout).lowercased()
-        }
-    }
-
     static func postponedTo(_ postpone: TrainerLongPostpone) -> String {
         "Longão adiado para \(TrainerAdjustText.weekdayName(postpone.to))"
     }
 
-    static func dayName(_ workout: TrainerWorkout) -> String {
-        switch workout.kind {
-        case .easy where workout.variant == .mediumLong: mediumLongName
-        case .easy where workout.variant == .hillSprints: TrainerHillsText.runName
-        case .optionalEasy where workout.variant == .fartlek: fartlekName
-        case .optionalEasy, .easy: kindName(.easy)
-        case .threshold where workout.method == .racePace: racePaceName
-        case .vo2max where workout.method == .goalPace: goalPaceLabel
-        default: kindName(workout.kind)
-        }
-    }
+    static func dayName(_ workout: TrainerWorkout) -> String { workout.displayName }
 
     private static func barePace(low: Double?, high: Double?) -> String? {
         paceRange(low: low, high: high)?.replacingOccurrences(of: "/km", with: "")
@@ -105,6 +88,17 @@ extension TrainerText {
         let steady = workout.steps.filter { $0.kind == .steady }
         let pace = barePace(low: workout.paceLow, high: workout.paceHigh) ?? barePace(low: steady.compactMap(\.paceLow).min(), high: steady.compactMap(\.paceHigh).max())
         return pace.map { DSStatItem(value: $0, caption: TrainerDayScreenConstants.paceLabel) }
+    }
+
+    static func mainCaption(_ workout: TrainerWorkout) -> String? { mainTarget(workout)?.caption }
+
+    static func mainWorkName(_ workout: TrainerWorkout) -> String? {
+        guard workout.kind == .threshold || workout.kind == .vo2max else { return nil }
+        return switch workout.method {
+        case .goalPace?: goalPaceLabel
+        case .racePace?: TrainerWorkoutName(kind: .threshold, method: .racePace).title
+        default: workStepName(workout)
+        }
     }
 
     private static func mainTarget(_ workout: TrainerWorkout) -> (pace: String, caption: String)? {

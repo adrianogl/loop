@@ -471,7 +471,8 @@ import WorkoutAnalysis
                 readiness: readiness,
                 reference: similar.first.map {
                     LastRunReference(dateText: LastRunBuilder.shortDate($0.start), paceSeconds: LastRunBuilder.paceSeconds($0), averageHeartRate: LastRunBuilder.heartRate($0).map { Int($0.rounded()) })
-                }
+                },
+                referenceName: similar.first?.prescribedName
             )
         )
         summary.scorePending = scorePending
