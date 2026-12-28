@@ -23,7 +23,7 @@ enum TrainerWeekStrengthText {
 
     private static func details(_ sets: TrainerWeekStrengthSets) -> [String] {
         [
-            sets.exercises.map { count($0, C.exerciseNames) },
+            sets.exercises.isEmpty ? nil : count(sets.exercises.count, C.exerciseNames),
             sets.supersets > 0 ? count(sets.supersets, C.supersetNames) : nil,
             sets.circuits > 0 ? count(sets.circuits, C.circuitNames) : nil,
         ].compactMap { $0 }

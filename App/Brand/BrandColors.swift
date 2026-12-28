@@ -45,6 +45,7 @@ enum BrandColors {
     static let formText = Color(light: 0x886B00, dark: 0xE8C547)
     static let rest = danger
     static let strength = Color(light: 0x6820C5, dark: 0xB586F4)
+    static let strengthSoft = Color(light: 0xBC9BE8, dark: 0xD3AEFF)
     static let strengthGlow = Color(light: 0x6820C5, dark: 0xB586F4, lightOpacity: 0.15, darkOpacity: 0.15)
     static let marker = Color(light: 0x14181C, dark: 0xFFFFFF, lightOpacity: 0.35, darkOpacity: 0.35)
     static let neutralBar = Color(light: 0x14181C, dark: 0xFFFFFF, lightOpacity: 0.30, darkOpacity: 0.35)

@@ -44,11 +44,9 @@ struct TrainerWeekStrengthLane: View {
 
     @ViewBuilder
     private func series(_ sets: TrainerWeekStrengthSets) -> some View {
-        if !sets.setsByExercise.isEmpty {
-            TrainerWeekStrengthBar(sets: sets)
-                .fill(BrandColors.strength.opacity(data.isDone || isSelected == true ? 1 : C.loadPlannedOpacity))
+        if !sets.exercises.isEmpty {
+            TrainerWeekStrengthBar(exercises: sets.exercises, isPlanned: !data.isDone && isSelected != true)
                 .frame(maxWidth: C.loadWidth)
-                .frame(height: C.loadHeight)
         }
         TrainerWeekStrengthText.caption(sets).font(.caption).monospacedDigit().multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
