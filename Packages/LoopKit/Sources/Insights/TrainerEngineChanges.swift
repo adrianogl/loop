@@ -12,7 +12,7 @@ extension TrainerEngine {
         let main = unturnedSteps(workout.steps).filter(\.isMainWork)
         if workout.kind == .threshold || workout.kind == .vo2max, !main.isEmpty {
             let recovery = workout.steps.first(where: { $0.kind == .recovery && !$0.isStrides }).map { step in
-                step.restSeconds.map { ", \(step.isMovingPause ? T.movingPauseSummary($0) : T.restSummary($0))" } ?? ", rec. \(Int(step.meters)) m"
+                step.restSeconds.map { ", \(T.restSummary($0))" } ?? ", rec. \(Int(step.meters)) m"
             } ?? ""
             let blocks = main.map { TrainerQualityBlock(repeats: $0.repeats, meters: $0.meters) }
             let label = blocks.count == 1 ? "\(blocks[0].repeats) × \(T.distance(blocks[0].meters))" : T.sessionLabel(blocks)

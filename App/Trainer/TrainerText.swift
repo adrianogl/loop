@@ -533,7 +533,7 @@ enum TrainerText {
         let repeats = single ? 1 : step.repeats
         if let rest = step.restSeconds {
             let isTransition = !isNested && step.repeats <= 1 && index + 1 < steps.count && steps[index + 1].kind == .work
-            let title = isTransition ? restBeforeNextTitle : repeated(repeats, step.isMovingPause ? movingPauseTitle : restStepTitle)
+            let title = isTransition ? restBeforeNextTitle : repeated(repeats, restStepTitle)
             return TrainerStepRow(id: id, kind: step.kind, title: title, detail: restClock(rest), isNested: isNested)
         }
         let zone = TrainerZones.zone(step, in: workout)

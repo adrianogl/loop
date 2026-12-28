@@ -12,7 +12,7 @@ enum TrainerEngineReasonText {
 
     static let easyPurpose = "Somar km e recuperar entre os treinos fortes."
     static let easyFormat = "Um trecho contínuo e leve, sem blocos nem pausas, para não virar mais um treino forte na semana."
-    static let easyStridesFormat = "Quase tudo leve. No fim, \(C.stridesRepeats) × \(T.distance(C.stridesMeters)) de aceleração soltam a passada, com \(T.restClock(C.stridesRestSeconds)) andando entre elas para você sair descansado em cada uma."
+    static let easyStridesFormat = "Quase tudo leve. No fim, \(C.stridesRepeats) × \(T.distance(C.stridesMeters)) de aceleração soltam a passada, com \(T.restClock(C.stridesRestSeconds)) parado entre elas para você sair descansado em cada uma."
     static let stridesPace = "As acelerações vão no ritmo dos tiros curtos, mais rápido que o de VO2, sem virar sprint."
     static let hillRunFormat = "Quase tudo leve. No fim, \(C.hillSprintRepeats) × \(T.distance(C.hillSprintMeters)) em subida dão um estímulo curto de força, sem virar outro treino forte. Volte caminhando até recuperar."
     static let hillRunPace = "Nas subidas não há ritmo: vá solto e rápido."
@@ -104,7 +104,7 @@ enum TrainerEngineReasonText {
         if hasStrides { format += " Os \(C.vo2StridesRepeats) × \(T.distance(C.vo2StridesMeters)) do começo fazem parte do aquecimento." }
         if let closing {
             format += " Os \(closing.block.repeats) × \(T.distance(closing.block.meters)) do fim treinam correr rápido e relaxado"
-            format += (closing.restSeconds.map { ", com \(T.restClock($0)) andando ou trotando leve entre eles" } ?? "") + "."
+            format += (closing.restSeconds.map { ", com \(T.restClock($0)) parado entre eles" } ?? "") + "."
         }
         var pace = isManual ? manual : "Do seu limiar atual. O app calcula o ritmo de 5 km que ele indica e tira 5 s/km."
         if let closing, let faster = closing.fasterSeconds {
@@ -116,7 +116,7 @@ enum TrainerEngineReasonText {
     }
 
     static func shortReps(_ blocks: [TrainerQualityBlock], rest: Double?, isManual: Bool) -> TrainerReason {
-        let pause = rest.map { " A pausa de \(T.restClock($0)), andando ou trotando leve, é longa de propósito: você recupera e o próximo sai tão bom quanto o anterior." } ?? ""
+        let pause = rest.map { " A pausa parada de \(T.restClock($0)) é longa de propósito: você recupera e o próximo sai tão bom quanto o anterior." } ?? ""
         return TrainerReason(
             purpose: "Correr mais rápido gastando menos energia, com a passada solta.",
             format: "\(T.sessionLabel(blocks)): tiros curtos, para você correr rápido sem perder a técnica.\(pause)",

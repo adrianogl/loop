@@ -65,6 +65,6 @@ enum StridesSummaryBuilder {
 
     private static func recoveryText(_ recovery: WorkoutBlock?) -> String {
         guard let step = recovery?.prescribed, let size = BlockNaming.durationText(step.duration) else { return "" }
-        return String(format: C.recoveryFormat, size, step.intensity == .rest ? C.walking : C.jogging)
+        return String(format: step.intensity == .rest ? C.restFormat : C.jogFormat, size)
     }
 }

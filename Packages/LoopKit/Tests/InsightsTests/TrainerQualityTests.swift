@@ -187,7 +187,7 @@ import WorkoutAnalysis
         #expect(workout.steps.first(where: \.isMainWork)?.method == .intervals)
         #expect(closing.method == .repetition && closing.repeats == 3 && closing.meters == 200)
         #expect(closing.paceLow == 210 && closing.paceHigh == 216)
-        #expect(pause.isMovingPause && pause.meters == 0 && pause.repeats == 2 && pause.restSeconds == 90)
+        #expect(pause.kind == .recovery && pause.meters == 0 && pause.repeats == 2 && pause.restSeconds == 90)
         #expect(workout.totalMeters == 3_000 + 400 + 5_000 + 600)
         #expect(abs(workout.totalMeters - workout.steps.reduce(0) { $0 + Double($1.repeats) * $1.meters }) < 1)
     }
@@ -226,7 +226,7 @@ import WorkoutAnalysis
         let weeks = (1...5).map { week($0) }
         let session = TrainerEngine.vo2Session(week: weeks[4], weeks: weeks, lowered: false)
         let steps = TrainerEngine.qualitySteps(session: session, paces: paces, lowered: false)
-        let rests = steps.filter { $0.kind == .recovery && $0.restSeconds != nil && !$0.isMovingPause }
+        let rests = steps.filter { $0.kind == .recovery && $0.restSeconds != nil && $0.method == nil }
 
         #expect(steps.filter { $0.kind == .work && $0.method == .intervals }.map(\.meters) == [1_500, 1_000])
         #expect(rests.map(\.restSeconds) == [240, 240, 150, 150])

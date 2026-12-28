@@ -161,14 +161,14 @@ import WorkoutAnalysis
         #expect(reason.pace.contains("Na ordem, os blocos saem a \(centers.dropLast().map(TrainerEngineText.pace).joined(separator: ", ")) e"))
     }
 
-    @Test func stridesHaveTheirOwnMethodAndWalkingRest() throws {
+    @Test func stridesHaveTheirOwnMethodAndStandingRest() throws {
         let plan = makePlan()
         let strides = try #require(plan.workouts.first { $0.variant == .strides })
         let series = strides.steps.filter { $0.kind != .steady }
 
         #expect(series.count == 2 && series.allSatisfy { $0.method == .strides })
         #expect(!strides.steps.contains { $0.kind == .work && $0.isMainWork })
-        #expect(strides.rationale.contains("andando") && !strides.rationale.contains("parado"))
+        #expect(strides.rationale.contains("1:00 parado entre elas") && !strides.rationale.contains("andando"))
     }
 
     @Test func oldStridesDoNotCountAsAChange() throws {

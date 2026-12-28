@@ -106,8 +106,6 @@ public struct TrainerStep: Codable, Sendable, Equatable {
     public var isMainWork: Bool { kind == .work && method != .repetition && method != .strides }
 
     public var isStrides: Bool { method == .strides }
-
-    public var isMovingPause: Bool { kind == .recovery && (restSeconds ?? 0) > 0 && (method == .strides || method == .repetition) }
 }
 
 public struct TrainerWorkout: Codable, Sendable, Equatable, Identifiable {

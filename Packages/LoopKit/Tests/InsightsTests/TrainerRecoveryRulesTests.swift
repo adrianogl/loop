@@ -30,7 +30,6 @@ import Testing
         #expect(vo2.totalMeters == 8_800)
         #expect(vo2.steps.map(\.meters) == [3_000, 100, 0, 400, 0, 0, 200, 0])
         #expect(vo2.steps.map(\.restSeconds) == [nil, nil, 60, nil, 60, 60, nil, 90])
-        #expect(vo2.steps.map(\.isMovingPause) == [false, false, true, false, false, false, false, true])
         #expect((3_300...3_360).contains(time.fastest))
         #expect((3_360...3_420).contains(time.slowest))
     }
@@ -42,7 +41,7 @@ import Testing
 
         #expect(short.totalMeters == 3_000 + 8 * meters)
         #expect(short.steps[1].paceLow == 212 && short.steps[1].paceHigh == 218)
-        #expect(pause.isMovingPause && pause.meters == 0 && pause.repeats == 7 && pause.restSeconds == seconds)
+        #expect(pause.kind == .recovery && pause.meters == 0 && pause.repeats == 7 && pause.restSeconds == seconds)
     }
 
     @Test func loweredShortRepsKeepThePauseAndSayThereAreFewerReps() {
@@ -86,7 +85,7 @@ import Testing
         let short = workout([TrainerQualityBlock(repeats: 8, meters: 400)], closing: false, variant: .shortReps)
 
         #expect(TrainerEngine.describe(vo2).hasSuffix("parado 1:00"))
-        #expect(TrainerEngine.describe(short).hasSuffix("pausa 3:00"))
+        #expect(TrainerEngine.describe(short).hasSuffix("parado 3:00"))
     }
 
     @Test func savedPlansAreRefreshedWithTheNewRules() {

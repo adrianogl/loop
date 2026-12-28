@@ -56,8 +56,8 @@ enum TrainerChangeNotifierText {
     }
 
     private static func recovery(_ steps: [TrainerStep]) -> String {
-        if let step = steps.first(where: { ($0.restSeconds ?? 0) > 0 && !$0.isStrides }), let rest = step.restSeconds {
-            return " com \(step.isMovingPause ? "pausa" : "descanso parado") de \(TrainerText.restClock(rest))"
+        if let rest = steps.first(where: { ($0.restSeconds ?? 0) > 0 && !$0.isStrides })?.restSeconds {
+            return " com descanso parado de \(TrainerText.restClock(rest))"
         }
         guard let step = steps.first(where: { $0.kind == .recovery && $0.meters > 0 && !$0.isStrides }) else { return "" }
         return " com recuperação de \(TrainerText.distance(step.meters))"
