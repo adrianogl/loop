@@ -1,11 +1,25 @@
 {
-  "versao": "1.150.1",
-  "build": 232,
-  "versao_app": "1.150.1",
+  "versao": "1.151.0",
+  "build": 233,
+  "versao_app": "1.151.0",
   "notas": [
-    "Faz o botão de encerrar a semana abrir a proposta"
+    "Mostra o fechamento da semana e envia por qualquer aparelho"
   ],
   "historico": [
+    {
+      "versao": "1.151.0",
+      "notas": [
+        "Mostra o fechamento da semana e envia por qualquer aparelho"
+      ],
+      "novidades": [
+        {
+          "titulo": "Fechamento da semana no app",
+          "detalhe": "A semana fechada mostra tudo o que vai no e-mail: nota, análise, planejado e feito, força e a semana seguinte. E o iPad também envia ao relógio e manda o e-mail, sem depender do iPhone.",
+          "onde": "treinador"
+        }
+      ],
+      "data": "2026-12-27"
+    },
     {
       "versao": "1.150.1",
       "notas": [
@@ -161,27 +175,13 @@
         }
       ],
       "data": "2026-12-26"
-    },
-    {
-      "versao": "1.143.1",
-      "notas": [
-        "Conta a evolução do treino e corrige a comparação"
-      ],
-      "novidades": [
-        {
-          "titulo": "Análise detalhada mais completa",
-          "detalhe": "O texto conta como o ritmo e a FC mudaram durante o treino e sugere um ajuste. Com a análise com IA ligada, ele também considera os km da semana, a sua meta e treinos anteriores do mesmo tipo.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-26"
     }
   ],
   "novidades": [
     {
-      "titulo": "Encerrar a semana funcionando",
-      "detalhe": "O botão em Ajustar plano não respondia ao toque. Agora abre a proposta e encerra a semana.",
-      "onde": "treinos"
+      "titulo": "Fechamento da semana no app",
+      "detalhe": "A semana fechada mostra tudo o que vai no e-mail: nota, análise, planejado e feito, força e a semana seguinte. E o iPad também envia ao relógio e manda o e-mail, sem depender do iPhone.",
+      "onde": "treinador"
     }
   ],
   "loop": {
