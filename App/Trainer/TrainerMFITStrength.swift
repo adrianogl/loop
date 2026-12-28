@@ -16,6 +16,10 @@ enum TrainerMFITStrength {
         .sorted { $0.weekday < $1.weekday }
     }
 
+    static func workout(_ sessionId: UUID, in cache: StrengthProgramCache) -> MFITWorkout? {
+        ((cache.program?.workouts ?? []) + cache.known).first { id($0.id) == sessionId }
+    }
+
     static func caption(_ session: TrainerStrengthSession) -> String {
         "\(TrainerMFITConstants.regionNames[session.group] ?? "") · \(session.legLoad == .heavy ? TrainerMFITConstants.heavyLeg : TrainerMFITConstants.lightLeg)"
     }

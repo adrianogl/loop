@@ -26,31 +26,32 @@ struct TrainerStrengthWorkoutView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(dayLabel)
-        .toolbar {
-            if let day, app.trainer.claudeWorkout(on: day) != nil {
-                ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        Button(ClaudeText.backToGenerator) {
-                            app.trainer.claudeStore.remove(day)
-                            revision += 1
-                        }
-                    } label: {
-                        Image(systemName: TrainerStrengthConstants.moreSymbol)
-                    }
-                    .accessibilityLabel(TrainerStrengthText.moreLabel)
+        .trainerHeaderActions(id: iso, isVisible: day.flatMap(app.trainer.claudeWorkout) != nil) {
+            Menu {
+                Button(ClaudeText.backToGenerator) {
+                    if let day { app.trainer.claudeStore.remove(day) }
+                    refresh()
                 }
+            } label: {
+                Image(systemName: TrainerStrengthConstants.moreSymbol)
             }
+            .accessibilityLabel(TrainerStrengthText.moreLabel)
         }
         .dsModal(item: $swapping) { exercise in
             if let day, let workout = app.trainer.strengthWorkout(sessionId: sessionId, day: day) {
                 TrainerSwapSheet(exercise: exercise, alternatives: app.trainer.strengthAlternatives(exerciseId: exercise.exerciseId, in: workout, day: day)) { choice in
                     TrainerStrengthPrefsStore().swap(exercise.replacedId ?? exercise.exerciseId, to: choice.id, on: iso)
-                    revision += 1
+                    refresh()
                 }
             }
         }
-        .dsModal(isPresented: $showsPain, onDismiss: { revision += 1 }) { TrainerPainSheet() }
-        .dsModal(item: $detail, onDismiss: { revision += 1 }) { input in ExerciseDetailSheet(input: input) }
+        .dsModal(isPresented: $showsPain, onDismiss: { refresh() }) { TrainerPainSheet() }
+        .dsModal(item: $detail, onDismiss: { refresh() }) { input in ExerciseDetailSheet(input: input) }
+    }
+
+    private func refresh() {
+        revision += 1
+        app.trainer.strengthChanged()
     }
 
     @ViewBuilder
@@ -69,7 +70,7 @@ struct TrainerStrengthWorkoutView: View {
             ForEach(workout.adjustments, id: \.self) { adjustment in
                 TrainerStrengthBanner(adjustment: adjustment) {
                     TrainerStrengthPrefsStore().setKeptOriginal(true, on: iso)
-                    revision += 1
+                    refresh()
                 }
             }
             if let why = stored?.why {

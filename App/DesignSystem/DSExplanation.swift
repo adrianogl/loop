@@ -49,6 +49,7 @@ struct DSExplainedTitle: View {
     let items: [DSExplanationItem]
     var trailing: String?
     var style = DSExplainedTitleStyle.section
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var isOpen: Bool
 
     init(_ title: String, items: [DSExplanationItem], trailing: String? = nil, style: DSExplainedTitleStyle = .section, isOpen: Bool = false) {
@@ -68,12 +69,16 @@ struct DSExplainedTitle: View {
                     .accessibilityAddTraits(.isHeader)
                 if !items.isEmpty { DSExplanationButton(subject: title, isOpen: $isOpen) }
                 Spacer(minLength: 0)
-                if let trailing {
-                    Text(trailing).font(.footnote).foregroundStyle(BrandColors.dim).multilineTextAlignment(.trailing)
-                }
+                if !typeSize.isAccessibilitySize { trailingText.multilineTextAlignment(.trailing) }
             }
+            if typeSize.isAccessibilitySize { trailingText }
             if isOpen { DSExplanationText(items: items) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var trailingText: some View {
+        if let trailing { Text(trailing).font(.footnote).foregroundStyle(BrandColors.dim) }
     }
 }

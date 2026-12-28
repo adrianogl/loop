@@ -3,51 +3,61 @@ import LoopCore
 import SwiftUI
 
 struct EvolutionForecastChart: View {
-    let distance: EvolutionDistance
-    let selectedIndex: Int?
-    let onSelect: (Int) -> Void
+    let data: ForecastChartData
+    let reference: ForecastReference
+    @State private var selectedDate: Date?
 
     private typealias C = EvolutionForecastConstants
+    private typealias G = GarminComparisonConstants
     private typealias S = EvolutionSummaryConstants
     private typealias T = EvolutionForecastText
 
+    init(data: ForecastChartData, reference: ForecastReference, selectedDate: Date? = nil) {
+        self.data = data
+        self.reference = reference
+        _selectedDate = State(initialValue: selectedDate)
+    }
+
+    private var selection: ForecastSelection? { selectedDate.flatMap(data.selection) }
+
     private var spansYears: Bool {
-        guard let first = distance.points.first?.date, let last = distance.points.last?.date else { return false }
+        guard let first = data.selectable.first?.date, let last = data.selectable.last?.date else { return false }
         return last.timeIntervalSince(first) > C.longPeriodSeconds
     }
 
     var body: some View {
-        let scale = EvolutionForecastSeries.scale(distance, includesRules: true)
         VStack(alignment: .leading, spacing: DSSpacing.s1) {
             Text(C.faster).font(.caption2).foregroundStyle(BrandColors.dim)
-            chart(scale)
+            chart(data.scale(reference: reference))
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(format: C.chartLabelFormat, distance.label))
-        .accessibilityValue((selectedIndex.map { distance.points[$0] } ?? distance.points.last).map(T.spoken) ?? "")
+        .accessibilityLabel(String(format: C.chartLabelFormat, data.label))
+        .accessibilityValue((selection ?? data.selectable.last.flatMap { data.selection(at: $0.date) }).map(T.spoken) ?? "")
         .accessibilityAdjustableAction { direction in
-            let current = selectedIndex ?? distance.points.count - 1
+            let points = data.selectable
+            let current = selectedDate.flatMap { EvolutionForecastSeries.nearest(points, to: $0) } ?? points.count - 1
             let next = direction == .increment ? current + 1 : current - 1
-            if distance.points.indices.contains(next) { onSelect(next) }
+            if points.indices.contains(next) { selectedDate = points[next].date }
         }
     }
 
     private func chart(_ scale: EvolutionForecastScale) -> some View {
         Chart {
+            comparisons
             line(bottom: scale.domain.upperBound)
-            if let record = distance.record {
+            if let record = reference.record {
                 rule(EvolutionForecastSeries.rule(record, in: scale.domain), label: S.recordLabel, alignment: .trailing, color: BrandColors.record)
             }
-            if let target = distance.target {
+            if let target = reference.target {
                 rule(EvolutionForecastSeries.rule(target, in: scale.domain), label: S.targetLabel, alignment: .leading, color: BrandColors.accent)
             }
-            races
-            if let last = distance.points.last {
+            races(scale)
+            if let last = data.loop.last {
                 PointMark(x: .value("Dia", last.date), y: .value("Previsão", last.value))
                     .foregroundStyle(BrandColors.accentFill)
                     .symbolSize(C.todaySize)
             }
-            selection
+            selectionMarks
         }
         .modifier(MetricChartYScale(domain: scale.domain, reversed: true))
         .chartXScale(range: .plotDimension(endPadding: C.todayPadding))
@@ -86,46 +96,80 @@ struct EvolutionForecastChart: View {
     private func select(at location: CGPoint, proxy: ChartProxy, geometry: GeometryProxy) {
         guard let frame = proxy.plotFrame else { return }
         let x = min(max(location.x - geometry[frame].minX, 0), geometry[frame].width)
-        guard let date = proxy.value(atX: x, as: Date.self), let index = EvolutionForecastSeries.nearest(distance.points, to: date) else { return }
-        onSelect(index)
+        guard let date = proxy.value(atX: x, as: Date.self) else { return }
+        selectedDate = data.selection(at: date)?.date
+    }
+
+    @ChartContentBuilder
+    private var comparisons: some ChartContent {
+        series(data.loopLastYear, name: G.loopLastYearLegend, color: BrandColors.fitness.opacity(G.loopLastYearOpacity), style: StrokeStyle(lineWidth: 1))
+        series(data.garminLastYear, name: G.garminLastYearLegend, color: BrandColors.dim.opacity(G.garminLastYearOpacity), style: StrokeStyle(lineWidth: 1, dash: G.dash))
+        series(
+            data.garmin, name: G.garminLegend, color: BrandColors.dim,
+            style: StrokeStyle(lineWidth: MetricDetailConstants.garminLineWidth, lineCap: .round, dash: MetricDetailConstants.garminDash)
+        )
+    }
+
+    private func series(_ points: [ChartPoint], name: String, color: Color, style: StrokeStyle) -> some ChartContent {
+        ForEach(points) { point in
+            LineMark(x: .value("Dia", point.date), y: .value("Previsão", point.value), series: .value("Série", name))
+                .foregroundStyle(color)
+                .lineStyle(style)
+        }
     }
 
     @ChartContentBuilder
     private func line(bottom: Double) -> some ChartContent {
-        ForEach(distance.points) { point in
+        ForEach(data.loop) { point in
             AreaMark(x: .value("Dia", point.date), yStart: .value("Base", bottom), yEnd: .value("Previsão", point.value))
                 .interpolationMethod(.monotone)
                 .foregroundStyle(BrandColors.fitness.opacity(C.areaOpacity))
         }
-        ForEach(distance.points) { point in
-            LineMark(x: .value("Dia", point.date), y: .value("Previsão", point.value))
+        ForEach(data.loop) { point in
+            LineMark(x: .value("Dia", point.date), y: .value("Previsão", point.value), series: .value("Série", G.loopLegend))
                 .interpolationMethod(.monotone)
                 .foregroundStyle(BrandColors.fitness)
                 .lineStyle(StrokeStyle(lineWidth: C.lineWidth, lineCap: .round, lineJoin: .round))
         }
     }
 
-    private var races: some ChartContent {
-        ForEach(distance.events.filter { $0.kind == .race }, id: \.day) { event in
-            PointMark(x: .value("Dia", event.day.chartDate), y: .value("Previsão", event.seconds))
-                .symbol { dot(fill: BrandColors.background, border: BrandColors.fitness, size: C.raceEventSize) }
-                .annotation(position: .bottom, spacing: C.raceLabelSpacing) {
-                    Text(C.raceLabel).font(.caption2.weight(.semibold)).foregroundStyle(BrandColors.text)
+    private func races(_ scale: EvolutionForecastScale) -> some ChartContent {
+        let labelled = data.labelledRaces
+        return ForEach(data.races) { race in
+            PointMark(x: .value("Dia", race.date), y: .value("Previsão", race.value))
+                .symbol {
+                    dot(fill: BrandColors.background, border: BrandColors.fitness, size: C.raceEventSize)
+                        .overlay {
+                            if labelled.contains(race.date) {
+                                Text(C.raceLabel)
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(BrandColors.text)
+                                    .fixedSize()
+                                    .offset(y: EvolutionForecastSeries.rule(race.value, in: scale.domain).isBelow ? C.raceLabelOffset : -C.raceLabelOffset)
+                            }
+                        }
                 }
         }
     }
 
     @ChartContentBuilder
-    private var selection: some ChartContent {
-        if let point = selectedIndex.map({ distance.points[$0] }) {
-            RuleMark(x: .value("Dia", point.date))
+    private var selectionMarks: some ChartContent {
+        if let selection {
+            RuleMark(x: .value("Dia", selection.date))
                 .foregroundStyle(BrandColors.text.opacity(C.guideOpacity))
                 .lineStyle(StrokeStyle(lineWidth: 1))
                 .annotation(position: .top, spacing: C.balloonSpacing, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
-                    EvolutionForecastBalloon(point: point)
+                    EvolutionForecastBalloon(selection: selection)
                 }
-            PointMark(x: .value("Dia", point.date), y: .value("Previsão", point.value))
-                .symbol { dot(fill: BrandColors.fitness, border: BrandColors.background, size: C.selectedEventSize) }
+            if let garmin = selection.garmin {
+                PointMark(x: .value("Dia", selection.date), y: .value("Previsão", garmin))
+                    .foregroundStyle(BrandColors.dim)
+                    .symbolSize(G.selectionPointSize)
+            }
+            if let loop = selection.loop {
+                PointMark(x: .value("Dia", selection.date), y: .value("Previsão", loop))
+                    .symbol { dot(fill: BrandColors.fitness, border: BrandColors.background, size: C.selectedEventSize) }
+            }
         }
     }
 

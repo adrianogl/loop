@@ -45,6 +45,8 @@ import LoopCore
     private(set) var standaloneStrength: [TrainerStrengthSession] = []
     private(set) var strengthPlan: StrengthPlan? { didSet { weekRevision &+= 1 } }
     private(set) var weekRevision = 0
+
+    func strengthChanged() { weekRevision &+= 1 }
     private(set) var dismissedMigrationPlanId: String?
     private(set) var seenCycleEnd: Day?
     private(set) var keptDaysCycleEnd: Day?
@@ -1252,7 +1254,7 @@ import LoopCore
             TrainerEngine.strengthStatus(day: workout.day, plan: plan, history: history) { session in
                 session.source == .mfit ? !mfitPauses.covers(workout.day) : isStrengthPlanActive(on: workout.day)
             }.map {
-                TrainerStrengthLine(id: $0.session.id, name: $0.session.name, isDone: $0.done != nil, source: $0.session.source)
+                TrainerStrengthLine(id: $0.session.id, name: $0.session.name, isDone: $0.done != nil, source: $0.session.source, activityId: $0.done?.activityId)
             }
         } ?? []
         let freeClaude = isFreeClaudeDay(workout.day)
@@ -1262,8 +1264,8 @@ import LoopCore
             return copy
         }
         if let override = claudeOverride(on: workout.day) {
-            let done = history.strength.contains { $0.day == workout.day && $0.counts }
-            lines = [TrainerStrengthLine(id: override.id, name: override.name, isDone: done, source: .trainer, isClaude: true)]
+            let done = history.strength.first { $0.day == workout.day && $0.counts }
+            lines = [TrainerStrengthLine(id: override.id, name: override.name, isDone: done != nil, source: .trainer, isClaude: true, activityId: done?.activityId)]
         }
         return TrainerDayRow(
             workout: workout, status: result.status, run: result.run, isChanged: context.changedDays.contains(workout.day), strength: lines,

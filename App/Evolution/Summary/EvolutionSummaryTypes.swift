@@ -1,19 +1,15 @@
 import Foundation
 import Insights
 import LoopCore
-import Metrics
 
 struct EvolutionDistance: Identifiable {
     let meters: Double
     let label: String
     let isRace: Bool
-    let caption: String
     let today: Double
     let change: Double?
-    let target: Double?
-    let record: Double?
+    let reference: ForecastReference
     let points: [ChartPoint]
-    let events: [PredictionEvent]
 
     var id: Double { meters }
 }
@@ -22,7 +18,6 @@ struct EvolutionDistanceSource {
     let outlook: RaceOutlook
     let raceDay: Day?
     let racePoints: [ChartPoint]
-    let raceEvents: [PredictionEvent]
     let cards: [MetricKind: MetricCardData]
     let goals: [GoalSnapshot]
     let records: [PersonalRecord]

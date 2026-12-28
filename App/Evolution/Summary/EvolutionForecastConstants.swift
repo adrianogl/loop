@@ -1,20 +1,6 @@
-import Insights
 import SwiftUI
 
 enum EvolutionForecastConstants {
-    static let timeSize: CGFloat = 26
-    static let raceTimeSize: CGFloat = 34
-    static let targetSize: CGFloat = 20
-    static let minimumScale = 0.7
-    static let columns = 2
-    static let selectedBorderWidth: CGFloat = 1.5
-    static let borderWidth: CGFloat = 1
-
-    static let sparklineHeight: CGFloat = 34
-    static let sparklineWidth: CGFloat = 2
-    static let sparklineDot: CGFloat = 8
-    static let sparklineInset: CGFloat = 2
-
     static let chartHeight: CGFloat = 236
     static let lineWidth: CGFloat = 2.5
     static let areaOpacity = 0.13
@@ -26,12 +12,14 @@ enum EvolutionForecastConstants {
     static let todayPadding: CGFloat = 8
     static let largestChartType = DynamicTypeSize.xxLarge
     static let raceEventSize: CGFloat = 10
-    static let raceLabelSpacing: CGFloat = 2
+    static let raceLabelOffset: CGFloat = 14
     static let raceLabel = "prova"
+    static let raceLabelGapFraction = 0.1
     static let selectedEventSize: CGFloat = 13
     static let eventLineWidth: CGFloat = 2
     static let balloonHeight: CGFloat = 46
     static let balloonValueSize: CGFloat = 20
+    static let balloonComparisonSize: CGFloat = 16
     static let balloonSpacing: CGFloat = 6
     static let guideOpacity = 0.55
 

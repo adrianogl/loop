@@ -92,7 +92,7 @@ enum EvolutionText {
                 todayText: value(indicator.today, format),
                 windowed: C.windowedIndicators.contains(indicator.kind),
                 deltaText: indicatorChange(indicator, format: format),
-                shortDeltaText: shortDelta(indicator, format: format),
+                changeText: indicatorChangeText(indicator, format: format),
                 trend: indicator.trend,
                 goalText: isPrediction ? goalGapPhrase(indicator.goalGap) : nil,
                 goalPending: (indicator.goalGap ?? 0) > 0
@@ -100,15 +100,9 @@ enum EvolutionText {
         }
     }
 
-    static func shortDelta(_ indicator: Indicator, format: MetricValueFormat?) -> String? {
-        guard let delta = indicator.delta, let format else { return nil }
-        switch format {
-        case .pace, .duration:
-            let seconds = abs(delta).rounded()
-            return seconds < C.secondsPerMinute ? "\(Int(seconds))\(C.nonBreakingSpace)s" : WorkoutListModel.clockText(seconds)
-        case .number(let decimals, _):
-            return TodayText.decimal(abs(delta), fractionDigits: decimals)
-        }
+    static func indicatorChangeText(_ indicator: Indicator, format: MetricValueFormat?) -> String? {
+        guard let phrase = changePhrase(indicator.delta, format, feminine: indicator.kind == .racePrediction) else { return nil }
+        return indicator.trend == .same || phrase == C.noChange ? EvolutionForecastConstants.stable : phrase
     }
 
     static func worsenedNote(overall: OverallState, outlook: RaceOutlook) -> String? {

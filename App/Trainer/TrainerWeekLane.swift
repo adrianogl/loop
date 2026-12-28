@@ -13,17 +13,7 @@ struct TrainerWeekLane: View {
             if data.isRest { rest } else { run }
         }
         .frame(minHeight: data.isRest ? C.restRowHeight : C.rowHeight)
-        .background {
-            if isHighlighted {
-                RoundedRectangle(cornerRadius: DSRadius.medium, style: .continuous)
-                    .fill(BrandColors.track)
-                    .padding(.horizontal, -C.todayOutset)
-            }
-        }
-        .overlay(alignment: .top) {
-            if !isHighlighted && !data.hidesTopLine { Rectangle().fill(BrandColors.line).frame(height: 1) }
-        }
-        .contentShape(Rectangle())
+        .weekLaneSurface(isHighlighted: isHighlighted, hidesTopLine: data.hidesTopLine)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected == true ? .isSelected : [])
     }
@@ -38,7 +28,7 @@ struct TrainerWeekLane: View {
 
     private var run: some View {
         HStack(alignment: .center, spacing: C.spacing) {
-            date
+            TrainerWeekLaneDate(day: data.day, isToday: data.isToday)
             VStack(alignment: .leading, spacing: C.loadSpacing) {
                 data.title.font(.subheadline).lineLimit(2)
                 load
@@ -74,15 +64,6 @@ struct TrainerWeekLane: View {
             if let mark = data.mark { Text(mark).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text) }
         }
         .padding(.vertical, DSSpacing.tight)
-    }
-
-    private var date: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(TrainerText.weekdayShort(data.day)).font(.subheadline.weight(data.isToday ? .semibold : .regular))
-            Text("\(data.day.day)").font(.caption.weight(data.isToday ? .semibold : .regular)).monospacedDigit()
-        }
-        .foregroundStyle(data.isToday ? BrandColors.accent : BrandColors.dim)
-        .frame(width: C.dayWidth, alignment: .leading)
     }
 
     @ViewBuilder

@@ -54,7 +54,7 @@ import Testing
 
         let drawable = saved.drawable(available: available)
         #expect(drawable == .standard)
-        #expect(!drawable.chart(chart).average.isEmpty)
+        #expect(!drawable.chart(chart).loop.isEmpty)
         #expect(saved.stored == "garmin,races")
         #expect(PredictionSeriesSelection(shown: [.loop]).drawable(available: available).shown == [.loop])
     }
@@ -82,15 +82,15 @@ import Testing
         #expect(PredictionSeriesSelection.available(in: chart) == PredictionSeries.allCases)
 
         let standard = PredictionSeriesSelection.standard.chart(chart)
-        #expect(standard.lastYear.isEmpty)
+        #expect(standard.loopLastYear.isEmpty)
         #expect(standard.garminLastYear.isEmpty)
-        #expect(!standard.average.isEmpty && !standard.garmin.isEmpty && !standard.markers.isEmpty)
+        #expect(!standard.loop.isEmpty && !standard.garmin.isEmpty && !standard.races.isEmpty)
         let selection = standard.selection(at: Self.today.chartDate)
         #expect(selection?.loopLastYear == nil && selection?.garminLastYear == nil)
         #expect(selection?.loop != nil && selection?.garmin != nil)
 
         let lastYearOnly = PredictionSeriesSelection(shown: [.loopLastYear]).chart(chart)
-        #expect(lastYearOnly.average.isEmpty && lastYearOnly.garmin.isEmpty && lastYearOnly.markers.isEmpty)
+        #expect(lastYearOnly.loop.isEmpty && lastYearOnly.garmin.isEmpty && lastYearOnly.races.isEmpty)
         let lastYearSelection = lastYearOnly.selection(at: Self.today.chartDate)
         #expect(lastYearSelection?.loopLastYear != nil)
         #expect(lastYearSelection?.loop == nil && lastYearSelection?.garmin == nil && lastYearSelection?.garminLastYear == nil)
@@ -110,7 +110,7 @@ import Testing
                         PredictionSeriesToggle(series: series, isOn: selection.contains(series)) {}
                     }
                 }
-                MetricChart(data: selection.chart(chart), style: .full)
+                EvolutionForecastChart(data: selection.chart(chart), reference: ForecastReference(target: 2_400, record: 2_500))
             }
             .padding(16)
             .frame(width: 400)
@@ -125,17 +125,15 @@ import Testing
 
     private static let today = Day(year: 2026, month: 11, day: 18)
 
-    private static func chart() -> MetricChartData {
+    private static func chart() -> ForecastChartData {
         let days = (0..<180).map { today.adding(days: -$0) }.reversed()
         func points(_ base: Double, _ slope: Double, wave: Double) -> [ChartPoint] {
             days.enumerated().map { index, day in ChartPoint(date: day.chartDate, value: base - slope * Double(index) + wave * sin(Double(index) / 9)) }
         }
-        return MetricChartData(
-            kind: .prediction10k, daily: [], average: points(2_560, 0.6, wave: 6), lastYear: points(2_660, 0.4, wave: 8),
-            normalBand: nil,
-            markers: [MetricChartMarker(date: today.adding(days: -100).chartDate, name: "Prova teste")],
-            todayDate: today.chartDate,
-            comparesGarmin: true, garmin: points(2_530, 0.55, wave: 10), garminLastYear: points(2_620, 0.3, wave: 5)
+        return ForecastChartData(
+            label: "10 km", today: 2_452, loop: points(2_560, 0.6, wave: 6),
+            races: [ChartPoint(date: today.adding(days: -100).chartDate, value: 2_510)],
+            garmin: points(2_530, 0.55, wave: 10), loopLastYear: points(2_660, 0.4, wave: 8), garminLastYear: points(2_620, 0.3, wave: 5)
         )
     }
 }

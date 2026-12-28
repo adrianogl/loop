@@ -6,6 +6,7 @@ enum EvolutionVolumeConstants {
     static let recentMonthDays = 30
     static let monthsPerYear = 12
     static let lightName = "Leve"
+    static let title = "Volume"
     static let storageKey = "evolucao-volume"
     static let spanTitles: [EvolutionVolumeSpan: String] = [.week: "Semana", .month: "Mês"]
     static let recentFormats: [EvolutionVolumeSpan: String] = [.week: "Últimos 7 dias", .month: "Últimos 30 dias"]
@@ -18,7 +19,8 @@ enum EvolutionVolumeConstants {
     static let valueSize: CGFloat = 26
     static let pickerWidth: CGFloat = 150
     static let visibleWeeks: CGFloat = 7.5
-    static let visibleMonths = 6
+    static let visibleMonths: CGFloat = 6
+    static let visibleBarsLargeType: CGFloat = 3.5
     static let barsHeight: CGFloat = 56
     static let barCorner: CGFloat = 3
     static let barSpacing: CGFloat = 6

@@ -16,15 +16,13 @@ struct StrengthActivityDetailView: View {
                 let workout = model.session(id: activityId)?.workoutId.flatMap(model.workout)
                 await sets.load(activityId: activityId, workout: workout, live: live, client: app.garminAccount.client)
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        ActivityDeleteButton(isPresented: $confirmsDelete)
-                    } label: {
-                        Image(systemName: WorkoutDetailConstants.actionsSymbol)
-                    }
-                    .accessibilityLabel(WorkoutDetailConstants.actionsTitle)
+            .trainerHeaderActions(id: activityId, isVisible: true) {
+                Menu {
+                    ActivityDeleteButton(isPresented: $confirmsDelete)
+                } label: {
+                    Image(systemName: WorkoutDetailConstants.actionsSymbol)
                 }
+                .accessibilityLabel(WorkoutDetailConstants.actionsTitle)
             }
             .activityDeletion(activityId, isPresented: $confirmsDelete)
     }

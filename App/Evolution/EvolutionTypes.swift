@@ -2,7 +2,6 @@ import Foundation
 import Insights
 import Narrative
 import LoopCore
-import Metrics
 
 enum MetricValueFormat: Sendable {
     case pace
@@ -32,7 +31,6 @@ struct EvolutionOverview: Sendable, Codable {
     let strengthDays: Set<Day>
     let volume: EvolutionVolume
     let racePoints: [ChartPoint]
-    var raceEvents: [PredictionEvent]? = nil
     let firstWeek: Day
 }
 
@@ -43,7 +41,6 @@ struct MetricCardData: Sendable, Identifiable, Codable {
     var monthly: [MonthlyMean] = []
     var garmin: Double? = nil
     var points: [ChartPoint]? = nil
-    var events: [PredictionEvent]? = nil
 
     var id: MetricKind { kind }
 }
@@ -84,7 +81,7 @@ struct IndicatorDumbbellData: Identifiable, Equatable {
     let todayText: String
     let windowed: Bool
     let deltaText: String?
-    var shortDeltaText: String?
+    var changeText: String?
     let trend: IndicatorTrend
     let goalText: String?
     let goalPending: Bool
@@ -118,6 +115,7 @@ struct MetricDetailLoad: Sendable {
     let monthly: [MonthlyMean]
     var garmin: GarminPredictionSeries? = nil
     var garminLatest: Double? = nil
+    var forecast: ForecastChartData? = nil
 }
 
 struct EvolutionChatPeriod {
@@ -187,4 +185,5 @@ enum EvolutionRoute: Hashable, Codable {
     case challenge
     case workout(Int64)
     case strengthWorkout(Int64)
+    case raceForecast(Double)
 }

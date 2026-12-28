@@ -60,11 +60,15 @@ import WorkoutAnalysis
 
     @Test func weekPaneSelectsTheDoneRunOfThePlannedDay() {
         let row = TrainerDayRow(workout: Self.threshold, status: .today, run: nil, isChanged: false)
-        let planned = TrainerWeekPaneText.row(.planned(row), selected: .day("2026-12-22"), today: Self.day, difficulty: nil)
-        #expect(planned.lane.day == Day(iso: "2026-12-22"))
+        let planned = TrainerWeekPaneText.row(.workout(.planned(row)), selected: .day("2026-12-22"), today: Self.day, difficulty: nil)
+        guard case .workout(let lane) = planned.content else {
+            Issue.record("a corrida deveria abrir na linha de corrida")
+            return
+        }
+        #expect(lane.day == Day(iso: "2026-12-22"))
         #expect(planned.route == .day("2026-12-22"))
-        #expect(planned.lane.meters == 12_000)
-        #expect(planned.isSelected)
-        #expect(!TrainerWeekPaneText.row(.planned(row), selected: .day("2026-12-23"), today: Self.day, difficulty: nil).isSelected)
+        #expect(lane.meters == 12_000)
+        #expect(planned.isSelected == true)
+        #expect(!(TrainerWeekPaneText.row(.workout(.planned(row)), selected: .day("2026-12-23"), today: Self.day, difficulty: nil).isSelected ?? false))
     }
 }

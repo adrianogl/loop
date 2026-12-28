@@ -23,25 +23,29 @@ enum TrainerWeekSplitRule {
     static func opensInPlan(_ route: TrainerRoute?, runDay: Day?, week: Day?) -> Bool {
         guard let week else { return false }
         return switch route {
-        case .day(let iso): Day(iso: iso)?.weekStart == week
+        case .day(let iso), .strengthDay(let iso, _): Day(iso: iso)?.weekStart == week
         case .workout: runDay?.weekStart == week
         default: false
         }
     }
 
-    static func selection(_ chosen: TrainerRoute?, items: [TrainerWeekItem], today: Day, next: String?, closed: Day?) -> TrainerRoute? {
-        if let chosen, isAvailable(chosen, items: items, closed: closed) { return chosen }
-        let todays = items.filter { $0.day == today }
-        let item = todays.first { !$0.isRest } ?? items.first { $0.rowId != nil && $0.rowId == next } ?? todays.first ?? items.last
-        return item.map(TrainerWeekPaneText.route)
+    static func settled(_ route: TrainerRoute, entries: [TrainerWeekEntry]) -> TrainerRoute {
+        guard case .strengthDay = route, let entry = entries.first(where: { TrainerWeekPaneText.matches($0, route) }) else { return route }
+        return TrainerWeekPaneText.route(entry)
     }
 
-    private static func isAvailable(_ route: TrainerRoute, items: [TrainerWeekItem], closed: Day?) -> Bool {
-        switch route {
-        case .day(let iso): items.contains { $0.rowId == iso }
-        case .workout(let id): items.contains { $0.activityIds.contains(id) }
-        case .week(let iso): closed?.iso == iso
-        default: false
-        }
+    static func selection(_ chosen: TrainerRoute?, entries: [TrainerWeekEntry], today: Day, next: String?, closed: Day?) -> TrainerRoute? {
+        if let chosen, isAvailable(chosen, entries: entries, closed: closed) { return settled(chosen, entries: entries) }
+        let workouts = entries.filter { $0.workout != nil }
+        let todays = entries.filter { $0.dayIso == today.iso }
+        let entry = todays.first { $0.workout?.isRest == false || $0.strength?.activity != nil }
+            ?? workouts.first { $0.workout?.rowId != nil && $0.workout?.rowId == next }
+            ?? todays.first ?? workouts.last ?? entries.last
+        return entry.map(TrainerWeekPaneText.route)
+    }
+
+    private static func isAvailable(_ route: TrainerRoute, entries: [TrainerWeekEntry], closed: Day?) -> Bool {
+        if case .week(let iso) = route { return closed?.iso == iso }
+        return entries.contains { TrainerWeekPaneText.matches($0, route) }
     }
 }

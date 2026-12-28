@@ -59,7 +59,11 @@ struct EvolutionView: View {
             .toolbarVisibility(sizeClass == .regular ? .hidden : .automatic, for: .navigationBar)
             .todayTitleBar(EvolutionConstants.title)
             .navigationDestination(for: EvolutionRoute.self) { route in
-                if let model { destination(route, model: model) }
+                if let model {
+                    destination(route, model: model)
+                } else {
+                    BrandLoader(size: .regular).frame(maxWidth: .infinity, maxHeight: .infinity).background(BrandBackground())
+                }
             }
         }
         .rootCornersClearance(!path.isEmpty || sidebarPanelShown)
@@ -137,7 +141,15 @@ struct EvolutionView: View {
     private func destination(_ route: EvolutionRoute, model: EvolutionModel) -> some View {
         switch route {
         case .metric(let kind):
-            MetricDetailView(model: MetricDetailModel(kind: kind, period: model.period, planStart: model.planStart, container: app.container, today: model.today))
+            MetricDetailView(
+                model: MetricDetailModel(kind: kind, period: model.period, planStart: model.planStart, container: app.container, today: model.today),
+                reference: kind.predictionMeters.map { model.forecastReference(meters: $0, goals: races?.goals ?? []) } ?? ForecastReference()
+            )
+        case .raceForecast(let meters):
+            RaceForecastView(
+                model: RaceForecastModel(meters: meters, period: model.period, planStart: model.planStart, container: app.container, today: model.today),
+                reference: model.forecastReference(meters: meters, goals: races?.goals ?? [])
+            )
         case .running:
             EvolutionRunningPage(model: model)
         case .achievements:

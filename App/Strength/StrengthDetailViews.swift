@@ -6,11 +6,12 @@ import SwiftUI
 struct StrengthWorkoutView: View {
     let model: StrengthModel
     let workoutId: Int64
+    var dayIso: String?
     @State private var detail: ExerciseDetailInput?
     @State private var revision = 0
 
     var body: some View {
-        let workout = model.workout(id: workoutId)
+        let workout = workout
         StrengthPageScroll { isWide in
             if let workout {
                 StrengthPlannedPage(
@@ -23,6 +24,12 @@ struct StrengthWorkoutView: View {
         .navigationTitle(workout.flatMap { Day(iso: $0.day) }.map(StrengthText.dayTitle) ?? StrengthText.workoutTitle)
         .navigationBarTitleDisplayMode(.inline)
         .dsModal(item: $detail, onDismiss: { revision += 1 }) { input in ExerciseDetailSheet(input: input) }
+    }
+
+    private var workout: StrengthWorkout? {
+        guard var workout = model.workout(id: workoutId) else { return nil }
+        if let dayIso { workout.day = dayIso }
+        return workout
     }
 }
 

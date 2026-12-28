@@ -12,17 +12,21 @@ import LoopCore
     let today: Day
     @ObservationIgnored private let container: ModelContainer
     private(set) var period: MetricPeriod
+    private(set) var loadedPeriod: MetricPeriod
     let planStart: Day?
     private(set) var series: MetricSeries?
     private(set) var chart: MetricChartData?
     private(set) var monthly: [MonthlyMean] = []
     private(set) var garmin: GarminPredictionSeries?
     private(set) var garminLatest: Double?
+    private(set) var forecast: ForecastChartData?
     private(set) var isLoading = false
 
     init(kind: MetricKind, period: MetricPeriod, planStart: Day? = nil, container: ModelContainer, today: Day) {
         self.kind = kind
-        self.period = MetricPeriodOption.available(period, planStart: planStart)
+        let available = MetricPeriodOption.available(period, planStart: planStart)
+        self.period = available
+        loadedPeriod = available
         self.planStart = planStart
         self.container = container
         self.today = today
@@ -43,7 +47,9 @@ import LoopCore
     var stats: MetricStats? { series?.stats }
 
     var statCells: [MetricStatCell] {
-        series.map { EvolutionText.statCells(kind: kind, stats: $0.stats) } ?? []
+        guard let series else { return [] }
+        let cells = EvolutionText.statCells(kind: kind, stats: series.stats)
+        return forecast == nil ? cells : Array(cells.dropFirst())
     }
 
     var change: (text: String, trend: IndicatorTrend)? {
@@ -86,11 +92,13 @@ import LoopCore
             Self.compute(container: container, today: today, kind: kind, period: requested, planStart: planStart)
         }.value
         guard !Task.isCancelled, requested == period else { return }
+        loadedPeriod = requested
         series = result?.series
         chart = result?.chart
         monthly = result?.monthly ?? []
         garmin = result?.garmin
         garminLatest = result?.garminLatest
+        forecast = result?.forecast
         isLoading = false
     }
 
@@ -101,17 +109,26 @@ import LoopCore
         guard let series = try? metricSeries(kind, context: context, today: today, period: period, planStart: planStart) else { return nil }
         let start = period.windowStart(today: today, planStart: planStart) ?? series.points.first?.0 ?? today
         let garmin = kind.comparesWithGarmin ? try? garminPredictionSeries(kind, context: context, start: start, today: today) : nil
+        let markers = EvolutionModel.raceMarkers(context: context)
         let chart = MetricChartData.make(
             series: series,
-            garmin: garmin,
-            markers: EvolutionModel.raceMarkers(context: context),
+            markers: markers,
             today: today,
             compact: false
         )
         let monthly = series.monthly.suffix(EvolutionConstants.monthlyBars).map { MonthlyMean(date: $0.0.chartDate, value: $0.1) }
         return MetricDetailLoad(
             series: series, chart: chart, monthly: Array(monthly), garmin: garmin,
-            garminLatest: (try? latestGarminPrediction(kind, context: context, today: today)) ?? nil
+            garminLatest: (try? latestGarminPrediction(kind, context: context, today: today)) ?? nil,
+            forecast: forecast(series, markers: markers, garmin: garmin)
+        )
+    }
+
+    nonisolated private static func forecast(_ series: MetricSeries, markers: [RaceMarker], garmin: GarminPredictionSeries?) -> ForecastChartData? {
+        guard series.kind.predictionMeters != nil, let current = series.stats.current else { return nil }
+        return ForecastChartData.make(
+            label: EvolutionSummaryConstants.predictionLabels[series.kind] ?? "", today: current, history: series.points, events: series.events,
+            raceDays: markers.map(\.day), lastYear: series.lastYear, garmin: garmin
         )
     }
 }

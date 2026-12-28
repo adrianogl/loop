@@ -31,7 +31,10 @@ struct TrainerWeekSplit<Leading: View>: View {
     }
 
     var body: some View {
-        let selected = selection
+        let entries = entries
+        let selected = selection(entries)
+        let current = chosen
+        let settled = current.map { TrainerWeekSplitRule.settled($0, entries: entries) }
         HStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s4) { leading(selected) }
@@ -47,13 +50,20 @@ struct TrainerWeekSplit<Leading: View>: View {
                 .environment(\.isInWeekSplit, true)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .onChange(of: settled, initial: true) {
+            if settled != current, chosen == current { chosen = settled }
+        }
     }
 
-    private var selection: TrainerRoute? {
+    private var entries: [TrainerWeekEntry] {
         let done = WorkoutListModel.rows(records: records, timeline: [:], races: raceIndex(raceRecords, withStrategies: false))
         let rows = app.trainer.weekGroups.first { $0.start == start }?.rows ?? []
-        return TrainerWeekSplitRule.selection(
-            chosen, items: TrainerWeekItems.items(rows: rows, done: done), today: app.trainer.currentDay, next: app.trainer.upNext?.next.id, closed: closed?.start
+        return TrainerWeekEntries.entries(rows: rows, done: done)
+    }
+
+    private func selection(_ entries: [TrainerWeekEntry]) -> TrainerRoute? {
+        TrainerWeekSplitRule.selection(
+            chosen, entries: entries, today: app.trainer.currentDay, next: app.trainer.upNext?.next.id, closed: closed?.start
         )
     }
 
@@ -62,6 +72,7 @@ struct TrainerWeekSplit<Leading: View>: View {
         switch route {
         case .day(let iso): TrainerDayScreen(iso: iso)
         case .workout(let id): TrainerWorkoutDestination(activityId: id)
+        case .strengthDay(let iso, let id): TrainerStrengthDestination(iso: iso, sessionId: id)
         case .week(let iso): TrainerWeekPage(iso: iso)
         default: BrandBackground()
         }
@@ -88,5 +99,22 @@ struct TrainerPaneTitle<Trailing: View>: View {
         .frame(minHeight: C.headerHeight)
         .padding(.horizontal, BrandConstants.screenPadding)
         .padding(.top, DSSpacing.s2)
+    }
+}
+
+struct TrainerPaneDate<Trailing: View>: View {
+    let text: String
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: DSSpacing.s4) {
+            Text(text).font(.subheadline).foregroundStyle(BrandColors.dim)
+            Spacer(minLength: 0)
+            trailing
+        }
+        .frame(minHeight: TrainerWeekPaneConstants.headerHeight)
+        .padding(.horizontal, BrandConstants.screenPadding)
+        .padding(.top, DSSpacing.s2)
+        .padding(.bottom, DSSpacing.s1)
     }
 }

@@ -280,7 +280,11 @@ struct TrainerDayView: View {
     }
 
     private func showsLanes(_ row: TrainerDayRow, course: ResolvedCourse?) -> Bool {
-        canChooseCourse(row, course: course) || !row.strength.isEmpty || row.run != nil
+        canChooseCourse(row, course: course) || !shownStrength(row).isEmpty || row.run != nil
+    }
+
+    private func shownStrength(_ row: TrainerDayRow) -> [TrainerStrengthLine] {
+        isInWeekSplit ? [] : row.strength
     }
 
     private func canChooseCourse(_ row: TrainerDayRow, course: ResolvedCourse?) -> Bool {
@@ -295,7 +299,7 @@ struct TrainerDayView: View {
                 }
                 .buttonStyle(.cardLink)
             }
-            ForEach(row.strength) { line in
+            ForEach(shownStrength(row)) { line in
                 strengthLane(line)
             }
             if let run = row.run {

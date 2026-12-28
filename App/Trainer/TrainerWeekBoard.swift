@@ -16,8 +16,6 @@ struct TrainerWeekBoard: View {
     @Query private var records: [ActivityRecord]
     @Query(filter: #Predicate<RaceRecord> { $0.deletedAt == nil }) private var raceRecords: [RaceRecord]
 
-    private typealias T = TrainerWeekBoardText
-
     init(group: TrainerWeekGroup, currentDay: Day, difficulty: TrainerWeekDifficulty? = nil, showsTitle: Bool = true, selected: TrainerRoute? = nil, timeline: [Int64: RunRecords]) {
         self.group = group
         self.currentDay = currentDay
@@ -32,8 +30,10 @@ struct TrainerWeekBoard: View {
 
     var body: some View {
         let done = WorkoutListModel.rows(records: records, timeline: timeline, races: raceIndex(raceRecords, withStrategies: false))
-        let items = TrainerWeekItems.items(rows: group.rows, done: done)
-        let lanes = T.hidingLinesAroundToday(items.map(lane))
+        let entries = TrainerWeekEntries.entries(rows: group.rows, done: done)
+        let rows = TrainerWeekPaneText.rows(
+            entries, selected: selected, today: currentDay, difficulty: difficulty, previews: app.trainer.strengthPreviews(entries.compactMap(\.strength))
+        )
         VStack(alignment: .leading, spacing: 0) {
             if showsTitle {
                 DSSectionTitle(group.title).padding(.bottom, DSLaneConstants.groupLabelBottom)
@@ -45,39 +45,20 @@ struct TrainerWeekBoard: View {
                 showsAverage: group.start >= currentDay.weekStart
             ))
             if group.start <= app.closedWeekStart { ClosedWeekTextView(start: group.start) }
-            if let selected {
-                let rows = TrainerWeekPaneText.rows(items, selected: selected, today: currentDay, difficulty: difficulty)
-                DSLaneGroup(hidesBottomLine: rows.last?.isSelected == true) {
-                    ForEach(rows) { row in
-                        TrainerRouteLink(route: row.route) { TrainerWeekLane(data: row.lane, isSelected: row.isSelected) }
-                    }
-                }
-            } else {
-                DSLaneGroup(hidesBottomLine: lanes.last?.isToday == true) {
-                    ForEach(Array(zip(items, lanes)), id: \.0.id) { item, lane in link(item, lane: lane) }
+            DSLaneGroup(hidesBottomLine: rows.last?.isHighlighted == true) {
+                ForEach(rows) { row in
+                    TrainerRouteLink(route: row.route) { lane(row) }
                 }
             }
             ForEach(group.rows) { TrainerWeekRestoreLine(row: $0) }
         }
     }
 
-    private func link(_ item: TrainerWeekItem, lane: TrainerWeekLaneData) -> some View {
-        NavigationLink(value: route(item)) { TrainerWeekLane(data: lane) }
-            .buttonStyle(.cardLink)
-    }
-
-    private func route(_ item: TrainerWeekItem) -> TrainerRoute {
-        switch item {
-        case .planned(let row), .plannedDone(let row, _): .day(row.id)
-        case .done(let run): .workout(run.activityId)
-        }
-    }
-
-    private func lane(_ item: TrainerWeekItem) -> TrainerWeekLaneData {
-        switch item {
-        case .planned(let row): T.lane(row, runs: [], today: currentDay, difficulty: difficulty)
-        case .plannedDone(let row, let runs): T.lane(row, runs: runs, today: currentDay, difficulty: difficulty)
-        case .done(let run): T.extraLane(run, today: currentDay)
+    @ViewBuilder
+    private func lane(_ row: TrainerWeekPaneRow) -> some View {
+        switch row.content {
+        case .workout(let data): TrainerWeekLane(data: data, isSelected: row.isSelected)
+        case .strength(let data): TrainerWeekStrengthLane(data: data, isSelected: row.isSelected)
         }
     }
 

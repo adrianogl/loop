@@ -153,23 +153,23 @@ import LoopCore
 
         let distances = model.distances(goals: [])
         #expect(distances.count == 4)
-        for distance in distances where distance.meters > 5_000 {
-            let event = try #require(distance.events.last)
-            #expect(distance.points.contains { $0.date == event.day.chartDate && $0.value == event.seconds })
-            #expect(event.kind == .split5k)
-            #expect(event.kilometers == 5.9)
-            #expect(distance.points.last?.date == Self.today.chartDate)
-        }
+        #expect(distances.allSatisfy { $0.points.last?.date == Self.today.chartDate })
+
+        let detail = MetricDetailModel(kind: .prediction10k, period: .sixMonths, container: try Self.store(), today: Self.today)
+        await detail.load()
+        let event = try #require(detail.series?.events.last)
+        #expect(event.kind == .split5k)
+        #expect(event.kilometers == 5.9)
+        #expect(detail.forecast?.loop.contains { $0.date == event.day.chartDate && $0.value == event.seconds } == true)
     }
 
-    @Test func overviewSavedWithoutEventsStillOpens() async throws {
+    @Test func cardSavedWithEventsStillOpens() async throws {
         let model = EvolutionModel(container: try Self.store(), today: Self.today)
         await model.load()
         let card = try #require(model.cardData[.prediction5k])
         var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(card)) as? [String: Any])
-        #expect(json.removeValue(forKey: "events") != nil)
+        json["events"] = [["day": Self.today.iso, "seconds": 1_200, "change": -3]]
         let old = try JSONDecoder().decode(MetricCardData.self, from: JSONSerialization.data(withJSONObject: json))
-        #expect(old.events == nil)
         #expect(old.points?.count == card.points?.count)
     }
 

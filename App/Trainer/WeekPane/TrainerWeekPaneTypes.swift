@@ -4,8 +4,14 @@ import SwiftUI
 struct TrainerWeekPaneRow: Identifiable {
     let id: String
     let route: TrainerRoute
-    let lane: TrainerWeekLaneData
-    let isSelected: Bool
+    var content: TrainerWeekLaneContent
+    let isSelected: Bool?
+
+    var isHighlighted: Bool {
+        if let isSelected { return isSelected }
+        guard case .workout(let lane) = content else { return false }
+        return lane.isToday
+    }
 }
 
 struct TrainerRouteOpener {

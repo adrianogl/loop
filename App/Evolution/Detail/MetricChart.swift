@@ -5,20 +5,6 @@ struct MetricChart: View {
     let data: MetricChartData
     let style: MetricChartStyle
     var goal: Double?
-    @State private var selectedDate: Date?
-
-    private typealias G = GarminComparisonConstants
-
-    private var selection: MetricChartSelection? {
-        guard selectsDays, let selectedDate else { return nil }
-        return data.selection(at: selectedDate)
-    }
-
-    private var selectsDays: Bool { isFull && data.comparesGarmin }
-    private var averageColor: Color { BrandColors.text }
-    private var lastYearColor: Color {
-        data.comparesGarmin ? BrandColors.text.opacity(G.loopLastYearOpacity) : BrandColors.dim.opacity(0.55)
-    }
 
     private var reversed: Bool { EvolutionConstants.reversedAxis.contains(data.kind) }
     private var isFull: Bool { style == .full }
@@ -38,13 +24,8 @@ struct MetricChart: View {
             }
             ForEach(Array(data.lastYear.enumerated()), id: \.offset) { _, point in
                 LineMark(x: .value("Dia", point.date), y: .value("Valor", point.value), series: .value("Série", EvolutionConstants.lastYearLabel))
-                    .foregroundStyle(lastYearColor)
+                    .foregroundStyle(BrandColors.dim.opacity(0.55))
                     .lineStyle(StrokeStyle(lineWidth: 1))
-            }
-            ForEach(Array(data.garminLastYear.enumerated()), id: \.offset) { _, point in
-                LineMark(x: .value("Dia", point.date), y: .value("Valor", point.value), series: .value("Série", G.garminLastYearLegend))
-                    .foregroundStyle(BrandColors.dim.opacity(G.garminLastYearOpacity))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: G.dash))
             }
             ForEach(Array(data.daily.enumerated()), id: \.offset) { _, point in
                 PointMark(x: .value("Dia", point.date), y: .value("Valor", point.value))
@@ -53,13 +34,8 @@ struct MetricChart: View {
             }
             ForEach(Array(data.average.enumerated()), id: \.offset) { _, point in
                 LineMark(x: .value("Dia", point.date), y: .value("Valor", point.value), series: .value("Série", EvolutionConstants.averageLabel))
-                    .foregroundStyle(averageColor)
+                    .foregroundStyle(BrandColors.text)
                     .lineStyle(StrokeStyle(lineWidth: isFull ? 2 : 1.5))
-            }
-            ForEach(Array(data.garmin.enumerated()), id: \.offset) { _, point in
-                LineMark(x: .value("Dia", point.date), y: .value("Valor", point.value), series: .value("Série", G.garminLegend))
-                    .foregroundStyle(BrandColors.dim)
-                    .lineStyle(StrokeStyle(lineWidth: MetricDetailConstants.garminLineWidth, lineCap: .round, dash: MetricDetailConstants.garminDash))
             }
             if !isFull {
                 if let goal {
@@ -86,25 +62,7 @@ struct MetricChart: View {
                         .foregroundStyle(BrandColors.dim.opacity(0.6))
                 }
             }
-            if let selection {
-                RuleMark(x: .value("Selecionado", selection.date))
-                    .foregroundStyle(BrandColors.marker)
-                    .annotation(position: .top, spacing: 0, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
-                        MetricChartSelectionBalloon(selection: selection)
-                    }
-                if let loop = selection.loop {
-                    PointMark(x: .value("Selecionado", selection.date), y: .value("Valor", loop))
-                        .foregroundStyle(BrandColors.text)
-                        .symbolSize(G.selectionPointSize)
-                }
-                if let garmin = selection.garmin {
-                    PointMark(x: .value("Selecionado", selection.date), y: .value("Valor", garmin))
-                        .foregroundStyle(BrandColors.dim)
-                        .symbolSize(G.selectionPointSize)
-                }
-            }
         }
-        .chartXSelection(value: selectsDays ? $selectedDate : .constant(nil))
         .modifier(MetricChartYScale(domain: yDomain, reversed: reversed))
         .chartXAxis {
             if isFull {

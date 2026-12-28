@@ -19,6 +19,13 @@ struct TrainerWorkoutDestination: View {
         if let record = records.first, case let iso = WorkoutListModel.row(record).dayIso,
            TrainerDayTabs.opensDay(isRun: ActivityTypeKey.isRun(record.typeKey), hasPlan: app.trainer.row(for: iso) != nil) {
             TrainerDayScreen(iso: iso, tab: .done, activityId: activityId)
+        } else if let record = records.first, ActivityTypeKey.isStrength(record.typeKey), record.localDay != nil {
+            VStack(spacing: 0) {
+                if isInWeekSplit { TrainerPaneDate(text: date) { actions?.view } }
+                StrengthActivityDetailView(activityId: activityId)
+            }
+            .background(BrandBackground())
+            .onPreferenceChange(TrainerHeaderActionsKey.self) { actions = $0 }
         } else {
             VStack(spacing: 0) {
                 if isInWeekSplit { TrainerPaneTitle(text: date) { actions?.view } }

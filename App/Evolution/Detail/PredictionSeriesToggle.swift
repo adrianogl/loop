@@ -39,17 +39,16 @@ struct PredictionSeriesToggle: View {
     private var color: Color {
         guard isOn else { return BrandColors.dim.opacity(C.offMarkOpacity) }
         switch series {
-        case .loop: return BrandColors.text
+        case .loop, .races: return BrandColors.fitness
         case .garmin: return BrandColors.dim
-        case .loopLastYear: return BrandColors.text.opacity(GarminComparisonConstants.loopLastYearOpacity)
+        case .loopLastYear: return BrandColors.fitness.opacity(GarminComparisonConstants.loopLastYearOpacity)
         case .garminLastYear: return BrandColors.dim.opacity(GarminComparisonConstants.garminLastYearOpacity)
-        case .races: return BrandColors.dim
         }
     }
 
     @ViewBuilder
     private var mark: some View {
-        switch C.marks[series] ?? .bar {
+        switch C.marks[series] ?? .dot {
         case let .line(dashed, width):
             Path { path in
                 path.move(to: CGPoint(x: 0, y: C.markHeight / 2))
@@ -57,10 +56,10 @@ struct PredictionSeriesToggle: View {
             }
             .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: dashed ? .round : .butt, dash: dashed ? C.markDash : []))
             .frame(width: C.markWidth, height: C.markHeight)
-        case .bar:
-            RoundedRectangle(cornerRadius: C.barRadius)
-                .fill(color)
-                .frame(width: C.barWidth, height: C.markHeight)
+        case .dot:
+            Circle()
+                .strokeBorder(color, lineWidth: C.dotLineWidth)
+                .frame(width: C.dotSize, height: C.dotSize)
         }
     }
 }
