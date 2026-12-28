@@ -1,3 +1,4 @@
+import Foundation
 import Insights
 import LoopCore
 import SwiftUI
@@ -23,10 +24,10 @@ import Testing
         )
     }
 
-    private static let items: [TrainerWeekItem] = [.planned(row(0, .easy)), .planned(row(1, .off)), .planned(row(2, .threshold))]
+    private static let entries: [TrainerWeekEntry] = [.workout(.planned(row(0, .easy))), .workout(.planned(row(1, .off))), .workout(.planned(row(2, .threshold)))]
 
     private func selection(_ chosen: TrainerRoute?, today: Int, next: Int? = nil, closed: Day? = nil) -> TrainerRoute? {
-        R.selection(chosen, items: Self.items, today: Self.monday.adding(days: today), next: next.map { Self.monday.adding(days: $0).iso }, closed: closed)
+        R.selection(chosen, entries: Self.entries, today: Self.monday.adding(days: today), next: next.map { Self.monday.adding(days: $0).iso }, closed: closed)
     }
 
     @Test func splitNeedsWidthRegularClassAndAWeek() {
@@ -49,7 +50,7 @@ import Testing
         #expect(selection(nil, today: 1, next: 2) == .day("2026-12-30"))
         #expect(selection(nil, today: 1) == .day("2026-12-29"))
         #expect(selection(nil, today: -1, next: 0) == .day("2026-12-28"))
-        #expect(R.selection(nil, items: [], today: Self.monday, next: nil, closed: nil) == nil)
+        #expect(R.selection(nil, entries: [], today: Self.monday, next: nil, closed: nil) == nil)
     }
 
     @Test func choiceOutsideTheWeekFallsBackToToday() {
@@ -73,6 +74,8 @@ import Testing
 
     @Test func onlyWorkoutsOfTheShownWeekOpenInsideThePlan() {
         #expect(R.opensInPlan(.day("2026-12-31"), runDay: nil, week: Self.monday))
+        #expect(R.opensInPlan(.strengthDay("2026-12-31", UUID()), runDay: nil, week: Self.monday))
+        #expect(!R.opensInPlan(.strengthDay("2026-12-20", UUID()), runDay: nil, week: Self.monday))
         #expect(!R.opensInPlan(.day("2026-12-20"), runDay: nil, week: Self.monday))
         #expect(R.opensInPlan(.workout(1), runDay: Self.monday, week: Self.monday))
         #expect(!R.opensInPlan(.workout(1), runDay: nil, week: Self.monday))

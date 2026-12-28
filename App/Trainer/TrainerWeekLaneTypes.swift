@@ -13,6 +13,20 @@ struct TrainerWeekLaneDetail: Equatable {
     var tone: TrainerBoardTone = .dim
 }
 
+struct TrainerWeekStrengthLaneData: Equatable {
+    var day: Day?
+    var isToday = false
+    var hidesTopLine = false
+    let name: String
+    var time: String?
+    var isDone = false
+}
+
+enum TrainerWeekLaneContent {
+    case workout(TrainerWeekLaneData)
+    case strength(TrainerWeekStrengthLaneData)
+}
+
 struct TrainerWeekLaneData {
     let day: Day
     var isToday = false

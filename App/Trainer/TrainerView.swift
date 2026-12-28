@@ -335,7 +335,7 @@ struct TrainerDestinations: ViewModifier {
             case .strength: TrainerStrengthView()
             case .cycle: TrainerCycleView()
             case .goal: TrainerGoalView()
-            case .strengthDay(let iso, let id): TrainerStrengthWorkoutView(iso: iso, sessionId: id)
+            case .strengthDay(let iso, let id): TrainerStrengthDestination(iso: iso, sessionId: id)
             case .weeks: TrainerWeeksView()
             case .cycles: TrainerCyclesView()
             case .week(let iso): TrainerWeekPage(iso: iso)

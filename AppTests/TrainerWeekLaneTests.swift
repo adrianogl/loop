@@ -35,10 +35,10 @@ import Testing
         return TrainerWeekDifficulty(score: 7, plannedScore: 7, average: 6, days: days)
     }
 
-    private static var lanes: [TrainerWeekLaneData] {
+    private static var week: [(TrainerDayRow, [WorkoutRowData])] {
         let easy = RunTimeRange(fastest: 2_950, slowest: 3_110)
         let progressive = [TrainerStep(kind: .steady, meters: 14_000), TrainerStep(kind: .work, meters: 6_000, method: .goalPace)]
-        let rows: [(TrainerDayRow, [WorkoutRowData])] = [
+        return [
             (row(0, .easy, 11_000, status: .done, strength: "Superiores"), [done(kilometers: 11.3, seconds: 3_420)]),
             (row(1, .threshold, 12_000, status: .today, estimate: RunTimeRange(fastest: 3_490, slowest: 3_590), isChanged: true), []),
             (row(2, .off, 0), []),
@@ -47,7 +47,17 @@ import Testing
             (row(5, .easy, 10_000, estimate: easy), []),
             (row(6, .long, 20_000, estimate: RunTimeRange(fastest: 5_830, slowest: 6_050), steps: progressive), []),
         ]
-        return TrainerWeekBoardText.hidingLinesAroundToday(rows.map { TrainerWeekBoardText.lane($0.0, runs: $0.1, today: today, difficulty: difficulty) })
+    }
+
+    private static var rows: [TrainerWeekPaneRow] {
+        TrainerWeekPaneText.rows(TrainerWeekEntries.entries(rows: week.map(\.0), done: week.flatMap(\.1)), selected: nil, today: today, difficulty: difficulty)
+    }
+
+    private static var lanes: [TrainerWeekLaneData] {
+        rows.compactMap { row in
+            guard case .workout(let lane) = row.content else { return nil }
+            return lane
+        }
     }
 
     private static var block: TrainerWeekLoadData {
@@ -160,7 +170,12 @@ import Testing
                     DSAnswerHeadline(primary: TrainerPlanPageText.weekHeadline(index: 6), secondary: TrainerPlanPageText.weekSubheadline(Self.monday))
                     VStack(alignment: .leading, spacing: 0) {
                         TrainerWeekLoadBlock(data: Self.block)
-                        DSLaneGroup { ForEach(Self.lanes, id: \.day) { TrainerWeekLane(data: $0) } }
+                        DSLaneGroup { ForEach(Self.rows) { row in
+                                switch row.content {
+                                case .workout(let data): TrainerWeekLane(data: data)
+                                case .strength(let data): TrainerWeekStrengthLane(data: data)
+                                }
+                            } }
                     }
                 }
                 .padding(BrandConstants.screenPadding)

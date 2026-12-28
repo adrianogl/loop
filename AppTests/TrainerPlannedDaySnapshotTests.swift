@@ -144,7 +144,7 @@ import Testing
         }
     }
 
-    static func render(_ view: some View, name: String, dir: String, size: CGSize, sizeClass: UIUserInterfaceSizeClass) async throws {
+    static func render(_ view: some View, name: String, dir: String, size: CGSize, sizeClass: UIUserInterfaceSizeClass, wait: Duration = .milliseconds(1_200)) async throws {
         let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         for (style, suffix) in [(UIUserInterfaceStyle.dark, "escuro"), (.light, "claro")] {
             let window = UIWindow(windowScene: scene)
@@ -153,7 +153,7 @@ import Testing
             window.traitOverrides.horizontalSizeClass = sizeClass
             window.rootViewController = UIHostingController(rootView: view)
             window.makeKeyAndVisible()
-            try await Task.sleep(for: .milliseconds(1_200))
+            try await Task.sleep(for: wait)
             let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
             try image.pngData()?.write(to: URL(filePath: dir).appending(path: "\(name)-\(suffix).png"))
             window.isHidden = true

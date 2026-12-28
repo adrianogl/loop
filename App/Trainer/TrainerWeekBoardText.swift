@@ -12,12 +12,7 @@ enum TrainerWeekBoardText {
         let workout = row.workout
         let name = workout.kind == .off ? TrainerText.restTitle : TrainerText.dayName(workout)
         let isDim = row.hosted != nil || row.workout.kind == .off || row.status == .missed || row.status == .skipped
-        var text = Text(name).foregroundStyle(isDim ? BrandColors.dim : BrandColors.text)
-        let strength = row.strength.map(\.name)
-        if !strength.isEmpty {
-            text = text + Text(C.strengthJoiner + strength.joined(separator: C.strengthJoiner)).font(.caption).foregroundStyle(BrandColors.strength)
-        }
-        return text
+        return Text(name).foregroundStyle(isDim ? BrandColors.dim : BrandColors.text)
     }
 
     static func lane(_ row: TrainerDayRow, runs: [WorkoutRowData], today: Day, difficulty: TrainerWeekDifficulty?) -> TrainerWeekLaneData {
@@ -72,12 +67,16 @@ enum TrainerWeekBoardText {
         return run.day == row.workout.day ? doneMark : doneMark + C.space + TrainerText.weekdayShort(run.day)
     }
 
-    static func hidingLinesAroundToday(_ lanes: [TrainerWeekLaneData]) -> [TrainerWeekLaneData] {
-        lanes.indices.map { index in
-            var lane = lanes[index]
-            lane.hidesTopLine = index > 0 && lanes[index - 1].isToday
-            return lane
-        }
+    static func strengthLane(_ strength: TrainerWeekStrength, today: Day, preview: TrainerWeekStrengthPreview?) -> TrainerWeekStrengthLaneData {
+        let seconds = strength.isDone ? strength.activity?.movingSeconds : preview?.minutes.map { Double($0) * RunTimeConstants.secondsPerMinute }
+        return TrainerWeekStrengthLaneData(
+            day: strength.showsDate ? Day(iso: strength.dayIso) : nil, isToday: strength.dayIso == today.iso, hidesTopLine: !strength.showsDate,
+            name: preview?.adjustedName ?? strength.name, time: seconds.flatMap { $0 > 0 ? RunTimeText.total($0) : nil }, isDone: strength.isDone
+        )
+    }
+
+    static func strengthLabel(_ data: TrainerWeekStrengthLaneData) -> String {
+        [C.strengthLabel, data.name, data.time, data.isDone ? C.doneLabel : nil].compactMap { $0 }.joined(separator: C.labelSeparator)
     }
 
     static func extraLane(_ run: WorkoutRowData, today: Day) -> TrainerWeekLaneData {

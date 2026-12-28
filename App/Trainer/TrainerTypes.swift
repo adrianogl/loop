@@ -40,6 +40,11 @@ enum TrainerWeekItem: Identifiable {
         }
     }
 
+    var isStrength: Bool {
+        guard case .done(let run) = self else { return false }
+        return run.isStrength
+    }
+
     var isRest: Bool {
         guard case .planned(let row) = self else { return false }
         return row.workout.kind == .off && row.hosted == nil
@@ -141,6 +146,7 @@ struct TrainerStrengthLine: Identifiable, Equatable {
     let isDone: Bool
     var source: TrainerStrengthSource = .mfit
     var isClaude = false
+    var activityId: Int64?
 }
 
 struct TrainerWeekGroup: Identifiable, Equatable {

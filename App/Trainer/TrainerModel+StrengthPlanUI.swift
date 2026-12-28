@@ -1,4 +1,5 @@
 import Foundation
+import GarminAPI
 import Insights
 import LoopCore
 
@@ -70,6 +71,34 @@ extension TrainerModel {
             )
         }
         return planDayCard(workout, day: day, isClaude: line.isClaude, isDone: line.isDone)
+    }
+
+    func strengthPreviews(_ sessions: [TrainerWeekStrength]) -> [String: TrainerWeekStrengthPreview] {
+        observeWeekChanges()
+        let pending = sessions.filter { !$0.isDone }
+        guard !pending.isEmpty else { return [:] }
+        let prefs = TrainerStrengthPrefsStore().load()
+        let cache = StrengthProgramStore().load()
+        return Dictionary(pending.compactMap { session in
+            strengthPreview(session, prefs: prefs, cache: cache).map { (session.id, $0) }
+        }) { first, _ in first }
+    }
+
+    private func observeWeekChanges() { _ = weekRevision }
+
+    private func strengthPreview(_ session: TrainerWeekStrength, prefs: TrainerStrengthPrefs, cache: StrengthProgramCache) -> TrainerWeekStrengthPreview? {
+        guard let line = session.line, let day = Day(iso: session.dayIso) else { return nil }
+        if line.source == .mfit {
+            return TrainerMFITStrength.workout(line.id, in: cache).flatMap { workout in
+                let plan = StrengthPageBuilder.plan(StrengthWorkout(id: workout.id, day: day.iso, title: workout.title, blocks: workout.blocks))
+                return TrainerWeekStrengthPreview(minutes: StrengthPageBuilder.predictedMinutes(plan))
+            }
+        }
+        return strengthWorkout(sessionId: line.id, day: day, prefs: prefs, cache: cache).map { workout in
+            TrainerWeekStrengthPreview(
+                minutes: Int(workout.estimatedMinutes.rounded()), adjustedName: workout.adjustments.isEmpty ? nil : TrainerStrengthText.focusName(workout.group)
+            )
+        }
     }
 
     func planDayCard(_ workout: GeneratedStrengthWorkout, day: Day, isClaude: Bool, isDone: Bool) -> StrengthDayCardModel {
