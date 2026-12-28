@@ -37,11 +37,33 @@ enum TrainerDifficultyText {
         return total >= 60 ? String(format: RunTimeConstants.hoursFormat, total / 60, total % 60) : "\(total)\(RunTimeConstants.minutesSuffix)"
     }
 
+    static func loadExplanation(_ difficulty: TrainerWorkoutDifficulty, isHills: Bool) -> TrainerLoadExplanation? {
+        let explanation = TrainerLoadExplanation(reason: loadReason(difficulty), note: isHills ? C.hillsLoad : nil)
+        return explanation.reason == nil && explanation.note == nil ? nil : explanation
+    }
+
+    private static func loadReason(_ difficulty: TrainerWorkoutDifficulty) -> String? {
+        let load = difficulty.planned
+        switch difficulty.plannedIntensity {
+        case .hard where difficulty.plannedScore <= C.lowLoad:
+            let minutes = Int(load.minutes(from: C.hardZone).rounded())
+            guard minutes > 1 else { return nil }
+            return String(format: C.hardLowLoadFormat, minutes, duration(load.totalMinutes))
+        case .light where difficulty.plannedScore >= C.highLoad:
+            return String(format: C.lightHighLoadFormat, mainLightZone(load), duration(load.totalMinutes))
+        default: return nil
+        }
+    }
+
+    private static func mainLightZone(_ load: TrainerLoad) -> Int {
+        load.minutes(in: 1) > load.minutes(in: 2) ? 1 : 2
+    }
+
     static func intensityReason(_ difficulty: TrainerWorkoutDifficulty) -> String {
         let load = difficulty.planned
         switch difficulty.plannedIntensity {
         case .light:
-            let zone = load.minutes(in: 1) > load.minutes(in: 2) ? 1 : 2
+            let zone = mainLightZone(load)
             let format = difficulty.longestOfWeek ? C.lightLongestFormat : C.lightFormat
             return String(format: format, zone, duration(load.totalMinutes))
         case .moderate, .hard:

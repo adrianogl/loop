@@ -12,26 +12,28 @@ enum TrainerWeekPaneText {
         }
     }
 
-    static func row(_ item: TrainerWeekItem, selected: TrainerRoute, today: Day, difficulty: TrainerWeekDifficulty?) -> TrainerWeekPaneRow {
+    static func route(_ item: TrainerWeekItem) -> TrainerRoute {
         switch item {
-        case .planned(let row):
-            return planned(item, row: row, runs: [], route: .day(row.id), selected: selected, today: today, difficulty: difficulty)
-        case .plannedDone(let row, let runs):
-            let route = runs.first.map { TrainerRoute.workout($0.activityId) } ?? .day(row.id)
-            return planned(item, row: row, runs: runs, route: route, selected: selected, today: today, difficulty: difficulty)
-        case .done(let run):
-            let route = TrainerRoute.workout(run.activityId)
-            return TrainerWeekPaneRow(id: item.id, route: route, lane: TrainerWeekBoardText.extraLane(run, today: today), isSelected: selected == route)
+        case .planned(let row): .day(row.id)
+        case .plannedDone(let row, let runs): runs.first.map { .workout($0.activityId) } ?? .day(row.id)
+        case .done(let run): .workout(run.activityId)
         }
     }
 
-    private static func planned(
-        _ item: TrainerWeekItem, row: TrainerDayRow, runs: [WorkoutRowData], route: TrainerRoute, selected: TrainerRoute, today: Day,
-        difficulty: TrainerWeekDifficulty?
-    ) -> TrainerWeekPaneRow {
-        TrainerWeekPaneRow(
-            id: item.id, route: route, lane: TrainerWeekBoardText.lane(row, runs: runs, today: today, difficulty: difficulty),
-            isSelected: selected == .day(row.id) || runs.contains { selected == .workout($0.activityId) }
-        )
+    static func row(_ item: TrainerWeekItem, selected: TrainerRoute, today: Day, difficulty: TrainerWeekDifficulty?) -> TrainerWeekPaneRow {
+        let lane = switch item {
+        case .planned(let row): TrainerWeekBoardText.lane(row, runs: [], today: today, difficulty: difficulty)
+        case .plannedDone(let row, let runs): TrainerWeekBoardText.lane(row, runs: runs, today: today, difficulty: difficulty)
+        case .done(let run): TrainerWeekBoardText.extraLane(run, today: today)
+        }
+        return TrainerWeekPaneRow(id: item.id, route: route(item), lane: lane, isSelected: isSelected(item, selected: selected))
+    }
+
+    private static func isSelected(_ item: TrainerWeekItem, selected: TrainerRoute) -> Bool {
+        switch selected {
+        case .day(let iso): item.rowId == iso
+        case .workout(let id): item.activityIds.contains(id)
+        default: false
+        }
     }
 }

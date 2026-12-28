@@ -9,13 +9,17 @@ struct TodayWorkoutCard: View {
     let pick: TodayWorkoutPick
     var legDay: StrengthLegDay?
     var zoom: Namespace.ID?
+    var opensPlan = false
     @Environment(\.planZones) private var zones
     @AppStorage(GelPreferenceConstants.gramsDefaultsKey) private var gelGrams = GelPreferenceConstants.defaultGrams
 
     private typealias C = TodayConstants
 
     var body: some View {
-        if let route {
+        if opensPlan, case .trainer(let row) = pick.today, let url = URL(string: DeepLink.trainerDayURL(row.id)) {
+            Button { DeepLinkCenter.shared.open(url) } label: { section }
+                .buttonStyle(.cardLink)
+        } else if let route {
             NavigationLink(value: route) { section }
                 .buttonStyle(.cardLink)
         } else {

@@ -5,13 +5,11 @@ import Observation
     static let shared = DeepLinkCenter()
 
     private(set) var pending: DeepLink?
-    private(set) var trainerOpenings = 0
 
     @discardableResult
     func open(_ url: URL) -> Bool {
         guard let link = DeepLink(url: url) else { return false }
         pending = link
-        if link.trainerPath != nil { trainerOpenings += 1 }
         return true
     }
 

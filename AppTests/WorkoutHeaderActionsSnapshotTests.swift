@@ -21,14 +21,13 @@ import Testing
         await app.trainer.load()
         let size = CGSize(width: 1_192, height: 700)
         let cases: [(String, AnyView)] = [
-            ("plano-planejado", AnyView(TrainerWeekSplit(route: .day(today.iso)))), ("plano-feito", AnyView(TrainerWeekSplit(route: .workout(planned)))),
-            ("plano-livre", AnyView(TrainerWeekSplit(route: .workout(free)))), ("fora-do-plano", AnyView(WorkoutDetailView(activityId: planned))),
+            ("plano-planejado", AnyView(PlanHost(path: [.day(today.iso)]))), ("plano-feito", AnyView(PlanHost(path: [.workout(planned)]))),
+            ("plano-livre", AnyView(PlanHost(path: [.workout(free)]))), ("fora-do-plano", AnyView(NavigationStack(path: .constant(["feito"])) { Color.clear.navigationDestination(for: String.self) { _ in WorkoutDetailView(activityId: planned) } })),
         ]
         for (name, view) in cases {
-            let screen = NavigationStack(path: .constant([name])) { Color.clear.navigationDestination(for: String.self) { _ in view } }
-            try await Render.render(screen.environment(app).modelContainer(app.container), name: "menu-\(name)", dir: dir, size: size, sizeClass: .regular)
+            try await Render.render(view.environment(app).modelContainer(app.container), name: "menu-\(name)", dir: dir, size: size, sizeClass: .regular)
         }
-        let phone = NavigationStack(path: .constant(["feito"])) { Color.clear.navigationDestination(for: String.self) { _ in TrainerWeekSplit(route: .workout(planned)) } }
+        let phone = PlanHost(path: [.workout(planned)])
         try await Render.render(
             phone.environment(app).modelContainer(app.container), name: "menu-iphone", dir: dir, size: CGSize(width: 440, height: 700), sizeClass: .compact
         )

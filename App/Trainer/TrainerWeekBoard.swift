@@ -10,6 +10,7 @@ struct TrainerWeekBoard: View {
     let currentDay: Day
     var difficulty: TrainerWeekDifficulty?
     var showsTitle: Bool
+    var selected: TrainerRoute?
     let timeline: [Int64: RunRecords]
     @Environment(AppModel.self) private var app
     @Query private var records: [ActivityRecord]
@@ -17,11 +18,12 @@ struct TrainerWeekBoard: View {
 
     private typealias T = TrainerWeekBoardText
 
-    init(group: TrainerWeekGroup, currentDay: Day, difficulty: TrainerWeekDifficulty? = nil, showsTitle: Bool = true, timeline: [Int64: RunRecords]) {
+    init(group: TrainerWeekGroup, currentDay: Day, difficulty: TrainerWeekDifficulty? = nil, showsTitle: Bool = true, selected: TrainerRoute? = nil, timeline: [Int64: RunRecords]) {
         self.group = group
         self.currentDay = currentDay
         self.difficulty = difficulty
         self.showsTitle = showsTitle
+        self.selected = selected
         self.timeline = timeline
         let from = Self.date(group.start)
         let to = Self.date(group.start.adding(days: 7))
@@ -43,8 +45,17 @@ struct TrainerWeekBoard: View {
                 showsAverage: group.start >= currentDay.weekStart
             ))
             if group.start <= app.closedWeekStart { ClosedWeekTextView(start: group.start) }
-            DSLaneGroup(hidesBottomLine: lanes.last?.isToday == true) {
-                ForEach(Array(zip(items, lanes)), id: \.0.id) { item, lane in link(item, lane: lane) }
+            if let selected {
+                let rows = TrainerWeekPaneText.rows(items, selected: selected, today: currentDay, difficulty: difficulty)
+                DSLaneGroup(hidesBottomLine: rows.last?.isSelected == true) {
+                    ForEach(rows) { row in
+                        TrainerRouteLink(route: row.route) { TrainerWeekLane(data: row.lane, isSelected: row.isSelected) }
+                    }
+                }
+            } else {
+                DSLaneGroup(hidesBottomLine: lanes.last?.isToday == true) {
+                    ForEach(Array(zip(items, lanes)), id: \.0.id) { item, lane in link(item, lane: lane) }
+                }
             }
             ForEach(group.rows) { TrainerWeekRestoreLine(row: $0) }
         }

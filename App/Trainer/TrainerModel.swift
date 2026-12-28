@@ -236,6 +236,10 @@ import LoopCore
 
     var weekLayout: TrainerWeekLayout { weekSnapshot.layout }
 
+    var splitWeek: Day? {
+        plan == nil || cycleEnded ? nil : weekLayout.focus?.start
+    }
+
     var scoreboards: [TrainerScoreboard] { weekSnapshot.scoreboards }
 
     var shownPlan: TrainerPlan? {

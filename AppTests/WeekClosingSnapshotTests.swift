@@ -22,7 +22,11 @@ import UIKit
                 name: "pagina-antiga-iphone"
             )
             for (device, size) in [("ipad-vertical", CGSize(width: 1_192, height: 1_590)), ("ipad-horizontal", CGSize(width: 1_590, height: 1_192)), ("ipad-metade", CGSize(width: 795, height: 1_192)), ("iphone", CGSize(width: 440, height: 1_600))] {
-                try await Self.write(NavigationStack { TrainerView() }, app: fixture.app, size: size, name: "plano-\(device)")
+                try await Self.write(PlanHost(path: []), app: fixture.app, size: size, name: "fechada-plano-\(device)")
+            }
+            for (device, size) in [("ipad-vertical", CGSize(width: 1_192, height: 1_590)), ("ipad-horizontal", CGSize(width: 1_590, height: 1_192))] {
+                let beside = NavigationStack { TrainerView(splitWidth: size.width, chosen: .constant(.week(F.closed.iso))) }
+                try await Self.write(beside, app: fixture.app, size: size, name: "fechada-ao-lado-\(device)")
             }
         }
     }
@@ -38,7 +42,7 @@ import UIKit
         for (name, state) in [("enviando", ClosedWeekSendState.sending), ("falta-relogio", .watchPending)] {
             fixture.app.closedWeekSend = state
             for (device, size) in [("ipad-horizontal", CGSize(width: 1_590, height: 1_192)), ("iphone", CGSize(width: 440, height: 956))] {
-                try await Self.write(NavigationStack { TrainerView() }, app: fixture.app, size: size, name: "status-\(name)-\(device)")
+                try await Self.write(PlanHost(path: []), app: fixture.app, size: size, name: "status-\(name)-\(device)")
             }
         }
     }

@@ -12,14 +12,6 @@ struct TrainerHeaderActionsKey: PreferenceKey {
     }
 }
 
-struct TrainerHidesNavigationBarKey: PreferenceKey {
-    static let defaultValue = false
-
-    static func reduce(value: inout Bool, nextValue: () -> Bool) {
-        value = value || nextValue()
-    }
-}
-
 struct TrainerHeaderActionsModifier<Actions: View>: ViewModifier {
     let id: AnyHashable
     let isVisible: Bool

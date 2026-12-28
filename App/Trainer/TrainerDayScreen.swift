@@ -35,7 +35,6 @@ struct TrainerDayScreen: View {
         }
         .background(BrandBackground())
         .onPreferenceChange(TrainerHeaderActionsKey.self) { actions = $0 }
-        .preference(key: TrainerHidesNavigationBarKey.self, value: ownsHeader(state))
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(dateText)
     }
@@ -67,10 +66,6 @@ struct TrainerDayScreen: View {
         }
     }
 
-    private func ownsHeader(_ state: TrainerDayTabState) -> Bool {
-        isInWeekSplit && (state.tab == .planned || actions != nil)
-    }
-
     private var dateText: String {
         Day(iso: iso).map(TrainerText.longDate) ?? ""
     }
@@ -86,7 +81,7 @@ struct TrainerDayScreen: View {
                     selection: Binding(get: { state.tab }, set: { tab = $0 })
                 )
                 .frame(maxWidth: sizeClass == .regular ? TrainerDayScreenConstants.tabsMaximumWidth : .infinity)
-                if ownsHeader(state) {
+                if isInWeekSplit {
                     Spacer(minLength: 0)
                     Text(dateText).font(.subheadline).foregroundStyle(BrandColors.dim)
                     if state.tab == .done { actions?.view }

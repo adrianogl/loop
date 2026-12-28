@@ -22,6 +22,28 @@ enum TrainerWeekItem: Identifiable {
         case .done(let row): row.dayIso
         }
     }
+
+    var day: Day? { Day(iso: dayIso) }
+
+    var rowId: String? {
+        switch self {
+        case .planned(let row), .plannedDone(let row, _): row.id
+        case .done: nil
+        }
+    }
+
+    var activityIds: [Int64] {
+        switch self {
+        case .planned: []
+        case .plannedDone(_, let runs): runs.map(\.activityId)
+        case .done(let run): [run.activityId]
+        }
+    }
+
+    var isRest: Bool {
+        guard case .planned(let row) = self else { return false }
+        return row.workout.kind == .off && row.hosted == nil
+    }
 }
 
 struct TrainerUpNext: Equatable {

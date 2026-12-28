@@ -17,11 +17,11 @@ import Testing
         ("iphone-440", CGSize(width: 440, height: 1_500), .compact),
     ]
 
-    static func plan() -> TrainerPlan {
+    static func plan(hills: Bool = false) -> TrainerPlan {
         let target = TrainerTarget(kind: .race, name: "Prova", date: monday.adding(days: 16 * 7 - 1), distanceMeters: 21_097.5, goalSeconds: 5_400)
         var plan = TrainerEngine.create(
             target: target, structure: TrainerEngine.defaultStructure, strength: [], history: TrainerHistory(runs: []), today: monday, now: .now,
-            startMeters: 60_000, peakMeters: 75_000, paceOverrides: [.easy: 300, .long: 300, .threshold: 250], start: monday, hills: false
+            startMeters: 60_000, peakMeters: 75_000, paceOverrides: [.easy: 300, .long: 300, .threshold: 250], start: monday, hills: hills
         )
         plan.paceOverrides = [:]
         if let index = plan.workouts.firstIndex(where: { $0.kind == .vo2max }) { plan.workouts[index].edited = true }
@@ -86,9 +86,7 @@ import Testing
         for (name, day) in days {
             guard let day else { continue }
             for item in Self.sizes where name == "vo2" || item.name != "ipad-1590" {
-                let screen = NavigationStack(path: .constant([day.iso])) {
-                    Color.clear.navigationDestination(for: String.self) { TrainerWeekSplit(route: .day($0)) }
-                }
+                let screen = PlanHost(path: [.day(day.iso)])
                 try await Self.render(
                     screen.environment(app).modelContainer(app.container), name: "\(name)-\(item.name)", dir: dir, size: item.size, sizeClass: item.sizeClass
                 )
@@ -107,6 +105,33 @@ import Testing
         }
     }
 
+    @Test func planOpensWithTheWorkoutOfTheDayBeside() async throws {
+        guard let dir = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] else { return }
+        let app = try await Self.app(Self.plan(), missing: nil)
+        for item in Self.sizes {
+            try await Self.render(
+                PlanHost(path: []).environment(app).modelContainer(app.container), name: "plano-\(item.name)", dir: dir, size: item.size, sizeClass: item.sizeClass
+            )
+        }
+    }
+
+    @Test func hillsExplainTheLowLoad() async throws {
+        guard let dir = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] else { return }
+        var plan = Self.plan()
+        let index = try #require(plan.workouts.firstIndex { $0.kind == .vo2max })
+        var hills = try #require(Self.plan(hills: true).workouts.first { $0.variant == .hills })
+        hills.day = plan.workouts[index].day
+        plan.workouts[index] = hills
+        let day = plan.workouts[index].day
+        let app = try await Self.app(plan, missing: nil)
+        for item in Self.sizes {
+            try await Self.render(
+                PlanHost(path: [.day(day.iso)]).environment(app).modelContainer(app.container), name: "subida-\(item.name)", dir: dir, size: item.size,
+                sizeClass: item.sizeClass
+            )
+        }
+    }
+
     static func render(_ view: some View, name: String, dir: String, size: CGSize, sizeClass: UIUserInterfaceSizeClass) async throws {
         let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         for (style, suffix) in [(UIUserInterfaceStyle.dark, "escuro"), (.light, "claro")] {
@@ -122,4 +147,10 @@ import Testing
             window.isHidden = true
         }
     }
+}
+
+struct PlanHost: View {
+    @State var path: [TrainerRoute]
+
+    var body: some View { WorkoutsHubView(trainerPath: $path) }
 }

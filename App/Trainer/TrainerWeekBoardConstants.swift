@@ -10,7 +10,6 @@ enum TrainerWeekBoardConstants {
     static let space = " "
     static let strengthJoiner = " + "
     static let loadWidth: CGFloat = 240
-    static let paneLoadWidth: CGFloat = 170
     static let captionSeparator = " · "
     static let plannedLoadLabel = "prevista "
     static let doneLoadLabel = "feita "

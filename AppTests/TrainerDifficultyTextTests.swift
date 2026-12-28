@@ -27,6 +27,16 @@ import LoopCore
         #expect(TrainerDifficultyText.plannedContext(difficulty) == "Quase tudo em Z2, mas são 1h40: o treino mais longo da semana. Uma rodagem de 10 km tem carga 3; um limiar de 11 km, 7.")
     }
 
+    @Test func loadIsExplainedOnlyWhenItSeemsToContradictTheIntensity() {
+        #expect(TrainerDifficultyText.loadExplanation(planned([8, 15, 0, 0, 8]), isHills: true) == TrainerLoadExplanation(
+            reason: "8 min fortes em um treino de cerca de 31 min. Por isso a carga é baixa.",
+            note: "A carga conta só tempo e zona. O esforço das pernas na subida e na descida fica de fora."
+        ))
+        #expect(TrainerDifficultyText.loadExplanation(planned([0, 104, 0, 0, 0]), isHills: false)?.reason == "Quase tudo em Z2, mas são cerca de 1h44. A carga é alta pelo tempo, não pelo ritmo.")
+        #expect(TrainerDifficultyText.loadExplanation(planned([0, 55, 0, 0, 0]), isHills: false) == nil)
+        #expect(TrainerDifficultyText.loadExplanation(planned([3, 18, 0, 27, 0]), isHills: false) == nil)
+    }
+
     @Test func shortEasyRunAndASingleReference() {
         var difficulty = planned([5, 45, 0, 0, 0])
         difficulty.heavier = TrainerDifficultyComparison(workout: workout(.long, meters: 18_000), score: 5)

@@ -37,8 +37,4 @@ enum WeekClosingRule {
     static func isWide(_ size: CGSize) -> Bool {
         size.width - BrandConstants.screenPadding * 2 >= C.wideMinimumWidth
     }
-
-    static func isSideBySide(_ size: CGSize) -> Bool {
-        isWide(size) && size.width > size.height
-    }
 }
