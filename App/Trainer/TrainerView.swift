@@ -10,10 +10,11 @@ struct TrainerView: View {
     var header: AnyView?
     var splitWidth: CGFloat?
     @Binding var chosen: TrainerRoute?
-    @State private var showsNewPlan = false
+    @State private var newPlan: TrainerNewPlanRequest?
     @State private var adjust: TrainerAdjustEntry?
     @State private var weekSuggestion: TrainerWeekSuggestion?
     @Query private var history: [ActivityRecord]
+    @Query private var races: [RaceRecord]
     @State private var recordTimeline = RecordTimelineCache()
     @AppStorage(TrainerMFITConstants.keptDefaultsKey, store: AccountScope.current.defaults) private var keptSwaps = ""
 
@@ -33,7 +34,7 @@ struct TrainerView: View {
         .navigationTitle(WorkoutConstants.listTitle)
         .toolbarVisibility(.hidden, for: .navigationBar)
         .trainerDestinations()
-        .dsModal(isPresented: $showsNewPlan) { TrainerNewPlanView() }
+        .dsModal(item: $newPlan) { TrainerNewPlanView(initialRaceId: $0.raceId) }
         .dsModal(item: $weekSuggestion) { TrainerWeekSuggestionView(suggestion: $0) }
         .dsModal(item: $adjust) { TrainerAdjustView(entry: $0) }
         .task(id: autoSendKey) {
@@ -135,7 +136,13 @@ struct TrainerView: View {
         if plan.cycle == nil {
             TrainerGoalCard(plan: plan, weeksToTarget: model.weeksToTarget)
         } else {
-            TrainerCycleCard(plan: plan, cells: model.weekCells, week: model.visibleWeek, today: model.currentDay)
+            let race = TrainerCycleRaceText.race(among: races, today: model.currentDay)
+            TrainerCycleCard(plan: plan, cells: model.weekCells, week: model.visibleWeek, today: model.currentDay, race: race) { action in
+                switch action {
+                case .createPlan: newPlan = TrainerNewPlanRequest(raceId: race?.id)
+                case .adjustWeek: adjust = TrainerAdjustEntry()
+                }
+            }
         }
     }
 
@@ -153,8 +160,10 @@ struct TrainerView: View {
 
     private func weekHeader(_ plan: TrainerPlan, level: DSAnswerLevel = .page) -> some View {
         let week = model.visibleWeek
+        let race = TrainerCycleRaceText.raceDay(target: plan.target, races: races, today: model.currentDay)
+            .map { RaceCountdownText.plan(today: model.currentDay, race: $0) }
         return VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            if let eyebrow = T.weekEyebrow(index: week?.number, total: plan.weekCount, cells: model.weekCells) {
+            if let eyebrow = T.weekEyebrow(index: week?.number, total: plan.weekCount, cells: model.weekCells, race: race) {
                 Text(eyebrow).font(.footnote).foregroundStyle(BrandColors.dim)
             }
             DSAnswerHeadline(primary: T.weekHeadline(week), secondary: T.weekSubheadline(model.weekLayout.focus?.start ?? model.visibleWindow.weekStart), level: level)
@@ -263,7 +272,7 @@ struct TrainerView: View {
                     .buttonStyle(.cardLink)
             }
         }
-        Button(TrainerText.newPlanTitle) { showsNewPlan = true }
+        Button(TrainerText.newPlanTitle) { newPlan = TrainerNewPlanRequest() }
             .buttonStyle(.ds(.primary))
         DSLaneGroup(title: T.thisWeek) {
             DSLane(title: T.noRunInPlan, value: T.dash, style: .text, dimmed: true)
@@ -305,7 +314,7 @@ struct TrainerView: View {
                 Text(TrainerText.strengthCardEmpty).font(.footnote).foregroundStyle(BrandColors.dim)
             }
             VStack(spacing: DSSpacing.s2) {
-                Button(TrainerStrengthText.createRunPlan) { showsNewPlan = true }
+                Button(TrainerStrengthText.createRunPlan) { newPlan = TrainerNewPlanRequest() }
                     .buttonStyle(.ds(.primary))
                 Text(T.doneHint).font(.footnote).foregroundStyle(BrandColors.dim).frame(maxWidth: .infinity)
             }
@@ -343,6 +352,7 @@ struct TrainerDestinations: ViewModifier {
             case .courses: CourseListView()
             case .history: TrainerHistoryPage()
             case .planSettings: TrainerPlanSettingsPage()
+            case .race(let id): NextRaceView(raceId: id)
             }
         }
     }

@@ -9,6 +9,7 @@ enum RaceTargetBuilder {
             dateText: RacesText.dayText(info.day, today: today),
             distanceText: RacesText.distanceText(info.distance),
             days: max(today.days(until: info.day), 0),
+            weeks: today.calendarWeeks(until: info.day),
             predictionSeconds: prediction,
             goalSeconds: info.goalSeconds,
             gapText: RacesText.goalGapText(prediction: prediction, goal: info.goalSeconds),

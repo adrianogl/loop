@@ -7,6 +7,7 @@ struct TrainerNewPlanView: View {
     var isEditing = false
     var suggestedVolumes: (start: Int, peak: Int)? = nil
     var suggestedDays: TrainerDayPreference? = nil
+    var initialRaceId: UUID? = nil
     @Environment(AppModel.self) private var app
     @Environment(\.dsCloseModal) private var closeModal
     @State private var mode = TrainerTargetMode.race
@@ -123,6 +124,10 @@ struct TrainerNewPlanView: View {
             await model.load()
             prefill()
             if !isEditing { continueCycle() }
+            if let initialRaceId {
+                raceId = initialRaceId
+                mode = .race
+            }
             if !isEditing, startKilometers == nil { applySuggestion() }
             if raceId == nil { raceId = model.raceOptions().first?.id }
             startDate = TrainerStartDates.date(TrainerStartDates.nextMonday(from: model.currentDay))

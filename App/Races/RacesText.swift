@@ -96,7 +96,8 @@ enum RacesText {
     }
 
     static func timelineCaption(_ target: RaceTargetData, weather: RaceWeatherReading?) -> String {
-        [target.distanceText, weather.map(RaceWeatherText.short) ?? daysText(target.days)].joined(separator: C.captionSeparator)
+        [target.distanceText, RaceCountdownText.list(weeks: target.weeks, days: target.days, weather: weather.map(RaceWeatherText.short))]
+            .joined(separator: C.captionSeparator)
     }
 
     static func daysText(_ days: Int) -> String {

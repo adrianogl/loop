@@ -12,6 +12,7 @@ enum TodayRoute: Hashable, Codable {
     case planned(Int64)
     case challenge
     case trainerDay(String)
+    case race(UUID)
 }
 
 enum TodayWorkoutSource: Equatable {
@@ -67,7 +68,7 @@ struct TodayLoad: Sendable, Codable {
     let reportRuns: [ReportRun]
     let currentRuns: [ReportRun]
     let signals: [DailySignal]
-    let goals: [GoalStanding]
+    let raceGoals: RaceGoals
 }
 
 struct WeekRun: Identifiable, Equatable, Sendable, Codable {
@@ -164,4 +165,8 @@ struct TodayAnswer: Equatable {
     let primary: String
     let secondary: String?
     var tellsReadiness = false
+}
+
+struct TodayRaceEdit: Identifiable, Equatable {
+    let id: UUID
 }

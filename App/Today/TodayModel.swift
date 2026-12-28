@@ -30,7 +30,7 @@ import WorkoutAnalysis
     private(set) var reportPlanned: [Day: [PlannedWorkout]] = [:]
     private(set) var plannedWeeks: [Day: Double] = [:]
     private(set) var garminReadiness: GarminReadinessScore?
-    private(set) var goals: [GoalStanding] = []
+    private(set) var raceGoals = RaceGoals(race: nil, others: [])
     private(set) var isLoaded = false
     private(set) var plannedLoaded = false
     private(set) var isStale = false
@@ -72,7 +72,7 @@ import WorkoutAnalysis
         reportRuns = result.reportRuns
         currentRuns = result.currentRuns
         signals = result.signals
-        goals = result.goals
+        raceGoals = result.raceGoals
         if let breakdown = result.summary.readiness, let verdict = result.summary.verdict {
             readinessSentence = TemplateInsightNarrator.readinessSentence(breakdown, verdict: verdict)
         }
@@ -295,7 +295,7 @@ import WorkoutAnalysis
             reportRuns: WeeklyReportBuilder.reportWeek(today: today).map { reportRuns(context: context, start: $0.start) } ?? [],
             currentRuns: reportRuns(context: context, start: today.weekStart),
             signals: signals(context: context, today: today),
-            goals: (try? goalStandings(context: context, today: today)) ?? []
+            raceGoals: RaceGoalsLoader.read(container: container, today: today)
         )
     }
 

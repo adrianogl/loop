@@ -381,9 +381,15 @@ import LoopCore
     }
 
     var weeksToTarget: Int? {
-        guard let date = plan?.target.date else { return nil }
-        let days = currentDay.days(until: date)
-        return days > 0 ? (days + TrainerConstants.weekdayCount - 1) / TrainerConstants.weekdayCount : nil
+        plan?.target.date.flatMap { Self.weeksToTarget($0, today: currentDay) }
+    }
+
+    nonisolated static func weeksToTarget(_ date: Day, today: Day) -> Int? {
+        switch today.days(until: date) {
+        case ...0: nil
+        case 1: 1
+        default: today.calendarWeeks(until: date)
+        }
     }
 
     var currentWeek: TrainerWeek? { plan?.week(covering: currentDay) }
