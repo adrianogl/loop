@@ -9,7 +9,7 @@ import LoopCore
 enum WatchFaceBuilder {
     private typealias C = WatchFaceConstants
 
-    static func face(context: ModelContext, summary: TodaySummary, today: Day, planned: [PlannedWorkout], weeklyGoalKm: Int, events: [WatchEvent]? = nil, trainingStatus: String? = nil, nextWeek: String? = nil, run: WatchFaceRun? = nil, sendsDoneKm: Bool = true, layout: WatchFaceLayout = .standard, badge: WatchFaceBadge? = nil, plannedCache: [String: Double] = [:], plan: [Day: Double] = [:], gel: GelPlan? = nil) -> WatchFace? {
+    static func face(context: ModelContext, summary: TodaySummary, today: Day, planned: [PlannedWorkout], weeklyGoalKm: Int, events: [WatchEvent]? = nil, trainingStatus: String? = nil, nextWeek: String? = nil, run: WatchFaceRun? = nil, sendsDoneKm: Bool = true, layout: WatchFaceLayout = .standard, badge: WatchFaceBadge? = nil, plannedCache: [String: Double] = [:], plan: [Day: Double] = [:], gel: GelPlan? = nil, nextRuns: [WatchNextRun] = []) -> WatchFace? {
         let race = try? targetRace(in: context, today: today)
         let goal = race == nil ? goalLine(goalSnapshots: (try? goalSnapshots(context: context, today: today)) ?? [], today: today) : nil
         let todayPlan = planned.first { $0.day == today.iso }
@@ -30,6 +30,8 @@ enum WatchFaceBuilder {
             raceGoal: race?.goalSeconds.map { Int($0.rounded()) } ?? goal?.goalSeconds,
             racePrediction: race == nil ? goal?.predictionSeconds : summary.race.today.map { Int($0.rounded()) },
             events: events,
+            nextRuns: pendingRuns(nextRuns, context: context, today: today),
+            nextRace: nextRace(context: context, target: race, targetPrediction: summary.race.today, goal: goal, today: today),
             trainingStatus: trainingStatus,
             nextWeek: nextWeek,
             run: run,
@@ -40,6 +42,27 @@ enum WatchFaceBuilder {
         withoutDone.weekDoneKm = nil
         withoutDone.layout = nil
         return withoutDone == WatchFace() ? nil : face
+    }
+
+    static func pendingRuns(_ runs: [WatchNextRun], context: ModelContext, today: Day) -> [WatchNextRun] {
+        guard runs.contains(where: { $0.day == today.iso }) else { return runs }
+        let iso = today.iso
+        let activities = (try? context.fetch(FetchDescriptor<ActivityRecord>(predicate: #Predicate { $0.localDay == iso }))) ?? []
+        return activities.contains { ActivityTypeKey.isRun($0.typeKey) } ? runs.filter { $0.day != iso } : runs
+    }
+
+    static func nextRace(context: ModelContext, target: RaceRecord?, targetPrediction: Double?, goal: WatchGoalLine?, today: Day) -> WatchNextRace? {
+        let races = (try? context.fetch(FetchDescriptor<RaceRecord>(predicate: #Predicate { $0.deletedAt == nil }))) ?? []
+        guard let race = races.filter({ $0.day >= today.iso }).min(by: { $0.day < $1.day }) else {
+            return goal.map { WatchNextRace(name: $0.name, day: $0.day, prediction: $0.predictionSeconds) }
+        }
+        let prediction = race.id == target?.id ? targetPrediction : racePrediction(race, context: context, today: today)
+        return WatchNextRace(name: race.name, day: race.day, prediction: prediction.map { Int($0.rounded()) })
+    }
+
+    private static func racePrediction(_ race: RaceRecord, context: ModelContext, today: Day) -> Double? {
+        guard race.distance > 0, let efforts = try? raceEfforts(context: context, today: today) else { return nil }
+        return raceOutlook(distance: race.distance, goalSeconds: nil, efforts: efforts, today: today).today
     }
 
     static func run(

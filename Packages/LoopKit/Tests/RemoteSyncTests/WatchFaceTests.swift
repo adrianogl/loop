@@ -26,22 +26,32 @@ import Testing
         #expect(face.racePrediction == 6_000)
     }
 
-    @Test func keepsThreeValidEventsWithTrimmedTitles() {
+    @Test func keepsTenValidEventsWithTrimmedTitles() {
         let events = [
             WatchEvent(start: 0, title: "Sem horário"),
             WatchEvent(start: 1_794_908_700, title: ""),
             WatchEvent(start: 1_794_908_700, title: String(repeating: "a", count: 50)),
             WatchEvent(start: 1_794_910_000, title: "Daily MEF"),
             WatchEvent(start: 1_794_920_000, title: "Refinamento"),
-            WatchEvent(start: 1_794_930_000, title: "Quarta"),
-        ]
+        ] + (0..<10).map { WatchEvent(start: 1_794_930_000 + $0, title: "Evento") }
 
         let face = WatchFace(events: events)
 
-        #expect(face.events?.count == 3)
+        #expect(face.events?.count == 10)
         #expect(face.events?.first?.title.count == 40)
-        #expect(face.events?.last?.title == "Refinamento")
+        #expect(face.events?[2].title == "Refinamento")
         #expect(WatchFace(events: nil).events == nil)
+    }
+
+    @Test func nextRunsAndRaceDropWhatTheServerWouldReject() {
+        let runs = [WatchNextRun(day: "2026-12-29", title: "")] + (0..<9).map { WatchNextRun(day: "2026-12-3\($0 % 2)", title: "Rodagem \($0) km") }
+        let face = WatchFace(nextRuns: runs, nextRace: WatchNextRace(name: String(repeating: "a", count: 50), day: "2027-04-04", prediction: 0))
+
+        #expect(face.nextRuns?.count == 7)
+        #expect(face.nextRuns?.first?.title == "Rodagem 0 km")
+        #expect(face.nextRace?.name.count == 40)
+        #expect(face.nextRace?.prediction == nil)
+        #expect(WatchFace(nextRuns: []) == WatchFace())
     }
 
     @Test func weekDoneKmIsLeftOutWhenMissing() throws {

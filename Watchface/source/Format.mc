@@ -54,14 +54,17 @@ module Format {
     }
 
     function eventDay(eventInfo, todayInfo) {
-        var days = CivilDate.daysBetween(todayInfo, eventInfo);
+        return relativeDay(CivilDate.daysBetween(todayInfo, eventInfo), todayInfo);
+    }
+
+    function relativeDay(days, todayInfo) {
         if (days <= 0) {
             return Texts.TODAY;
         }
         if (days == 1) {
             return Texts.TOMORROW;
         }
-        return Texts.WEEKDAYS[eventInfo.day_of_week - 1];
+        return Texts.WEEKDAYS[(todayInfo.day_of_week - 1 + days) % 7];
     }
 
     function eventTime(eventInfo) {

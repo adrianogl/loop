@@ -24,6 +24,11 @@ class FaceData {
     var nextWeek = null;
     var eventStart = null;
     var eventTitle = null;
+    var nextRunDays = null;
+    var nextRunTitle = null;
+    var nextRaceName = null;
+    var nextRaceDay = null;
+    var nextRaceSeconds = null;
     var workout = null;
     var raceName = null;
     var raceDay = null;
@@ -94,9 +99,49 @@ class FaceData {
             weekDoneKm = number(face[ReadinessBridge.WEEK_DONE_KM]);
         }
         readNextEvent(face[ReadinessBridge.EVENTS]);
+        readNextRun(face[ReadinessBridge.NEXT_RUNS]);
+        readNextRace(face[ReadinessBridge.NEXT_RACE]);
         readTraining(face, isToday);
         readLayout(face[ReadinessBridge.LAYOUT]);
         readBadge(face[ReadinessBridge.BADGE], today);
+    }
+
+    private function readNextRun(runs) {
+        nextRunDays = null;
+        nextRunTitle = null;
+        if (!(runs instanceof Array)) {
+            return;
+        }
+        var todayInfo = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        for (var i = 0; i < runs.size(); i++) {
+            var run = runs[i];
+            if (!(run instanceof Dictionary)) {
+                continue;
+            }
+            var day = civilDay(run[ReadinessBridge.NEXT_DAY]);
+            var title = text(run[ReadinessBridge.NEXT_TITLE]);
+            if (day == null || title == null) {
+                continue;
+            }
+            var days = CivilDate.daysUntil(day, todayInfo);
+            if (days >= 0) {
+                nextRunDays = days;
+                nextRunTitle = title;
+                return;
+            }
+        }
+    }
+
+    private function readNextRace(race) {
+        nextRaceName = null;
+        nextRaceDay = null;
+        nextRaceSeconds = null;
+        if (!(race instanceof Dictionary)) {
+            return;
+        }
+        nextRaceName = text(race[ReadinessBridge.NEXT_NAME]);
+        nextRaceDay = civilDay(race[ReadinessBridge.NEXT_DAY]);
+        nextRaceSeconds = number(race[ReadinessBridge.NEXT_PREDICTION]);
     }
 
     private function readBadge(badge, today) {

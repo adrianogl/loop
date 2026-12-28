@@ -615,6 +615,7 @@ import WorkoutAnalysis
         if !Task.isCancelled { await publishWeekIfDue() }
         WorkoutSender.send(trainer: trainer, today: today())
         StrengthLiveModel.shared.uploadPending()
+        if trigger == .workoutFinished, syncStatus.isFinished, !Task.isCancelled { await republishWatchReadiness() }
         if syncStatus.isFinished {
             await garminZones.sync(container: container, client: garminAccount.client)
             let sentDoneKm = week.watchNeedsWeekDoneKm
@@ -687,11 +688,12 @@ import WorkoutAnalysis
         let plannedCache = (scope.defaults.dictionary(forKey: AppConstants.plannedWeeksDefaultsKey) as? [String: Double]) ?? [:]
         let plan = trainer.sentPlanKilometers
         let gel = planned.first { $0.day == day.iso }.flatMap { trainer.gelPlan($0, grams: GelPreference.grams(scope.defaults)) }
+        let nextRuns = trainer.watchNextRuns
         readiness.face = await Task.detached(priority: .utility) {
             WatchFaceBuilder.face(
                 context: ModelContext(container), summary: summary, today: day, planned: planned, weeklyGoalKm: weeklyGoal,
                 events: events, trainingStatus: trainingStatus, nextWeek: nextWeek, run: run, sendsDoneKm: sendsDoneKm, layout: layout, badge: badge,
-                plannedCache: plannedCache, plan: plan, gel: gel
+                plannedCache: plannedCache, plan: plan, gel: gel, nextRuns: nextRuns
             )
         }.value
         guard readiness.score != nil || readiness.face != nil else { return }

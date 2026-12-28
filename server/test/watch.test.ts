@@ -317,6 +317,14 @@ describe('PUT /api/v1/watch/readiness', () => {
     expect(stored?.face).toMatchObject({ trainingStatus: 'MAINTAINING', nextWeek: 'Construção · 58 km' })
   })
 
+  it('grava os próximos treinos e a próxima prova', async () => {
+    const next = { nextRuns: [{ day: '2026-12-29', title: 'Rodagem 10 km' }], nextRace: { name: 'Meia', day: '2027-04-04', prediction: 5700 } }
+    const response = await putReadiness({ ...readiness, face: { ...face, ...next } })
+
+    expect(response.status).toBe(204)
+    expect((await storedNote())?.face).toMatchObject(next)
+  })
+
   it('mantém a agenda anterior quando o aparelho não manda eventos e limpa com lista vazia', async () => {
     await putReadiness({ ...readiness, face })
     await putReadiness({ ...readiness, face: { ...face, events: undefined, vo2Delta: 2.5 } })
@@ -431,7 +439,11 @@ describe('PUT /api/v1/watch/readiness', () => {
     ['shape com 25 passos', { workoutShape: Array.from({ length: 25 }, () => [1, 1]) }],
     ['dia da prova inválido', { raceDay: '2026-02-30' }],
     ['meta fracionária', { raceGoal: 5880.5 }],
-    ['quatro eventos', { events: Array.from({ length: 4 }, () => ({ start: 1_794_908_700, title: 'Daily' })) }],
+    ['onze eventos', { events: Array.from({ length: 11 }, () => ({ start: 1_794_908_700, title: 'Daily' })) }],
+    ['oito próximos treinos', { nextRuns: Array.from({ length: 8 }, () => ({ day: '2026-12-29', title: 'Rodagem 10 km' })) }],
+    ['próximo treino com dia inválido', { nextRuns: [{ day: 'amanhã', title: 'Rodagem 10 km' }] }],
+    ['próxima prova sem nome', { nextRace: { day: '2027-04-04', prediction: 5700 } }],
+    ['previsão zerada', { nextRace: { name: 'Meia', day: '2027-04-04', prediction: 0 } }],
     ['evento sem título', { events: [{ start: 1_794_908_700 }] }],
     ['título com 41', { events: [{ start: 1_794_908_700, title: 'a'.repeat(41) }] }],
     ['início fracionário', { events: [{ start: 1.5, title: 'Daily' }] }],

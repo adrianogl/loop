@@ -52,6 +52,17 @@ export interface Limits {
 
 export type PushOutcome = { status: 'ok'; result: PushResult } | { status: 'quota_exceeded' }
 
+export interface WatchNextRun {
+  day: string
+  title: string
+}
+
+export interface WatchNextRace {
+  name: string
+  day: string
+  prediction?: number
+}
+
 export interface WatchEvent {
   start: number
   title: string
@@ -98,6 +109,8 @@ export interface WatchFace {
   raceGoal?: number
   racePrediction?: number
   events?: WatchEvent[]
+  nextRuns?: WatchNextRun[]
+  nextRace?: WatchNextRace
   run?: WatchRun
   layout?: WatchFaceLayout
   badge?: WatchFaceBadge

@@ -106,6 +106,28 @@ public struct WatchEvent: Codable, Equatable, Sendable {
     }
 }
 
+public struct WatchNextRun: Codable, Equatable, Sendable {
+    public var day: String
+    public var title: String
+
+    public init(day: String, title: String) {
+        self.day = day
+        self.title = title
+    }
+}
+
+public struct WatchNextRace: Codable, Equatable, Sendable {
+    public var name: String
+    public var day: String
+    public var prediction: Int?
+
+    public init(name: String, day: String, prediction: Int?) {
+        self.name = name
+        self.day = day
+        self.prediction = prediction
+    }
+}
+
 public struct WatchFace: Codable, Equatable, Sendable {
     public var vo2Delta: Double?
     public var weekPlannedKm: Double?
@@ -119,6 +141,8 @@ public struct WatchFace: Codable, Equatable, Sendable {
     public var raceGoal: Int?
     public var racePrediction: Int?
     public var events: [WatchEvent]?
+    public var nextRuns: [WatchNextRun]?
+    public var nextRace: WatchNextRace?
     public var trainingStatus: String?
     public var nextWeek: String?
     public var run: WatchFaceRun?
@@ -138,6 +162,8 @@ public struct WatchFace: Codable, Equatable, Sendable {
         raceGoal: Int? = nil,
         racePrediction: Int? = nil,
         events: [WatchEvent]? = nil,
+        nextRuns: [WatchNextRun] = [],
+        nextRace: WatchNextRace? = nil,
         trainingStatus: String? = nil,
         nextWeek: String? = nil,
         run: WatchFaceRun? = nil,
@@ -172,6 +198,13 @@ public struct WatchFace: Codable, Equatable, Sendable {
         let validEvents = (events ?? []).compactMap { event -> WatchEvent? in
             guard (1...C.watchFaceEventStartLimit).contains(event.start), let title = Self.text(event.title) else { return nil }
             return WatchEvent(start: event.start, title: title)
+        }
+        let validRuns = nextRuns.compactMap { run in Self.text(run.title).map { WatchNextRun(day: run.day, title: $0) } }
+        self.nextRuns = validRuns.isEmpty ? nil : Array(validRuns.prefix(C.watchFaceMaxNextRuns))
+        self.nextRace = nextRace.flatMap { race in
+            Self.text(race.name).map { name in
+                WatchNextRace(name: name, day: race.day, prediction: race.prediction.flatMap { (1...C.watchFaceRaceSecondsLimit).contains($0) ? $0 : nil })
+            }
         }
         self.events = events == nil ? nil : Array(validEvents.prefix(C.watchFaceMaxEvents))
     }

@@ -10,7 +10,7 @@ enum TrainerUpNextFinder {
         return TrainerUpNext(next: next, following: pending.dropFirst().first)
     }
 
-    private static func isPending(_ status: TrainerDayStatus) -> Bool {
+    static func isPending(_ status: TrainerDayStatus) -> Bool {
         status == .planned || status == .today
     }
 }

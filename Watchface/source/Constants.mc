@@ -106,6 +106,12 @@ module ReadinessBridge {
     const EVENTS = "events";
     const EVENT_START = "start";
     const EVENT_TITLE = "title";
+    const NEXT_RUNS = "nextRuns";
+    const NEXT_RACE = "nextRace";
+    const NEXT_DAY = "day";
+    const NEXT_TITLE = "title";
+    const NEXT_NAME = "name";
+    const NEXT_PREDICTION = "prediction";
     const WORKOUT = "workout";
     const RACE_NAME = "raceName";
     const RACE_DAY = "raceDay";
