@@ -130,7 +130,7 @@ O cartão exportado no Compartilhar pinta as zonas (percurso por Zona e barras d
 
 Atenção, prova e forma (`attention`, `race`, `form`) usadas como texto ou número usam `BrandColors.attentionText`, `raceText` e `formText`. No claro, as cores base (`#B87A00`, `#D45A1E`, `#A27F00`) não passam 4,5:1 em texto pequeno, e as variantes descem a luminosidade para `#976400`, `#B94F1A` e `#886B00`. No escuro, as variantes têm a mesma cor da base. Anéis, barras, gráficos, fundos, bordas e ícones seguem as cores base.
 
-Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0D1014`), sidebar (`#151A20`), card (`#181E26`) e tile de ícone (`#222A34`). No iPad, a barra lateral é o vidro do sistema (`.sidebarAdaptable`); as colunas do Você usam o mesmo `background`, sem o brilho do accent no topo, separadas por `line`.
+Os fundos do tema escuro sobem em degraus de × 1,618 de luminância: fundo (`#0D1014`), sidebar (`#151A20`), card (`#181E26`) e tile de ícone (`#222A34`). No iPad, a barra lateral é o vidro do sistema (`.sidebarAdaptable`); as colunas do Você usam o mesmo `background`, sem o brilho do accent no topo, separadas por `line`. Os cartões do menu lateral usam `sidebarCard`: no claro, `#ECEDE8`, entre o vidro quase branco e a aba selecionada (`iconTile`), porque o branco de `card` sumia; no escuro, `card` translúcido.
 
 ## Exceções
 

@@ -4,6 +4,7 @@ enum BrandColors {
     static let background = Color(light: 0xF3F4F0, dark: 0x0D1014)
     static let sidebar = Color(light: 0xEAEBE6, dark: 0x151A20)
     static let card = Color(light: 0xFFFFFF, dark: 0x181E26)
+    static let sidebarCard = Color(light: 0xECEDE8, dark: 0x181E26, darkOpacity: 0.7)
     static let accent = Color(light: 0x6F9400, dark: 0xC8F05A)
     static let accentFill = Color(light: 0x9CC421, dark: 0xC8F05A)
     static let onAccent = Color(light: 0x0D1014, dark: 0x0D1014)

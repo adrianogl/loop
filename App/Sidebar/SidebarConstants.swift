@@ -12,7 +12,6 @@ enum SidebarConstants {
     static let rowPadding: CGFloat = 12
     static let rowIconWidth: CGFloat = 24
     static let groupSpacing: CGFloat = 20
-    static let cardOpacity = 0.7
     static let scrimOpacity = 0.15
     static let closeDragDistance: CGFloat = 40
     static let pushMinWidth: CGFloat = 1000

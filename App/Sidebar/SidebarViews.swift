@@ -148,6 +148,6 @@ struct SidebarCard<Content: View>: View {
         VStack(alignment: .leading, spacing: DSSpacing.tight) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(C.rowPadding)
-            .background(BrandColors.card.opacity(C.cardOpacity), in: .rect(cornerRadius: C.rowRadius))
+            .background(BrandColors.sidebarCard, in: .rect(cornerRadius: C.rowRadius))
     }
 }
