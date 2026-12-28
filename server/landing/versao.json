@@ -1,12 +1,32 @@
 {
-  "versao": "1.152.1",
-  "build": 237,
-  "versao_app": "1.152.1",
+  "versao": "1.153.0",
+  "build": 238,
+  "versao_app": "1.153.0",
   "notas": [
-    "Reduz as colunas do plano no iPad",
-    "Envia a semana e o e-mail antes de limpar cópias antigas"
+    "Abre cada previsão em página própria",
+    "Mostra a força em linha própria na semana"
   ],
   "historico": [
+    {
+      "versao": "1.153.0",
+      "notas": [
+        "Abre cada previsão em página própria",
+        "Mostra a força em linha própria na semana"
+      ],
+      "novidades": [
+        {
+          "titulo": "Evolução mais limpa",
+          "detalhe": "Previsão e indicadores têm o mesmo visual, e cada distância abre uma página com gráfico, alvo e recorde.",
+          "onde": "evolucao"
+        },
+        {
+          "titulo": "Força em linha própria",
+          "detalhe": "Cada treino de força aparece embaixo da corrida do dia e abre com um toque, inclusive os do MFIT.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-28"
+    },
     {
       "versao": "1.152.1",
       "notas": [
@@ -150,31 +170,17 @@
         }
       ],
       "data": "2026-12-27"
-    },
-    {
-      "versao": "1.147.0",
-      "notas": [
-        "Deixa os gráficos estáveis e explica cada indicador"
-      ],
-      "novidades": [
-        {
-          "titulo": "Gráficos mais estáveis e explicados",
-          "detalhe": "Um treino só não faz mais a linha saltar, e cada gráfico diz o que mede e o que melhora na corrida. Toque no \"i\" ao lado do título para ver a explicação.",
-          "onde": "evolucao"
-        }
-      ],
-      "data": "2026-12-27"
     }
   ],
   "novidades": [
     {
-      "titulo": "Plano mais limpo no iPad",
-      "detalhe": "Com o menu aberto, o treino usa uma coluna só. O seletor Planejado e Feito aparece apenas depois da corrida.",
-      "onde": "treinos"
+      "titulo": "Evolução mais limpa",
+      "detalhe": "Previsão e indicadores têm o mesmo visual, e cada distância abre uma página com gráfico, alvo e recorde.",
+      "onde": "evolucao"
     },
     {
-      "titulo": "Semana nova chega antes ao relógio",
-      "detalhe": "Os treinos e o e-mail da semana saem primeiro. A limpeza de cópias antigas fica por último e continua depois se o tempo acabar.",
+      "titulo": "Força em linha própria",
+      "detalhe": "Cada treino de força aparece embaixo da corrida do dia e abre com um toque, inclusive os do MFIT.",
       "onde": "treinos"
     }
   ],
