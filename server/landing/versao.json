@@ -1,12 +1,25 @@
 {
-  "versao": "1.154.0",
-  "build": 239,
-  "versao_app": "1.154.0",
+  "versao": "1.154.1",
+  "build": 240,
+  "versao_app": "1.154.1",
   "notas": [
-    "Mostra as semanas até a prova no hoje e no plano",
-    "Completa a frase de quando começa o bloco"
+    "Mostra as semanas até a prova no menu lateral"
   ],
   "historico": [
+    {
+      "versao": "1.154.1",
+      "notas": [
+        "Mostra as semanas até a prova no menu lateral"
+      ],
+      "novidades": [
+        {
+          "titulo": "Semanas até a prova no menu",
+          "detalhe": "O cartão Prova-alvo do menu lateral mostra as semanas que faltam, como no Hoje, com os dias ao lado.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2026-12-28"
+    },
     {
       "versao": "1.154.0",
       "notas": [
@@ -156,32 +169,13 @@
         }
       ],
       "data": "2026-12-27"
-    },
-    {
-      "versao": "1.149.0",
-      "notas": [
-        "Adiciona maratona e resumo ao formulário do plano"
-      ],
-      "novidades": [
-        {
-          "titulo": "Maratona e resumo no plano novo",
-          "detalhe": "Performance agora tem maratona, os dias mostram o nome de cada treino e o fim do formulário resume volume, intensidade, longão e aumento.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-27"
     }
   ],
   "novidades": [
     {
-      "titulo": "Semanas até a prova",
-      "detalhe": "O Hoje mostra a prova-alvo com as semanas que faltam, e o Plano diz em que semana do ciclo ela cai. Se o ciclo não reduz o volume antes da prova, o app avisa.",
+      "titulo": "Semanas até a prova no menu",
+      "detalhe": "O cartão Prova-alvo do menu lateral mostra as semanas que faltam, como no Hoje, com os dias ao lado.",
       "onde": "hoje"
-    },
-    {
-      "titulo": "Texto do bloco de 12 semanas",
-      "detalhe": "A página da prova volta a dizer em quantas semanas o bloco começa.",
-      "onde": "provas"
     }
   ],
   "loop": {
