@@ -12,7 +12,7 @@ struct WeeklyPublishStore {
     }
 
     func markPublished(_ week: Day) {
-        defaults.set(week.iso, forKey: C.publishedWeekKey)
+        advance(week, key: C.publishedWeekKey)
     }
 
     var publishMinutes: Int {
@@ -66,11 +66,19 @@ struct WeeklyPublishStore {
     }
 
     func markEmailSent(_ week: Day) {
-        defaults.set(week.iso, forKey: C.emailSentWeekKey)
+        advance(week, key: C.emailSentWeekKey)
+    }
+
+    private func advance(_ week: Day, key: String) {
+        defaults.set(max(week.iso, defaults.string(forKey: key) ?? week.iso), forKey: key)
+    }
+
+    static func isEmailSent(for published: Day, sent: Day?) -> Bool {
+        sent.map { $0.mainISOWeekStart >= published.mainISOWeekStart } ?? false
     }
 
     static func requeued(published: Day?, pending: WeeklyPendingEmail?, sent: Day?, today: Day, now: Date) -> WeeklyPendingEmail? {
-        guard pending == nil, let published, sent != published, today.weekStart.mainISOWeekStart <= published.mainISOWeekStart else { return nil }
+        guard pending == nil, let published, !isEmailSent(for: published, sent: sent), today.weekStart.mainISOWeekStart <= published.mainISOWeekStart else { return nil }
         return WeeklyPendingEmail(
             week: published.iso, closed: published.adding(days: -C.daysPerWeek).iso, trigger: .time, publishedAt: now
         )

@@ -168,8 +168,53 @@ import LoopCore
     }
 }
 
-@MainActor
-@Suite struct TrainerSenderTests {
+@Suite struct TrainerSendDifferenceTests {
+    private let day = Day(iso: "2026-11-18")!
+
+    private func item(_ payload: String, content: String = "c", rank: Int = 0, lastRun: Double? = nil, device: String = "a") -> TrainerSendItem {
+        var item = TrainerSendItem(key: "k", day: day, kind: .strength, title: "Força", payload: Data(payload.utf8))
+        let basis = TrainerSendBasis(rank: rank, lastRun: lastRun.map { Date(timeIntervalSince1970: $0) })
+        item.source = TrainerSendSource(content: content, basis: basis, device: device)
+        return item
+    }
+
+    private func difference(_ item: TrainerSendItem, sent: TrainerSendItem) -> TrainerSendDifference {
+        TrainerSendBuilder.difference(item, record: TrainerSentRecord(
+            workoutId: 1, signature: sent.signature, day: day.iso, kind: .strength, source: sent.source
+        ))
+    }
+
+    @Test func onlyNewerDataReplacesWhatAnotherDeviceSent() {
+        let sent = item("x", lastRun: 100)
+
+        #expect(difference(item("y", lastRun: 50, device: "b"), sent: sent) == .none)
+        #expect(difference(item("y", lastRun: nil, device: "b"), sent: sent) == .none)
+        #expect(difference(item("y", lastRun: 100, device: "b"), sent: sent) == .none)
+        #expect(difference(item("y", lastRun: 100), sent: sent) == .localData)
+        #expect(difference(item("y", lastRun: 200, device: "b"), sent: sent) == .localData)
+    }
+
+    @Test func strengthWithReadinessIsNotReplacedByOneWithout() {
+        let sent = item("x", rank: TrainerSendConstants.readinessRank)
+
+        #expect(difference(item("y", device: "b"), sent: sent) == .none)
+        #expect(difference(item("y"), sent: sent) == .none)
+        #expect(difference(sent, sent: item("y", device: "b")) == .localData)
+    }
+
+    @Test func planChangeIgnoresTheAgeOfTheData() {
+        #expect(difference(item("y", content: "d", lastRun: 50, device: "b"), sent: item("x", lastRun: 100)) == .content)
+    }
+
+    @Test func recordWithoutSourceIsUnknown() {
+        let record = TrainerSentRecord(workoutId: 1, signature: "antiga", day: day.iso, kind: .strength)
+
+        #expect(TrainerSendBuilder.difference(item("y"), record: record) == .unknown)
+        #expect(TrainerSendBuilder.status(item("y"), records: ["k": record]) == .changed)
+    }
+}
+
+@MainActor @Suite struct TrainerSenderTests {
     private struct Failure: Error {}
     private let day = Day(iso: "2026-11-18")!
 

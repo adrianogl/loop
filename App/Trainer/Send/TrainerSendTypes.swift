@@ -27,6 +27,26 @@ enum TrainerSendStatus: Equatable {
     case new, changed, current
 }
 
+enum TrainerSendDifference: Equatable {
+    case none, content, localData, unknown
+}
+
+struct TrainerSendBasis: Codable, Equatable {
+    var rank = 0
+    var lastRun: Date?
+
+    func isOlder(than other: TrainerSendBasis) -> Bool {
+        guard rank == other.rank else { return rank < other.rank }
+        return (lastRun ?? .distantPast) < (other.lastRun ?? .distantPast)
+    }
+}
+
+struct TrainerSendSource: Codable, Equatable {
+    let content: String
+    let basis: TrainerSendBasis
+    let device: String?
+}
+
 struct TrainerSentRecord: Codable, Equatable {
     let workoutId: Int64
     let signature: String
@@ -35,6 +55,10 @@ struct TrainerSentRecord: Codable, Equatable {
     var title: String?
     var courseId: String?
     var courseTargets: CourseAdjustment?
+    var outsideApp: Bool?
+    var source: TrainerSendSource?
+
+    var isOutsideApp: Bool { outsideApp == true }
 }
 
 struct TrainerSendLedgerEntry: Codable, Equatable {
@@ -45,6 +69,7 @@ struct TrainerSendLedgerEntry: Codable, Equatable {
 struct TrainerSendLedger: Codable, Equatable {
     var entries: [String: TrainerSendLedgerEntry] = [:]
     var orphans: [Int64] = []
+    var attempts: [String: TrainerSendAttempt]?
 
     var updatedAt: Date? { entries.values.map(\.updatedAt).max() }
 }
@@ -69,6 +94,7 @@ struct TrainerSendItem: Identifiable, Equatable {
     var isMFIT = false
     var courseId: String?
     var courseTargets: CourseAdjustment?
+    var source: TrainerSendSource?
 
     var id: String { key }
 

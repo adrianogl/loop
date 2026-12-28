@@ -8,7 +8,13 @@ enum TrainerEndWeekText {
     static let ended = "Encerrada"
     static let watchNote = "Atualiza o relógio depois de encerrar."
     static let phoneNote = "O relógio e o e-mail da semana saem pelo iPhone, na próxima vez que ele sincronizar."
-    @MainActor static var sendNote: String { StrengthPlanEndNotifier.runsOnPhone ? watchNote : phoneNote }
+    static let otherWatchNote = "O e-mail da semana sai em seguida. O relógio atualiza pelo aparelho que está conectado à conta Garmin."
+
+    static func sendNote(sendsHere: Bool, hasGarmin: Bool) -> String {
+        guard sendsHere else { return phoneNote }
+        return hasGarmin ? watchNote : otherWatchNote
+    }
+
     static let hintNow = "A próxima sai agora"
     static let unavailable = "Esta semana já foi encerrada."
     static let notReady = "Não deu para calcular agora. Tente de novo em instantes."

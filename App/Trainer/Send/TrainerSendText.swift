@@ -11,7 +11,10 @@ enum TrainerSendText {
     static let autoHint = "Ligado, o app manda sozinho quando o plano mudar. Só a semana publicada fica no relógio: a próxima entra depois do último treino da semana ou no horário de publicação, no menu ⋯ do Plano."
     static let onlyApp = "Só treinos criados pelo app são trocados ou apagados no Garmin."
     static let needsLogin = "Entre na conta Garmin em Mais › Garmin para enviar."
-    static let phoneOnly = "O envio ao Garmin sai do iPhone. No iPad, o plano só aparece."
+    static let phoneOnly = "Sem a conta do loop conectada, o envio ao Garmin sai só do iPhone."
+    static let busy = "O outro aparelho está enviando agora. Tente de novo em instantes."
+    static let unavailable = "Não deu para falar com o servidor do loop, e nada foi enviado. Tente de novo quando tiver conexão."
+    static let syncFailed = "sem conexão com o servidor do loop"
     static let statusNew = "novo"
     static let statusChanged = "mudou"
     static let statusCurrent = "no Garmin"
@@ -24,6 +27,15 @@ enum TrainerSendText {
     static let resultFormat = "%d enviado(s), %d apagado(s)"
     static let failedFormat = ", %d com erro"
     static let failedReasonFormat = ", %d com erro: %@"
+
+    static func blocked<Value>(_ outcome: GarminSendOutcome<Value>) -> String? {
+        switch outcome {
+        case .done: nil
+        case .busy: busy
+        case .unavailable: unavailable
+        case .phoneOnly: phoneOnly
+        }
+    }
 
     static func errorReason(_ error: Error) -> String {
         switch error {

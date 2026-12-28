@@ -15,6 +15,12 @@ extension TrainerModel {
         try? estimatedMaxHeartRate(on: currentDay, in: container.mainContext)
     }
 
+    var lastProcessedRun: Date? {
+        var descriptor = FetchDescriptor<ActivityRecord>(predicate: #Predicate { $0.fitProcessed }, sortBy: [SortDescriptor(\.start, order: .reverse)])
+        descriptor.fetchLimit = TrainerSendConstants.latestRunSearch
+        return ((try? container.mainContext.fetch(descriptor)) ?? []).first { ActivityTypeKey.isRun($0.typeKey) }?.start
+    }
+
     var zoneBands: [TrainerZoneBand] {
         TrainerZones.bands(thresholdHeartRate: thresholdHeartRate, paces: plan?.paces)
     }

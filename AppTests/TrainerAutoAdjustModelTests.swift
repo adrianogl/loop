@@ -195,7 +195,7 @@ private final class AutoAdjustClock: @unchecked Sendable {
         #expect(try #require(model.plan?.versions.count) > before)
     }
 
-    @Test func planFromAnotherDeviceQueuesNoEmailBeforeTheFirstFullSync() async throws {
+    @Test func planFromAnotherDeviceQueuesNoEmail() async throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "trainer-gated-\(UUID().uuidString).json")
         let storeDefaults = UserDefaults(suiteName: "trainer-gated-\(UUID().uuidString)")!
         let flag = HistoryReadyFlag()
@@ -225,8 +225,8 @@ private final class AutoAdjustClock: @unchecked Sendable {
         rebuilt.workouts[index].totalMeters += 2_000
         try TrainerStore(url: url, defaults: storeDefaults).save(rebuilt)
         phone.reloadFromStore()
-        #expect(emails.pending().map(\.email.kind) == [.newPlan])
-        #expect(calls == 1)
+        #expect(emails.pending().isEmpty)
+        #expect(calls == 0)
     }
 
     @Test func loadWaitsForTheFirstFullSync() async throws {

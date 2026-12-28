@@ -90,6 +90,13 @@ struct WeeklyStrengthActivity: Equatable {
     let day: Day
     let seconds: Double?
     let heartRate: Int?
+    var activityId: Int64?
+}
+
+struct WeeklyClosedFacts {
+    let runs: [WeeklyClosedRun]
+    let strength: [WeeklyStrengthActivity]
+    let recovery: WeeklyReviewRecovery
 }
 
 struct WeeklyNextSession: Equatable {
@@ -106,12 +113,12 @@ struct TrainerWeekInfo: Equatable {
     let phase: String?
 }
 
-struct WeeklyEmailCount: Encodable, Equatable {
+struct WeeklyEmailCount: Codable, Equatable {
     let done: Int
     let planned: Int
 }
 
-struct WeeklyEmailWeekScore: Encodable, Equatable {
+struct WeeklyEmailWeekScore: Codable, Equatable {
     let score: Int
     let headline: String
     let aboveExpected: Bool
@@ -138,12 +145,12 @@ struct WeeklyEmailWeekScore: Encodable, Equatable {
     }
 }
 
-struct WeeklyEmailLong: Encodable, Equatable {
+struct WeeklyEmailLong: Codable, Equatable {
     let doneKm: Double
     let plannedKm: Double
 }
 
-struct WeeklyEmailClosed: Encodable, Equatable {
+struct WeeklyEmailClosed: Codable, Equatable {
     let label: String
     let doneKm: Double
     let plannedKm: Double?
@@ -182,7 +189,7 @@ struct WeeklyEmailClosed: Encodable, Equatable {
     }
 }
 
-struct WeeklyEmailEntry: Encodable, Equatable {
+struct WeeklyEmailEntry: Codable, Equatable {
     let title: String
     let detail: String?
 
@@ -197,7 +204,7 @@ struct WeeklyEmailEntry: Encodable, Equatable {
     }
 }
 
-struct WeeklyEmailClosedDay: Encodable, Equatable {
+struct WeeklyEmailClosedDay: Codable, Equatable {
     let day: String
     let weekday: String
     let planned: WeeklyEmailEntry?
@@ -220,7 +227,7 @@ struct WeeklyEmailClosedDay: Encodable, Equatable {
     }
 }
 
-struct WeeklyEmailStrengthDay: Encodable, Equatable {
+struct WeeklyEmailStrengthDay: Codable, Equatable {
     let day: String
     let weekday: String
     let source: String
@@ -243,12 +250,12 @@ struct WeeklyEmailStrengthDay: Encodable, Equatable {
     }
 }
 
-struct WeeklyEmailSection: Encodable, Equatable {
+struct WeeklyEmailSection: Codable, Equatable {
     let title: String
     let text: String
 }
 
-struct WeeklyEmailStep: Encodable, Equatable {
+struct WeeklyEmailStep: Codable, Equatable {
     let text: String
     let zone: String?
 
@@ -263,14 +270,14 @@ struct WeeklyEmailStep: Encodable, Equatable {
     }
 }
 
-struct WeeklyEmailRun: Encodable, Equatable {
+struct WeeklyEmailRun: Codable, Equatable {
     let day: String
     let weekday: String
     let title: String
     let steps: [WeeklyEmailStep]
 }
 
-struct WeeklyEmailSession: Encodable, Equatable {
+struct WeeklyEmailSession: Codable, Equatable {
     let day: String
     let weekday: String
     let title: String
@@ -293,7 +300,7 @@ struct WeeklyEmailSession: Encodable, Equatable {
     }
 }
 
-struct WeeklyEmailNext: Encodable, Equatable {
+struct WeeklyEmailNext: Codable, Equatable {
     let label: String
     let totalKm: Double?
     let phase: String?
@@ -318,7 +325,7 @@ struct WeeklyEmailNext: Encodable, Equatable {
     }
 }
 
-struct WeeklyEmailWatch: Encodable, Equatable {
+struct WeeklyEmailWatch: Codable, Equatable {
     let count: Int
     let runs: Int
     let strength: Int
@@ -326,7 +333,7 @@ struct WeeklyEmailWatch: Encodable, Equatable {
     let to: String
 }
 
-struct WeeklyEmailPayload: Encodable, Equatable {
+struct WeeklyEmailPayload: Codable, Equatable {
     let version: Int
     let weekStart: String
     let publishedAt: String

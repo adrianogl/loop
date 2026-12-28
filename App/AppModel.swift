@@ -41,6 +41,7 @@ import WorkoutAnalysis
     let strava: StravaModel
     let trainer: TrainerModel
     let gamification: GamificationModel
+    let weekClosings: WeekClosingModel
     let gemini: GeminiModel
     let appleTexts: AppleTextModel
     let narratives: DetailedNarrativeModel
@@ -85,6 +86,9 @@ import WorkoutAnalysis
     @ObservationIgnored private var latestWatchReadiness: WatchReadiness?
     private(set) var sidebarReadiness: WatchReadiness?
 
+    var closedWeekSend = ClosedWeekSendState.none
+    @ObservationIgnored var isPublishingWeek = false
+    @ObservationIgnored var isSendingPlanChanges = false
     @ObservationIgnored var weeklyEmailTask: Task<Void, Never>?
     @ObservationIgnored var weekTextWaits = WeeklyTextWaits()
     @ObservationIgnored var backgroundDeadline: Date?
@@ -111,6 +115,9 @@ import WorkoutAnalysis
         readinessComplete: Bool = false,
         readinessDay: Day? = nil,
         appleWriter: AppleTextWriter = .live,
+        garminTransport: @escaping @Sendable () -> any HTTPTransport = { URLSessionTransport(session: URLSession(configuration: .ephemeral)) },
+        garminSends: GarminSendCoordinator = GarminSendCoordinator(),
+        sendLeaseHolder: String? = nil,
         today: @escaping @Sendable () -> Day = { Day.today() }
     ) {
         self.readinessComplete = readinessComplete
@@ -157,6 +164,10 @@ import WorkoutAnalysis
         let strengthPlanStore = StrengthPlanStore(url: scope.strengthPlanURL, stamps: SyncDocumentStamp(defaults: remoteDefaults, syncedKey: StrengthPlanStoreConstants.syncedStampKey, documentKey: StrengthPlanStoreConstants.documentStampKey))
         self.strengthPlanStore = strengthPlanStore
         let courseLibraryStore = CourseLibraryStore(url: scope.courseLibraryURL, stamps: SyncDocumentStamp(defaults: remoteDefaults, syncedKey: CourseLibraryConstants.syncedStampKey, documentKey: CourseLibraryConstants.documentStampKey))
+        let weekClosingStore = WeekClosingStore(url: scope.weekClosingsURL, stamps: SyncDocumentStamp(defaults: remoteDefaults, syncedKey: WeekClosingConstants.syncedStampKey, documentKey: WeekClosingConstants.documentStampKey))
+        self.weekClosings = WeekClosingModel(store: weekClosingStore)
+        let preferenceSync = PreferenceSyncStore(defaults: remoteDefaults, isPhone: garminSends.isPhone)
+        preferenceSync.registerBaselines()
         self.remoteSync = RemoteSyncModel(
             container: container,
             keyStore: remoteKeyStore,
@@ -168,7 +179,7 @@ import WorkoutAnalysis
             trainerStore: trainerStore,
             narrativeStore: GeneratedTextStore(defaults: remoteDefaults),
             blobStores: [
-                PreferenceSyncStore(defaults: remoteDefaults),
+                preferenceSync,
                 ChatSyncStore(folders: scope.chats.syncFolders, defaults: remoteDefaults),
                 StrengthSyncStore(store: StrengthProgramStore(url: scope.strengthProgramURL), defaults: remoteDefaults),
                 ExerciseFeedbackSyncStore(store: exerciseFeedback, defaults: remoteDefaults),
@@ -176,6 +187,7 @@ import WorkoutAnalysis
                 ActivityExclusionSyncStore(store: ActivityExclusionStore(url: scope.activityExclusionsURL), defaults: remoteDefaults),
                 StrengthPlanSyncStore(store: strengthPlanStore, defaults: remoteDefaults),
                 CourseLibrarySyncStore(store: courseLibraryStore, defaults: remoteDefaults),
+                WeekClosingSyncStore(store: weekClosingStore, defaults: remoteDefaults),
                 TrainerSendSyncStore(defaults: remoteDefaults),
                 ClaudeContextSyncStore(defaults: remoteDefaults),
                 ClaudeInboxSyncStore(defaults: remoteDefaults),
@@ -187,7 +199,7 @@ import WorkoutAnalysis
         )
         self.garminAccount = GarminAccountModel(
             store: KeychainGarminSessionStore(keychain: garminSessionStore),
-            makeTransport: { URLSessionTransport(session: URLSession(configuration: .ephemeral)) }
+            makeTransport: garminTransport
         )
         self.mfitAccount = MFITAccountModel(
             store: mfitTokenStore,
@@ -195,7 +207,7 @@ import WorkoutAnalysis
         )
         self.account = account ?? AccountModel(transport: transport, baseURL: remoteBaseURL)
         self.strava = StravaModel(container: container, defaults: remoteDefaults)
-        self.trainer = TrainerModel(container: container, store: trainerStore, today: today, defaults: remoteDefaults, strengthPlanStore: strengthPlanStore, courseLibraryStore: courseLibraryStore)
+        self.trainer = TrainerModel(container: container, store: trainerStore, today: today, defaults: remoteDefaults, strengthPlanStore: strengthPlanStore, courseLibraryStore: courseLibraryStore, garminSends: garminSends)
         self.garminZones = GarminZonesModel(defaults: remoteDefaults)
         self.week = WeekStartModel(defaults: remoteDefaults)
         self.snapshots = snapshots
@@ -217,11 +229,14 @@ import WorkoutAnalysis
                 self.mfitAccount.reloadFromStore()
                 self.reloadMFITPauses()
                 self.trainer.reloadPublishedWeek()
+                self.weekClosings.reload()
+                self.refreshClosedWeekSend()
                 self.hasKey = self.currentKey() != nil
                 self.gemini.refresh()
                 self.pages.refresh()
             }
         }
+        weekClosings.onSave = { [weak self] in self?.remoteSync.scheduleSync() }
         trainer.onChange = { [weak self] in self?.remoteSync.scheduleSync() }
         week.client = { [weak self] in self?.garminAccount.client }
         week.onChange = { [weak self] in
@@ -278,6 +293,7 @@ import WorkoutAnalysis
         StravaNotificationHandler.shared.handle = { [weak self] action, runId in await self?.strava.handleNotification(action: action, runId: runId) }
         strava.registerCategory()
         installWatchNoticeHandlers()
+        installGarminSends(holder: sendLeaseHolder ?? SendLeaseClient.deviceHolder(defaults: remoteDefaults))
         strava.connectionChanged = { [weak self] connected in
             guard let self else { return }
             if connected { await self.connections.restored(.strava) } else { await self.connections.lost(.strava) }

@@ -27,6 +27,60 @@ import Testing
         #expect(merged.orphans == [1])
     }
 
+    private func attempt(at date: Date) -> TrainerSendAttempt {
+        TrainerSendAttempt(day: "2026-11-25", title: "Rodagem 8 km", signature: "s1", kind: .run, startedAt: date, existing: [])
+    }
+
+    @Test func attemptSurvivesTheMergeUntilTheWorkoutIsRecorded() {
+        let open = TrainerSendLedger(attempts: ["a": attempt(at: now)])
+        let recorded = TrainerSendLedger(entries: ["a": .init(record: record(1), updatedAt: now.addingTimeInterval(1))])
+
+        #expect(TrainerSendStore.merged(local: TrainerSendLedger(), remote: open).attempts?["a"] != nil)
+        #expect(TrainerSendStore.merged(local: open, remote: recorded).attempts == nil)
+    }
+
+    @Test func workoutOutsideTheAppNeverBecomesOrphan() {
+        var outside = record(1)
+        outside.outsideApp = true
+        let local = TrainerSendLedger(entries: ["a": .init(record: outside, updatedAt: now)])
+        let removed = TrainerSendLedger(entries: ["a": .init(record: nil, updatedAt: now.addingTimeInterval(60))])
+        let owned = TrainerSendLedger(entries: ["a": .init(record: record(1), updatedAt: now.addingTimeInterval(-60))])
+
+        #expect(TrainerSendStore.merged(local: local, remote: removed).orphans.isEmpty)
+        #expect(TrainerSendStore.merged(local: local, remote: owned).entries["a"]?.record?.isOutsideApp == false)
+    }
+
+    @Test func ledgerWithoutTheNewFieldsStillDecodes() throws {
+        let old = #"{"entries":{"a":{"record":{"workoutId":1,"signature":"s1","day":"2026-11-25","kind":"run"},"updatedAt":0}},"orphans":[]}"#
+
+        let ledger = try JSONDecoder().decode(TrainerSendLedger.self, from: Data(old.utf8))
+
+        #expect(ledger.attempts == nil)
+        #expect(ledger.entries["a"]?.record?.isOutsideApp == false)
+    }
+
+    @Test func workoutLeftByAKilledAppBecomesOrphanWhenTheOtherDeviceSendsAnother() {
+        var left = attempt(at: now)
+        left.created = 7
+        let local = TrainerSendLedger(attempts: ["a": left])
+        let other = TrainerSendLedger(entries: ["a": .init(record: record(8), updatedAt: now.addingTimeInterval(1))])
+        let adopted = TrainerSendLedger(entries: ["a": .init(record: record(7), updatedAt: now.addingTimeInterval(1))])
+
+        #expect(TrainerSendStore.merged(local: local, remote: other).orphans == [7])
+        #expect(TrainerSendStore.merged(local: local, remote: adopted).orphans.isEmpty)
+        #expect(TrainerSendStore.merged(local: local, remote: TrainerSendLedger(attempts: ["a": attempt(at: now)])).attempts?["a"]?.created == 7)
+    }
+
+    @Test func newAttemptDiscardsWhatThePreviousOneCreated() {
+        let store = TrainerSendStore(defaults: defaults(), now: { now })
+        store.begin(["a": attempt(at: now)])
+        store.noteCreated(7, key: "a")
+        store.begin(["a": attempt(at: now.addingTimeInterval(1))])
+
+        #expect(store.orphans() == [7])
+        #expect(store.openAttempt("a")?.created == nil)
+    }
+
     @Test func removalOnOtherDeviceOrphansTheWorkout() {
         let local = TrainerSendLedger(entries: ["a": .init(record: record(1), updatedAt: now)])
         let remote = TrainerSendLedger(entries: ["a": .init(record: nil, updatedAt: now.addingTimeInterval(60))])

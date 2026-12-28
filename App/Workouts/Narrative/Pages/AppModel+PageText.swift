@@ -7,7 +7,10 @@ import SwiftData
 
 extension AppModel {
     var closedWeekStart: Day {
-        PageSource.closedWeek(today: Day.today(), published: WeeklyPublishStore(defaults: trainer.defaults).publishedWeek())
+        max(
+            PageSource.closedWeek(today: Day.today(), published: WeeklyPublishStore(defaults: trainer.defaults).publishedWeek()),
+            trainer.lastClosedStart
+        )
     }
 
     func weekSource(_ start: Day, report: WeeklyReport? = nil) async -> PageSource? {

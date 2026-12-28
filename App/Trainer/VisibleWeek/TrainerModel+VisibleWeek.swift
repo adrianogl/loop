@@ -72,9 +72,19 @@ extension TrainerModel {
 
     var visibleWeek: TrainerWeek? { plan?.week(covering: visibleReferenceDay) }
 
-    var closedWeek: TrainerClosedWeek? {
-        let start = currentDay.weekStart
-        guard hasActivePlan, let plan = shownPlan, releasedWeekStart > start, let group = weekGroups.first(where: { $0.start == start }) else { return nil }
+    var lastClosedStart: Day {
+        releasedWeekStart.adding(days: -C.daysPerWeek)
+    }
+
+    var hasStartedReleasedWeek: Bool {
+        let first = releasedWeekStart
+        return history.runs.contains { $0.day >= first } || history.strength.contains { $0.day >= first }
+    }
+
+    var closedWeek: TrainerClosedWeek? { closedWeek(lastClosedStart) }
+
+    func closedWeek(_ start: Day) -> TrainerClosedWeek? {
+        guard hasActivePlan, let plan = shownPlan, let group = weekGroups.first(where: { $0.start == start }) else { return nil }
         let week = plan.week(displayedFrom: start)
         let last = start.adding(days: C.daysPerWeek - 1)
         let runs = group.rows.filter { $0.workout.kind != .off && $0.hosted == nil }

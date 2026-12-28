@@ -12,6 +12,7 @@ struct TrainerSendSheet: View {
     @State private var sending = false
     @State private var message: String?
     @State private var revision = 0
+    @State private var missing: Set<String> = []
 
     private let store = TrainerSendStore()
 
@@ -23,11 +24,12 @@ struct TrainerSendSheet: View {
 
     var body: some View {
         let isApple = app.watchKind == .appleWatch
+        let sendsHere = app.trainer.garminSends.sendsFromThisDevice
         let effective = TrainerSendSettings(runFromTrainer: isApple || settings.runFromTrainer, auto: settings.auto, includesMFIT: !isApple && settings.sendsMFIT)
         let program = StrengthProgramStore().load().program
         let weekStart = app.trainer.sendWeekStart
         let items = app.trainer.sendItems(filter, settings: effective)
-        let records = store.records()
+        let records = store.records().filter { !missing.contains($0.key) }
         let stale = app.trainer.staleSends(filter, items: items, store: store)
         let pending = items.filter { !excluded.contains($0.key) && TrainerSendBuilder.status($0, records: records) != .current }
         DSModalStack {
@@ -69,11 +71,11 @@ struct TrainerSendSheet: View {
                         Text(TrainerSendText.warningMark + TrainerSendText.removed(stale.count)).font(.footnote).foregroundStyle(BrandColors.attentionText)
                     }
                     Button(buttonTitle(pending.count + stale.count)) {
-                        send(pending, stale: stale)
+                        send(pending, stale: stale, settings: effective)
                     }
                     .buttonStyle(.ds(.primary))
-                    .disabled(sending || app.trainer.isSendingToGarmin || (!isApple && (app.garminAccount.client == nil || !StrengthPlanEndNotifier.runsOnPhone)) || pending.count + stale.count == 0)
-                    Text(isApple ? TrainerSendText.appleOnlyApp : !StrengthPlanEndNotifier.runsOnPhone ? TrainerSendText.phoneOnly : app.garminAccount.client == nil ? TrainerSendText.needsLogin : TrainerSendText.onlyApp)
+                    .disabled(sending || app.trainer.isSendingToGarmin || (!isApple && (app.garminAccount.client == nil || !sendsHere)) || pending.count + stale.count == 0)
+                    Text(isApple ? TrainerSendText.appleOnlyApp : !sendsHere ? TrainerSendText.phoneOnly : app.garminAccount.client == nil ? TrainerSendText.needsLogin : TrainerSendText.onlyApp)
                         .font(.caption).foregroundStyle(BrandColors.dim)
                     if app.watchKind != .appleWatch {
                         watchSettings(hasProgram: program != nil, mfitCount: items.filter(\.isMFIT).count)
@@ -88,8 +90,7 @@ struct TrainerSendSheet: View {
             .navigationTitle(isApple ? TrainerSendText.appleTitle : TrainerSendText.title)
             .task {
                 guard !isApple, let client = app.garminAccount.client else { return }
-                await app.trainer.forgetDeletedOnGarmin(client: client, store: store)
-                revision += 1
+                missing = await app.trainer.missingOnGarmin(client: client)
             }
             .navigationBarTitleDisplayMode(.inline)
             .dsModalCancel(TrainerSendText.close)
@@ -161,7 +162,7 @@ struct TrainerSendSheet: View {
         return count == 0 ? done : TrainerSendText.sendTitle(count)
     }
 
-    private func send(_ items: [TrainerSendItem], stale: [(key: String, record: TrainerSentRecord)]) {
+    private func send(_ items: [TrainerSendItem], stale: [(key: String, record: TrainerSentRecord)], settings: TrainerSendSettings) {
         let client = app.garminAccount.client
         guard app.watchKind == .appleWatch || client != nil else { return }
         sending = true
@@ -170,7 +171,10 @@ struct TrainerSendSheet: View {
             if app.watchKind == .appleWatch {
                 outcome = await app.trainer.sendToAppleWatch(items, stale: stale)
             } else if let client {
-                outcome = await app.trainer.sendToGarmin(items, stale: stale, client: client)
+                let reply = await app.trainer.sendSelection(filter, settings: settings, excluding: excluded, client: client)
+                message = TrainerSendText.blocked(reply)
+                outcome = reply.value ?? nil
+                missing = []
             } else {
                 outcome = nil
             }

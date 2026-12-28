@@ -38,7 +38,8 @@ enum WeeklyEmailClosedBuilder {
     }
 
     static func plannedDetail(_ workout: TrainerWorkout) -> String? {
-        guard let work = workout.steps.first(where: { $0.kind == .work }) else {
+        let works = workout.steps.filter { $0.kind == .work }
+        guard let work = works.first(where: { !$0.isStrides }) ?? works.first else {
             return TrainerText.paceRange(low: workout.paceLow, high: workout.paceHigh)
         }
         let size = work.repeats > 1 ? E.repeated(work.repeats, work.meters) : E.distance(work.meters)

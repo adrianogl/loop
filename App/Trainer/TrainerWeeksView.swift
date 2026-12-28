@@ -58,15 +58,22 @@ struct TrainerWeekPage: View {
     @State private var recordTimeline = RecordTimelineCache()
     @Query private var history: [ActivityRecord]
     @State private var adjust: TrainerAdjustEntry?
+    @State private var size = CGSize.zero
 
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
         let group = model.weekGroups.first { $0.start.iso == iso }
+        let closed = Day(iso: iso).flatMap { $0 <= model.lastClosedStart ? $0 : nil }
+        let closing = closed.flatMap(app.weekClosings.week)
         let isHidden = Day(iso: iso).map { !model.isVisible($0) } ?? false
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                if let group {
+                if let closed, let closing {
+                    WeekClosingBoard(
+                        closing: closing, start: closed, group: group, isWide: WeekClosingRule.isWide(size), timeline: recordTimeline.timeline(records: history)
+                    )
+                } else if let group {
                     TrainerWeekBoard(group: group, currentDay: model.currentDay, difficulty: model.weekDifficulty(group), timeline: recordTimeline.timeline(records: history))
                     if let partial = model.cyclePartial(group.start) { TrainerCyclePartialSection(partial: partial) }
                     if group.start >= model.visibleWindow.weekStart {
@@ -83,7 +90,11 @@ struct TrainerWeekPage: View {
             .padding(.vertical, DSSpacing.s3)
         }
         .background(BrandBackground())
-        .navigationTitle(group?.title ?? TrainerPlanPageText.cycleWeeks)
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+        .task(id: closed.map(app.closingKey)) {
+            if let closed { await app.refreshClosing(closed) }
+        }
+        .navigationTitle(group?.title ?? closing.flatMap { closing in closed.map { WeekClosingText.weekTitle(closing.number, start: $0) } } ?? TrainerPlanPageText.cycleWeeks)
         .navigationBarTitleDisplayMode(.inline)
         .dsModal(item: $adjust) { TrainerAdjustView(entry: $0) }
     }

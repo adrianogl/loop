@@ -101,12 +101,7 @@ struct TrainerClaudeStrengthPanel: View {
     private func unscheduleReplacedMFIT(_ results: [ClaudeDayResult]) {
         let days = results.filter { $0.isValid && $0.replacesMFIT }.compactMap(\.day)
         guard !days.isEmpty, let client = app.garminAccount.client else { return }
-        let created = Set(TrainerSendStore().records().values.map(\.workoutId))
-        Task {
-            for day in days {
-                _ = try? await GarminPlannedUpload.unscheduleStrength(client: client, on: day, keeping: created)
-            }
-        }
+        Task { await model.unscheduleReplacedMFIT(on: days, client: client) }
     }
 
     private func inboxCard(_ inbox: ClaudeInbox, preview: ClaudeImportState) -> some View {

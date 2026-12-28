@@ -12,6 +12,12 @@ enum TrainerSendConstants {
     static let ledgerSyncedStampKey = "trainerSendLedgerSyncedStamp"
     static let ledgerDocumentStampKey = "trainerSendLedgerDocumentStamp"
     static let ledgerKeepDays = 45
+    static let stampStep: TimeInterval = 0.001
+    static let readinessRank = 2
+    static let externalRank = 1
+    static let recentActivitySync: TimeInterval = 60 * 60
+    static let orphanRetryDelay: TimeInterval = 30 * 60
+    static let latestRunSearch = 40
     static let legacyNamePrefix = "trAIning · "
     static let legacyCleanupDays = 180
     static let windowDays = 7
