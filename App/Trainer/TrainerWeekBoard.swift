@@ -46,7 +46,7 @@ struct TrainerWeekBoard: View {
             DSLaneGroup(hidesBottomLine: lanes.last?.isToday == true) {
                 ForEach(Array(zip(items, lanes)), id: \.0.id) { item, lane in link(item, lane: lane) }
             }
-            ForEach(group.rows) { row in restoreLine(row) }
+            ForEach(group.rows) { TrainerWeekRestoreLine(row: $0) }
         }
     }
 
@@ -70,17 +70,21 @@ struct TrainerWeekBoard: View {
         }
     }
 
-    @ViewBuilder
-    private func restoreLine(_ row: TrainerDayRow) -> some View {
+    static func date(_ day: Day) -> Date {
+        Calendar.current.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) ?? .distantPast
+    }
+}
+
+struct TrainerWeekRestoreLine: View {
+    let row: TrainerDayRow
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
         if case .moved = row.postponed, let postpone = app.trainer.restorableLong(week: row.workout.day) {
             TrainerLongRestoreButton(postpone: postpone)
         }
         if case .movedTo(let move) = row.postponed, let undo = app.trainer.undoableMove(on: row.workout.day) {
-            TrainerMoveUndoButton(move: undo, caption: T.moved(move))
+            TrainerMoveUndoButton(move: undo, caption: TrainerWeekBoardText.moved(move))
         }
-    }
-
-    static func date(_ day: Day) -> Date {
-        Calendar.current.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) ?? .distantPast
     }
 }

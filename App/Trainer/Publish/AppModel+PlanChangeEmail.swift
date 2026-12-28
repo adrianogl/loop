@@ -1,12 +1,10 @@
 import Foundation
 
 extension AppModel {
-    private static var isSendingPlanChanges = false
-
     func sendPendingPlanChangeEmails() async {
-        guard autoSyncEnabled, let store = trainer.planChangeEmails, !Self.isSendingPlanChanges else { return }
-        Self.isSendingPlanChanges = true
-        defer { Self.isSendingPlanChanges = false }
+        guard autoSyncEnabled, let store = trainer.planChangeEmails, !isSendingPlanChanges else { return }
+        isSendingPlanChanges = true
+        defer { isSendingPlanChanges = false }
         guard NotificationPreferences(defaults: trainer.defaults).planChangeEmail else { return store.clear() }
         let weekly = WeeklyPublishStore(defaults: trainer.defaults)
         guard let token = account.token, !weekly.isEmailPaused(token: token) else { return }

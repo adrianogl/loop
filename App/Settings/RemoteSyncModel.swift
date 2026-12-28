@@ -10,6 +10,7 @@ import SwiftData
 
     private(set) var status: RemoteSyncStatus
     private(set) var lastSync: Date?
+    private(set) var lastPull: Date?
     private(set) var tooLarge = 0
     private(set) var isWorking = false
     private(set) var hasWatchToken: Bool
@@ -40,6 +41,9 @@ import SwiftData
     @ObservationIgnored private var debounceTask: Task<Void, Never>?
     @ObservationIgnored private var runningTask: Task<Void, Never>?
     @ObservationIgnored private var rerunRequested = false
+    @ObservationIgnored private var startedRuns = 0
+    @ObservationIgnored private var lastCompletedRun = 0
+    @ObservationIgnored private var lastConfirmation = RemoteSyncConfirmation.failed
 
     init(
         container: ModelContainer,
@@ -145,6 +149,12 @@ import SwiftData
         }
         runningTask = task
         await task.value
+    }
+
+    func syncConfirmed() async -> RemoteSyncConfirmation {
+        let alreadyStarted = startedRuns
+        await syncNow()
+        return lastCompletedRun > alreadyStarted ? lastConfirmation : .failed
     }
 
     func generateWatchToken() async {
@@ -294,6 +304,8 @@ import SwiftData
     }
 
     private func runOnce() async {
+        startedRuns += 1
+        let run = startedRuns
         guard let access = access() else {
             status = .off
             return
@@ -304,6 +316,8 @@ import SwiftData
             let report = try await engine.sync()
             guard self.access()?.identity == access.identity else { return }
             finished(report)
+            lastCompletedRun = run
+            lastConfirmation = Self.confirmation(report)
         } catch let error as URLError where Self.isNetwork(error) {
             guard self.access()?.identity == access.identity else { return }
             status = .waitingForNetwork(pending: await engine.pendingCount())
@@ -314,6 +328,11 @@ import SwiftData
         }
     }
 
+    private static func confirmation(_ report: RemoteSyncReport) -> RemoteSyncConfirmation {
+        let refusedSendState = report.tooLarge.contains { $0.kind == .trainer || $0.id == TrainerSendConstants.ledgerBlobId }
+        return report.quotaExceeded || refusedSendState ? .receivedOnly : .complete
+    }
+
     private func finished(_ report: RemoteSyncReport) {
         tooLarge = report.tooLarge.count
         lastSync = currentState()?.remoteLastPush ?? .now
@@ -321,6 +340,7 @@ import SwiftData
         if report.trainerChanged { trainerChanged?() }
         if !report.changedKinds.isEmpty { devicesChanged?(report.changedKinds) }
         if report.changedKinds.contains(.preference) { hasWatchToken = currentWatchToken() != nil }
+        lastPull = .now
     }
 
     private func currentState() -> SyncState? {

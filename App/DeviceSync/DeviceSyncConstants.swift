@@ -8,6 +8,7 @@ enum DeviceSyncConstants {
     static let chatIndexName = WorkoutChatConstants.indexName
     static let chatFileExtension = "json"
     static let plistValueKey = "v"
+    static let plistJoinedKey = "joined"
     static let workoutTag = "workout"
     static let raceTag = "race"
     static let evolutionTag = "evolution"
@@ -40,6 +41,9 @@ enum DeviceSyncConstants {
         GarminZonesConstants.enabledDefaultsKey,
         TrainerSendConstants.settingsKey,
         WeeklyPublishConstants.publishedWeekKey,
+        WeeklyPublishConstants.emailSentWeekKey,
+        TrainerStrengthConstants.prefsKey,
+        ClaudeConstants.storeKey,
         WeeklyPublishConstants.publishMinutesKey,
         WatchFaceConstants.layoutDefaultsKey,
         GamificationConstants.weeksDefaultsKey,
@@ -65,6 +69,11 @@ enum DeviceSyncConstants {
         GamificationConstants.challengeWeeksDefaultsKey,
     ]
     static let earliestKeys: Set<String> = [DetailedNarrativeConstants.firstDayKey]
+    static let latestKeys: Set<String> = [WeeklyPublishConstants.publishedWeekKey, WeeklyPublishConstants.emailSentWeekKey]
+    static let baselineKeys: Set<String> = [TrainerStrengthConstants.prefsKey, ClaudeConstants.storeKey]
+    static let stampStep: TimeInterval = 0.001
+    static let phoneBaseline = Date(timeIntervalSince1970: 2)
+    static let otherBaseline = Date(timeIntervalSince1970: 1)
     static let watchTokenId = "watchToken"
     static let mfitTokenId = "mfitToken"
     static let garminKeyId = "garminApiKey"

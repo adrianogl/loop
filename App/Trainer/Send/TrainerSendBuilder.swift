@@ -120,7 +120,15 @@ enum TrainerSendBuilder {
 
     static func status(_ item: TrainerSendItem, records: [String: TrainerSentRecord]) -> TrainerSendStatus {
         guard let record = records[item.key] else { return .new }
-        return record.signature == item.signature ? .current : .changed
+        return difference(item, record: record) == .none ? .current : .changed
+    }
+
+    static func difference(_ item: TrainerSendItem, record: TrainerSentRecord) -> TrainerSendDifference {
+        guard record.signature != item.signature else { return .none }
+        guard let sent = record.source, let current = item.source else { return .unknown }
+        guard sent.content == current.content else { return .content }
+        if current.basis.isOlder(than: sent.basis) { return .none }
+        return sent.basis.isOlder(than: current.basis) || sent.device == current.device ? .localData : .none
     }
 
     static func planRecords(_ records: [String: TrainerSentRecord], from first: Day) -> [(key: String, record: TrainerSentRecord)] {

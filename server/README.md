@@ -227,6 +227,20 @@ A cada mudança no plano (automática ou do usuário), o app manda um evento e o
 
 O destinatário é o e-mail confirmado da sessão; sem confirmação, responde `unverified` sem gravar nada. A tabela `plan_change_emails` guarda `(user_id, event_id)`: cada evento gera no máximo um e-mail, e o registro sai quando o Resend falha. A chamada ao Resend leva `Idempotency-Key: plan-change-<userId>-<eventId>`. O botão abre sempre `loop://treinos`. O visual é o do e-mail da semana versão 2.
 
+## Reserva de envio
+
+iPhone e iPad podem enviar a semana. Antes de escrever na Garmin, o aparelho pega uma reserva aqui; o outro espera. A tabela `send_leases` guarda uma linha por `(user_id, name)`, com o aparelho dono (`holder`) e a validade.
+
+| Rota | Resposta |
+| --- | --- |
+| `POST /api/v1/send-lease` | Exige sessão de usuário. Corpo `{"name":"garmin","holder","ttlSeconds"?,"renew"?}`, até 1 KB. 200 `{"granted":true,"takenOver","expiresAt"}` ou `{"granted":false,"takenOver":false,"expiresAt":null}` quando outro aparelho tem a reserva; 400 `invalid_json`, `invalid_name`, `invalid_holder` (UUID), `invalid_ttl` (inteiro positivo), `invalid_renew` (booleano); 401 `unauthorized`; 413 `body_too_large` |
+| `DELETE /api/v1/send-lease?name=garmin&holder=` | Exige sessão de usuário. 200 `{"released":true}`, ou `false` se a reserva não existe ou é de outro aparelho; 400 `invalid_name`, `invalid_holder`; 401 `unauthorized` |
+
+- O pedido é um único SQL. Concede quando não há reserva, quando ela venceu ou quando já é do mesmo `holder`.
+- `ttlSeconds` vale 120 por padrão e fica entre 15 e 300: valor fora disso é ajustado para o limite.
+- `takenOver: true` avisa que a reserva era de outro aparelho e venceu sem ser liberada, então o envio dele pode ter parado no meio. O valor continua `true` até alguém liberar.
+- `renew: true` só estende uma reserva que ainda é do `holder`. Se outro aparelho a assumiu, mesmo que já tenha liberado, responde `granted: false`.
+
 ## Texto da análise do treino
 
 O app manda os fatos do treino já calculados e o servidor pede o texto ao Gemini. As instruções ficam em `src/narrativePrompt.ts`; o app não envia prompt.

@@ -6,13 +6,26 @@ struct PreferenceSyncStore: RemoteBlobStore {
     let kind = RemoteRecordKind.preference
     nonisolated(unsafe) let defaults: UserDefaults
     let now: @Sendable () -> Date
+    let isPhone: Bool
 
     private static let lock = NSLock()
     private typealias C = DeviceSyncConstants
 
-    init(defaults: UserDefaults = AccountScope.current.defaults, now: @escaping @Sendable () -> Date = { .now }) {
+    init(defaults: UserDefaults = AccountScope.current.defaults, now: @escaping @Sendable () -> Date = { .now }, isPhone: Bool = true) {
         self.defaults = defaults
+        self.isPhone = isPhone
         self.now = now
+    }
+
+    func registerBaselines() {
+        Self.lock.withLock {
+            var state = loadState()
+            for id in C.baselineKeys where state[id] == nil {
+                let data = encoded(defaults.object(forKey: id))
+                state[id] = PreferenceSyncEntry(digest: data.map(Self.digest) ?? "", updatedAt: baseline, pending: data != nil)
+            }
+            saveState(state)
+        }
     }
 
     func pendingBlobs() -> [RemoteBlob] {
@@ -24,10 +37,14 @@ struct PreferenceSyncStore: RemoteBlobStore {
                 guard let data = encoded(defaults.object(forKey: id)) else { continue }
                 let digest = Self.digest(data)
                 if state[id]?.digest != digest {
-                    state[id] = PreferenceSyncEntry(digest: digest, updatedAt: stamp, pending: true)
+                    let isBaseline = state[id] == nil && C.baselineKeys.contains(id)
+                    state[id] = PreferenceSyncEntry(
+                        digest: digest, updatedAt: isBaseline ? baseline : stamp, pending: true, published: state[id]?.published, joined: state[id]?.joined
+                    )
                 }
                 if let entry = state[id], entry.pending {
-                    blobs.append(RemoteBlob(id: id, data: data, updatedAt: entry.updatedAt))
+                    let joined = entry.joined == true ? encoded(defaults.object(forKey: id), joined: true) : nil
+                    blobs.append(RemoteBlob(id: id, data: joined ?? data, updatedAt: entry.updatedAt))
                 }
             }
             saveState(state)
@@ -53,7 +70,13 @@ struct PreferenceSyncStore: RemoteBlobStore {
                 return applyUnion(remote, blob: blob, state: &state)
             }
             if C.earliestKeys.contains(blob.id), let remote = value as? String {
-                return applyEarliest(remote, blob: blob, state: &state)
+                return applyChosen(remote, choose: min, blob: blob, state: &state)
+            }
+            if C.latestKeys.contains(blob.id), let remote = value as? String {
+                return applyChosen(remote, choose: max, blob: blob, state: &state)
+            }
+            if C.baselineKeys.contains(blob.id), let remote = value as? Data {
+                return applyBaseline(remote, blob: blob, state: &state)
             }
             if let local = state[blob.id], RemoteTimestamp.milliseconds(local.updatedAt) >= RemoteTimestamp.milliseconds(blob.updatedAt) {
                 return false
@@ -66,16 +89,57 @@ struct PreferenceSyncStore: RemoteBlobStore {
         }
     }
 
-    private func applyEarliest(_ remote: String, blob: RemoteBlob, state: inout [String: PreferenceSyncEntry]) -> Bool {
-        let local = defaults.string(forKey: blob.id)
-        let earliest = min(local ?? remote, remote)
-        let matchesRemote = earliest == remote
-        defaults.set(earliest, forKey: blob.id)
-        let digest = encoded(earliest).map(Self.digest) ?? ""
+    private var baseline: Date { isPhone ? C.phoneBaseline : C.otherBaseline }
+
+    private func applyBaseline(_ remote: Data, blob: RemoteBlob, state: inout [String: PreferenceSyncEntry]) -> Bool {
+        let local = defaults.data(forKey: blob.id)
+        let entry = state[blob.id]
+        let localStamp = entry?.updatedAt ?? baseline
+        let remoteDigest = encoded(remote).map(Self.digest) ?? ""
+        let localDigest = local.flatMap { encoded($0) }.map(Self.digest) ?? ""
+        let remoteJoined = isJoined(blob.data)
+        let isNewer = RemoteTimestamp.milliseconds(blob.updatedAt) > RemoteTimestamp.milliseconds(localStamp)
+        if let entry, blob.updatedAt == localStamp, remoteDigest == entry.digest, !remoteJoined || entry.joined == true {
+            state[blob.id]?.published = true
+            saveState(state)
+            return false
+        }
+        if remoteJoined, entry?.joined == true || entry?.published == true, !isNewer || entry?.digest == localDigest {
+            guard isNewer else { return false }
+            defaults.set(remote, forKey: blob.id)
+            state[blob.id] = PreferenceSyncEntry(digest: remoteDigest, updatedAt: blob.updatedAt, pending: false, published: true, joined: true)
+            saveState(state)
+            return remote != local
+        }
+        let editedNow = entry.map { $0.digest != localDigest } ?? false
+        let result = local.map { StrengthBaselineMerge.merged(local: $0, remote: remote, key: blob.id, remoteWins: isNewer && !editedNow) } ?? remote
+        let settled = result == remote && remoteJoined
         let stamp = Date(timeIntervalSince1970: Double(RemoteTimestamp.milliseconds(now())) / 1_000)
-        state[blob.id] = PreferenceSyncEntry(digest: digest, updatedAt: matchesRemote ? blob.updatedAt : max(stamp, blob.updatedAt), pending: !matchesRemote)
+        defaults.set(result, forKey: blob.id)
+        state[blob.id] = PreferenceSyncEntry(
+            digest: encoded(result).map(Self.digest) ?? "",
+            updatedAt: settled ? blob.updatedAt : max(stamp, localStamp.addingTimeInterval(C.stampStep), blob.updatedAt.addingTimeInterval(C.stampStep)),
+            pending: !settled, published: true, joined: true
+        )
         saveState(state)
-        return earliest != local
+        return result != local
+    }
+
+    private func isJoined(_ data: Data) -> Bool {
+        let plist = (try? PropertyListSerialization.propertyList(from: data, options: [], format: nil)) as? [String: Any]
+        return plist?[C.plistJoinedKey] as? Bool == true
+    }
+
+    private func applyChosen(_ remote: String, choose: (String, String) -> String, blob: RemoteBlob, state: inout [String: PreferenceSyncEntry]) -> Bool {
+        let local = defaults.string(forKey: blob.id)
+        let chosen = choose(local ?? remote, remote)
+        let matchesRemote = chosen == remote
+        defaults.set(chosen, forKey: blob.id)
+        let digest = encoded(chosen).map(Self.digest) ?? ""
+        let stamp = Date(timeIntervalSince1970: Double(RemoteTimestamp.milliseconds(now())) / 1_000)
+        state[blob.id] = PreferenceSyncEntry(digest: digest, updatedAt: matchesRemote ? blob.updatedAt : max(stamp, blob.updatedAt.addingTimeInterval(C.stampStep)), pending: !matchesRemote)
+        saveState(state)
+        return chosen != local
     }
 
     private func applyUnion(_ remote: [Any], blob: RemoteBlob, state: inout [String: PreferenceSyncEntry]) -> Bool {
@@ -106,9 +170,10 @@ struct PreferenceSyncStore: RemoteBlobStore {
         C.trackedKeys.contains(id) || C.trackedPrefixes.contains { id.hasPrefix($0) }
     }
 
-    private func encoded(_ value: Any?) -> Data? {
+    private func encoded(_ value: Any?, joined: Bool = false) -> Data? {
         guard let value else { return nil }
-        return try? PropertyListSerialization.data(fromPropertyList: [C.plistValueKey: value], format: .binary, options: 0)
+        let plist: [String: Any] = joined ? [C.plistValueKey: value, C.plistJoinedKey: true] : [C.plistValueKey: value]
+        return try? PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0)
     }
 
     private func decoded(_ data: Data) -> Any? {

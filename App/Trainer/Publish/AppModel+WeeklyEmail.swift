@@ -14,6 +14,7 @@ extension AppModel {
         weeklyEmailTask = Task {
             await sendPendingWeeklyEmail(store: store, today: today, report: report)
             weeklyEmailTask = nil
+            refreshClosedWeekSend()
             if !Task.isCancelled { Task { await self.writeClosedWeek() } }
             UIApplication.shared.endBackgroundTask(background)
         }
@@ -58,6 +59,7 @@ extension AppModel {
             store.clearPending()
             store.setEmailUnverified(false)
             if let week = Day(iso: pending.week) { store.markEmailSent(week) }
+            remoteSync.scheduleSync()
         case .unverified:
             store.setEmailUnverified(true)
         case .disabled:

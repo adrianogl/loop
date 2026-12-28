@@ -121,12 +121,12 @@ extension TrainerModel {
     }
 
     func strengthWorkout(
-        sessionId: UUID, day: Day, prefs: TrainerStrengthPrefs? = nil, cache: StrengthProgramCache? = nil
+        sessionId: UUID, day: Day, prefs: TrainerStrengthPrefs? = nil, cache: StrengthProgramCache? = nil, usesLocalData: Bool = true
     ) -> GeneratedStrengthWorkout? {
         guard let session = strengthSessions.first(where: { $0.id == sessionId }) ?? claudeOverride(on: day).flatMap({ $0.id == sessionId ? $0 : nil }) else { return nil }
         var context = TrainerStrengthContextBuilder.context(
-            day: day, plan: plan, externalKind: externalWorkouts.first { $0.day == day }.map(ExternalDayKind.kind),
-            readiness: day == currentDay ? history.readiness[day] : nil,
+            day: day, plan: plan, externalKind: !usesLocalData ? nil : externalWorkouts.first { $0.day == day }.map(ExternalDayKind.kind),
+            readiness: usesLocalData && day == currentDay ? history.readiness[day] : nil,
             prefs: prefs ?? TrainerStrengthPrefsStore().load(), cache: cache ?? StrengthProgramStore().load(), schedule: StrengthSchedule()
         )
         if session.source == .trainer, let active = strengthPlan, active.isActive(on: day) {

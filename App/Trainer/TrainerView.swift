@@ -13,6 +13,7 @@ struct TrainerView: View {
     @State private var weekSuggestion: TrainerWeekSuggestion?
     @Query private var history: [ActivityRecord]
     @State private var recordTimeline = RecordTimelineCache()
+    @State private var size = CGSize.zero
     @AppStorage(TrainerMFITConstants.keptDefaultsKey, store: AccountScope.current.defaults) private var keptSwaps = ""
 
     private typealias T = TrainerPlanPageText
@@ -42,7 +43,9 @@ struct TrainerView: View {
             .padding(.top, DSSpacing.s2)
             .padding(.bottom, DSSpacing.s6)
         }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .background(BrandBackground())
+        .task(id: app.closingKey(model.lastClosedStart)) { await app.refreshClosing(model.lastClosedStart) }
         .navigationTitle(WorkoutConstants.listTitle)
         .toolbarVisibility(.hidden, for: .navigationBar)
         .trainerDestinations()
@@ -103,6 +106,31 @@ struct TrainerView: View {
 
     @ViewBuilder
     private func planBody(_ plan: TrainerPlan) -> some View {
+        if let closed = closedWeek, WeekClosingRule.isSideBySide(size) {
+            HStack(alignment: .top, spacing: WeekClosingConstants.columnSpacing) {
+                VStack(alignment: .leading, spacing: DSSpacing.s4) { planWeek(plan, closed: nil) }
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                WeekClosingColumn(start: closed.start, title: closed.title, detail: closed.detail, closing: closed.closing, status: WeekClosingText.status(app.closedWeekSend))
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+        } else {
+            let isOnTop = !model.hasStartedReleasedWeek
+            if isOnTop { closedCard }
+            planWeek(plan, closed: isOnTop ? nil : closedWeek)
+        }
+    }
+
+    private var closedWeek: WeekClosingHeader? {
+        app.closedWeekHeader
+    }
+
+    @ViewBuilder
+    private var closedCard: some View {
+        if let closed = closedWeek { WeekClosingCard(start: closed.start, title: closed.title, detail: closed.detail, status: WeekClosingText.status(app.closedWeekSend)) }
+    }
+
+    @ViewBuilder
+    private func planWeek(_ plan: TrainerPlan, closed: WeekClosingHeader?) -> some View {
         let layout = model.weekLayout
         let timeline = recordTimeline.timeline(records: history)
         if let focus = layout.focus {
@@ -118,7 +146,7 @@ struct TrainerView: View {
             TrainerWarningLine(text: TrainerText.saveError)
         }
         adjustButton
-        linkLanes(plan)
+        linkLanes(plan, closed: closed)
     }
 
     private var adjustButton: some View {
@@ -132,11 +160,9 @@ struct TrainerView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func linkLanes(_ plan: TrainerPlan) -> some View {
+    private func linkLanes(_ plan: TrainerPlan, closed: WeekClosingHeader?) -> some View {
         DSLaneGroup {
-            if let closed = model.closedWeek {
-                TrainerClosedWeekCard(week: closed, partial: model.cyclePartial(closed.start))
-            }
+            if let closed { WeekClosingLane(week: closed) }
             NavigationLink(value: TrainerRoute.weeks) {
                 DSLane(title: T.cycleWeeks, value: "\(plan.weekCount)", style: .text, showsChevron: true)
             }
@@ -161,6 +187,7 @@ struct TrainerView: View {
     private func endedContent(_ plan: TrainerPlan) -> some View {
         let review = model.cycleReview
         TrainerNextPlanSection()
+        closedCard
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             Text(T.endedCaption(weeks: plan.weekCount)).font(.footnote).foregroundStyle(BrandColors.dim)
             DSAnswerHeadline(primary: TrainerCycleText.bannerTitle, secondary: review.flatMap { T.endedSecondary($0, goalMeters: plan.target.distanceMeters) })
@@ -191,6 +218,7 @@ struct TrainerView: View {
         let mfitDays = sessions.filter { $0.source == .mfit }.map { TrainerText.weekdayName($0.weekday - 1) }
         return VStack(alignment: .leading, spacing: DSSpacing.s4) {
             DSAnswerHeadline(primary: T.noPlanHeadline, secondary: sessions.isEmpty ? nil : T.noPlanSecondary)
+            closedCard
             if !sessions.isEmpty {
                 DSLaneGroup(title: T.strengthWeekTitle(model.currentDay)) {
                     ForEach(sessions) { session in

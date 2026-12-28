@@ -2,11 +2,19 @@ import SwiftUI
 import LoopCore
 
 struct TrainerAdjustProposalCard: View {
+    @Environment(AppModel.self) private var app: AppModel?
     let proposal: TrainerAdjustProposal
     let showsWatchNote: Bool
     var keptDays: Binding<Set<Day>>? = nil
 
     private typealias T = TrainerAdjustText
+
+    private var endWeekNote: String {
+        guard let app else { return TrainerEndWeekText.watchNote }
+        return TrainerEndWeekText.sendNote(
+            sendsHere: app.trainer.garminSends.sendsFromThisDevice, hasGarmin: app.watchKind == .appleWatch || app.garminAccount.isSignedIn
+        )
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
@@ -47,7 +55,7 @@ struct TrainerAdjustProposalCard: View {
                 Text(note).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
             }
             if showsWatchNote {
-                Text(proposal.action.endsWeek ? TrainerEndWeekText.sendNote : T.watchNote).font(.caption).foregroundStyle(BrandColors.dim)
+                Text(proposal.action.endsWeek ? endWeekNote : T.watchNote).font(.caption).foregroundStyle(BrandColors.dim)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

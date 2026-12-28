@@ -124,5 +124,6 @@ extension TrainerModel {
 
     func applyClaudeImport(_ state: ClaudeImportState) {
         claudeStore.apply(state.results, summary: state.summary, planId: state.planId)
+        onChange()
     }
 }

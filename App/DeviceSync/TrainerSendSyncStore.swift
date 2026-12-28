@@ -19,7 +19,7 @@ struct TrainerSendSyncStore: RemoteBlobStore {
 
     func pendingBlobs() -> [RemoteBlob] {
         let ledger = store.ledger()
-        guard !ledger.entries.isEmpty || !ledger.orphans.isEmpty,
+        guard !ledger.entries.isEmpty || !ledger.orphans.isEmpty || ledger.attempts != nil,
               let stamp = stamps.pendingStamp(newestEntry: ledger.updatedAt) else { return [] }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]

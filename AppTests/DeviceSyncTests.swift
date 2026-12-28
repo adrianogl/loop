@@ -53,6 +53,53 @@ import Testing
         ])
     }
 
+    @Test(arguments: [WeeklyPublishConstants.publishedWeekKey, WeeklyPublishConstants.emailSentWeekKey])
+    func weekMarksNeverGoBack(key: String) throws {
+        let old = Self.defaults()
+        old.set("2026-12-21", forKey: key)
+        let stale = try #require(PreferenceSyncStore(defaults: old, now: { Self.stamp.addingTimeInterval(600) }).pendingBlobs().first)
+        let recent = Self.defaults()
+        recent.set("2026-12-28", forKey: key)
+        let store = PreferenceSyncStore(defaults: recent, now: { Self.stamp })
+        let fresh = try #require(store.pendingBlobs().first)
+        store.markBlobsPushed([fresh])
+
+        #expect(!store.apply(stale))
+        #expect(recent.string(forKey: key) == "2026-12-28")
+        let again = try #require(store.pendingBlobs().first)
+        #expect(again.updatedAt > stale.updatedAt)
+
+        #expect(PreferenceSyncStore(defaults: old, now: { Self.stamp.addingTimeInterval(600) }).apply(fresh))
+        #expect(old.string(forKey: key) == "2026-12-28")
+    }
+
+    @Test func firstMeetingJoinsStrengthPreferences() throws {
+        let key = TrainerStrengthConstants.prefsKey
+        let phoneDefaults = Self.defaults()
+        let padDefaults = Self.defaults()
+        let encoded = { (prefs: TrainerStrengthPrefs) in try? JSONEncoder().encode(prefs) }
+        let decoded = { (defaults: UserDefaults) in defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(TrainerStrengthPrefs.self, from: $0) } }
+        phoneDefaults.set(encoded(TrainerStrengthPrefs(pain: [.knee], swaps: ["2026-12-28": ["a": "iphone"]])), forKey: key)
+        padDefaults.set(encoded(TrainerStrengthPrefs(pain: [.hip], swaps: ["2026-12-28": ["a": "ipad", "b": "ipad"]])), forKey: key)
+        let phone = PreferenceSyncStore(defaults: phoneDefaults, now: { Self.stamp }, isPhone: true)
+        let pad = PreferenceSyncStore(defaults: padDefaults, now: { Self.stamp }, isPhone: false)
+        let fromPhone = try #require(phone.pendingBlobs().first)
+        let fromPad = try #require(pad.pendingBlobs().first)
+
+        _ = phone.apply(fromPad)
+        #expect(pad.apply(fromPhone))
+        #expect(decoded(padDefaults) == TrainerStrengthPrefs(pain: [.knee, .hip], swaps: ["2026-12-28": ["a": "iphone", "b": "ipad"]]))
+        #expect(decoded(phoneDefaults) == decoded(padDefaults))
+        phone.markBlobsPushed(phone.pendingBlobs())
+
+        pad.markBlobsPushed(pad.pendingBlobs())
+        padDefaults.set(encoded(TrainerStrengthPrefs()), forKey: key)
+        let later = PreferenceSyncStore(defaults: padDefaults, now: { Self.stamp.addingTimeInterval(60) }, isPhone: false)
+        #expect(phone.apply(try #require(later.pendingBlobs().first)))
+        #expect(decoded(phoneDefaults) == TrainerStrengthPrefs())
+        #expect(phone.pendingBlobs().isEmpty)
+    }
+
     @Test func garminSendSettingsTravelToTheOtherDevice() throws {
         let source = Self.defaults()
         let settings = TrainerSendSettings(runFromTrainer: true, auto: .both, includesMFIT: false)

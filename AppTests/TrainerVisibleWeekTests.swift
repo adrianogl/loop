@@ -115,7 +115,7 @@ private final class VisibleWeekClock: @unchecked Sendable {
         clock.day = Self.monday.adding(days: 7)
 
         #expect(model.weekLayout.focus?.start == clock.day)
-        #expect(model.closedWeek == nil)
+        #expect(model.closedWeek?.index == 1)
     }
 
     @Test func aPlanThatStartsNextWeekShowsItsFirstWeek() async throws {
@@ -298,7 +298,7 @@ private final class VisibleWeekClock: @unchecked Sendable {
                 }
             }
             DSLaneGroup {
-                if let closed = model.closedWeek { TrainerClosedWeekCard(week: closed) }
+                if let closed = model.closedWeek { WeekClosingLane(week: WeekClosingHeader(start: closed.start, title: TrainerVisibleWeekText.title(closed), detail: TrainerVisibleWeekText.detail(closed), closing: nil)) }
             }
         }
     }

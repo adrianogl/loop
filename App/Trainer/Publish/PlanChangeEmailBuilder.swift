@@ -7,7 +7,7 @@ enum PlanChangeEmailBuilder {
 
     static func email(
         before: [TrainerWorkout], after: TrainerPlan, versions: [TrainerVersion], kind explicit: PlanChangeKind?, today: Day, now: Date,
-        timeZone: TimeZone = .current, isVisible: (Day) -> Bool = { _ in true }, id: () -> UUID = UUID.init
+        timeZone: TimeZone = .current, isVisible: (Day) -> Bool = { _ in true }, id: (() -> UUID)? = nil
     ) -> PlanChangeEmail? {
         guard after.endedOn == nil else { return nil }
         let eventful = versions.compactMap { version in kind(version).map { (version, $0) } }.last
@@ -16,7 +16,7 @@ enum PlanChangeEmailBuilder {
         guard !changes.isEmpty else { return nil }
         let source = explicit == nil ? eventful?.0 : versions.last
         return PlanChangeEmail(
-            eventId: id().uuidString, occurredAt: occurredAt(now, timeZone: timeZone), kind: kind,
+            eventId: (id?() ?? PlanChangeEventId.make(plan: after, version: versions.last)).uuidString, occurredAt: occurredAt(now, timeZone: timeZone), kind: kind,
             reason: reason(source, kind: kind), planLabel: planLabel(after, today: today), changes: changes
         )
     }

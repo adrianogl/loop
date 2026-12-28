@@ -24,7 +24,9 @@ Dados diários, atividades e tudo o que é calculado ficam em SwiftData. Os `.FI
 
 ## No servidor
 
-Conta e sessões, convites, a sessão da Garmin, o token do Strava, a nota que o mostrador lê, os tokens do MCP e os registros que sincronizam entre aparelhos (provas, metas, decisões, plano do treinador, treinos já enviados ao Garmin, leituras, preferências e conversas). Os registros chegam em JSON e o servidor cifra com `DATA_KEY` (AES-256-GCM) antes de gravar.
+Conta e sessões, convites, a sessão da Garmin, o token do Strava, a nota que o mostrador lê, os tokens do MCP e os registros que sincronizam entre aparelhos (provas, metas, decisões, plano do treinador, treinos já enviados ao Garmin, leituras, preferências e conversas). As preferências incluem os ajustes do plano de força (equipamento, trocas de exercício e dores marcadas) e os treinos de força do Claude, para os dois aparelhos mandarem o mesmo treino ao relógio. No primeiro sync entre os dois, esses dados são somados: ficam os treinos do Claude, as trocas e as dores de ambos, e o iPhone vale só quando os dois têm algo para o mesmo dia, a não ser que o outro tenha sido editado depois da atualização. O registro de envios guarda também a data da última corrida usada e qual aparelho enviou. O servidor também guarda qual aparelho está enviando à Garmin; essa reserva vence em até 5 minutos. Os registros chegam em JSON e o servidor cifra com `DATA_KEY` (AES-256-GCM) antes de gravar.
+
+O fechamento de cada semana também sincroniza, com limite de 26 semanas. Semana com dado do Apple Saúde ou importado do Strava fica só no aparelho. A cópia é gravada na publicação da semana ou depois que o aparelho recebeu os dados dos outros e sincronizou as atividades na última hora; antes disso, o fechamento calculado aparece só na tela. Se outro plano entrou no lugar do que fechou a semana, a cópia fica como estava.
 
 ## Catálogo de força
 

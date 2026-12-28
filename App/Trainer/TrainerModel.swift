@@ -14,7 +14,13 @@ import LoopCore
             weekRevision &+= 1
         }
     }
-    private(set) var history = TrainerHistory(runs: []) { didSet { weekRevision &+= 1 } }
+    private(set) var history = TrainerHistory(runs: []) {
+        didSet {
+            weekRevision &+= 1
+            hasHistory = true
+        }
+    }
+    @ObservationIgnored private(set) var hasHistory = false
     private(set) var cycleHistory = TrainerHistory(runs: []) {
         didSet {
             reviewCache = nil
@@ -32,9 +38,11 @@ import LoopCore
     private(set) var isAdjusting = false
     private(set) var saveFailed = false
     private(set) var externalWorkouts: [TrainerExternalWorkout] = []
+    @ObservationIgnored private(set) var externalLoaded = false
+    @ObservationIgnored var orphanFailures: [Int64: Date] = [:]
     private(set) var standaloneStrength: [TrainerStrengthSession] = []
     private(set) var strengthPlan: StrengthPlan? { didSet { weekRevision &+= 1 } }
-    private var weekRevision = 0
+    private(set) var weekRevision = 0
     private(set) var dismissedMigrationPlanId: String?
     private(set) var seenCycleEnd: Day?
     private(set) var keptDaysCycleEnd: Day?
@@ -55,6 +63,7 @@ import LoopCore
     @ObservationIgnored var hasGarminAccount: @MainActor () -> Bool = { false }
     @ObservationIgnored private(set) var finishedPlanBadges: [PlanBadgeEarned] = []
     @ObservationIgnored var historyReady: @MainActor () -> Bool = { true }
+    @ObservationIgnored var lastActivitySync: @MainActor () -> Date? = { .now }
     @ObservationIgnored var pullRemote: @MainActor () async -> Bool = { true }
     @ObservationIgnored private var remoteUnreachable = false
     @ObservationIgnored let strengthPlanStore: StrengthPlanStore
@@ -74,6 +83,7 @@ import LoopCore
     @ObservationIgnored var onChange: @MainActor () -> Void = {}
     @ObservationIgnored var onPlanChangeEmail: @MainActor () -> Void = {}
     @ObservationIgnored let planChangeEmails: PlanChangeEmailStore?
+    let garminSends: GarminSendCoordinator
 
     init(
         container: ModelContainer, store: TrainerStore = TrainerStore(), today: @escaping @Sendable () -> Day = { Day.today() },
@@ -83,9 +93,11 @@ import LoopCore
         strengthPlanStore: StrengthPlanStore = StrengthPlanStore(), courseLibraryStore: CourseLibraryStore = CourseLibraryStore(),
         claudeStore: ClaudeStrengthStore = ClaudeStrengthStore(),
         planEndScheduler: any NotificationScheduling = NoticeInboxScheduler.standard,
-        canNotifyPlanEnd: Bool = StrengthPlanEndNotifier.runsOnPhone, planChangeEmails: PlanChangeEmailStore?? = nil
+        canNotifyPlanEnd: Bool = StrengthPlanEndNotifier.runsOnPhone, planChangeEmails: PlanChangeEmailStore?? = nil,
+        garminSends: GarminSendCoordinator? = nil
     ) {
-        self.planChangeEmails = planChangeEmails ?? (StrengthPlanEndNotifier.runsOnPhone ? PlanChangeEmailStore(defaults: defaults) : nil)
+        self.planChangeEmails = planChangeEmails ?? PlanChangeEmailStore(defaults: defaults)
+        self.garminSends = garminSends ?? GarminSendCoordinator()
         self.canNotifyPlanEnd = canNotifyPlanEnd
         self.planEndScheduler = planEndScheduler
         self.strengthPlanStore = strengthPlanStore
@@ -307,12 +319,19 @@ import LoopCore
     func loadExternal(client: GarminAccountClient?) async {
         guard let client else {
             externalWorkouts = []
+            externalLoaded = false
             return
         }
         let first = currentDay.weekStart.adding(days: -TrainerConstants.weekdayCount)
         let last = first.adding(days: (TrainerConstants.externalWeeksAhead + 1) * TrainerConstants.weekdayCount - 1)
         guard let workouts = try? await PlannedWorkouts.fetch(client: client, from: first, through: last, ignoring: TrainerSendStore().settings().ignoredProviders), !Task.isCancelled else { return }
         externalWorkouts = workouts.compactMap(TrainerExternalMapper.convert)
+        externalLoaded = true
+    }
+
+    func loadSendHistory() async {
+        guard !hasHistory else { return }
+        history = await loadHistory()
     }
 
     var weekCells: [TrainerWeekCell] {
@@ -553,17 +572,9 @@ import LoopCore
         let stamp = store.updatedAt()
         guard stamp != loadedStamp else { return }
         loadedStamp = stamp
-        let before = plan
         plan = store.load()
         strengthPlan = strengthPlanStore.current()
         seenVersion = store.seenVersion
-        if isLoaded, historyReady(), let after = plan {
-            if after.versions.first?.createdAt != before?.versions.first?.createdAt {
-                recordPlanChange(from: before, kind: .newPlan)
-            } else if (after.versions.last?.number ?? 0) > (before?.versions.last?.number ?? 0) {
-                recordPlanChange(from: before)
-            }
-        }
         fillMissingWeeks()
         retitleWorkouts()
         keepWeekOriginal()

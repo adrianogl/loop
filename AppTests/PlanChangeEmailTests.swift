@@ -194,7 +194,7 @@ private final class PlanChangeClock: @unchecked Sendable {
         #expect(emails.pending().count == 2)
     }
 
-    @Test func toggleOffOrIPadQueuesNothing() async throws {
+    @Test func toggleOffQueuesNothing() async throws {
         let defaults = UserDefaults(suiteName: "plan-email-\(UUID())")!
         let emails = PlanChangeEmailStore(defaults: defaults)
         NotificationPreferences(defaults: defaults).setPlanChangeEmail(false)
@@ -203,15 +203,9 @@ private final class PlanChangeClock: @unchecked Sendable {
             target: Self.halfMarathon, structure: TrainerEngine.defaultStructure, strength: [], startMeters: 60_000, peakMeters: 80_000
         )
         #expect(emails.pending().isEmpty)
-        let padDefaults = UserDefaults(suiteName: "plan-email-\(UUID())")!
-        let pad = try model(emails: nil, defaults: padDefaults, clock: PlanChangeClock(Self.monday))
-        await pad.createPlan(
-            target: Self.halfMarathon, structure: TrainerEngine.defaultStructure, strength: [], startMeters: 60_000, peakMeters: 80_000
-        )
-        #expect(PlanChangeEmailStore(defaults: padDefaults).pending().isEmpty)
     }
 
-    @Test func planFromAnotherDeviceQueuesNewPlanOnReload() async throws {
+    @Test func planFromAnotherDeviceQueuesNothingOnReload() async throws {
         let defaults = UserDefaults(suiteName: "plan-email-\(UUID())")!
         let url = FileManager.default.temporaryDirectory.appending(path: "plan-email-\(UUID().uuidString).json")
         let emails = PlanChangeEmailStore(defaults: defaults)
@@ -223,7 +217,8 @@ private final class PlanChangeClock: @unchecked Sendable {
             target: Self.halfMarathon, structure: TrainerEngine.defaultStructure, strength: [], startMeters: 60_000, peakMeters: 80_000
         )
         phone.reloadFromStore()
-        #expect(emails.pending().map(\.email.kind) == [.newPlan])
+        #expect(phone.plan != nil)
+        #expect(emails.pending().isEmpty)
         var rebuilt = try #require(phone.plan)
         let created = try #require(rebuilt.versions.first?.createdAt)
         rebuilt.versions = [TrainerVersion(number: 1, createdAt: created.addingTimeInterval(3_600), trigger: .created, summary: "Plano novo", changes: [])]
@@ -231,9 +226,29 @@ private final class PlanChangeClock: @unchecked Sendable {
         rebuilt.workouts[index].totalMeters += 2_000
         try TrainerStore(url: url, defaults: defaults).save(rebuilt)
         phone.reloadFromStore()
-        #expect(emails.pending().map(\.email.kind) == [.newPlan, .newPlan])
-        phone.reloadFromStore()
-        #expect(emails.pending().count == 2)
+        #expect(phone.plan?.versions.first?.createdAt == rebuilt.versions.first?.createdAt)
+        #expect(emails.pending().isEmpty)
+    }
+
+    @Test func sameVersionOnTwoDevicesHasTheSameEventId() throws {
+        let created = Self.monday.chartDate
+        var plan = TrainerEngine.create(
+            target: Self.halfMarathon, structure: TrainerEngine.defaultStructure, strength: [], history: TrainerHistory(runs: []),
+            today: Self.monday, now: created, startMeters: 60_000, peakMeters: 80_000
+        )
+        let first = try #require(plan.versions.first)
+        let closing = TrainerVersion(number: 2, createdAt: created.addingTimeInterval(3_600), trigger: .weekEnded(1), summary: "Semana 1", changes: [])
+        var later = closing
+        later.createdAt = created.addingTimeInterval(9_000)
+        let next = TrainerVersion(number: 3, createdAt: later.createdAt, trigger: .weekEnded(1), summary: "Semana 1", changes: [])
+        let id = PlanChangeEventId.make(plan: plan, version: closing)
+
+        #expect(PlanChangeEventId.make(plan: plan, version: later) == id)
+        #expect(PlanChangeEventId.make(plan: plan, version: next) != id)
+        #expect(PlanChangeEventId.make(plan: plan, version: first) == PlanChangeEventId.make(plan: plan, version: first))
+        #expect(PlanChangeEventId.make(plan: plan, version: nil) != PlanChangeEventId.make(plan: plan, version: nil))
+        plan.versions[0].createdAt = created.addingTimeInterval(60)
+        #expect(PlanChangeEventId.make(plan: plan, version: closing) != id)
     }
 
     @Test func mfitSyncQueuesNoEmail() async throws {

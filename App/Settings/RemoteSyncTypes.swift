@@ -52,3 +52,7 @@ struct RemoteSyncAccess {
     let keys: RemoteKeys?
     let identity: String
 }
+
+enum RemoteSyncConfirmation: Equatable {
+    case complete, receivedOnly, failed
+}

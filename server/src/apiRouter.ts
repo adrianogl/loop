@@ -40,6 +40,7 @@ import {
 } from './routes.js'
 import { narrativeRoute, narrativeSpendingRoute } from './narrativeRoutes.js'
 import { planChangeEmailRoute } from './planChangeEmailRoutes.js'
+import { sendLeaseRoute } from './sendLeaseRoutes.js'
 import { weeklyEmailRoute } from './weeklyEmailRoutes.js'
 
 type Handler = (request: Request, sql: Sql) => Promise<Response>
@@ -89,6 +90,7 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   install: { POST: (request, sql) => installRoute(request, sql) },
   'weekly-email': { POST: (request, sql) => weeklyEmailRoute(request, sql) },
   'plan-change-email': { POST: (request, sql) => planChangeEmailRoute(request, sql) },
+  'send-lease': { POST: (request, sql) => sendLeaseRoute(request, sql), DELETE: (request, sql) => sendLeaseRoute(request, sql) },
   'narratives/generate': { POST: (request, sql) => narrativeRoute(request, sql) },
   'narratives/spending': { GET: (request, sql) => narrativeSpendingRoute(request, sql) },
 }

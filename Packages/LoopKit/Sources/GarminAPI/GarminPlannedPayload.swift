@@ -140,15 +140,23 @@ public enum GarminPlannedPayload {
 
 public enum GarminPlannedUpload {
     public static func create(client: GarminAccountClient, body: Data, day: Day) async throws -> Int64 {
-        let created = try JSONDecoder().decode(GarminWorkoutUpload.Created.self, from: try await client.post(GarminAccountEndpoints.createWorkoutPath, body: body))
-        let schedule = try JSONSerialization.data(withJSONObject: ["date": day.iso])
+        let workoutId = try await createUnscheduled(client: client, body: body)
         do {
-            _ = try await client.post(GarminAccountEndpoints.schedulePathPrefix + String(created.workoutId), body: schedule)
+            try await schedule(client: client, workoutId: workoutId, day: day)
         } catch {
-            try? await delete(client: client, workoutId: created.workoutId)
+            try? await delete(client: client, workoutId: workoutId)
             throw error
         }
-        return created.workoutId
+        return workoutId
+    }
+
+    public static func createUnscheduled(client: GarminAccountClient, body: Data) async throws -> Int64 {
+        try JSONDecoder().decode(GarminWorkoutUpload.Created.self, from: try await client.post(GarminAccountEndpoints.createWorkoutPath, body: body)).workoutId
+    }
+
+    public static func schedule(client: GarminAccountClient, workoutId: Int64, day: Day) async throws {
+        let body = try JSONSerialization.data(withJSONObject: ["date": day.iso])
+        _ = try await client.post(GarminAccountEndpoints.schedulePathPrefix + String(workoutId), body: body)
     }
 
     @discardableResult
