@@ -1,11 +1,25 @@
 {
-  "versao": "1.155.1",
-  "build": 242,
-  "versao_app": "1.155.1",
+  "versao": "1.156.0",
+  "build": 243,
+  "versao_app": "1.156.0",
   "notas": [
-    "Separa a barra de força por exercício também no bi-set"
+    "Mostra um pedaço por exercício na barra de força"
   ],
   "historico": [
+    {
+      "versao": "1.156.0",
+      "notas": [
+        "Mostra um pedaço por exercício na barra de força"
+      ],
+      "novidades": [
+        {
+          "titulo": "Barra de força por exercício",
+          "detalhe": "Cada pedaço da barra é um exercício, e os do bi-set ficam em lilás. As séries continuam na legenda.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-28"
+    },
     {
       "versao": "1.155.1",
       "notas": [
@@ -155,26 +169,12 @@
         }
       ],
       "data": "2026-12-28"
-    },
-    {
-      "versao": "1.151.0",
-      "notas": [
-        "Mostra o fechamento da semana e envia por qualquer aparelho"
-      ],
-      "novidades": [
-        {
-          "titulo": "Fechamento da semana no app",
-          "detalhe": "A semana fechada mostra tudo o que vai no e-mail: nota, análise, planejado e feito, força e a semana seguinte. E o iPad também envia ao relógio e manda o e-mail, sem depender do iPhone.",
-          "onde": "treinador"
-        }
-      ],
-      "data": "2026-12-27"
     }
   ],
   "novidades": [
     {
-      "titulo": "Barra de força mais fácil de ler",
-      "detalhe": "Cada grupo da barra é um exercício e cada pedaço é uma série, inclusive no bi-set, que continua indicado na legenda.",
+      "titulo": "Barra de força por exercício",
+      "detalhe": "Cada pedaço da barra é um exercício, e os do bi-set ficam em lilás. As séries continuam na legenda.",
       "onde": "treinos"
     }
   ],
