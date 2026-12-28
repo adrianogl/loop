@@ -32,17 +32,24 @@ struct SidebarRaceCard: View {
     private typealias C = SidebarConstants
 
     var body: some View {
-        let days = today.days(until: race.day)
+        let number = RaceCountdownText.number(today: today, race: race.day)
         SidebarCard {
             DSSectionHeader(title: C.raceTitle, trailing: String(format: C.raceDateFormat, race.day.day, TodayConstants.months[race.day.month - 1]))
             HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-                SidebarNumber(value: days == 0 ? C.today : "\(days)", unit: days == 0 ? "" : days == 1 ? C.dayUnit : C.daysUnit)
+                SidebarNumber(value: number.value, unit: number.unit)
+                Spacer(minLength: DSSpacing.s2)
+                if let days = RaceCountdownText.days(today: today, race: race.day) {
+                    Text(days).font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit()
+                }
+            }
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                Text(race.name).lineLimit(2)
                 Spacer(minLength: DSSpacing.s2)
                 Text(String(format: C.raceDistanceFormat, GoalsText.kilometers(race.meters / WorkoutConstants.metersPerKilometer)))
-                    .font(.footnote)
-                    .foregroundStyle(BrandColors.dim)
+                    .fixedSize()
             }
-            Text(race.name).font(.footnote).foregroundStyle(BrandColors.dim).lineLimit(2)
+            .font(.footnote)
+            .foregroundStyle(BrandColors.dim)
             if let goal = race.goal, let target = goal.targetSeconds {
                 GoalStandingRow(standing: goal, day: today, title: WorkoutFormat.clock(target), showsCountdown: false)
                     .padding(.top, C.goalTop)
