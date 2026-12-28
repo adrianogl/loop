@@ -1,10 +1,12 @@
-import CoreGraphics
 import Insights
 
+enum TrainerWeekStrengthExercise: Equatable {
+    case single, sequence
+}
+
 struct TrainerWeekStrengthSets: Equatable {
-    let setsByExercise: [Int]
+    let exercises: [TrainerWeekStrengthExercise]
     let total: Int
-    var exercises: Int?
     var supersets = 0
     var circuits = 0
 }
@@ -18,7 +20,7 @@ extension TrainerWeekStrengthSets {
 
     init?(record: StrengthSetsRecord) {
         guard record.unmatched == 0 else {
-            self.init(setsByExercise: [], total: record.done.values.reduce(record.unmatched) { $0 + $1.count })
+            self.init(exercises: [], total: record.done.values.reduce(record.unmatched) { $0 + $1.count })
             return
         }
         self.init(record.plan.blocks.map { block in block.exercises.map { record.done[$0.id]?.count ?? 0 } })
@@ -28,27 +30,10 @@ extension TrainerWeekStrengthSets {
         let blocks = setsByBlock.map { $0.filter { $0 > 0 } }.filter { !$0.isEmpty }
         guard !blocks.isEmpty else { return nil }
         self.init(
-            setsByExercise: Array(blocks.joined()),
+            exercises: blocks.flatMap { sets in sets.map { _ in sets.count > 1 ? .sequence : .single } },
             total: blocks.joined().reduce(0, +),
-            exercises: blocks.reduce(0) { $0 + $1.count },
             supersets: blocks.filter { $0.count == C.supersetExercises }.count,
             circuits: blocks.filter { $0.count > C.supersetExercises }.count
         )
-    }
-
-    func segments(in size: CGSize) -> [CGRect] {
-        let gaps = setsByExercise.enumerated().flatMap { index, sets in
-            (0..<sets).map { set in set > 0 ? C.setSpacing : index > 0 ? C.exerciseSpacing : 0 }
-        }
-        guard !gaps.isEmpty, size.width > 0 else { return [] }
-        let spacing = gaps.reduce(0, +)
-        let scale = spacing > 0 ? min(1, size.width * C.maximumSpacingShare / spacing) : 1
-        let width = (size.width - spacing * scale) / CGFloat(gaps.count)
-        var x: CGFloat = 0
-        return gaps.map { gap in
-            x += gap * scale
-            defer { x += width }
-            return CGRect(x: x, y: 0, width: width, height: size.height)
-        }
     }
 }
