@@ -37,7 +37,7 @@ enum PlannedBriefingConstants {
 
     static let summaryLong = "Longão no pace alvo do começo ao fim, sem acelerar nos últimos quilômetros."
     static let summaryLongestFormat = " É o mais longo do bloco até agora: %@ km."
-    static let summaryIntervalsFormat = "Intervalado de %d × %@. Mire %@/km nos tiros e trote leve nas recuperações."
+    static let summaryIntervalsFormat = "Intervalado de %d × %@. Mire %@/km nos tiros e recupere bem entre eles."
     static let summaryTempoFormat = "Treino contínuo forte: segure %@/km sem passar do limite rápido da faixa."
     static let summaryAccelerationsFormat = " Os %d × %@ no fim são acelerações curtas para soltar a passada, não tiros."
     static let summaryEasy = "Rodagem leve: volume com pouco desgaste. Fique no pace alvo mesmo se sentir que dá para mais."
@@ -62,8 +62,8 @@ enum PlannedBriefingConstants {
     static let lengthMinutesFormat = "~%d min"
 
     static let repsEarly = "entre no ritmo, sem passar do limite rápido"
-    static let repsMiddle = "o miolo da série; trote bem leve entre os tiros"
-    static let repsLate = "só acelere se a FC do trote baixou bem"
+    static let repsMiddle = "o miolo da série; recupere bem entre os tiros"
+    static let repsLate = "só acelere se a FC baixou bem na recuperação"
     static let repsNote = "Os paces saem da faixa prescrita. A FC ao terminar vem dos seus últimos treinos parecidos."
     static let repsLabelSingle = "%dº"
     static let repsLabelRange = "%dº a %dº"
@@ -88,7 +88,7 @@ enum PlannedBriefingConstants {
     static let expectEffect = "Training Effect aeróbico"
     static let expectRecovery = "recuperação estimada"
     static let expectNoteLong = "É normal a FC subir 5 a 8 bpm da metade em diante no mesmo pace. Acima disso, é sinal de calor ou cansaço."
-    static let expectNoteIntervals = "A FC chega no alto da Z4 do meio para o fim de cada tiro e precisa baixar no trote antes do próximo."
+    static let expectNoteIntervals = "A FC chega no alto da Z4 do meio para o fim de cada tiro e precisa baixar na recuperação antes do próximo."
     static let expectNoteDefault = "Os valores vêm dos seus treinos parecidos mais recentes."
 
     static let attentionFadeTitle = "Queda de ritmo no fim"

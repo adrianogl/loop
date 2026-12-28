@@ -9,7 +9,7 @@ Constantes: `Packages/LoopKit/Sources/Insights/TrainerEngine*Constants.swift`. T
 ## Princípios
 
 - **Distância:** tudo é prescrito por distância. Aquecimento em km, blocos em km ou metros, trote de recuperação em metros. Nunca "10 min".
-- **Descanso entre blocos:** é a única exceção, em tempo. Vale para o descanso parado (limiar, ritmo e VO2) e para a pausa andando ou trotando leve dos tiros curtos, dos 200 m de fechamento e dos strides. A descida das subidas, o trecho leve do fartlek e o trote entre os blocos de ritmo de prova do longão continuam em distância.
+- **Descanso entre blocos:** é a única exceção, em tempo. Todo descanso em tempo é parado: limiar, ritmo, VO2, tiros curtos, 200 m de fechamento e strides. A descida das subidas, o trecho leve do fartlek e o trote entre os blocos de ritmo de prova do longão continuam em distância.
 - **Aquecimento e desaquecimento:** aquecimento de 3 km, também depois de força de pernas, e sem desaquecimento. A exceção é o plano com "Ida e volta": o aquecimento pode ir a 5 km e entra uma volta leve de até 2 km (ver [Ida e volta](#ida-e-volta)).
 - **Limites de tamanho:** são definidos por tempo, como na literatura (Daniels, método norueguês), e convertidos em km inteiro no ritmo atual, nunca fracionado.
 - **Metas de prova:** continuam em tempo, porque são resultado, não prescrição.
@@ -315,9 +315,9 @@ Saiu do app: a opção não aparece mais em Dias da semana, e um plano que estav
 - **Depois de uma sessão fora do alvo:** 4 × 1 km. Em semana de subidas, 6 subidas (`vo2RecoveryRepeats`, `hillRecoveryRepeats`).
 - **Volume:** até 10 km de trabalho e 8% da semana.
 - **Descanso parado:** 0,7 do tempo do tiro, com no mínimo 150 s. Em tiros de até 600 m, o mínimo é 60 s, e o 400 m sai com 1:00. A fonte pede pausa igual ou um pouco menor que o tiro ([V.O2](https://news.vdoto2.com/2025/07/how-to-effectively-improve-your-vo2max/)).
-- **Fechamento:** 3 × 200 m no ritmo de repetição, com 1:30 andando ou trotando leve entre eles (`closingRestSeconds`). A fonte pede recuperação completa, de cerca de duas vezes o tempo do tiro ou mais ([V.O2](https://news.vdoto2.com/2025/07/how-to-effectively-improve-running-speed-and-economy/)).
-- **Tiros curtos:** 400 m com 3:00 e 300 m com 2:15 andando ou trotando leve, pela mesma fonte do fechamento: 0,45 s por metro (`shortRepsRestPerMeter`). O limiar ou VO2 fora do alvo não muda essa pausa.
-- **Strides:** entre o aquecimento e o primeiro tiro, 4 × 100 m no ritmo de repetição, sem alvo de FC, com 1:00 andando depois de cada um. A fonte pede 15 a 20 s de aceleração e duas a três vezes isso de recuperação ([V.O2](https://news.vdoto2.com/2022/10/what-are-running-strides/)). Entram nos km do treino (400 m) e no nome ("VO2 X km"); a pausa conta só no tempo estimado. Subidas e pace-alvo não têm strides. No relógio vão como uma série "repetir 4 × (100 m + pausa de 1:00)". Constantes `vo2StridesRepeats`, `vo2StridesMeters`, `stridesRestSeconds`.
+- **Fechamento:** 3 × 200 m no ritmo de repetição, com 1:30 de descanso parado entre eles (`closingRestSeconds`). A duração vem da fonte, que pede recuperação completa, de cerca de duas vezes o tempo do tiro ou mais ([V.O2](https://news.vdoto2.com/2025/07/how-to-effectively-improve-running-speed-and-economy/)); ficar parado é o padrão do atleta.
+- **Tiros curtos:** 400 m com 3:00 e 300 m com 2:15 de descanso parado. A duração vem da mesma fonte do fechamento: 0,45 s por metro (`shortRepsRestPerMeter`). O limiar ou VO2 fora do alvo não muda esse descanso.
+- **Strides:** entre o aquecimento e o primeiro tiro, 4 × 100 m no ritmo de repetição, sem alvo de FC, com 1:00 de descanso parado depois de cada um. A duração vem da fonte, que pede 15 a 20 s de aceleração e duas a três vezes isso de recuperação ([V.O2](https://news.vdoto2.com/2022/10/what-are-running-strides/)); ficar parado é o padrão do atleta. Entram nos km do treino (400 m) e no nome ("VO2 X km"); a pausa conta só no tempo estimado. Subidas e pace-alvo não têm strides. No relógio vão como uma série "repetir 4 × (100 m + pausa de 1:00)". Constantes `vo2StridesRepeats`, `vo2StridesMeters`, `stridesRestSeconds`.
 
 ## Ritmo de prova
 
@@ -354,7 +354,7 @@ Vale para o longão contínuo, em semana de progressão. A cada 3 semanas, a seg
 
 ## Strides e fartlek
 
-- **Strides da rodagem:** na primeira rodagem da semana, 6 × 100 m no fim, no ritmo de repetição e sem alvo de FC, com 1:00 andando entre eles. Semana leve, semana da prova, semana aliviada por sinais e semana com rodagem em subida ficam sem. Quando a semana leve por treino troca o limiar ou o VO2 por rodagem, essa rodagem também leva os strides (`stridesRepeats`, `stridesMeters`, `stridesRestSeconds`).
+- **Strides da rodagem:** na primeira rodagem da semana, 6 × 100 m no fim, no ritmo de repetição e sem alvo de FC, com 1:00 de descanso parado entre eles. Semana leve, semana da prova, semana aliviada por sinais e semana com rodagem em subida ficam sem. Quando a semana leve por treino troca o limiar ou o VO2 por rodagem, essa rodagem também leva os strides (`stridesRepeats`, `stridesMeters`, `stridesRestSeconds`).
 - **Fartlek:** troca o opcional em semanas alternadas de progressão, com prontidão de pelo menos 60. São pelo menos 3 km leves e 6 × 500 m fortes com 500 m leves entre eles; o forte sai na média entre o limiar e o VO2. Quando passa dos 50 min do opcional, saem repetições, até 2. Se nem assim couber, o dia fica com a rodagem opcional comum (`fartlekRepeats`, `fartlekMeters`, `fartlekEvery`, `TrainerEngine.fartlekRepeats`).
 
 ## Longão em estágios

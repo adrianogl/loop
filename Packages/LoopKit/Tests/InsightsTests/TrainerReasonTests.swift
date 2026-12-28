@@ -90,13 +90,22 @@ import Testing
 
         #expect(reason.format.hasPrefix("12 × 400 m somam 4,8 km"))
         #expect(reason.format.contains("1:00, parado, menos que o tiro"))
-        #expect(reason.format.contains("1:30 andando ou trotando leve"))
+        #expect(reason.format.contains("com 1:30 parado entre eles."))
+        #expect(!reason.format.contains("andando") && !reason.format.contains("trotando"))
         #expect(reason.pace.contains("15 s/km mais rápidos"))
+    }
+
+    @Test func shortRepsAndStridesRestStanding() throws {
+        let short = try #require(TrainerEngine.reason(for: quality(.vo2max, .intervals, [(8, 400)], variant: .shortReps)))
+
+        #expect(short.format.contains("A pausa parada de 3:00 é longa de propósito"))
+        #expect(TrainerEngineReasonText.easyStridesFormat.contains("com 1:00 parado entre elas"))
+        #expect(TrainerEngineText.shortRepsRule([TrainerQualityBlock(repeats: 8, meters: 400)], rest: 180).contains("com 3:00 parado entre eles"))
     }
 
     @Test func aPauseLongerThanTheRepIsNotCalledShort() throws {
         var workout = quality(.vo2max, .intervals, [(12, 400)], closing: true)
-        let index = try #require(workout.steps.firstIndex { $0.kind == .recovery && !$0.isMovingPause })
+        let index = try #require(workout.steps.firstIndex { $0.kind == .recovery && $0.method == nil })
         workout.steps[index].restSeconds = 120
         let reason = try #require(TrainerEngine.reason(for: workout))
 

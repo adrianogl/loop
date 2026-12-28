@@ -23,12 +23,11 @@ extension TrainerEngine {
     }
 
     private static func mainRests(_ workout: TrainerWorkout) -> [Double] {
-        guard let first = workout.steps.firstIndex(where: \.isMainWork) else { return [] }
-        let isShortReps = workout.variant == .shortReps
-        return workout.steps.indices[first...].compactMap { index in
-            let step = workout.steps[index]
-            let opensClosing = index + 1 < workout.steps.count && workout.steps[index + 1].kind == .work && workout.steps[index + 1].method == .repetition
-            return step.kind == .recovery && step.isMovingPause == isShortReps && !opensClosing ? step.restSeconds : nil
+        let steps = workout.steps
+        guard let first = steps.firstIndex(where: \.isMainWork) else { return [] }
+        let closing = steps[first...].firstIndex { $0.kind == .work && $0.method == .repetition }
+        return steps.indices[first..<(closing ?? steps.count)].compactMap { index in
+            steps[index].kind == .recovery && index + 1 != closing ? steps[index].restSeconds : nil
         }
     }
 

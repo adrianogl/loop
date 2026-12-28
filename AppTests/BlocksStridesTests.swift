@@ -83,7 +83,7 @@ import WorkoutAnalysis
         #expect(summary.status == .inTarget)
         #expect(summary.paces.map(\.pace) == ["3:44", "3:47", "3:39", "3:27", "3:32", "3:34"])
         #expect(summary.paces.map(\.ordinal) == ["1º", "2º", "3º", "4º", "5º", "6º"])
-        #expect(summary.note == "Voltas de 1 min andando entre eles. Stride não tem alvo de FC, e mais rápido que a faixa não conta como erro.")
+        #expect(summary.note == "Descanso de 1 min parado entre eles. Stride não tem alvo de FC, e mais rápido que a faixa não conta como erro.")
     }
 
     @Test func singleMainBlockUsesTheWorkoutName() {

@@ -71,7 +71,7 @@ extension TrainerEngineText {
     }
 
     static func stridesReason(rest: Double) -> String {
-        "No fim, 6 × 100 m de aceleração com \(restClock(rest)) andando entre elas: solta a passada sem custo de recuperação."
+        "No fim, 6 × 100 m de aceleração com \(restClock(rest)) parado entre elas: solta a passada sem custo de recuperação."
     }
 
     static func mediumLongReason(meters: Double, week: Double) -> String {

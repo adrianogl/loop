@@ -25,8 +25,6 @@ enum TrainerEngineText {
 
     static func restSummary(_ seconds: Double) -> String { "parado \(restClock(seconds))" }
 
-    static func movingPauseSummary(_ seconds: Double) -> String { "pausa \(restClock(seconds))" }
-
     static func methodTitle(_ method: TrainerMethod) -> String {
         switch method {
         case .cruiseIntervals: "Cruise intervals"
@@ -368,7 +366,7 @@ enum TrainerEngineText {
         case .tempo:
             return "Tempo run de \(label) (Daniels), \(rest) parado entre os blocos: 60 s por km de bloco, no máximo 4 min. Volume de \(volume)."
         case .intervals:
-            return "Intervalado em pace I (Daniels): \(label), descanso de \(rest) parado, 0,7 da duração do tiro. Antes do primeiro tiro, 4 × 100 m de strides em pace R, com 1:00 andando entre eles. Fecha com 3 × 200 m em pace R (Daniels), com 1:30 andando ou trotando leve entre eles."
+            return "Intervalado em pace I (Daniels): \(label), descanso de \(rest) parado, 0,7 da duração do tiro. Antes do primeiro tiro, 4 × 100 m de strides em pace R, com 1:00 parado entre eles. Fecha com 3 × 200 m em pace R (Daniels), com 1:30 parado entre eles."
         case .racePace:
             return "Ritmo específico (Canova, Pfitzinger): \(label) no pace da prova, descanso de \(rest) parado. Entra no lugar do limiar uma semana sim, outra não, e cresce até cerca de 70% da prova, sem passar de 20% da semana."
         case .repetition:

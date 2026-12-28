@@ -200,6 +200,26 @@ import LoopCore
         #expect(titles == ["3×", "VO2 máx", "Descanso parado", "3× Repetição R"])
     }
 
+    @Test func timedRestsAreAlwaysStanding() {
+        let workout = TrainerWorkout(day: Day(iso: "2026-11-19")!, kind: .vo2max, title: "VO2 7,4 km", totalMeters: 7_400, steps: [
+            TrainerStep(kind: .warmup, meters: 3_000),
+            TrainerStep(kind: .work, repeats: 4, meters: 100, paceLow: 219, paceHigh: 225, method: .strides),
+            TrainerStep(kind: .recovery, repeats: 4, meters: 0, restSeconds: 60, method: .strides),
+            TrainerStep(kind: .work, repeats: 8, meters: 400, paceLow: 212, paceHigh: 218, method: .intervals),
+            TrainerStep(kind: .recovery, repeats: 7, meters: 0, restSeconds: 180, method: .repetition),
+            TrainerStep(kind: .work, repeats: 3, meters: 200, paceLow: 210, paceHigh: 216, method: .repetition),
+            TrainerStep(kind: .recovery, repeats: 2, meters: 0, restSeconds: 90, method: .repetition),
+        ], rationale: "", variant: .shortReps)
+        let rows = TrainerText.stepRows(workout)
+        let stages = TrainerStageText.rows(rows, bands: [])
+
+        #expect(rows[1].subtitle == "1:00 parado depois de cada um")
+        #expect(rows.filter { $0.kind == .recovery }.map(\.title) == ["Descanso parado", "Descanso parado"])
+        #expect(stages.compactMap(\.detail).filter { $0.contains("entre eles") }.allSatisfy { $0.hasSuffix("parado entre eles") })
+        #expect(stages.compactMap(\.detail).filter { $0.contains("entre eles") }.count == 2)
+        #expect(TrainerChangeNotifierText.detail(workout) == "8 × 400 m com descanso parado de 3:00")
+    }
+
     @Test func formatsDatesAndWeeks() {
         let day = Day(iso: "2026-11-17")!
         #expect(TrainerText.weekdayShort(day) == "ter")
