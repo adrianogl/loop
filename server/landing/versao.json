@@ -1,11 +1,25 @@
 {
-  "versao": "1.151.2",
-  "build": 235,
-  "versao_app": "1.151.2",
+  "versao": "1.152.0",
+  "build": 236,
+  "versao_app": "1.152.0",
   "notas": [
-    "Esconde o fechamento do plano apagado"
+    "Abre o treino dentro do plano no iPad e explica a carga"
   ],
   "historico": [
+    {
+      "versao": "1.152.0",
+      "notas": [
+        "Abre o treino dentro do plano no iPad e explica a carga"
+      ],
+      "novidades": [
+        {
+          "titulo": "Treino dentro do plano no iPad",
+          "detalhe": "A semana fica à esquerda e o treino à direita, na mesma página. A carga agora mostra se o treino é leve, moderado ou forte e explica quando o número parece não combinar.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-28"
+    },
     {
       "versao": "1.151.2",
       "notas": [
@@ -143,32 +157,12 @@
         }
       ],
       "data": "2026-12-27"
-    },
-    {
-      "versao": "1.145.0",
-      "notas": [
-        "Organiza as conquistas por próximo selo e desafio",
-        "Mostra a previsão das provas em cards"
-      ],
-      "novidades": [
-        {
-          "titulo": "Conquistas mais claras",
-          "detalhe": "A Evolução mostra o próximo selo, com o que falta para ganhar, e o desafio da semana dia a dia. A página separa os selos ganhos, os em aberto e os que não dá mais para ganhar neste plano.",
-          "onde": "evolucao"
-        },
-        {
-          "titulo": "Previsão das provas em cards",
-          "detalhe": "Cada distância mostra o tempo previsto, quanto mudou e a diferença para o seu recorde. No gráfico, toque num ponto para ver o treino que mudou a previsão. A Evolução agora abre em 6 meses.",
-          "onde": "evolucao"
-        }
-      ],
-      "data": "2026-12-27"
     }
   ],
   "novidades": [
     {
-      "titulo": "Só o fechamento do plano atual",
-      "detalhe": "Quando você apaga o plano e cria outro, o resumo da última semana do plano antigo sai da tela. E o aviso de envio diz quando são só os treinos indo ao relógio.",
+      "titulo": "Treino dentro do plano no iPad",
+      "detalhe": "A semana fica à esquerda e o treino à direita, na mesma página. A carga agora mostra se o treino é leve, moderado ou forte e explica quando o número parece não combinar.",
       "onde": "treinos"
     }
   ],
