@@ -19,6 +19,8 @@ struct TrainerWeekStrengthLaneData: Equatable {
     var hidesTopLine = false
     let name: String
     var time: String?
+    var heartRate: String?
+    var sets: TrainerWeekStrengthSets?
     var isDone = false
 }
 

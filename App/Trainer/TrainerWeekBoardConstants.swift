@@ -9,7 +9,8 @@ enum TrainerWeekBoardConstants {
     static let todayOutset: CGFloat = 8
     static let space = " "
     static let strengthJoiner = " + "
-    static let strengthMarkSize = CGSize(width: 20, height: 12)
+    static let minuteUnit = "min"
+    static let heartRateFormat = "FC %d"
     static let strengthLabel = "Força"
     static let doneLabel = "feito"
     static let labelSeparator = ", "

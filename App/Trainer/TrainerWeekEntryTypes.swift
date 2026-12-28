@@ -19,6 +19,7 @@ struct TrainerWeekStrength: Identifiable {
 struct TrainerWeekStrengthPreview: Equatable {
     var minutes: Int?
     var adjustedName: String?
+    var sets: TrainerWeekStrengthSets?
 }
 
 enum TrainerWeekEntry: Identifiable {
