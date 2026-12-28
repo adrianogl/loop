@@ -196,6 +196,7 @@ import WorkoutAnalysis
                 CredentialSyncStore(id: DeviceSyncConstants.watchTokenId, tokenStore: watchTokenStore, defaults: remoteDefaults),
                 CredentialSyncStore(id: DeviceSyncConstants.mfitTokenId, tokenStore: mfitTokenStore, defaults: remoteDefaults),
                 CredentialSyncStore(id: DeviceSyncConstants.garminKeyId, tokenStore: keyStore, defaults: remoteDefaults),
+                CredentialSyncStore(id: DeviceSyncConstants.geminiKeyId, tokenStore: geminiKeyStore, defaults: remoteDefaults, recoversHistory: true, isPhone: garminSends.isPhone),
             ]
         )
         self.garminAccount = GarminAccountModel(
@@ -233,7 +234,7 @@ import WorkoutAnalysis
                 self.weekClosings.reload()
                 self.refreshClosedWeekSend()
                 self.hasKey = self.currentKey() != nil
-                self.gemini.refresh()
+                self.gemini.reloadKey()
                 self.pages.refresh()
             }
         }

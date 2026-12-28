@@ -89,7 +89,8 @@ public actor RemoteSyncEngine {
             }
         }
         let push = try await pushAll(outgoing.records)
-        let pages = try await pullAll(since: cursor)
+        let historyStores = blobStores.map(\.needsHistory)
+        let pages = try await pullAll(since: historyStores.contains(true) ? 0 : cursor)
 
         let context = ModelContext(container)
         let trainerKey = RemoteRecordKey(kind: .trainer, id: C.trainerRecordId)
@@ -107,13 +108,16 @@ public actor RemoteSyncEngine {
         var narrativesChanged = false
         for record in pages.records {
             if record.format != .plain, key == nil, record.payload != nil { continue }
+            let storeIndex = blobStores.firstIndex { $0.kind == record.kind && $0.handles(record.id) }
+            let isAlreadyRead = record.seq.map { $0 <= cursor } ?? false
+            if isAlreadyRead, storeIndex.map({ historyStores[$0] }) != true { continue }
             if record.kind == .trainer {
                 if try applyTrainer(record) {
                     applied += 1
                     trainerChanged = true
                 }
-            } else if let store = blobStores.first(where: { $0.kind == record.kind && $0.handles(record.id) }) {
-                if try applyBlob(record, store: store) {
+            } else if let storeIndex {
+                if try applyBlob(record, store: blobStores[storeIndex]) {
                     applied += 1
                     changedKinds.insert(record.kind)
                 }
@@ -138,6 +142,7 @@ public actor RemoteSyncEngine {
         state.remoteCursor = pages.cursor
         if !push.quotaExceeded { state.remoteLastPush = startedAt }
         try context.save()
+        for (store, readHistory) in zip(blobStores, historyStores) where readHistory { store.markHistoryRead() }
         if !push.quotaExceeded { defaults.set(true, forKey: C.plainMigrationKey) }
         if !push.quotaExceeded, trainerStore != nil, trainerPending == nil || push.accepted.contains(RemoteRecordKey(kind: .trainer, id: C.trainerRecordId)) {
             defaults.set(true, forKey: C.trainerPlainMigrationKey)

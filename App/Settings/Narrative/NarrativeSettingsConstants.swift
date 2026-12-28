@@ -8,13 +8,13 @@ enum NarrativeSettingsText {
     static let saving = "Testando…"
     static let studio = "Criar chave no Google AI Studio ↗\u{FE0E}"
     static let billing = "Prefira uma chave com faturamento ativo: na gratuita, o Google pode usar o que recebe para melhorar os produtos dele. O uso é cobrado na sua conta do Google."
-    static let saved = "salva neste aparelho"
+    static let saved = "salva na sua conta"
     static let change = "Trocar"
     static let remove = "Remover"
     static let removeSpoken = "Remover a chave do Gemini"
     static let cancel = "Cancelar"
-    static let removeTitle = "Remover a chave deste aparelho?"
-    static let removeDetail = "As análises e as conversas passam para a Apple Intelligence. Os textos já escritos continuam."
+    static let removeTitle = "Remover a chave da sua conta?"
+    static let removeDetail = "A chave sai de todos os seus aparelhos. As análises e as conversas passam para a Apple Intelligence. Os textos já escritos continuam."
     static let checks: [GeminiKeyCheck: String] = [
         .rejected: "O Google não aceitou esta chave. Confira se copiou a chave inteira.",
         .noCredit: "A chave existe, mas a conta do Google está sem crédito ou sem faturamento.",

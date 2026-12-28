@@ -77,6 +77,9 @@ enum DeviceSyncConstants {
     static let watchTokenId = "watchToken"
     static let mfitTokenId = "mfitToken"
     static let garminKeyId = "garminApiKey"
+    static let geminiKeyId = "geminiApiKey"
     static let credentialStatePrefix = "deviceSync.credential."
+    static let credentialHistoryPrefix = "deviceSync.credentialHistory."
+    static let credentialClosedPrefix = "deviceSync.credentialClosed."
     static let trackedPrefixes = [CoursePointsConstants.defaultsPrefix, GeminiConstants.ledgerPrefix]
 }

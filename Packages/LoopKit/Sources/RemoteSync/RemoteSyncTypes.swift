@@ -393,10 +393,14 @@ public protocol RemoteBlobStore: Sendable {
     func markBlobsPushed(_ blobs: [RemoteBlob])
     func apply(_ blob: RemoteBlob) -> Bool
     func handles(_ id: String) -> Bool
+    var needsHistory: Bool { get }
+    func markHistoryRead()
 }
 
 public extension RemoteBlobStore {
     func handles(_ id: String) -> Bool { true }
+    var needsHistory: Bool { false }
+    func markHistoryRead() {}
 }
 
 struct RemoteBlobPayload: Codable {
