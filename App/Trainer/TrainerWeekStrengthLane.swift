@@ -44,7 +44,7 @@ struct TrainerWeekStrengthLane: View {
 
     @ViewBuilder
     private func series(_ sets: TrainerWeekStrengthSets) -> some View {
-        if !sets.blocks.isEmpty {
+        if !sets.setsByExercise.isEmpty {
             TrainerWeekStrengthBar(sets: sets)
                 .fill(BrandColors.strength.opacity(data.isDone || isSelected == true ? 1 : C.loadPlannedOpacity))
                 .frame(maxWidth: C.loadWidth)
