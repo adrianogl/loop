@@ -20,6 +20,7 @@ import Testing
         let previous = programStore.load()
         programStore.save(StrengthProgramCache(program: F.program, known: F.program.workouts))
         defer { programStore.save(previous) }
+        StrengthSetsStore().save(StrengthSetsRecord(activityId: 900, origin: .live, plan: StrengthPageBuilder.plan(StrengthPageFixtures.workout), done: StrengthPageFixtures.record()?.done ?? [:]))
         var plan = P.plan()
         plan.strength = F.mfitSessions
         let app = try await P.app(plan, missing: nil, ranToday: true)
@@ -29,6 +30,7 @@ import Testing
             start: TrainerWeekBoard.date(Self.monday).addingTimeInterval(64_800), distance: nil, duration: 1_920
         )
         record.localDay = Self.monday.iso
+        record.averageHR = 104
         context.insert(record)
         try context.save()
         await app.trainer.saveStrengthPlan(StrengthPlan(objective: .strength, sessions: F.planSessions, start: Self.monday, validity: .weeks(8), builder: .trainer))

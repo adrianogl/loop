@@ -75,28 +75,38 @@ extension TrainerModel {
 
     func strengthPreviews(_ sessions: [TrainerWeekStrength]) -> [String: TrainerWeekStrengthPreview] {
         observeWeekChanges()
+        let done = donePreviews(sessions.filter(\.isDone))
         let pending = sessions.filter { !$0.isDone }
-        guard !pending.isEmpty else { return [:] }
+        guard !pending.isEmpty else { return done }
         let prefs = TrainerStrengthPrefsStore().load()
         let cache = StrengthProgramStore().load()
         return Dictionary(pending.compactMap { session in
             strengthPreview(session, prefs: prefs, cache: cache).map { (session.id, $0) }
+        }) { first, _ in first }.merging(done) { first, _ in first }
+    }
+
+    private func donePreviews(_ sessions: [TrainerWeekStrength]) -> [String: TrainerWeekStrengthPreview] {
+        guard !sessions.isEmpty else { return [:] }
+        let records = StrengthSetsStore().recordsByActivity()
+        return Dictionary(sessions.compactMap { session in
+            session.activity.flatMap { records[$0.activityId] }.map { (session.id, TrainerWeekStrengthPreview(sets: TrainerWeekStrengthSets(record: $0))) }
         }) { first, _ in first }
     }
 
-    private func observeWeekChanges() { _ = weekRevision }
+    private func observeWeekChanges() { _ = (weekRevision, StrengthSetsChanges.shared.revision) }
 
     private func strengthPreview(_ session: TrainerWeekStrength, prefs: TrainerStrengthPrefs, cache: StrengthProgramCache) -> TrainerWeekStrengthPreview? {
         guard let line = session.line, let day = Day(iso: session.dayIso) else { return nil }
         if line.source == .mfit {
             return TrainerMFITStrength.workout(line.id, in: cache).flatMap { workout in
                 let plan = StrengthPageBuilder.plan(StrengthWorkout(id: workout.id, day: day.iso, title: workout.title, blocks: workout.blocks))
-                return TrainerWeekStrengthPreview(minutes: StrengthPageBuilder.predictedMinutes(plan))
+                return TrainerWeekStrengthPreview(minutes: StrengthPageBuilder.predictedMinutes(plan), sets: TrainerWeekStrengthSets(plan: plan))
             }
         }
         return strengthWorkout(sessionId: line.id, day: day, prefs: prefs, cache: cache).map { workout in
             TrainerWeekStrengthPreview(
-                minutes: Int(workout.estimatedMinutes.rounded()), adjustedName: workout.adjustments.isEmpty ? nil : TrainerStrengthText.focusName(workout.group)
+                minutes: Int(workout.estimatedMinutes.rounded()), adjustedName: workout.adjustments.isEmpty ? nil : TrainerStrengthText.focusName(workout.group),
+                sets: TrainerWeekStrengthSets(plan: LiveStrengthPlans.from(trainer: workout, day: day.iso, title: ""))
             )
         }
     }

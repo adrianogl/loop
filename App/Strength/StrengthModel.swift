@@ -18,13 +18,19 @@ import LoopCore
 
     @ObservationIgnored private var known: [Int64: MFITWorkout] = [:]
     @ObservationIgnored private let store: StrengthProgramStore
+    @ObservationIgnored private let setsStore: StrengthSetsStore
+    private static var checkedSets: Set<Int64> = []
     @ObservationIgnored private let schedule: StrengthSchedule
     @ObservationIgnored private let today: () -> Day
 
     private typealias C = StrengthConstants
 
-    init(store: StrengthProgramStore = StrengthProgramStore(), schedule: StrengthSchedule = StrengthSchedule(), today: @escaping () -> Day = { Day.today() }) {
+    init(
+        store: StrengthProgramStore = StrengthProgramStore(), setsStore: StrengthSetsStore = StrengthSetsStore(), schedule: StrengthSchedule = StrengthSchedule(),
+        today: @escaping () -> Day = { Day.today() }
+    ) {
         self.store = store
+        self.setsStore = setsStore
         self.schedule = schedule
         self.today = today
         apply(store.load())
@@ -192,14 +198,27 @@ import LoopCore
 
     private func importWatchLoads(_ garmin: GarminAccountClient) async {
         let processed = Set(store.load().watchProcessed)
+        let withSets = Set(setsStore.recordsByActivity().keys).union(Self.checkedSets)
         let since = today().adding(days: -7 * C.watchLoadsWeeks)
-        let pending = sessions.filter { $0.id > 0 && $0.workoutId != nil && $0.day >= since && !processed.contains($0.id) }.prefix(C.watchLoadsPerLoad)
+        let pending = sessions.filter {
+            $0.id > 0 && $0.workoutId != nil && $0.day >= since && !(processed.contains($0.id) && withSets.contains($0.id))
+        }.prefix(C.watchLoadsPerLoad)
         for session in pending {
             guard let workoutId = session.workoutId, let workout = known[workoutId],
                   let sets = try? await ExerciseSets.fetch(client: garmin, activityId: session.id) else { continue }
+            Self.checkedSets.insert(session.id)
+            saveSets(sets, session: session, workout: workout)
+            guard !processed.contains(session.id) else { continue }
             let records = StrengthWatchLoads.records(sets: sets, blocks: workout.blocks, workoutId: workoutId, day: session.day.iso)
             apply(store.addWatchLoads(records, activity: session.id))
         }
+    }
+
+    private func saveSets(_ sets: [StrengthSet], session: StrengthSession, workout: MFITWorkout) {
+        guard setsStore.record(activityId: session.id) == nil else { return }
+        let plan = StrengthPageBuilder.plan(StrengthWorkout(id: workout.id, day: session.day.iso, title: workout.title, blocks: workout.blocks))
+        guard let record = StrengthSetsModel.record(sets, activityId: session.id, plan: plan, blocks: workout.blocks) else { return }
+        setsStore.save(record)
     }
 
     private func apply(_ cache: StrengthProgramCache) {

@@ -11,8 +11,12 @@ struct StrengthSetsStore: Sendable {
         file.read().first { $0.activityId == activityId }
     }
 
+    func recordsByActivity() -> [Int64: StrengthSetsRecord] {
+        Dictionary(file.read().map { ($0.activityId, $0) }) { first, _ in first }
+    }
+
     func save(_ record: StrengthSetsRecord) {
-        _ = try? file.mutate { records in
+        let changed = try? file.mutate { records in
             if let index = records.firstIndex(where: { $0.activityId == record.activityId }) {
                 guard records[index] != record, !(records[index].origin == .live && record.origin == .garmin) else { return false }
                 records[index] = record
@@ -21,5 +25,6 @@ struct StrengthSetsStore: Sendable {
             }
             return true
         }
+        if changed == true { Task { @MainActor in StrengthSetsChanges.shared.bump() } }
     }
 }

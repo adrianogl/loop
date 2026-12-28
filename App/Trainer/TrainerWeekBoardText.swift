@@ -71,12 +71,14 @@ enum TrainerWeekBoardText {
         let seconds = strength.isDone ? strength.activity?.movingSeconds : preview?.minutes.map { Double($0) * RunTimeConstants.secondsPerMinute }
         return TrainerWeekStrengthLaneData(
             day: strength.showsDate ? Day(iso: strength.dayIso) : nil, isToday: strength.dayIso == today.iso, hidesTopLine: !strength.showsDate,
-            name: preview?.adjustedName ?? strength.name, time: seconds.flatMap { $0 > 0 ? RunTimeText.total($0) : nil }, isDone: strength.isDone
+            name: preview?.adjustedName ?? strength.name, time: seconds.flatMap { $0 > 0 ? RunTimeText.total($0) : nil },
+            heartRate: strength.activity?.averageHeartRate.flatMap { $0 > 0 ? String(format: C.heartRateFormat, Int($0.rounded())) : nil },
+            sets: preview?.sets, isDone: strength.isDone
         )
     }
 
     static func strengthLabel(_ data: TrainerWeekStrengthLaneData) -> String {
-        [C.strengthLabel, data.name, data.time, data.isDone ? C.doneLabel : nil].compactMap { $0 }.joined(separator: C.labelSeparator)
+        [C.strengthLabel, data.name, data.time, data.sets.map(TrainerWeekStrengthText.label), data.heartRate, data.isDone ? C.doneLabel : nil].compactMap { $0 }.joined(separator: C.labelSeparator)
     }
 
     static func extraLane(_ run: WorkoutRowData, today: Day) -> TrainerWeekLaneData {

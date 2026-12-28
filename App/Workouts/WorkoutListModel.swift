@@ -92,7 +92,7 @@ enum WorkoutListModel {
             scorePending: isRun && ScoreReadiness.pending(record) != nil,
             isFreeRun: isFreeRun,
             movingSeconds: duration,
-            averageHeartRate: isRun ? record.averageHR.flatMap { $0 > 0 ? $0 : nil } : nil
+            averageHeartRate: isRun || ActivityTypeKey.isStrength(record.typeKey) ? record.averageHR.flatMap { $0 > 0 ? $0 : nil } : nil
         )
     }
 
