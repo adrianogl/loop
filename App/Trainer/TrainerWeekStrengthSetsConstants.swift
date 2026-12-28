@@ -2,7 +2,6 @@ import CoreGraphics
 
 enum TrainerWeekStrengthSetsConstants {
     static let supersetExercises = 2
-    static let pairSpacing: CGFloat = 1
     static let setSpacing: CGFloat = 3
     static let exerciseSpacing: CGFloat = 9
     static let maximumSpacingShare: CGFloat = 0.5

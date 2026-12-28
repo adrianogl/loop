@@ -60,7 +60,7 @@ import Testing
     @Test func doneStrengthShowsTheHeartRateOfTheActivity() throws {
         let record = ActivityRecord(activityId: 9, typeKey: "strength_training", name: "Treino", start: TrainerWeekBoard.date(Self.monday).addingTimeInterval(64_800), distance: nil, duration: 1_920)
         record.averageHR = 103.6
-        let sets = TrainerWeekStrengthSets(blocks: [[1, 1]], total: 2, exercises: 1)
+        let sets = TrainerWeekStrengthSets(setsByExercise: [2], total: 2, exercises: 1)
         let strength = TrainerWeekStrength(dayIso: Self.monday.iso, activity: WorkoutListModel.row(record))
         let lane = TrainerWeekBoardText.strengthLane(strength, today: Self.monday, preview: TrainerWeekStrengthPreview(sets: sets))
         #expect(lane.heartRate == "FC 104")
