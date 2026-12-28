@@ -54,6 +54,7 @@ import LoopCore
     private(set) var courseLibrary: CourseLibrary
 
     @ObservationIgnored let container: ModelContainer
+    @ObservationIgnored var weekStrengthCache: (key: TrainerWeekStrengthKey, value: [Day: DSWeekStrength])?
     @ObservationIgnored var planZonesCache: (key: PlanZonesKey, value: PlanZones)?
     @ObservationIgnored var zoneTrendCache: (key: TrainerZoneTrendKey, value: TrainerZoneTrend)?
     @ObservationIgnored private let store: TrainerStore

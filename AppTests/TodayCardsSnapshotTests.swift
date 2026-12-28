@@ -48,6 +48,23 @@ import LoopCore
         )
     }
 
+    private static var plannedReport: WeeklyReport {
+        let planned: [Double?] = [11, 11, 14, 6, 12, 18, nil]
+        let sessions = planned.enumerated().compactMap { index, km in
+            km.map { PlannedSession(day: monday.adding(days: index), title: "Rodagem", kilometers: $0, kind: .easy) }
+        }
+        return WeeklyReportBuilder.report(start: monday, isCurrent: true, runs: [], plannedKm: 72, race: nil, sessions: sessions, today: monday)
+    }
+
+    private static var strength: [Day: DSWeekStrength] {
+        [
+            monday: DSWeekStrength(title: "Superiores", minutes: 32, isDone: true),
+            monday.adding(days: 2): DSWeekStrength(title: "Pernas", minutes: 105, isDone: true),
+            monday.adding(days: 4): DSWeekStrength(title: "Corpo inteiro", minutes: nil, isDone: true),
+            monday.adding(days: 6): DSWeekStrength(title: "Core", minutes: 48, isDone: false),
+        ]
+    }
+
     private static func model() async throws -> TodayModel {
         let directory = FileManager.default.temporaryDirectory.appending(path: "today-cards-\(UUID().uuidString)", directoryHint: .isDirectory)
         let store = ScreenSnapshotStore(directory: directory)
@@ -78,8 +95,17 @@ import LoopCore
     }
 
     @Test func weekCardWithoutChartOrInnerCard() throws {
-        let card = TodayWeekCard(report: Self.report, today: Self.today, warnings: ["VO2 no dia seguinte à força de pernas de quarta."])
+        let card = TodayWeekCard(report: Self.report, today: Self.today, strength: Self.strength)
         try Self.write(card, name: "today-week-card")
+        try Self.write(card.environment(\.dynamicTypeSize, .accessibility3), name: "today-week-card-large-type")
+        let planned = TodayWeekCard(report: Self.plannedReport, today: Self.monday, challenge: Self.challenge, strength: Self.strength.mapValues { DSWeekStrength(title: $0.title, minutes: $0.minutes, isDone: false) })
+        try Self.write(planned, name: "today-week-card-planned")
+        try Self.write(TodayWeekCard(report: Self.report, today: Self.today), name: "today-week-card-no-strength")
+        let summary = SidebarWeekSummary(
+            doneMeters: 54_000, plannedMeters: 73_300, doneWorkouts: 5, plannedWorkouts: 6,
+            bars: TodayWeekBars.make(Self.report.days, strength: Self.strength, today: Self.today), next: nil
+        )
+        try Self.write(SidebarWeekCard(summary: summary).frame(width: 272), name: "sidebar-week-card")
     }
 
     @Test func restDayShowsTomorrow() async throws {

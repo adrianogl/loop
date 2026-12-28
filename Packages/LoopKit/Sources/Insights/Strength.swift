@@ -59,13 +59,3 @@ public enum StrengthHistory {
         return Double(counts.reduce(0, +)) / Double(counts.count)
     }
 }
-
-public enum StrengthWeek {
-    public static func legWarnings(_ days: [StrengthWeekDay]) -> [String] {
-        days.enumerated().compactMap { index, day in
-            let previous = index > 0 ? days[index - 1] : days[days.count - 1]
-            guard let run = day.run, StrengthConstants.runsAfterLegs.contains(run), previous.legs else { return nil }
-            return TrainerEngineText.afterLegStrengthWarning(run, weekday: previous.day.isoWeekday)
-        }
-    }
-}

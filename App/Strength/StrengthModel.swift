@@ -11,8 +11,6 @@ import LoopCore
     var program: MFITProgram?
     var weekWorkouts: [StrengthWorkout] = []
     var loadSeries: [StrengthLoadSeries] = []
-    var weekDays: [StrengthDay] = []
-    var warnings: [String] = []
     var isLoaded = false
     var hasMFIT = false
 
@@ -34,10 +32,6 @@ import LoopCore
         self.schedule = schedule
         self.today = today
         apply(store.load())
-    }
-
-    var weekTitles: [Day: String] {
-        Dictionary(weekWorkouts.compactMap { workout in Day(iso: workout.day).map { ($0, workout.title) } }) { first, _ in first }
     }
 
     func legDay(before day: Day, planned: StrengthPlannedLegs? = nil) -> StrengthLegDay? {
@@ -157,7 +151,7 @@ import LoopCore
     }
 
     @discardableResult
-    func load(container: ModelContainer, client: MFITClient?, plan: TrainerPlan?, garmin: GarminAccountClient? = nil) async -> Bool {
+    func load(container: ModelContainer, client: MFITClient?, garmin: GarminAccountClient? = nil) async -> Bool {
         hasMFIT = client != nil
         let knownBefore = Array(known.values)
         let (records, firstSessions) = await Task.detached(priority: .userInitiated) {
@@ -185,11 +179,6 @@ import LoopCore
         let start = today().weekStart
         weekWorkouts = schedule.workouts(program, from: start, through: start.adding(days: 6))
         sessions = refreshedSessions
-        weekDays = Self.days(start: start, plan: plan, workouts: weekWorkouts)
-        warnings = StrengthWeek.legWarnings(weekDays.map { day in
-            let workout = weekWorkouts.first { $0.day == day.day.iso }
-            return StrengthWeekDay(day: day.day, run: day.runKind, legs: StrengthMuscles.isLegDay(Self.entries(workout?.blocks ?? [])))
-        })
         isLoaded = true
         if let garmin { await importWatchLoads(garmin) }
         await StrengthRecordNotifier.notify(loadSeries, today: today())
@@ -312,18 +301,5 @@ import LoopCore
 
     nonisolated private static func key(_ workout: MFITWorkout, _ completion: MFITCompletion) -> String {
         "\(workout.id)-\(completion.day)"
-    }
-
-    private static func days(start: Day, plan: TrainerPlan?, workouts: [StrengthWorkout]) -> [StrengthDay] {
-        (0..<7).map { offset in
-            let day = start.adding(days: offset)
-            let run = plan?.workouts.first { $0.day == day && $0.kind != .off }
-            return StrengthDay(
-                day: day,
-                run: run.map(StrengthText.runLabel),
-                runKind: run?.kind,
-                strength: workouts.first { $0.day == day.iso }.map { StrengthText.shortTitle($0.title) }
-            )
-        }
     }
 }

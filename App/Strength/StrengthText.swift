@@ -201,13 +201,6 @@ enum StrengthText {
         loads.map { weightLabel($0).replacingOccurrences(of: " kg", with: "") }.joined(separator: " · ") + " kg"
     }
 
-    static func runLabel(_ workout: TrainerWorkout) -> String {
-        switch workout.kind {
-        case .threshold, .vo2max, .race: workout.name.short
-        default: "\(Int((workout.totalMeters / 1_000).rounded())) km"
-        }
-    }
-
     static func shortTitle(_ title: String) -> String {
         title.components(separatedBy: " (").first ?? title
     }

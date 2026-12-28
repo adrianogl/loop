@@ -12,7 +12,7 @@ struct StrengthActivityDetailView: View {
             .task(id: activityId) {
                 let live = StrengthLiveModel.shared.snapshot
                 sets.showStored(activityId: activityId, live: live)
-                await model.load(container: app.container, client: app.mfitAccount.client, plan: app.trainer.plan)
+                await model.load(container: app.container, client: app.mfitAccount.client)
                 let workout = model.session(id: activityId)?.workoutId.flatMap(model.workout)
                 await sets.load(activityId: activityId, workout: workout, live: live, client: app.garminAccount.client)
             }

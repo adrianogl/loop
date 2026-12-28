@@ -87,7 +87,7 @@ struct EvolutionView: View {
             clock = .now
         }
         .task(id: app.mfitAccount.revision) {
-            await strength.load(container: app.container, client: app.mfitAccount.client, plan: app.trainer.plan, garmin: app.garminAccount.client)
+            await strength.load(container: app.container, client: app.mfitAccount.client, garmin: app.garminAccount.client)
         }
         .task { if !app.trainer.isLoaded { await app.trainer.load() } }
         .task(id: EvolutionRacesKey(data: app.dataToken, records: RaceRecordSignature.dates(races: raceRecords, goals: goalRecords))) {

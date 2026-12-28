@@ -14,6 +14,10 @@ struct StrengthProgramStore: Sendable {
         return cache
     }
 
+    func modifiedAt() -> Date? {
+        (try? FileManager.default.attributesOfItem(atPath: url.path(percentEncoded: false)))?[.modificationDate] as? Date
+    }
+
     func save(_ cache: StrengthProgramCache) {
         guard let data = try? JSONEncoder().encode(cache) else { return }
         try? data.write(to: url, options: .atomic)

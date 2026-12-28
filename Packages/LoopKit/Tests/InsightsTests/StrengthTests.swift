@@ -39,24 +39,4 @@ import LoopCore
         #expect(counts == [0, 0, 1, 2])
         #expect(StrengthHistory.average(counts.dropLast()) == 1.0 / 3.0)
     }
-
-    @Test func warnsWhenQualityOrLongFollowsLegStrength() {
-        let monday = Day(year: 2026, month: 11, day: 16)
-        let days = (0..<7).map { offset in
-            StrengthWeekDay(day: monday.adding(days: offset), run: [1: .threshold, 3: .easy, 6: .long][offset], legs: [0, 5].contains(offset))
-        }
-
-        let warnings = StrengthWeek.legWarnings(days)
-
-        #expect(warnings == ["Limiar no dia seguinte à força de pernas de segunda.", "Longão no dia seguinte à força de pernas de sábado."])
-    }
-
-    @Test func legsOnSundayWarnAboutMondayQuality() {
-        let monday = Day(year: 2026, month: 11, day: 16)
-        let days = (0..<7).map { StrengthWeekDay(day: monday.adding(days: $0), run: $0 == 0 ? .threshold : nil, legs: $0 == 6) }
-        #expect(StrengthWeek.legWarnings(days) == ["Limiar no dia seguinte à força de pernas de domingo."])
-        let sundayFirst = (0..<7).map { StrengthWeekDay(day: monday.adding(days: $0 - 1), run: $0 == 1 ? .threshold : nil, legs: $0 == 0) }
-        #expect(StrengthWeek.legWarnings(sundayFirst) == ["Limiar no dia seguinte à força de pernas de domingo."])
-        #expect(StrengthWeek.legWarnings([]).isEmpty)
-    }
 }

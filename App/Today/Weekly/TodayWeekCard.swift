@@ -6,8 +6,7 @@ struct TodayWeekCard: View {
     let report: WeeklyReport
     let today: Day
     var challenge: PhaseChallenge?
-    var strength: [Day: String] = [:]
-    var warnings: [String] = []
+    var strength: [Day: DSWeekStrength] = [:]
 
     private typealias C = TodayConstants
 
@@ -17,17 +16,14 @@ struct TodayWeekCard: View {
             NavigationLink(value: TodayRoute.week) {
                 VStack(alignment: .leading, spacing: DSSpacing.s3) {
                     WeekKilometers(done: report.doneKm, planned: report.plannedKm)
-                    DSWeekBars(bars: TodayWeekBars.make(report.days, strength: strength, today: today), doneColor: BrandColors.fitness)
+                    DSWeekBars(
+                        bars: TodayWeekBars.make(report.days, strength: strength, today: today), doneColor: BrandColors.fitness,
+                        plannedColor: BrandColors.fitness.opacity(DSWeekBarsConstants.plannedOpacity)
+                    )
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.cardLink)
-            ForEach(warnings, id: \.self) { warning in
-                Text(String(format: WeeklyReportConstants.warningFormat, warning))
-                    .font(.subheadline)
-                    .foregroundStyle(BrandColors.attentionText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -644,7 +644,8 @@ Arquivos: `Insights/Strength*.swift`. Testes: `InsightsTests/StrengthTests.swift
 - Séries por grupo muscular: o músculo principal conta 1 série e o secundário conta 0,5.
 - Nível da sessão: 5 e 10 séries por grupo. Nível da semana: 7 e 15.
 - Dia de pernas: pelo menos 50% das séries em pernas.
-- Aviso quando limiar, VO2 ou longão cai no dia seguinte a um dia de pernas, inclusive na segunda depois de um domingo. O dia de pernas do plano do loop usa a regra de perna pesada de [`prescricao.md`](prescricao.md#força).
+- O dia de pernas do plano do loop usa a regra de perna pesada de [`prescricao.md`](prescricao.md#força). O aviso de limiar, VO2 ou longão no dia seguinte aparece só ao escolher os dias do plano e na sugestão de troca, não no Hoje.
+- Minutos de força por dia (Esta semana, no Hoje e no menu lateral): soma das atividades de força de pelo menos 10 min; sem atividade, o tempo previsto dos treinos do dia. Se algum treino previsto não tem tempo, o dia mostra só o ícone.
 
 ### Página do treino de força
 
