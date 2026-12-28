@@ -9,11 +9,11 @@ import Testing
     private static let start = Day(iso: "2026-01-01")!
 
     private static func distance(
-        _ meters: Double, isRace: Bool = false, values: [Double] = [3_000], target: Double? = nil, record: Double? = nil
+        _ meters: Double, isRace: Bool = false, values: [Double] = [3_000], change: Double? = nil, reference: ForecastReference = ForecastReference()
     ) -> EvolutionDistance {
         EvolutionDistance(
-            meters: meters, label: "", isRace: isRace, caption: "", today: values.last ?? 0, change: nil, target: target, record: record,
-            points: values.enumerated().map { ChartPoint(date: start.adding(days: $0).chartDate, value: $1) }, events: []
+            meters: meters, label: EvolutionDistances.label(meters: meters), isRace: isRace, today: values.last ?? 0, change: change, reference: reference,
+            points: values.enumerated().map { ChartPoint(date: start.adding(days: $0).chartDate, value: $1) }
         )
     }
 
@@ -39,9 +39,13 @@ import Testing
     }
 
     @Test func balloonShowsTheDayAndTheForecast() {
-        let point = ChartPoint(date: Self.start.chartDate, value: 3_000)
-        #expect(T.day(point) == "1 jan 2026")
-        #expect(T.spoken(point) == "1 jan 2026, previsão de 50:00")
+        let day = Self.start.chartDate
+        let loop = ForecastSelection(date: day, loop: 3_000, garmin: nil, loopLastYear: nil, garminLastYear: nil)
+        #expect(T.balloon(loop) == [ForecastBalloonColumn(title: "1 jan 2026", value: "50:00", isMain: true)])
+        #expect(T.spoken(loop) == "1 jan 2026, previsão de 50:00")
+        let compared = ForecastSelection(date: day, loop: 3_000, garmin: 2_980, loopLastYear: 3_100, garminLastYear: nil)
+        #expect(T.balloon(compared).map(\.value) == ["50:00", "49:40", "51:40"])
+        #expect(T.spoken(compared) == "1 jan 2026, previsão de 50:00, Garmin 20 s mais rápida 49:40, há 1 ano 51:40")
     }
 
     @Test func onlyAHorizontalDragMovesTheBalloon() {
@@ -67,14 +71,10 @@ import Testing
     }
 
     @Test func scaleNeverMagnifiesASmallChange() {
-        let flat = EvolutionForecastSeries.scale(Self.distance(10_000, values: [3_001, 3_000]), includesRules: true)
+        let flat = EvolutionForecastSeries.scale(values: [3_001, 3_000], today: 3_000)
         #expect(abs(flat.domain.upperBound - flat.domain.lowerBound - 48) < 0.001)
         #expect(flat.marks.allSatisfy { flat.domain.contains($0) && $0.truncatingRemainder(dividingBy: 10) == 0 })
         #expect((2...6).contains(flat.marks.count))
-
-        let distance = Self.distance(10_000, values: [3_100, 3_000], target: 2_900)
-        #expect(EvolutionForecastSeries.scale(distance, includesRules: true).domain.contains(2_900))
-        #expect(!EvolutionForecastSeries.scale(distance, includesRules: false).domain.contains(2_900))
     }
 
     @Test func ruleLabelStaysInsideTheChart() {
@@ -89,8 +89,40 @@ import Testing
     }
 
     @Test func raceTakesTheWholeRow() {
-        let distances = [Self.distance(15_000, isRace: true)] + [5_000, 10_000, 21_097.5].map { Self.distance($0) }
-        #expect(EvolutionDistances.rows(distances, columns: 2).map { $0.map(\.meters) } == [[15_000], [5_000, 10_000], [21_097.5]])
-        #expect(EvolutionDistances.rows(distances, columns: 1).count == 4)
+        let blocks = EvolutionBlocks.forecast([Self.distance(15_000, isRace: true)] + [5_000, 10_000, 21_097.5].map { Self.distance($0) })
+        #expect(EvolutionBlocks.rows(blocks, columns: 2).map { $0.map(\.label) } == [["15 km"], ["5 km", "10 km"], ["21,1 km"]])
+        #expect(EvolutionBlocks.rows(blocks, columns: 1).count == 4)
+    }
+
+    @Test func everyDistanceOpensItsOwnPage() {
+        #expect(EvolutionDistances.route(meters: 15_000) == .raceForecast(15_000))
+        #expect(EvolutionDistances.route(meters: 10_100) == .raceForecast(10_100))
+        #expect(EvolutionDistances.route(meters: 10_000) == .metric(.prediction10k))
+        #expect(EvolutionDistances.route(meters: 21_100) == .metric(.predictionHalf))
+        #expect(EvolutionDistances.route(meters: 3_000) == .metric(.prediction3k))
+        #expect(EvolutionDistances.label(meters: 15_000) == "15 km")
+        #expect(EvolutionDistances.label(meters: 10_100) == "10,1 km")
+        #expect(EvolutionDistances.label(meters: 21_100) == "21,1 km")
+    }
+
+    @Test func blockIsSpokenAsOneSentence() throws {
+        let race = try #require(EvolutionBlocks.forecast([Self.distance(
+            15_000, isRace: true, change: -22, reference: ForecastReference(isRace: true, caption: "Prova em 4 de abril · 97 dias", target: 2_970)
+        )]).first)
+        #expect(EvolutionBlocks.spoken(race) == "15 km, Prova em 4 de abril · 97 dias, 50:00, melhorou, 22\u{00A0}s mais rápida, alvo 49:30, faltam 30\u{00A0}s")
+        let other = try #require(EvolutionBlocks.forecast([Self.distance(10_000, change: 1, reference: ForecastReference(caption: "Meta sem data", target: 2_970, record: 3_010))]).first)
+        #expect(other.caption == nil)
+        #expect(EvolutionBlocks.spoken(other) == "10 km, 50:00, estável, ★ 10\u{00A0}s abaixo do RP, alvo 49:30 · faltam 30\u{00A0}s")
+    }
+
+    @Test func sparklineDrawsUpForBetterAndSkipsRepeatedDays() {
+        let points = [(0, 10.0), (5, 12), (5, 20), (10, 15)].map { ChartPoint(date: Self.start.adding(days: $0.0).chartDate, value: $0.1) }
+        let size = CGSize(width: 104, height: 28)
+        let higher = EvolutionForecastSeries.positions(EvolutionSparklineData(points: points, domain: 10...20, lowerIsBetter: false), in: size)
+        #expect(higher.count == 3)
+        #expect(higher.map(\.y) == [24, 4, 14])
+        let lower = EvolutionForecastSeries.positions(EvolutionSparklineData(points: points, domain: 10...20, lowerIsBetter: true), in: size)
+        #expect(lower.map(\.y) == [4, 24, 14])
+        #expect(EvolutionForecastSeries.positions(EvolutionSparklineData(points: [], domain: nil, lowerIsBetter: true), in: size).isEmpty)
     }
 }

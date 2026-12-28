@@ -37,9 +37,8 @@ enum EvolutionSummaryText {
         return days == 1 ? String(format: C.raceTomorrowFormat, longDay(day)) : String(format: C.raceFormat, longDay(day), days)
     }
 
-    static func goalCaption(_ goal: GoalSnapshot?) -> String {
-        guard let goal else { return C.predictionToday }
-        return goal.deadline.map { String(format: C.goalUntilFormat, longDay($0)) } ?? C.goalWithoutDate
+    static func goalCaption(_ goal: GoalSnapshot) -> String {
+        goal.deadline.map { String(format: C.goalUntilFormat, longDay($0)) } ?? C.goalWithoutDate
     }
 
     static func remaining(today: Double, target: Double) -> String {
@@ -63,7 +62,10 @@ enum EvolutionSummaryText {
     static func volumeChange(_ summary: EvolutionVolumeSummary) -> (text: String, trend: DSTrend)? {
         guard let average = summary.average else { return nil }
         let change = summary.recent.rounded() - average.rounded()
-        return (kilometers(abs(change)), change == 0 ? .same : change > 0 ? .better : .worse)
+        guard change != 0, let phrase = EvolutionText.changePhrase(change, EvolutionConstants.metricFormats[.monthlyVolume]) else {
+            return (EvolutionForecastConstants.stable, .same)
+        }
+        return (phrase, change > 0 ? .better : .worse)
     }
 
     static func kilometers(_ value: Double) -> String {

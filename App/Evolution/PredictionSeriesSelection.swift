@@ -27,14 +27,14 @@ extension PredictionSeriesSelection {
         return PredictionSeriesSelection(shown: shown.subtracting([series]))
     }
 
-    static func available(in chart: MetricChartData) -> [PredictionSeries] {
+    static func available(in chart: ForecastChartData) -> [PredictionSeries] {
         PredictionSeries.allCases.filter { series in
             switch series {
-            case .loop: !chart.average.isEmpty
+            case .loop: !chart.loop.isEmpty
             case .garmin: !chart.garmin.isEmpty
-            case .loopLastYear: !chart.lastYear.isEmpty
+            case .loopLastYear: !chart.loopLastYear.isEmpty
             case .garminLastYear: !chart.garminLastYear.isEmpty
-            case .races: !chart.markers.isEmpty
+            case .races: !chart.races.isEmpty
             }
         }
     }
@@ -54,13 +54,13 @@ extension PredictionSeriesSelection {
         return shown.contains(.loopLastYear) ? text : nil
     }
 
-    func chart(_ data: MetricChartData) -> MetricChartData {
+    func chart(_ data: ForecastChartData) -> ForecastChartData {
         var filtered = data
-        if !shown.contains(.loop) { filtered.average = [] }
+        if !shown.contains(.loop) { filtered.loop = [] }
         if !shown.contains(.garmin) { filtered.garmin = [] }
-        if !shown.contains(.loopLastYear) { filtered.lastYear = [] }
+        if !shown.contains(.loopLastYear) { filtered.loopLastYear = [] }
         if !shown.contains(.garminLastYear) { filtered.garminLastYear = [] }
-        if !shown.contains(.races) { filtered.markers = [] }
+        if !shown.contains(.races) { filtered.races = [] }
         return filtered
     }
 }

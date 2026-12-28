@@ -51,7 +51,7 @@ enum PageTextFixtures {
             indicator(.racePrediction, "Previsão 10 km", then: 2_580, today: 2_500), indicator(.fitness, "Forma", then: 40, today: 47),
             IndicatorDumbbellData(
                 kind: .zone2Pace, name: "Pace na Z2", then: 305, today: 297, goal: nil, lowerIsBetter: true, todayText: "4:57", windowed: true, deltaText: "8 s mais rápido",
-                shortDeltaText: "8 s", trend: .better, goalText: nil, goalPending: false
+                changeText: "8 s mais rápido", trend: .better, goalText: nil, goalPending: false
             ),
         ],
         volume: EvolutionVolumeSummary(recent: 60, bars: [56, 60, 64, 66, 10].enumerated().map { EvolutionVolumeBar(start: day.adding(days: $0.offset * 7), kilometers: $0.element) }),
@@ -64,7 +64,7 @@ enum PageTextFixtures {
     private static func indicator(_ kind: IndicatorKind, _ name: String, then: Double, today: Double) -> IndicatorDumbbellData {
         IndicatorDumbbellData(
             kind: kind, name: name, then: then, today: today, goal: nil, lowerIsBetter: kind == .racePrediction, todayText: "", windowed: false, deltaText: nil,
-            shortDeltaText: nil, trend: .same, goalText: nil, goalPending: false
+            changeText: nil, trend: .same, goalText: nil, goalPending: false
         )
     }
 

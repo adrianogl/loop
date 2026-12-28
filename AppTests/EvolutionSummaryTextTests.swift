@@ -37,7 +37,7 @@ import Testing
         #expect(EvolutionZoneScale.fitting([95]).marks == [0, 25, 50, 75, 100])
     }
 
-    @Test func weeklyVolumeComparesWithClosedWeeks() {
+    @Test func weeklyVolumeComparesWithClosedWeeks() throws {
         let today = Day(iso: "2026-12-22")!
         let kilometers = Dictionary(uniqueKeysWithValues: [("2026-12-08", 50.0), ("2026-12-15", 70), ("2026-12-21", 11)].map { (Day(iso: $0.0)!, $0.1) })
         let volume = EvolutionVolumeBuilder.make(kilometers: kilometers, windowStart: Day(iso: "2026-12-07")!, period: .plan, today: today)
@@ -46,12 +46,22 @@ import Testing
         #expect(volume.weekly.recent == 11)
         #expect(volume.monthly.recent == 131)
         #expect(EvolutionSummaryText.barValue(11, planned: 73) == "11/73 km")
+        let change = try #require(EvolutionSummaryText.volumeChange(volume.weekly))
+        #expect(change == ("49 km a menos", .worse))
+        let same = EvolutionVolumeSummary(recent: 60.2, bars: volume.weekly.bars)
+        #expect(try #require(EvolutionSummaryText.volumeChange(same)) == ("estável", .same))
     }
 
     @Test func evolutionRouteRoundTripsThroughCodable() throws {
-        let routes: [EvolutionRoute] = [.metric(.vo2max), .running, .achievements, .strength, .challenge, .workout(1), .strengthWorkout(2)]
+        let routes: [EvolutionRoute] = [.metric(.vo2max), .running, .achievements, .strength, .challenge, .workout(1), .strengthWorkout(2), .raceForecast(15_000)]
         let data = try JSONEncoder().encode(routes)
         #expect(try JSONDecoder().decode([EvolutionRoute].self, from: data) == routes)
+    }
+
+    @Test func pathSavedBeforeTheRaceForecastStillOpens() {
+        let saved = Data(#"[{"metric":{"_0":"prediction10k"}},{"running":{}},{"workout":{"_0":7}}]"#.utf8)
+        let path: [EvolutionRoute] = NavigationRestoration.decodePath(saved)
+        #expect(path == [.metric(.prediction10k), .running, .workout(7)])
     }
 
     @Test func wholeHistoryKeepsTheFirstWeekAndMonth() {
@@ -69,8 +79,8 @@ import Testing
         )
         let outlook = RaceOutlook(distance: 21_097.5, label: "21,1 km", today: 6_000, yearAgo: nil, series: [], goalSeconds: nil, assessment: nil)
         let distances = EvolutionDistances.make(EvolutionDistanceSource(
-            outlook: outlook, raceDay: today.adding(days: 30), racePoints: [], raceEvents: [], cards: [:], goals: [goal], records: [], today: today
+            outlook: outlook, raceDay: today.adding(days: 30), racePoints: [], cards: [:], goals: [goal], records: [], today: today
         ))
-        #expect(distances.map(\.target) == [5_940])
+        #expect(distances.map(\.reference.target) == [5_940])
     }
 }

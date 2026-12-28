@@ -3,6 +3,7 @@ import LoopCore
 
 enum EvolutionForecastText {
     private typealias C = EvolutionForecastConstants
+    private typealias G = GarminComparisonConstants
 
     static func duration(_ value: Double) -> String {
         let seconds = Int(abs(value).rounded())
@@ -25,11 +26,25 @@ enum EvolutionForecastText {
         String(format: C.goalFormat, WorkoutListModel.clockText(target), EvolutionSummaryText.remaining(today: today, target: target))
     }
 
-    static func day(_ point: ChartPoint) -> String {
-        EvolutionSummaryText.formatted(Day.today(now: point.date), C.dayFormat).replacingOccurrences(of: ".", with: "")
+    static func day(_ date: Date) -> String {
+        EvolutionSummaryText.formatted(Day.today(now: date), C.dayFormat).replacingOccurrences(of: ".", with: "")
     }
 
-    static func spoken(_ point: ChartPoint) -> String {
-        String(format: C.pointValueFormat, day(point), WorkoutListModel.clockText(point.value))
+    static func balloon(_ selection: ForecastSelection) -> [ForecastBalloonColumn] {
+        let clock = WorkoutListModel.clockText
+        let lastYear = [selection.loopLastYear, selection.garminLastYear].compactMap { $0.map(clock) }
+        return [
+            ForecastBalloonColumn(title: day(selection.date), value: selection.loop.map(clock) ?? EvolutionConstants.emptyValue, isMain: true),
+            selection.garmin.map { garmin in
+                ForecastBalloonColumn(title: selection.loop.map { GarminComparisonText.selectionGap(garmin - $0) } ?? G.name, value: clock(garmin))
+            },
+            lastYear.isEmpty ? nil : ForecastBalloonColumn(title: G.lastYearSelectionTitle, value: lastYear.joined(separator: G.separator)),
+        ].compactMap { $0 }
+    }
+
+    static func spoken(_ selection: ForecastSelection) -> String {
+        let columns = balloon(selection)
+        let main = selection.loop.map { String(format: C.pointValueFormat, day(selection.date), WorkoutListModel.clockText($0)) } ?? day(selection.date)
+        return ([main] + columns.dropFirst().map { "\($0.title) \($0.value)" }).joined(separator: EvolutionBlockConstants.spokenSeparator)
     }
 }

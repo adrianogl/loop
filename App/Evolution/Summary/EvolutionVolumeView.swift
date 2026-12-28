@@ -7,7 +7,9 @@ struct EvolutionVolumeView: View {
     let plan: TrainerPlan?
 
     @AppStorage(EvolutionVolumeConstants.storageKey) private var span = EvolutionVolumeSpan.week
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var width: CGFloat = 0
+    @ScaledMetric(relativeTo: .title) private var numberScale = 1.0
 
     private typealias C = EvolutionVolumeConstants
 
@@ -20,22 +22,21 @@ struct EvolutionVolumeView: View {
     }
     private var peak: Double { max(summary.bars.map(\.kilometers).max() ?? 0, planned ?? 0, 1) }
     private var column: CGFloat {
-        let visible = span == .week
-            ? min(C.visibleWeeks, CGFloat(max(summary.bars.count, 1)))
-            : CGFloat(min(max(summary.bars.count, 1), C.visibleMonths))
-        return max(width / visible, 1)
+        let limit = typeSize.isAccessibilitySize ? C.visibleBarsLargeType : span == .week ? C.visibleWeeks : C.visibleMonths
+        return max(width / min(limit, CGFloat(max(summary.bars.count, 1))), 1)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            HStack(alignment: .center, spacing: DSSpacing.s2) {
+            if typeSize.isAccessibilitySize {
                 figures
-                Spacer(minLength: DSSpacing.s2)
-                DSSegmentBar(
-                    options: EvolutionVolumeSpan.allCases.map { DSSegmentOption(value: $0, title: C.spanTitles[$0] ?? "") },
-                    selection: $span
-                )
-                .frame(width: C.pickerWidth)
+                picker
+            } else {
+                HStack(alignment: .center, spacing: DSSpacing.s2) {
+                    figures
+                    Spacer(minLength: DSSpacing.s2)
+                    picker.frame(width: C.pickerWidth)
+                }
             }
             ScrollView(.horizontal) {
                 VStack(alignment: .leading, spacing: C.phaseTop) {
@@ -53,23 +54,28 @@ struct EvolutionVolumeView: View {
         }
     }
 
+    private var picker: some View {
+        DSSegmentBar(
+            options: EvolutionVolumeSpan.allCases.map { DSSegmentOption(value: $0, title: C.spanTitles[$0] ?? "") },
+            selection: $span
+        )
+    }
+
     private var figures: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
+            Text(C.title).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
             Text(EvolutionSummaryText.volumeCaption(span: span, average: summary.average))
                 .font(.caption)
                 .foregroundStyle(BrandColors.dim)
-                .lineLimit(1)
-                .minimumScaleFactor(C.labelScale)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-                Text(EvolutionSummaryText.kilometers(summary.recent))
-                    .font(BrandFonts.number(C.valueSize))
-                    .foregroundStyle(BrandColors.text)
-                if let change = EvolutionSummaryText.volumeChange(summary) {
-                    DSDelta(text: change.text, trend: change.trend)
-                }
+            Text(EvolutionSummaryText.kilometers(summary.recent))
+                .font(BrandFonts.number(C.valueSize * numberScale))
+                .foregroundStyle(BrandColors.text)
+            if let change = EvolutionSummaryText.volumeChange(summary) {
+                DSDelta(text: change.text, trend: change.trend)
             }
         }
+        .accessibilityElement(children: .combine)
     }
 
     private func bar(_ bar: EvolutionVolumeBar) -> some View {

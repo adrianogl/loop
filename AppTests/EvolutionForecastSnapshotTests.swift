@@ -1,3 +1,6 @@
+import Foundation
+import Insights
+import Narrative
 import LoopCore
 import Storage
 import SwiftData
@@ -37,42 +40,132 @@ import WorkoutAnalysis
         return container
     }
 
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil))
-    func forecastCards() async throws {
-        let dir = try #require(ProcessInfo.processInfo.environment["SNAPSHOT_DIR"])
-        let container = try Self.store()
-        for (period, suffix) in [(EvolutionConstants.defaultPeriod, "6meses"), (.oneYear, "1ano")] {
-            let model = EvolutionModel(container: container, today: Self.today, period: period)
-            await model.load()
-            let page = ScrollView {
+    private static let sizes: [(name: String, size: CGSize, sizeClass: UIUserInterfaceSizeClass)] = [
+        ("iphone-440", CGSize(width: 440, height: 1_750), .compact),
+        ("ipad-1192", CGSize(width: 1_192, height: 1_300), .regular),
+        ("ipad-1270", CGSize(width: 1_270, height: 1_192), .regular),
+        ("ipad-1590", CGSize(width: 1_590, height: 1_192), .regular),
+    ]
+
+    private static func page(_ model: EvolutionModel, anchor: UnitPoint = .top) -> some View {
+        NavigationStack {
+            ScrollView {
                 EvolutionSummaryView(model: model, goals: [], plan: nil, board: nil, history: nil, challenge: nil, opensStrength: false, onChat: {})
                     .padding(BrandConstants.screenPadding)
             }
+            .defaultScrollAnchor(anchor)
             .background(BrandColors.background)
-            try await TrainerPlannedDaySnapshotTests.render(page, name: "iphone-440-\(suffix)", dir: dir, size: CGSize(width: 440, height: 1_300), sizeClass: .compact)
-            try await TrainerPlannedDaySnapshotTests.render(page, name: "ipad-1192-\(suffix)", dir: dir, size: CGSize(width: 1_192, height: 1_300), sizeClass: .regular)
-            try await TrainerPlannedDaySnapshotTests.render(page, name: "ipad-1590-\(suffix)", dir: dir, size: CGSize(width: 1_590, height: 1_192), sizeClass: .regular)
-            guard period == EvolutionConstants.defaultPeriod else { continue }
-            let distance = try #require(model.distances(goals: []).first)
-            let touched = VStack(spacing: DSSpacing.s6) {
-                ForEach([0, distance.points.count / 2, distance.points.count - 1], id: \.self) { index in
-                    EvolutionForecastChart(distance: distance, selectedIndex: index) { _ in }
-                }
+        }
+    }
+
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil))
+    func summaryWithoutCards() async throws {
+        let dir = try #require(ProcessInfo.processInfo.environment["SNAPSHOT_DIR"])
+        let model = try await Self.filledModel()
+        for (name, size, sizeClass) in Self.sizes {
+            try await TrainerPlannedDaySnapshotTests.render(Self.page(model), name: "evolucao-\(name)", dir: dir, size: size, sizeClass: sizeClass)
+        }
+        for (name, size, sizeClass) in [("iphone-440", CGSize(width: 440, height: 2_600), .compact), ("ipad-1192", CGSize(width: 1_192, height: 2_600), UIUserInterfaceSizeClass.regular)] {
+            for (part, anchor) in [("topo", UnitPoint.top), ("fim", .bottom)] {
+                let large = Self.page(model, anchor: anchor).environment(\.dynamicTypeSize, .accessibility3)
+                try await TrainerPlannedDaySnapshotTests.render(large, name: "evolucao-\(name)-letra-grande-\(part)", dir: dir, size: size, sizeClass: sizeClass)
             }
-            .padding(BrandConstants.screenPadding)
-            .background(BrandColors.background)
-            for (device, width) in [("iphone-440", 440.0), ("ipad-1192", 556), ("ipad-1590", 755)] {
-                try await TrainerPlannedDaySnapshotTests.render(
-                    touched, name: "toque-\(device)", dir: dir, size: CGSize(width: width, height: 1_120), sizeClass: .compact
-                )
+        }
+    }
+
+    private static func filledModel() async throws -> EvolutionModel {
+        let container = try store()
+        let base = EvolutionModel(container: container, today: today)
+        await base.load()
+        func indicator(_ kind: IndicatorKind, _ now: Double, _ delta: Double, _ trend: IndicatorTrend) -> Indicator {
+            Indicator(kind: kind, today: now, delta: delta, goalGap: nil, trend: trend)
+        }
+        let indicators = [
+            indicator(.racePrediction, 3_878, -51, .better), indicator(.vo2max, 56, 0.5, .better), indicator(.fitness, 120, -14, .worse),
+            indicator(.zone2Pace, 300, -6, .better), indicator(.thresholdPace, 250, -1, .same), indicator(.monthlyVolume, 180, 20, .better),
+        ]
+        var cards = base.cardData
+        for item in indicators where EvolutionSummaryConstants.gridIndicators.contains(item.kind) {
+            let points = (0...180).map { step in
+                (today.adding(days: step - 180), (item.today ?? 0) - (item.delta ?? 0) * Double(180 - step) / 180 + sin(Double(step) / 8) * abs(item.delta ?? 0) / 4)
             }
-            let large = page.environment(\.dynamicTypeSize, .accessibility3)
-            try await TrainerPlannedDaySnapshotTests.render(large, name: "iphone-440-letra-grande", dir: dir, size: CGSize(width: 440, height: 2_400), sizeClass: .compact)
-            let half = ScrollView {
-                EvolutionForecastView(distances: Array(model.distances(goals: []).suffix(3)), period: period).padding(BrandConstants.screenPadding)
+            let stats = MetricStats(current: item.today, average: item.today, minimum: nil, maximum: nil, change: item.delta)
+            let series = MetricSeries(kind: item.kind.metric, points: points, trend: points, normalBand: nil, stats: stats, monthly: [], lastYear: [], reading: "")
+            cards[item.kind.metric] = MetricCardData(kind: item.kind.metric, stats: stats, chart: MetricChartData.make(series: series, markers: [], today: today, compact: true))
+        }
+        let bars = [43, 67, 60, 51, 75, 42, 30].enumerated().map { EvolutionVolumeBar(start: today.weekStart.adding(days: 7 * ($0 - 6)), kilometers: Double($1)) }
+        let summary = EvolutionVolumeSummary(recent: 45, bars: bars)
+        let overview = EvolutionOverview(
+            overall: OverallState(indicators: indicators, facts: OverallFacts(verdict: .better, improved: 4, worsened: 1, total: 6, goalGapSeconds: nil)),
+            heatmap: base.heatmap, outlook: base.outlook, race: base.raceContext, markers: [], zoneWeeks: base.zoneWeeks, zoneShift: base.zoneShift,
+            records: base.records, strengthDays: [], volume: EvolutionVolume(weekly: summary, monthly: summary), racePoints: base.racePoints, firstWeek: base.firstWeek ?? today
+        )
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let snapshots = ScreenSnapshotStore(directory: directory)
+        await snapshots.write(EvolutionSnapshot(today: today, period: .sixMonths, overview: overview, cards: cards), for: .evolution)
+        return try #require(await EvolutionModel.restored(container: container, snapshots: snapshots, planStart: nil))
+    }
+
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil))
+    func forecastPages() async throws {
+        let dir = try #require(ProcessInfo.processInfo.environment["SNAPSHOT_DIR"])
+        let container = try Self.store()
+        let context = container.mainContext
+        for offset in 0...400 {
+            let day = Self.today.adding(days: -offset).iso
+            let seconds = 2_500 + Double(offset) * 0.25 + 8 * sin(Double(offset) / 9)
+            context.insert(GarminRacePredictionRecord(day: day, time5K: Int(seconds / 2.08), time10K: Int(seconds)))
+        }
+        try context.save()
+        let model = EvolutionModel(container: container, today: Self.today)
+        await model.load()
+        var ten = model.forecastReference(meters: 10_000, goals: [])
+        ten.target = 2_460
+        for (name, size, sizeClass) in Self.sizes {
+            try await TrainerPlannedDaySnapshotTests.render(
+                Self.racePage(model, container: container), name: "pagina-15km-\(name)", dir: dir, size: CGSize(width: size.width, height: 1_192), sizeClass: sizeClass
+            )
+            try await TrainerPlannedDaySnapshotTests.render(
+                Self.tenPage(ten, container: container), name: "pagina-10km-\(name)", dir: dir, size: CGSize(width: size.width, height: 1_600), sizeClass: sizeClass
+            )
+        }
+        try await TrainerPlannedDaySnapshotTests.render(
+            Self.racePage(model, container: container).environment(\.dynamicTypeSize, .accessibility3), name: "pagina-15km-letra-grande", dir: dir, size: CGSize(width: 440, height: 2_000), sizeClass: .compact
+        )
+        try await TrainerPlannedDaySnapshotTests.render(
+            Self.tenPage(ten, container: container).environment(\.dynamicTypeSize, .accessibility3), name: "pagina-10km-letra-grande", dir: dir, size: CGSize(width: 440, height: 2_600), sizeClass: .compact
+        )
+        let removed = NavigationStack {
+            RaceForecastView(model: RaceForecastModel(meters: 12_000, period: .oneYear, planStart: nil, container: container, today: Self.today), reference: model.forecastReference(meters: 12_000, goals: []))
+        }
+        try await TrainerPlannedDaySnapshotTests.render(removed, name: "pagina-prova-removida", dir: dir, size: CGSize(width: 440, height: 1_192), sizeClass: .compact)
+
+        let detail = MetricDetailModel(kind: .prediction10k, period: .sixMonths, container: container, today: Self.today)
+        await detail.load()
+        let chart = try #require(detail.forecast)
+        let touched = VStack(spacing: DSSpacing.s6) {
+            ForEach([0, chart.loop.count / 2, chart.loop.count - 1], id: \.self) { index in
+                EvolutionForecastChart(data: chart, reference: ten, selectedDate: chart.loop[index].date)
             }
-            .background(BrandColors.background)
-            try await TrainerPlannedDaySnapshotTests.render(half, name: "iphone-440-tres-cards", dir: dir, size: CGSize(width: 440, height: 800), sizeClass: .compact)
+        }
+        .padding(BrandConstants.screenPadding)
+        .background(BrandColors.background)
+        try await TrainerPlannedDaySnapshotTests.render(touched, name: "toque-iphone-440", dir: dir, size: CGSize(width: 440, height: 1_120), sizeClass: .compact)
+    }
+
+    private static func racePage(_ model: EvolutionModel, container: ModelContainer) -> some View {
+        NavigationStack {
+            RaceForecastView(
+                model: RaceForecastModel(meters: 15_000, period: .sixMonths, planStart: nil, container: container, today: today),
+                reference: model.forecastReference(meters: 15_000, goals: [])
+            )
+        }
+    }
+
+    private static func tenPage(_ reference: ForecastReference, container: ModelContainer) -> some View {
+        NavigationStack {
+            MetricDetailView(model: MetricDetailModel(kind: .prediction10k, period: .sixMonths, container: container, today: today), reference: reference)
         }
     }
 }

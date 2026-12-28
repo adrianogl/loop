@@ -44,25 +44,30 @@ struct EvolutionSummaryView: View {
         .animation(.default, value: model.isLoadingPeriod)
     }
 
+    private var comparison: String { C.comparisonTitles[model.overallPeriod] ?? "" }
+
     @ViewBuilder
     private var progress: some View {
-        EvolutionForecastView(distances: model.distances(goals: goals), period: model.overallPeriod)
+        let forecast = EvolutionBlocks.forecast(model.distances(goals: goals))
+        if !forecast.isEmpty {
+            VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                DSExplainedTitle(ExplanationConstants.forecastTitle, items: ExplanationConstants.forecast, trailing: comparison)
+                EvolutionBlockGrid(blocks: forecast)
+            }
+        }
         HeatmapCard(columns: model.heatmapColumns, weeks: model.heatmapWeeks, fitsWidth: model.overallPeriod == .plan)
     }
 
     @ViewBuilder
     private var details: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                DSSectionTitle(C.indicatorsTitle)
-                Text(C.comparisonTitles[model.overallPeriod] ?? "").font(.caption).foregroundStyle(BrandColors.dim).fixedSize()
+        VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            DSExplainedTitle(C.indicatorsTitle, items: [], trailing: comparison)
+            VStack(alignment: .leading, spacing: 0) {
+                EvolutionBlockGrid(blocks: EvolutionBlocks.indicators(model.indicators, cards: model.cardData))
+                EvolutionVolumeView(volume: model.volume, plan: plan)
+                    .padding(.vertical, DSSpacing.s4)
+                    .overlay(alignment: .bottom) { Rectangle().fill(BrandColors.line).frame(height: EvolutionBlockConstants.lineWidth) }
             }
-            .padding(.bottom, DSLaneConstants.groupLabelBottom)
-            EvolutionIndicatorsGrid(indicators: model.indicators, cards: model.cardData)
-            EvolutionVolumeView(volume: model.volume, plan: plan)
-                .padding(.vertical, DSSpacing.s4)
-                .overlay(alignment: .top) { Rectangle().fill(BrandColors.line).frame(height: 1) }
-                .overlay(alignment: .bottom) { Rectangle().fill(BrandColors.line).frame(height: 1) }
         }
         EvolutionZonesView(shift: model.zoneShift, period: model.overallPeriod)
     }

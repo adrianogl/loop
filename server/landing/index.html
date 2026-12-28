@@ -683,9 +683,10 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 .ap-evo .chart { border-radius: 26px; padding: clamp(18px, 2.4vw, 28px); }
 .ap-evo .chart > svg { height: auto; }
 .ap-evo .ap-hd { margin-top: 0; }
-.ap-fc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 22px; }
-.ap-fc > div { display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
-.ap-fc .on { grid-column: 1 / -1; border-color: var(--lime); }
+.ap-fc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 18px 0 22px; border-bottom: 1px solid var(--line); }
+.ap-fc > div { display: grid; align-content: start; gap: 4px; border-top: 1px solid var(--line); padding: 14px 14px 14px 0; }
+.ap-fc > div:nth-child(odd):not(.on) { border-left: 1px solid var(--line); padding: 14px 0 14px 14px; }
+.ap-fc .on { grid-column: 1 / -1; padding-right: 0; }
 .ap-fc span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: 14px; font-weight: 600; color: var(--ink); }
 .ap-fc small { font: 400 13px Inter, sans-serif; color: var(--dim); }
 .ap-fc b { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; font-size: 26px; line-height: 1.1; font-weight: 800; }
@@ -1226,7 +1227,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
     <div class="wrap">
       <p class="eyebrow">Evolução</p>
       <h2 id="evolucao-title" class="display" style="font-size: clamp(34px, 4.6vw, 64px); max-width: 16ch">Se você está melhorando, dá para ver.</h2>
-      <p class="lede">A Evolução abre com a resposta: se você está melhor, estável ou pior que há 6 meses. Depois vêm a previsão de cada distância, com os dias em que o tempo mudou, e os gráficos, do volume à zona em que você mais corre.</p>
+      <p class="lede">A Evolução abre com a resposta: se você está melhor, estável ou pior que há 6 meses. Depois vêm a previsão de cada distância e os indicadores, com a mudança em palavras. Cada um abre a própria página, com o gráfico do período; o das distâncias traz também o alvo e o recorde.</p>
       <div class="ap-evo">
         <div class="chart">
           <div class="ap-tt">Melhor que há 6 meses. <span>Faltam 2:10 para a meta.</span></div>
@@ -1235,6 +1236,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
             <div><span>5 km</span><b class="num">18:42</b><em class="up">↗ 21 s mais rápida</em><i class="rec">★ 8 s abaixo do RP</i></div>
             <div><span>10 km</span><b class="num">38:40</b><em class="up">↗ 45 s mais rápida</em><i>12 s acima do RP</i></div>
           </div>
+          <div class="ap-hd">Previsão de 21,1 km<small>em 6 meses</small></div>
           <svg class="ap-hist" viewBox="0 0 620 200" role="img" aria-label="Previsão da meia caindo de 1:29:20 para 1:26:10, com a meta de 1:24:00 e o recorde de 1:27:40"><path d="M0 172H104V148H226V116H366V92H494V76H620V200H0Z" fill="var(--sky)" opacity=".12"/><line x1="0" x2="620" y1="20" y2="20" stroke="var(--lime)" stroke-width="2" stroke-dasharray="6 6"/><line x1="0" x2="620" y1="116" y2="116" stroke="#e0b340" stroke-width="1.5" stroke-dasharray="2 5"/><path class="draw" style="stroke-dasharray:800;stroke-dashoffset:calc(800 - 800 * clamp(0, var(--p) / 0.7, 1))" d="M0 172H104V148H226V116H366V92H494V76H620" fill="none" stroke="var(--sky)" stroke-width="3.5" stroke-linejoin="round"/><g fill="var(--sky)"><circle cx="104" cy="148" r="5"/><circle cx="226" cy="116" r="5"/><circle cx="366" cy="92" r="5"/><circle cx="494" cy="76" r="5"/></g><circle cx="620" cy="76" r="6" fill="var(--lime)"/><text x="0" y="38" style="fill:var(--lime);font-size:14px">meta 1:24:00</text><text x="620" y="134" text-anchor="end" style="fill:#c99a26;font-size:14px">recorde 1:27:40</text></svg>
         </div>
         <div class="chart ap-inds">

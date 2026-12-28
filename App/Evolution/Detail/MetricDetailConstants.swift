@@ -15,8 +15,9 @@ enum MetricDetailConstants {
     static let lastYearLegend = "Cinza: ano anterior."
     static let changeFormat = "%@ no período."
     static let averageFormat = "Média %@."
-    static let garminFormat = "Garmin prevê %@."
     static let noDataPrimary = "Sem dados suficientes."
+    static let loaderTop: CGFloat = 40
+    static let loadingOpacity = 0.5
     static let garminLineWidth: CGFloat = 1.5
     static let garminDash: [CGFloat] = [1, 4]
 }

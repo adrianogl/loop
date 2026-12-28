@@ -10,7 +10,10 @@ struct EvolutionForecastScale: Equatable {
     let marks: [Double]
 }
 
-struct EvolutionForecastSelection: Equatable {
-    let meters: Double
-    let date: Date
+struct ForecastBalloonColumn: Identifiable, Equatable {
+    let title: String
+    let value: String
+    var isMain = false
+
+    var id: String { title }
 }

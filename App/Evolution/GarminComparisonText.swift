@@ -55,8 +55,4 @@ enum GarminComparisonText {
         guard loop != nil || garmin != nil else { return nil }
         return GarminLastYearValues(loop: loop.map(WorkoutListModel.clockText), garmin: garmin.map(WorkoutListModel.clockText))
     }
-
-    static func selectionDate(_ date: Date) -> String {
-        TodayText.readinessDate(Day.today(now: date))
-    }
 }

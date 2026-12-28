@@ -16,5 +16,5 @@ struct PredictionSeriesSelection: Equatable, Sendable {
 
 enum PredictionSeriesMark {
     case line(dashed: Bool, width: CGFloat)
-    case bar
+    case dot
 }
