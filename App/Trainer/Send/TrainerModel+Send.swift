@@ -94,7 +94,7 @@ extension TrainerModel {
     }
 
     private func deliver(
-        _ items: [TrainerSendItem], stale: [(key: String, record: TrainerSentRecord)], client: GarminAccountClient, session: GarminSendSession
+        _ items: [TrainerSendItem], stale: [(key: String, record: TrainerSentRecord)], client: GarminAccountClient, session: GarminSendSession, cleans: Bool = true
     ) async -> TrainerSendResult? {
         guard !isSendingToGarmin else { return nil }
         isSendingToGarmin = true
@@ -105,7 +105,6 @@ extension TrainerModel {
         for item in items where sent[item.key]?.signature == item.signature && sent[item.key]?.source == nil {
             if let source = item.source { store.fillSource(source, key: item.key) }
         }
-        await cleanGarmin(client: client, store: store, session: session)
         let failure = await prepareSend(items, client: client, store: store, session: session)
         var result = await TrainerSender.send(failure == nil ? items : [], stale: stale, client: client, store: store, session: session)
         if let failure {
@@ -115,6 +114,7 @@ extension TrainerModel {
         store.saveLastResult(result)
         await refreshChangeWatch()
         await checkWatchPending()
+        if cleans { await cleanGarmin(client: client, store: store, session: session) }
         return result
     }
 
@@ -155,9 +155,18 @@ extension TrainerModel {
         return await AppleWorkoutSender.send(items, stale: stale, store: TrainerSendStore(defaults: defaults))
     }
 
+    func cleanGarmin(client: GarminAccountClient) async {
+        guard garminSends.sendsFromThisDevice, garminSends.hasTimeToClean else { return }
+        _ = await garminSends.run { session in
+            reloadForSend()
+            session.markChanged()
+            await cleanGarmin(client: client, store: TrainerSendStore(defaults: defaults), session: session)
+        }
+    }
+
     private func cleanGarmin(client: GarminAccountClient, store: TrainerSendStore, session: GarminSendSession) async {
         for id in store.orphans() {
-            guard await session.canContinue() else { return }
+            guard garminSends.hasTimeToClean, await session.canContinue() else { return }
             do {
                 try await GarminPlannedUpload.delete(client: client, workoutId: id)
                 store.clearOrphan(id)
@@ -170,7 +179,7 @@ extension TrainerModel {
         guard let scheduled = try? await PlannedWorkouts.scheduledWorkouts(client: client, from: currentDay, through: last) else { return }
         let keys = Dictionary(store.records().map { ($0.value.workoutId, $0.key) }, uniquingKeysWith: { first, _ in first })
         for item in scheduled where item.title.hasPrefix(TrainerSendConstants.legacyNamePrefix) {
-            guard await session.canContinue() else { return }
+            guard garminSends.hasTimeToClean, await session.canContinue() else { return }
             guard (try? await GarminPlannedUpload.delete(client: client, workoutId: item.workoutId)) != nil else { continue }
             guard await session.canContinue() else { return }
             if let key = keys[item.workoutId] { store.remove(key: key) }
@@ -285,16 +294,16 @@ extension TrainerModel {
         return TrainerSendWindow.union(outside, TrainerSendWindow.paused(records, pauses: mfitPauses, from: currentDay))
     }
 
-    func autoSend(client: GarminAccountClient?) async {
+    func autoSend(client: GarminAccountClient?, cleans: Bool = true) async {
         guard let client, garminSends.sendsFromThisDevice else { return }
         await loadSendHistory()
         guard canAutoSend else { return }
         let missing = TrainerSendStore(defaults: defaults).settings().auto == nil ? [] : await missingOnGarmin(client: client)
         guard hasAutoSendWork(ignoring: missing) else { return }
-        _ = await garminSends.run { await autoSend(client: client, session: $0) }
+        _ = await garminSends.run { await autoSend(client: client, session: $0, cleans: cleans) }
     }
 
-    func autoSend(client: GarminAccountClient, session: GarminSendSession) async {
+    func autoSend(client: GarminAccountClient, session: GarminSendSession, cleans: Bool = true) async {
         await loadSendHistory()
         guard canAutoSend else { return }
         reloadForSend()
@@ -303,7 +312,7 @@ extension TrainerModel {
         }
         let work = autoSendWork()
         guard hasAutoSendWork() else { return }
-        _ = await deliver(work.items, stale: work.stale, client: client, session: session)
+        _ = await deliver(work.items, stale: work.stale, client: client, session: session, cleans: cleans)
     }
 
     var canAutoSend: Bool {
@@ -320,7 +329,7 @@ extension TrainerModel {
         return !work.stale.isEmpty || !pendingItems(work.items, records: records).isEmpty
     }
 
-    private func hasOrphansToRemove(now: Date = .now) -> Bool {
+    func hasOrphansToRemove(now: Date = .now) -> Bool {
         TrainerSendStore(defaults: defaults).orphans().contains { id in
             orphanFailures[id].map { now.timeIntervalSince($0) >= TrainerSendConstants.orphanRetryDelay } ?? true
         }

@@ -117,6 +117,7 @@ import Sync
     var hidesCalendar = false
     var refusesDelete = false
     private(set) var deleteCalls = 0
+    var onDelete: () async throws -> Void = {}
     var onCreate: () async -> Void = {}
     var onCreated: () async throws -> Void = {}
     var onSchedule: () async throws -> Void = {}
@@ -157,6 +158,7 @@ import Sync
         case "DELETE":
             deleteCalls += 1
             if refusesDelete { return .status(500, "{}") }
+            try await onDelete()
             deleted.append(last)
             workouts.removeAll { $0.id == last }
             return .status(200, "{}")

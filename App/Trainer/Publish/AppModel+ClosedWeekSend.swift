@@ -15,6 +15,7 @@ extension AppModel {
         trainer.lastActivitySync = { [weak self] in self?.lastActivitySync() }
         sends.sendingChanged = { [weak self] in self?.refreshClosedWeekSend() }
         sends.finished = { [weak self] in self?.refreshClosedWeekSend() }
+        sends.backgroundDeadline = { [weak self] in self?.backgroundDeadline }
     }
 
     private func lastActivitySync() -> Date? {
