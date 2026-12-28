@@ -1,12 +1,25 @@
 {
-  "versao": "1.158.0",
-  "build": 245,
-  "versao_app": "1.158.0",
+  "versao": "1.158.1",
+  "build": 246,
+  "versao_app": "1.158.1",
   "notas": [
-    "Mostra o próximo treino ou a próxima prova sem evento na agenda",
-    "Remove a prontidão do menu lateral"
+    "Deixa parado todo descanso contado em tempo"
   ],
   "historico": [
+    {
+      "versao": "1.158.1",
+      "notas": [
+        "Deixa parado todo descanso contado em tempo"
+      ],
+      "novidades": [
+        {
+          "titulo": "Descanso sempre parado",
+          "detalhe": "O descanso dos strides, dos 200 m finais do VO2 e dos tiros curtos agora é parado, com a mesma duração.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-28"
+    },
     {
       "versao": "1.158.0",
       "notas": [
@@ -168,32 +181,13 @@
         }
       ],
       "data": "2026-12-28"
-    },
-    {
-      "versao": "1.152.0",
-      "notas": [
-        "Abre o treino dentro do plano no iPad e explica a carga"
-      ],
-      "novidades": [
-        {
-          "titulo": "Treino dentro do plano no iPad",
-          "detalhe": "A semana fica à esquerda e o treino à direita, na mesma página. A carga agora mostra se o treino é leve, moderado ou forte e explica quando o número parece não combinar.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-28"
     }
   ],
   "novidades": [
     {
-      "titulo": "Relógio sem rodapé vazio",
-      "detalhe": "Sem evento na agenda, o mostrador mostra o próximo treino de corrida. Se não houver treino, mostra a próxima prova com a previsão atual.",
-      "onde": "hoje"
-    },
-    {
-      "titulo": "Menu sem a nota de prontidão",
-      "detalhe": "O número ao lado de Hoje saiu do menu. A prontidão continua no card do Hoje e no relógio.",
-      "onde": "hoje"
+      "titulo": "Descanso sempre parado",
+      "detalhe": "O descanso dos strides, dos 200 m finais do VO2 e dos tiros curtos agora é parado, com a mesma duração.",
+      "onde": "treinos"
     }
   ],
   "loop": {
