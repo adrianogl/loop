@@ -5,6 +5,14 @@ import Testing
 @testable import loop
 
 @Suite struct TrainerWeekSplitRuleTests {
+    @Test func openMenuLeavesTheWorkoutInOneColumn() {
+        let needed = TrainerWeekSplitRule.twoColumnsWidth(inSplit: true)
+        func detail(_ width: CGFloat) -> CGFloat { width - TrainerWeekSplitRule.paneWidth(width) - BrandConstants.screenPadding * 2 - 1 }
+        #expect(detail(1_590) >= needed)
+        #expect(detail(1_270) < needed)
+        #expect(TrainerWeekSplitRule.twoColumnsWidth(inSplit: false) == DSTwoColumnsConstants.minimumWidth)
+    }
+
     private typealias R = TrainerWeekSplitRule
     private static let monday = Day(year: 2026, month: 12, day: 28)
 

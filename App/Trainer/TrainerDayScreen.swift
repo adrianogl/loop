@@ -70,21 +70,28 @@ struct TrainerDayScreen: View {
         Day(iso: iso).map(TrainerText.longDate) ?? ""
     }
 
+    private func tabs(_ state: TrainerDayTabState, neutral: Bool = false) -> some View {
+        DSSegmentBar(
+            options: [
+                DSSegmentOption(value: TrainerDayTab.planned, title: TrainerDayScreenText.plannedTab, isEnabled: state.plannedEnabled),
+                DSSegmentOption(value: TrainerDayTab.done, title: TrainerDayScreenText.doneTab, isEnabled: state.doneEnabled),
+            ],
+            selection: Binding(get: { state.tab }, set: { tab = $0 }), neutral: neutral
+        )
+    }
+
     private func header(_ state: TrainerDayTabState) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             HStack(spacing: DSSpacing.s4) {
-                DSSegmentBar(
-                    options: [
-                        DSSegmentOption(value: TrainerDayTab.planned, title: TrainerDayScreenText.plannedTab, isEnabled: state.plannedEnabled),
-                        DSSegmentOption(value: TrainerDayTab.done, title: TrainerDayScreenText.doneTab, isEnabled: state.doneEnabled),
-                    ],
-                    selection: Binding(get: { state.tab }, set: { tab = $0 })
-                )
-                .frame(maxWidth: sizeClass == .regular ? TrainerDayScreenConstants.tabsMaximumWidth : .infinity)
                 if isInWeekSplit {
-                    Spacer(minLength: 0)
                     Text(dateText).font(.subheadline).foregroundStyle(BrandColors.dim)
+                    Spacer(minLength: 0)
+                    if state.plannedEnabled && state.doneEnabled {
+                        tabs(state, neutral: true).frame(width: TrainerDayScreenConstants.splitTabsWidth)
+                    }
                     if state.tab == .done { actions?.view }
+                } else {
+                    tabs(state).frame(maxWidth: sizeClass == .regular ? TrainerDayScreenConstants.tabsMaximumWidth : .infinity)
                 }
             }
             .frame(minHeight: isInWeekSplit ? TrainerWeekPaneConstants.headerHeight : nil)

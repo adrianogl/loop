@@ -43,7 +43,7 @@ extension AppModel {
             guard !Task.isCancelled else { return }
             if let published, let report = published.report { await recordClosing(published.decision, report: report, now: now) }
         }
-        if sendsGarmin, trainer.hasAutoSendWork() { await trainer.autoSend(client: garminAccount.client) }
+        if sendsGarmin, trainer.hasWatchWork() { await trainer.autoSend(client: garminAccount.client, cleans: false) }
         guard !Task.isCancelled else { return }
         if let requeued = WeeklyPublishStore.requeued(
             published: store.publishedWeek(), pending: store.pendingEmail(), sent: store.emailSentWeek(), today: today, now: now
@@ -52,6 +52,8 @@ extension AppModel {
         }
         startWeeklyEmail(store: store, today: today, report: published?.report)
         await sendPendingPlanChangeEmails()
+        guard !Task.isCancelled, sendsGarmin, let client = garminAccount.client, published != nil || trainer.hasOrphansToRemove() else { return }
+        await trainer.cleanGarmin(client: client)
     }
 
     private func publishDecision(now: Date, store: WeeklyPublishStore) -> WeeklyPublishDecision? {
@@ -85,7 +87,7 @@ extension AppModel {
             ))
         }
         remoteSync.scheduleSync()
-        if sendsGarmin, let client = garminAccount.client { await trainer.autoSend(client: client, session: session) }
+        if sendsGarmin, let client = garminAccount.client { await trainer.autoSend(client: client, session: session, cleans: false) }
         let watch = watchSummary(next: decision.nextStart)
         let count = watch?.count ?? 0
         let nextIndex = activePlan?.week(displayedFrom: decision.nextStart)?.number

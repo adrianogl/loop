@@ -87,7 +87,7 @@ struct TrainerView: View {
                 notices
                 VStack(alignment: .leading, spacing: DSSpacing.s4) {
                     if isClosedOnTop { closedCard }
-                    weekHeader(plan)
+                    weekHeader(plan, level: .subpage)
                     board(selected: selected)
                 }
                 .syncSkeleton(model.isAdjusting, height: SkeletonConstants.trainerWeekHeight)
@@ -151,13 +151,13 @@ struct TrainerView: View {
         }
     }
 
-    private func weekHeader(_ plan: TrainerPlan) -> some View {
+    private func weekHeader(_ plan: TrainerPlan, level: DSAnswerLevel = .page) -> some View {
         let week = model.visibleWeek
         return VStack(alignment: .leading, spacing: DSSpacing.s1) {
             if let eyebrow = T.weekEyebrow(index: week?.number, total: plan.weekCount, cells: model.weekCells) {
                 Text(eyebrow).font(.footnote).foregroundStyle(BrandColors.dim)
             }
-            DSAnswerHeadline(primary: T.weekHeadline(week), secondary: T.weekSubheadline(model.weekLayout.focus?.start ?? model.visibleWindow.weekStart))
+            DSAnswerHeadline(primary: T.weekHeadline(week), secondary: T.weekSubheadline(model.weekLayout.focus?.start ?? model.visibleWindow.weekStart), level: level)
         }
         .padding(.top, DSSpacing.s2)
     }
@@ -215,7 +215,7 @@ struct TrainerView: View {
             Button { adjust = TrainerAdjustEntry() } label: {
                 Label(TrainerAdjustText.weekButton, systemImage: TrainerAdjustConstants.buttonSymbol)
             }
-            .buttonStyle(.ds(.primary))
+            .buttonStyle(.ds(splitWidth == nil ? .primary : .secondary))
             Text(TrainerAdjustText.weekHint).font(.footnote).foregroundStyle(BrandColors.dim).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

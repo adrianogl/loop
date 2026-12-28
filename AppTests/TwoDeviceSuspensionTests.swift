@@ -123,6 +123,67 @@ import Testing
         #expect(store.orphans().isEmpty)
     }
 
+    private func addOldCopies(_ count: Int, to device: FakeDevice) {
+        let store = TrainerSendStore(defaults: device.defaults)
+        for index in 0..<count { store.addOrphan(garmin.add(title: "Rodagem antiga \(index)", day: next.iso)) }
+    }
+
+    @Test func oldCopiesGoOnlyAfterTheWeekAndTheEmail() async throws {
+        let phone = try await device(phone: true, plan: plan)
+        await phone.app.remoteSync.syncNow()
+        addOldCopies(5, to: phone)
+        var sentBeforeCleaning: Int?
+        garmin.onDelete = { [garmin] in
+            if sentBeforeCleaning == nil { sentBeforeCleaning = garmin.scheduled.filter { !$0.contains("antiga") }.count }
+            await phone.app.finishWeeklyEmail()
+        }
+
+        await phone.publish(sundayNight)
+
+        #expect(sentBeforeCleaning == 7)
+        #expect(garmin.workouts.count == 7)
+        #expect(cloud.weeklyEmails == [monday.iso])
+        #expect(TrainerSendStore(defaults: phone.defaults).orphans().isEmpty)
+        #expect(cloud.lease == nil)
+    }
+
+    @Test func cleaningStopsWhenTheBackgroundTimeRunsOut() async throws {
+        let phone = try await device(phone: true, plan: plan)
+        await phone.app.remoteSync.syncNow()
+        addOldCopies(5, to: phone)
+        phone.app.trainer.garminSends.backgroundTimeRemaining = { [garmin] in garmin.deleteCalls < 2 ? .infinity : 5 }
+
+        await phone.publish(sundayNight)
+
+        #expect(garmin.deleteCalls == 2)
+        #expect(garmin.scheduled.filter { !$0.contains("antiga") }.count == 7)
+        #expect(cloud.weeklyEmails == [monday.iso])
+        #expect(TrainerSendStore(defaults: phone.defaults).orphans().count == 3)
+        #expect(cloud.lease == nil)
+
+        phone.app.trainer.garminSends.backgroundTimeRemaining = { .infinity }
+        await phone.publish(sundayNight)
+        #expect(garmin.workouts.count == 7)
+        #expect(TrainerSendStore(defaults: phone.defaults).orphans().isEmpty)
+    }
+
+    @Test func cleaningRespectsTheBackgroundRefreshDeadline() async throws {
+        let phone = try await device(phone: true, plan: plan)
+        await phone.app.remoteSync.syncNow()
+        addOldCopies(3, to: phone)
+        phone.app.backgroundDeadline = .now.addingTimeInterval(GarminSendConstants.cleaningReserve - 1)
+
+        await phone.publish(sundayNight)
+
+        #expect(garmin.deleteCalls == 0)
+        #expect(garmin.scheduled.filter { !$0.contains("antiga") }.count == 7)
+        #expect(TrainerSendStore(defaults: phone.defaults).orphans().count == 3)
+
+        phone.app.backgroundDeadline = nil
+        await phone.publish(sundayNight)
+        #expect(TrainerSendStore(defaults: phone.defaults).orphans().isEmpty)
+    }
+
     @Test func deviceWithOlderRunsKeepsWhatTheOtherSent() async throws {
         let (phone, pad) = try await pair()
         try phone.finishRun(1, daysAgo: 1, threshold: 170)

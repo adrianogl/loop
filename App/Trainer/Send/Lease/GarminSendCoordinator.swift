@@ -13,6 +13,8 @@ import UIKit
     @ObservationIgnored var sendingChanged: () -> Void = {}
     @ObservationIgnored var finished: () -> Void = {}
     @ObservationIgnored var now: () -> Date = { .now }
+    @ObservationIgnored var backgroundTimeRemaining: () -> TimeInterval = { UIApplication.shared.backgroundTimeRemaining }
+    @ObservationIgnored var backgroundDeadline: () -> Date? = { nil }
     @ObservationIgnored var busyRetryDelay = C.busyRetryDelay
     @ObservationIgnored private var isRunning = false
     @ObservationIgnored private var waiters: [CheckedContinuation<Void, Never>] = []
@@ -23,6 +25,12 @@ import UIKit
 
     var sendsFromThisDevice: Bool {
         isPhone || (!serverLacksLease && lease() != nil)
+    }
+
+    var hasTimeToClean: Bool {
+        let system = backgroundTimeRemaining()
+        let refresh = backgroundDeadline()?.timeIntervalSinceNow ?? system
+        return min(system, refresh) > C.cleaningReserve
     }
 
     func run<Value>(

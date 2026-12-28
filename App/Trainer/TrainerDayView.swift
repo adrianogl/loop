@@ -6,6 +6,7 @@ import LoopCore
 struct TrainerDayView: View {
     @Environment(AppModel.self) private var app
     let iso: String
+    @Environment(\.isInWeekSplit) private var isInWeekSplit
     var onShowDone: ((Int64) -> Void)? = nil
     @Environment(\.modelContext) private var modelContext
     @AppStorage(AppConstants.weeklyGoalDefaultsKey) private var weeklyGoal = 0
@@ -73,9 +74,9 @@ struct TrainerDayView: View {
         if workout.kind == .off {
             restDay(row, workout: workout)
         } else if isWide {
-            TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: true, explanation: explanation)
+            TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: true, loadZone: loadZone(workout), explanation: explanation)
             if !workout.steps.isEmpty, !hasSingleStage(workout, course: course) { chart(workout, course: course) }
-            DSTwoColumns {
+            DSTwoColumns(minimumWidth: columnsWidth) {
                 stages(workout, course: course, progression: briefing?.progression)
                 PlannedExpectedSection(expected: briefing?.expected)
                 equipment(row, workout: workout, course: course)
@@ -86,6 +87,20 @@ struct TrainerDayView: View {
                 if let briefing { closing(briefing) }
                 actions(row)
                 if briefing != nil { ask }
+            }
+        } else if isInWeekSplit {
+            TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: true, loadZone: loadZone(workout), explanation: explanation)
+            if !workout.steps.isEmpty, !hasSingleStage(workout, course: course) { chart(workout, course: course) }
+            stages(workout, course: course, progression: briefing?.progression)
+            actions(row)
+            if briefing != nil { ask }
+            why(workout)
+            PlannedExpectedSection(expected: briefing?.expected)
+            equipment(row, workout: workout, course: course)
+            if showsLanes(row, course: course) { lanes(row, course: course) }
+            if let briefing {
+                cautions(briefing)
+                closing(briefing)
             }
         } else {
             TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: false, explanation: explanation)
@@ -115,7 +130,12 @@ struct TrainerDayView: View {
         }
     }
 
-    private var isWide: Bool { width >= DSTwoColumnsConstants.minimumWidth }
+    private var columnsWidth: CGFloat { TrainerWeekSplitRule.twoColumnsWidth(inSplit: isInWeekSplit) }
+    private var isWide: Bool { width >= columnsWidth }
+
+    private func loadZone(_ workout: TrainerWorkout) -> Int? {
+        isInWeekSplit ? TrainerZones.mainZone(of: workout) : nil
+    }
 
     private func numbers(_ workout: TrainerWorkout) -> [DSStatItem] {
         TrainerDayScreenText.numbers(workout, estimate: app.trainer.timeEstimate(workout))
@@ -132,7 +152,7 @@ struct TrainerDayView: View {
     private func chart(_ workout: TrainerWorkout, course: ResolvedCourse?) -> some View {
         TrainerShapeChart(
             bars: bars(workout, course: course),
-            height: isWide ? TrainerStageConstants.wideChartHeight : TrainerStageConstants.chartHeight
+            height: isWide || isInWeekSplit ? TrainerStageConstants.wideChartHeight : TrainerStageConstants.chartHeight
         )
     }
 
@@ -141,7 +161,7 @@ struct TrainerDayView: View {
         if !workout.steps.isEmpty {
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 TrainerStageList(
-                    rows: TrainerStageText.rows(stepRows(workout, course: course), bands: app.trainer.planZones.bands), hidesFirstLine: isWide || hasSingleStage(workout, course: course)
+                    rows: TrainerStageText.rows(stepRows(workout, course: course), bands: app.trainer.planZones.bands), hidesFirstLine: isWide || isInWeekSplit || hasSingleStage(workout, course: course)
                 )
                 if workout.steps.contains(where: \.isStrides) {
                     Text(workout.variant == .strides ? TodayConstants.stridesClosingNote : TodayConstants.stridesNote).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
@@ -320,7 +340,7 @@ struct TrainerDayView: View {
 
     private func context(_ row: TrainerDayRow, workout: TrainerWorkout) -> Text? {
         var parts: [String] = []
-        if let index = app.trainer.weekNumber(of: workout.day) { parts.append(TrainerDayScreenText.week(index)) }
+        if !isInWeekSplit, let index = app.trainer.weekNumber(of: workout.day) { parts.append(TrainerDayScreenText.week(index)) }
         if let plan = app.trainer.plan, plan.longMode == .blocks, workout.kind == .long, workout.day >= app.trainer.currentDay {
             parts.append(TrainerText.longStageCaption(stage: plan.longStage))
         }

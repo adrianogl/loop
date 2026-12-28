@@ -11,6 +11,7 @@ enum GarminSendConstants {
     static let renewAfter: TimeInterval = 40
     static let busyRetries = 3
     static let busyRetryDelay: Duration = .seconds(3)
+    static let cleaningReserve: TimeInterval = 10
     static let okStatus = 200
     static let missingStatus = 404
     static let recentSendGrace: TimeInterval = 5 * 60

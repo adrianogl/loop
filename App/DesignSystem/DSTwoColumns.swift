@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct DSTwoColumns<Leading: View, Trailing: View>: View {
+    var minimumWidth = DSTwoColumnsConstants.minimumWidth
     @ViewBuilder var leading: Leading
     @ViewBuilder var trailing: Trailing
     @State private var width: CGFloat = 0
@@ -8,7 +9,7 @@ struct DSTwoColumns<Leading: View, Trailing: View>: View {
     private typealias C = DSTwoColumnsConstants
 
     var body: some View {
-        let layout = width >= C.minimumWidth
+        let layout = width >= minimumWidth
             ? AnyLayout(HStackLayout(alignment: .top, spacing: C.columnSpacing))
             : AnyLayout(VStackLayout(alignment: .leading, spacing: C.rowSpacing))
         layout {

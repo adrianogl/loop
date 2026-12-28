@@ -5,6 +5,7 @@ struct TrainerDayNumbers: View {
     let difficulty: TrainerWorkoutDifficulty?
     let items: [DSStatItem]
     let isWide: Bool
+    var loadZone: Int?
     var explanation: TrainerLoadExplanation?
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -35,7 +36,11 @@ struct TrainerDayNumbers: View {
     private var wideRow: some View {
         HStack(alignment: .top, spacing: C.numbersSpacing) {
             if let difficulty {
-                TrainerPlannedLoad(difficulty: difficulty).frame(width: C.wideLoadWidth, alignment: .leading)
+                if let loadZone {
+                    TrainerPlannedLoad(difficulty: difficulty, zone: loadZone).frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    TrainerPlannedLoad(difficulty: difficulty).frame(width: C.wideLoadWidth, alignment: .leading)
+                }
             }
             ForEach(items) { stat($0).frame(maxWidth: .infinity, alignment: .leading) }
         }
