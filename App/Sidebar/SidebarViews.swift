@@ -15,7 +15,6 @@ struct SidebarPanel: View {
                     VStack(spacing: C.rowSpacing) {
                         ForEach(C.sections) { item in
                             SidebarRow(title: SidebarConstants.title(item), systemImage: item.systemImage, iconColor: BrandColors.accent,
-                                       badge: item == .today ? model.todayReadinessScore.map(String.init) : nil,
                                        selected: section == item) { section = item }
                         }
                     }
@@ -83,7 +82,6 @@ struct SidebarRow: View {
     let title: String
     let systemImage: String
     let iconColor: Color
-    let badge: String?
     let selected: Bool
     let action: () -> Void
 
@@ -99,12 +97,6 @@ struct SidebarRow: View {
                     .font(.body.weight(selected ? .semibold : .regular))
                     .foregroundStyle(BrandColors.text)
                 Spacer(minLength: 0)
-                if let badge {
-                    Text(badge)
-                        .font(.subheadline)
-                        .monospacedDigit()
-                        .foregroundStyle(BrandColors.dim)
-                }
             }
             .padding(.horizontal, C.rowPadding)
             .frame(height: C.rowHeight)

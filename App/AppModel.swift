@@ -84,7 +84,6 @@ import WorkoutAnalysis
     @ObservationIgnored private var finishedSummary: (summary: TodaySummary, day: Day)?
     @ObservationIgnored private var lightSyncCycle = LightSyncCycle()
     @ObservationIgnored private var latestWatchReadiness: WatchReadiness?
-    private(set) var sidebarReadiness: WatchReadiness?
 
     var closedWeekSend = ClosedWeekSendState.none
     @ObservationIgnored var isPublishingWeek = false
@@ -667,7 +666,6 @@ import WorkoutAnalysis
         let wantsGarmin = summary.readinessStage == .unavailable || (summary.readinessStage == nil && summary.readiness == nil)
         let garmin = wantsGarmin ? await GarminReadinessCache.refresh(client: garminAccount.client, day: day, defaults: scope.defaults) : nil
         var readiness = Self.watchReadiness(summary: summary, day: day, garmin: garmin)
-        sidebarReadiness = readiness
         let planned = await plannedForWatch(week: day.weekStart)
         let container = container
         let weeklyGoal = scope.defaults.integer(forKey: AppConstants.weeklyGoalDefaultsKey)
@@ -704,11 +702,6 @@ import WorkoutAnalysis
     private func plannedForWatch(week start: Day) async -> [PlannedWorkout] {
         guard let client = garminAccount.client else { return [] }
         return (try? await PlannedWorkouts.fetch(client: client, from: start, through: start.adding(days: WatchFaceConstants.daysPerWeek - 1), ignoring: TrainerSendStore().settings().ignoredProviders)) ?? []
-    }
-
-    var todayReadinessScore: Int? {
-        guard let sidebarReadiness, sidebarReadiness.day == today().iso else { return nil }
-        return sidebarReadiness.score
     }
 
     private func todayWatchReadiness() -> WatchReadiness? {
