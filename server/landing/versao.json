@@ -1,12 +1,25 @@
 {
-  "versao": "1.155.0",
-  "build": 241,
-  "versao_app": "1.155.0",
+  "versao": "1.155.1",
+  "build": 242,
+  "versao_app": "1.155.1",
   "notas": [
-    "Mostra séries e bi-sets na linha de força da semana",
-    "Sincroniza a chave do Gemini pela conta"
+    "Separa a barra de força por exercício também no bi-set"
   ],
   "historico": [
+    {
+      "versao": "1.155.1",
+      "notas": [
+        "Separa a barra de força por exercício também no bi-set"
+      ],
+      "novidades": [
+        {
+          "titulo": "Barra de força mais fácil de ler",
+          "detalhe": "Cada grupo da barra é um exercício e cada pedaço é uma série, inclusive no bi-set, que continua indicado na legenda.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-28"
+    },
     {
       "versao": "1.155.0",
       "notas": [
@@ -156,32 +169,13 @@
         }
       ],
       "data": "2026-12-27"
-    },
-    {
-      "versao": "1.150.1",
-      "notas": [
-        "Faz o botão de encerrar a semana abrir a proposta"
-      ],
-      "novidades": [
-        {
-          "titulo": "Encerrar a semana funcionando",
-          "detalhe": "O botão em Ajustar plano não respondia ao toque. Agora abre a proposta e encerra a semana.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-27"
     }
   ],
   "novidades": [
     {
-      "titulo": "Força com mais detalhe na semana",
-      "detalhe": "Cada treino de força mostra as séries, os exercícios e os bi-sets numa barra roxa. Depois de feito, mostra as séries que você registrou e a FC média.",
+      "titulo": "Barra de força mais fácil de ler",
+      "detalhe": "Cada grupo da barra é um exercício e cada pedaço é uma série, inclusive no bi-set, que continua indicado na legenda.",
       "onde": "treinos"
-    },
-    {
-      "titulo": "Chave do Gemini em todos os aparelhos",
-      "detalhe": "Cadastre a chave uma vez e ela vale no iPhone e no iPad da sua conta. Trocar ou remover também vale para os dois.",
-      "onde": "ajustes"
     }
   ],
   "loop": {
