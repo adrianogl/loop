@@ -125,7 +125,7 @@ struct NextRaceView: View {
         return VStack(alignment: .leading, spacing: DSSpacing.s2) {
             Text(RacesText.nextCaption(info, dateText: target.dateText))
                 .font(.footnote).foregroundStyle(BrandColors.dim)
-            DSAnswerHeadline(primary: info.name, secondary: RacesText.countdownText(days: target.days) + ".")
+            DSAnswerHeadline(primary: info.name, secondary: RaceCountdownText.title(weeks: target.weeks, days: target.days) + ".")
                 .padding(.bottom, DSSpacing.s2)
             if target.goalSeconds == nil {
                 Button { showsEditor = true } label: { goalBlock(target, weather: model.weather) }

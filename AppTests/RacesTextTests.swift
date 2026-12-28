@@ -36,6 +36,16 @@ import Testing
         #expect(RacesText.targetLabel(StrategyTarget(seconds: 3_600, source: .frozen, frozenOn: Day(iso: "2027-04-03"))) == "alvo 1:00:00 · congelado em 03/04")
     }
 
+    @Test func blockReadingSaysHowManyWeeksUntilTheBlock() {
+        func reading(_ start: String) -> String {
+            RacesText.blockReading(
+                block: [BlockWeek(start: Day(iso: start)!, km: 40, projected: true)], today: Self.today, recentAverage: 40, longestRun: nil, longRunTarget: 18_000
+            )
+        }
+        #expect(reading("2027-01-11") == "O bloco de 12 semanas começa em 3 semanas. Você chega com 40 km por semana.")
+        #expect(reading("2026-12-28") == "O bloco de 12 semanas começa na semana que vem. Você chega com 40 km por semana.")
+    }
+
     @Test func gradeNeverSignsZero() {
         #expect(RacesText.grade(0.0002) == "0,0%")
         #expect(RacesText.grade(0.004) == "+0,4%")

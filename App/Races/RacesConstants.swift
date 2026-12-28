@@ -188,7 +188,7 @@ enum RacesConstants {
     static let altitudeChartFloor: Double = 5
 
     static let blockReadingFormat = "Semana %d de %d do bloco. Média de %@ km nas últimas 4 semanas; maior semana do bloco com %@ km. Longão mais longo de %@ km para um alvo de %@ km. As semanas que faltam são projeção, não plano."
-    static let blockReadingBeforeFormat = "O bloco de 12 semanas começa em %d."
+    static let blockReadingBeforeFormat = "O bloco de 12 semanas começa em %d semanas."
     static let blockReadingNextWeek = "O bloco de 12 semanas começa na semana que vem."
     static let blockReadingArrivalFormat = " Você chega com %@ km por semana."
 

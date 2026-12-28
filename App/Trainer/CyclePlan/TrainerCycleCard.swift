@@ -7,6 +7,8 @@ struct TrainerCycleCard: View {
     let cells: [TrainerWeekCell]
     let week: TrainerWeek?
     let today: Day
+    var race: TrainerRaceOption?
+    var onRaceAction: (RaceCycleAction) -> Void = { _ in }
 
     private typealias T = TrainerCyclesText
 
@@ -18,6 +20,7 @@ struct TrainerCycleCard: View {
                     Text(T.cardSubtitle(cycle)).font(.subheadline).foregroundStyle(BrandColors.dim)
                 }
                 TrainerPhaseProgress(cells: cells)
+                if let race { TrainerCycleRaceSection(plan: plan, race: race, today: today, onAction: onRaceAction) }
                 if cycle.continuous {
                     NavigationLink(value: TrainerRoute.cycles) {
                         DSLane(title: T.title, detail: T.peaksLine(TrainerEngine.cycleOutlook(plan, today: today)), showsChevron: true)

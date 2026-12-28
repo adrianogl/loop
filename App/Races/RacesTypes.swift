@@ -179,6 +179,7 @@ struct RaceTargetData: Identifiable, Equatable, Sendable, Codable {
     let dateText: String
     let distanceText: String
     let days: Int
+    let weeks: Int
     let predictionSeconds: Double?
     let goalSeconds: Double?
     let gapText: String?

@@ -9,7 +9,7 @@ struct SidebarGoalCards: View {
     @Environment(AppModel.self) private var model
     @Query private var races: [RaceRecord]
     @Query private var goals: [GoalRecord]
-    @State private var shown = SidebarGoalsLoader.last
+    @State private var shown = RaceGoalsLoader.last
 
     var body: some View {
         let today = Day.today()
@@ -17,8 +17,8 @@ struct SidebarGoalCards: View {
             if let race = shown?.race { SidebarRaceCard(race: race, today: today) }
             if let others = shown?.others, !others.isEmpty { SidebarGoalsCard(goals: others, today: today) }
         }
-        .task(id: SidebarGoalsToken(data: model.dataToken, edits: races.map(\.updatedAt) + goals.map(\.updatedAt))) {
-            let loaded = await SidebarGoalsLoader.load(container: model.container, today: today)
+        .task(id: RaceGoalsToken(day: today, data: model.dataToken, edits: races.map(\.updatedAt) + goals.map(\.updatedAt))) {
+            let loaded = await RaceGoalsLoader.load(container: model.container, today: today)
             guard !Task.isCancelled else { return }
             shown = loaded
         }
@@ -26,7 +26,7 @@ struct SidebarGoalCards: View {
 }
 
 struct SidebarRaceCard: View {
-    let race: SidebarRace
+    let race: TargetRaceSummary
     let today: Day
 
     private typealias C = SidebarConstants

@@ -53,7 +53,7 @@ import LoopCore
         let store = ScreenSnapshotStore(directory: directory)
         let load = TodayLoad(
             summary: .empty, readinessDay: ReadinessDay(sleepSeconds: nil, stress: nil), lastRun: nil, raceName: nil, weekRuns: [:],
-            recoveryRun: nil, reportRuns: [], currentRuns: [], signals: [], goals: []
+            recoveryRun: nil, reportRuns: [], currentRuns: [], signals: [], raceGoals: RaceGoals(race: nil, others: [])
         )
         store.save(TodaySnapshot(today: today, load: load), for: .today)
         return try #require(await TodayModel.restored(container: try TrainingSchema.container(inMemory: true), snapshots: store))

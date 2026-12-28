@@ -92,6 +92,10 @@ public struct Day: Hashable, Comparable, Codable, Sendable {
         adding(days: -start.position(ofISOWeekday: isoWeekday))
     }
 
+    public func calendarWeeks(until other: Day, startingOn start: WeekStart = .current) -> Int {
+        weekStart(startingOn: start).days(until: other.weekStart(startingOn: start)) / C.daysPerWeek + 1
+    }
+
     public var isoWeekStart: Day {
         weekStart(startingOn: .monday)
     }

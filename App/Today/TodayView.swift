@@ -88,6 +88,8 @@ struct TodayView: View {
                         PlannedWorkoutDestination(plan: plan, week: model.planned.values.joined().sorted { $0.day < $1.day })
                             .navigationTransition(.zoom(sourceID: TodayConstants.workoutZoomID, in: zoom))
                     }
+                case .race(let id):
+                    NextRaceView(raceId: id)
                 case .trainerDay(let iso):
                     TrainerDayScreen(iso: iso)
                         .navigationTransition(.zoom(sourceID: TodayConstants.workoutZoomID, in: zoom))
@@ -191,7 +193,7 @@ struct TodayView: View {
                 todayBlock(model)
             } trailing: {
                 weekBlock(model)
-                goalBlock(model)
+                TodayGoalsSection(initial: model.raceGoals, today: model.today)
             }
             .id(TodayConstants.endAnchor)
         }
@@ -273,20 +275,6 @@ struct TodayView: View {
             LastRunCompactCard(lastRun: lastRun, today: model.today, plannedKm: model.lastRunPlannedKm(trainer: trainerWorkouts))
                 .syncSkeleton(app.isRefreshing, height: SkeletonConstants.lastRunHeight)
                 .padding(.top, TodayConstants.sectionTopPadding)
-        }
-    }
-
-    @ViewBuilder
-    private func goalBlock(_ model: TodayModel) -> some View {
-        if !model.goals.isEmpty {
-            VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                DSSectionTitle(TodayConstants.goalsTitle)
-                ForEach(model.goals) { goal in
-                    Rectangle().fill(BrandColors.line).frame(height: 1)
-                    GoalStandingRow(standing: goal, day: model.today)
-                }
-            }
-            .padding(.top, TodayConstants.sectionTopPadding)
         }
     }
 

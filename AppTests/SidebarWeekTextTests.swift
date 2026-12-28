@@ -29,7 +29,7 @@ struct SidebarWeekTextTests {
         context.insert(GoalRecord(kind: .time, distanceKm: 10, targetSeconds: 2_400))
         try context.save()
 
-        let goals = SidebarGoalsLoader.read(container: container, today: Day(iso: "2026-12-22")!)
+        let goals = RaceGoalsLoader.read(container: container, today: Day(iso: "2026-12-22")!)
 
         #expect(goals.race?.name == "Alvo")
         #expect(goals.race?.goal == nil)

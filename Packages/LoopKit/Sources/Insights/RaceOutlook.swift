@@ -6,7 +6,12 @@ import SwiftData
 import LoopCore
 
 public func targetRace(in context: ModelContext, today: Day) throws -> RaceRecord? {
-    let upcoming = try context.fetch(FetchDescriptor<RaceRecord>(predicate: #Predicate { $0.deletedAt == nil }))
+    targetRace(among: try context.fetch(FetchDescriptor<RaceRecord>(predicate: #Predicate { $0.deletedAt == nil })), today: today)
+}
+
+public func targetRace(among races: [RaceRecord], today: Day) -> RaceRecord? {
+    let upcoming = races
+        .filter { $0.deletedAt == nil }
         .compactMap { race in Day(iso: race.day).flatMap { $0 >= today ? (race, $0) : nil } }
         .sorted { $0.1 < $1.1 }
     return (upcoming.first { $0.0.priorityLevel == .a } ?? upcoming.first)?.0

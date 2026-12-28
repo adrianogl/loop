@@ -46,8 +46,9 @@ enum TrainerPlanPageText {
         return week.easyOnly ? TrainerRenewalChoiceText.easyWeekName + C.period : C.entryDays
     }
 
-    static func weekEyebrow(index: Int?, total: Int, cells: [TrainerWeekCell]) -> String? {
-        TrainerText.weekProgress(index.map { String(format: C.weekProgressFormat, $0, total) }, cells: cells)
+    static func weekEyebrow(index: Int?, total: Int, cells: [TrainerWeekCell], race: String?) -> String? {
+        let parts = [TrainerText.weekProgress(index.map { String(format: C.weekProgressFormat, $0, total) }, cells: cells), race].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: C.separator)
     }
 
     static func thresholdLine(current: Double, needed: Double) -> String {

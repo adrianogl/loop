@@ -71,6 +71,7 @@ enum TrainerRoute: Hashable, Codable {
     case courses
     case history
     case planSettings
+    case race(UUID)
 }
 
 enum TrainerTargetMode: String, CaseIterable, Identifiable, Sendable {
@@ -260,6 +261,11 @@ struct TrainerRaceOption: Identifiable, Equatable {
     let day: Day
     let distance: Double
     let goalSeconds: Double?
+}
+
+struct TrainerNewPlanRequest: Identifiable, Equatable {
+    var raceId: UUID?
+    let id = UUID()
 }
 
 struct TrainerRequestShortcut: Identifiable, Equatable {
