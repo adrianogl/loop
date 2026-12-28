@@ -125,7 +125,7 @@ import Testing
         #expect(T.headline(closing) == "Semana 6 fechada.")
     }
 
-    @Test func replacedPlanKeepsTheSavedCopy() async throws {
+    @Test func replacedPlanHidesTheCardAndKeepsTheSavedCopy() async throws {
         let fixture = try await F.make(long: false)
         await fixture.refresh()
         let saved = try #require(fixture.app.weekClosings.week(F.closed))
@@ -133,7 +133,7 @@ import Testing
         #expect(!fixture.app.trainer.weekGroups.contains { $0.start == F.closed })
         await fixture.refresh()
         #expect(fixture.app.weekClosings.week(F.closed) == saved)
-        #expect(fixture.app.closedWeekHeader?.title == "Semana 6 fechada")
+        #expect(fixture.app.closedWeekHeader == nil)
         #expect(fixture.rows(saved).runs[1].route != nil)
         #expect(WeekClosingModel(store: WeekClosingStore(url: fixture.app.scope.weekClosingsURL, stamps: nil)).week(F.closed) == saved)
     }
@@ -286,7 +286,7 @@ import Testing
             WeeklyPublishDecision(closedStart: F.closed, nextStart: F.next, trigger: .time), report: nil, now: F.noon(F.next)
         )
         #expect(fixture.stored == saved)
-        #expect(fixture.app.closedWeekHeader?.title == "Semana 6 fechada")
+        #expect(fixture.app.closedWeekHeader == nil)
     }
 
     @Test func copyWithoutPlanStampFollowsTheCreationDate() async throws {

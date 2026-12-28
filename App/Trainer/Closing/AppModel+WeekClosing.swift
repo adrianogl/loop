@@ -8,6 +8,7 @@ extension AppModel {
     var closedWeekHeader: WeekClosingHeader? {
         let start = trainer.lastClosedStart
         let closing = weekClosings.week(start)
+        guard WeekClosingRule.isSamePlan(closing, planStamp: WeekClosingRule.planStamp(trainer.plan)) else { return nil }
         let week = trainer.closedWeek
         let cycle = trainer.hasActivePlan ? trainer.cyclePartial(start).map(TrainerCyclePartialText.cardLine) ?? "" : ""
         if let closing {

@@ -209,6 +209,33 @@ import Testing
         #expect(pad.app.closedWeekSend == .none)
     }
 
+    @Test(arguments: [true, false]) func statusSaysWhetherTheWeekOrOnlyWorkoutsAreGoing(closesWeek: Bool) async throws {
+        let phone = try await device(phone: true)
+        if !closesWeek {
+            WeeklyPublishStore(defaults: phone.defaults).markPublished(next)
+            WeeklyPublishStore(defaults: phone.defaults).markEmailSent(next)
+            phone.app.trainer.reloadPublishedWeek()
+        }
+        var states: [ClosedWeekSendState] = []
+        garmin.onCreate = { states.append(phone.app.closedWeekSend) }
+
+        await phone.publish(sundayNight)
+
+        #expect(!states.isEmpty)
+        #expect(states.allSatisfy { $0 == (closesWeek ? .sending : .sendingWorkouts) })
+        #expect(phone.app.closedWeekSend == .none)
+    }
+
+    @Test func statusLeavesWhenTheAppleWatchSendEnds() async throws {
+        let phone = try await device(phone: true)
+        phone.app.watchKind = .appleWatch
+
+        phone.app.trainer.isSendingToGarmin = true
+        #expect(phone.app.closedWeekSend == .sendingWorkouts)
+        phone.app.trainer.isSendingToGarmin = false
+        #expect(phone.app.closedWeekSend == .none)
+    }
+
     @Test func reservationHeldByTheOtherDeviceBlocksTheClosing() async throws {
         let (phone, pad) = try await pair()
         cloud.seizeLease(holder: phone.holder, expiresIn: 60)

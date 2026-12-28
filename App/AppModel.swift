@@ -88,6 +88,7 @@ import WorkoutAnalysis
 
     var closedWeekSend = ClosedWeekSendState.none
     @ObservationIgnored var isPublishingWeek = false
+    @ObservationIgnored var isSendingClosedWeek = false
     @ObservationIgnored var isSendingPlanChanges = false
     @ObservationIgnored var weeklyEmailTask: Task<Void, Never>?
     @ObservationIgnored var weekTextWaits = WeeklyTextWaits()

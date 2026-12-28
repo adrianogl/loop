@@ -21,7 +21,6 @@ extension AppModel {
     func publishWeekIfDue(now: Date = .now, endedByHand: Bool = false) async {
         guard autoSyncEnabled || endedByHand, trainer.garminSends.sendsFromThisDevice, historyComplete, !isPublishingWeek else { return }
         isPublishingWeek = true
-        refreshClosedWeekSend()
         defer {
             isPublishingWeek = false
             refreshClosedWeekSend()
@@ -30,6 +29,9 @@ extension AppModel {
         let today = Day.today(now: now)
         var published: (decision: WeeklyPublishDecision, report: WeeklyReport?)?
         if publishDecision(now: now, store: store) != nil {
+            isSendingClosedWeek = true
+            refreshClosedWeekSend()
+            defer { isSendingClosedWeek = false }
             await CrossingMapStore.refreshBeforeClose(container: container)
             let outcome = await trainer.garminSends.run(waitsForOtherDevice: endedByHand) { session -> (decision: WeeklyPublishDecision, report: WeeklyReport?)? in
                 await trainer.reloadForPublish()
