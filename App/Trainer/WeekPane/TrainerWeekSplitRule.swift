@@ -12,6 +12,10 @@ enum TrainerWeekSplitRule {
         min(max(width - C.detailMinimumWidth, C.minimumWidth), C.maximumWidth)
     }
 
+    static func twoColumnsWidth(inSplit: Bool) -> CGFloat {
+        inSplit ? C.twoColumnsMinimumWidth : DSTwoColumnsConstants.minimumWidth
+    }
+
     static func route(_ choice: TrainerPlanChoice?, today: Day) -> TrainerRoute? {
         choice?.day == today ? choice?.route : nil
     }

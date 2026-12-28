@@ -30,6 +30,12 @@ struct TrainerWeekLane: View {
 
     private var isHighlighted: Bool { isSelected ?? data.isToday }
 
+    private var isInPane: Bool { isSelected != nil }
+
+    private var mark: some View {
+        Text(data.mark ?? "").font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text).fixedSize()
+    }
+
     private var run: some View {
         HStack(alignment: .center, spacing: C.spacing) {
             date
@@ -39,7 +45,10 @@ struct TrainerWeekLane: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 0) {
-                distance
+                HStack(spacing: DSSpacing.s2) {
+                    if isInPane, data.mark != nil { mark }
+                    distance
+                }
                 if let detail = data.detail {
                     Text(detail.text)
                         .font(.caption)
@@ -49,11 +58,7 @@ struct TrainerWeekLane: View {
             }
             .fixedSize()
             .frame(minWidth: C.distanceWidth, alignment: .trailing)
-            Text(data.mark ?? "")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(BrandColors.text)
-                .fixedSize()
-                .frame(minWidth: C.markWidth, alignment: .trailing)
+            if !isInPane { mark.frame(minWidth: C.markWidth, alignment: .trailing) }
         }
         .padding(.vertical, DSLaneConstants.verticalPadding)
     }
@@ -98,7 +103,7 @@ struct TrainerWeekLane: View {
             VStack(alignment: .leading, spacing: C.loadBarSpacing) {
                 switch load {
                 case .planned(let score):
-                    bar(score, isPlanned: true)
+                    bar(score, isPlanned: isSelected != true)
                 case .missed:
                     bar(0)
                 case .done(let planned, let done):

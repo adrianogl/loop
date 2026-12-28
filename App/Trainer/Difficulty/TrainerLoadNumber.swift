@@ -23,11 +23,13 @@ struct TrainerLoadNumber: View {
 
 struct TrainerPlannedLoad: View {
     let difficulty: TrainerWorkoutDifficulty
+    var zone: Int?
 
     private typealias C = TrainerDifficultyConstants
 
     var body: some View {
-        HStack(spacing: DSSpacing.s4) {
+        let layout = zone == nil ? AnyLayout(HStackLayout(spacing: DSSpacing.s4)) : AnyLayout(VStackLayout(alignment: .leading, spacing: DSSpacing.tight))
+        layout {
             VStack(alignment: .leading, spacing: 0) {
                 (Text("\(difficulty.plannedScore)").foregroundStyle(BrandColors.text) + Text(C.outOf).foregroundStyle(BrandColors.dim))
                     .font(BrandFonts.number(DSStatConstants.largeSize))
@@ -37,7 +39,7 @@ struct TrainerPlannedLoad: View {
             .frame(minWidth: C.plannedLoadWidth, alignment: .leading)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(TrainerDifficultyText.loadAccessibility(difficulty.plannedScore, caption: caption))
-            TrainerDifficultySegments(score: difficulty.plannedScore, color: BrandColors.accentFill, height: C.loadBarHeight, emptyColor: BrandColors.track)
+            TrainerDifficultySegments(score: difficulty.plannedScore, color: zone.map { TrainerWeekBoardText.loadColor(zone: $0) } ?? BrandColors.accentFill, height: zone == nil ? C.loadBarHeight : C.compactBarHeight, emptyColor: BrandColors.track)
         }
     }
 

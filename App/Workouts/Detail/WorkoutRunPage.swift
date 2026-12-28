@@ -19,6 +19,7 @@ struct WorkoutRunPage: View {
     var onAsk: () -> Void = {}
 
     @Environment(AppModel.self) private var app: AppModel?
+    @Environment(\.isInWeekSplit) private var isInWeekSplit
     @State private var opened: WrittenSummary?
 
     private typealias C = WorkoutDetailConstants
@@ -38,7 +39,7 @@ struct WorkoutRunPage: View {
             )
             WorkoutBarsChart(sections: model.sections, easyHeartRate: model.easyHeartRate, height: isWide ? WorkoutBarConstants.regularHeight : WorkoutBarConstants.compactHeight)
                 .padding(.vertical, DSSpacing.s2)
-            DSTwoColumns {
+            DSTwoColumns(minimumWidth: TrainerWeekSplitRule.twoColumnsWidth(inSplit: isInWeekSplit)) {
                 analysis
                 planLink
                 blocksGroup

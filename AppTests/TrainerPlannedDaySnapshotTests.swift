@@ -13,6 +13,8 @@ import Testing
     private static let today = Day.today()
     private static let sizes: [(name: String, size: CGSize, sizeClass: UIUserInterfaceSizeClass)] = [
         ("ipad-1192", CGSize(width: 1_192, height: 1_000), .regular),
+        ("ipad-1366", CGSize(width: 1_366, height: 1_000), .regular),
+        ("ipad-1270", CGSize(width: 1_270, height: 1_000), .regular),
         ("ipad-1590", CGSize(width: 1_590, height: 1_000), .regular),
         ("iphone-440", CGSize(width: 440, height: 1_500), .compact),
     ]
@@ -28,13 +30,13 @@ import Testing
         return plan
     }
 
-    static func app(_ plan: TrainerPlan, missing: Day?) async throws -> AppModel {
+    static func app(_ plan: TrainerPlan, missing: Day?, ranToday: Bool = false) async throws -> AppModel {
         let defaults = try #require(UserDefaults(suiteName: "planejado-\(UUID().uuidString)"))
         let store = TrainerStore(url: FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).json"), defaults: defaults)
         try store.save(plan)
         let container = try TrainingSchema.container(inMemory: true)
         let context = ModelContext(container)
-        for (index, workout) in plan.workouts.filter({ $0.day < today && $0.kind != .off && $0.day != missing }).enumerated() {
+        for (index, workout) in plan.workouts.filter({ ($0.day < today || (ranToday && $0.day == today)) && $0.kind != .off && $0.day != missing }).enumerated() {
             let record = ActivityRecord(
                 activityId: Int64(index + 1), typeKey: "running", name: "Corrida", start: TrainerWeekBoard.date(workout.day).addingTimeInterval(25_200),
                 distance: workout.totalMeters, duration: workout.totalMeters * 0.3
@@ -111,6 +113,16 @@ import Testing
         for item in Self.sizes {
             try await Self.render(
                 PlanHost(path: []).environment(app).modelContainer(app.container), name: "plano-\(item.name)", dir: dir, size: item.size, sizeClass: item.sizeClass
+            )
+        }
+    }
+
+    @Test func doneWorkoutKeepsTheSwitchBesideTheDate() async throws {
+        guard let dir = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] else { return }
+        let app = try await Self.app(Self.plan(), missing: nil, ranToday: true)
+        for item in Self.sizes where item.name == "ipad-1366" || item.name == "ipad-1270" {
+            try await Self.render(
+                PlanHost(path: []).environment(app).modelContainer(app.container), name: "feito-\(item.name)", dir: dir, size: item.size, sizeClass: item.sizeClass
             )
         }
     }

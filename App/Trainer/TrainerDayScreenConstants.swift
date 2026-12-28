@@ -3,6 +3,7 @@ import CoreGraphics
 enum TrainerDayScreenConstants {
     static let runChipSpacing: CGFloat = 6
     static let tabsMaximumWidth: CGFloat = 300
+    static let splitTabsWidth: CGFloat = 210
     static let runItems = 2
     static let wideLoadWidth: CGFloat = 270
     static let singleRowItems = 3
