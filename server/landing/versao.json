@@ -1,12 +1,32 @@
 {
-  "versao": "1.153.0",
-  "build": 238,
-  "versao_app": "1.153.0",
+  "versao": "1.154.0",
+  "build": 239,
+  "versao_app": "1.154.0",
   "notas": [
-    "Abre cada previsão em página própria",
-    "Mostra a força em linha própria na semana"
+    "Mostra as semanas até a prova no hoje e no plano",
+    "Completa a frase de quando começa o bloco"
   ],
   "historico": [
+    {
+      "versao": "1.154.0",
+      "notas": [
+        "Mostra as semanas até a prova no hoje e no plano",
+        "Completa a frase de quando começa o bloco"
+      ],
+      "novidades": [
+        {
+          "titulo": "Semanas até a prova",
+          "detalhe": "O Hoje mostra a prova-alvo com as semanas que faltam, e o Plano diz em que semana do ciclo ela cai. Se o ciclo não reduz o volume antes da prova, o app avisa.",
+          "onde": "hoje"
+        },
+        {
+          "titulo": "Texto do bloco de 12 semanas",
+          "detalhe": "A página da prova volta a dizer em quantas semanas o bloco começa.",
+          "onde": "provas"
+        }
+      ],
+      "data": "2026-12-28"
+    },
     {
       "versao": "1.153.0",
       "notas": [
@@ -150,38 +170,18 @@
         }
       ],
       "data": "2026-12-27"
-    },
-    {
-      "versao": "1.148.0",
-      "notas": [
-        "Adiciona selos do histórico e novos selos do plano",
-        "Mostra data e previsão ao tocar no gráfico"
-      ],
-      "novidades": [
-        {
-          "titulo": "33 conquistas novas",
-          "detalhe": "A página de Conquistas ganhou a aba Histórico, com selos por tudo o que você já correu, e o plano ganhou selos de constância e de conclusão.",
-          "onde": "evolucao"
-        },
-        {
-          "titulo": "Previsão do dia ao tocar no gráfico",
-          "detalhe": "O balão mostra a data e a previsão daquele dia. Os indicadores que abrem ao toque agora têm uma seta.",
-          "onde": "evolucao"
-        }
-      ],
-      "data": "2026-12-27"
     }
   ],
   "novidades": [
     {
-      "titulo": "Evolução mais limpa",
-      "detalhe": "Previsão e indicadores têm o mesmo visual, e cada distância abre uma página com gráfico, alvo e recorde.",
-      "onde": "evolucao"
+      "titulo": "Semanas até a prova",
+      "detalhe": "O Hoje mostra a prova-alvo com as semanas que faltam, e o Plano diz em que semana do ciclo ela cai. Se o ciclo não reduz o volume antes da prova, o app avisa.",
+      "onde": "hoje"
     },
     {
-      "titulo": "Força em linha própria",
-      "detalhe": "Cada treino de força aparece embaixo da corrida do dia e abre com um toque, inclusive os do MFIT.",
-      "onde": "treinos"
+      "titulo": "Texto do bloco de 12 semanas",
+      "detalhe": "A página da prova volta a dizer em quantas semanas o bloco começa.",
+      "onde": "provas"
     }
   ],
   "loop": {
