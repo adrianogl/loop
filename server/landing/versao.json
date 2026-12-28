@@ -1,11 +1,25 @@
 {
-  "versao": "1.151.1",
-  "build": 234,
-  "versao_app": "1.151.1",
+  "versao": "1.151.2",
+  "build": 235,
+  "versao_app": "1.151.2",
   "notas": [
-    "Corrige nomes dos treinos, descidas e e-mail do plano"
+    "Esconde o fechamento do plano apagado"
   ],
   "historico": [
+    {
+      "versao": "1.151.2",
+      "notas": [
+        "Esconde o fechamento do plano apagado"
+      ],
+      "novidades": [
+        {
+          "titulo": "Só o fechamento do plano atual",
+          "detalhe": "Quando você apaga o plano e cria outro, o resumo da última semana do plano antigo sai da tela. E o aviso de envio diz quando são só os treinos indo ao relógio.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-28"
+    },
     {
       "versao": "1.151.1",
       "notas": [
@@ -149,26 +163,12 @@
         }
       ],
       "data": "2026-12-27"
-    },
-    {
-      "versao": "1.144.1",
-      "notas": [
-        "Padroniza os números do treino planejado"
-      ],
-      "novidades": [
-        {
-          "titulo": "Números do treino alinhados",
-          "detalhe": "Carga, distância, tempo e pace agora têm o mesmo tamanho e ficam na mesma linha. O pace aparece em todo treino com ritmo definido, inclusive no longão, no limiar e no VO2.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-26"
     }
   ],
   "novidades": [
     {
-      "titulo": "Cada treino com o seu nome",
-      "detalhe": "Subidas, tiros curtos, tempo e os outros treinos aparecem com o próprio nome em todo o app, no relógio e nos e-mails. Nas subidas, a última descida entra na distância: 8 × 200 m passam de 6 para 6,2 km.",
+      "titulo": "Só o fechamento do plano atual",
+      "detalhe": "Quando você apaga o plano e cria outro, o resumo da última semana do plano antigo sai da tela. E o aviso de envio diz quando são só os treinos indo ao relógio.",
       "onde": "treinos"
     }
   ],
