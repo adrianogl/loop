@@ -4,8 +4,12 @@ import Insights
 struct TrainerStrengthPrefsStore {
     var defaults: UserDefaults = AccountScope.current.defaults
 
+    func storedData() -> Data? {
+        defaults.data(forKey: TrainerStrengthConstants.prefsKey)
+    }
+
     func load() -> TrainerStrengthPrefs {
-        guard let data = defaults.data(forKey: TrainerStrengthConstants.prefsKey),
+        guard let data = storedData(),
               let prefs = try? JSONDecoder().decode(TrainerStrengthPrefs.self, from: data) else { return TrainerStrengthPrefs() }
         return prefs
     }

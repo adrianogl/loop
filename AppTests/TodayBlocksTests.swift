@@ -173,15 +173,17 @@ import LoopCore
         func bars(_ runs: [ReportRun], today: Day) -> [DSWeekBar] {
             TodayWeekBars.make(
                 WeeklyReportBuilder.report(start: monday, isCurrent: true, runs: runs, plannedKm: nil, race: nil, sessions: sessions, today: today).days,
-                strength: [monday: "Treino A"], today: today
+                strength: [monday: DSWeekStrength(title: "Treino A", minutes: 32, isDone: true), today: DSWeekStrength(title: "Treino B", minutes: 48, isDone: false)], today: today
             )
         }
         let done = bars([ReportRun(title: "", kilometers: 11.3, score: nil, day: monday.iso)], today: today)
         #expect(done.map(\.state) == [.done, .today, .planned, .off, .off, .off, .off])
         #expect(done.map(\.isToday) == [false, true, false, false, false, false, false])
-        #expect(done[0].hasStrength)
+        #expect(done[0].strength?.minutes == 32)
+        #expect(done[2].strength == nil)
         #expect(done[0].accessibility.contains("feito 11,3 km"))
-        #expect(done[0].accessibility.contains("força Treino A"))
+        #expect(done[0].accessibility.contains("força Treino A, feito 32 min"))
+        #expect(done[1].accessibility.contains("força Treino B, planejado 48 min"))
         #expect(bars([], today: today)[0].state == .missed)
     }
 

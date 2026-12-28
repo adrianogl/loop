@@ -120,14 +120,14 @@ struct TodayView: View {
                 await app.trainer.loadExternal(client: app.garminAccount.client)
             }
             await app.gamification.refresh(trainer: app.trainer, container: app.container)
-            await strength.load(container: app.container, client: app.mfitAccount.client, plan: app.trainer.plan, garmin: app.garminAccount.client)
+            await strength.load(container: app.container, client: app.mfitAccount.client, garmin: app.garminAccount.client)
             writeWidgetSnapshot()
             if app.mfitAccount.isSignedIn {
                 await app.trainer.syncStrength(TrainerMFITStrength.sessions(program: strength.program, schedule: StrengthSchedule()))
             }
         }
         .task(id: app.mfitAccount.revision) {
-            await strength.load(container: app.container, client: app.mfitAccount.client, plan: app.trainer.plan)
+            await strength.load(container: app.container, client: app.mfitAccount.client)
         }
         .task(id: app.syncStatus) {
             clock = .now
@@ -266,8 +266,7 @@ struct TodayView: View {
             report: model.currentWeekReport(trainer: trainerWorkouts),
             today: model.today,
             challenge: app.gamification.snapshot.flatMap { $0.isActive ? $0.challenge : nil },
-            strength: strength.weekTitles,
-            warnings: strength.warnings
+            strength: app.trainer.weekStrength(from: model.today.weekStart)
         )
         .syncSkeleton(app.isRefreshing, height: SkeletonConstants.weekHeight)
         .padding(.top, TodayConstants.sectionTopPadding)

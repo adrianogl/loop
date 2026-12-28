@@ -127,7 +127,7 @@ struct SidebarWeekCard: View {
             WeekKilometers(
                 done: summary.doneMeters / WorkoutConstants.metersPerKilometer, planned: summary.plannedMeters / WorkoutConstants.metersPerKilometer
             )
-            DSWeekBars(bars: summary.bars, doneColor: BrandColors.accentFill, height: DSWeekBarsConstants.compactHeight, showsKilometers: false)
+            DSWeekBars(bars: summary.bars, doneColor: BrandColors.accentFill, height: DSWeekBarsConstants.compactHeight, unitPlacement: .rowStart)
                 .padding(.vertical, DSSpacing.s1)
             if let next = summary.next {
                 Text(next)

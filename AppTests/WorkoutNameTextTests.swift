@@ -85,10 +85,6 @@ import Testing
         #expect(TrainerDifficultyText.workoutName(Self.hills) == "umas subidas de 6 km")
         #expect(TrainerDifficultyText.workoutName(Self.shortReps) == "uns tiros curtos de 6 km")
         #expect(TrainerDifficultyText.workoutName(Self.intervals) == "um VO2 de 6 km")
-        #expect(StrengthText.runLabel(Self.hills) == "Subidas")
-        #expect(StrengthText.runLabel(Self.shortReps) == "Tiros curtos")
-        #expect(StrengthText.runLabel(Self.intervals) == "VO2")
-        #expect(StrengthText.runLabel(Self.workout(.easy)) == "6 km")
     }
 
     @Test func nextWorkoutTipNamesTheWorkout() {

@@ -70,14 +70,6 @@ struct StrengthLoadSeries: Identifiable, Equatable {
     }
 }
 
-struct StrengthDay: Identifiable, Equatable {
-    var id: String { day.iso }
-    let day: Day
-    let run: String?
-    let runKind: TrainerDayKind?
-    let strength: String?
-}
-
 struct StrengthGroupTotal: Identifiable, Equatable {
     var id: MuscleGroup { group }
     let group: MuscleGroup

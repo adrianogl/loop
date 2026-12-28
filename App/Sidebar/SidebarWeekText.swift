@@ -14,7 +14,7 @@ enum SidebarWeekText {
         return SidebarWeekSummary(
             doneMeters: rows.compactMap(\.run?.meters).reduce(0, +), plannedMeters: rows.map(\.workout.totalMeters).reduce(0, +),
             doneWorkouts: rows.filter { C.doneKinds.contains($0.status) }.count, plannedWorkouts: rows.count,
-            bars: TodayWeekBars.make(days(rows, start: today.weekStart, today: today), today: today),
+            bars: TodayWeekBars.make(days(rows, start: today.weekStart, today: today), strength: trainer.weekStrength(from: today.weekStart), today: today),
             next: trainer.upNext.map { next($0.next.workout, today: today) }
         )
     }

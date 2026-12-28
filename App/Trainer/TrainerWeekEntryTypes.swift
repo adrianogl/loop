@@ -1,3 +1,7 @@
+import Foundation
+import Insights
+import LoopCore
+
 struct TrainerWeekStrength: Identifiable {
     let dayIso: String
     var line: TrainerStrengthLine?
@@ -14,6 +18,18 @@ struct TrainerWeekStrength: Identifiable {
         return line?.name ?? activity?.title ?? TrainerStrengthConstants.workoutTitle
     }
     var isDone: Bool { activity != nil || line?.isDone == true }
+}
+
+struct TrainerWeekStrengthKey: Equatable {
+    let start: Day
+    let day: Day
+    let revision: Int
+    let pauses: MFITPauses
+    let external: [TrainerExternalWorkout]
+    let sessions: [TrainerStrengthSession]
+    let claude: Data?
+    let prefs: Data?
+    let programModifiedAt: Date?
 }
 
 struct TrainerWeekStrengthPreview: Equatable {
