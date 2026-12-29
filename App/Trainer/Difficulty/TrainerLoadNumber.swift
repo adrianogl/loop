@@ -48,35 +48,68 @@ struct TrainerPlannedLoad: View {
 
 struct TrainerDoneLoad: View {
     let difficulty: TrainerWorkoutDifficulty
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private typealias C = TrainerDifficultyConstants
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            TrainerLoadNumber(
-                score: difficulty.doneScore ?? difficulty.plannedScore,
-                caption: TrainerDifficultyText.loadCaption(difficulty.doneIntensity ?? difficulty.plannedIntensity)
-            )
-            VStack(alignment: .leading, spacing: DSSpacing.tight) {
-                if let done = difficulty.doneScore {
-                    row(C.doneLoadLabel, score: done, opacity: 1)
-                }
-                row(C.plannedLoadLabel, score: difficulty.plannedScore, opacity: C.plannedOpacity)
-            }
+            TrainerLoadNumber(score: difficulty.doneScore ?? difficulty.plannedScore, caption: C.loadCaption)
+            if typeSize > .xLarge { stacked } else { grid }
             if let note = TrainerDifficultyText.doneNote(difficulty) {
                 Text(note).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    private func row(_ label: String, score: Int, opacity: Double) -> some View {
-        HStack(spacing: DSSpacing.s2) {
-            Text(label).font(.caption).foregroundStyle(BrandColors.dim).fixedSize().frame(minWidth: C.rowLabelWidth, alignment: .leading)
-            TrainerDifficultySegments(
-                score: score, color: BrandColors.accentFill.opacity(opacity), height: C.compactBarHeight, spacing: C.compactBarSpacing, emptyColor: BrandColors.track
-            )
+    private var rows: [TrainerDoneLoadRow] { TrainerDifficultyText.doneRows(difficulty) }
+
+    private var grid: some View {
+        Grid(alignment: .leading, horizontalSpacing: DSSpacing.s2, verticalSpacing: DSSpacing.tight) {
+            ForEach(rows, id: \.label) { row in
+                GridRow {
+                    label(row)
+                    bar(row)
+                    detail(row)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(row.spoken)
+            }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(TrainerDifficultyText.loadAccessibility(score, caption: label))
+    }
+
+    private var stacked: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            ForEach(rows, id: \.label) { row in
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: DSSpacing.s2) { label(row); detail(row) }
+                        VStack(alignment: .leading, spacing: 0) { label(row); detail(row) }
+                    }
+                    bar(row)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(row.spoken)
+            }
+        }
+    }
+
+    private func label(_ row: TrainerDoneLoadRow) -> some View {
+        Text(row.label).font(.caption).foregroundStyle(BrandColors.dim).fixedSize()
+    }
+
+    private func detail(_ row: TrainerDoneLoadRow) -> some View {
+        Text(row.detail)
+            .font(.caption.weight(row.isDone ? .semibold : .regular))
+            .foregroundStyle(row.isDone ? BrandColors.text : BrandColors.dim)
+            .monospacedDigit()
+            .fixedSize()
+    }
+
+    private func bar(_ row: TrainerDoneLoadRow) -> some View {
+        TrainerDifficultySegments(
+            score: row.score, color: BrandColors.accentFill.opacity(row.isDone ? 1 : C.plannedOpacity), height: C.compactBarHeight, spacing: C.compactBarSpacing,
+            emptyColor: BrandColors.track
+        )
     }
 }

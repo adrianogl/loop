@@ -24,8 +24,10 @@ enum DetailedNarrativeFacts {
         let analysis = source.analysis
         var facts = [
             String(format: C.kindFormat, DetailedKindNoun.of(analysis.kind).singular),
-            String(format: C.distanceFormat, kilometers(analysis.current.kilometers)),
+            String(format: C.distanceFormat, kilometers(analysis.current.totalKilometers ?? analysis.current.kilometers)),
         ]
+        let strides = analysis.strides.flatMap { strides in DetailedNarrativeSource.stridesWord(analysis).map { (strides: strides, word: $0, of: (strides.isHills ? C.ofHills : C.ofStrides)) } }
+        if let strides { facts.append(String(format: C.distanceBeforeFormat, strides.of, kilometers(analysis.current.kilometers))) }
         if let planned = analysis.plannedMeters { facts.append(String(format: C.plannedFormat, kilometers(planned / WorkoutConstants.metersPerKilometer))) }
         if let work = DetailedNarrativeWork(source.blocks) {
             facts.append(String(format: C.workFormat, BlockNaming.capitalized(work.part), kilometers(work.meters / WorkoutConstants.metersPerKilometer), WorkoutFormat.clock(analysis.current.pace ?? work.pace)))
@@ -33,8 +35,13 @@ enum DetailedNarrativeFacts {
             facts.append(String(format: C.workSecondsFormat, work.part, WorkoutFormat.clock(work.seconds)))
             if let heartRate = analysis.current.heartRate { facts.append(String(format: C.workHeartRateFormat, work.part, whole(heartRate))) }
         } else {
-            if let pace = analysis.current.pace { facts.append(String(format: C.paceFormat, WorkoutFormat.clock(pace))) }
-            if let heartRate = analysis.current.heartRate { facts.append(String(format: C.heartRateFormat, whole(heartRate))) }
+            if let pace = analysis.current.pace {
+                facts.append(strides.map { String(format: C.paceBeforeFormat, $0.of, WorkoutFormat.clock(pace)) } ?? String(format: C.paceFormat, WorkoutFormat.clock(pace)))
+            }
+            if let heartRate = analysis.current.heartRate {
+                facts.append(strides.map { String(format: C.heartRateBeforeFormat, $0.of, whole(heartRate)) } ?? String(format: C.heartRateFormat, whole(heartRate)))
+            }
+            if let strides { facts.append(String(format: C.finalStridesFormat, BlockNaming.capitalized(strides.word), DetailedKilometerText.stridesTitle(strides.strides))) }
         }
         if let purpose = source.purpose { facts.append(String(format: C.purposeFormat, purpose)) }
         if let seconds = source.seconds { facts.append(String(format: C.secondsFormat, WorkoutFormat.clock(seconds))) }

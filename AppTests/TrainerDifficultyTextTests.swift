@@ -22,7 +22,6 @@ import LoopCore
         difficulty.lighter = TrainerDifficultyComparison(workout: workout(.easy, meters: 10_000, offset: 1), score: 3)
         difficulty.heavier = TrainerDifficultyComparison(workout: workout(.threshold, meters: 11_000, offset: 2), score: 7)
         #expect(difficulty.plannedScore == 6)
-        #expect(TrainerDifficultyText.loadCaption(difficulty.plannedIntensity) == "carga, leve")
         #expect(TrainerDifficultyText.plannedLoadCaption(difficulty.plannedIntensity) == "carga leve")
         #expect(TrainerDifficultyText.plannedContext(difficulty) == "Quase tudo em Z2, mas são 1h40: o treino mais longo da semana. Uma rodagem de 10 km tem carga 3; um limiar de 11 km, 7.")
     }
@@ -54,8 +53,10 @@ import LoopCore
         difficulty.done = TrainerLoad(zoneMinutes: [0, 70, 34, 0, 0])
         difficulty.doneScore = 7
         difficulty.reason = TrainerDifficultyReason(zone: 3, doneMinutes: 34, plannedMinutes: 8)
-        #expect(TrainerDifficultyText.plannedIntensity(difficulty) == "previsto leve")
-        #expect(TrainerDifficultyText.doneNote(difficulty) == "previsto leve")
+        #expect(TrainerDifficultyText.doneRows(difficulty).map(\.label) == ["feita", "prevista"])
+        #expect(TrainerDifficultyText.doneRows(difficulty).map(\.detail) == ["7 · moderado", "6 · leve"])
+        #expect(TrainerDifficultyText.doneRows(difficulty).map(\.spoken) == ["feita: 7 de 10, moderado", "prevista: 6 de 10, leve"])
+        #expect(TrainerDifficultyText.doneNote(difficulty) == nil)
         #expect(TrainerDifficultyText.doneContext(difficulty, weather: nil) == "Mais forte que o previsto: 34 min em Z3 contra 8 previstos.")
         let muggy = RunWeather(temperature: 29.2, dewPoint: 21)
         #expect(TrainerDifficultyText.doneContext(difficulty, weather: muggy) == "Mais forte que o previsto: 34 min em Z3 contra 8 previstos. Calor de 29 °C, dia abafado.")
@@ -75,13 +76,15 @@ import LoopCore
         difficulty.done = TrainerLoad(zoneMinutes: [5, 90, 0, 0, 0])
         difficulty.doneScore = 5
         difficulty.reason = TrainerDifficultyReason(zone: 2, doneMinutes: 90, plannedMinutes: 50)
+        #expect(TrainerDifficultyText.doneRows(difficulty).map(\.detail) == ["5 · leve", "3 · leve"])
         #expect(TrainerDifficultyText.doneContext(difficulty, weather: nil) == "Custou mais que o previsto: 90 min em Z2 contra 50 previstos.")
     }
 
     @Test func doneWithoutHeartRateShowsOnlyThePlan() {
         var difficulty = planned([0, 50, 0, 0, 0])
         difficulty.ran = true
-        #expect(TrainerDifficultyText.plannedIntensity(difficulty) == "sem FC")
+        #expect(TrainerDifficultyText.doneRows(difficulty).map(\.detail) == ["3 · leve"])
+        #expect(TrainerDifficultyText.doneRows(difficulty).map(\.isDone) == [false])
         #expect(TrainerDifficultyText.doneNote(difficulty) == "sem FC")
         #expect(TrainerDifficultyText.doneContext(difficulty, weather: nil) == nil)
     }

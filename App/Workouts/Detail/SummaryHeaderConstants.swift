@@ -19,7 +19,7 @@ enum SummaryHeaderConstants {
     static let perfectChip = "★ perfeito"
     static let ovalWidth: CGFloat = 118
     static let loadShare: CGFloat = 0.25
-    static let narrowestLoad: CGFloat = 180
+    static let narrowestLoad: CGFloat = 250
     static let widestLoad: CGFloat = 280
     static let largeTextColumns = 2
     static let vo2Name = "VO2"

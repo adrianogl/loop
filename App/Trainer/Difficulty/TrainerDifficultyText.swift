@@ -9,16 +9,6 @@ enum TrainerDifficultyText {
         C.intensityNames[intensity] ?? ""
     }
 
-    static func plannedIntensity(_ difficulty: TrainerWorkoutDifficulty) -> String {
-        difficulty.hasHeartRate || !difficulty.ran
-            ? String(format: C.plannedIntensityFormat, intensityName(difficulty.plannedIntensity))
-            : C.noHeartRate
-    }
-
-    static func loadCaption(_ intensity: TrainerIntensity) -> String {
-        String(format: C.loadCaptionFormat, intensityName(intensity))
-    }
-
     static func plannedLoadCaption(_ intensity: TrainerIntensity) -> String {
         String(format: C.plannedLoadCaptionFormat, intensityName(intensity))
     }
@@ -28,8 +18,22 @@ enum TrainerDifficultyText {
     }
 
     static func doneNote(_ difficulty: TrainerWorkoutDifficulty) -> String? {
-        guard difficulty.hasHeartRate else { return C.noHeartRate }
-        return difficulty.doneIntensity == difficulty.plannedIntensity ? nil : plannedIntensity(difficulty)
+        difficulty.hasHeartRate ? nil : C.noHeartRate
+    }
+
+    static func doneRows(_ difficulty: TrainerWorkoutDifficulty) -> [TrainerDoneLoadRow] {
+        [
+            difficulty.doneScore.map { row(C.doneLoadLabel, score: $0, intensity: difficulty.doneIntensity ?? difficulty.plannedIntensity, isDone: true) },
+            row(C.plannedLoadLabel, score: difficulty.plannedScore, intensity: difficulty.plannedIntensity, isDone: false),
+        ].compactMap { $0 }
+    }
+
+    private static func row(_ label: String, score: Int, intensity: TrainerIntensity, isDone: Bool) -> TrainerDoneLoadRow {
+        let name = intensityName(intensity)
+        return TrainerDoneLoadRow(
+            label: label, score: score, detail: String(format: C.loadDetailFormat, score, name),
+            spoken: loadAccessibility(score, caption: label) + C.listSeparator + name, isDone: isDone
+        )
     }
 
     static func duration(_ minutes: Double) -> String {

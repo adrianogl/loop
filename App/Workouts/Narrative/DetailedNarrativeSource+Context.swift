@@ -19,10 +19,17 @@ extension DetailedNarrativeSource {
         }
     }
 
-    static func format(_ blocks: [DetailedBlock], kilometers: Double) -> String {
+    static func format(_ blocks: [DetailedBlock], kilometers: Double, strides: String? = nil) -> String {
         let series = blocks.filter { $0.role == .series }.map(\.title)
-        return series.isEmpty ? String(format: C.earlierDistanceFormat, TodayText.decimal(kilometers, fractionDigits: 1)) : series.joined(separator: C.earlierSeriesSeparator)
+        let distance = String(format: C.earlierDistanceFormat, TodayText.decimal(kilometers, fractionDigits: 1))
+        return series.isEmpty ? [distance, strides].compactMap { $0 }.joined(separator: C.earlierSeriesSeparator) : series.joined(separator: C.earlierSeriesSeparator)
     }
+
+    static func stridesWord(_ analysis: DetailedAnalysis) -> String? {
+        analysis.current.hasStrides ? stridesWord(isHills: analysis.strides?.isHills == true) : nil
+    }
+
+    static func stridesWord(isHills: Bool) -> String { isHills ? C.hillsWord : C.stridesWord }
 
     static func timeGoals(_ goals: [GoalRecord]) -> [DetailedTimeGoal] {
         goals.filter { $0.goalKind == .time && $0.distanceKm > 0 }
@@ -37,8 +44,10 @@ extension DetailedNarrativeSource {
         let main = blocks.mainSeries
         guard let pace = point?.pace ?? work?.paceSeconds ?? wholePace(record) else { return nil }
         return DetailedComparedRun(
-            activityId: run.activityId, day: run.day, format: format(blocks, kilometers: run.kilometers), repeats: main?.reps.count, size: main?.size,
-            kilometers: run.kilometers, pace: pace, heartRate: point.map(\.heartRate) ?? work.map(\.heartRate) ?? record.averageHR, isOtherFormat: point == nil
+            activityId: run.activityId, day: run.day, format: format(blocks, kilometers: run.kilometers, strides: run.hasStrides ? stridesWord(isHills: TrainerHillsText.isHillRun(record.workoutName)) : nil),
+            repeats: main?.reps.count, size: main?.size,
+            kilometers: run.kilometers, pace: pace, heartRate: point.map(\.heartRate) ?? work.map(\.heartRate) ?? record.averageHR, isOtherFormat: point == nil,
+            hasStrides: run.hasStrides
         )
     }
 

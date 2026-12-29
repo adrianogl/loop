@@ -12,6 +12,8 @@ enum DetailedComparedConstants {
     static let fewerRepeatsFormat = "você fez %d %@ a menos"
     static let moreKilometersFormat = "você correu %@ km a mais"
     static let fewerKilometersFormat = "você correu %@ km a menos"
+    static let morePartFormat = "%@ %@ teve %@ a mais"
+    static let fewerPartFormat = "%@ %@ teve %@ a menos"
     static let volumeStepKilometers = 1.0
     static let latestFormat = "O treino parecido mais recente foi o de %@."
     static let equal = "Os dois treinos saíram iguais em ritmo e FC."

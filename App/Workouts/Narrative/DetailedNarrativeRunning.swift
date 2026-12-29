@@ -8,7 +8,13 @@ enum DetailedNarrativeRunning {
     static func total(_ source: DetailedNarrativeSource) -> String? {
         let current = source.analysis.current
         guard let pace = current.pace else { return nil }
-        let text = String(format: C.runningFormat, TodayText.decimal(current.kilometers, fractionDigits: 1), WorkoutFormat.clock(pace))
+        let kilometers = TodayText.decimal(current.kilometers, fractionDigits: 1)
+        let text = source.analysis.strides.map { strides in
+            String(
+                format: C.runningBeforeFormat, kilometers, WorkoutFormat.clock(pace),
+                strides.isHills ? DetailedNarrativeFactsConstants.ofHills : DetailedNarrativeFactsConstants.ofStrides
+            )
+        } ?? String(format: C.runningFormat, kilometers, WorkoutFormat.clock(pace))
         return text + (current.heartRate.map { String(format: C.easyHeartRateFormat, Int($0.rounded())) } ?? "") + C.period
     }
 

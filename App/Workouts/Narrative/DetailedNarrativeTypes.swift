@@ -134,6 +134,7 @@ struct DetailedComparedRun: Identifiable, Equatable {
     let pace: Double
     let heartRate: Double?
     let isOtherFormat: Bool
+    var hasStrides = false
 
     var id: Int64 { activityId }
 }

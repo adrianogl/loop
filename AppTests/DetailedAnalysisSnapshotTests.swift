@@ -53,6 +53,27 @@ import UIKit
         try await capture("longao-gemini", try page(longRuns(), Self.long).1, height: 2_000)
     }
 
+    @Test func easyRunWithStridesRenders() async throws {
+        let current = F.record(.easyWithStrides, name: "Rodagem 11 km", climbingKm: 2, pauseAtKm: 7)
+        let earlier = [(2, 292.0, 10), (7, 301, 10), (10, 288, 10), (12, 297, 12), (14, 296, 10), (18, 306, 8), (21, 294, 11), (23, 360, 10)].map { days, pace, kilometers in
+            F.record(
+                F.continuous(Array(repeating: pace, count: kilometers), heartRates: Array(repeating: 140 + Double(days % 5) * 3, count: kilometers)),
+                name: "Rodagem", id: F.garminId + Int64(days), daysAgo: days
+            )
+        }
+        let (model, view) = try page([current] + earlier, nil)
+
+        #expect(model.analysis?.similar.count == 8)
+        #expect(model.analysis?.current.hasStrides == true)
+        try await capture("rodagem-strides", view, height: 2_300)
+        let analysis = try #require(model.analysis)
+        #expect(analysis.kilometers(paces: nil).last?.partialMeters == 400)
+        try await capture("rodagem-strides-texto-grande", VStack(alignment: .leading, spacing: DSSpacing.s6) {
+            DetailedKilometerSection(analysis: analysis)
+            DetailedSimilarSection(analysis: analysis, rows: model.compared, text: nil)
+        }.dynamicTypeSize(.accessibility2), height: 2_300)
+    }
+
     @Test func appTextPagesRender() async throws {
         let goal = GoalRecord(kind: .time, distanceKm: 10, targetSeconds: 2_400)
         func week() -> [ActivityRecord] {

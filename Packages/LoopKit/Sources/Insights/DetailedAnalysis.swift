@@ -11,6 +11,7 @@ struct PreparedRun {
     let record: ActivityRecord
     let day: Day
     let splits: [DetailedSplit]
+    let partialSplit: DetailedSplit?
     let continuity: RunContinuity?
     let plannedMeters: Double?
     let fadeKm: Int?
@@ -19,14 +20,21 @@ struct PreparedRun {
     let meters: Double
     let work: BlockWork?
     let blockFindings: [Finding]
+    let beforeStrides: RunBeforeStrides?
+    private let heartRateBeforeStrides: Double?
 
     init(_ record: ActivityRecord, plannedMeters planned: Double? = nil) {
         self.record = record
         day = Self.day(of: record)
         let samples = SampleStore.samples(record)
-        let runSamples = Self.stridesStart(record).map { start in samples.filter { $0.t < start } } ?? samples
-        splits = detailedSplits(runSamples)
-        continuity = runContinuity(samples)
+        let beforeStrides = runBeforeStrides(record)
+        let runSamples = beforeStrides.map { run in samples.filter { $0.t < run.endSeconds } } ?? samples
+        let parts = detailedSplitParts(runSamples)
+        self.beforeStrides = beforeStrides
+        splits = parts.full
+        partialSplit = parts.partial
+        continuity = runContinuity(runSamples)
+        heartRateBeforeStrides = beforeStrides.flatMap { average(runSamples.compactMap { $0.heartRate.map(Double.init) }) ?? $0.heartRate }
         plannedMeters = planned ?? Self.plannedMeters(record)
         work = blockWork(record)
         if let work {
@@ -40,11 +48,17 @@ struct PreparedRun {
             drift = decoupling(splits)
             blockFindings = []
         }
-        meters = record.distance ?? continuity?.totalMeters ?? 0
+        meters = record.distance ?? runContinuity(samples)?.totalMeters ?? 0
     }
 
     func point(usesBlocks: Bool) -> DetailedRunPoint {
-        DetailedRunPoint(
+        if !usesBlocks, let run = beforeStrides, run.meters > 0 {
+            return DetailedRunPoint(
+                activityId: record.activityId, day: day, pace: paceBeforeStrides(run), heartRate: heartRateBeforeStrides,
+                kilometers: run.meters / C.metersPerKilometer, totalKilometers: meters / C.metersPerKilometer
+            )
+        }
+        return DetailedRunPoint(
             activityId: record.activityId, day: day, pace: usesBlocks ? work?.paceSeconds : wholePace,
             heartRate: usesBlocks ? work?.heartRate : record.averageHR ?? averageHeartRate, kilometers: meters / C.metersPerKilometer
         )
@@ -55,19 +69,16 @@ struct PreparedRun {
         return seconds * C.metersPerKilometer / meters
     }
 
+    private func paceBeforeStrides(_ run: RunBeforeStrides) -> Double? {
+        if let continuity, continuity.movingSeconds > 0 { return continuity.movingSeconds * C.metersPerKilometer / continuity.totalMeters }
+        return run.seconds > 0 ? run.seconds * C.metersPerKilometer / run.meters : nil
+    }
+
     var averagePace: Double? { average(splits.map(\.paceSeconds)) }
     var averageHeartRate: Double? { average(splits.compactMap(\.heartRate)) }
 
     static func day(of record: ActivityRecord) -> Day {
         record.localDay.flatMap(Day.init(iso:)) ?? Day.today(now: record.start)
-    }
-
-    static func stridesStart(_ record: ActivityRecord) -> Double? {
-        guard let structure = record.structureData.flatMap({ try? JSONDecoder().decode(WorkoutStructure.self, from: $0) }) else { return nil }
-        let blocks = buildBlocks(structure, zones: nil)
-        guard let first = blocks.firstIndex(where: { $0.strides && !$0.laps.isEmpty }),
-              !blocks[first...].contains(where: { !$0.strides && $0.kind == .active && !$0.laps.isEmpty }) else { return nil }
-        return blocks[first].laps.first?.startOffset
     }
 
     static func plannedMeters(_ record: ActivityRecord) -> Double? {
@@ -175,9 +186,18 @@ public func detailedAnalysis(
         work: current.work,
         blockFindings: current.blockFindings,
         pauseSeconds: (current.continuity?.pauses ?? []).map(\.seconds),
-        sameKind: sameKind.map { DetailedKindRun(activityId: $0.activityId, kilometers: ($0.distance ?? 0) / C.metersPerKilometer, day: PreparedRun.day(of: $0)) },
+        sameKind: sameKind.map { kindRun($0, usesBlocks: usesBlocks) },
         weekLoad: weekLoad(context),
-        recoveryDrops: current.work.map { recoveryDrops($0.blocks, samples: SampleStore.samples(record)) } ?? [:]
+        recoveryDrops: current.work.map { recoveryDrops($0.blocks, samples: SampleStore.samples(record)) } ?? [:],
+        partialSplit: current.partialSplit,
+        strides: usesBlocks ? nil : current.beforeStrides?.strides
+    )
+}
+
+private func kindRun(_ record: ActivityRecord, usesBlocks: Bool) -> DetailedKindRun {
+    let run = usesBlocks ? nil : runBeforeStrides(record).flatMap { $0.meters > 0 ? $0 : nil }
+    return DetailedKindRun(
+        activityId: record.activityId, kilometers: (run?.meters ?? record.distance ?? 0) / C.metersPerKilometer, day: PreparedRun.day(of: record), hasStrides: run != nil
     )
 }
 

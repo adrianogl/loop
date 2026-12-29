@@ -18,18 +18,39 @@ struct DetailedSimilarPoint: Identifiable, Equatable {
     let valueLabel: String
     let isCurrent: Bool
     let isOutlier: Bool
+    let isAbove: Bool
 }
 
 struct DetailedSimilarSeries: Equatable {
     let points: [DetailedSimilarPoint]
     let average: Double?
-    let averageLabel: String?
-    let direction: String
+    let legend: String?
     let outlierNote: String?
 }
 
 enum DetailedKilometerMetric: Hashable, Sendable {
     case pace, heartRate
+}
+
+struct DetailedKilometerRow: Identifiable, Equatable {
+    let id: Int
+    let label: String
+    let value: String
+    let share: Double
+    let zone: Int?
+    let note: String?
+    let spoken: String
+}
+
+struct DetailedKilometerChart: Equatable {
+    let rows: [DetailedKilometerRow]
+    let average: Double?
+    let legend: String
+}
+
+struct DetailedStridesRow: Equatable {
+    let title: String
+    let value: String
 }
 
 struct DetailedComparedRow: Identifiable, Equatable {

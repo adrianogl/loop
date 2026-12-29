@@ -49,24 +49,29 @@ import WorkoutAnalysis
 
     @Test func outlierStaysInTheChartWithANote() {
         let similar = [run(2, "2026-11-24", pace: 246, km: 9), run(4, "2026-12-09", pace: 300, km: 9, outlier: true)]
-        let series = T.series(analysis(similar), kind: .pace)
+        let series = T.series(analysis(similar), kind: .pace, today: Day(iso: "2026-12-20")!)
 
         #expect(series.points.map(\.dateLabel) == ["24/11", "09/12", "15/12"])
+        #expect(series.points.map(\.isAbove) == [true, false, false])
+        #expect(series.legend == "Tracejado: o treino anterior, 4:06/km. Acima da linha é mais rápido.")
         #expect(series.average == -246)
         #expect(series.outlierNote == "09/12 (5:00) está fora do padrão e não entra na média.")
     }
 
-    @Test func kilometerNotesExplainClimbAndPause() {
-        let rows = [
-            kilometer(5, pace: 260), kilometer(7, pace: 255), kilometer(8, pace: 309, climb: 23, isClimb: true),
-        ]
+    @Test func onlyTodayIsCalledToday() {
+        let similar = [run(2, "2026-11-24", pace: 246, km: 9), run(3, "2026-12-01", pace: 250, km: 10)]
+        let day = Day(iso: "2026-12-15")!
 
-        let level = WorkoutFormat.clock(rows[2].split.levelPace)
-        #expect(level != "5:09")
-        #expect(T.climbs(rows) == ["km 8, subida de 23 m: 5:09, igual a \(level) no plano"])
-        var paused = analysis([], kind: .easy)
-        #expect(T.pauses(paused) == nil)
-        paused.pauseKilometers = [4.5, 6.2, 6.8]
-        #expect(T.pauses(paused) == "Pausas nos km 5 e 7.")
+        #expect(T.series(analysis(similar), kind: .pace, today: day).points.last?.dateLabel == "hoje")
+        #expect(T.series(analysis(similar), kind: .pace, today: day.adding(days: 1)).points.last?.dateLabel == "15/12")
+        #expect(T.series(analysis(similar), kind: .heartRate, today: day).legend == "Tracejado: média dos 2 anteriores, 150 bpm. Acima da linha é FC maior.")
+        #expect(T.series(analysis(similar), kind: .distance, today: day).legend == "Tracejado: média dos 2 anteriores, 9,5 km. Acima da linha é mais longo.")
+    }
+
+    @Test func distanceTileComparesTheWholeRunWithThePlan() {
+        let metric = DetailedMetric(kind: .distance, value: 10.4, average: 10, planned: 11, tone: .better, isRecord: false, done: 11.3)
+
+        #expect(T.tile(metric, usesBlocks: false).value == "10,4")
+        #expect(T.tile(metric, usesBlocks: false).status == "11,3 de 11 no plano")
     }
 }

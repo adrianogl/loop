@@ -29,6 +29,7 @@ enum DetailedAnalysisConstants {
     static let completeRatio = 95.0
     static let acceptableRatio = 80.0
     static let metersPerKilometer = 1_000.0
+    static let partialMinimumMeters = 100.0
     static let maxFindings = 6
     static let maxRecommendations = 3
     static let fadeKinds: [RunKind] = [.long, .easy, .tempo, .race]
