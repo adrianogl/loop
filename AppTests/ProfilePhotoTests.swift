@@ -102,12 +102,6 @@ private final class PhotoServer: HTTPTransport {
         #expect(decoded.size.height * decoded.scale == 512)
     }
 
-    @Test func tabIconIsCircularAndKeepsItsColors() {
-        let icon = ProfilePhoto.tabIcon(photo: image(width: 100, height: 100), initials: "AG", attention: true, traits: UITraitCollection(userInterfaceStyle: .dark))
-        #expect(icon.size == CGSize(width: ProfileConstants.tabSize, height: ProfileConstants.tabSize))
-        #expect(icon.renderingMode == .alwaysOriginal)
-    }
-
     @Test func changePhotoOffersCameraAndRemovalOnlyWhenTheyApply() {
         #expect(ProfilePhoto.choices(cameraAvailable: true, hasPhoto: true) == [.library, .camera, .remove])
         #expect(ProfilePhoto.choices(cameraAvailable: false, hasPhoto: false) == [.library])

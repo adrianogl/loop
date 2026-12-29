@@ -5,6 +5,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable, Codable {
     case workouts
     case evolution
     case races
+    case courses
     case trainer
     case more
 
@@ -16,6 +17,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable, Codable {
         case .evolution: "evolucao"
         case .workouts: "treinos"
         case .races: "provas"
+        case .courses: "percursos"
         case .trainer: "treinador"
         case .more: "mais"
         }
@@ -45,6 +47,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable, Codable {
         case .evolution: "Evolução"
         case .workouts: "Plano"
         case .races: "Provas"
+        case .courses: CourseText.title
         case .trainer: "Treinador"
         case .more: "Você"
         }
@@ -56,6 +59,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable, Codable {
         case .evolution: "chart.line.uptrend.xyaxis"
         case .workouts: "calendar"
         case .races: "medal"
+        case .courses: "point.topleft.down.to.point.bottomright.curvepath"
         case .trainer: "figure.run.square.stack"
         case .more: "person.crop.circle"
         }

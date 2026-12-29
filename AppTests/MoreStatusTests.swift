@@ -22,12 +22,9 @@ import LoopCore
         #expect(MoreStatus.strength(plan: nil, ended: false, sessions: []) == "Sem plano de força")
     }
 
-    @Test func coursesCountCoursesAndBindings() {
-        var library = CourseLibrary(courses: ["a", "b", "c"].map(course))
-        #expect(MoreStatus.courses(library) == "3 percursos")
-        library.typeBindings = [.long: "a"]
-        library.dayBindings = [CourseDayBinding(weekday: 2, type: .easy, courseId: "b")]
-        #expect(MoreStatus.courses(library) == "3 percursos · 2 vínculos")
+    @Test func coursesCountTheLibrary() {
+        #expect(MoreStatus.courses(CourseLibrary(courses: ["a", "b", "c"].map(course))) == "3 percursos")
+        #expect(MoreStatus.courses(CourseLibrary(courses: ["a"].map(course))) == "1 percurso")
         #expect(MoreStatus.courses(CourseLibrary()) == "Nenhum percurso")
     }
 

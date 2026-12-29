@@ -349,7 +349,6 @@ struct TrainerDestinations: ViewModifier {
             case .cycles: TrainerCyclesView()
             case .week(let iso): TrainerWeekPage(iso: iso)
             case .strengthPlan: TrainerStrengthPage()
-            case .courses: CourseListView()
             case .history: TrainerHistoryPage()
             case .planSettings: TrainerPlanSettingsPage()
             case .race(let id): NextRaceView(raceId: id)

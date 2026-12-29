@@ -10,6 +10,7 @@ enum CourseRouteText {
     static let climbTitle = "Subida no treino"
 
     static func headline(_ resolved: ResolvedCourse) -> String {
+        if resolved.course.kind == .pointToPoint { return CoursePointText.headline(resolved.route) }
         let route = resolved.route
         let rounds = rounds(resolved)
         if rounds > 0 { return roundsText(rounds, kind: resolved.course.kind) + leftoverText(resolved) + "." }
@@ -19,6 +20,7 @@ enum CourseRouteText {
 
     static func detail(_ resolved: ResolvedCourse) -> String {
         guard !resolved.route.legs.isEmpty else { return "" }
+        if resolved.course.kind == .pointToPoint { return CoursePointText.detail(resolved.route) }
         return finish(resolved.route) ?? turnDetail(resolved) ?? sameSpot
     }
 
@@ -29,7 +31,7 @@ enum CourseRouteText {
     }
 
     static func caption(_ resolved: ResolvedCourse) -> String {
-        CourseText.source(resolved.source) + CourseText.separator + size(resolved)
+        CourseText.source(resolved.source, options: resolved.options) + CourseText.separator + size(resolved)
     }
 
     static func climb(_ meters: Double) -> String {
@@ -79,6 +81,7 @@ enum CourseRouteText {
         case .outAndBack:
             guard route.turns.count > C.maximumListedTurns else { return 0 }
             return route.turns.count - (hasPartialRound(route) ? 1 : 0)
+        case .pointToPoint: return 0
         }
     }
 
@@ -90,7 +93,7 @@ enum CourseRouteText {
     private static func roundsText(_ rounds: Int, kind: CourseKind) -> String {
         switch kind {
         case .loop: rounds == 1 ? "Uma volta" : "\(rounds) voltas"
-        case .outAndBack: "\(rounds) idas e voltas"
+        case .outAndBack, .pointToPoint: "\(rounds) idas e voltas"
         }
     }
 
@@ -114,7 +117,7 @@ enum CourseRouteText {
         guard let leftover = leftoverMeters(resolved.route) else { return turnsAtBothEnds }
         let after = switch resolved.course.kind {
         case .loop: rounds == 1 ? "Depois da volta" : "Depois das voltas"
-        case .outAndBack: "Depois"
+        case .outAndBack, .pointToPoint: "Depois"
         }
         let turning = isShort(leftover) ? "siga \(tens(Double(tens(leftover)) / 2)) m e volte" : "vire \(turnList([turn]))"
         return "\(after), \(turning). \(endsAtStart)"
@@ -127,11 +130,11 @@ enum CourseRouteText {
         return overrun >= C.minimumFinishOffsetMeters ? "O treino acaba \(tens(overrun)) m depois da largada." : nil
     }
 
-    private static func tens(_ meters: Double) -> Int {
+    static func tens(_ meters: Double) -> Int {
         Int((meters / C.finishOffsetStep).rounded() * C.finishOffsetStep)
     }
 
-    private static func turnList(_ turns: [Double]) -> String {
+    static func turnList(_ turns: [Double]) -> String {
         let names = turns.map { "no km \(CourseText.shortKilometers($0))" }
         guard let last = names.last, names.count > 1 else { return names.first ?? "" }
         return names.dropLast().joined(separator: ", ") + " e " + last

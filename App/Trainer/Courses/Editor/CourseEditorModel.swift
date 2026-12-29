@@ -155,7 +155,7 @@ final class CourseEditorModel {
     }
 
     private func kindChanged() {
-        if kind == .outAndBack { stopClosing() }
+        if kind != .loop { stopClosing() }
         updateProfile()
         refresh()
     }

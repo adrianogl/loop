@@ -38,6 +38,12 @@ enum CourseConstants {
     static let turnSymbolSize: CGFloat = 11
     static let turnSymbol = "arrow.uturn.down"
     static let turnLineWidth: CGFloat = 2
+    static let finishMarkerSize: CGFloat = 26
+    static let finishSymbolSize: CGFloat = 12
+    static let finishSymbol = "flag.fill"
+    static let stopMarkerSize: CGFloat = 16
+    static let stopMarkerBorder: CGFloat = 4
+    static let minimumStopMeters = 10.0
     static let dayMapAspect: CGFloat = 1.8
     static let restLineWidth: CGFloat = 4
     static let restDash: [CGFloat] = [0.5, 7]

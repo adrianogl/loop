@@ -81,7 +81,7 @@ struct PlanMoreMenu: View {
     private var links: some View {
         let entries = PlanMenuModel.links(
             strengthPlan: model.strengthPlan, strengthEnded: model.isStrengthPlanEnded,
-            strengthSessions: model.strengthSessions, courses: model.courseLibrary
+            strengthSessions: model.strengthSessions
         )
         ForEach(entries, id: \.title) { link in
             item(link.title, link.subtitle) { onRoute(link.route) }

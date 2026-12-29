@@ -13,6 +13,7 @@ struct TrainerDayView: View {
     @AppStorage(GelPreferenceConstants.gramsDefaultsKey) private var gelGrams = GelPreferenceConstants.defaultGrams
     @State private var adjust: TrainerAdjustEntry?
     @State private var choosingCourse = false
+    @State private var creatingCourse = false
     @State private var pickingDone: TrainerWeekSuggestion?
     @State private var width: CGFloat = 0
     @State private var dayBriefing: TrainerDayBriefing?
@@ -45,6 +46,9 @@ struct TrainerDayView: View {
         }
         .dsModal(item: $adjust) { TrainerAdjustView(entry: $0) }
         .dsModal(item: $pickingDone) { TrainerWeekSuggestionView(suggestion: $0) }
+        .navigationDestination(isPresented: $creatingCourse) {
+            CourseEditorView { creatingCourse = false }
+        }
         .dsModal(isPresented: $choosingCourse) {
             if let day = Day(iso: iso), let row = app.trainer.visibleRow(for: iso) {
                 CourseDayPickerSheet(day: day, resolvedId: app.trainer.resolvedCourse(for: row.workout)?.course.id)
@@ -289,14 +293,15 @@ struct TrainerDayView: View {
     }
 
     private func canChooseCourse(_ row: TrainerDayRow, course: ResolvedCourse?) -> Bool {
-        course == nil && row.run == nil && row.hosted == nil && CourseResolver.type(of: row.workout) != nil && !app.trainer.courseLibrary.courses.isEmpty
+        course == nil && row.run == nil && row.hosted == nil && CourseResolver.type(of: row.workout) != nil
     }
 
     private func lanes(_ row: TrainerDayRow, course: ResolvedCourse?) -> some View {
         DSLaneGroup {
             if canChooseCourse(row, course: course) {
-                Button { choosingCourse = true } label: {
-                    DSLane(title: CourseText.sectionTitle, value: CourseText.rowValueNone, style: .text, showsChevron: true)
+                let isEmpty = app.trainer.courseLibrary.courses.isEmpty
+                Button { if isEmpty { creatingCourse = true } else { choosingCourse = true } } label: {
+                    DSLane(title: CourseText.sectionTitle, value: isEmpty ? CourseEditorText.createShort : CourseText.rowValueNone, style: .text, showsChevron: true)
                 }
                 .buttonStyle(.cardLink)
             }

@@ -29,7 +29,7 @@ enum SidebarConstants {
     static let showPanel = "Mostrar barra lateral"
     static let hidePanel = "Ocultar barra lateral"
     static let openKey = "sidebarOpen"
-    static let sections: [AppSection] = [.today, .workouts, .evolution, .races]
+    static let sections: [AppSection] = [.today, .workouts, .evolution, .races, .courses]
     static func title(_ section: AppSection) -> String {
         section == .races ? RacesConstants.title : section.title
     }

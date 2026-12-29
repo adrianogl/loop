@@ -10,6 +10,8 @@ struct CourseMapView: View {
     let segments: [CourseSegment]
     var rest: [GarminCoursePoint] = []
     var turn: GarminCoursePoint?
+    var finish: GarminCoursePoint?
+    var stop: GarminCoursePoint?
     var marks: [CourseMark] = []
     var aspect: CGFloat?
     var label = CourseText.mapLabel
@@ -23,6 +25,8 @@ struct CourseMapView: View {
         let covers = [
             arrow.map { CourseMapCover(coordinate: $0.coordinate, points: CourseConstants.arrowCrossingClearance) },
             turn.map { CourseMapCover(coordinate: Self.coordinate($0), points: CourseConstants.turnCrossingClearance) },
+            finish.map { CourseMapCover(coordinate: Self.coordinate($0), points: CourseConstants.turnCrossingClearance) },
+            stop.map { CourseMapCover(coordinate: Self.coordinate($0), points: CourseConstants.startCrossingClearance) },
             coordinates.first.map { CourseMapCover(coordinate: $0, points: CourseConstants.startCrossingClearance) },
         ].compactMap { $0 }
         Map(initialPosition: .rect(frame), interactionModes: []) {
@@ -51,6 +55,16 @@ struct CourseMapView: View {
                     CourseTurnMarker()
                 }
             }
+            if let stop {
+                Annotation("", coordinate: Self.coordinate(stop)) {
+                    CourseStopMarker()
+                }
+            }
+            if let finish {
+                Annotation("", coordinate: Self.coordinate(finish)) {
+                    CourseFinishMarker()
+                }
+            }
             if let start = coordinates.first {
                 Annotation("", coordinate: start) {
                     CourseStartMarker()
@@ -69,7 +83,7 @@ struct CourseMapView: View {
     }
 
     private func markers(_ coordinates: [CLLocationCoordinate2D]) -> [CLLocationCoordinate2D] {
-        [coordinates.first, turn.map(Self.coordinate)].compactMap { $0 } + spots(of: .water)
+        [coordinates.first, turn.map(Self.coordinate), finish.map(Self.coordinate), stop.map(Self.coordinate)].compactMap { $0 } + spots(of: .water)
     }
 
     private func spots(of kind: CourseMarkKind) -> [CLLocationCoordinate2D] {
@@ -150,6 +164,26 @@ struct CourseTurnMarker: View {
             .foregroundStyle(BrandColors.background)
             .frame(width: CourseConstants.turnMarkerSize, height: CourseConstants.turnMarkerSize)
             .background(Circle().fill(BrandColors.text).stroke(BrandColors.background, lineWidth: CourseConstants.markerBorder))
+    }
+}
+
+struct CourseFinishMarker: View {
+    var body: some View {
+        Image(systemName: CourseConstants.finishSymbol)
+            .font(.system(size: CourseConstants.finishSymbolSize, weight: .bold))
+            .foregroundStyle(BrandColors.background)
+            .frame(width: CourseConstants.finishMarkerSize, height: CourseConstants.finishMarkerSize)
+            .background(Circle().fill(BrandColors.text).stroke(BrandColors.background, lineWidth: CourseConstants.markerBorder))
+            .accessibilityLabel(CourseText.finishLabel)
+    }
+}
+
+struct CourseStopMarker: View {
+    var body: some View {
+        Circle()
+            .fill(BrandColors.background)
+            .stroke(BrandColors.text, lineWidth: CourseConstants.stopMarkerBorder)
+            .frame(width: CourseConstants.stopMarkerSize, height: CourseConstants.stopMarkerSize)
     }
 }
 

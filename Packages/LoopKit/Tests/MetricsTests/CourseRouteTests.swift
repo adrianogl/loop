@@ -280,6 +280,121 @@ private func expectCovers(_ route: CourseRoute, _ workoutMeters: Double) {
         #expect(near(route.positions(of: 5_000), [5_000]))
     }
 
+    @Test func pointToPointShorterThanTheCourseStopsOnTheWay() {
+        let route = CourseRoute.plan(kind: .pointToPoint, courseMeters: 10_000, workoutMeters: 8_000)
+
+        #expect(route.legs.map(\.role) == [.out])
+        #expect(route.legs[0].from == 0)
+        #expect(abs(route.legs[0].to - 8_000) < 0.01)
+        #expect(route.turns.isEmpty)
+        #expect(abs(route.finishGap - 2_000) < 0.01)
+        #expect(abs(route.reach - 8_000) < 0.01)
+        expectCovers(route, 8_000)
+    }
+
+    @Test func pointToPointOfTheSameSizeIsOnlyTheWay() {
+        let route = CourseRoute.plan(kind: .pointToPoint, courseMeters: 10_000, workoutMeters: 10_000)
+
+        #expect(route.legs.map(\.role) == [.out])
+        #expect(route.turns.isEmpty)
+        #expect(route.finishGap == 0)
+        expectCovers(route, 10_000)
+    }
+
+    @Test func pointToPointLongerThanTheCourseComesBackTheDifference() {
+        let route = CourseRoute.plan(kind: .pointToPoint, courseMeters: 10_000, workoutMeters: 12_000)
+
+        #expect(route.legs.map(\.role) == [.out, .back])
+        #expect(near(route.turns, [10_000]))
+        #expect(route.legs[1].from == 10_000)
+        #expect(abs(route.legs[1].to - 8_000) < 0.01)
+        #expect(route.finishGap == 0)
+        expectCovers(route, 12_000)
+    }
+
+    @Test func pointToPointOfTwiceTheCourseEndsAtTheStart() {
+        let route = CourseRoute.plan(kind: .pointToPoint, courseMeters: 10_000, workoutMeters: 20_000)
+
+        #expect(route.legs.map(\.role) == [.out, .back])
+        #expect(route.legs[1].to == 0)
+        #expect(near(route.turns, [10_000]))
+        expectCovers(route, 20_000)
+    }
+
+    @Test func pointToPointBeyondTwiceTheCourseKeepsAlternating() {
+        let route = CourseRoute.plan(kind: .pointToPoint, courseMeters: 4_000, workoutMeters: 13_000)
+
+        #expect(route.legs.map(\.role) == [.out, .back, .out, .back])
+        #expect(route.legs.map(\.from) == [0, 4_000, 0, 4_000])
+        #expect(near(route.legs.map(\.to), [4_000, 0, 4_000, 3_000]))
+        #expect(near(route.turns, [4_000, 12_000]))
+        expectCovers(route, 13_000)
+
+        let ahead = CourseRoute.plan(kind: .pointToPoint, courseMeters: 4_000, workoutMeters: 9_000)
+        #expect(ahead.legs.map(\.role) == [.out, .back, .out])
+        #expect(near(ahead.legs.map(\.to), [4_000, 0, 1_000]))
+        #expect(near(ahead.turns, [4_000]))
+        expectCovers(ahead, 9_000)
+    }
+
+    @Test func pointToPointSmallExcessPassesTheFinishWithoutTurning() {
+        let route = CourseRoute.plan(kind: .pointToPoint, courseMeters: 9_950, workoutMeters: 10_000)
+
+        #expect(route.legs.count == 1)
+        #expect(route.legs[0].to == 9_950)
+        #expect(abs(route.legs[0].meters - 10_000) < 0.01)
+        #expect(route.turns.isEmpty)
+        #expect(route.finishGap == 0)
+        expectCovers(route, 10_000)
+
+        let back = CourseRoute.plan(kind: .pointToPoint, courseMeters: 5_000, workoutMeters: 10_080)
+        #expect(back.legs.map(\.role) == [.out, .back])
+        #expect(abs(back.legs[1].meters - 5_080) < 0.01)
+        #expect(near(back.turns, [5_000]))
+        expectCovers(back, 10_080)
+    }
+
+    @Test func pointToPointExcessBeyondTheOverrunTurns() {
+        let route = CourseRoute.plan(kind: .pointToPoint, courseMeters: 9_800, workoutMeters: 10_000)
+
+        #expect(route.legs.map(\.role) == [.out, .back])
+        #expect(near(route.turns, [9_800]))
+        #expect(abs(route.legs[1].to - 9_600) < 0.01)
+        expectCovers(route, 10_000)
+    }
+
+    @Test func pointToPointSmallShortageStopsBeforeTheFinish() {
+        let route = CourseRoute.plan(kind: .pointToPoint, courseMeters: 10_040, workoutMeters: 10_000)
+
+        #expect(route.legs.count == 1)
+        #expect(abs(route.finishGap - 40) < 0.01)
+        #expect(route.turns.isEmpty)
+    }
+
+    @Test func pointToPointMarksFollowTheDirectionOfEachPass() {
+        let route = CourseRoute.plan(kind: .pointToPoint, courseMeters: 10_000, workoutMeters: 12_000)
+
+        #expect(near(route.positions(of: 9_000), [9_000, 11_000]))
+        #expect(near(route.positions(of: 5_000), [5_000]))
+        #expect(near(route.positions(of: 10_000), [10_000]))
+        #expect(near(route.positions(of: 0), [0]))
+
+        let short = CourseRoute.plan(kind: .pointToPoint, courseMeters: 10_000, workoutMeters: 8_000)
+        #expect(short.positions(of: 9_000).isEmpty)
+    }
+
+    @Test func turnsOfTheOtherKindsAreUnchanged() {
+        #expect(near(CourseRoute.plan(kind: .loop, courseMeters: 18_206, workoutMeters: 8_000).turns, [4_000]))
+        #expect(near(CourseRoute.plan(kind: .outAndBack, courseMeters: 5_000, workoutMeters: 12_000).turns, [5_000, 11_000]))
+        #expect(CourseRoute.plan(kind: .loop, courseMeters: 5_000, workoutMeters: 10_000).turns.isEmpty)
+    }
+
+    @Test func courseKindKeepsItsStoredNames() throws {
+        #expect(CourseKind.loop.rawValue == "loop")
+        #expect(CourseKind.outAndBack.rawValue == "outAndBack")
+        #expect(CourseKind.pointToPoint.rawValue == "pointToPoint")
+    }
+
     @Test func roundingStartsAtTheStepMinusTheSlack() {
         #expect(CourseRounding.nominalMeters(450) == 500)
         #expect(CourseRounding.nominalMeters(449) == 449)

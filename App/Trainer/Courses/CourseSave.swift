@@ -78,8 +78,7 @@ enum CourseSave {
     static func added(_ course: SavedCourse, binding: CourseWorkoutType?, to library: CourseLibrary) -> CourseLibrary {
         var library = library
         library.courses.append(course)
-        if let binding { library.typeBindings[binding] = course.id }
-        return library
+        return binding.map { CourseBindings.added(course.id, type: $0, to: library) } ?? library
     }
 
     static func matching(_ track: [GarminCoursePoint], library: CourseLibrary) -> SavedCourse? {

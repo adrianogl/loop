@@ -68,7 +68,6 @@ enum TrainerRoute: Hashable, Codable {
     case cycles
     case week(String)
     case strengthPlan
-    case courses
     case history
     case planSettings
     case race(UUID)

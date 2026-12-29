@@ -37,28 +37,4 @@ enum ProfilePhoto {
         }
         return nil
     }
-
-    static func tabIcon(photo: UIImage?, initials: String, attention: Bool, traits: UITraitCollection) -> UIImage {
-        let size = CGSize(width: C.tabSize, height: C.tabSize)
-        let rect = CGRect(origin: .zero, size: size)
-        let image = UIGraphicsImageRenderer(size: size).image { _ in
-            UIBezierPath(ovalIn: rect).addClip()
-            if let photo {
-                photo.draw(in: rect)
-            } else {
-                UIColor(BrandColors.avatar).resolvedColor(with: traits).setFill()
-                UIRectFill(rect)
-                let font = UIFont.systemFont(ofSize: C.tabSize * C.initialsRatio, weight: .heavy, width: .expanded)
-                let text = NSAttributedString(string: initials, attributes: [.font: font, .foregroundColor: UIColor(BrandColors.text).resolvedColor(with: traits)])
-                let textSize = text.size()
-                text.draw(at: CGPoint(x: (size.width - textSize.width) / 2, y: (size.height - textSize.height) / 2))
-            }
-            guard attention else { return }
-            UIGraphicsGetCurrentContext()?.resetClip()
-            let dot = CGRect(x: size.width - C.tabDot, y: 0, width: C.tabDot, height: C.tabDot)
-            UIColor(BrandColors.attention).resolvedColor(with: traits).setFill()
-            UIBezierPath(ovalIn: dot).fill()
-        }
-        return image.withRenderingMode(.alwaysOriginal)
-    }
 }

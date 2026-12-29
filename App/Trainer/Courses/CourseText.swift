@@ -29,12 +29,15 @@ enum CourseText {
     static let removeDayBinding = "Remover vínculo do dia"
     static let appOnly = "Só no app"
     static let rowValueNone = "nenhum"
+    static let othersGroup = "Outros"
+    static let closestRule = "O app usa o de tamanho mais perto do treino."
     static let sectionTitle = "Percurso"
     static let change = "Trocar"
     static let chosenForDay = "escolhido para este dia"
     static let mapLabel = "Mapa do percurso com o trajeto colorido por subida, plano e descida"
     static let dayTitleSeparator = " · "
     static let altitudeNote = "O ritmo de cada trecho se ajusta à altimetria do percurso."
+    static let finishLabel = "Chegada"
 
     static func dayTitle(_ day: Day) -> String {
         sectionTitle + dayTitleSeparator + TrainerText.weekdayShort(day) + " \(day.day)"
@@ -69,14 +72,16 @@ enum CourseText {
     static func kindOption(_ kind: CourseKind) -> String {
         switch kind {
         case .loop: "Volta fechada"
-        case .outAndBack: "Só a ida"
+        case .outAndBack: "Ida e volta"
+        case .pointToPoint: "Ponto a ponto"
         }
     }
 
     static func kindNote(_ kind: CourseKind) -> String? {
         switch kind {
         case .loop: nil
-        case .outAndBack: "O app completa o retorno pelo mesmo caminho. Se a corrida já foi e voltou, escolha Volta fechada."
+        case .outAndBack: "Os pontos são só a ida e o app completa o retorno pelo mesmo caminho. Se a corrida já foi e voltou, escolha Volta fechada."
+        case .pointToPoint: "Largada e chegada em lugares diferentes. O app não soma o retorno."
         }
     }
 
@@ -95,7 +100,61 @@ enum CourseText {
         switch kind {
         case .loop: "Volta"
         case .outAndBack: "Ida e volta"
+        case .pointToPoint: "Ponto a ponto"
         }
+    }
+
+    static func typeWithArticle(_ type: CourseWorkoutType) -> String {
+        switch type {
+        case .long: "o longão"
+        case .mediumLong: "a média-longa"
+        case .easy: "a rodagem"
+        case .optionalEasy: "o opcional"
+        case .threshold: "o limiar"
+        case .vo2max: "o VO2 máx"
+        }
+    }
+
+    static func ofType(_ type: CourseWorkoutType) -> String {
+        "d" + typeWithArticle(type)
+    }
+
+    static func bindingNote(_ type: CourseWorkoutType, weekday: Int? = nil) -> String {
+        let day = weekday.map { " de " + weekdayName($0) } ?? ""
+        return "Marque os percursos em que você faz \(typeWithArticle(type))\(day). \(closestRule)"
+    }
+
+    static func bindingValue(_ courses: [SavedCourse]) -> String {
+        switch courses.count {
+        case 0: rowValueNone
+        case 1: courses[0].name
+        default: "\(courses.count) percursos"
+        }
+    }
+
+    static func boundGroup(_ source: CourseSource) -> String? {
+        switch source {
+        case .override: nil
+        case .day(let binding): capitalized(ofBinding(binding))
+        case .type(let type): capitalized(ofType(type))
+        }
+    }
+
+    static func closestNote(_ meters: Double) -> String {
+        let size = shortKilometers(meters)
+        return size == "1" ? "o mais perto de 1 km" : "o mais perto dos \(size) km"
+    }
+
+    static func sizeSummary(_ course: SavedCourse) -> String {
+        kindName(course.kind) + separator + nominal(course)
+    }
+
+    private static func capitalized(_ text: String) -> String {
+        text.prefix(1).uppercased() + text.dropFirst()
+    }
+
+    private static func ofBinding(_ binding: CourseDayBinding) -> String {
+        "\(ofType(binding.type)) de \(weekdayName(binding.weekday))"
     }
 
     static func weekdayName(_ weekday: Int) -> String {
@@ -139,16 +198,21 @@ enum CourseText {
         [meters.map(kilometers), gain.map { "↑ \(Int($0.rounded())) m" }].compactMap { $0 }.joined(separator: " · ")
     }
 
-    static func source(_ source: CourseSource) -> String {
+    static func source(_ source: CourseSource, options: Int = 1) -> String {
         switch source {
         case .override: chosenForDay
-        case .day(let binding): "padrão de \(dayBindingTitle(binding).lowercased())"
-        case .type(let type): "padrão \(type == .mediumLong ? "da" : "do") \(typeName(type).lowercased())"
+        case .day(let binding): options > 1 ? "1 de \(options) \(ofBinding(binding))" : "padrão \(ofBinding(binding))"
+        case .type(let type): options > 1 ? "1 de \(options) \(ofType(type))" : "padrão \(ofType(type))"
         }
     }
 
     static func altimetry(variation: Double, kind: CourseKind) -> String {
-        "Altimetria · \(Int(variation.rounded())) m de variação · \(kind == .loop ? "por volta" : "na ida")"
+        let stretch = switch kind {
+        case .loop: "por volta"
+        case .outAndBack: "na ida"
+        case .pointToPoint: "da largada à chegada"
+        }
+        return "Altimetria · \(Int(variation.rounded())) m de variação · \(stretch)"
     }
 
     static func segment(_ course: TrainerStepCourse, meters: Double) -> String {

@@ -3,6 +3,7 @@ import Metrics
 
 enum CourseEditorText {
     static let create = "Criar percurso"
+    static let createShort = "Criar"
     static let title = "Novo percurso"
     static let marksTitle = "Pontos do percurso"
     static let undo = "Desfazer"
@@ -23,6 +24,7 @@ enum CourseEditorText {
     static let kindOptions = [
         DSSegmentOption(value: CourseKind.loop, title: "Volta fechada"),
         DSSegmentOption(value: CourseKind.outAndBack, title: "Ida e volta"),
+        DSSegmentOption(value: CourseKind.pointToPoint, title: "Ponto a ponto"),
     ]
     static let discard = DSConfirmContent(
         title: "Descartar o percurso?", subtitle: "O desenho não foi salvo.", confirmTitle: "Descartar", keepTitle: "Continuar desenhando", style: .destructive
@@ -32,6 +34,7 @@ enum CourseEditorText {
         switch kind {
         case .loop: "O último trecho volta sozinho até a largada."
         case .outAndBack: "Desenhe só a ida. O app calcula a volta pelo mesmo caminho."
+        case .pointToPoint: "Largada e chegada em lugares diferentes. O app não soma o retorno."
         }
     }
 
@@ -48,7 +51,7 @@ enum CourseEditorText {
     static func detail(kind: CourseKind, measured: Double, nominal: Double) -> String? {
         guard measured > 0 else { return nil }
         switch kind {
-        case .loop:
+        case .loop, .pointToPoint:
             return measuredNote(measured, nominal: nominal)
         case .outAndBack:
             let outbound = CourseText.shortKilometers(measured / 2)

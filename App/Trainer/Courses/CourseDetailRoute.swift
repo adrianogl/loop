@@ -10,7 +10,7 @@ struct CourseDetailRoute: View, Equatable {
         let positions = CourseMarks.positions(CourseMarks.passes(course.marks, on: points))
         VStack(alignment: .leading, spacing: CourseConstants.detailSpacing) {
             if points.count > 1 {
-                CourseMapView(points: points, segments: segments, marks: course.marks)
+                CourseMapView(points: points, segments: segments, finish: course.kind == .pointToPoint ? points.last : nil, marks: course.marks)
                 if CourseResolver.hasAltitude(course) {
                     CourseAltitudeView(points: points, segments: segments, kind: course.kind, marks: positions)
                     legends

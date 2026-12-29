@@ -81,21 +81,87 @@ extension SavedCourse: Codable {
     }
 }
 
-struct CourseDayBinding: Codable, Sendable, Equatable, Hashable, Identifiable {
+struct CourseDayBinding: Sendable, Equatable, Hashable, Identifiable {
     var weekday: Int
     var type: CourseWorkoutType
-    var courseId: String?
+    var courseIds: [String]
 
     var id: String { "\(weekday)-\(type.rawValue)" }
 }
 
-struct CourseLibrary: Codable, Sendable, Equatable {
+extension CourseDayBinding: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case weekday, type, courseId, courseIds
+    }
+
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        weekday = try values.decode(Int.self, forKey: .weekday)
+        type = try values.decode(CourseWorkoutType.self, forKey: .type)
+        let first = try values.decodeIfPresent(String.self, forKey: .courseId)
+        courseIds = try values.decodeIfPresent([String].self, forKey: .courseIds) ?? [first].compactMap { $0 }
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(weekday, forKey: .weekday)
+        try values.encode(type, forKey: .type)
+        try values.encodeIfPresent(courseIds.first, forKey: .courseId)
+        if courseIds.count > 1 { try values.encode(courseIds, forKey: .courseIds) }
+    }
+}
+
+struct CourseLibrary: Sendable, Equatable {
     var courses: [SavedCourse] = []
-    var typeBindings: [CourseWorkoutType: String] = [:]
+    var typeBindings: [CourseWorkoutType: [String]] = [:]
     var dayBindings: [CourseDayBinding] = []
 
     func course(_ id: String?) -> SavedCourse? {
         id.flatMap { id in courses.first { $0.id == id } }
+    }
+
+    func courses(_ ids: [String]) -> [SavedCourse] {
+        courses.filter { ids.contains($0.id) }
+    }
+
+    func dayBinding(weekday: Int, type: CourseWorkoutType) -> CourseDayBinding? {
+        dayBindings.first { $0.weekday == weekday && $0.type == type }
+    }
+}
+
+extension CourseLibrary: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case courses, typeBindings, typeCourses, dayBindings
+    }
+
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        courses = try values.decode([CourseLenient<SavedCourse>].self, forKey: .courses).compactMap(\.value)
+        let first = try values.decodeIfPresent([String: String].self, forKey: .typeBindings) ?? [:]
+        let lists = try values.decodeIfPresent([String: [String]].self, forKey: .typeCourses) ?? [:]
+        typeBindings = CourseWorkoutType.allCases.reduce(into: [:]) { bindings, type in
+            let ids = lists[type.rawValue] ?? [first[type.rawValue]].compactMap { $0 }
+            if !ids.isEmpty { bindings[type] = ids }
+        }
+        dayBindings = try values.decodeIfPresent([CourseLenient<CourseDayBinding>].self, forKey: .dayBindings)?.compactMap(\.value) ?? []
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(courses, forKey: .courses)
+        let bound = typeBindings.filter { !$0.value.isEmpty }
+        try values.encode(bound.compactMapValues(\.first), forKey: .typeBindings)
+        let lists = bound.filter { $0.value.count > 1 }
+        if !lists.isEmpty { try values.encode(lists, forKey: .typeCourses) }
+        try values.encode(dayBindings, forKey: .dayBindings)
+    }
+}
+
+struct CourseLenient<Value: Decodable>: Decodable {
+    let value: Value?
+
+    init(from decoder: any Decoder) throws {
+        value = try? Value(from: decoder)
     }
 }
 
@@ -118,10 +184,25 @@ struct ResolvedCourse: Equatable, Sendable {
     let course: SavedCourse
     let source: CourseSource
     let route: CourseRoute
+    var options = 1
+}
+
+struct CourseBindingOptions: Equatable, Sendable {
+    let source: CourseSource
+    let courses: [SavedCourse]
+    let picked: SavedCourse?
+}
+
+struct CoursePickerGroup: Equatable, Identifiable {
+    let title: String
+    let courses: [SavedCourse]
+    var picked: String?
+    var meters: Double = 0
+
+    var id: String { title }
 }
 
 enum CoursePickerChoice: Equatable, Hashable {
-    case standard
     case none
     case course(String)
 

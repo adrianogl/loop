@@ -29,8 +29,8 @@ import LoopCore
     private var library: CourseLibrary {
         CourseLibrary(
             courses: [course("orla"), course("parque", meters: 5_000)],
-            typeBindings: [.long: "orla", .easy: "orla"],
-            dayBindings: [CourseDayBinding(weekday: 2, type: .easy, courseId: "parque")]
+            typeBindings: [.long: ["orla"], .easy: ["orla"]],
+            dayBindings: [CourseDayBinding(weekday: 2, type: .easy, courseIds: ["parque"])]
         )
     }
 
@@ -85,7 +85,7 @@ import LoopCore
 
     @Test func raceAndOffNeverGetACourse() {
         var all = library
-        all.typeBindings = Dictionary(uniqueKeysWithValues: CourseWorkoutType.allCases.map { ($0, "orla") })
+        all.typeBindings = Dictionary(uniqueKeysWithValues: CourseWorkoutType.allCases.map { ($0, ["orla"]) })
 
         #expect(CourseResolver.resolve(workout(.race, day: saturday), library: all, overrides: [saturday: .course("orla")]) == nil)
         #expect(CourseResolver.resolve(workout(.off, day: saturday), library: all, overrides: [:]) == nil)
@@ -193,12 +193,12 @@ import LoopCore
         #expect(CourseStructure.rows(coursed, route: CourseRoute(legs: [], finishGap: 0), bands: []).filter { !$0.isHeader }.count == coursed.steps.count)
     }
 
-    @Test func pickersOfferOnlyTheWayOutInsteadOfTheRoundTrip() {
-        #expect(CourseText.kindOption(.loop) == "Volta fechada")
-        #expect(CourseText.kindOption(.outAndBack) == "Só a ida")
+    @Test func pickersOfferTheThreeKinds() {
+        #expect(CourseKind.allCases.map(CourseText.kindOption) == ["Volta fechada", "Ida e volta", "Ponto a ponto"])
         #expect(CourseText.kindNote(.loop) == nil)
-        #expect(CourseText.kindNote(.outAndBack) == "O app completa o retorno pelo mesmo caminho. Se a corrida já foi e voltou, escolha Volta fechada.")
-        #expect(CourseText.kindName(.outAndBack) == "Ida e volta")
+        #expect(CourseText.kindNote(.outAndBack) == "Os pontos são só a ida e o app completa o retorno pelo mesmo caminho. Se a corrida já foi e voltou, escolha Volta fechada.")
+        #expect(CourseText.kindNote(.pointToPoint) == "Largada e chegada em lugares diferentes. O app não soma o retorno.")
+        #expect(CourseKind.allCases.map(CourseText.kindName) == ["Volta", "Ida e volta", "Ponto a ponto"])
     }
 
     @Test func headlineOfASteadyLongRunIgnoresTheTerrain() {

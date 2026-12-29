@@ -51,6 +51,32 @@ import Testing
         #expect(model.canContinue)
     }
 
+    @Test func pointToPointCountsOnlyTheDrawnWayAndDoesNotClose() async {
+        let router = FakeCourseRouter()
+        let model = model(router)
+        model.kind = .pointToPoint
+
+        await draw([EditorPlane.point(0, 0), EditorPlane.point(5_040, 0)], on: model)
+
+        #expect(abs(model.measuredMeters - 5_040) < 1)
+        #expect(model.nominalMeters == 5_000)
+        #expect(model.canContinue)
+        #expect(router.calls.count == 1)
+        #expect(coordinates(model).count == 2)
+    }
+
+    @Test func changingALoopToPointToPointDropsTheClosingStretch() async {
+        let model = model(FakeCourseRouter())
+        await draw(square, on: model)
+        #expect(coordinates(model) == square + [square[0]])
+
+        model.kind = .pointToPoint
+        await model.settle()
+
+        #expect(coordinates(model) == square)
+        #expect(model.canContinue)
+    }
+
     @Test func continueNeedsEnoughTaps() async {
         let model = model(FakeCourseRouter())
         #expect(!model.canContinue)

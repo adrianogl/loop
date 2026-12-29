@@ -1,6 +1,7 @@
 public enum CourseKind: String, Codable, Sendable, CaseIterable {
     case loop
     case outAndBack
+    case pointToPoint
 }
 
 public enum CourseSegmentKind: String, Codable, Sendable, CaseIterable {

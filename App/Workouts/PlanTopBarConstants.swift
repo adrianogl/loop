@@ -28,7 +28,6 @@ enum PlanTopBarConstants {
     static let previousCycle = "Análise do ciclo anterior"
     static let newPlan = "Criar novo plano"
     static let strengthPlan = "Plano de força"
-    static let courses = CourseText.title
     static let previousCycles = "Ciclos anteriores"
     static let publish = "Publicação no Garmin"
 
