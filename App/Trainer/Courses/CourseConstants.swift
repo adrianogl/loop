@@ -5,6 +5,8 @@ import WorkoutAnalysis
 enum CourseConstants {
     static let weekdayNames = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
     static let thumbnailSize: CGFloat = 64
+    static let cardRowSpacing: CGFloat = 12
+    static let cardTextSpacing: CGFloat = 2
     static let thumbnailInset: CGFloat = 8
     static let thumbnailLineWidth: CGFloat = 3
     static let sparklineWidth: CGFloat = 150

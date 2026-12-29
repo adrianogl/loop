@@ -2,13 +2,17 @@ import SwiftUI
 
 struct DSConfirmSheet: View {
     let content: DSConfirmContent
+    var onSave: () -> Void = {}
     let onConfirm: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var height: CGFloat = 0
 
     var body: some View {
         ScrollView {
-            DSConfirmSheetBody(content: content, onKeep: { dismiss() }, onConfirm: {
+            DSConfirmSheetBody(content: content, onKeep: { dismiss() }, onSave: {
+                onSave()
+                dismiss()
+            }, onConfirm: {
                 onConfirm()
                 dismiss()
             })
@@ -24,6 +28,7 @@ struct DSConfirmSheet: View {
 struct DSConfirmSheetBody: View {
     let content: DSConfirmContent
     let onKeep: () -> Void
+    var onSave: () -> Void = {}
     let onConfirm: () -> Void
 
     private typealias C = DSConfirmSheetConstants
@@ -69,6 +74,9 @@ struct DSConfirmSheetBody: View {
         switch content.style {
         case .destructive:
             VStack(spacing: 0) {
+                if let saveTitle = content.saveTitle {
+                    Button(saveTitle, action: onSave).buttonStyle(.ds(.primary)).padding(.bottom, DSSpacing.s2)
+                }
                 Button(content.keepTitle, action: onKeep).buttonStyle(.ds(.secondary))
                 Spacer().frame(height: C.destructiveGap)
                 Button(content.confirmTitle, role: .destructive, action: onConfirm).buttonStyle(DSDestructiveOutlineStyle())
@@ -119,19 +127,24 @@ struct DSDestructiveOutlineStyle: ButtonStyle {
 struct DSConfirmationModifier: ViewModifier {
     @Binding var isPresented: Bool
     let content: DSConfirmContent
+    let onSave: () -> Void
     let onConfirm: () -> Void
-    @State private var confirmed = false
+    @State private var choice: DSConfirmChoice?
 
     func body(content view: Content) -> some View {
-        view.dsModal(isPresented: $isPresented, onDismiss: runIfConfirmed) {
-            DSConfirmSheet(content: content) { confirmed = true }
+        view.dsModal(isPresented: $isPresented, onDismiss: runChoice) {
+            DSConfirmSheet(content: content, onSave: { choice = .save }) { choice = .confirm }
         }
     }
 
-    private func runIfConfirmed() {
-        guard confirmed else { return }
-        confirmed = false
-        onConfirm()
+    private func runChoice() {
+        let chosen = choice
+        choice = nil
+        switch chosen {
+        case .save: onSave()
+        case .confirm: onConfirm()
+        case nil: break
+        }
     }
 }
 
@@ -149,8 +162,8 @@ struct DSItemConfirmationModifier<Item>: ViewModifier {
 }
 
 extension View {
-    func dsConfirmation(isPresented: Binding<Bool>, content: DSConfirmContent, onConfirm: @escaping () -> Void) -> some View {
-        modifier(DSConfirmationModifier(isPresented: isPresented, content: content, onConfirm: onConfirm))
+    func dsConfirmation(isPresented: Binding<Bool>, content: DSConfirmContent, onSave: @escaping () -> Void = {}, onConfirm: @escaping () -> Void) -> some View {
+        modifier(DSConfirmationModifier(isPresented: isPresented, content: content, onSave: onSave, onConfirm: onConfirm))
     }
 
     func dsConfirmation<Item>(item: Binding<Item?>, content: DSConfirmContent, onConfirm: @escaping (Item) -> Void) -> some View {

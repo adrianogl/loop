@@ -11,7 +11,7 @@ Vale para o app. A pergunta que escolhe o padrão é se a ação volta atrás.
 | Confirmação curta | A ação pausa ou troca algo: desconectar Garmin, Strava e MFIT, tokens do relógio, encerrar ciclo e plano de força | `DSConfirmSheet` com `style: .neutral` |
 
 - O sheet troca o parágrafo por raias: o que sai, o que fica e o que para (`DSConfirmRow`, com `tone: .attention` para "! para"). Quando a ação não tem o que listar, o texto que explica o efeito vai no subtítulo.
-- No destrutivo, a opção segura vem primeiro e tem nome ("Manter a conta", não "Cancelar"). O botão vermelho fica sozinho no fim, com contorno.
+- No destrutivo, a opção segura vem primeiro e tem nome ("Manter a conta", não "Cancelar"). O botão vermelho fica sozinho no fim, com contorno. Quando dá para guardar o que seria perdido, como no desenho de percurso, essa opção vem antes das outras, em verde (`saveTitle`).
 - Só a confirmação que é a ação principal da tela usa botão verde (`style: .primary`), como enviar a estratégia ao Garmin.
 - A faixa de desfazer fica 6 segundos com o tempo num traço fino. O que vai ao servidor roda no `commit`, quando a faixa fecha ou a tela some; desfazer antes disso não chama o servidor.
 

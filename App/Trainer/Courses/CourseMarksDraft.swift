@@ -9,6 +9,18 @@ struct CourseMarksDraft: Equatable {
     private var suggestedIds: Set<String> = []
     private var removedCrossings: [Coordinate] = []
 
+    init(_ sketch: CourseMarksSketch = CourseMarksSketch()) {
+        marks = sketch.marks
+        hasChangedCrossings = sketch.hasChangedCrossings
+        removedCrossings = sketch.removedCrossings
+    }
+
+    var sketch: CourseMarksSketch {
+        CourseMarksSketch(
+            marks: marks.filter { !suggestedIds.contains($0.id) }, hasChangedCrossings: hasChangedCrossings, removedCrossings: removedCrossings
+        )
+    }
+
     mutating func toggle(_ kind: CourseMarkKind, near coordinate: Coordinate, on path: [GarminCoursePoint], reach: Double) {
         if let mark = nearest(kind, to: coordinate, reach: max(reach, C.tapReachMeters)) {
             remove(mark)

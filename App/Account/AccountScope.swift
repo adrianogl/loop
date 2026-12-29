@@ -44,6 +44,7 @@ final class AccountScope: Sendable {
     var activityExclusionsURL: URL { supportFolder.appending(path: ActivityExclusionConstants.fileName) }
     var strengthPlanURL: URL { supportFolder.appending(path: StrengthPlanStoreConstants.fileName) }
     var courseLibraryURL: URL { supportFolder.appending(path: CourseLibraryConstants.fileName) }
+    var courseSketchesURL: URL { supportFolder.appending(path: CourseSketchConstants.fileName) }
     var weekClosingsURL: URL { supportFolder.appending(path: WeekClosingConstants.fileName) }
     var paceProURL: URL { supportFolder.appending(path: RacePlanConstants.cacheFileName) }
 

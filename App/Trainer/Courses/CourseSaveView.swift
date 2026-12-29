@@ -123,7 +123,7 @@ struct CourseSavedCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: CourseConstants.cardSpacing) {
             HStack(spacing: 12) {
-                CourseThumbnail(course: course)
+                CourseThumbnail(points: course.points)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(course.name).font(.headline).foregroundStyle(BrandColors.text)
                     Text(CourseText.summary(course)).font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit()

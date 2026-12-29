@@ -1,4 +1,5 @@
 import FITReader
+import Foundation
 import GarminAPI
 import Metrics
 import Observation
@@ -13,14 +14,18 @@ final class CourseEditorModel {
         didSet { if kind != oldValue { kindChanged() } }
     }
     var isFreehand = false
+    var name = ""
+    var binding: CourseWorkoutType?
     private(set) var phase = CourseEditorPhase.drawing
     private(set) var path: [GarminCoursePoint] = []
     private(set) var elevation = CourseEditorElevation.none
     private(set) var profile: CourseEditorProfile?
     private(set) var saved: CourseSaveResult?
+    private(set) var sketch: CourseSketch?
+    private(set) var sketchFailed = false
     let marking: CourseEditorMarks
 
-    private var taps: [CourseEditorTap] = []
+    private(set) var taps: [CourseEditorTap] = []
     private var worker: Task<Void, Never>?
     private var saving: Task<CourseSaveResult, Never>?
     @ObservationIgnored private var job: CourseEditorJob?
@@ -31,17 +36,21 @@ final class CourseEditorModel {
     @ObservationIgnored private let elevating: CourseElevating?
     @ObservationIgnored private let elevationDelay: Duration
     @ObservationIgnored private let store: CourseStoring?
+    @ObservationIgnored private let sketches: CourseSketching?
 
     init(
         router: CourseRouting, start: Coordinate?, elevating: CourseElevating? = nil, crossings: CourseCrossingSearching? = nil,
-        store: CourseStoring? = nil, elevationDelay: Duration = CourseEditorConstants.elevationDelay
+        store: CourseStoring? = nil, sketches: CourseSketching? = nil, sketch: CourseSketch? = nil,
+        elevationDelay: Duration = CourseEditorConstants.elevationDelay
     ) {
         self.router = router
         self.start = start
         self.elevating = elevating
         self.elevationDelay = elevationDelay
         self.store = store
+        self.sketches = sketches
         marking = CourseEditorMarks(crossings: crossings)
+        if let sketch { restore(sketch) }
     }
 
     var measuredMeters: Double {
@@ -127,6 +136,7 @@ final class CourseEditorModel {
             let course = CourseSave.drawn(storedPoints, name: name, kind: kind, marks: marks)
             let result = await store?.store(course, binding: binding) ?? .appOnly(course)
             saved = result
+            if let sketch { _ = sketches?.remove(sketch.id) }
             if case .garmin = result { close() }
             return result
         }
@@ -134,8 +144,37 @@ final class CourseEditorModel {
         return await task.value
     }
 
+    func saveSketch(at now: Date = .now) -> Bool {
+        guard canSaveSketch, let sketches else { return false }
+        let snapshot = snapshot(id: sketch?.id ?? UUID().uuidString, at: now)
+        sketchFailed = !sketches.save(snapshot)
+        guard !sketchFailed else { return false }
+        sketch = snapshot
+        stop()
+        return true
+    }
+
+    func removeSketch() -> Bool {
+        guard !isLocked, let sketch, sketches?.remove(sketch.id) == true else { return false }
+        stop()
+        return true
+    }
+
     func close() {
         phase = .closed
+    }
+
+    private func restore(_ sketch: CourseSketch) {
+        self.sketch = sketch
+        name = sketch.name
+        binding = sketch.binding
+        isFreehand = sketch.isFreehand
+        taps = sketch.taps
+        nextId = (taps.map(\.id).max() ?? -1) + 1
+        marking.restore(sketch.marks)
+        kind = sketch.kind
+        refresh()
+        if sketch.isMarking { continueToMarks() }
     }
 
     private var storedPoints: [GarminCoursePoint] {
@@ -146,7 +185,7 @@ final class CourseEditorModel {
     private var closing: CourseEditorLeg? { kind == .loop ? taps.last?.closing : nil }
 
     private var origin: Coordinate? {
-        taps.dropFirst().first?.leg?.points.first ?? taps.first?.point
+        CourseEditorGeometry.drawn(taps).first
     }
 
     private func repeatsLastTap(_ point: Coordinate) -> Bool {
@@ -232,11 +271,7 @@ final class CourseEditorModel {
     }
 
     private func rebuildPath() {
-        var points = [origin].compactMap { $0 }
-        for tap in taps.dropFirst() {
-            guard let leg = tap.leg else { break }
-            points += leg.points.dropFirst()
-        }
+        var points = CourseEditorGeometry.drawn(taps)
         if pendingPoints.isEmpty, let closing { points += closing.points.dropFirst() }
         let updated = CourseEditorGeometry.measured(points)
         guard updated != path else { return }
