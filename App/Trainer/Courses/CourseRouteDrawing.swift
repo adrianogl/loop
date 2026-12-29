@@ -22,6 +22,9 @@ extension CourseRouteDrawing {
         profile = legs.flatMap(\.profile)
         climb = legs.isEmpty ? nil : legs.reduce(0) { $0 + CourseResolver.climbed($1.points) }
         totalMeters = route.legs.last?.endMeters ?? 0
+        let passes = CourseMarks.passes(resolved.course.marks, on: points)
+        marks = passes.filter { !CourseMarks.positions(of: $0, on: route).isEmpty }.map(\.mark)
+        markPositions = CourseMarks.positions(passes, on: route)
     }
 
     var variation: Double {

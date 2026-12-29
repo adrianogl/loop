@@ -16,4 +16,6 @@ struct CourseRouteDrawing {
     let profile: [CourseProfilePoint]
     let climb: Double?
     let totalMeters: Double
+    let marks: [CourseMark]
+    let markPositions: CourseMarkPositions
 }

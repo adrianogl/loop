@@ -39,15 +39,17 @@ enum CrossingMap {
         return CrossingMapFile(tiles: file.tiles.filter { keys.contains($0.key) }, failedAt: file.failedAt.filter { keys.contains($0.key) })
     }
 
-    nonisolated static func pending(_ tiles: Set<CrossingTile>, file: CrossingMapFile, now: Date) -> [CrossingTile] {
+    nonisolated static func pending(
+        _ tiles: Set<CrossingTile>, file: CrossingMapFile, now: Date, limit: Int = CrossingMapConstants.tilesPerRefresh, retriesFailures: Bool = false
+    ) -> [CrossingTile] {
         tiles
             .filter { tile in
-                if let failed = file.failedAt[tile.key], now.timeIntervalSince(failed) < C.retryAfter { return false }
+                if !retriesFailures, let failed = file.failedAt[tile.key], now.timeIntervalSince(failed) < C.retryAfter { return false }
                 guard let stored = file.tiles[tile.key] else { return true }
                 return now.timeIntervalSince(stored.fetchedAt) >= C.maxAge
             }
             .sorted { ($0.row, $0.column) < ($1.row, $1.column) }
-            .prefix(C.tilesPerRefresh)
+            .prefix(limit)
             .map { $0 }
     }
 }

@@ -34,21 +34,45 @@ enum CourseSave {
     }
 
     static func save(
-        _ draft: CourseDraft, options: CourseSaveOptions, id: String = UUID().uuidString,
-        create: (@Sendable (String, [GarminCoursePoint]) async throws -> GarminCourseSummary)?
+        _ draft: CourseDraft, options: CourseSaveOptions, id: String = UUID().uuidString, create: CourseCreate?
     ) async -> CourseSaveResult {
-        let points = points(options, span: draft.span)
-        let sent = CourseResolver.reduced(points).map { ($0.lat, $0.lon, $0.alt) }
-        let name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        func course(_ garminId: Int64?, origin: CourseOrigin) -> SavedCourse {
-            var course = CourseResolver.saved(id: id, name: name, garminCourseId: garminId, origin: origin, points: points, gain: nil)
-            course.kind = draft.kind
-            return course
-        }
-        guard let create, let summary = try? await create(name, GarminCourses.measured(sent)) else {
-            return .appOnly(course(nil, origin: .appOnly))
-        }
-        return .garmin(course(summary.id, origin: .garmin))
+        await save(course(draft, options: options, id: id), create: create)
+    }
+
+    static func save(_ course: SavedCourse, create: CourseCreate?) async -> CourseSaveResult {
+        guard let create, let summary = try? await create(course.name, CourseResolver.measured(course)) else { return .appOnly(course) }
+        var created = course
+        created.garminCourseId = summary.id
+        created.origin = .garmin
+        return .garmin(created)
+    }
+
+    static func course(_ draft: CourseDraft, options: CourseSaveOptions, id: String = UUID().uuidString) -> SavedCourse {
+        var course = CourseResolver.saved(
+            id: id, name: trimmed(draft.name), garminCourseId: nil, origin: .appOnly, points: points(options, span: draft.span), gain: nil
+        )
+        course.kind = draft.kind
+        return course
+    }
+
+    static func drawn(_ points: [GarminCoursePoint], name: String, kind: CourseKind, marks: [CourseMark]) -> SavedCourse {
+        shaped(SavedCourse(
+            id: UUID().uuidString, name: trimmed(name), garminCourseId: nil, origin: .appOnly, kind: kind, meters: 0, gain: 0, points: [], marks: marks
+        ), points: points)
+    }
+
+    static func shaped(_ course: SavedCourse, points: [GarminCoursePoint]) -> SavedCourse {
+        var shaped = course
+        shaped.points = CourseResolver.shaped(points)
+        let measured = CourseResolver.measured(shaped)
+        shaped.meters = measured.last?.distance ?? 0
+        shaped.gain = CourseResolver.climbed(points)
+        shaped.marks = CourseMarks.stored(course.marks, on: measured, kind: course.kind)
+        return shaped
+    }
+
+    static func isNamed(_ name: String) -> Bool {
+        !trimmed(name).isEmpty
     }
 
     static func added(_ course: SavedCourse, binding: CourseWorkoutType?, to library: CourseLibrary) -> CourseLibrary {
@@ -92,6 +116,10 @@ enum CourseSave {
 
     static func gpx(_ course: SavedCourse) -> CourseGPXFile {
         CourseGPXFile(name: course.name, data: GarminCourses.gpxData(name: course.name, points: CourseResolver.measured(course)))
+    }
+
+    private static func trimmed(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static func route(_ points: [GarminCoursePoint]) -> [RoutePoint] {

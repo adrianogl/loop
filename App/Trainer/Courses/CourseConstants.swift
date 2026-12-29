@@ -10,6 +10,7 @@ enum CourseConstants {
     static let sparklineWidth: CGFloat = 150
     static let sparklineHeight: CGFloat = 22
     static let summaryMinimumScale: CGFloat = 0.85
+    static let detailSpacing: CGFloat = 10
     static let mapHeight: CGFloat = 190
     static let mapLineWidth: CGFloat = 5
     static let mapClimbLineWidth: CGFloat = 7
@@ -28,6 +29,9 @@ enum CourseConstants {
     static let arrowNotch = 0.3
     static let arrowFractions = [0.12, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
     static let arrowClearance: CGFloat = 30
+    static let arrowCrossingClearance: CGFloat = 16
+    static let turnCrossingClearance: CGFloat = 20
+    static let startCrossingClearance: CGFloat = 16
     static let arrowMinimumMapWidth: CGFloat = 300
     static let markerBorder: CGFloat = 2
     static let turnMarkerSize: CGFloat = 22

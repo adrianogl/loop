@@ -71,6 +71,24 @@ import WorkoutAnalysis
         await waiter.wait()
     }
 
+    @Test func concurrentRecordsKeepEveryTile() async {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("crossing-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let tiles = (0..<40).map { CrossingTile(row: 1, column: $0) }
+
+        await withTaskGroup(of: Void.self) { group in
+            for tile in tiles {
+                group.addTask { [now] in
+                    CrossingMapStore.record(tile.column.isMultiple(of: 4) ? nil : [], for: tile, at: now, to: url)
+                }
+            }
+        }
+
+        let file = CrossingMapStore.read(from: url)
+        #expect(file.tiles.count == 30)
+        #expect(file.failedAt.count == 10)
+    }
+
     @Test func fileRoundTrips() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("crossing-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: url) }

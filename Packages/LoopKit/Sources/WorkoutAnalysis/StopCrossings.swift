@@ -32,6 +32,10 @@ public enum StopCrossings {
 
     public static func tiles(near pause: RunPause) -> Set<CrossingTile> {
         guard let latitude = pause.latitude, let longitude = pause.longitude else { return [] }
+        return tiles(latitude: latitude, longitude: longitude)
+    }
+
+    public static func tiles(latitude: Double, longitude: Double) -> Set<CrossingTile> {
         let north = C.mapRadiusMeters / C.metersPerDegree
         let east = north / max(cos(latitude * .pi / 180), C.minimumLongitudeScale)
         return Set([-1.0, 0, 1].flatMap { row in

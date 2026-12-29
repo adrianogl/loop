@@ -193,7 +193,9 @@ O aviso de versão nova, as notificações e os e-mails estão em [`docs/avisos.
 
 - Dados de saúde e treinos da Garmin vão do Garmin Connect direto para o aparelho. Dados do Apple Saúde não saem do aparelho.
 - Nada vai ao Google sem você cadastrar a sua chave do Gemini, que fica no Keychain dos seus aparelhos e, cifrada, na sua conta do loop. Com ela, vão números de treino e prova, médias da semana e o que você escreve nas conversas; não vão nome, local, data, sono e HRV de um dia nem dado do Apple Saúde ou do Strava. Detalhes em [`docs/dados.md`](docs/dados.md).
-- O mapa de semáforos pede ao OpenStreetMap só o retângulo de uns 5 km onde houve parada, nunca o trajeto.
+- Os mapas de semáforos e de cruzamentos pedem ao OpenStreetMap só o retângulo de uns 5 km onde houve parada ou passa o percurso desenhado, nunca o trajeto.
+- No desenho de um percurso, a Apple recebe os dois pontos de cada trecho que segue as ruas.
+- O relevo de um percurso sem altitude vem da AWS em blocos de uns 10 km. O pedido leva só o número do bloco, nunca o trajeto.
 - O servidor guarda só o que sincroniza entre aparelhos, os tokens das integrações e a nota que o mostrador lê (prontidão, veredito, treino do dia, prova e agenda), tudo cifrado com `DATA_KEY`. Da nota do relógio, só o dia fica em claro. Quem administra o servidor tem essa chave.
 - A senha da Garmin não é guardada, só a sessão, cifrada. Em Você dá para desconectar o Garmin, o MFIT e o Strava (o app pede confirmação antes), revogar o token do Claude e apagar a conta com tudo o que ela tinha no servidor.
 - Sem telemetria e sem analytics. O log de requisições guarda método, rota, status e o começo do id da conta por 7 dias, sem payload nem IP.

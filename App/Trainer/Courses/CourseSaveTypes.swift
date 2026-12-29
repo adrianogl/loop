@@ -3,6 +3,13 @@ import Foundation
 import GarminAPI
 import Metrics
 
+typealias CourseCreate = @Sendable (String, [GarminCoursePoint]) async throws -> GarminCourseSummary
+
+@MainActor
+protocol CourseStoring {
+    func store(_ course: SavedCourse, binding: CourseWorkoutType?) async -> CourseSaveResult
+}
+
 enum CourseSpan: String, Hashable, CaseIterable, Identifiable {
     case lap
     case whole

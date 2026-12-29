@@ -90,6 +90,13 @@ extension TrainerModel {
         saveCourseLibrary(library)
     }
 
+    func fillAltitude(of courseId: String, using elevating: CourseElevating) async {
+        guard let course = courseLibrary.course(courseId), !CourseResolver.hasAltitude(course), course.points.count > 1,
+              let points = await elevating.elevation(of: CourseResolver.measured(course)), !Task.isCancelled,
+              let current = courseLibrary.course(courseId), current.points == course.points else { return }
+        updateCourse(CourseSave.shaped(current, points: points))
+    }
+
     func bindCourse(_ courseId: String?, type: CourseWorkoutType) {
         var library = courseLibrary
         library.typeBindings[type] = courseId

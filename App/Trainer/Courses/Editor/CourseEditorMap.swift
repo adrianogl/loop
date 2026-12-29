@@ -1,0 +1,110 @@
+import FITReader
+import MapKit
+import SwiftUI
+
+struct CourseEditorMap: View {
+    @Environment(\.self) private var environment
+    let model: CourseEditorModel
+    var marks: [CourseMark]?
+    var label = CourseEditorText.mapLabel
+    let onTap: (Coordinate, Double) -> Void
+
+    private typealias C = CourseEditorConstants
+
+    var body: some View {
+        let coordinates = model.path.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+        MapReader { proxy in
+            Map(initialPosition: marks == nil ? .region(Self.region(model.start)) : .rect(CourseMapView.frame(coordinates)), interactionModes: [.pan, .zoom]) {
+                if coordinates.count > 1 {
+                    line(coordinates, color: BrandColors.background, width: CourseConstants.casingLineWidth)
+                    line(coordinates, color: BrandColors.text, width: CourseConstants.mapLineWidth)
+                }
+                ForEach(Array(model.pendingPoints.enumerated()), id: \.offset) { _, point in
+                    Annotation("", coordinate: CLLocationCoordinate2D(latitude: point.lat, longitude: point.lon)) {
+                        Circle()
+                            .fill(BrandColors.dim)
+                            .stroke(BrandColors.background, lineWidth: CourseConstants.markerBorder)
+                            .frame(width: C.pendingMarkerSize, height: C.pendingMarkerSize)
+                    }
+                }
+                CourseMarkAnnotations(marks: marks ?? [])
+                if model.kind == .outAndBack, coordinates.count > 1, let turn = coordinates.last {
+                    Annotation("", coordinate: turn) { CourseTurnMarker() }
+                }
+                if let start = coordinates.first {
+                    Annotation("", coordinate: start) { CourseStartMarker() }
+                }
+            }
+            .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
+            .mapControlVisibility(.hidden)
+            .safeAreaPadding([.leading, .bottom], C.legalPadding)
+            .onTapGesture(coordinateSpace: .local) { location in
+                guard let point = proxy.convert(location, from: .local) else { return }
+                onTap(Coordinate(lat: point.latitude, lon: point.longitude), Self.metersPerPoint(proxy, at: location))
+            }
+            .accessibilityLabel(label)
+        }
+        .clipShape(.rect(cornerRadius: DSRadius.card, style: .continuous))
+    }
+
+    private func line(_ coordinates: [CLLocationCoordinate2D], color: Color, width: CGFloat) -> some MapContent {
+        MapPolyline(coordinates: coordinates)
+            .stroke(Color(color.resolve(in: environment)), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+            .mapOverlayLevel(level: .aboveLabels)
+    }
+
+    private static func metersPerPoint(_ proxy: MapProxy, at location: CGPoint) -> Double {
+        let beside = CGPoint(x: location.x + C.scaleProbe, y: location.y)
+        guard let start = proxy.convert(location, from: .local), let end = proxy.convert(beside, from: .local) else { return 0 }
+        return CourseEditorGeometry.meters(Coordinate(lat: start.latitude, lon: start.longitude), Coordinate(lat: end.latitude, lon: end.longitude)) / C.scaleProbe
+    }
+
+    private static func region(_ start: Coordinate?) -> MKCoordinateRegion {
+        guard let start else {
+            return MKCoordinateRegion(
+                center: CLLocationCoordinate2D(latitude: C.countryLatitude, longitude: C.countryLongitude),
+                span: MKCoordinateSpan(latitudeDelta: C.countrySpanDegrees, longitudeDelta: C.countrySpanDegrees)
+            )
+        }
+        return MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: start.lat, longitude: start.lon), latitudinalMeters: C.startSpanMeters, longitudinalMeters: C.startSpanMeters
+        )
+    }
+}
+
+struct CourseDrawingMap: View {
+    let model: CourseEditorModel
+
+    private typealias C = CourseEditorConstants
+
+    var body: some View {
+        CourseEditorMap(model: model) { point, _ in Task { await model.tap(point) } }
+            .overlay(alignment: .topTrailing) { tools }
+            .overlay(alignment: .bottomLeading) { hint }
+    }
+
+    private var tools: some View {
+        CourseEditorTools {
+            Button { model.undo() } label: {
+                Label(CourseEditorText.undo, systemImage: C.undoSymbol)
+            }
+            .buttonStyle(CourseEditorToolStyle())
+            .disabled(!model.canUndo)
+            Button(CourseEditorText.freehand) { model.isFreehand.toggle() }
+                .buttonStyle(CourseEditorToolStyle(tone: model.isFreehand ? .active : .plain))
+                .accessibilityHint(CourseEditorText.freehandHint)
+                .accessibilityAddTraits(model.isFreehand ? .isSelected : [])
+        }
+    }
+
+    private var hint: some View {
+        Text(CourseEditorText.hint(hasStart: model.canUndo, isFreehand: model.isFreehand, isRouting: model.isRouting))
+            .font(.footnote)
+            .foregroundStyle(BrandColors.text)
+            .modifier(CourseEditorTile())
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding([.horizontal, .top], C.overlayPadding)
+            .padding(.bottom, C.hintBottomPadding)
+            .allowsHitTesting(false)
+    }
+}
