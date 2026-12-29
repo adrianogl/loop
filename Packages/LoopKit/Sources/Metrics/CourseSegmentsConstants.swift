@@ -11,6 +11,7 @@ public enum CourseSegmentsConstants {
     public static let hillIdealGrade = 0.04...0.06
     public static let hillMaximumGrade = 0.08
     static let hillFootRoundingMeters = 100.0
+    static let hillFootAltitudeTolerance = 0.01
     static let gradeTolerance = 0.000_001
     static let positionToleranceMeters = 0.001
 }

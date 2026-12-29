@@ -6,7 +6,7 @@ struct CourseDayRoute: View, Equatable {
     var body: some View {
         let drawing = CourseRouteDrawing(resolved)
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
-            if !resolved.route.legs.isEmpty {
+            if !resolved.route.legs.isEmpty || isOutside {
                 cut
                 map(drawing)
             }
@@ -21,6 +21,8 @@ struct CourseDayRoute: View, Equatable {
         }
     }
 
+    private var isOutside: Bool { resolved.hill?.outside != nil }
+
     private var cut: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(CourseRouteText.headline(resolved)).font(BrandFonts.cardTitle).foregroundStyle(BrandColors.text)
@@ -32,7 +34,7 @@ struct CourseDayRoute: View, Equatable {
 
     @ViewBuilder
     private func lanes(_ drawing: CourseRouteDrawing) -> some View {
-        let kinds = [CourseMarkKind.water, .crossing].filter { kind in resolved.course.marks.contains { $0.kind == kind } }
+        let kinds = isOutside ? [] : [CourseMarkKind.water, .crossing].filter { kind in resolved.course.marks.contains { $0.kind == kind } }
         if drawing.climb != nil || !kinds.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 if let hill = resolved.hill?.hill {
@@ -52,13 +54,15 @@ struct CourseDayRoute: View, Equatable {
     }
 
     private func altitudeTitle(_ drawing: CourseRouteDrawing) -> String {
-        resolved.hill == nil ? CourseRouteText.altitudeTitle(variation: drawing.variation) : CourseHillText.altitudeTitle(variation: drawing.variation)
+        resolved.hill == nil
+            ? CourseRouteText.altitudeTitle(variation: drawing.variation)
+            : CourseHillText.altitudeTitle(variation: drawing.variation, outside: isOutside)
     }
 
     private func map(_ drawing: CourseRouteDrawing) -> some View {
         CourseMapView(
             points: drawing.used, segments: drawing.usedSegments, rest: drawing.rest, turn: drawing.turn, finish: drawing.finish, stop: drawing.stop,
-            hill: drawing.hill, marks: drawing.marks,
+            hill: drawing.hill, marks: drawing.marks, showsArrow: drawing.showsDirection, framesRest: drawing.framesRest,
             aspect: CourseConstants.dayMapAspect, label: CourseRouteText.mapLabel(resolved)
         )
         .id(resolved.course)

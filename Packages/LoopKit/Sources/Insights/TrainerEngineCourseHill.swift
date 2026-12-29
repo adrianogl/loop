@@ -31,22 +31,27 @@ extension TrainerEngine {
     public static func coursed(
         _ workout: TrainerWorkout, profile: [(distance: Double, altitude: Double)], kind: CourseKind, hill: CourseHill
     ) -> TrainerWorkout {
-        let distances = profile.map(\.distance)
-        guard let index = hillIndex(workout), let first = distances.min(), let last = distances.max(),
-              abs(workout.steps[index].meters - hill.meters) < C.hillToleranceMeters,
-              let route = CourseRoute.toHill(
-                  kind: kind, courseMeters: last - first, approachMeters: approachMeters(workout, hillIndex: index), footMeters: hill.footMeters
-              )
-        else { return coursed(workout, profile: profile, kind: kind) }
+        guard let index = hillIndex(workout), abs(workout.steps[index].meters - hill.meters) < C.hillToleranceMeters else {
+            return coursed(workout, profile: profile, kind: kind)
+        }
         let approach = Array(workout.steps[..<index])
         let meters = approachMeters(workout, hillIndex: index)
+        var coursedApproach = approach
+        var lap = 0
+        if !hill.approachOutside {
+            let distances = profile.map(\.distance)
+            guard let first = distances.min(), let last = distances.max(),
+                  let route = CourseRoute.toHill(kind: kind, courseMeters: last - first, approachMeters: meters, footMeters: hill.footMeters)
+            else { return coursed(workout, profile: profile, kind: kind) }
+            coursedApproach = coursedSteps(approach, profile: profile, route: route, meters: meters, limit: C.maximumGarminSteps - 2) ?? approach
+            lap = route.legs.count
+        }
         var climb = workout.steps[index]
         var descent = workout.steps[index + 1]
-        climb.course = TrainerStepCourse(kind: .climb, grade: hill.grade, lap: route.legs.count)
-        descent.course = TrainerStepCourse(kind: .descent, grade: -hill.grade, lap: route.legs.count)
+        climb.course = TrainerStepCourse(kind: .climb, grade: hill.grade, lap: lap)
+        descent.course = TrainerStepCourse(kind: .descent, grade: -hill.grade, lap: lap)
         var result = workout
-        result.steps = (coursedSteps(approach, profile: profile, route: route, meters: meters, limit: C.maximumGarminSteps - 2) ?? approach)
-            + [climb, descent]
+        result.steps = coursedApproach + [climb, descent]
         return result
     }
 

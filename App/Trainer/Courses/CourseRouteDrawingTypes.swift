@@ -21,4 +21,6 @@ struct CourseRouteDrawing {
     let totalMeters: Double
     let marks: [CourseMark]
     let markPositions: CourseMarkPositions
+    var showsDirection = true
+    var framesRest = false
 }

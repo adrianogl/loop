@@ -14,15 +14,17 @@ struct CourseMapView: View {
     var stop: GarminCoursePoint?
     var hill: [GarminCoursePoint] = []
     var marks: [CourseMark] = []
+    var showsArrow = true
+    var framesRest = false
     var aspect: CGFloat?
     var label = CourseText.mapLabel
 
     var body: some View {
         let coordinates = points.map(Self.coordinate)
         let restCoordinates = rest.map(Self.coordinate)
-        let frame = Self.frame(hill.isEmpty ? coordinates + restCoordinates : coordinates)
+        let frame = Self.frame(hill.isEmpty || framesRest ? coordinates + restCoordinates : coordinates)
         let scale = min(size.width / frame.width, size.height / frame.height)
-        let arrow = Self.arrow(points, markers: markers(coordinates), crossings: spots(of: .crossing), scale: scale)
+        let arrow = showsArrow ? Self.arrow(points, markers: markers(coordinates), crossings: spots(of: .crossing), scale: scale) : nil
         let covers = [
             arrow.map { CourseMapCover(coordinate: $0.coordinate, points: CourseConstants.arrowCrossingClearance) },
             turn.map { CourseMapCover(coordinate: Self.coordinate($0), points: CourseConstants.turnCrossingClearance) },

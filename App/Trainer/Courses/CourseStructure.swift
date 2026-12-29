@@ -16,9 +16,10 @@ enum CourseStructure {
         return bars
     }
 
-    static func rows(_ workout: TrainerWorkout, route: CourseRoute, bands: [TrainerZoneBand]) -> [TrainerStepRow] {
+    static func rows(_ workout: TrainerWorkout, route: CourseRoute, bands: [TrainerZoneBand], outside: Bool = false) -> [TrainerStepRow] {
         guard workout.steps.contains(where: { $0.course != nil }) else { return TrainerText.stepRows(workout) }
         let isHills = TrainerEngine.hillNeed(of: workout) != nil
+        if outside, isHills { return outsideRows(workout, bands: bands) }
         let legs = Dictionary(grouping: workout.steps, by: { $0.course?.lap ?? 0 })
         var references: [CourseLegRole: [String]] = [:]
         var rows: [TrainerStepRow] = []
@@ -41,17 +42,35 @@ enum CourseStructure {
         return rows
     }
 
-    private static func row(_ step: TrainerStep, in workout: TrainerWorkout, bands: [TrainerZoneBand], id: Int) -> TrainerStepRow {
+    private static func outsideRows(_ workout: TrainerWorkout, bands: [TrainerZoneBand]) -> [TrainerStepRow] {
+        let shown = workout.steps.filter { !($0.isStrides && $0.kind == .recovery) }
+        let series = shown.filter { $0.course != nil }
+        var rows: [TrainerStepRow] = []
+        for step in shown where step.course == nil {
+            rows.append(row(step, in: workout, bands: bands, id: rows.count, isOutside: true))
+        }
+        rows.append(TrainerStepRow(
+            id: rows.count, kind: .steady, title: CourseText.legHeader(CourseText.typeName(.hills), steps: series.count), detail: "", isHeader: true
+        ))
+        for step in series {
+            rows.append(row(step, in: workout, bands: bands, id: rows.count))
+        }
+        return rows
+    }
+
+    private static func row(_ step: TrainerStep, in workout: TrainerWorkout, bands: [TrainerZoneBand], id: Int, isOutside: Bool = false) -> TrainerStepRow {
         if let rest = step.restSeconds, step.meters == 0 {
             return TrainerStepRow(id: id, kind: step.kind, title: TrainerText.stepTitle(step, in: workout), detail: WorkoutFormat.clock(rest))
         }
         let zone = TrainerZones.zone(step, in: workout)
         let band = zone.flatMap { zone in bands.first { $0.zone == zone } }
-        let segment = step.course.map { CourseText.segment($0, meters: step.isStrides ? 0 : step.meters) }
+        let segment = isOutside
+            ? CourseHillText.outsideSegment(meters: step.isStrides ? 0 : step.meters)
+            : step.course.map { CourseText.segment($0, meters: step.isStrides ? 0 : step.meters) }
         let title: String
         if step.isStrides {
             title = [String(format: TodayConstants.stridesTitleFormat, step.repeats, TrainerText.distance(step.meters)), segment].compactMap { $0 }.joined(separator: " · ")
-        } else if step.kind == .steady {
+        } else if step.kind == .steady, !isOutside {
             title = segment ?? TrainerText.distance(step.meters)
         } else {
             title = [TrainerText.stepTitle(step, in: workout), segment].compactMap { $0 }.joined(separator: " · ")

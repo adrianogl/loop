@@ -7,8 +7,12 @@ enum CourseHillText {
     static let laneTitle = "Subida do treino"
     static let atStart = "A subida começa na largada."
     static let steepNote = "mais forte que o ideal, de 4% a 6%"
+    static let warmupOutside = "Aqueça fora do percurso."
+    static let runOutside = "Faça a rodagem fora do percurso."
+    static let outsideStep = "fora do percurso, no plano"
 
     static func headline(_ resolved: ResolvedCourse) -> String {
+        if let outside = resolved.hill?.outside { return outside.isWarmup ? warmupOutside : runOutside }
         let route = resolved.route
         let approach = approach(route)
         let ending = approach.turn.map { "vire \(CourseRouteText.turnList([$0])) e volte até a subida." } ?? "siga até a subida."
@@ -18,7 +22,10 @@ enum CourseHillText {
     }
 
     static func detail(_ plan: CourseHillPlan) -> String {
-        "\(start(plan.hill)) Faça as \(plan.repeats) ali. O treino termina no mesmo lugar."
+        if let outside = plan.outside {
+            return "Ele não tem trecho plano suficiente. Corra \(CourseText.shortKilometers(outside.meters)) km no plano e termine no ponto verde, onde a subida começa. Faça as \(plan.repeats) ali."
+        }
+        return "\(start(plan.hill)) Faça as \(plan.repeats) ali. O treino termina no mesmo lugar."
     }
 
     static func value(_ hill: CourseHill) -> String {
@@ -29,8 +36,16 @@ enum CourseHillText {
         hill.isIdeal ? nil : steepNote
     }
 
-    static func altitudeTitle(variation: Double) -> String {
-        "Altimetria até a subida · \(Int(variation.rounded())) m de variação"
+    static func altitudeTitle(variation: Double, outside: Bool = false) -> String {
+        "Altimetria \(stretch(outside: outside)) · \(Int(variation.rounded())) m de variação"
+    }
+
+    static func stretch(outside: Bool) -> String {
+        outside ? "do percurso" : "até a subida"
+    }
+
+    static func outsideSegment(meters: Double) -> String {
+        meters > 0 ? "\(CourseText.kilometers(meters)) · \(outsideStep)" : outsideStep
     }
 
     private static func start(_ hill: CourseHill) -> String {

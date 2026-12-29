@@ -43,11 +43,19 @@ enum CourseResolver {
     static func resolved(
         _ course: SavedCourse, workout: TrainerWorkout, source: CourseSource, options: Int = 1, usesHill: Bool = true
     ) -> ResolvedCourse {
-        if usesHill, let need = TrainerEngine.hillNeed(of: workout), let hill = hill(course, need: need),
-           let route = CourseRoute.toHill(
-               kind: course.kind, courseMeters: measured(course).last?.distance ?? 0, approachMeters: need.approachMeters, footMeters: hill.footMeters
-           ) {
-            return ResolvedCourse(course: course, source: source, route: route, options: options, hill: CourseHillPlan(hill: hill, repeats: need.repeats))
+        if usesHill, let need = TrainerEngine.hillNeed(of: workout), let hill = hill(course, need: need) {
+            if hill.approachOutside {
+                let outside = CourseOutsidePart(meters: need.approachMeters, isWarmup: type(of: workout) == .hills)
+                return ResolvedCourse(
+                    course: course, source: source, route: CourseRoute(legs: [], finishGap: hill.footMeters), options: options,
+                    hill: CourseHillPlan(hill: hill, repeats: need.repeats, outside: outside)
+                )
+            }
+            if let route = CourseRoute.toHill(
+                kind: course.kind, courseMeters: measured(course).last?.distance ?? 0, approachMeters: need.approachMeters, footMeters: hill.footMeters
+            ) {
+                return ResolvedCourse(course: course, source: source, route: route, options: options, hill: CourseHillPlan(hill: hill, repeats: need.repeats))
+            }
         }
         let route = route(course, meters: workout.totalMeters)
         return ResolvedCourse(course: course, source: source, route: route, options: options, fast: fastPart(course, workout: workout, route: route))
@@ -84,7 +92,7 @@ enum CourseResolver {
     private static func nearestHill(_ courses: [SavedCourse], need: CourseHillNeed) -> SavedCourse? {
         let ranked = courses.enumerated().compactMap { index, course in
             hill(course, need: need).map { hill in
-                (course: course, rank: (hill.isIdeal ? 0 : 1, rounded(hill.footMeters), index))
+                (course: course, rank: (hill.isIdeal ? 0 : 1, rounded(hill.footMeters), hill.approachOutside ? 1 : 0, index))
             }
         }
         return ranked.min { $0.rank < $1.rank }?.course
