@@ -1,4 +1,4 @@
-import Metrics
+@testable import Metrics
 import Testing
 
 @Suite struct ReliefTests {
@@ -30,6 +30,23 @@ import Testing
         let filtered = ReliefFilter.filtered(Array(repeating: 800, count: 20) + Array(repeating: 811, count: 21))
         let ramp = (801...810).map(Double.init)
         #expect(filtered == Array(repeating: 800, count: 15) + ramp + Array(repeating: 811, count: 16))
+    }
+
+    @Test func shortClimbKeepsItsGain() throws {
+        let filtered = ReliefFilter.filtered((0..<9).map { 800 + Double($0) * 50 * 0.05 })
+        #expect(try #require(filtered.last) - filtered[0] >= 16)
+        #expect(abs((filtered[6] - filtered[2]) / 200 * 100 - 5) <= 0.1)
+    }
+
+    @Test func spikeInAShortCourseDisappears() {
+        var altitudes = Array(repeating: 800.0, count: 9)
+        altitudes[4] = 830
+        #expect(ReliefFilter.filtered(altitudes) == Array(repeating: 800, count: 9))
+    }
+
+    @Test(arguments: [(0, 3), (9, 3), (15, 5), (21, 7), (24, 7), (33, 11), (400, 11)])
+    func windowFollowsTheCourseLength(samples: Int, window: Int) {
+        #expect(ReliefFilter.window(samples: samples) == window)
     }
 
     @Test func shortSeriesKeepsItsSize() {

@@ -56,7 +56,7 @@ Os rascunhos ficam em `course-sketches.json` e sincronizam num documento própri
 
 O percurso desenhado no mapa nasce sem altitude, e um curso do Garmin ou uma corrida salva também pode vir sem ela. O app busca a altitude durante o desenho ou ao abrir o detalhe de qualquer percurso sem altitude. Se uma corrida dos últimos 90 dias passou por pelo menos 90% do traçado, a até 25 m, o app usa a altitude gravada nela. O trecho que ela não cobriu repete a altitude conhecida mais próxima. Quando mais de uma serve, vale a que cobre mais; no empate, a mais recente.
 
-Sem corrida assim, a altitude vem do mapa de relevo Terrain Tiles, em blocos Terrarium de zoom 12 (`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/{x}/{y}.png`). O app lê o relevo a cada 50 m e passa mediana e depois média em 11 pontos, porque o valor cru aumenta a subida. As duas fontes nunca se misturam no mesmo percurso.
+Sem corrida assim, a altitude vem do mapa de relevo Terrain Tiles, em blocos Terrarium de zoom 12 (`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/{x}/{y}.png`). O app lê o relevo a cada 50 m e passa mediana e depois média em 11 pontos, porque o valor cru aumenta a subida. Em percurso com menos de 1,6 km a janela encolhe para um terço das leituras, com mínimo de 3, porque uma janela mais longa que o percurso achata a subida. As duas fontes nunca se misturam no mesmo percurso.
 
 O aparelho baixa direto da AWS e o pedido leva só o número do bloco, de uns 10 km de lado no equador, nunca o trajeto. Os blocos ficam em `Caches/relief/`, sem prazo. Se um bloco falhar, o percurso fica sem altitude.
 
