@@ -44,3 +44,31 @@ struct CourseStretch: Hashable {
     let from: Double
     let to: Double
 }
+
+public struct CourseStretchRange: Sendable, Equatable {
+    public let startMeters: Double
+    public let meters: Double
+
+    public init(startMeters: Double, meters: Double) {
+        self.startMeters = startMeters
+        self.meters = meters
+    }
+
+    public var endMeters: Double { startMeters + meters }
+}
+
+public struct CourseHill: Sendable, Equatable, Hashable {
+    public let footMeters: Double
+    public let topMeters: Double
+    public let grade: Double
+
+    public init(footMeters: Double, topMeters: Double, grade: Double) {
+        self.footMeters = footMeters
+        self.topMeters = topMeters
+        self.grade = grade
+    }
+
+    public var meters: Double { abs(topMeters - footMeters) }
+
+    public var isIdeal: Bool { grade <= CourseSegmentsConstants.hillIdealGrade.upperBound + CourseSegmentsConstants.gradeTolerance }
+}

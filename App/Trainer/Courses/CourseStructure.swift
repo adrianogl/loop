@@ -18,6 +18,7 @@ enum CourseStructure {
 
     static func rows(_ workout: TrainerWorkout, route: CourseRoute, bands: [TrainerZoneBand]) -> [TrainerStepRow] {
         guard workout.steps.contains(where: { $0.course != nil }) else { return TrainerText.stepRows(workout) }
+        let isHills = TrainerEngine.hillNeed(of: workout) != nil
         let legs = Dictionary(grouping: workout.steps, by: { $0.course?.lap ?? 0 })
         var references: [CourseLegRole: [String]] = [:]
         var rows: [TrainerStepRow] = []
@@ -25,7 +26,7 @@ enum CourseStructure {
             let steps = legs[leg] ?? []
             let isInRoute = route.legs.indices.contains(leg)
             let role = isInRoute ? route.legs[leg].role : steps.lazy.compactMap { $0.course?.role }.first ?? .lap
-            let name = isInRoute ? CourseText.legName(leg, in: route) : CourseText.roleName(role)
+            let name = isInRoute ? CourseText.legName(leg, in: route) : isHills && leg == route.legs.count ? CourseText.typeName(.hills) : CourseText.roleName(role)
             if isInRoute, let reference = references[role], targets(steps) == reference {
                 rows.append(TrainerStepRow(id: rows.count, kind: .steady, title: CourseText.legHeader(name, steps: nil), detail: "", isHeader: true))
                 continue

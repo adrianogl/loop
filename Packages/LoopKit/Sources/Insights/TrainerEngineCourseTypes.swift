@@ -39,3 +39,15 @@ public enum CourseChoice: Codable, Sendable, Equatable, Hashable {
         return nil
     }
 }
+
+public struct CourseHillNeed: Sendable, Equatable {
+    public let hillMeters: Double
+    public let approachMeters: Double
+    public let repeats: Int
+
+    public init(hillMeters: Double, approachMeters: Double, repeats: Int) {
+        self.hillMeters = hillMeters
+        self.approachMeters = approachMeters
+        self.repeats = repeats
+    }
+}

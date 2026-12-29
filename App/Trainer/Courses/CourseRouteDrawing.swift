@@ -9,18 +9,21 @@ extension CourseRouteDrawing {
         let points = CourseResolver.measured(resolved.course)
         let route = resolved.route
         let length = points.last?.distance ?? 0
-        let coversCourse = route.reach >= length - C.reachSlackMeters
+        let hill = resolved.hill?.hill
+        let reach = max(route.reach, hill?.footMeters ?? 0, hill?.topMeters ?? 0)
+        let coversCourse = reach >= length - C.reachSlackMeters
         let segments = CourseSegments.segments(profile: CourseResolver.profile(resolved.course), route: route)
         let legs = Self.altitudeLegs(points.filter { $0.altitude != nil }, route: route)
 
-        used = coversCourse ? points : Self.clipped(points, from: 0, to: route.reach)
-        rest = coversCourse ? [] : Self.clipped(points, from: route.reach, to: length)
+        used = coversCourse ? points : Self.clipped(points, from: 0, to: reach)
+        rest = coversCourse ? [] : Self.clipped(points, from: reach, to: length)
         self.segments = segments
-        usedSegments = Self.usedSegments(segments, route: route)
-        let endsApart = resolved.course.kind == .pointToPoint
-        turn = endsApart ? nil : route.legs.first { $0.role == .out && ($0.startMeters == 0 || $0.to >= C.minimumMarkedTurnMeters) }.flatMap { Self.point(at: $0.to, points) }
+        usedSegments = hill == nil ? Self.usedSegments(segments, route: route) : CourseResolver.segments(resolved.course)
+        self.hill = hill.map { Self.clipped(points, from: min($0.footMeters, $0.topMeters), to: max($0.footMeters, $0.topMeters)) } ?? []
+        let endsApart = resolved.course.kind == .pointToPoint && hill == nil
+        turn = hill != nil ? Self.hillTurn(route).flatMap { Self.point(at: $0, points) } : endsApart ? nil : route.legs.first { $0.role == .out && ($0.startMeters == 0 || $0.to >= C.minimumMarkedTurnMeters) }.flatMap { Self.point(at: $0.to, points) }
         finish = endsApart && !route.legs.isEmpty ? points.last : nil
-        stop = endsApart ? Self.stop(route, length: length).flatMap { Self.point(at: $0, points) } : nil
+        stop = hill.map { $0.footMeters }.flatMap { Self.point(at: $0, points) } ?? (endsApart ? Self.stop(route, length: length).flatMap { Self.point(at: $0, points) } : nil)
         turns = route.turns
         profile = legs.flatMap(\.profile)
         climb = legs.isEmpty ? nil : legs.reduce(0) { $0 + CourseResolver.climbed($1.points) }
@@ -39,6 +42,10 @@ extension CourseRouteDrawing {
         guard profile.count > C.altitudeSamples else { return profile }
         let step = Double(profile.count - 1) / Double(C.altitudeSamples - 1)
         return (0..<C.altitudeSamples).map { profile[Int((Double($0) * step).rounded())] }
+    }
+
+    private static func hillTurn(_ route: CourseRoute) -> Double? {
+        Array(zip(route.legs, route.legs.dropFirst())).last { $0.0.role == .out && $0.1.role == .back }?.0.to
     }
 
     private static func stop(_ route: CourseRoute, length: Double) -> Double? {

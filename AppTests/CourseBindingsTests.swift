@@ -163,11 +163,13 @@ import Testing
 
     @Test func noteAgreesWithEachType() {
         #expect(CourseText.bindingNote(.long) == "Marque os percursos em que você faz o longão. O app usa o de tamanho mais perto do treino.")
-        #expect(CourseText.bindingNote(.easy) == "Marque os percursos em que você faz a rodagem. O app usa o de tamanho mais perto do treino.")
+        #expect(CourseText.bindingNote(.easy) == "Marque os percursos em que você faz a rodagem. O app usa o de tamanho mais perto do treino. Se houver strides, o que termina mais plano.")
         #expect(CourseText.bindingNote(.mediumLong).contains("faz a média-longa."))
         #expect(CourseText.bindingNote(.threshold).contains("faz o limiar."))
         #expect(CourseText.bindingNote(.vo2max).contains("faz o VO2 máx."))
         #expect(CourseText.bindingNote(.optionalEasy).contains("faz o opcional."))
+        #expect(CourseText.bindingNote(.hills) == "Marque os percursos em que você faz as subidas. O app usa o que tem a subida mais perto da largada.")
+        #expect(CourseText.bindingNote(.hillRun).contains("faz a rodagem com subidas."))
         #expect(CourseText.bindingNote(.long, weekday: 7).contains("faz o longão de domingo."))
     }
 
@@ -276,8 +278,8 @@ import Testing
         let known = String(decoding: try JSONEncoder().encode(courses[0]), as: UTF8.self)
         let unknown = known.replacingOccurrences(of: #""kind":"loop""#, with: #""kind":"figureEight""#).replacingOccurrences(of: #""id":"lagoa""#, with: #""id":"oito""#)
         let json = """
-        {"courses":[\(known),\(unknown)],"typeBindings":{"long":"oito","hills":"lagoa"},"typeCourses":{"easy":["oito","lagoa"]},
-        "dayBindings":[{"weekday":2,"type":"hills","courseId":"lagoa"},{"weekday":3,"type":"easy","courseId":"lagoa"}]}
+        {"courses":[\(known),\(unknown)],"typeBindings":{"long":"oito","swim":"lagoa"},"typeCourses":{"easy":["oito","lagoa"]},
+        "dayBindings":[{"weekday":2,"type":"swim","courseId":"lagoa"},{"weekday":3,"type":"easy","courseId":"lagoa"}]}
         """
 
         let library = try JSONDecoder().decode(CourseLibrary.self, from: Data(json.utf8))

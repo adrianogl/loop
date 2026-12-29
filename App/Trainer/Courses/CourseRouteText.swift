@@ -10,6 +10,7 @@ enum CourseRouteText {
     static let climbTitle = "Subida no treino"
 
     static func headline(_ resolved: ResolvedCourse) -> String {
+        if resolved.hill != nil { return CourseHillText.headline(resolved) }
         if resolved.course.kind == .pointToPoint { return CoursePointText.headline(resolved.route) }
         let route = resolved.route
         let rounds = rounds(resolved)
@@ -19,6 +20,7 @@ enum CourseRouteText {
     }
 
     static func detail(_ resolved: ResolvedCourse) -> String {
+        if let plan = resolved.hill { return CourseHillText.detail(plan) }
         guard !resolved.route.legs.isEmpty else { return "" }
         if resolved.course.kind == .pointToPoint { return CoursePointText.detail(resolved.route) }
         return finish(resolved.route) ?? turnDetail(resolved) ?? sameSpot
@@ -47,12 +49,16 @@ enum CourseRouteText {
     }
 
     static func altitudeLabel(_ resolved: ResolvedCourse, variation: Double, climb: Double) -> String {
-        joined("Altimetria do treino, com \(Int(variation.rounded())) m de variação e \(Int(climb.rounded())) m de subida.", spoken(resolved))
+        let stretch = resolved.hill == nil ? "do treino" : "até a subida"
+        return joined(
+            "Altimetria \(stretch), com \(Int(variation.rounded())) m de variação e \(Int(climb.rounded())) m de subida.", spoken(resolved),
+            resolved.fast.map(CourseFastText.spoken) ?? ""
+        )
     }
 
     static func fact(_ resolved: ResolvedCourse) -> String {
         let course = "Percurso do dia: \(resolved.course.name), \(CourseText.kindName(resolved.course.kind).lowercased()) de \(CourseText.nominal(resolved.course))."
-        let turnsBack = resolved.course.kind == .loop && rounds(resolved) == 0
+        let turnsBack = resolved.hill == nil && resolved.course.kind == .loop && rounds(resolved) == 0
         let headline = headline(resolved)
         let route = turnsBack && !headline.isEmpty ? headline.dropLast() + " e volte pelo mesmo caminho." : headline
         return joined(course, route, ending(resolved))
@@ -70,7 +76,7 @@ enum CourseRouteText {
     private static func size(_ resolved: ResolvedCourse) -> String {
         let nominal = CourseRounding.nominalMeters(CourseResolver.roundMeters(resolved.course))
         let text = CourseText.nominal(resolved.course)
-        guard let workout = resolved.route.legs.last?.endMeters, workout < nominal - C.sizeSlackMeters else { return text }
+        guard resolved.hill == nil, let workout = resolved.route.legs.last?.endMeters, workout < nominal - C.sizeSlackMeters else { return text }
         return "\(CourseText.shortKilometers(workout)) de \(text)"
     }
 

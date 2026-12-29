@@ -14,10 +14,15 @@ enum CourseResolver {
     static func type(kind: TrainerDayKind, variant: TrainerVariant?) -> CourseWorkoutType? {
         switch kind {
         case .long: .long
-        case .easy: variant == .mediumLong ? .mediumLong : .easy
+        case .easy:
+            switch variant {
+            case .mediumLong: .mediumLong
+            case .hillSprints: .hillRun
+            default: .easy
+            }
         case .optionalEasy: .optionalEasy
         case .threshold: .threshold
-        case .vo2max: .vo2max
+        case .vo2max: variant == .hills ? .hills : .vo2max
         case .off, .race: nil
         }
     }
@@ -29,19 +34,103 @@ enum CourseResolver {
     static func resolve(_ workout: TrainerWorkout, library: CourseLibrary, overrides: [Day: CourseChoice]) -> ResolvedCourse? {
         guard type(of: workout) != nil else { return nil }
         if let choice = overrides[workout.day] {
-            return library.course(choice.courseId).map { ResolvedCourse(course: $0, source: .override, route: route($0, meters: workout.totalMeters)) }
+            return library.course(choice.courseId).map { resolved($0, workout: workout, source: .override) }
         }
         guard let options = options(for: workout, library: library), let course = options.picked else { return nil }
-        return ResolvedCourse(course: course, source: options.source, route: route(course, meters: workout.totalMeters), options: options.courses.count)
+        return resolved(course, workout: workout, source: options.source, options: options.courses.count, usesHill: options.reason == .nearestHill)
+    }
+
+    static func resolved(
+        _ course: SavedCourse, workout: TrainerWorkout, source: CourseSource, options: Int = 1, usesHill: Bool = true
+    ) -> ResolvedCourse {
+        if usesHill, let need = TrainerEngine.hillNeed(of: workout), let hill = hill(course, need: need),
+           let route = CourseRoute.toHill(
+               kind: course.kind, courseMeters: measured(course).last?.distance ?? 0, approachMeters: need.approachMeters, footMeters: hill.footMeters
+           ) {
+            return ResolvedCourse(course: course, source: source, route: route, options: options, hill: CourseHillPlan(hill: hill, repeats: need.repeats))
+        }
+        let route = route(course, meters: workout.totalMeters)
+        return ResolvedCourse(course: course, source: source, route: route, options: options, fast: fastPart(course, workout: workout, route: route))
     }
 
     static func options(for workout: TrainerWorkout, library: CourseLibrary) -> CourseBindingOptions? {
         guard let type = type(of: workout) else { return nil }
-        let binding = library.dayBinding(weekday: weekday(workout.day), type: type)
-        let courses = library.courses(binding?.courseIds ?? library.typeBindings[type] ?? [])
-        return CourseBindingOptions(
-            source: binding.map(CourseSource.day) ?? .type(type), courses: courses, picked: closest(courses, to: workout.totalMeters)
+        let own = binding(type, on: workout.day, library: library)
+        if own.isBound, let need = TrainerEngine.hillNeed(of: workout) {
+            return CourseBindingOptions(source: own.source, courses: own.courses, picked: nearestHill(own.courses, need: need), reason: .nearestHill)
+        }
+        let bound = own.isBound ? own : inherited(type).map { binding($0, on: workout.day, library: library) }.flatMap { $0.isBound ? $0 : nil } ?? own
+        if let flattest = flattest(bound.courses, for: workout) {
+            return CourseBindingOptions(source: bound.source, courses: bound.courses, picked: flattest, reason: .flattest)
+        }
+        return CourseBindingOptions(source: bound.source, courses: bound.courses, picked: closest(bound.courses, to: workout.totalMeters))
+    }
+
+    static func inherited(_ type: CourseWorkoutType) -> CourseWorkoutType? {
+        switch type {
+        case .hills: .vo2max
+        case .hillRun: .easy
+        case .long, .mediumLong, .easy, .optionalEasy, .threshold, .vo2max: nil
+        }
+    }
+
+    static func lacksHill(_ workout: TrainerWorkout, library: CourseLibrary, overrides: [Day: CourseChoice]) -> Bool {
+        guard overrides[workout.day] == nil, let options = options(for: workout, library: library) else { return false }
+        return options.reason == .nearestHill && !options.courses.isEmpty && options.picked == nil
+    }
+
+    static func hill(_ course: SavedCourse, need: CourseHillNeed) -> CourseHill? {
+        CourseSegments.hill(profile: profile(course), kind: course.kind, hillMeters: need.hillMeters, approachMeters: need.approachMeters)
+    }
+
+    private static func binding(
+        _ type: CourseWorkoutType, on day: Day, library: CourseLibrary
+    ) -> (source: CourseSource, courses: [SavedCourse], isBound: Bool) {
+        if let binding = library.dayBinding(weekday: weekday(day), type: type) {
+            return (.day(binding), library.courses(binding.courseIds), true)
+        }
+        let ids = library.typeBindings[type]
+        return (.type(type), library.courses(ids ?? []), ids != nil)
+    }
+
+    private static func nearestHill(_ courses: [SavedCourse], need: CourseHillNeed) -> SavedCourse? {
+        let ranked = courses.enumerated().compactMap { index, course in
+            hill(course, need: need).map { hill in
+                (course: course, rank: (hill.isIdeal ? 0 : 1, rounded(hill.footMeters), index))
+            }
+        }
+        return ranked.min { $0.rank < $1.rank }?.course
+    }
+
+    private static func flattest(_ courses: [SavedCourse], for workout: TrainerWorkout) -> SavedCourse? {
+        let stretches = TrainerEngine.fastStretches(of: workout)
+        guard courses.count > 1, !stretches.isEmpty else { return nil }
+        let ranked = courses.enumerated().compactMap { index, course in
+            unevenMeters(course, route: route(course, meters: workout.totalMeters), stretches: stretches).map { uneven in
+                (course: course, rank: (rounded(uneven), abs(roundMeters(course) - workout.totalMeters), index))
+            }
+        }
+        return ranked.min { $0.rank < $1.rank }?.course
+    }
+
+    private static func fastPart(_ course: SavedCourse, workout: TrainerWorkout, route: CourseRoute) -> CourseFastPart? {
+        let stretches = TrainerEngine.fastStretches(of: workout)
+        guard let first = stretches.first, let last = stretches.last,
+              let uneven = unevenMeters(course, route: route, stretches: stretches) else { return nil }
+        let meters = stretches.reduce(0) { $0 + $1.meters }
+        return CourseFastPart(
+            startMeters: first.startMeters, endMeters: last.startMeters + last.meters, unevenMeters: uneven,
+            isFlat: uneven <= meters * CourseSegmentsConstants.flatToleranceShare, isStrides: workout.kind == .easy
         )
+    }
+
+    private static func unevenMeters(_ course: SavedCourse, route: CourseRoute, stretches: [CourseStretchRange]) -> Double? {
+        guard !route.legs.isEmpty else { return nil }
+        return CourseSegments.unevenMeters(profile: profile(course), route: route, stretches: stretches)
+    }
+
+    private static func rounded(_ meters: Double) -> Int {
+        Int((meters / C.pickStepMeters).rounded())
     }
 
     static func closest(_ courses: [SavedCourse], to meters: Double) -> SavedCourse? {
@@ -89,6 +178,9 @@ enum CourseResolver {
         guard let resolved else { return workout }
         let profile = profile(resolved.course)
         guard profile.count > 1 else { return workout }
+        if let plan = resolved.hill {
+            return TrainerEngine.coursed(workout, profile: profile, kind: resolved.course.kind, hill: plan.hill)
+        }
         return TrainerEngine.coursed(workout, profile: profile, kind: resolved.course.kind)
     }
 

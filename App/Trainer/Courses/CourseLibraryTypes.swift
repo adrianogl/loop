@@ -1,4 +1,5 @@
 import Foundation
+import Insights
 import Metrics
 import WorkoutAnalysis
 
@@ -11,9 +12,11 @@ enum CourseWorkoutType: String, Codable, CodingKeyRepresentable, Sendable, CaseI
     case long
     case mediumLong
     case easy
+    case hillRun
     case optionalEasy
     case threshold
     case vo2max
+    case hills
 
     var id: String { rawValue }
 }
@@ -185,12 +188,40 @@ struct ResolvedCourse: Equatable, Sendable {
     let source: CourseSource
     let route: CourseRoute
     var options = 1
+    var hill: CourseHillPlan?
+    var fast: CourseFastPart?
+}
+
+struct CourseHillPlan: Equatable, Sendable {
+    let hill: CourseHill
+    let repeats: Int
+}
+
+struct CourseFastPart: Equatable, Sendable {
+    let startMeters: Double
+    let endMeters: Double
+    let unevenMeters: Double
+    let isFlat: Bool
+    let isStrides: Bool
+}
+
+enum CoursePickReason: Equatable, Sendable {
+    case closest
+    case flattest
+    case nearestHill
 }
 
 struct CourseBindingOptions: Equatable, Sendable {
     let source: CourseSource
     let courses: [SavedCourse]
     let picked: SavedCourse?
+    var reason = CoursePickReason.closest
+}
+
+struct CourseResolution {
+    let workout: TrainerWorkout
+    let choice: CourseChoice?
+    let resolved: ResolvedCourse?
 }
 
 struct CoursePickerGroup: Equatable, Identifiable {
@@ -198,6 +229,7 @@ struct CoursePickerGroup: Equatable, Identifiable {
     let courses: [SavedCourse]
     var picked: String?
     var meters: Double = 0
+    var reason = CoursePickReason.closest
 
     var id: String { title }
 }

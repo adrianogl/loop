@@ -25,7 +25,7 @@ extension CourseRoute {
 
     private func sameSpots(as courseMeters: Double) -> [Double] {
         guard let lap = legs.last(where: { $0.role == .lap }) else { return [courseMeters] }
-        let lapMeters = lap.to + finishGap
+        let lapMeters = legs.last?.role == .lap ? lap.to + finishGap : lap.to
         let isAtTheStart = [0, lapMeters].contains { abs(courseMeters - $0) < CourseRouteConstants.markSpacingMeters }
         return isAtTheStart ? [courseMeters, 0, lapMeters] : [courseMeters]
     }
@@ -90,6 +90,36 @@ extension CourseRoute {
             builder.add(.back, from: courseMeters, to: courseMeters - leftover)
         }
         return CourseRoute(legs: builder.legs, finishGap: passes == 0 ? courseMeters - leftover : 0)
+    }
+}
+
+extension CourseRoute {
+    public static func toHill(kind: CourseKind, courseMeters: Double, approachMeters: Double, footMeters: Double) -> CourseRoute? {
+        let tolerance = CourseRouteConstants.toleranceMeters
+        guard courseMeters.isFinite, approachMeters.isFinite, footMeters.isFinite, courseMeters > 0, approachMeters >= 0,
+              footMeters >= -tolerance, footMeters <= courseMeters + tolerance else { return nil }
+        let foot = min(max(footMeters, 0), courseMeters)
+        let roles: [CourseLegRole] = kind == .loop ? [.lap] : [.out, .back]
+        let roundMeters = courseMeters * Double(roles.count)
+        let longestLeftover = 2 * courseMeters - foot
+        let rounds = max(((approachMeters - longestLeftover - tolerance) / roundMeters).rounded(.up), 0)
+        let leftover = approachMeters - rounds * roundMeters
+        guard rounds <= CourseRouteConstants.maximumRounds, leftover >= foot - tolerance else { return nil }
+
+        var builder = CourseRouteBuilder()
+        for _ in 0..<Int(rounds) {
+            for role in roles {
+                builder.add(role, courseMeters)
+            }
+        }
+        let turn = min((leftover + foot) / 2, courseMeters)
+        if turn - foot < tolerance {
+            if leftover >= tolerance { builder.add(.out, leftover) }
+        } else {
+            builder.add(.out, turn)
+            builder.add(.back, from: turn, to: foot)
+        }
+        return CourseRoute(legs: builder.legs, finishGap: foot)
     }
 }
 

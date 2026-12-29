@@ -4,6 +4,7 @@ import Metrics
 import SwiftUI
 
 struct CourseAltitudeView: View {
+    @State private var width: CGFloat = 0
     let profile: [CourseProfilePoint]
     let segments: [CourseSegment]
     let total: Double
@@ -11,6 +12,7 @@ struct CourseAltitudeView: View {
     var turns: [Double] = []
     var marks = CourseMarkPositions()
     var label: String?
+    var fast: CourseFastPart?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -18,11 +20,27 @@ struct CourseAltitudeView: View {
                 .font(.caption2)
                 .foregroundStyle(BrandColors.dim)
                 .fixedSize(horizontal: false, vertical: true)
-            CourseAltitudeChart(profile: profile, total: total, turns: turns, marks: marks)
+            CourseAltitudeChart(profile: profile, total: total, turns: turns, marks: marks, fast: fast)
             terrain
+            if let fast { parts(fast) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label ?? title)
+    }
+
+    private func parts(_ fast: CourseFastPart) -> some View {
+        let share = min(max(fast.startMeters / max(total, 1), 0), 1)
+        let isLate = share > CourseConstants.latePartShare
+        return ZStack(alignment: .leading) {
+            if !fast.isStrides { Text(CourseFastText.warmup).frame(maxWidth: .infinity, alignment: .leading) }
+            Text(CourseFastText.label(fast))
+                .padding(.leading, isLate ? 0 : width * share)
+                .frame(maxWidth: .infinity, alignment: isLate ? .trailing : .leading)
+        }
+        .font(.caption2)
+        .foregroundStyle(BrandColors.dim)
+        .lineLimit(1)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 
     private var terrain: some View {
@@ -57,12 +75,19 @@ struct CourseAltitudeChart: View {
     let total: Double
     var turns: [Double] = []
     var marks = CourseMarkPositions()
+    var fast: CourseFastPart?
 
     var body: some View {
         let values = profile.map(\.altitude)
         let low = (values.min() ?? 0) - WorkoutDetailConstants.altitudeDomainPadding
         let high = (values.max() ?? 0) + WorkoutDetailConstants.altitudeDomainPadding
         Chart {
+            if let fast {
+                RectangleMark(
+                    xStart: .value("km", fast.startMeters), xEnd: .value("km", fast.endMeters), yStart: .value("m", low), yEnd: .value("m", high)
+                )
+                .foregroundStyle(BrandColors.accentFill.opacity(CourseConstants.fastFillOpacity))
+            }
             ForEach(Array(profile.enumerated()), id: \.offset) { _, point in
                 AreaMark(x: .value("km", point.meters), yStart: .value("base", low), yEnd: .value("m", point.altitude))
                     .foregroundStyle(BrandColors.dim.opacity(CourseConstants.altitudeFillOpacity))

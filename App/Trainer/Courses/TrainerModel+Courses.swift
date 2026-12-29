@@ -17,7 +17,27 @@ extension TrainerModel {
     }
 
     func resolvedCourse(for workout: TrainerWorkout) -> ResolvedCourse? {
-        CourseResolver.resolve(workout, library: courseLibrary, overrides: plan?.courseOverrides ?? [:])
+        let library = courseLibrary
+        let choice = plan?.courseOverrides[workout.day]
+        if let cached = courseResolutions[workout.day], cached.workout == workout, cached.choice == choice { return cached.resolved }
+        let resolved = CourseResolver.resolve(workout, library: library, overrides: plan?.courseOverrides ?? [:])
+        courseResolutions[workout.day] = CourseResolution(workout: workout, choice: choice, resolved: resolved)
+        return resolved
+    }
+
+    func lacksHill(_ workout: TrainerWorkout) -> Bool {
+        CourseResolver.lacksHill(workout, library: courseLibrary, overrides: plan?.courseOverrides ?? [:])
+    }
+
+    func hillNeed(_ type: CourseWorkoutType) -> CourseHillNeed? {
+        let standard: CourseHillNeed
+        switch type {
+        case .hills: standard = CourseLibraryConstants.hillNeed
+        case .hillRun: standard = CourseLibraryConstants.hillRunNeed
+        case .long, .mediumLong, .easy, .optionalEasy, .threshold, .vo2max: return nil
+        }
+        let next = plan?.workouts.first { $0.day >= currentDay && CourseResolver.type(of: $0) == type }
+        return next.flatMap(TrainerEngine.hillNeed(of:)) ?? standard
     }
 
     func coursed(_ workout: TrainerWorkout) -> TrainerWorkout {
@@ -115,11 +135,11 @@ extension TrainerModel {
 
     var planCourseDays: [(weekday: Int, type: CourseWorkoutType)] {
         guard let plan else { return [] }
-        return WeekStart.current.isoWeekdays.compactMap { weekday in
-            guard let kind = plan.structure[weekday] else { return nil }
-            let workout = plan.workouts.first { $0.kind == kind && CourseResolver.weekday($0.day) == weekday }
-            let type = workout.flatMap(CourseResolver.type(of:)) ?? CourseResolver.type(kind: kind, variant: nil)
-            return type.map { (weekday, $0) }
+        return WeekStart.current.isoWeekdays.flatMap { weekday -> [(weekday: Int, type: CourseWorkoutType)] in
+            guard let kind = plan.structure[weekday] else { return [] }
+            let found = plan.workouts.filter { $0.kind == kind && CourseResolver.weekday($0.day) == weekday }.compactMap(CourseResolver.type(of:))
+            let types = found.isEmpty ? [CourseResolver.type(kind: kind, variant: nil)].compactMap { $0 } : found
+            return CourseWorkoutType.allCases.filter(types.contains).map { (weekday, $0) }
         }
     }
 }

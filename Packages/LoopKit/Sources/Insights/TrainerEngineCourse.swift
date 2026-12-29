@@ -9,35 +9,51 @@ extension TrainerEngine {
         guard workout.kind != .race, workout.kind != .off, !workout.steps.isEmpty, workout.totalMeters > 0,
               !workout.steps.contains(where: { $0.turnsAfter == true }) else { return workout }
         let route = CourseSegments.route(profile: profile, kind: kind, meters: workout.totalMeters)
+        guard let steps = coursedSteps(workout.steps, profile: profile, route: route, meters: workout.totalMeters, limit: C.maximumGarminSteps) else {
+            return workout
+        }
+        var result = workout
+        result.steps = steps
+        return result
+    }
+
+    static func coursedSteps(
+        _ steps: [TrainerStep], profile: [(distance: Double, altitude: Double)], route: CourseRoute, meters: Double, limit: Int
+    ) -> [TrainerStep]? {
         var minimum = CourseSegmentsConstants.minimumSegmentMeters
-        while minimum <= max(workout.totalMeters, CourseSegmentsConstants.minimumSegmentMeters) {
+        while minimum <= max(meters, CourseSegmentsConstants.minimumSegmentMeters) {
             let segments = CourseSegments.segments(profile: profile, route: route, minimumMeters: minimum)
-            guard !segments.isEmpty else { return workout }
-            let steps = coursedSteps(workout.steps, segments: segments)
-            if steps.count <= C.maximumGarminSteps {
-                var result = workout
-                result.steps = steps
-                return result
-            }
+            guard !segments.isEmpty else { return nil }
+            let coursed = coursedSteps(steps, segments: segments)
+            if coursed.count <= limit { return coursed }
             minimum *= C.minimumSegmentGrowthFactor
         }
-        return workout
+        return nil
     }
 
     public static func courseAdjustment(_ workout: TrainerWorkout) -> CourseAdjustment? {
         var targets: [CourseTarget] = []
         var position = 0.0
-        for step in workout.steps {
+        func add(_ step: TrainerStep) {
             let meters = step.kind == .recovery && (step.restSeconds ?? 0) > 0 ? 0 : step.meters
-            for _ in 0..<max(step.repeats, 1) {
-                if let course = step.course, !step.isStrides, meters > 0 {
-                    targets.append(CourseTarget(
-                        startMeters: position, meters: meters, terrain: terrain(course.kind), grade: course.grade, lap: course.lap,
-                        paceShift: course.paceShift ?? 0, leg: leg(course.role)
-                    ))
-                }
-                position += meters
+            if let course = step.course, !step.isStrides, meters > 0 {
+                targets.append(CourseTarget(
+                    startMeters: position, meters: meters, terrain: terrain(course.kind), grade: course.grade, lap: course.lap,
+                    paceShift: course.paceShift ?? 0, leg: leg(course.role)
+                ))
             }
+            position += meters
+        }
+        let hill = hillIndex(workout).flatMap { workout.steps[$0].course == nil ? nil : $0 }
+        for (index, step) in workout.steps.enumerated() {
+            if index == hill {
+                for _ in 0..<step.repeats {
+                    add(step)
+                    add(workout.steps[index + 1])
+                }
+                break
+            }
+            for _ in 0..<max(step.repeats, 1) { add(step) }
         }
         return targets.isEmpty ? nil : CourseAdjustment(targets: targets)
     }
