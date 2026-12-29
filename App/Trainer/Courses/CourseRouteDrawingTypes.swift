@@ -17,6 +17,7 @@ struct CourseRouteDrawing {
     let turns: [Double]
     let profile: [CourseProfilePoint]
     let climb: Double?
+    let hill: [GarminCoursePoint]
     let totalMeters: Double
     let marks: [CourseMark]
     let markPositions: CourseMarkPositions

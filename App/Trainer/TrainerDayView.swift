@@ -301,7 +301,7 @@ struct TrainerDayView: View {
             if canChooseCourse(row, course: course) {
                 let isEmpty = app.trainer.courseLibrary.courses.isEmpty
                 Button { if isEmpty { creatingCourse = true } else { choosingCourse = true } } label: {
-                    DSLane(title: CourseText.sectionTitle, value: isEmpty ? CourseEditorText.createShort : CourseText.rowValueNone, style: .text, showsChevron: true)
+                    DSLane(title: CourseText.sectionTitle, detail: app.trainer.lacksHill(row.workout) ? CourseText.noHill : nil, value: isEmpty ? CourseEditorText.createShort : CourseText.rowValueNone, style: .text, showsChevron: true)
                 }
                 .buttonStyle(.cardLink)
             }

@@ -163,7 +163,7 @@ public enum CourseSegments {
         return segments.dropLast(2) + [CourseSegment(startMeters: previous.startMeters, meters: meters, grade: grade, kind: previous.kind, lap: previous.lap, role: previous.role)]
     }
 
-    private static func altitude(at distance: Double, _ points: [(distance: Double, altitude: Double)]) -> Double {
+    static func altitude(at distance: Double, _ points: [(distance: Double, altitude: Double)]) -> Double {
         guard let first = points.first, let last = points.last else { return 0 }
         if distance <= first.distance { return first.altitude }
         if distance >= last.distance { return last.altitude }

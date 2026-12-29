@@ -13,8 +13,8 @@ struct CourseDayRoute: View, Equatable {
             if let climb = drawing.climb {
                 CourseAltitudeView(
                     profile: drawing.chartProfile, segments: drawing.segments, total: drawing.totalMeters,
-                    title: CourseRouteText.altitudeTitle(variation: drawing.variation), turns: drawing.turns, marks: drawing.markPositions,
-                    label: CourseRouteText.altitudeLabel(resolved, variation: drawing.variation, climb: climb)
+                    title: altitudeTitle(drawing), turns: drawing.turns, marks: drawing.markPositions,
+                    label: CourseRouteText.altitudeLabel(resolved, variation: drawing.variation, climb: climb), fast: resolved.fast
                 )
             }
             lanes(drawing)
@@ -35,8 +35,13 @@ struct CourseDayRoute: View, Equatable {
         let kinds = [CourseMarkKind.water, .crossing].filter { kind in resolved.course.marks.contains { $0.kind == kind } }
         if drawing.climb != nil || !kinds.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                if let climb = drawing.climb {
+                if let hill = resolved.hill?.hill {
+                    DSLane(title: CourseHillText.laneTitle, detail: CourseHillText.note(hill), value: CourseHillText.value(hill), style: .strong)
+                } else if let climb = drawing.climb {
                     DSLane(title: CourseRouteText.climbTitle, value: CourseRouteText.climb(climb), style: .strong)
+                }
+                if let fast = resolved.fast {
+                    DSLane(title: CourseFastText.title, value: CourseFastText.value(fast), style: .strong)
                 }
                 ForEach(kinds, id: \.self) { kind in
                     CourseMarkLane(kind: kind, value: CourseMarkText.onTheWay(kind, drawing.markPositions), isStrong: true)
@@ -46,10 +51,14 @@ struct CourseDayRoute: View, Equatable {
         }
     }
 
+    private func altitudeTitle(_ drawing: CourseRouteDrawing) -> String {
+        resolved.hill == nil ? CourseRouteText.altitudeTitle(variation: drawing.variation) : CourseHillText.altitudeTitle(variation: drawing.variation)
+    }
+
     private func map(_ drawing: CourseRouteDrawing) -> some View {
         CourseMapView(
             points: drawing.used, segments: drawing.usedSegments, rest: drawing.rest, turn: drawing.turn, finish: drawing.finish, stop: drawing.stop,
-            marks: drawing.marks,
+            hill: drawing.hill, marks: drawing.marks,
             aspect: CourseConstants.dayMapAspect, label: CourseRouteText.mapLabel(resolved)
         )
         .id(resolved.course)

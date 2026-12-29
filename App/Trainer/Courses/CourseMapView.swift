@@ -12,6 +12,7 @@ struct CourseMapView: View {
     var turn: GarminCoursePoint?
     var finish: GarminCoursePoint?
     var stop: GarminCoursePoint?
+    var hill: [GarminCoursePoint] = []
     var marks: [CourseMark] = []
     var aspect: CGFloat?
     var label = CourseText.mapLabel
@@ -19,7 +20,7 @@ struct CourseMapView: View {
     var body: some View {
         let coordinates = points.map(Self.coordinate)
         let restCoordinates = rest.map(Self.coordinate)
-        let frame = Self.frame(coordinates + restCoordinates)
+        let frame = Self.frame(hill.isEmpty ? coordinates + restCoordinates : coordinates)
         let scale = min(size.width / frame.width, size.height / frame.height)
         let arrow = Self.arrow(points, markers: markers(coordinates), crossings: spots(of: .crossing), scale: scale)
         let covers = [
@@ -39,6 +40,10 @@ struct CourseMapView: View {
             ForEach(Array(Self.pieces(points: points, segments: segments).enumerated()), id: \.offset) { _, piece in
                 MapPolyline(coordinates: piece.coordinates)
                     .stroke(resolved(CourseConstants.color(for: piece.kind)), style: StrokeStyle(lineWidth: CourseConstants.lineWidth(for: piece.kind), lineCap: .round, lineJoin: .round))
+            }
+            if hill.count > 1 {
+                MapPolyline(coordinates: hill.map(Self.coordinate))
+                    .stroke(resolved(BrandColors.accent), style: StrokeStyle(lineWidth: CourseConstants.mapClimbLineWidth, lineCap: .round, lineJoin: .round))
             }
             if let arrow {
                 Annotation("", coordinate: arrow.coordinate) {

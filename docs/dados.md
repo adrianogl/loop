@@ -48,7 +48,7 @@ Cada trecho que segue as ruas é uma rota a pé pedida à Apple (MapKit): vão o
 
 Os cruzamentos vêm do OpenStreetMap, pelos mesmos blocos de 0,05° dos semáforos. A consulta leva só o retângulo do bloco, nunca o traçado. São até 6 blocos por busca, os de maior trecho, e o cache `crossing-map.json` é o mesmo. A limpeza da busca de paradas pode apagar um bloco sem parada antes dos 90 dias, e o próximo desenho baixa de novo. Entram os semáforos e as faixas a até 12 m do traçado, e pontos a menos de 60 m um do outro viram um.
 
-Os pontos de água e de cruzamento ficam na lista de percursos, junto do percurso, e sincronizam com ela entre os aparelhos, cifrados no servidor. Um aparelho com versão anterior ao desenho de percursos lê a lista, mas, se editar, grava sem os pontos, e a perda passa para os outros.
+Os pontos de água e de cruzamento ficam na lista de percursos, junto do percurso, e sincronizam com ela entre os aparelhos, cifrados no servidor. Um aparelho com versão anterior ao desenho de percursos lê a lista, mas, se editar, grava sem os pontos, e a perda passa para os outros. O mesmo vale para os percursos marcados em Subidas e Rodagem com subidas, que uma versão sem esses tipos apaga.
 
 Os rascunhos ficam em `course-sketches.json` e sincronizam num documento próprio (`courseSketches`), também cifrado. A junção é por rascunho: vale a versão salva por último, e o apagado deixa só o id e a data, para não voltar de outro aparelho. Os cruzamentos sugeridos não entram no rascunho; o app busca de novo ao abrir os pontos.
 

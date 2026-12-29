@@ -27,7 +27,7 @@ struct CourseBindingPickerView: View {
                         }
                     }
                     ForEach(library.courses) { course in
-                        DSLaneCheck(title: course.name, detail: CourseText.summary(course), checked: marked.contains(course.id)) {
+                        DSLaneCheck(title: course.name, detail: detail(course), checked: marked.contains(course.id)) {
                             toggle(course.id)
                         }
                     }
@@ -39,6 +39,11 @@ struct CourseBindingPickerView: View {
         .background(BrandBackground())
         .navigationTitle(weekday.map { CourseText.dayPickerRow($0, type: type) } ?? CourseText.typeName(type))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func detail(_ course: SavedCourse) -> String {
+        guard let need = model.hillNeed(type) else { return CourseText.summary(course) }
+        return CourseText.hillSummary(course, hill: CourseResolver.hill(course, need: need))
     }
 
     private func toggle(_ courseId: String) {

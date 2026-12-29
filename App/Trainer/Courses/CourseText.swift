@@ -31,6 +31,14 @@ enum CourseText {
     static let rowValueNone = "nenhum"
     static let othersGroup = "Outros"
     static let closestRule = "O app usa o de tamanho mais perto do treino."
+    static let flattestRule = "O app usa o que tem menos subida e descida na parte rápida."
+    static let easyRule = "O app usa o de tamanho mais perto do treino. Se houver strides, o que termina mais plano."
+    static let hillRule = "O app usa o que tem a subida mais perto da largada."
+    static let flattestNote = "o mais plano na parte rápida"
+    static let nearestHillNote = "a subida mais perto"
+    static let noHill = "Nenhum percurso tem subida de 4% a 6%. Faça numa que você conheça ou na esteira."
+    static let courseWithoutHill = "sem subida de 4% a 6%"
+    static let courseWithoutAltitude = "sem altitude"
     static let sectionTitle = "Percurso"
     static let change = "Trocar"
     static let chosenForDay = "escolhido para este dia"
@@ -90,9 +98,11 @@ enum CourseText {
         case .long: "Longão"
         case .mediumLong: "Média-longa"
         case .easy: "Rodagem"
+        case .hillRun: "Rodagem com subidas"
         case .optionalEasy: "Opcional"
         case .threshold: "Limiar"
         case .vo2max: "VO2 máx"
+        case .hills: "Subidas"
         }
     }
 
@@ -109,9 +119,11 @@ enum CourseText {
         case .long: "o longão"
         case .mediumLong: "a média-longa"
         case .easy: "a rodagem"
+        case .hillRun: "a rodagem com subidas"
         case .optionalEasy: "o opcional"
         case .threshold: "o limiar"
         case .vo2max: "o VO2 máx"
+        case .hills: "as subidas"
         }
     }
 
@@ -121,7 +133,30 @@ enum CourseText {
 
     static func bindingNote(_ type: CourseWorkoutType, weekday: Int? = nil) -> String {
         let day = weekday.map { " de " + weekdayName($0) } ?? ""
-        return "Marque os percursos em que você faz \(typeWithArticle(type))\(day). \(closestRule)"
+        return "Marque os percursos em que você faz \(typeWithArticle(type))\(day). \(pickRule(type))"
+    }
+
+    static func pickRule(_ type: CourseWorkoutType) -> String {
+        switch type {
+        case .long, .mediumLong, .optionalEasy: closestRule
+        case .easy: easyRule
+        case .threshold, .vo2max: flattestRule
+        case .hillRun, .hills: hillRule
+        }
+    }
+
+    static func inheritedValue(_ type: CourseWorkoutType) -> String {
+        "os \(ofType(type))"
+    }
+
+    static func hillSummary(_ course: SavedCourse, hill: CourseHill?) -> String {
+        let end = hill.map { "subida de \(percent($0.grade)) no km \(shortKilometers($0.footMeters))" }
+            ?? (CourseResolver.hasAltitude(course) ? courseWithoutHill : courseWithoutAltitude)
+        return sizeSummary(course) + separator + end
+    }
+
+    static func percent(_ grade: Double) -> String {
+        "\(Int((grade * 100).rounded()))%"
     }
 
     static func bindingValue(_ courses: [SavedCourse]) -> String {

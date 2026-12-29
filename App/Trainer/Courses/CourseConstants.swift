@@ -25,6 +25,8 @@ enum CourseConstants {
     static let altitudeBarGap: CGFloat = 2
     static let altitudeBarGapShare = 0.2
     static let altitudeFillOpacity = 0.18
+    static let fastFillOpacity = 0.16
+    static let latePartShare = 0.6
     static let markerSize: CGFloat = 14
     static let arrowWidth: CGFloat = 15
     static let arrowHeight: CGFloat = 21

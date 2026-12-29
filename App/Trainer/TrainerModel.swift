@@ -55,6 +55,7 @@ import LoopCore
 
     @ObservationIgnored let container: ModelContainer
     @ObservationIgnored var weekStrengthCache: (key: TrainerWeekStrengthKey, value: [Day: DSWeekStrength])?
+    @ObservationIgnored var courseResolutions: [Day: CourseResolution] = [:]
     @ObservationIgnored var planZonesCache: (key: PlanZonesKey, value: PlanZones)?
     @ObservationIgnored var zoneTrendCache: (key: TrainerZoneTrendKey, value: TrainerZoneTrend)?
     @ObservationIgnored private let store: TrainerStore
@@ -1041,6 +1042,7 @@ import LoopCore
     }
 
     func setCourseLibrary(_ library: CourseLibrary) {
+        courseResolutions = [:]
         courseLibrary = library
     }
 
