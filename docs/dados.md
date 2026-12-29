@@ -44,7 +44,7 @@ Para não contar parada de semáforo como pausa do longão, o app baixa do OpenS
 
 ## Rota e pontos do percurso desenhado
 
-Cada trecho que segue as ruas é uma rota a pé pedida à Apple (MapKit): vão os dois pontos do trecho, e na volta fechada também o trecho que fecha até a largada. Com "À mão", nenhum pedido de rota sai.
+Cada trecho que segue as ruas é uma rota a pé pedida à Apple (MapKit): vão os dois pontos do trecho, e na volta fechada também o trecho que fecha até a largada. Corrigir um ponto pede de novo só os trechos vizinhos. Com "À mão" ou "Linha reta", nenhum pedido de rota sai.
 
 Os cruzamentos vêm do OpenStreetMap, pelos mesmos blocos de 0,05° dos semáforos. A consulta leva só o retângulo do bloco, nunca o traçado. São até 6 blocos por busca, os de maior trecho, e o cache `crossing-map.json` é o mesmo. A limpeza da busca de paradas pode apagar um bloco sem parada antes dos 90 dias, e o próximo desenho baixa de novo. Entram os semáforos e as faixas a até 12 m do traçado, e pontos a menos de 60 m um do outro viram um.
 

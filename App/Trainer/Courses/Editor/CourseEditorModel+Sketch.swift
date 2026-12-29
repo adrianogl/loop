@@ -2,19 +2,19 @@ import FITReader
 import Foundation
 
 extension CourseEditorModel {
-    var canSaveSketch: Bool { canUndo && !isLocked }
+    var canSaveSketch: Bool { hasDrawing && !isLocked }
 
     var hasUnsavedWork: Bool {
-        guard canUndo else { return false }
+        guard hasDrawing else { return false }
         guard let sketch else { return true }
         return !snapshot(id: sketch.id, at: sketch.updatedAt).hasSameWork(as: sketch)
     }
 
     private var sketchedTaps: [CourseEditorTap] {
         taps.map { tap in
-            guard kind != .loop || tap.id != taps.last?.id else { return tap }
             var kept = tap
-            kept.closing = nil
+            if kind != .loop || tap.id != taps.last?.id { kept.closing = nil }
+            if drawing.isStale(tap.id) { kept.leg = nil }
             return kept
         }
     }

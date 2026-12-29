@@ -55,7 +55,7 @@ struct CourseListView: View {
     @ViewBuilder
     private var bindings: some View {
         DSLaneGroup(title: CourseText.byTypeGroup) {
-            ForEach(model.planCourseTypes) { type in
+            ForEach(CourseWorkoutType.allCases) { type in
                 NavigationLink {
                     CourseBindingPickerView(type: type)
                 } label: {

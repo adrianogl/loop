@@ -19,6 +19,18 @@ enum CourseEditorText {
     static let startHint = "Toque para marcar a largada"
     static let streetsHint = "Toque para seguir pelas ruas até o ponto"
     static let straightHint = "Toque para ligar em linha reta até o ponto"
+    static let editHint = "Toque para continuar. Segure para corrigir."
+    static let streets = "Pelas ruas"
+    static let straight = "Linha reta"
+    static let legOptions = [DSSegmentOption(value: false, title: streets), DSSegmentOption(value: true, title: straight)]
+    static let streetsNote = "Segue o caminho a pé do mapa."
+    static let straightNote = "Liga os dois pontos direto, sem seguir as ruas."
+    static let addPoint = "Incluir ponto aqui"
+    static let removePoint = "Apagar ponto"
+    static let moveNote = "Segure o ponto e arraste para mudar de lugar."
+    static let startTitle = "Largada"
+    static let closingTitle = "Volta até a largada"
+    static let done = "Pronto"
     static let routingHint = "Procurando o caminho…"
     static let mapLabel = "Mapa para desenhar o percurso"
     static let kindOptions = [
@@ -35,10 +47,24 @@ enum CourseEditorText {
         }
     }
 
-    static func hint(hasStart: Bool, isFreehand: Bool, isRouting: Bool) -> String {
+    static func hint(hasStart: Bool, isFreehand: Bool, isRouting: Bool, hasPath: Bool = false) -> String {
         if isRouting { return routingHint }
         guard hasStart else { return startHint }
-        return isFreehand ? straightHint : streetsHint
+        if isFreehand { return straightHint }
+        return hasPath ? editHint : streetsHint
+    }
+
+    static func pointTitle(meters: Double, isStart: Bool) -> String {
+        isStart ? startTitle : "Ponto no km \(CourseText.shortKilometers(meters))"
+    }
+
+    static func legTitle(meters: Double, isClosing: Bool) -> String {
+        isClosing ? closingTitle : "Trecho no km \(CourseText.shortKilometers(meters))"
+    }
+
+    static func legLength(_ meters: Double) -> String {
+        let length = meters < 1_000 ? "\(Int(meters.rounded())) m" : "\(CourseText.shortKilometers(meters)) km"
+        return "\(length) entre os dois pontos"
     }
 
     static func distance(_ nominalMeters: Double) -> String {

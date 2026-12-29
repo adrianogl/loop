@@ -45,12 +45,32 @@ struct CourseEditorLeg: Codable, Sendable, Equatable {
     var isStraight = false
 }
 
+enum CourseEditorSelection: Equatable {
+    case point(Int)
+    case leg(Int, at: Coordinate)
+    case closing(at: Coordinate)
+}
+
+struct CourseEditorHighlight: Equatable {
+    var legs: [[Coordinate]] = []
+    var ends: [Coordinate] = []
+    var point: Coordinate?
+}
+
+enum CourseEditorChange {
+    case tap
+    case edit(CourseEditorDrawing)
+}
+
 struct CourseEditorTap: Codable, Sendable, Equatable {
     let id: Int
-    let point: Coordinate
-    let isFreehand: Bool
+    var point: Coordinate
+    var isFreehand: Bool
     var leg: CourseEditorLeg?
     var closing: CourseEditorLeg?
+    var isClosingFreehand: Bool?
+
+    var closesFreehand: Bool { isClosingFreehand ?? isFreehand }
 }
 
 enum CourseEditorJob: Equatable {
