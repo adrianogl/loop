@@ -1,11 +1,25 @@
 {
-  "versao": "1.161.0",
-  "build": 250,
-  "versao_app": "1.161.0",
+  "versao": "1.162.0",
+  "build": 251,
+  "versao_app": "1.162.0",
   "notas": [
-    "Leva percursos ao menu, com ponto a ponto e vários por treino"
+    "Salva percurso desenhado como rascunho"
   ],
   "historico": [
+    {
+      "versao": "1.162.0",
+      "notas": [
+        "Salva percurso desenhado como rascunho"
+      ],
+      "novidades": [
+        {
+          "titulo": "Rascunho de percurso",
+          "detalhe": "Pare o desenho no meio e continue depois, no iPhone ou no iPad. Os rascunhos ficam no topo de Percursos e não entram em nenhum treino.",
+          "onde": "percursos"
+        }
+      ],
+      "data": "2026-12-29"
+    },
     {
       "versao": "1.161.0",
       "notas": [
@@ -143,32 +157,12 @@
         }
       ],
       "data": "2026-12-28"
-    },
-    {
-      "versao": "1.155.0",
-      "notas": [
-        "Mostra séries e bi-sets na linha de força da semana",
-        "Sincroniza a chave do Gemini pela conta"
-      ],
-      "novidades": [
-        {
-          "titulo": "Força com mais detalhe na semana",
-          "detalhe": "Cada treino de força mostra as séries, os exercícios e os bi-sets numa barra roxa. Depois de feito, mostra as séries que você registrou e a FC média.",
-          "onde": "treinos"
-        },
-        {
-          "titulo": "Chave do Gemini em todos os aparelhos",
-          "detalhe": "Cadastre a chave uma vez e ela vale no iPhone e no iPad da sua conta. Trocar ou remover também vale para os dois.",
-          "onde": "ajustes"
-        }
-      ],
-      "data": "2026-12-28"
     }
   ],
   "novidades": [
     {
-      "titulo": "Percursos no menu e de um ponto a outro",
-      "detalhe": "Percursos agora fica no menu lateral e, no iPhone, também em Mais. Dá para criar um percurso com chegada em outro lugar e vincular vários ao mesmo tipo de treino: o app usa o de tamanho mais perto. Atualize todos os seus aparelhos antes de criar um ponto a ponto.",
+      "titulo": "Rascunho de percurso",
+      "detalhe": "Pare o desenho no meio e continue depois, no iPhone ou no iPad. Os rascunhos ficam no topo de Percursos e não entram em nenhum treino.",
       "onde": "percursos"
     }
   ],
