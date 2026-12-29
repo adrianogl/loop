@@ -1,11 +1,25 @@
 {
-  "versao": "1.158.1",
-  "build": 246,
-  "versao_app": "1.158.1",
+  "versao": "1.159.0",
+  "build": 247,
+  "versao_app": "1.159.0",
   "notas": [
-    "Deixa parado todo descanso contado em tempo"
+    "Corta o percurso na distância do treino e termina na largada"
   ],
   "historico": [
+    {
+      "versao": "1.159.0",
+      "notas": [
+        "Corta o percurso na distância do treino e termina na largada"
+      ],
+      "novidades": [
+        {
+          "titulo": "Um percurso para várias distâncias",
+          "detalhe": "O treino do dia mostra onde virar ou quantas voltas dar para terminar na largada, com o ritmo ajustado às subidas e descidas desse trajeto.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-28"
+    },
     {
       "versao": "1.158.1",
       "notas": [
@@ -161,32 +175,12 @@
         }
       ],
       "data": "2026-12-28"
-    },
-    {
-      "versao": "1.152.1",
-      "notas": [
-        "Reduz as colunas do plano no iPad",
-        "Envia a semana e o e-mail antes de limpar cópias antigas"
-      ],
-      "novidades": [
-        {
-          "titulo": "Plano mais limpo no iPad",
-          "detalhe": "Com o menu aberto, o treino usa uma coluna só. O seletor Planejado e Feito aparece apenas depois da corrida.",
-          "onde": "treinos"
-        },
-        {
-          "titulo": "Semana nova chega antes ao relógio",
-          "detalhe": "Os treinos e o e-mail da semana saem primeiro. A limpeza de cópias antigas fica por último e continua depois se o tempo acabar.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-28"
     }
   ],
   "novidades": [
     {
-      "titulo": "Descanso sempre parado",
-      "detalhe": "O descanso dos strides, dos 200 m finais do VO2 e dos tiros curtos agora é parado, com a mesma duração.",
+      "titulo": "Um percurso para várias distâncias",
+      "detalhe": "O treino do dia mostra onde virar ou quantas voltas dar para terminar na largada, com o ritmo ajustado às subidas e descidas desse trajeto.",
       "onde": "treinos"
     }
   ],
