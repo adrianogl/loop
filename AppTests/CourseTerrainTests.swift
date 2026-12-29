@@ -73,12 +73,21 @@ import Testing
         #expect(!CourseResolver.lacksHill(F.hills, library: CourseLibrary(courses: [flat]), overrides: [:]))
     }
 
-    @Test func hillsWithoutTheirOwnBindingKeepTheVo2Course() throws {
-        let resolved = try #require(resolve(F.hills, [climb], types: [.vo2max: ["mirante"]]))
+    @Test func hillWorkoutsWithoutTheirOwnBindingGetNoCourse() {
+        let types: [CourseWorkoutType: [String]] = [.vo2max: ["mirante"], .easy: ["mirante"]]
 
-        #expect(resolved.source == .type(.vo2max))
-        #expect(resolved.hill == nil)
-        #expect(resolved.route == CourseResolver.route(climb, meters: 6_200))
+        #expect(resolve(F.hills, [climb], types: types) == nil)
+        #expect(resolve(F.hillRun, [climb], types: types) == nil)
+        #expect(!CourseResolver.lacksHill(F.hills, library: CourseLibrary(courses: [climb], typeBindings: types), overrides: [:]))
+    }
+
+    @Test func hillWorkoutsDoNotTakeTheDayBindingOfAnotherType() {
+        let library = CourseLibrary(courses: [climb], dayBindings: [
+            CourseDayBinding(weekday: 2, type: .vo2max, courseIds: ["mirante"]), CourseDayBinding(weekday: 2, type: .easy, courseIds: ["mirante"]),
+        ])
+
+        #expect(CourseResolver.resolve(F.hills, library: library, overrides: [:]) == nil)
+        #expect(CourseResolver.resolve(F.hillRun, library: library, overrides: [:]) == nil)
     }
 
     @Test func choiceOfTheDayWinsAndUsesItsHillWhenThereIsOne() {

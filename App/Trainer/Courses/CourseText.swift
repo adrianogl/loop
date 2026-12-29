@@ -145,10 +145,6 @@ enum CourseText {
         }
     }
 
-    static func inheritedValue(_ type: CourseWorkoutType) -> String {
-        "os \(ofType(type))"
-    }
-
     static func hillSummary(_ course: SavedCourse, hill: CourseHill?) -> String {
         let end = hill.map { "subida de \(percent($0.grade)) no km \(shortKilometers($0.footMeters))" }
             ?? (CourseResolver.hasAltitude(course) ? courseWithoutHill : courseWithoutAltitude)

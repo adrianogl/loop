@@ -79,6 +79,18 @@ import Testing
         #expect(CourseResolver.resolve(workout(.long, day: saturday, meters: 20_000), library: library, overrides: [:]) == nil)
     }
 
+    @Test func libraryWithoutBindingsGivesNoCourseToAnyType() {
+        let library = CourseLibrary(courses: courses)
+        let workouts = [TrainerDayKind.long, .easy, .optionalEasy, .threshold, .vo2max].map { workout($0, day: saturday, meters: 10_000) }
+            + [TrainerVariant.mediumLong, .hillSprints].map { variant in
+                TrainerWorkout(day: saturday, kind: .easy, title: "Treino", totalMeters: 10_000, steps: [], rationale: "r", variant: variant)
+            }
+            + [TrainerWorkout(day: saturday, kind: .vo2max, title: "Treino", totalMeters: 10_000, steps: [], rationale: "r", variant: .hills)]
+
+        #expect(Set(workouts.compactMap(CourseResolver.type)) == Set(CourseWorkoutType.allCases))
+        #expect(workouts.allSatisfy { CourseResolver.resolve($0, library: library, overrides: [:]) == nil })
+    }
+
     @Test func overrideOfTheDayWinsOverEveryBinding() {
         var library = library
         library.dayBindings = [CourseDayBinding(weekday: 6, type: .long, courseIds: ["parque", "lago"])]

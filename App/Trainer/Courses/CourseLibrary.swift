@@ -55,23 +55,14 @@ enum CourseResolver {
 
     static func options(for workout: TrainerWorkout, library: CourseLibrary) -> CourseBindingOptions? {
         guard let type = type(of: workout) else { return nil }
-        let own = binding(type, on: workout.day, library: library)
-        if own.isBound, let need = TrainerEngine.hillNeed(of: workout) {
-            return CourseBindingOptions(source: own.source, courses: own.courses, picked: nearestHill(own.courses, need: need), reason: .nearestHill)
+        let bound = binding(type, on: workout.day, library: library)
+        if let need = TrainerEngine.hillNeed(of: workout) {
+            return CourseBindingOptions(source: bound.source, courses: bound.courses, picked: nearestHill(bound.courses, need: need), reason: .nearestHill)
         }
-        let bound = own.isBound ? own : inherited(type).map { binding($0, on: workout.day, library: library) }.flatMap { $0.isBound ? $0 : nil } ?? own
         if let flattest = flattest(bound.courses, for: workout) {
             return CourseBindingOptions(source: bound.source, courses: bound.courses, picked: flattest, reason: .flattest)
         }
         return CourseBindingOptions(source: bound.source, courses: bound.courses, picked: closest(bound.courses, to: workout.totalMeters))
-    }
-
-    static func inherited(_ type: CourseWorkoutType) -> CourseWorkoutType? {
-        switch type {
-        case .hills: .vo2max
-        case .hillRun: .easy
-        case .long, .mediumLong, .easy, .optionalEasy, .threshold, .vo2max: nil
-        }
     }
 
     static func lacksHill(_ workout: TrainerWorkout, library: CourseLibrary, overrides: [Day: CourseChoice]) -> Bool {
@@ -83,14 +74,11 @@ enum CourseResolver {
         CourseSegments.hill(profile: profile(course), kind: course.kind, hillMeters: need.hillMeters, approachMeters: need.approachMeters)
     }
 
-    private static func binding(
-        _ type: CourseWorkoutType, on day: Day, library: CourseLibrary
-    ) -> (source: CourseSource, courses: [SavedCourse], isBound: Bool) {
+    private static func binding(_ type: CourseWorkoutType, on day: Day, library: CourseLibrary) -> (source: CourseSource, courses: [SavedCourse]) {
         if let binding = library.dayBinding(weekday: weekday(day), type: type) {
-            return (.day(binding), library.courses(binding.courseIds), true)
+            return (.day(binding), library.courses(binding.courseIds))
         }
-        let ids = library.typeBindings[type]
-        return (.type(type), library.courses(ids ?? []), ids != nil)
+        return (.type(type), library.courses(library.typeBindings[type] ?? []))
     }
 
     private static func nearestHill(_ courses: [SavedCourse], need: CourseHillNeed) -> SavedCourse? {

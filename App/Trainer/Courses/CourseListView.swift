@@ -59,7 +59,7 @@ struct CourseListView: View {
                 NavigationLink {
                     CourseBindingPickerView(type: type)
                 } label: {
-                    typeLane(type)
+                    bindingLane(CourseText.typeName(type), courses: library.courses(library.typeBindings[type] ?? []))
                 }
                 .buttonStyle(.plain)
             }
@@ -81,15 +81,6 @@ struct CourseListView: View {
             }
         }
         Text(CourseText.raceNote).font(.footnote).foregroundStyle(BrandColors.dim)
-    }
-
-    @ViewBuilder
-    private func typeLane(_ type: CourseWorkoutType) -> some View {
-        if library.typeBindings[type] == nil, let parent = CourseResolver.inherited(type), library.typeBindings[parent] != nil {
-            DSLane(title: CourseText.typeName(type), value: CourseText.inheritedValue(parent), color: BrandColors.dim, style: .text, showsChevron: true)
-        } else {
-            bindingLane(CourseText.typeName(type), courses: library.courses(library.typeBindings[type] ?? []))
-        }
     }
 
     private func bindingLane(_ title: String, courses: [SavedCourse]) -> some View {
