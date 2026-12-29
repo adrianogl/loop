@@ -73,6 +73,8 @@ public enum FindingFact {
     public static let lap = "lap"
     public static let ordinal = "ordinal"
     public static let nextLapPace = "nextLapPace"
+    public static let courseLeg = "courseLeg"
+    public static let nextCourseLeg = "nextCourseLeg"
 }
 
 public struct Finding: Codable, Sendable, Equatable {

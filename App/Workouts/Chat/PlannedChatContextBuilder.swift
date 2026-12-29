@@ -22,7 +22,7 @@ enum PlannedChatContextBuilder {
         if let gel = input.gel { facts.append(GelPlanText.fact(gel)) }
         if let race = briefing.raceNote { facts.append(race) }
         if let course = briefing.course {
-            facts.append(String(format: C.courseFormat, course.name, TodayText.decimal(course.lapKilometers, fractionDigits: 1), course.laps))
+            facts.append(courseFact(course))
         }
         if !briefing.carry.isEmpty { facts.append(C.carryPrefix + briefing.carry.joined(separator: ", ") + ".") }
         facts += GoalsChatFacts.lines(goals)
@@ -40,6 +40,13 @@ enum PlannedChatContextBuilder {
                 : WorkoutChatConstants.suggestionsPlannedContinuous,
             sharing: .planned(input)
         )
+    }
+
+    static func courseFact(_ course: CourseSuggestion) -> String {
+        switch course.plan {
+        case .laps(let laps): String(format: C.courseFormat, course.name, TodayText.decimal(course.lapKilometers, fractionDigits: 1), laps)
+        case .route(let fact): fact
+        }
     }
 
     private static func similarLine(_ run: SimilarRun) -> String {

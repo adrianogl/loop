@@ -171,7 +171,10 @@ import WorkoutAnalysis
 
     func plannedSessions(trainer: [TrainerWorkout] = []) -> [PlannedSession] {
         let nextWeek = [tomorrowPlan].compactMap { $0 }.filter { (Day(iso: $0.day) ?? today) > today.weekStart.adding(days: 6) }
-        return PlannedSessions.merge(garmin: (Array(planned.values) + Array(reportPlanned.values)).flatMap { $0 } + nextWeek, trainer: trainer)
+        return PlannedSessions.merge(
+            garmin: (Array(planned.values) + Array(reportPlanned.values)).flatMap { $0 } + nextWeek, trainer: trainer,
+            splitByCourse: PlannedSessions.splitByCourse(TrainerSendStore().records())
+        )
     }
 
     func loadPlannedHistory(client: GarminAccountClient?, plan: [Day: Double] = [:], defaults: UserDefaults = AccountScope.current.defaults) async {

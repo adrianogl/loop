@@ -1,0 +1,83 @@
+import Foundation
+
+extension CourseRoute {
+    public var turns: [Double] {
+        legs.filter { $0.role == .out }.map(\.endMeters)
+    }
+
+    public var reach: Double {
+        legs.map { max($0.from, $0.to) }.max() ?? 0
+    }
+
+    public func positions(of courseMeters: Double) -> [Double] {
+        var positions: [Double] = []
+        for leg in legs where (min(leg.from, leg.to)...max(leg.from, leg.to)).contains(courseMeters) {
+            let position = leg.startMeters + abs(courseMeters - leg.from)
+            if let last = positions.last, position - last < CourseRouteConstants.markSpacingMeters { continue }
+            positions.append(position)
+        }
+        return positions
+    }
+
+    public static func plan(kind: CourseKind, courseMeters: Double, workoutMeters: Double) -> CourseRoute {
+        guard courseMeters.isFinite, workoutMeters.isFinite, courseMeters > 0, workoutMeters > 0 else {
+            return CourseRoute(legs: [], finishGap: 0)
+        }
+        let roles: [CourseLegRole] = kind == .loop ? [.lap] : [.out, .back]
+        let roundMeters = courseMeters * Double(roles.count)
+        let rounds = ((workoutMeters + CourseRouteConstants.toleranceMeters) / roundMeters).rounded(.down)
+        guard rounds <= CourseRouteConstants.maximumRounds else {
+            return CourseRoute(legs: [], finishGap: 0)
+        }
+        let leftover = workoutMeters - rounds * roundMeters
+
+        var builder = CourseRouteBuilder()
+        for _ in 0..<Int(rounds) {
+            for role in roles {
+                builder.add(role, courseMeters)
+            }
+        }
+        guard leftover >= CourseRouteConstants.toleranceMeters else {
+            return CourseRoute(legs: builder.legs, finishGap: 0)
+        }
+        if rounds > 0, leftover <= CourseRouteConstants.overrunMeters {
+            builder.extendLast(by: leftover)
+            return CourseRoute(legs: builder.legs, finishGap: 0)
+        }
+        let finishGap = courseMeters - leftover
+        if kind == .loop, finishGap <= CourseRouteConstants.nearLapMeters {
+            builder.add(.lap, leftover)
+            return CourseRoute(legs: builder.legs, finishGap: finishGap)
+        }
+        builder.add(.out, leftover / 2)
+        builder.add(.back, leftover / 2)
+        return CourseRoute(legs: builder.legs, finishGap: 0)
+    }
+}
+
+private struct CourseRouteBuilder {
+    private(set) var legs: [CourseLeg] = []
+
+    mutating func add(_ role: CourseLegRole, _ meters: Double) {
+        let startMeters = legs.last?.endMeters ?? 0
+        let from = role == .back ? meters : 0
+        let to = role == .back ? 0 : meters
+        legs.append(CourseLeg(role: role, from: from, to: to, startMeters: startMeters, meters: meters))
+    }
+
+    mutating func extendLast(by meters: Double) {
+        guard let last = legs.popLast() else { return }
+        legs.append(CourseLeg(
+            role: last.role, from: last.from, to: last.to, startMeters: last.startMeters, meters: last.meters + meters
+        ))
+    }
+}
+
+extension CourseRounding {
+    public static func nominalMeters(_ measured: Double) -> Double {
+        let step = CourseRouteConstants.roundingMeters
+        let slack = CourseRouteConstants.roundingSlack
+        guard measured.isFinite, measured >= step - slack else { return measured }
+        return ((measured + slack) / step).rounded(.down) * step
+    }
+}

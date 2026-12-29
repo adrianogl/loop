@@ -8,9 +8,10 @@ extension TrainerEngine {
     public static func coursed(_ workout: TrainerWorkout, profile: [(distance: Double, altitude: Double)], kind: CourseKind) -> TrainerWorkout {
         guard workout.kind != .race, workout.kind != .off, !workout.steps.isEmpty, workout.totalMeters > 0,
               !workout.steps.contains(where: { $0.turnsAfter == true }) else { return workout }
+        let route = CourseSegments.route(profile: profile, kind: kind, meters: workout.totalMeters)
         var minimum = CourseSegmentsConstants.minimumSegmentMeters
         while minimum <= max(workout.totalMeters, CourseSegmentsConstants.minimumSegmentMeters) {
-            let segments = CourseSegments.segments(profile: profile, kind: kind, meters: workout.totalMeters, minimumMeters: minimum)
+            let segments = CourseSegments.segments(profile: profile, route: route, minimumMeters: minimum)
             guard !segments.isEmpty else { return workout }
             let steps = coursedSteps(workout.steps, segments: segments)
             if steps.count <= C.maximumGarminSteps {
@@ -32,7 +33,7 @@ extension TrainerEngine {
                 if let course = step.course, !step.isStrides, meters > 0 {
                     targets.append(CourseTarget(
                         startMeters: position, meters: meters, terrain: terrain(course.kind), grade: course.grade, lap: course.lap,
-                        paceShift: course.paceShift ?? 0
+                        paceShift: course.paceShift ?? 0, leg: leg(course.role)
                     ))
                 }
                 position += meters
@@ -46,6 +47,14 @@ extension TrainerEngine {
         case .climb: .climb
         case .flat: .flat
         case .descent: .descent
+        }
+    }
+
+    private static func leg(_ role: CourseLegRole?) -> CourseTargetLeg? {
+        switch role {
+        case .out: .out
+        case .back: .back
+        case .lap, nil: nil
         }
     }
 
@@ -126,9 +135,12 @@ extension TrainerEngine {
         let end = start + meters
         let overlaps = segments.map { segment in (segment, min(end, segment.endMeters) - max(start, segment.startMeters)) }.filter { $0.1 > 0 }
         guard meters > 0, let dominant = overlaps.max(by: { $0.1 < $1.1 })?.0 else {
-            return CourseSegments.segment(at: start, segments).map { TrainerStepCourse(kind: $0.kind, grade: $0.grade, lap: $0.lap) }
+            return CourseSegments.segment(at: start, segments).map { TrainerStepCourse(kind: $0.kind, grade: $0.grade, lap: $0.lap, role: $0.role) }
         }
         let grade = overlaps.reduce(0.0) { $0 + $1.0.grade * $1.1 } / overlaps.reduce(0.0) { $0 + $1.1 }
-        return TrainerStepCourse(kind: dominant.kind, grade: grade, lap: dominant.lap)
+        let spansLegs = overlaps.contains { $0.0.lap != dominant.lap }
+        return TrainerStepCourse(
+            kind: spansLegs ? CourseSegments.kindOf(grade) : dominant.kind, grade: grade, lap: dominant.lap, role: dominant.role
+        )
     }
 }

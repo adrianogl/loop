@@ -1,42 +1,71 @@
-import Charts
 import GarminAPI
 import MapKit
 import Metrics
 import SwiftUI
 
 struct CourseMapView: View {
+    @Environment(\.self) private var environment
     let points: [GarminCoursePoint]
     let segments: [CourseSegment]
+    var rest: [GarminCoursePoint] = []
+    var turn: GarminCoursePoint?
+    var aspect: CGFloat?
+    var label = CourseText.mapLabel
 
     var body: some View {
-        let coordinates = points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
-        Map(initialPosition: .rect(Self.frame(coordinates)), interactionModes: []) {
+        let coordinates = points.map(Self.coordinate)
+        let restCoordinates = rest.map(Self.coordinate)
+        let frame = Self.frame(coordinates + restCoordinates)
+        Map(initialPosition: .rect(frame), interactionModes: []) {
+            if restCoordinates.count > 1 {
+                MapPolyline(coordinates: restCoordinates)
+                    .stroke(resolved(BrandColors.intensityModerate), style: StrokeStyle(lineWidth: CourseConstants.restLineWidth, lineCap: .round, lineJoin: .round, dash: CourseConstants.restDash))
+            }
+            MapPolyline(coordinates: coordinates)
+                .stroke(resolved(BrandColors.text), style: StrokeStyle(lineWidth: CourseConstants.casingLineWidth, lineCap: .round, lineJoin: .round))
             ForEach(Array(Self.pieces(points: points, segments: segments).enumerated()), id: \.offset) { _, piece in
                 MapPolyline(coordinates: piece.coordinates)
-                    .stroke(CourseConstants.color(for: piece.kind), style: StrokeStyle(lineWidth: CourseConstants.lineWidth(for: piece.kind), lineCap: .round, lineJoin: .round))
+                    .stroke(resolved(CourseConstants.color(for: piece.kind)), style: StrokeStyle(lineWidth: CourseConstants.lineWidth(for: piece.kind), lineCap: .round, lineJoin: .round))
             }
-            if let arrow {
+            if let arrow = Self.arrow(points, markers: [points.first, turn].compactMap { $0 }, frame: frame) {
                 Annotation("", coordinate: arrow.coordinate) {
-                    Image(systemName: "arrowtriangle.up.fill")
-                        .font(.system(size: CourseConstants.arrowSize))
-                        .foregroundStyle(BrandColors.onAccent)
+                    CourseArrowShape()
+                        .fill(BrandColors.accent)
+                        .stroke(BrandColors.background, lineWidth: CourseConstants.markerBorder)
+                        .frame(width: CourseConstants.arrowWidth, height: CourseConstants.arrowHeight)
                         .rotationEffect(.radians(arrow.angle))
+                }
+            }
+            if let turn {
+                Annotation("", coordinate: Self.coordinate(turn)) {
+                    Image(systemName: CourseConstants.turnSymbol)
+                        .font(.system(size: CourseConstants.turnSymbolSize, weight: .bold))
+                        .foregroundStyle(BrandColors.background)
+                        .frame(width: CourseConstants.turnMarkerSize, height: CourseConstants.turnMarkerSize)
+                        .background(Circle().fill(BrandColors.text).stroke(BrandColors.background, lineWidth: CourseConstants.markerBorder))
                 }
             }
             if let start = coordinates.first {
                 Annotation("", coordinate: start) {
                     Circle()
                         .fill(BrandColors.accent)
-                        .stroke(BrandColors.onAccent, lineWidth: 2)
+                        .stroke(BrandColors.onAccent, lineWidth: CourseConstants.markerBorder)
                         .frame(width: CourseConstants.markerSize, height: CourseConstants.markerSize)
                 }
             }
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
-        .frame(height: CourseConstants.mapHeight)
+        .frame(height: aspect == nil ? CourseConstants.mapHeight : nil)
+        .aspectRatio(aspect, contentMode: .fit)
         .clipShape(.dsInner)
         .allowsHitTesting(false)
-        .accessibilityLabel(CourseText.mapLabel)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(.isImage)
+    }
+
+    private func resolved(_ color: Color) -> Color {
+        Color(color.resolve(in: environment))
     }
 
     static func pieces(points: [GarminCoursePoint], segments: [CourseSegment]) -> [(kind: CourseSegmentKind, coordinates: [CLLocationCoordinate2D])] {
@@ -54,13 +83,28 @@ struct CourseMapView: View {
         return result
     }
 
-    private var arrow: (coordinate: CLLocationCoordinate2D, angle: Double)? {
-        guard let total = points.last?.distance, total > 0,
-              let index = points.firstIndex(where: { $0.distance >= total * CourseConstants.arrowFraction }), index > 0 else { return nil }
-        let from = MKMapPoint(CLLocationCoordinate2D(latitude: points[index - 1].latitude, longitude: points[index - 1].longitude))
-        let to = MKMapPoint(CLLocationCoordinate2D(latitude: points[index].latitude, longitude: points[index].longitude))
-        let angle = atan2(to.x - from.x, from.y - to.y)
-        return (CLLocationCoordinate2D(latitude: points[index].latitude, longitude: points[index].longitude), angle)
+    private static func coordinate(_ point: GarminCoursePoint) -> CLLocationCoordinate2D {
+        CLLocationCoordinate2D(latitude: point.latitude, longitude: point.longitude)
+    }
+
+    private static func arrow(
+        _ points: [GarminCoursePoint], markers: [GarminCoursePoint], frame: MKMapRect
+    ) -> (coordinate: CLLocationCoordinate2D, angle: Double)? {
+        guard let total = points.last?.distance, total > 0 else { return nil }
+        let scale = min(CourseConstants.arrowMinimumMapWidth / frame.width, CourseConstants.mapHeight / frame.height)
+        let spots = CourseConstants.arrowFractions.compactMap { fraction -> (index: Int, clearance: Double)? in
+            guard let index = points.firstIndex(where: { $0.distance >= total * fraction }), index > 0 else { return nil }
+            let spot = MKMapPoint(coordinate(points[index]))
+            let nearest = markers.map { marker in
+                let other = MKMapPoint(coordinate(marker))
+                return hypot(other.x - spot.x, other.y - spot.y) * scale
+            }.min() ?? .infinity
+            return (index, nearest)
+        }
+        guard let spot = spots.first(where: { $0.clearance >= CourseConstants.arrowClearance }) ?? spots.max(by: { $0.clearance < $1.clearance }) else { return nil }
+        let from = MKMapPoint(coordinate(points[spot.index - 1]))
+        let to = MKMapPoint(coordinate(points[spot.index]))
+        return (coordinate(points[spot.index]), atan2(to.x - from.x, from.y - to.y))
     }
 
     private static func frame(_ points: [CLLocationCoordinate2D]) -> MKMapRect {
@@ -71,48 +115,5 @@ struct CourseMapView: View {
         }
         let padding = WorkoutDetailConstants.routeFramePadding
         return rect.insetBy(dx: -max(rect.width * padding, 1), dy: -max(rect.height * padding, 1))
-    }
-}
-
-struct CourseAltitudeView: View {
-    let points: [GarminCoursePoint]
-    let segments: [CourseSegment]
-    let kind: CourseKind
-
-    var body: some View {
-        let profile = points.compactMap { point in point.altitude.map { (distance: point.distance, meters: $0) } }
-        let values = profile.map(\.meters)
-        let low = (values.min() ?? 0) - WorkoutDetailConstants.altitudeDomainPadding
-        let high = (values.max() ?? 0) + WorkoutDetailConstants.altitudeDomainPadding
-        let total = max(points.last?.distance ?? 1, 1)
-        VStack(alignment: .leading, spacing: 4) {
-            Text(CourseText.altimetry(variation: (values.max() ?? 0) - (values.min() ?? 0), kind: kind))
-                .font(.caption2)
-                .foregroundStyle(BrandColors.dim)
-            Chart(Array(profile.enumerated()), id: \.offset) { _, point in
-                AreaMark(x: .value("km", point.distance), yStart: .value("base", low), yEnd: .value("m", point.meters))
-                    .foregroundStyle(BrandColors.dim.opacity(CourseConstants.altitudeFillOpacity))
-                LineMark(x: .value("km", point.distance), y: .value("m", point.meters))
-                    .foregroundStyle(BrandColors.dim)
-                    .lineStyle(StrokeStyle(lineWidth: 1.5))
-            }
-            .chartXScale(domain: 0...total)
-            .chartYScale(domain: low...high)
-            .chartXAxis(.hidden)
-            .chartYAxis(.hidden)
-            .frame(height: CourseConstants.altitudeHeight)
-            GeometryReader { proxy in
-                let gaps = CourseConstants.altitudeBarGap * Double(max(segments.count - 1, 0))
-                HStack(spacing: CourseConstants.altitudeBarGap) {
-                    ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
-                        Capsule()
-                            .fill(CourseConstants.color(for: segment.kind))
-                            .frame(width: max((proxy.size.width - gaps) * segment.meters / total, 1))
-                    }
-                }
-            }
-            .frame(height: CourseConstants.altitudeBarHeight)
-            .accessibilityHidden(true)
-        }
     }
 }

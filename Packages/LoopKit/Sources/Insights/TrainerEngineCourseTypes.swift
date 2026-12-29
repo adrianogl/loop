@@ -5,12 +5,14 @@ public struct TrainerStepCourse: Codable, Sendable, Equatable {
     public var grade: Double
     public var lap: Int
     public var paceShift: Double?
+    public var role: CourseLegRole?
 
-    public init(kind: CourseSegmentKind, grade: Double, lap: Int, paceShift: Double? = nil) {
+    public init(kind: CourseSegmentKind, grade: Double, lap: Int, paceShift: Double? = nil, role: CourseLegRole? = nil) {
         self.kind = kind
         self.grade = grade
         self.lap = lap
         self.paceShift = paceShift
+        self.role = role == .lap ? nil : role
     }
 }
 

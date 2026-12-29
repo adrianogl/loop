@@ -42,6 +42,7 @@ func courseDescentFaster(_ blocks: [WorkoutBlock], adjustment: CourseAdjustment?
     guard let adjustment else { return [] }
     let targets = courseTargets(blocks, adjustment: adjustment)
     let descents = targets.filter { $0.value.terrain == .descent }.sorted { $0.key < $1.key }
+    let legStarts = Dictionary(grouping: adjustment.targets, by: \.lap).compactMapValues { $0.map(\.startMeters).min() }
     var ordinals: [Int: Int] = [:]
     var seen: [Int: Int] = [:]
     for (position, target) in descents {
@@ -53,17 +54,29 @@ func courseDescentFaster(_ blocks: [WorkoutBlock], adjustment: CourseAdjustment?
         guard block.status == .faster, let speed = block.avgSpeed, speed > 0, let ordinal = ordinals[position] else { return nil }
         var facts = [
             FindingFact.pace: AnalysisConstants.metersPerKilometer / speed,
-            FindingFact.lap: Double(target.lap + 1),
             FindingFact.ordinal: Double(ordinal),
         ]
+        if let leg = target.leg {
+            facts[FindingFact.courseLeg] = leg.fact
+        } else {
+            facts[FindingFact.lap] = Double(target.lap + 1)
+        }
         if case let .speed(low, high) = block.prescribed?.target {
             facts[FindingFact.targetLow] = low > 0 ? low : nil
             facts[FindingFact.targetHigh] = high > 0 ? high : nil
         }
-        let next = descents.first { targets[$0.key]?.lap == target.lap + 1 && ordinals[$0.key] == ordinal }
-        if let next, let nextSpeed = blocks[next.key].avgSpeed, nextSpeed > 0, blocks[next.key].status != .faster {
+        let next = descents.first { sameDescentOnNextLap(target, $0.value, legStarts: legStarts) }
+        if target.leg == nil, let next, let nextSpeed = blocks[next.key].avgSpeed, nextSpeed > 0, blocks[next.key].status != .faster {
             facts[FindingFact.nextLapPace] = AnalysisConstants.metersPerKilometer / nextSpeed
+            facts[FindingFact.nextCourseLeg] = next.value.leg?.fact
         }
         return Finding(group: .attention, kind: .courseDescentFaster, blockOrdinal: position, facts: facts)
     }
+}
+
+private func sameDescentOnNextLap(_ target: CourseTarget, _ next: CourseTarget, legStarts: [Int: Double]) -> Bool {
+    guard next.lap == target.lap + 1, target.leg != .back, next.leg != .back,
+          let start = legStarts[target.lap], let nextStart = legStarts[next.lap] else { return false }
+    let offset = (next.startMeters - nextStart) - (target.startMeters - start)
+    return abs(offset) <= AnalysisConstants.sameDescentMeters && abs(next.grade - target.grade) <= AnalysisConstants.sameDescentGrade
 }

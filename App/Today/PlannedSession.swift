@@ -32,6 +32,10 @@ enum SessionKind: String, Equatable, Sendable, Codable {
     }
 
     init(title: String, steps: [PlannedStep]) {
+        self = SessionKind(title: title) ?? (PlannedStep.activeBlocks(steps) >= PlannedSessionConstants.intervalActiveSteps ? .intervals : .easy)
+    }
+
+    init?(title: String) {
         typealias C = PlannedSessionConstants
         guard !TrainerHillsText.isHillRun(title) else {
             self = .easy
@@ -47,10 +51,8 @@ enum SessionKind: String, Equatable, Sendable, Codable {
             self = .intervals
         } else if mentions(C.thresholdWords) {
             self = .threshold
-        } else if PlannedStep.activeBlocks(steps) >= C.intervalActiveSteps {
-            self = .intervals
         } else {
-            self = .easy
+            return nil
         }
     }
 }
@@ -65,14 +67,20 @@ struct PlannedSession: Equatable, Sendable {
 enum PlannedSessions {
     private typealias C = PlannedSessionConstants
 
-    static func merge(garmin: [PlannedWorkout], trainer: [TrainerWorkout]) -> [PlannedSession] {
+    static func splitByCourse(_ records: [String: TrainerSentRecord]) -> Set<Int64> {
+        Set(records.values.filter { $0.courseTargets != nil }.map(\.workoutId))
+    }
+
+    static func merge(garmin: [PlannedWorkout], trainer: [TrainerWorkout], splitByCourse: Set<Int64> = []) -> [PlannedSession] {
         let fromGarmin = garmin.compactMap { workout -> PlannedSession? in
             guard let day = Day(iso: workout.day) else { return nil }
+            let split = splitByCourse.contains(workout.id) ? trainer.first { $0.day == day && $0.title == workout.title } : nil
             return PlannedSession(
                 day: day,
                 title: workout.title,
                 kilometers: (workout.estimatedMeters ?? 0) / C.metersPerKilometer,
-                kind: SessionKind(title: workout.title, steps: workout.steps)
+                kind: SessionKind(title: workout.title) ?? split.flatMap { SessionKind(trainer: $0.kind) }
+                    ?? SessionKind(title: workout.title, steps: workout.steps)
             )
         }
         let covered = Set(fromGarmin.map(\.day))

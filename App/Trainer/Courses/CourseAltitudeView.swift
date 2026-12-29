@@ -1,0 +1,84 @@
+import Charts
+import GarminAPI
+import Metrics
+import SwiftUI
+
+struct CourseAltitudeView: View {
+    let profile: [CourseProfilePoint]
+    let segments: [CourseSegment]
+    let total: Double
+    let title: String
+    var turns: [Double] = []
+    var label: String?
+
+    var body: some View {
+        let values = profile.map(\.altitude)
+        let low = (values.min() ?? 0) - WorkoutDetailConstants.altitudeDomainPadding
+        let high = (values.max() ?? 0) + WorkoutDetailConstants.altitudeDomainPadding
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.caption2)
+                .foregroundStyle(BrandColors.dim)
+                .fixedSize(horizontal: false, vertical: true)
+            Chart {
+                ForEach(Array(profile.enumerated()), id: \.offset) { _, point in
+                    AreaMark(x: .value("km", point.meters), yStart: .value("base", low), yEnd: .value("m", point.altitude))
+                        .foregroundStyle(BrandColors.dim.opacity(CourseConstants.altitudeFillOpacity))
+                    LineMark(x: .value("km", point.meters), y: .value("m", point.altitude))
+                        .foregroundStyle(BrandColors.dim)
+                        .lineStyle(StrokeStyle(lineWidth: 1.5))
+                }
+                ForEach(turns.count > CourseConstants.maximumMarkedTurns ? [] : turns, id: \.self) { turn in
+                    RuleMark(x: .value("km", turn))
+                        .foregroundStyle(BrandColors.text)
+                        .lineStyle(StrokeStyle(lineWidth: CourseConstants.turnLineWidth))
+                }
+            }
+            .chartXScale(domain: 0...max(total, 1))
+            .chartYScale(domain: low...high)
+            .chartXAxis(.hidden)
+            .chartYAxis(.hidden)
+            .frame(height: CourseConstants.altitudeHeight)
+            terrain
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label ?? title)
+    }
+
+    private var terrain: some View {
+        let stretches = Self.stretches(segments)
+        return GeometryReader { proxy in
+            let count = Double(max(stretches.count - 1, 0))
+            let gap = count > 0 ? min(CourseConstants.altitudeBarGap, proxy.size.width * CourseConstants.altitudeBarGapShare / count) : 0
+            HStack(spacing: gap) {
+                ForEach(Array(stretches.enumerated()), id: \.offset) { _, stretch in
+                    Capsule()
+                        .fill(CourseConstants.color(for: stretch.kind))
+                        .frame(width: max((proxy.size.width - gap * count) * stretch.meters / max(total, 1), 0))
+                }
+            }
+        }
+        .frame(height: CourseConstants.altitudeBarHeight)
+    }
+
+    private static func stretches(_ segments: [CourseSegment]) -> [(kind: CourseSegmentKind, meters: Double)] {
+        segments.reduce(into: []) { result, segment in
+            if let last = result.indices.last, result[last].kind == segment.kind {
+                result[last].meters += segment.meters
+            } else {
+                result.append((segment.kind, segment.meters))
+            }
+        }
+    }
+}
+
+extension CourseAltitudeView {
+    init(points: [GarminCoursePoint], segments: [CourseSegment], kind: CourseKind) {
+        let profile = points.compactMap { point in point.altitude.map { CourseProfilePoint(meters: point.distance, altitude: $0) } }
+        let values = profile.map(\.altitude)
+        self.init(
+            profile: profile, segments: segments, total: points.last?.distance ?? 1,
+            title: CourseText.altimetry(variation: (values.max() ?? 0) - (values.min() ?? 0), kind: kind)
+        )
+    }
+}

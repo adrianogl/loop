@@ -24,7 +24,7 @@ enum PlannedCourseFinder {
         return CourseSuggestion(
             name: pick.course.name,
             lapKilometers: meters / WorkoutConstants.metersPerKilometer,
-            laps: pick.laps,
+            plan: .laps(pick.laps),
             elevationGain: pick.course.elevationGain,
             profile: thinned(profile.map(\.altitude), limit: C.profilePoints)
         )

@@ -29,22 +29,40 @@ enum CourseResolver {
     static func resolve(_ workout: TrainerWorkout, library: CourseLibrary, overrides: [Day: CourseChoice]) -> ResolvedCourse? {
         guard let type = type(of: workout) else { return nil }
         if let choice = overrides[workout.day] {
-            return library.course(choice.courseId).map { ResolvedCourse(course: $0, source: .override, laps: laps($0, meters: workout.totalMeters)) }
+            return library.course(choice.courseId).map { ResolvedCourse(course: $0, source: .override, route: route($0, meters: workout.totalMeters)) }
         }
         let weekday = weekday(workout.day)
         if let binding = library.dayBindings.first(where: { $0.weekday == weekday && $0.type == type }) {
-            return library.course(binding.courseId).map { ResolvedCourse(course: $0, source: .day(binding), laps: laps($0, meters: workout.totalMeters)) }
+            return library.course(binding.courseId).map { ResolvedCourse(course: $0, source: .day(binding), route: route($0, meters: workout.totalMeters)) }
         }
-        return library.course(library.typeBindings[type]).map { ResolvedCourse(course: $0, source: .type(type), laps: laps($0, meters: workout.totalMeters)) }
+        return library.course(library.typeBindings[type]).map { ResolvedCourse(course: $0, source: .type(type), route: route($0, meters: workout.totalMeters)) }
     }
 
-    static func laps(_ course: SavedCourse, meters: Double) -> Int {
-        guard course.meters > 0 else { return 1 }
-        return max(Int((meters / course.meters - C.lapTolerance).rounded(.up)), 1)
+    static func route(_ course: SavedCourse, meters: Double) -> CourseRoute {
+        CourseRoute.plan(kind: course.kind, courseMeters: measured(course).last?.distance ?? 0, workoutMeters: meters)
+    }
+
+    static func roundMeters(_ course: SavedCourse) -> Double {
+        let meters = course.points.count > 1 ? measured(course).last?.distance ?? course.meters : course.meters
+        return course.kind == .outAndBack ? meters * 2 : meters
+    }
+
+    static func roundGain(_ course: SavedCourse) -> Double {
+        let altitudes = course.points.compactMap(\.alt)
+        guard course.kind == .outAndBack, let first = altitudes.first, let last = altitudes.last else { return course.gain }
+        return max(course.gain * 2 - (last - first), course.gain)
     }
 
     static func profile(_ course: SavedCourse) -> [(distance: Double, altitude: Double)] {
-        measured(course).compactMap { point in point.altitude.map { (point.distance, $0) } }
+        profile(measured(course))
+    }
+
+    private static func profile(_ points: [GarminCoursePoint]) -> [(distance: Double, altitude: Double)] {
+        var profile = points.compactMap { point in point.altitude.map { (distance: point.distance, altitude: $0) } }
+        guard let first = profile.first, let last = profile.last, let start = points.first?.distance, let end = points.last?.distance else { return [] }
+        if start < first.distance { profile.insert((start, first.altitude), at: 0) }
+        if end > last.distance { profile.append((end, last.altitude)) }
+        return profile
     }
 
     static func measured(_ course: SavedCourse) -> [GarminCoursePoint] {
@@ -63,7 +81,7 @@ enum CourseResolver {
     }
 
     static func segments(points: [GarminCoursePoint]) -> [CourseSegment] {
-        let profile = points.compactMap { point in point.altitude.map { (distance: point.distance, altitude: $0) } }
+        let profile = profile(points)
         guard let last = profile.last?.distance, last > 0 else { return [] }
         return CourseSegments.segments(profile: profile, kind: .loop, meters: last)
     }

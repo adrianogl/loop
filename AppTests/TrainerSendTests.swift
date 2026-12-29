@@ -294,7 +294,7 @@ import LoopCore
         )
     }
 
-    private var resolved: ResolvedCourse { ResolvedCourse(course: course, source: .type(.long), laps: 2) }
+    private var resolved: ResolvedCourse { ResolvedCourse(course: course, source: .type(.long), route: CourseResolver.route(course, meters: 20_000)) }
 
     @Test func coursedLongGoesAsStepsPerSegmentWithHeartRate() {
         let item = TrainerSendBuilder.runItem(long, thresholdHeartRate: 172, course: resolved)
@@ -322,6 +322,31 @@ import LoopCore
         #expect(plain?.courseId == nil)
         #expect(plain?.signature != coursed?.signature)
         #expect(coursed?.signature != renamed?.signature)
+    }
+
+    @Test func cutCourseIsSentOnce() throws {
+        let workout = TrainerWorkout(
+            day: day, kind: .long, title: "Longão 8 km", totalMeters: 8_000,
+            steps: [TrainerStep(kind: .steady, meters: 8_000, paceLow: 290, paceHigh: 304)], rationale: ""
+        )
+        let whole = CourseRouteFixtures.course(meters: 18_210)
+        var uncut = CourseRouteFixtures.course(meters: 8_000)
+        uncut.id = whole.id
+        let old = try #require(TrainerSendBuilder.runItem(workout, course: ResolvedCourse(
+            course: uncut, source: .type(.long), route: CourseResolver.route(uncut, meters: 8_000)
+        )))
+        let new = try #require(TrainerSendBuilder.runItem(workout, course: ResolvedCourse(
+            course: whole, source: .type(.long), route: CourseResolver.route(whole, meters: 8_000)
+        )))
+        let store = TrainerSendStore(defaults: try #require(UserDefaults(suiteName: "corte-\(UUID())")))
+
+        store.record(TrainerSentRecord(workoutId: 1, signature: old.signature, day: day.iso, kind: .run), key: new.key)
+        #expect(old.courseTargets?.targets.allSatisfy { $0.leg == nil } == true)
+        #expect(new.courseTargets?.targets.contains { $0.leg == .back } == true)
+        #expect(TrainerSendBuilder.status(new, records: store.records()) == .changed)
+
+        store.record(TrainerSentRecord(workoutId: 2, signature: new.signature, day: day.iso, kind: .run), key: new.key)
+        #expect(TrainerSendBuilder.status(new, records: store.records()) == .current)
     }
 
     @Test func raceIgnoresTheCourse() {

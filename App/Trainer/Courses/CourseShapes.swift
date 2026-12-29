@@ -1,3 +1,4 @@
+import Metrics
 import SwiftUI
 
 struct CourseTracePath: Shape {
@@ -40,6 +41,18 @@ struct CourseSparklinePath: Shape {
             path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
             path.closeSubpath()
         }
+        return path
+    }
+}
+
+struct CourseArrowShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY - rect.height * CourseConstants.arrowNotch))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.closeSubpath()
         return path
     }
 }
@@ -90,5 +103,19 @@ struct CourseCardView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard()
+    }
+}
+
+struct CourseKindNote: View {
+    let kind: CourseKind
+
+    var body: some View {
+        if let note = CourseText.kindNote(kind) {
+            Text(note)
+                .font(.caption)
+                .foregroundStyle(BrandColors.dim)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, DSLaneConstants.verticalPadding)
+        }
     }
 }

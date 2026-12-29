@@ -1,0 +1,19 @@
+import GarminAPI
+import Metrics
+
+struct CourseProfilePoint: Equatable {
+    let meters: Double
+    let altitude: Double
+}
+
+struct CourseRouteDrawing {
+    let used: [GarminCoursePoint]
+    let rest: [GarminCoursePoint]
+    let usedSegments: [CourseSegment]
+    let segments: [CourseSegment]
+    let turn: GarminCoursePoint?
+    let turns: [Double]
+    let profile: [CourseProfilePoint]
+    let climb: Double?
+    let totalMeters: Double
+}

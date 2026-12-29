@@ -55,12 +55,13 @@ struct TrainerDayView: View {
     @ViewBuilder
     private func content(_ row: TrainerDayRow) -> some View {
         let course = row.run == nil && row.hosted == nil ? app.trainer.resolvedCourse(for: row.workout) : nil
-        let workout = CourseResolver.coursed(row.workout, course)
+        let workout = row.workout
+        let adjusted = CourseResolver.coursed(workout, course)
         let difficulty = app.trainer.difficulty(for: row)
         let explanation = difficulty.flatMap { TrainerDifficultyText.loadExplanation($0, isHills: workout.variant == .hills) }
         let briefing = briefing(row)
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DSAnswerHeadline(primary: TrainerDayScreenText.headline(workout, today: app.trainer.currentDay), secondary: TrainerText.daySummary(workout))
+            DSAnswerHeadline(primary: TrainerDayScreenText.headline(workout, today: app.trainer.currentDay), secondary: TrainerDayScreenText.summary(row))
             if let context = context(row, workout: workout) {
                 context.font(.footnote)
             }
@@ -74,12 +75,12 @@ struct TrainerDayView: View {
         if workout.kind == .off {
             restDay(row, workout: workout)
         } else if isWide {
-            TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: true, loadZone: loadZone(workout), explanation: explanation)
-            if !workout.steps.isEmpty, !hasSingleStage(workout, course: course) { chart(workout, course: course) }
+            TrainerDayNumbers(difficulty: difficulty, items: numbers(adjusted), isWide: true, loadZone: loadZone(workout), explanation: explanation)
+            if !adjusted.steps.isEmpty, !hasSingleStage(adjusted, course: course) { chart(adjusted, course: course) }
             DSTwoColumns(minimumWidth: columnsWidth) {
-                stages(workout, course: course, progression: briefing?.progression)
+                stages(adjusted, course: course, progression: briefing?.progression)
                 PlannedExpectedSection(expected: briefing?.expected)
-                equipment(row, workout: workout, course: course)
+                equipment(row, workout: adjusted, course: course)
                 if let briefing { cautions(briefing) }
             } trailing: {
                 why(workout)
@@ -89,30 +90,30 @@ struct TrainerDayView: View {
                 if briefing != nil { ask }
             }
         } else if isInWeekSplit {
-            TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: true, loadZone: loadZone(workout), explanation: explanation)
-            if !workout.steps.isEmpty, !hasSingleStage(workout, course: course) { chart(workout, course: course) }
-            stages(workout, course: course, progression: briefing?.progression)
+            TrainerDayNumbers(difficulty: difficulty, items: numbers(adjusted), isWide: true, loadZone: loadZone(workout), explanation: explanation)
+            if !adjusted.steps.isEmpty, !hasSingleStage(adjusted, course: course) { chart(adjusted, course: course) }
+            stages(adjusted, course: course, progression: briefing?.progression)
             actions(row)
             if briefing != nil { ask }
             why(workout)
             PlannedExpectedSection(expected: briefing?.expected)
-            equipment(row, workout: workout, course: course)
+            equipment(row, workout: adjusted, course: course)
             if showsLanes(row, course: course) { lanes(row, course: course) }
             if let briefing {
                 cautions(briefing)
                 closing(briefing)
             }
         } else {
-            TrainerDayNumbers(difficulty: difficulty, items: numbers(workout), isWide: false, explanation: explanation)
-            if !workout.steps.isEmpty {
+            TrainerDayNumbers(difficulty: difficulty, items: numbers(adjusted), isWide: false, explanation: explanation)
+            if !adjusted.steps.isEmpty {
                 VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                    DSSectionTitle(hasSingleStage(workout, course: course) ? TrainerDayScreenText.singleStepTitle : TrainerDayScreenText.stepsTitle)
-                    if !hasSingleStage(workout, course: course) { chart(workout, course: course) }
-                    stages(workout, course: course, progression: briefing?.progression)
+                    DSSectionTitle(hasSingleStage(adjusted, course: course) ? TrainerDayScreenText.singleStepTitle : TrainerDayScreenText.stepsTitle)
+                    if !hasSingleStage(adjusted, course: course) { chart(adjusted, course: course) }
+                    stages(adjusted, course: course, progression: briefing?.progression)
                 }
             }
             PlannedExpectedSection(expected: briefing?.expected)
-            equipment(row, workout: workout, course: course)
+            equipment(row, workout: adjusted, course: course)
             if showsLanes(row, course: course) {
                 lanes(row, course: course)
                 why(workout)
@@ -318,7 +319,7 @@ struct TrainerDayView: View {
     }
 
     private func stepRows(_ workout: TrainerWorkout, course: ResolvedCourse?) -> [TrainerStepRow] {
-        course.map { CourseStructure.rows(workout, kind: $0.course.kind, bands: app.trainer.planZones.bands) } ?? TrainerText.stepRows(workout)
+        course.map { CourseStructure.rows(workout, route: $0.route, bands: app.trainer.planZones.bands) } ?? TrainerText.stepRows(workout)
     }
 
     private func isMoved(_ row: TrainerDayRow) -> Bool {

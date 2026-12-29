@@ -69,14 +69,14 @@ import WorkoutAnalysis
         return app
     }
 
-    private static func briefing(_ app: AppModel, workout: TrainerWorkout, canChange: Bool = true) throws -> PlannedBriefing {
+    private static func briefing(_ app: AppModel, workout: TrainerWorkout, canChange: Bool = true, course: ResolvedCourse? = nil) throws -> PlannedBriefing {
         let request = TrainerDayBriefingRequest(
-            workout: workout, course: nil, canChange: canChange,
+            workout: workout, course: course, canChange: canChange,
             week: TrainerDayBriefingLoader.pendingWeek(app.trainer.weekGroups, day: workout.day, today: today), easyBand: app.trainer.easyPaceBand,
             weeklyGoalKm: 60, dataToken: app.dataToken
         )
         return PlannedBriefingBuilder.briefing(TrainerDayBriefingLoader.input(
-            request, suggestion: nil, time: app.trainer.timeEstimate(workout), zones: app.trainer.planZones, context: ModelContext(app.container), today: today
+            request, suggestion: nil, time: app.trainer.timeEstimate(CourseResolver.coursed(workout, course)), zones: app.trainer.planZones, context: ModelContext(app.container), today: today
         ))
     }
 
@@ -144,6 +144,32 @@ import WorkoutAnalysis
         #expect(app.trainer.loopRow(for: plan, store: store)?.id == Self.today.iso)
         let other = PlannedWorkout(id: 8, day: Self.today.iso, title: "Outro", estimatedSeconds: nil, estimatedMeters: nil, steps: [])
         #expect(app.trainer.loopRow(for: other, store: store) == nil)
+    }
+
+    @Test func paceGuidanceIgnoresTheTerrainOfTheCourse() async throws {
+        let app = try await Self.app(Self.long)
+        let course = CourseRouteFixtures.resolved(CourseRouteFixtures.course(meters: 18_210), meters: Self.long.totalMeters)
+        let flat = try Self.briefing(app, workout: Self.long)
+        let hilly = try Self.briefing(app, workout: Self.long, course: course)
+        #expect(hilly.progression?.hasPrefix("Comece perto de 5:17/km e chegue em 5:07/km") == true)
+        #expect(hilly.progression == flat.progression)
+        #expect(hilly.kind == flat.kind)
+    }
+
+    @Test func legAdviceCountsTheRepeatsOfThePlanNotOfTheCourse() async throws {
+        let app = try await Self.app(Self.threshold)
+        let store = TrainerSendStore(defaults: try #require(UserDefaults(suiteName: "loop-pernas-\(UUID().uuidString)")))
+        let course = CourseRouteFixtures.resolved(CourseRouteFixtures.course(meters: 18_210), meters: Self.threshold.totalMeters)
+        let coursed = CourseResolver.coursed(Self.threshold, course)
+        var sent = TrainerPlannedWorkoutBuilder.plan(coursed, estimate: nil)
+        sent.id = 7
+        let leg = StrengthLegDay(title: "MMII", sets: 23, legSets: 19)
+        store.record(TrainerSentRecord(workoutId: 7, signature: "x", day: Self.today.iso, kind: .run), key: TrainerSendConstants.runKeyPrefix + Self.today.iso)
+
+        let advice = StrengthLegAdvice.text(app.trainer.prescribedSource(.garmin(sent), store: store), leg: leg)
+
+        #expect(sent.steps.allSatisfy { $0.repeats <= 1 })
+        #expect(advice?.contains("faça 5 tiros em vez de 6") == true)
     }
 
     @Test func chatKeepsTheConversationOfTheSentWorkout() {

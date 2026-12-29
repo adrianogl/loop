@@ -23,10 +23,15 @@ struct SimilarRun: Equatable {
     var isHeartRateComparable = true
 }
 
+enum CourseSuggestionPlan: Equatable {
+    case laps(Int)
+    case route(String)
+}
+
 struct CourseSuggestion: Equatable {
     let name: String
     let lapKilometers: Double
-    let laps: Int
+    let plan: CourseSuggestionPlan
     let elevationGain: Double?
     let profile: [Double]
 }

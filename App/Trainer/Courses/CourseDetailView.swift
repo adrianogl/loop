@@ -28,11 +28,12 @@ struct CourseDetailView: View {
                             updated.kind = kind
                             model.updateCourse(updated)
                         })) {
-                            ForEach(CourseKind.allCases, id: \.self) { Text(CourseText.kindName($0)).tag($0) }
+                            ForEach(CourseKind.allCases, id: \.self) { Text(CourseText.kindOption($0)).tag($0) }
                         }
                         .labelsHidden()
                         .tint(BrandColors.text)
                     }
+                    CourseKindNote(kind: course.kind)
                     DSLane(title: CourseText.originLabel) {
                         DSChip(text: course.origin == .garmin ? CourseText.garmin : CourseText.appOnly)
                     }
@@ -61,10 +62,10 @@ struct CourseDetailView: View {
         let points = CourseResolver.measured(course)
         let segments = CourseResolver.segments(course)
         HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-            Text(CourseText.kilometers(course.meters)).font(BrandFonts.number(CourseConstants.distanceSize)).foregroundStyle(BrandColors.text)
-            Text(CourseText.gain(course.gain)).font(.subheadline).foregroundStyle(BrandColors.dim)
+            Text(CourseText.nominal(course)).font(BrandFonts.number(CourseConstants.distanceSize)).foregroundStyle(BrandColors.text)
+            Text(CourseText.gain(CourseResolver.roundGain(course))).font(.subheadline).foregroundStyle(BrandColors.dim)
         }
-        Text(CourseText.kindName(course.kind)).font(.subheadline).foregroundStyle(BrandColors.dim)
+        Text(CourseText.measured(course)).font(.subheadline).foregroundStyle(BrandColors.dim)
         if points.count > 1 {
             CourseMapView(points: points, segments: segments)
             CourseAltitudeView(points: points, segments: segments, kind: course.kind)

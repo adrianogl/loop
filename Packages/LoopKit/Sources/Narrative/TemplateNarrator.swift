@@ -100,15 +100,27 @@ public struct TemplateNarrator: Narrator {
         typealias C = NarrativeConstants
         let ordinal = Int(facts[FindingFact.ordinal] ?? 1)
         let word = C.descentOrdinals.indices.contains(ordinal - 1) ? C.descentOrdinals[ordinal - 1] : String(format: C.descentOrdinalFormat, ordinal)
-        let lap = Int(facts[FindingFact.lap] ?? 1)
-        let next = facts[FindingFact.nextLapPace]
-        let lapText = lap > 1 || next != nil ? String(format: C.courseDescentLapFormat, lap) : ""
+        let lap = facts[FindingFact.lap].map { Int($0) }
+        let next = lap == nil ? nil : facts[FindingFact.nextLapPace]
+        let lapText = courseDescentPlace(lap: lap, leg: facts[FindingFact.courseLeg], named: next != nil)
         let pace = facts[FindingFact.pace].map { WorkoutFormat.clock($0) } ?? ""
         let fastest = NarrativeFormat.paceClock(metersPerSecond: facts[FindingFact.targetHigh])
         let slowest = NarrativeFormat.paceClock(metersPerSecond: facts[FindingFact.targetLow])
         let target = fastest.flatMap { low in slowest.map { String(format: C.courseDescentTargetFormat, low, $0) } } ?? ""
-        let held = next.map { String(format: C.courseDescentHeldFormat, lap + 1, WorkoutFormat.clock($0), C.paceUnit) } ?? ""
+        let isWayOut = facts[FindingFact.nextCourseLeg] == CourseTargetLeg.out.fact
+        let held = lap.flatMap { lap in
+            let place = isWayOut ? C.courseDescentNextPass : String(format: C.courseDescentNextLapFormat, lap + 1)
+            return next.map { String(format: C.courseDescentHeldFormat, place, WorkoutFormat.clock($0), C.paceUnit) }
+        } ?? ""
         return String(format: C.courseDescentFormat, word, lapText, pace, C.paceUnit, target) + held
+    }
+
+    private static func courseDescentPlace(lap: Int?, leg: Double?, named: Bool) -> String {
+        typealias C = NarrativeConstants
+        if leg == CourseTargetLeg.out.fact { return C.courseDescentOut }
+        if leg == CourseTargetLeg.back.fact { return C.courseDescentBack }
+        guard let lap, lap > 1 || named else { return "" }
+        return String(format: C.courseDescentLapFormat, lap)
     }
 
     static func offTargetDirection(_ status: BlockStatus?) -> String {

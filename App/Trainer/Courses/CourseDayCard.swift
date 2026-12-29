@@ -3,37 +3,70 @@ import SwiftUI
 import LoopCore
 
 struct CourseDayCard: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let resolved: ResolvedCourse
     let onChange: () -> Void
 
     var body: some View {
-        let points = CourseResolver.measured(resolved.course)
-        let segments = CourseResolver.segments(resolved.course)
-        VStack(alignment: .leading, spacing: CourseConstants.cardSpacing) {
-            HStack(alignment: .center, spacing: 8) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(CourseText.laps(resolved)).font(.headline).foregroundStyle(BrandColors.text)
-                    Text(CourseText.source(resolved.source)).font(.caption).foregroundStyle(BrandColors.dim)
-                }
-                Spacer(minLength: 8)
-                Button(action: onChange) {
-                    Text(CourseText.change)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(BrandColors.text)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: CourseConstants.changeButtonHeight)
-                        .background(BrandColors.iconTile, in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
-                }
-                .buttonStyle(.plain)
+        let drawing = CourseRouteDrawing(resolved)
+        VStack(alignment: .leading, spacing: DSSpacing.s4) {
+            header
+            if !resolved.route.legs.isEmpty {
+                cut
+                map(drawing)
             }
-            if points.count > 1 {
-                CourseMapView(points: points, segments: segments)
-                CourseAltitudeView(points: points, segments: segments, kind: resolved.course.kind)
+            if let climb = drawing.climb {
+                CourseAltitudeView(
+                    profile: drawing.chartProfile, segments: drawing.segments, total: drawing.totalMeters,
+                    title: CourseRouteText.altitudeTitle(variation: drawing.variation), turns: drawing.turns,
+                    label: CourseRouteText.altitudeLabel(resolved, variation: drawing.variation, climb: climb)
+                )
+                DSLane(title: CourseRouteText.climbTitle, value: CourseRouteText.climb(climb), style: .strong)
+                    .padding(.bottom, -DSLaneConstants.verticalPadding)
             }
-            Text(CourseText.startHint).font(.caption).foregroundStyle(BrandColors.dim)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard()
+    }
+
+    private var header: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: DSSpacing.s2))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: DSSpacing.s2))
+        return layout {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(resolved.course.name).font(.headline).foregroundStyle(BrandColors.text)
+                Text(CourseRouteText.caption(resolved)).font(.caption).foregroundStyle(BrandColors.dim)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button(action: onChange) {
+                Text(CourseText.change)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(BrandColors.text)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: CourseConstants.changeButtonHeight)
+                    .background(BrandColors.iconTile, in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var cut: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(CourseRouteText.headline(resolved)).font(BrandFonts.cardTitle).foregroundStyle(BrandColors.text)
+                .accessibilityAddTraits(.isHeader)
+            Text(CourseRouteText.detail(resolved)).font(.subheadline).foregroundStyle(BrandColors.dim)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func map(_ drawing: CourseRouteDrawing) -> some View {
+        CourseMapView(
+            points: drawing.used, segments: drawing.usedSegments, rest: drawing.rest, turn: drawing.turn,
+            aspect: CourseConstants.dayMapAspect, label: CourseRouteText.mapLabel(resolved)
+        )
+        .id(resolved.course)
     }
 }
 

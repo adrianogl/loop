@@ -18,6 +18,7 @@ private func profile(_ legs: [(meters: Double, grade: Double)]) -> [(distance: D
 }
 
 private let day = Day(iso: "2026-12-05")!
+private let slopedLoop = profile([(1_000, 0.03), (1_000, -0.03)])
 private let hillyLoop = profile([(1_000, 0), (1_000, 0.03), (1_000, 0), (1_000, -0.03), (1_000, 0)])
 
 private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
@@ -104,7 +105,7 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
             rationale: "r"
         )
 
-        let coursed = TrainerEngine.coursed(workout, profile: hillyLoop, kind: .loop)
+        let coursed = TrainerEngine.coursed(workout, profile: profile([(1_000, 0), (1_000, 0.03)]), kind: .loop)
         let repetition = coursed.steps.first { $0.method == .repetition }
 
         #expect(coursed.steps.filter { $0.method == .repetition }.count == 1)
@@ -191,5 +192,164 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         #expect(adjustment?.targets[1].paceShift == 25)
         #expect(adjustment?.targets[6].lap == 1)
         #expect(TrainerEngine.courseAdjustment(long) == nil)
+    }
+
+    @Test func turnInsideARepKeepsTheTotal() {
+        let course = profile([(1_500, 0), (1_000, 0.03), (1_000, 0)])
+        let workout = TrainerWorkout(
+            day: day, kind: .vo2max, title: "VO2 5×1 km", totalMeters: 8_000,
+            steps: [
+                TrainerStep(kind: .warmup, meters: 3_000, paceLow: 330, paceHigh: 350),
+                TrainerStep(kind: .work, repeats: 5, meters: 1_000, paceLow: 235, paceHigh: 245, method: .intervals),
+                TrainerStep(kind: .recovery, repeats: 4, meters: 0, restSeconds: 120),
+            ],
+            rationale: "r", method: .intervals
+        )
+
+        let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 3_500, workoutMeters: 8_000)
+        let coursed = TrainerEngine.coursed(workout, profile: course, kind: .outAndBack)
+        let recoveries = coursed.steps.filter { $0.kind == .recovery }
+        let kinds = coursed.steps.map(\.kind)
+        let expectedKinds: [TrainerStepKind] = [
+            .warmup, .warmup, .warmup, .work, .work, .recovery, .work, .work, .recovery, .work, .work, .recovery, .work, .recovery, .work, .work,
+        ]
+
+        #expect(route.turns == [3_500, 7_500])
+        #expect(coursed.steps != workout.steps)
+        #expect(abs(totalStepMeters(coursed.steps) - workout.totalMeters) < 0.001)
+        #expect(abs(totalStepMeters(coursed.steps.filter { $0.kind == TrainerStepKind.warmup }) - 3_000) < 0.001)
+        #expect(abs(totalStepMeters(coursed.steps.filter { $0.kind == TrainerStepKind.work }) - 5_000) < 0.001)
+        #expect(recoveries.count == 4)
+        #expect(recoveries.allSatisfy { $0.meters == 0 && $0.restSeconds == 120 })
+        #expect(kinds == expectedKinds)
+        #expect(coursed.steps.allSatisfy { $0.turnsAfter == nil })
+        #expect(coursed.steps.contains { $0.course?.lap == 1 } && coursed.steps.contains { $0.course?.lap == 3 })
+        #expect(coursed.totalMeters == workout.totalMeters)
+        #expect(coursed.title == workout.title)
+        #expect(coursed.kind == workout.kind)
+        #expect(coursed.steps.count <= 50)
+    }
+
+    @Test func shortWorkoutOnALoopComesBackWithMirroredTargets() {
+        let long = TrainerWorkout(
+            day: day, kind: .easy, title: "Rodagem 4 km", totalMeters: 4_000,
+            steps: [TrainerStep(kind: .steady, meters: 4_000, paceLow: 330, paceHigh: 350)], rationale: "r"
+        )
+
+        let coursed = TrainerEngine.coursed(long, profile: hillyLoop, kind: .loop)
+
+        #expect(coursed.steps.map { $0.course?.kind } == [.flat, .climb, .descent, .flat])
+        #expect(coursed.steps.map { $0.course?.lap } == [0, 0, 1, 1])
+        #expect(coursed.steps.map(\.paceLow) == [330, 355, 320, 330])
+        #expect(coursed.steps.map(\.meters) == [1_000, 1_000, 1_000, 1_000])
+        #expect(coursed.steps.allSatisfy { $0.turnsAfter == nil })
+        #expect(coursed.totalMeters == long.totalMeters)
+    }
+
+    @Test func stepLimitHoldsWithTheExtraOutAndBack() {
+        let choppy = profile((0..<10).flatMap { _ in [(400.0, 0.03), (400.0, -0.03)] })
+        let long = TrainerWorkout(
+            day: day, kind: .long, title: "Longão 28 km", totalMeters: 28_000,
+            steps: [TrainerStep(kind: .steady, meters: 28_000, paceLow: 330, paceHigh: 350)], rationale: "r"
+        )
+
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 8_000, workoutMeters: 28_000)
+        let coursed = TrainerEngine.coursed(long, profile: choppy, kind: .loop)
+
+        #expect(route.legs.map(\.role) == [.lap, .lap, .lap, .out, .back])
+        #expect(coursed.steps.count <= 50)
+        #expect(coursed.steps.count > 1)
+        #expect(coursed.steps.contains { $0.course?.lap == 4 })
+        #expect(abs(totalStepMeters(coursed.steps) - 28_000) < 0.001)
+    }
+
+    @Test func shortLeftoverUnderASlopeKeepsTheTotalAndTheWeightedTarget() {
+        let long = TrainerWorkout(
+            day: day, kind: .easy, title: "Rodagem 2,6 km", totalMeters: 2_600,
+            steps: [TrainerStep(kind: .steady, meters: 2_600, paceLow: 330, paceHigh: 350)], rationale: "r"
+        )
+
+        let coursed = TrainerEngine.coursed(long, profile: slopedLoop, kind: .loop)
+        let last = coursed.steps.last
+        let shift = (1_000 * -10.0 + 300 * 25 + 300 * -10) / 1_600
+
+        #expect(coursed.steps.map(\.meters) == [1_000, 1_600])
+        #expect(coursed.steps.allSatisfy { $0.meters >= 400 })
+        #expect(coursed.steps.count <= 50)
+        #expect(abs(totalStepMeters(coursed.steps) - 2_600) < 0.001)
+        #expect(coursed.steps[0].course?.paceShift == 25)
+        #expect(abs((last?.course?.paceShift ?? 0) - shift) < 0.001)
+        #expect(abs((last?.paceLow ?? 0) - (330 + shift)) < 0.001)
+        #expect(last?.course?.kind == .descent)
+        #expect(abs((last?.course?.grade ?? 0) + 0.01875) < 0.0001)
+    }
+
+    @Test func pieceOverTheTurnIsNamedByItsAverageGrade() {
+        let workout = TrainerWorkout(
+            day: day, kind: .easy, title: "Rodagem 2,6 km", totalMeters: 2_600,
+            steps: [
+                TrainerStep(kind: .steady, meters: 2_000, paceLow: 330, paceHigh: 350),
+                TrainerStep(kind: .steady, meters: 600, paceLow: 330, paceHigh: 350),
+            ],
+            rationale: "r"
+        )
+
+        let coursed = TrainerEngine.coursed(workout, profile: slopedLoop, kind: .loop)
+        let last = coursed.steps.last
+
+        #expect(coursed.steps.map(\.meters) == [1_000, 1_000, 600])
+        #expect(abs((last?.course?.paceShift ?? 0) - 7.5) < 0.001)
+        #expect(abs((last?.paceLow ?? 0) - 337.5) < 0.001)
+        #expect(abs((last?.paceHigh ?? 0) - 357.5) < 0.001)
+        #expect(last?.course?.kind == .flat)
+        #expect(abs(last?.course?.grade ?? 1) < 0.0001)
+        #expect(last?.course?.lap == 1)
+        #expect(abs(totalStepMeters(coursed.steps) - 2_600) < 0.001)
+    }
+
+    @Test func turnedWorkoutCarriesTheLegRoleToTheAnalysis() throws {
+        let loop = profile([(1_000, 0), (1_000, 0.03), (1_000, -0.03), (7_000, 0)])
+        let run = TrainerWorkout(
+            day: day, kind: .easy, title: "Rodagem 8 km", totalMeters: 8_000,
+            steps: [TrainerStep(kind: .steady, meters: 8_000, paceLow: 330, paceHigh: 350)], rationale: "r"
+        )
+
+        let coursed = TrainerEngine.coursed(run, profile: loop, kind: .loop)
+        let adjustment = TrainerEngine.courseAdjustment(coursed)
+        let json = String(decoding: try JSONEncoder().encode(coursed.steps), as: UTF8.self)
+
+        #expect(coursed.steps.map { $0.course?.kind } == [.flat, .climb, .descent, .flat, .flat, .climb, .descent, .flat])
+        #expect(coursed.steps.map { $0.course?.role } == [.out, .out, .out, .out, .back, .back, .back, .back])
+        #expect(adjustment?.targets.map(\.leg) == [.out, .out, .out, .out, .back, .back, .back, .back])
+        #expect(adjustment?.targets.map(\.lap) == [0, 0, 0, 0, 1, 1, 1, 1])
+        #expect(json.contains(#""role":"out""#) && json.contains(#""role":"back""#))
+        #expect(try JSONDecoder().decode([TrainerStep].self, from: Data(json.utf8)) == coursed.steps)
+    }
+
+    @Test func fullLapsAreStoredWithoutTheLegRole() throws {
+        let long = TrainerWorkout(
+            day: day, kind: .long, title: "Longão 10 km", totalMeters: 10_000,
+            steps: [TrainerStep(kind: .steady, meters: 10_000, paceLow: 330, paceHigh: 350)], rationale: "r"
+        )
+
+        let coursed = TrainerEngine.coursed(long, profile: hillyLoop, kind: .loop)
+        let adjustment = try #require(TrainerEngine.courseAdjustment(coursed))
+        let steps = String(decoding: try JSONEncoder().encode(coursed.steps), as: UTF8.self)
+        let targets = String(decoding: try JSONEncoder().encode(adjustment), as: UTF8.self)
+
+        #expect(coursed.steps.allSatisfy { $0.course != nil && $0.course?.role == nil })
+        #expect(adjustment.targets.allSatisfy { $0.leg == nil })
+        #expect(!steps.contains("role"))
+        #expect(!targets.contains("leg"))
+        #expect(TrainerStepCourse(kind: .flat, grade: 0, lap: 0, role: .lap).role == nil)
+    }
+
+    @Test func stepCourseFromOldJSONHasNoLegRole() throws {
+        let json = #"{"kind":"descent","grade":-0.03,"lap":1,"paceShift":-10}"#
+
+        let course = try JSONDecoder().decode(TrainerStepCourse.self, from: Data(json.utf8))
+
+        #expect(course == TrainerStepCourse(kind: .descent, grade: -0.03, lap: 1, paceShift: -10))
+        #expect(course.role == nil)
     }
 }

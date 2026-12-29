@@ -2,6 +2,17 @@ public enum CourseTerrain: String, Codable, Sendable {
     case climb, flat, descent
 }
 
+public enum CourseTargetLeg: String, Codable, Sendable {
+    case out, back
+
+    public var fact: Double {
+        switch self {
+        case .out: 1
+        case .back: 2
+        }
+    }
+}
+
 public struct CourseTarget: Codable, Sendable, Equatable {
     public var startMeters: Double
     public var meters: Double
@@ -9,14 +20,18 @@ public struct CourseTarget: Codable, Sendable, Equatable {
     public var grade: Double
     public var lap: Int
     public var paceShift: Double
+    public var leg: CourseTargetLeg?
 
-    public init(startMeters: Double, meters: Double, terrain: CourseTerrain, grade: Double, lap: Int, paceShift: Double) {
+    public init(
+        startMeters: Double, meters: Double, terrain: CourseTerrain, grade: Double, lap: Int, paceShift: Double, leg: CourseTargetLeg? = nil
+    ) {
         self.startMeters = startMeters
         self.meters = meters
         self.terrain = terrain
         self.grade = grade
         self.lap = lap
         self.paceShift = paceShift
+        self.leg = leg
     }
 
     public var endMeters: Double { startMeters + meters }

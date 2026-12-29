@@ -31,7 +31,6 @@ enum CourseText {
     static let rowValueNone = "nenhum"
     static let sectionTitle = "Percurso"
     static let change = "Trocar"
-    static let startHint = "Largue no ponto verde, no sentido da seta."
     static let chosenForDay = "escolhido para este dia"
     static let mapLabel = "Mapa do percurso com o trajeto colorido por subida, plano e descida"
     static let dayTitleSeparator = " · "
@@ -67,6 +66,20 @@ enum CourseText {
         }
     }
 
+    static func kindOption(_ kind: CourseKind) -> String {
+        switch kind {
+        case .loop: "Volta fechada"
+        case .outAndBack: "Só a ida"
+        }
+    }
+
+    static func kindNote(_ kind: CourseKind) -> String? {
+        switch kind {
+        case .loop: nil
+        case .outAndBack: "O app completa o retorno pelo mesmo caminho. Se a corrida já foi e voltou, escolha Volta fechada."
+        }
+    }
+
     static func typeName(_ type: CourseWorkoutType) -> String {
         switch type {
         case .long: "Longão"
@@ -81,7 +94,7 @@ enum CourseText {
     static func kindName(_ kind: CourseKind) -> String {
         switch kind {
         case .loop: "Volta"
-        case .outAndBack: "Ida"
+        case .outAndBack: "Ida e volta"
         }
     }
 
@@ -101,22 +114,28 @@ enum CourseText {
         String(format: "%.1f km", meters / 1_000).replacingOccurrences(of: ".", with: ",")
     }
 
+    static func shortKilometers(_ meters: Double) -> String {
+        let text = String(format: "%.1f", meters / 1_000).replacingOccurrences(of: ".", with: ",")
+        return text.hasSuffix(",0") ? String(text.dropLast(2)) : text
+    }
+
+    static func nominal(_ course: SavedCourse) -> String {
+        shortKilometers(CourseRounding.nominalMeters(CourseResolver.roundMeters(course))) + " km"
+    }
+
+    static func measured(_ course: SavedCourse) -> String {
+        let measured = shortKilometers(CourseResolver.roundMeters(course)) + " km"
+        return measured == nominal(course) ? kindName(course.kind) : "\(kindName(course.kind)) · medido: \(measured)"
+    }
+
     static func summary(_ course: SavedCourse) -> String {
-        "\(kindName(course.kind)) · \(kilometers(course.meters)) · ↑ \(Int(course.gain.rounded())) m"
+        "\(kindName(course.kind)) · \(nominal(course)) · ↑ \(Int(CourseResolver.roundGain(course).rounded())) m"
     }
 
     static func gain(_ meters: Double) -> String { String(format: gainFormat, Int(meters.rounded())) }
 
     static func garminSummary(meters: Double?, gain: Double?) -> String {
         [meters.map(kilometers), gain.map { "↑ \(Int($0.rounded())) m" }].compactMap { $0 }.joined(separator: " · ")
-    }
-
-    static func laps(_ resolved: ResolvedCourse) -> String {
-        switch resolved.course.kind {
-        case .loop: "\(resolved.course.name) · \(resolved.laps) \(resolved.laps == 1 ? "volta" : "voltas")"
-        case .outAndBack:
-            resolved.laps <= 2 ? "\(resolved.course.name) · ida e volta" : "\(resolved.course.name) · \((resolved.laps + 1) / 2) idas e voltas"
-        }
     }
 
     static func source(_ source: CourseSource) -> String {
@@ -146,13 +165,25 @@ enum CourseText {
         return "FC \(low)–\(high)"
     }
 
-    static func lapHeader(_ lap: Int, of total: Int, kind: CourseKind, steps: Int?) -> String {
-        let name = switch kind {
-        case .loop: "Volta \(lap + 1) de \(total)"
-        case .outAndBack: total <= 2 ? (lap % 2 == 0 ? "Ida" : "Volta") : "\(lap % 2 == 0 ? "Ida" : "Volta") \(lap / 2 + 1) de \((total + 1) / 2)"
-        }
+    static func legName(_ index: Int, in route: CourseRoute) -> String {
+        let role = route.legs[index].role
+        let total = route.legs.filter { $0.role == role }.count
+        let number = route.legs[...index].filter { $0.role == role }.count
+        guard total > 1 else { return roleName(role) }
+        return "\(roleName(role)) \(number) de \(total)"
+    }
+
+    static func legHeader(_ name: String, steps: Int?) -> String {
         guard let steps else { return "\(name) · \(sameTargets)" }
         return "\(name) · \(steps) \(steps == 1 ? "passo" : "passos")"
+    }
+
+    static func roleName(_ role: CourseLegRole) -> String {
+        switch role {
+        case .lap: "Volta"
+        case .out: "Ida"
+        case .back: "Retorno"
+        }
     }
 
     static func dayPickerRow(_ weekday: Int, type: CourseWorkoutType) -> String {
