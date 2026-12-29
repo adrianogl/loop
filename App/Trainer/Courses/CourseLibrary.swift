@@ -27,15 +27,31 @@ enum CourseResolver {
     }
 
     static func resolve(_ workout: TrainerWorkout, library: CourseLibrary, overrides: [Day: CourseChoice]) -> ResolvedCourse? {
-        guard let type = type(of: workout) else { return nil }
+        guard type(of: workout) != nil else { return nil }
         if let choice = overrides[workout.day] {
             return library.course(choice.courseId).map { ResolvedCourse(course: $0, source: .override, route: route($0, meters: workout.totalMeters)) }
         }
-        let weekday = weekday(workout.day)
-        if let binding = library.dayBindings.first(where: { $0.weekday == weekday && $0.type == type }) {
-            return library.course(binding.courseId).map { ResolvedCourse(course: $0, source: .day(binding), route: route($0, meters: workout.totalMeters)) }
+        guard let options = options(for: workout, library: library), let course = options.picked else { return nil }
+        return ResolvedCourse(course: course, source: options.source, route: route(course, meters: workout.totalMeters), options: options.courses.count)
+    }
+
+    static func options(for workout: TrainerWorkout, library: CourseLibrary) -> CourseBindingOptions? {
+        guard let type = type(of: workout) else { return nil }
+        let binding = library.dayBinding(weekday: weekday(workout.day), type: type)
+        let courses = library.courses(binding?.courseIds ?? library.typeBindings[type] ?? [])
+        return CourseBindingOptions(
+            source: binding.map(CourseSource.day) ?? .type(type), courses: courses, picked: closest(courses, to: workout.totalMeters)
+        )
+    }
+
+    static func closest(_ courses: [SavedCourse], to meters: Double) -> SavedCourse? {
+        guard courses.count > 1 else { return courses.first }
+        var best: (course: SavedCourse, gap: Double)?
+        for course in courses {
+            let gap = abs(roundMeters(course) - meters)
+            if best.map({ gap < $0.gap }) ?? true { best = (course, gap) }
         }
-        return library.course(library.typeBindings[type]).map { ResolvedCourse(course: $0, source: .type(type), route: route($0, meters: workout.totalMeters)) }
+        return best?.course
     }
 
     static func route(_ course: SavedCourse, meters: Double) -> CourseRoute {
@@ -124,8 +140,8 @@ enum CourseResolver {
     }
 
     static func bindingLabels(_ course: SavedCourse, library: CourseLibrary) -> [String] {
-        let types = CourseWorkoutType.allCases.filter { library.typeBindings[$0] == course.id }.map(CourseText.typeName)
-        let days = library.dayBindings.filter { $0.courseId == course.id }.map(CourseText.dayBindingShort)
+        let types = CourseWorkoutType.allCases.filter { library.typeBindings[$0]?.contains(course.id) == true }.map(CourseText.typeName)
+        let days = library.dayBindings.filter { $0.courseIds.contains(course.id) }.map(CourseText.dayBindingShort)
         return types + days
     }
 

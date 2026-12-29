@@ -56,9 +56,10 @@ import Testing
         #expect(link(DeepLinkConstants.moreRun) == .section(.trainer))
         #expect(link(DeepLinkConstants.moreRun)?.trainerPath == [])
         #expect(link(DeepLinkConstants.moreStrength) == .trainer(.strengthPlan))
-        #expect(link(DeepLinkConstants.moreCourses) == .trainer(.courses))
+        #expect(link(DeepLinkConstants.moreCourses) == .section(.courses))
+        #expect(link("loop://percursos") == .section(.courses))
         #expect(link(DeepLinkConstants.moreHistory) == .trainer(.history))
-        for url in [DeepLinkConstants.moreRun, DeepLinkConstants.moreStrength, DeepLinkConstants.moreCourses, DeepLinkConstants.moreHistory] {
+        for url in [DeepLinkConstants.moreRun, DeepLinkConstants.moreStrength, DeepLinkConstants.moreHistory] {
             #expect(link(url)?.section == .workouts)
             #expect(link(url)?.moreItem == nil)
         }

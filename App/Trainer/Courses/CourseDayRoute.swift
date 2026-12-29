@@ -48,7 +48,8 @@ struct CourseDayRoute: View, Equatable {
 
     private func map(_ drawing: CourseRouteDrawing) -> some View {
         CourseMapView(
-            points: drawing.used, segments: drawing.usedSegments, rest: drawing.rest, turn: drawing.turn, marks: drawing.marks,
+            points: drawing.used, segments: drawing.usedSegments, rest: drawing.rest, turn: drawing.turn, finish: drawing.finish, stop: drawing.stop,
+            marks: drawing.marks,
             aspect: CourseConstants.dayMapAspect, label: CourseRouteText.mapLabel(resolved)
         )
         .id(resolved.course)

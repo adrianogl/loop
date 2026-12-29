@@ -56,6 +56,5 @@ enum MoreText {
     static func devices(_ count: Int) -> String { count == 1 ? "1 aparelho" : "\(count) aparelhos" }
     static func strengthPerWeek(_ count: Int) -> String { "\(count)×/sem" }
     static func courses(_ count: Int) -> String { count == 1 ? "1 percurso" : "\(count) percursos" }
-    static func bindings(_ count: Int) -> String { count == 1 ? "1 vínculo" : "\(count) vínculos" }
     static func cycles(_ count: Int) -> String { count == 1 ? "1 ciclo" : "\(count) ciclos" }
 }

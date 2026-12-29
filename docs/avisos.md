@@ -14,7 +14,7 @@ Toda notificação abre a tela da ação relacionada:
 | Véspera e manhã de prova | Provas |
 | Versão disponível, validade da instalação, instalação renovada | Hoje |
 | Versão instalada | Você › Sobre |
-| Garmin ou Strava desconectado | Você (o avatar da aba ganha um ponto amarelo) |
+| Garmin ou Strava desconectado | Mais e Você (o item da barra e o avatar ganham um ponto amarelo) |
 | Treinos de força do Claude | Plano › Força |
 | Treino de força começou no relógio | Plano › Força |
 | Corrida no Strava sem o relógio | Plano |

@@ -50,18 +50,16 @@ struct CourseDayPickerSheet: View {
 
     var body: some View {
         let override = model.plan?.courseOverrides[day]
+        let workout = model.visibleRow(for: day.iso)?.workout
+        let options = model.courseOptions(on: day)
         DSModalStack {
             CoursePickerView(
                 title: CourseText.dayTitle(day), courses: model.courseLibrary.courses, selected: override.map(\.courseId) ?? resolvedId,
-                showsDefault: true, isDefault: override == nil,
-                subtitle: model.visibleRow(for: day.iso).map { TrainerText.dayLine($0.workout).title },
+                bound: CoursePicker.bound(options, meters: workout?.totalMeters ?? 0),
+                subtitle: workout.map { TrainerText.dayLine($0).title },
                 footnote: CourseText.altitudeNote
             ) { choice in
-                switch choice {
-                case .standard: model.setCourseChoice(nil, on: day)
-                case .none: model.setCourseChoice(CourseChoice.none, on: day)
-                case .course(let id): model.setCourseChoice(.course(id), on: day)
-                }
+                model.setCourseChoice(CoursePicker.choice(choice, standard: options?.picked?.id), on: day)
             }
             .dsModalCancel(CourseText.cancel)
         }

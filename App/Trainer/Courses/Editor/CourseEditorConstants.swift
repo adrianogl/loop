@@ -4,6 +4,7 @@ import Metrics
 enum CourseEditorConstants {
     static let minimumTapsLoop = 3
     static let minimumTapsOutAndBack = 2
+    static let minimumTapsPointToPoint = 2
     static let sameTapMeters = 3.0
     static let sameSpotMeters = 0.5
     static let joinMeters = 15.0
@@ -38,6 +39,7 @@ enum CourseEditorConstants {
         switch kind {
         case .loop: minimumTapsLoop
         case .outAndBack: minimumTapsOutAndBack
+        case .pointToPoint: minimumTapsPointToPoint
         }
     }
 }

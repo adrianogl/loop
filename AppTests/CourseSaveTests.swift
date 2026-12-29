@@ -100,7 +100,18 @@ private struct CreateFailed: Error {}
         let library = CourseSave.added(saved, binding: .easy, to: CourseLibrary())
 
         #expect(library.courses == [saved])
-        #expect(library.typeBindings[.easy] == "lago")
+        #expect(library.typeBindings[.easy] == ["lago"])
+    }
+
+    @Test func addedCourseJoinsTheOnesAlreadyBoundToTheType() {
+        let first = course("parque", origin: .garmin, points: loop)
+        let saved = course("lago", origin: .appOnly, points: loop)
+        let bound = CourseLibrary(courses: [first], typeBindings: [.easy: ["parque"], .long: ["parque"]])
+
+        let library = CourseSave.added(saved, binding: .easy, to: bound)
+
+        #expect(library.typeBindings[.easy] == ["parque", "lago"])
+        #expect(library.typeBindings[.long] == ["parque"])
     }
 
     @Test func activityOnAKnownLoopMatchesTheLibrary() {
@@ -162,7 +173,7 @@ private struct CreateFailed: Error {}
     private func library(_ course: SavedCourse) throws -> TrainerModel {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("percursos-\(UUID())")
         let store = CourseLibraryStore(url: folder.appendingPathComponent("cursos.json"), stamps: nil)
-        try store.save(CourseLibrary(courses: [course], typeBindings: [.easy: course.id]))
+        try store.save(CourseLibrary(courses: [course], typeBindings: [.easy: [course.id]]))
         return TrainerModel(
             container: try TrainingSchema.container(inMemory: true), store: TrainerStore(url: folder.appendingPathComponent("plano.json")),
             courseLibraryStore: store
@@ -191,7 +202,7 @@ private struct CreateFailed: Error {}
         #expect(filled.name == "Lago")
         #expect(filled.marks.map(\.id) == ["agua"])
         #expect(abs(filled.meters - flat.meters) < 1)
-        #expect(model.courseLibrary.typeBindings[.easy] == "lago")
+        #expect(model.courseLibrary.typeBindings[.easy] == ["lago"])
     }
 
     @MainActor

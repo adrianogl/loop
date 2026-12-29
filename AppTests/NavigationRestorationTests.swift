@@ -86,6 +86,13 @@ import Testing
         #expect(NavigationRestoration.section(AppSection.more.rawValue, allowed: AppConstants.compactTabs) == .more)
     }
 
+    @Test func coursesHaveTheirOwnSectionOutsideThePhoneTabs() {
+        #expect(SidebarConstants.sections == [.today, .workouts, .evolution, .races, .courses])
+        #expect(!AppConstants.compactTabs.contains(.courses))
+        #expect(NavigationRestoration.section(AppSection.courses.rawValue, allowed: AppConstants.sections) == .courses)
+        #expect(AppSection(path: "percursos") == .courses)
+    }
+
     @Test func tabsFollowTheNewOrder() {
         #expect(AppConstants.compactTabs == [.today, .workouts, .evolution, .races, .more])
         #expect(AppConstants.compactTabs.map(\.title) == ["Hoje", "Plano", "Evolução", "Provas", "Você"])

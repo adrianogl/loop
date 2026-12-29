@@ -19,7 +19,7 @@ struct SidebarWeekTextTests {
     }
 
     @Test func menuNamesRacesAndGoals() {
-        #expect(SidebarConstants.sections.map(SidebarConstants.title) == ["Hoje", "Plano", "Evolução", "Provas e metas"])
+        #expect(SidebarConstants.sections.map(SidebarConstants.title) == ["Hoje", "Plano", "Evolução", "Provas e metas", "Percursos"])
     }
 
     @Test func menuSplitsTheTargetRaceFromTheOtherGoals() throws {

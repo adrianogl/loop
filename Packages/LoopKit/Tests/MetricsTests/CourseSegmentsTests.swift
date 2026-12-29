@@ -272,4 +272,37 @@ private func profile(_ legs: [(meters: Double, grade: Double)]) -> [(distance: D
     @Test func emptyProfileHasNoSegments() {
         #expect(CourseSegments.segments(profile: [], kind: .loop, meters: 5_000).isEmpty)
     }
+
+    @Test func pointToPointShorterThanTheCourseUsesOnlyTheCoveredStretch() {
+        let segments = CourseSegments.segments(
+            profile: profile([(1_000, 0.0), (1_000, 0.03), (1_000, -0.03)]), kind: .pointToPoint, meters: 2_000
+        )
+
+        #expect(segments.map(\.kind) == [.flat, .climb])
+        #expect(segments.map(\.role) == [.out, .out])
+        #expect(abs(segments.reduce(0) { $0 + $1.meters } - 2_000) < 1)
+    }
+
+    @Test func pointToPointReturnMirrorsOnlyTheStretchItComesBack() {
+        let segments = CourseSegments.segments(
+            profile: profile([(1_000, 0.0), (1_000, 0.03), (1_000, -0.03)]), kind: .pointToPoint, meters: 4_000
+        )
+
+        #expect(segments.map(\.kind) == [.flat, .climb, .descent, .climb])
+        #expect(segments.map(\.role) == [.out, .out, .out, .back])
+        #expect(segments.map(\.lap) == [0, 0, 0, 1])
+        #expect(abs((segments.last?.startMeters ?? 0) - 3_000) < 1)
+        #expect(abs((segments.last?.meters ?? 0) - 1_000) < 1)
+        #expect(abs((segments.last?.grade ?? 0) - 0.03) < 0.0001)
+    }
+
+    @Test func pointToPointLegsOfTheSameKindDoNotFuseAcrossTheTurn() {
+        let segments = CourseSegments.segments(
+            profile: profile([(2_000, 0.0)]), kind: .pointToPoint, meters: 3_000
+        )
+
+        #expect(segments.map(\.lap) == [0, 1])
+        #expect(segments.map(\.kind) == [.flat, .flat])
+        #expect(abs(segments[1].startMeters - 2_000) < 1)
+    }
 }

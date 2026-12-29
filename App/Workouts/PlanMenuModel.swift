@@ -5,7 +5,7 @@ import LoopCore
 enum PlanMenuModel {
     private typealias C = PlanTopBarConstants
 
-    static func links(strengthPlan: StrengthPlan?, strengthEnded: Bool, strengthSessions: [TrainerStrengthSession], courses: CourseLibrary) -> [PlanMenuLink] {
+    static func links(strengthPlan: StrengthPlan?, strengthEnded: Bool, strengthSessions: [TrainerStrengthSession]) -> [PlanMenuLink] {
         let hasStrength = strengthPlan != nil || !strengthSessions.isEmpty
         return [
             PlanMenuLink(
@@ -13,7 +13,6 @@ enum PlanMenuModel {
                 subtitle: hasStrength ? MoreStatus.strength(plan: strengthPlan, ended: strengthEnded, sessions: strengthSessions) : nil,
                 route: .strengthPlan
             ),
-            PlanMenuLink(title: C.courses, subtitle: courses.courses.isEmpty ? nil : MoreStatus.courses(courses), route: .courses),
         ]
     }
 

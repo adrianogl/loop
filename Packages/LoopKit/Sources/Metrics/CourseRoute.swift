@@ -2,7 +2,7 @@ import Foundation
 
 extension CourseRoute {
     public var turns: [Double] {
-        legs.filter { $0.role == .out }.map(\.endMeters)
+        zip(legs, legs.dropFirst()).filter { $0.0.role == .out }.map(\.0.endMeters)
     }
 
     public var reach: Double {
@@ -34,6 +34,7 @@ extension CourseRoute {
         guard courseMeters.isFinite, workoutMeters.isFinite, courseMeters > 0, workoutMeters > 0 else {
             return CourseRoute(legs: [], finishGap: 0)
         }
+        if kind == .pointToPoint { return pointToPoint(courseMeters: courseMeters, workoutMeters: workoutMeters) }
         let roles: [CourseLegRole] = kind == .loop ? [.lap] : [.out, .back]
         let roundMeters = courseMeters * Double(roles.count)
         let rounds = ((workoutMeters + CourseRouteConstants.toleranceMeters) / roundMeters).rounded(.down)
@@ -66,14 +67,41 @@ extension CourseRoute {
     }
 }
 
+extension CourseRoute {
+    private static func pointToPoint(courseMeters: Double, workoutMeters: Double) -> CourseRoute {
+        let passes = ((workoutMeters + CourseRouteConstants.toleranceMeters) / courseMeters).rounded(.down)
+        guard passes <= CourseRouteConstants.maximumRounds * 2 else { return CourseRoute(legs: [], finishGap: 0) }
+        let leftover = workoutMeters - passes * courseMeters
+
+        var builder = CourseRouteBuilder()
+        for pass in 0..<Int(passes) {
+            builder.add(pass.isMultiple(of: 2) ? .out : .back, courseMeters)
+        }
+        guard leftover >= CourseRouteConstants.toleranceMeters else {
+            return CourseRoute(legs: builder.legs, finishGap: 0)
+        }
+        if passes > 0, leftover <= CourseRouteConstants.overrunMeters {
+            builder.extendLast(by: leftover)
+            return CourseRoute(legs: builder.legs, finishGap: 0)
+        }
+        if Int(passes).isMultiple(of: 2) {
+            builder.add(.out, leftover)
+        } else {
+            builder.add(.back, from: courseMeters, to: courseMeters - leftover)
+        }
+        return CourseRoute(legs: builder.legs, finishGap: passes == 0 ? courseMeters - leftover : 0)
+    }
+}
+
 private struct CourseRouteBuilder {
     private(set) var legs: [CourseLeg] = []
 
     mutating func add(_ role: CourseLegRole, _ meters: Double) {
-        let startMeters = legs.last?.endMeters ?? 0
-        let from = role == .back ? meters : 0
-        let to = role == .back ? 0 : meters
-        legs.append(CourseLeg(role: role, from: from, to: to, startMeters: startMeters, meters: meters))
+        add(role, from: role == .back ? meters : 0, to: role == .back ? 0 : meters)
+    }
+
+    mutating func add(_ role: CourseLegRole, from: Double, to: Double) {
+        legs.append(CourseLeg(role: role, from: from, to: to, startMeters: legs.last?.endMeters ?? 0, meters: abs(to - from)))
     }
 
     mutating func extendLast(by meters: Double) {

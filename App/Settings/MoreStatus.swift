@@ -12,9 +12,7 @@ enum MoreStatus {
     }
 
     static func courses(_ library: CourseLibrary) -> String {
-        guard !library.courses.isEmpty else { return T.noCourses }
-        let bindings = library.typeBindings.count + library.dayBindings.count
-        return [T.courses(library.courses.count), bindings > 0 ? T.bindings(bindings) : nil].compactMap { $0 }.joined(separator: T.separator)
+        library.courses.isEmpty ? T.noCourses : T.courses(library.courses.count)
     }
 
     static func watch(kind: WatchKind?, sentWeek: String?) -> String {

@@ -21,7 +21,7 @@ enum DeepLink: Equatable {
         case (.more, DeepLinkConstants.aboutPath): self = .more(.about)
         case (.more, DeepLinkConstants.runPath): self = .section(.trainer)
         case (.more, DeepLinkConstants.strengthPath): self = .trainer(.strengthPlan)
-        case (.more, DeepLinkConstants.coursesPath): self = .trainer(.courses)
+        case (.more, DeepLinkConstants.coursesPath): self = .section(.courses)
         case (.more, DeepLinkConstants.historyPath): self = .trainer(.history)
         default: self = .section(section)
         }

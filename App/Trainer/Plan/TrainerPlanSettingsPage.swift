@@ -43,7 +43,7 @@ struct TrainerPlanSettingsPage: View {
     private var other: some View {
         let links = PlanMenuModel.links(
             strengthPlan: model.strengthPlan, strengthEnded: model.isStrengthPlanEnded,
-            strengthSessions: model.strengthSessions, courses: model.courseLibrary
+            strengthSessions: model.strengthSessions
         )
         return DSLaneGroup(title: C.otherGroup, first: model.plan == nil || model.cycleEnded) {
             ForEach(links, id: \.title) { link in

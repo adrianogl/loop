@@ -12,6 +12,8 @@ struct CourseRouteDrawing {
     let usedSegments: [CourseSegment]
     let segments: [CourseSegment]
     let turn: GarminCoursePoint?
+    let finish: GarminCoursePoint?
+    let stop: GarminCoursePoint?
     let turns: [Double]
     let profile: [CourseProfilePoint]
     let climb: Double?

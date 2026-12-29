@@ -73,11 +73,7 @@ extension TrainerModel {
     }
 
     func removeCourse(_ id: String) {
-        var library = courseLibrary
-        library.courses.removeAll { $0.id == id }
-        library.typeBindings = library.typeBindings.filter { $0.value != id }
-        library.dayBindings.removeAll { $0.courseId == id }
-        saveCourseLibrary(library)
+        saveCourseLibrary(CourseBindings.removed(id, from: courseLibrary))
         if let overrides = plan?.courseOverrides, overrides.values.contains(.course(id)) {
             for (day, choice) in overrides where choice == .course(id) { setCourseChoice(nil, on: day) }
         }
@@ -97,24 +93,24 @@ extension TrainerModel {
         updateCourse(CourseSave.shaped(current, points: points))
     }
 
-    func bindCourse(_ courseId: String?, type: CourseWorkoutType) {
-        var library = courseLibrary
-        library.typeBindings[type] = courseId
-        saveCourseLibrary(library)
+    func toggleCourse(_ courseId: String, type: CourseWorkoutType) {
+        saveCourseLibrary(CourseBindings.toggled(courseId, type: type, in: courseLibrary))
     }
 
-    func bindCourse(_ courseId: String?, weekday: Int, type: CourseWorkoutType) {
-        var library = courseLibrary
-        library.dayBindings.removeAll { $0.weekday == weekday && $0.type == type }
-        library.dayBindings.append(CourseDayBinding(weekday: weekday, type: type, courseId: courseId))
-        library.dayBindings.sort { ($0.weekday, $0.type.rawValue) < ($1.weekday, $1.type.rawValue) }
-        saveCourseLibrary(library)
+    func toggleCourse(_ courseId: String, weekday: Int, type: CourseWorkoutType) {
+        saveCourseLibrary(CourseBindings.toggled(courseId, weekday: weekday, type: type, in: courseLibrary))
     }
 
-    func unbindDay(_ binding: CourseDayBinding) {
-        var library = courseLibrary
-        library.dayBindings.removeAll { $0.id == binding.id }
-        saveCourseLibrary(library)
+    func bindNoCourse(weekday: Int, type: CourseWorkoutType) {
+        saveCourseLibrary(CourseBindings.bound([], weekday: weekday, type: type, in: courseLibrary))
+    }
+
+    func unbindDay(weekday: Int, type: CourseWorkoutType) {
+        saveCourseLibrary(CourseBindings.unbound(weekday: weekday, type: type, in: courseLibrary))
+    }
+
+    func courseOptions(on day: Day) -> CourseBindingOptions? {
+        visibleRow(for: day.iso).flatMap { CourseResolver.options(for: $0.workout, library: courseLibrary) }
     }
 
     var planCourseTypes: [CourseWorkoutType] {

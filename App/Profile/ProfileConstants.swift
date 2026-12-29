@@ -10,8 +10,6 @@ enum ProfileConstants {
     static let largeSize: CGFloat = 72
     static let mediumSize: CGFloat = 52
     static let smallSize: CGFloat = 34
-    static let tabSize: CGFloat = 24
-    static let tabDot: CGFloat = 8
     static let dotRatio: CGFloat = 0.27
     static let dotBorder: CGFloat = 1.5
     static let dotInsetRatio: CGFloat = 0.02

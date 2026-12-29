@@ -11,7 +11,9 @@ struct MoreTitle: ViewModifier {
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar(removing: .title)
         } else {
-            content.todayTitleBar(AppSection.more.title)
+            content
+                .navigationTitle(AppSection.more.title)
+                .navigationBarTitleDisplayMode(.inline)
         }
     }
 }

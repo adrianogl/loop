@@ -17,6 +17,7 @@ struct RootView: View {
     @State private var trainerPath: [TrainerRoute] = []
     @State private var morePath = NavigationPath()
     @State private var moreSelection = MoreView.initialItem()
+    @State private var hubRoute: MoreHubRoute?
 
     var body: some View {
         GeometryReader { proxy in
@@ -29,10 +30,14 @@ struct RootView: View {
             WatchChoiceView { model.chooseWatch($0) }
         }
         .onChange(of: sizeClass) { _, _ in
+            let shown = shownSection
+            hubRoute = nil
             morePath = NavigationPath()
             drawerOpen = false
+            open(shown)
         }
         .onChange(of: section) { _, value in sectionRaw = value.rawValue }
+        .onChange(of: morePath) { _, value in if value.isEmpty { hubRoute = nil } }
         .onChange(of: todayPath) { _, value in todayPathData = NavigationRestoration.encode(value) }
         .task(id: model.account.token) {
             await model.garminAccount.adoptAccountSession()
@@ -90,8 +95,8 @@ struct RootView: View {
     }
 
     private var panelSection: Binding<AppSection> {
-        Binding(get: { section }, set: { value in
-            section = value
+        Binding(get: { shownSection }, set: { value in
+            open(value)
             if !isRegular { setSidebar(false) }
         })
     }
@@ -104,12 +109,13 @@ struct RootView: View {
 
     private var tabView: some View {
         TabView(selection: $section) {
-            ForEach(AppConstants.compactTabs) { item in
+            ForEach(AppConstants.sections) { item in
                 Tab(value: item) {
                     screen(for: item).toolbarVisibility(panelShown ? .hidden : .automatic, for: .tabBar)
                 } label: {
                     tabLabel(item)
                 }
+                .hidden(!isRegular && !AppConstants.compactTabs.contains(item))
                 .customizationID(item.rawValue)
                 .customizationBehavior(.disabled, for: .sidebar, .tabBar)
                 .defaultVisibility(item == .more && isRegular ? .hidden : .automatic, for: .sidebar, .tabBar)
@@ -138,18 +144,16 @@ struct RootView: View {
 
     @ViewBuilder
     private func tabLabel(_ item: AppSection) -> some View {
-        if item == .more {
+        if item == .more && !isRegular {
             Label {
-                Text(item.title)
+                Text(MoreHubConstants.title)
             } icon: {
-                Image(uiImage: ProfilePhoto.tabIcon(
-                    photo: model.profilePhoto.image,
-                    initials: MoreStatus.initials(model.account.user?.name),
-                    attention: model.moreNeedsAttention,
+                Image(uiImage: MoreTabIcon.image(
+                    selected: section == item, attention: model.moreNeedsAttention,
                     traits: UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light)
                 ))
-                .renderingMode(.original)
             }
+            .accessibilityValue(model.moreNeedsAttention ? MoreText.attention : "")
         } else {
             Label(item.title, systemImage: item.systemImage)
                 .symbolEffect(.bounce, options: .nonRepeating, isActive: !reduceMotion && section == item)
@@ -167,8 +171,9 @@ struct RootView: View {
         case .today: TodayView(path: $todayPath) { open(.more) }.id(model.week.start)
         case .evolution: EvolutionView().id(model.week.start)
         case .races: RaceListView().id(model.week.start)
+        case .courses: CoursesHomeView()
         case .workouts, .trainer: WorkoutsHubView(trainerPath: $trainerPath).id(model.week.start)
-        case .more: MoreView(path: $morePath, selection: $moreSelection)
+        case .more: MoreView(path: $morePath, selection: $moreSelection, openHub: openHub)
         }
     }
 
@@ -176,14 +181,15 @@ struct RootView: View {
         guard !appliedRestoration else { return }
         appliedRestoration = true
         let context = ModelContext(model.container)
-        section = NavigationRestoration.section(sectionRaw, allowed: AppConstants.compactTabs)
+        let restored = NavigationRestoration.section(sectionRaw, allowed: AppConstants.sections)
+        if restored == .courses { open(restored) } else { section = restored }
         todayPath = NavigationRestoration.validPrefix(NavigationRestoration.decodePath(todayPathData)) { (route: TodayRoute) in
             if case .workout(let id) = route { return NavigationRestoration.hasActivity(id, in: context) }
             if case .planned = route { return false }
             return true
         }
         if let override = AppSection.debugOverride() {
-            section = override
+            open(override)
         }
         let debugPath = Self.initialTodayPath()
         if !debugPath.isEmpty { todayPath = debugPath }
@@ -201,7 +207,7 @@ struct RootView: View {
             todayPath = []
         case .more(let item):
             moreSelection = item
-            morePath = isRegular ? NavigationPath() : NavigationPath([item])
+            morePath = isRegular ? NavigationPath() : hubPath(.profile, item: item)
         case .trainer, .workout, .section:
             break
         }
@@ -212,8 +218,28 @@ struct RootView: View {
         _ = DeepLinkCenter.shared.take()
     }
 
+    private var shownSection: AppSection {
+        section == .more ? hubRoute?.section ?? .more : section
+    }
+
     private func open(_ target: AppSection) {
-        section = target
+        guard !isRegular, let route = MoreHubRoute(section: target) else {
+            section = target
+            return
+        }
+        section = .more
+        openHub(route)
+    }
+
+    private func openHub(_ route: MoreHubRoute) {
+        hubRoute = route
+        morePath = hubPath(route)
+    }
+
+    private func hubPath(_ route: MoreHubRoute, item: MoreItem? = nil) -> NavigationPath {
+        var path = NavigationPath([route])
+        if let item { path.append(item) }
+        return path
     }
 
     private static func initialTodayPath(defaults: UserDefaults = .standard) -> [TodayRoute] {

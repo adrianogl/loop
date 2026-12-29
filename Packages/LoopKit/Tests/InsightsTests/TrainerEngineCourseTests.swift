@@ -352,4 +352,40 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         #expect(course == TrainerStepCourse(kind: .descent, grade: -0.03, lap: 1, paceShift: -10))
         #expect(course.role == nil)
     }
+
+    @Test func pointToPointShorterThanTheCourseKeepsTheDirection() {
+        let course = profile([(1_000, 0), (1_000, 0.03), (1_000, -0.03)])
+        let run = TrainerWorkout(
+            day: day, kind: .easy, title: "Rodagem 2 km", totalMeters: 2_000,
+            steps: [TrainerStep(kind: .steady, meters: 2_000, paceLow: 330, paceHigh: 350)], rationale: "r"
+        )
+
+        let coursed = TrainerEngine.coursed(run, profile: course, kind: .pointToPoint)
+
+        #expect(coursed.steps.map { $0.course?.kind } == [.flat, .climb])
+        #expect(coursed.steps.map(\.paceLow) == [330, 355])
+        #expect(coursed.steps.map { $0.course?.role } == [.out, .out])
+        #expect(coursed.steps.allSatisfy { $0.turnsAfter == nil })
+        #expect(abs(totalStepMeters(coursed.steps) - 2_000) < 0.001)
+    }
+
+    @Test func pointToPointLongerThanTheCourseMirrorsTheReturn() throws {
+        let course = profile([(1_000, 0), (1_000, 0.03), (1_000, -0.03)])
+        let run = TrainerWorkout(
+            day: day, kind: .long, title: "Longão 4 km", totalMeters: 4_000,
+            steps: [TrainerStep(kind: .steady, meters: 4_000, paceLow: 330, paceHigh: 350)], rationale: "r"
+        )
+
+        let coursed = TrainerEngine.coursed(run, profile: course, kind: .pointToPoint)
+        let adjustment = TrainerEngine.courseAdjustment(coursed)
+
+        #expect(coursed.steps.map { $0.course?.kind } == [.flat, .climb, .descent, .climb])
+        #expect(coursed.steps.map(\.paceLow) == [330, 355, 320, 355])
+        #expect(coursed.steps.map { $0.course?.role } == [.out, .out, .out, .back])
+        #expect(adjustment?.targets.map(\.leg) == [.out, .out, .out, .back])
+        #expect(adjustment?.targets.map(\.lap) == [0, 0, 0, 1])
+        #expect(abs(totalStepMeters(coursed.steps) - 4_000) < 0.001)
+        let json = try JSONEncoder().encode(coursed.steps)
+        #expect(try JSONDecoder().decode([TrainerStep].self, from: json) == coursed.steps)
+    }
 }

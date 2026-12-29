@@ -8,6 +8,7 @@ struct MoreView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Binding var path: NavigationPath
     @Binding var selection: MoreItem
+    let openHub: (MoreHubRoute) -> Void
     @Query private var syncStates: [SyncState]
     @AppStorage(BackgroundConstants.noticeEnabledDefaultsKey) private var noticeEnabled = BackgroundConstants.defaultNoticeEnabled
     @AppStorage(BackgroundConstants.noticeMinimumMinutesDefaultsKey) private var noticeMinimumMinutes = BackgroundConstants.defaultMinimumMinutes
@@ -37,7 +38,13 @@ struct MoreView: View {
             .onChange(of: selection) { path = NavigationPath() }
         } else {
             NavigationStack(path: $path) {
-                itemList
+                MoreHubList(open: openHub)
+                    .navigationDestination(for: MoreHubRoute.self) { route in
+                        switch route {
+                        case .profile: itemList
+                        case .courses: CourseListView()
+                        }
+                    }
                     .navigationDestination(for: MoreItem.self) { MorePageView(item: $0) }
                     .moreDestinations()
             }

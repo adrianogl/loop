@@ -44,11 +44,9 @@ struct CourseListView: View {
         DSLaneGroup(title: CourseText.byTypeGroup) {
             ForEach(model.planCourseTypes) { type in
                 NavigationLink {
-                    CoursePickerView(title: CourseText.typeName(type), courses: library.courses, selected: library.typeBindings[type]) { choice in
-                        model.bindCourse(choice.courseId, type: type)
-                    }
+                    CourseBindingPickerView(type: type)
                 } label: {
-                    bindingLane(CourseText.typeName(type), course: library.course(library.typeBindings[type]))
+                    bindingLane(CourseText.typeName(type), courses: library.courses(library.typeBindings[type] ?? []))
                 }
                 .buttonStyle(.plain)
             }
@@ -56,15 +54,9 @@ struct CourseListView: View {
         DSLaneGroup(title: CourseText.byDayGroup) {
             ForEach(library.dayBindings) { binding in
                 NavigationLink {
-                    CoursePickerView(title: CourseText.dayBindingTitle(binding), courses: library.courses, selected: binding.courseId, showsDefault: true) { choice in
-                        if choice == .standard {
-                            model.unbindDay(binding)
-                        } else {
-                            model.bindCourse(choice.courseId, weekday: binding.weekday, type: binding.type)
-                        }
-                    }
+                    CourseBindingPickerView(type: binding.type, weekday: binding.weekday)
                 } label: {
-                    bindingLane(CourseText.dayBindingTitle(binding), course: library.course(binding.courseId))
+                    bindingLane(CourseText.dayBindingTitle(binding), courses: library.courses(binding.courseIds))
                 }
                 .buttonStyle(.plain)
             }
@@ -78,8 +70,8 @@ struct CourseListView: View {
         Text(CourseText.raceNote).font(.footnote).foregroundStyle(BrandColors.dim)
     }
 
-    private func bindingLane(_ title: String, course: SavedCourse?) -> some View {
-        DSLane(title: title, value: course?.name ?? CourseText.rowValueNone, color: course == nil ? BrandColors.dim : BrandColors.text, style: .text, showsChevron: true)
+    private func bindingLane(_ title: String, courses: [SavedCourse]) -> some View {
+        DSLane(title: title, value: CourseText.bindingValue(courses), color: courses.isEmpty ? BrandColors.dim : BrandColors.text, style: .text, showsChevron: true)
     }
 }
 
@@ -93,11 +85,7 @@ struct CourseDayBindingView: View {
             DSLaneGroup(first: true) {
                 ForEach(Array(model.planCourseDays.enumerated()), id: \.offset) { _, day in
                     NavigationLink {
-                        CoursePickerView(
-                            title: CourseText.dayPickerRow(day.weekday, type: day.type), courses: model.courseLibrary.courses, selected: nil
-                        ) { choice in
-                            model.bindCourse(choice.courseId, weekday: day.weekday, type: day.type)
-                        }
+                        CourseBindingPickerView(type: day.type, weekday: day.weekday)
                     } label: {
                         DSLane(title: CourseText.dayPickerRow(day.weekday, type: day.type), showsChevron: true)
                     }

@@ -28,8 +28,9 @@ struct CourseEditorMap: View {
                     }
                 }
                 CourseMarkAnnotations(marks: marks ?? [])
-                if model.kind == .outAndBack, coordinates.count > 1, let turn = coordinates.last {
-                    Annotation("", coordinate: turn) { CourseTurnMarker() }
+                if coordinates.count > 1, let end = coordinates.last {
+                    if model.kind == .outAndBack { Annotation("", coordinate: end) { CourseTurnMarker() } }
+                    if model.kind == .pointToPoint { Annotation("", coordinate: end) { CourseFinishMarker() } }
                 }
                 if let start = coordinates.first {
                     Annotation("", coordinate: start) { CourseStartMarker() }

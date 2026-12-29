@@ -41,6 +41,7 @@ enum AppConstants {
     static let moreListWidth: Double = 320
     static let moreIconSize: Double = 30
     static let compactTabs: [AppSection] = [.today, .workouts, .evolution, .races, .more]
+    static let sections: [AppSection] = [.today, .workouts, .evolution, .races, .courses, .more]
     static let legacySectionPaths: [String: AppSection] = ["ajustes": .more]
     static let legacySectionRawValues: [String: AppSection] = ["settings": .more]
     static let remoteSyncKeychainAccount = "remote-sync-key"
