@@ -59,6 +59,10 @@ import Testing
         #expect(layout.mapHeight < size.height)
     }
 
+    @Test func phoneMapLeavesRoomForTheTwoButtons() {
+        #expect(CourseEditorLayout(size: CGSize(width: 402, height: 740), isAccessibilitySize: false).mapHeight <= 740 * 0.4)
+    }
+
     @Test func oneColumnLeavesRoomToScrollOutsideTheMap() {
         let layout = CourseEditorLayout(size: CGSize(width: 1_024, height: 1_250), isAccessibilitySize: false)
 

@@ -3,13 +3,23 @@ import SwiftUI
 struct CourseListView: View {
     @Environment(AppModel.self) private var app
     @State private var isCreating = false
+    @State private var sketchId: String?
 
     private var model: TrainerModel { app.trainer }
     private var library: CourseLibrary { model.courseLibrary }
+    private var sketches: [CourseSketch] { app.courseSketches.sketches }
 
     var body: some View {
         TrainerPlanPageFrame(title: CourseText.title) {
             Text(library.courses.isEmpty ? CourseText.empty : CourseText.intro).font(.subheadline).foregroundStyle(BrandColors.text)
+            if !sketches.isEmpty {
+                DSSectionTitle(CourseSketchText.group).padding(.top, DSSpacing.s2)
+                ForEach(sketches) { sketch in
+                    Button { sketchId = sketch.id } label: { CourseSketchCardView(sketch: sketch) }
+                        .buttonStyle(.cardLink)
+                }
+                if !library.courses.isEmpty { DSSectionTitle(CourseSketchText.savedGroup).padding(.top, DSSpacing.s2) }
+            }
             ForEach(library.courses) { course in
                 NavigationLink { CourseDetailView(courseId: course.id) } label: {
                     CourseCardView(course: course, bindings: CourseResolver.bindingLabels(course, library: library))
@@ -32,6 +42,9 @@ struct CourseListView: View {
         }
         .navigationDestination(isPresented: $isCreating) {
             CourseEditorView { isCreating = false }
+        }
+        .navigationDestination(item: $sketchId) { id in
+            CourseSketchEditorView(id: id) { sketchId = nil }
         }
         .task {
             guard let client = app.garminAccount.client else { return }

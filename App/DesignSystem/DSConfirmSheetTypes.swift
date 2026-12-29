@@ -33,7 +33,13 @@ struct DSConfirmContent: Equatable {
     var groups: [DSConfirmGroup] = []
     let confirmTitle: String
     var keepTitle = DSConfirmSheetConstants.back
+    var saveTitle: String?
     let style: DSConfirmStyle
+}
+
+enum DSConfirmChoice {
+    case save
+    case confirm
 }
 
 struct DSPendingConfirmation<Item> {

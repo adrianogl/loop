@@ -42,6 +42,7 @@ import WorkoutAnalysis
     let trainer: TrainerModel
     let gamification: GamificationModel
     let weekClosings: WeekClosingModel
+    let courseSketches: CourseSketchModel
     let gemini: GeminiModel
     let appleTexts: AppleTextModel
     let narratives: DetailedNarrativeModel
@@ -164,6 +165,8 @@ import WorkoutAnalysis
         let strengthPlanStore = StrengthPlanStore(url: scope.strengthPlanURL, stamps: SyncDocumentStamp(defaults: remoteDefaults, syncedKey: StrengthPlanStoreConstants.syncedStampKey, documentKey: StrengthPlanStoreConstants.documentStampKey))
         self.strengthPlanStore = strengthPlanStore
         let courseLibraryStore = CourseLibraryStore(url: scope.courseLibraryURL, stamps: SyncDocumentStamp(defaults: remoteDefaults, syncedKey: CourseLibraryConstants.syncedStampKey, documentKey: CourseLibraryConstants.documentStampKey))
+        let courseSketchStore = CourseSketchStore(url: scope.courseSketchesURL, stamps: SyncDocumentStamp(defaults: remoteDefaults, syncedKey: CourseSketchConstants.syncedStampKey, documentKey: CourseSketchConstants.documentStampKey))
+        self.courseSketches = CourseSketchModel(store: courseSketchStore)
         let weekClosingStore = WeekClosingStore(url: scope.weekClosingsURL, stamps: SyncDocumentStamp(defaults: remoteDefaults, syncedKey: WeekClosingConstants.syncedStampKey, documentKey: WeekClosingConstants.documentStampKey))
         self.weekClosings = WeekClosingModel(store: weekClosingStore)
         let preferenceSync = PreferenceSyncStore(defaults: remoteDefaults, isPhone: garminSends.isPhone)
@@ -187,6 +190,7 @@ import WorkoutAnalysis
                 ActivityExclusionSyncStore(store: ActivityExclusionStore(url: scope.activityExclusionsURL), defaults: remoteDefaults),
                 StrengthPlanSyncStore(store: strengthPlanStore, defaults: remoteDefaults),
                 CourseLibrarySyncStore(store: courseLibraryStore, defaults: remoteDefaults),
+                CourseSketchSyncStore(store: courseSketchStore, defaults: remoteDefaults),
                 WeekClosingSyncStore(store: weekClosingStore, defaults: remoteDefaults),
                 TrainerSendSyncStore(defaults: remoteDefaults),
                 ClaudeContextSyncStore(defaults: remoteDefaults),
@@ -225,6 +229,7 @@ import WorkoutAnalysis
             if kinds.contains(.preference) {
                 Task { await self.trainer.reloadRemoteStrengthPlan() }
                 self.trainer.reloadCourseLibrary()
+                self.courseSketches.reload()
                 Task { await self.claudeInbox.check() }
                 Task { await self.week.reloadFromDefaults() }
                 self.mfitAccount.reloadFromStore()
@@ -237,6 +242,7 @@ import WorkoutAnalysis
                 self.pages.refresh()
             }
         }
+        courseSketches.onChange = { [weak self] in self?.remoteSync.scheduleSync() }
         weekClosings.onSave = { [weak self] in self?.remoteSync.scheduleSync() }
         trainer.onChange = { [weak self] in self?.remoteSync.scheduleSync() }
         week.client = { [weak self] in self?.garminAccount.client }

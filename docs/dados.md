@@ -50,6 +50,8 @@ Os cruzamentos vêm do OpenStreetMap, pelos mesmos blocos de 0,05° dos semáfor
 
 Os pontos de água e de cruzamento ficam na lista de percursos, junto do percurso, e sincronizam com ela entre os aparelhos, cifrados no servidor. Um aparelho com versão anterior ao desenho de percursos lê a lista, mas, se editar, grava sem os pontos, e a perda passa para os outros.
 
+Os rascunhos ficam em `course-sketches.json` e sincronizam num documento próprio (`courseSketches`), também cifrado. A junção é por rascunho: vale a versão salva por último, e o apagado deixa só o id e a data, para não voltar de outro aparelho. Os cruzamentos sugeridos não entram no rascunho; o app busca de novo ao abrir os pontos.
+
 ## Altitude do percurso
 
 O percurso desenhado no mapa nasce sem altitude, e um curso do Garmin ou uma corrida salva também pode vir sem ela. O app busca a altitude durante o desenho ou ao abrir o detalhe de qualquer percurso sem altitude. Se uma corrida dos últimos 90 dias passou por pelo menos 90% do traçado, a até 25 m, o app usa a altitude gravada nela. O trecho que ela não cobriu repete a altitude conhecida mais próxima. Quando mais de uma serve, vale a que cobre mais; no empate, a mais recente.

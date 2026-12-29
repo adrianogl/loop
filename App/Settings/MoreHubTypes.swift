@@ -10,6 +10,13 @@ enum MoreHubRoute: String, CaseIterable, Identifiable, Hashable, Codable {
         }
     }
 
+    var symbol: String {
+        switch self {
+        case .profile: MoreHubConstants.profileSymbol
+        case .courses: section.systemImage
+        }
+    }
+
     init?(section: AppSection) {
         guard let route = Self.allCases.first(where: { $0.section == section }) else { return nil }
         self = route

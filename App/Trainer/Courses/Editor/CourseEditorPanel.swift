@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CourseEditorPanel: View {
     @Bindable var model: CourseEditorModel
+    let onClose: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
@@ -16,9 +17,12 @@ struct CourseEditorPanel: View {
                     .foregroundStyle(BrandColors.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button(CourseEditorText.continueButton) { model.continueToMarks() }
-                .buttonStyle(.ds(.primary))
-                .disabled(!model.canContinue)
+            VStack(spacing: DSSpacing.s1) {
+                Button(CourseEditorText.continueButton) { model.continueToMarks() }
+                    .buttonStyle(.ds(.primary))
+                    .disabled(!model.canContinue)
+                CourseSketchButton(model: model, onClose: onClose)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onChange(of: model.straightLegs) { old, new in

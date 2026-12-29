@@ -58,11 +58,16 @@ struct CourseArrowShape: Shape {
 }
 
 struct CourseThumbnail: View {
-    let course: SavedCourse
+    let points: [CoursePoint]
+    var dash: [CGFloat] = []
+    var emptySymbol: String?
 
     var body: some View {
-        CourseTracePath(points: course.points)
-            .stroke(BrandColors.text, style: StrokeStyle(lineWidth: CourseConstants.thumbnailLineWidth, lineCap: .round, lineJoin: .round))
+        CourseTracePath(points: points)
+            .stroke(BrandColors.text, style: StrokeStyle(lineWidth: CourseConstants.thumbnailLineWidth, lineCap: .round, lineJoin: .round, dash: dash))
+            .overlay {
+                if points.count < 2, let emptySymbol { Image(systemName: emptySymbol).font(.title3).foregroundStyle(BrandColors.dim) }
+            }
             .padding(CourseConstants.thumbnailInset)
             .frame(width: CourseConstants.thumbnailSize, height: CourseConstants.thumbnailSize)
             .background(BrandColors.iconTile, in: .dsInner)
@@ -76,9 +81,9 @@ struct CourseCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: CourseConstants.cardSpacing) {
-            HStack(spacing: 12) {
-                CourseThumbnail(course: course)
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: CourseConstants.cardRowSpacing) {
+                CourseThumbnail(points: course.points)
+                VStack(alignment: .leading, spacing: CourseConstants.cardTextSpacing) {
                     Text(course.name).font(.headline).foregroundStyle(BrandColors.text)
                     Text(CourseText.summary(course)).font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit()
                         .lineLimit(1)

@@ -14,7 +14,7 @@ struct CourseEditorMap: View {
     var body: some View {
         let coordinates = model.path.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
         MapReader { proxy in
-            Map(initialPosition: marks == nil ? .region(Self.region(model.start)) : .rect(CourseMapView.frame(coordinates)), interactionModes: [.pan, .zoom]) {
+            Map(initialPosition: coordinates.count > 1 ? .rect(Self.frame(coordinates)) : .region(Self.region(model.start)), interactionModes: [.pan, .zoom]) {
                 if coordinates.count > 1 {
                     line(coordinates, color: BrandColors.background, width: CourseConstants.casingLineWidth)
                     line(coordinates, color: BrandColors.text, width: CourseConstants.mapLineWidth)
@@ -58,6 +58,13 @@ struct CourseEditorMap: View {
         let beside = CGPoint(x: location.x + C.scaleProbe, y: location.y)
         guard let start = proxy.convert(location, from: .local), let end = proxy.convert(beside, from: .local) else { return 0 }
         return CourseEditorGeometry.meters(Coordinate(lat: start.latitude, lon: start.longitude), Coordinate(lat: end.latitude, lon: end.longitude)) / C.scaleProbe
+    }
+
+    private static func frame(_ coordinates: [CLLocationCoordinate2D]) -> MKMapRect {
+        let drawn = CourseMapView.frame(coordinates)
+        return MKMapRect(
+            x: drawn.minX, y: drawn.minY, width: drawn.width * (1 + C.toolsWidthShare), height: drawn.height * (1 + C.hintHeightShare)
+        )
     }
 
     private static func region(_ start: Coordinate?) -> MKCoordinateRegion {

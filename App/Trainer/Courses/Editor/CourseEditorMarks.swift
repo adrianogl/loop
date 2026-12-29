@@ -19,6 +19,10 @@ final class CourseEditorMarks {
         self.crossings = crossings
     }
 
+    func restore(_ sketch: CourseMarksSketch) {
+        draft = CourseMarksDraft(sketch)
+    }
+
     func follow(_ path: [GarminCoursePoint]) {
         guard path != self.path else { return }
         stop()

@@ -12,6 +12,20 @@ enum CourseEditorGeometry {
         measured([from, to]).last?.distance ?? 0
     }
 
+    static func drawn(_ taps: [CourseEditorTap]) -> [Coordinate] {
+        var points = [taps.dropFirst().first?.leg?.points.first ?? taps.first?.point].compactMap { $0 }
+        for tap in taps.dropFirst() {
+            guard let leg = tap.leg else { break }
+            points += leg.points.dropFirst()
+        }
+        return points
+    }
+
+    static func outline(_ sketch: CourseSketch) -> [CoursePoint] {
+        let closing = sketch.kind == .loop ? sketch.taps.last?.closing?.points ?? [] : []
+        return (drawn(sketch.taps) + closing.dropFirst()).map { CoursePoint(lat: $0.lat, lon: $0.lon) }
+    }
+
     static func joined(_ route: [Coordinate], from start: Coordinate?, to end: Coordinate?) -> [Coordinate]? {
         var points = route.filter { $0.lat.isFinite && $0.lon.isFinite }
         if let start {

@@ -3,11 +3,9 @@ import SwiftUI
 
 struct CourseMarksView: View {
     @Environment(AppModel.self) private var app
-    let model: CourseEditorModel
+    @Bindable var model: CourseEditorModel
     let onClose: () -> Void
     @State private var kind = CourseMarkKind.water
-    @State private var name = ""
-    @State private var binding: CourseWorkoutType?
     @FocusState private var isTyping: Bool
 
     var body: some View {
@@ -24,6 +22,7 @@ struct CourseMarksView: View {
         .navigationTitle(CourseEditorText.marksTitle)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(model.isLocked)
+        .modifier(CourseSketchMenu(model: model, onClose: onClose))
         .task { await model.loadCrossings() }
         .onChange(of: model.phase) { _, phase in if phase == .closed { onClose() } }
     }
@@ -58,8 +57,8 @@ struct CourseMarksView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             DSLaneGroup {
-                CourseNameLane(name: $name).focused($isTyping)
-                CourseBindingLane(binding: $binding, types: app.trainer.planCourseTypes)
+                CourseNameLane(name: $model.name).focused($isTyping)
+                CourseBindingLane(binding: $model.binding, types: app.trainer.planCourseTypes)
             }
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 if let notice = CourseMarkText.saveNotice(model.marks, state: model.crossingState), !model.isLocked {
@@ -70,7 +69,8 @@ struct CourseMarksView: View {
                 }
                 Button(model.isSaving ? CourseSaveText.saving : CourseMarkText.save) { save() }
                     .buttonStyle(.ds(.primary))
-                    .disabled(model.isLocked || !CourseSave.isNamed(name))
+                    .disabled(model.isLocked || !CourseSave.isNamed(model.name))
+                CourseSketchButton(model: model, onClose: onClose)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -98,6 +98,6 @@ struct CourseMarksView: View {
 
     private func save() {
         isTyping = false
-        Task { _ = await model.save(name: name, binding: binding) }
+        Task { _ = await model.save(name: model.name, binding: model.binding) }
     }
 }

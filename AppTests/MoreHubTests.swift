@@ -11,6 +11,10 @@ import UIKit
         #expect(MoreHubRoute(section: .races) == nil)
     }
 
+    @Test func eachRowHasItsOwnSymbol() {
+        #expect(MoreHubRoute.allCases.map(\.symbol) == ["person", AppSection.courses.systemImage])
+    }
+
     @Test func theAttentionDotKeepsItsColor() {
         let traits = UITraitCollection(userInterfaceStyle: .dark)
         #expect(MoreTabIcon.image(selected: false, attention: true, traits: traits).renderingMode == .alwaysOriginal)

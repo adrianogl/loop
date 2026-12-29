@@ -33,18 +33,20 @@ struct MoreHubList: View {
         }
     }
 
-    @ViewBuilder
     private func icon(_ route: MoreHubRoute) -> some View {
-        switch route {
-        case .profile:
-            ProfileAvatar(image: model.profilePhoto.image, name: model.account.user?.name, size: C.iconSize, attention: model.moreNeedsAttention)
-        case .courses:
-            Image(systemName: route.section.systemImage)
-                .font(.title3)
-                .foregroundStyle(BrandColors.accent)
-                .frame(width: C.iconSize, height: C.iconSize)
-                .background(BrandColors.iconTile, in: .circle)
-        }
+        Image(systemName: route.symbol)
+            .font(.title3)
+            .foregroundStyle(BrandColors.accent)
+            .frame(width: C.iconSize, height: C.iconSize)
+            .background(BrandColors.iconTile, in: .circle)
+            .overlay(alignment: .topTrailing) {
+                if route == .profile, model.moreNeedsAttention {
+                    Circle()
+                        .fill(BrandColors.attention)
+                        .stroke(BrandColors.background, lineWidth: ProfileConstants.dotBorder)
+                        .frame(width: C.iconDot, height: C.iconDot)
+                }
+            }
     }
 
     private func detail(_ route: MoreHubRoute) -> String {

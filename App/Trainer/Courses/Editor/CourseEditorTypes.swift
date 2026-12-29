@@ -40,12 +40,12 @@ struct CourseEditorProfile: Equatable {
     let meters: Double
 }
 
-struct CourseEditorLeg: Equatable {
+struct CourseEditorLeg: Codable, Sendable, Equatable {
     let points: [Coordinate]
     var isStraight = false
 }
 
-struct CourseEditorTap: Equatable {
+struct CourseEditorTap: Codable, Sendable, Equatable {
     let id: Int
     let point: Coordinate
     let isFreehand: Bool

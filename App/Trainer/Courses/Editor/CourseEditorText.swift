@@ -26,9 +26,6 @@ enum CourseEditorText {
         DSSegmentOption(value: CourseKind.outAndBack, title: "Ida e volta"),
         DSSegmentOption(value: CourseKind.pointToPoint, title: "Ponto a ponto"),
     ]
-    static let discard = DSConfirmContent(
-        title: "Descartar o percurso?", subtitle: "O desenho não foi salvo.", confirmTitle: "Descartar", keepTitle: "Continuar desenhando", style: .destructive
-    )
 
     static func kindNote(_ kind: CourseKind) -> String {
         switch kind {

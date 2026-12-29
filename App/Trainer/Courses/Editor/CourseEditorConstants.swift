@@ -32,6 +32,10 @@ enum CourseEditorConstants {
     static let minimumMapWidth: CGFloat = 380
     static let columnSpacing: CGFloat = 20
     static let mapViewportShare = 0.52
+    static let phoneMapViewportShare = 0.4
+    static let phoneMaximumWidth: CGFloat = 500
+    static let toolsWidthShare = 0.55
+    static let hintHeightShare = 0.25
     static let minimumMapHeight: CGFloat = 220
     static let climbSize: CGFloat = 26
 
