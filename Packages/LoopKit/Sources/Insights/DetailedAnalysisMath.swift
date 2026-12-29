@@ -6,6 +6,10 @@ import WorkoutAnalysis
 private typealias C = DetailedAnalysisConstants
 
 func detailedSplits(_ samples: [FITSample]) -> [DetailedSplit] {
+    detailedSplitParts(samples).full
+}
+
+func detailedSplitParts(_ samples: [FITSample]) -> (full: [DetailedSplit], partial: DetailedSplit?) {
     var rows: [DetailedSplit] = []
     var integrated = 0.0
     var previousSample: FITSample?
@@ -16,6 +20,15 @@ func detailedSplits(_ samples: [FITSample]) -> [DetailedSplit] {
     var seconds = 0.0
     var heartRates: [Double] = []
     var elevation = ElevationCounter()
+    func split(covered: Double, end: Double) -> DetailedSplit {
+        var row = DetailedSplit(
+            km: rows.count + 1, paceSeconds: (seconds * C.metersPerKilometer / covered * 10).rounded() / 10, heartRate: average(heartRates),
+            climb: elevation.climb, descent: elevation.descent
+        )
+        row.startSeconds = startSeconds
+        row.endSeconds = end
+        return row
+    }
     for sample in samples.sorted(by: { $0.t < $1.t }) {
         if let previousSample, let speed = previousSample.speed {
             integrated += speed * max(0, sample.t - previousSample.t)
@@ -40,13 +53,7 @@ func detailedSplits(_ samples: [FITSample]) -> [DetailedSplit] {
         let covered = distance - start
         guard covered >= C.metersPerKilometer else { continue }
         if seconds > 0 {
-            var row = DetailedSplit(
-                km: rows.count + 1, paceSeconds: (seconds * C.metersPerKilometer / covered * 10).rounded() / 10, heartRate: average(heartRates),
-                climb: elevation.climb, descent: elevation.descent
-            )
-            row.startSeconds = startSeconds
-            row.endSeconds = sample.t
-            rows.append(row)
+            rows.append(split(covered: covered, end: sample.t))
         }
         startDistance = distance
         startSeconds = sample.t
@@ -54,7 +61,11 @@ func detailedSplits(_ samples: [FITSample]) -> [DetailedSplit] {
         heartRates = []
         elevation.restart()
     }
-    return rows
+    let covered = previousDistance - (startDistance ?? previousDistance)
+    guard covered >= C.partialMinimumMeters, seconds > 0 else { return (rows, nil) }
+    var partial = split(covered: covered, end: previousTime)
+    partial.meters = covered
+    return (rows, partial)
 }
 
 func fadeKilometer(_ paces: [Double]) -> Int? {

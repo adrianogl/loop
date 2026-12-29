@@ -19,6 +19,7 @@ public struct DetailedMetric: Sendable, Equatable, Identifiable {
     public var planned: Double?
     public var tone: DetailedMetricTone
     public var isRecord: Bool
+    public var done: Double?
 
     public var id: DetailedMetricKind { kind }
     public var difference: Double? { average.map { value - $0 } }

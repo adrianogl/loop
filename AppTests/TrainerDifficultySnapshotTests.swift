@@ -32,6 +32,12 @@ import LoopCore
         return difficulty
     }
 
+    private static var withoutHeartRate: TrainerWorkoutDifficulty {
+        var difficulty = planned
+        difficulty.ran = true
+        return difficulty
+    }
+
     private static var week: TrainerWeekDifficulty {
         let entries: [(TrainerWeekDayState, TrainerDayKind?, Int?, TrainerIntensity?)] = [
             (.done, .easy, 3, .light), (.done, .threshold, 5, .hard), (.done, .easy, 3, .light), (.done, .vo2max, 5, .hard),
@@ -48,6 +54,9 @@ import LoopCore
             let suffix = scheme == .dark ? "escuro" : "claro"
             try Self.render("dificuldade-planejado-\(suffix)", TrainerPlannedLoad(difficulty: Self.planned), scheme: scheme)
             try Self.render("dificuldade-feito-\(suffix)", TrainerDoneLoad(difficulty: Self.done), scheme: scheme)
+            try Self.render("dificuldade-feito-largura-minima-\(suffix)", TrainerDoneLoad(difficulty: Self.done).frame(width: SummaryHeaderConstants.narrowestLoad), scheme: scheme)
+            try Self.render("dificuldade-feito-texto-grande-\(suffix)", TrainerDoneLoad(difficulty: Self.done).dynamicTypeSize(.accessibility3), scheme: scheme)
+            try Self.render("dificuldade-feito-sem-fc-\(suffix)", TrainerDoneLoad(difficulty: Self.withoutHeartRate), scheme: scheme)
             try Self.render("dificuldade-semana-\(suffix)", VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 HStack(spacing: DSSpacing.s2) {
                     ForEach(Self.week.days, id: \.day) { DSIntensityTick(intensity: $0.intensity) }

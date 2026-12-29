@@ -21,9 +21,9 @@ struct DetailedSimilarSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
             DSSectionTitle(NarrativeDraftConstants.sectionTitles[.compared] ?? "")
+            if !analysis.compared.isEmpty { chart }
             DetailedComparedTable(rows: rows)
             if let text { WrittenSectionText(item: text) }
-            if !analysis.compared.isEmpty { chart }
         }
     }
 
@@ -38,11 +38,7 @@ struct DetailedSimilarSection: View {
         )
         DetailedSimilarChart(series: series)
         VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Text(series.direction)
-                Spacer(minLength: DSSpacing.s2)
-                if let average = series.averageLabel { Text(average) }
-            }
+            if let legend = series.legend { Text(legend).monospacedDigit().fixedSize(horizontal: false, vertical: true) }
             if let note = series.outlierNote { Text("◇\u{FE0E} " + note).fixedSize(horizontal: false, vertical: true) }
         }
         .font(.footnote)
@@ -57,44 +53,58 @@ struct DetailedSimilarChart: View {
 
     var body: some View {
         let points = series.points
-        let low = min(points.map(\.value).min() ?? 0, series.average ?? .infinity)
-        let high = max(points.map(\.value).max() ?? 1, series.average ?? -.infinity)
-        let margin = max((high - low) * C.similarPadding, 0.5)
-        let labeled = points.isEmpty ? [] : [0, points.count / 2, points.count - 1]
+        let values = points.map(\.value) + [series.average].compactMap { $0 }
+        let low = values.min() ?? 0
+        let high = max(values.max() ?? 1, low + 1)
         Chart {
             if let average = series.average {
                 RuleMark(y: .value("média", average))
                     .foregroundStyle(BrandColors.dim)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: C.ruleDash))
-            }
-            ForEach(points) { point in
-                LineMark(x: .value("treino", point.position), y: .value("valor", point.value))
-                    .foregroundStyle(BrandColors.neutralBar)
-                    .lineStyle(StrokeStyle(lineWidth: C.similarLineWidth))
                     .accessibilityHidden(true)
+                ForEach(points) { point in
+                    RuleMark(x: .value("treino", point.position), yStart: .value("média", average), yEnd: .value("valor", point.value))
+                        .foregroundStyle(point.isCurrent ? BrandColors.accentFill : BrandColors.neutralBar)
+                        .lineStyle(StrokeStyle(lineWidth: C.similarStemWidth))
+                        .accessibilityHidden(true)
+                }
             }
             ForEach(points) { point in
                 PointMark(x: .value("treino", point.position), y: .value("valor", point.value))
-                    .symbol(point.isOutlier ? AnyChartSymbolShape(.diamond.strokeBorder(lineWidth: C.similarLineWidth)) : AnyChartSymbolShape(.circle))
+                    .symbol(point.isOutlier ? AnyChartSymbolShape(.diamond.strokeBorder(lineWidth: C.similarOutlierWidth)) : AnyChartSymbolShape(.circle))
                     .symbolSize(point.isCurrent ? C.similarCurrentSize : C.similarPointSize)
                     .foregroundStyle(point.isCurrent ? BrandColors.accentFill : BrandColors.neutralText)
+                    .annotation(position: point.isAbove ? .top : .bottom, spacing: DSSpacing.s1, overflowResolution: .init(x: .disabled, y: .disabled)) {
+                        Text(point.valueLabel).font(BrandFonts.number(C.similarValueSize)).foregroundStyle(BrandColors.text).fixedSize()
+                    }
                     .accessibilityLabel(DetailedScreenText.spoken(point))
             }
         }
-        .chartYScale(domain: (low - margin)...(high + margin))
-        .chartXScale(domain: 0...max(points.count - 1, 1), range: .plotDimension(padding: DSSpacing.s3))
+        .chartYScale(domain: low...high, range: .plotDimension(padding: C.similarValuePadding))
+        .chartXScale(domain: 0...max(points.count - 1, 1), range: .plotDimension(padding: C.similarSidePadding))
         .chartYAxis(.hidden)
-        .chartXAxis {
-            AxisMarks(values: labeled) { value in
-                AxisValueLabel(anchor: anchor(value.as(Int.self) ?? 0, count: points.count)) {
-                    if let index = value.as(Int.self), points.indices.contains(index) { Text(points[index].dateLabel).font(.footnote) }
-                }
-            }
-        }
-        .frame(height: C.similarChartHeight + DSSpacing.s5)
+        .chartXAxis(.hidden)
+        .frame(height: C.similarPlotHeight)
+        .padding(.bottom, C.similarDateHeight)
+        .overlay { dates }
+        .dynamicTypeSize(...DynamicTypeSize.large)
     }
 
-    private func anchor(_ index: Int, count: Int) -> UnitPoint {
-        index == 0 ? .topLeading : index == count - 1 ? .topTrailing : .top
+    private var dates: some View {
+        GeometryReader { proxy in
+            let step = (proxy.size.width - C.similarSidePadding * 2) / CGFloat(max(series.points.count - 1, 1))
+            ForEach(series.points) { point in
+                date(point).position(x: C.similarSidePadding + step * CGFloat(point.position), y: C.similarPlotHeight + C.similarDateHeight / 2)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func date(_ point: DetailedSimilarPoint) -> some View {
+        Text(point.dateLabel)
+            .font(.caption.weight(point.isCurrent ? .bold : .regular))
+            .foregroundStyle(point.isCurrent ? BrandColors.text : BrandColors.dim)
+            .monospacedDigit()
+            .fixedSize()
     }
 }

@@ -57,13 +57,14 @@ public struct DetailedSplit: Sendable, Equatable, Identifiable {
     public var heartRate: Double?
     public var climb: Double
     public var descent: Double
+    public var meters = DetailedAnalysisConstants.metersPerKilometer
     var startSeconds = 0.0
     var endSeconds = 0.0
 
     public var id: Int { km }
 
     public var levelPace: Double {
-        flatPace(paceSeconds, distance: DetailedAnalysisConstants.metersPerKilometer, climb: climb, descent: descent)
+        flatPace(paceSeconds, distance: meters, climb: climb, descent: descent)
     }
 
     public init(km: Int, paceSeconds: Double, heartRate: Double?, climb: Double = 0, descent: Double = 0) {
@@ -82,8 +83,10 @@ public struct DetailedRunPoint: Sendable, Equatable, Identifiable {
     public var heartRate: Double?
     public var kilometers: Double
     public var isOutlier = false
+    public var totalKilometers: Double?
 
     public var id: Int64 { activityId }
+    public var hasStrides: Bool { totalKilometers != nil }
 
     public func value(_ kind: DetailedMetricKind) -> Double? {
         switch kind {
@@ -137,6 +140,7 @@ public struct DetailedKindRun: Sendable, Equatable {
     public var activityId: Int64
     public var kilometers: Double
     public var day: Day
+    public var hasStrides = false
 }
 
 public enum DetailedWeekLevel: Sendable, Equatable, CaseIterable {
@@ -184,6 +188,8 @@ public struct DetailedAnalysis: Sendable, Equatable {
     public var sameKind: [DetailedKindRun] = []
     public var weekLoad: DetailedWeekLoad? = nil
     public var recoveryDrops: [Int: Double] = [:]
+    public var partialSplit: DetailedSplit? = nil
+    public var strides: DetailedStrides? = nil
 
     public var compared: [DetailedRunPoint] { similar.filter { !$0.isOutlier } }
 

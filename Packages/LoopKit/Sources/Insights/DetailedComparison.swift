@@ -38,13 +38,14 @@ func detailedComparison(kind: RunKind, current: DetailedRunPoint, similar: [Deta
     if current.kilometers > 0 {
         let distance = tenth(current.kilometers)
         let mean = average(regular.map(\.kilometers).filter { $0 > 0 }).map(tenth)
+        let done = tenth(current.totalKilometers ?? current.kilometers)
         let planned = plannedMeters.map { tenth($0 / DetailedAnalysisConstants.metersPerKilometer) }
         let tone: DetailedMetricTone = if let planned {
-            distance >= tenth(planned * DetailedAnalysisConstants.completeRatio / 100) ? .better : .worse
+            done >= tenth(planned * DetailedAnalysisConstants.completeRatio / 100) ? .better : .worse
         } else {
             mean.map { distance >= $0 ? .better : .neutral } ?? .neutral
         }
-        metrics.append(DetailedMetric(kind: .distance, value: distance, average: mean, planned: planned, tone: tone, isRecord: false))
+        metrics.append(DetailedMetric(kind: .distance, value: distance, average: mean, planned: planned, tone: tone, isRecord: false, done: done))
     }
     guard !metrics.isEmpty else { return nil }
     let headline = headline(kind: kind, metrics: metrics, hasSimilar: !regular.isEmpty, usesBlocks: usesBlocks, windowDays: windowDays, hasSameKind: hasSameKind)
@@ -56,8 +57,8 @@ private func headline(kind: RunKind, metrics: [DetailedMetric], hasSimilar: Bool
     let pace = metrics.first { $0.kind == .pace }
     let heartRate = metrics.first { $0.kind == .heartRate }
     let distance = metrics.first { $0.kind == .distance }
-    if let distance, let planned = distance.planned, distance.value < planned * DetailedAnalysisConstants.acceptableRatio / 100 {
-        let detail = String(format: T.shortPlanDetail, DetailedFormat.kilometers(distance.value), DetailedFormat.kilometers(planned))
+    if let distance, let planned = distance.planned, let done = distance.done, done < planned * DetailedAnalysisConstants.acceptableRatio / 100 {
+        let detail = String(format: T.shortPlanDetail, DetailedFormat.kilometers(done), DetailedFormat.kilometers(planned))
         return DetailedHeadline(primary: T.shortPlan, secondary: detail, lead: .distance)
     }
     guard hasSimilar, let paceGap = pace?.difference ?? (heartRate?.difference == nil ? nil : 0) else {

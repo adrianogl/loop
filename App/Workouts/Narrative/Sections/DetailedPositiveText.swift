@@ -39,7 +39,7 @@ enum DetailedPositiveText {
 
     private static func distance(_ source: DetailedNarrativeSource) -> String? {
         guard source.blocks.mainSeries == nil, source.analysis.finding(.completion) == nil, let metric = source.analysis.comparison?.metric(.distance), metric.tone == .better, let planned = metric.planned else { return nil }
-        let (asked, done) = (TodayText.decimal(planned, fractionDigits: 1), TodayText.decimal(metric.value, fractionDigits: 1))
+        let (asked, done) = (TodayText.decimal(planned, fractionDigits: 1), TodayText.decimal(metric.done ?? metric.value, fractionDigits: 1))
         return asked == done ? String(format: C.fullDistanceFormat, asked) : String(format: C.distanceFormat, asked, done)
     }
 }

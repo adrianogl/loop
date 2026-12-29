@@ -3,8 +3,8 @@ import Foundation
 enum DetailedNarrativeConstants {
     static let enabledKey = "workoutNarrative.gemini"
     static let firstDayKey = "workoutNarrative.firstDay"
-    static let attemptsKey = "workoutNarrative.attempts.v3"
-    static let storeKey = "detailed.workout.v3"
+    static let attemptsKey = "workoutNarrative.attempts.v4"
+    static let storeKey = "detailed.workout.v4"
     static let maxAttempts = 2
     static let recentDays = 2
     static let maxFacts = 80
@@ -27,6 +27,14 @@ enum DetailedNarrativeFactsConstants {
     static let minimumClimb = 5
     static let kindFormat = "Tipo do treino: %@."
     static let distanceFormat = "Distância total: %@ km."
+    static let distanceBeforeFormat = "Distância antes %@ do fim: %@ km."
+    static let paceBeforeFormat = "Pace médio antes %@: %@/km."
+    static let heartRateBeforeFormat = "FC média antes %@: %d bpm."
+    static let finalStridesFormat = "%@ no fim, fora do pace, da FC média e da comparação: %@."
+    static let stridesWord = "strides"
+    static let hillsWord = "subidas"
+    static let ofStrides = "dos strides"
+    static let ofHills = "das subidas"
     static let plannedFormat = "Distância planejada: %@ km."
     static let workFormat = "%@: %@ km, média de %@/km."
     static let workOnTargetFormat = "Total nos %@, no alvo contando até 3%% mais rápido: %d de %d."

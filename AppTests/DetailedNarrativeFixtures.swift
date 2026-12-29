@@ -73,6 +73,7 @@ enum DetailedNarrativeFixtures {
 
     static func record(_ run: SyntheticRun, name: String, id: Int64 = garminId, daysAgo: Int = 0, climbingKm: Int? = nil, pauseAtKm: Int? = nil) -> ActivityRecord {
         var samples = run.samples
+        var structure = run.structure
         if let climbingKm {
             samples = samples.map { sample in
                 var sample = sample
@@ -82,6 +83,7 @@ enum DetailedNarrativeFixtures {
             }
         }
         if let pauseAtKm, let index = samples.firstIndex(where: { ($0.distance ?? 0) >= Double(pauseAtKm) * 1_000 - 500 }) {
+            for lap in structure.laps.indices where structure.laps[lap].startOffset >= samples[index].t { structure.laps[lap].startOffset += 90 }
             for later in samples.indices where later >= index { samples[later].t += 90 }
         }
         let start = now.addingTimeInterval(-Double(daysAgo) * 86_400 - 7_200)
@@ -90,7 +92,7 @@ enum DetailedNarrativeFixtures {
         let record = ActivityRecord(
             activityId: id, typeKey: "running", name: "Praça Inventada", start: start, locationName: "Cidade Inventada", distance: meters, duration: seconds, movingDuration: seconds,
             samplesData: try? JSONEncoder().encode(samples), fitProcessed: true, localDay: Day.today(now: start).iso, workoutName: name,
-            structureData: try? JSONEncoder().encode(run.structure), scoreValue: 90
+            structureData: try? JSONEncoder().encode(structure), scoreValue: 90
         )
         record.weatherTemperature = 25
         record.weatherCheckedAt = start

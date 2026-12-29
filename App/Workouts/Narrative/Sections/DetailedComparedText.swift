@@ -46,7 +46,15 @@ enum DetailedComparedText {
         guard let main = source.blocks.mainSeries else {
             guard run.repeats == nil else { return nil }
             let gap = ((source.analysis.current.kilometers - run.kilometers) * 10).rounded() / 10
-            return gap == 0 ? nil : String(format: gap > 0 ? C.moreKilometersFormat : C.fewerKilometersFormat, TodayText.decimal(abs(gap), fractionDigits: 1))
+            guard gap != 0 else { return nil }
+            if source.analysis.current.hasStrides || run.hasStrides {
+                let noun = DetailedKindNoun.of(source.analysis.kind)
+                return String(
+                    format: gap > 0 ? C.morePartFormat : C.fewerPartFormat, noun.form("o", "a"), noun.singular,
+                    WorkoutFormat.blockDistance(abs(gap) * WorkoutConstants.metersPerKilometer)
+                )
+            }
+            return String(format: gap > 0 ? C.moreKilometersFormat : C.fewerKilometersFormat, TodayText.decimal(abs(gap), fractionDigits: 1))
         }
         guard let repeats = run.repeats, run.size == main.size, repeats != main.reps.count else { return nil }
         let gap = main.reps.count - repeats

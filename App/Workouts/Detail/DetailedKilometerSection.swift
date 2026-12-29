@@ -1,37 +1,24 @@
 import Insights
 import SwiftUI
-import WorkoutAnalysis
 
 struct DetailedKilometerSection: View {
     let analysis: DetailedAnalysis
     @Environment(\.planZones) private var zones
     @State private var metric = DetailedKilometerMetric.pace
 
-    private typealias C = DetailedScreenConstants
-    private typealias T = DetailedScreenText
+    private typealias T = DetailedKilometerText
 
     var body: some View {
-        let rows = analysis.kilometers(paces: zones?.paces)
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+        let chart = T.chart(analysis, paces: zones?.paces, metric: metric)
+        VStack(alignment: .leading, spacing: DSSpacing.s3) {
             HStack(spacing: DSSpacing.s2) {
-                DSSectionTitle(C.kmTitle)
-                if rows.contains(where: { $0.split.heartRate != nil }) {
+                DSSectionTitle(DetailedScreenConstants.kmTitle)
+                if analysis.splits.contains(where: { $0.heartRate != nil }) {
                     DetailedMetricPicker(metric: $metric)
                 }
             }
-            DetailedKilometerBars(rows: rows, metric: metric)
-            footer(rows)
-        }
-    }
-
-    private func footer(_ rows: [DetailedKilometer]) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            DSFlowLayout(spacing: DSSpacing.s3) {
-                ForEach(T.climbs(rows), id: \.self) { DetailedSwatchText(text: $0, color: BrandColors.neutralBar) }
-            }
-            if let note = T.pauses(analysis) {
-                Text(note).font(.footnote).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
-            }
+            DetailedKilometerBars(chart: chart, strides: T.strides(analysis, metric: metric))
+            Text(chart.legend).font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit().fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -53,71 +40,79 @@ struct DetailedMetricPicker: View {
     }
 }
 
-struct DetailedSwatchText: View {
-    let text: String
-    let color: Color
+struct DetailedKilometerBars: View {
+    let chart: DetailedKilometerChart
+    let strides: DetailedStridesRow?
 
-    @ScaledMetric(relativeTo: .footnote) private var side = 10
+    private typealias C = DetailedKilometerConstants
+
+    @ScaledMetric(relativeTo: .subheadline) private var labelWidth = C.labelWidth
+    @ScaledMetric(relativeTo: .subheadline) private var valueWidth = C.valueWidth
+    @ScaledMetric(relativeTo: .subheadline) private var valueSize = C.valueSize
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-            RoundedRectangle(cornerRadius: DetailedScreenConstants.kilometerRadius).fill(color).frame(width: side, height: side)
-            Text(text).font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: C.rowSpacing) {
+            ForEach(chart.rows, content: row)
+            if let strides { row(strides) }
         }
+    }
+
+    private func row(_ row: DetailedKilometerRow) -> some View {
+        VStack(alignment: .leading, spacing: C.noteSpacing) {
+            HStack(spacing: DSSpacing.s2) {
+                Text(row.label).font(.subheadline).foregroundStyle(BrandColors.dim).monospacedDigit().fixedSize().frame(width: labelWidth, alignment: .leading)
+                bar(row)
+                value(row.value).frame(width: valueWidth, alignment: .trailing)
+            }
+            if let note = row.note {
+                Text(note).font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, labelWidth + DSSpacing.s2)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(row.spoken)
+    }
+
+    private func bar(_ row: DetailedKilometerRow) -> some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: C.barRadius).fill(BrandColors.track)
+                RoundedRectangle(cornerRadius: C.barRadius).fill(BrandColors.zone(row.zone)).frame(width: proxy.size.width * row.share)
+                if let average = chart.average {
+                    DetailedAverageLine()
+                        .stroke(BrandColors.text, style: StrokeStyle(lineWidth: C.averageWidth, dash: DetailedScreenConstants.ruleDash))
+                        .frame(width: C.averageWidth, height: C.barHeight + C.averageOverflow * 2)
+                        .offset(x: proxy.size.width * average - C.averageWidth / 2)
+                }
+            }
+            .frame(height: C.barHeight)
+        }
+        .frame(height: C.barHeight)
+    }
+
+    private func value(_ text: String) -> some View {
+        Text(text).font(BrandFonts.number(valueSize)).foregroundStyle(BrandColors.text).fixedSize()
+    }
+
+    private func row(_ strides: DetailedStridesRow) -> some View {
+        VStack(spacing: DSSpacing.s2) {
+            Rectangle().fill(BrandColors.line).frame(height: 1)
+            HStack(spacing: DSSpacing.s2) {
+                Text(strides.title).font(.subheadline).foregroundStyle(BrandColors.text).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                value(strides.value)
+            }
+        }
+        .padding(.top, DSSpacing.s1)
         .accessibilityElement(children: .combine)
     }
 }
 
-struct DetailedKilometerBars: View {
-    let rows: [DetailedKilometer]
-    let metric: DetailedKilometerMetric
-
-    private typealias C = DetailedScreenConstants
-
-    var body: some View {
-        VStack(spacing: DSSpacing.s1) {
-            HStack(alignment: .bottom, spacing: C.kilometerSpacing) {
-                ForEach(rows) { row in
-                    UnevenRoundedRectangle(topLeadingRadius: C.kilometerRadius, topTrailingRadius: C.kilometerRadius)
-                        .fill(row.isClimb ? BrandColors.neutralBar : BrandColors.zone(row.zone))
-                        .frame(height: C.kilometerChartHeight * share(row))
-                        .frame(maxWidth: .infinity)
-                        .accessibilityLabel(DetailedScreenText.spoken(row))
-                }
-            }
-            .frame(height: C.kilometerChartHeight, alignment: .bottom)
-            HStack(spacing: C.kilometerSpacing) {
-                ForEach(rows) { row in
-                    Color.clear
-                        .frame(maxWidth: .infinity)
-                        .overlay(alignment: row.id == 1 ? .leading : row.id == rows.count ? .trailing : .center) {
-                            if labeled.contains(row.id) {
-                                Text(row.id == 1 ? "km 1" : "\(row.id)").font(.footnote).foregroundStyle(BrandColors.dim).fixedSize()
-                            }
-                        }
-                }
-            }
-            .frame(height: DSSpacing.s4)
-            .accessibilityHidden(true)
+struct DetailedAverageLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
         }
-    }
-
-    private var labeled: Set<Int> {
-        let count = rows.count
-        let step = count >= C.kilometerAxisLongFrom ? C.kilometerAxisStepLong : C.kilometerAxisStepShort
-        let margin = Double(step) * C.kilometerAxisMargin
-        let middle = stride(from: step, to: count, by: step).filter { Double($0 - 1) >= margin && Double(count - $0) >= margin }
-        return Set(middle + [1, count])
-    }
-
-    private func amount(_ row: DetailedKilometer) -> Double? {
-        metric == .pace ? -row.split.paceSeconds : row.split.heartRate
-    }
-
-    private func share(_ row: DetailedKilometer) -> Double {
-        let values = rows.compactMap(amount)
-        guard let value = amount(row), let low = values.min(), let high = values.max() else { return 0 }
-        let range = max(high - low, metric == .pace ? C.kilometerPaceRange : C.kilometerHeartRateRange)
-        return 1 - (high - value) / range * (1 - C.kilometerMinimumShare)
     }
 }

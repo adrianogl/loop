@@ -104,6 +104,7 @@ enum DetailedNarrativeFallbackConstants {
     static let seriesUnevenFormat = "O ritmo oscilou: o mais rápido foi o %dº, a %@/km, e o mais lento, o %dº, a %@/km."
 
     static let runningFormat = "Você correu %@ km a %@/km"
+    static let runningBeforeFormat = "Você correu %@ km a %@/km antes %@"
     static let halvesSteadyFormat = "Você manteve o ritmo: %@/km na primeira metade e %@/km na segunda."
     static let halvesFasterFormat = "Você terminou mais rápido do que começou: %@/km na primeira metade e %@/km na segunda."
     static let descentHelped = "A descida ajudou nessa diferença."
