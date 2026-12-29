@@ -1,11 +1,25 @@
 {
-  "versao": "1.160.0",
-  "build": 249,
-  "versao_app": "1.160.0",
+  "versao": "1.161.0",
+  "build": 250,
+  "versao_app": "1.161.0",
   "notas": [
-    "Desenha percursos no mapa com água e cruzamentos"
+    "Leva percursos ao menu, com ponto a ponto e vários por treino"
   ],
   "historico": [
+    {
+      "versao": "1.161.0",
+      "notas": [
+        "Leva percursos ao menu, com ponto a ponto e vários por treino"
+      ],
+      "novidades": [
+        {
+          "titulo": "Percursos no menu e de um ponto a outro",
+          "detalhe": "Percursos agora fica no menu lateral e, no iPhone, também em Mais. Dá para criar um percurso com chegada em outro lugar e vincular vários ao mesmo tipo de treino: o app usa o de tamanho mais perto. Atualize todos os seus aparelhos antes de criar um ponto a ponto.",
+          "onde": "percursos"
+        }
+      ],
+      "data": "2026-12-29"
+    },
     {
       "versao": "1.160.0",
       "notas": [
@@ -149,27 +163,13 @@
         }
       ],
       "data": "2026-12-28"
-    },
-    {
-      "versao": "1.154.1",
-      "notas": [
-        "Mostra as semanas até a prova no menu lateral"
-      ],
-      "novidades": [
-        {
-          "titulo": "Semanas até a prova no menu",
-          "detalhe": "O cartão Prova-alvo do menu lateral mostra as semanas que faltam, como no Hoje, com os dias ao lado.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-28"
     }
   ],
   "novidades": [
     {
-      "titulo": "Crie seus percursos no mapa",
-      "detalhe": "Toque no mapa e o loop segue as ruas, arredonda a distância e mostra a subida. Marque água e cruzamentos para ver no treino em que km eles aparecem.",
-      "onde": "mais/percursos"
+      "titulo": "Percursos no menu e de um ponto a outro",
+      "detalhe": "Percursos agora fica no menu lateral e, no iPhone, também em Mais. Dá para criar um percurso com chegada em outro lugar e vincular vários ao mesmo tipo de treino: o app usa o de tamanho mais perto. Atualize todos os seus aparelhos antes de criar um ponto a ponto.",
+      "onde": "percursos"
     }
   ],
   "loop": {
