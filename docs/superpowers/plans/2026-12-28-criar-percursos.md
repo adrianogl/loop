@@ -18,7 +18,7 @@
 - Nenhum modal abre outro. O editor é página empilhada em Percursos.
 - Raio interno = externo − padding; componentes de `DesignSystem/`. Texto em pt-BR, distância em km.
 - Nenhum teste ou fixture com coordenada das corridas reais. Usar a grade sintética de `CourseLibraryTests`.
-- Worktree `.claude/worktrees/criar-percursos`, branch `feat/criar-percursos`. Nenhuma task faz commit; um commit por entrega, com aprovação.
+- Worktree `.claude/worktrees/criar-percursos`, branch `feat/criar-percursos`; a entrega 2 está na branch `feat/desenhar-percurso`. Nenhuma task faz commit; um commit por entrega, com aprovação.
 - Testes: `swift test --package-path Packages/LoopKit --filter <Suite>` e `xcodebuild test ... -only-testing:AppTests/<Suite>` com `-derivedDataPath DerivedData`, em simulador temporário sem login.
 
 ## Review Focus

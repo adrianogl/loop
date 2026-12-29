@@ -9,8 +9,8 @@ enum CourseText {
 
     static let title = "Percursos"
     static let rowTitle = "Percursos"
-    static let intro = "Cursos do Garmin que você mais usa. O ritmo dos treinos vinculados é ajustado à altimetria. Na prova vale o Pace Pro."
-    static let empty = "Nenhum percurso ainda. Adicione um curso do Garmin para ajustar o ritmo dos treinos à altimetria."
+    static let intro = "O ritmo dos treinos vinculados é ajustado à altimetria. Na prova vale o Pace Pro."
+    static let empty = "Nenhum percurso ainda. Crie um ou adicione um curso do Garmin para ajustar o ritmo dos treinos à altimetria."
     static let byTypeGroup = "Por tipo de treino"
     static let byDayGroup = "Por dia da semana"
     static let defaultDetail = "o do tipo de treino"
@@ -129,7 +129,8 @@ enum CourseText {
     }
 
     static func summary(_ course: SavedCourse) -> String {
-        "\(kindName(course.kind)) · \(nominal(course)) · ↑ \(Int(CourseResolver.roundGain(course).rounded())) m"
+        [kindName(course.kind), nominal(course), CourseResolver.knownGain(course).map { "↑ \(Int($0.rounded())) m" }]
+            .compactMap { $0 }.joined(separator: separator)
     }
 
     static func gain(_ meters: Double) -> String { String(format: gainFormat, Int(meters.rounded())) }

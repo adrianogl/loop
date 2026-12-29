@@ -7,6 +7,7 @@ import LoopCore
 import WorkoutAnalysis
 
 private let crossingMapRevision = Mutex(0)
+private let crossingMapFileLock = Mutex(())
 
 enum CrossingMapStore {
     private typealias C = CrossingMapConstants
@@ -34,6 +35,28 @@ enum CrossingMapStore {
         encoder.dateEncodingStrategy = .iso8601
         guard let data = try? encoder.encode(file), (try? data.write(to: url, options: .atomic)) != nil else { return }
         crossingMapRevision.withLock { $0 += 1 }
+    }
+
+    @discardableResult
+    nonisolated static func update(_ url: URL? = fileURL, _ change: (inout CrossingMapFile) -> Void) -> CrossingMapFile {
+        crossingMapFileLock.withLock { _ in
+            let stored = read(from: url)
+            var file = stored
+            change(&file)
+            if file != stored { write(file, to: url) }
+            return file
+        }
+    }
+
+    nonisolated static func record(_ points: [Coordinate]?, for tile: CrossingTile, at now: Date, to url: URL? = fileURL) {
+        update(url) { file in
+            if let points {
+                file.tiles[tile.key] = CrossingMapTile(fetchedAt: now, points: points)
+                file.failedAt[tile.key] = nil
+            } else {
+                file.failedAt[tile.key] = now
+            }
+        }
     }
 
     nonisolated static func refreshInBackground(container: ModelContainer) {
@@ -65,22 +88,12 @@ enum CrossingMapStore {
 
     nonisolated static func refresh(container: ModelContainer, today: Day = .today(), now: Date = .now) async {
         let tiles = TrainerHistoryLoader.pauseTiles(container: container, today: today)
-        let stored = read()
-        let kept = CrossingMap.pruned(stored, keeping: tiles)
-        if kept != stored { write(kept) }
+        let kept = update { $0 = CrossingMap.pruned($0, keeping: tiles) }
         let pending = CrossingMap.pending(tiles, file: kept, now: now)
         guard !pending.isEmpty else { return }
         let session = URLSession(configuration: .ephemeral)
         for tile in pending {
-            let points = await CrossingMap.fetch(tile, session: session)
-            var file = read()
-            if let points {
-                file.tiles[tile.key] = CrossingMapTile(fetchedAt: now, points: points)
-                file.failedAt[tile.key] = nil
-            } else {
-                file.failedAt[tile.key] = now
-            }
-            write(file)
+            record(await CrossingMap.fetch(tile, session: session), for: tile, at: now)
         }
     }
 }

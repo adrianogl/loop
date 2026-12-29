@@ -92,6 +92,18 @@ enum CourseResolver {
         return (0..<C.maximumPoints).map { point(points[Int((Double($0) * step).rounded())]) }
     }
 
+    static func shaped(_ points: [GarminCoursePoint]) -> [CoursePoint] {
+        CourseReduction.indices(points.map(CourseAltitudeSource.routePoint), limit: C.maximumPoints).map { point(points[$0]) }
+    }
+
+    static func hasAltitude(_ course: SavedCourse) -> Bool {
+        course.points.contains { $0.alt != nil }
+    }
+
+    static func knownGain(_ course: SavedCourse) -> Double? {
+        hasAltitude(course) || course.gain > 0 ? roundGain(course) : nil
+    }
+
     static func saved(id: String, name: String, garminCourseId: Int64?, origin: CourseOrigin, points: [GarminCoursePoint], gain: Double?) -> SavedCourse {
         let meters = points.last?.distance ?? 0
         return SavedCourse(

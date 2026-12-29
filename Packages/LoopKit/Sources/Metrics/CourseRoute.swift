@@ -10,13 +10,24 @@ extension CourseRoute {
     }
 
     public func positions(of courseMeters: Double) -> [Double] {
-        var positions: [Double] = []
-        for leg in legs where (min(leg.from, leg.to)...max(leg.from, leg.to)).contains(courseMeters) {
-            let position = leg.startMeters + abs(courseMeters - leg.from)
-            if let last = positions.last, position - last < CourseRouteConstants.markSpacingMeters { continue }
+        let passes = sameSpots(as: courseMeters).flatMap { meters in
+            legs.compactMap { leg -> Double? in
+                let reached = min(max(meters, min(leg.from, leg.to)), max(leg.from, leg.to))
+                guard abs(meters - reached) <= CourseRouteConstants.markToleranceMeters else { return nil }
+                return leg.startMeters + abs(reached - leg.from)
+            }
+        }
+        return passes.sorted().reduce(into: []) { positions, position in
+            if let last = positions.last, position - last < CourseRouteConstants.markSpacingMeters { return }
             positions.append(position)
         }
-        return positions
+    }
+
+    private func sameSpots(as courseMeters: Double) -> [Double] {
+        guard let lap = legs.last(where: { $0.role == .lap }) else { return [courseMeters] }
+        let lapMeters = lap.to + finishGap
+        let isAtTheStart = [0, lapMeters].contains { abs(courseMeters - $0) < CourseRouteConstants.markSpacingMeters }
+        return isAtTheStart ? [courseMeters, 0, lapMeters] : [courseMeters]
     }
 
     public static func plan(kind: CourseKind, courseMeters: Double, workoutMeters: Double) -> CourseRoute {

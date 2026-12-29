@@ -8,22 +8,9 @@ struct CourseDayCard: View {
     let onChange: () -> Void
 
     var body: some View {
-        let drawing = CourseRouteDrawing(resolved)
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
             header
-            if !resolved.route.legs.isEmpty {
-                cut
-                map(drawing)
-            }
-            if let climb = drawing.climb {
-                CourseAltitudeView(
-                    profile: drawing.chartProfile, segments: drawing.segments, total: drawing.totalMeters,
-                    title: CourseRouteText.altitudeTitle(variation: drawing.variation), turns: drawing.turns,
-                    label: CourseRouteText.altitudeLabel(resolved, variation: drawing.variation, climb: climb)
-                )
-                DSLane(title: CourseRouteText.climbTitle, value: CourseRouteText.climb(climb), style: .strong)
-                    .padding(.bottom, -DSLaneConstants.verticalPadding)
-            }
+            CourseDayRoute(resolved: resolved).equatable()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard()
@@ -50,23 +37,6 @@ struct CourseDayCard: View {
             }
             .buttonStyle(.plain)
         }
-    }
-
-    private var cut: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(CourseRouteText.headline(resolved)).font(BrandFonts.cardTitle).foregroundStyle(BrandColors.text)
-                .accessibilityAddTraits(.isHeader)
-            Text(CourseRouteText.detail(resolved)).font(.subheadline).foregroundStyle(BrandColors.dim)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func map(_ drawing: CourseRouteDrawing) -> some View {
-        CourseMapView(
-            points: drawing.used, segments: drawing.usedSegments, rest: drawing.rest, turn: drawing.turn,
-            aspect: CourseConstants.dayMapAspect, label: CourseRouteText.mapLabel(resolved)
-        )
-        .id(resolved.course)
     }
 }
 

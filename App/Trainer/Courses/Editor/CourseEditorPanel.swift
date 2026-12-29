@@ -1,0 +1,28 @@
+import SwiftUI
+
+struct CourseEditorPanel: View {
+    @Bindable var model: CourseEditorModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s4) {
+            CourseEditorSummary(model: model)
+            if let notice = CourseEditorText.straightNotice(count: model.straightLegs, isLast: model.lastLegIsStraight) {
+                DSStatusLine(tone: .attention, text: notice)
+            }
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                DSSegmentBar(options: CourseEditorText.kindOptions, selection: $model.kind, neutral: true)
+                Text(CourseEditorText.kindNote(model.kind))
+                    .font(.footnote)
+                    .foregroundStyle(BrandColors.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button(CourseEditorText.continueButton) { model.continueToMarks() }
+                .buttonStyle(.ds(.primary))
+                .disabled(!model.canContinue)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onChange(of: model.straightLegs) { old, new in
+            if new > old { AccessibilityNotification.Announcement(CourseEditorText.routeFailed).post() }
+        }
+    }
+}

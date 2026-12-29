@@ -25,7 +25,11 @@ struct CourseSaveView: View {
         DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: CourseConstants.cardSpacing) {
-                    if let failed { failure(failed) } else { form }
+                    if let failed {
+                        CourseSaveFailureView(course: failed, bindings: CourseResolver.bindingLabels(failed, library: model.courseLibrary)) { dismiss() }
+                    } else {
+                        form
+                    }
                 }
                 .padding(.horizontal, BrandConstants.screenPadding)
                 .padding(.top, 8)
@@ -47,7 +51,9 @@ struct CourseSaveView: View {
         Text(subtitle).font(.footnote).foregroundStyle(BrandColors.dim)
         VStack(alignment: .leading, spacing: CourseConstants.cardSpacing) {
             CourseSaveMap(points: points, approach: draft.span == .lap ? options.approach : nil)
-            CourseAltitudeView(points: points, segments: CourseResolver.segments(points: points), kind: draft.kind)
+            if points.contains(where: { $0.altitude != nil }) {
+                CourseAltitudeView(points: points, segments: CourseResolver.segments(points: points), kind: draft.kind)
+            }
         }
         spanPicker
         fields
@@ -58,7 +64,7 @@ struct CourseSaveView: View {
                 Text(saving ? CourseSaveText.saving : CourseSaveText.saveButton)
             }
             .buttonStyle(.ds(.primary))
-            .disabled(saving || draft.name.trimmingCharacters(in: .whitespaces).isEmpty || points.count < 2)
+            .disabled(saving || !CourseSave.isNamed(draft.name) || points.count < 2)
             Text(CourseSaveText.saveHint).font(.caption).foregroundStyle(BrandColors.dim)
         }
     }
@@ -87,13 +93,7 @@ struct CourseSaveView: View {
 
     private var fields: some View {
         DSLaneGroup {
-            DSLane(title: CourseSaveText.nameLabel) {
-                TextField(CourseSaveText.namePlaceholder, text: $draft.name)
-                    .textInputAutocapitalization(.words)
-                    .multilineTextAlignment(.trailing)
-                    .frame(minHeight: CourseSaveConstants.fieldHeight)
-                    .accessibilityLabel(CourseSaveText.nameLabel)
-            }
+            CourseNameLane(name: $draft.name)
             DSLane(title: CourseSaveText.kindLabel) {
                 Picker(CourseSaveText.kindLabel, selection: $draft.kind) {
                     ForEach(CourseKind.allCases, id: \.self) { Text(CourseText.kindOption($0)).tag($0) }
@@ -102,54 +102,14 @@ struct CourseSaveView: View {
                 .tint(BrandColors.text)
             }
             CourseKindNote(kind: draft.kind)
-            DSLane(title: CourseSaveText.bindingLabel) {
-                Picker(CourseSaveText.bindingLabel, selection: $draft.binding) {
-                    Text(CourseText.none).tag(CourseWorkoutType?.none)
-                    ForEach(model.planCourseTypes) { Text(CourseText.typeName($0)).tag(Optional($0)) }
-                }
-                .pickerStyle(.menu)
-                .tint(BrandColors.text)
-            }
+            CourseBindingLane(binding: $draft.binding, types: model.planCourseTypes)
         }
-    }
-
-    @ViewBuilder
-    private func failure(_ course: SavedCourse) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            Text(CourseSaveText.attentionMark + CourseSaveText.failedTitle + ".")
-                .font(.headline)
-                .foregroundStyle(BrandColors.attentionText)
-            Text(CourseSaveText.failedText(course.name)).font(.subheadline).foregroundStyle(BrandColors.text)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            ShareLink(item: CourseSave.gpx(course), preview: SharePreview(course.name + CourseSaveConstants.gpxExtension)) {
-                Text(CourseSaveText.exportButton)
-            }
-            .buttonStyle(.ds(.primary))
-            Text(CourseSaveText.exportHint).font(.caption).foregroundStyle(BrandColors.dim)
-                .fixedSize(horizontal: false, vertical: true)
-            Button(CourseSaveText.appOnlyButton) { dismiss() }
-                .buttonStyle(.ds(.secondary))
-        }
-        DSSectionTitle(CourseSaveText.savedTitle).padding(.top, DSSpacing.s3)
-        CourseSavedCard(course: course, bindings: CourseResolver.bindingLabels(course, library: model.courseLibrary))
-        Text(CourseSaveText.appOnlyNote(course.name)).font(.caption).foregroundStyle(BrandColors.dim)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func save() async {
         saving = true
         defer { saving = false }
-        let create: (@Sendable (String, [GarminCoursePoint]) async throws -> GarminCourseSummary)?
-        if let client = app.garminAccount.client {
-            create = { name, points in try await GarminCourses.create(client: client, name: name, points: points) }
-        } else {
-            create = nil
-        }
-        let result = await CourseSave.save(draft, options: options, create: create)
-        model.addSavedCourse(result.course, binding: draft.binding)
-        switch result {
+        switch await CourseStore(app: app).store(CourseSave.course(draft, options: options), binding: draft.binding) {
         case .garmin: dismiss()
         case .appOnly(let course): failed = course
         }

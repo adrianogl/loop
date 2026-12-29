@@ -9,36 +9,16 @@ struct CourseAltitudeView: View {
     let total: Double
     let title: String
     var turns: [Double] = []
+    var marks = CourseMarkPositions()
     var label: String?
 
     var body: some View {
-        let values = profile.map(\.altitude)
-        let low = (values.min() ?? 0) - WorkoutDetailConstants.altitudeDomainPadding
-        let high = (values.max() ?? 0) + WorkoutDetailConstants.altitudeDomainPadding
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.caption2)
                 .foregroundStyle(BrandColors.dim)
                 .fixedSize(horizontal: false, vertical: true)
-            Chart {
-                ForEach(Array(profile.enumerated()), id: \.offset) { _, point in
-                    AreaMark(x: .value("km", point.meters), yStart: .value("base", low), yEnd: .value("m", point.altitude))
-                        .foregroundStyle(BrandColors.dim.opacity(CourseConstants.altitudeFillOpacity))
-                    LineMark(x: .value("km", point.meters), y: .value("m", point.altitude))
-                        .foregroundStyle(BrandColors.dim)
-                        .lineStyle(StrokeStyle(lineWidth: 1.5))
-                }
-                ForEach(turns.count > CourseConstants.maximumMarkedTurns ? [] : turns, id: \.self) { turn in
-                    RuleMark(x: .value("km", turn))
-                        .foregroundStyle(BrandColors.text)
-                        .lineStyle(StrokeStyle(lineWidth: CourseConstants.turnLineWidth))
-                }
-            }
-            .chartXScale(domain: 0...max(total, 1))
-            .chartYScale(domain: low...high)
-            .chartXAxis(.hidden)
-            .chartYAxis(.hidden)
-            .frame(height: CourseConstants.altitudeHeight)
+            CourseAltitudeChart(profile: profile, total: total, turns: turns, marks: marks)
             terrain
         }
         .accessibilityElement(children: .ignore)
@@ -72,13 +52,56 @@ struct CourseAltitudeView: View {
     }
 }
 
+struct CourseAltitudeChart: View {
+    let profile: [CourseProfilePoint]
+    let total: Double
+    var turns: [Double] = []
+    var marks = CourseMarkPositions()
+
+    var body: some View {
+        let values = profile.map(\.altitude)
+        let low = (values.min() ?? 0) - WorkoutDetailConstants.altitudeDomainPadding
+        let high = (values.max() ?? 0) + WorkoutDetailConstants.altitudeDomainPadding
+        Chart {
+            ForEach(Array(profile.enumerated()), id: \.offset) { _, point in
+                AreaMark(x: .value("km", point.meters), yStart: .value("base", low), yEnd: .value("m", point.altitude))
+                    .foregroundStyle(BrandColors.dim.opacity(CourseConstants.altitudeFillOpacity))
+                LineMark(x: .value("km", point.meters), y: .value("m", point.altitude))
+                    .foregroundStyle(BrandColors.dim)
+                    .lineStyle(StrokeStyle(lineWidth: 1.5))
+            }
+            ForEach(marks.crossings, id: \.self) { meters in
+                RuleMark(x: .value("km", meters), yStart: .value("base", low), yEnd: .value("m", low + (high - low) * CourseMarksConstants.crossingLineShare))
+                    .foregroundStyle(BrandColors.dim)
+                    .lineStyle(StrokeStyle(lineWidth: CourseMarksConstants.crossingLineWidth))
+            }
+            ForEach(marks.water, id: \.self) { meters in
+                RuleMark(x: .value("km", meters))
+                    .foregroundStyle(BrandColors.fitness)
+                    .lineStyle(StrokeStyle(lineWidth: CourseMarksConstants.waterLineWidth))
+            }
+            ForEach(turns.count > CourseConstants.maximumMarkedTurns ? [] : turns, id: \.self) { turn in
+                RuleMark(x: .value("km", turn))
+                    .foregroundStyle(BrandColors.text)
+                    .lineStyle(StrokeStyle(lineWidth: CourseConstants.turnLineWidth))
+            }
+        }
+        .chartXScale(domain: 0...max(total, 1))
+        .chartYScale(domain: low...high)
+        .chartXAxis(.hidden)
+        .chartYAxis(.hidden)
+        .frame(height: CourseConstants.altitudeHeight)
+    }
+}
+
 extension CourseAltitudeView {
-    init(points: [GarminCoursePoint], segments: [CourseSegment], kind: CourseKind) {
+    init(points: [GarminCoursePoint], segments: [CourseSegment], kind: CourseKind, marks: CourseMarkPositions = CourseMarkPositions()) {
         let profile = points.compactMap { point in point.altitude.map { CourseProfilePoint(meters: point.distance, altitude: $0) } }
         let values = profile.map(\.altitude)
         self.init(
             profile: profile, segments: segments, total: points.last?.distance ?? 1,
-            title: CourseText.altimetry(variation: (values.max() ?? 0) - (values.min() ?? 0), kind: kind)
+            title: CourseText.altimetry(variation: (values.max() ?? 0) - (values.min() ?? 0), kind: kind),
+            marks: marks
         )
     }
 }

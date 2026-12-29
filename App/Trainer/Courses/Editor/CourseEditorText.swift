@@ -1,0 +1,95 @@
+import Foundation
+import Metrics
+
+enum CourseEditorText {
+    static let create = "Criar percurso"
+    static let title = "Novo percurso"
+    static let marksTitle = "Pontos do percurso"
+    static let undo = "Desfazer"
+    static let freehand = "À mão"
+    static let freehandHint = "Liga cada toque em linha reta, sem seguir as ruas"
+    static let continueButton = "Continuar"
+    static let back = "Voltar"
+    static let kilometers = "km"
+    static let climbLabel = "subida total"
+    static let climbLoading = "Calculando a subida…"
+    static let climbUnavailable = "Sem altitude ainda"
+    static let routeFailed = "Sem rota neste trecho. Ficou uma linha reta."
+    static let startHint = "Toque para marcar a largada"
+    static let streetsHint = "Toque para seguir pelas ruas até o ponto"
+    static let straightHint = "Toque para ligar em linha reta até o ponto"
+    static let routingHint = "Procurando o caminho…"
+    static let mapLabel = "Mapa para desenhar o percurso"
+    static let kindOptions = [
+        DSSegmentOption(value: CourseKind.loop, title: "Volta fechada"),
+        DSSegmentOption(value: CourseKind.outAndBack, title: "Ida e volta"),
+    ]
+    static let discard = DSConfirmContent(
+        title: "Descartar o percurso?", subtitle: "O desenho não foi salvo.", confirmTitle: "Descartar", keepTitle: "Continuar desenhando", style: .destructive
+    )
+
+    static func kindNote(_ kind: CourseKind) -> String {
+        switch kind {
+        case .loop: "O último trecho volta sozinho até a largada."
+        case .outAndBack: "Desenhe só a ida. O app calcula a volta pelo mesmo caminho."
+        }
+    }
+
+    static func hint(hasStart: Bool, isFreehand: Bool, isRouting: Bool) -> String {
+        if isRouting { return routingHint }
+        guard hasStart else { return startHint }
+        return isFreehand ? straightHint : streetsHint
+    }
+
+    static func distance(_ nominalMeters: Double) -> String {
+        CourseText.shortKilometers(nominalMeters)
+    }
+
+    static func detail(kind: CourseKind, measured: Double, nominal: Double) -> String? {
+        guard measured > 0 else { return nil }
+        switch kind {
+        case .loop:
+            return measuredNote(measured, nominal: nominal)
+        case .outAndBack:
+            let outbound = CourseText.shortKilometers(measured / 2)
+            let turn = turn(nominal / 2)
+            guard outbound != turn else { return "\(outbound) km de ida · vira no km \(turn)" }
+            return ["vira no km \(turn)", measuredNote(measured, nominal: nominal)].compactMap { $0 }.joined(separator: CourseText.separator)
+        }
+    }
+
+    static func climb(_ meters: Double) -> String {
+        "↑ \(Int(meters.rounded())) m"
+    }
+
+    static func climbNote(_ elevation: CourseEditorElevation) -> String? {
+        switch elevation {
+        case .none: nil
+        case .loading: climbLoading
+        case .unavailable: climbUnavailable
+        case .ready: climbLabel
+        }
+    }
+
+    static func straightNotice(count: Int, isLast: Bool) -> String? {
+        guard count > 0 else { return nil }
+        if isLast { return routeFailed }
+        return count == 1 ? "1 trecho ficou em linha reta, sem rota." : "\(count) trechos ficaram em linha reta, sem rota."
+    }
+
+    static func spoken(kind: CourseKind, measured: Double, nominal: Double, elevation: CourseEditorElevation, gain: Double?) -> String {
+        let climb = gain.map { "\(Int($0.rounded())) metros de \(climbLabel)" } ?? climbNote(elevation)
+        return ["\(distance(nominal)) quilômetros", detail(kind: kind, measured: measured, nominal: nominal), climb].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    private static func measuredNote(_ measured: Double, nominal: Double) -> String? {
+        let text = CourseText.shortKilometers(measured)
+        return text == distance(nominal) ? nil : "medido: \(text) km"
+    }
+
+    private static func turn(_ meters: Double) -> String {
+        let hundredths = (meters / 10).rounded()
+        guard hundredths.truncatingRemainder(dividingBy: 10) != 0 else { return CourseText.shortKilometers(meters) }
+        return String(format: "%.2f", hundredths / 100).replacingOccurrences(of: ".", with: ",")
+    }
+}

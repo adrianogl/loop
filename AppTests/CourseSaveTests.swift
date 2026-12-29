@@ -1,6 +1,8 @@
+import FITReader
 import Foundation
 import GarminAPI
 import Metrics
+import Storage
 import Testing
 import LoopCore
 import WorkoutAnalysis
@@ -126,6 +128,117 @@ private struct CreateFailed: Error {}
         #expect(library.courses.first?.garminCourseId == 7)
         #expect(library.courses.first?.origin == .garmin)
         #expect(CourseSave.joined(library, courseId: "lago", garminCourseId: 8) == library)
+    }
+
+    @Test func drawnCourseKeepsLengthClimbAndMarksInTheStoredPoints() throws {
+        let radius = 3_000.0
+        let drawn = GarminCourses.measured((0...3_000).map { index in
+            let angle = pow(Double(index) / 3_000, 3) * 2 * .pi
+            let bend = radius + 150 * sin(angle * 12)
+            let place = offset(north: bend * sin(angle), east: bend * cos(angle))
+            return (place.latitude, place.longitude, 700 + 25 * sin(angle * 5))
+        })
+        let total = try #require(drawn.last?.distance)
+        let marks = [1_500, 2_750].map { CourseMark(id: "\($0)", kind: .water, meters: drawn[$0].distance, lat: drawn[$0].latitude, lon: drawn[$0].longitude) }
+
+        let saved = CourseSave.drawn(drawn, name: "Volta", kind: .loop, marks: marks)
+        let measured = CourseResolver.measured(saved)
+
+        #expect(total > 19_000)
+        #expect(saved.points.count == CourseLibraryConstants.maximumPoints)
+        #expect(abs(saved.meters - total) <= total * 0.001)
+        #expect(saved.meters == measured.last?.distance)
+        let plane = CoursePlane(measured)
+        #expect(drawn.allSatisfy { point in plane.nearest(to: Coordinate(lat: point.latitude, lon: point.longitude)).map { $0.offset < 1 } == true })
+        #expect(abs(saved.gain - CourseResolver.climbed(measured)) < 3)
+        #expect(saved.points.first?.lat == drawn.first?.latitude)
+        #expect(saved.points.last?.lon == drawn.last?.longitude)
+        #expect(saved.marks.map(\.id) == ["1500", "2750"])
+        #expect(zip(saved.marks, marks).allSatisfy { abs($0.meters - $1.meters) < 20 })
+        #expect(saved.marks.allSatisfy { mark in plane.nearest(to: CourseMarks.coordinate(mark)).map { $0.offset < 0.1 } == true })
+    }
+
+    @MainActor
+    private func library(_ course: SavedCourse) throws -> TrainerModel {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("percursos-\(UUID())")
+        let store = CourseLibraryStore(url: folder.appendingPathComponent("cursos.json"), stamps: nil)
+        try store.save(CourseLibrary(courses: [course], typeBindings: [.easy: course.id]))
+        return TrainerModel(
+            container: try TrainingSchema.container(inMemory: true), store: TrainerStore(url: folder.appendingPathComponent("plano.json")),
+            courseLibraryStore: store
+        )
+    }
+
+    private var flat: SavedCourse {
+        var course = course("lago", origin: .garmin, points: loop.map { ($0.latitude, $0.longitude, nil) })
+        course.marks = CourseMarks.stored(
+            [CourseMark(id: "agua", kind: .water, meters: 325, lat: offset(north: 325, east: 0).latitude, lon: -46)], on: CourseResolver.measured(course), kind: .loop
+        )
+        return course
+    }
+
+    @MainActor
+    @Test func missingAltitudeIsFilledWithoutLosingTheRest() async throws {
+        let model = try library(flat)
+
+        await model.fillAltitude(of: "lago", using: FakeCourseElevation())
+
+        let filled = try #require(model.courseLibrary.course("lago"))
+        #expect(CourseResolver.hasAltitude(filled))
+        #expect(filled.gain > 20)
+        #expect(filled.garminCourseId == 1)
+        #expect(filled.origin == .garmin)
+        #expect(filled.name == "Lago")
+        #expect(filled.marks.map(\.id) == ["agua"])
+        #expect(abs(filled.meters - flat.meters) < 1)
+        #expect(model.courseLibrary.typeBindings[.easy] == "lago")
+    }
+
+    @MainActor
+    @Test(.timeLimit(.minutes(1))) func lateAltitudeDoesNotBringBackOrOverwriteACourse() async throws {
+        let model = try library(flat)
+        let elevation = FakeCourseElevation()
+        elevation.heldCalls = [0, 1]
+        let renamed = Task { await model.fillAltitude(of: "lago", using: elevation) }
+        await elevation.waitForCall(0)
+        var edited = flat
+        edited.name = "Outro"
+        edited.points.removeLast()
+        model.updateCourse(edited)
+        elevation.release(0)
+        await renamed.value
+        #expect(model.courseLibrary.course("lago") == edited)
+
+        let removed = Task { await model.fillAltitude(of: "lago", using: elevation) }
+        await elevation.waitForCall(1)
+        model.removeCourse("lago")
+        elevation.release(1)
+        await removed.value
+        #expect(model.courseLibrary.courses.isEmpty)
+    }
+
+    @MainActor
+    @Test(.timeLimit(.minutes(1))) func courseRenamedDuringTheRetryKeepsTheNameAndGetsTheAltitude() async throws {
+        let model = try library(flat)
+        let elevation = FakeCourseElevation()
+        elevation.heldCalls = [0]
+        let retry = Task { await model.fillAltitude(of: "lago", using: elevation) }
+        await elevation.waitForCall(0)
+        var renamed = flat
+        renamed.name = "Outro"
+        model.updateCourse(renamed)
+
+        elevation.release(0)
+        await retry.value
+
+        let filled = try #require(model.courseLibrary.course("lago"))
+        #expect(filled.name == "Outro")
+        #expect(CourseResolver.hasAltitude(filled))
+    }
+
+    @Test func courseWithoutAltitudeShowsNoClimb() {
+        #expect(CourseText.summary(flat) == "Volta · 2,5 km")
+        #expect(CourseResolver.knownGain(flat) == nil)
     }
 
     @Test func coursedRunReachesTheActivityOfThatDay() throws {

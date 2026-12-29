@@ -159,11 +159,28 @@ private func expectCovers(_ route: CourseRoute, _ workoutMeters: Double) {
         #expect(near(route.positions(of: 4_000), [4_000]))
     }
 
+    @Test func markJustBeyondTheTurnStillCountsOnce() {
+        for route in [
+            CourseRoute.plan(kind: .outAndBack, courseMeters: 5_000, workoutMeters: 8_000),
+            CourseRoute.plan(kind: .loop, courseMeters: 7_600, workoutMeters: 8_000),
+        ] {
+            let turn = route.turns.last ?? 0
+            let atTheTurn = route.legs.last { $0.role == .out }?.to ?? 0
+
+            #expect(near(route.positions(of: atTheTurn).filter { abs($0 - turn) < 5 }, [turn]))
+            #expect(near(route.positions(of: atTheTurn + 0.5).filter { abs($0 - turn) < 5 }, [turn]))
+            #expect(route.positions(of: atTheTurn + 5).allSatisfy { abs($0 - turn) > 5 })
+        }
+        let short = CourseRoute.plan(kind: .outAndBack, courseMeters: 5_000, workoutMeters: 8_000)
+        #expect(near(short.positions(of: 4_000.5), [4_000]))
+        #expect(short.positions(of: 4_005).isEmpty)
+    }
+
     @Test func marksRepeatOnEveryLap() {
         let route = CourseRoute.plan(kind: .loop, courseMeters: 400, workoutMeters: 1_200)
 
         #expect(near(route.positions(of: 150), [150, 550, 950]))
-        #expect(near(route.positions(of: 0), [0, 400, 800]))
+        #expect(near(route.positions(of: 0), [0, 400, 800, 1_200]))
     }
 
     @Test func invalidInputGivesAnEmptyRoute() {
@@ -231,6 +248,36 @@ private func expectCovers(_ route: CourseRoute, _ workoutMeters: Double) {
         let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 5_000, workoutMeters: 8_000)
 
         #expect(near(route.positions(of: 0), [0, 8_000]))
+    }
+
+    @Test(arguments: [0.0, 0.4, 399.6, 400])
+    func startOfALoopIsAlsoTheEndOfEachLap(mark: Double) {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 400, workoutMeters: 1_200)
+
+        #expect(near(route.positions(of: mark), [0, 400, 800, 1_200], tolerance: 0.7))
+    }
+
+    @Test func unfinishedLapDoesNotReachTheStartAgain() {
+        let one = CourseRoute.plan(kind: .loop, courseMeters: 8_200, workoutMeters: 8_000)
+        let two = CourseRoute.plan(kind: .loop, courseMeters: 8_200, workoutMeters: 16_000)
+
+        #expect(near(one.positions(of: 0), [0]))
+        #expect(near(one.positions(of: 8_200), [0]))
+        #expect(near(two.positions(of: 8_200), [0, 8_200]))
+        #expect(one.positions(of: 8_100).isEmpty)
+    }
+
+    @Test func startMarkOfALoopWithAnExtraStretchHasNoDuplicates() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 18_206, workoutMeters: 20_000)
+
+        #expect(near(route.positions(of: 0), [0, 18_206, 20_000]))
+        #expect(near(route.positions(of: 18_206), [0, 18_206, 20_000]))
+    }
+
+    @Test func endOfAnOutAndBackIsNotTheStart() {
+        let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 5_000, workoutMeters: 10_000)
+
+        #expect(near(route.positions(of: 5_000), [5_000]))
     }
 
     @Test func roundingStartsAtTheStepMinusTheSlack() {

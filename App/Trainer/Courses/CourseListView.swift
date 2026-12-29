@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CourseListView: View {
     @Environment(AppModel.self) private var app
+    @State private var isCreating = false
 
     private var model: TrainerModel { app.trainer }
     private var library: CourseLibrary { model.courseLibrary }
@@ -15,17 +16,22 @@ struct CourseListView: View {
                 }
                 .buttonStyle(.cardLink)
             }
+            Button(CourseEditorText.create) { isCreating = true }
+                .buttonStyle(.ds(.primary))
             NavigationLink { CourseImportView() } label: {
                 Text(CourseText.addFromGarmin)
             }
-            .buttonStyle(.ds(.primary))
+            .buttonStyle(.ds(.secondary))
             if !library.courses.isEmpty { bindings }
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                NavigationLink { CourseImportView() } label: { Image(systemName: CourseConstants.addSymbol) }
-                    .accessibilityLabel(CourseText.addFromGarmin)
+                Button { isCreating = true } label: { Image(systemName: CourseConstants.addSymbol) }
+                    .accessibilityLabel(CourseEditorText.create)
             }
+        }
+        .navigationDestination(isPresented: $isCreating) {
+            CourseEditorView { isCreating = false }
         }
         .task {
             guard let client = app.garminAccount.client else { return }

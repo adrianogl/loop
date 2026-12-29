@@ -83,11 +83,13 @@ struct CourseCardView: View {
                     Text(CourseText.summary(course)).font(.footnote).foregroundStyle(BrandColors.dim).monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(CourseConstants.summaryMinimumScale)
-                    CourseSparklinePath(altitudes: course.points.compactMap(\.alt))
-                        .stroke(BrandColors.dim, lineWidth: 1.5)
-                        .frame(width: CourseConstants.sparklineWidth, height: CourseConstants.sparklineHeight)
-                        .padding(.top, 4)
-                        .accessibilityHidden(true)
+                    if CourseResolver.hasAltitude(course) {
+                        CourseSparklinePath(altitudes: course.points.compactMap(\.alt))
+                            .stroke(BrandColors.dim, lineWidth: 1.5)
+                            .frame(width: CourseConstants.sparklineWidth, height: CourseConstants.sparklineHeight)
+                            .padding(.top, 4)
+                            .accessibilityHidden(true)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 CardLinkChevron()

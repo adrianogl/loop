@@ -52,7 +52,7 @@ enum TrainerDayBriefingLoader {
     private static func course(_ resolved: ResolvedCourse) -> CourseSuggestion {
         CourseSuggestion(
             name: resolved.course.name, lapKilometers: resolved.course.meters / WorkoutConstants.metersPerKilometer, plan: .route(CourseRouteText.fact(resolved)),
-            elevationGain: resolved.course.gain, profile: []
+            elevationGain: CourseResolver.knownGain(resolved.course) == nil ? nil : resolved.course.gain, profile: []
         )
     }
 }

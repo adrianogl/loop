@@ -24,7 +24,20 @@ struct CoursePoint: Codable, Sendable, Equatable, Hashable {
     var alt: Double?
 }
 
-struct SavedCourse: Codable, Sendable, Equatable, Identifiable, Hashable {
+enum CourseMarkKind: String, Codable, Sendable {
+    case water
+    case crossing
+}
+
+struct CourseMark: Codable, Sendable, Equatable, Hashable, Identifiable {
+    var id: String
+    var kind: CourseMarkKind
+    var meters: Double
+    var lat: Double
+    var lon: Double
+}
+
+struct SavedCourse: Sendable, Equatable, Identifiable, Hashable {
     var id: String
     var name: String
     var garminCourseId: Int64?
@@ -33,6 +46,39 @@ struct SavedCourse: Codable, Sendable, Equatable, Identifiable, Hashable {
     var meters: Double
     var gain: Double
     var points: [CoursePoint]
+    var marks: [CourseMark] = []
+}
+
+extension SavedCourse: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case id, name, garminCourseId, origin, kind, meters, gain, points, marks
+    }
+
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        garminCourseId = try values.decodeIfPresent(Int64.self, forKey: .garminCourseId)
+        origin = try values.decode(CourseOrigin.self, forKey: .origin)
+        kind = try values.decode(CourseKind.self, forKey: .kind)
+        meters = try values.decode(Double.self, forKey: .meters)
+        gain = try values.decode(Double.self, forKey: .gain)
+        points = try values.decode([CoursePoint].self, forKey: .points)
+        marks = try values.decodeIfPresent([CourseMark].self, forKey: .marks) ?? []
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(id, forKey: .id)
+        try values.encode(name, forKey: .name)
+        try values.encodeIfPresent(garminCourseId, forKey: .garminCourseId)
+        try values.encode(origin, forKey: .origin)
+        try values.encode(kind, forKey: .kind)
+        try values.encode(meters, forKey: .meters)
+        try values.encode(gain, forKey: .gain)
+        try values.encode(points, forKey: .points)
+        if !marks.isEmpty { try values.encode(marks, forKey: .marks) }
+    }
 }
 
 struct CourseDayBinding: Codable, Sendable, Equatable, Hashable, Identifiable {

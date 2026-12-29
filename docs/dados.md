@@ -42,6 +42,24 @@ Em cada imagem, "Corresponde" ou "Não corresponde" grava a avaliação no apare
 
 Para não contar parada de semáforo como pausa do longão, o app baixa do OpenStreetMap (API Overpass) os semáforos e as faixas de pedestre de cada bloco de 0,05° (uns 5 km) onde houve parada nos últimos 28 dias. A consulta leva só o retângulo do bloco, não o trajeto nem o horário, e vai do aparelho direto para o Overpass, sem passar pelo servidor. O resultado fica no cache do aparelho (`crossing-map.json`) por 90 dias, só para os blocos com parada nos últimos 28 dias; bloco que falhou é tentado de novo no dia seguinte. Antes de fechar a semana, o app espera essa busca por até 20 s.
 
+## Rota e pontos do percurso desenhado
+
+Cada trecho que segue as ruas é uma rota a pé pedida à Apple (MapKit): vão os dois pontos do trecho, e na volta fechada também o trecho que fecha até a largada. Com "À mão", nenhum pedido de rota sai.
+
+Os cruzamentos vêm do OpenStreetMap, pelos mesmos blocos de 0,05° dos semáforos. A consulta leva só o retângulo do bloco, nunca o traçado. São até 6 blocos por busca, os de maior trecho, e o cache `crossing-map.json` é o mesmo. A limpeza da busca de paradas pode apagar um bloco sem parada antes dos 90 dias, e o próximo desenho baixa de novo. Entram os semáforos e as faixas a até 12 m do traçado, e pontos a menos de 60 m um do outro viram um.
+
+Os pontos de água e de cruzamento ficam na lista de percursos, junto do percurso, e sincronizam com ela entre os aparelhos, cifrados no servidor. Um aparelho com versão anterior ao desenho de percursos lê a lista, mas, se editar, grava sem os pontos, e a perda passa para os outros.
+
+## Altitude do percurso
+
+O percurso desenhado no mapa nasce sem altitude, e um curso do Garmin ou uma corrida salva também pode vir sem ela. O app busca a altitude durante o desenho ou ao abrir o detalhe de qualquer percurso sem altitude. Se uma corrida dos últimos 90 dias passou por pelo menos 90% do traçado, a até 25 m, o app usa a altitude gravada nela. O trecho que ela não cobriu repete a altitude conhecida mais próxima. Quando mais de uma serve, vale a que cobre mais; no empate, a mais recente.
+
+Sem corrida assim, a altitude vem do mapa de relevo Terrain Tiles, em blocos Terrarium de zoom 12 (`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/{x}/{y}.png`). O app lê o relevo a cada 50 m e passa mediana e depois média em 11 pontos, porque o valor cru aumenta a subida. As duas fontes nunca se misturam no mesmo percurso.
+
+O aparelho baixa direto da AWS e o pedido leva só o número do bloco, de uns 10 km de lado no equador, nunca o trajeto. Os blocos ficam em `Caches/relief/`, sem prazo. Se um bloco falhar, o percurso fica sem altitude.
+
+Crédito do relevo: Terrain Tiles, da Mapzen, no AWS Open Data.
+
 ## Texto e conversa
 
 O texto e a resposta partem de números já calculados. Quem escreve, nesta ordem: o Gemini, do Google, se a pessoa cadastrou a própria chave; a Apple Intelligence, no aparelho, que só junta e reordena as frases do app; e, sem ela, o app, com frases montadas dos mesmos números. A conversa precisa de um dos dois primeiros.

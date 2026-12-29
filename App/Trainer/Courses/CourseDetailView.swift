@@ -7,6 +7,7 @@ struct CourseDetailView: View {
     let courseId: String
     @State private var name = ""
     @State private var confirmsDelete = false
+    @State private var isFindingAltitude = false
 
     private var model: TrainerModel { app.trainer }
     private var course: SavedCourse? { model.courseLibrary.course(courseId) }
@@ -51,6 +52,11 @@ struct CourseDetailView: View {
                 }
             }
         }
+        .task(id: courseId) {
+            isFindingAltitude = true
+            await model.fillAltitude(of: courseId, using: CourseRunElevation(container: app.container))
+            isFindingAltitude = false
+        }
         .dsConfirmation(isPresented: $confirmsDelete, content: CourseText.deleteConfirmation) {
             model.removeCourse(courseId)
             dismiss()
@@ -59,33 +65,19 @@ struct CourseDetailView: View {
 
     @ViewBuilder
     private func header(_ course: SavedCourse) -> some View {
-        let points = CourseResolver.measured(course)
-        let segments = CourseResolver.segments(course)
         HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
             Text(CourseText.nominal(course)).font(BrandFonts.number(CourseConstants.distanceSize)).foregroundStyle(BrandColors.text)
-            Text(CourseText.gain(CourseResolver.roundGain(course))).font(.subheadline).foregroundStyle(BrandColors.dim)
+            Text(climb(course)).font(.subheadline).foregroundStyle(BrandColors.dim)
         }
         Text(CourseText.measured(course)).font(.subheadline).foregroundStyle(BrandColors.dim)
-        if points.count > 1 {
-            CourseMapView(points: points, segments: segments)
-            CourseAltitudeView(points: points, segments: segments, kind: course.kind)
-            HStack(spacing: DSSpacing.s4) {
-                legend(CourseText.legendClimb, kind: .climb)
-                legend(CourseText.legendFlat, kind: .flat)
-                legend(CourseText.legendDescent, kind: .descent)
-            }
-            .font(.caption)
-            .foregroundStyle(BrandColors.dim)
-        }
+        CourseDetailRoute(course: course).equatable()
     }
 
-    private func legend(_ title: String, kind: CourseSegmentKind) -> some View {
-        HStack(spacing: DSSpacing.s1) {
-            Capsule().fill(CourseConstants.color(for: kind))
-                .frame(width: CourseConstants.legendSwatchWidth, height: kind == .climb ? CourseConstants.legendSwatchHeight * 2 : CourseConstants.legendSwatchHeight)
-                .accessibilityHidden(true)
-            Text(title)
+    private func climb(_ course: SavedCourse) -> String {
+        guard let gain = CourseResolver.knownGain(course) else {
+            return isFindingAltitude ? CourseEditorText.climbLoading : CourseEditorText.climbUnavailable
         }
+        return CourseText.gain(gain)
     }
 
     private func rename() {

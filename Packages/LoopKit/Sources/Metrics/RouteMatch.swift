@@ -77,22 +77,12 @@ public enum RouteMatch {
     }
 
     private static func distance(_ point: RoutePoint, toTrack track: [RoutePoint]) -> Double {
-        let toRadians = Double.pi / 180
-        let scale = cos(point.lat * toRadians) * toRadians * RaceConstants.earthRadiusMeters
-        let latitudeScale = toRadians * RaceConstants.earthRadiusMeters
-        func local(_ other: RoutePoint) -> (x: Double, y: Double) {
-            ((other.lon - point.lon) * scale, (other.lat - point.lat) * latitudeScale)
-        }
+        let projection = PlaneProjection(lat: point.lat, lon: point.lon)
+        let origin = PlanePoint(x: 0, y: 0)
         return zip(track, track.dropFirst()).reduce(Double.infinity) { best, pair in
-            let a = local(pair.0)
-            let b = local(pair.1)
-            let dx = b.x - a.x
-            let dy = b.y - a.y
-            let length = dx * dx + dy * dy
-            let t = length > 0 ? min(max(-(a.x * dx + a.y * dy) / length, 0), 1) : 0
-            let x = a.x + t * dx
-            let y = a.y + t * dy
-            return min(best, sqrt(x * x + y * y))
+            let start = projection.plane(lat: pair.0.lat, lon: pair.0.lon)
+            let end = projection.plane(lat: pair.1.lat, lon: pair.1.lon)
+            return min(best, PlaneProjection.foot(of: origin, from: start, to: end).offset)
         }
     }
 }
