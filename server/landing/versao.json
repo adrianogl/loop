@@ -1,12 +1,25 @@
 {
-  "versao": "1.164.1",
-  "build": 254,
-  "versao_app": "1.164.1",
+  "versao": "1.165.0",
+  "build": 255,
+  "versao_app": "1.165.0",
   "notas": [
-    "Deixa o treino sem percurso até você vincular",
-    "Corrige a altitude de percurso curto"
+    "Sugere aquecer fora do percurso que não tem trecho plano"
   ],
   "historico": [
+    {
+      "versao": "1.165.0",
+      "notas": [
+        "Sugere aquecer fora do percurso que não tem trecho plano"
+      ],
+      "novidades": [
+        {
+          "titulo": "Aquecimento fora da ladeira",
+          "detalhe": "Se o percurso das subidas não tem trecho plano suficiente, o app manda aquecer no plano e terminar no pé da subida, em vez de subir e descer a ladeira.",
+          "onde": "percursos"
+        }
+      ],
+      "data": "2026-12-29"
+    },
     {
       "versao": "1.164.1",
       "notas": [
@@ -138,37 +151,12 @@
         }
       ],
       "data": "2026-12-28"
-    },
-    {
-      "versao": "1.158.0",
-      "notas": [
-        "Mostra o próximo treino ou a próxima prova sem evento na agenda",
-        "Remove a prontidão do menu lateral"
-      ],
-      "novidades": [
-        {
-          "titulo": "Relógio sem rodapé vazio",
-          "detalhe": "Sem evento na agenda, o mostrador mostra o próximo treino de corrida. Se não houver treino, mostra a próxima prova com a previsão atual.",
-          "onde": "hoje"
-        },
-        {
-          "titulo": "Menu sem a nota de prontidão",
-          "detalhe": "O número ao lado de Hoje saiu do menu. A prontidão continua no card do Hoje e no relógio.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-28"
     }
   ],
   "novidades": [
     {
-      "titulo": "Percurso só quando você escolher",
-      "detalhe": "Subidas e Rodagem com subidas não usam mais os percursos de outros treinos. Marque um em Percursos ou no próprio treino.",
-      "onde": "percursos"
-    },
-    {
-      "titulo": "Altitude certa em subida curta",
-      "detalhe": "Percursos com menos de 1,6 km apareciam quase planos. Apague e desenhe de novo os que você já salvou.",
+      "titulo": "Aquecimento fora da ladeira",
+      "detalhe": "Se o percurso das subidas não tem trecho plano suficiente, o app manda aquecer no plano e terminar no pé da subida, em vez de subir e descer a ladeira.",
       "onde": "percursos"
     }
   ],
