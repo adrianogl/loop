@@ -1,11 +1,32 @@
 {
-  "versao": "1.164.0",
-  "build": 253,
-  "versao_app": "1.164.0",
+  "versao": "1.164.1",
+  "build": 254,
+  "versao_app": "1.164.1",
   "notas": [
-    "Escolhe percurso plano para treino rápido e acha a subida"
+    "Deixa o treino sem percurso até você vincular",
+    "Corrige a altitude de percurso curto"
   ],
   "historico": [
+    {
+      "versao": "1.164.1",
+      "notas": [
+        "Deixa o treino sem percurso até você vincular",
+        "Corrige a altitude de percurso curto"
+      ],
+      "novidades": [
+        {
+          "titulo": "Percurso só quando você escolher",
+          "detalhe": "Subidas e Rodagem com subidas não usam mais os percursos de outros treinos. Marque um em Percursos ou no próprio treino.",
+          "onde": "percursos"
+        },
+        {
+          "titulo": "Altitude certa em subida curta",
+          "detalhe": "Percursos com menos de 1,6 km apareciam quase planos. Apague e desenhe de novo os que você já salvou.",
+          "onde": "percursos"
+        }
+      ],
+      "data": "2026-12-29"
+    },
     {
       "versao": "1.164.0",
       "notas": [
@@ -137,32 +158,17 @@
         }
       ],
       "data": "2026-12-28"
-    },
-    {
-      "versao": "1.157.0",
-      "notas": [
-        "Mostra km de corrida e minutos de força por dia na semana",
-        "Destaca os cartões do menu lateral no tema claro"
-      ],
-      "novidades": [
-        {
-          "titulo": "Corrida e força em Esta semana",
-          "detalhe": "Embaixo das barras, uma linha mostra os km de corrida e outra os minutos de força de cada dia. O aviso de força na véspera de treino forte saiu do Hoje.",
-          "onde": "hoje"
-        },
-        {
-          "titulo": "Cartões do menu mais visíveis",
-          "detalhe": "No tema claro, os cartões do menu lateral ganharam um fundo cinza para se separar do painel.",
-          "onde": "hoje"
-        }
-      ],
-      "data": "2026-12-28"
     }
   ],
   "novidades": [
     {
-      "titulo": "Percurso certo para subida e treino rápido",
-      "detalhe": "Limiar, tiros e strides usam o percurso mais plano entre os que você marcou. Subidas ganham percurso próprio, e o aquecimento termina no pé da subida.",
+      "titulo": "Percurso só quando você escolher",
+      "detalhe": "Subidas e Rodagem com subidas não usam mais os percursos de outros treinos. Marque um em Percursos ou no próprio treino.",
+      "onde": "percursos"
+    },
+    {
+      "titulo": "Altitude certa em subida curta",
+      "detalhe": "Percursos com menos de 1,6 km apareciam quase planos. Apague e desenhe de novo os que você já salvou.",
       "onde": "percursos"
     }
   ],
