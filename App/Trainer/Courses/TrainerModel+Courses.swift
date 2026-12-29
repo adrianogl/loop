@@ -113,13 +113,6 @@ extension TrainerModel {
         visibleRow(for: day.iso).flatMap { CourseResolver.options(for: $0.workout, library: courseLibrary) }
     }
 
-    var planCourseTypes: [CourseWorkoutType] {
-        let used = Set((plan?.workouts ?? []).compactMap(CourseResolver.type(of:)))
-        let bound = Set(courseLibrary.typeBindings.keys)
-        let types = CourseWorkoutType.allCases.filter { used.contains($0) || bound.contains($0) }
-        return types.isEmpty ? CourseWorkoutType.allCases : types
-    }
-
     var planCourseDays: [(weekday: Int, type: CourseWorkoutType)] {
         guard let plan else { return [] }
         return WeekStart.current.isoWeekdays.compactMap { weekday in

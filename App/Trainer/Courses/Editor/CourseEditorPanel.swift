@@ -6,7 +6,17 @@ struct CourseEditorPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
-            CourseEditorSummary(model: model)
+            CourseEditorSummary(model: model, showsStrip: model.selection == nil)
+            if model.selection == nil { drawing } else { CourseSelectionPanel(model: model) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onChange(of: model.straightLegs) { old, new in
+            if new > old { AccessibilityNotification.Announcement(CourseEditorText.routeFailed).post() }
+        }
+    }
+
+    private var drawing: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s4) {
             if let notice = CourseEditorText.straightNotice(count: model.straightLegs, isLast: model.lastLegIsStraight) {
                 DSStatusLine(tone: .attention, text: notice)
             }
@@ -23,10 +33,6 @@ struct CourseEditorPanel: View {
                     .disabled(!model.canContinue)
                 CourseSketchButton(model: model, onClose: onClose)
             }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .onChange(of: model.straightLegs) { old, new in
-            if new > old { AccessibilityNotification.Announcement(CourseEditorText.routeFailed).post() }
         }
     }
 }

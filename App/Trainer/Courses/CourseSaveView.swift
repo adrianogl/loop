@@ -102,7 +102,7 @@ struct CourseSaveView: View {
                 .tint(BrandColors.text)
             }
             CourseKindNote(kind: draft.kind)
-            CourseBindingLane(binding: $draft.binding, types: model.planCourseTypes)
+            CourseBindingLane(binding: $draft.binding, types: CourseWorkoutType.allCases)
         }
     }
 

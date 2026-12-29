@@ -58,7 +58,7 @@ struct CourseMarksView: View {
             }
             DSLaneGroup {
                 CourseNameLane(name: $model.name).focused($isTyping)
-                CourseBindingLane(binding: $model.binding, types: app.trainer.planCourseTypes)
+                CourseBindingLane(binding: $model.binding, types: CourseWorkoutType.allCases)
             }
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 if let notice = CourseMarkText.saveNotice(model.marks, state: model.crossingState), !model.isLocked {

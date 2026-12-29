@@ -25,7 +25,11 @@ final class CourseEditorModel {
     private(set) var sketchFailed = false
     let marking: CourseEditorMarks
 
-    private(set) var taps: [CourseEditorTap] = []
+    private(set) var drawing = CourseEditorDrawing()
+    private(set) var selection: CourseEditorSelection?
+    private(set) var dragged: Coordinate?
+    private(set) var replaced: [[Coordinate]] = []
+    private var history: [CourseEditorChange] = []
     private var worker: Task<Void, Never>?
     private var saving: Task<CourseSaveResult, Never>?
     @ObservationIgnored private var job: CourseEditorJob?
@@ -59,7 +63,9 @@ final class CourseEditorModel {
     }
 
     var nominalMeters: Double { CourseRounding.nominalMeters(measuredMeters) }
-    var canUndo: Bool { !taps.isEmpty }
+    var taps: [CourseEditorTap] { drawing.taps }
+    var hasDrawing: Bool { !taps.isEmpty }
+    var canUndo: Bool { hasDrawing || !history.isEmpty }
     var isRouting: Bool { worker != nil }
     var canContinue: Bool { taps.count >= C.minimumTaps(kind) && !isRouting }
     var pendingPoints: [Coordinate] { taps.dropFirst().filter { $0.leg == nil }.map(\.point) }
@@ -77,7 +83,8 @@ final class CourseEditorModel {
 
     func tap(_ point: Coordinate) async {
         guard !repeatsLastTap(point) else { return }
-        taps.append(CourseEditorTap(id: nextId, point: point, isFreehand: isFreehand))
+        drawing.taps.append(CourseEditorTap(id: nextId, point: point, isFreehand: isFreehand))
+        history.append(.tap)
         nextId += 1
         stopClosing()
         refresh()
@@ -85,10 +92,85 @@ final class CourseEditorModel {
     }
 
     func undo() {
-        guard let removed = taps.popLast() else { return }
-        if job == .leg(removed.id) { stopWorker() }
-        stopClosing()
+        dragged = nil
+        replaced = []
+        if case .edit(let previous) = history.popLast() {
+            stopWorker()
+            drawing = previous
+        } else {
+            guard let removed = drawing.removeLast() else { return }
+            if job == .leg(removed.id) { stopWorker() }
+            stopClosing()
+        }
+        if highlight == nil { selection = nil }
         refresh()
+    }
+
+    func select(near place: Coordinate, metersPerPoint: Double) {
+        select(found(near: place, metersPerPoint: metersPerPoint))
+    }
+
+    func deselect() {
+        select(nil)
+    }
+
+    func drag(to place: Coordinate) {
+        guard selectedPoint != nil else { return }
+        dragged = place
+    }
+
+    func cancelDrag() {
+        dragged = nil
+    }
+
+    func drop() {
+        guard let place = dragged, let id = selectedPoint else { return }
+        dragged = nil
+        let before = highlight?.legs ?? []
+        edit {
+            guard $0.move(id, to: place) else { return false }
+            replaced = before
+            return true
+        }
+    }
+
+    func setSelectionFreehand(_ isFreehand: Bool) {
+        guard selectedIsFreehand != isFreehand || selectedLegFailed else { return }
+        let before = highlight?.legs ?? []
+        edit {
+            switch selection {
+            case .leg(let id, _): $0.setFreehand(isFreehand, leg: id)
+            case .closing: $0.setClosingFreehand(isFreehand)
+            case .point, nil: return false
+            }
+            replaced = before
+            return true
+        }
+    }
+
+    func splitSelection() {
+        guard canSplitSelection else { return }
+        let id = nextId
+        edit {
+            let isSplit = switch selection {
+            case .leg(let leg, let place): $0.split(leg, at: place, newId: id)
+            case .closing(let place): $0.splitClosing(at: place, newId: id)
+            case .point, nil: false
+            }
+            guard isSplit else { return false }
+            nextId += 1
+            select(.point(id))
+            return true
+        }
+    }
+
+    func removeSelectedPoint() {
+        guard let id = selectedPoint else { return }
+        edit {
+            $0.remove(id)
+            select(nil)
+            return true
+        }
     }
 
     func settle() async {
@@ -119,6 +201,7 @@ final class CourseEditorModel {
 
     func continueToMarks() {
         guard canContinue, !isLocked else { return }
+        deselect()
         marking.follow(path)
         phase = .marking
         retryElevation()
@@ -169,12 +252,27 @@ final class CourseEditorModel {
         name = sketch.name
         binding = sketch.binding
         isFreehand = sketch.isFreehand
-        taps = sketch.taps
+        drawing.taps = sketch.taps
         nextId = (taps.map(\.id).max() ?? -1) + 1
         marking.restore(sketch.marks)
         kind = sketch.kind
         refresh()
         if sketch.isMarking { continueToMarks() }
+    }
+
+    private func select(_ selection: CourseEditorSelection?) {
+        self.selection = selection
+        dragged = nil
+        replaced = []
+    }
+
+    private func edit(_ change: (inout CourseEditorDrawing) -> Bool) {
+        var edited = drawing
+        guard change(&edited) else { return }
+        history.append(.edit(drawing))
+        stopWorker()
+        drawing = edited
+        refresh()
     }
 
     private var storedPoints: [GarminCoursePoint] {
@@ -231,7 +329,7 @@ final class CourseEditorModel {
     }
 
     private func nextJob() -> CourseEditorJob? {
-        if let tap = taps.dropFirst().first(where: { $0.leg == nil }) { return .leg(tap.id) }
+        if let id = drawing.nextLeg { return .leg(id) }
         guard kind == .loop, taps.count > 1, let last = taps.last, last.closing == nil else { return nil }
         return .closing(last.id)
     }
@@ -239,24 +337,27 @@ final class CourseEditorModel {
     private func store(_ leg: CourseEditorLeg, for job: CourseEditorJob) {
         switch job {
         case .leg(let id):
-            if let index = taps.firstIndex(where: { $0.id == id }) { taps[index].leg = leg }
+            drawing.store(leg, for: id)
         case .closing(let id):
-            if let index = taps.firstIndex(where: { $0.id == id }) { taps[index].closing = leg }
+            if let index = drawing.index(of: id) { drawing.taps[index].closing = leg }
         }
     }
 
     private func leg(for job: CourseEditorJob) async -> CourseEditorLeg {
         switch job {
         case .leg(let id):
-            guard let index = taps.firstIndex(where: { $0.id == id }), index > 0 else { return CourseEditorLeg(points: []) }
-            let isFirst = index == 1
-            let from = isFirst ? taps[0].point : taps[index - 1].leg?.points.last ?? taps[index - 1].point
-            return await route(from: from, to: taps[index].point, isFreehand: taps[index].isFreehand, keepsStart: !isFirst, keepsEnd: false)
+            guard let index = drawing.index(of: id), index > 0 else { return CourseEditorLeg(points: []) }
+            let fixedStart = index == 1 ? drawing.fixedStart : drawing.place(at: index - 1)
+            let fixedEnd = drawing.fixedEnd(of: index)
+            return await route(
+                from: fixedStart ?? taps[0].point, to: fixedEnd ?? taps[index].point, isFreehand: taps[index].isFreehand,
+                keepsStart: fixedStart != nil, keepsEnd: fixedEnd != nil
+            )
         case .closing(let id):
             guard let tap = taps.first(where: { $0.id == id }), let origin else { return CourseEditorLeg(points: []) }
             let from = tap.leg?.points.last ?? tap.point
             guard CourseEditorGeometry.meters(from, origin) >= C.sameSpotMeters else { return CourseEditorLeg(points: [from]) }
-            return await route(from: from, to: origin, isFreehand: tap.isFreehand, keepsStart: true, keepsEnd: true)
+            return await route(from: from, to: origin, isFreehand: tap.closesFreehand, keepsStart: true, keepsEnd: true)
         }
     }
 

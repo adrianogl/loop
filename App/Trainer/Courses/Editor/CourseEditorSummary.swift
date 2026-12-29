@@ -3,12 +3,13 @@ import SwiftUI
 struct CourseEditorSummary: View {
     let model: CourseEditorModel
     var marks = CourseMarkPositions()
+    var showsStrip = true
     @ScaledMetric(relativeTo: .title) private var distanceSize = CourseConstants.distanceSize
     @ScaledMetric(relativeTo: .title) private var climbSize = CourseEditorConstants.climbSize
 
     var body: some View {
         numbers
-        strip
+        if showsStrip { strip }
     }
 
     private var numbers: some View {

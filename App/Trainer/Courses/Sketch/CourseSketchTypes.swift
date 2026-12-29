@@ -24,6 +24,7 @@ struct CourseSketch: Codable, Sendable, Equatable, Identifiable {
     func hasSameWork(as other: CourseSketch) -> Bool {
         name == other.name && kind == other.kind && binding == other.binding
             && taps.map(\.point) == other.taps.map(\.point) && taps.map(\.isFreehand) == other.taps.map(\.isFreehand)
+            && taps.last?.closesFreehand == other.taps.last?.closesFreehand
             && marks.marks.map(\.id) == other.marks.marks.map(\.id) && marks.removedCrossings == other.marks.removedCrossings
     }
 }

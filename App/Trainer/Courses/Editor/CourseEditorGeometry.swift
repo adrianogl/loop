@@ -21,6 +21,16 @@ enum CourseEditorGeometry {
         return points
     }
 
+    static func split(_ leg: CourseEditorLeg, at place: Coordinate) -> (first: CourseEditorLeg, second: CourseEditorLeg)? {
+        let path = measured(leg.points)
+        guard let total = path.last?.distance, let cut = CoursePlane(path).nearest(to: place),
+              cut.meters >= C.sameSpotMeters, total - cut.meters >= C.sameSpotMeters else { return nil }
+        let middle = Coordinate(lat: cut.lat, lon: cut.lon)
+        let before = zip(leg.points, path).filter { $1.distance < cut.meters }.map(\.0)
+        let after = zip(leg.points, path).filter { $1.distance > cut.meters }.map(\.0)
+        return (CourseEditorLeg(points: before + [middle], isStraight: leg.isStraight), CourseEditorLeg(points: [middle] + after, isStraight: leg.isStraight))
+    }
+
     static func outline(_ sketch: CourseSketch) -> [CoursePoint] {
         let closing = sketch.kind == .loop ? sketch.taps.last?.closing?.points ?? [] : []
         return (drawn(sketch.taps) + closing.dropFirst()).map { CoursePoint(lat: $0.lat, lon: $0.lon) }

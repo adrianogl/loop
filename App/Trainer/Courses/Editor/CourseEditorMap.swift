@@ -7,18 +7,21 @@ struct CourseEditorMap: View {
     let model: CourseEditorModel
     var marks: [CourseMark]?
     var label = CourseEditorText.mapLabel
+    var isEditable = false
     let onTap: (Coordinate, Double) -> Void
 
     private typealias C = CourseEditorConstants
 
     var body: some View {
         let coordinates = model.path.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+        let highlight = isEditable ? model.highlight : nil
         MapReader { proxy in
             Map(initialPosition: coordinates.count > 1 ? .rect(Self.frame(coordinates)) : .region(Self.region(model.start)), interactionModes: [.pan, .zoom]) {
                 if coordinates.count > 1 {
                     line(coordinates, color: BrandColors.background, width: CourseConstants.casingLineWidth)
-                    line(coordinates, color: BrandColors.text, width: CourseConstants.mapLineWidth)
+                    line(coordinates, color: BrandColors.text.opacity(highlight == nil ? 1 : C.dimmedOpacity), width: CourseConstants.mapLineWidth)
                 }
+                if let highlight { CourseEditorHighlightContent(highlight: highlight, replaced: model.replaced) }
                 ForEach(Array(model.pendingPoints.enumerated()), id: \.offset) { _, point in
                     Annotation("", coordinate: CLLocationCoordinate2D(latitude: point.lat, longitude: point.lon)) {
                         Circle()
@@ -43,6 +46,17 @@ struct CourseEditorMap: View {
                 guard let point = proxy.convert(location, from: .local) else { return }
                 onTap(Coordinate(lat: point.latitude, lon: point.longitude), Self.metersPerPoint(proxy, at: location))
             }
+            .gesture(
+                CourseHoldGesture(isEnabled: isEditable) { location in
+                    guard let place = Self.place(proxy, at: location) else { return }
+                    model.select(near: place, metersPerPoint: Self.metersPerPoint(proxy, at: location))
+                } onDrag: { location in
+                    if let place = Self.place(proxy, at: location) { model.drag(to: place) }
+                } onEnd: { isDone in
+                    if isDone { model.drop() } else { model.cancelDrag() }
+                }
+            )
+            .sensoryFeedback(.selection, trigger: model.selection) { _, new in new != nil }
             .accessibilityLabel(label)
         }
         .clipShape(.rect(cornerRadius: DSRadius.card, style: .continuous))
@@ -52,6 +66,10 @@ struct CourseEditorMap: View {
         MapPolyline(coordinates: coordinates)
             .stroke(Color(color.resolve(in: environment)), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
             .mapOverlayLevel(level: .aboveLabels)
+    }
+
+    private static func place(_ proxy: MapProxy, at location: CGPoint) -> Coordinate? {
+        proxy.convert(location, from: .local).map { Coordinate(lat: $0.latitude, lon: $0.longitude) }
     }
 
     private static func metersPerPoint(_ proxy: MapProxy, at location: CGPoint) -> Double {
@@ -86,7 +104,13 @@ struct CourseDrawingMap: View {
     private typealias C = CourseEditorConstants
 
     var body: some View {
-        CourseEditorMap(model: model) { point, _ in Task { await model.tap(point) } }
+        CourseEditorMap(model: model, isEditable: true) { point, metersPerPoint in
+            if model.selection == nil {
+                Task { await model.tap(point) }
+            } else {
+                model.select(near: point, metersPerPoint: metersPerPoint)
+            }
+        }
             .overlay(alignment: .topTrailing) { tools }
             .overlay(alignment: .bottomLeading) { hint }
     }
@@ -98,15 +122,21 @@ struct CourseDrawingMap: View {
             }
             .buttonStyle(CourseEditorToolStyle())
             .disabled(!model.canUndo)
-            Button(CourseEditorText.freehand) { model.isFreehand.toggle() }
-                .buttonStyle(CourseEditorToolStyle(tone: model.isFreehand ? .active : .plain))
-                .accessibilityHint(CourseEditorText.freehandHint)
-                .accessibilityAddTraits(model.isFreehand ? .isSelected : [])
+            if model.selection == nil {
+                Button(CourseEditorText.freehand) { model.isFreehand.toggle() }
+                    .buttonStyle(CourseEditorToolStyle(tone: model.isFreehand ? .active : .plain))
+                    .accessibilityHint(CourseEditorText.freehandHint)
+                    .accessibilityAddTraits(model.isFreehand ? .isSelected : [])
+            }
         }
     }
 
+    @ViewBuilder
     private var hint: some View {
-        Text(CourseEditorText.hint(hasStart: model.canUndo, isFreehand: model.isFreehand, isRouting: model.isRouting))
+        if model.selection == nil || model.isRouting {
+            Text(CourseEditorText.hint(
+                hasStart: model.hasDrawing, isFreehand: model.isFreehand, isRouting: model.isRouting, hasPath: model.path.count > 1
+            ))
             .font(.footnote)
             .foregroundStyle(BrandColors.text)
             .modifier(CourseEditorTile())
@@ -114,5 +144,6 @@ struct CourseDrawingMap: View {
             .padding([.horizontal, .top], C.overlayPadding)
             .padding(.bottom, C.hintBottomPadding)
             .allowsHitTesting(false)
+        }
     }
 }
