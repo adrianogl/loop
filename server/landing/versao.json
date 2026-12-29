@@ -1,11 +1,25 @@
 {
-  "versao": "1.163.0",
-  "build": 252,
-  "versao_app": "1.163.0",
+  "versao": "1.164.0",
+  "build": 253,
+  "versao_app": "1.164.0",
   "notas": [
-    "Corrige trecho do percurso segurando o dedo"
+    "Escolhe percurso plano para treino rápido e acha a subida"
   ],
   "historico": [
+    {
+      "versao": "1.164.0",
+      "notas": [
+        "Escolhe percurso plano para treino rápido e acha a subida"
+      ],
+      "novidades": [
+        {
+          "titulo": "Percurso certo para subida e treino rápido",
+          "detalhe": "Limiar, tiros e strides usam o percurso mais plano entre os que você marcou. Subidas ganham percurso próprio, e o aquecimento termina no pé da subida.",
+          "onde": "percursos"
+        }
+      ],
+      "data": "2026-12-29"
+    },
     {
       "versao": "1.163.0",
       "notas": [
@@ -143,26 +157,12 @@
         }
       ],
       "data": "2026-12-28"
-    },
-    {
-      "versao": "1.156.0",
-      "notas": [
-        "Mostra um pedaço por exercício na barra de força"
-      ],
-      "novidades": [
-        {
-          "titulo": "Barra de força por exercício",
-          "detalhe": "Cada pedaço da barra é um exercício, e os do bi-set ficam em lilás. As séries continuam na legenda.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-28"
     }
   ],
   "novidades": [
     {
-      "titulo": "Corrija só um pedaço do percurso",
-      "detalhe": "Segure o dedo num trecho para ligar em linha reta ou incluir um ponto, e num ponto para arrastar ou apagar. O resto do desenho fica como está.",
+      "titulo": "Percurso certo para subida e treino rápido",
+      "detalhe": "Limiar, tiros e strides usam o percurso mais plano entre os que você marcou. Subidas ganham percurso próprio, e o aquecimento termina no pé da subida.",
       "onde": "percursos"
     }
   ],
