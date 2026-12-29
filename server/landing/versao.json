@@ -1,11 +1,25 @@
 {
-  "versao": "1.162.0",
-  "build": 251,
-  "versao_app": "1.162.0",
+  "versao": "1.163.0",
+  "build": 252,
+  "versao_app": "1.163.0",
   "notas": [
-    "Salva percurso desenhado como rascunho"
+    "Corrige trecho do percurso segurando o dedo"
   ],
   "historico": [
+    {
+      "versao": "1.163.0",
+      "notas": [
+        "Corrige trecho do percurso segurando o dedo"
+      ],
+      "novidades": [
+        {
+          "titulo": "Corrija só um pedaço do percurso",
+          "detalhe": "Segure o dedo num trecho para ligar em linha reta ou incluir um ponto, e num ponto para arrastar ou apagar. O resto do desenho fica como está.",
+          "onde": "percursos"
+        }
+      ],
+      "data": "2026-12-29"
+    },
     {
       "versao": "1.162.0",
       "notas": [
@@ -143,26 +157,12 @@
         }
       ],
       "data": "2026-12-28"
-    },
-    {
-      "versao": "1.155.1",
-      "notas": [
-        "Separa a barra de força por exercício também no bi-set"
-      ],
-      "novidades": [
-        {
-          "titulo": "Barra de força mais fácil de ler",
-          "detalhe": "Cada grupo da barra é um exercício e cada pedaço é uma série, inclusive no bi-set, que continua indicado na legenda.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-28"
     }
   ],
   "novidades": [
     {
-      "titulo": "Rascunho de percurso",
-      "detalhe": "Pare o desenho no meio e continue depois, no iPhone ou no iPad. Os rascunhos ficam no topo de Percursos e não entram em nenhum treino.",
+      "titulo": "Corrija só um pedaço do percurso",
+      "detalhe": "Segure o dedo num trecho para ligar em linha reta ou incluir um ponto, e num ponto para arrastar ou apagar. O resto do desenho fica como está.",
       "onde": "percursos"
     }
   ],
