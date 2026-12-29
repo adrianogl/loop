@@ -1,5 +1,7 @@
 enum ReliefConstants {
     static let filterWindow = 11
+    static let shortestFilterWindow = 3
+    static let windowsPerCourse = 3
     static let zoom = 12
     static let tilePixels = 256
     static let tilesPerSide = 1 << zoom

@@ -34,6 +34,16 @@ enum CourseTerrainFixtures {
         )
     }
 
+    static var hillRun: TrainerWorkout {
+        TrainerWorkout(
+            day: tuesday, kind: .easy, title: "Rodagem com subidas", totalMeters: 8_000,
+            steps: [
+                TrainerStep(kind: .steady, meters: 6_900, paceLow: 320, paceHigh: 350),
+                TrainerStep(kind: .work, repeats: 6, meters: 100), TrainerStep(kind: .recovery, repeats: 5, meters: 100),
+            ], rationale: "r", variant: .hillSprints
+        )
+    }
+
     static var threshold: TrainerWorkout {
         TrainerWorkout(
             day: tuesday, kind: .threshold, title: "Limiar", totalMeters: 9_000,
