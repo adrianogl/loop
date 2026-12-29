@@ -53,6 +53,7 @@ enum CourseConstants {
     static let restDash: [CGFloat] = [0.5, 7]
     static let casingLineWidth: CGFloat = 9
     static let reachSlackMeters = 0.5
+    static let outsideWholeCourseMeters = 1_000.0
     static let minimumMarkedTurnMeters = 250.0
     static let maximumMarkedTurns = 3
     static let changeButtonHeight: CGFloat = 34

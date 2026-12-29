@@ -195,6 +195,12 @@ struct ResolvedCourse: Equatable, Sendable {
 struct CourseHillPlan: Equatable, Sendable {
     let hill: CourseHill
     let repeats: Int
+    var outside: CourseOutsidePart?
+}
+
+struct CourseOutsidePart: Equatable, Sendable {
+    let meters: Double
+    let isWarmup: Bool
 }
 
 struct CourseFastPart: Equatable, Sendable {

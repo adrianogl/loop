@@ -324,7 +324,7 @@ struct TrainerDayView: View {
     }
 
     private func stepRows(_ workout: TrainerWorkout, course: ResolvedCourse?) -> [TrainerStepRow] {
-        course.map { CourseStructure.rows(workout, route: $0.route, bands: app.trainer.planZones.bands) } ?? TrainerText.stepRows(workout)
+        course.map { CourseStructure.rows(workout, route: $0.route, bands: app.trainer.planZones.bands, outside: $0.hill?.outside != nil) } ?? TrainerText.stepRows(workout)
     }
 
     private func isMoved(_ row: TrainerDayRow) -> Bool {

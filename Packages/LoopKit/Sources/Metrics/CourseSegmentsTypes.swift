@@ -61,11 +61,13 @@ public struct CourseHill: Sendable, Equatable, Hashable {
     public let footMeters: Double
     public let topMeters: Double
     public let grade: Double
+    public let approachOutside: Bool
 
-    public init(footMeters: Double, topMeters: Double, grade: Double) {
+    public init(footMeters: Double, topMeters: Double, grade: Double, approachOutside: Bool = false) {
         self.footMeters = footMeters
         self.topMeters = topMeters
         self.grade = grade
+        self.approachOutside = approachOutside
     }
 
     public var meters: Double { abs(topMeters - footMeters) }

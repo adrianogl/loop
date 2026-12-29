@@ -49,7 +49,7 @@ enum CourseRouteText {
     }
 
     static func altitudeLabel(_ resolved: ResolvedCourse, variation: Double, climb: Double) -> String {
-        let stretch = resolved.hill == nil ? "do treino" : "até a subida"
+        let stretch = resolved.hill.map { CourseHillText.stretch(outside: $0.outside != nil) } ?? "do treino"
         return joined(
             "Altimetria \(stretch), com \(Int(variation.rounded())) m de variação e \(Int(climb.rounded())) m de subida.", spoken(resolved),
             resolved.fast.map(CourseFastText.spoken) ?? ""

@@ -6,6 +6,14 @@ extension CourseRouteDrawing {
     private typealias C = CourseConstants
 
     init(_ resolved: ResolvedCourse) {
+        if let plan = resolved.hill, plan.outside != nil {
+            self.init(outside: plan.hill, course: resolved.course)
+        } else {
+            self.init(onCourse: resolved)
+        }
+    }
+
+    private init(onCourse resolved: ResolvedCourse) {
         let points = CourseResolver.measured(resolved.course)
         let route = resolved.route
         let length = points.last?.distance ?? 0
@@ -31,6 +39,30 @@ extension CourseRouteDrawing {
         let passes = CourseMarks.passes(resolved.course.marks, on: points)
         marks = passes.filter { !CourseMarks.positions(of: $0, on: route).isEmpty }.map(\.mark)
         markPositions = CourseMarks.positions(passes, on: route)
+    }
+
+    private init(outside hill: CourseHill, course: SavedCourse) {
+        let points = CourseResolver.measured(course)
+        let length = points.last?.distance ?? 0
+        let forward = Self.clipped(points, from: min(hill.footMeters, hill.topMeters), to: max(hill.footMeters, hill.topMeters))
+        let climbed = hill.footMeters > hill.topMeters ? Array(forward.reversed()) : forward
+        let known = points.filter { $0.altitude != nil }
+        used = climbed
+        rest = points
+        usedSegments = []
+        segments = CourseResolver.segments(course)
+        turn = nil
+        finish = nil
+        stop = nil
+        turns = []
+        profile = known.compactMap { point in point.altitude.map { CourseProfilePoint(meters: point.distance, altitude: $0) } }
+        climb = known.count > 1 ? CourseResolver.climbed(known) : nil
+        self.hill = climbed
+        totalMeters = length
+        marks = []
+        markPositions = CourseMarkPositions()
+        showsDirection = false
+        framesRest = length <= C.outsideWholeCourseMeters
     }
 
     var variation: Double {
