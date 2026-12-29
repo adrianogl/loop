@@ -1,11 +1,25 @@
 {
-  "versao": "1.159.1",
-  "build": 248,
-  "versao_app": "1.159.1",
+  "versao": "1.160.0",
+  "build": 249,
+  "versao_app": "1.160.0",
   "notas": [
-    "Compara a rodagem sem os strides e mostra cada km"
+    "Desenha percursos no mapa com água e cruzamentos"
   ],
   "historico": [
+    {
+      "versao": "1.160.0",
+      "notas": [
+        "Desenha percursos no mapa com água e cruzamentos"
+      ],
+      "novidades": [
+        {
+          "titulo": "Crie seus percursos no mapa",
+          "detalhe": "Toque no mapa e o loop segue as ruas, arredonda a distância e mostra a subida. Marque água e cruzamentos para ver no treino em que km eles aparecem.",
+          "onde": "mais/percursos"
+        }
+      ],
+      "data": "2026-12-29"
+    },
     {
       "versao": "1.159.1",
       "notas": [
@@ -149,33 +163,13 @@
         }
       ],
       "data": "2026-12-28"
-    },
-    {
-      "versao": "1.154.0",
-      "notas": [
-        "Mostra as semanas até a prova no hoje e no plano",
-        "Completa a frase de quando começa o bloco"
-      ],
-      "novidades": [
-        {
-          "titulo": "Semanas até a prova",
-          "detalhe": "O Hoje mostra a prova-alvo com as semanas que faltam, e o Plano diz em que semana do ciclo ela cai. Se o ciclo não reduz o volume antes da prova, o app avisa.",
-          "onde": "hoje"
-        },
-        {
-          "titulo": "Texto do bloco de 12 semanas",
-          "detalhe": "A página da prova volta a dizer em quantas semanas o bloco começa.",
-          "onde": "provas"
-        }
-      ],
-      "data": "2026-12-28"
     }
   ],
   "novidades": [
     {
-      "titulo": "Análise da rodagem sem os strides",
-      "detalhe": "O ritmo, a FC e a distância comparados agora são só os da rodagem, e o km a km mostra cada km, o trecho final e os strides. A carga do treino mostra se foi leve, moderada ou forte ao lado do previsto.",
-      "onde": "treinos"
+      "titulo": "Crie seus percursos no mapa",
+      "detalhe": "Toque no mapa e o loop segue as ruas, arredonda a distância e mostra a subida. Marque água e cruzamentos para ver no treino em que km eles aparecem.",
+      "onde": "mais/percursos"
     }
   ],
   "loop": {
