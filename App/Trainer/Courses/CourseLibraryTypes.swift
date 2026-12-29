@@ -71,7 +71,7 @@ enum CourseSource: Equatable, Sendable {
 struct ResolvedCourse: Equatable, Sendable {
     let course: SavedCourse
     let source: CourseSource
-    let laps: Int
+    let route: CourseRoute
 }
 
 enum CoursePickerChoice: Equatable, Hashable {

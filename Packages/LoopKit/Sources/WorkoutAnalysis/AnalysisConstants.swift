@@ -1,5 +1,7 @@
 public enum AnalysisConstants {
     public static let scoreVersion = 8
+    static let sameDescentMeters = 50.0
+    static let sameDescentGrade = 0.005
     static let completionRatio = 0.95
     static let minimumStraySeconds = 10.0
     static let sessionEndTrigger = "session_end"

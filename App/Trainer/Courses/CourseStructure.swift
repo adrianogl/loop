@@ -16,22 +16,24 @@ enum CourseStructure {
         return bars
     }
 
-    static func rows(_ workout: TrainerWorkout, kind: CourseKind, bands: [TrainerZoneBand]) -> [TrainerStepRow] {
-        let laps = Dictionary(grouping: workout.steps, by: { $0.course?.lap ?? 0 })
-        let order = laps.keys.sorted()
-        let total = order.count
-        guard total > 0 else { return [] }
-        let reference = laps[order[0]] ?? []
+    static func rows(_ workout: TrainerWorkout, route: CourseRoute, bands: [TrainerZoneBand]) -> [TrainerStepRow] {
+        guard workout.steps.contains(where: { $0.course != nil }) else { return TrainerText.stepRows(workout) }
+        let legs = Dictionary(grouping: workout.steps, by: { $0.course?.lap ?? 0 })
+        var references: [CourseLegRole: [String]] = [:]
         var rows: [TrainerStepRow] = []
-        for lap in order {
-            let steps = laps[lap] ?? []
-            if lap != order[0], kind == .loop, targets(steps) == targets(reference) {
-                rows.append(TrainerStepRow(id: rows.count, kind: .steady, title: CourseText.lapHeader(lap, of: total, kind: kind, steps: nil), detail: "", isHeader: true))
+        for leg in legs.keys.sorted() {
+            let steps = legs[leg] ?? []
+            let isInRoute = route.legs.indices.contains(leg)
+            let role = isInRoute ? route.legs[leg].role : steps.lazy.compactMap { $0.course?.role }.first ?? .lap
+            let name = isInRoute ? CourseText.legName(leg, in: route) : CourseText.roleName(role)
+            if isInRoute, let reference = references[role], targets(steps) == reference {
+                rows.append(TrainerStepRow(id: rows.count, kind: .steady, title: CourseText.legHeader(name, steps: nil), detail: "", isHeader: true))
                 continue
             }
-            let shown = steps.filter { !($0.isStrides && $0.kind == .recovery) }.count
-            rows.append(TrainerStepRow(id: rows.count, kind: .steady, title: CourseText.lapHeader(lap, of: total, kind: kind, steps: shown), detail: "", isHeader: true))
-            for step in steps where !(step.isStrides && step.kind == .recovery) {
+            references[role] = references[role] ?? targets(steps)
+            let shown = steps.filter { !($0.isStrides && $0.kind == .recovery) }
+            rows.append(TrainerStepRow(id: rows.count, kind: .steady, title: CourseText.legHeader(name, steps: shown.count), detail: "", isHeader: true))
+            for step in shown {
                 rows.append(row(step, in: workout, bands: bands, id: rows.count))
             }
         }

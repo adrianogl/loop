@@ -78,7 +78,7 @@ struct TodayWorkoutCard: View {
             case .trainer(let row): planned(row)
             case nil: rest
             }
-            if let advice = StrengthLegAdvice.text(pick.today, leg: legDay) {
+            if let advice = StrengthLegAdvice.text(trainer.prescribedSource(pick.today), leg: legDay) {
                 DSStatusLine(tone: .attention, text: advice)
             }
         }

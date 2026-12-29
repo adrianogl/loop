@@ -145,4 +145,56 @@ private let blocks = [
         #expect(text == "A primeira descida da volta 1 saiu em 4:39/km, mais rápida que o alvo (4:44–4:58). Na volta 2 você segurou em 4:51/km.")
         #expect(FindingDetail.evidence(finding, blocks: []) == "4:39/km · alvo ajustado 4:44–4:58")
     }
+
+    @Test func leftoverAfterALapIsNotCalledTheSecondLap() {
+        let finding = Finding(group: .attention, kind: .courseDescentFaster, blockOrdinal: 2, facts: [
+            FindingFact.pace: 279, FindingFact.lap: 1, FindingFact.ordinal: 1, FindingFact.nextLapPace: 291,
+            FindingFact.nextCourseLeg: CourseTargetLeg.out.fact,
+            FindingFact.targetLow: 1_000.0 / 298, FindingFact.targetHigh: 1_000.0 / 284,
+        ])
+
+        let text = TemplateNarrator.text(finding, blocks: [])
+
+        #expect(text == "A primeira descida da volta 1 saiu em 4:39/km, mais rápida que o alvo (4:44–4:58). Na passagem seguinte você segurou em 4:51/km.")
+    }
+
+    @Test func fastDescentOnTheWayOutDoesNotNameALap() {
+        let finding = Finding(group: .attention, kind: .courseDescentFaster, blockOrdinal: 2, facts: [
+            FindingFact.pace: 279, FindingFact.courseLeg: CourseTargetLeg.out.fact, FindingFact.ordinal: 1,
+            FindingFact.targetLow: 1_000.0 / 298, FindingFact.targetHigh: 1_000.0 / 284,
+        ])
+
+        let text = TemplateNarrator.text(finding, blocks: [])
+
+        #expect(text == "A primeira descida da ida saiu em 4:39/km, mais rápida que o alvo (4:44–4:58).")
+        #expect(!text.contains("volta"))
+    }
+
+    @Test func fastDescentOnTheWayBackIsNotTheSecondLap() {
+        let finding = Finding(group: .attention, kind: .courseDescentFaster, blockOrdinal: 6, facts: [
+            FindingFact.pace: 279, FindingFact.courseLeg: CourseTargetLeg.back.fact, FindingFact.ordinal: 1,
+            FindingFact.targetLow: 1_000.0 / 298, FindingFact.targetHigh: 1_000.0 / 284,
+        ])
+
+        let text = TemplateNarrator.text(finding, blocks: [])
+
+        #expect(text == "A primeira descida da volta para a largada saiu em 4:39/km, mais rápida que o alvo (4:44–4:58).")
+        #expect(!text.contains("volta 2"))
+    }
+
+    @Test func fastDescentWithoutLapDoesNotInventOne() {
+        let finding = Finding(group: .attention, kind: .courseDescentFaster, blockOrdinal: 2, facts: [
+            FindingFact.pace: 279, FindingFact.ordinal: 2, FindingFact.nextLapPace: 291,
+        ])
+
+        #expect(TemplateNarrator.text(finding, blocks: []) == "A segunda descida saiu em 4:39/km, mais rápida que o alvo.")
+    }
+
+    @Test func fastDescentOnALaterLapNamesTheLap() {
+        let finding = Finding(group: .attention, kind: .courseDescentFaster, blockOrdinal: 5, facts: [
+            FindingFact.pace: 279, FindingFact.lap: 2, FindingFact.ordinal: 1,
+        ])
+
+        #expect(TemplateNarrator.text(finding, blocks: []) == "A primeira descida da volta 2 saiu em 4:39/km, mais rápida que o alvo.")
+    }
 }

@@ -53,13 +53,15 @@ private func profile(_ legs: [(meters: Double, grade: Double)]) -> [(distance: D
         #expect(CourseSegments.segments(profile: shape, kind: .loop, meters: 1_800, minimumMeters: 800).count < 3)
     }
 
-    @Test func loopRepeatsWithPartialLastLap() {
+    @Test func leftoverAfterFullLapsGoesOutAndBack() {
         let segments = CourseSegments.segments(profile: profile([(1_000, 0.02), (1_000, -0.02)]), kind: .loop, meters: 5_000)
 
-        #expect(segments.map(\.kind) == [.climb, .descent, .climb, .descent, .climb])
-        #expect(segments.map(\.lap) == [0, 0, 1, 1, 2])
+        #expect(segments.map(\.kind) == [.climb, .descent, .climb, .descent, .climb, .descent])
+        #expect(segments.map(\.lap) == [0, 0, 1, 1, 2, 3])
         #expect(abs(segments.reduce(0) { $0 + $1.meters } - 5_000) < 1)
         #expect(abs(segments[4].startMeters - 4_000) < 1)
+        #expect(abs(segments[5].startMeters - 4_500) < 1)
+        #expect(abs(segments[5].grade + segments[4].grade) < 0.0001)
     }
 
     @Test func outAndBackMirrorsTheProfileOnTheWayBack() {
@@ -71,20 +73,147 @@ private func profile(_ legs: [(meters: Double, grade: Double)]) -> [(distance: D
         #expect(abs(segments[2].startMeters - 2_000) < 1)
     }
 
-    @Test func shortWorkoutUsesTheStartOfTheCourse() {
+    @Test func shortLoopWorkoutTurnsBackBeforeTheClimb() {
         let segments = CourseSegments.segments(profile: profile([(1_000, 0.0), (2_000, 0.03)]), kind: .loop, meters: 1_600)
 
-        #expect(segments.map(\.kind) == [.flat, .climb])
-        #expect(abs(segments[1].meters - 600) < 1)
+        #expect(segments.map(\.kind) == [.flat, .flat])
+        #expect(segments.map(\.lap) == [0, 1])
+        #expect(segments.map(\.meters).allSatisfy { abs($0 - 800) < 1 })
+    }
+
+    @Test func overrunKeepsTheAltitudeAndJoinsThePreviousSegment() {
+        let segments = CourseSegments.segments(profile: profile([(1_000, 0.0), (1_000, 0.03)]), kind: .loop, meters: 2_080)
+
+        #expect(segments.count == 2)
+        #expect(abs(segments[1].meters - 1_080) < 1)
+        #expect(segments[1].kind == .climb)
+        #expect(abs(segments[1].grade - 0.03 * 1_000 / 1_080) < 0.0001)
         #expect(segments.allSatisfy { $0.lap == 0 })
     }
 
-    @Test func shortTailIsAbsorbedByPreviousSegment() {
+    @Test func overrunAfterTheWayBackStaysFlat() {
+        let segments = CourseSegments.segments(profile: profile([(1_000, 0.0), (1_000, 0.03)]), kind: .outAndBack, meters: 4_080)
+
+        #expect(segments.map(\.kind) == [.flat, .climb, .descent, .flat])
+        #expect(segments.map(\.lap) == [0, 0, 1, 1])
+        #expect(abs(segments[3].meters - 1_080) < 1)
+        #expect(abs(segments[3].grade) < 0.0001)
+        #expect(abs(segments.reduce(0) { $0 + $1.meters } - 4_080) < 0.01)
+    }
+
+    @Test func shortLeftoverKeepsTheWayOutAndTheWayBackApart() {
         let segments = CourseSegments.segments(profile: profile([(1_000, 0.0), (1_000, 0.03)]), kind: .loop, meters: 2_150)
 
-        #expect(segments.count == 2)
-        #expect(abs(segments[1].meters - 1_150) < 1)
-        #expect(segments[1].kind == .climb)
+        #expect(segments.map(\.kind) == [.flat, .climb, .flat, .flat])
+        #expect(segments.map(\.lap) == [0, 0, 1, 2])
+        #expect(abs(segments[2].startMeters - 2_000) < 1)
+        #expect(segments.suffix(2).allSatisfy { abs($0.meters - 75) < 1 })
+    }
+
+    @Test func shortLeftoverUnderASlopeKeepsBothDirections() {
+        let segments = CourseSegments.segments(profile: profile([(1_000, 0.03), (1_000, -0.03)]), kind: .loop, meters: 2_600)
+
+        #expect(segments.map(\.kind) == [.climb, .descent, .climb, .descent])
+        #expect(segments.map(\.lap) == [0, 0, 1, 2])
+        #expect(segments.suffix(2).allSatisfy { abs($0.meters - 300) < 1 })
+        #expect(abs(segments[2].grade - 0.03) < 0.0001)
+        #expect(abs(segments[3].grade + 0.03) < 0.0001)
+    }
+
+    @Test func veryShortWorkoutKeepsBothDirections() {
+        let segments = CourseSegments.segments(profile: profile([(1_000, 0.03), (1_000, -0.03)]), kind: .loop, meters: 600)
+
+        #expect(segments.map(\.kind) == [.climb, .descent])
+        #expect(segments.map(\.lap) == [0, 1])
+        #expect(abs(segments[1].grade + 0.03) < 0.0001)
+    }
+
+    @Test func shortWorkoutMirrorsFromTheTurn() {
+        let segments = CourseSegments.segments(profile: profile([(3_000, 0.0), (2_000, 0.03)]), kind: .outAndBack, meters: 8_000)
+
+        #expect(segments.map(\.kind) == [.flat, .climb, .descent, .flat])
+        #expect(segments.map(\.lap) == [0, 0, 1, 1])
+        #expect(zip(segments.map(\.startMeters), [0, 3_000, 4_000, 5_000]).allSatisfy { abs($0 - $1) < 1 })
+        #expect(zip(segments.map(\.meters), [3_000, 1_000, 1_000, 3_000]).allSatisfy { abs($0 - $1) < 1 })
+        #expect(abs(segments[1].grade - 0.03) < 0.0001)
+        #expect(abs(segments[2].grade + 0.03) < 0.0001)
+    }
+
+    @Test func loopShorterThanTheLapComesBackTheSameWay() {
+        let loop = profile([(2_000, 0.02), (2_000, 0.0), (2_000, -0.03), (4_000, 0.005)])
+
+        let segments = CourseSegments.segments(profile: loop, kind: .loop, meters: 8_000)
+
+        #expect(segments.map(\.kind) == [.climb, .flat, .flat, .descent])
+        #expect(segments.map(\.lap) == [0, 0, 1, 1])
+        #expect(abs(segments[0].grade - 0.02) < 0.0001)
+        #expect(abs(segments[3].grade + segments[0].grade) < 0.0001)
+        #expect(abs(segments[2].grade + segments[1].grade) < 0.0001)
+        #expect(abs(segments[3].startMeters - 6_000) < 1)
+    }
+
+    @Test func nearLapStopsBeforeTheStart() {
+        let loop = profile([(1_000, 0.0), (1_000, 0.03), (1_000, 0.0), (1_000, -0.03), (1_000, 0.0)])
+
+        let segments = CourseSegments.segments(profile: loop, kind: .loop, meters: 4_600)
+
+        #expect(segments.map(\.kind) == [.flat, .climb, .flat, .descent, .flat])
+        #expect(segments.allSatisfy { $0.lap == 0 })
+        #expect(abs(segments[4].meters - 600) < 1)
+    }
+
+    @Test func cutInterpolatesTheAltitudeAtTheTurn() {
+        let sparse: [(distance: Double, altitude: Double)] = [(0, 100), (1_000, 100), (3_000, 160)]
+
+        let segments = CourseSegments.segments(profile: sparse, kind: .outAndBack, meters: 4_000)
+
+        #expect(segments.map(\.kind) == [.flat, .climb, .descent, .flat])
+        #expect(abs(segments[1].grade - 0.03) < 0.0001)
+        #expect(abs(segments[1].meters - 1_000) < 1)
+        #expect(abs(segments[2].grade + 0.03) < 0.0001)
+    }
+
+    @Test func profileThatDoesNotStartAtZeroIsCutFromItsOwnStart() {
+        let shape = profile([(3_000, 0.0), (2_000, 0.03)])
+        let shifted = shape.map { (distance: $0.distance + 200, altitude: $0.altitude) }
+
+        let segments = CourseSegments.segments(profile: shifted, kind: .outAndBack, meters: 8_000)
+
+        #expect(segments == CourseSegments.segments(profile: shape, kind: .outAndBack, meters: 8_000))
+        #expect(segments.map(\.kind) == [.flat, .climb, .descent, .flat])
+    }
+
+    @Test func segmentLapIsTheLegOfTheRoute() {
+        let loop = profile([(1_000, 0.02), (1_000, -0.02)])
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 2_000, workoutMeters: 3_000)
+
+        let segments = CourseSegments.segments(profile: loop, route: route)
+
+        #expect(route.legs.map(\.role) == [.lap, .out, .back])
+        #expect(segments.map(\.lap) == [0, 0, 1, 2])
+        #expect(segments.map(\.kind) == [.climb, .descent, .climb, .descent])
+        #expect(segments == CourseSegments.segments(profile: loop, kind: .loop, meters: 3_000))
+    }
+
+    @Test func repeatedLapsHaveTheSameSegments() {
+        let loop = profile([(1_000, 0.0), (300, 0.04), (700, 0.0), (1_000, -0.02)])
+
+        let segments = CourseSegments.segments(profile: loop, kind: .loop, meters: 9_000)
+        let first = segments.filter { $0.lap == 0 }
+
+        #expect(Set(segments.map(\.lap)) == [0, 1, 2])
+        for lap in 1...2 {
+            let other = segments.filter { $0.lap == lap }
+            #expect(other.map(\.kind) == first.map(\.kind))
+            #expect(other.map(\.meters) == first.map(\.meters))
+            #expect(other.map(\.grade) == first.map(\.grade))
+        }
+    }
+
+    @Test func emptyRouteHasNoSegments() {
+        let route = CourseRoute(legs: [], finishGap: 0)
+
+        #expect(CourseSegments.segments(profile: profile([(1_000, 0.02)]), route: route).isEmpty)
     }
 
     @Test func paceShiftIsCappedOnClimbAndDescent() {

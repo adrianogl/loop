@@ -1,0 +1,240 @@
+import Foundation
+import Testing
+@testable import Metrics
+
+private func near(_ values: [Double], _ expected: [Double], tolerance: Double = 0.01) -> Bool {
+    values.count == expected.count && zip(values, expected).allSatisfy { abs($0 - $1) < tolerance }
+}
+
+private func expectCovers(_ route: CourseRoute, _ workoutMeters: Double) {
+    #expect(abs(route.legs.reduce(0) { $0 + $1.meters } - workoutMeters) < 0.01)
+    var cursor = 0.0
+    for leg in route.legs {
+        #expect(abs(leg.startMeters - cursor) < 0.01)
+        #expect(leg.meters > 0)
+        cursor += leg.meters
+    }
+}
+
+@Suite struct CourseRouteTests {
+    @Test func shortOutAndBackTurnsAtHalf() {
+        let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 5_000, workoutMeters: 8_000)
+
+        #expect(near(route.turns, [4_000]))
+        #expect(abs(route.reach - 4_000) < 0.01)
+        #expect(route.finishGap == 0)
+        #expect(route.legs.map(\.role) == [.out, .back])
+        expectCovers(route, 8_000)
+    }
+
+    @Test func longOutAndBackAddsAShortOne() {
+        let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 5_000, workoutMeters: 12_000)
+
+        #expect(near(route.turns, [5_000, 11_000]))
+        #expect(route.legs.map(\.role) == [.out, .back, .out, .back])
+        #expect(abs(route.reach - 5_000) < 0.01)
+        #expect(route.finishGap == 0)
+        expectCovers(route, 12_000)
+    }
+
+    @Test func measuredExcessIsCutAtTheTurn() {
+        let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 5_040, workoutMeters: 10_000)
+
+        #expect(near(route.turns, [5_000]))
+        #expect(route.legs.count == 2)
+        expectCovers(route, 10_000)
+    }
+
+    @Test func smallShortageOverrunsTheStart() {
+        let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 4_985, workoutMeters: 10_000)
+
+        #expect(near(route.turns, [4_985]))
+        #expect(route.legs.count == 2)
+        #expect(abs(route.legs[1].meters - 5_015) < 0.01)
+        #expect(route.legs[1].from == 4_985)
+        #expect(route.legs[1].to == 0)
+        #expect(route.finishGap == 0)
+        expectCovers(route, 10_000)
+    }
+
+    @Test func shortageBeyondTheOverrunAddsAShortOutAndBack() {
+        let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 4_900, workoutMeters: 10_000)
+
+        #expect(near(route.turns, [4_900, 9_900]))
+        #expect(route.legs.count == 4)
+        expectCovers(route, 10_000)
+    }
+
+    @Test func shortLoopWorkoutTurnsBack() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 18_206, workoutMeters: 8_000)
+
+        #expect(near(route.turns, [4_000]))
+        #expect(route.legs.map(\.role) == [.out, .back])
+        #expect(route.finishGap == 0)
+        expectCovers(route, 8_000)
+    }
+
+    @Test func nearLoopKeepsTheLap() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 18_206, workoutMeters: 18_000)
+
+        #expect(route.turns.isEmpty)
+        #expect(route.legs.map(\.role) == [.lap])
+        #expect(abs(route.finishGap - 206) < 0.01)
+        #expect(abs(route.reach - 18_000) < 0.01)
+        expectCovers(route, 18_000)
+    }
+
+    @Test func loopMissingMoreThanTheNearLapTurnsBack() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 18_206, workoutMeters: 17_700)
+
+        #expect(near(route.turns, [8_850]))
+        #expect(route.finishGap == 0)
+        expectCovers(route, 17_700)
+    }
+
+    @Test func loopPlusExtra() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 18_206, workoutMeters: 20_000)
+
+        #expect(route.legs.count == 3)
+        #expect(route.legs.map(\.role) == [.lap, .out, .back])
+        #expect(near(route.turns, [19_103]))
+        #expect(route.finishGap == 0)
+        #expect(abs(route.reach - 18_206) < 0.01)
+        expectCovers(route, 20_000)
+    }
+
+    @Test func loopLeftoverOverrunsTheStart() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 9_950, workoutMeters: 10_000)
+
+        #expect(route.legs.map(\.role) == [.lap])
+        #expect(route.turns.isEmpty)
+        #expect(route.legs[0].to == 9_950)
+        #expect(abs(route.legs[0].meters - 10_000) < 0.01)
+        #expect(route.finishGap == 0)
+        #expect(route.positions(of: 9_980).isEmpty)
+        expectCovers(route, 10_000)
+    }
+
+    @Test func leftoverWithoutAFullLapIsCutNormally() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 5_000, workoutMeters: 80)
+
+        #expect(route.legs.map(\.role) == [.out, .back])
+        #expect(near(route.turns, [40]))
+        expectCovers(route, 80)
+    }
+
+    @Test func trackLapsNeverTurn() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 400, workoutMeters: 10_000)
+
+        #expect(route.legs.count == 25)
+        #expect(route.legs.allSatisfy { $0.role == .lap })
+        #expect(route.turns.isEmpty)
+        #expect(route.finishGap == 0)
+        expectCovers(route, 10_000)
+    }
+
+    @Test func fractionalLapLengthDoesNotCreateAnExtraLap() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 0.1, workoutMeters: 0.3)
+
+        #expect(route.legs.count == 3)
+        #expect(route.legs.allSatisfy { $0.role == .lap })
+        #expect(route.finishGap == 0)
+    }
+
+    @Test func marksRepeatOnTheWayBack() {
+        let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 5_000, workoutMeters: 8_000)
+
+        #expect(near(route.positions(of: 2_100), [2_100, 5_900]))
+    }
+
+    @Test func marksBeyondTheTurnAreGone() {
+        let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 5_000, workoutMeters: 8_000)
+
+        #expect(route.positions(of: 4_500).isEmpty)
+    }
+
+    @Test func markAtTheTurnAppearsOnce() {
+        let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 5_000, workoutMeters: 8_000)
+
+        #expect(near(route.positions(of: 4_000), [4_000]))
+    }
+
+    @Test func marksRepeatOnEveryLap() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 400, workoutMeters: 1_200)
+
+        #expect(near(route.positions(of: 150), [150, 550, 950]))
+        #expect(near(route.positions(of: 0), [0, 400, 800]))
+    }
+
+    @Test func invalidInputGivesAnEmptyRoute() {
+        let inputs: [(Double, Double)] = [
+            (0, 8_000), (5_000, 0), (-5_000, 8_000), (5_000, -1), (.nan, 8_000), (5_000, .infinity),
+        ]
+        for (course, workout) in inputs {
+            for kind in CourseKind.allCases {
+                let route = CourseRoute.plan(kind: kind, courseMeters: course, workoutMeters: workout)
+                #expect(route.legs.isEmpty)
+                #expect(route.turns.isEmpty)
+                #expect(route.reach == 0)
+                #expect(route.finishGap == 0)
+                #expect(route.positions(of: 100).isEmpty)
+            }
+        }
+    }
+
+    @Test func absurdLapCountGivesAnEmptyRoute() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 1e-300, workoutMeters: 1e300)
+
+        #expect(route.legs.isEmpty)
+        #expect(route.finishGap == 0)
+    }
+
+    @Test func roundsDown() {
+        #expect(CourseRounding.nominalMeters(9_970) == 10_000)
+        #expect(CourseRounding.nominalMeters(9_800) == 9_500)
+        #expect(CourseRounding.nominalMeters(10_300) == 10_000)
+        #expect(CourseRounding.nominalMeters(10_600) == 10_500)
+        #expect(CourseRounding.nominalMeters(18_206) == 18_000)
+        #expect(CourseRounding.nominalMeters(400) == 400)
+    }
+
+    @Test func leftoverOfExactlyTheOverrunDoesNotTurn() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 9_900, workoutMeters: 10_000)
+
+        #expect(route.legs.map(\.role) == [.lap])
+        #expect(route.turns.isEmpty)
+        #expect(route.legs[0].to == 9_900)
+        #expect(abs(route.legs[0].meters - 10_000) < 0.01)
+        #expect(route.finishGap == 0)
+        expectCovers(route, 10_000)
+    }
+
+    @Test func loopMissingExactlyTheNearLapKeepsTheLap() {
+        let route = CourseRoute.plan(kind: .loop, courseMeters: 18_206, workoutMeters: 17_706)
+
+        #expect(route.legs.map(\.role) == [.lap])
+        #expect(route.turns.isEmpty)
+        #expect(abs(route.finishGap - 500) < 0.01)
+        expectCovers(route, 17_706)
+    }
+
+    @Test func fullOutAndBackTurnsAtTheEnd() {
+        let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 5_000, workoutMeters: 10_000)
+
+        #expect(route.legs.map(\.role) == [.out, .back])
+        #expect(near(route.turns, [5_000]))
+        #expect(route.finishGap == 0)
+        expectCovers(route, 10_000)
+    }
+
+    @Test func markAtTheStartAppearsAtTheStartAndAtTheFinish() {
+        let route = CourseRoute.plan(kind: .outAndBack, courseMeters: 5_000, workoutMeters: 8_000)
+
+        #expect(near(route.positions(of: 0), [0, 8_000]))
+    }
+
+    @Test func roundingStartsAtTheStepMinusTheSlack() {
+        #expect(CourseRounding.nominalMeters(450) == 500)
+        #expect(CourseRounding.nominalMeters(449) == 449)
+    }
+}

@@ -24,6 +24,10 @@ enum TrainerDayScreenText {
         sentence(TrainerText.displayTitle(workout), day: workout.day, today: today)
     }
 
+    static func summary(_ row: TrainerDayRow) -> String? {
+        TrainerText.daySummary(row.workout)
+    }
+
     static func sentence(_ title: String, day: Day?, today: Day) -> String {
         let suffix = switch day {
         case today: C.todaySuffix

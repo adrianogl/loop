@@ -96,11 +96,12 @@ struct CourseSaveView: View {
             }
             DSLane(title: CourseSaveText.kindLabel) {
                 Picker(CourseSaveText.kindLabel, selection: $draft.kind) {
-                    ForEach(CourseKind.allCases, id: \.self) { Text(CourseText.kindName($0)).tag($0) }
+                    ForEach(CourseKind.allCases, id: \.self) { Text(CourseText.kindOption($0)).tag($0) }
                 }
                 .pickerStyle(.menu)
                 .tint(BrandColors.text)
             }
+            CourseKindNote(kind: draft.kind)
             DSLane(title: CourseSaveText.bindingLabel) {
                 Picker(CourseSaveText.bindingLabel, selection: $draft.binding) {
                     Text(CourseText.none).tag(CourseWorkoutType?.none)

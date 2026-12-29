@@ -74,6 +74,10 @@ public enum NarrativeConstants {
     static let descentOrdinalFormat = "%dª"
     static let courseDescentFormat = "A %@ descida%@ saiu em %@%@, mais rápida que o alvo%@."
     static let courseDescentLapFormat = " da volta %d"
+    static let courseDescentOut = " da ida"
+    static let courseDescentBack = " da volta para a largada"
     static let courseDescentTargetFormat = " (%@–%@)"
-    static let courseDescentHeldFormat = " Na volta %d você segurou em %@%@."
+    static let courseDescentHeldFormat = " %@ você segurou em %@%@."
+    static let courseDescentNextLapFormat = "Na volta %d"
+    static let courseDescentNextPass = "Na passagem seguinte"
 }

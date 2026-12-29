@@ -7,28 +7,70 @@ public enum CourseSegments {
         profile: [(distance: Double, altitude: Double)], kind: CourseKind, meters: Double,
         minimumMeters: Double = CourseSegmentsConstants.minimumSegmentMeters
     ) -> [CourseSegment] {
+        segments(profile: profile, route: route(profile: profile, kind: kind, meters: meters), minimumMeters: minimumMeters)
+    }
+
+    public static func route(profile: [(distance: Double, altitude: Double)], kind: CourseKind, meters: Double) -> CourseRoute {
+        guard let first = profile.map(\.distance).min(), let last = profile.map(\.distance).max() else {
+            return CourseRoute(legs: [], finishGap: 0)
+        }
+        return CourseRoute.plan(kind: kind, courseMeters: last - first, workoutMeters: meters)
+    }
+
+    public static func segments(
+        profile: [(distance: Double, altitude: Double)], route: CourseRoute,
+        minimumMeters: Double = CourseSegmentsConstants.minimumSegmentMeters
+    ) -> [CourseSegment] {
         let points = profile.sorted { $0.distance < $1.distance }
-        guard let first = points.first, let last = points.last, last.distance > first.distance, meters > 0 else { return [] }
-        let legMeters = last.distance - first.distance
-        let base = legSegments(points, minimumMeters: minimumMeters)
+        guard let first = points.first, let last = points.last, last.distance > first.distance else { return [] }
+        let courseMeters = last.distance - first.distance
+        var stretches: [CourseStretch: [CourseSegment]] = [:]
         var result: [CourseSegment] = []
-        var lap = 0
-        var start = 0.0
-        while start < meters {
-            let mirrored = kind == .outAndBack && lap % 2 == 1
-            let leg = mirrored ? base.reversed().map { piece in
-                CourseSegment(startMeters: legMeters - piece.endMeters, meters: piece.meters, grade: -piece.grade, kind: kindOf(-piece.grade), lap: 0)
-            } : base
-            for piece in leg {
-                let pieceStart = start + piece.startMeters
-                guard pieceStart < meters else { break }
-                let length = min(piece.meters, meters - pieceStart)
-                result.append(CourseSegment(startMeters: pieceStart, meters: length, grade: piece.grade, kind: piece.kind, lap: lap))
+        for (index, leg) in route.legs.enumerated() {
+            let stretch = CourseStretch(
+                from: insideCourse(min(leg.from, leg.to), courseMeters), to: insideCourse(max(leg.from, leg.to), courseMeters)
+            )
+            let covered = min(stretch.to - stretch.from, leg.meters)
+            if covered > 0 {
+                let forward = stretches[stretch] ?? legSegments(clipped(points, to: stretch), minimumMeters: minimumMeters)
+                stretches[stretch] = forward
+                let pieces = leg.from > leg.to ? mirrored(forward, meters: stretch.to - stretch.from) : forward
+                for piece in pieces where piece.startMeters < covered {
+                    result.append(CourseSegment(
+                        startMeters: leg.startMeters + piece.startMeters, meters: min(piece.meters, covered - piece.startMeters),
+                        grade: piece.grade, kind: piece.kind, lap: index, role: leg.role
+                    ))
+                }
             }
-            start += legMeters
-            lap += 1
+            if leg.meters > covered {
+                result.append(CourseSegment(
+                    startMeters: leg.startMeters + max(covered, 0), meters: leg.meters - max(covered, 0), grade: 0, kind: .flat, lap: index,
+                    role: leg.role
+                ))
+            }
         }
         return absorbedTail(result, minimumMeters: minimumMeters)
+    }
+
+    private static func insideCourse(_ meters: Double, _ courseMeters: Double) -> Double {
+        min(max(meters, 0), courseMeters)
+    }
+
+    private static func clipped(
+        _ points: [(distance: Double, altitude: Double)], to stretch: CourseStretch
+    ) -> [(distance: Double, altitude: Double)] {
+        let start = points[0].distance + stretch.from
+        let end = points[0].distance + stretch.to
+        let inside = points.filter { $0.distance > start && $0.distance < end }
+        return [(start, altitude(at: start, points))] + inside + [(end, altitude(at: end, points))]
+    }
+
+    private static func mirrored(_ pieces: [CourseSegment], meters: Double) -> [CourseSegment] {
+        pieces.reversed().map { piece in
+            CourseSegment(
+                startMeters: max(meters - piece.endMeters, 0), meters: piece.meters, grade: -piece.grade, kind: kindOf(-piece.grade), lap: piece.lap
+            )
+        }
     }
 
     public static func band(low: Double, high: Double, segment: CourseSegment) -> CoursePaceBand {
@@ -61,7 +103,7 @@ public enum CourseSegments {
         segments.reduce(0.0) { $0 + $1.meters / C.metersPerKilometer * (pace + paceShift(center: pace, segment: $1)) }
     }
 
-    static func kindOf(_ grade: Double) -> CourseSegmentKind {
+    public static func kindOf(_ grade: Double) -> CourseSegmentKind {
         if grade > C.climbGrade { return .climb }
         if grade < -C.climbGrade { return .descent }
         return .flat
@@ -115,9 +157,10 @@ public enum CourseSegments {
     private static func absorbedTail(_ segments: [CourseSegment], minimumMeters: Double) -> [CourseSegment] {
         guard segments.count > 1, let tail = segments.last, tail.meters < minimumMeters else { return segments }
         let previous = segments[segments.count - 2]
+        guard previous.lap == tail.lap else { return segments }
         let meters = previous.meters + tail.meters
         let grade = (previous.grade * previous.meters + tail.grade * tail.meters) / meters
-        return segments.dropLast(2) + [CourseSegment(startMeters: previous.startMeters, meters: meters, grade: grade, kind: previous.kind, lap: previous.lap)]
+        return segments.dropLast(2) + [CourseSegment(startMeters: previous.startMeters, meters: meters, grade: grade, kind: previous.kind, lap: previous.lap, role: previous.role)]
     }
 
     private static func altitude(at distance: Double, _ points: [(distance: Double, altitude: Double)]) -> Double {

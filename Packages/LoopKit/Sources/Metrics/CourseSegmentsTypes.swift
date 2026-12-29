@@ -15,13 +15,15 @@ public struct CourseSegment: Equatable, Sendable {
     public let grade: Double
     public let kind: CourseSegmentKind
     public let lap: Int
+    public let role: CourseLegRole
 
-    public init(startMeters: Double, meters: Double, grade: Double, kind: CourseSegmentKind, lap: Int) {
+    public init(startMeters: Double, meters: Double, grade: Double, kind: CourseSegmentKind, lap: Int, role: CourseLegRole = .lap) {
         self.startMeters = startMeters
         self.meters = meters
         self.grade = grade
         self.kind = kind
         self.lap = lap
+        self.role = role
     }
 
     public var endMeters: Double { startMeters + meters }
@@ -35,4 +37,9 @@ public struct CoursePaceBand: Equatable, Sendable {
         self.low = low
         self.high = high
     }
+}
+
+struct CourseStretch: Hashable {
+    let from: Double
+    let to: Double
 }

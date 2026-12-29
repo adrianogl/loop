@@ -30,7 +30,7 @@ extension TrainerModel {
         }
         let estimate = timeEstimate(CourseResolver.coursed(row.workout, course)) ?? row.estimate
         let line = TrainerText.dayLine(row.workout, strength: row.strength, longStage: row.longStage, estimate: estimate)
-        let detail = [line.detail, CourseText.laps(course)].filter { !$0.isEmpty }.joined(separator: CourseText.separator)
+        let detail = [line.detail, CourseRouteText.line(course)].filter { !$0.isEmpty }.joined(separator: CourseText.separator)
         return TrainerDayLine(title: line.title, detail: detail, tags: line.tags)
     }
 

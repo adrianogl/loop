@@ -16,14 +16,15 @@ struct CourseTargetsCard: View {
                 .foregroundStyle(BrandColors.text)
                 .fixedSize(horizontal: false, vertical: true)
             let groups = laps
+            let titles = CourseReviewText.legTitles(review.rows.map(\.target))
             ForEach(Array(groups.enumerated()), id: \.element.lap) { index, group in
                 if index == 0 || expanded {
-                    lap(group.lap, rows: group.rows)
+                    lap(titles[group.lap] ?? "", rows: group.rows)
                 }
             }
             if groups.count > 1, !expanded, let next = groups.dropFirst().first {
                 Button { withAnimation { expanded = true } } label: {
-                    DSLaneLink(title: CourseReviewText.showLap(next.lap))
+                    DSLaneLink(title: CourseReviewText.show(titles[next.lap] ?? ""))
                 }
                 .buttonStyle(.plain)
             }
@@ -31,10 +32,10 @@ struct CourseTargetsCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func lap(_ lap: Int, rows: [CourseReviewRow]) -> some View {
+    private func lap(_ title: String, rows: [CourseReviewRow]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                DSSectionTitle(CourseReviewText.lapTitle(lap))
+                DSSectionTitle(title)
                 Spacer(minLength: 8)
                 Text(CourseReviewText.header).font(.caption2).foregroundStyle(BrandColors.dim)
             }

@@ -9,12 +9,21 @@ enum CourseReviewText {
     static let slowerMark = "↘\u{FE0E}"
     static let missingPace = "—"
 
-    static func lapTitle(_ lap: Int) -> String {
-        "Volta \(lap + 1)"
+    static func legTitles(_ targets: [CourseTarget]) -> [Int: String] {
+        let legs = targets.reduce(into: [Int: CourseTargetLeg?]()) { $0[$1.lap] = $0[$1.lap] ?? $1.leg }
+        return legs.keys.reduce(into: [:]) { titles, lap in
+            guard let leg = legs[lap] ?? nil else {
+                titles[lap] = "\(CourseText.roleName(.lap)) \(lap + 1)"
+                return
+            }
+            let name = CourseText.roleName(leg == .out ? .out : .back)
+            let same = legs.filter { $0.value == leg }.keys
+            titles[lap] = same.count > 1 ? "\(name) \(same.filter { $0 <= lap }.count)" : name
+        }
     }
 
-    static func showLap(_ lap: Int) -> String {
-        "Ver volta \(lap + 1)"
+    static func show(_ title: String) -> String {
+        "Ver " + title.lowercased()
     }
 
     static func terrain(_ terrain: CourseTerrain) -> String {
