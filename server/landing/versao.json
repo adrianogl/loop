@@ -1,11 +1,25 @@
 {
-  "versao": "1.159.0",
-  "build": 247,
-  "versao_app": "1.159.0",
+  "versao": "1.159.1",
+  "build": 248,
+  "versao_app": "1.159.1",
   "notas": [
-    "Corta o percurso na distância do treino e termina na largada"
+    "Compara a rodagem sem os strides e mostra cada km"
   ],
   "historico": [
+    {
+      "versao": "1.159.1",
+      "notas": [
+        "Compara a rodagem sem os strides e mostra cada km"
+      ],
+      "novidades": [
+        {
+          "titulo": "Análise da rodagem sem os strides",
+          "detalhe": "O ritmo, a FC e a distância comparados agora são só os da rodagem, e o km a km mostra cada km, o trecho final e os strides. A carga do treino mostra se foi leve, moderada ou forte ao lado do previsto.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-29"
+    },
     {
       "versao": "1.159.0",
       "notas": [
@@ -155,32 +169,12 @@
         }
       ],
       "data": "2026-12-28"
-    },
-    {
-      "versao": "1.153.0",
-      "notas": [
-        "Abre cada previsão em página própria",
-        "Mostra a força em linha própria na semana"
-      ],
-      "novidades": [
-        {
-          "titulo": "Evolução mais limpa",
-          "detalhe": "Previsão e indicadores têm o mesmo visual, e cada distância abre uma página com gráfico, alvo e recorde.",
-          "onde": "evolucao"
-        },
-        {
-          "titulo": "Força em linha própria",
-          "detalhe": "Cada treino de força aparece embaixo da corrida do dia e abre com um toque, inclusive os do MFIT.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-28"
     }
   ],
   "novidades": [
     {
-      "titulo": "Um percurso para várias distâncias",
-      "detalhe": "O treino do dia mostra onde virar ou quantas voltas dar para terminar na largada, com o ritmo ajustado às subidas e descidas desse trajeto.",
+      "titulo": "Análise da rodagem sem os strides",
+      "detalhe": "O ritmo, a FC e a distância comparados agora são só os da rodagem, e o km a km mostra cada km, o trecho final e os strides. A carga do treino mostra se foi leve, moderada ou forte ao lado do previsto.",
       "onde": "treinos"
     }
   ],
