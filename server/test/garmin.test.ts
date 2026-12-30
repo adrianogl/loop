@@ -3,9 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { open, seal } from '../src/cipher.js'
 import type { Sql } from '../src/db.js'
 import { garminConnectRoute, garminSessionRoute, garminStatusRoute, garminVerifyRoute } from '../src/garminRoutes.js'
-import { createAccountRoute } from '../src/routes.js'
 import type { GarminEnv } from '../src/types.js'
-import { makeRequest, makeToken, migratedSql } from './helpers.js'
+import { createLegacyAccount, makeRequest, makeToken, migratedSql } from './helpers.js'
 
 const token = makeToken(5)
 const key = randomBytes(32)
@@ -52,7 +51,7 @@ function post(path: string, body: unknown): Request {
 beforeEach(async () => {
   sql = await migratedSql()
   now = new Date('2026-11-14T12:00:00.000Z')
-  await createAccountRoute(makeRequest('POST', '/api/v1/account', { token }), sql)
+  await createLegacyAccount(sql, token)
 })
 
 describe('cifra', () => {

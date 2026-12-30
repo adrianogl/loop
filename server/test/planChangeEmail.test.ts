@@ -233,7 +233,7 @@ describe('POST /api/v1/plan-change-email', () => {
     if (created.status !== 'created') throw new Error(created.status)
     accountId = created.user.accountId
     userId = created.user.id
-    await markVerified(sql, userId, now)
+    await markVerified(sql, userId, [], now)
     token = await createSession(sql, created.user.id, 'iPhone', now)
   })
 

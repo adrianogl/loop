@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { LOGIN_ATTEMPT_LIMIT, LOGIN_ATTEMPT_WINDOW_MS, SESSION_IDLE_DAYS, TOKEN_BYTES } from './constants.js'
+import { EMAIL_VERIFICATION_LOCK_KEY, LOGIN_ATTEMPT_LIMIT, LOGIN_ATTEMPT_WINDOW_MS, SESSION_IDLE_DAYS, TOKEN_BYTES } from './constants.js'
 import type { Sql } from './db.js'
 import type { EmailPurpose, SessionInfo, User, UserRole } from './types.js'
 
@@ -108,6 +108,11 @@ export async function userById(sql: Sql, id: string): Promise<{ user: User; pass
   return row === undefined ? undefined : { user: toUser(row), passwordHash: row.password_hash }
 }
 
+export async function hasVerifiedUser(sql: Sql, emails: string[]): Promise<boolean> {
+  const rows = await sql('select 1 from users where lower(email) = any($1::text[]) and email_verified_at is not null limit 1', [emails])
+  return rows.length > 0
+}
+
 export async function createSession(sql: Sql, userId: string, device: string, now: Date): Promise<string> {
   const token = newToken()
   await sql(
@@ -173,8 +178,21 @@ export async function consumeEmailToken(sql: Sql, token: string, purpose: EmailP
   return rows[0]?.user_id
 }
 
-export async function markVerified(sql: Sql, userId: string, now: Date): Promise<void> {
-  await sql('update users set email_verified_at = coalesce(email_verified_at, $2) where id = $1', [userId, now.toISOString()])
+export async function markVerified(sql: Sql, userId: string, adminEmails: string[], now: Date): Promise<boolean> {
+  const results = await sql.transaction([
+    { text: 'select 1 as locked from pg_advisory_xact_lock(hashtext($1))', params: [EMAIL_VERIFICATION_LOCK_KEY] },
+    {
+      text: `update users u set email_verified_at = coalesce(u.email_verified_at, $2::timestamptz)
+             where u.id = $1::text
+               and (u.email_verified_at is not null
+                 or lower(u.email) <> all($3::text[])
+                 or not exists (select 1 from users a where lower(a.email) = any($3::text[]) and a.email_verified_at is not null)
+                 or exists (select 1 from invites i where i.accepted_user_id = u.id and lower(i.email) = lower(u.email)))
+             returning u.id`,
+      params: [userId, now.toISOString(), adminEmails],
+    },
+  ])
+  return (results.at(-1)?.length ?? 0) > 0
 }
 
 export async function updatePassword(sql: Sql, userId: string, passwordHash: string): Promise<void> {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dispatch, routeKey } from '../src/apiRouter.js'
-import { makeRequest, migratedSql } from './helpers.js'
+import { makeRequest, makeToken, migratedSql } from './helpers.js'
 
 describe('roteador da API', () => {
   it('lê a rota do parâmetro do rewrite ou do caminho original', () => {
@@ -20,6 +20,15 @@ describe('roteador da API', () => {
     expect(unknown.status).toBe(404)
     expect(wrongMethod.status).toBe(405)
     expect(wrongMethod.headers.get('allow')).toBe('POST')
+  })
+
+  it('não existe criação de conta só com a chave', async () => {
+    const sql = await migratedSql()
+
+    const response = await dispatch(makeRequest('POST', '/api/v1/account', { token: makeToken(1) }), sql)
+
+    expect(response.status).toBe(405)
+    expect(await sql('select id from accounts')).toEqual([])
   })
 
   it('as rotas que só o site usava não existem mais', async () => {

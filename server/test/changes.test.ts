@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { MAX_BODY_BYTES, MAX_PAYLOAD_CHARS, MAX_PULL_PAGE_BYTES, PULL_PAGE_SIZE } from '../src/constants.js'
 import type { Sql } from '../src/db.js'
-import { createAccountRoute, pullChangesRoute, pushChangesRoute } from '../src/routes.js'
-import { makeRequest, makeToken, migratedSql, record } from './helpers.js'
+import { pullChangesRoute, pushChangesRoute } from '../src/routes.js'
+import { createLegacyAccount, makeRequest, makeToken, migratedSql, record } from './helpers.js'
 
 const token = makeToken(1)
 
@@ -26,7 +26,7 @@ describe('changes', () => {
 
   beforeEach(async () => {
     sql = await migratedSql()
-    await createAccountRoute(makeRequest('POST', '/api/v1/account', { token, ip: '1.1.1.1' }), sql, new Date())
+    await createLegacyAccount(sql, token)
   })
 
   it('grava registro novo e devolve no pull com updatedAt em milissegundos', async () => {
@@ -197,7 +197,7 @@ describe('changes', () => {
 
   it('não vê registros de outra conta', async () => {
     const other = makeToken(2)
-    await createAccountRoute(makeRequest('POST', '/api/v1/account', { token: other, ip: '1.1.1.1' }), sql, new Date())
+    await createLegacyAccount(sql, other)
     await push(sql, [record()], other)
 
     const pulled = await pull(sql)

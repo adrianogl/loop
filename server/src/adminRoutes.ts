@@ -34,7 +34,7 @@ export async function withAdmin(request: Request, sql: Sql, env: AuthEnv, handle
     if (found === undefined) {
       return failure(401, 'unauthorized')
     }
-    if (!isAdmin(env, found.user.email)) {
+    if (!isAdmin(env, found.user)) {
       return failure(403, 'forbidden')
     }
     return await handle(found.user)
@@ -156,7 +156,7 @@ export function adminDeleteUserRoute(request: Request, sql: Sql, env: AuthEnv = 
     if (found === undefined) {
       return failure(404, 'not_found')
     }
-    if (found.user.id === admin.id || isAdmin(env, found.user.email)) {
+    if (found.user.id === admin.id || isAdmin(env, found.user)) {
       return failure(409, 'cannot_remove_admin')
     }
     await sql('delete from accounts where id = $1', [found.user.accountId])

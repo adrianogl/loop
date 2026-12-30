@@ -5,7 +5,7 @@ import { signupRoute } from '../src/authRoutes.js'
 import type { Sql } from '../src/db.js'
 import { inviteRequestActionRoute, inviteRequestRoute } from '../src/inviteRequestRoutes.js'
 import type { AuthEnv, Mail } from '../src/types.js'
-import { makeRequest, migratedSql } from './helpers.js'
+import { confirmEmail, makeRequest, migratedSql } from './helpers.js'
 
 const key = randomBytes(32)
 let sql: Sql
@@ -32,6 +32,7 @@ beforeEach(async () => {
   env = { mailer: { send: async (mail) => void sent.push(mail) }, appUrl: 'https://site.test/app', now: () => new Date('2026-11-14T12:00:00.000Z'), maxAccounts: 20, adminEmails: ['admin@exemplo.com'] }
   const created = await signupRoute(req('POST', '/api/v1/auth/signup', { name: 'Adriano', email: 'admin@exemplo.com', password: 'corrida-longa-42', device: 'Site' }), sql, env)
   adminToken = ((await created.json()) as { token: string }).token
+  await confirmEmail(sql, 'admin@exemplo.com')
   sent = []
 })
 

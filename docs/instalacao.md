@@ -4,7 +4,7 @@ O loop fica fora da App Store. Aqui está o que muda com a conta gratuita da App
 
 ## Primeiro uso
 
-1. **Conta.** O app abre no login. O cadastro é só por convite e tem dois passos (nome e e-mail, depois a senha): o link do e-mail abre `loop://convite?c=…` no aparelho com o app instalado. Os e-mails em `ADMIN_EMAILS` do servidor criam conta sem convite e veem Você › Conta › Convites.
+1. **Conta.** O app abre no login. O cadastro é só por convite e tem dois passos (nome e e-mail, depois a senha): o link do e-mail abre `loop://convite?c=…` no aparelho com o app instalado. O primeiro e-mail de `ADMIN_EMAILS` do servidor cria a conta sem convite e vê Você › Conta › Convites depois de confirmar o e-mail; os outros precisam de convite feito para o próprio e-mail. Sem o envio de e-mail configurado (`RESEND_API_KEY`, `MAIL_FROM` e `APP_URL`), ninguém confirma e ninguém administra.
 2. **Relógio.** Escolha Garmin ou Apple Watch. Dá para trocar depois em Você › Relógio.
    - Garmin: e-mail e senha da Garmin e, se pedir, o código que chega por e-mail.
    - Apple Watch: autorize a leitura do Apple Saúde e a escrita de treinos agendados.

@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Sql } from '../src/db.js'
 import { accountForMcpToken } from '../src/mcpTokens.js'
-import { createAccountRoute, deleteMcpTokenRoute, putMcpTokenRoute } from '../src/routes.js'
-import { makeRequest, makeToken, migratedSql } from './helpers.js'
+import { deleteMcpTokenRoute, putMcpTokenRoute } from '../src/routes.js'
+import { createLegacyAccount, makeRequest, makeToken, migratedSql } from './helpers.js'
 
 const accountKey = makeToken(1)
 const otherKey = makeToken(2)
@@ -21,8 +21,8 @@ let sql: Sql
 describe('token do MCP', () => {
   beforeEach(async () => {
     sql = await migratedSql()
-    await createAccountRoute(makeRequest('POST', '/api/v1/account', { token: accountKey, ip: '1.1.1.1' }), sql, new Date())
-    await createAccountRoute(makeRequest('POST', '/api/v1/account', { token: otherKey, ip: '2.2.2.2' }), sql, new Date())
+    await createLegacyAccount(sql, accountKey)
+    await createLegacyAccount(sql, otherKey)
   })
 
   it('grava o hash e resolve a conta', async () => {

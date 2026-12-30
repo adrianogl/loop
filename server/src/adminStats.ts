@@ -61,12 +61,13 @@ export async function adminUsers(sql: Sql, adminEmails: string[]): Promise<Admin
     id: string
     name: string
     email: string
+    verified: boolean
     role: UserRole
     garmin: boolean
     last_seen: string | Date | null
     bytes: string | number | null
   }>(
-    `select u.id, u.name, u.email, u.role,
+    `select u.id, u.name, u.email, u.email_verified_at is not null as verified, u.role,
        exists (select 1 from garmin_connections g where g.account_id = u.account_id) as garmin,
        (select max(last_seen_at) from sessions s where s.user_id = u.id) as last_seen,
        (select coalesce(sum(length(coalesce(payload, ''))), 0) from records r where r.account_id = u.account_id) as bytes
@@ -78,7 +79,7 @@ export async function adminUsers(sql: Sql, adminEmails: string[]): Promise<Admin
     name: row.name,
     email: row.email,
     role: row.role,
-    admin: admins.has(row.email.toLowerCase()),
+    admin: row.verified && admins.has(row.email.toLowerCase()),
     garminConnected: row.garmin,
     lastSeenAt: row.last_seen === null ? null : new Date(row.last_seen).toISOString(),
     dataBytes: Number(row.bytes ?? 0),

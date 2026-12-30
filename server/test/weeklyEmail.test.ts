@@ -522,7 +522,7 @@ describe('POST /api/v1/weekly-email', () => {
     if (created.status !== 'created') throw new Error(created.status)
     accountId = created.user.accountId
     userId = created.user.id
-    await markVerified(sql, userId, now)
+    await markVerified(sql, userId, [], now)
     token = await createSession(sql, created.user.id, 'iPhone', now)
   })
 
@@ -670,7 +670,7 @@ describe('POST /api/v1/weekly-email', () => {
   it('versão 2 respeita opt-out e e-mail sem confirmação', async () => {
     await sql('update users set email_verified_at = null where id = $1', [userId])
     const unverified = await post(payloadV2())
-    await markVerified(sql, userId, now)
+    await markVerified(sql, userId, [], now)
     await writeBlob(sql, dataKey, accountId, 'weeklyEmail', 'false', now)
     const disabled = await post(payloadV2())
 

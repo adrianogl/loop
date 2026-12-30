@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { adminCreateInviteRoute, adminDeleteInviteRoute, adminDeleteUserRoute, adminInviteActionRoute, adminOverviewRoute, invitePreviewRoute } from '../src/adminRoutes.js'
 import { inviteByInstallCode } from '../src/invites.js'
-import { loginRoute, signupRoute } from '../src/authRoutes.js'
+import { loginRoute, signupRoute, verifyEmailRoute } from '../src/authRoutes.js'
 import type { Sql } from '../src/db.js'
 import type { AuthEnv, Mail } from '../src/types.js'
-import { makeRequest, migratedSql } from './helpers.js'
+import { tokenHash } from '../src/users.js'
+import { confirmEmail, createLegacyAccount, makeRequest, makeToken, migratedSql } from './helpers.js'
 
 const password = 'corrida-longa-42'
 
@@ -42,6 +43,7 @@ beforeEach(async () => {
   env = { mailer: { send: async (mail) => void sent.push(mail) }, appUrl: 'https://site.test/app', now: () => now, maxAccounts: 20, adminEmails: ['admin@exemplo.com'] }
   const created = await signupRoute(req('POST', '/api/v1/auth/signup', { name: 'Adriano', email: 'Admin@Exemplo.com', password, device: 'Site' }), sql, env)
   adminToken = ((await created.json()) as { token: string }).token
+  await confirmEmail(sql, 'admin@exemplo.com')
   sent = []
 })
 
@@ -92,6 +94,127 @@ describe('cadastro só por convite', () => {
     expect(created.message).toContain('Adriano te convidou')
     expect(created.message).toContain(created.link)
     expect(created.link.startsWith('https://site.test/app/convite?c=')).toBe(true)
+  })
+})
+
+describe('e-mail de administrador', () => {
+  const second = 'segundo@exemplo.com'
+
+  beforeEach(() => {
+    env.adminEmails = ['admin@exemplo.com', second]
+  })
+
+  const signup = (email: string, extra: Record<string, unknown> = {}) =>
+    signupRoute(req('POST', '/api/v1/auth/signup', { name: 'X', email, password, device: 'Site', ...extra }), sql, env)
+
+  const linkToken = () => /confirmar\?token=([A-Za-z0-9_-]+)/.exec(sent.at(-1)?.text ?? '')?.[1] ?? ''
+
+  it('o primeiro administrador entra sem convite e só administra depois de confirmar o e-mail', async () => {
+    await sql('delete from accounts')
+    const created = (await (await signup('admin@exemplo.com')).json()) as { token: string; user: { admin: boolean } }
+    const overview = () => adminOverviewRoute(req('GET', '/api/v1/admin/overview', undefined, created.token), sql, env)
+    const before = await overview()
+
+    await verifyEmailRoute(req('POST', '/api/v1/auth/verify', { token: linkToken() }), sql, env)
+    const after = await overview()
+
+    expect(created.user.admin).toBe(false)
+    expect([before.status, after.status]).toEqual([403, 200])
+  })
+
+  it('com um administrador confirmado, outro e-mail de administrador precisa de convite', async () => {
+    const response = await signup(second)
+
+    expect(response.status).toBe(403)
+    expect(await response.json()).toEqual({ error: 'invite_required' })
+  })
+
+  it('a chave antiga não dispensa o convite do e-mail de administrador', async () => {
+    const legacyKey = makeToken(7)
+    await createLegacyAccount(sql, legacyKey)
+
+    expect((await signup(second, { legacyKey })).status).toBe(403)
+  })
+
+  it('convite de outra pessoa não cadastra um e-mail de administrador', async () => {
+    const link = await invite({ name: 'Marina', channel: 'link' })
+    const other = await invite({ name: 'Rafael', email: 'rafael@exemplo.com', channel: 'link' })
+
+    const statuses = [await signup(second, { inviteToken: tokenFrom(link.link) }), await signup(second, { inviteToken: tokenFrom(other.link) })].map((response) => response.status)
+
+    expect(statuses).toEqual([400, 400])
+    expect((await guestSignup(tokenFrom(link.link))).status).toBe(201)
+  })
+
+  it('convite feito para o e-mail de administrador cadastra e é gasto', async () => {
+    const created = await invite({ name: 'Segundo', email: 'Segundo@Exemplo.com', channel: 'link' })
+
+    const response = await signup(second, { inviteToken: tokenFrom(created.link) })
+    const again = await guestSignup(tokenFrom(created.link))
+
+    expect(response.status).toBe(201)
+    expect(await response.json()).toMatchObject({ user: { role: 'member', admin: false } })
+    expect(again.status).toBe(400)
+  })
+
+  it('conta de administrador criada sem convite não confirma depois que outro administrador confirmou', async () => {
+    await sql('update users set email_verified_at = null')
+    await signup(second)
+    const token = linkToken()
+    await confirmEmail(sql, 'admin@exemplo.com')
+
+    const response = await verifyEmailRoute(req('POST', '/api/v1/auth/verify', { token }), sql, env)
+
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: 'invalid_token' })
+    expect(await sql('select 1 from users where email = $1 and email_verified_at is not null', [second])).toEqual([])
+  })
+
+  it('administrador convidado confirma o e-mail e passa a administrar', async () => {
+    const created = await invite({ name: 'Segundo', email: second, channel: 'link' })
+    const { token } = (await (await signup(second, { inviteToken: tokenFrom(created.link) })).json()) as { token: string }
+
+    const verified = await verifyEmailRoute(req('POST', '/api/v1/auth/verify', { token: linkToken() }), sql, env)
+    const overview = await adminOverviewRoute(req('GET', '/api/v1/admin/overview', undefined, token), sql, env)
+
+    expect([verified.status, overview.status]).toEqual([204, 200])
+  })
+
+  it('convite cancelado no meio do cadastro mantém a conta antiga', async () => {
+    const legacyKey = makeToken(7)
+    await createLegacyAccount(sql, legacyKey)
+    const created = await invite({ name: 'Segundo', email: second, channel: 'link' })
+    const canceling = Object.assign(
+      async (text: string, params?: unknown[]) => {
+        if (text.includes('insert into users')) {
+          await sql('update invites set canceled_at = now()')
+        }
+        return sql(text, params)
+      },
+      { transaction: sql.transaction },
+    ) as Sql
+
+    const response = await signupRoute(
+      req('POST', '/api/v1/auth/signup', { name: 'X', email: second, password, device: 'Site', legacyKey, inviteToken: tokenFrom(created.link) }),
+      canceling,
+      env,
+    )
+
+    expect(response.status).toBe(400)
+    expect(await sql('select id from accounts where id = $1', [tokenHash(legacyKey)])).toHaveLength(1)
+    expect(await sql('select id from users where email = $1', [second])).toEqual([])
+  })
+
+  it('o administrador remove uma conta não confirmada com e-mail de administrador', async () => {
+    const created = await invite({ name: 'Segundo', email: second, channel: 'link' })
+    await signup(second, { inviteToken: tokenFrom(created.link) })
+    const overview = (await (await adminOverviewRoute(req('GET', '/api/v1/admin/overview', undefined, adminToken), sql, env)).json()) as { users: { id: string; email: string; admin: boolean }[] }
+    const row = overview.users.find((user) => user.email === second)
+
+    const removed = await adminDeleteUserRoute(req('DELETE', `/api/v1/admin/users?id=${row?.id}`, undefined, adminToken), sql, env)
+
+    expect(row?.admin).toBe(false)
+    expect(removed.status).toBe(204)
   })
 })
 

@@ -1,5 +1,5 @@
 import { replaceMcpToken, revokeMcpToken } from './mcpTokens.js'
-import { createAccount, deleteAccount } from './account.js'
+import { deleteAccount } from './account.js'
 import { accountExists, accountIdFromAuthorization, resolveAccountId } from './auth.js'
 import {
   LOG_ACCOUNT_PREFIX_LENGTH,
@@ -18,7 +18,6 @@ import { limitsFromEnv } from './limits.js'
 import type { Sql } from './db.js'
 import { pullChanges, pushRecords } from './merge.js'
 import { deletePhoto, isJpeg, loadPhoto, savePhoto } from './photos.js'
-import { clientIpHash } from './rateLimit.js'
 import { hasPlain, openPlainRecords, sealPlainRecords } from './recordPayload.js'
 import { recordRequest } from './requestLog.js'
 import type { Limits } from './types.js'
@@ -101,21 +100,6 @@ async function readBody(request: Request): Promise<string | undefined> {
   }
   const text = await request.text()
   return Buffer.byteLength(text) > MAX_BODY_BYTES ? undefined : text
-}
-
-export function createAccountRoute(
-  request: Request,
-  sql: Sql,
-  now: Date = new Date(),
-  limits: Limits = limitsFromEnv(process.env),
-): Promise<Response> {
-  return handled('account', request, sql, async (accountId) => {
-    const outcome = await createAccount(sql, accountId, clientIpHash(request.headers), now, limits.maxAccounts)
-    if (outcome === 'rate_limited') {
-      return { response: failure(429, 'rate_limited') }
-    }
-    return { response: outcome === 'created' ? json(201, { created: true }) : json(200, { created: false }) }
-  })
 }
 
 export function deleteAccountRoute(request: Request, sql: Sql): Promise<Response> {

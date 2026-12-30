@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Sql } from '../src/db.js'
-import { createAccountRoute, pullChangesRoute, pushChangesRoute } from '../src/routes.js'
-import { makeRequest, makeToken, migratedSql, record } from './helpers.js'
+import { pullChangesRoute, pushChangesRoute } from '../src/routes.js'
+import { createLegacyAccount, makeRequest, makeToken, migratedSql, record } from './helpers.js'
 
 const token = makeToken(1)
 const id = 'a'.repeat(64)
@@ -27,7 +27,7 @@ describe('registro do texto gerado', () => {
 
   beforeEach(async () => {
     sql = await migratedSql()
-    await createAccountRoute(makeRequest('POST', '/api/v1/account', { token, ip: '1.1.1.1' }), sql, new Date())
+    await createLegacyAccount(sql, token)
   })
 
   it('grava o texto selado pelo hash dos fatos e devolve no pull', async () => {
