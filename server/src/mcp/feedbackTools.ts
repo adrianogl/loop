@@ -14,7 +14,7 @@ const ok = (text: string): FeedbackResult => ({ text, isError: false })
 const fail = (text: string): FeedbackResult => ({ text, isError: true })
 
 export async function isAdminAccount(sql: Sql, accountId: string): Promise<boolean> {
-  const rows = await sql<{ email: string }>('select email from users where account_id = $1', [accountId])
+  const rows = await sql<{ email: string }>('select email from users where account_id = $1 and email_verified_at is not null', [accountId])
   const email = rows[0]?.email
   return email !== undefined && adminEmailsFromEnv(process.env).includes(email.toLowerCase())
 }

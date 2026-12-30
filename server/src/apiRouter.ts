@@ -24,7 +24,6 @@ import {
 import { stravaCallbackRoute, stravaConnectRoute, stravaDescribeRoute, stravaRunsRoute,
   stravaRouteGpxRoute, stravaRunStreamsRoute, stravaStatusRoute } from './stravaRoutes.js'
 import {
-  createAccountRoute,
   deleteAccountRoute,
   deleteMcpTokenRoute,
   deletePhotoRoute,
@@ -46,7 +45,7 @@ import { weeklyEmailRoute } from './weeklyEmailRoutes.js'
 type Handler = (request: Request, sql: Sql) => Promise<Response>
 
 const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
-  account: { POST: (request, sql) => createAccountRoute(request, sql), DELETE: deleteAccountRoute },
+  account: { DELETE: deleteAccountRoute },
   'account/photo': { GET: (request, sql) => getPhotoRoute(request, sql), PUT: (request, sql) => putPhotoRoute(request, sql), DELETE: deletePhotoRoute },
   changes: { GET: pullChangesRoute, POST: (request, sql) => pushChangesRoute(request, sql) },
   'watch/token': { PUT: putWatchTokenRoute, DELETE: deleteWatchTokenRoute },

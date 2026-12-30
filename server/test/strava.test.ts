@@ -4,10 +4,9 @@ import { open } from '../src/cipher.js'
 import type { Sql } from '../src/db.js'
 import { signState } from '../src/strava.js'
 import { stravaCallbackRoute, stravaConnectRoute, stravaDescribeRoute, stravaRouteGpxRoute, stravaRunsRoute, stravaRunStreamsRoute, stravaStatusRoute } from '../src/stravaRoutes.js'
-import { createAccountRoute } from '../src/routes.js'
 import { accountIdFromAuthorization } from '../src/auth.js'
 import type { StravaEnv } from '../src/types.js'
-import { makeRequest, makeToken, migratedSql } from './helpers.js'
+import { createLegacyAccount, makeRequest, makeToken, migratedSql } from './helpers.js'
 
 const token = makeToken(7)
 const key = randomBytes(32)
@@ -104,7 +103,7 @@ function describe_(fetcher: typeof fetch, text = blockOne, extra: Record<string,
 beforeEach(async () => {
   sql = await migratedSql()
   now = new Date('2026-11-14T12:00:00.000Z')
-  await createAccountRoute(makeRequest('POST', '/api/v1/account', { token }), sql)
+  await createLegacyAccount(sql, token)
 })
 
 describe('conectar ao Strava', () => {

@@ -7,7 +7,7 @@ import { installCodeHash, newInstallCode, normalizeInstallCode } from '../src/in
 import { installRoute } from '../src/installRoutes.js'
 import { newestIpa } from '../src/ipaStore.js'
 import type { AuthEnv, IpaStore, Mail } from '../src/types.js'
-import { makeRequest, migratedSql } from './helpers.js'
+import { confirmEmail, makeRequest, migratedSql } from './helpers.js'
 
 const password = 'corrida-longa-42'
 
@@ -59,6 +59,7 @@ beforeEach(async () => {
   }
   const created = await signupRoute(post('/api/v1/auth/signup', { name: 'Adriano', email: 'admin@exemplo.com', password, device: 'Site' }), sql, env)
   adminToken = ((await created.json()) as { token: string }).token
+  await confirmEmail(sql, 'admin@exemplo.com')
   sent = []
 })
 

@@ -4,9 +4,9 @@ import { signupRoute } from '../src/authRoutes.js'
 import { dispatch } from '../src/apiRouter.js'
 import { PHOTO_MAX_BYTES } from '../src/constants.js'
 import type { Sql } from '../src/db.js'
-import { createAccountRoute, deleteAccountRoute, deletePhotoRoute, getPhotoRoute, putPhotoRoute } from '../src/routes.js'
+import { deleteAccountRoute, deletePhotoRoute, getPhotoRoute, putPhotoRoute } from '../src/routes.js'
 import type { AuthEnv } from '../src/types.js'
-import { makeRequest, makeToken, migratedSql } from './helpers.js'
+import { createLegacyAccount, makeRequest, makeToken, migratedSql } from './helpers.js'
 
 const accountKey = makeToken(1)
 const otherKey = makeToken(2)
@@ -34,14 +34,9 @@ function get(token: string | undefined = accountKey, key: Buffer | undefined = d
   return getPhotoRoute(photoRequest('GET', token), sql, key)
 }
 
-async function createAccount(key: string, ip: string): Promise<void> {
-  const response = await createAccountRoute(makeRequest('POST', '/api/v1/account', { token: key, ip }), sql, new Date())
-  expect(response.status).toBe(201)
-}
-
 beforeEach(async () => {
   sql = await migratedSql()
-  await createAccount(accountKey, '1.1.1.1')
+  await createLegacyAccount(sql, accountKey)
 })
 
 describe('PUT /api/v1/account/photo', () => {
@@ -123,7 +118,7 @@ describe('GET /api/v1/account/photo', () => {
   })
 
   it('a foto de uma conta nunca volta para outra', async () => {
-    await createAccount(otherKey, '2.2.2.2')
+    await createLegacyAccount(sql, otherKey)
     await put(jpeg)
 
     const response = await get(otherKey)
@@ -132,7 +127,7 @@ describe('GET /api/v1/account/photo', () => {
   })
 
   it('não abre a foto com o contexto de outra conta', async () => {
-    await createAccount(otherKey, '2.2.2.2')
+    await createLegacyAccount(sql, otherKey)
     await put(jpeg)
     await sql("update account_photos set account_id = (select id from accounts where id <> account_id limit 1)")
 
@@ -159,7 +154,7 @@ describe('DELETE /api/v1/account/photo', () => {
   })
 
   it('apaga só a foto da própria conta', async () => {
-    await createAccount(otherKey, '2.2.2.2')
+    await createLegacyAccount(sql, otherKey)
     await put(jpeg)
     await put(jpeg, otherKey)
 

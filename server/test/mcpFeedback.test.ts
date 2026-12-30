@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Sql } from '../src/db.js'
 import { mcpRoute } from '../src/mcp/mcpRoute.js'
 import { readBlob, writeBlob } from '../src/mcp/mcpStore.js'
-import { createAccountRoute, putMcpTokenRoute } from '../src/routes.js'
-import { makeRequest, makeToken, migratedSql } from './helpers.js'
+import { putMcpTokenRoute } from '../src/routes.js'
+import { confirmEmail, createLegacyAccount, makeRequest, makeToken, migratedSql } from './helpers.js'
 
 const key = randomBytes(32)
 const now = new Date('2026-11-22T10:00:00Z')
@@ -48,7 +48,7 @@ const listTools = async (token: string) =>
   (await rpc(token, { jsonrpc: '2.0', id: 1, method: 'tools/list' })).result.tools.map((tool: { name: string }) => tool.name)
 
 async function setup(token: string, mcp: string, email: string) {
-  await createAccountRoute(makeRequest('POST', '/api/v1/account', { token, ip: '1.1.1.1' }), sql, new Date())
+  await createLegacyAccount(sql, token)
   await putMcpTokenRoute(makeRequest('PUT', '/api/v1/mcp/token', { token, body: JSON.stringify({ tokenHash: idOf(mcp) }) }), sql)
   await sql('insert into users (id, account_id, email, name, password_hash) values ($1, $2, $3, $4, $5)', [`u-${email}`, idOf(token), email, 'x', 'x'])
 }
@@ -61,6 +61,13 @@ describe('MCP de avaliações de imagem', () => {
     sql = await migratedSql()
     await setup(adminKey, adminMcp, 'admin@example.com')
     await setup(otherKey, otherMcp, 'atleta@example.com')
+    await confirmEmail(sql, 'admin@example.com')
+  })
+
+  it('administrador sem e-mail confirmado não vê as avaliações', async () => {
+    await sql('update users set email_verified_at = null')
+
+    expect(await listTools(adminMcp)).toEqual(['contexto_forca', 'validar_treinos', 'salvar_treinos'])
   })
 
   afterEach(() => {
@@ -154,7 +161,7 @@ describe('MCP de avaliações de imagem', () => {
     const sibling = Array.from({ length: 200 }, (_, index) => makeToken(index + 3)).find((token) => idOf(token)[0] === otherAccount[0])
     expect(sibling).toBeDefined()
     const siblingToken = sibling as string
-    await createAccountRoute(makeRequest('POST', '/api/v1/account', { token: siblingToken, ip: '2.2.2.2' }), sql, new Date())
+    await createLegacyAccount(sql, siblingToken)
     const targetId = '11111111-1111-1111-1111-111111111111'
     await feedbackBlob(otherAccount, [entry(targetId)])
     await feedbackBlob(idOf(siblingToken), [entry(targetId)])

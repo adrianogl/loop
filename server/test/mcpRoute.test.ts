@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { Sql } from '../src/db.js'
 import { mcpRoute } from '../src/mcp/mcpRoute.js'
 import { readBlob, writeBlob } from '../src/mcp/mcpStore.js'
-import { createAccountRoute, putMcpTokenRoute } from '../src/routes.js'
-import { makeRequest, makeToken, migratedSql } from './helpers.js'
+import { putMcpTokenRoute } from '../src/routes.js'
+import { createLegacyAccount, makeRequest, makeToken, migratedSql } from './helpers.js'
 
 const accountKey = makeToken(1)
 const mcpToken = makeToken(70)
@@ -55,7 +55,7 @@ const call = (name: string, args: Record<string, unknown> = {}) => rpc({ jsonrpc
 describe('MCP de força', () => {
   beforeEach(async () => {
     sql = await migratedSql()
-    await createAccountRoute(makeRequest('POST', '/api/v1/account', { token: accountKey, ip: '1.1.1.1' }), sql, new Date())
+    await createLegacyAccount(sql, accountKey)
     const hash = createHash('sha256').update(Buffer.from(mcpToken, 'base64url')).digest('hex')
     await putMcpTokenRoute(makeRequest('PUT', '/api/v1/mcp/token', { token: accountKey, body: JSON.stringify({ tokenHash: hash }) }), sql)
   })

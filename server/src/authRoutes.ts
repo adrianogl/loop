@@ -24,6 +24,7 @@ import {
   deleteOtherSessions,
   deleteSession,
   findSession,
+  hasVerifiedUser,
   listSessions,
   loginAllowed,
   markVerified,
@@ -48,14 +49,21 @@ function noContent(): Response {
   return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
 }
 
-export function isAdmin(env: AuthEnv, email: string): boolean {
+function hasAdminEmail(env: AuthEnv, email: string): boolean {
   return env.adminEmails.includes(email.toLowerCase())
 }
 
-function publicUser(user: User, env: AuthEnv): Omit<User, 'accountId' | 'id'> & { admin: boolean } {
-  return { email: user.email, name: user.name, emailVerified: user.emailVerified, role: user.role, admin: isAdmin(env, user.email) }
+export function isAdmin(env: AuthEnv, user: Pick<User, 'email' | 'emailVerified'>): boolean {
+  return user.emailVerified && hasAdminEmail(env, user.email)
 }
 
+async function canClaimAdminEmail(sql: Sql, env: AuthEnv, email: string, invitedEmail: string | null | undefined): Promise<boolean> {
+  return invitedEmail?.toLowerCase() === email.toLowerCase() || !(await hasVerifiedUser(sql, env.adminEmails))
+}
+
+function publicUser(user: User, env: AuthEnv): Omit<User, 'accountId' | 'id'> & { admin: boolean } {
+  return { email: user.email, name: user.name, emailVerified: user.emailVerified, role: user.role, admin: isAdmin(env, user) }
+}
 
 export function adminEmailsFromEnv(env: Record<string, string | undefined>): string[] {
   return (env.ADMIN_EMAILS ?? '')
@@ -125,7 +133,11 @@ export function signupRoute(request: Request, sql: Sql, env: AuthEnv = authEnvFr
     if (input.inviteToken !== undefined && invite === undefined) {
       return failure(400, 'invalid_invite')
     }
-    const trusted = legacyAccountId !== undefined || isAdmin(env, input.email)
+    const adminEmail = hasAdminEmail(env, input.email)
+    if (adminEmail && !(await canClaimAdminEmail(sql, env, input.email, invite?.email))) {
+      return invite === undefined ? failure(403, 'invite_required') : failure(400, 'invalid_invite')
+    }
+    const trusted = legacyAccountId !== undefined || adminEmail
     if (!trusted && invite === undefined) {
       return failure(403, 'invite_required')
     }
@@ -138,8 +150,12 @@ export function signupRoute(request: Request, sql: Sql, env: AuthEnv = authEnvFr
     if (outcome.status !== 'created') {
       return outcome.status === 'limit' ? failure(429, 'rate_limited') : failure(409, outcome.status)
     }
-    if (!trusted && invite !== undefined && !(await acceptInvite(sql, invite.id, outcome.user.id, env.now()))) {
-      await sql('delete from accounts where id = $1', [outcome.user.accountId])
+    if ((!trusted || adminEmail) && invite !== undefined && !(await acceptInvite(sql, invite.id, outcome.user.id, env.now()))) {
+      if (legacyAccountId === undefined) {
+        await sql('delete from accounts where id = $1', [outcome.user.accountId])
+      } else {
+        await sql('delete from users where id = $1', [outcome.user.id])
+      }
       return failure(400, 'invalid_invite')
     }
     const token = await createSession(sql, outcome.user.id, input.device, env.now())
@@ -278,8 +294,7 @@ export function verifyEmailRoute(request: Request, sql: Sql, env: AuthEnv = auth
     if (userId === undefined) {
       return failure(400, 'invalid_token')
     }
-    await markVerified(sql, userId, now)
-    return noContent()
+    return (await markVerified(sql, userId, env.adminEmails, now)) ? noContent() : failure(400, 'invalid_token')
   })
 }
 

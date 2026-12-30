@@ -1,6 +1,7 @@
 import { PGlite } from '@electric-sql/pglite'
 import { fileURLToPath } from 'node:url'
 import type { Query, Sql, SqlStatement } from '../src/db.js'
+import { tokenHash } from '../src/users.js'
 import type { IncomingRecord } from '../src/types.js'
 import { applyMigrations } from '../scripts/migrate.js'
 
@@ -28,6 +29,14 @@ export async function migratedSql(): Promise<Sql> {
 
 export function makeToken(fill: number): string {
   return Buffer.alloc(32, fill).toString('base64url')
+}
+
+export async function createLegacyAccount(sql: Sql, token: string): Promise<void> {
+  await sql('insert into accounts (id) values ($1)', [tokenHash(token)])
+}
+
+export async function confirmEmail(sql: Sql, email: string): Promise<void> {
+  await sql('update users set email_verified_at = now() where lower(email) = lower($1)', [email])
 }
 
 export function makeRequest(

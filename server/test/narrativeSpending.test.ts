@@ -11,7 +11,7 @@ import { reservedForNewRuns } from '../src/narratives.js'
 import { parseNarrative } from '../src/narrativeValidate.js'
 import type { AuthEnv } from '../src/types.js'
 import { createSession, createUser } from '../src/users.js'
-import { makeRequest, migratedSql } from './helpers.js'
+import { confirmEmail, makeRequest, migratedSql } from './helpers.js'
 
 const GENERATE = '/api/v1/narratives/generate'
 const SPENDING = '/api/v1/narratives/spending'
@@ -88,6 +88,7 @@ describe('gasto do Gemini', () => {
     }
     authEnv = { mailer: undefined, appUrl: 'https://site.test', now: () => now, maxAccounts: 50, adminEmails: ['admin@exemplo.com'] }
     admin = await newAccount('admin@exemplo.com')
+    await confirmEmail(sql, 'admin@exemplo.com')
     member = await newAccount('membro@exemplo.com')
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
   })

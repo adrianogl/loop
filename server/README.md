@@ -7,8 +7,8 @@ API da sincronização entre aparelhos do loop: Vercel Functions (Node 22) com P
 | Nome | Uso |
 | --- | --- |
 | `DATABASE_URL` | Connection string do Neon. Usada pelas funções e pelo `npm run migrate`. |
-| `ADMIN_EMAILS` | E-mails das contas de administrador, separados por vírgula. Eles podem criar conta sem convite e veem Ajustes › Convites no app. |
-| `MAX_ACCOUNTS` | Limite total de contas (padrão 3; em produção, 20). Acima dele, `POST /api/v1/account` responde 429 `rate_limited`. |
+| `ADMIN_EMAILS` | E-mails das contas de administrador, separados por vírgula. Só administra quem confirmou o e-mail da conta. O primeiro cria a conta sem convite; depois que um deles confirma, os outros precisam de convite feito para o próprio e-mail. |
+| `MAX_ACCOUNTS` | Limite total de contas (padrão 3; em produção, 20). Acima dele, `POST /api/v1/auth/signup` responde 429 `rate_limited`. |
 | `RESEND_API_KEY` | Chave do Resend para os e-mails de confirmação e recuperação de senha. Sem ela, confirmar, recuperar e o e-mail da semana respondem 503 `mail_unavailable`. |
 | `MAIL_FROM` | Remetente dos e-mails, de um domínio verificado no Resend. |
 | `APP_URL` | Base dos links dos e-mails (`/convite`, `/confirmar`, `/redefinir-senha`). Esses caminhos abrem `landing/link.html`, que leva ao app pelo esquema `loop://`. |
@@ -35,7 +35,6 @@ Todas exigem `Authorization: Bearer <32 bytes em base64url sem padding>`. A cont
 
 | Rota | Resposta |
 | --- | --- |
-| `POST /api/v1/account` | 201 `{"created":true}`, 200 `{"created":false}`, 429 depois de 10 contas novas por IP em uma hora ou com `MAX_ACCOUNTS` atingido |
 | `DELETE /api/v1/account` | 204; 401 se a conta não existe |
 | `PUT /api/v1/account/photo` | Corpo: os bytes do JPEG, com `Content-Type: image/jpeg`, até 300 KB (o app envia 512 × 512). 204; troca a foto anterior. A foto fica cifrada com `DATA_KEY` em `account_photos.sealed` e é apagada junto com a conta. 415 `invalid_photo_type`, 400 `invalid_photo` (não começa com a assinatura JPEG), 413 `photo_too_large`, 503 `storage_unavailable` sem `DATA_KEY` |
 | `GET /api/v1/account/photo` | 200 com os bytes do JPEG da própria conta e `Cache-Control: private, no-store`; 404 `no_photo` sem foto. Não existe rota que devolva a foto de outra conta |
@@ -91,7 +90,7 @@ Spec: `tasks/conta-spec.md`. O token de sessão tem o formato da chave de conta 
 | `POST /api/v1/auth/password` | Corpo `{"current","next","endOtherSessions"?}`. 204; 401 `invalid_credentials` |
 | `POST /api/v1/auth/forgot` | Corpo `{"email"}`. Sempre 204; só envia para conta confirmada |
 | `POST /api/v1/auth/reset` | Corpo `{"token","password"}`. 204 e encerra as sessões; 400 `invalid_token` |
-| `POST /api/v1/auth/verify` | Corpo `{"token"}`. 204; 400 `invalid_token` |
+| `POST /api/v1/auth/verify` | Corpo `{"token"}`. 204; 400 `invalid_token`, também para conta com e-mail de `ADMIN_EMAILS` criada sem convite depois que outro administrador confirmou |
 | `POST /api/v1/auth/resend-verification` | 204; 503 `mail_unavailable` |
 | `GET`/`DELETE /api/v1/auth/sessions` | Lista as sessões; `DELETE ?id=` encerra uma |
 
@@ -121,7 +120,7 @@ O login é o mesmo do app (SSO mobile da Garmin, com código por e-mail quando a
 
 ## Convites e administração
 
-O cadastro é só por convite. Criam conta sem convite apenas os e-mails de `ADMIN_EMAILS` e quem envia a chave antiga de sync (`legacyKey`). Quem entra por convite vira `guest` e usa o app normalmente. Quem não usa o Mac do administrador instala por sideload: o convite traz um código de instalação (`TRN-XXXX-XX`) que libera o download do `.ipa` na página `/instalar`.
+O cadastro é só por convite. Criam conta sem convite apenas o primeiro e-mail de `ADMIN_EMAILS` (até um deles confirmar o e-mail) e quem envia a chave antiga de sync (`legacyKey`) de uma conta que já existe. Um e-mail de `ADMIN_EMAILS` só entra por convite feito para ele, para que ninguém cadastre o e-mail de outra pessoa e espere ela confirmar. Quem entra por convite vira `guest` e usa o app normalmente. Quem não usa o Mac do administrador instala por sideload: o convite traz um código de instalação (`TRN-XXXX-XX`) que libera o download do `.ipa` na página `/instalar`.
 
 | Rota | Resposta |
 | --- | --- |

@@ -35,8 +35,6 @@ export interface PullResult {
 
 export type ParseResult = { ok: true; records: IncomingRecord[] } | { ok: false; error: string }
 
-export type CreateAccountOutcome = 'created' | 'exists' | 'rate_limited'
-
 export interface RequestLogEntry {
   method: string
   route: string

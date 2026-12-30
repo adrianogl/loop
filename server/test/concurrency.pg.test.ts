@@ -3,7 +3,6 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Sql, SqlStatement } from '../src/db.js'
-import { createAccountStatements } from '../src/account.js'
 import { pullStatement, pushStatements } from '../src/merge.js'
 import { NARRATIVE } from '../src/narrativeConstants.js'
 import { WORST_CASE_CHARGE } from '../src/narrativeCost.js'
@@ -149,25 +148,6 @@ describe('push concorrente contra Postgres real', () => {
     const after = await pulledIds(reader, before.cursor)
 
     expect([...before.ids, ...after.ids].sort()).toEqual(['primeiro', 'segundo'])
-  })
-
-  it('criação concorrente respeita o limite total de contas', async () => {
-    const first = new PsqlSession(container)
-    const second = new PsqlSession(container)
-    const reader = new PsqlSession(container)
-    sessions.push(first, second, reader)
-    const [{ count: before } = { count: '0' }] = (await reader.run('select count(*) from accounts;')).map((count) => ({ count }))
-    const limit = Number(before) + 1
-    const now = new Date()
-
-    await first.run(`begin;\n${createAccountStatements('nova-a', 'ip-a', now, limit).map(bound).join('')}`)
-    const secondDone = second.run(`begin;\n${createAccountStatements('nova-b', 'ip-b', now, limit).map(bound).join('')}commit;`)
-    await waitForLockWait(reader, secondDone)
-    await first.run('commit;')
-    await secondDone
-
-    const created = await reader.run("select id from accounts where id in ('nova-a', 'nova-b') order by id;")
-    expect(created).toEqual(['nova-a'])
   })
 
   it('troca concorrente do token do relógio deixa um só token na conta', async () => {

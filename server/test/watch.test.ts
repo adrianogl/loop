@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { open, seal } from '../src/cipher.js'
 import type { Sql } from '../src/db.js'
 import {
-  createAccountRoute,
   deleteAccountRoute,
   deleteWatchTokenRoute,
   getWatchReadinessRoute,
@@ -13,7 +12,7 @@ import {
 } from '../src/routes.js'
 import type { ReadinessNote } from '../src/types.js'
 import { saveReadiness } from '../src/watch.js'
-import { makeRequest, makeToken, migratedSql } from './helpers.js'
+import { createLegacyAccount, makeRequest, makeToken, migratedSql } from './helpers.js'
 
 const accountKey = makeToken(1)
 const watchToken = makeToken(101)
@@ -89,14 +88,9 @@ async function storedNote(): Promise<ReadinessNote | undefined> {
 
 let sql: Sql
 
-async function createAccount(key: string, ip: string): Promise<void> {
-  const response = await createAccountRoute(makeRequest('POST', '/api/v1/account', { token: key, ip }), sql, new Date())
-  expect(response.status).toBe(201)
-}
-
 beforeEach(async () => {
   sql = await migratedSql()
-  await createAccount(accountKey, '1.1.1.1')
+  await createLegacyAccount(sql, accountKey)
 })
 
 describe('PUT /api/v1/watch/token', () => {
@@ -132,7 +126,7 @@ describe('PUT /api/v1/watch/token', () => {
 
   it('409 se o hash já é de outra conta, sem mexer no dono', async () => {
     const otherKey = makeToken(2)
-    await createAccount(otherKey, '2.2.2.2')
+    await createLegacyAccount(sql, otherKey)
     await putToken({ tokenHash: tokenHash(watchToken) })
 
     const response = await putToken({ tokenHash: tokenHash(watchToken) }, otherKey)

@@ -12,9 +12,9 @@ import {
   verifyEmailRoute,
 } from '../src/authRoutes.js'
 import type { Sql } from '../src/db.js'
-import { createAccountRoute, deleteAccountRoute, pullChangesRoute } from '../src/routes.js'
+import { deleteAccountRoute, pullChangesRoute } from '../src/routes.js'
 import type { AuthEnv, Mail } from '../src/types.js'
-import { makeRequest, makeToken, migratedSql } from './helpers.js'
+import { createLegacyAccount, makeRequest, makeToken, migratedSql } from './helpers.js'
 
 const password = 'corrida-longa-42'
 
@@ -62,7 +62,7 @@ describe('cadastro e login', () => {
     const pull = await pullChangesRoute(makeRequest('GET', '/api/v1/changes?since=0', { token: created.token }), sql)
 
     expect(response.status).toBe(201)
-    expect(created.user).toEqual({ email: 'atleta@exemplo.com', name: 'Atleta', emailVerified: false, role: 'member', admin: true })
+    expect(created.user).toEqual({ email: 'atleta@exemplo.com', name: 'Atleta', emailVerified: false, role: 'member', admin: false })
     expect(pull.status).toBe(200)
     expect(sent.map((mail) => mail.to)).toEqual(['atleta@exemplo.com'])
     expect(sent[0]?.text).toContain('https://site.test/confirmar?token=')
@@ -96,7 +96,7 @@ describe('cadastro e login', () => {
 
   it('liga a conta da chave antiga e mantém os registros dela', async () => {
     const legacyKey = makeToken(7)
-    await createAccountRoute(makeRequest('POST', '/api/v1/account', { token: legacyKey }), sql)
+    await createLegacyAccount(sql, legacyKey)
 
     const response = await signup('antigo@exemplo.com', { legacyKey })
     const accounts = await sql<{ count: number }>('select count(*)::int as count from accounts')
@@ -110,7 +110,7 @@ describe('cadastro e login', () => {
 
   it('a chave antiga continua valendo enquanto o app não migra', async () => {
     const legacyKey = makeToken(9)
-    await createAccountRoute(makeRequest('POST', '/api/v1/account', { token: legacyKey }), sql)
+    await createLegacyAccount(sql, legacyKey)
 
     const pull = await pullChangesRoute(makeRequest('GET', '/api/v1/changes?since=0', { token: legacyKey }), sql)
 
@@ -181,7 +181,7 @@ describe('perfil e sessões', () => {
 
     const patched = await meRoute(makeRequest('PATCH', '/api/v1/auth/me', body({ name: 'Adriano' }, token)), sql, env)
 
-    expect(await patched.json()).toEqual({ user: { email: 'atleta@exemplo.com', name: 'Adriano', emailVerified: false, role: 'member', admin: true } })
+    expect(await patched.json()).toEqual({ user: { email: 'atleta@exemplo.com', name: 'Adriano', emailVerified: false, role: 'member', admin: false } })
   })
 
   it('lista as sessões e encerra outra', async () => {
