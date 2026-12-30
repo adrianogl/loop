@@ -356,6 +356,28 @@ Arquivos: `Insights/MetricSeries.swift`, `App/Evolution/Detail/`, `App/Explanati
 - Contato com o solo não aparece como melhora nem piora (`EvolutionConstants.lowerIsBetter`), porque [os estudos](https://pmc.ncbi.nlm.nih.gov/articles/PMC11127892/) não acharam ligação dele com o gasto de energia.
 - Cada detalhe explica o que o indicador é e o que ele melhora na corrida (`MetricExplanationConstants`). As outras telas abrem a explicação no "i" ao lado do título, no próprio lugar, sem modal (`DSExplainedTitle`, `ExplanationConstants`).
 
+### Ritmo na mesma FC
+
+Arquivos: `Insights/SameEffort.swift`, `Insights/ChangeChance.swift`, `App/Evolution/SameEffort/`. Testes: `SameEffortTests`, `SameEffortTextTests`.
+
+Responde "estou melhorando?" no topo da Evolução. Não muda zonas, nota nem prescrição.
+
+| Regra | Como funciona |
+| --- | --- |
+| Treinos | rodagem e limiar pelo nome do treino (`effortGroup`). Prova, ritmo de maratona, tiros e corrida sem nome ficam fora. Uma rodagem com a distância de uma prova cadastrada conta como rodagem |
+| Dados do treino | ritmo e FC média dos blocos ativos de 800 m ou mais, sem strides, com o vento descontado do ritmo. O primeiro minuto de cada bloco fica fora da FC, que ainda está subindo: sem isso, a FC média de um bloco de 1 km sai 3 a 5 bpm mais baixa, e a de um bloco de 5 km, só 1 |
+| Relação entre ritmo e FC | uma reta com os treinos de rodagem e limiar do período juntos: quantos bpm a FC sobe por m/s a mais (`beatsPerSpeed`). Não supõe que a FC é proporcional à velocidade. Se o erro da inclinação passa de 25% dela, a tela não compara |
+| Ritmo na mesma FC | a velocidade do treino é levada por essa reta até a FC média dos últimos treinos do grupo |
+| Comparação | média das 8 primeiras rodagens do período contra as 8 últimas; no limiar, 6 contra 6. Um treino nunca entra nos dois grupos |
+| Quando mudou | compara a FC que cada treino teria no mesmo ritmo. Só muda com 90% de chance ou mais de a diferença passar de 1% da FC (t de Student). Senão, "sem mudança clara" |
+
+- **Com fonte:** a FC no mesmo esforço varia perto de 3% entre dias, a menor mudança que importa é perto de 1%, e a média de vários testes reduz o acaso ([Buchheit, 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188/)). A velocidade numa FC fixa acompanha o condicionamento, melhor em FC alta que em FC baixa ([revisão de 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9940993/)).
+- **Sem fonte direta:** os 90%, o tamanho dos grupos (8 e 6), o limite de 25% e o primeiro minuto (o mesmo corte de `ThresholdEstimate`). As duas fontes tratam de teste padronizado; nenhuma valida a comparação em treino livre.
+- **Simulação:** com a variação de 3,3 bpm entre treinos e nenhuma mudança de forma, a rodagem dá "mais rápido" em 1% a 2% das vezes, mesmo quando o ritmo dos treinos muda até 20 s/km. Uma queda real de 5 bpm aparece em 78% das vezes.
+- **Limite:** o calor não é descontado. Uma volta de pausa no começo do período aumenta a diferença, porque a FC sobe nas primeiras semanas.
+
+**Fôlego no longão:** quanto a relação entre velocidade e FC cai do km 3–8 para o km 10–15, em longões de 15 km ou mais. O valor é a mediana dos 4 últimos do período; até 5%, "você segura bem". É um estado: a tela não diz que melhorou nem piorou, porque o valor varia muito de um longão para outro. Os 3 km do começo ficam fora porque a FC ainda está subindo. A medida vem de um [estudo com 82.303 maratonistas](https://link.springer.com/article/10.1007/s40279-022-01680-5); os 5% são [referência de treinador](https://www.trainingpeaks.com/blog/aerobic-endurance-and-decoupling/), e os trechos e o número de longões não têm fonte direta. Vento, calor, subida e mudança de ritmo não são descontados.
+
 ## Provas do Garmin
 
 Arquivos: `GarminAPI/GarminRaceEvents*.swift`, `App/Races/Garmin/`. Testes: `GarminAPITests/GarminRaceEventsTests.swift`, `AppTests/GarminRaceSuggestionTests.swift`.

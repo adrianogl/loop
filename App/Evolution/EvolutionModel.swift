@@ -33,6 +33,7 @@ import LoopCore
     private(set) var zoneWeeks: [ZoneWeek] = []
     private(set) var zoneShift: ZoneShift?
     private(set) var hasChosenPeriod: Bool
+    private(set) var sameEffort = SameEffortReport.empty
     private(set) var records: [PersonalRecord] = []
     private(set) var isLoaded = false
     private(set) var isLoadingPeriod = false
@@ -100,6 +101,7 @@ import LoopCore
         firstWeek = overview.firstWeek
         zoneWeeks = overview.zoneWeeks
         zoneShift = overview.zoneShift
+        sameEffort = overview.sameEffort
         records = overview.records
         outlook = overview.outlook
         raceContext = overview.race
@@ -115,6 +117,7 @@ import LoopCore
     }
 
     func refreshSentence() async {
+        guard SameEffortText.headline(sameEffort, period: overallPeriod) == nil else { return }
         let facts = sentenceFacts
         let requested = overallPeriod
         let sentence = await makeInsightNarrator().overallSentence(facts)
@@ -137,6 +140,16 @@ import LoopCore
     var isOpeningPeriod: Bool { overallPeriod == MetricPeriodOption.opening }
 
     var verdictTitle: String { EvolutionText.verdictTitle(overall.facts, period: overallPeriod) }
+
+    var headline: SameEffortHeadline {
+        SameEffortText.headline(sameEffort, period: overallPeriod)
+            ?? SameEffortHeadline(primary: EvolutionSummaryText.headlinePrimary(verdictTitle), secondary: overallSentence)
+    }
+
+    var unexplainedIndicators: [IndicatorDumbbellData] {
+        let shown = EvolutionBlocks.sameEffortIndicators(sameEffort)
+        return indicators.filter { !shown.contains($0.kind) }
+    }
 
     var indicators: [IndicatorDumbbellData] {
         EvolutionText.dumbbells(overall: overall, outlook: outlook)
@@ -229,7 +242,8 @@ import LoopCore
             strengthDays: strengthDays,
             volume: EvolutionVolumeBuilder.make(kilometers: kilometers, windowStart: windowStart, period: period, today: today),
             racePoints: EvolutionForecastSeries.line(raceHistory.points, events: raceHistory.events),
-            firstWeek: firstWeek
+            firstWeek: firstWeek,
+            sameEffort: (try? sameEffortReport(context: context, today: today, period: period, planStart: planStart)) ?? .empty
         )
     }
 

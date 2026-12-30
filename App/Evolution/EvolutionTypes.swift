@@ -32,6 +32,7 @@ struct EvolutionOverview: Sendable, Codable {
     let volume: EvolutionVolume
     let racePoints: [ChartPoint]
     let firstWeek: Day
+    let sameEffort: SameEffortReport
 }
 
 struct MetricCardData: Sendable, Identifiable, Codable {
@@ -179,6 +180,7 @@ struct PredictionRecordComparison: Equatable {
 
 enum EvolutionRoute: Hashable, Codable {
     case metric(MetricKind)
+    case sameEffort(SameEffortTopic)
     case running
     case achievements
     case strength

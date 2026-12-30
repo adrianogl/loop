@@ -228,7 +228,7 @@ import WorkoutAnalysis
             )
         }
         let context = EvolutionChatContextBuilder.context(
-            verdictTitle: "Evoluindo", sentence: "Forma em alta.", indicators: PageTextFixtures.evolution.indicators, outlook: TodaySummary.empty.race, countdownDays: 9, cards: cards,
+            headline: SameEffortHeadline(primary: "Evoluindo.", secondary: "Forma em alta."), indicators: PageTextFixtures.evolution.indicators, outlook: TodaySummary.empty.race, countdownDays: 9, cards: cards,
             records: [], zoneWeeks: [ZoneWeek(start: Self.today.weekStart, seconds: [600, 3_000, 1_200, 300, 0])], period: period, today: Self.today
         )
         let facts = try #require(await shared(context, strava: [80])).joined(separator: "\n")

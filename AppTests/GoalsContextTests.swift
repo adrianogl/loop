@@ -67,7 +67,7 @@ import LoopCore
 
     @Test func buildersAppendGoalFacts() {
         let context = EvolutionChatContextBuilder.context(
-            verdictTitle: "Evoluindo", sentence: "", indicators: [], outlook: TodaySummary.empty.race, countdownDays: nil,
+            headline: SameEffortHeadline(primary: "Evoluindo.", secondary: ""), indicators: [], outlook: TodaySummary.empty.race, countdownDays: nil,
             cards: [], records: [], zoneWeeks: [], goals: [Self.timeGoal()]
         )
 

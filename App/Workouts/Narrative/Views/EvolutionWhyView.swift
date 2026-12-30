@@ -21,7 +21,7 @@ struct EvolutionWhyView: View {
 
     private var input: EvolutionPageInput {
         EvolutionPageInput(
-            week: app?.closedWeekStart ?? PageSource.closedWeek(today: model.today, published: nil), period: model.overallPeriod, indicators: model.indicators,
+            week: app?.closedWeekStart ?? PageSource.closedWeek(today: model.today, published: nil), period: model.overallPeriod, indicators: model.unexplainedIndicators,
             volume: model.volume.weekly, strengthWeeks: model.strengthWeeks, zoneShift: model.zoneShift,
             today: model.today, windowStart: model.overallPeriod.windowStart(today: model.today, planStart: model.planStart), firstWeek: model.firstWeek, isOpening: model.isOpeningPeriod
         )

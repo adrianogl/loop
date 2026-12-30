@@ -25,8 +25,8 @@ enum EvolutionBlocks {
         }
     }
 
-    static func indicators(_ indicators: [IndicatorDumbbellData], cards: [MetricKind: MetricCardData]) -> [EvolutionBlockData] {
-        EvolutionSummaryConstants.gridIndicators.compactMap { kind in indicators.first { $0.kind == kind && $0.today != nil } }.map { indicator in
+    static func indicators(_ indicators: [IndicatorDumbbellData], cards: [MetricKind: MetricCardData], sameEffort: SameEffortReport = .empty) -> [EvolutionBlockData] {
+        gridIndicators(sameEffort).compactMap { kind in indicators.first { $0.kind == kind && $0.today != nil } }.map { indicator in
             let points = cards[indicator.kind.metric]?.chart.average ?? []
             return EvolutionBlockData(
                 label: indicator.name,
@@ -38,6 +38,15 @@ enum EvolutionBlocks {
                 route: .metric(indicator.kind.metric)
             )
         }
+    }
+
+    static func gridIndicators(_ report: SameEffortReport) -> [IndicatorKind] {
+        let shown = sameEffortIndicators(report)
+        return EvolutionSummaryConstants.sameEffortIndicators.filter { !shown.contains($0.indicator) }.map(\.indicator) + EvolutionSummaryConstants.gridIndicators
+    }
+
+    static func sameEffortIndicators(_ report: SameEffortReport) -> Set<IndicatorKind> {
+        Set(EvolutionSummaryConstants.sameEffortIndicators.filter { report[$0.effort] != nil }.map(\.indicator))
     }
 
     static func rows(_ blocks: [EvolutionBlockData], columns: Int) -> [[EvolutionBlockData]] {
