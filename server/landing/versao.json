@@ -1,11 +1,25 @@
 {
-  "versao": "1.166.0",
-  "build": 256,
-  "versao_app": "1.166.0",
+  "versao": "1.166.1",
+  "build": 257,
+  "versao_app": "1.166.1",
   "notas": [
-    "Explica de onde vem cada ponto da nota do treino"
+    "Reconhece média-longa, longão em blocos e ritmo de prova pelo nome"
   ],
   "historico": [
+    {
+      "versao": "1.166.1",
+      "notas": [
+        "Reconhece média-longa, longão em blocos e ritmo de prova pelo nome"
+      ],
+      "novidades": [
+        {
+          "titulo": "Média-longa não conta mais como longão",
+          "detalhe": "O longão feito no domingo vale mesmo sem adiar, e o próximo não encurta por causa da média-longa. As previsões de 1 a 5 km agora usam só treinos de VO2.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2026-12-30"
+    },
     {
       "versao": "1.166.0",
       "notas": [
@@ -137,26 +151,12 @@
         }
       ],
       "data": "2026-12-29"
-    },
-    {
-      "versao": "1.159.0",
-      "notas": [
-        "Corta o percurso na distância do treino e termina na largada"
-      ],
-      "novidades": [
-        {
-          "titulo": "Um percurso para várias distâncias",
-          "detalhe": "O treino do dia mostra onde virar ou quantas voltas dar para terminar na largada, com o ritmo ajustado às subidas e descidas desse trajeto.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-28"
     }
   ],
   "novidades": [
     {
-      "titulo": "A nota explicada ponto a ponto",
-      "detalhe": "\"Como a nota foi calculada\" mostra o ritmo pedido e o feito em cada bloco, o limite de FC de cada parte e a sua FC comparada com os treinos iguais.",
+      "titulo": "Média-longa não conta mais como longão",
+      "detalhe": "O longão feito no domingo vale mesmo sem adiar, e o próximo não encurta por causa da média-longa. As previsões de 1 a 5 km agora usam só treinos de VO2.",
       "onde": "treinos"
     }
   ],
