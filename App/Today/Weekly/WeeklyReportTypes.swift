@@ -46,7 +46,6 @@ struct ReportRace: Equatable {
     var name: String
     var days: Int
     var day: Day? = nil
-    var prediction: String? = nil
 }
 
 struct ReportCount: Equatable {

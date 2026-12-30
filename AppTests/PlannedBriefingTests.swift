@@ -181,6 +181,16 @@ import WorkoutAnalysis
         #expect(PlannedBriefingBuilder.briefing(fueled).watchTip == "FC até 162 · gel no km 7")
     }
 
+    @Test func paceDropShowsOnlyInTheAttentionSection() {
+        let dropped = PlannedBriefingBuilder.briefing(Self.input(Self.long))
+        #expect(dropped.attention.contains { $0.title == PlannedBriefingConstants.attentionFadeTitle })
+        #expect(dropped.previousNote == nil)
+
+        let steady = PlannedBriefingBuilder.briefing(Self.input(Self.long, similar: [Self.similar[1]]))
+        #expect(!steady.attention.contains { $0.title == PlannedBriefingConstants.attentionFadeTitle })
+        #expect(steady.previousNote == PlannedBriefingConstants.previousNoteSteady)
+    }
+
     @Test func intervalsGetTargetPerRepGroup() {
         let briefing = PlannedBriefingBuilder.briefing(Self.input(Self.intervals))
 

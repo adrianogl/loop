@@ -134,7 +134,7 @@ struct TrainerView: View {
     @ViewBuilder
     private func goalCard(_ plan: TrainerPlan) -> some View {
         if plan.cycle == nil {
-            TrainerGoalCard(plan: plan, weeksToTarget: model.weeksToTarget)
+            TrainerGoalCard(plan: plan, weeksToTarget: showsTargetInHeader(plan) ? nil : model.weeksToTarget)
         } else {
             let race = TrainerCycleRaceText.race(among: races, today: model.currentDay)
             TrainerCycleCard(plan: plan, cells: model.weekCells, week: model.visibleWeek, today: model.currentDay, race: race) { action in
@@ -158,10 +158,18 @@ struct TrainerView: View {
         }
     }
 
+    private func headerRaceDay(_ plan: TrainerPlan) -> Day? {
+        TrainerCycleRaceText.raceDay(target: plan.target, races: races, today: model.currentDay)
+    }
+
+    private func showsTargetInHeader(_ plan: TrainerPlan) -> Bool {
+        guard !model.cycleEnded, let race = headerRaceDay(plan) else { return false }
+        return race == plan.target.date
+    }
+
     private func weekHeader(_ plan: TrainerPlan, level: DSAnswerLevel = .page) -> some View {
         let week = model.visibleWeek
-        let race = TrainerCycleRaceText.raceDay(target: plan.target, races: races, today: model.currentDay)
-            .map { RaceCountdownText.plan(today: model.currentDay, race: $0) }
+        let race = headerRaceDay(plan).map { RaceCountdownText.plan(today: model.currentDay, race: $0) }
         return VStack(alignment: .leading, spacing: DSSpacing.s1) {
             if let eyebrow = T.weekEyebrow(index: week?.number, total: plan.weekCount, cells: model.weekCells, race: race) {
                 Text(eyebrow).font(.footnote).foregroundStyle(BrandColors.dim)

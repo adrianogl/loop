@@ -115,9 +115,6 @@ struct TodayWeekDetailView: View {
             if let best = report.bestCard {
                 DSLane(title: C.bestTitle + C.laneSeparator + best.title, detail: best.detail, value: "\(best.score)", color: ScoreBadge.textColor(for: best.score))
             }
-            if let race = report.race {
-                DSLane(title: C.raceTitle + C.laneSeparator + race.name, detail: race.prediction.map { String(format: C.racePredictionFormat, $0) }, value: String(format: C.raceDaysFormat, race.days))
-            }
         }
     }
 }

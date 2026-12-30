@@ -362,10 +362,7 @@ enum PlannedBriefingBuilder {
 
     private static func previousNote(_ similar: [SimilarRun]) -> String? {
         guard let latest = similar.first else { return nil }
-        if let fade = latest.fadeSecondsPerKm, fade >= C.fadeSignificant {
-            return String(format: C.previousNoteFadeFormat, shortDate(latest.day), Int(fade.rounded()))
-        }
-        return C.previousNoteSteady
+        return (latest.fadeSecondsPerKm ?? 0) >= C.fadeSignificant ? nil : C.previousNoteSteady
     }
 
     private static func carry(_ kind: PlannedKind, plan: PlannedWorkout) -> [String] {

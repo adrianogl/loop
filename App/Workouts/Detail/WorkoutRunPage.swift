@@ -30,7 +30,7 @@ struct WorkoutRunPage: View {
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
             SummaryHeadline(
                 title: SummaryHeaderText.doneTitle(summary.title, meters: model.meters, hasPrescription: model.hasPrescription), score: model.score?.value,
-                result: blocksResult ?? effortHeadline ?? model.evolutionText, perfectLine: model.perfectLine, freeRunHeadline: model.freeRunHeadline
+                result: blocksResult ?? effortHeadline ?? (hasComparison ? nil : model.evolutionText), perfectLine: model.perfectLine, freeRunHeadline: model.freeRunHeadline
             )
             SummaryHeader(
                 summary: summary, weather: model.weather, score: model.score?.value, scorePending: model.scorePending, withoutWind: model.scoreWithoutWind,

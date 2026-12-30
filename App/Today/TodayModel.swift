@@ -348,7 +348,7 @@ import WorkoutAnalysis
 
     private var race: ReportRace? {
         guard let name = raceName, let days = summary.raceCountdownDays else { return nil }
-        return WeeklyReportBuilder.race(name: name, days: days, today: today, predictionSeconds: summary.race.today)
+        return ReportRace(name: name, days: days, day: today.adding(days: days))
     }
 
     nonisolated private static func reportRuns(context: ModelContext, start: Day) -> [ReportRun] {
