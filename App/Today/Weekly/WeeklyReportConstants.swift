@@ -18,7 +18,6 @@ enum WeeklyReportConstants {
     static let completeText = "Semana completa."
     static let shortFormat = "Faltaram %@ km do plano."
     static let bestFormat = " Melhor treino: %@ (nota %d)."
-    static let raceFormat = " %@ em %d dias."
     static let percentFormat = "%d%%"
     static let runsLabel = "corridas"
     static let countFormat = "%d de %d"
@@ -27,8 +26,6 @@ enum WeeklyReportConstants {
     static let bestTitle = "Melhor treino"
     static let bestDetailFormat = "%@ km a %@/km"
     static let bestNameFormat = "%@ · %@"
-    static let raceTitle = "Próxima prova"
-    static let racePredictionFormat = "previsão %@"
     static let dayOff = "folga"
     static let missedSingularFormat = "Faltou %@"
     static let missedPluralFormat = "Faltaram %@"
@@ -66,6 +63,5 @@ enum WeeklyReportConstants {
     static let attentionSymbol = "!"
     static let stateValueFormat = "%@ %@"
     static let laneSeparator = " · "
-    static let raceDaysFormat = "em %d d"
     static let answerFormat = "%@."
 }

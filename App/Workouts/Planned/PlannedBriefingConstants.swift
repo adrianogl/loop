@@ -120,7 +120,6 @@ enum PlannedBriefingConstants {
     static let planBPain = "Troque por uma rodagem leve e curta e avise o treinador."
     static let planBPainLoop = "Troque por uma rodagem leve e curta."
 
-    static let previousNoteFadeFormat = "No treino parecido de %@, o ritmo caiu %d s/km no fim."
     static let previousNoteSteady = "Nos treinos parecidos, o ritmo ficou estável até o fim."
 
     static let carryHydration = "Água ou isotônico: ~500 ml por hora"

@@ -20,7 +20,7 @@ import LoopCore
         let report = WeeklyReportBuilder.report(start: Day(iso: "2026-11-09")!, isCurrent: false, runs: runs, plannedKm: 50, race: ReportRace(name: "LIVE!21K", days: 8))
 
         #expect(report.headline == "42 de 50 km planejados")
-        #expect(report.text == "Faltaram 8 km do plano. Melhor treino: Intervalado (nota 84). LIVE!21K em 8 dias.")
+        #expect(report.text == "Faltaram 8 km do plano. Melhor treino: Intervalado (nota 84).")
         #expect(report.adherence == 0.84)
     }
 

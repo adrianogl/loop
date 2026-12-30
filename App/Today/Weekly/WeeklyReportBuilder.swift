@@ -50,7 +50,6 @@ enum WeeklyReportBuilder {
             text = String(format: C.shortFormat, km(missing))
         }
         if let best, let score = best.score { text += String(format: C.bestFormat, cleanTitle(best.title), score) }
-        if let race { text += String(format: C.raceFormat, race.name, race.days) }
         return WeeklyReport(
             start: start,
             isCurrentWeek: isCurrent,
@@ -94,10 +93,6 @@ enum WeeklyReportBuilder {
 
     static func dayLabel(_ day: Day) -> String {
         "\(weekday(day)) \(day.day)"
-    }
-
-    static func race(name: String, days: Int, today: Day, predictionSeconds: Double?) -> ReportRace {
-        ReportRace(name: name, days: days, day: today.adding(days: days), prediction: predictionSeconds.map { WorkoutFormat.clock($0) })
     }
 
     private static func column(_ day: Day, runs: [ReportRun], sessions: [PlannedSession], today: Day) -> WeeklyDay {
