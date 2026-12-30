@@ -1,6 +1,6 @@
 {
-  "versao": "1.166.1",
-  "build": 257,
+  "versao": "1.166.2",
+  "build": 258,
   "versao_app": "1.166.1",
   "notas": [
     "Reconhece média-longa, longão em blocos e ritmo de prova pelo nome"
