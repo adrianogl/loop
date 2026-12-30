@@ -7,8 +7,7 @@ enum EvolutionChatContextBuilder {
     private typealias C = EvolutionChatContextConstants
 
     static func context(
-        verdictTitle: String,
-        sentence: String,
+        headline: SameEffortHeadline,
         indicators: [IndicatorDumbbellData],
         outlook: RaceOutlook,
         countdownDays: Int?,
@@ -27,7 +26,7 @@ enum EvolutionChatContextBuilder {
         let prediction = outlook.today.map { String(format: C.predictionFormat, outlook.label, WorkoutFormat.clock($0)) }
         let goal = outlook.goalSeconds.map { String(format: C.raceGoalFormat, WorkoutFormat.clock($0)) }
         let countdown = countdownDays.map { String(format: C.countdownFormat, $0) }
-        let facts = [verdictTitle + ".", sentence] + indicatorLines + [prediction, goal, countdown].compactMap { $0 } + GoalsChatFacts.lines(goals)
+        let facts = [headline.primary, headline.secondary] + indicatorLines + [prediction, goal, countdown].compactMap { $0 } + GoalsChatFacts.lines(goals)
         let order = EvolutionConstants.cardKinds
         return WorkoutChatContext(
             copy: WorkoutChatConstants.evolutionCopy,
@@ -42,7 +41,7 @@ enum EvolutionChatContextBuilder {
             sharing: period.map { period in
                 let shownZones = zoneWeeks.suffix(C.zoneWeeks)
                 let shared = [
-                    SharedFact.make(verdictTitle + ".", .runs(since: nil)), .make(sentence, .runs(since: nil)),
+                    SharedFact.make(headline.primary, .runs(since: nil)), .make(headline.secondary, .runs(since: nil)),
                     .make(prediction, .runs(since: CalculationHistory.predictionStart(on: today))), .make(goal), .make(countdown),
                     .make(shownZones.isEmpty ? nil : ChatSharingConstants.zonesPrefix + shownZones.map(zoneShares).joined(separator: ", ") + ".", .runs(since: shownZones.first?.start)),
                 ] + zip(indicators, indicatorLines).map { indicator, line in

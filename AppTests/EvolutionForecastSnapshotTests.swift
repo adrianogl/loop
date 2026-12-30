@@ -73,6 +73,19 @@ import WorkoutAnalysis
         }
     }
 
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil))
+    func sameEffortPages() async throws {
+        let dir = try #require(ProcessInfo.processInfo.environment["SNAPSHOT_DIR"])
+        let container = try SameEffortFixtures.store(today: Self.today)
+        for (topic, page) in [(SameEffortTopic.pace(.easy), "rodagem"), (.pace(.threshold), "limiar"), (.endurance, "longao")] {
+            for (name, size, sizeClass) in Self.sizes {
+                let model = SameEffortDetailModel(period: .sixMonths, planStart: nil, container: container, today: Self.today)
+                let view = NavigationStack { SameEffortDetailView(topic: topic, model: model) }
+                try await TrainerPlannedDaySnapshotTests.render(view, name: "mesma-fc-\(page)-\(name)", dir: dir, size: CGSize(width: size.width, height: 1_300), sizeClass: sizeClass)
+            }
+        }
+    }
+
     private static func filledModel() async throws -> EvolutionModel {
         let container = try store()
         let base = EvolutionModel(container: container, today: today)
@@ -98,7 +111,8 @@ import WorkoutAnalysis
         let overview = EvolutionOverview(
             overall: OverallState(indicators: indicators, facts: OverallFacts(verdict: .better, improved: 4, worsened: 1, total: 6, goalGapSeconds: nil)),
             heatmap: base.heatmap, outlook: base.outlook, race: base.raceContext, markers: [], zoneWeeks: base.zoneWeeks, zoneShift: base.zoneShift,
-            records: base.records, strengthDays: [], volume: EvolutionVolume(weekly: summary, monthly: summary), racePoints: base.racePoints, firstWeek: base.firstWeek ?? today
+            records: base.records, strengthDays: [], volume: EvolutionVolume(weekly: summary, monthly: summary), racePoints: base.racePoints, firstWeek: base.firstWeek ?? today,
+            sameEffort: SameEffortFixtures.report(today: today)
         )
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }

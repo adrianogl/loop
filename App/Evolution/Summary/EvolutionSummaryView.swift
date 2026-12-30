@@ -14,11 +14,13 @@ struct EvolutionSummaryView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     private typealias C = EvolutionSummaryConstants
-    private typealias T = EvolutionSummaryText
 
     var body: some View {
         VStack(alignment: .leading, spacing: C.blockSpacing) {
-            DSAnswerHeadline(primary: T.headlinePrimary(model.verdictTitle), secondary: model.overallSentence)
+            DSAnswerHeadline(primary: model.headline.primary, secondary: model.headline.secondary)
+            if !model.sameEffort.isEmpty {
+                SameEffortSection(report: model.sameEffort, comparison: comparison)
+            }
             EvolutionWhyView(model: model)
             if sizeClass == .regular {
                 HStack(alignment: .top, spacing: C.columnSpacing) {
@@ -63,7 +65,7 @@ struct EvolutionSummaryView: View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
             DSExplainedTitle(C.indicatorsTitle, items: [], trailing: comparison)
             VStack(alignment: .leading, spacing: 0) {
-                EvolutionBlockGrid(blocks: EvolutionBlocks.indicators(model.indicators, cards: model.cardData))
+                EvolutionBlockGrid(blocks: EvolutionBlocks.indicators(model.indicators, cards: model.cardData, sameEffort: model.sameEffort))
                 EvolutionVolumeView(volume: model.volume, plan: plan)
                     .padding(.vertical, DSSpacing.s4)
                     .overlay(alignment: .bottom) { Rectangle().fill(BrandColors.line).frame(height: EvolutionBlockConstants.lineWidth) }

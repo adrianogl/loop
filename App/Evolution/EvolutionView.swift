@@ -145,6 +145,13 @@ struct EvolutionView: View {
                 model: MetricDetailModel(kind: kind, period: model.period, planStart: model.planStart, container: app.container, today: model.today),
                 reference: kind.predictionMeters.map { model.forecastReference(meters: $0, goals: races?.goals ?? []) } ?? ForecastReference()
             )
+        case .sameEffort(let topic):
+            SameEffortDetailView(
+                topic: topic,
+                model: SameEffortDetailModel(
+                    period: model.overallPeriod, planStart: model.planStart, container: app.container, today: model.today, report: model.sameEffort
+                )
+            )
         case .raceForecast(let meters):
             RaceForecastView(
                 model: RaceForecastModel(meters: meters, period: model.period, planStart: model.planStart, container: app.container, today: model.today),
@@ -174,7 +181,7 @@ struct EvolutionView: View {
 
     private func chatContext(_ model: EvolutionModel) -> WorkoutChatContext {
         EvolutionChatContextBuilder.context(
-            verdictTitle: model.verdictTitle, sentence: model.overallSentence, indicators: model.indicators,
+            headline: model.headline, indicators: model.indicators,
             outlook: model.outlook, countdownDays: model.raceContext.countdownDays,
             cards: Array(model.cardData.values), records: model.records, zoneWeeks: model.zoneWeeks,
             goals: (try? goalSnapshots(context: ModelContext(app.container), today: Day.today())) ?? [],

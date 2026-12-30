@@ -35,7 +35,8 @@ enum EvolutionSummaryConstants {
         .prediction1k: "1 km", .prediction3k: "3 km", .prediction5k: "5 km", .prediction10k: "10 km",
         .predictionHalf: "21,1 km", .predictionFull: "42,2 km",
     ]
-    static let gridIndicators: [IndicatorKind] = [.thresholdPace, .zone2Pace, .vo2max, .fitness]
+    static let gridIndicators: [IndicatorKind] = [.vo2max, .fitness]
+    static let sameEffortIndicators: [(effort: SameEffortKind, indicator: IndicatorKind)] = [(.threshold, .thresholdPace), (.easy, .zone2Pace)]
 
     static let blockSpacing: CGFloat = 22
     static let columnSpacing: CGFloat = 32

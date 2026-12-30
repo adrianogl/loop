@@ -10,6 +10,7 @@ enum WorkoutKindConstants {
     static let halfMarathonWords = ["meia", "half"]
     static let thresholdRepeatWords = ["tempo", "limiar", "progressiv"]
     static let easyWords = ["regenerativ", "rodagem", "leve", "media-longa", "media longa", "opcional", "facil"]
+    static let sustainedThresholdWords = ["limiar", "tempo"]
     static let tempoZone = 4
     static let longShare = 0.7
     static let longMinimumMeters = 14_000.0

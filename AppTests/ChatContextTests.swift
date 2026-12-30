@@ -49,7 +49,7 @@ import LoopCore
 
     @Test func evolutionContextListsRecordsAndZones() {
         let context = EvolutionChatContextBuilder.context(
-            verdictTitle: "Evoluindo", sentence: "", indicators: [], outlook: TodaySummary.empty.race, countdownDays: 9,
+            headline: SameEffortHeadline(primary: "Evoluindo.", secondary: ""), indicators: [], outlook: TodaySummary.empty.race, countdownDays: 9,
             cards: [], records: [PersonalRecord(label: "5 km", seconds: 1_230, date: Date(timeIntervalSince1970: 1_790_000_000), source: "Garmin")],
             zoneWeeks: [ZoneWeek(start: Day(iso: "2026-11-02")!, seconds: [600, 3_000, 1_200, 300, 0])]
         )

@@ -16,6 +16,12 @@ enum ExplanationConstants {
         DSExplanationItem(title: "O que melhora na corrida", text: "Mostra se o treino está virando resultado e se o alvo da prova está no seu alcance."),
     ]
 
+    static let sameEffort = [
+        DSExplanationItem(title: "O que é", text: "O ritmo que você corre com a mesma FC, no começo do período e agora. Se ele ficou mais rápido, você ganhou condicionamento."),
+        DSExplanationItem(title: "Quando conta", text: "Só quando a diferença é maior que a variação normal de um treino para outro."),
+        DSExplanationItem(title: "Fôlego no longão", text: "Quanto a FC sobe no fim do treino, no mesmo ritmo. Quanto menos sobe, mais tempo você sustenta o ritmo."),
+    ]
+
     static let trainingLoad = [
         DSExplanationItem(title: "O que é", text: "Quanto o treino pesa, de 1 a 10. Junta o tempo de corrida e a zona de cada trecho."),
         DSExplanationItem(title: "Para que serve", text: "Para ver onde estão os dias pesados e deixar um dia leve perto deles."),

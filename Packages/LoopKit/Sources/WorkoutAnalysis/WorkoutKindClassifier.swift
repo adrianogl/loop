@@ -30,6 +30,21 @@ public func classifyRun(_ record: ActivityRecord, longGoalKm: Double?, isRace: B
     return .easy
 }
 
+public func effortGroup(_ record: ActivityRecord) -> EffortGroup? {
+    let kind = classifyRun(record, longGoalKm: nil)
+    guard kind != .race, !isMarathonPaceByName(record) else { return nil }
+    let structure = record.structureData.flatMap { try? JSONDecoder().decode(WorkoutStructure.self, from: $0) }
+    let text = normalized(workoutNames(record, structure: structure))
+    if mentions(text, C.longWords) { return .long }
+    switch kind {
+    case .tempo: return mentions(text, C.sustainedThresholdWords) ? .threshold : nil
+    case .easy, .long:
+        if mentions(text, C.easyWords) { return .easy }
+        return kind == .long ? .long : nil
+    case .intervals, .race: return nil
+    }
+}
+
 func isContinuousByName(_ record: ActivityRecord, structure: WorkoutStructure) -> Bool {
     mentions(normalized(workoutNames(record, structure: structure)), C.longWords + C.easyWords)
 }
