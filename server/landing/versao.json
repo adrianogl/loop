@@ -1,11 +1,25 @@
 {
-  "versao": "1.166.2",
-  "build": 258,
-  "versao_app": "1.166.1",
+  "versao": "1.167.0",
+  "build": 259,
+  "versao_app": "1.167.0",
   "notas": [
-    "Reconhece média-longa, longão em blocos e ritmo de prova pelo nome"
+    "Mostra na evolução se o ritmo na mesma FC melhorou"
   ],
   "historico": [
+    {
+      "versao": "1.167.0",
+      "notas": [
+        "Mostra na evolução se o ritmo na mesma FC melhorou"
+      ],
+      "novidades": [
+        {
+          "titulo": "Veja se você está mais rápido na mesma FC",
+          "detalhe": "A Evolução abre comparando suas rodagens e treinos de limiar do começo do período com os de agora, na mesma FC, e mostra se você segura o ritmo no fim do longão.",
+          "onde": "evolucao"
+        }
+      ],
+      "data": "2026-12-30"
+    },
     {
       "versao": "1.166.1",
       "notas": [
@@ -137,27 +151,13 @@
         }
       ],
       "data": "2026-12-29"
-    },
-    {
-      "versao": "1.159.1",
-      "notas": [
-        "Compara a rodagem sem os strides e mostra cada km"
-      ],
-      "novidades": [
-        {
-          "titulo": "Análise da rodagem sem os strides",
-          "detalhe": "O ritmo, a FC e a distância comparados agora são só os da rodagem, e o km a km mostra cada km, o trecho final e os strides. A carga do treino mostra se foi leve, moderada ou forte ao lado do previsto.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-29"
     }
   ],
   "novidades": [
     {
-      "titulo": "Média-longa não conta mais como longão",
-      "detalhe": "O longão feito no domingo vale mesmo sem adiar, e o próximo não encurta por causa da média-longa. As previsões de 1 a 5 km agora usam só treinos de VO2.",
-      "onde": "treinos"
+      "titulo": "Veja se você está mais rápido na mesma FC",
+      "detalhe": "A Evolução abre comparando suas rodagens e treinos de limiar do começo do período com os de agora, na mesma FC, e mostra se você segura o ritmo no fim do longão.",
+      "onde": "evolucao"
     }
   ],
   "loop": {
