@@ -41,7 +41,9 @@ struct TrainerNewPlanView: View {
     private var model: TrainerModel { app.trainer }
 
     var body: some View {
-        DSModalStack {
+        let ranges = planningRanges
+        let shortfall = startShortfall(ranges)
+        return DSModalStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     section(TrainerText.goalLabel, first: true)
@@ -56,10 +58,10 @@ struct TrainerNewPlanView: View {
                         startCard
                     }
                     section(TrainerText.volumeSection)
-                    volumeCard
+                    volumeCard(shortfall)
                     if !isEditing { lightWeeksCard }
                     section(TrainerText.daysSection)
-                    daysCards
+                    daysCards(ranges)
                     section(followsStrengthPlan ? TrainerText.strengthLongSection : TrainerText.longModeTitle)
                     TrainerLongModeCard(mode: longMode, suggestion: model.longSuggestion) { longMode = $0 }
                     if followsStrengthPlan { strengthLink }
@@ -90,7 +92,7 @@ struct TrainerNewPlanView: View {
                         }
                     }
                     .buttonStyle(.ds(.primary))
-                    .disabled(!canCreate || model.isWorking)
+                    .disabled(!canCreate(shortfall) || model.isWorking)
                     .padding(.top, DSSpacing.s4)
                 }
                 .padding(.horizontal, BrandConstants.screenPadding)
@@ -108,8 +110,8 @@ struct TrainerNewPlanView: View {
         .onChange(of: form.weeks) { useCycleSuggestion() }
         .onChange(of: mode) { _, mode in if mode == .focus { useCycleSuggestion() } else if !isEditing { useSuggestion() } }
         .onChange(of: currentEdit) { _, edit in preview = edit.map(model.previewEdit) ?? [] }
-        .task(id: profileRequest) {
-            guard let request = profileRequest else { return profile = nil }
+        .task(id: profileRequest(shortfall)) {
+            guard let request = profileRequest(shortfall) else { return profile = nil }
             try? await Task.sleep(for: TrainerPlanProfileCardConstants.delay)
             guard !Task.isCancelled else { return }
             let next = await model.profile(request)
@@ -152,11 +154,18 @@ struct TrainerNewPlanView: View {
         )
     }
 
-    private var daysCards: some View {
+    private var planningPaces: TrainerPaces {
+        isEditing ? model.plan?.paces ?? model.previewPaces() : model.previewPaces()
+    }
+
+    private var planningRanges: [Int: TrainerVolumeRange] {
+        volumeRanges(paces: planningPaces, target: target() ?? TrainerDaysConstants.fallbackTarget)
+    }
+
+    private func daysCards(_ ranges: [Int: TrainerVolumeRange]) -> some View {
         let peak = Double(chosenPeak) * TrainerConstants.metersPerKilometer
-        let paces = isEditing ? model.plan?.paces ?? model.previewPaces() : model.previewPaces()
+        let paces = planningPaces
         let goal = target() ?? TrainerDaysConstants.fallbackTarget
-        let ranges = volumeRanges(paces: paces, target: goal)
         return TrainerDaysCards(
             preference: Binding(get: { dayPreference }, set: { next in
                 dayPreference = next
@@ -180,6 +189,16 @@ struct TrainerNewPlanView: View {
             ranges[runs] = TrainerEngine.volumeRange(structure: days, paces: paces, target: target)
         }
         return ranges
+    }
+
+    private func startShortfall(_ ranges: [Int: TrainerVolumeRange]) -> TrainerStartShortfall? {
+        guard !(mode == .focus && form.focus == .comeback), !keepsPlanStart else { return nil }
+        return TrainerEngine.startShortfall(ranges: ranges, current: dayPreference.runs, startMeters: meters(chosenStart))
+    }
+
+    private var keepsPlanStart: Bool {
+        guard isEditing, let plan = model.plan, let current = model.editVolumes()?.start else { return false }
+        return chosenStart >= current && dayPreference.runs <= plan.dayPreference.runs
     }
 
     private func volumeRows(_ ranges: [Int: TrainerVolumeRange]) -> [TrainerVolumeRangeRow] {
@@ -348,7 +367,7 @@ struct TrainerNewPlanView: View {
         mode == .race || hasDeadline
     }
 
-    private var volumeCard: some View {
+    private func volumeCard(_ shortfall: TrainerStartShortfall?) -> some View {
         let start = chosenStart
         let peak = chosenPeak
         let weeks = model.previewWeeksToPeak(
@@ -370,6 +389,7 @@ struct TrainerNewPlanView: View {
                 if showsProgression { TrainerProgressionLanes(form: $form, peakMeters: meters(peak)) }
                 if mode != .focus { suggestionBox }
             }
+            if let shortfall { TrainerWarningLine(text: TrainerDaysText.startShortfall(shortfall, runs: dayPreference.runs)) }
             if showsProgression {
                 TrainerProgressionPeaks(
                     form: form, startMeters: meters(start), peakMeters: meters(peak), structure: structure, paces: model.plan?.paces ?? model.previewPaces(),
@@ -422,8 +442,9 @@ struct TrainerNewPlanView: View {
 
     private var selectedRace: TrainerRaceOption? { races.first { $0.id == raceId } }
 
-    private var canCreate: Bool {
-        switch mode {
+    private func canCreate(_ shortfall: TrainerStartShortfall?) -> Bool {
+        guard shortfall == nil else { return false }
+        return switch mode {
         case .race: selectedRace != nil && !startsAfterTarget
         case .focus: true
         case .paceDistance: !startsAfterTarget
@@ -542,8 +563,8 @@ struct TrainerNewPlanView: View {
         review = model.previewPlan(draft)
     }
 
-    private var profileRequest: TrainerPlanProfileRequest? {
-        guard !isEditing, strengthLoaded, startKilometers != nil, canCreate, !weeklyMeters.isEmpty, let draft else { return nil }
+    private func profileRequest(_ shortfall: TrainerStartShortfall?) -> TrainerPlanProfileRequest? {
+        guard !isEditing, strengthLoaded, startKilometers != nil, canCreate(shortfall), !weeklyMeters.isEmpty, let draft else { return nil }
         return TrainerPlanProfileRequest(draft: draft, weeklyMeters: weeklyMeters)
     }
 

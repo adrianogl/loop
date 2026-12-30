@@ -48,3 +48,27 @@ private func constantLoad(_ value: Double, days: Int) -> [Day: Double] {
     #expect(outlook.peakFitness == expected)
     #expect(try #require(outlook.peakFitness) < historyPeak)
 }
+
+@Test func fitnessTodayUsesTheWholeLoadHistory() throws {
+    let load = constantLoad(50, days: 455)
+    let first = try #require(load.keys.min())
+    let whole = try #require(fitnessFatigueForm(dailyLoad: load, from: first, to: today).last)
+
+    let outlook = fitnessOutlook(dailyLoad: load, today: today, raceDay: today.adding(days: 14))
+
+    let point = try #require(outlook.history.last)
+    #expect(point == whole)
+    #expect(abs(point.fitness - 50) < 0.01)
+    #expect(outlook.history.count == 120)
+    #expect(outlook.history.first?.day == today.adding(days: -119))
+    #expect(outlook.projection.first?.day == today.adding(days: 1))
+    let form = try #require(outlook.raceDayForm)
+    #expect(abs(form - 11.9) < 0.1)
+}
+
+@Test func shortLoadHistoryKeepsTheChartWindow() {
+    let outlook = fitnessOutlook(dailyLoad: constantLoad(40, days: 30), today: today, raceDay: nil)
+
+    #expect(outlook.history.count == 120)
+    #expect(outlook.history.first?.fitness == 0)
+}

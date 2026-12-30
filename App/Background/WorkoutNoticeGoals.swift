@@ -7,13 +7,9 @@ import WorkoutAnalysis
 enum WorkoutNoticeGoals {
     private typealias C = WorkoutNoticeConstants
 
-    static func evaluate(record: ActivityRecord, goals: [GoalSnapshot]) -> WorkoutGoalNotice? {
+    static func evaluate(record: ActivityRecord, goals: [GoalSnapshot], races: RaceIndex = RaceIndex()) -> WorkoutGoalNotice? {
         guard !goals.isEmpty else { return nil }
-        let kind = classifyRun(
-            record,
-            longGoalKm: goals.filter { $0.kind == .continuousLong }.map(\.distanceKm).min(),
-            raceGoalKms: goals.filter { $0.kind == .time }.map(\.distanceKm)
-        )
+        let kind = races.kind(of: record, longGoalKm: goals.filter { $0.kind == .continuousLong }.map(\.distanceKm).min())
         let continuity = kind == .long && goals.contains { $0.kind == .continuousLong } ? self.continuity(record) : nil
         var met: [String] = []
         var note: String?
@@ -27,7 +23,7 @@ enum WorkoutNoticeGoals {
                     note = nearMiss(continuity, goal: goal)
                 }
             case .time:
-                if kind == .race, meetsTime(record, goal: goal) { met.append(title(goal)) }
+                if meetsTime(record, goal: goal) { met.append(title(goal)) }
             }
         }
         if !met.isEmpty { return WorkoutGoalNotice(metGoals: met) }
@@ -35,15 +31,10 @@ enum WorkoutNoticeGoals {
     }
 
     static func metGoals(record: ActivityRecord, goals: [GoalSnapshot]) -> [String] {
-        let kind = classifyRun(
-            record,
-            longGoalKm: goals.filter { $0.kind == .continuousLong }.map(\.distanceKm).min(),
-            raceGoalKms: goals.filter { $0.kind == .time }.map(\.distanceKm)
-        )
-        return goals.compactMap { goal in
+        goals.compactMap { goal in
             switch goal.kind {
             case .time:
-                return kind == .race && meetsTime(record, goal: goal) ? title(goal) : nil
+                return meetsTime(record, goal: goal) ? title(goal) : nil
             case .continuousLong:
                 guard case .continuousLong(let progress) = goal.progress,
                       progress.runs.contains(where: { $0.activityId == record.activityId && $0.met == true }) else { return nil }
@@ -65,10 +56,9 @@ enum WorkoutNoticeGoals {
     }
 
     private static func meetsTime(_ record: ActivityRecord, goal: GoalSnapshot) -> Bool {
-        guard let target = goal.targetSeconds, let distance = record.distance, let seconds = record.duration else { return false }
-        let meters = goal.distanceKm * WorkoutConstants.metersPerKilometer
-        guard distance >= meters * C.timeMatchLow, distance <= meters * C.timeMatchHigh else { return false }
-        return seconds * (meters / distance) <= target
+        guard let target = goal.targetSeconds,
+              let projected = timeAtGoalDistance(goalKm: goal.distanceKm, distance: record.distance, seconds: record.duration) else { return false }
+        return projected <= target
     }
 
     private static func nearMiss(_ continuity: RunContinuity, goal: GoalSnapshot) -> String? {

@@ -30,18 +30,22 @@ enum WorkoutNotice {
         let goals = (try? goalSnapshots(context: context, today: Day.today())) ?? []
         PersonalRecords.refreshEfforts(in: context)
         let highlights = PersonalRecords.timeline(PersonalRecords.runEfforts(records))[record.activityId] ?? .empty
-        return .ready(content(record: record, score: score, efficiency: analysis.efficiency, opening: opening, goals: goals, records: highlights))
+        let races = (try? raceIndex(in: context, withStrategies: false)) ?? RaceIndex()
+        return .ready(content(
+            record: record, score: score, efficiency: analysis.efficiency, opening: opening, goals: goals, records: highlights, races: races
+        ))
     }
 
     static func content(
-        record: ActivityRecord, score: Int?, efficiency: FreeRunEfficiency? = nil, opening: String?, goals: [GoalSnapshot] = [], records: RunRecords = .empty
+        record: ActivityRecord, score: Int?, efficiency: FreeRunEfficiency? = nil, opening: String?, goals: [GoalSnapshot] = [], records: RunRecords = .empty,
+        races: RaceIndex = RaceIndex()
     ) -> WorkoutNoticeContent {
         let name = record.workoutName.map(WorkoutTitle.clean) ?? (record.name.isEmpty ? C.fallbackName : record.name)
         let named = score.map { String(format: C.titleScoreFormat, name, $0) }
             ?? efficiency.map { String(format: C.titleEfficiencyFormat, name, FreeRunText.trend($0)) }
             ?? name
         var body = opening ?? stats(record)
-        let goal = WorkoutNoticeGoals.evaluate(record: record, goals: goals)
+        let goal = WorkoutNoticeGoals.evaluate(record: record, goals: goals, races: races)
         let met = goal?.metGoals ?? []
         let hits = records.records
         let title: String

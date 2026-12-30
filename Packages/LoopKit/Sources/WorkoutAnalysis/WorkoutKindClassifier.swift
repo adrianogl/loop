@@ -4,16 +4,20 @@ import Storage
 
 private typealias C = WorkoutKindConstants
 
-public func classifyRun(_ record: ActivityRecord, longGoalKm: Double?, raceGoalKms: [Double]) -> RunKind {
+public func classifyRun(_ record: ActivityRecord, longGoalKm: Double?, isRace: Bool = false) -> RunKind {
     let structure = record.structureData.flatMap { try? JSONDecoder().decode(WorkoutStructure.self, from: $0) }
     let steps = structure?.prescription?.steps ?? []
     let names = workoutNames(record, structure: structure)
     let text = normalized(names)
     let strides = repeatsAreStrides(steps)
+    if isRace { return .race }
     if !strides, steps.contains(where: { isRepeat($0.duration) }) {
+        if mentions(text, C.longWords) { return .long }
+        if mentions(text, C.racePaceWords) { return .intervals }
         let threshold = mentions(text, C.thresholdRepeatWords) || steps.contains { $0.intensity == .active && isThresholdZone($0.target) }
         return threshold && !mentions(text, C.intervalWords) ? .tempo : .intervals
     }
+    if mentions(text, C.racePaceWords) { return .intervals }
     if mentions(text, C.raceWords) { return .race }
     if mentions(text, C.intervalWords) { return .intervals }
     if mentions(text, C.longWords) { return .long }
@@ -21,7 +25,6 @@ public func classifyRun(_ record: ActivityRecord, longGoalKm: Double?, raceGoalK
     if mentions(text, C.easyWords) { return .easy }
     if steps.contains(where: { $0.intensity == .active && isHardZone($0.target) }) { return .tempo }
     let meters = record.distance ?? 0
-    if raceGoalKms.contains(where: { meters >= $0 * 1_000 * C.raceLow && meters <= $0 * 1_000 * C.raceHigh }) { return .race }
     if !strides, hasRepeatedActiveLaps(structure?.laps ?? []) { return .intervals }
     if isLongRun(name: names, distanceMeters: meters, goalKm: longGoalKm) { return .long }
     return .easy
@@ -33,6 +36,12 @@ func isContinuousByName(_ record: ActivityRecord, structure: WorkoutStructure) -
 
 func isVO2ByName(_ record: ActivityRecord, structure: WorkoutStructure) -> Bool {
     mentions(normalized(workoutNames(record, structure: structure)), C.intervalWords + C.vo2Words)
+}
+
+public func isVO2SessionByName(_ record: ActivityRecord) -> Bool {
+    let structure = record.structureData.flatMap { try? JSONDecoder().decode(WorkoutStructure.self, from: $0) }
+    let text = normalized(workoutNames(record, structure: structure))
+    return mentions(text, C.intervalWords + C.vo2Words) && !mentions(text, C.shortRepsWords)
 }
 
 public func isMarathonPaceByName(_ record: ActivityRecord) -> Bool {

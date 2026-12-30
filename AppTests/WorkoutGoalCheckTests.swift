@@ -1,5 +1,7 @@
 import FITReader
 import Foundation
+import Insights
+import LoopCore
 import Storage
 import Testing
 import WorkoutAnalysis
@@ -83,10 +85,28 @@ import WorkoutAnalysis
         let goal = GoalRecord(kind: .time, distanceKm: 10, targetSeconds: 2_400)
         let current = run(5, day: "2026-11-11", meters: 10_050, seconds: 2_450)
 
-        let entry = WorkoutGoalCheck.entries(record: current, runs: [current], blocks: [], goals: [goal]).first
+        let races = RaceIndex(pending: [Day(iso: "2026-11-11")!: [RaceTarget(distance: 10_000)]])
 
+        let entry = WorkoutGoalCheck.entries(record: current, runs: [current], blocks: [], goals: [goal], races: races).first
+
+        #expect(WorkoutGoalCheck.entries(record: current, runs: [current], blocks: [], goals: [goal]).isEmpty)
         #expect(entry?.status == "ainda não")
         #expect(entry?.lines.first?.hasPrefix("10 km em 40:38") == true)
+    }
+
+    @Test func anyRunThatBeatsTheTimeSaysSo() {
+        let goal = GoalRecord(kind: .time, distanceKm: 10, targetSeconds: 2_700)
+        let fast = run(10, day: "2026-11-15", meters: 10_000, seconds: 2_670, name: "Rodagem")
+        let slow = run(11, day: "2026-11-16", meters: 10_000, seconds: 3_000, name: "Rodagem")
+        let short = run(12, day: "2026-11-17", meters: 9_800, seconds: 2_500, name: "Rodagem")
+
+        let entry = WorkoutGoalCheck.entries(record: fast, runs: [fast], blocks: [block(.active, meters: 10_000, seconds: 2_670)], goals: [goal]).first
+
+        #expect(entry?.status == "cumprida")
+        #expect(entry?.good == true)
+        #expect(entry?.lines == ["10 km em 44:30: meta batida."])
+        #expect(WorkoutGoalCheck.entries(record: slow, runs: [slow], blocks: [block(.active, meters: 10_000, seconds: 3_000)], goals: [goal]).isEmpty)
+        #expect(WorkoutGoalCheck.entries(record: short, runs: [short], blocks: [block(.active, meters: 9_800, seconds: 2_500)], goals: [goal]).isEmpty)
     }
 
     @Test func easyRunNearTheLongDistanceShowsNoGoal() {

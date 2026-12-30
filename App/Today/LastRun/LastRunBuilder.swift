@@ -8,7 +8,7 @@ enum LastRunBuilder {
     private typealias C = LastRunConstants
 
     static func kind(of record: ActivityRecord) -> SessionKind {
-        SessionKind(run: classifyRun(record, longGoalKm: nil, raceGoalKms: []))
+        SessionKind(run: classifyRun(record, longGoalKm: nil))
     }
 
     static func similar(to record: ActivityRecord, among records: [ActivityRecord]) -> [ActivityRecord] {

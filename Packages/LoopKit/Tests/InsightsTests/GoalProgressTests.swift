@@ -62,4 +62,23 @@ import LoopCore
         let done = timeGoalProgress(goal, efforts: efforts, runs: [run(9, "2026-11-10", meters: 10_020, seconds: 2_395)], createdOn: created, today: today)
         #expect(done.achievedOn == Day(iso: "2026-11-10"))
     }
+
+    @Test func timeAtTheGoalDistanceIsProjectedToTheGoal() {
+        #expect(timeAtGoalDistance(goalKm: 10, distance: 10_000, seconds: 2_670) == 2_670)
+        #expect(abs((timeAtGoalDistance(goalKm: 10, distance: 10_400, seconds: 2_600) ?? 0) - 2_500) < 0.001)
+        #expect(timeAtGoalDistance(goalKm: 10, distance: 9_890, seconds: 2_300) == nil)
+        #expect(timeAtGoalDistance(goalKm: 10, distance: 10_510, seconds: 2_300) == nil)
+        #expect(timeAtGoalDistance(goalKm: 10, distance: nil, seconds: 2_300) == nil)
+        #expect(timeAtGoalDistance(goalKm: 0, distance: 0, seconds: 0) == nil)
+    }
+
+    @Test func goalPageAndRunTextAgreeOnTheBeatenTime() {
+        let goal = GoalRecord(kind: .time, distanceKm: 10, targetSeconds: 2_700)
+        let today = Day(iso: "2026-11-14")!
+        for (meters, seconds) in [(10_000.0, 2_670.0), (10_000, 3_000), (9_800, 2_500), (10_400, 2_800), (10_600, 2_700)] {
+            let record = run(9, "2026-11-10", meters: meters, seconds: seconds)
+            let beaten = timeAtGoalDistance(goalKm: 10, distance: meters, seconds: seconds).map { $0 <= 2_700 } ?? false
+            #expect((timeGoalProgress(goal, efforts: [], runs: [record], createdOn: created, today: today).achievedOn != nil) == beaten)
+        }
+    }
 }

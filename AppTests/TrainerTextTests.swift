@@ -13,6 +13,13 @@ import LoopCore
         #expect(TrainerText.paceRange(low: nil, high: nil) == nil)
     }
 
+    @Test func startBelowTheMinimumSaysTheMinimumAndTheRunsThatFit() {
+        #expect(TrainerDaysText.startShortfall(TrainerStartShortfall(minimumMeters: 31_000, suggestedRuns: 3), runs: 5)
+            == "Com 5 corridas, a semana começa em 31 km. Aumente os km para começar ou mude para 3 corridas.")
+        #expect(TrainerDaysText.startShortfall(TrainerStartShortfall(minimumMeters: 19_000, suggestedRuns: nil), runs: 3)
+            == "Com 3 corridas, a semana começa em 19 km. Aumente os km para começar.")
+    }
+
     @Test func explainsTheVolumeSuggestionAndTheExcludedWeeks() {
         let light = Day(year: 2026, month: 11, day: 16)
         let low = Day(year: 2026, month: 10, day: 26)

@@ -8,11 +8,19 @@ enum DetailedGoalText {
     static func paragraphs(_ source: DetailedNarrativeSource) -> [String] {
         guard let pace = source.analysis.current.pace, !source.goals.isEmpty else { return [] }
         let gaps = source.goals.map { Int(pace.rounded()) - Int($0.pace.rounded()) }
-        let race = source.analysis.kind == .race ? source.analysis.finding(.goal).flatMap { NarrativeNote.sentences($0.text).last } : nil
+        let race = source.analysis.kind == .race || beatsTime(source) ? source.analysis.finding(.goal).flatMap { NarrativeNote.sentences($0.text).last } : nil
         if let race { return [source.goals.map { goal($0, isFirst: $0 == source.goals.first) } + [String(format: C.raceFormat, race)]].joinedSentences }
         return Swift.zip(source.goals, gaps).enumerated().map { index, item in
             [goal(item.0, isFirst: index == 0), gap(item.1, source: source)] + (index == gaps.count - 1 ? [closing(gaps, kind: source.analysis.kind, blocks: source.blocks)] : [])
         }.joinedSentences
+    }
+
+    private static func beatsTime(_ source: DetailedNarrativeSource) -> Bool {
+        let run = source.analysis.current
+        let meters = (run.totalKilometers ?? run.kilometers) * WorkoutConstants.metersPerKilometer
+        return source.goals.contains { goal in
+            timeAtGoalDistance(goalKm: goal.kilometers, distance: meters, seconds: source.seconds).map { $0 <= goal.seconds } ?? false
+        }
     }
 
     static func name(_ goal: DetailedTimeGoal) -> String {

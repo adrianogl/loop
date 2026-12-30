@@ -36,8 +36,17 @@ struct PlannedSessionTitleTests {
 
         for ids in [Set<Int64>(), [7]] {
             #expect(PlannedSessions.merge(garmin: [sent(fartlek)], trainer: [fartlek], splitByCourse: ids).map(\.kind) == [.intervals])
-            #expect(PlannedSessions.merge(garmin: [sent(mediumLong)], trainer: [mediumLong], splitByCourse: ids).map(\.kind) == [.long])
+            #expect(PlannedSessions.merge(garmin: [sent(mediumLong)], trainer: [mediumLong], splitByCourse: ids).map(\.kind) == [.easy])
         }
+    }
+
+    @Test func racePaceIsAWorkoutAndMediumLongIsAnEasyRun() {
+        #expect(SessionKind(title: "Ritmo de prova 11 km") == .threshold)
+        #expect(SessionKind(title: "Ritmo específico 13 km") == .threshold)
+        #expect(SessionKind(title: "Pace-alvo 11 km") == .intervals)
+        #expect(SessionKind(title: "Média-longa 14 km") == .easy)
+        #expect(SessionKind(title: "Longão 20 km") == .long)
+        #expect(SessionKind(title: "Prova 10 km") == .race)
     }
 
     @Test func easyRunSplitByTheCourseIsNotIntervals() {

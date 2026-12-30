@@ -14,7 +14,7 @@ public func blockWork(_ record: ActivityRecord, zones: HeartRateZones? = nil) ->
           let structure = try? JSONDecoder().decode(WorkoutStructure.self, from: data),
           hasPrescription(structure),
           !isContinuousByName(record, structure: structure),
-          isBlockWorkout(classifyRun(record, longGoalKm: nil, raceGoalKms: []))
+          isBlockWorkout(classifyRun(record, longGoalKm: nil))
     else { return nil }
     return blockWork(blocks: buildBlocks(structure, zones: zones))
 }

@@ -44,6 +44,4 @@ enum WorkoutNoticeConstants {
     static let pausesFormat = "Teve %d pausas."
     static let pauseNoteFormat = "%@ Maior trecho contínuo: %@ km. A meta é %@ km sem pausas."
     static let longNearShare = 0.7
-    static let timeMatchLow = 0.99
-    static let timeMatchHigh = 1.05
 }

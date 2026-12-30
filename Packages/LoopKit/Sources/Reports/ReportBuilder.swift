@@ -128,11 +128,11 @@ public struct ReportBuilder {
     }
 
     private func computeTrainingSessions(from all: [ActivityRecord]) throws -> [RunKind: [TrainingSession]] {
-        let raceKms = try context.fetch(FetchDescriptor<RaceRecord>(predicate: #Predicate { $0.deletedAt == nil })).map { $0.distance / ReportConstants.metersPerKilometer }
+        let raced = Set(try context.fetch(FetchDescriptor<RaceRecord>(predicate: #Predicate { $0.deletedAt == nil })).compactMap(\.resultActivityId))
         var sessions: [RunKind: [TrainingSession]] = [:]
         for run in all where run.hasStart && ActivityTypeKey.isRun(run.typeKey) {
-            let kind = classifyRun(run, longGoalKm: nil, raceGoalKms: raceKms)
-            guard kind == .tempo || kind == .intervals, !isMarathonPaceByName(run), let work = workPace(run) else { continue }
+            let kind = classifyRun(run, longGoalKm: nil, isRace: raced.contains(run.activityId))
+            guard kind == .tempo || (kind == .intervals && isVO2SessionByName(run)), !isMarathonPaceByName(run), let work = workPace(run) else { continue }
             sessions[kind, default: []].append(TrainingSession(day: day(of: run.start), work: work))
         }
         return sessions

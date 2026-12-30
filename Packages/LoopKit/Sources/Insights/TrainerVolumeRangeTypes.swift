@@ -16,6 +16,16 @@ public struct TrainerVolumeRange: Sendable, Equatable {
     }
 }
 
+public struct TrainerStartShortfall: Sendable, Equatable {
+    public let minimumMeters: Double
+    public let suggestedRuns: Int?
+
+    public init(minimumMeters: Double, suggestedRuns: Int?) {
+        self.minimumMeters = minimumMeters
+        self.suggestedRuns = suggestedRuns
+    }
+}
+
 public struct TrainerExtraDay: Sendable, Equatable {
     public let preference: TrainerDayPreference
     public let structure: [Int: TrainerDayKind]

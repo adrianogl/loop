@@ -65,7 +65,7 @@ private let continuous = [warmup, Segment(intensity: .active, seconds: 1_200, me
         let segments = fractioned()
 
         let estimate = estimateThresholdHeartRate(
-            try record(name: "Limiar 4 × 1 km", segments: segments), samples: samples(segments), raceGoalKms: []
+            try record(name: "Limiar 4 × 1 km", segments: segments), samples: samples(segments)
         )
 
         #expect(estimate == 162)
@@ -73,7 +73,7 @@ private let continuous = [warmup, Segment(intensity: .active, seconds: 1_200, me
 
     @Test func continuousUsesTheSecondHalfOfTheBlock() throws {
         let estimate = estimateThresholdHeartRate(
-            try record(name: "Limiar 4 km", segments: continuous), samples: samples(continuous), raceGoalKms: []
+            try record(name: "Limiar 4 km", segments: continuous), samples: samples(continuous)
         )
 
         #expect(estimate == 168)
@@ -81,25 +81,33 @@ private let continuous = [warmup, Segment(intensity: .active, seconds: 1_200, me
 
     @Test func marathonPaceGivesNoEstimate() throws {
         let estimate = estimateThresholdHeartRate(
-            try record(name: "Ritmo de maratona 4 km", segments: continuous), samples: samples(continuous), raceGoalKms: []
+            try record(name: "Ritmo de maratona 4 km", segments: continuous), samples: samples(continuous)
         )
 
         #expect(estimate == nil)
     }
 
+    @Test(arguments: ["Ritmo específico 4 km", "Ritmo de prova 4 km", "Pace-alvo 4 km"])
+    func goalPaceGivesNoEstimate(name: String) throws {
+        let segments = fractioned()
+
+        #expect(estimateThresholdHeartRate(try record(name: name, segments: continuous), samples: samples(continuous)) == nil)
+        #expect(estimateThresholdHeartRate(try record(name: name, segments: segments), samples: samples(segments)) == nil)
+    }
+
     @Test func pauseLongerThanThirtySecondsInsideTheBlockDiscardsTheRun() throws {
         let run = try record(name: "Limiar 4 km", segments: continuous)
 
-        #expect(estimateThresholdHeartRate(run, samples: samples(continuous, stall: 1_400...1_440), raceGoalKms: []) == nil)
-        #expect(estimateThresholdHeartRate(run, samples: samples(continuous, stall: 1_400...1_420), raceGoalKms: []) == 168)
+        #expect(estimateThresholdHeartRate(run, samples: samples(continuous, stall: 1_400...1_440)) == nil)
+        #expect(estimateThresholdHeartRate(run, samples: samples(continuous, stall: 1_400...1_420)) == 168)
     }
 
     @Test func shortContinuousBlockAndLongRestsGiveNoEstimate() throws {
         let short = [warmup, Segment(intensity: .active, seconds: 720, meters: 2_400) { _ in 166 }]
         let longRest = fractioned(rest: Segment(intensity: .rest, seconds: 180, meters: 0) { _ in 130 })
 
-        #expect(estimateThresholdHeartRate(try record(name: "Limiar", segments: short), samples: samples(short), raceGoalKms: []) == nil)
-        #expect(estimateThresholdHeartRate(try record(name: "Limiar", segments: longRest), samples: samples(longRest), raceGoalKms: []) == nil)
+        #expect(estimateThresholdHeartRate(try record(name: "Limiar", segments: short), samples: samples(short)) == nil)
+        #expect(estimateThresholdHeartRate(try record(name: "Limiar", segments: longRest), samples: samples(longRest)) == nil)
     }
 
     @Test func restPrescribedForTheBlockSizeKeepsTheEstimate() throws {
@@ -112,7 +120,7 @@ private let continuous = [warmup, Segment(intensity: .active, seconds: 1_200, me
         ]
 
         let estimate = estimateThresholdHeartRate(
-            try record(name: "Limiar 3 + 2 + 1 km", segments: segments), samples: samples(segments), raceGoalKms: []
+            try record(name: "Limiar 3 + 2 + 1 km", segments: segments), samples: samples(segments)
         )
 
         #expect(estimate == 170)
@@ -126,7 +134,7 @@ private let continuous = [warmup, Segment(intensity: .active, seconds: 1_200, me
         }
         func estimate(meters: Double, rest: Double) throws -> Int? {
             let segments = blocks(meters: meters, rest: rest)
-            return estimateThresholdHeartRate(try record(name: "Limiar", segments: segments), samples: samples(segments), raceGoalKms: [])
+            return estimateThresholdHeartRate(try record(name: "Limiar", segments: segments), samples: samples(segments))
         }
 
         #expect(try estimate(meters: 1_000, rest: 120) == 166)
@@ -141,26 +149,26 @@ private let continuous = [warmup, Segment(intensity: .active, seconds: 1_200, me
         let segments = fractioned()
         let run = try record(name: "Limiar 4 × 1 km", segments: segments)
 
-        #expect(estimateThresholdHeartRate(run, samples: samples(segments, stall: 1_750...1_790), raceGoalKms: []) == nil)
+        #expect(estimateThresholdHeartRate(run, samples: samples(segments, stall: 1_750...1_790)) == nil)
     }
 
     @Test func longBlockWithPrescribedRestStillUsesItsSecondHalf() throws {
         let block = Segment(intensity: .active, seconds: 1_200, meters: 4_000) { second in second < 600 ? 160 : 168 }
         let segments = [warmup, block, Segment(intensity: .rest, seconds: 180, meters: 0) { _ in 120 }, block]
 
-        #expect(estimateThresholdHeartRate(try record(name: "Limiar 2 × 4 km", segments: segments), samples: samples(segments), raceGoalKms: []) == 168)
+        #expect(estimateThresholdHeartRate(try record(name: "Limiar 2 × 4 km", segments: segments), samples: samples(segments)) == 168)
     }
 
     @Test func vo2WithShortRestsGivesNoEstimate() throws {
         let segments = fractioned()
         for name in ["VO2 4 × 1 km", "VO2 e limiar", "Tiros de 1 km"] {
-            #expect(estimateThresholdHeartRate(try record(name: name, segments: segments), samples: samples(segments), raceGoalKms: []) == nil)
+            #expect(estimateThresholdHeartRate(try record(name: name, segments: segments), samples: samples(segments)) == nil)
         }
     }
 
     @Test func runThatIsNotThresholdGivesNoEstimate() throws {
         let estimate = estimateThresholdHeartRate(
-            try record(name: "Rodagem", segments: [warmup]), samples: samples([warmup]), raceGoalKms: []
+            try record(name: "Rodagem", segments: [warmup]), samples: samples([warmup])
         )
 
         #expect(estimate == nil)

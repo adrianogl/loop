@@ -115,7 +115,7 @@ struct DetailedContext {
     let runs: [ActivityRecord]
     let goals: [DetailedGoalNote]
     let longGoalKm: Double?
-    let raceGoalKms: [Double]
+    let races: RaceIndex
 
     var knownSimilarPercents: [Double] { similarPercents.compactMap { $0 } }
 }
@@ -126,16 +126,16 @@ public func detailedAnalysis(
     daily: [DailyRecord],
     goals: [DetailedGoalNote] = [],
     longGoalKm: Double? = nil,
-    raceGoalKms: [Double] = [],
+    races: RaceIndex = RaceIndex(),
     plannedMeters: Double? = nil
 ) -> DetailedAnalysis? {
     let current = PreparedRun(record, plannedMeters: plannedMeters)
     guard !current.splits.isEmpty else { return nil }
-    let kind = classifyRun(record, longGoalKm: longGoalKm, raceGoalKms: raceGoalKms)
+    let kind = races.kind(of: record, longGoalKm: longGoalKm)
     let windowStart = current.day.adding(days: -C.windowDays)
     let runs = history.filter { ActivityTypeKey.isRun($0.typeKey) && $0.activityId != record.activityId }
     let sameKind = runs
-        .filter { $0.start < record.start && PreparedRun.day(of: $0) >= windowStart && classifyRun($0, longGoalKm: longGoalKm, raceGoalKms: raceGoalKms) == kind && $0.comparisonName == record.comparisonName }
+        .filter { $0.start < record.start && PreparedRun.day(of: $0) >= windowStart && races.kind(of: $0, longGoalKm: longGoalKm) == kind && $0.comparisonName == record.comparisonName }
         .sorted { $0.start > $1.start }
     let similarRecords = sameKind.filter { isHeartRateComparable($0, record) }.prefix(C.maxSimilar)
     let usesBlocks = current.work != nil
@@ -156,7 +156,7 @@ public func detailedAnalysis(
     let readiness = Dictionary(daily.compactMap { row in row.readinessScore.map { (row.day, $0) } }, uniquingKeysWith: { _, last in last })
     let context = DetailedContext(
         kind: kind, current: current, similar: similar, currentPercent: percent(current), similarPercents: similar.map { percent($0).map { min($0, C.completionCap) } },
-        readiness: readiness, runs: runs, goals: goals, longGoalKm: longGoalKm, raceGoalKms: raceGoalKms
+        readiness: readiness, runs: runs, goals: goals, longGoalKm: longGoalKm, races: races
     )
     let findings = detailedFindings(context)
     let fadeApplies = C.fadeKinds.contains(kind)

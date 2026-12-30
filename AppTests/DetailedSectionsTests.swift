@@ -78,6 +78,27 @@ import Testing
         #expect(!kinds(model).contains(.compared))
     }
 
+    @Test func timeBeatenOutsideARaceIsToldAsBeaten() throws {
+        let run = F.record(F.continuous(Array(repeating: 239, count: 10), heartRates: Array(repeating: 160, count: 10)), name: "Rodagem 10 km")
+        let goal = GoalRecord(kind: .time, distanceKm: 10, targetSeconds: 2_400)
+        let entries = WorkoutGoalCheck.entries(record: run, runs: [run], blocks: [], goals: [goal])
+        let model = try model([run], goals: [goal], entries: entries)
+
+        #expect(model.analysis?.kind == .easy)
+        #expect(text(.goal, model) == "A sua meta é 10 km em 40:00, ou 4:00/km. Você fez 10 km em 39:50: meta batida.")
+    }
+
+    @Test func slowEasyRunAtTheGoalDistanceKeepsThePaceComparison() throws {
+        let run = F.record(F.continuous(Array(repeating: 300, count: 10), heartRates: Array(repeating: 140, count: 10)), name: "Rodagem 10 km")
+        let goal = GoalRecord(kind: .time, distanceKm: 10, targetSeconds: 2_400)
+        let entries = WorkoutGoalCheck.entries(record: run, runs: [run], blocks: [], goals: [goal])
+        let text = text(.goal, try model([run], goals: [goal], entries: entries))
+
+        #expect(entries.isEmpty)
+        #expect(!text.contains("Você fez"))
+        #expect(text.hasSuffix("É o esperado: rodagem é para correr leve, e não mostra se você está perto ou longe da meta."))
+    }
+
     @Test func missedRaceGoalIsToldWithoutSofteningIt() throws {
         let race = F.record(F.continuous(Array(repeating: 243, count: 10), heartRates: Array(repeating: 172, count: 10)), name: "Prova 10 km")
         let goal = GoalRecord(kind: .time, distanceKm: 10, targetSeconds: 2_400)

@@ -131,7 +131,7 @@ enum RaceChecklistExtras {
 
     private static func isContinuous(_ run: ActivityRecord) -> Bool {
         guard workPace(run) == nil else { return false }
-        let kind = classifyRun(run, longGoalKm: nil, raceGoalKms: [])
+        let kind = classifyRun(run, longGoalKm: nil)
         return kind != .intervals && kind != .tempo
     }
 

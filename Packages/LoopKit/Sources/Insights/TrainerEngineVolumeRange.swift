@@ -20,6 +20,12 @@ extension TrainerEngine {
         return candidates.first { ranges[$0]?.fitsComfortably(peakMeters) == true }
     }
 
+    public static func startShortfall(ranges: [Int: TrainerVolumeRange], current: Int, startMeters: Double) -> TrainerStartShortfall? {
+        guard let range = ranges[current], startMeters < range.minimum else { return nil }
+        let fitting = ranges.keys.filter { $0 < current }.sorted(by: >).first { runs in ranges[runs].map { $0.minimum <= startMeters } == true }
+        return TrainerStartShortfall(minimumMeters: range.minimum, suggestedRuns: fitting)
+    }
+
     public static func extraDay(
         preference: TrainerDayPreference, structure: [Int: TrainerDayKind], weekMeters: Double, paces: TrainerPaces, target: TrainerTarget
     ) -> TrainerExtraDay? {

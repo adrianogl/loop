@@ -33,14 +33,18 @@ public func goalSnapshots(context: ModelContext, today: Day, calendar: Calendar 
     }
 }
 
+public func timeAtGoalDistance(goalKm: Double, distance: Double?, seconds: Double?) -> Double? {
+    let meters = goalKm * C.metersPerKilometer
+    guard meters > 0, let distance, let seconds, distance >= meters * C.timeMatchLow, distance <= meters * C.timeMatchHigh else { return nil }
+    return seconds * (meters / distance)
+}
+
 public func timeGoalProgress(_ goal: GoalRecord, efforts: [Effort], runs: [ActivityRecord], createdOn: Day, today: Day) -> TimeGoalProgress {
     let target = goal.targetSeconds ?? 0
-    let meters = goal.distanceKm * C.metersPerKilometer
-    let outlook = raceOutlook(distance: meters, goalSeconds: target, efforts: efforts, today: today)
+    let outlook = raceOutlook(distance: goal.distanceKm * C.metersPerKilometer, goalSeconds: target, efforts: efforts, today: today)
     let achieved = runs.compactMap { run -> Day? in
         guard let day = run.localDay.flatMap(Day.init(iso:)), day >= createdOn,
-              let distance = run.distance, distance >= meters * C.timeMatchLow, distance <= meters * C.timeMatchHigh,
-              let seconds = run.duration, seconds * (meters / distance) <= target else { return nil }
+              let projected = timeAtGoalDistance(goalKm: goal.distanceKm, distance: run.distance, seconds: run.duration), projected <= target else { return nil }
         return day
     }.min()
     return TimeGoalProgress(
