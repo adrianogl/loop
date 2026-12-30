@@ -271,9 +271,9 @@ import WorkoutAnalysis
 
         let score = try #require(model.score)
         #expect(score.value > 0)
-        #expect(model.scoreRows.map(\.part) == [.execution, .intent, .cost])
-        #expect(model.scoreRows.map(\.maximum) == [50, 25, 25])
-        #expect(model.scoreRows[0].pointsText == "50/50")
+        #expect(model.scoreCard?.rows.map(\.part) == [.execution, .intent, .cost])
+        #expect(model.scoreCard?.rows.map(\.maximum) == [50, 25, 25])
+        #expect(model.scoreCard?.rows[0].pointsText == "50/50")
     }
 
     @Test func freeRunHasNoScoreAndShowsEfficiency() throws {
@@ -288,7 +288,7 @@ import WorkoutAnalysis
 
         #expect(model.isFreeRun)
         #expect(model.score == nil)
-        #expect(model.scoreRows.isEmpty)
+        #expect(model.scoreCard == nil)
         #expect(model.freeRunHeadline?.primary == "5,0 km a 5:30/km.")
         #expect(model.freeRunLanes.map(\.value) == ["↗\u{FE0E} 3% mais eficiente", "150"])
         #expect(model.freeRunLanes.first?.detail == "contra 1 corrida livre de 5 km nos últimos 90 dias")

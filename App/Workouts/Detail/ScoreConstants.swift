@@ -40,12 +40,7 @@ enum ScoreConstants {
     static let partNames: [ScorePart: String] = [
         .execution: "Execução",
         .intent: "Intenção",
-        .cost: "Custo",
-    ]
-    static let partDetails: [ScorePart: String] = [
-        .execution: "ritmo de cada bloco contra o alvo",
-        .intent: "zona e ritmo certos em cada parte",
-        .cost: "eficiência contra os treinos iguais",
+        .cost: "Eficiência",
     ]
     static let pointsSeparator = " + "
     static let reasonTexts: [ScoreReason: String] = [

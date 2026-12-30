@@ -13,7 +13,7 @@ struct SummaryHeader: View {
     var difficulty: TrainerWorkoutDifficulty?
     var plannedMeters: Double?
     var isInPlan = false
-    var scoreRows: [ScoreRowData] = []
+    var scoreCard: ScoreCardData?
     var showsLoad = true
     var readiness: Int?
     var width: CGFloat = 0
@@ -41,7 +41,7 @@ struct SummaryHeader: View {
                     note(scorePending == .weather ? ScoreLoadingConstants.weatherReason : ScoreLoadingConstants.workoutReason)
                 }
             }
-            if hasBreakdown { ScoreBreakdown(rows: scoreRows, isWide: isWide) }
+            if hasBreakdown, let scoreCard { ScoreBreakdown(card: scoreCard, isWide: isWide) }
             if let difficulty, let context = TrainerDifficultyText.doneContext(difficulty, weather: weather) { note(context) }
             if let context = T.context(summary, weather: weather, name: isFreeRun ? summary.title : nil, isInPlan: isInPlan) { note(context) }
             if scorePending == nil, withoutWind, score != nil { note(ScoreLoadingConstants.withoutWind) }
@@ -50,7 +50,7 @@ struct SummaryHeader: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var hasBreakdown: Bool { scorePending == nil && score != nil && !scoreRows.isEmpty }
+    private var hasBreakdown: Bool { scorePending == nil && score != nil && scoreCard?.rows.isEmpty == false }
     private var rule: SummaryHeaderRule { SummaryHeaderRule(closes: !hasBreakdown) }
 
     private var isWide: Bool { width >= DSTwoColumnsConstants.minimumWidth && !typeSize.isAccessibilitySize }

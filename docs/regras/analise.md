@@ -393,7 +393,7 @@ Arquivos: `WorkoutAnalysis/PersonalRecords*.swift`, `App/Workouts/Records/*`, `A
 | --- | --- | --- |
 | Execução (feito contra o prescrito) | 50 | `WorkoutAnalysis/WorkoutScore*.swift` |
 | Intenção (zona e ritmo de cada bloco) | 25 | idem |
-| Custo (eficiência contra os treinos iguais) | 25 | idem |
+| Eficiência (`cost` no código, contra os treinos iguais) | 25 | idem |
 
 Cada bloco pesa pelo papel que tem no treino (`WorkoutAnalysis/BlockRole.swift`):
 
@@ -408,6 +408,10 @@ Em treino ajustado ao percurso, o bloco de descida mais rápido que o alvo conta
 
 Comparação com até 4 treinos iguais (`maxComparisons`). Treino planejado é igual a outro quando o nome bate sem o dia da semana e a data: "Corrida fácil seg 16/11" compara com "Corrida fácil qua 11/11". Um dia da semana cortado no fim do nome pelo limite do Garmin também sai (`WorkoutTitle.comparisonKey`).
 
+A eficiência igual à mediana dos treinos comparados vale 12,5 dos 25 pontos; 5% melhor vale 25 e 5% pior vale 0 (`costMedianShare`, `costSaturation`). Treino feito como pedido, com a eficiência de sempre, fica em 87 ou 88.
+
+**Como a nota foi calculada:** a tela mostra os mesmos dados que formam os pontos (`ScoreDetail`, em `WorkoutAnalysis/ScoreDetail*.swift`, guardado com a análise). Execução lista cada bloco com o alvo e o feito; com mais de 6 blocos, os que ficaram no alvo e são iguais viram uma linha e os outros aparecem com o número. Intenção lista cada parte com o limite de FC: máximo no fim da Z2 para aquecimento, desaquecimento e treino leve por FC, mínimo no começo da Z2 para bloco com alvo de pace, e a faixa do alvo para bloco com alvo de FC. Eficiência converte cada treino comparado para a FC que ele teria no ritmo deste (velocidade deste ÷ eficiência daquele); o "seu normal" é a mediana e os extremos da escala são as FCs que valem 0 e 25 pontos. Com vento descontado em algum deles, a tela avisa. Textos em `App/Workouts/Detail/ScoreDetail/`. Testes: `ScoreDetailTests.swift` e, no app, `ScoreDetailTextTests.swift`.
+
 Corrida sem treino planejado compara só com corridas também sem treino planejado e que não são prova, com distância até 20% diferente, nos últimos 90 dias.
 
 ### Corrida livre
@@ -417,7 +421,7 @@ Corrida livre é a corrida sem treino prescrito (sem nome de treino e sem passos
 | Regra | Valor | Onde |
 | --- | --- | --- |
 | Comparação | as mesmas corridas parecidas da nota: corridas livres com distância até 20% diferente, nos últimos 90 dias, até 4 | `WorkoutAnalysisContext.comparisonCandidates` |
-| Eficiência | velocidade (com o ajuste do vento) ÷ FC média, contra a mediana das corridas parecidas, a mesma conta do custo da nota | `freeRunEfficiency`, `WorkoutAnalysis/FreeRunEfficiency.swift` |
+| Eficiência | velocidade (com o ajuste do vento) ÷ FC média, contra a mediana das corridas parecidas, a mesma conta da eficiência da nota | `freeRunEfficiency`, `WorkoutAnalysis/FreeRunEfficiency.swift` |
 | Resultado | ↗ mais eficiente, ↘ menos eficiente ou = estável quando a diferença fica dentro de 2% | `FreeRunEfficiencyConstants.stableShare` |
 | FC no mesmo ritmo | a FC média da corrida contra a FC que as corridas parecidas teriam no mesmo ritmo (velocidade ÷ eficiência mediana) | `expectedHeartRate` |
 
@@ -432,7 +436,7 @@ Uma corrida é prova quando é o resultado de uma prova cadastrada ou, se a prov
 | --- | --- | --- |
 | Execução | 50 | Pace feito (duração ÷ distância medida) contra o pace do alvo (alvo ÷ distância da prova). Alvo é `frozenTargetSeconds` e, sem ele, `goalSeconds`. No alvo ou mais rápido vale 50; cai em linha reta até 0 com 10% mais lento (`raceSlowMargin`). Sem alvo, fica de fora. |
 | Intenção | 25 | Fração dos km completos (a partir de 950 m) com pace a até 5 s/km da referência (`racePaceTolerance`). Referência é a mesma estratégia da tela da prova: o Pace Pro escolhido e, sem ele, a estratégia do app pelo alvo congelado. Sem estratégia, vale o pace do alvo. Sem km completos, fica de fora. |
-| Custo | 25 | Eficiência contra até 4 provas anteriores de distância até 20% diferente, de qualquer data. Sem prova anterior, fica de fora. |
+| Eficiência | 25 | Eficiência contra até 4 provas anteriores de distância até 20% diferente, de qualquer data. Sem prova anterior, fica de fora. |
 
 A chave guardada de uma prova inclui distância, alvo e pace de referência por km, então a nota é refeita quando a meta ou a estratégia mudam.
 

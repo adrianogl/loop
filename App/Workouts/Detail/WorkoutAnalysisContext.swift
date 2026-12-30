@@ -25,6 +25,7 @@ struct WorkoutAnalysisContext: Codable, Sendable {
     var comparisonNotice: String?
     var evolution: EvolutionFacts?
     var score: WorkoutScore?
+    var scoreDetail: ScoreDetail?
     var isFreeRun = false
     var efficiency: FreeRunEfficiency?
     var aboveExpected: [AboveExpectedSignal] = []
@@ -95,11 +96,15 @@ struct WorkoutAnalysisContext: Codable, Sendable {
         analysis.coursed = race == nil && analysis.hasPrescription ? inputs.coursedByActivity[record.activityId] : nil
         analysis.isFreeRun = inputs.races.category(of: record) == .free
         if let race {
-            analysis.score = scoreRace(raceInput(record, race: race), blocks: blocks, splits: kilometerSplits(recordSamples, zones: nil), previous: previous)
+            let input = raceInput(record, race: race)
+            let splits = kilometerSplits(recordSamples, zones: nil)
+            analysis.score = scoreRace(input, blocks: blocks, splits: splits, previous: previous)
+            analysis.scoreDetail = scoreRaceDetail(input, blocks: blocks, splits: splits, previous: previous)
         } else if analysis.isFreeRun {
             analysis.efficiency = freeRunEfficiency(blocks: blocks, previous: previous)
         } else {
             analysis.score = scoreWorkout(blocks: blocks, zones: zones, previous: previous, course: analysis.coursed?.targets)
+            analysis.scoreDetail = WorkoutAnalysis.scoreDetail(blocks: blocks, zones: zones, previous: previous, course: analysis.coursed?.targets)
         }
         analysis.assessment = assess(blocks, context: AssessmentContext(
             readinessScore: record.localDay.flatMap { inputs.readinessByDay[$0] },

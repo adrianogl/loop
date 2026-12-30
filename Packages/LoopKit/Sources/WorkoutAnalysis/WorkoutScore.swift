@@ -3,12 +3,7 @@ import FITReader
 
 public func scoreWorkout(blocks: [WorkoutBlock], zones: HeartRateZones?, previous: [WorkoutOccurrence], course: CourseAdjustment? = nil) -> WorkoutScore? {
     guard !blocks.isEmpty else { return nil }
-    let forgiven = courseForgiven(blocks, adjustment: course)
-    let executed = blocks.enumerated().map { index, block in
-        var block = block
-        if forgiven.contains(index) { block.status = .inTarget }
-        return block
-    }
+    let executed = executedBlocks(blocks, course: course)
     let prescribed = blocks.contains { $0.prescribed != nil }
     let hasHeartRate = blocks.contains { $0.avgHeartRate != nil }
     return combinedScore([
@@ -16,6 +11,15 @@ public func scoreWorkout(blocks: [WorkoutBlock], zones: HeartRateZones?, previou
         intentItem(blocks, zones: zones, prescribed: prescribed, hasHeartRate: hasHeartRate),
         costItem(blocks, previous: previous, hasHeartRate: hasHeartRate),
     ])
+}
+
+func executedBlocks(_ blocks: [WorkoutBlock], course: CourseAdjustment?) -> [WorkoutBlock] {
+    let forgiven = courseForgiven(blocks, adjustment: course)
+    return blocks.enumerated().map { index, block in
+        var block = block
+        if forgiven.contains(index) { block.status = .inTarget }
+        return block
+    }
 }
 
 func combinedScore(_ items: [ScoreItem]) -> WorkoutScore? {
@@ -37,6 +41,29 @@ private func isExecuted(_ block: WorkoutBlock) -> Bool {
 
 private func executionItem(_ blocks: [WorkoutBlock], prescribed: Bool) -> ScoreItem {
     guard prescribed else { return absent(.execution, .noPrescription) }
+    let facts = executionFacts(blocks)
+    let total = facts.reduce(0) { $0 + $1.weight }
+    guard total > 0 else { return absent(.execution, .noPrescription) }
+    let points = facts.reduce(0) { $0 + $1.weight * $1.credit } / total * AnalysisConstants.executionWeight
+    var losses: [ScoreReason: Double] = [:]
+    for fact in facts {
+        guard let reason = executionLoss(fact) else { continue }
+        losses[reason, default: 0] += fact.weight
+    }
+    let reason = points < AnalysisConstants.executionWeight ? losses.max { $0.value < $1.value }?.key : nil
+    return ScoreItem(part: .execution, points: points, maximum: AnalysisConstants.executionWeight, reason: reason)
+}
+
+private func executionLoss(_ fact: ScoreExecutionFact) -> ScoreReason? {
+    switch fact.status {
+    case .inTarget: nil
+    case .incomplete: .incompleteStep
+    case .notExecuted: .notExecuted
+    default: fact.credit < 1 ? .blocksOffTarget : nil
+    }
+}
+
+func executionFacts(_ blocks: [WorkoutBlock]) -> [ScoreExecutionFact] {
     let minor = minorBlockIndices(blocks)
     let targeted = blocks.indices.filter { index in
         let block = blocks[index]
@@ -44,34 +71,27 @@ private func executionItem(_ blocks: [WorkoutBlock], prescribed: Bool) -> ScoreI
         if case .open = step.target { return false }
         if minor.contains(index) && isExecuted(block) { return false }
         return block.status != .noTarget
-    }.map { blocks[$0] }
-    var credit = 0.0
-    var total = 0.0
-    var reasons: [ScoreReason: Double] = [:]
-    for block in targeted {
-        guard let step = block.prescribed else { continue }
-        let weight = isExecuted(block) ? block.seconds : notExecutedSeconds(block, step: step, among: blocks.filter { $0.kind == .active && $0.prescribed != nil })
-        total += weight
-        switch block.status {
-        case .inTarget:
-            credit += weight
-        case .incomplete:
-            credit += weight * executedFraction(block, step: step)
-            reasons[.incompleteStep, default: 0] += weight
-        case .notExecuted:
-            reasons[.notExecuted, default: 0] += weight
-        case .faster:
-            let share = fasterCredit(block)
-            credit += weight * share
-            if share < 1 { reasons[.blocksOffTarget, default: 0] += weight }
-        default:
-            reasons[.blocksOffTarget, default: 0] += weight
-        }
     }
-    guard total > 0 else { return absent(.execution, .noPrescription) }
-    let points = credit / total * AnalysisConstants.executionWeight
-    let reason = points < AnalysisConstants.executionWeight ? reasons.max { $0.value < $1.value }?.key : nil
-    return ScoreItem(part: .execution, points: points, maximum: AnalysisConstants.executionWeight, reason: reason)
+    let pool = blocks.filter { $0.kind == .active && $0.prescribed != nil }
+    return targeted.compactMap { index in
+        let block = blocks[index]
+        guard let step = block.prescribed else { return nil }
+        return ScoreExecutionFact(
+            block: index,
+            status: block.status,
+            weight: isExecuted(block) ? block.seconds : notExecutedSeconds(block, step: step, among: pool),
+            credit: executionCredit(block, step: step)
+        )
+    }
+}
+
+private func executionCredit(_ block: WorkoutBlock, step: PrescribedStep) -> Double {
+    switch block.status {
+    case .inTarget: 1
+    case .incomplete: executedFraction(block, step: step)
+    case .faster: fasterCredit(block)
+    default: 0
+    }
 }
 
 private func executedFraction(_ block: WorkoutBlock, step: PrescribedStep) -> Double {
@@ -94,61 +114,75 @@ private func notExecutedSeconds(_ block: WorkoutBlock, step: PrescribedStep, amo
     return pool.reduce(0) { $0 + $1.seconds } / Double(pool.count)
 }
 
-private enum IntentRule {
-    case easy
-    case heartRateTarget
-    case minimumEffort
-}
-
 private func intentItem(_ blocks: [WorkoutBlock], zones: HeartRateZones?, prescribed: Bool, hasHeartRate: Bool) -> ScoreItem {
     guard prescribed else { return absent(.intent, .noPrescription) }
     guard hasHeartRate else { return absent(.intent, .noHeartRate) }
     guard let zones, zones.floors.count > AnalysisConstants.easyZoneNumber else { return absent(.intent, .noZones) }
-    let ceiling = zones.floors[AnalysisConstants.easyZoneNumber] - 1
-    let floor = zones.floors[AnalysisConstants.easyZoneNumber - 1]
-    let light = isLightWorkout(blocks, zones: zones, ceiling: ceiling)
-
-    var inRange = 0.0
-    var total = 0.0
-    var losses: [ScoreReason: Double] = [:]
-    for block in blocks where block.kind != .recovery && isExecuted(block) && block.seconds > 0 {
-        guard let heartRate = block.avgHeartRate else { continue }
-        if block.kind == .active && block.seconds < BlockRoleConstants.heartRateMinimumSeconds { continue }
-        let verdict: (ok: Bool, reason: ScoreReason)?
-        switch block.kind {
-        case .warmup, .cooldown:
-            verdict = (heartRate <= ceiling, .easyTooHard)
-        case .active:
-            verdict = activeVerdict(block, heartRate: heartRate, light: light, ceiling: ceiling, floor: floor)
-        case .recovery:
-            verdict = nil
-        }
-        guard let verdict else { continue }
-        let weight = block.kind == .active ? block.seconds : block.seconds * BlockRoleConstants.easyPartsWeight
-        total += weight
-        if verdict.ok {
-            inRange += weight
-        } else {
-            losses[verdict.reason, default: 0] += weight
-        }
-    }
+    let facts = intentFacts(blocks, zones: zones)
+    let total = facts.reduce(0) { $0 + $1.weight }
     guard total > 0 else { return absent(.intent, .noPrescription) }
-    let points = inRange / total * AnalysisConstants.intentWeight
+    let points = facts.filter(\.isInside).reduce(0) { $0 + $1.weight } / total * AnalysisConstants.intentWeight
+    var losses: [ScoreReason: Double] = [:]
+    for fact in facts where !fact.isInside { losses[fact.lossReason, default: 0] += fact.weight }
     let reason = points < AnalysisConstants.intentWeight ? losses.max { $0.value < $1.value }?.key : nil
     return ScoreItem(part: .intent, points: points, maximum: AnalysisConstants.intentWeight, reason: reason)
 }
 
-private func activeVerdict(_ block: WorkoutBlock, heartRate: Int, light: Bool, ceiling: Int, floor: Int) -> (ok: Bool, reason: ScoreReason)? {
-    if light { return (heartRate <= ceiling, .easyTooHard) }
+func intentFacts(_ blocks: [WorkoutBlock], zones: HeartRateZones) -> [ScoreIntentFact] {
+    guard zones.floors.count > AnalysisConstants.easyZoneNumber else { return [] }
+    let ceiling = zones.floors[AnalysisConstants.easyZoneNumber] - 1
+    let floor = zones.floors[AnalysisConstants.easyZoneNumber - 1]
+    let light = isLightWorkout(blocks, zones: zones, ceiling: ceiling)
+    return blocks.indices.compactMap { index in
+        let block = blocks[index]
+        guard block.kind != .recovery, isExecuted(block), block.seconds > 0, let heartRate = block.avgHeartRate else { return nil }
+        guard block.kind == .active else {
+            return ScoreIntentFact(
+                block: index, heartRate: heartRate, minimum: nil, maximum: ceiling, isInside: heartRate <= ceiling,
+                weight: block.seconds * BlockRoleConstants.easyPartsWeight, lossReason: .easyTooHard
+            )
+        }
+        guard block.seconds >= BlockRoleConstants.heartRateMinimumSeconds else { return nil }
+        return activeFact(index, block: block, heartRate: heartRate, light: light, ceiling: ceiling, floor: floor, zones: zones)
+    }
+}
+
+private func activeFact(_ index: Int, block: WorkoutBlock, heartRate: Int, light: Bool, ceiling: Int, floor: Int, zones: HeartRateZones) -> ScoreIntentFact? {
+    if light {
+        return ScoreIntentFact(
+            block: index, heartRate: heartRate, minimum: nil, maximum: ceiling, isInside: heartRate <= ceiling, weight: block.seconds, lossReason: .easyTooHard
+        )
+    }
     guard let step = block.prescribed else { return nil }
     switch step.target {
     case .open:
         return nil
     case .speed:
-        return (heartRate >= floor, .hardTooEasy)
+        return ScoreIntentFact(
+            block: index, heartRate: heartRate, minimum: floor, maximum: nil, isInside: heartRate >= floor, weight: block.seconds, lossReason: .hardTooEasy
+        )
     case .heartRateBpm, .heartRatePercentMax, .heartRateZone:
         guard block.status != .noTarget else { return nil }
-        return (block.status == .inTarget, .heartRateTargetMissed)
+        let range = heartRateRange(step.target, zones: zones)
+        return ScoreIntentFact(
+            block: index, heartRate: heartRate, minimum: range?.low, maximum: range?.high, isInside: block.status == .inTarget,
+            weight: block.seconds, lossReason: .heartRateTargetMissed
+        )
+    }
+}
+
+public func heartRateRange(_ target: StepTarget, zones: HeartRateZones?) -> (low: Int, high: Int?)? {
+    switch target {
+    case .open, .speed:
+        return nil
+    case let .heartRateBpm(low, high):
+        return (low, high > 0 ? high : nil)
+    case let .heartRatePercentMax(low, high):
+        guard let maximum = zones?.maxHeartRate else { return nil }
+        return (Int((Double(low * maximum) / 100).rounded(.up)), high > 0 ? high * maximum / 100 : nil)
+    case let .heartRateZone(number):
+        guard let floors = zones?.floors, number >= 1, number <= floors.count else { return nil }
+        return (floors[number - 1], number < floors.count ? floors[number] - 1 : nil)
     }
 }
 

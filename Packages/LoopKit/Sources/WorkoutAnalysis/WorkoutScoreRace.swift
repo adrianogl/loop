@@ -17,8 +17,7 @@ private func raceCostReason(_ reason: ScoreReason) -> ScoreReason {
 
 private func raceExecutionItem(_ race: RaceScoreInput) -> ScoreItem {
     guard let targetPace = race.targetPace else { return absent(.execution, .noRaceTarget) }
-    guard let distance = race.distance, distance > 0, let seconds = race.seconds, seconds > 0 else { return absent(.execution, .noSplits) }
-    let pace = seconds / (distance / AnalysisConstants.metersPerKilometer)
+    guard let pace = racePace(race) else { return absent(.execution, .noSplits) }
     let share = min(max(1 - (pace / targetPace - 1) / AnalysisConstants.raceSlowMargin, 0), 1)
     return ScoreItem(
         part: .execution,
@@ -28,15 +27,23 @@ private func raceExecutionItem(_ race: RaceScoreInput) -> ScoreItem {
     )
 }
 
-private func raceIntentItem(_ race: RaceScoreInput, splits: [WorkoutBlock]) -> ScoreItem {
-    let targetPace = race.targetPace
-    guard targetPace != nil || !race.referencePaces.isEmpty else { return absent(.intent, .noRaceTarget) }
-    let checks = splits.enumerated().compactMap { index, split -> Bool? in
+func racePace(_ race: RaceScoreInput) -> Double? {
+    guard let distance = race.distance, distance > 0, let seconds = race.seconds, seconds > 0 else { return nil }
+    return seconds / (distance / AnalysisConstants.metersPerKilometer)
+}
+
+func strategyChecks(_ race: RaceScoreInput, splits: [WorkoutBlock]) -> [Bool] {
+    splits.enumerated().compactMap { index, split in
         guard split.distance >= AnalysisConstants.raceFullKilometer, split.seconds > 0,
-              let reference = race.referencePaces[index] ?? targetPace else { return nil }
+              let reference = race.referencePaces[index] ?? race.targetPace else { return nil }
         let pace = split.seconds / (split.distance / AnalysisConstants.metersPerKilometer)
         return abs(pace - reference) <= AnalysisConstants.racePaceTolerance
     }
+}
+
+private func raceIntentItem(_ race: RaceScoreInput, splits: [WorkoutBlock]) -> ScoreItem {
+    guard race.targetPace != nil || !race.referencePaces.isEmpty else { return absent(.intent, .noRaceTarget) }
+    let checks = strategyChecks(race, splits: splits)
     guard !checks.isEmpty else { return absent(.intent, .noSplits) }
     let share = Double(checks.filter { $0 }.count) / Double(checks.count)
     return ScoreItem(

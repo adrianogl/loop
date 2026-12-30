@@ -233,6 +233,14 @@ private func item(_ score: WorkoutScore?, _ part: ScorePart) -> ScoreItem? {
         #expect(item(score, .execution)?.reason == .notExecuted)
     }
 
+    @Test func missedShortBlockWeighsLikeItsRepeats() {
+        var blocks = session()
+        blocks[blocks.count - 1].status = .notExecuted
+        let score = scoreWorkout(blocks: blocks, zones: zones, previous: [])
+
+        #expect(abs((item(score, .execution)?.points ?? 0) - 50 * 735 / 775) < 1e-9)
+    }
+
     @Test func shortBlocksAreNotJudgedByHeartRate() {
         let score = scoreWorkout(blocks: session(), zones: zones, previous: [])
 

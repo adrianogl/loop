@@ -1,33 +1,54 @@
 import SwiftUI
 
 struct ScoreBreakdown: View {
-    let rows: [ScoreRowData]
+    let card: ScoreCardData
     var isWide = false
 
     var body: some View {
         DSFold(
-            title: WorkoutDetailConstants.scoreDisclosureTitle, detail: rows.compactMap(\.pointsText).joined(separator: ScoreConstants.pointsSeparator), titleFont: .subheadline
+            title: WorkoutDetailConstants.scoreDisclosureTitle, detail: card.rows.compactMap(\.pointsText).joined(separator: ScoreConstants.pointsSeparator), titleFont: .subheadline
         ) {
-            ScoreSummaryCard(rows: rows, isWide: isWide)
+            ScoreSummaryCard(card: card, isWide: isWide)
         }
     }
 }
 
 struct ScoreSummaryCard: View {
-    let rows: [ScoreRowData]
+    let card: ScoreCardData
     var isWide = false
 
+    private typealias C = ScoreDetailConstants
+
     var body: some View {
-        let layout = isWide ? AnyLayout(HStackLayout(alignment: .top, spacing: DSSpacing.s6)) : AnyLayout(VStackLayout(alignment: .leading, spacing: DSSpacing.s4))
-        layout {
-            ForEach(rows) { part($0) }
+        let layout = isWide ? AnyLayout(HStackLayout(alignment: .top, spacing: DSSpacing.s6)) : AnyLayout(VStackLayout(alignment: .leading, spacing: DSSpacing.s6))
+        VStack(alignment: .leading, spacing: DSSpacing.s4) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(card.lead.title).font(.headline)
+                if let text = card.lead.text { Text(text).font(.subheadline) }
+            }
+            .foregroundStyle(BrandColors.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            Rectangle().fill(BrandColors.line).frame(height: 1)
+            layout {
+                ForEach(card.rows) { part($0) }
+            }
+            Rectangle().fill(BrandColors.line).frame(height: 1)
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                Text(card.sum).font(.subheadline.monospacedDigit())
+                Spacer(minLength: 0)
+                Text("\(card.value)").font(BrandFonts.number(DSLaneConstants.valueSize))
+            }
+            .foregroundStyle(BrandColors.text)
+            .accessibilityElement(children: .combine)
         }
         .padding(DSSpacing.s4)
         .background(BrandColors.card, in: .dsInner)
     }
 
     private func part(_ row: ScoreRowData) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        let detail = card.details[row.part] ?? ScorePartDetail()
+        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
             HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
                 Text(row.name).font(.subheadline.weight(.semibold))
                 Spacer(minLength: 0)
@@ -38,16 +59,21 @@ struct ScoreSummaryCard: View {
                 }
             }
             .foregroundStyle(row.isIncluded ? BrandColors.text : BrandColors.dim)
-            if row.isIncluded, let detail = ScoreConstants.partDetails[row.part] {
-                Text(detail).font(.footnote).foregroundStyle(BrandColors.dim)
+            .accessibilityElement(children: .combine)
+            if let scale = detail.scale {
+                ScoreScaleView(scale: scale)
+            } else if row.isIncluded {
+                DSProgressBar(value: row.points / row.maximum, height: C.scaleHeight).frame(height: C.scaleThumb)
+            } else if let reason = row.reasonText {
+                Text(reason).font(.footnote).foregroundStyle(BrandColors.dim)
             }
-            if let reason = row.reasonText {
-                Text(reason).font(.footnote).foregroundStyle(row.isIncluded ? BrandColors.text : BrandColors.dim)
+            if let sentence = detail.sentence {
+                Text(sentence).font(.subheadline).foregroundStyle(row.isIncluded ? BrandColors.text : BrandColors.dim)
             }
+            if let table = detail.table { ScoreTableView(table: table) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 }
 

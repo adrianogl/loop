@@ -31,12 +31,6 @@ import WorkoutAnalysis
         hasPrescription: true, score: 100, kilometers: 12, zoneShares: [0.01, 0.13, 0.13, 0.73], weekStart: Day(iso: "2026-11-16")!
     )
 
-    private static let fullRows = [
-        ScoreRowData(part: .execution, name: "Execução", points: 50, maximum: 50, pointsText: "50/50", reasonText: nil),
-        ScoreRowData(part: .intent, name: "Intenção", points: 25, maximum: 25, pointsText: "25/25", reasonText: nil),
-        ScoreRowData(part: .cost, name: "Custo", points: 25, maximum: 25, pointsText: "25/25", reasonText: "mais eficiente que nos treinos anteriores"),
-    ]
-
     @Test func perfectRowShowsThePill() throws {
         for scheme in [ColorScheme.light, .dark] {
             let size = try Self.render("perfect-row-\(scheme)", WorkoutLane(row: Self.perfectRow), scheme: scheme)
@@ -47,7 +41,7 @@ import WorkoutAnalysis
     @Test func perfectSummaryShowsTitleAndLine() throws {
         let card = VStack(alignment: .leading, spacing: 16) {
             WorkoutScoreOval(score: 100)
-            ScoreSummaryCard(rows: Self.fullRows)
+            ScoreSummaryCard(card: ScoreDetailFixtures.card(ScoreDetailFixtures.perfect))
         }
         for scheme in [ColorScheme.light, .dark] {
             _ = try Self.render("perfect-summary-\(scheme)", card, scheme: scheme)
