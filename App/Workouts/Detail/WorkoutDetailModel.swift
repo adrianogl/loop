@@ -51,7 +51,7 @@ import WorkoutAnalysis
     private(set) var score: WorkoutScore?
     private(set) var scorePending: ScorePending?
     private(set) var scoreWithoutWind = false
-    private(set) var scoreRows: [ScoreRowData] = []
+    private(set) var scoreCard: ScoreCardData?
     private(set) var isFreeRun = false
     private(set) var freeRunHeadline: FreeRunHeadline?
     private(set) var freeRunLanes: [FreeRunLane] = []
@@ -116,7 +116,9 @@ import WorkoutAnalysis
             )
             freeRunLanes = FreeRunText.lanes(analysis.efficiency)
         }
-        scoreRows = score.map(ScoreRows.rows) ?? []
+        scoreCard = score.map {
+            ScoreDetailText.card($0, detail: analysis.scoreDetail, blocks: analysis.blocks, zones: analysis.zones, workoutName: record.workoutName)
+        }
         perfectLine = score.flatMap { ScoreRows.perfectLine($0, blocks: analysis.blocks) }
         aboveExpected = analysis.aboveExpected
         assessment = analysis.assessment

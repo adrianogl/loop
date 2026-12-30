@@ -34,7 +34,7 @@ struct WorkoutRunPage: View {
             )
             SummaryHeader(
                 summary: summary, weather: model.weather, score: model.score?.value, scorePending: model.scorePending, withoutWind: model.scoreWithoutWind,
-                activityId: model.activityId, isFreeRun: model.isFreeRun, difficulty: difficulty, plannedMeters: plannedMeters, isInPlan: planned != nil, scoreRows: model.scoreRows,
+                activityId: model.activityId, isFreeRun: model.isFreeRun, difficulty: difficulty, plannedMeters: plannedMeters, isInPlan: planned != nil, scoreCard: model.scoreCard,
                 showsLoad: planTable?.showsLoad != true, readiness: planTable == nil ? nil : model.readiness, width: width
             )
             WorkoutBarsChart(sections: model.sections, easyHeartRate: model.easyHeartRate, height: isWide ? WorkoutBarConstants.regularHeight : WorkoutBarConstants.compactHeight)

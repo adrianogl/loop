@@ -85,15 +85,10 @@ import WorkoutAnalysis
     @Test func openedPartsRender() async throws {
         let sections = WorkoutSectionBuilderTests.sections(WorkoutPageFixtures.missed, name: "VO2")
         let bar = try #require(sections[2].efforts.last)
-        let rows = [
-            ScoreRowData(part: .execution, name: "Execução", points: 49, maximum: 50, pointsText: "49/50", reasonText: nil),
-            ScoreRowData(part: .intent, name: "Intenção", points: 23, maximum: 25, pointsText: "23/25", reasonText: nil),
-            ScoreRowData(part: .cost, name: "Custo", points: 23, maximum: 25, pointsText: "23/25", reasonText: "mais eficiente que nos treinos anteriores"),
-        ]
         let blocks = buildBlocks(WorkoutPageFixtures.missed.structure, zones: SyntheticRun.zones)
         for (device, width) in [("ipad", 1_192.0), ("iphone", 440)] {
             let content = VStack(alignment: .leading, spacing: DSSpacing.s6) {
-                ScoreSummaryCard(rows: rows, isWide: width > 680)
+                ScoreSummaryCard(card: ScoreDetailFixtures.card(ScoreDetailFixtures.oneSlow), isWide: width > 680)
                 WorkoutBarsChart(sections: sections, selection: bar.id)
                 WorkoutBarsChart(sections: sections, metric: .heartRate, selection: bar.id)
                 RouteStopsList(stops: Self.rests + [WorkoutStop(number: 8, startMeters: 6_500, seconds: 40, reason: .habitual)], showsRests: true)
