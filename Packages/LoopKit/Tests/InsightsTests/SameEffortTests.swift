@@ -42,10 +42,10 @@ private func workout(
     )
 }
 
-private func longRun(id: Int64, daysAgo offset: Int, km: Double = 16, warmup: Int = 150, start: Int = 150, end: Int, name: String = "Longão") -> ActivityRecord {
+private func longRun(id: Int64, daysAgo offset: Int, km: Double = 16, warmup: Int = 150, start: Int = 150, end: Int, endSpeed: Double = 3.5, name: String = "Longão") -> ActivityRecord {
     let speed = 3.5
     let samples = stride(from: 0.0, to: km * 1_000, by: speed * 5).map { meters in
-        FITSample(t: meters / speed, heartRate: meters < 3_000 ? warmup : meters < 9_000 ? start : end, speed: speed, distance: meters)
+        FITSample(t: meters / speed, heartRate: meters < 3_000 ? warmup : meters < 9_000 ? start : end, speed: meters < 9_000 ? speed : endSpeed, distance: meters)
     }
     let day = daysAgo(offset)
     return ActivityRecord(
@@ -150,7 +150,7 @@ private func longRun(id: Int64, daysAgo offset: Int, km: Double = 16, warmup: In
 
     @Test func firstMinuteOfTheBlockStaysOutOfTheHeartRate() throws {
         let samples = stride(from: 0.0, to: 2_000, by: 5).map { FITSample(t: $0, heartRate: $0 < 60 ? 120 : 165, speed: 4, distance: $0 * 4) }
-        let context = try makeContext([workout(id: 1, daysAgo: 5, name: "Limiar", pace: 250, heartRate: 162, samples: samples)])
+        let context = try makeContext([workout(id: 303, daysAgo: 5, name: "Limiar", pace: 250, heartRate: 162, samples: samples)])
         let report = try sameEffortReport(context: context, today: fixtureToday, period: .sixMonths)
         #expect(report[.threshold]?.runs.first?.heartRate == 165)
         #expect(report[.threshold]?.runs.first?.pace == 250)
@@ -190,6 +190,23 @@ private func longRun(id: Int64, daysAgo offset: Int, km: Double = 16, warmup: In
         let typical = try #require(endurance.typical)
         #expect(abs(typical - 1.9608) < 0.001)
         #expect(endurance.holds == true)
+    }
+
+    @Test func fasterFinishDoesNotHideTheFade() throws {
+        let relationRuns = (0..<8).flatMap { index -> [ActivityRecord] in
+            [
+                workout(id: Int64(100 + index), daysAgo: 60 + index, name: "Rodagem", pace: 1_000 / 3.5, heartRate: 150),
+                workout(id: Int64(200 + index), daysAgo: 40 + index, name: "Limiar", pace: 250, heartRate: 161),
+            ]
+        }
+        let steady = longRun(id: 301, daysAgo: 9, end: 158)
+        let progressive = longRun(id: 302, daysAgo: 2, end: 169, endSpeed: 4)
+        let context = try makeContext(relationRuns + [steady, progressive])
+
+        let runs = try #require(try sameEffortReport(context: context, today: fixtureToday, period: .sixMonths).endurance).runs
+
+        #expect(abs(runs[0].percent - 5.063) < 0.01)
+        #expect(abs(runs[1].percent - runs[0].percent) < 0.01)
     }
 
     @Test func enduranceWaitsForFourLongRuns() throws {

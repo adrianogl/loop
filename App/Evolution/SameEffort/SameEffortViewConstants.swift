@@ -37,7 +37,7 @@ enum SameEffortViewConstants {
     static let holds = "você segura bem"
     static let fades = "o fôlego cai no fim"
     static let holdsSymbol = "✓"
-    static let fadeSummaryFormat = "Quanto o ritmo na mesma FC cai do km 3–8 para o km 10–15. Valor do meio dos %d últimos longões; até %d%% é bom."
+    static let fadeSummaryFormat = "Quanto a FC sobe, no mesmo ritmo, do km 3–8 para o km 10–15. Valor do meio dos %d últimos longões; até %d%% é bom."
     static let fadeMissingFormat = "Faltam %d longões de 15 km ou mais para medir."
     static let fadeMissingOne = "Falta 1 longão de 15 km ou mais para medir."
     static let limitFormat = "limite %d%%"
@@ -58,7 +58,7 @@ enum SameEffortViewConstants {
     static let fadeEnd = "km 10–15"
     static let loss = "perda"
     static let paceAndHeartRateFormat = "%@ · %d"
-    static let fadeTableNote = "Ritmo · FC média de cada trecho."
+    static let fadeTableNote = "Ritmo · FC média de cada trecho. A perda compara os dois no mesmo ritmo."
 
     static let decisionTitle = "Como o loop decide"
     static let decisionFormat = "O loop mede nos seus treinos quanto a FC sobe quando você acelera, e com isso leva todos para a mesma FC. No mesmo ritmo, ela varia uns 3%% de um dia para outro por calor, sono ou cansaço. Por isso a comparação é entre médias: %@ do período. Só conta como mudança o que passa de 1%% da FC, com pelo menos 90%% de chance."
@@ -69,8 +69,8 @@ enum SameEffortViewConstants {
     static let chanceSlowerFormat = "Aqui a chance de piora é de %d%%."
     static let conditions = "O primeiro minuto de cada bloco fica fora da FC, que ainda está subindo. O vento é descontado. O calor não, e um mês mais quente esconde parte da melhora."
     static let fadeLimitFormat = "Até %d%% de perda é bom."
-    static let fadeMeaningFormat = "É quanto o ritmo na mesma FC cai do km 3–8 para o km 10–15, pelo valor do meio dos %d últimos longões."
-    static let fadeDecision = "O começo do treino fica de fora, porque a FC ainda está subindo. O limite de 5% é uma referência usada por treinadores. A tela não diz que o fôlego melhorou ou piorou, porque ele muda muito de um longão para outro: calor, vento, subida e mudança de ritmo entram na conta."
+    static let fadeMeaningFormat = "É quanto a FC sobe, no mesmo ritmo, do km 3–8 para o km 10–15, pelo valor do meio dos %d últimos longões."
+    static let fadeDecision = "O começo do treino fica de fora, porque a FC ainda está subindo. O limite de 5% é uma referência usada por treinadores. A tela não diz que o fôlego melhorou ou piorou, porque ele muda muito de um longão para outro: calor, vento e subida entram na conta."
     static let empty = "Sem treinos deste tipo no período."
     static let sourceNote = "por treino, com a média do período"
 

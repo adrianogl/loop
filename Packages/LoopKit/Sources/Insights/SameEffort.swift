@@ -14,16 +14,17 @@ public func sameEffortReport(context: ModelContext, today: Day, period: MetricPe
     let runs = try fetchActivities(context, since: period.windowStart(today: today, planStart: planStart), through: today)
         .filter { isRun($0) && !races.isRace($0) }
     var efforts: [SameEffortKind: [SameEffortRun]] = [:]
-    var longRuns: [LongRunFade] = []
+    var longRecords: [ActivityRecord] = []
     for run in runs {
         switch effortGroup(run) {
         case .easy: if let effort = sameEffortRun(run) { efforts[.easy, default: []].append(effort) }
         case .threshold: if let effort = sameEffortRun(run) { efforts[.threshold, default: []].append(effort) }
-        case .long: if let fade = longRunFade(run) { longRuns.append(fade) }
+        case .long: longRecords.append(run)
         case nil: continue
         }
     }
     let relation = beatsPerSpeed(efforts.values.flatMap { $0 })
+    let longRuns = longRecords.compactMap { longRunFade($0, beatsPerSpeed: relation) }
     return SameEffortReport(
         progress: SameEffortKind.allCases.compactMap { kind in efforts[kind].map { sameEffortProgress(kind, runs: $0, beatsPerSpeed: relation) } },
         endurance: longRuns.isEmpty ? nil : longRunEndurance(longRuns)
@@ -110,15 +111,17 @@ private func settledHeartRate(_ block: WorkoutBlock, samples: [FITSample], skips
     return values.count >= C.minimumHeartRateSamples ? average(values) ?? whole : whole
 }
 
-private func longRunFade(_ record: ActivityRecord) -> LongRunFade? {
+private func longRunFade(_ record: ActivityRecord, beatsPerSpeed: Double?) -> LongRunFade? {
     guard (record.distance ?? 0) >= C.longRunMinimumMeters, let samples = samples(of: record),
           let start = longRunStretch(samples, meters: C.longRunStart), let end = longRunStretch(samples, meters: C.longRunEnd)
     else { return nil }
+    let endHeartRate = beatsPerSpeed.map { end.heartRate + $0 * (start.speed - end.speed) } ?? end.heartRate * start.speed / end.speed
+    guard endHeartRate > 0 else { return nil }
     return LongRunFade(
         activityId: record.activityId, day: activityDay(record),
         startPace: C.metersPerKilometer / start.speed, startHeartRate: start.heartRate,
         endPace: C.metersPerKilometer / end.speed, endHeartRate: end.heartRate,
-        percent: (1 - (end.speed / end.heartRate) / (start.speed / start.heartRate)) * InsightsConstants.percent
+        percent: (1 - start.heartRate / endHeartRate) * InsightsConstants.percent
     )
 }
 

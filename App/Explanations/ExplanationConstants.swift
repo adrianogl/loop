@@ -19,7 +19,7 @@ enum ExplanationConstants {
     static let sameEffort = [
         DSExplanationItem(title: "O que é", text: "O ritmo que você corre com a mesma FC, no começo do período e agora. Se ele ficou mais rápido, você ganhou condicionamento."),
         DSExplanationItem(title: "Quando conta", text: "Só quando a diferença é maior que a variação normal de um treino para outro."),
-        DSExplanationItem(title: "Fôlego no longão", text: "Quanto esse ritmo cai no fim do treino. Quanto menos cai, mais tempo você sustenta o ritmo."),
+        DSExplanationItem(title: "Fôlego no longão", text: "Quanto a FC sobe no fim do treino, no mesmo ritmo. Quanto menos sobe, mais tempo você sustenta o ritmo."),
     ]
 
     static let trainingLoad = [
