@@ -16,8 +16,6 @@ enum TrainerHistoryLoader {
         let activities = fetchActivities(context: context, from: lower, today: today)
         let runs = activities.filter { ActivityTypeKey.isRun($0.typeKey) }
         let daily = dailyRecords(context: context, from: lower)
-        let raceKms = ((try? context.fetch(FetchDescriptor<RaceRecord>(predicate: #Predicate { $0.deletedAt == nil }))) ?? [])
-            .map { $0.distance / 1_000 }
         let inputs = WorkoutAnalysisContext.inputs(records: runs, in: context)
         let deepFrom = today.adding(days: -C.deepAnalysisDays)
         let table = predictionTable(context: context, today: today, since: since)
@@ -25,7 +23,7 @@ enum TrainerHistoryLoader {
         let places = pauses.flatMap { StopCrossings.places($0.value, activityId: $0.key) }
         let map = CrossingMapStore.points()
         let trainerRuns = runs.map { record in
-            trainerRun(record, runs: runs, raceKms: raceKms, inputs: inputs, pauses: pauses[record.activityId]) { pause in
+            trainerRun(record, runs: runs, inputs: inputs, pauses: pauses[record.activityId]) { pause in
                 StopCrossings.isRepeated(pause, activityId: record.activityId, places: places) || StopCrossings.isNearMapCrossing(pause, map: map)
             }
         }
@@ -89,7 +87,6 @@ enum TrainerHistoryLoader {
     private nonisolated static func trainerRun(
         _ record: ActivityRecord,
         runs: [ActivityRecord],
-        raceKms: [Double],
         inputs: WorkoutAnalysisInputs,
         pauses runPauses: [RunPause]?,
         isCrossing: (RunPause) -> Bool
@@ -102,7 +99,7 @@ enum TrainerHistoryLoader {
         var crossingStops: Int?
         var target: BlockTarget?
         if let runPauses {
-            if let analysis = detailedAnalysis(record: record, history: runs, daily: [], longGoalKm: nil, raceGoalKms: raceKms) {
+            if let analysis = detailedAnalysis(record: record, history: runs, daily: [], longGoalKm: nil, races: inputs.races) {
                 fadeKm = analysis.fadeKm
                 driftPercent = analysis.kpis.driftPercent
                 let structure = record.structureData.flatMap { try? JSONDecoder().decode(WorkoutStructure.self, from: $0) }
@@ -122,7 +119,7 @@ enum TrainerHistoryLoader {
             day: runDay(record),
             meters: record.distance ?? 0,
             seconds: record.movingDuration ?? record.duration ?? 0,
-            kind: classifyRun(record, longGoalKm: nil, raceGoalKms: raceKms),
+            kind: inputs.races.kind(of: record),
             averageHeartRate: record.averageHR,
             fadeKm: fadeKm,
             driftPercent: driftPercent,

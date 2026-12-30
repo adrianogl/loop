@@ -13,7 +13,7 @@ extension DetailedNarrativeSource {
         guard let analysis = detailedAnalysis(
             record: record, history: records, daily: daily,
             longGoalKm: goals.filter { $0.goalKind == .continuousLong }.map(\.distanceKm).min(),
-            raceGoalKms: goals.filter { $0.goalKind == .time }.map(\.distanceKm), plannedMeters: plannedMeters
+            races: (try? raceIndex(in: context, withStrategies: false)) ?? RaceIndex(), plannedMeters: plannedMeters
         ) else { return nil }
         var source = make(analysis: analysis, record: record, history: records, daily: daily.first { $0.day == analysis.current.day.iso }, goals: goals, watch: watch)
         source.nextWorkout = nextWorkout

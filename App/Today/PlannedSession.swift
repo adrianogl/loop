@@ -43,7 +43,9 @@ enum SessionKind: String, Equatable, Sendable, Codable {
         }
         let text = title.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
         func mentions(_ words: [String]) -> Bool { words.contains { text.contains($0) } }
-        if mentions(C.raceWords) {
+        if mentions(C.mediumLongWords) {
+            self = .easy
+        } else if mentions(C.raceWords), !mentions(C.racePaceWords) {
             self = .race
         } else if mentions(C.longWords) {
             self = .long

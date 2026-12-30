@@ -96,9 +96,21 @@ import LoopCore
     @Test func noticeAnnouncesMetTimeGoal() {
         let record = Self.run(meters: 10_020, seconds: 2_390, name: "Corrida")
 
-        let content = WorkoutNotice.content(record: record, score: 80, opening: nil, goals: [Self.timeGoal()])
+        let races = RaceIndex(results: [record.activityId: RaceTarget(distance: 10_000)])
+
+        let content = WorkoutNotice.content(record: record, score: 80, opening: nil, goals: [Self.timeGoal()], races: races)
 
         #expect(content.title == "Meta cumprida · 10 km em 40:00 · Corrida · nota 80")
+    }
+
+    @Test func noticeAnnouncesTheTimeBeatenOutsideARace() {
+        let easy = Self.run(meters: 10_020, seconds: 2_390, name: "Rodagem")
+        let short = Self.run(meters: 9_800, seconds: 2_300, name: "Rodagem")
+
+        #expect(WorkoutNotice.content(record: easy, score: 80, opening: nil, goals: [Self.timeGoal()]).title == "Meta cumprida · 10 km em 40:00 · Rodagem · nota 80")
+        #expect(WorkoutNoticeGoals.metGoals(record: easy, goals: [Self.timeGoal()]) == ["10 km em 40:00"])
+        #expect(WorkoutNotice.content(record: short, score: 80, opening: nil, goals: [Self.timeGoal()]).title == "Rodagem · nota 80")
+        #expect(WorkoutNoticeGoals.metGoals(record: short, goals: [Self.timeGoal()]).isEmpty)
     }
 
     @Test func noticeKeepsDefaultWithoutGoalOrWhenSlower() {

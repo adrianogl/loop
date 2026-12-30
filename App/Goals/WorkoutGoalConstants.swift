@@ -1,7 +1,5 @@
 enum WorkoutGoalConstants {
     static let lineSeparator = "\n"
-    static let timeMatchLow = 0.99
-    static let timeMatchHigh = 1.05
     static let paceGoalDistances: Set<Double> = [5, 10]
     static let paceTolerance = 1.0
     static let met = "cumprida"

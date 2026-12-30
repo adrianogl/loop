@@ -83,7 +83,7 @@ import WorkoutAnalysis
         let target = blockTarget(buildBlocks(structure, zones: nil))
         return TrainerRun(
             activityId: record.activityId, day: day, meters: record.distance ?? 0, seconds: record.duration ?? 0,
-            kind: kind ?? classifyRun(record, longGoalKm: nil, raceGoalKms: []),
+            kind: kind ?? classifyRun(record, longGoalKm: nil),
             activeOnTarget: target?.onTarget, activeTotal: target?.total, activeOnTargetMeters: target?.onTargetMeters,
             activeMeters: target?.meters, workPaceSeconds: workPace(record)?.pace, blocksPaceSeconds: blockWork(record)?.paceSeconds
         )
@@ -103,7 +103,7 @@ import WorkoutAnalysis
     }
 
     @Test func easyRunWithStridesIsClassifiedAsEasy() {
-        #expect(classifyRun(easyWithStrides(), longGoalKm: nil, raceGoalKms: []) == .easy)
+        #expect(classifyRun(easyWithStrides(), longGoalKm: nil) == .easy)
         #expect(blockWork(easyWithStrides()) == nil)
     }
 

@@ -29,7 +29,7 @@ import WorkoutAnalysis
             daily: daily,
             goals: notes,
             longGoalKm: goals.filter { $0.goalKind == .continuousLong }.map(\.distanceKm).min(),
-            raceGoalKms: goals.filter { $0.goalKind == .time }.map(\.distanceKm),
+            races: (try? raceIndex(in: context, withStrategies: false)) ?? RaceIndex(),
             plannedMeters: plannedMeters
         )
         if let analysis {

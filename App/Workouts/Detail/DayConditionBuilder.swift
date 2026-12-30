@@ -33,7 +33,7 @@ enum DayConditionBuilder {
 
     private static func previousDay(_ day: Day, records: [ActivityRecord], legDays: Set<Day>) -> PreviousDayLoad? {
         let runs = records.filter { ActivityTypeKey.isRun($0.typeKey) && WorkoutAnalysisContext.day($0) == day }
-        let kinds = Set(runs.map { classifyRun($0, longGoalKm: nil, raceGoalKms: []) })
+        let kinds = Set(runs.map { classifyRun($0, longGoalKm: nil) })
         if kinds.contains(.intervals) { return .intervals }
         if kinds.contains(.tempo) { return .threshold }
         if kinds.contains(.long) { return .long }

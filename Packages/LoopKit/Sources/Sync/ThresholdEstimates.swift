@@ -41,14 +41,13 @@ func refreshThresholdEstimates(in context: ModelContext, changed activityIds: Se
         context.delete(record)
         refreshed += 1
     }
-    let raceKms = try context.fetch(FetchDescriptor<RaceRecord>(predicate: #Predicate { $0.deletedAt == nil })).map { $0.distance / 1_000 }
     for (day, dayRuns) in byDay.sorted(by: { $0.key > $1.key }) {
         let evaluated = records[day]?.contains { $0.sport == maxSport } == true
         guard !evaluated || dayRuns.contains(where: { activityIds.contains($0.activityId) }) else { continue }
         let decoded = dayRuns.sorted { $0.start > $1.start }.map { ($0, $0.samplesData.flatMap(FITSampleCoding.decode) ?? []) }
         let maximum = decoded.compactMap { sustainedMaxHeartRate($0.0, samples: $0.1) }.max() ?? 0
         let estimate = decoded.lazy.compactMap { run, samples in
-            estimateThresholdHeartRate(run, samples: samples, raceGoalKms: raceKms)
+            estimateThresholdHeartRate(run, samples: samples)
         }.first
         var existing = records[day] ?? []
         upsert(sport: maxSport, day: day, heartRate: maximum, existing: &existing, in: context)

@@ -15,15 +15,14 @@ enum WorkoutGoalCheck {
         let runs = ((try? context.fetch(FetchDescriptor<ActivityRecord>(sortBy: [SortDescriptor(\.start, order: .reverse)]))) ?? [])
             .filter { ActivityTypeKey.isRun($0.typeKey) }
         guard let record = runs.first(where: { $0.activityId == activityId }) else { return [] }
-        return entries(record: record, runs: runs, blocks: blocks, goals: goals)
+        let races = (try? raceIndex(in: context, withStrategies: false)) ?? RaceIndex()
+        return entries(record: record, runs: runs, blocks: blocks, goals: goals, races: races)
     }
 
-    static func entries(record: ActivityRecord, runs: [ActivityRecord], blocks: [WorkoutBlock], goals: [GoalRecord]) -> [WorkoutGoalEntry] {
-        let kind = classifyRun(
-            record,
-            longGoalKm: goals.filter { $0.goalKind == .continuousLong }.map(\.distanceKm).min(),
-            raceGoalKms: goals.filter { $0.goalKind == .time }.map(\.distanceKm)
-        )
+    static func entries(
+        record: ActivityRecord, runs: [ActivityRecord], blocks: [WorkoutBlock], goals: [GoalRecord], races: RaceIndex = RaceIndex()
+    ) -> [WorkoutGoalEntry] {
+        let kind = races.kind(of: record, longGoalKm: goals.filter { $0.goalKind == .continuousLong }.map(\.distanceKm).min())
         return goals.compactMap { goal in
             switch goal.goalKind {
             case .continuousLong: kind == .long ? longEntry(record: record, runs: runs, goal: goal) : nil
@@ -73,11 +72,9 @@ enum WorkoutGoalCheck {
 
     private static func timeEntry(kind: RunKind, record: ActivityRecord, blocks: [WorkoutBlock], goal: GoalRecord) -> WorkoutGoalEntry? {
         guard let target = goal.targetSeconds, goal.distanceKm > 0 else { return nil }
-        let meters = goal.distanceKm * 1_000
         let goalPace = target / goal.distanceKm
         let title = GoalsText.title(goal)
-        if kind == .race, let distance = record.distance, let seconds = record.duration, distance >= meters * C.timeMatchLow, distance <= meters * C.timeMatchHigh {
-            let projected = seconds * meters / distance
+        if let projected = timeAtGoalDistance(goalKm: goal.distanceKm, distance: record.distance, seconds: record.duration), kind == .race || projected <= target {
             let beaten = projected <= target
             let verdict = beaten ? C.raceBeaten : String(format: C.raceMissFormat, WorkoutFormat.clock(projected - target))
             return WorkoutGoalEntry(

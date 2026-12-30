@@ -4,10 +4,8 @@ import Storage
 
 private typealias C = ThresholdEstimateConstants
 
-public func estimateThresholdHeartRate(
-    _ record: ActivityRecord, samples: [FITSample], raceGoalKms: [Double]
-) -> Int? {
-    guard classifyRun(record, longGoalKm: nil, raceGoalKms: raceGoalKms) == .tempo,
+public func estimateThresholdHeartRate(_ record: ActivityRecord, samples: [FITSample]) -> Int? {
+    guard classifyRun(record, longGoalKm: nil) == .tempo,
           !isMarathonPaceByName(record),
           let data = record.structureData,
           let structure = try? JSONDecoder().decode(WorkoutStructure.self, from: data),

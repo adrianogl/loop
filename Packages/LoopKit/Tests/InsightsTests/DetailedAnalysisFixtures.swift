@@ -17,7 +17,7 @@ struct DetailedScenario {
     var daily: [DailyRecord]
 
     func analysis(goals: [DetailedGoalNote] = []) -> DetailedAnalysis? {
-        detailedAnalysis(record: record, history: history, daily: daily, goals: goals, longGoalKm: nil, raceGoalKms: [])
+        detailedAnalysis(record: record, history: history, daily: daily, goals: goals, longGoalKm: nil)
     }
 }
 

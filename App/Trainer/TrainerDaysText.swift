@@ -78,6 +78,13 @@ enum TrainerDaysText {
         return "\(base) Seu pico de \(peak) km cabe melhor em \(suggestedRuns) corridas. Toque numa linha para escolher."
     }
 
+    static func startShortfall(_ shortfall: TrainerStartShortfall, runs: Int) -> String {
+        let minimum = Int((shortfall.minimumMeters / 1_000).rounded())
+        let base = "Com \(runs) corridas, a semana começa em \(minimum) km."
+        guard let suggested = shortfall.suggestedRuns else { return "\(base) Aumente os km para começar." }
+        return "\(base) Aumente os km para começar ou mude para \(suggested) corridas."
+    }
+
     static let extraDayTitle = "Um dia a mais de corrida?"
     static func extraDayHint(_ suggestion: TrainerExtraDay) -> String {
         let place = "O novo dia entra numa folga, longe da força de pernas."

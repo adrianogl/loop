@@ -69,7 +69,7 @@ func weekLoad(_ context: DetailedContext) -> DetailedWeekLoad? {
         if day >= recentStart && day < today {
             last += kilometers
             activityIds.append(record.activityId)
-            if classifyRun(record, longGoalKm: context.longGoalKm, raceGoalKms: context.raceGoalKms) == .intervals { hadIntervals = true }
+            if context.races.kind(of: record, longGoalKm: context.longGoalKm) == .intervals { hadIntervals = true }
         } else if day >= baselineStart && day < recentStart {
             baseline += kilometers
             activityIds.append(record.activityId)
