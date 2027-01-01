@@ -48,8 +48,6 @@ enum TodayConstants {
     static let weekUnitSize: Double = 17
     static let workoutDone = "feito"
     static let workoutRepeatFormat = "%d × %@"
-    static let workoutSeriesFormat = "%@ × %@"
-    static let workoutSeriesMark = "×"
     static let workoutRestFormat = "desc. %@"
     static let workoutFullMinuteSuffix = ":00"
     static let workoutMinuteSuffix = " min"

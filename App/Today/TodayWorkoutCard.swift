@@ -88,25 +88,43 @@ struct TodayWorkoutCard: View {
 
     @ViewBuilder
     private func garmin(_ plan: PlannedWorkout) -> some View {
-        if PlanText.singleStep(plan.steps) == nil {
-            PlannedShape(steps: plan.steps).frame(height: C.planShapeHeight)
+        if let row = trainer.loopRow(for: plan) {
+            loop(row.workout, tags: TrainerText.dayLine(row.workout, longStage: row.longStage).tags)
+        } else {
+            if PlanText.singleStep(plan.steps) == nil {
+                PlannedShape(steps: plan.steps).frame(height: C.planShapeHeight)
+            }
+            summary(TodayWorkoutLineText.summary(plan.steps, zones: zones, workout: plan.title))
         }
-        TodayWorkoutLines(lines: TodayWorkoutLineText.lines(plan.steps, zones: zones, workout: plan.title))
         if let gel = trainer.gelPlan(plan, grams: gelGrams) { GelTodayLine(plan: gel) }
     }
 
     @ViewBuilder
     private func planned(_ row: TrainerDayRow) -> some View {
-        let lines = TodayWorkoutLineText.lines(row.workout)
-        let tags = trainer.dayLine(row).tags
-        if lines.count > 1 { TrainerShapeChart(bars: TrainerText.shapeBars(row.workout.steps, in: row.workout)) }
-        TodayWorkoutLines(lines: lines)
+        loop(row.workout, tags: trainer.dayLine(row).tags)
+        if let gel = trainer.gelPlan(trainer.coursed(row.workout), run: row.run, grams: gelGrams) { GelTodayLine(plan: gel) }
+    }
+
+    @ViewBuilder
+    private func loop(_ workout: TrainerWorkout, tags: [TrainerDayTag]) -> some View {
+        if workout.steps.count > 1 { TrainerShapeChart(bars: TrainerText.shapeBars(workout.steps, in: workout)) }
+        summary(TodayWorkoutSummaryText.summary(workout))
         if !tags.isEmpty {
             DSFlowLayout(spacing: TrainerConstants.tagSpacing) {
                 ForEach(tags) { TrainerDayTagView(tag: $0) }
             }
         }
-        if let gel = trainer.gelPlan(trainer.coursed(row.workout), run: row.run, grams: gelGrams) { GelTodayLine(plan: gel) }
+    }
+
+    @ViewBuilder
+    private func summary(_ text: String) -> some View {
+        if !text.isEmpty {
+            Text(text)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(BrandColors.text)
+                .monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var rest: some View {
