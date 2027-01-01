@@ -50,8 +50,8 @@ extension CourseSegments {
     static func hasFlatStretch(_ profile: [(distance: Double, altitude: Double)]) -> Bool {
         let points = profile.sorted { $0.distance < $1.distance }
         guard let first = points.first, let last = points.last, last.distance > first.distance else { return false }
-        return legSegments(points, minimumMeters: C.minimumSegmentMeters).contains {
-            $0.kind == .flat && $0.meters >= C.minimumSegmentMeters - C.positionToleranceMeters
+        return legSegments(points, minimumMeters: C.flatStretchMeters).contains {
+            $0.kind == .flat && $0.meters >= C.flatStretchMeters - C.positionToleranceMeters
         }
     }
 

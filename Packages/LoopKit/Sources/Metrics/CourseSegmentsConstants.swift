@@ -1,5 +1,6 @@
 public enum CourseSegmentsConstants {
-    public static let minimumSegmentMeters = 400.0
+    public static let minimumSegmentMeters = 300.0
+    static let flatStretchMeters = 400.0
     static let climbGrade = 0.015
     static let sampleMeters = 50.0
     static let maximumSlowdown = 25.0
