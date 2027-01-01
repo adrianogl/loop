@@ -22,6 +22,17 @@ private let slopedLoop = profile([(1_000, 0.03), (1_000, -0.03)])
 private let crestedCourse = profile([(1_000, 0), (550, 0.06), (350, 0), (350, -0.08), (5_750, 0)])
 private let hillyLoop = profile([(1_000, 0), (1_000, 0.03), (1_000, 0), (1_000, -0.03), (1_000, 0)])
 
+private func easyClimb(_ grade: Double, center: Double = 340) -> Double {
+    CourseSegments.paceShift(
+        center: center, segment: CourseSegment(startMeters: 0, meters: 1_000, grade: grade, kind: .climb, lap: 0),
+        maximumSlowdown: CourseSegmentsConstants.easyMaximumSlowdown
+    )
+}
+
+private func near(_ values: [Double?], _ expected: [Double]) -> Bool {
+    values.count == expected.count && zip(values, expected).allSatisfy { value, target in value.map { abs($0 - target) < 0.001 } ?? false }
+}
+
 private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
     steps.reduce(0.0) { $0 + $1.meters * Double($1.repeats) }
 }
@@ -38,7 +49,7 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         #expect(coursed.steps.count == 10)
         #expect(coursed.steps.map { $0.course?.lap } == [0, 0, 0, 0, 0, 1, 1, 1, 1, 1])
         #expect(coursed.steps.map { $0.course?.kind } == [.flat, .climb, .flat, .descent, .flat, .flat, .climb, .flat, .descent, .flat])
-        #expect(coursed.steps[1].paceLow == 355 && coursed.steps[1].paceHigh == 375)
+        #expect(near([coursed.steps[1].paceLow, coursed.steps[1].paceHigh], [330 + easyClimb(0.03), 350 + easyClimb(0.03)]))
         #expect(coursed.steps[3].paceLow == 320 && coursed.steps[3].paceHigh == 340)
         #expect(coursed.steps[0].paceLow == 330)
         #expect(abs(totalStepMeters(coursed.steps) - 10_000) < 0.001)
@@ -162,8 +173,8 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         let coursed = TrainerEngine.coursed(long, profile: course, kind: .outAndBack)
 
         #expect(coursed.steps.map { $0.course?.kind } == [.flat, .climb, .descent, .flat])
-        #expect(coursed.steps.map(\.paceLow) == [330, 355, 320, 330])
-        #expect(coursed.steps.map { $0.course?.paceShift } == [0, 25, -10, 0])
+        #expect(near(coursed.steps.map(\.paceLow), [330, 330 + easyClimb(0.03), 320, 330]))
+        #expect(near(coursed.steps.map { $0.course?.paceShift }, [0, easyClimb(0.03), -10, 0]))
     }
 
     @Test func stepCourseDecodesFromOldJSONWithoutField() throws {
@@ -190,7 +201,7 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         #expect(adjustment?.targets.count == 10)
         #expect(adjustment?.targets.map(\.startMeters) == stride(from: 0.0, to: 10_000, by: 1_000).map { $0 })
         #expect(adjustment?.targets[1].terrain == .climb)
-        #expect(adjustment?.targets[1].paceShift == 25)
+        #expect(near([adjustment?.targets[1].paceShift], [easyClimb(0.03)]))
         #expect(adjustment?.targets[6].lap == 1)
         #expect(TrainerEngine.courseAdjustment(long) == nil)
     }
@@ -241,7 +252,7 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
 
         #expect(coursed.steps.map { $0.course?.kind } == [.flat, .climb, .descent, .flat])
         #expect(coursed.steps.map { $0.course?.lap } == [0, 0, 1, 1])
-        #expect(coursed.steps.map(\.paceLow) == [330, 355, 320, 330])
+        #expect(near(coursed.steps.map(\.paceLow), [330, 330 + easyClimb(0.03), 320, 330]))
         #expect(coursed.steps.map(\.meters) == [1_000, 1_000, 1_000, 1_000])
         #expect(coursed.steps.allSatisfy { $0.turnsAfter == nil })
         #expect(coursed.totalMeters == long.totalMeters)
@@ -292,8 +303,11 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         #expect(coursed.steps.map(\.meters) == [1_000, 550, 350, 350, 3_750, 3_750, 350, 350, 550, 1_000])
         #expect(coursed.steps.map { $0.course?.role } == [.out, .out, .out, .out, .out, .back, .back, .back, .back, .back])
         #expect(zip(grades, [0, 0.06, 0, -0.08, 0, 0, 0.08, 0, -0.06, 0]).allSatisfy { abs($0 - $1) < 0.0001 })
-        #expect(coursed.steps.map(\.paceLow) == [290, 315, 290, 280, 290, 290, 315, 290, 280, 290])
-        #expect(coursed.steps.map(\.paceHigh) == [304, 329, 304, 294, 304, 304, 329, 304, 294, 304])
+        let gentler = easyClimb(0.06, center: 297)
+        let steeper = easyClimb(0.08, center: 297)
+        #expect(gentler > 25 && steeper > gentler)
+        #expect(near(coursed.steps.map(\.paceLow), [290, 290 + gentler, 290, 280, 290, 290, 290 + steeper, 290, 280, 290]))
+        #expect(near(coursed.steps.map(\.paceHigh), [304, 304 + gentler, 304, 294, 304, 304, 304 + steeper, 304, 294, 304]))
         #expect(abs(totalStepMeters(coursed.steps) - 12_000) < 0.001)
     }
 
@@ -330,13 +344,13 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
 
         let coursed = TrainerEngine.coursed(long, profile: slopedLoop, kind: .loop)
         let last = coursed.steps.last
-        let shift = (1_000 * -10.0 + 250 * 25 + 250 * -10) / 1_500
+        let shift = (1_000 * -10.0 + 250 * easyClimb(0.03) + 250 * -10) / 1_500
 
         #expect(coursed.steps.map(\.meters) == [1_000, 1_500])
         #expect(coursed.steps.allSatisfy { $0.meters >= 300 })
         #expect(coursed.steps.count <= 50)
         #expect(abs(totalStepMeters(coursed.steps) - 2_500) < 0.001)
-        #expect(coursed.steps[0].course?.paceShift == 25)
+        #expect(near([coursed.steps[0].course?.paceShift], [easyClimb(0.03)]))
         #expect(abs((last?.course?.paceShift ?? 0) - shift) < 0.001)
         #expect(abs((last?.paceLow ?? 0) - (330 + shift)) < 0.001)
         #expect(last?.course?.kind == .descent)
@@ -353,7 +367,7 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
 
         #expect(coursed.steps.map(\.meters) == [1_000, 1_000, 300, 300])
         #expect(coursed.steps.map { $0.course?.kind } == [.climb, .descent, .climb, .descent])
-        #expect(coursed.steps.map(\.paceLow) == [355, 320, 355, 320])
+        #expect(near(coursed.steps.map(\.paceLow), [330 + easyClimb(0.03), 320, 330 + easyClimb(0.03), 320]))
         #expect(abs(totalStepMeters(coursed.steps) - 2_600) < 0.001)
     }
 
@@ -387,9 +401,10 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         let last = coursed.steps.last
 
         #expect(coursed.steps.map(\.meters) == [1_000, 1_000, 500])
-        #expect(abs((last?.course?.paceShift ?? 0) - 7.5) < 0.001)
-        #expect(abs((last?.paceLow ?? 0) - 337.5) < 0.001)
-        #expect(abs((last?.paceHigh ?? 0) - 357.5) < 0.001)
+        let shift = (easyClimb(0.03) - 10) / 2
+        #expect(abs((last?.course?.paceShift ?? 0) - shift) < 0.001)
+        #expect(abs((last?.paceLow ?? 0) - (330 + shift)) < 0.001)
+        #expect(abs((last?.paceHigh ?? 0) - (350 + shift)) < 0.001)
         #expect(last?.course?.kind == .flat)
         #expect(abs(last?.course?.grade ?? 1) < 0.0001)
         #expect(last?.course?.lap == 1)
@@ -452,7 +467,7 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         let coursed = TrainerEngine.coursed(run, profile: course, kind: .pointToPoint)
 
         #expect(coursed.steps.map { $0.course?.kind } == [.flat, .climb])
-        #expect(coursed.steps.map(\.paceLow) == [330, 355])
+        #expect(near(coursed.steps.map(\.paceLow), [330, 330 + easyClimb(0.03)]))
         #expect(coursed.steps.map { $0.course?.role } == [.out, .out])
         #expect(coursed.steps.allSatisfy { $0.turnsAfter == nil })
         #expect(abs(totalStepMeters(coursed.steps) - 2_000) < 0.001)
@@ -469,7 +484,7 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         let adjustment = TrainerEngine.courseAdjustment(coursed)
 
         #expect(coursed.steps.map { $0.course?.kind } == [.flat, .climb, .descent, .flat])
-        #expect(coursed.steps.map(\.paceLow) == [330, 355, 320, 330])
+        #expect(near(coursed.steps.map(\.paceLow), [330, 330 + easyClimb(0.03), 320, 330]))
         #expect(coursed.steps.map { $0.course?.role } == [.out, .out, .back, .back])
         #expect(adjustment?.targets.map(\.leg) == [.out, .out, .back, .back])
         #expect(adjustment?.targets.map(\.lap) == [0, 0, 1, 1])

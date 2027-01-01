@@ -43,7 +43,7 @@ extension TrainerEngine {
             guard let first = distances.min(), let last = distances.max(),
                   let route = CourseRoute.toHill(kind: kind, courseMeters: last - first, approachMeters: meters, footMeters: hill.footMeters)
             else { return coursed(workout, profile: profile, kind: kind) }
-            coursedApproach = coursedSteps(approach, profile: profile, route: route, meters: meters, limit: C.maximumGarminSteps - 2) ?? approach
+            coursedApproach = coursedSteps(approach, of: workout, profile: profile, route: route, meters: meters, limit: C.maximumGarminSteps - 2) ?? approach
             lap = route.legs.count
         }
         var climb = workout.steps[index]
