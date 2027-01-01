@@ -14,6 +14,7 @@ struct TrainerDayView: View {
     @State private var adjust: TrainerAdjustEntry?
     @State private var choosingCourse = false
     @State private var creatingCourse = false
+    @State private var showsCourseMap = false
     @State private var pickingDone: TrainerWeekSuggestion?
     @State private var width: CGFloat = 0
     @State private var dayBriefing: TrainerDayBriefing?
@@ -48,6 +49,11 @@ struct TrainerDayView: View {
         .dsModal(item: $pickingDone) { TrainerWeekSuggestionView(suggestion: $0) }
         .navigationDestination(isPresented: $creatingCourse) {
             CourseEditorView { creatingCourse = false }
+        }
+        .dsModal(isPresented: $showsCourseMap, style: .cover) {
+            if let row = app.trainer.visibleRow(for: iso), let course = app.trainer.resolvedCourse(for: row.workout) {
+                CourseMapPage(resolved: course, workout: CourseResolver.coursed(row.workout, course))
+            }
         }
         .dsModal(isPresented: $choosingCourse) {
             if let day = Day(iso: iso), let row = app.trainer.visibleRow(for: iso) {
@@ -245,7 +251,7 @@ struct TrainerDayView: View {
             GelSection(plan: gel)
         }
         if let course {
-            CourseDayCard(resolved: course) { choosingCourse = true }
+            CourseDayCard(resolved: course, onChange: { choosingCourse = true }, onExpand: { showsCourseMap = true })
         }
     }
 

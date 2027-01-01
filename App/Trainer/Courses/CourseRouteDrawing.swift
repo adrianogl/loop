@@ -71,6 +71,10 @@ extension CourseRouteDrawing {
     }
 
     var chartProfile: [CourseProfilePoint] {
+        Self.sampled(profile)
+    }
+
+    static func sampled(_ profile: [CourseProfilePoint]) -> [CourseProfilePoint] {
         guard profile.count > C.altitudeSamples else { return profile }
         let step = Double(profile.count - 1) / Double(C.altitudeSamples - 1)
         return (0..<C.altitudeSamples).map { profile[Int((Double($0) * step).rounded())] }
@@ -110,12 +114,12 @@ extension CourseRouteDrawing {
         }
     }
 
-    private static func clipped(_ points: [GarminCoursePoint], from start: Double, to end: Double) -> [GarminCoursePoint] {
+    static func clipped(_ points: [GarminCoursePoint], from start: Double, to end: Double) -> [GarminCoursePoint] {
         guard end > start, let first = point(at: start, points), let last = point(at: end, points) else { return [] }
         return [first] + points.filter { $0.distance > start && $0.distance < end } + [last]
     }
 
-    private static func point(at meters: Double, _ points: [GarminCoursePoint]) -> GarminCoursePoint? {
+    static func point(at meters: Double, _ points: [GarminCoursePoint]) -> GarminCoursePoint? {
         guard let index = points.firstIndex(where: { $0.distance >= meters }) else {
             return points.last.map { moved($0, to: meters) }
         }

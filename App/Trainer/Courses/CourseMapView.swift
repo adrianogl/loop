@@ -4,7 +4,6 @@ import Metrics
 import SwiftUI
 
 struct CourseMapView: View {
-    @Environment(\.self) private var environment
     @State private var size = CGSize(width: CourseConstants.arrowMinimumMapWidth, height: CourseConstants.mapHeight)
     let points: [GarminCoursePoint]
     let segments: [CourseSegment]
@@ -33,20 +32,7 @@ struct CourseMapView: View {
             coordinates.first.map { CourseMapCover(coordinate: $0, points: CourseConstants.startCrossingClearance) },
         ].compactMap { $0 }
         Map(initialPosition: .rect(frame), interactionModes: []) {
-            if restCoordinates.count > 1 {
-                MapPolyline(coordinates: restCoordinates)
-                    .stroke(resolved(BrandColors.intensityModerate), style: StrokeStyle(lineWidth: CourseConstants.restLineWidth, lineCap: .round, lineJoin: .round, dash: CourseConstants.restDash))
-            }
-            MapPolyline(coordinates: coordinates)
-                .stroke(resolved(BrandColors.text), style: StrokeStyle(lineWidth: CourseConstants.casingLineWidth, lineCap: .round, lineJoin: .round))
-            ForEach(Array(Self.pieces(points: points, segments: segments).enumerated()), id: \.offset) { _, piece in
-                MapPolyline(coordinates: piece.coordinates)
-                    .stroke(resolved(CourseConstants.color(for: piece.kind)), style: StrokeStyle(lineWidth: CourseConstants.lineWidth(for: piece.kind), lineCap: .round, lineJoin: .round))
-            }
-            if hill.count > 1 {
-                MapPolyline(coordinates: hill.map(Self.coordinate))
-                    .stroke(resolved(BrandColors.accent), style: StrokeStyle(lineWidth: CourseConstants.mapClimbLineWidth, lineCap: .round, lineJoin: .round))
-            }
+            CourseMapLine(points: points, segments: segments, rest: rest, hill: hill)
             if let arrow {
                 Annotation("", coordinate: arrow.coordinate) {
                     CourseArrowShape()
@@ -57,26 +43,7 @@ struct CourseMapView: View {
                 }
             }
             CourseMarkAnnotations(marks: Self.marks(marks, clearOf: covers, scale: scale))
-            if let turn {
-                Annotation("", coordinate: Self.coordinate(turn)) {
-                    CourseTurnMarker()
-                }
-            }
-            if let stop {
-                Annotation("", coordinate: Self.coordinate(stop)) {
-                    CourseStopMarker()
-                }
-            }
-            if let finish {
-                Annotation("", coordinate: Self.coordinate(finish)) {
-                    CourseFinishMarker()
-                }
-            }
-            if let start = coordinates.first {
-                Annotation("", coordinate: start) {
-                    CourseStartMarker()
-                }
-            }
+            CourseMapPins(start: points.first, turn: turn, stop: stop, finish: finish)
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
         .frame(height: aspect == nil ? CourseConstants.mapHeight : nil)
@@ -97,10 +64,6 @@ struct CourseMapView: View {
         marks.filter { $0.kind == kind }.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
     }
 
-    private func resolved(_ color: Color) -> Color {
-        Color(color.resolve(in: environment))
-    }
-
     static func pieces(points: [GarminCoursePoint], segments: [CourseSegment]) -> [(kind: CourseSegmentKind, coordinates: [CLLocationCoordinate2D])] {
         var result: [(kind: CourseSegmentKind, coordinates: [CLLocationCoordinate2D])] = []
         for point in points {
@@ -116,7 +79,7 @@ struct CourseMapView: View {
         return result
     }
 
-    private static func coordinate(_ point: GarminCoursePoint) -> CLLocationCoordinate2D {
+    static func coordinate(_ point: GarminCoursePoint) -> CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: point.latitude, longitude: point.longitude)
     }
 

@@ -87,7 +87,7 @@ enum CourseStructure {
         return parts.isEmpty ? nil : parts.joined(separator: TodayConstants.planDetailSeparator)
     }
 
-    private static func pace(_ step: TrainerStep) -> String {
+    static func pace(_ step: TrainerStep) -> String {
         (TrainerText.paceRange(low: step.paceLow, high: step.paceHigh) ?? "").replacingOccurrences(of: CourseConstants.paceSuffix, with: "")
     }
 
