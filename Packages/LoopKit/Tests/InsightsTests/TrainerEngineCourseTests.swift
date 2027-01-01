@@ -19,6 +19,7 @@ private func profile(_ legs: [(meters: Double, grade: Double)]) -> [(distance: D
 
 private let day = Day(iso: "2026-12-05")!
 private let slopedLoop = profile([(1_000, 0.03), (1_000, -0.03)])
+private let crestedCourse = profile([(1_000, 0), (550, 0.06), (350, 0), (350, -0.08), (5_750, 0)])
 private let hillyLoop = profile([(1_000, 0), (1_000, 0.03), (1_000, 0), (1_000, -0.03), (1_000, 0)])
 
 private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
@@ -263,33 +264,121 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         #expect(abs(totalStepMeters(coursed.steps) - 28_000) < 0.001)
     }
 
+    @Test func stepLimitHoldsWithThreeHundredMeterSegments() {
+        let choppy = profile((0..<10).flatMap { _ in [(300.0, 0.03), (300.0, -0.03)] })
+        let long = TrainerWorkout(
+            day: day, kind: .long, title: "Longão 28 km", totalMeters: 28_000,
+            steps: [TrainerStep(kind: .steady, meters: 28_000, paceLow: 330, paceHigh: 350)], rationale: "r"
+        )
+
+        let coursed = TrainerEngine.coursed(long, profile: choppy, kind: .loop)
+
+        #expect(CourseSegments.segments(profile: choppy, kind: .loop, meters: 28_000).count > 50)
+        #expect(coursed.steps.count <= 50)
+        #expect(coursed.steps.count > 1)
+        #expect(abs(totalStepMeters(coursed.steps) - 28_000) < 0.001)
+    }
+
+    @Test func climbAndDescentOnTheWayOutBecomeSeparateStepsBothWays() {
+        let run = TrainerWorkout(
+            day: day, kind: .easy, title: "Rodagem 12 km", totalMeters: 12_000,
+            steps: [TrainerStep(kind: .steady, meters: 12_000, paceLow: 290, paceHigh: 304)], rationale: "r"
+        )
+
+        let coursed = TrainerEngine.coursed(run, profile: crestedCourse, kind: .pointToPoint)
+        let grades = coursed.steps.map { $0.course?.grade ?? 1 }
+
+        #expect(coursed.steps.map { $0.course?.kind } == [.flat, .climb, .flat, .descent, .flat, .flat, .climb, .flat, .descent, .flat])
+        #expect(coursed.steps.map(\.meters) == [1_000, 550, 350, 350, 3_750, 3_750, 350, 350, 550, 1_000])
+        #expect(coursed.steps.map { $0.course?.role } == [.out, .out, .out, .out, .out, .back, .back, .back, .back, .back])
+        #expect(zip(grades, [0, 0.06, 0, -0.08, 0, 0, 0.08, 0, -0.06, 0]).allSatisfy { abs($0 - $1) < 0.0001 })
+        #expect(coursed.steps.map(\.paceLow) == [290, 315, 290, 280, 290, 290, 315, 290, 280, 290])
+        #expect(coursed.steps.map(\.paceHigh) == [304, 329, 304, 294, 304, 304, 329, 304, 294, 304])
+        #expect(abs(totalStepMeters(coursed.steps) - 12_000) < 0.001)
+    }
+
+    @Test func thresholdWithWarmupKeepsTheCrestApartAndFitsTheWatch() {
+        let threshold = TrainerWorkout(
+            day: day, kind: .threshold, title: "Limiar 5×2 km", totalMeters: 13_000,
+            steps: [
+                TrainerStep(kind: .warmup, meters: 3_000, paceLow: 330, paceHigh: 350),
+                TrainerStep(kind: .work, repeats: 5, meters: 2_000, paceLow: 255, paceHigh: 265, method: .cruiseIntervals),
+                TrainerStep(kind: .recovery, repeats: 4, meters: 0, restSeconds: 90),
+            ],
+            rationale: "r", method: .cruiseIntervals
+        )
+
+        let coursed = TrainerEngine.coursed(threshold, profile: crestedCourse, kind: .pointToPoint)
+        let warmup = coursed.steps.filter { $0.kind == .warmup }
+        let work = coursed.steps.filter { $0.kind == .work }
+
+        #expect(warmup.map(\.meters) == [1_000, 550, 350, 350, 750])
+        #expect(warmup.map { $0.course?.kind } == [.flat, .climb, .flat, .descent, .flat])
+        #expect(work.map(\.meters) == [2_000, 1_500, 500, 2_000, 2_000, 450, 550, 1_000])
+        #expect(work[6].course?.kind == .descent)
+        #expect(abs((work[6].course?.grade ?? 0) + 0.06) < 0.0001)
+        #expect(coursed.steps.allSatisfy { $0.kind == .recovery || $0.meters >= 300 })
+        #expect(coursed.steps.count <= 50)
+        #expect(abs(totalStepMeters(coursed.steps) - 13_000) < 0.001)
+    }
+
     @Test func shortLeftoverUnderASlopeKeepsTheTotalAndTheWeightedTarget() {
+        let long = TrainerWorkout(
+            day: day, kind: .easy, title: "Rodagem 2,5 km", totalMeters: 2_500,
+            steps: [TrainerStep(kind: .steady, meters: 2_500, paceLow: 330, paceHigh: 350)], rationale: "r"
+        )
+
+        let coursed = TrainerEngine.coursed(long, profile: slopedLoop, kind: .loop)
+        let last = coursed.steps.last
+        let shift = (1_000 * -10.0 + 250 * 25 + 250 * -10) / 1_500
+
+        #expect(coursed.steps.map(\.meters) == [1_000, 1_500])
+        #expect(coursed.steps.allSatisfy { $0.meters >= 300 })
+        #expect(coursed.steps.count <= 50)
+        #expect(abs(totalStepMeters(coursed.steps) - 2_500) < 0.001)
+        #expect(coursed.steps[0].course?.paceShift == 25)
+        #expect(abs((last?.course?.paceShift ?? 0) - shift) < 0.001)
+        #expect(abs((last?.paceLow ?? 0) - (330 + shift)) < 0.001)
+        #expect(last?.course?.kind == .descent)
+        #expect(abs((last?.course?.grade ?? 0) + 0.02) < 0.0001)
+    }
+
+    @Test func threeHundredMeterLeftoverKeepsItsOwnSteps() {
         let long = TrainerWorkout(
             day: day, kind: .easy, title: "Rodagem 2,6 km", totalMeters: 2_600,
             steps: [TrainerStep(kind: .steady, meters: 2_600, paceLow: 330, paceHigh: 350)], rationale: "r"
         )
 
         let coursed = TrainerEngine.coursed(long, profile: slopedLoop, kind: .loop)
-        let last = coursed.steps.last
-        let shift = (1_000 * -10.0 + 300 * 25 + 300 * -10) / 1_600
 
-        #expect(coursed.steps.map(\.meters) == [1_000, 1_600])
-        #expect(coursed.steps.allSatisfy { $0.meters >= 400 })
-        #expect(coursed.steps.count <= 50)
+        #expect(coursed.steps.map(\.meters) == [1_000, 1_000, 300, 300])
+        #expect(coursed.steps.map { $0.course?.kind } == [.climb, .descent, .climb, .descent])
+        #expect(coursed.steps.map(\.paceLow) == [355, 320, 355, 320])
         #expect(abs(totalStepMeters(coursed.steps) - 2_600) < 0.001)
-        #expect(coursed.steps[0].course?.paceShift == 25)
-        #expect(abs((last?.course?.paceShift ?? 0) - shift) < 0.001)
-        #expect(abs((last?.paceLow ?? 0) - (330 + shift)) < 0.001)
-        #expect(last?.course?.kind == .descent)
-        #expect(abs((last?.course?.grade ?? 0) + 0.01875) < 0.0001)
+    }
+
+    @Test func stepShorterThanFourHundredMetersIsNotCut() {
+        let workout = TrainerWorkout(
+            day: day, kind: .easy, title: "Rodagem 2,35 km", totalMeters: 2_350,
+            steps: [
+                TrainerStep(kind: .steady, meters: 2_000, paceLow: 330, paceHigh: 350),
+                TrainerStep(kind: .steady, meters: 350, paceLow: 330, paceHigh: 350),
+            ],
+            rationale: "r"
+        )
+
+        let coursed = TrainerEngine.coursed(workout, profile: slopedLoop, kind: .loop)
+
+        #expect(coursed.steps.map(\.meters) == [1_000, 1_000, 350])
+        #expect(abs(totalStepMeters(coursed.steps) - 2_350) < 0.001)
     }
 
     @Test func pieceOverTheTurnIsNamedByItsAverageGrade() {
         let workout = TrainerWorkout(
-            day: day, kind: .easy, title: "Rodagem 2,6 km", totalMeters: 2_600,
+            day: day, kind: .easy, title: "Rodagem 2,5 km", totalMeters: 2_500,
             steps: [
                 TrainerStep(kind: .steady, meters: 2_000, paceLow: 330, paceHigh: 350),
-                TrainerStep(kind: .steady, meters: 600, paceLow: 330, paceHigh: 350),
+                TrainerStep(kind: .steady, meters: 500, paceLow: 330, paceHigh: 350),
             ],
             rationale: "r"
         )
@@ -297,14 +386,14 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         let coursed = TrainerEngine.coursed(workout, profile: slopedLoop, kind: .loop)
         let last = coursed.steps.last
 
-        #expect(coursed.steps.map(\.meters) == [1_000, 1_000, 600])
+        #expect(coursed.steps.map(\.meters) == [1_000, 1_000, 500])
         #expect(abs((last?.course?.paceShift ?? 0) - 7.5) < 0.001)
         #expect(abs((last?.paceLow ?? 0) - 337.5) < 0.001)
         #expect(abs((last?.paceHigh ?? 0) - 357.5) < 0.001)
         #expect(last?.course?.kind == .flat)
         #expect(abs(last?.course?.grade ?? 1) < 0.0001)
         #expect(last?.course?.lap == 1)
-        #expect(abs(totalStepMeters(coursed.steps) - 2_600) < 0.001)
+        #expect(abs(totalStepMeters(coursed.steps) - 2_500) < 0.001)
     }
 
     @Test func turnedWorkoutCarriesTheLegRoleToTheAnalysis() throws {

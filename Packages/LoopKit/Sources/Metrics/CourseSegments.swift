@@ -155,7 +155,7 @@ public enum CourseSegments {
     }
 
     private static func absorbedTail(_ segments: [CourseSegment], minimumMeters: Double) -> [CourseSegment] {
-        guard segments.count > 1, let tail = segments.last, tail.meters < minimumMeters else { return segments }
+        guard segments.count > 1, let tail = segments.last, tail.meters < minimumMeters - C.positionToleranceMeters else { return segments }
         let previous = segments[segments.count - 2]
         guard previous.lap == tail.lap else { return segments }
         let meters = previous.meters + tail.meters

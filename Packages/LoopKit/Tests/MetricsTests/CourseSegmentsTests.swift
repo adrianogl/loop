@@ -36,6 +36,32 @@ private func profile(_ legs: [(meters: Double, grade: Double)]) -> [(distance: D
         #expect(abs(segments[1].meters - 1_200) < 1)
     }
 
+    @Test func segmentOfThreeHundredMetersStaysAndShorterOneIsAbsorbed() {
+        let kept = CourseSegments.segments(profile: profile([(1_000, 0.0), (300, -0.04), (1_000, 0.0)]), kind: .loop, meters: 2_300)
+        let absorbed = CourseSegments.segments(profile: profile([(1_000, 0.0), (250, -0.04), (1_000, 0.0)]), kind: .loop, meters: 2_250)
+
+        #expect(kept.map(\.kind) == [.flat, .descent, .flat])
+        #expect(abs(kept[1].meters - 300) < 1)
+        #expect(abs(kept[1].grade + 0.04) < 0.0001)
+        #expect(absorbed.map(\.kind) == [.flat])
+        #expect(abs(absorbed[0].meters - 2_250) < 1)
+    }
+
+    @Test func climbCrestAndDescentStayApartOnTheWayOutAndOnTheWayBack() {
+        let course = profile([(1_000, 0.0), (550, 0.06), (350, 0.0), (350, -0.08), (5_750, 0.0)])
+
+        let segments = CourseSegments.segments(profile: course, kind: .pointToPoint, meters: 12_000)
+
+        #expect(segments.map(\.kind) == [.flat, .climb, .flat, .descent, .flat, .flat, .climb, .flat, .descent, .flat])
+        #expect(segments.map(\.role) == [.out, .out, .out, .out, .out, .back, .back, .back, .back, .back])
+        #expect(zip(segments.map(\.startMeters), [0, 1_000, 1_550, 1_900, 2_250, 6_000, 9_750, 10_100, 10_450, 11_000]).allSatisfy {
+            abs($0 - $1) < 1
+        })
+        #expect(zip(segments.map(\.meters), [1_000, 550, 350, 350, 3_750, 3_750, 350, 350, 550, 1_000]).allSatisfy { abs($0 - $1) < 1 })
+        #expect(zip(segments.map(\.grade), [0, 0.06, 0, -0.08, 0, 0, 0.08, 0, -0.06, 0]).allSatisfy { abs($0 - $1) < 0.0001 })
+        #expect(abs(segments.reduce(0) { $0 + $1.meters } - 12_000) < 1)
+    }
+
     @Test func neighborsOfSameKindFuseAfterJoining() {
         let segments = CourseSegments.segments(
             profile: profile([(1_000, 0.0), (200, 0.03), (1_000, 0.0)]), kind: .loop, meters: 2_200

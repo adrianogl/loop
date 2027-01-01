@@ -63,6 +63,7 @@ private func hill(
         #expect(!CourseSegments.hasFlatStretch(profile([(350, 0), (400, 0.05)])))
         #expect(CourseSegments.hasFlatStretch(profile([(400, 0), (400, 0.05)])))
         #expect(CourseSegments.hasFlatStretch(profile([(3_000, 0)])))
+        #expect(CourseSegments.hasFlatStretch(profile([(300, 0), (300, 0.02), (400, -0.05)])))
         #expect(!CourseSegments.hasFlatStretch([]))
 
         let found = try #require(hill(profile([(150, 0), (233, 0.05)])))

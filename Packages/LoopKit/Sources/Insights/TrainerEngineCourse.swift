@@ -122,7 +122,7 @@ extension TrainerEngine {
         var bounds = segments.map(\.startMeters).filter { $0 > start && $0 < end }
         bounds = [start] + bounds + [end]
         var pieces = zip(bounds, bounds.dropFirst()).map { (start: $0, meters: $1 - $0) }
-        while pieces.count > 1, let short = pieces.indices.first(where: { pieces[$0].meters < C.uncutStepMeters }) {
+        while pieces.count > 1, let short = pieces.indices.first(where: { pieces[$0].meters < C.minimumPieceMeters - C.positionToleranceMeters }) {
             let other = short == 0 ? 1 : short - 1
             let lower = min(short, other)
             pieces.replaceSubrange(lower...lower + 1, with: [(start: pieces[lower].start, meters: pieces[lower].meters + pieces[lower + 1].meters)])
