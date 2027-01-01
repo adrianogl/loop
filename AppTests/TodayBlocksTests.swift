@@ -148,22 +148,42 @@ import LoopCore
         ]
         let lines = TodayWorkoutLineText.lines(steps, zones: nil)
         #expect(lines.map(\.title) == ["Aquecimento 3 km", "9 × 1 km", "Desaquecimento 2 km"])
-        #expect(lines.map(TodayWorkoutLineText.value) == ["4:50–5:04", "4:02–4:08 · desc. 1 min", ""])
+        #expect(lines.map(\.details) == [["4:50–5:04"], ["4:02–4:08", "desc. 1 min"], []])
     }
 
-    @Test func trainerLinesJoinRestToTheBlock() {
-        let workout = TrainerWorkout(
-            day: Day(iso: "2026-12-22")!, kind: .threshold, title: "Limiar", totalMeters: 12_000,
-            steps: [
-                TrainerStep(kind: .warmup, meters: 3_000, paceLow: 290, paceHigh: 304),
-                TrainerStep(kind: .work, repeats: 9, meters: 1_000, paceLow: 242, paceHigh: 248, method: .cruiseIntervals),
-                TrainerStep(kind: .recovery, repeats: 8, meters: 0, restSeconds: 60),
-            ], rationale: ""
-        )
-        let lines = TodayWorkoutLineText.lines(workout)
-        #expect(lines.map(\.title) == ["Aquecimento 3 km", "9 × 1 km"])
-        #expect(lines.last?.details.prefix(1) == ["4:02–4:08"])
-        #expect(lines.last?.details.last == "desc. 1 min")
+    @Test func summaryShowsOnlyTheMainBlock() {
+        let warmup = PlannedStep(kind: .warmup, meters: 3_000, target: .pace(fastest: 290, slowest: 304))
+        let series = PlannedStep(kind: .other, repeats: 9, children: [
+            PlannedStep(kind: .active, meters: 1_000, target: .pace(fastest: 242, slowest: 248)),
+            PlannedStep(kind: .rest, seconds: 60),
+        ])
+        let easy = PlannedStep(kind: .active, meters: 12_000, target: .pace(fastest: 290, slowest: 304))
+        #expect(TodayWorkoutLineText.summary([warmup, series, PlannedStep(kind: .cooldown, meters: 2_000)], zones: nil) == "9 × 1 km · 4:02–4:08 · desc. 1 min")
+        #expect(TodayWorkoutLineText.summary([easy], zones: nil).hasSuffix("12 km · 4:50–5:04"))
+        #expect(TodayWorkoutLineText.summary([], zones: nil).isEmpty)
+    }
+
+    @Test func loopSummaryTellsTheEasyAndTheHardPart() {
+        func workout(_ kind: TrainerDayKind, _ steps: [TrainerStep], variant: TrainerVariant? = nil, pace: (Double, Double) = (290, 304)) -> TrainerWorkout {
+            TrainerWorkout(
+                day: Day(iso: "2026-12-22")!, kind: kind, title: "", totalMeters: 10_000, steps: steps, paceLow: pace.0, paceHigh: pace.1, rationale: "",
+                variant: variant
+            )
+        }
+        func summary(_ workout: TrainerWorkout) -> String { TodayWorkoutSummaryText.summary(workout) }
+        let easy = TrainerStep(kind: .steady, meters: 7_000, paceLow: 290, paceHigh: 304)
+        let warmup = TrainerStep(kind: .warmup, meters: 3_000, paceLow: 290, paceHigh: 304)
+        let strides = TrainerStep(kind: .work, repeats: 6, meters: 100, paceLow: 210, paceHigh: 220, method: .strides)
+        let fast = TrainerStep(kind: .work, repeats: 6, meters: 500, paceLow: 232, paceHigh: 238)
+        let race = TrainerStep(kind: .work, repeats: 3, meters: 3_000, paceLow: 252, paceHigh: 258, method: .racePace)
+        let sprints = TrainerStep(kind: .work, repeats: 6, meters: 100)
+        let tempo = TrainerStep(kind: .work, meters: 6_000, paceLow: 247, paceHigh: 253, method: .tempo)
+        #expect(summary(workout(.easy, [easy])) == "4:50–5:04/km")
+        #expect(summary(workout(.easy, [easy, strides], variant: .strides)) == "7 km a 4:50–5:04 + 6 × 100 m de strides")
+        #expect(summary(workout(.easy, [easy, sprints], variant: .hillSprints)) == "7 km a 4:50–5:04 + 6 × 100 m em subida")
+        #expect(summary(workout(.optionalEasy, [warmup, fast], variant: .fartlek)) == "3 km a 4:50–5:04 + 6 × 500 m a 3:52–3:58")
+        #expect(summary(workout(.long, [easy, race], variant: .racePaceLong)) == "7 km a 4:50–5:04 + 3 × 3 km a 4:12–4:18")
+        #expect(summary(workout(.threshold, [warmup, tempo], variant: .continuousTempo, pace: (247, 253))) == "6 km a 4:07–4:13")
     }
 
     @Test func weekBarsTellDoneTodayPlannedAndMissed() {

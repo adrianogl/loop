@@ -78,7 +78,7 @@ import LoopCore
         let steps = TrainerSendBuilder.runSteps(workout, thresholdHeartRate: 172, maxHeartRate: 190).map(Self.planned)
         let today = VStack(alignment: .leading, spacing: 10) {
             Text(workout.title).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
-            TodayWorkoutLines(lines: TodayWorkoutLineText.lines(steps, zones: nil))
+            Text(TodayWorkoutLineText.summary(steps, zones: nil)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColors.text)
             Text(TodayConstants.stridesNote).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
         }
         .brandCard()

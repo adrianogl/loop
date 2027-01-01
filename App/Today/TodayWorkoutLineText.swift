@@ -6,10 +6,6 @@ import WorkoutAnalysis
 enum TodayWorkoutLineText {
     private typealias C = TodayConstants
 
-    static func value(_ line: TodayWorkoutLine) -> String {
-        line.details.joined(separator: C.planDetailSeparator)
-    }
-
     static func lines(_ steps: [PlannedStep], zones: PlanZones?, workout: String? = nil) -> [TodayWorkoutLine] {
         var lines: [TodayWorkoutLine] = []
         func append(_ step: PlannedStep, title: String) {
@@ -37,30 +33,19 @@ enum TodayWorkoutLineText {
         return lines
     }
 
-    static func lines(_ workout: TrainerWorkout) -> [TodayWorkoutLine] {
-        var lines: [TodayWorkoutLine] = []
-        var series: String?
-        for row in TrainerText.stepRows(workout) {
-            if row.isHeader {
-                series = row.title.replacingOccurrences(of: C.workoutSeriesMark, with: "")
-                continue
-            }
-            let parts = row.detail.components(separatedBy: C.planDetailSeparator).filter { !$0.isEmpty }
-            if row.kind == .recovery, !lines.isEmpty {
-                lines[lines.count - 1].details.append(String(format: C.workoutRestFormat, rest(parts.first ?? "")))
-                continue
-            }
-            let size = parts.first.flatMap { $0.contains(WorkoutConstants.paceUnit) ? nil : $0 }
-            let pace = parts.dropFirst(size == nil ? 0 : 1).map(bare)
-            let title: String = if row.isNested, let series, let size {
-                String(format: C.workoutSeriesFormat, series, size)
-            } else {
-                [row.title, size].compactMap { $0 }.joined(separator: " ")
-            }
-            let zone = row.zone.map { String(format: C.planZoneFormat, $0) }
-            lines.append(TodayWorkoutLine(id: lines.count, title: title, details: pace + [zone].compactMap { $0 }))
-        }
-        return lines
+    static func summary(_ steps: [PlannedStep], zones: PlanZones?, workout: String? = nil) -> String {
+        guard let main = mainStep(steps, zones: zones), let line = lines([main], zones: zones, workout: workout).first else { return "" }
+        return ([line.title] + line.details).joined(separator: C.planDetailSeparator)
+    }
+
+    private static func mainStep(_ steps: [PlannedStep], zones: PlanZones?) -> PlannedStep? {
+        let work = steps.filter { !$0.isStrides && !isRest($0) }
+        return (work.isEmpty ? steps : work).max { rank($0, zones: zones) < rank($1, zones: zones) }
+    }
+
+    private static func rank(_ step: PlannedStep, zones: PlanZones?) -> (Int, Double) {
+        let flat = step.flattened
+        return (flat.map { PlanText.level($0, zones: zones) }.max() ?? 0, flat.map(PlanText.weight).reduce(0, +))
     }
 
     private static func details(_ step: PlannedStep, zones: PlanZones?) -> [String] {
