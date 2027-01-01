@@ -1,11 +1,25 @@
 {
-  "versao": "1.167.2",
-  "build": 261,
-  "versao_app": "1.167.2",
+  "versao": "1.168.0",
+  "build": 262,
+  "versao_app": "1.168.0",
   "notas": [
-    "Julga a subida pelo que foi feito e lê certo o alvo de FC"
+    "Planeja ida e volta também no percurso ponto a ponto"
   ],
   "historico": [
+    {
+      "versao": "1.168.0",
+      "notas": [
+        "Planeja ida e volta também no percurso ponto a ponto"
+      ],
+      "novidades": [
+        {
+          "titulo": "Percurso com ida e volta",
+          "detalhe": "O treino com percurso vira na metade e termina na largada, também em Ponto a ponto. A subida da ida aparece como descida na volta, cada uma com o seu ritmo.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2027-01-01"
+    },
     {
       "versao": "1.167.2",
       "notas": [
@@ -137,26 +151,12 @@
         }
       ],
       "data": "2026-12-29"
-    },
-    {
-      "versao": "1.162.0",
-      "notas": [
-        "Salva percurso desenhado como rascunho"
-      ],
-      "novidades": [
-        {
-          "titulo": "Rascunho de percurso",
-          "detalhe": "Pare o desenho no meio e continue depois, no iPhone ou no iPad. Os rascunhos ficam no topo de Percursos e não entram em nenhum treino.",
-          "onde": "percursos"
-        }
-      ],
-      "data": "2026-12-29"
     }
   ],
   "novidades": [
     {
-      "titulo": "Nota certa nos treinos de subida",
-      "detalhe": "As subidas contam pelo que você fez, e não pela FC, que não sobe a tempo em tiros curtos. As notas antigas são refeitas sozinhas.",
+      "titulo": "Percurso com ida e volta",
+      "detalhe": "O treino com percurso vira na metade e termina na largada, também em Ponto a ponto. A subida da ida aparece como descida na volta, cada uma com o seu ritmo.",
       "onde": "treinos"
     }
   ],
