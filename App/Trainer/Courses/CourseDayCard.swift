@@ -6,11 +6,12 @@ struct CourseDayCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let resolved: ResolvedCourse
     let onChange: () -> Void
+    let onExpand: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
             header
-            CourseDayRoute(resolved: resolved).equatable()
+            CourseDayRoute(resolved: resolved, onExpand: onExpand).equatable()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard()

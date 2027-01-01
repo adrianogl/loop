@@ -15,8 +15,6 @@ enum CourseMarkText {
     static let tooLong = "O percurso é longo: faltam os cruzamentos de uma parte."
     static let noWater = "nenhuma"
     static let noCrossing = "nenhum"
-    static let noWaterReached = "nenhuma no trecho"
-    static let noCrossingReached = "nenhum no caminho"
 
     static func rowTitle(_ kind: CourseMarkKind) -> String {
         kind == .water ? water : crossings
@@ -52,10 +50,18 @@ enum CourseMarkText {
         return count(marks) == 0 ? savesWithoutCrossings : savesWithSomeCrossings
     }
 
-    static func onTheWay(_ kind: CourseMarkKind, _ positions: CourseMarkPositions) -> String {
+    static func onTheWay(_ kind: CourseMarkKind, _ positions: CourseMarkPositions, leg: CourseMapLeg = .whole) -> String {
         switch kind {
-        case .water: places(positions.water) ?? noWaterReached
-        case .crossing: positions.crossings.isEmpty ? noCrossingReached : "\(positions.crossings.count) no caminho"
+        case .water: places(positions.water) ?? "\(noWater) \(stretch(leg, whole: "no trecho"))"
+        case .crossing: "\(positions.crossings.isEmpty ? noCrossing : "\(positions.crossings.count)") \(stretch(leg, whole: "no caminho"))"
+        }
+    }
+
+    private static func stretch(_ leg: CourseMapLeg, whole: String) -> String {
+        switch leg {
+        case .whole: whole
+        case .out: "na ida"
+        case .back: "no retorno"
         }
     }
 

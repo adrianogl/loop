@@ -76,6 +76,11 @@ struct CourseAltitudeChart: View {
     var turns: [Double] = []
     var marks = CourseMarkPositions()
     var fast: CourseFastPart?
+    var start = 0.0
+    var highlight: ClosedRange<Double>?
+    var levels: [Double] = []
+    var ticks: [Double] = []
+    var height = CourseConstants.altitudeHeight
 
     var body: some View {
         let values = profile.map(\.altitude)
@@ -87,6 +92,12 @@ struct CourseAltitudeChart: View {
                     xStart: .value("km", fast.startMeters), xEnd: .value("km", fast.endMeters), yStart: .value("m", low), yEnd: .value("m", high)
                 )
                 .foregroundStyle(BrandColors.accentFill.opacity(CourseConstants.fastFillOpacity))
+            }
+            if let highlight {
+                RectangleMark(
+                    xStart: .value("km", highlight.lowerBound), xEnd: .value("km", highlight.upperBound), yStart: .value("m", low), yEnd: .value("m", high)
+                )
+                .foregroundStyle(BrandColors.accentFill.opacity(CourseMapPageConstants.highlightOpacity))
             }
             ForEach(Array(profile.enumerated()), id: \.offset) { _, point in
                 AreaMark(x: .value("km", point.meters), yStart: .value("base", low), yEnd: .value("m", point.altitude))
@@ -111,11 +122,42 @@ struct CourseAltitudeChart: View {
                     .lineStyle(StrokeStyle(lineWidth: CourseConstants.turnLineWidth))
             }
         }
-        .chartXScale(domain: 0...max(total, 1))
+        .chartXScale(domain: start...max(total, start + 1))
         .chartYScale(domain: low...high)
-        .chartXAxis(.hidden)
-        .chartYAxis(.hidden)
-        .frame(height: CourseConstants.altitudeHeight)
+        .chartXAxis {
+            AxisMarks(values: ticks) { value in
+                AxisValueLabel(anchor: anchor(value.index), collisionResolution: .disabled, horizontalSpacing: 0) {
+                    if let meters = value.as(Double.self) {
+                        Text(CourseMapText.tick(meters, isLast: value.index == ticks.count - 1))
+                            .font(.caption)
+                            .foregroundStyle(BrandColors.dim)
+                            .fixedSize()
+                            .frame(width: isInner(value.index) ? CourseMapPageConstants.tickWidth : nil)
+                            .offset(x: isInner(value.index) ? -CourseMapPageConstants.tickWidth / 2 : 0)
+                    }
+                }
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading, values: levels) { value in
+                AxisValueLabel {
+                    if let altitude = value.as(Double.self) {
+                        Text(CourseMapText.altitude(altitude)).font(.caption).monospacedDigit().foregroundStyle(BrandColors.dim)
+                    }
+                }
+            }
+        }
+        .chartXAxis(ticks.isEmpty ? .hidden : .visible)
+        .chartYAxis(levels.isEmpty ? .hidden : .visible)
+        .frame(height: height)
+    }
+
+    private func anchor(_ index: Int) -> UnitPoint {
+        index == ticks.count - 1 ? .topTrailing : .topLeading
+    }
+
+    private func isInner(_ index: Int) -> Bool {
+        index < ticks.count - 1 && ticks[index] > start
     }
 }
 

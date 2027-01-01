@@ -2,13 +2,28 @@ import SwiftUI
 
 struct CourseDayRoute: View, Equatable {
     let resolved: ResolvedCourse
+    let onExpand: () -> Void
+
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.resolved == rhs.resolved
+    }
 
     var body: some View {
         let drawing = CourseRouteDrawing(resolved)
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
             if !resolved.route.legs.isEmpty || isOutside {
-                cut
-                map(drawing)
+                CourseRouteHeadline(resolved: resolved)
+                Button(action: onExpand) {
+                    map(drawing)
+                        .overlay(alignment: .bottomTrailing) {
+                            CourseMapButtonLabel(symbol: CourseMapPageConstants.expandSymbol).padding(CourseMapPageConstants.buttonInset)
+                        }
+                        .contentShape(.dsInner)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(CourseRouteText.mapLabel(resolved))
+                .accessibilityHint(CourseMapText.expandHint)
+                .accessibilityInputLabels([CourseMapText.expand])
             }
             if let climb = drawing.climb {
                 CourseAltitudeView(
@@ -22,15 +37,6 @@ struct CourseDayRoute: View, Equatable {
     }
 
     private var isOutside: Bool { resolved.hill?.outside != nil }
-
-    private var cut: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(CourseRouteText.headline(resolved)).font(BrandFonts.cardTitle).foregroundStyle(BrandColors.text)
-                .accessibilityAddTraits(.isHeader)
-            Text(CourseRouteText.detail(resolved)).font(.subheadline).foregroundStyle(BrandColors.dim)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
 
     @ViewBuilder
     private func lanes(_ drawing: CourseRouteDrawing) -> some View {
@@ -66,5 +72,18 @@ struct CourseDayRoute: View, Equatable {
             aspect: CourseConstants.dayMapAspect, label: CourseRouteText.mapLabel(resolved)
         )
         .id(resolved.course)
+    }
+}
+
+struct CourseRouteHeadline: View {
+    let resolved: ResolvedCourse
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(CourseRouteText.headline(resolved)).font(BrandFonts.cardTitle).foregroundStyle(BrandColors.text)
+                .accessibilityAddTraits(.isHeader)
+            Text(CourseRouteText.detail(resolved)).font(.subheadline).foregroundStyle(BrandColors.dim)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
