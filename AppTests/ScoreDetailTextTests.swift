@@ -50,6 +50,15 @@ import WorkoutAnalysis
         #expect(card.details[.intent]?.sentence == "A FC passou do máximo em parte do treino.")
     }
 
+    @Test func shortRepeatsByEffortAreExplainedByWhatWasDone() {
+        let climbs = (1 ... 8).map { _ in F.block(meters: 200, pace: 235, heartRate: 135) }
+        let card = F.card(ScoreDetailCase(blocks: [F.block(.warmup, meters: 3_000, pace: 293, heartRate: 142, target: 290 ... 304)] + climbs, workoutName: "Subidas 6,2 km"))
+        #expect(card.value == 95)
+        #expect(card.details[.execution]?.sentence == "Você fez as 8 repetições inteiras.")
+        #expect(card.details[.execution]?.table?.rows.map(\.name) == ["8 × 200 m"])
+        #expect(card.details[.execution]?.table?.rows.first?.values == ["por esforço", "0:47"])
+    }
+
     @Test func missTooSmallToCostAPointIsStillMentioned() {
         let blocks = [F.block(meters: 4_000, pace: 290, heartRate: 150, target: 285 ... 300), F.block(meters: 1_000, pace: 276, heartRate: 150, target: 285 ... 300, status: .faster)]
         let card = F.card(ScoreDetailCase(blocks: blocks))

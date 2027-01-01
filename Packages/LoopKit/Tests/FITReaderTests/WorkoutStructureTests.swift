@@ -98,6 +98,29 @@ private func paceWorkout() throws -> [Mesg] {
     #expect(steps[2].target == .heartRateZone(2))
 }
 
+@Test func readsHeartRateTargetsSavedWithoutTheOffset() throws {
+    let mesgs: [Mesg] = [
+        try FITFixtureBuilder.workout(name: "FC de teste", description: nil),
+        try FITFixtureBuilder.step(index: 0, seconds: 900, heartRate: (170, 192)),
+        try FITFixtureBuilder.step(index: 1, seconds: 900, heartRate: (0, 142)),
+    ]
+    let steps = try #require(try FITReader.read(fit: FITFixtureBuilder.run(seconds: 30, msg140: nil, extra: mesgs)).structure.prescription).steps
+    #expect(steps[0].target == .heartRateBpm(low: 170, high: 192))
+    #expect(steps[1].target == .heartRateBpm(low: 0, high: 142))
+}
+
+@Test(arguments: [
+    (StepTarget.heartRateBpm(low: 70, high: 92), StepTarget.heartRateBpm(low: 170, high: 192)),
+    (.heartRateBpm(low: 0, high: 42), .heartRateBpm(low: 0, high: 142)),
+    (.heartRateBpm(low: 145, high: 160), .heartRateBpm(low: 145, high: 160)),
+    (.heartRatePercentMax(low: 70, high: 80), .heartRatePercentMax(low: 70, high: 80)),
+])
+func savedStepRestoresTheHeartRateOffset(saved: StepTarget, restored: StepTarget) throws {
+    let step = PrescribedStep(index: 1, intensity: .active, duration: .distance(meters: 200), target: saved)
+    let decoded = try JSONDecoder().decode(PrescribedStep.self, from: JSONEncoder().encode(step))
+    #expect(decoded.target == restored)
+}
+
 @Test func freeRunHasNoPrescription() throws {
     let laps = [
         try FITFixtureBuilder.lap(offset: 0, seconds: 300, meters: 1000, stepIndex: nil),

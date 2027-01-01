@@ -93,10 +93,12 @@ extension FeedbackSession {
     }
 
     private static func verdicts(_ blocks: [WorkoutBlock], forgiven: Set<Int>) -> [Int: BlockVerdict] {
-        blocks.indices.reduce(into: [:]) { result, position in
+        let effort = effortRepIndices(blocks)
+        return blocks.indices.reduce(into: [:]) { result, position in
             let block = blocks[position]
             guard block.kind == .active, !block.strides, block.prescribed != nil else { return }
-            result[position] = verdict(block, isForgiven: forgiven.contains(position))
+            let isEffortDone = effort.contains(position) && block.status == .noTarget
+            result[position] = isEffortDone ? .onTarget : verdict(block, isForgiven: forgiven.contains(position))
         }
     }
 

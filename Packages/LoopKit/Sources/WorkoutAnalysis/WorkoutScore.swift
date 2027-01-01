@@ -65,11 +65,13 @@ private func executionLoss(_ fact: ScoreExecutionFact) -> ScoreReason? {
 
 func executionFacts(_ blocks: [WorkoutBlock]) -> [ScoreExecutionFact] {
     let minor = minorBlockIndices(blocks)
+    let effort = effortRepIndices(blocks)
     let targeted = blocks.indices.filter { index in
         let block = blocks[index]
         guard block.kind == .active, let step = block.prescribed else { return false }
-        if case .open = step.target { return false }
         if minor.contains(index) && isExecuted(block) { return false }
+        if effort.contains(index) { return true }
+        if case .open = step.target { return false }
         return block.status != .noTarget
     }
     let pool = blocks.filter { $0.kind == .active && $0.prescribed != nil }
@@ -87,7 +89,7 @@ func executionFacts(_ blocks: [WorkoutBlock]) -> [ScoreExecutionFact] {
 
 private func executionCredit(_ block: WorkoutBlock, step: PrescribedStep) -> Double {
     switch block.status {
-    case .inTarget: 1
+    case .inTarget, .noTarget: 1
     case .incomplete: executedFraction(block, step: step)
     case .faster: fasterCredit(block)
     default: 0

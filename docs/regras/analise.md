@@ -69,6 +69,7 @@ As zonas de corrida do app partem do limiar vigente (ver "Limiar e FC máxima"):
 | Bloco dividido por km | bloco de pelo menos 3 km ou 15 min. Com volta automática de 1 km (até 10 m de diferença, a última pode ser menor), tempo, distância e FC de cada km são os da volta do relógio; sem ela, saem das amostras. Na tela, esse bloco não abre a lista de voltas, que repetiria os km; o alvo aparece embaixo do nome do bloco | `splitBlockMinimumDistance`, `splitBlockMinimumSeconds` |
 | Volta cheia | pelo menos 500 m | `fullLapMinimumDistance` |
 | Regras de volta | só em bloco ativo com pelo menos 3 voltas cheias | `minimumFullLaps` |
+| Alvo de FC em bpm | o perfil FIT soma 100 ao bpm, mas a Garmin grava o valor puro nos treinos do Connect. O leitor só desconta os 100 acima de 220. Estrutura salva com alvo de até 100 bpm ganha os 100 de volta ao ser lida | `FITReaderConstants.maximumPlainHeartRate`, `restoringHeartRateOffset` |
 | Bloco completo | 95% do prescrito | `completionRatio` |
 | Recuperação final | a recuperação depois do último bloco ativo, sem desaquecimento prescrito depois, não conta como incompleta nem como não feita: o treino já acabou | `isTrailingRecovery` |
 | Alvo de ritmo | compara o pace em s/km arredondado para o segundo inteiro, igual à tela. Um bloco que aparece "4:00" com alvo de 4:00 a 4:06 fica no alvo | `speedStatus` |
@@ -424,6 +425,7 @@ Cada bloco pesa pelo papel que tem no treino (`WorkoutAnalysis/BlockRole.swift`)
 | --- | --- | --- |
 | Bloco curto | ativo de até 200 m (strides, acelerações, fechamento de 200 m) ou com menos de 25% da distância do maior bloco ativo e alvo de pace não mais rápido que o dele. Bloco mais rápido que o maior é o estímulo do treino e conta como principal: os 2 km finais do longão com final forte, os passos de 1 km do progressivo. O 1 km de um limiar 3 + 2 + 1 km passa de 25% e também é principal. Se todos os blocos são curtos, todos contam como principais | `minorBlockIndices`, `shortRepMaxMeters`, `minorShareOfLongest` |
 | Execução | só os blocos principais, pesados pelo tempo. Bloco curto feito fica de fora; bloco curto não feito conta, para o treino interrompido não sair com nota cheia | `executionItem` |
+| Repetição curta por esforço | passo ativo repetido, sem pace e com menos de 90 s (subidas de 200 m; no passo por distância, o tempo da repetição inteira no ritmo feito) é julgado pelo que foi feito: inteira vale o crédito todo, incompleta vale a fração feita e não feita vale 0. Alvo de FC nesse passo é ignorado, porque a FC não sobe a tempo. Strides ficam de fora. Na tela, o pedido é "por esforço" e o feito é o tempo médio | `openingShortHeartRateSteps`, `isShortRep`, `effortRepIndices`, `heartRateMinimumSeconds` |
 | Mais rápido que o alvo | até 3% mais rápido que o limite rápido conta como no alvo. Acima disso, o crédito cai em linha reta até 0 com 10% mais rápido | `fasterCredit`, `fasterTolerance`, `fasterZeroCredit` |
 | Intenção | aquecimento e desaquecimento pesam metade do tempo deles. Bloco ativo com menos de 90 s sai, porque a FC não sobe a tempo; ele é julgado só pelo pace | `easyPartsWeight`, `heartRateMinimumSeconds` |
 
@@ -467,7 +469,7 @@ A nota só aparece quando o treino tem tudo o que pode ter (`ScoreReadiness`): o
 
 Quando falta alguma parte (sem prescrição, sem FC, sem zonas ou sem treino igual para comparar), a nota é calculada com as partes que existem e vai no máximo a 95 (`incompleteScoreCap`). Só treino com as três partes chega a 100.
 
-A versão da nota está em `AnalysisConstants.scoreVersion` (8, desde que a temperatura saiu da análise). A chave guardada inclui o vento de cada treino, então a nota é refeita quando o clima chega. Testes: `WorkoutScoreTests.swift`, `RaceScoreTests.swift`, `ComparisonTests.swift`, `RaceDetectionTests.swift` (`RaceIndexTests`) e, no app, `ComparisonSelectionTests.swift`.
+A versão da nota está em `AnalysisConstants.scoreVersion` (9, desde que a repetição curta por esforço conta pelo que foi feito). A chave guardada inclui o vento de cada treino, então a nota é refeita quando o clima chega. Testes: `WorkoutScoreTests.swift`, `RaceScoreTests.swift`, `ComparisonTests.swift`, `RaceDetectionTests.swift` (`RaceIndexTests`) e, no app, `ComparisonSelectionTests.swift`.
 
 ## Motivo do treino da Garmin
 
@@ -573,7 +575,7 @@ Treino de qualidade com blocos é julgado pelos blocos. Da corrida inteira, só 
 | Fim do treino | no Planejado × feito do treino planejado e, no treino feito, em "Previsto e realizado" quando não há série de tiros iguais, fim contra começo do último bloco ativo (terço final contra o primeiro terço das amostras do bloco). Sem blocos, os últimos 20% contra o meio da corrida | `lastBlockFade` |
 | Pace e FC na tela | card Feito do treinador ("Pace nos blocos", "FC nos blocos"), comparação do Treinador × beta, contexto do chat, Planejado × feito, último treino do Hoje e comparação com os parecidos, clima do texto do treino, e-mail e card da semana, "FC menor" do resumo no Strava. O cabeçalho do treino, a lista e o aviso pós-treino continuam com o total | `TrainerRun.blocksPaceSeconds`, `LastRunBuilder.paceSeconds`, `LastRunBuilder.heartRate` |
 | No alvo na semana | limiar e VO2 contam no alvo no card e no e-mail da semana com 90% do km e o dia no alvo pela mesma conta do status do treinador. Dia de qualidade fora do alvo não entra em "O que foi bem" | `WeeklyReportBuilder.blocksOffTarget`, `WeeklyReviewDay.offTarget` |
-| Dia no alvo | limiar e VO2 ficam no alvo com pelo menos 90% dos metros prescritos dos blocos principais no alvo ou mais rápidos. Blocos curtos (ver "Nota do treino") não entram na conta nem nos "X de Y trechos" dos textos. Corrida analisada antes, sem os metros guardados, segue a conta antiga: todos os blocos ativos no alvo | `blockTarget`, `blocksOffTarget`, `TrainerRun.blocksOffTarget`, `mainOnTargetShare` |
+| Dia no alvo | limiar e VO2 ficam no alvo com pelo menos 90% dos metros prescritos dos blocos principais no alvo ou mais rápidos. Blocos curtos (ver "Nota do treino") não entram na conta nem nos "X de Y trechos" dos textos. Corrida analisada antes, sem os metros guardados, segue a conta antiga: todos os blocos ativos no alvo. Bloco feito sem alvo medido (subida) fica fora da conta; quando um deles não foi feito ou ficou incompleto, os feitos entram como no alvo e ele como fora: 6 de 8 subidas dá "6 de 8" | `blockTarget`, `blocksOffTarget`, `TrainerRun.blocksOffTarget`, `mainOnTargetShare` |
 
 Testes: `WorkoutAnalysisTests/BlockWorkTests.swift`, `BlockFormatTests.swift`, `WorkoutKindClassifierTests.swift`, `InsightsTests/DetailedBlocksTests.swift`, `WeeklyReviewTests.swift`, `AppTests/BlocksAnalysisTests.swift`, `TrainerChatTests.swift`, `PlannedBriefingTests.swift`.
 

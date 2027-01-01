@@ -120,7 +120,9 @@ enum ScoreDetailText {
         let off = detail.execution.enumerated().filter { !ScoreTableBuilder.isOnTarget($0.element) }
         guard let first = off.first else {
             let isPace = detail.execution.contains { blocks.indices.contains($0.block) && ScoreTableBuilder.hasPaceTarget(blocks[$0.block]) }
-            return ScorePartDetail(sentence: isPace ? C.onPace : C.onHeartRate, table: table)
+            let isEffort = detail.execution.allSatisfy { $0.status == .noTarget }
+            let sentence = isEffort ? String(format: C.effortDoneFormat, detail.execution.count) : isPace ? C.onPace : C.onHeartRate
+            return ScorePartDetail(sentence: sentence, table: table)
         }
         let total = detail.execution.count
         guard total > 1 else { return ScorePartDetail(sentence: String(format: C.singleFormat, verb(first.element.status)), table: table) }

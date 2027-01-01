@@ -29,6 +29,24 @@ public struct PrescribedStep: Codable, Sendable, Equatable {
         self.duration = duration
         self.target = target
     }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        index = try container.decode(Int.self, forKey: .index)
+        intensity = try container.decode(StepIntensity.self, forKey: .intensity)
+        duration = try container.decode(StepDuration.self, forKey: .duration)
+        target = try container.decode(StepTarget.self, forKey: .target).restoringHeartRateOffset
+    }
+}
+
+extension StepTarget {
+    // Estruturas salvas pela versão 4 do leitor têm o alvo em bpm com 100 a menos.
+    // O leitor atual nunca devolve um alvo em bpm de 100 ou menos.
+    var restoringHeartRateOffset: StepTarget {
+        let offset = FITReaderConstants.heartRateBpmOffset
+        guard case let .heartRateBpm(low, high) = self, max(low, high) <= offset else { return self }
+        return .heartRateBpm(low: low > 0 ? low + offset : 0, high: high > 0 ? high + offset : 0)
+    }
 }
 
 public struct WorkoutPrescription: Codable, Sendable, Equatable {

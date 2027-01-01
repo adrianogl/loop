@@ -110,6 +110,7 @@ enum WorkoutFeedbackConstants {
     static let atPaceFormat = "a %@/km"
     static let atHeartRateFormat = "com FC de %d bpm"
     static let insideTarget = "dentro do alvo"
+    static let allCompleted = "todos completos"
     static let nearTarget = "bem perto do alvo"
     static let evenPace = "em ritmo parelho"
     static let inZoneFormat = "com a FC em Z%d"
@@ -142,6 +143,7 @@ enum WorkoutFeedbackConstants {
     static let causeBatteryFormat = "Você acordou com Body Battery %d, o que pode explicar."
 
     static let onPace = "no ritmo"
+    static let completed = "completos"
     static let onTarget = "no alvo"
     static let seriesTitleFormat = "%d × %@"
     static let passedFormat = "%@ passaram do alvo por até %d s/km."
