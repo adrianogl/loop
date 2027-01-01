@@ -268,6 +268,50 @@ private func profile(_ legs: [(meters: Double, grade: Double)]) -> [(distance: D
         #expect(CourseSegments.paceShift(center: 300, segment: descent) == -10)
     }
 
+    @Test func easyLimitLetsSteepClimbPassTheDefaultCap() {
+        let steep = CourseSegment(startMeters: 0, meters: 1_000, grade: 0.056, kind: .climb, lap: 0)
+        let easy = CourseSegmentsConstants.easyMaximumSlowdown
+
+        let shift = CourseSegments.paceShift(center: 300, segment: steep, maximumSlowdown: easy)
+
+        #expect(abs(shift - 51.5) < 1)
+        #expect(CourseSegments.paceShift(center: 300, segment: steep) == 25)
+    }
+
+    @Test func easyLimitKeepsGentleClimbAndDescent() {
+        let gentle = CourseSegment(startMeters: 0, meters: 1_000, grade: 0.025, kind: .climb, lap: 0)
+        let downhill = CourseSegment(startMeters: 0, meters: 1_000, grade: -0.10, kind: .descent, lap: 0)
+        let flat = CourseSegment(startMeters: 0, meters: 1_000, grade: 0.01, kind: .flat, lap: 0)
+        let easy = CourseSegmentsConstants.easyMaximumSlowdown
+
+        let gentleShift = CourseSegments.paceShift(center: 300, segment: gentle)
+
+        #expect(gentleShift < 25)
+        #expect(CourseSegments.paceShift(center: 300, segment: gentle, maximumSlowdown: easy) == gentleShift)
+        #expect(CourseSegments.paceShift(center: 300, segment: downhill, maximumSlowdown: easy) == -10)
+        #expect(CourseSegments.paceShift(center: 300, segment: flat, maximumSlowdown: easy) == 0)
+    }
+
+    @Test func easyLimitStopsAtNinetySeconds() {
+        let wall = CourseSegment(startMeters: 0, meters: 1_000, grade: 0.20, kind: .climb, lap: 0)
+
+        #expect(CourseSegmentsConstants.easyMaximumSlowdown == 90)
+        #expect(CourseSegments.paceShift(center: 300, segment: wall, maximumSlowdown: CourseSegmentsConstants.easyMaximumSlowdown) == 90)
+    }
+
+    @Test func weightedShiftUsesTheGivenLimit() {
+        let segments = [
+            CourseSegment(startMeters: 0, meters: 1_000, grade: 0.20, kind: .climb, lap: 0),
+            CourseSegment(startMeters: 1_000, meters: 1_000, grade: 0.0, kind: .flat, lap: 0),
+        ]
+
+        let shift = CourseSegments.paceShift(
+            center: 300, from: 900, meters: 200, segments: segments, maximumSlowdown: CourseSegmentsConstants.easyMaximumSlowdown
+        )
+
+        #expect(shift == 45)
+    }
+
     @Test func bandKeepsItsWidth() {
         let climb = CourseSegment(startMeters: 0, meters: 1_000, grade: 0.10, kind: .climb, lap: 0)
 

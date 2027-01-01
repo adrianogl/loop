@@ -3,7 +3,8 @@ public enum CourseSegmentsConstants {
     static let flatStretchMeters = 400.0
     static let climbGrade = 0.015
     static let sampleMeters = 50.0
-    static let maximumSlowdown = 25.0
+    public static let maximumSlowdown = 25.0
+    public static let easyMaximumSlowdown = 90.0
     static let maximumSpeedup = -10.0
     static let minettiDamping = 0.5
     static let minettiGradeRange = -0.45...0.45

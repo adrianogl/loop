@@ -9,7 +9,7 @@ extension TrainerEngine {
         guard workout.kind != .race, workout.kind != .off, !workout.steps.isEmpty, workout.totalMeters > 0,
               !workout.steps.contains(where: { $0.turnsAfter == true }) else { return workout }
         let route = CourseSegments.route(profile: profile, kind: kind, meters: workout.totalMeters)
-        guard let steps = coursedSteps(workout.steps, profile: profile, route: route, meters: workout.totalMeters, limit: C.maximumGarminSteps) else {
+        guard let steps = coursedSteps(workout.steps, of: workout, profile: profile, route: route, meters: workout.totalMeters, limit: C.maximumGarminSteps) else {
             return workout
         }
         var result = workout
@@ -18,13 +18,14 @@ extension TrainerEngine {
     }
 
     static func coursedSteps(
-        _ steps: [TrainerStep], profile: [(distance: Double, altitude: Double)], route: CourseRoute, meters: Double, limit: Int
+        _ steps: [TrainerStep], of workout: TrainerWorkout, profile: [(distance: Double, altitude: Double)], route: CourseRoute, meters: Double,
+        limit: Int
     ) -> [TrainerStep]? {
         var minimum = CourseSegmentsConstants.minimumSegmentMeters
         while minimum <= max(meters, CourseSegmentsConstants.minimumSegmentMeters) {
             let segments = CourseSegments.segments(profile: profile, route: route, minimumMeters: minimum)
             guard !segments.isEmpty else { return nil }
-            let coursed = coursedSteps(steps, segments: segments)
+            let coursed = coursedSteps(steps, of: workout, segments: segments)
             if coursed.count <= limit { return coursed }
             minimum *= C.minimumSegmentGrowthFactor
         }
@@ -74,15 +75,17 @@ extension TrainerEngine {
         }
     }
 
-    static func coursedSteps(_ steps: [TrainerStep], segments: [CourseSegment]) -> [TrainerStep] {
+    static func coursedSteps(_ steps: [TrainerStep], of workout: TrainerWorkout, segments: [CourseSegment]) -> [TrainerStep] {
         var result: [TrainerStep] = []
         var position = 0.0
         for unit in courseUnits(steps) {
             let meters = unit.reduce(0.0) { $0 + $1.meters * Double(max($1.repeats, 1)) }
             if unit.count == 1, let step = unit.first, step.paceLow != nil, step.paceHigh != nil, !step.isStrides, step.meters >= C.uncutStepMeters {
-                result += cut(step, at: position, segments: segments)
+                result += cut(step, at: position, segments: segments, maximumSlowdown: maximumSlowdown(step, in: workout))
             } else {
-                result += unit.map { averaged($0, from: position, meters: meters, segments: segments) }
+                result += unit.map {
+                    averaged($0, from: position, meters: meters, segments: segments, maximumSlowdown: maximumSlowdown($0, in: workout))
+                }
             }
             position += meters
         }
@@ -117,7 +120,7 @@ extension TrainerEngine {
         return units
     }
 
-    private static func cut(_ step: TrainerStep, at start: Double, segments: [CourseSegment]) -> [TrainerStep] {
+    private static func cut(_ step: TrainerStep, at start: Double, segments: [CourseSegment], maximumSlowdown: Double) -> [TrainerStep] {
         let end = start + step.meters
         var bounds = segments.map(\.startMeters).filter { $0 > start && $0 < end }
         bounds = [start] + bounds + [end]
@@ -129,18 +132,28 @@ extension TrainerEngine {
         }
         let last = pieces.count - 1
         return pieces.enumerated().map { index, piece in
-            var result = averaged(step, from: piece.start, meters: piece.meters, segments: segments)
+            var result = averaged(step, from: piece.start, meters: piece.meters, segments: segments, maximumSlowdown: maximumSlowdown)
             result.meters = piece.meters
             result.turnsAfter = index == last ? step.turnsAfter : nil
             return result
         }
     }
 
-    private static func averaged(_ step: TrainerStep, from start: Double, meters: Double, segments: [CourseSegment]) -> TrainerStep {
+    static func maximumSlowdown(_ step: TrainerStep, in workout: TrainerWorkout) -> Double {
+        let zone = step.kind == .recovery ? TrainerZonesConstants.easy : TrainerZones.zone(step, in: workout)
+        guard let zone, zone <= TrainerZonesConstants.easy else { return CourseSegmentsConstants.maximumSlowdown }
+        return CourseSegmentsConstants.easyMaximumSlowdown
+    }
+
+    private static func averaged(
+        _ step: TrainerStep, from start: Double, meters: Double, segments: [CourseSegment], maximumSlowdown: Double
+    ) -> TrainerStep {
         var result = step
         result.course = courseInfo(from: start, meters: meters, segments: segments)
         guard let low = step.paceLow, let high = step.paceHigh else { return result }
-        let shift = CourseSegments.paceShift(center: (low + high) / 2, from: start, meters: meters, segments: segments)
+        let shift = CourseSegments.paceShift(
+            center: (low + high) / 2, from: start, meters: meters, segments: segments, maximumSlowdown: maximumSlowdown
+        )
         result.paceLow = low + shift
         result.paceHigh = high + shift
         result.course?.paceShift = shift

@@ -78,19 +78,26 @@ public enum CourseSegments {
         return CoursePaceBand(low: low + shift, high: high + shift)
     }
 
-    public static func paceShift(center: Double, segment: CourseSegment) -> Double {
+    public static func paceShift(
+        center: Double, segment: CourseSegment, maximumSlowdown: Double = CourseSegmentsConstants.maximumSlowdown
+    ) -> Double {
         guard segment.kind != .flat else { return 0 }
         let grade = min(max(segment.grade, C.minettiGradeRange.lowerBound), C.minettiGradeRange.upperBound)
         let shift = center * (minettiCost(grade: grade) / minettiCost(grade: 0) - 1) * C.minettiDamping
-        return min(max(shift, C.maximumSpeedup), C.maximumSlowdown)
+        return min(max(shift, C.maximumSpeedup), maximumSlowdown)
     }
 
-    public static func paceShift(center: Double, from start: Double, meters: Double, segments: [CourseSegment]) -> Double {
-        guard meters > 0 else { return segment(at: start, segments).map { paceShift(center: center, segment: $0) } ?? 0 }
+    public static func paceShift(
+        center: Double, from start: Double, meters: Double, segments: [CourseSegment],
+        maximumSlowdown: Double = CourseSegmentsConstants.maximumSlowdown
+    ) -> Double {
+        guard meters > 0 else {
+            return segment(at: start, segments).map { paceShift(center: center, segment: $0, maximumSlowdown: maximumSlowdown) } ?? 0
+        }
         let end = start + meters
         let weighted = segments.reduce(0.0) { total, segment in
             let overlap = min(end, segment.endMeters) - max(start, segment.startMeters)
-            return overlap > 0 ? total + overlap * paceShift(center: center, segment: segment) : total
+            return overlap > 0 ? total + overlap * paceShift(center: center, segment: segment, maximumSlowdown: maximumSlowdown) : total
         }
         return weighted / meters
     }
