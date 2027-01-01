@@ -589,8 +589,9 @@ extension TrainerWeekCloseRegressionTests {
         let original = plan()
         var long = try #require(weekRuns(original, week: 0).first { $0.kind == .long })
         long.fadeKm = 14
+        let versionField = "\"version\":\(PlanRunAnalysisConstants.analysisVersion)"
         let legacyJSON = try #require(String(data: JSONEncoder().encode(PlanRunAnalysis(run: long, analyzedAt: now)), encoding: .utf8))
-            .replacingOccurrences(of: ",\"version\":1", with: "").replacingOccurrences(of: "\"version\":1,", with: "")
+            .replacingOccurrences(of: ",\(versionField)", with: "").replacingOccurrences(of: "\(versionField),", with: "")
         let legacy = try #require(PlanRunAnalyses.decoded([legacyJSON]).first)
         #expect(legacy.version == nil)
         #expect(legacy.fadeKm == 14)

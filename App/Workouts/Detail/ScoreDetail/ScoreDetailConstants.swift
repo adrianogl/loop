@@ -52,6 +52,8 @@ enum ScoreDetailConstants {
 
     static let onPace = "Você correu no ritmo pedido."
     static let onHeartRate = "Você ficou na FC pedida."
+    static let effortDoneFormat = "Você fez as %d repetições inteiras."
+    static let effortTarget = "por esforço"
     static let someOnTargetFormat = "%d de %d blocos como pedido."
     static let singleFormat = "O bloco %@."
     static let lastFormat = "O último %@."
@@ -81,6 +83,7 @@ enum ScoreDetailConstants {
     static let efficiencyColumns = ["treino", "pace", "FC", "FC neste ritmo"]
     static let executionNote = "Cada bloco pesa pelo tempo que dura. Até 3% mais rápido ainda conta como no ritmo."
     static let heartRateExecutionNote = "Cada bloco pesa pelo tempo que dura."
+    static let effortNote = " Repetição curta sem pace conta pelo que foi feito, porque a FC não sobe a tempo."
     static let shortNote = " Bloco curto, como stride, fica de fora."
     static let headwindNote = " O vento contra foi descontado."
     static let descentNote = " Na descida, mais rápido conta como no ritmo."

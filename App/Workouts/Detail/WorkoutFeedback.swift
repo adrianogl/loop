@@ -120,7 +120,7 @@ enum WorkoutFeedback {
     }
 
     private static func seriesTitle(_ series: BlockSeries, good: [Int], session: FeedbackSession) -> String {
-        let place = isHeartRate(series.target) ? C.onTarget : C.onPace
+        let place = isHeartRate(series.target) ? C.onTarget : series.target == .open ? C.completed : C.onPace
         let total = series.positions.count
         if total == 1 {
             let name = BlockNaming.single(good[0], blocks: session.blocks, noun: session.noun)

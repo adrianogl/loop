@@ -13,6 +13,7 @@ public enum FITReaderConstants {
     static let vo2maxDivisor = 65536.0
     static let vo2maxFactor = 3.5
     static let heartRateBpmOffset = 100
+    static let maximumPlainHeartRate = 220
     static let heartRateZones = 1...5
     static let invalidHeartRate: UInt8 = 0xFF
     static let watchZoneFloorCount = 5

@@ -10,8 +10,8 @@ public func buildBlocks(_ structure: WorkoutStructure, zones: HeartRateZones?) -
     guard hasPrescription(structure), let prescription = structure.prescription else {
         return freeRunBlocks(structure.laps, zones: zones)
     }
-    let expected = unroll(prescription.steps)
     let groups = groupByStep(structure.laps.filter { !isStray($0) })
+    let expected = unroll(openingShortHeartRateSteps(prescription.steps, groups: groups))
     var labeler = BlockLabeler()
     var blocks: [WorkoutBlock] = []
     var cursor = 0
@@ -171,6 +171,27 @@ private func groupByStep(_ laps: [LapSummary]) -> [LapGroup] {
         }
     }
     return groups
+}
+
+private func openingShortHeartRateSteps(_ steps: [PrescribedStep], groups: [LapGroup]) -> [PrescribedStep] {
+    steps.map { step in
+        guard step.intensity == .active, isHeartRateTarget(step.target) else { return step }
+        let reps = groups.filter { !$0.extra && $0.stepIndex == step.index }
+        let laps = reps.flatMap(\.laps)
+        let seconds = laps.reduce(0) { $0 + $1.timerSeconds }
+        let meters = laps.reduce(0) { $0 + $1.distance }
+        guard isShortRep(step, seconds: seconds, meters: meters, reps: reps.count) else { return step }
+        var step = step
+        step.target = .open
+        return step
+    }
+}
+
+private func isHeartRateTarget(_ target: StepTarget) -> Bool {
+    switch target {
+    case .heartRateBpm, .heartRatePercentMax, .heartRateZone: true
+    case .open, .speed: false
+    }
 }
 
 private func blockKind(_ intensity: StepIntensity) -> BlockKind {

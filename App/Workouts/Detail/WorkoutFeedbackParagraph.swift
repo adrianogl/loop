@@ -72,6 +72,7 @@ enum WorkoutFeedbackParagraph {
     }
 
     private static func average(_ positions: [Int], isInside target: StepTarget?, session: FeedbackSession) -> String {
+        if target == .open { return C.allCompleted }
         guard case let .speed(_, high)? = target, high > 0, let pace = session.averagePace(positions),
               Int(pace.rounded()) < FeedbackSession.displayedPace(high) else { return C.insideTarget }
         return C.nearTarget

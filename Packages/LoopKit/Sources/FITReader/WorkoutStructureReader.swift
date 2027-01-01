@@ -68,8 +68,10 @@ enum WorkoutStructureReader {
                   FITReaderConstants.heartRateZones.contains(Int(zone)) else { return .open }
             return .heartRateZone(Int(zone))
         }
-        let offset = FITReaderConstants.heartRateBpmOffset
-        if low > offset || high > offset {
+        if max(low, high) > FITReaderConstants.heartRateBpmOffset {
+            // O perfil FIT soma 100 ao bpm, mas a Garmin grava o bpm puro nos treinos do Connect.
+            // Acima do que uma FC alcança, o valor só pode ter a soma.
+            let offset = max(low, high) > FITReaderConstants.maximumPlainHeartRate ? FITReaderConstants.heartRateBpmOffset : 0
             return .heartRateBpm(low: max(low - offset, 0), high: max(high - offset, 0))
         }
         return .heartRatePercentMax(low: low, high: high)

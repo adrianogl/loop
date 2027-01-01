@@ -15,6 +15,7 @@ enum ScoreTableBuilder {
                 blocks[a].prescribed?.target == blocks[b].prescribed?.target && size(blocks[a]) == size(blocks[b])
             }
             : facts.map { ScoreFactRow(positions: [$0.block], isOnTarget: isOnTarget($0)) }
+        let effort = effortRepIndices(blocks)
         let status = Dictionary(uniqueKeysWithValues: facts.map { ($0.block, $0.status) })
         let order = Dictionary(uniqueKeysWithValues: facts.enumerated().map { ($0.element.block, $0.offset + 1) })
         let rows = groups.enumerated().map { index, group in
@@ -23,15 +24,17 @@ enum ScoreTableBuilder {
             let name = group.positions.count > 1
                 ? String(format: C.groupFormat, group.positions.count, size(block))
                 : isGrouped ? String(format: C.numberedFormat, order[first] ?? 1, size(block)) : size(block)
-            let done = done(group.positions.map { blocks[$0] })
+            let isEffort = effort.contains(first)
+            let done = isEffort ? averageTime(group.positions.map { blocks[$0] }) : done(group.positions.map { blocks[$0] })
             let mark = group.isOnTarget ? nil : status[first].flatMap(mark)
             let value = status[first] == .notExecuted ? C.missing : [done, mark].compactMap { $0 }.joined(separator: " ")
-            return ScoreTableRow(id: index, name: name, values: [target(block, zones: zones), value], isOnTarget: group.isOnTarget)
+            return ScoreTableRow(id: index, name: name, values: [isEffort ? C.effortTarget : target(block, zones: zones), value], isOnTarget: group.isOnTarget)
         }
         let isPace = facts.contains { hasPaceTarget(blocks[$0.block]) }
         let hasShort = minorBlockIndices(blocks).contains { blocks[$0].status != .notExecuted }
         return ScoreTable(columns: C.executionColumns, rows: rows, note: [
             isPace ? C.executionNote : C.heartRateExecutionNote,
+            facts.contains { effort.contains($0.block) } ? C.effortNote : "",
             hasShort ? C.shortNote : "",
             facts.contains { $0.status == .inTarget && isSlowedByWind(blocks[$0.block]) } ? C.headwindNote : "",
             facts.contains { $0.status == .inTarget && blocks[$0.block].status == .faster } ? C.descentNote : "",
@@ -123,6 +126,11 @@ enum ScoreTableBuilder {
 
     private static func size(_ block: WorkoutBlock) -> String {
         block.prescribed.flatMap { BlockNaming.durationText($0.duration) } ?? WorkoutFormat.blockDistance(block.distance)
+    }
+
+    private static func averageTime(_ blocks: [WorkoutBlock]) -> String {
+        let seconds = blocks.reduce(0) { $0 + $1.seconds }
+        return seconds > 0 ? WorkoutFormat.clock(seconds / Double(blocks.count)) : C.missingValue
     }
 
     private static func done(_ blocks: [WorkoutBlock]) -> String {
