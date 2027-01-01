@@ -1,11 +1,32 @@
 {
-  "versao": "1.168.0",
-  "build": 262,
-  "versao_app": "1.168.0",
+  "versao": "1.169.0",
+  "build": 263,
+  "versao_app": "1.169.0",
   "notas": [
-    "Planeja ida e volta também no percurso ponto a ponto"
+    "Abre o mapa do percurso em tela cheia",
+    "Separa subidas e descidas a partir de 300 m no percurso"
   ],
   "historico": [
+    {
+      "versao": "1.169.0",
+      "notas": [
+        "Abre o mapa do percurso em tela cheia",
+        "Separa subidas e descidas a partir de 300 m no percurso"
+      ],
+      "novidades": [
+        {
+          "titulo": "Mapa do percurso em tela cheia",
+          "detalhe": "Toque no mapa do percurso para ver a ida e o retorno separados, os quilômetros, a altimetria e cada subida e descida com o seu pace.",
+          "onde": "treinos"
+        },
+        {
+          "titulo": "Subidas e descidas curtas no percurso",
+          "detalhe": "O treino com percurso agora separa trechos a partir de 300 m. A descida curta depois do topo deixa de sumir, e a subida mostra a inclinação certa.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2027-01-01"
+    },
     {
       "versao": "1.168.0",
       "notas": [
@@ -137,26 +158,17 @@
         }
       ],
       "data": "2026-12-29"
-    },
-    {
-      "versao": "1.163.0",
-      "notas": [
-        "Corrige trecho do percurso segurando o dedo"
-      ],
-      "novidades": [
-        {
-          "titulo": "Corrija só um pedaço do percurso",
-          "detalhe": "Segure o dedo num trecho para ligar em linha reta ou incluir um ponto, e num ponto para arrastar ou apagar. O resto do desenho fica como está.",
-          "onde": "percursos"
-        }
-      ],
-      "data": "2026-12-29"
     }
   ],
   "novidades": [
     {
-      "titulo": "Percurso com ida e volta",
-      "detalhe": "O treino com percurso vira na metade e termina na largada, também em Ponto a ponto. A subida da ida aparece como descida na volta, cada uma com o seu ritmo.",
+      "titulo": "Mapa do percurso em tela cheia",
+      "detalhe": "Toque no mapa do percurso para ver a ida e o retorno separados, os quilômetros, a altimetria e cada subida e descida com o seu pace.",
+      "onde": "treinos"
+    },
+    {
+      "titulo": "Subidas e descidas curtas no percurso",
+      "detalhe": "O treino com percurso agora separa trechos a partir de 300 m. A descida curta depois do topo deixa de sumir, e a subida mostra a inclinação certa.",
       "onde": "treinos"
     }
   ],
