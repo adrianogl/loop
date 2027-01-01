@@ -353,8 +353,8 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         #expect(course.role == nil)
     }
 
-    @Test func pointToPointShorterThanTheCourseKeepsTheDirection() {
-        let course = profile([(1_000, 0), (1_000, 0.03), (1_000, -0.03)])
+    @Test func pointToPointAlmostTheSizeOfTheCourseKeepsTheDirection() {
+        let course = profile([(1_000, 0), (1_000, 0.03), (400, -0.03)])
         let run = TrainerWorkout(
             day: day, kind: .easy, title: "Rodagem 2 km", totalMeters: 2_000,
             steps: [TrainerStep(kind: .steady, meters: 2_000, paceLow: 330, paceHigh: 350)], rationale: "r"
@@ -369,7 +369,7 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         #expect(abs(totalStepMeters(coursed.steps) - 2_000) < 0.001)
     }
 
-    @Test func pointToPointLongerThanTheCourseMirrorsTheReturn() throws {
+    @Test func pointToPointLongerThanTheCourseTurnsAtHalfAndMirrorsTheReturn() throws {
         let course = profile([(1_000, 0), (1_000, 0.03), (1_000, -0.03)])
         let run = TrainerWorkout(
             day: day, kind: .long, title: "Longão 4 km", totalMeters: 4_000,
@@ -379,11 +379,11 @@ private func totalStepMeters(_ steps: [TrainerStep]) -> Double {
         let coursed = TrainerEngine.coursed(run, profile: course, kind: .pointToPoint)
         let adjustment = TrainerEngine.courseAdjustment(coursed)
 
-        #expect(coursed.steps.map { $0.course?.kind } == [.flat, .climb, .descent, .climb])
-        #expect(coursed.steps.map(\.paceLow) == [330, 355, 320, 355])
-        #expect(coursed.steps.map { $0.course?.role } == [.out, .out, .out, .back])
-        #expect(adjustment?.targets.map(\.leg) == [.out, .out, .out, .back])
-        #expect(adjustment?.targets.map(\.lap) == [0, 0, 0, 1])
+        #expect(coursed.steps.map { $0.course?.kind } == [.flat, .climb, .descent, .flat])
+        #expect(coursed.steps.map(\.paceLow) == [330, 355, 320, 330])
+        #expect(coursed.steps.map { $0.course?.role } == [.out, .out, .back, .back])
+        #expect(adjustment?.targets.map(\.leg) == [.out, .out, .back, .back])
+        #expect(adjustment?.targets.map(\.lap) == [0, 0, 1, 1])
         #expect(abs(totalStepMeters(coursed.steps) - 4_000) < 0.001)
         let json = try JSONEncoder().encode(coursed.steps)
         #expect(try JSONDecoder().decode([TrainerStep].self, from: json) == coursed.steps)

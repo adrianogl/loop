@@ -273,9 +273,9 @@ private func profile(_ legs: [(meters: Double, grade: Double)]) -> [(distance: D
         #expect(CourseSegments.segments(profile: [], kind: .loop, meters: 5_000).isEmpty)
     }
 
-    @Test func pointToPointShorterThanTheCourseUsesOnlyTheCoveredStretch() {
+    @Test func pointToPointAlmostTheSizeOfTheCourseUsesOnlyTheCoveredStretch() {
         let segments = CourseSegments.segments(
-            profile: profile([(1_000, 0.0), (1_000, 0.03), (1_000, -0.03)]), kind: .pointToPoint, meters: 2_000
+            profile: profile([(1_000, 0.0), (1_000, 0.03), (400, -0.03)]), kind: .pointToPoint, meters: 2_000
         )
 
         #expect(segments.map(\.kind) == [.flat, .climb])
@@ -283,17 +283,33 @@ private func profile(_ legs: [(meters: Double, grade: Double)]) -> [(distance: D
         #expect(abs(segments.reduce(0) { $0 + $1.meters } - 2_000) < 1)
     }
 
-    @Test func pointToPointReturnMirrorsOnlyTheStretchItComesBack() {
+    @Test func pointToPointReturnMirrorsTheStretchItComesBack() {
         let segments = CourseSegments.segments(
             profile: profile([(1_000, 0.0), (1_000, 0.03), (1_000, -0.03)]), kind: .pointToPoint, meters: 4_000
         )
 
-        #expect(segments.map(\.kind) == [.flat, .climb, .descent, .climb])
-        #expect(segments.map(\.role) == [.out, .out, .out, .back])
-        #expect(segments.map(\.lap) == [0, 0, 0, 1])
-        #expect(abs((segments.last?.startMeters ?? 0) - 3_000) < 1)
-        #expect(abs((segments.last?.meters ?? 0) - 1_000) < 1)
-        #expect(abs((segments.last?.grade ?? 0) - 0.03) < 0.0001)
+        #expect(segments.map(\.kind) == [.flat, .climb, .descent, .flat])
+        #expect(segments.map(\.role) == [.out, .out, .back, .back])
+        #expect(segments.map(\.lap) == [0, 0, 1, 1])
+        #expect(abs(segments[2].startMeters - 2_000) < 1)
+        #expect(abs(segments[2].meters - 1_000) < 1)
+        #expect(abs(segments[2].grade + 0.03) < 0.0001)
+    }
+
+    @Test func pointToPointShorterThanTheCourseSeparatesTheClimbFromTheDescentOnTheWayBack() {
+        let segments = CourseSegments.segments(
+            profile: profile([(1_000, 0.0), (1_000, 0.037), (18_000, 0.0)]), kind: .pointToPoint, meters: 12_000
+        )
+
+        #expect(segments.map(\.kind) == [.flat, .climb, .flat, .flat, .descent, .flat])
+        #expect(segments.map(\.role) == [.out, .out, .out, .back, .back, .back])
+        #expect(abs(segments[1].startMeters - 1_000) < 1)
+        #expect(abs(segments[1].meters - 1_000) < 1)
+        #expect(abs(segments[1].grade - 0.037) < 0.0001)
+        #expect(abs(segments[4].startMeters - 10_000) < 1)
+        #expect(abs(segments[4].meters - 1_000) < 1)
+        #expect(abs(segments[4].grade + 0.037) < 0.0001)
+        #expect(abs(segments.reduce(0) { $0 + $1.meters } - 12_000) < 1)
     }
 
     @Test func pointToPointLegsOfTheSameKindDoNotFuseAcrossTheTurn() {
@@ -303,6 +319,6 @@ private func profile(_ legs: [(meters: Double, grade: Double)]) -> [(distance: D
 
         #expect(segments.map(\.lap) == [0, 1])
         #expect(segments.map(\.kind) == [.flat, .flat])
-        #expect(abs(segments[1].startMeters - 2_000) < 1)
+        #expect(abs(segments[1].startMeters - 1_500) < 1)
     }
 }

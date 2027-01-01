@@ -18,24 +18,25 @@ import Testing
     }
 
     @Test(arguments: [
-        (10_000.0, 8_000.0, "Pare no km 8.", "Largue no ponto verde. Faltam 2 km para a chegada."),
-        (10_000, 9_000, "Pare no km 9.", "Largue no ponto verde. Falta 1 km para a chegada."),
-        (10_000, 9_700, "Pare no km 9,7.", "Largue no ponto verde. Faltam 300 m para a chegada."),
+        (10_000.0, 9_700.0, "Pare no km 9,7.", "Largue no ponto verde. Faltam 300 m para a chegada."),
+        (10_000, 9_600, "Pare no km 9,6.", "Largue no ponto verde. Faltam 400 m para a chegada."),
         (10_040, 10_000, "Pare no km 10.", "Largue no ponto verde. Faltam 40 m para a chegada."),
         (10_000, 10_000, "Da largada à chegada.", "Largue no ponto verde e termine na bandeira."),
         (10_004, 10_000, "Da largada à chegada.", "Largue no ponto verde e termine na bandeira."),
         (9_996, 10_000, "Da largada à chegada.", "Largue no ponto verde e termine na bandeira."),
         (9_940, 10_000, "Da largada à chegada.", "Largue no ponto verde. O treino acaba 60 m depois da chegada."),
-        (10_000, 12_000, "Vire no km 10.", "Vá até a chegada e volte 2 km pelo mesmo caminho."),
-        (10_000, 10_300, "Vire no km 10.", "Vá até a chegada e volte 300 m pelo mesmo caminho."),
-        (10_000, 20_000, "Vire no km 10.", "Vá até a chegada e volte à largada."),
-        (10_000, 20_060, "Vire no km 10.", "Vá até a chegada e volte à largada. O treino acaba 60 m depois da largada."),
-        (4_000, 9_000, "Vire no km 4.", "Vire na chegada e na largada. Na última ida, pare depois de 1 km."),
-        (4_000, 12_000, "Vire no km 4.", "Vire na chegada e na largada. Termina na chegada."),
-        (4_000, 13_000, "Vire no km 4 e no km 12.", "Vire na chegada e na largada. No último retorno, volte só 1 km."),
-        (4_000, 16_000, "Vire no km 4 e no km 12.", "Vire na chegada e na largada. Termina na largada."),
-        (1_000, 9_000, "4 idas e voltas e mais 1 km.", "Vire na chegada e na largada. Termina na chegada."),
-        (1_000, 8_000, "4 idas e voltas.", "Vire na chegada e na largada. Termina na largada."),
+        (22_500, 12_000, "Vire no km 6.", "Largue no ponto verde e termine no mesmo lugar."),
+        (10_000, 8_000, "Vire no km 4.", "Largue no ponto verde e termine no mesmo lugar."),
+        (10_000, 9_000, "Vire no km 4,5.", "Largue no ponto verde e termine no mesmo lugar."),
+        (10_000, 12_000, "Vire no km 6.", "Largue no ponto verde e termine no mesmo lugar."),
+        (10_000, 10_400, "Vire no km 5,2.", "Largue no ponto verde e termine no mesmo lugar."),
+        (10_000, 20_000, "Vire no km 10.", "Largue no ponto verde e termine no mesmo lugar."),
+        (10_000, 20_060, "Vire no km 10.", "O treino acaba 60 m depois da largada."),
+        (4_000, 9_000, "Vire no km 4 e no km 8,5.", "Largue no ponto verde e termine no mesmo lugar."),
+        (4_000, 13_000, "Vire no km 4 e no km 10,5.", "Largue no ponto verde e termine no mesmo lugar."),
+        (4_000, 16_000, "Vire no km 4 e no km 12.", "Largue no ponto verde e termine no mesmo lugar."),
+        (1_000, 9_000, "4 idas e voltas e mais 1 km.", "Depois, vire no km 8,5. Termina na largada."),
+        (1_000, 8_000, "4 idas e voltas.", "Vire na ponta e na largada. Termina onde largou."),
     ])
     func headlineAndDetail(course: Double, workout: Double, headline: String, detail: String) {
         let resolved = resolved(course: course, workout: workout)
@@ -44,9 +45,19 @@ import Testing
         #expect(T.detail(resolved) == detail)
     }
 
+    @Test(arguments: [(10_000.0, 8_000.0), (10_000, 12_000), (4_000, 13_000), (1_000, 9_000), (1_000, 8_000), (10_000, 20_060)])
+    func turnedWorkoutReadsLikeAnOutAndBack(course: Double, workout: Double) {
+        let pointToPoint = resolved(course: course, workout: workout)
+        let outAndBack = CourseRouteFixtures.resolved(CourseRouteFixtures.course(Self.name, kind: .outAndBack, meters: course), meters: workout)
+
+        #expect(T.headline(pointToPoint) == T.headline(outAndBack))
+        #expect(T.detail(pointToPoint) == T.detail(outAndBack))
+    }
+
     @Test func shortLineCarriesTheNameAndTheCut() {
-        #expect(T.line(resolved(course: 10_000, workout: 8_000)) == "Casa ao parque · pare no km 8")
-        #expect(T.line(resolved(course: 10_000, workout: 12_000)) == "Casa ao parque · vire no km 10")
+        #expect(T.line(resolved(course: 10_000, workout: 8_000)) == "Casa ao parque · vire no km 4")
+        #expect(T.line(resolved(course: 10_000, workout: 9_700)) == "Casa ao parque · pare no km 9,7")
+        #expect(T.line(resolved(course: 10_000, workout: 12_000)) == "Casa ao parque · vire no km 6")
         #expect(T.line(resolved(course: 10_000, workout: 10_000)) == "Casa ao parque · da largada à chegada")
     }
 
@@ -55,13 +66,16 @@ import Testing
         #expect(T.caption(resolved(course: 10_000, workout: 12_000)) == "padrão do longão · 10 km")
     }
 
-    @Test func spokenLabelsNeverSendTheRunnerBackToTheStart() {
+    @Test func spokenLabelsSendTheRunnerBackOnlyWhenTheWorkoutTurns() {
+        let almost = resolved(course: 10_000, workout: 9_700)
         let short = resolved(course: 10_000, workout: 8_000)
         let long = resolved(course: 10_000, workout: 12_000)
 
-        #expect(T.mapLabel(short) == "Mapa do percurso. Pare no km 8. Largue no ponto verde. Faltam 2 km para a chegada.")
-        #expect(T.mapLabel(long) == "Mapa do percurso. Vire no km 10. Vá até a chegada e volte 2 km pelo mesmo caminho.")
-        #expect(T.fact(short) == "Percurso do dia: Casa ao parque, ponto a ponto de 10 km. Pare no km 8. Largue no ponto verde. Faltam 2 km para a chegada.")
+        #expect(T.mapLabel(almost) == "Mapa do percurso. Pare no km 9,7. Largue no ponto verde. Faltam 300 m para a chegada.")
+        #expect(T.mapLabel(short) == "Mapa do percurso. Vire no km 4. Termina na largada.")
+        #expect(T.mapLabel(long) == "Mapa do percurso. Vire no km 6. Termina na largada.")
+        #expect(T.fact(almost) == "Percurso do dia: Casa ao parque, ponto a ponto de 10 km. Pare no km 9,7. Largue no ponto verde. Faltam 300 m para a chegada.")
+        #expect(T.fact(short) == "Percurso do dia: Casa ao parque, ponto a ponto de 10 km. Vire no km 4. Termina na largada.")
         #expect(T.altitudeLabel(resolved(course: 10_000, workout: 10_000), variation: 45, climb: 31)
             == "Altimetria do treino, com 45 m de variação e 31 m de subida. Da largada à chegada. Largue no ponto verde e termine na bandeira.")
     }
@@ -83,30 +97,43 @@ import Testing
         #expect(CourseText.altimetry(variation: 12, kind: .outAndBack) == "Altimetria · 12 m de variação · na ida")
     }
 
-    @Test func shortWorkoutDrawsTheStopAndLeavesTheRestDotted() {
-        let drawing = CourseRouteDrawing(resolved(course: 10_000, workout: 8_000))
+    @Test func workoutAlmostTheSizeOfTheWayDrawsTheStopAndLeavesTheRestDotted() {
+        let drawing = CourseRouteDrawing(resolved(course: 10_000, workout: 9_700))
 
-        #expect(abs((drawing.used.last?.distance ?? 0) - 8_000) < 1)
-        #expect(abs((drawing.rest.first?.distance ?? 0) - 8_000) < 1)
+        #expect(abs((drawing.used.last?.distance ?? 0) - 9_700) < 1)
+        #expect(abs((drawing.rest.first?.distance ?? 0) - 9_700) < 1)
         #expect(abs((drawing.rest.last?.distance ?? 0) - 10_000) < 1)
         #expect(drawing.turn == nil)
         #expect(drawing.turns.isEmpty)
         #expect(abs((drawing.finish?.distance ?? 0) - 10_000) < 1)
-        #expect(abs((drawing.stop?.distance ?? 0) - 8_000) < 1)
-        #expect(abs(drawing.totalMeters - 8_000) < 1)
-        #expect(abs((drawing.segments.last?.endMeters ?? 0) - 8_000) < 1)
+        #expect(abs((drawing.stop?.distance ?? 0) - 9_700) < 1)
+        #expect(abs(drawing.totalMeters - 9_700) < 1)
+        #expect(abs((drawing.segments.last?.endMeters ?? 0) - 9_700) < 1)
     }
 
-    @Test func longWorkoutTurnsAtTheFinishAndStopsOnTheWayBack() {
-        let drawing = CourseRouteDrawing(resolved(course: 10_000, workout: 12_000))
+    @Test(arguments: [(8_000.0, 4_000.0), (12_000, 6_000)])
+    func turnedWorkoutDrawsTheTurnWithoutTheFinishFlag(workout: Double, turn: Double) {
+        let drawing = CourseRouteDrawing(resolved(course: 10_000, workout: workout))
 
-        #expect(drawing.rest.isEmpty)
-        #expect(drawing.turn == nil)
+        #expect(abs((drawing.used.last?.distance ?? 0) - turn) < 1)
+        #expect(abs((drawing.rest.first?.distance ?? 0) - turn) < 1)
+        #expect(abs((drawing.rest.last?.distance ?? 0) - 10_000) < 1)
+        #expect(abs((drawing.turn?.distance ?? 0) - turn) < 1)
         #expect(drawing.turns.count == 1)
-        #expect(abs((drawing.turns.first ?? 0) - 10_000) < 1)
-        #expect(abs((drawing.finish?.distance ?? 0) - 10_000) < 1)
-        #expect(abs((drawing.stop?.distance ?? 0) - 8_000) < 1)
-        #expect(abs((drawing.profile.last?.meters ?? 0) - 12_000) < 1)
+        #expect(abs((drawing.turns.first ?? 0) - turn) < 1)
+        #expect(drawing.finish == nil)
+        #expect(drawing.stop == nil)
+        #expect(abs(drawing.totalMeters - workout) < 1)
+        #expect(abs((drawing.profile.last?.meters ?? 0) - workout) < 1)
+        #expect(abs((drawing.segments.last?.endMeters ?? 0) - workout) < 1)
+    }
+
+    @Test func turnedWorkoutSeparatesTheWayFromTheReturn() {
+        let drawing = CourseRouteDrawing(resolved(course: 10_000, workout: 8_000))
+
+        #expect(Set(drawing.segments.filter { $0.endMeters <= 4_001 }.map(\.role)) == [.out])
+        #expect(Set(drawing.segments.filter { $0.startMeters >= 3_999 }.map(\.role)) == [.back])
+        #expect(drawing.usedSegments.allSatisfy { $0.endMeters <= 4_001 })
     }
 
     @Test func wholeWayHasNoStopMark() {
@@ -116,7 +143,8 @@ import Testing
 
         #expect(exact.stop == nil && exact.finish != nil && exact.rest.isEmpty)
         #expect(overrun.stop == nil && overrun.turns.isEmpty)
-        #expect(doubled.stop == nil)
+        #expect(doubled.stop == nil && doubled.finish == nil && doubled.rest.isEmpty)
+        #expect(abs((doubled.turn?.distance ?? 0) - 10_000) < 1)
     }
 
     @Test func otherKindsHaveNoFinishFlag() {
@@ -129,21 +157,22 @@ import Testing
 
     @Test func altitudeOfTheReturnIsMirroredOverTheStretchItComesBack() {
         let drawing = CourseRouteDrawing(resolved(course: 10_000, workout: 12_000))
-        let turn = drawing.profile.last { $0.meters <= 10_000 }
-        let before = drawing.profile.last { $0.meters <= 9_000 }
-        let after = drawing.profile.first { $0.meters >= 11_000 }
+        let turn = drawing.profile.last { $0.meters <= 6_000 }
+        let before = drawing.profile.last { $0.meters <= 5_000 }
+        let after = drawing.profile.first { $0.meters >= 7_000 }
 
         #expect(turn != nil)
         #expect(abs((before?.altitude ?? 0) - (after?.altitude ?? 1_000)) < 1)
     }
 
     @Test func structureNamesTheWayAndTheReturn() throws {
-        #expect(try headers(meters: 8_000) == ["Ida"])
+        #expect(try headers(meters: 9_700) == ["Ida"])
+        #expect(try headers(meters: 8_000) == ["Ida", "Retorno"])
         #expect(try headers(meters: 12_000) == ["Ida", "Retorno"])
         #expect(try headers(course: 4_000, meters: 13_000) == ["Ida 1 de 2", "Retorno 1 de 2", "Ida 2 de 2", "Retorno 2 de 2"])
     }
 
-    @Test(arguments: [8_000.0, 10_000, 12_000, 25_000])
+    @Test(arguments: [8_000.0, 9_700, 10_000, 12_000, 25_000])
     func appAndEngineShareTheSameRoute(meters: Double) {
         let course = saved(10_000)
         let workout = workout(meters)
@@ -169,7 +198,7 @@ import Testing
     @Test func editorAcceptsTwoTapsAndDescribesOnlyTheWay() {
         #expect(CourseEditorConstants.minimumTaps(.pointToPoint) == 2)
         #expect(CourseEditorText.kindOptions.map(\.title) == ["Volta fechada", "Ida e volta", "Ponto a ponto"])
-        #expect(CourseEditorText.kindNote(.pointToPoint) == "Largada e chegada em lugares diferentes. O app não soma o retorno.")
+        #expect(CourseEditorText.kindNote(.pointToPoint) == "Largada e chegada em lugares diferentes. Treino de outro tamanho vira na metade e volta à largada.")
         #expect(CourseEditorText.detail(kind: .pointToPoint, measured: 10_200, nominal: 10_000) == "medido: 10,2 km")
         #expect(CourseEditorText.detail(kind: .pointToPoint, measured: 10_020, nominal: 10_000) == nil)
     }

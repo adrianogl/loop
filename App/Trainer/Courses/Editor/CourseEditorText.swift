@@ -43,7 +43,7 @@ enum CourseEditorText {
         switch kind {
         case .loop: "O último trecho volta sozinho até a largada."
         case .outAndBack: "Desenhe só a ida. O app calcula a volta pelo mesmo caminho."
-        case .pointToPoint: "Largada e chegada em lugares diferentes. O app não soma o retorno."
+        case .pointToPoint: "Largada e chegada em lugares diferentes. Treino de outro tamanho vira na metade e volta à largada."
         }
     }
 

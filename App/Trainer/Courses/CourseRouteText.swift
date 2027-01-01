@@ -11,8 +11,8 @@ enum CourseRouteText {
 
     static func headline(_ resolved: ResolvedCourse) -> String {
         if resolved.hill != nil { return CourseHillText.headline(resolved) }
-        if resolved.course.kind == .pointToPoint { return CoursePointText.headline(resolved.route) }
         let route = resolved.route
+        if let way = wholeWay(resolved) { return CoursePointText.headline(way, in: route) }
         let rounds = rounds(resolved)
         if rounds > 0 { return roundsText(rounds, kind: resolved.course.kind) + leftoverText(resolved) + "." }
         guard !route.turns.isEmpty else { return "" }
@@ -22,7 +22,7 @@ enum CourseRouteText {
     static func detail(_ resolved: ResolvedCourse) -> String {
         if let plan = resolved.hill { return CourseHillText.detail(plan) }
         guard !resolved.route.legs.isEmpty else { return "" }
-        if resolved.course.kind == .pointToPoint { return CoursePointText.detail(resolved.route) }
+        if let way = wholeWay(resolved) { return CoursePointText.detail(way, in: resolved.route) }
         return finish(resolved.route) ?? turnDetail(resolved) ?? sameSpot
     }
 
@@ -84,11 +84,14 @@ enum CourseRouteText {
         let route = resolved.route
         switch resolved.course.kind {
         case .loop: return route.legs.filter { $0.role == .lap }.count
-        case .outAndBack:
+        case .outAndBack, .pointToPoint:
             guard route.turns.count > C.maximumListedTurns else { return 0 }
             return route.turns.count - (hasPartialRound(route) ? 1 : 0)
-        case .pointToPoint: return 0
         }
+    }
+
+    private static func wholeWay(_ resolved: ResolvedCourse) -> CourseLeg? {
+        resolved.course.kind == .pointToPoint && resolved.route.legs.count == 1 ? resolved.route.legs.first : nil
     }
 
     private static func hasPartialRound(_ route: CourseRoute) -> Bool {
