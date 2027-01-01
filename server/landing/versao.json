@@ -1,11 +1,25 @@
 {
-  "versao": "1.167.1",
-  "build": 260,
-  "versao_app": "1.167.1",
+  "versao": "1.167.2",
+  "build": 261,
+  "versao_app": "1.167.2",
   "notas": [
-    "Remove informações repetidas do plano, da semana e dos treinos"
+    "Julga a subida pelo que foi feito e lê certo o alvo de FC"
   ],
   "historico": [
+    {
+      "versao": "1.167.2",
+      "notas": [
+        "Julga a subida pelo que foi feito e lê certo o alvo de FC"
+      ],
+      "novidades": [
+        {
+          "titulo": "Nota certa nos treinos de subida",
+          "detalhe": "As subidas contam pelo que você fez, e não pela FC, que não sobe a tempo em tiros curtos. As notas antigas são refeitas sozinhas.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2027-01-01"
+    },
     {
       "versao": "1.167.1",
       "notas": [
@@ -137,26 +151,12 @@
         }
       ],
       "data": "2026-12-29"
-    },
-    {
-      "versao": "1.161.0",
-      "notas": [
-        "Leva percursos ao menu, com ponto a ponto e vários por treino"
-      ],
-      "novidades": [
-        {
-          "titulo": "Percursos no menu e de um ponto a outro",
-          "detalhe": "Percursos agora fica no menu lateral e, no iPhone, também em Mais. Dá para criar um percurso com chegada em outro lugar e vincular vários ao mesmo tipo de treino: o app usa o de tamanho mais perto. Atualize todos os seus aparelhos antes de criar um ponto a ponto.",
-          "onde": "percursos"
-        }
-      ],
-      "data": "2026-12-29"
     }
   ],
   "novidades": [
     {
-      "titulo": "Menos informação repetida",
-      "detalhe": "A contagem até a prova, a evolução do treino e a queda de ritmo aparecem uma vez só, para as telas ficarem mais curtas.",
+      "titulo": "Nota certa nos treinos de subida",
+      "detalhe": "As subidas contam pelo que você fez, e não pela FC, que não sobe a tempo em tiros curtos. As notas antigas são refeitas sozinhas.",
       "onde": "treinos"
     }
   ],
