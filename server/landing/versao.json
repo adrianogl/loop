@@ -1,11 +1,25 @@
 {
-  "versao": "1.170.0",
-  "build": 264,
-  "versao_app": "1.170.0",
+  "versao": "1.171.0",
+  "build": 265,
+  "versao_app": "1.171.0",
   "notas": [
-    "Alivia o ritmo dos trechos leves na subida"
+    "Resume o treino do dia em uma linha"
   ],
   "historico": [
+    {
+      "versao": "1.171.0",
+      "notas": [
+        "Resume o treino do dia em uma linha"
+      ],
+      "novidades": [
+        {
+          "titulo": "Treino do dia mais direto no Hoje",
+          "detalhe": "O cartão do treino mostra só o principal, como \"8 × 1 km a 4:02–4:08\", no lugar da lista de blocos. As etapas e o percurso continuam ao tocar no cartão.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2027-01-01"
+    },
     {
       "versao": "1.170.0",
       "notas": [
@@ -137,33 +151,13 @@
         }
       ],
       "data": "2026-12-29"
-    },
-    {
-      "versao": "1.164.1",
-      "notas": [
-        "Deixa o treino sem percurso até você vincular",
-        "Corrige a altitude de percurso curto"
-      ],
-      "novidades": [
-        {
-          "titulo": "Percurso só quando você escolher",
-          "detalhe": "Subidas e Rodagem com subidas não usam mais os percursos de outros treinos. Marque um em Percursos ou no próprio treino.",
-          "onde": "percursos"
-        },
-        {
-          "titulo": "Altitude certa em subida curta",
-          "detalhe": "Percursos com menos de 1,6 km apareciam quase planos. Apague e desenhe de novo os que você já salvou.",
-          "onde": "percursos"
-        }
-      ],
-      "data": "2026-12-29"
     }
   ],
   "novidades": [
     {
-      "titulo": "Subida mais leve nos treinos leves",
-      "detalhe": "Com um percurso vinculado, o pace dos trechos leves agora acompanha a inclinação de cada subida, sem o limite de 25 s/km. Tiros, limiar e ritmo de prova não mudam.",
-      "onde": "treinos"
+      "titulo": "Treino do dia mais direto no Hoje",
+      "detalhe": "O cartão do treino mostra só o principal, como \"8 × 1 km a 4:02–4:08\", no lugar da lista de blocos. As etapas e o percurso continuam ao tocar no cartão.",
+      "onde": "hoje"
     }
   ],
   "loop": {
