@@ -34,7 +34,7 @@ extension CourseRoute {
         guard courseMeters.isFinite, workoutMeters.isFinite, courseMeters > 0, workoutMeters > 0 else {
             return CourseRoute(legs: [], finishGap: 0)
         }
-        if kind == .pointToPoint { return pointToPoint(courseMeters: courseMeters, workoutMeters: workoutMeters) }
+        if kind == .pointToPoint, let way = wholeWay(courseMeters: courseMeters, workoutMeters: workoutMeters) { return way }
         let roles: [CourseLegRole] = kind == .loop ? [.lap] : [.out, .back]
         let roundMeters = courseMeters * Double(roles.count)
         let rounds = ((workoutMeters + CourseRouteConstants.toleranceMeters) / roundMeters).rounded(.down)
@@ -68,28 +68,17 @@ extension CourseRoute {
 }
 
 extension CourseRoute {
-    private static func pointToPoint(courseMeters: Double, workoutMeters: Double) -> CourseRoute {
-        let passes = ((workoutMeters + CourseRouteConstants.toleranceMeters) / courseMeters).rounded(.down)
-        guard passes <= CourseRouteConstants.maximumRounds * 2 else { return CourseRoute(legs: [], finishGap: 0) }
-        let leftover = workoutMeters - passes * courseMeters
-
+    private static func wholeWay(courseMeters: Double, workoutMeters: Double) -> CourseRoute? {
+        let gap = courseMeters - workoutMeters
+        guard gap <= CourseRouteConstants.nearLapMeters, -gap <= CourseRouteConstants.overrunMeters else { return nil }
         var builder = CourseRouteBuilder()
-        for pass in 0..<Int(passes) {
-            builder.add(pass.isMultiple(of: 2) ? .out : .back, courseMeters)
+        guard gap < CourseRouteConstants.toleranceMeters else {
+            builder.add(.out, workoutMeters)
+            return CourseRoute(legs: builder.legs, finishGap: gap)
         }
-        guard leftover >= CourseRouteConstants.toleranceMeters else {
-            return CourseRoute(legs: builder.legs, finishGap: 0)
-        }
-        if passes > 0, leftover <= CourseRouteConstants.overrunMeters {
-            builder.extendLast(by: leftover)
-            return CourseRoute(legs: builder.legs, finishGap: 0)
-        }
-        if Int(passes).isMultiple(of: 2) {
-            builder.add(.out, leftover)
-        } else {
-            builder.add(.back, from: courseMeters, to: courseMeters - leftover)
-        }
-        return CourseRoute(legs: builder.legs, finishGap: passes == 0 ? courseMeters - leftover : 0)
+        builder.add(.out, courseMeters)
+        if -gap >= CourseRouteConstants.toleranceMeters { builder.extendLast(by: -gap) }
+        return CourseRoute(legs: builder.legs, finishGap: 0)
     }
 }
 

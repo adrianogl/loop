@@ -197,7 +197,7 @@ import LoopCore
         #expect(CourseKind.allCases.map(CourseText.kindOption) == ["Volta fechada", "Ida e volta", "Ponto a ponto"])
         #expect(CourseText.kindNote(.loop) == nil)
         #expect(CourseText.kindNote(.outAndBack) == "Os pontos são só a ida e o app completa o retorno pelo mesmo caminho. Se a corrida já foi e voltou, escolha Volta fechada.")
-        #expect(CourseText.kindNote(.pointToPoint) == "Largada e chegada em lugares diferentes. O app não soma o retorno.")
+        #expect(CourseText.kindNote(.pointToPoint) == "Largada e chegada em lugares diferentes. Treino de outro tamanho vira na metade e volta à largada.")
         #expect(CourseKind.allCases.map(CourseText.kindName) == ["Volta", "Ida e volta", "Ponto a ponto"])
     }
 

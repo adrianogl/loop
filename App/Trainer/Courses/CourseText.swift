@@ -89,7 +89,7 @@ enum CourseText {
         switch kind {
         case .loop: nil
         case .outAndBack: "Os pontos são só a ida e o app completa o retorno pelo mesmo caminho. Se a corrida já foi e voltou, escolha Volta fechada."
-        case .pointToPoint: "Largada e chegada em lugares diferentes. O app não soma o retorno."
+        case .pointToPoint: "Largada e chegada em lugares diferentes. Treino de outro tamanho vira na metade e volta à largada."
         }
     }
 

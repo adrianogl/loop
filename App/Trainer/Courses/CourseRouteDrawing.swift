@@ -28,7 +28,7 @@ extension CourseRouteDrawing {
         self.segments = segments
         usedSegments = hill == nil ? Self.usedSegments(segments, route: route) : CourseResolver.segments(resolved.course)
         self.hill = hill.map { Self.clipped(points, from: min($0.footMeters, $0.topMeters), to: max($0.footMeters, $0.topMeters)) } ?? []
-        let endsApart = resolved.course.kind == .pointToPoint && hill == nil
+        let endsApart = resolved.course.kind == .pointToPoint && hill == nil && route.legs.count == 1
         turn = hill != nil ? Self.hillTurn(route).flatMap { Self.point(at: $0, points) } : endsApart ? nil : route.legs.first { $0.role == .out && ($0.startMeters == 0 || $0.to >= C.minimumMarkedTurnMeters) }.flatMap { Self.point(at: $0.to, points) }
         finish = endsApart && !route.legs.isEmpty ? points.last : nil
         stop = hill.map { $0.footMeters }.flatMap { Self.point(at: $0, points) } ?? (endsApart ? Self.stop(route, length: length).flatMap { Self.point(at: $0, points) } : nil)

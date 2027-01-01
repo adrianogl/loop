@@ -49,10 +49,17 @@ private func uneven(
         #expect(try abs(#require(uneven(course, .pointToPoint, workout: 2_500, [stretch(1_500, 1_000)])) - 500) < 1)
     }
 
-    @Test func workoutLongerThanThePointToPointComesBackMirrored() throws {
+    @Test func workoutLongerThanThePointToPointTurnsAtHalfAndComesBackMirrored() throws {
         let course = profile([(2_000, 0), (1_000, 0.03)])
 
-        #expect(try abs(#require(uneven(course, .pointToPoint, workout: 5_000, [stretch(3_500, 1_500)])) - 500) < 1)
+        #expect(try abs(#require(uneven(course, .pointToPoint, workout: 5_000, [stretch(2_000, 1_500)])) - 1_000) < 1)
+        #expect(try abs(#require(uneven(course, .pointToPoint, workout: 5_000, [stretch(3_500, 1_500)]))) < 1)
+    }
+
+    @Test func workoutShorterThanThePointToPointTurnsBeforeTheClimb() throws {
+        let course = profile([(2_000, 0), (1_000, 0.03)])
+
+        #expect(try abs(#require(uneven(course, .pointToPoint, workout: 2_000, [stretch(1_000, 1_000)]))) < 1)
     }
 
     @Test func courseWithoutAltitudeCannotBeMeasured() {
