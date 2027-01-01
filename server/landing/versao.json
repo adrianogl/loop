@@ -1,12 +1,25 @@
 {
-  "versao": "1.169.0",
-  "build": 263,
-  "versao_app": "1.169.0",
+  "versao": "1.170.0",
+  "build": 264,
+  "versao_app": "1.170.0",
   "notas": [
-    "Abre o mapa do percurso em tela cheia",
-    "Separa subidas e descidas a partir de 300 m no percurso"
+    "Alivia o ritmo dos trechos leves na subida"
   ],
   "historico": [
+    {
+      "versao": "1.170.0",
+      "notas": [
+        "Alivia o ritmo dos trechos leves na subida"
+      ],
+      "novidades": [
+        {
+          "titulo": "Subida mais leve nos treinos leves",
+          "detalhe": "Com um percurso vinculado, o pace dos trechos leves agora acompanha a inclinação de cada subida, sem o limite de 25 s/km. Tiros, limiar e ritmo de prova não mudam.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2027-01-01"
+    },
     {
       "versao": "1.169.0",
       "notas": [
@@ -144,31 +157,12 @@
         }
       ],
       "data": "2026-12-29"
-    },
-    {
-      "versao": "1.164.0",
-      "notas": [
-        "Escolhe percurso plano para treino rápido e acha a subida"
-      ],
-      "novidades": [
-        {
-          "titulo": "Percurso certo para subida e treino rápido",
-          "detalhe": "Limiar, tiros e strides usam o percurso mais plano entre os que você marcou. Subidas ganham percurso próprio, e o aquecimento termina no pé da subida.",
-          "onde": "percursos"
-        }
-      ],
-      "data": "2026-12-29"
     }
   ],
   "novidades": [
     {
-      "titulo": "Mapa do percurso em tela cheia",
-      "detalhe": "Toque no mapa do percurso para ver a ida e o retorno separados, os quilômetros, a altimetria e cada subida e descida com o seu pace.",
-      "onde": "treinos"
-    },
-    {
-      "titulo": "Subidas e descidas curtas no percurso",
-      "detalhe": "O treino com percurso agora separa trechos a partir de 300 m. A descida curta depois do topo deixa de sumir, e a subida mostra a inclinação certa.",
+      "titulo": "Subida mais leve nos treinos leves",
+      "detalhe": "Com um percurso vinculado, o pace dos trechos leves agora acompanha a inclinação de cada subida, sem o limite de 25 s/km. Tiros, limiar e ritmo de prova não mudam.",
       "onde": "treinos"
     }
   ],
