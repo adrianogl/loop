@@ -24,10 +24,11 @@ struct PlannedFootnote: View {
 
 struct PlannedExpectedSection: View {
     let expected: PlannedExpected?
+    var title = PlannedViewConstants.expected
 
     var body: some View {
         if let expected {
-            PlannedTitledSection(title: PlannedViewConstants.expected) {
+            PlannedTitledSection(title: title) {
                 DSLaneGroup {
                     ForEach(expected.rows, id: \.label) { DSLane(title: $0.label, value: $0.value) }
                 }

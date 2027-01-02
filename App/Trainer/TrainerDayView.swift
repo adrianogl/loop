@@ -18,6 +18,7 @@ struct TrainerDayView: View {
     @State private var pickingDone: TrainerWeekSuggestion?
     @State private var width: CGFloat = 0
     @State private var dayBriefing: TrainerDayBriefing?
+    @State private var dayReview: TrainerDayReview?
     @State private var suggestion: CourseSuggestion?
     @State private var showsChat = false
 
@@ -39,6 +40,7 @@ struct TrainerDayView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(Day(iso: iso).map(TrainerText.longDate) ?? "")
         .task(id: briefingRequest) { await loadBriefing() }
+        .task(id: reviewRequest) { loadReview() }
         .dsModal(isPresented: $showsChat) {
             if let dayBriefing {
                 WorkoutChatSheet(activityId: dayBriefing.chatId, context: dayBriefing.chat, store: .planned)
@@ -70,6 +72,7 @@ struct TrainerDayView: View {
         let difficulty = app.trainer.difficulty(for: row)
         let explanation = difficulty.flatMap { TrainerDifficultyText.loadExplanation($0, isHills: workout.variant == .hills) }
         let briefing = briefing(row)
+        let review = review(row)
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             DSAnswerHeadline(primary: TrainerDayScreenText.headline(workout, today: app.trainer.currentDay), secondary: TrainerDayScreenText.summary(row))
             if let context = context(row, workout: workout) {
@@ -89,13 +92,15 @@ struct TrainerDayView: View {
             if !adjusted.steps.isEmpty, !hasSingleStage(adjusted, course: course) { chart(adjusted, course: course) }
             DSTwoColumns(minimumWidth: columnsWidth) {
                 stages(adjusted, course: course, progression: briefing?.progression)
-                PlannedExpectedSection(expected: briefing?.expected)
+                if let review { comparison(row, review: review) }
+                expected(briefing, review: review)
                 equipment(row, workout: adjusted, course: course)
                 if let briefing { cautions(briefing) }
             } trailing: {
                 why(workout)
                 if showsLanes(row, course: course) { lanes(row, course: course) }
                 if let briefing { closing(briefing) }
+                if let review { PlannedPreviousSection(briefing: review.briefing) }
                 actions(row)
                 if briefing != nil { ask }
             }
@@ -103,15 +108,24 @@ struct TrainerDayView: View {
             TrainerDayNumbers(difficulty: difficulty, items: numbers(adjusted), isWide: true, loadZone: loadZone(workout), explanation: explanation)
             if !adjusted.steps.isEmpty, !hasSingleStage(adjusted, course: course) { chart(adjusted, course: course) }
             stages(adjusted, course: course, progression: briefing?.progression)
-            actions(row)
+            if let review {
+                comparison(row, review: review)
+                expected(briefing, review: review)
+            } else {
+                actions(row)
+            }
             if briefing != nil { ask }
             why(workout)
-            PlannedExpectedSection(expected: briefing?.expected)
+            if review == nil { expected(briefing, review: nil) }
             equipment(row, workout: adjusted, course: course)
             if showsLanes(row, course: course) { lanes(row, course: course) }
             if let briefing {
                 cautions(briefing)
                 closing(briefing)
+            }
+            if let review {
+                PlannedPreviousSection(briefing: review.briefing)
+                actions(row)
             }
         } else {
             TrainerDayNumbers(difficulty: difficulty, items: numbers(adjusted), isWide: false, explanation: explanation)
@@ -122,10 +136,13 @@ struct TrainerDayView: View {
                     stages(adjusted, course: course, progression: briefing?.progression)
                 }
             }
-            PlannedExpectedSection(expected: briefing?.expected)
+            if let review { comparison(row, review: review) }
+            expected(briefing, review: review)
             equipment(row, workout: adjusted, course: course)
             if showsLanes(row, course: course) {
                 lanes(row, course: course)
+                why(workout)
+            } else if review != nil {
                 why(workout)
             } else {
                 why(workout)
@@ -136,6 +153,7 @@ struct TrainerDayView: View {
                 cautions(briefing)
                 closing(briefing)
             }
+            if let review { PlannedPreviousSection(briefing: review.briefing) }
             actions(row)
             if briefing != nil { ask }
         }
@@ -204,6 +222,46 @@ struct TrainerDayView: View {
         } else {
             AskIntelligenceLink(title: PlannedViewConstants.ask) { showsChat = true }
         }
+    }
+
+    private func expected(_ briefing: PlannedBriefing?, review: TrainerDayReview?) -> some View {
+        PlannedExpectedSection(
+            expected: review?.briefing.expected ?? briefing?.expected, title: review == nil ? PlannedViewConstants.expected : TrainerDayReviewConstants.expected
+        )
+    }
+
+    private func comparison(_ row: TrainerDayRow, review: TrainerDayReview) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PlanDoneSection(table: review.table)
+            if let run = row.run {
+                DSLaneGroup {
+                    workoutLink(run.activityId, sameDay: run.day == row.workout.day) {
+                        DSLane(title: TrainerDayReviewConstants.showDone, showsChevron: true) { EmptyView() }
+                    }
+                }
+            }
+        }
+    }
+
+    private func review(_ row: TrainerDayRow) -> TrainerDayReview? {
+        TrainerDayReviewLoader.isReviewable(row) && dayReview?.day == row.workout.day ? dayReview : nil
+    }
+
+    private var reviewRequest: TrainerDayReviewRequest? {
+        guard let row = app.trainer.visibleRow(for: iso), TrainerDayReviewLoader.isReviewable(row), let run = row.run else { return nil }
+        return TrainerDayReviewRequest(workout: row.workout, run: run, easyBand: app.trainer.easyPaceBand, dataToken: app.dataToken)
+    }
+
+    private func loadReview() {
+        dayReview = reviewRequest.map {
+            TrainerDayReviewLoader.load(
+                $0, time: app.trainer.timeEstimate($0.workout), zones: app.trainer.planZones, context: modelContext, today: app.trainer.currentDay
+            )
+        }
+    }
+
+    private func showsRunLane(_ row: TrainerDayRow) -> Bool {
+        row.run != nil && !TrainerDayReviewLoader.isReviewable(row)
     }
 
     private func briefing(_ row: TrainerDayRow) -> PlannedBriefing? {
@@ -291,7 +349,7 @@ struct TrainerDayView: View {
     }
 
     private func showsLanes(_ row: TrainerDayRow, course: ResolvedCourse?) -> Bool {
-        canChooseCourse(row, course: course) || !shownStrength(row).isEmpty || row.run != nil
+        canChooseCourse(row, course: course) || !shownStrength(row).isEmpty || showsRunLane(row)
     }
 
     private func shownStrength(_ row: TrainerDayRow) -> [TrainerStrengthLine] {
@@ -314,7 +372,7 @@ struct TrainerDayView: View {
             ForEach(shownStrength(row)) { line in
                 strengthLane(line)
             }
-            if let run = row.run {
+            if showsRunLane(row), let run = row.run {
                 workoutLink(run.activityId, sameDay: run.day == row.workout.day) {
                     DSLane(title: TrainerText.doneTitle, detail: TrainerDayScreenText.run(run), value: TrainerText.distance(run.meters), showsChevron: true)
                 }
