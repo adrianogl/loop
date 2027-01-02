@@ -16,7 +16,7 @@ struct TodayWorkoutCard: View {
     private typealias C = TodayConstants
 
     var body: some View {
-        if opensPlan, case .trainer(let row) = pick.today, let url = URL(string: DeepLink.trainerDayURL(row.id)) {
+        if opensPlan, case .trainer(let row) = shown, let url = URL(string: DeepLink.trainerDayURL(row.id)) {
             Button { DeepLinkCenter.shared.open(url) } label: { section }
                 .buttonStyle(.cardLink)
         } else if let route {
@@ -35,8 +35,10 @@ struct TodayWorkoutCard: View {
         .contentShape(Rectangle())
     }
 
+    private var shown: TodayWorkoutSource? { pick.today ?? pick.tomorrow }
+
     private var route: TodayRoute? {
-        switch pick.today {
+        switch shown {
         case .garmin(let plan): .planned(plan.id)
         case .trainer(let row): .trainerDay(row.id)
         case nil: nil
@@ -56,7 +58,7 @@ struct TodayWorkoutCard: View {
     }
 
     private var estimate: String? {
-        switch pick.today {
+        switch shown {
         case .garmin(let plan):
             let time = PlannedTimeEstimate.total(plan, fallback: trainer.easyPaceBand).map(RunTimeText.range)
             return joined(plan.estimatedMeters.map(PlanText.distance), time)
@@ -72,12 +74,13 @@ struct TodayWorkoutCard: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            switch pick.today {
+            switch shown {
             case .garmin(let plan): garmin(plan)
             case .trainer(let row) where row.run != nil: TrainerDayLineView(line: trainer.dayLine(row), titleFont: .title3)
-            case .trainer(let row): planned(row)
-            case nil: rest
+            case .trainer(let row): loop(row.workout, tags: trainer.dayLine(row).tags)
+            case nil: nothingTomorrow
             }
+            if let gel { GelTodayLine(plan: gel) }
             if let advice = StrengthLegAdvice.text(trainer.prescribedSource(pick.today), leg: legDay) {
                 DSStatusLine(tone: .attention, text: advice)
             }
@@ -86,27 +89,30 @@ struct TodayWorkoutCard: View {
         .brandCard()
     }
 
+    private var gel: GelPlan? {
+        switch pick.today {
+        case .garmin(let plan): trainer.gelPlan(plan, grams: gelGrams)
+        case .trainer(let row) where row.run == nil: trainer.gelPlan(trainer.coursed(row.workout), run: row.run, grams: gelGrams)
+        default: nil
+        }
+    }
+
     @ViewBuilder
     private func garmin(_ plan: PlannedWorkout) -> some View {
         if let row = trainer.loopRow(for: plan) {
             loop(row.workout, tags: TrainerText.dayLine(row.workout, longStage: row.longStage).tags)
         } else {
+            name(PlanText.title(plan.title))
             if PlanText.singleStep(plan.steps) == nil {
                 PlannedShape(steps: plan.steps).frame(height: C.planShapeHeight)
             }
             summary(TodayWorkoutLineText.summary(plan.steps, zones: zones, workout: plan.title))
         }
-        if let gel = trainer.gelPlan(plan, grams: gelGrams) { GelTodayLine(plan: gel) }
-    }
-
-    @ViewBuilder
-    private func planned(_ row: TrainerDayRow) -> some View {
-        loop(row.workout, tags: trainer.dayLine(row).tags)
-        if let gel = trainer.gelPlan(trainer.coursed(row.workout), run: row.run, grams: gelGrams) { GelTodayLine(plan: gel) }
     }
 
     @ViewBuilder
     private func loop(_ workout: TrainerWorkout, tags: [TrainerDayTag]) -> some View {
+        name(workout.name.title)
         if workout.steps.count > 1 { TrainerShapeChart(bars: TrainerText.shapeBars(workout.steps, in: workout)) }
         summary(TodayWorkoutSummaryText.summary(workout))
         if !tags.isEmpty {
@@ -127,21 +133,13 @@ struct TodayWorkoutCard: View {
         }
     }
 
-    private var rest: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            Text(model.weekRuns[model.today]?.isEmpty == false ? C.runDoneTitle : TrainerText.restTitle).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
-            switch pick.tomorrow {
-            case .garmin(let plan):
-                Text(PlanText.tomorrowLine(plan, fallback: trainer.easyPaceBand)).font(.subheadline).foregroundStyle(BrandColors.text)
-                if let steps = PlanText.stepsLine(plan.steps) {
-                    Text(steps).font(.caption).foregroundStyle(BrandColors.dim).fixedSize(horizontal: false, vertical: true)
-                }
-            case .trainer(let row):
-                let line = trainer.dayLine(row)
-                TrainerDayLineView(line: TrainerDayLine(title: TodayText.tomorrow(line.title, detail: nil), detail: line.detail, tags: line.tags), titleFont: .subheadline)
-            case nil:
-                Text(trainer.isHiddenDay(model.today.adding(days: 1).iso) ? TrainerVisibleWeekText.hiddenTomorrow : C.workoutNothingTomorrow).font(.subheadline).foregroundStyle(BrandColors.dim)
-            }
-        }
+    private var nothingTomorrow: some View {
+        Text(trainer.isHiddenDay(model.today.adding(days: 1).iso) ? TrainerVisibleWeekText.hiddenTomorrow : C.workoutNothingTomorrow)
+            .font(.subheadline)
+            .foregroundStyle(BrandColors.dim)
+    }
+
+    private func name(_ text: String) -> some View {
+        Text(text).font(.title3.weight(.bold)).foregroundStyle(BrandColors.text)
     }
 }

@@ -1,5 +1,4 @@
 import Foundation
-import GarminAPI
 import Testing
 import LoopCore
 @testable import loop
@@ -17,22 +16,5 @@ import LoopCore
         #expect(TodayText.subtitle(date: Self.date, sync: .failed(.missingKey), isStale: false, now: now) == "\(Self.date) · não sincronizou")
         let older = TodayText.subtitle(date: Self.date, sync: .finished(now.addingTimeInterval(-3_600)), isStale: false, now: now)
         #expect(older.hasPrefix("\(Self.date) · atualizado às "))
-    }
-
-    @Test func tomorrowLineStartsLowercase() {
-        #expect(TodayText.tomorrow("Rodagem 11 km", detail: "57 min–1h00") == "Amanhã: rodagem 11 km · 57 min–1h00")
-        #expect(TodayText.tomorrow("Limiar", detail: nil) == "Amanhã: limiar")
-    }
-
-    @Test func stepsLineJoinsBlocksAndRepeats() {
-        let steps = [
-            PlannedStep(kind: .active, meters: 10_400, target: .pace(fastest: 290, slowest: 304)),
-            PlannedStep(kind: .other, repeats: 6, children: [
-                PlannedStep(kind: .active, meters: 100, target: .pace(fastest: 220, slowest: 226)),
-                PlannedStep(kind: .recovery, meters: 100),
-            ]),
-        ]
-        #expect(PlanText.stepsLine(steps) == "10,4 km 4:50–5:04/km + 6× 100 m 3:40–3:46/km")
-        #expect(PlanText.stepsLine([]) == nil)
     }
 }
