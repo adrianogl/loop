@@ -1,11 +1,25 @@
 {
-  "versao": "1.171.0",
-  "build": 265,
-  "versao_app": "1.171.0",
+  "versao": "1.171.1",
+  "build": 266,
+  "versao_app": "1.171.1",
   "notas": [
-    "Resume o treino do dia em uma linha"
+    "Mostra o treino de amanhã no cartão Amanhã"
   ],
   "historico": [
+    {
+      "versao": "1.171.1",
+      "notas": [
+        "Mostra o treino de amanhã no cartão Amanhã"
+      ],
+      "novidades": [
+        {
+          "titulo": "Cartão de amanhã mais claro no Hoje",
+          "detalhe": "Depois da corrida, o cartão Amanhã mostra o nome, a distância, o tempo e o pace do próximo treino, e abre ao tocar. O Treino de hoje também mostra o nome.",
+          "onde": "hoje"
+        }
+      ],
+      "data": "2027-01-01"
+    },
     {
       "versao": "1.171.0",
       "notas": [
@@ -137,26 +151,12 @@
         }
       ],
       "data": "2026-12-29"
-    },
-    {
-      "versao": "1.165.0",
-      "notas": [
-        "Sugere aquecer fora do percurso que não tem trecho plano"
-      ],
-      "novidades": [
-        {
-          "titulo": "Aquecimento fora da ladeira",
-          "detalhe": "Se o percurso das subidas não tem trecho plano suficiente, o app manda aquecer no plano e terminar no pé da subida, em vez de subir e descer a ladeira.",
-          "onde": "percursos"
-        }
-      ],
-      "data": "2026-12-29"
     }
   ],
   "novidades": [
     {
-      "titulo": "Treino do dia mais direto no Hoje",
-      "detalhe": "O cartão do treino mostra só o principal, como \"8 × 1 km a 4:02–4:08\", no lugar da lista de blocos. As etapas e o percurso continuam ao tocar no cartão.",
+      "titulo": "Cartão de amanhã mais claro no Hoje",
+      "detalhe": "Depois da corrida, o cartão Amanhã mostra o nome, a distância, o tempo e o pace do próximo treino, e abre ao tocar. O Treino de hoje também mostra o nome.",
       "onde": "hoje"
     }
   ],
