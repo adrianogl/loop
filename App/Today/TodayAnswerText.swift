@@ -6,7 +6,8 @@ enum TodayAnswerText {
     static let restToday = "Folga hoje."
     static let todayFormat = "%@ hoje."
     static let todayDistanceFormat = "%@ hoje, %@ km."
-    static let doneFormat = "%@ feito."
+    static let doneFormat = "%@ %@."
+    static let done = (masculine: "feito", feminine: "feita", masculinePlural: "feitos", femininePlural: "feitas")
     static let liveStrength = "Força agora."
     static let noPlan = "Sem plano de corrida."
     static let tomorrowFormat = "Amanhã, %@."
@@ -37,7 +38,7 @@ enum TodayAnswerText {
         }
         if let today = input.today {
             if input.todayDone {
-                return TodayAnswer(primary: String(format: doneFormat, today.name), secondary: tomorrow(input))
+                return TodayAnswer(primary: doneLine(today), secondary: tomorrow(input))
             }
             let line = readiness(input)
             return TodayAnswer(primary: todayLine(today), secondary: line, tellsReadiness: line != nil)
@@ -50,6 +51,11 @@ enum TodayAnswerText {
             return String(format: todayFormat, workout.name)
         }
         return String(format: todayDistanceFormat, workout.name, distance(km))
+    }
+
+    static func doneLine(_ workout: TodayAnswerWorkout) -> String {
+        let agreed = TrainerWorkoutName(title: workout.name)?.agreeing(done.masculine, done.feminine, done.masculinePlural, done.femininePlural)
+        return String(format: doneFormat, workout.name, agreed ?? done.masculine)
     }
 
     static func tomorrow(_ input: TodayAnswerInput) -> String {

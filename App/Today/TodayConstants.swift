@@ -184,12 +184,7 @@ enum TodayConstants {
     static let adherenceFormat = "%d%%"
     static let volumeWeekFormat = "d MMM"
     static let planTitle = "Treino de hoje"
-    static let workoutTomorrowPrefix = "Amanhã"
-    static let workoutTomorrowFormat = "Amanhã: %@"
-    static let planStepsSeparator = " + "
-    static let planRepeatStepFormat = "%d× %@"
     static let workoutNothingTomorrow = "Nada planejado para amanhã."
-    static let runDoneTitle = "Corrida de hoje feita"
     static let planEstimateFormat = "%@ km · ~%@"
     static let planStepNames: [PlannedStepKind: String] = [
         .warmup: "Aquecimento", .active: "Bloco", .recovery: "Recuperação", .cooldown: "Desaquecimento", .rest: "Descanso", .other: "Passo",

@@ -32,7 +32,14 @@ import Metrics
         let input = TodayAnswerInput(
             today: TodayAnswerWorkout(name: "Rodagem", kilometers: 12), todayDone: true, tomorrow: TodayAnswerWorkout(name: "Limiar", kilometers: 13)
         )
-        #expect(TodayAnswerText.answer(input) == TodayAnswer(primary: "Rodagem feito.", secondary: "Amanhã, limiar de 13 km."))
+        #expect(TodayAnswerText.answer(input) == TodayAnswer(primary: "Rodagem feita.", secondary: "Amanhã, limiar de 13 km."))
+    }
+
+    @Test func doneRunAgreesWithTheWorkoutName() {
+        #expect(TodayAnswerText.doneLine(TodayAnswerWorkout(name: "Prova")) == "Prova feita.")
+        #expect(TodayAnswerText.doneLine(TodayAnswerWorkout(name: "Longão")) == "Longão feito.")
+        #expect(TodayAnswerText.doneLine(TodayAnswerWorkout(name: "VO2 máx")) == "VO2 máx feito.")
+        #expect(TodayAnswerText.doneLine(TodayAnswerWorkout(name: TodayAnswerText.runFallback)) == "Treino feito.")
     }
 
     @Test func restDayDescribesTomorrow() {

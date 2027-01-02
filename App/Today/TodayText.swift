@@ -45,11 +45,6 @@ enum TodayText {
         }
     }
 
-    static func tomorrow(_ title: String, detail: String?) -> String {
-        let lowered = title.prefix(1).lowercased() + title.dropFirst()
-        return String(format: C.workoutTomorrowFormat, [lowered, detail].compactMap { $0 }.joined(separator: C.planDetailSeparator))
-    }
-
     static func countdown(days: Int?, priority: String?) -> String? {
         guard let days else { return nil }
         if days == 0 { return "prova \(priority ?? "") hoje".replacingOccurrences(of: "  ", with: " ") }
