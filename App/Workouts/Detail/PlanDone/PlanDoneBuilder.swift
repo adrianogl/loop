@@ -19,7 +19,7 @@ enum PlanDoneBuilder {
         return PlanDoneTable(rows: rows, effectLabel: done.effect?.label.flatMap { D.effectLabels[$0] })
     }
 
-    private static func time(_ forecast: PlannedForecast, done: PlanDoneFacts) -> PlanDoneRow? {
+    static func time(_ forecast: PlannedForecast, done: PlanDoneFacts) -> PlanDoneRow? {
         let moving = done.movingSeconds
         guard let seconds = forecast.hasRests ? done.timerSeconds ?? moving : moving, seconds > 0 else { return nil }
         let includesRests = moving.map { WorkoutFormat.clock($0) != WorkoutFormat.clock(seconds) } ?? false
@@ -36,7 +36,7 @@ enum PlanDoneBuilder {
         return T.distance(from: bounds.low * minute...bounds.high * minute, to: Int(seconds.rounded()), text: T.duration)
     }
 
-    private static func heartRate(_ forecast: PlannedForecast, done: PlanDoneFacts, isSeries: Bool) -> PlanDoneRow? {
+    static func heartRate(_ forecast: PlannedForecast, done: PlanDoneFacts, isSeries: Bool) -> PlanDoneRow? {
         guard let average = done.check.averageHeartRate, average > 0 else { return nil }
         let value = Int(average.rounded())
         return PlanDoneRow(

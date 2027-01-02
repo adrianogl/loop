@@ -4,7 +4,7 @@ import LoopCore
 import WorkoutAnalysis
 
 enum PlanDoneRowKind: Equatable {
-    case time, heartRate, progression, aerobicEffect, load, goal, anaerobicEffect, highZones
+    case distance, time, pace, heartRate, progression, aerobicEffect, load, goal, anaerobicEffect, highZones
 }
 
 struct PlanDoneRow: Equatable, Identifiable {
