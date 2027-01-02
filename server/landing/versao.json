@@ -1,11 +1,25 @@
 {
-  "versao": "1.171.1",
-  "build": 266,
-  "versao_app": "1.171.1",
+  "versao": "1.172.0",
+  "build": 267,
+  "versao_app": "1.172.0",
   "notas": [
-    "Mostra o treino de amanhã no cartão Amanhã"
+    "Compara previsto e realizado no Planejado depois da corrida"
   ],
   "historico": [
+    {
+      "versao": "1.172.0",
+      "notas": [
+        "Compara previsto e realizado no Planejado depois da corrida"
+      ],
+      "novidades": [
+        {
+          "titulo": "Planejado completo depois da corrida",
+          "detalhe": "O treino feito mostra no Planejado a distância, o tempo, o pace e a FC previstos e realizados, o que era esperado e as últimas vezes que você fez um treino parecido.",
+          "onde": "treinos"
+        }
+      ],
+      "data": "2027-01-01"
+    },
     {
       "versao": "1.171.1",
       "notas": [
@@ -137,27 +151,13 @@
         }
       ],
       "data": "2026-12-30"
-    },
-    {
-      "versao": "1.166.0",
-      "notas": [
-        "Explica de onde vem cada ponto da nota do treino"
-      ],
-      "novidades": [
-        {
-          "titulo": "A nota explicada ponto a ponto",
-          "detalhe": "\"Como a nota foi calculada\" mostra o ritmo pedido e o feito em cada bloco, o limite de FC de cada parte e a sua FC comparada com os treinos iguais.",
-          "onde": "treinos"
-        }
-      ],
-      "data": "2026-12-29"
     }
   ],
   "novidades": [
     {
-      "titulo": "Cartão de amanhã mais claro no Hoje",
-      "detalhe": "Depois da corrida, o cartão Amanhã mostra o nome, a distância, o tempo e o pace do próximo treino, e abre ao tocar. O Treino de hoje também mostra o nome.",
-      "onde": "hoje"
+      "titulo": "Planejado completo depois da corrida",
+      "detalhe": "O treino feito mostra no Planejado a distância, o tempo, o pace e a FC previstos e realizados, o que era esperado e as últimas vezes que você fez um treino parecido.",
+      "onde": "treinos"
     }
   ],
   "loop": {
